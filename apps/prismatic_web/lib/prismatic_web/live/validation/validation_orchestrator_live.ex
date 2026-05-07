@@ -167,7 +167,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           </button>
         </div>
       </div>
-
+      
     <!-- Health Status Cards -->
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <!-- Overall Health -->
@@ -189,7 +189,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           </div>
           <p class="text-sm text-gray-400">Active Sessions</p>
         </div>
-
+        
     <!-- Prolog Adapter -->
         <div class="p-6 bg-white/5 border border-white/5 rounded-lg shadow-sm bg-white/5 border-white/5">
           <div class="flex items-center justify-between mb-4">
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           </div>
           <p class="text-sm text-gray-400">Weight: 35%</p>
         </div>
-
+        
     <!-- Lean4 Adapter -->
         <div class="p-6 bg-white/5 border border-white/5 rounded-lg shadow-sm bg-white/5 border-white/5">
           <div class="flex items-center justify-between mb-4">
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           </div>
           <p class="text-sm text-gray-400">Weight: 40%</p>
         </div>
-
+        
     <!-- Nabla Adapter -->
         <div class="p-6 bg-white/5 border border-white/5 rounded-lg shadow-sm bg-white/5 border-white/5">
           <div class="flex items-center justify-between mb-4">
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           <p class="text-sm text-gray-400">Weight: 25%</p>
         </div>
       </div>
-
+      
     <!-- Recent Sessions -->
       <div class="p-6 bg-white/5 border border-white/5 rounded-lg shadow-sm bg-white/5 border-white/5">
         <div class="flex items-center justify-between mb-6">
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Statistics -->
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="p-6 bg-white/5 border border-white/5 rounded-lg bg-white/5 border-white/5">

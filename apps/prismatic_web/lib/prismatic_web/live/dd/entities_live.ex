@@ -771,7 +771,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <li class="text-gray-300">{@entity.name}</li>
         </ol>
       </nav>
-
+      
     <!-- Header Card -->
       <div class="bg-white/5 rounded-lg shadow p-4 sm:p-6 mb-4 sm:mb-6">
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
@@ -851,7 +851,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             </button>
           </div>
         </div>
-
+        
     <!-- Stats Row -->
         <div class="mt-3 sm:mt-5 grid grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-4 pt-3 sm:pt-5 border-t border-white/5">
           <div class="text-center">
@@ -876,7 +876,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Tabs -->
       <div class="mb-4 sm:mb-6 border-b border-white/5 -mx-3 sm:mx-0 px-3 sm:px-0">
         <nav class="flex space-x-4 sm:space-x-8 overflow-x-auto scrollbar-thin">
@@ -895,7 +895,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           </button>
         </nav>
       </div>
-
+      
     <!-- Tab Content -->
       <div class="bg-white/5 rounded-lg shadow p-3 sm:p-6">
         <%= case @active_tab do %>
@@ -951,7 +951,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           + New Entity
         </.link>
       </div>
-
+      
     <!-- Search -->
       <form phx-change="search_entities" phx-submit="search_entities" class="mb-6">
         <div class="relative">
@@ -975,7 +975,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           />
         </div>
       </form>
-
+      
     <!-- Filters -->
       <div class="mb-4 flex gap-4">
         <select
@@ -990,7 +990,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <option value="asset" selected={@filter_type == :asset}>Asset</option>
         </select>
       </div>
-
+      
     <!-- Entities Grid -->
       <%= if Enum.empty?(@entities) do %>
         <div class="bg-white/5 rounded-lg shadow p-12 text-center">
@@ -1323,7 +1323,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             </table>
           <% end %>
         </div>
-
+        
     <!-- Attributes -->
         <div class="border border-white/5 rounded-lg">
           <div class="flex items-center justify-between p-4 border-b border-white/5">
@@ -1426,7 +1426,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Analysis Results -->
         <div class="border border-white/5 rounded-lg">
           <div class="flex items-center justify-between p-4 border-b border-white/5">
@@ -1527,7 +1527,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Right Column: Sidebar -->
       <div class="space-y-6">
         <!-- Entity Metadata -->
@@ -1554,7 +1554,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             </div>
           </dl>
         </div>
-
+        
     <!-- Connections Summary -->
         <div class="bg-gray-950 rounded-lg p-5 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-4">Connections</h3>
@@ -1594,7 +1594,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Documents Summary -->
         <div class="bg-gray-950 rounded-lg p-5 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-3">Documents ({length(@entity.documents)})</h3>
@@ -1617,7 +1617,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             <p class="text-xs text-gray-500">No documents attached.</p>
           <% end %>
         </div>
-
+        
     <!-- Entity Metadata Map -->
         <%= if map_size(@entity.metadata) > 0 do %>
           <div class="bg-gray-950 rounded-lg p-5 border border-white/5">

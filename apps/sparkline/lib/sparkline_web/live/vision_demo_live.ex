@@ -17,10 +17,10 @@ defmodule SparklineWeb.VisionDemoLive do
       <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-8">
         Vision Analysis Demo
       </h1>
-
+      
     <!-- Vision Results Component -->
       <VisionResults.vision_results result={@result} id="demo-vision-results" />
-
+      
     <!-- Demo Controls -->
       <div class="mt-8 p-4 bg-gray-100 dark:bg-gray-800 rounded-lg">
         <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Demo Controls</h3>

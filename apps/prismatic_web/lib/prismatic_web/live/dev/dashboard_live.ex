@@ -107,7 +107,7 @@ defmodule PrismaticWeb.DevTools.DashboardLive do
           <.icon name="hero-arrow-path" class="w-4 h-4" /> Refresh
         </button>
       </div>
-
+      
     <!-- Summary Stats Row -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <.dev_stat_card
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.DevTools.DashboardLive do
           color="green"
         />
       </div>
-
+      
     <!-- Quick Navigation -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
         <.link
@@ -171,7 +171,7 @@ defmodule PrismaticWeb.DevTools.DashboardLive do
       <div :if={@tools == []} class="text-center py-12 text-gray-500">
         No developer tools registered yet.
       </div>
-
+      
     <!-- Tool Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <div

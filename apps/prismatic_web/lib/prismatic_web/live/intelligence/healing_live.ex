@@ -193,7 +193,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Summary Cards -->
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -219,7 +219,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
           <div class="text-3xl font-bold text-white mt-1">{@summary.avg_duration_sec}s</div>
         </div>
       </div>
-
+      
     <!-- Healing Timeline Chart -->
       <div class="mb-8">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -239,7 +239,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Healing Levels + Agents -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- 5-Level Healing Hierarchy -->
@@ -276,7 +276,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
             <% end %>
           </div>
         </div>
-
+        
     <!-- Active Healing Agents -->
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Operations Log -->
       <div class="mb-8">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Navigation -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.link

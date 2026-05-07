@@ -151,7 +151,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Alert Banner -->
       <%= if @alerts != [] do %>
         <div class="bg-red-50 border-l-4 border-red-400 p-4">
@@ -189,11 +189,11 @@ defmodule PrismaticWeb.QdpMonitoringLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-
+          
     <!-- Current QDP Card -->
           <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Campaign Target Card -->
           <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Progress Card -->
           <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Status Card -->
           <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
             </div>
           </div>
         </div>
-
+        
     <!-- QDP Breakdown -->
         <div class="bg-white/5 shadow rounded-lg mb-8">
           <div class="px-4 py-5 sm:p-6">
@@ -343,7 +343,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Trend Analysis -->
         <%= if @trend_forecast do %>
           <div class="bg-white/5 shadow rounded-lg mb-8">
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Campaign Timeline -->
         <div class="bg-white/5 shadow rounded-lg">
           <div class="px-4 py-5 sm:p-6">

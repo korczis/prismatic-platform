@@ -103,7 +103,7 @@ defmodule PrismaticWeb.AgentDetailLive do
           page_title={@agent.name}
         />
       </div>
-
+      
     <!-- Agent Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.AgentDetailLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="border-b border-white/5">
@@ -214,7 +214,7 @@ defmodule PrismaticWeb.AgentDetailLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_tab do %>
@@ -248,7 +248,7 @@ defmodule PrismaticWeb.AgentDetailLive do
             <p class="text-gray-300 italic">"{@agent.mission_statement}"</p>
           </div>
         <% end %>
-
+        
     <!-- Capabilities -->
         <%= if @agent.capabilities && @agent.capabilities != [] do %>
           <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.AgentDetailLive do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Primary Sources -->
         <%= if @agent.primary_sources && @agent.primary_sources != [] do %>
           <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.AgentDetailLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Sidebar -->
       <div class="space-y-6">
         <!-- Agent Details -->
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.AgentDetailLive do
             <% end %>
           </dl>
         </div>
-
+        
     <!-- Success Metrics -->
         <%= if @agent.success_metrics && @agent.success_metrics != [] do %>
           <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
@@ -347,7 +347,7 @@ defmodule PrismaticWeb.AgentDetailLive do
           Clear Chat
         </button>
       </div>
-
+      
     <!-- Messages -->
       <div class="flex-1 overflow-y-auto p-6 space-y-4">
         <%= if @messages == [] do %>
@@ -383,7 +383,7 @@ defmodule PrismaticWeb.AgentDetailLive do
           <% end %>
         <% end %>
       </div>
-
+      
     <!-- Input -->
       <div class="px-6 py-4 border-t border-white/5">
         <form phx-submit="send_message" class="flex space-x-3">

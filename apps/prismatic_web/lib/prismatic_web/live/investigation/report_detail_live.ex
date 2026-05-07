@@ -274,7 +274,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Executive Summary -->
         <div class="bg-white/5 shadow rounded-lg p-6 mb-6">
           <h2 class="text-lg font-medium text-white mb-4">
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Risk Assessment -->
         <%= if @report.risk_assessment do %>
           <div class="bg-white/5 shadow rounded-lg p-6 mb-6">
@@ -397,7 +397,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Evidence Grid -->
         <%= if @report.evidence && @report.evidence != [] do %>
           <div class="bg-white/5 shadow rounded-lg p-6 mb-6">
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Sources List -->
         <%= if @report.sources && @report.sources != [] do %>
           <div class="bg-white/5 shadow rounded-lg p-6 mb-6">
@@ -491,7 +491,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Recommendations -->
         <% recommendations = get_recommendations(@report) %>
         <%= if recommendations != [] do %>

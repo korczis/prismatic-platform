@@ -84,7 +84,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                 )}
               </p>
             </div>
-
+            
     <!-- Master Controls -->
             <div class="flex items-center space-x-4">
               <!-- Auto-Coordination -->
@@ -107,7 +107,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                 </div>
                 <span class="text-sm text-gray-300">Auto-Coordination</span>
               </label>
-
+              
     <!-- System Status Indicator -->
               <div class={[
                 "px-4 py-2 rounded-lg font-semibold text-sm flex items-center space-x-2",
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                 </div>
                 <span>{@global_system_state.status_text}</span>
               </div>
-
+              
     <!-- Emergency Protocols -->
               <button
                 phx-click="emergency_system_halt"
@@ -134,7 +134,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
               >
                 🚨 EMERGENCY HALT
               </button>
-
+              
     <!-- Global Optimize -->
               <button
                 phx-click="global_optimize_all"
@@ -146,7 +146,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Control Interface - SUPREME DENSITY -->
       <div class="p-6 space-y-6">
         <!-- Top Row: System Overview Cards -->
@@ -154,7 +154,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
           <!-- Global System State -->
           <div class="col-span-3 bg-gradient-to-br from-gray-900/50 to-purple-900/30 rounded-lg p-4 border border-gray-800">
             <h2 class="text-lg font-semibold text-white mb-3">🌐 Global State</h2>
-
+            
     <!-- System Vitals -->
             <div class="space-y-3">
               <div class="text-center">
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Adaptive System Status -->
           <div class="col-span-3 bg-gradient-to-br from-blue-900/30 to-cyan-900/30 rounded-lg p-4 border border-blue-800">
             <div class="flex items-center justify-between mb-3">
@@ -235,7 +235,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                   <span class="text-sm text-white">{@adaptive_system_status.status_text}</span>
                 </div>
               </div>
-
+              
     <!-- Key Metrics -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <div>
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                   <div class="text-purple-400 font-semibold">{@adaptive_system_status.active_processes}</div>
                 </div>
               </div>
-
+              
     <!-- Recent Activity -->
               <div class="pt-2 border-t border-blue-700/30">
                 <div class="text-xs text-gray-400 mb-1">Recent Activity</div>
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Evolution System Status -->
           <div class="col-span-3 bg-gradient-to-br from-green-900/30 to-emerald-900/30 rounded-lg p-4 border border-green-800">
             <div class="flex items-center justify-between mb-3">
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                   <span class="text-sm text-white">{@evolution_system_status.status_text}</span>
                 </div>
               </div>
-
+              
     <!-- Evolution Progress -->
               <%= if @evolution_system_status.active_evolution do %>
                 <div>
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                   <div class="text-xs text-gray-400 mt-1">{@evolution_system_status.current_evolution_name}</div>
                 </div>
               <% end %>
-
+              
     <!-- Key Metrics -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <div>
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Quantum Optimizer Status -->
           <div class="col-span-3 bg-gradient-to-br from-purple-900/30 to-pink-900/30 rounded-lg p-4 border border-purple-800">
             <div class="flex items-center justify-between mb-3">
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                   <span class="text-sm text-white">{@quantum_optimizer_status.status_text}</span>
                 </div>
               </div>
-
+              
     <!-- Optimization Progress -->
               <%= if @quantum_optimizer_status.active_optimizations > 0 do %>
                 <div>
@@ -373,7 +373,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                   <div class="text-xs text-gray-400">Avg Convergence: {@quantum_optimizer_status.avg_convergence}%</div>
                 </div>
               <% end %>
-
+              
     <!-- Key Metrics -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <div>
@@ -396,17 +396,17 @@ defmodule PrismaticWeb.Core.SystemControlLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Middle Row: Cross-System Interactions + Global Performance -->
         <div class="grid grid-cols-12 gap-6">
           <!-- Cross-System Interaction Monitor -->
           <div class="col-span-8 bg-gradient-to-br from-indigo-900/30 to-purple-900/30 rounded-lg p-4 border border-indigo-800">
             <h2 class="text-lg font-semibold text-indigo-400 mb-3">🔄 Cross-System Interactions</h2>
-
+            
     <!-- Interaction Flow Diagram -->
             <div class="bg-gray-800/50 rounded-lg p-4 mb-4">
               <div class="text-sm text-gray-300 mb-3">Real-time System Coordination</div>
-
+              
     <!-- System Nodes -->
               <div class="relative">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -421,7 +421,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                     <div class="text-sm text-blue-400 font-semibold">Adaptive</div>
                     <div class="text-xs text-gray-400">Load: {@cross_system_interactions.adaptive_node.load}%</div>
                   </div>
-
+                  
     <!-- Evolution System Node -->
                   <div class="text-center">
                     <div class={[
@@ -433,7 +433,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                     <div class="text-sm text-green-400 font-semibold">Evolution</div>
                     <div class="text-xs text-gray-400">Gen: {@cross_system_interactions.evolution_node.generation}</div>
                   </div>
-
+                  
     <!-- Quantum System Node -->
                   <div class="text-center">
                     <div class={[
@@ -446,14 +446,14 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                     <div class="text-xs text-gray-400">Coherence: {@cross_system_interactions.quantum_node.coherence}%</div>
                   </div>
                 </div>
-
+                
     <!-- Connection Lines (SVG overlay would be ideal, using CSS for demo) -->
                 <div class="absolute inset-0 pointer-events-none">
                   <!-- Interaction indicators would be drawn here -->
                 </div>
               </div>
             </div>
-
+            
     <!-- Active Interactions -->
             <div class="space-y-3">
               <div class="text-sm text-gray-300 font-semibold">Active Interactions</div>
@@ -495,11 +495,11 @@ defmodule PrismaticWeb.Core.SystemControlLive do
               <% end %>
             </div>
           </div>
-
+          
     <!-- Global Performance Dashboard -->
           <div class="col-span-4 bg-gradient-to-br from-cyan-900/30 to-teal-900/30 rounded-lg p-4 border border-cyan-800">
             <h2 class="text-lg font-semibold text-cyan-400 mb-3">📊 Global Performance</h2>
-
+            
     <!-- Performance Metrics -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <div class="text-center">
@@ -519,7 +519,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                 <div class="text-xs text-gray-400">Response Reduction</div>
               </div>
             </div>
-
+            
     <!-- System Contributions -->
             <div class="space-y-3">
               <div class="text-sm text-gray-300 font-semibold">System Contributions</div>
@@ -545,7 +545,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                 </div>
               <% end %>
             </div>
-
+            
     <!-- Resource Utilization -->
             <div class="mt-4 pt-4 border-t border-cyan-700/50">
               <div class="text-sm text-gray-300 font-semibold mb-2">Global Resource Utilization</div>
@@ -570,13 +570,13 @@ defmodule PrismaticWeb.Core.SystemControlLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Bottom Row: System Health + Integrated Controls -->
         <div class="grid grid-cols-12 gap-6">
           <!-- System Health Monitoring -->
           <div class="col-span-7 bg-gradient-to-br from-red-900/20 to-orange-900/30 rounded-lg p-4 border border-orange-800">
             <h2 class="text-lg font-semibold text-orange-400 mb-3">🏥 System Health Monitoring</h2>
-
+            
     <!-- Health Overview -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-4">
               <div class="text-center">
@@ -601,7 +601,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                 <div class="text-xs text-gray-400">Performance Score</div>
               </div>
             </div>
-
+            
     <!-- Health Indicators by System -->
             <div class="space-y-3">
               <div class="text-sm text-gray-300 font-semibold">System Health Breakdown</div>
@@ -657,7 +657,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                       </div>
                     </div>
                   </div>
-
+                  
     <!-- Recent Issues -->
                   <%= if health.recent_issues != [] do %>
                     <div class="mt-2 pt-2 border-t border-gray-700">
@@ -673,11 +673,11 @@ defmodule PrismaticWeb.Core.SystemControlLive do
               <% end %>
             </div>
           </div>
-
+          
     <!-- Integrated Control Panel -->
           <div class="col-span-5 bg-gradient-to-br from-gray-900/50 to-slate-900/30 rounded-lg p-4 border border-gray-800">
             <h2 class="text-lg font-semibold text-gray-300 mb-3">🎛️ Integrated Controls</h2>
-
+            
     <!-- Quick Actions -->
             <div class="space-y-4">
               <div class="text-sm text-gray-300 font-semibold">Global Actions</div>
@@ -707,7 +707,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                   📸 Create Checkpoint
                 </button>
               </div>
-
+              
     <!-- Coordinated System Controls -->
               <div class="text-sm text-gray-300 font-semibold">Coordinated Controls</div>
               <%= for control <- @integrated_controls.coordinated_controls do %>
@@ -740,7 +740,7 @@ defmodule PrismaticWeb.Core.SystemControlLive do
                   </div>
                 </div>
               <% end %>
-
+              
     <!-- Emergency Protocols -->
               <div class="pt-4 border-t border-gray-700">
                 <div class="text-sm text-red-400 font-semibold mb-2">Emergency Protocols</div>

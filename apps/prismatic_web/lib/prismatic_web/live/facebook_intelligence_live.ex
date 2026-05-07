@@ -179,7 +179,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
               </button>
             </div>
           </div>
-
+          
     <!-- Search Bar -->
           <div class="mt-6">
             <form phx-submit="search" class="max-w-2xl">
@@ -211,7 +211,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Section Navigation -->
       <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_section do %>
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
           <.profile_card profile={profile} selected={@selected_profile == profile.id} />
         <% end %>
       </div>
-
+      
     <!-- Profile Details -->
       <div class="lg:col-span-2">
         <%= if @selected_profile do %>
@@ -396,7 +396,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
           </button>
         </div>
       </div>
-
+      
     <!-- Engagement Timeline Chart -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
         >
         </div>
       </div>
-
+      
     <!-- Post Metrics -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Post Metrics</h3>
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
         >
         </div>
       </div>
-
+      
     <!-- Recent Activity -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Recent Activity</h3>

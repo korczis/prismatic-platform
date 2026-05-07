@@ -176,7 +176,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                 Recent Identified Persons
               </h2>
             </div>
-
+            
     <!-- Panel Content -->
             <div :if={@panel_expanded} class="flex-1 overflow-y-auto p-4">
               <div :if={@recent_persons == []} class="text-center py-8">
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                         {person.person_department}
                       </p>
                     </div>
-
+                    
     <!-- Company and Email -->
                     <div class="mb-2">
                       <p :if={person.company_name} class="text-xs text-gray-400">
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                         {person.person_email}
                       </p>
                     </div>
-
+                    
     <!-- Confidence and Source Badges -->
                     <div class="flex items-center gap-2 mb-2">
                       <span class={[
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                         </svg>
                       </span>
                     </div>
-
+                    
     <!-- Time Ago -->
                     <p class="text-xs text-gray-400">
                       {person.time_ago}
@@ -260,7 +260,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Recent Company Visitors Panel -->
         <div
           data-testid="recent-companies-panel"
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                 </svg>
               </button>
             </div>
-
+            
     <!-- Panel Content -->
             <div :if={@panel_expanded} class="flex-1 overflow-y-auto p-4">
               <div :if={@recent_companies == []} class="text-center py-8">
@@ -330,7 +330,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                         {company.company_domain}
                       </p>
                     </div>
-
+                    
     <!-- Intent and Engagement Badges -->
                     <div class="flex items-center gap-2 mb-2">
                       <span class={[
@@ -343,7 +343,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                         {company.engagement_percent}% Engaged
                       </span>
                     </div>
-
+                    
     <!-- Time Ago -->
                     <p class="text-xs text-gray-400">
                       {company.time_ago}
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                   </div>
                 <% end %>
               </div>
-
+              
     <!-- Refresh Button -->
               <div :if={@recent_companies != []} class="mt-4 text-center">
                 <button
@@ -365,7 +365,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Dashboard Content -->
       <div class="flex-1 overflow-y-auto">
         <!-- Header -->
@@ -380,7 +380,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                   Real-time B2B visitor tracking and company identification
                 </p>
               </div>
-
+              
     <!-- Script Status Indicator -->
               <div class="flex items-center gap-2">
                 <span class="text-sm text-gray-400">Script Status:</span>
@@ -394,7 +394,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Main Content Area -->
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
           <!-- Key Metrics -->
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Recent Sessions (Last Hour) -->
             <div class="bg-white/5 rounded-lg shadow p-6">
               <div class="flex items-center">
@@ -453,7 +453,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Companies Identified -->
             <div class="bg-white/5 rounded-lg shadow p-6">
               <div class="flex items-center">
@@ -484,7 +484,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Visitor Activity Timeline -->
           <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">
@@ -499,7 +499,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
               <canvas id="timeline-canvas"></canvas>
             </div>
           </div>
-
+          
     <!-- Session Details (when selected) -->
           <div :if={@selected_session} class="mt-8 bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">

@@ -451,7 +451,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
           Always-running live reload enabled coordination hub for Claude ↔ Prismatic communication
         </p>
       </div>
-
+      
     <!-- Status Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
         <!-- Live Reload Status -->
@@ -473,7 +473,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
             </p>
           <% end %>
         </div>
-
+        
     <!-- Claude Connection -->
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-4">
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
             end}
           </p>
         </div>
-
+        
     <!-- API Consistency -->
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-4">
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
             {@api_consistency_score}%
           </p>
         </div>
-
+        
     <!-- Active Tools -->
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-4">
@@ -541,7 +541,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
           </p>
         </div>
       </div>
-
+      
     <!-- Action Buttons -->
       <div class="flex space-x-4 mb-8">
         <button
@@ -565,7 +565,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
           ✅ Validate API Consistency
         </button>
       </div>
-
+      
     <!-- MCP Servers Status -->
       <div class="bg-white/5 rounded-lg shadow-sm p-6 mb-8">
         <h3 class="text-xl font-semibold text-white mb-4">MCP Servers Status</h3>
@@ -591,7 +591,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Coordination State -->
       <div class="bg-white/5 rounded-lg shadow-sm p-6 mb-8">
         <h3 class="text-xl font-semibold text-white mb-4">Coordination State</h3>
@@ -616,7 +616,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Real-time Metrics -->
       <div class="bg-white/5 rounded-lg shadow-sm p-6 mb-8">
         <h3 class="text-xl font-semibold text-white mb-4">Real-time Metrics</h3>
@@ -653,7 +653,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Configuration Errors (if any) -->
       <%= if @config_errors != [] do %>
         <div class="bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg p-6">

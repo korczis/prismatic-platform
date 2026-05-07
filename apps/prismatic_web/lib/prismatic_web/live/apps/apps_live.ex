@@ -531,11 +531,11 @@ defmodule PrismaticWeb.Apps.AppsLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Stats Overview -->
             <AppsComponents.apps_stats_overview stats={@stats} />
           </div>
-
+          
     <!-- Filters and Search -->
           <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
             <div class="px-6 py-4">
@@ -549,7 +549,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
               />
             </div>
           </div>
-
+          
     <!-- View Controls -->
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -597,19 +597,19 @@ defmodule PrismaticWeb.Apps.AppsLive do
                   <.icon name="hero-list-bullet" class="w-4 h-4" />
                 </button>
               </div>
-
+              
     <!-- Sort Controls -->
               <.sort_controls sort_by={@sort_by} sort_order={@sort_order} />
             </div>
           </div>
-
+          
     <!-- Apps Display -->
           <%= if @view_mode == :cards do %>
             <AppsComponents.apps_cards apps={@filtered_apps} current_user={Map.get(assigns, :current_user)} />
           <% else %>
             <AppsComponents.apps_table apps={@filtered_apps} current_user={Map.get(assigns, :current_user)} />
           <% end %>
-
+          
     <!-- Empty State -->
           <%= if @filtered_apps == [] && not @loading do %>
             <AppsComponents.apps_empty_state

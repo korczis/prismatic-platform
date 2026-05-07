@@ -203,7 +203,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Summary Cards -->
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
           <div class={"text-3xl font-bold mt-1 #{latency_color(@summary.avg_latency_ms)}"}>{@summary.avg_latency_ms}ms</div>
         </div>
       </div>
-
+      
     <!-- Integration Map / Channel View / Latency View -->
       <div class="mb-8">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Application Connections -->
       <div class="mb-8">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -343,7 +343,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Integration Alerts -->
       <%= if @alerts != [] do %>
         <div class="mb-8">
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Navigation -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.link

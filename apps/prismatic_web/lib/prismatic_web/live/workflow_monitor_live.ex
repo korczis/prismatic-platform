@@ -256,7 +256,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
           </button>
         </div>
       </div>
-
+      
     <!-- Metrics Summary -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-white/5 rounded-lg shadow p-4">
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Content Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Sessions List -->
@@ -352,7 +352,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
             <% end %>
           </div>
         </div>
-
+        
     <!-- Session Detail / Activity Feed -->
         <div class="lg:col-span-2 space-y-6">
           <%= if @selected_session do %>
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
                     </div>
                   </div>
                 </div>
-
+                
     <!-- Session Info Grid -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -424,7 +424,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
               </div>
             </div>
           <% end %>
-
+          
     <!-- Activity Feed -->
           <div class="bg-white/5 rounded-lg shadow">
             <div class="p-4 border-b border-white/5">

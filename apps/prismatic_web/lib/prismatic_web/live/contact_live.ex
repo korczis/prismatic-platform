@@ -147,7 +147,7 @@ defmodule PrismaticWeb.ContactLive do
             <div class="w-8 h-8 mr-2 bg-blue-600 rounded"></div>
             Prismatic Catch
           </a>
-
+          
     <!-- Contact Card -->
           <div class="w-full bg-white/5 rounded-lg shadow border md:mt-0 sm:max-w-2xl xl:p-0 bg-white/5 border-white/5">
             <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.ContactLive do
                 >
                   Opravte prosím chyby níže.
                 </div>
-
+                
     <!-- Two Column Layout -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <!-- Name Field -->
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.ContactLive do
                       required
                     />
                   </div>
-
+                  
     <!-- Email Field -->
                   <div>
                     <label
@@ -227,7 +227,7 @@ defmodule PrismaticWeb.ContactLive do
                     />
                   </div>
                 </div>
-
+                
     <!-- Two Column Layout -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <!-- Company Field -->
@@ -247,7 +247,7 @@ defmodule PrismaticWeb.ContactLive do
                       placeholder="Vaše společnost s.r.o."
                     />
                   </div>
-
+                  
     <!-- Phone Field -->
                   <div>
                     <label
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.ContactLive do
                     />
                   </div>
                 </div>
-
+                
     <!-- Inquiry Type -->
                 <div>
                   <label
@@ -291,7 +291,7 @@ defmodule PrismaticWeb.ContactLive do
                     <option value="sales">Prodej</option>
                   </select>
                 </div>
-
+                
     <!-- Subject Field -->
                 <div>
                   <label
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.ContactLive do
                     required
                   />
                 </div>
-
+                
     <!-- Message Field -->
                 <div>
                   <label
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.ContactLive do
                     required
                   ><%= Phoenix.HTML.Form.input_value(@form, :message) %></textarea>
                 </div>
-
+                
     <!-- Submit Button -->
                 <button
                   type="submit"
@@ -338,7 +338,7 @@ defmodule PrismaticWeb.ContactLive do
                   Odeslat zprávu
                 </button>
               </form>
-
+              
     <!-- Back to Home Link -->
               <div class="text-sm font-light text-gray-400 text-center">
                 <.link navigate={~p"/"} class="font-medium text-blue-600 hover:underline text-blue-400">

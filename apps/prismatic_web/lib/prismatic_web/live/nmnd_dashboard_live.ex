@@ -255,7 +255,7 @@ defmodule PrismaticWeb.NmndDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Tab Navigation -->
       <div class="border-b border-gray-200 mb-6">
         <nav class="-mb-px flex space-x-8">
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.NmndDashboardLive do
           <.tab_link active={@active_tab == "alerts"} tab="alerts" label="Alerts" icon="bell" />
         </nav>
       </div>
-
+      
     <!-- Loading State -->
       <%= if @loading do %>
         <.loading_state />
@@ -282,7 +282,7 @@ defmodule PrismaticWeb.NmndDashboardLive do
             <.alerts_tab alerts={@alerts} />
         <% end %>
       <% end %>
-
+      
     <!-- Violation Details Modal -->
       <%= if @show_details_modal && @violation_details do %>
         <.violation_details_modal violation_details={@violation_details} />
@@ -332,7 +332,7 @@ defmodule PrismaticWeb.NmndDashboardLive do
         <.violation_breakdown nmnd_status={@nmnd_status} />
         <.recent_scans metrics={@metrics} />
       </div>
-
+      
     <!-- Sidebar -->
       <div class="space-y-6">
         <.quick_actions />
@@ -719,7 +719,7 @@ defmodule PrismaticWeb.NmndDashboardLive do
       <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <!-- Background overlay -->
         <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity"></div>
-
+        
     <!-- Modal content -->
         <div
           class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full"

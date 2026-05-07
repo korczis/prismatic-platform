@@ -151,7 +151,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
         %{label: "#{@entity_type}:#{@entity_id}"}
       ]}
     >
-
+      
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
           <% end %>
         <% end %>
       </div>
-
+      
     <!-- Update Modality Modal -->
       <%= if @show_update_modal do %>
         <.update_modality_modal {assigns} />
@@ -274,7 +274,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Current Modality States -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Assigned Traits -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
         <p class="text-sm text-gray-400 mb-6">
           Manage trait assignments for this specific entity
         </p>
-
+        
     <!-- Trait Assignment Form -->
         <div class="bg-white/5 rounded-lg p-4 mb-6">
           <h4 class="text-base font-medium text-white mb-4">
@@ -420,7 +420,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
             </div>
           </form>
         </div>
-
+        
     <!-- Current Trait Assignments -->
         <div class="space-y-4">
           <%= for trait <- @assigned_traits do %>
@@ -465,7 +465,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
         <p class="text-sm text-gray-400 mb-6">
           Monitor and adjust real-time modality values for this entity
         </p>
-
+        
     <!-- Modality Controls Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <%= for {modality, value} <- @current_modalities do %>

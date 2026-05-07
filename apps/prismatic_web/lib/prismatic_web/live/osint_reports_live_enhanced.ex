@@ -391,7 +391,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
           </div>
         </div>
       </div>
-
+      
     <!-- Search and Filters Section -->
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white/5 shadow rounded-lg p-6">
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                   class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                 />
               </div>
-
+              
     <!-- Status Filter -->
               <div>
                 <label
@@ -439,7 +439,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                   </option>
                 </select>
               </div>
-
+              
     <!-- Analyst Filter -->
               <div>
                 <label
@@ -457,7 +457,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                   class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                 />
               </div>
-
+              
     <!-- Priority Filter -->
               <div>
                 <label
@@ -500,7 +500,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
           </form>
         </div>
       </div>
-
+      
     <!-- Bulk Actions -->
       <%= if @selected_reports != [] do %>
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-4">
@@ -539,7 +539,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Reports Table -->
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="bg-white/5 shadow rounded-lg overflow-hidden">
@@ -697,7 +697,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
               </tbody>
             </table>
           </div>
-
+          
     <!-- Pagination -->
           <%= if @total_reports > @per_page do %>
             <div class="bg-white/5 px-4 py-3 border-t border-white/5 sm:px-6">
@@ -706,7 +706,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Modals -->
       <%= if @show_modal do %>
         {render_modal(@show_modal, assigns)}

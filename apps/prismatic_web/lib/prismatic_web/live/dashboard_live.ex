@@ -712,7 +712,7 @@ defmodule PrismaticWeb.DashboardLive do
           </div>
         </div>
       </:actions>
-
+      
     <!-- 3. ENHANCED MAIN CONTENT WITH CROSS-LINKS -->
       <.inner_container variant={:dashboard} class="pb-12">
         <!-- Quick Navigation Bar -->
@@ -839,7 +839,7 @@ defmodule PrismaticWeb.DashboardLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Operations/sec Card -->
           <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
@@ -878,7 +878,7 @@ defmodule PrismaticWeb.DashboardLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Average Latency Card -->
           <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
@@ -917,7 +917,7 @@ defmodule PrismaticWeb.DashboardLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Error Rate Card -->
           <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
@@ -955,7 +955,7 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Storage Adapters Table -->
         <div class="bg-white/5 border border-white/5 rounded-lg shadow-sm mb-8">
           <div class="px-6 py-4 border-b border-white/5">
@@ -1182,7 +1182,7 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Real-time Analytics & Performance Charts -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <!-- Operations per Second - Enhanced BI Dashboard -->
@@ -1210,7 +1210,7 @@ defmodule PrismaticWeb.DashboardLive do
                   />
                 </svg>
               </div>
-
+              
     <!-- BI Summary Stats -->
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                 <div class="text-center">
@@ -1311,7 +1311,7 @@ defmodule PrismaticWeb.DashboardLive do
               <% end %>
             </div>
           </.link>
-
+          
     <!-- Average Latency - Enhanced BI Dashboard -->
           <.link
             navigate={~p"/analytics/latency"}
@@ -1337,7 +1337,7 @@ defmodule PrismaticWeb.DashboardLive do
                   />
                 </svg>
               </div>
-
+              
     <!-- BI Summary Stats -->
               <% current_latency = extract_latency_ms(Map.get(@metrics, :avg_latency)) %>
               <% trend_direction = get_latency_trend(Map.get(@metrics, :latency_trend)) %>
@@ -1429,7 +1429,7 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
           </.link>
         </div>
-
+        
     <!-- Enhanced System Health & Monitoring Section -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <!-- System Health Status - Enhanced with Clickable Metrics -->
@@ -1447,7 +1447,7 @@ defmodule PrismaticWeb.DashboardLive do
               <% cpu_usage = Map.get(@metrics, :cpu_usage, 0) %>
               <% memory_usage = Map.get(@metrics, :memory_usage, 0) %>
               <% disk_usage = Map.get(@metrics, :disk_usage, 0) %>
-
+              
     <!-- CPU Usage Metric -->
               <.link
                 navigate={~p"/system/cpu"}
@@ -1490,7 +1490,7 @@ defmodule PrismaticWeb.DashboardLive do
                   </div>
                 </div>
               </.link>
-
+              
     <!-- Memory Usage Metric -->
               <.link
                 navigate={~p"/system/memory"}
@@ -1533,7 +1533,7 @@ defmodule PrismaticWeb.DashboardLive do
                   </div>
                 </div>
               </.link>
-
+              
     <!-- Disk Usage Metric -->
               <.link
                 navigate={~p"/system/storage"}
@@ -1578,7 +1578,7 @@ defmodule PrismaticWeb.DashboardLive do
               </.link>
             </div>
           </div>
-
+          
     <!-- Top Performing Adapters - Enhanced with Rankings and Click Actions -->
           <div class="bg-white/5-lg rounded-lg border border-white/5 hover:shadow-xl transition-shadow duration-300">
             <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
@@ -1705,7 +1705,7 @@ defmodule PrismaticWeb.DashboardLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Recent Activity - Enhanced with Clickable Events and Timestamps -->
           <div class="bg-white/5-lg rounded-lg border border-white/5 hover:shadow-xl transition-shadow duration-300">
             <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
@@ -1794,7 +1794,7 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Add Adapter Modal -->
         <%= if @show_add_adapter_modal do %>
           <div

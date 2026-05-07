@@ -85,7 +85,7 @@ defmodule PrismaticWeb.Components.SyncButton do
         </svg>
         <span>{if @syncing, do: "Syncing...", else: "Sync"}</span>
       </button>
-
+      
     <!-- Progress indicator (appears below button when syncing) -->
       <div
         :if={@syncing && @progress}
@@ -101,7 +101,7 @@ defmodule PrismaticWeb.Components.SyncButton do
             {format_progress_text(@progress)}
           </span>
         </div>
-
+        
     <!-- Progress bar -->
         <div class="w-full bg-white/10 rounded-full h-2.5 bg-white/5 overflow-hidden">
           <div
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.Components.SyncButton do
           >
           </div>
         </div>
-
+        
     <!-- Detailed stats -->
         <div
           :if={@progress.current && @progress.total}

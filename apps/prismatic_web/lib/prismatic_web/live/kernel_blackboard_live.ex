@@ -167,7 +167,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Search and Filters -->
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex flex-col sm:flex-row gap-4">
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
             </button>
           </div>
         </div>
-
+        
     <!-- Namespace Stats -->
         <div
           :if={@namespace_stats && map_size(@namespace_stats) > 0}
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Recent Entries -->
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
@@ -302,7 +302,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
               </table>
             </div>
           </div>
-
+          
     <!-- Empty State -->
           <div :if={!@filtered_entries || @filtered_entries == []} class="text-center py-12">
             <.icon name="clipboard-document-list" class="w-16 h-16 text-gray-400 mx-auto mb-4" />

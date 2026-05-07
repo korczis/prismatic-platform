@@ -158,7 +158,7 @@ defmodule PrismaticWeb.GlossaryHoverComponent do
         >
           <!-- Glassmorphism background -->
           <div class="absolute inset-0 bg-gray-900/80 backdrop-blur-md rounded-lg border border-gray-700/50"></div>
-
+          
     <!-- Content -->
           <div class="relative p-4 max-w-sm">
             <!-- Header with title and domain badge -->
@@ -173,14 +173,14 @@ defmodule PrismaticWeb.GlossaryHoverComponent do
                 </span>
               <% end %>
             </div>
-
+            
     <!-- Description -->
             <%= if @hover_card.description && @hover_card.description != "" do %>
               <p class="text-gray-300 text-xs leading-relaxed mb-3">
                 {truncate_description(@hover_card.description)}
               </p>
             <% end %>
-
+            
     <!-- Footer with complexity and link -->
             <div class="flex items-center justify-between">
               <%= if @hover_card.complexity && @hover_card.complexity != "unknown" do %>
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.GlossaryHoverComponent do
                 </a>
               <% end %>
             </div>
-
+            
     <!-- Error indicator -->
             <%= if @hover_card[:error] do %>
               <div class="mt-2 pt-2 border-t border-gray-700/50">
@@ -211,7 +211,7 @@ defmodule PrismaticWeb.GlossaryHoverComponent do
               </div>
             <% end %>
           </div>
-
+          
     <!-- Hover arrow -->
           <div class="absolute -bottom-2 left-6 w-4 h-4 bg-gray-900/80 backdrop-blur-md border-r border-b border-gray-700/50 transform rotate-45">
           </div>

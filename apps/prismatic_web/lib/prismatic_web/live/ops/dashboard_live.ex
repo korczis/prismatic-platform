@@ -129,7 +129,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Key Metrics -->
@@ -235,7 +235,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Active Operations -->
           <div class="bg-white/5 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-white/5">
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Recent Operations -->
         <div class="mt-8 bg-white/5 rounded-lg shadow">
           <div class="px-6 py-4 border-b border-white/5">

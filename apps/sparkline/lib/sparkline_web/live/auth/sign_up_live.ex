@@ -29,7 +29,7 @@ defmodule SparklineWeb.Auth.SignUpLive do
               </div>
               <span class="text-2xl font-bold text-gray-900">Verdict</span>
             </a>
-
+            
     <!-- Page Title -->
             <h2 class="text-center text-3xl font-bold tracking-tight text-gray-900">
               Create your account
@@ -38,11 +38,11 @@ defmodule SparklineWeb.Auth.SignUpLive do
               Start analyzing your content with AI
             </p>
           </div>
-
+          
     <!-- Registration Form -->
           <form action="/auth/register" method="post" class="mt-8 space-y-6">
             <input type="hidden" name="_csrf_token" value={Phoenix.Controller.get_csrf_token()} />
-
+            
     <!-- Name Input (Optional but good UX) -->
             <div>
               <label for="name" class="block text-sm font-medium text-gray-700 mb-1">
@@ -58,7 +58,7 @@ defmodule SparklineWeb.Auth.SignUpLive do
                 aria-label="Full name"
               />
             </div>
-
+            
     <!-- Email Input -->
             <div>
               <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
@@ -76,7 +76,7 @@ defmodule SparklineWeb.Auth.SignUpLive do
                 aria-required="true"
               />
             </div>
-
+            
     <!-- Password Input -->
             <div>
               <label for="password" class="block text-sm font-medium text-gray-700 mb-1">
@@ -97,7 +97,7 @@ defmodule SparklineWeb.Auth.SignUpLive do
                 Must be at least 8 characters
               </p>
             </div>
-
+            
     <!-- Terms and Conditions -->
             <div class="flex items-start">
               <input
@@ -119,7 +119,7 @@ defmodule SparklineWeb.Auth.SignUpLive do
                 </a>
               </label>
             </div>
-
+            
     <!-- Submit Button -->
             <button
               type="submit"
@@ -128,7 +128,7 @@ defmodule SparklineWeb.Auth.SignUpLive do
               Create account
             </button>
           </form>
-
+          
     <!-- Divider -->
           <div class="relative mt-6">
             <div class="absolute inset-0 flex items-center" aria-hidden="true">
@@ -138,7 +138,7 @@ defmodule SparklineWeb.Auth.SignUpLive do
               <span class="bg-white px-2 text-gray-500">Or</span>
             </div>
           </div>
-
+          
     <!-- Sign In Link -->
           <p class="text-center text-sm text-gray-600">
             Already have an account?
@@ -151,7 +151,7 @@ defmodule SparklineWeb.Auth.SignUpLive do
           </p>
         </div>
       </div>
-
+      
     <!-- Right Side - Branding (Hidden on mobile) -->
       <div class="hidden lg:flex flex-1 bg-gradient-to-br from-gray-50 to-gray-100 items-center justify-center p-12">
         <div class="max-w-lg">
@@ -162,7 +162,7 @@ defmodule SparklineWeb.Auth.SignUpLive do
             Start using AI to analyze your content before you post.
             Get clear verdicts and actionable insights in seconds.
           </p>
-
+          
     <!-- Stats/Trust Indicators -->
           <div class="grid grid-cols-3 gap-6 mb-8">
             <div>
@@ -178,7 +178,7 @@ defmodule SparklineWeb.Auth.SignUpLive do
               <div class="text-sm text-gray-600">Accuracy rate</div>
             </div>
           </div>
-
+          
     <!-- Security Badge -->
           <div class="flex items-center text-sm text-gray-600">
             <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">

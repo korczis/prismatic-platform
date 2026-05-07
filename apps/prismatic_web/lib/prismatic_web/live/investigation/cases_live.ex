@@ -218,12 +218,12 @@ defmodule PrismaticWeb.Investigation.CasesLive do
           New Case
         </button>
       </div>
-
+      
     <!-- Case Form Modal -->
       <%= if @show_form do %>
         <.live_component module={CaseForm} id="case-form" on_cancel="cancel_form" on_create="create_case" />
       <% end %>
-
+      
     <!-- Filters -->
       <div class="mb-6 flex flex-wrap gap-4">
         <div>
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Loading State -->
       <%= if @loading do %>
         <div class="flex items-center justify-center p-12">
@@ -395,7 +395,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
               </tbody>
             </table>
           </div>
-
+          
     <!-- Pagination -->
           <div class="mt-4 flex items-center justify-between">
             <div class="text-sm text-gray-300">

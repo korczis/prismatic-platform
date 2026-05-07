@@ -54,7 +54,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
           </div>
         </div>
       </div>
-
+      
     <!-- Card Body -->
       <div class="p-4">
         <div class="flex items-center justify-between text-sm text-gray-400">
@@ -70,7 +70,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
             <span>{@operation.estimated_duration_minutes}min</span>
           <% end %>
         </div>
-
+        
     <!-- Tags -->
         <%= if @operation.tags && @operation.tags != [] do %>
           <div class="flex flex-wrap gap-1 mt-3">
@@ -87,7 +87,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Card Footer -->
       <div class="px-4 py-3 bg-white/5/50 rounded-b-lg">
         <div class="flex items-center justify-between">
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
           class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-md leading-5 bg-white/5 text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
         />
       </div>
-
+      
     <!-- Filter Controls -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Taxonomy Filter -->
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
             <% end %>
           </select>
         </div>
-
+        
     <!-- Status Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-1">
@@ -330,7 +330,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
             <option value="on_hold" selected={@selected_status == :on_hold}>On Hold</option>
           </select>
         </div>
-
+        
     <!-- Priority Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-1">
@@ -349,7 +349,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
             <option value="emergency" selected={@selected_priority == :emergency}>Emergency</option>
           </select>
         </div>
-
+        
     <!-- Classification Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-1">

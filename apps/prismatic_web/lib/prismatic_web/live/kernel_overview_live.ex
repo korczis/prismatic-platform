@@ -101,7 +101,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Metrics Grid -->
         <div :if={@metrics} class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- VM Metrics -->
@@ -137,7 +137,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
               />
             </div>
           </div>
-
+          
     <!-- Memory Breakdown -->
           <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
@@ -166,7 +166,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
               />
             </div>
           </div>
-
+          
     <!-- Application Status -->
           <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
@@ -202,7 +202,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
               </div>
             </div>
           </div>
-
+          
     <!-- ETS Tables -->
           <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
             </div>
           </div>
         </div>
-
+        
     <!-- No Data State -->
         <div :if={!@metrics && !@loading} class="text-center py-12">
           <.icon name="exclamation-triangle" class="w-16 h-16 text-gray-400 mx-auto mb-4" />

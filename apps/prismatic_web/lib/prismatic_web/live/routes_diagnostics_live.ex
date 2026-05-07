@@ -217,7 +217,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
           BEAM Introspection powered routes analysis and testing coverage
         </p>
       </div>
-
+      
     <!-- Tab Navigation -->
       <div class="mb-6 border-b border-white/5">
         <nav class="-mb-px flex space-x-8">
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
           </button>
         </nav>
       </div>
-
+      
     <!-- Snapshot Tab -->
       <div :if={@selected_tab == :snapshot} class="space-y-6">
         <!-- Summary Cards -->
@@ -289,7 +289,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Routes Table -->
         <div class="bg-white/5 rounded-lg shadow overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5">
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Coverage Tab -->
       <div :if={@selected_tab == :coverage} class="space-y-6">
         <!-- Coverage Summary Cards -->
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Actions -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="space-x-2">
@@ -405,7 +405,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
             </button>
           </div>
         </div>
-
+        
     <!-- Missing Tests -->
         <%= if @coverage_data && @coverage_data.uncovered_routes > 0 do %>
           <div class="bg-white/5 rounded-lg shadow overflow-hidden">

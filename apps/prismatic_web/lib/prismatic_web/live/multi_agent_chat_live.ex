@@ -233,7 +233,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
             Collaborative AI conversation with multiple specialized agents
           </p>
         </div>
-
+        
     <!-- Society Selector -->
         <div class="bg-white/5 rounded-lg shadow-lg p-6 mb-6">
           <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -326,7 +326,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
                 </div>
               <% end %>
             </div>
-
+            
     <!-- Input Area -->
             <div class="border-t border-white/5 p-4">
               <form phx-submit="send_message" class="flex gap-2">

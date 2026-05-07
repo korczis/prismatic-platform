@@ -140,7 +140,7 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
             types={@types}
             callbacks={@callbacks}
           />
-
+          
     <!-- Quick Stats -->
           <div class="mt-4 bg-gray-800 border border-gray-700 rounded-lg p-4 space-y-3">
             <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Stats</h4>
@@ -171,7 +171,7 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="lg:col-span-3 space-y-8">
         <!-- Module Documentation -->
@@ -183,7 +183,7 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
             {raw(format_doc_content(@module_doc.doc))}
           </div>
         </section>
-
+        
     <!-- Types Section -->
         <%= if @types != [] do %>
           <section class="bg-gray-800 border border-gray-700 rounded-lg p-6">
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
             <.type_display types={@types} />
           </section>
         <% end %>
-
+        
     <!-- Callbacks Section -->
         <%= if @callbacks != [] do %>
           <section class="bg-gray-800 border border-gray-700 rounded-lg p-6">
@@ -214,7 +214,7 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
             </div>
           </section>
         <% end %>
-
+        
     <!-- Functions Section -->
         <section class="bg-gray-800 border border-gray-700 rounded-lg p-6">
           <h2 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
                     {func.type}
                   </span>
                 </div>
-
+                
     <!-- Inline spec for this function -->
                 <%= if func.metadata[:spec] do %>
                   <div class="mb-3 bg-gray-900 border border-gray-700 rounded-md px-3 py-2">
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLive do
             </div>
           <% end %>
         </section>
-
+        
     <!-- All Specs Summary -->
         <%= if @specs != [] do %>
           <section class="bg-gray-800 border border-gray-700 rounded-lg p-6">

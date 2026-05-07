@@ -386,7 +386,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Header -->
       <div class="mb-8">
         <div class="flex items-center justify-between">
@@ -411,7 +411,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Safety Score Overview -->
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -454,7 +454,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Lean4 Theorem Proofs Status -->
       <div class="mb-8">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -507,7 +507,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Charts Row -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Safety Trend Chart -->
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
             </canvas>
           </div>
         </div>
-
+        
     <!-- Consensus Distribution Chart -->
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
@@ -540,7 +540,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Evolution Fitness Chart -->
       <div class="mb-8">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -557,7 +557,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Multi-LLM Consensus Status -->
       <div class="mb-8">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -589,7 +589,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Recent Proof Verifications -->
       <div class="mb-8">
         <div class="bg-white/5 rounded-lg shadow-sm overflow-hidden">
@@ -628,7 +628,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Quick Links -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.link

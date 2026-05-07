@@ -137,7 +137,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
                   <option value="30d" selected={@time_range == "30d"}>Last 30 Days</option>
                 </select>
               </div>
-
+              
     <!-- Refresh Button -->
               <button
                 phx-click="refresh"
@@ -156,7 +156,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
               </button>
             </div>
           </div>
-
+          
     <!-- Search Bar -->
           <div class="mt-6">
             <form phx-submit="search" class="max-w-2xl">
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Tab Navigation -->
       <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -227,7 +227,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_tab do %>
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
           icon="bell"
         />
       </div>
-
+      
     <!-- Activity Timeline Chart -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
@@ -372,7 +372,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
         >
         </div>
       </div>
-
+      
     <!-- Engagement Metrics Chart -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
         >
         </div>
       </div>
-
+      
     <!-- Recent Discoveries -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">

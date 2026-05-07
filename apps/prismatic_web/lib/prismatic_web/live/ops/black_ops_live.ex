@@ -175,7 +175,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Main Header -->
         <div class="bg-white/5 shadow-lg border-b border-white/5">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                   </div>
                 </div>
               </div>
-
+              
     <!-- Category Selector -->
               <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-4 mb-6">
                 <h3 class="text-sm font-semibold text-white mb-3">
@@ -263,13 +263,13 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                   </button>
                 </div>
               </div>
-
+              
     <!-- Operations List -->
               <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-6">
                 <h2 class="text-lg font-semibold text-white mb-4">
                   {category_display_name(@selected_category)}
                 </h2>
-
+                
     <!-- Search -->
                 <div class="mb-4">
                   <input
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Right Panel - Operation Details -->
             <div class="xl:col-span-2 space-y-6">
               <%= if @selected_operation do %>
@@ -332,7 +332,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                   <p class="text-sm text-gray-400 mb-6">
                     {@selected_operation.description}
                   </p>
-
+                  
     <!-- Authorization Actions -->
                   <div class="space-y-4">
                     <%= if is_nil(@authorization_status) do %>
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                       </button>
                     <% end %>
                   </div>
-
+                  
     <!-- Execution Results -->
                   <%= if Map.has_key?(@selected_operation, :execution_result) do %>
                     <div class="mt-6 p-4 bg-green-50 bg-green-500/20 rounded-lg">

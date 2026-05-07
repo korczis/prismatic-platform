@@ -280,7 +280,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
               placeholder="Search prompts..."
               class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white focus:ring-4 focus:ring-blue-500"
             />
-
+            
     <!-- Category Filter -->
             <div class="mt-4">
               <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
               </select>
             </div>
           </div>
-
+          
     <!-- Prompt List -->
           <div class="bg-white/5 rounded-lg shadow">
             <div class="divide-y divide-white/5">
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Right Column: Prompt Details and Execution -->
         <div class="lg:col-span-2">
           <%= if @selected_prompt do %>
@@ -383,7 +383,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
                 </div>
               <% end %>
             </div>
-
+            
     <!-- Parameters Form -->
             <%= if @selected_prompt.required_params != [] || @selected_prompt.optional_params != [] do %>
               <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
@@ -440,7 +440,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
                 </button>
               </div>
             <% end %>
-
+            
     <!-- Execution Result -->
             <%= if @result do %>
               <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
@@ -488,7 +488,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
                 </div>
               </div>
             <% end %>
-
+            
     <!-- Execution History -->
             <%= if @execution_history != [] do %>
               <div class="bg-white/5 rounded-lg shadow p-6">

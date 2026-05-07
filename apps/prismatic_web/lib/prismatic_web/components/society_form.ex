@@ -64,7 +64,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
             </option>
           </select>
         </div>
-
+        
     <!-- Agent Multi-Select -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -92,7 +92,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
               </div>
             <% end %>
           </div>
-
+          
     <!-- Agent Picker -->
           <div class="mt-2">
             <input
@@ -124,7 +124,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
             </div>
           </div>
         </div>
-
+        
     <!-- Plan Builder -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -210,7 +210,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
             </select>
           </div>
         </div>
-
+        
     <!-- Bridge Controls -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="flex items-center justify-between p-3 border border-white/5 rounded-lg">
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
             </label>
           </div>
         </div>
-
+        
     <!-- Anti-loop Token Display -->
         <%= if @irc_enabled do %>
           <div class="p-3 bg-yellow-50 bg-yellow-500/20 border border-yellow-500/20 rounded-lg">
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
             </div>
           </div>
         <% end %>
-
+        
     <!-- DIFF Queue Preview -->
         <%= if @diff_queue != [] do %>
           <div>
@@ -309,7 +309,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Launch Controls -->
         <div class="flex items-center justify-between pt-4 border-t border-white/5">
           <div class="flex items-center gap-4">

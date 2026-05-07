@@ -476,7 +476,7 @@ defmodule PrismaticWeb.CerResultsLive do
               />
             </div>
           </div>
-
+          
     <!-- Compliance Threshold -->
           <div>
             <h4 class="text-sm font-medium text-gray-300 mb-3">

@@ -128,7 +128,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
           Intelligent model routing powered by OpenRouter ($50 credit available)
         </p>
       </div>
-
+      
     <!-- Token Pool Status -->
       <div class="mb-6 p-4 bg-white/5 rounded-lg">
         <h2 class="text-lg font-semibold text-white mb-3">
@@ -161,7 +161,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Task Selection -->
       <div class="mb-6">
         <h2 class="text-lg font-semibold text-white mb-3">
@@ -179,7 +179,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Recommended Models -->
       <div class="mb-6">
         <div class="flex justify-between items-center mb-3">
@@ -231,7 +231,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Test Area -->
       <div class="mb-6 p-4 bg-white/5 rounded-lg">
         <h2 class="text-lg font-semibold text-white mb-3">
@@ -283,7 +283,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
           </p>
         <% end %>
       </div>
-
+      
     <!-- Error Display -->
       <%= if @error do %>
         <div class="p-4 bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg text-red-400">

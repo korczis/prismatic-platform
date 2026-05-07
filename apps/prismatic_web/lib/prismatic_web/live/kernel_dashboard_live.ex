@@ -399,7 +399,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
             <% end %>
           </div>
         <% end %>
-
+        
     <!-- Status Overview -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <!-- System Health -->
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
               <.icon name="hero-heart" class={"w-8 h-8 #{get_status_color(Map.get(@health_status, :status))}"} />
             </div>
           </div>
-
+          
     <!-- Current Mode -->
           <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
               <.icon name="hero-cog-6-tooth" class="w-8 h-8 text-indigo-500" />
             </div>
           </div>
-
+          
     <!-- Active Operations -->
           <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
@@ -458,7 +458,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
               <.icon name="hero-play" class="w-8 h-8 text-blue-500" />
             </div>
           </div>
-
+          
     <!-- System Uptime -->
           <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
@@ -475,7 +475,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Quick Actions -->
         <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6 mb-8">
           <h3 class="text-lg font-semibold text-white mb-4">Quick Actions</h3>
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
             </button>
           </div>
         </div>
-
+        
     <!-- System Metrics and Recent Operations -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- System Metrics -->
@@ -573,7 +573,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Recent Operations -->
           <div class="bg-white/5 rounded-lg shadow-md border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">

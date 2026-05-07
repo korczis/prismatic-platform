@@ -101,7 +101,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
           end
         }
       >
-
+        
     <!-- Not Found State -->
         <div :if={is_nil(@commit)} class="bg-white/5 rounded-lg shadow p-12 text-center">
           <svg
@@ -127,7 +127,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
             </.link>
           </div>
         </div>
-
+        
     <!-- Commit Detail -->
         <div :if={@commit} class="space-y-6">
           <!-- Header Card -->
@@ -160,21 +160,21 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
                     </svg>
                   </button>
                 </div>
-
+                
     <!-- Author -->
                 <div class="flex items-center gap-2">
                   <span class="text-gray-400 w-20 shrink-0">Author</span>
                   <span class="text-white">{@commit.author}</span>
                   <span class="text-gray-400 text-xs">&lt;{@commit.author_email}&gt;</span>
                 </div>
-
+                
     <!-- Date -->
                 <div class="flex items-center gap-2">
                   <span class="text-gray-400 w-20 shrink-0">Date</span>
                   <span class="text-white">{format_date(@commit.date)}</span>
                   <span class="text-gray-400 text-xs">({@commit.date_relative})</span>
                 </div>
-
+                
     <!-- Parents -->
                 <div :if={@commit.parents != []} class="flex items-center gap-2">
                   <span class="text-gray-400 w-20 shrink-0">Parents</span>
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Commit Message (Markdown rendered) -->
           <div :if={@commit.body != ""} class="bg-white/5 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-white/5">
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Stats Card -->
           <div class="bg-white/5 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
@@ -243,7 +243,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
                 </span>
               </div>
             </div>
-
+            
     <!-- File controls -->
             <div :if={@commit.files != []} class="px-6 py-2 border-b border-white/5 flex items-center gap-2">
               <button
@@ -267,12 +267,12 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
                 {if @show_full_diff, do: "Hide", else: "Show"} full diff
               </button>
             </div>
-
+            
     <!-- Full diff -->
             <div :if={@show_full_diff && @full_diff} class="px-6 py-4 border-b border-white/5">
               <pre class="text-xs font-mono overflow-x-auto bg-gray-950 rounded-lg p-4 max-h-[600px] overflow-y-auto"><%= render_diff_lines(@full_diff) %></pre>
             </div>
-
+            
     <!-- File List -->
             <div class="divide-y divide-white/5">
               <div :for={file <- @commit.files} class="group">
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
                       clip-rule="evenodd"
                     />
                   </svg>
-
+                  
     <!-- Status badge -->
                   <span class={[
                     "inline-flex items-center justify-center w-5 h-5 text-xs font-bold rounded",
@@ -302,18 +302,18 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
                   ]}>
                     {file.status}
                   </span>
-
+                  
     <!-- File path -->
                   <span class="font-mono text-sm text-gray-200 truncate flex-1">
                     {file.path}
                   </span>
-
+                  
     <!-- Stats -->
                   <div class="flex items-center gap-2 text-xs font-mono shrink-0">
                     <span :if={file.insertions > 0} class="text-green-400">+{file.insertions}</span>
                     <span :if={file.deletions > 0} class="text-red-400">-{file.deletions}</span>
                   </div>
-
+                  
     <!-- Change bar -->
                   <div class="w-20 h-2 bg-white/10 rounded-full overflow-hidden shrink-0">
                     <div class="h-full flex">
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
                     </div>
                   </div>
                 </button>
-
+                
     <!-- Expanded diff -->
                 <div :if={MapSet.member?(@expanded_files, file.path)} class="px-6 pb-4">
                   <div
@@ -346,13 +346,13 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Empty file list -->
             <div :if={@commit.files == []} class="p-8 text-center text-sm text-gray-400">
               No file changes in this commit.
             </div>
           </div>
-
+          
     <!-- Back link -->
           <div class="flex justify-start">
             <.link

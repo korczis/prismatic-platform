@@ -356,7 +356,7 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Search and Filters -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-gray-900 rounded-lg shadow-sm border border-gray-700 p-6">
@@ -378,7 +378,7 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
                 />
               </div>
             </div>
-
+            
     <!-- Filter Row -->
             <div class="flex flex-wrap gap-4">
               <form phx-change="filter" class="contents">
@@ -421,13 +421,13 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
             </div>
           </form>
         </div>
-
+        
     <!-- Loading State -->
         <div :if={@loading} class="mt-6 text-center py-12">
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
           <p class="mt-2 text-gray-400">Loading agents...</p>
         </div>
-
+        
     <!-- Results -->
         <div :if={!@loading} class="mt-6">
           <!-- Results Table -->
@@ -525,7 +525,7 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
               </table>
             </div>
           </div>
-
+          
     <!-- Pagination -->
           <%= if @total_count > @limit do %>
             <div class="bg-gray-900 px-4 py-3 border-t border-gray-700 sm:px-6">
@@ -584,7 +584,7 @@ defmodule PrismaticWeb.OptimizedAgentRegistryLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Agent Details Modal -->
       <%= if @show_details_for do %>
         <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" id="modal">

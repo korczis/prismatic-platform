@@ -166,7 +166,7 @@ defmodule PrismaticWeb.OsintReportsLive do
           New Analysis
         </.link>
       </div>
-
+      
     <!-- Filters and Search -->
       <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.OsintReportsLive do
               </div>
             </.form>
           </div>
-
+          
     <!-- Type Filter - 1/3 -->
           <div class="col-span-1">
             <.input
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.OsintReportsLive do
               ]}
             />
           </div>
-
+          
     <!-- Status Filter - 1/3 -->
           <div class="col-span-1">
             <.input
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.OsintReportsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Reports Table -->
       <div class="bg-white/5 rounded-lg shadow">
         <div class="overflow-x-auto">
@@ -343,7 +343,7 @@ defmodule PrismaticWeb.OsintReportsLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Pagination -->
       <%= if @reports != [] do %>
         <div class="mt-6 flex items-center justify-between">
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.OsintReportsLive do
           </.link>
         </div>
       </div>
-
+      
     <!-- Report Content -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Main Content -->
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.OsintReportsLive do
               {@report.summary || "No summary available yet."}
             </p>
           </div>
-
+          
     <!-- Findings -->
           <div class="bg-white/5 rounded-lg shadow p-6">
             <h2 class="text-xl font-semibold text-white mb-4">
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.OsintReportsLive do
               <p class="text-gray-400">No findings available.</p>
             <% end %>
           </div>
-
+          
     <!-- Raw Data -->
           <div class="bg-white/5 rounded-lg shadow p-6">
             <h2 class="text-xl font-semibold text-white mb-4">
@@ -459,7 +459,7 @@ defmodule PrismaticWeb.OsintReportsLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Sidebar -->
         <div class="space-y-6">
           <!-- Report Info -->
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.OsintReportsLive do
               </div>
             </dl>
           </div>
-
+          
     <!-- Sources -->
           <div class="bg-white/5 rounded-lg shadow p-6">
             <h2 class="text-xl font-semibold text-white mb-4">
@@ -536,7 +536,7 @@ defmodule PrismaticWeb.OsintReportsLive do
           </p>
         </div>
       </div>
-
+      
     <!-- Edit Form -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <.form for={%{}} as={:report} class="space-y-6">

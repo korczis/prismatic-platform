@@ -636,7 +636,7 @@ defmodule PrismaticWeb.DisclosureLive do
             <p class="text-red-300">{@error_message}</p>
           </div>
         <% end %>
-
+        
     <!-- Workflow Steps -->
         <div class="flex items-center gap-2 mb-8 overflow-x-auto pb-2">
           <%= for step <- @workflow_steps do %>
@@ -659,7 +659,7 @@ defmodule PrismaticWeb.DisclosureLive do
             </svg>
           <% end %>
         </div>
-
+        
     <!-- Filters -->
         <div class="flex gap-4 mb-6">
           <div>
@@ -709,7 +709,7 @@ defmodule PrismaticWeb.DisclosureLive do
               <% end %>
             </div>
           </div>
-
+          
     <!-- Detail Panel -->
           <div class="lg:col-span-2">
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
@@ -727,7 +727,7 @@ defmodule PrismaticWeb.DisclosureLive do
                     <p class="text-white">{Map.get(@selected_disclosure, :status, "unknown")}</p>
                   </div>
                 </div>
-
+                
     <!-- Approvals -->
                 <div class="mb-6">
                   <h3 class="text-lg font-medium text-white mb-3">Pending Approvals</h3>
@@ -744,7 +744,7 @@ defmodule PrismaticWeb.DisclosureLive do
                     </div>
                   <% end %>
                 </div>
-
+                
     <!-- Stakeholders -->
                 <div class="mb-6">
                   <h3 class="text-lg font-medium text-white mb-3">Stakeholders</h3>
@@ -767,7 +767,7 @@ defmodule PrismaticWeb.DisclosureLive do
                     </div>
                   <% end %>
                 </div>
-
+                
     <!-- Actions -->
                 <div class="flex gap-3">
                   <button

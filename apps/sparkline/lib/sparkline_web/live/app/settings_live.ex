@@ -20,7 +20,7 @@ defmodule SparklineWeb.App.SettingsLive do
     ~H"""
     <div class="space-y-6">
       <h1 class="text-3xl font-bold">Settings</h1>
-
+      
     <!-- Profile Settings -->
       <div class="card bg-base-200">
         <div class="card-body">
@@ -54,7 +54,7 @@ defmodule SparklineWeb.App.SettingsLive do
           </form>
         </div>
       </div>
-
+      
     <!-- Password Settings -->
       <div class="card bg-base-200">
         <div class="card-body">
@@ -88,7 +88,7 @@ defmodule SparklineWeb.App.SettingsLive do
           </form>
         </div>
       </div>
-
+      
     <!-- API Settings -->
       <div class="card bg-base-200">
         <div class="card-body">
@@ -121,7 +121,7 @@ defmodule SparklineWeb.App.SettingsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Notification Settings -->
       <div class="card bg-base-200">
         <div class="card-body">
@@ -151,7 +151,7 @@ defmodule SparklineWeb.App.SettingsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Account Actions -->
       <div class="card bg-base-200">
         <div class="card-body">
@@ -172,7 +172,7 @@ defmodule SparklineWeb.App.SettingsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Danger Zone -->
       <div class="card bg-base-200 border-2 border-error">
         <div class="card-body">

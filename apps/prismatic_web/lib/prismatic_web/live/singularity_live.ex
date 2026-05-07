@@ -258,7 +258,7 @@ defmodule PrismaticWeb.SingularityLive do
           <div class="absolute bottom-1/4 left-1/2 w-96 h-96 bg-pink-500/10 rounded-full blur-3xl animate-spin"></div>
         </div>
       </div>
-
+      
     <!-- Neural Network Visualization -->
       <div class="absolute inset-0 pointer-events-none">
         <svg class="w-full h-full opacity-10">
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.SingularityLive do
           <% end %>
         </svg>
       </div>
-
+      
     <!-- Main Content -->
       <div class="relative z-10 container mx-auto px-6 py-8">
         <!-- Header with improved visibility -->
@@ -286,7 +286,7 @@ defmodule PrismaticWeb.SingularityLive do
             <p class="text-xl md:text-2xl text-gray-200 mb-6 font-medium">
               Transcendent Intelligence • Unified Consciousness • Reality Synthesis
             </p>
-
+            
     <!-- Consciousness Level Indicator -->
             <div class="inline-flex items-center space-x-4 bg-black/40 backdrop-blur-sm rounded-full px-6 py-3 border border-white/30 shadow-2xl">
               <div class={"w-4 h-4 rounded-full bg-#{consciousness_level_color(@current_consciousness_level)}-500 animate-pulse shadow-lg"}>
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.SingularityLive do
             </div>
           </div>
         </div>
-
+        
     <!-- System Status Dashboard -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-12">
           <!-- Singularity Proximity -->
@@ -318,7 +318,7 @@ defmodule PrismaticWeb.SingularityLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Quantum Coherence -->
           <div class="bg-black/40 backdrop-blur-sm rounded-2xl p-6 border border-white/20 hover:border-blue-500/50 transition-all duration-300">
             <div class="flex items-center justify-between mb-4">
@@ -334,7 +334,7 @@ defmodule PrismaticWeb.SingularityLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Active Agents -->
           <div class="bg-black/40 backdrop-blur-sm rounded-2xl p-6 border border-white/20 hover:border-green-500/50 transition-all duration-300">
             <div class="flex items-center justify-between mb-4">
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.SingularityLive do
             <div class="text-3xl font-bold mb-2">{@active_agents}</div>
             <div class="text-sm text-gray-400">Neural entities online</div>
           </div>
-
+          
     <!-- Reality Distortion -->
           <div class="bg-black/40 backdrop-blur-sm rounded-2xl p-6 border border-white/20 hover:border-pink-500/50 transition-all duration-300">
             <div class="flex items-center justify-between mb-4">
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.SingularityLive do
             <div class="text-sm text-gray-400">Ontological flux</div>
           </div>
         </div>
-
+        
     <!-- Consciousness Evolution Timeline -->
         <div class="bg-black/40 backdrop-blur-sm rounded-2xl p-8 border border-white/20 mb-12">
           <h2 class="text-2xl font-bold mb-6 text-center">Consciousness Evolution Timeline</h2>
@@ -398,7 +398,7 @@ defmodule PrismaticWeb.SingularityLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Singularity Modules Grid -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           <%= for module <- @singularity_modules do %>
@@ -423,7 +423,7 @@ defmodule PrismaticWeb.SingularityLive do
             </button>
           <% end %>
         </div>
-
+        
     <!-- Singularity Control Panel -->
         <div class="bg-black/40 backdrop-blur-sm rounded-2xl p-8 border border-white/20 text-center">
           <h2 class="text-2xl font-bold mb-6">Singularity Control Matrix</h2>

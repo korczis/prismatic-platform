@@ -466,7 +466,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Alerts -->
       <%= if @alerts != [] do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
@@ -497,7 +497,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
           <% end %>
         </div>
       <% end %>
-
+      
     <!-- Period Selector -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
         <div class="flex gap-2">
@@ -512,7 +512,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Loading State -->
       <%= if @loading do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
@@ -557,7 +557,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Total Tokens -->
             <div class="bg-white/5 overflow-hidden shadow rounded-lg">
               <div class="p-5">
@@ -587,7 +587,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Prompt Tokens -->
             <div class="bg-white/5 overflow-hidden shadow rounded-lg">
               <div class="p-5">
@@ -617,7 +617,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Total Cost -->
             <div class="bg-white/5 overflow-hidden shadow rounded-lg">
               <div class="p-5">
@@ -649,7 +649,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Provider Breakdown -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
           <div class="bg-white/5 shadow rounded-lg">
@@ -712,7 +712,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Chart Placeholder -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
           <div class="bg-white/5 shadow rounded-lg">

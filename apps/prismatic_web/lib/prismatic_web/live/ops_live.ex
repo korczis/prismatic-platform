@@ -124,7 +124,7 @@ defmodule PrismaticWeb.OpsLive do
             />
           </div>
         </section>
-
+        
     <!-- Playbook Runs -->
         <section class="mb-8">
           <div class="flex items-center justify-between mb-4">
@@ -172,7 +172,7 @@ defmodule PrismaticWeb.OpsLive do
             </table>
           </div>
         </section>
-
+        
     <!-- Pending MRs -->
         <section>
           <div class="flex items-center justify-between mb-4">
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.OpsLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Run Locally Panel -->
         <div class="mt-8 bg-blue-50 bg-blue-500/10 border border-blue-200 border-blue-700 rounded-lg p-6">
           <h3 class="text-lg font-medium text-blue-900 text-blue-300 mb-2">

@@ -533,7 +533,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               Crisis Simulation Lab
             </h1>
           </div>
-
+          
     <!-- User Stats -->
           <div class="flex items-center gap-6 text-sm">
             <div class="flex items-center gap-2">
@@ -573,7 +573,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           </div>
         </div>
       </nav>
-
+      
     <!-- New Badge Notification -->
       <%= if @newly_earned_badges != [] do %>
         <div class="mx-6 mt-6 p-4 bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border border-yellow-500/30 rounded-lg">
@@ -620,12 +620,12 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             <.render_simulation_results {assigns} />
         <% end %>
       </div>
-
+      
     <!-- Replay Modal -->
       <%= if @show_replay do %>
         <.render_replay_modal {assigns} />
       <% end %>
-
+      
     <!-- Loading Overlay -->
       <%= if @loading do %>
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
@@ -680,7 +680,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
 
             <div class="p-6">
               <p class="text-gray-400 mb-4">{scenario.description}</p>
-
+              
     <!-- Scenario Stats -->
               <dl class="space-y-2 mb-4">
                 <div class="flex items-center justify-between text-sm">
@@ -722,7 +722,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           </article>
         <% end %>
       </div>
-
+      
     <!-- User Progress Overview -->
       <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
         <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
@@ -754,7 +754,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             <div class="text-sm text-gray-500">Average Score</div>
           </div>
         </div>
-
+        
     <!-- Recent Badges -->
         <%= if @user_badges != [] do %>
           <div class="mt-6 pt-6 border-t border-gray-800">
@@ -810,11 +810,11 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             <p class="text-gray-300">{@scenario_data.description}</p>
           </div>
         </div>
-
+        
     <!-- Briefing Content -->
         <div class="p-6">
           <.render_scenario_briefing_content scenario={@selected_scenario} />
-
+          
     <!-- Learning Objectives -->
           <div class="bg-gray-950 rounded-lg p-4 mb-6">
             <h3 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
@@ -829,7 +829,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             </h3>
             <.render_learning_objectives scenario={@selected_scenario} />
           </div>
-
+          
     <!-- Performance Metrics -->
           <div class="bg-gray-950 rounded-lg p-4 mb-6">
             <h3 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
@@ -860,7 +860,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Action Buttons -->
           <div class="flex items-center gap-4">
             <button
@@ -917,7 +917,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Timer and Controls -->
           <div class="flex items-center gap-4">
             <div class="flex items-center gap-2">
@@ -960,7 +960,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Progress Bar -->
         <div class="mt-3">
           <div class="w-full bg-gray-800 rounded-full h-2">
@@ -994,7 +994,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </p>
             </div>
           </div>
-
+          
     <!-- Decision Options -->
           <%= if @decision_options != [] do %>
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
@@ -1048,7 +1048,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Sidebar -->
         <div class="space-y-6">
           <!-- Decision History -->
@@ -1078,7 +1078,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </div>
             </div>
           <% end %>
-
+          
     <!-- Performance Metrics -->
           <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
             <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
@@ -1103,7 +1103,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
                   {format_time(@scenario_data.duration * 60 - @time_remaining)}
                 </span>
               </div>
-
+              
     <!-- Score Breakdown -->
               <div class="pt-3 border-t border-gray-800">
                 <div class="space-y-2 text-xs">
@@ -1127,7 +1127,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Help & Tips -->
           <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
             <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
@@ -1277,7 +1277,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           <p class="text-gray-400">Consider reviewing crisis management techniques</p>
         <% end %>
       </div>
-
+      
     <!-- Performance Metrics -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <div class="bg-gray-900 rounded-lg border border-gray-800 p-6 text-center">
@@ -1312,7 +1312,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Detailed Breakdown -->
       <div class="bg-gray-900 rounded-lg border border-gray-800 p-6 mb-6">
         <h3 class="text-xl font-semibold text-white mb-4">Performance Breakdown</h3>
@@ -1356,7 +1356,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Decision Timeline -->
       <%= if @decisions_made != [] do %>
         <div class="bg-gray-900 rounded-lg border border-gray-800 p-6 mb-6">
@@ -1397,7 +1397,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Action Buttons -->
       <div class="flex items-center justify-center gap-4">
         <button
@@ -1475,7 +1475,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
             </svg>
           </button>
         </div>
-
+        
     <!-- Modal Content -->
         <div class="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
           <div class="mb-6">
@@ -1486,7 +1486,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               <span>Decisions: {length(@decisions_made)}</span>
             </div>
           </div>
-
+          
     <!-- Replay Timeline -->
           <div class="space-y-4">
             <%= for {decision, idx} <- Enum.with_index(Enum.reverse(@decisions_made)) do %>
@@ -1522,7 +1522,7 @@ defmodule PrismaticWeb.Crisis.SimulationLabLive do
               </div>
             <% end %>
           </div>
-
+          
     <!-- Replay Controls -->
           <div class="mt-6 p-4 bg-gray-950 rounded-lg">
             <div class="flex items-center justify-between">

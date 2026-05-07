@@ -200,7 +200,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
           <h1 class="text-3xl font-bold text-white">Bifurcation Dashboard</h1>
           <p class="text-gray-400 mt-2">Real-time platform bifurcation monitoring</p>
         </div>
-
+        
     <!-- Status Cards Row -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-8">
           <!-- Health Status Card -->
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Active Bifurcations Card -->
           <div class="bg-gray-800 rounded-lg p-6">
             <div class="flex items-center justify-between">
@@ -230,7 +230,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Critical Alerts Card -->
           <div class="bg-gray-800 rounded-lg p-6">
             <div class="flex items-center justify-between">
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Detections Count Card -->
           <div class="bg-gray-800 rounded-lg p-6">
             <div class="flex items-center justify-between">
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Main Content Row -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <!-- Alerts Panel -->
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
               <% end %>
             </div>
           </div>
-
+          
     <!-- Detection History -->
           <div class="bg-gray-800 rounded-lg p-6">
             <div class="flex justify-between items-center mb-4">
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
               <% end %>
             </div>
           </div>
-
+          
     <!-- Integration Status -->
           <div class="bg-gray-800 rounded-lg p-6">
             <h2 class="text-lg font-semibold mb-4">Integration Status</h2>
@@ -394,7 +394,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Detection Details Panel -->
         <%= if @selected_detection do %>
           <div class="bg-gray-800 rounded-lg p-6 mb-8">
@@ -456,7 +456,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
             <% end %>
           </div>
         <% end %>
-
+        
     <!-- Footer -->
         <div class="text-center text-gray-500 text-sm">
           <p>Last updated: {format_timestamp(@platform_status.last_check)}</p>

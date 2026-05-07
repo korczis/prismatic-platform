@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Apps.SettingsLive do
           </div>
         </form>
       </div>
-
+      
     <!-- Feature Flags -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
@@ -179,7 +179,7 @@ defmodule PrismaticWeb.Apps.SettingsLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Environment Variables -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">

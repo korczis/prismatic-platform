@@ -332,7 +332,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
                 <option value="7d" selected={@time_range == "7d"}>Last 7 Days</option>
                 <option value="30d" selected={@time_range == "30d"}>Last 30 Days</option>
               </select>
-
+              
     <!-- Export Button -->
               <div class="relative">
                 <button
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
             />
           </nav>
         </div>
-
+        
     <!-- Tab Content -->
         <%= case @selected_tab do %>
           <% :overview -> %>
@@ -491,7 +491,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           color="purple"
         />
       </div>
-
+      
     <!-- Charts Row -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Intent Distribution -->
@@ -521,7 +521,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
             />
           </div>
         </div>
-
+        
     <!-- Device Breakdown -->
         <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
@@ -542,7 +542,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Top Pages -->
       <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
@@ -624,7 +624,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           color="red"
         />
       </div>
-
+      
     <!-- Engagement Distribution -->
       <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
@@ -641,7 +641,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Page View Distribution -->
       <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
@@ -691,7 +691,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           color="green"
         />
       </div>
-
+      
     <!-- Intent by Traffic Source -->
       <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
@@ -777,7 +777,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Day of Week Distribution -->
       <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
@@ -841,7 +841,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Page Transitions -->
       <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">

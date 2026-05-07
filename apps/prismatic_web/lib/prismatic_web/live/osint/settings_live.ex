@@ -458,7 +458,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Tab Navigation -->
       <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -522,7 +522,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @current_tab do %>
@@ -717,7 +717,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
           </div>
         </form>
       </div>
-
+      
     <!-- Status Overview -->
       <div class="bg-white/5 shadow rounded-lg">
         <div class="px-6 py-4 border-b border-white/5">
@@ -846,7 +846,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
             </p>
           </div>
         </div>
-
+        
     <!-- Rate Limit Visualization -->
         <div class="mt-6 pt-6 border-t border-white/5">
           <h3 class="text-sm font-medium text-gray-300 mb-4">

@@ -242,7 +242,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
           Refresh Analytics
         </button>
       </:actions>
-
+      
     <!-- Target and Operation Info -->
       <div class="mt-4 flex items-center flex-wrap gap-4 text-sm text-gray-400">
         <div class="flex items-center">
@@ -258,7 +258,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Operation Progress Bar -->
       <%= if @operation_status == :active do %>
         <div class="mt-6">
@@ -280,7 +280,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
           <% end %>
         </div>
       <% end %>
-
+      
     <!-- Main Content -->
 
     <!-- Financial Intelligence Operational Control Panel -->
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
           </form>
         </div>
       <% end %>
-
+      
     <!-- Real-time Financial Analytics Dashboard -->
       <%= if @operation_status == :completed do %>
         <!-- Financial Intelligence Summary Cards -->
@@ -462,7 +462,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Business Transition Card -->
           <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
@@ -492,7 +492,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Risk Assessment Card -->
           <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
@@ -522,7 +522,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Czech Registry Card -->
           <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
@@ -553,7 +553,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Real-time Financial Charts Dashboard -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <!-- Financial Timeline Chart -->
@@ -568,7 +568,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Investment Flow Chart -->
           <div class="bg-white/5-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
@@ -581,7 +581,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Risk Assessment Radar -->
           <div class="bg-white/5-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
@@ -594,7 +594,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Business Performance Projection -->
           <div class="bg-white/5-lg rounded-lg border border-white/5">
             <div class="px-6 py-4 border-b border-white/5">
@@ -613,7 +613,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Active Operation Monitoring Panel -->
       <%= if @operation_status == :active do %>
         <div class="bg-white/5-lg rounded-lg border border-white/5 p-6 mb-8">

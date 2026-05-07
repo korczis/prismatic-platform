@@ -91,7 +91,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
       <.live_title suffix=" - Prismatic Platform">
         {@term.title}
       </.live_title>
-
+      
     <!-- Structured Data for SEO -->
       <script type="application/ld+json">
         {
@@ -112,7 +112,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
           }
         }
       </script>
-
+      
     <!-- Main Content -->
       <div class="min-h-screen bg-gray-900 text-white">
         <!-- Breadcrumb Navigation -->
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
             </ol>
           </div>
         </nav>
-
+        
     <!-- Hero Section -->
         <div class="bg-gradient-to-br from-gray-900 via-gray-800 to-indigo-900">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   <.icon name="hero-tag" class="w-4 h-4 mr-2" />
                   {@term.domain}
                 </span>
-
+                
     <!-- Complexity Badge -->
                 <span class={[
                   "inline-flex items-center px-4 py-2 rounded-full text-sm font-medium",
@@ -159,13 +159,13 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   <.icon name="hero-academic-cap" class="w-4 h-4 mr-2" />
                   {String.capitalize(@term.complexity)}
                 </span>
-
+                
     <!-- Last Updated -->
                 <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-white/5 text-gray-300">
                   <.icon name="hero-clock" class="w-4 h-4 mr-2" /> Updated {format_date(@term.date_updated)}
                 </span>
               </div>
-
+              
     <!-- Quick Actions -->
               <div class="mt-8 flex flex-wrap justify-center gap-4">
                 <button
@@ -196,14 +196,14 @@ defmodule PrismaticWeb.GlossaryTermLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Main Content Grid -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
-
+            
     <!-- Main Content Column -->
             <div class="lg:col-span-2 space-y-12">
-
+              
     <!-- Definition Section -->
               <section>
                 <h2 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6 flex items-center">
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   <% end %>
                 </div>
               </section>
-
+              
     <!-- Analytics Visualization -->
               <section>
                 <h2 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6 flex items-center">
@@ -258,7 +258,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   </div>
                 </div>
               </section>
-
+              
     <!-- Interconnections Network -->
               <section>
                 <h2 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6 flex items-center">
@@ -278,14 +278,14 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   </p>
                 </div>
               </section>
-
+              
     <!-- Cross-System Integration -->
               <section>
                 <h2 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6 flex items-center">
                   <.icon name="hero-squares-plus" class="w-6 h-6 mr-3" /> Platform Integration
                 </h2>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
+                  
     <!-- Academy Integration -->
                   <%= if @academy_courses != [] do %>
                     <div class="bg-emerald-900/20 border border-emerald-500/30 rounded-lg p-6">
@@ -312,7 +312,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                       </div>
                     </div>
                   <% end %>
-
+                  
     <!-- Labs Integration -->
                   <%= if @labs_exercises != [] do %>
                     <div class="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-6">
@@ -337,7 +337,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                       </div>
                     </div>
                   <% end %>
-
+                  
     <!-- API Reference -->
                   <div class="bg-amber-900/20 border border-amber-500/30 rounded-lg p-6">
                     <h3 class="text-lg font-semibold text-amber-300 mb-4 flex items-center">
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   </div>
                 </div>
               </section>
-
+              
     <!-- References -->
               <%= if @references != [] do %>
                 <section>
@@ -398,10 +398,10 @@ defmodule PrismaticWeb.GlossaryTermLive do
                 </section>
               <% end %>
             </div>
-
+            
     <!-- Sidebar -->
             <div class="lg:col-span-1 space-y-8">
-
+              
     <!-- Quick Stats -->
               <div class="bg-gray-800 rounded-lg p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">Quick Stats</h3>
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   <% end %>
                 </div>
               </div>
-
+              
     <!-- Related Terms -->
               <%= if @related_terms != [] do %>
                 <div class="bg-gray-800 rounded-lg p-6">
@@ -449,7 +449,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   </div>
                 </div>
               <% end %>
-
+              
     <!-- Tags -->
               <%= if is_list(@term.tags) && @term.tags != [] do %>
                 <div class="bg-gray-800 rounded-lg p-6">
@@ -466,7 +466,7 @@ defmodule PrismaticWeb.GlossaryTermLive do
                   </div>
                 </div>
               <% end %>
-
+              
     <!-- Social Sharing -->
               <div class="bg-gray-800 rounded-lg p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">Share This Term</h3>

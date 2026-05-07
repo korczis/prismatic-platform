@@ -321,7 +321,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Header -->
       <div class="mb-6 flex items-center justify-between">
         <div class="flex items-center gap-4">
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
             color="purple"
           />
         </div>
-
+        
     <!-- Metrics Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-6">
           <.metric_card
@@ -467,7 +467,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
             color="purple"
           />
         </div>
-
+        
     <!-- Editor Status Grid -->
         <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
           <h2 class="text-xl font-bold mb-4 text-white">Editor Connections</h2>
@@ -486,7 +486,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
             <% end %>
           </div>
         </div>
-
+        
     <!-- Two Column Layout: Emergence + History -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Emergent Patterns -->
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
               <% end %>
             </div>
           </div>
-
+          
     <!-- Propagation History -->
           <div class="bg-white/5 rounded-lg shadow p-6">
             <h2 class="text-xl font-bold mb-4 text-white flex items-center gap-2">
@@ -541,7 +541,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Selected Editor Detail (if selected) -->
         <%= if @selected_editor && !bridge_offline?(@bridge_status) && @bridge_status do %>
           <% editor_status = get_in_safe(@bridge_status, [:editors, @selected_editor]) %>
@@ -568,7 +568,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
           <% end %>
         <% end %>
       <% end %>
-
+      
     <!-- Footer -->
       <div class="mt-6 text-center text-sm text-gray-400">
         Last refresh: {format_time(@last_refresh)}

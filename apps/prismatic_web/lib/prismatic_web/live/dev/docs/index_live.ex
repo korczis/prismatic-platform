@@ -167,7 +167,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
     ~H"""
     <div class="max-w-7xl mx-auto px-4 py-8">
       <.dev_breadcrumb items={breadcrumb_items(@selected_app)} />
-
+      
     <!-- Header with Actions -->
       <div class="flex justify-between items-center mb-8">
         <div>
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Generation Progress -->
       <%= if @generation_status.status == :generating do %>
         <div class="mb-6 p-4 bg-gray-800 border border-gray-700 rounded-lg">
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
               <p class="text-sm text-gray-400 mt-1">
                 {length(app.modules)} modules
               </p>
-
+              
     <!-- Spec Coverage Indicator -->
               <% stats = Map.get(@app_stats, app.app, %{spec_coverage: 0.0, documented_modules: 0, total_modules: 0}) %>
               <div class="mt-2 space-y-1">
@@ -437,7 +437,7 @@ defmodule PrismaticWeb.DevTools.Docs.IndexLive do
               <h3 class="text-lg font-semibold text-white group-hover:text-indigo-300 transition-colors mb-1">
                 {inspect(doc.module)}
               </h3>
-
+              
     <!-- Spec/type counts -->
               <div class="flex items-center gap-4 text-xs text-gray-500 mb-2">
                 <span :if={doc.metadata[:specs] && doc.metadata.specs != []}>

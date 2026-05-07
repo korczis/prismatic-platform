@@ -171,7 +171,7 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
               </button>
             </div>
           </div>
-
+          
     <!-- Navigation Tabs -->
           <div class="border-b border-gray-700">
             <nav class="-mb-px flex space-x-8">
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_tab do %>
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
             <.analytics_tab assigns={assigns} />
         <% end %>
       </div>
-
+      
     <!-- Last Updated -->
       <div class="fixed bottom-4 right-4 bg-gray-800 rounded-lg px-4 py-2 border border-gray-600">
         <p class="text-sm text-gray-300">
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
           </button>
         </div>
       </div>
-
+      
     <!-- Auto-scaling Status -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
@@ -382,13 +382,13 @@ defmodule PrismaticWeb.DevOps.ExcellenceLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Performance Metrics -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <h3 class="text-lg font-semibold text-white mb-4">Performance Metrics</h3>
         <.performance_chart data={@performance_data} />
       </div>
-
+      
     <!-- Alert Summary -->
       <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <h3 class="text-lg font-semibold text-white mb-4">Active Alerts</h3>

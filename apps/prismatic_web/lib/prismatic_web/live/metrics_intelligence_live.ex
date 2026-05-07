@@ -234,7 +234,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               <span class={["text-xs", @dark_mode && "text-gray-400", !@dark_mode && "text-gray-500"]}>
                 Updated: {Calendar.strftime(@last_updated, "%H:%M:%S")}
               </span>
-
+              
     <!-- Refresh Button -->
               <button
                 phx-click="refresh"
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
                   />
                 </svg>
               </button>
-
+              
     <!-- Dark Mode Toggle -->
               <button
                 phx-click="toggle_dark_mode"
@@ -282,7 +282,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
           </div>
         </div>
       </header>
-
+      
     <!-- Error Banner -->
       <%= if @error do %>
         <div class="bg-red-500 text-white px-4 py-3">
@@ -307,14 +307,14 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
           dark_mode={@dark_mode}
           loading={@loading}
         />
-
+        
     <!-- Metric Selector -->
         <.metric_selector
           available_metrics={@available_metrics}
           selected_metric={@selected_metric}
           dark_mode={@dark_mode}
         />
-
+        
     <!-- Analysis Results Grid -->
         <%= if @selected_metric do %>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               dark_mode={@dark_mode}
               loading={@loading}
             />
-
+            
     <!-- NABLA Epistemic Panel -->
             <.nabla_panel
               nabla_state={@nabla_state}
@@ -332,7 +332,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               loading={@loading}
             />
           </div>
-
+          
     <!-- Detailed Analysis -->
           <%= if @analysis_result do %>
             <.analysis_details
@@ -380,7 +380,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
                 !@dark_mode && "bg-white/5 border-white/10 text-white placeholder-gray-500"
               ]}
             />
-
+            
     <!-- Autocomplete Suggestions -->
             <%= if @suggestions != [] do %>
               <div class={[
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
           </button>
         </div>
       </form>
-
+      
     <!-- Query Result -->
       <%= if @query_result do %>
         <div class={["mt-4 p-4 rounded-lg", @dark_mode && "bg-gray-700", !@dark_mode && "bg-blue-50"]}>
@@ -467,7 +467,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Query History -->
       <%= if @query_history != [] do %>
         <div class="mt-4">
@@ -574,7 +574,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
                 </div>
               <% end %>
             </div>
-
+            
     <!-- L2 Neural -->
             <div class={["p-4 rounded-lg", @dark_mode && "bg-gray-700", !@dark_mode && "bg-gray-50"]}>
               <div class="flex items-center gap-2 mb-2">
@@ -591,7 +591,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
                 </div>
               <% end %>
             </div>
-
+            
     <!-- L3 Linguistic -->
             <div class={["p-4 rounded-lg", @dark_mode && "bg-gray-700", !@dark_mode && "bg-gray-50"]}>
               <div class="flex items-center gap-2 mb-2">
@@ -612,7 +612,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               <% end %>
             </div>
           </div>
-
+          
     <!-- Overall Confidence -->
           <div class="mt-4 pt-4 border-t border-gray-600">
             <div class="flex items-center justify-between">
@@ -677,7 +677,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Uncertainty Breakdown -->
           <div class="space-y-3">
             <h4 class={["text-sm font-medium", @dark_mode && "text-gray-300", !@dark_mode && "text-gray-300"]}>
@@ -705,7 +705,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               dark_mode={@dark_mode}
             />
           </div>
-
+          
     <!-- Gradient Direction -->
           <%= if @nabla_state.gradient do %>
             <div class={["mt-4 p-4 rounded-lg", @dark_mode && "bg-gray-700", !@dark_mode && "bg-gray-50"]}>
@@ -720,7 +720,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               </div>
             </div>
           <% end %>
-
+          
     <!-- Axiom Compliance -->
           <%= if @nabla_state.axiom_compliance do %>
             <div class="mt-4 pt-4 border-t border-gray-600">
@@ -784,7 +784,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
           dark_mode={@dark_mode}
         />
       </div>
-
+      
     <!-- Recommendations -->
       <%= if @analysis.recommendations && @analysis.recommendations != [] do %>
         <div class="mt-6">

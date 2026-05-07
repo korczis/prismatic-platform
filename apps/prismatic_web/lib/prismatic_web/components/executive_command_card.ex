@@ -46,7 +46,7 @@ defmodule PrismaticWeb.Components.ExecutiveCommandCard do
       <!-- Gradient Background -->
       <div class={"absolute inset-0 bg-gradient-to-br #{@card.gradient} opacity-10 group-hover:opacity-15 transition-opacity duration-300 rounded-2xl"}>
       </div>
-
+      
     <!-- Card Content -->
       <div class="relative p-8">
         <!-- Header Section -->
@@ -55,14 +55,14 @@ defmodule PrismaticWeb.Components.ExecutiveCommandCard do
           <div class={"w-16 h-16 rounded-2xl bg-gradient-to-br #{@card.gradient} flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300"}>
             <.icon name={"hero-#{@card.icon}"} class="w-8 h-8 text-white" />
           </div>
-
+          
     <!-- Status Indicator -->
           <div class="flex items-center space-x-2">
             <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
             <span class="text-xs text-green-400 font-medium">ACTIVE</span>
           </div>
         </div>
-
+        
     <!-- Title & Subtitle -->
         <div class="mb-4">
           <h3 class="text-2xl font-bold text-white mb-2 group-hover:text-blue-200 transition-colors">
@@ -72,12 +72,12 @@ defmodule PrismaticWeb.Components.ExecutiveCommandCard do
             {@card.subtitle}
           </p>
         </div>
-
+        
     <!-- Description -->
         <p class="text-gray-300 leading-relaxed mb-6 text-sm">
           {@card.description}
         </p>
-
+        
     <!-- Metrics Grid -->
         <div class="grid grid-cols-3 gap-3 mb-6">
           <%= for {metric, index} <- Enum.with_index(@card.metrics) do %>
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Components.ExecutiveCommandCard do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Features List -->
         <div class="mb-6">
           <h4 class="text-sm font-semibold text-gray-300 mb-3">Key Capabilities:</h4>
@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Components.ExecutiveCommandCard do
             <% end %>
           </ul>
         </div>
-
+        
     <!-- Action Buttons -->
         <div class="flex flex-col space-y-3">
           <!-- Primary CTA -->
@@ -116,7 +116,7 @@ defmodule PrismaticWeb.Components.ExecutiveCommandCard do
             <span class="flex-1 text-center">{@card.cta}</span>
             <.icon name="hero-arrow-right" class="w-4 h-4 ml-2" />
           </button>
-
+          
     <!-- Secondary Actions -->
           <div class="flex space-x-2">
             <button
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.Components.ExecutiveCommandCard do
             </button>
           </div>
         </div>
-
+        
     <!-- Integration Indicators -->
         <div class="mt-4 pt-4 border-t border-white/10">
           <div class="flex items-center justify-between text-xs text-gray-500">
@@ -154,7 +154,7 @@ defmodule PrismaticWeb.Components.ExecutiveCommandCard do
           </div>
         </div>
       </div>
-
+      
     <!-- Hover Glow Effect -->
       <div class={"absolute inset-0 bg-gradient-to-br #{@card.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-500 rounded-2xl pointer-events-none"}>
       </div>

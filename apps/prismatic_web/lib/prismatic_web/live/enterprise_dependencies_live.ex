@@ -278,7 +278,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
           </button>
         </nav>
       </div>
-
+      
     <!-- Tab Content -->
       <div class="space-y-6">
         <%= case @active_tab do %>
@@ -292,7 +292,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
             <.critical_paths_tab critical_paths={@critical_paths} />
         <% end %>
       </div>
-
+      
     <!-- Action Bar -->
       <div class="mt-8 flex items-center justify-between">
         <button
@@ -433,7 +433,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
             <% end %>
           </div>
         </div>
-
+        
     <!-- Transitive Dependencies -->
         <div>
           <h4 class="text-sm font-medium text-gray-300 mb-4">Transitive Dependencies</h4>
@@ -480,7 +480,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Risk Details -->
       <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
         <h3 class="text-lg font-medium text-white mb-6">Risk Details</h3>

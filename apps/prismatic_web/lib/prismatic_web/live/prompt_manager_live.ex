@@ -490,7 +490,7 @@ defmodule PrismaticWeb.PromptManagerLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -499,7 +499,7 @@ defmodule PrismaticWeb.PromptManagerLive do
             <!-- Search and Filters -->
             <div class="bg-white/5 rounded-lg shadow p-4">
               <h3 class="font-semibold text-white mb-4">Search & Filter</h3>
-
+              
     <!-- Search -->
               <input
                 type="text"
@@ -510,7 +510,7 @@ defmodule PrismaticWeb.PromptManagerLive do
                 placeholder="Search prompts..."
                 class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white mb-3"
               />
-
+              
     <!-- Status Filter -->
               <select
                 phx-change="filter_status"
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.PromptManagerLive do
                 <option value="archived" selected={@status_filter == "archived"}>Archived</option>
               </select>
             </div>
-
+            
     <!-- Prompt List -->
             <div class="bg-white/5 rounded-lg shadow overflow-hidden">
               <div class="p-4 border-b border-white/5">
@@ -550,7 +550,7 @@ defmodule PrismaticWeb.PromptManagerLive do
                   </button>
                 <% end %>
               </div>
-
+              
     <!-- Pagination -->
               <%= if @total_prompts > @per_page do %>
                 <div class="p-4 border-t border-white/5 flex justify-between">
@@ -577,7 +577,7 @@ defmodule PrismaticWeb.PromptManagerLive do
               <% end %>
             </div>
           </div>
-
+          
     <!-- Right Panel: Details/Editor (8 columns) -->
           <div class="lg:col-span-8">
             <%= if @selected_prompt || @editing do %>
@@ -626,7 +626,7 @@ defmodule PrismaticWeb.PromptManagerLive do
                     <% end %>
                   </nav>
                 </div>
-
+                
     <!-- Tab Content -->
                 <div class="p-6">
                   <%= case @active_tab do %>
@@ -982,7 +982,7 @@ defmodule PrismaticWeb.PromptManagerLive do
     ~H"""
     <div class="space-y-6">
       <h2 class="text-lg font-semibold text-white">Test Prompt</h2>
-
+      
     <!-- Test Parameters -->
       <%= if map_size(@test_params) > 0 do %>
         <div class="space-y-4">
@@ -1005,13 +1005,13 @@ defmodule PrismaticWeb.PromptManagerLive do
           <% end %>
         </div>
       <% end %>
-
+      
     <!-- Preview -->
       <div>
         <h3 class="text-sm font-medium text-gray-300 mb-2">Rendered Preview</h3>
         <pre class="bg-gray-950 p-4 rounded-lg overflow-x-auto text-sm"><code>{@rendered_preview}</code></pre>
       </div>
-
+      
     <!-- Test Button -->
       <div class="flex space-x-3">
         <button
@@ -1027,7 +1027,7 @@ defmodule PrismaticWeb.PromptManagerLive do
           Clear
         </button>
       </div>
-
+      
     <!-- Test Result -->
       <%= if @test_result do %>
         <div class="p-4 bg-green-50 bg-green-500/20 rounded-lg">

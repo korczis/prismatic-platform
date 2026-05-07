@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Mcp.RunsLive do
           </span>
         </div>
       </div>
-
+      
     <!-- Filters -->
       <div class="flex flex-col sm:flex-row gap-4">
         <!-- Status Filter -->
@@ -125,7 +125,7 @@ defmodule PrismaticWeb.Mcp.RunsLive do
             <option value="pending">Pending</option>
           </select>
         </div>
-
+        
     <!-- Search -->
         <div class="flex-1">
           <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.Mcp.RunsLive do
           />
         </div>
       </div>
-
+      
     <!-- Execution History Table -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 overflow-hidden">
         <table class="min-w-full divide-y divide-white/5">

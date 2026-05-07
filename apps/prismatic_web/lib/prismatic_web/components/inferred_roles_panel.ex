@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
                 indicators={role_data.indicators}
               />
             <% end %>
-
+            
     <!-- Probabilistic Disclaimer -->
             <div class="mt-6 p-3 bg-yellow-50 bg-yellow-500/20 border border-yellow-500/20 rounded-lg">
               <div class="flex">
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
           {confidence_emoji(@confidence)} {confidence_label(@confidence)}
         </div>
       </div>
-
+      
     <!-- Confidence Bar -->
       <div class="mb-3">
         <div class="w-full bg-white/10 rounded-full h-2">
@@ -192,7 +192,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
           />
         </div>
       </div>
-
+      
     <!-- Evidence Section -->
       <%= if @evidence != [] do %>
         <div class="mb-3">
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Behavioral Indicators -->
       <%= if @indicators != [] do %>
         <div>

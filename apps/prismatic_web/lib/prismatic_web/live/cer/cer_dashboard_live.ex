@@ -735,7 +735,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Tab Navigation -->
       <div class="border-b border-white/5 bg-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -748,7 +748,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= if @loading do %>
@@ -869,7 +869,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           color={if @metrics.alerts_today > 0, do: "red", else: "gray"}
         />
       </div>
-
+      
     <!-- Risk Distribution -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -883,7 +883,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           <.risk_bar level={t(@locale, :critical)} count={@metrics.risk_distribution.critical} color="red" />
         </div>
       </div>
-
+      
     <!-- Recent Alerts -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -901,7 +901,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Quick Actions -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -1027,7 +1027,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               />
             </div>
           </div>
-
+          
     <!-- Screening Mode Selector -->
           <div class="border-t border-white/5 pt-4">
             <label class="block text-sm font-medium text-gray-300 mb-3">
@@ -1064,7 +1064,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   />
                 </svg>
               </label>
-
+              
     <!-- Detailed Mode Option (Default) -->
               <label class="relative flex cursor-pointer rounded-lg border border-white/10 bg-white/5 p-4 shadow-sm hover:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500">
                 <input
@@ -1117,12 +1117,12 @@ defmodule PrismaticWeb.CerDashboardLive do
           </div>
         </form>
       </div>
-
+      
     <!-- Last Screening Result -->
       <%= if @last_screening do %>
         <.screening_result result={@last_screening} locale={@locale} />
       <% end %>
-
+      
     <!-- Recent Screenings -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -1239,12 +1239,12 @@ defmodule PrismaticWeb.CerDashboardLive do
           </div>
         </form>
       </div>
-
+      
     <!-- Last Vetting Result -->
       <%= if @last_vetting do %>
         <.vetting_result result={@last_vetting} locale={@locale} />
       <% end %>
-
+      
     <!-- Recent Vettings -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <div class="flex items-center justify-between mb-4">
@@ -1365,7 +1365,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               <.risk_level_item level="critical" score="0.7-1.0" description={t(@locale, :major_issues)} compliant={false} />
             </div>
           </div>
-
+          
     <!-- Compliance Threshold -->
           <div>
             <h4 class="text-sm font-medium text-gray-300 mb-3">
@@ -1391,7 +1391,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Risk Distribution Chart Placeholder -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -1413,7 +1413,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Epistemic Decision Factors -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -1530,7 +1530,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           </div>
         </form>
       </div>
-
+      
     <!-- Active Monitors -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -1591,7 +1591,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Monitoring Sources -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -2040,7 +2040,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             </svg>
           </button>
         </div>
-
+        
     <!-- Modal Content -->
         <div class="space-y-6 max-h-96 overflow-y-auto">
           <!-- Basic Information -->
@@ -2070,7 +2070,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                 </div>
               </dl>
             </div>
-
+            
     <!-- v2.0 Epistemic Intelligence -->
             <%= if @screening.epistemic_score do %>
               <div class="bg-blue-50 bg-blue-500/20 p-4 rounded-lg">
@@ -2100,7 +2100,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               </div>
             <% end %>
           </div>
-
+          
     <!-- Risk Assessment -->
           <div class="bg-white/5 p-4 rounded-lg">
             <h4 class="font-medium text-white mb-3">
@@ -2137,7 +2137,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Sources Checked -->
           <div class="bg-white/5 p-4 rounded-lg">
             <h4 class="font-medium text-white mb-3">
@@ -2151,7 +2151,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               <% end %>
             </div>
           </div>
-
+          
     <!-- Findings -->
           <%= if @screening.findings != [] do %>
             <div class="bg-white/5 p-4 rounded-lg">
@@ -2205,7 +2205,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               </div>
             </div>
           <% end %>
-
+          
     <!-- v2.0 Reasoning Path -->
           <%= if @screening.epistemic_assessment && @screening.epistemic_assessment.reasoning_path do %>
             <div class="bg-blue-50 bg-blue-500/20 p-4 rounded-lg">
@@ -2224,7 +2224,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Nominee Risk Assessment (for comprehensive vetting only) -->
         <%= if get_vetting_field(@vetting, :nominee_risk_assessment) && get_vetting_field(@vetting, :nominee_risk_assessment) != %{} do %>
           <div class="bg-amber-50 bg-amber-500/20 p-4 rounded-lg border border-amber-200 border-amber-700">
@@ -2276,7 +2276,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   </span>
                 </div>
               <% end %>
-
+              
     <!-- Risk Score -->
               <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :risk_score) do %>
                 <div class="flex items-center justify-between">
@@ -2289,7 +2289,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   </span>
                 </div>
               <% end %>
-
+              
     <!-- Evidence Against Nominee -->
               <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) && (safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) || []) != [] do %>
                 <div class="mt-4">
@@ -2319,7 +2319,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   </ul>
                 </div>
               <% end %>
-
+              
     <!-- Recommendations -->
               <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) && (safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) || []) != [] do %>
                 <div class="mt-4">
@@ -2347,7 +2347,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   </ul>
                 </div>
               <% end %>
-
+              
     <!-- Missing Verifications -->
               <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) && (safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) || []) != [] do %>
                 <div class="mt-4">
@@ -2378,7 +2378,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Modal Footer -->
         <div class="flex justify-end pt-4 mt-4 border-t border-white/5">
           <button
@@ -2411,7 +2411,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <!-- Background overlay -->
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-
+        
     <!-- Modal panel -->
         <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-6xl sm:w-full">
           <div class="bg-white/5 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
@@ -2456,7 +2456,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <!-- Background overlay -->
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-
+        
     <!-- Modal panel -->
         <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div class="bg-white/5 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
@@ -2590,7 +2590,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             </svg>
           </button>
         </div>
-
+        
     <!-- Modal Content -->
         <div class="space-y-6 max-h-96 overflow-y-auto">
           <!-- Company Information -->
@@ -2622,7 +2622,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                 </div>
               </dl>
             </div>
-
+            
     <!-- Risk Assessment -->
             <div class="bg-white/5 p-4 rounded-lg">
               <h4 class="font-medium text-white mb-2">
@@ -2658,7 +2658,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               </dl>
             </div>
           </div>
-
+          
     <!-- Sources Checked -->
           <div class="bg-white/5 p-4 rounded-lg">
             <h4 class="font-medium text-white mb-3">
@@ -2672,7 +2672,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               <% end %>
             </div>
           </div>
-
+          
     <!-- Legal Issues -->
           <% legal_issues = safe_legal_issues(@vetting) %>
           <%= if legal_issues != [] do %>
@@ -2724,7 +2724,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               </div>
             </div>
           <% end %>
-
+          
     <!-- Beneficial Owners -->
           <% beneficial_owners = safe_beneficial_owners(@vetting) %>
           <%= if beneficial_owners != [] do %>
@@ -2796,7 +2796,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Nominee Risk Assessment (for comprehensive vetting only) -->
         <%= if get_vetting_field(@vetting, :nominee_risk_assessment) && get_vetting_field(@vetting, :nominee_risk_assessment) != %{} do %>
           <div class="bg-amber-50 bg-amber-500/20 p-4 rounded-lg border border-amber-200 border-amber-700">
@@ -2848,7 +2848,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   </span>
                 </div>
               <% end %>
-
+              
     <!-- Risk Score -->
               <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :risk_score) do %>
                 <div class="flex items-center justify-between">
@@ -2861,7 +2861,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   </span>
                 </div>
               <% end %>
-
+              
     <!-- Evidence Against Nominee -->
               <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) && (safe_get_nested(@vetting, :nominee_risk_assessment, :evidence_against_nominee) || []) != [] do %>
                 <div class="mt-4">
@@ -2891,7 +2891,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   </ul>
                 </div>
               <% end %>
-
+              
     <!-- Recommendations -->
               <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) && (safe_get_nested(@vetting, :nominee_risk_assessment, :recommendations) || []) != [] do %>
                 <div class="mt-4">
@@ -2919,7 +2919,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   </ul>
                 </div>
               <% end %>
-
+              
     <!-- Missing Verifications -->
               <%= if safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) && (safe_get_nested(@vetting, :nominee_risk_assessment, :missing_verifications) || []) != [] do %>
                 <div class="mt-4">
@@ -2950,7 +2950,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Modal Footer -->
         <div class="flex justify-end pt-4 mt-4 border-t border-white/5">
           <button

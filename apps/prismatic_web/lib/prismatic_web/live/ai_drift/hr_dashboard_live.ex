@@ -243,7 +243,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="p-6">
         <!-- Key Metrics Row -->
@@ -276,7 +276,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
             alert={@hr_analytics.compliance_rate < 0.95}
           />
         </div>
-
+        
     <!-- Charts and Analysis Row -->
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
           <!-- Decision Trends Chart -->
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
             <h3 class="text-lg font-semibold mb-4">Decision Analysis Trends</h3>
             <.chart_canvas id="trends-chart" hook="TrendsChart" class="w-full" height="h-64" />
           </div>
-
+          
     <!-- Active Alerts -->
           <div class="bg-gray-800 rounded-lg p-6">
             <h3 class="text-lg font-semibold mb-4 flex items-center">
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Decision Types and Compliance Status -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <!-- Decision Types Breakdown -->
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Compliance Framework Status -->
           <div class="bg-gray-800 rounded-lg p-6">
             <h3 class="text-lg font-semibold mb-4">Compliance Framework Status</h3>
@@ -366,7 +366,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Detailed Analysis and Reports -->
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
           <!-- Recent Decisions -->
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
               </table>
             </div>
           </div>
-
+          
     <!-- Reports and Actions -->
           <div class="bg-gray-800 rounded-lg p-6">
             <h3 class="text-lg font-semibold mb-4">Reports & Actions</h3>
@@ -454,7 +454,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
               >
                 <.icon name="hero-presentation-chart-line" class="w-4 h-4 inline mr-2" /> Executive Summary
               </button>
-
+              
     <!-- Test Decision Analysis -->
               <div class="mt-6 pt-4 border-t border-gray-600">
                 <h4 class="font-medium mb-3">Test Decision Analysis</h4>
@@ -472,7 +472,7 @@ defmodule PrismaticWeb.AiDrift.HrDashboardLive do
                     Analyze Test Decision
                   </button>
                 </form>
-
+                
     <!-- Test Results -->
                 <div :if={Map.get(assigns, :test_analysis)} class="mt-4 p-3 bg-gray-700 rounded">
                   <h5 class="text-sm font-medium mb-2">Analysis Results:</h5>

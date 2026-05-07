@@ -320,7 +320,7 @@ defmodule PrismaticWeb.ReleasesLive do
                 </p>
               </div>
             </div>
-
+            
     <!-- Current Version Badge -->
             <div class="flex items-center space-x-4">
               <div class="bg-green-500/10 text-green-300 px-3 py-1 rounded-full text-sm font-medium">
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.ReleasesLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Tab Navigation -->
       <div class="bg-gray-800 border-b border-gray-700">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -398,7 +398,7 @@ defmodule PrismaticWeb.ReleasesLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_tab do %>

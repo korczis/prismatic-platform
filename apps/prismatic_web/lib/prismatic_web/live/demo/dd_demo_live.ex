@@ -48,7 +48,7 @@ defmodule PrismaticWeb.Demo.DdDemoLive do
             Walkthrough of a complete company investigation with decision traces.
           </p>
         </div>
-
+        
     <!-- Company Header -->
         <div class="bg-gray-800 rounded-xl border border-gray-700 p-6 mb-6">
           <div class="flex items-start justify-between">
@@ -68,7 +68,7 @@ defmodule PrismaticWeb.Demo.DdDemoLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Tabs -->
         <div class="flex gap-2 mb-6 border-b border-gray-700 pb-2">
           <button
@@ -94,7 +94,7 @@ defmodule PrismaticWeb.Demo.DdDemoLive do
             {label}
           </button>
         </div>
-
+        
     <!-- Tab Content -->
         <div class="bg-gray-800 rounded-xl border border-gray-700 p-6">
           <!-- Overview Tab -->
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.Demo.DdDemoLive do
               <span class="text-white text-sm font-bold">{Float.round(@result.confidence * 100, 1)}%</span>
             </div>
           </div>
-
+          
     <!-- Directors Tab -->
           <div :if={@active_tab == "directors"}>
             <div
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.Demo.DdDemoLive do
               <p class="text-gray-500 text-sm">Since {Map.get(dir, :since, "N/A")}</p>
             </div>
           </div>
-
+          
     <!-- Financials Tab -->
           <div :if={@active_tab == "financials"} class="space-y-4">
             <div
@@ -179,7 +179,7 @@ defmodule PrismaticWeb.Demo.DdDemoLive do
               <span class="text-white font-mono">{inspect(get_in(@result.result, key))}</span>
             </div>
           </div>
-
+          
     <!-- Pipeline Tab -->
           <div :if={@active_tab == "pipeline"} class="space-y-3">
             <div
@@ -194,13 +194,13 @@ defmodule PrismaticWeb.Demo.DdDemoLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Full Trace Tab -->
           <div :if={@active_tab == "trace"}>
             <pre class="text-xs text-gray-300 overflow-x-auto bg-gray-900 rounded-lg p-4"><code>{Jason.encode!(@result, pretty: true)}</code></pre>
           </div>
         </div>
-
+        
     <!-- Trace Footer -->
         <div class="mt-4 bg-gray-800/50 rounded-lg border border-gray-700/50 p-4 flex items-center justify-between text-xs text-gray-500">
           <span>

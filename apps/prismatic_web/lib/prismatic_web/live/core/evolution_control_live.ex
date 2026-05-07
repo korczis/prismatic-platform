@@ -85,7 +85,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
                 Zero-downtime evolution management • Last sync: {format_time(@last_updated)}
               </p>
             </div>
-
+            
     <!-- Control Panel -->
             <div class="flex items-center space-x-4">
               <!-- Auto-Evolve Toggle -->
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
                 </div>
                 <span class="text-sm text-gray-300">Auto-Evolve</span>
               </label>
-
+              
     <!-- Safety Toggle -->
               <label class="flex items-center space-x-2 cursor-pointer">
                 <input
@@ -129,7 +129,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
                 </div>
                 <span class="text-sm text-gray-300">Safety</span>
               </label>
-
+              
     <!-- Emergency Halt -->
               <button
                 phx-click="emergency_halt"
@@ -143,7 +143,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
               >
                 🚨 EMERGENCY HALT
               </button>
-
+              
     <!-- Plan Evolution -->
               <button
                 phx-click="open_evolution_planner"
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Control Interface - MAXIMUM DENSITY -->
       <div class="p-6 space-y-6">
         <!-- Top Row: Evolution State + Active Evolutions + Queue -->
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Active Evolutions -->
           <div class="col-span-5 bg-gray-900/50 rounded-lg p-4 border border-gray-800">
             <h2 class="text-lg font-semibold text-blue-400 mb-3">🔄 Active Evolutions</h2>
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
                           {evolution.risk_level}
                         </span>
                       </div>
-
+                      
     <!-- Action Buttons -->
                       <div class="flex space-x-2 mt-2">
                         <button
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
               <% end %>
             </div>
           </div>
-
+          
     <!-- Evolution Queue -->
           <div class="col-span-4 bg-gray-900/50 rounded-lg p-4 border border-gray-800">
             <h2 class="text-lg font-semibold text-purple-400 mb-3">📋 Evolution Queue</h2>
@@ -338,13 +338,13 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Middle Row: Checkpoint Timeline + Safety Dashboard -->
         <div class="grid grid-cols-12 gap-6">
           <!-- Checkpoint Timeline -->
           <div class="col-span-8 bg-gray-900/50 rounded-lg p-4 border border-gray-800">
             <h2 class="text-lg font-semibold text-cyan-400 mb-3">🏁 Checkpoint Timeline</h2>
-
+            
     <!-- Timeline Controls -->
             <div class="flex justify-between items-center mb-4">
               <div class="flex space-x-2">
@@ -365,7 +365,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
                 Total checkpoints: {length(@checkpoint_timeline)}
               </div>
             </div>
-
+            
     <!-- Timeline Visualization -->
             <div class="relative">
               <div class="absolute left-8 top-0 bottom-0 w-px bg-gray-700"></div>
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
                       checkpoint_status_color(checkpoint.status)
                     ]}>
                     </div>
-
+                    
     <!-- Checkpoint Card -->
                     <div class="flex-1 bg-gray-800 rounded-lg p-3 border border-gray-700">
                       <div class="flex justify-between items-start">
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
                           </button>
                         </div>
                       </div>
-
+                      
     <!-- Checkpoint Details -->
                       <div class="mt-2 pt-2 border-t border-gray-700">
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
@@ -439,11 +439,11 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Safety Dashboard -->
           <div class="col-span-4 bg-gray-900/50 rounded-lg p-4 border border-gray-800">
             <h2 class="text-lg font-semibold text-red-400 mb-3">🛡️ Safety Monitor</h2>
-
+            
     <!-- Safety Status -->
             <div class="space-y-3 mb-4">
               <div class="flex justify-between items-center">
@@ -479,7 +479,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
                 <% end %>
               </div>
             </div>
-
+            
     <!-- Active Violations -->
             <%= if @safety_monitoring.violations != [] do %>
               <div class="mb-4">
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
                 </div>
               </div>
             <% end %>
-
+            
     <!-- Safety Controls -->
             <div class="space-y-2">
               <button
@@ -514,13 +514,13 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Bottom Row: Schema Migration Visualizer + Evolution History -->
         <div class="grid grid-cols-12 gap-6">
           <!-- Schema Migration Visualizer -->
           <div class="col-span-7 bg-gray-900/50 rounded-lg p-4 border border-gray-800">
             <h2 class="text-lg font-semibold text-indigo-400 mb-3">🗄️ Schema Migration Visualizer</h2>
-
+            
     <!-- Migration Controls -->
             <div class="flex justify-between items-center mb-4">
               <div class="flex space-x-2">
@@ -541,7 +541,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
                 {length(@schema_migrations)} active migrations
               </div>
             </div>
-
+            
     <!-- Migration List -->
             <div class="space-y-3 max-h-80 overflow-y-auto">
               <%= for migration <- @schema_migrations do %>
@@ -589,7 +589,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
                       </div>
                     </div>
                   </div>
-
+                  
     <!-- Progress Bar for Active Migrations -->
                   <%= if migration.status == "running" do %>
                     <div class="mt-2">
@@ -610,11 +610,11 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
               <% end %>
             </div>
           </div>
-
+          
     <!-- Evolution History -->
           <div class="col-span-5 bg-gray-900/50 rounded-lg p-4 border border-gray-800">
             <h2 class="text-lg font-semibold text-yellow-400 mb-3">📜 Evolution History</h2>
-
+            
     <!-- History Stats -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
               <div class="text-center">
@@ -630,7 +630,7 @@ defmodule PrismaticWeb.Core.EvolutionControlLive do
                 <div class="text-xs text-gray-400">Total Evolutions</div>
               </div>
             </div>
-
+            
     <!-- Recent History -->
             <div class="space-y-2 max-h-64 overflow-y-auto">
               <%= for evolution <- @evolution_history.recent do %>

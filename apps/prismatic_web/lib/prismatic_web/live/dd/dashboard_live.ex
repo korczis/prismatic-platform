@@ -254,7 +254,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
             </.link>
           </nav>
         </div>
-
+        
     <!-- Stats Grid -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4 mb-6 sm:mb-8">
           <.stat_tile label="Cases" value={@stats.total_cases} navigate={~p"/hub/dd/cases"} />
@@ -293,7 +293,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
             chevron_color="cyan-500"
           />
         </div>
-
+        
     <!-- Quick Create -->
         <div class="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
           <.link
@@ -315,7 +315,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
             New Entity
           </.link>
         </div>
-
+        
     <!-- Charts Row -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
           <!-- Entity Type Distribution -->
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
               </canvas>
             </div>
           </div>
-
+          
     <!-- Case Risk Distribution -->
           <div class="bg-white/5 rounded-lg shadow p-4">
             <div class="flex items-center justify-between mb-3">
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
               </canvas>
             </div>
           </div>
-
+          
     <!-- Case Status Distribution -->
           <div class="bg-white/5 rounded-lg shadow p-4">
             <div class="flex items-center justify-between mb-3">
@@ -485,7 +485,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Quick Actions -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-6 mb-6 sm:mb-8">
           <.link
@@ -613,7 +613,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
             </div>
           </.link>
         </div>
-
+        
     <!-- Platform Navigation -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 mb-6 sm:mb-8">
           <.link
@@ -709,7 +709,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
             </div>
           </.link>
         </div>
-
+        
     <!-- Recent Activity Feed -->
         <div class="mb-8 bg-white/5 rounded-lg shadow">
           <div class="p-4 border-b border-white/5 flex justify-between items-center">
@@ -763,7 +763,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
             </ul>
           <% end %>
         </div>
-
+        
     <!-- Recent Cases -->
         <div class="bg-white/5 rounded-lg shadow">
           <div class="p-4 border-b border-white/5 flex justify-between items-center">
@@ -843,7 +843,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
             </ul>
           <% end %>
         </div>
-
+        
     <!-- Recent Entities -->
         <div class="mt-6 bg-white/5 rounded-lg shadow">
           <div class="p-4 border-b border-white/5 flex justify-between items-center">

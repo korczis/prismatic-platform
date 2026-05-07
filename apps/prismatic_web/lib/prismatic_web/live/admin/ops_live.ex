@@ -398,7 +398,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
           Real-time platform monitoring and management
         </p>
       </div>
-
+      
     <!-- System Health Overview -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
         <.health_card
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
           icon="hero-clock"
         />
       </div>
-
+      
     <!-- Tab Navigation -->
       <div class="mb-6 border-b border-white/5">
         <nav class="flex space-x-4">
@@ -452,7 +452,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
           </.tab_button>
         </nav>
       </div>
-
+      
     <!-- Tab Content -->
       <%= case @active_tab do %>
         <% "overview" -> %>

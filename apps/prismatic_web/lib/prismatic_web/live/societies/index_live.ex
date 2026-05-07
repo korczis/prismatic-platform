@@ -329,7 +329,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Statistics Cards -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Filters and Search -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
         <div class="bg-white/5 shadow rounded-lg p-6">
@@ -437,7 +437,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
                 />
               </form>
             </div>
-
+            
     <!-- Status Filter -->
             <div>
               <label
@@ -458,7 +458,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
                 <option value="paused" selected={@status_filter == "paused"}>Paused</option>
               </select>
             </div>
-
+            
     <!-- Type Filter -->
             <div>
               <label
@@ -482,7 +482,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Societies Grid -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <%= if Enum.empty?(@filtered_societies) do %>
@@ -515,7 +515,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Create Society Modal -->
       <%= if @show_create_modal do %>
         <div
@@ -634,7 +634,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
             {@society.description}
           </p>
         <% end %>
-
+        
     <!-- Metrics -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
           <div class="text-center">
@@ -656,7 +656,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
             <div class="text-xs text-gray-400">Completed</div>
           </div>
         </div>
-
+        
     <!-- Actions -->
         <div class="flex space-x-2">
           <.link

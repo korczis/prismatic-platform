@@ -271,7 +271,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
@@ -285,7 +285,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           subtitle={"#{@status.amplification_factor}x amplification"}
         />
       </div>
-
+      
     <!-- Quick Actions -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Quick Actions</h3>
@@ -413,7 +413,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           </button>
         </div>
       </div>
-
+      
     <!-- Trinity Status -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -449,7 +449,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Event Log -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Recent Events</h3>
@@ -484,7 +484,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
         <p class="text-sm text-gray-400 mb-6">
           Evolve agent population through genetic algorithms with selection, crossover, and mutation.
         </p>
-
+        
     <!-- Parameters -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
           <.evolution_stat_card title="Population Size" value={@agent_stats.total} icon="👥" color="blue" />
@@ -492,7 +492,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           <.evolution_stat_card title="Strategic Tier" value={@agent_stats.strategic} icon="🎯" color="purple" />
           <.evolution_stat_card title="Mutation Rate" value="15%" icon="🔀" color="green" />
         </div>
-
+        
     <!-- Run Controls -->
         <div class="flex items-center space-x-4">
           <div>
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           </button>
         </div>
       </div>
-
+      
     <!-- Agent Tiers -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Agent Population Tiers</h3>
@@ -567,7 +567,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
         <p class="text-sm text-gray-400 mb-6">
           Propagate patterns through the mycelial intelligence network, healing connections and strengthening cross-domain links.
         </p>
-
+        
     <!-- Network Stats -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
           <.evolution_stat_card title="Total Nodes" value={@agent_stats.total} icon="🔗" color="blue" />
@@ -575,7 +575,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           <.evolution_stat_card title="Unconnected" value={@agent_stats.unconnected} icon="⚠️" color="yellow" />
           <.evolution_stat_card title="Coverage" value={"#{@agent_stats.coverage}%"} icon="📊" color="purple" />
         </div>
-
+        
     <!-- Run Controls -->
         <div class="flex items-center space-x-4">
           <div>
@@ -600,7 +600,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           </button>
         </div>
       </div>
-
+      
     <!-- Network Visualization -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Network Health</h3>
@@ -628,7 +628,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
         <p class="text-sm text-gray-400 mb-6">
           Execute complete unified evolution cycle: GATHER → ANALYZE → MENDELIZE → MYCELIALIZE → META-EVOLVE → EXECUTE
         </p>
-
+        
     <!-- Phases -->
         <div class="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
           <div class="p-4 bg-blue-50 bg-blue-500/20 rounded-lg text-center">
@@ -656,7 +656,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
             <p class="mt-2 text-sm font-medium text-indigo-300">6. EXECUTE</p>
           </div>
         </div>
-
+        
     <!-- Run Button -->
         <button
           type="button"
@@ -667,7 +667,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           🚀 Execute MEGA-EVOLVE
         </button>
       </div>
-
+      
     <!-- Transcendence Metrics -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Transcendence Metrics</h3>

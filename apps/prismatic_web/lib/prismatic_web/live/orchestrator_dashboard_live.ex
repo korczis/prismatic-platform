@@ -228,7 +228,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
             </button>
           </div>
         </div>
-
+        
     <!-- Metrics Summary -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div class="bg-white/5 rounded-lg shadow p-4">
@@ -260,7 +260,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Tab Navigation -->
       <div class="mb-6 border-b border-white/5">
         <nav class="flex space-x-8" aria-label="Tabs">
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
           </button>
         </nav>
       </div>
-
+      
     <!-- Tab Content -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <%= case @current_tab do %>
@@ -413,7 +413,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
             </div>
         <% end %>
       </div>
-
+      
     <!-- Job Detail Modal -->
       <%= if @selected_job do %>
         <div

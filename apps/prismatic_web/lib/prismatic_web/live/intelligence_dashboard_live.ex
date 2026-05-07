@@ -277,7 +277,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
               <.icon name="hero-arrow-path" class="w-5 h-5 mr-2" /> Refresh
             </button>
           </div>
-
+          
     <!-- Last Update Indicator -->
           <div class="flex items-center space-x-2 text-sm text-gray-400">
             <div class="flex items-center space-x-2">
@@ -294,36 +294,36 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="px-6 py-8">
         <!-- Top Row: System Health & Application Registry -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           <!-- System Health Card -->
           <.system_health_card health={@system_health} />
-
+          
     <!-- Application Registry Card -->
           <.application_registry_card registry={@application_registry} />
         </div>
-
+        
     <!-- Middle Row: Telemetry & Blackboard -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           <!-- Telemetry Metrics Card -->
           <.telemetry_metrics_card metrics={@telemetry_metrics} />
-
+          
     <!-- Blackboard Activity Card -->
           <.blackboard_activity_card activity={@blackboard_activity} />
         </div>
-
+        
     <!-- Bottom Row: MCP & Agent Coordination -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           <!-- MCP Status Card -->
           <.mcp_status_card status={@mcp_status} />
-
+          
     <!-- Agent Coordination Card -->
           <.agent_coordination_card coordination={@agent_coordination} />
         </div>
-
+        
     <!-- Recent Events -->
         <.recent_events_card events={@recent_events} />
       </div>
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Health Breakdown -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div class="text-center p-4 bg-emerald-50 bg-emerald-500/20 rounded-lg">
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
             Total Applications Registered
           </div>
         </div>
-
+        
     <!-- Recent Applications -->
         <%= if @registry.applications != [] do %>
           <div>
@@ -467,7 +467,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
             {@metrics.measurement_window}
           </div>
         </div>
-
+        
     <!-- System Load -->
         <div>
           <div class="flex items-center justify-between mb-2">
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
           </div>
           <div class="text-sm text-gray-400 mt-2">Total Intelligence Frames</div>
         </div>
-
+        
     <!-- Frame Types -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="text-center p-4 bg-white/5/50 rounded-lg">
@@ -575,7 +575,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- PID Information -->
         <%= if @status.pid do %>
           <div class="p-4 bg-white/5/50 rounded-lg">

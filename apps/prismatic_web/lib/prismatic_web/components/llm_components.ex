@@ -79,7 +79,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </span>
         </div>
       </div>
-
+      
     <!-- Center - Status indicator -->
       <div class="flex items-center space-x-2">
         <div class={[
@@ -94,7 +94,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           <span>{status_text(@status)}</span>
         </div>
       </div>
-
+      
     <!-- Right side - Actions -->
       <div class="flex items-center space-x-2">
         <button
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Agents Section -->
       <div class="p-4 border-b border-white/5">
         <h3 class="text-lg font-semibold text-white mb-3">Agents</h3>
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Conversations Section -->
       <div class="flex-1 p-4 overflow-hidden flex flex-col">
         <h3 class="text-lg font-semibold text-white mb-3">Conversations</h3>
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           <.typing_indicator />
         <% end %>
       </div>
-
+      
     <!-- Input area -->
       <div class="border-t border-white/5 p-4">
         <.live_component
@@ -392,7 +392,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </button>
         </nav>
       </div>
-
+      
     <!-- Tab content -->
       <div class="flex-1 overflow-hidden">
         <%= if @active_tab == :memory do %>
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
     ~H"""
     <div class="p-4 h-full overflow-y-auto">
       <h3 class="text-lg font-semibold text-white mb-4">Memory Management</h3>
-
+      
     <!-- Memory types -->
       <div class="space-y-4">
         <!-- Short-term memory -->
@@ -437,7 +437,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
             </div>
           </div>
         </div>
-
+        
     <!-- Long-term memory -->
         <div class="bg-white/5 rounded-lg p-3">
           <h4 class="text-sm font-medium text-white mb-2">Long-term</h4>
@@ -454,7 +454,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
             </div>
           </div>
         </div>
-
+        
     <!-- Vector memory -->
         <div class="bg-white/5 rounded-lg p-3">
           <h4 class="text-sm font-medium text-white mb-2">Vector</h4>
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
             </div>
           </div>
         </div>
-
+        
     <!-- Episodic memory -->
         <div class="bg-white/5 rounded-lg p-3">
           <h4 class="text-sm font-medium text-white mb-2">Episodic</h4>
@@ -489,7 +489,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </div>
         </div>
       </div>
-
+      
     <!-- Memory actions -->
       <div class="mt-6 space-y-2">
         <button
@@ -518,7 +518,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
     ~H"""
     <div class="p-4 h-full overflow-y-auto">
       <h3 class="text-lg font-semibold text-white mb-4">Search</h3>
-
+      
     <!-- Search input -->
       <div class="mb-4">
         <form phx-submit="search_conversations">
@@ -535,7 +535,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </div>
         </form>
       </div>
-
+      
     <!-- Search results -->
       <div class="space-y-3">
         <%= for result <- @search_results do %>
@@ -574,7 +574,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
     ~H"""
     <div class="p-4 h-full overflow-y-auto">
       <h3 class="text-lg font-semibold text-white mb-4">Inspector</h3>
-
+      
     <!-- Conversation stats -->
       <div class="space-y-4">
         <div class="bg-white/5 rounded-lg p-3">
@@ -596,7 +596,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
             </div>
           </div>
         </div>
-
+        
     <!-- Performance stats -->
         <div class="bg-white/5 rounded-lg p-3">
           <h4 class="text-sm font-medium text-white mb-2">Performance</h4>
@@ -611,7 +611,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
             </div>
           </div>
         </div>
-
+        
     <!-- Model usage -->
         <div class="bg-white/5 rounded-lg p-3">
           <h4 class="text-sm font-medium text-white mb-2">Model Usage</h4>
@@ -624,7 +624,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
             <% end %>
           </div>
         </div>
-
+        
     <!-- Tool usage -->
         <div class="bg-white/5 rounded-lg p-3">
           <h4 class="text-sm font-medium text-white mb-2">Tool Usage</h4>
@@ -638,7 +638,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </div>
         </div>
       </div>
-
+      
     <!-- Export actions -->
       <div class="mt-6 space-y-2">
         <button
@@ -808,7 +808,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Provider Status Grid -->
       <div class="grid grid-cols-2 gap-2">
         <%= for provider <- @providers do %>
@@ -837,7 +837,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Quick Stats -->
       <%= if @show_details do %>
         <div class="mt-3 pt-3 border-t border-green-200 border-green-700">
@@ -924,7 +924,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </div>
           <div class="text-xs text-green-300 mt-1">Total Saved</div>
         </div>
-
+        
     <!-- Local Requests -->
         <div class="bg-blue-50 bg-blue-500/30 rounded-lg p-3 text-center">
           <div class="text-2xl font-bold text-blue-400">
@@ -932,7 +932,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </div>
           <div class="text-xs text-blue-300 mt-1">Local Requests</div>
         </div>
-
+        
     <!-- Tokens Processed Locally -->
         <div class="bg-purple-50 bg-purple-500/30 rounded-lg p-3 text-center">
           <div class="text-2xl font-bold text-purple-400">
@@ -940,7 +940,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </div>
           <div class="text-xs text-purple-300 mt-1">Free Tokens</div>
         </div>
-
+        
     <!-- Cloud Fallback -->
         <div class="bg-white/5/50 rounded-lg p-3 text-center">
           <div class="text-2xl font-bold text-gray-400">
@@ -949,7 +949,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
           <div class="text-xs text-gray-300 mt-1">Cloud Fallback</div>
         </div>
       </div>
-
+      
     <!-- Efficiency Bar -->
       <div class="mt-4">
         <div class="flex justify-between text-xs text-gray-400 mb-1">

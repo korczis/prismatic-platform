@@ -58,7 +58,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
             <p class="text-xs">Start typing your prompt to see the live preview</p>
           </div>
         </div>
-
+        
     <!-- Error display -->
         <div :if={@errors != []} class="p-4">
           <div class="bg-red-50 border border-red-200 rounded-md p-3 bg-red-500/20 border-red-500/20">
@@ -79,7 +79,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
             </div>
           </div>
         </div>
-
+        
     <!-- Content display -->
         <div :if={@content != "" and @errors == []} class="p-4">
           <%= case @mode do %>
@@ -96,7 +96,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Statistics and metadata -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
         <div class="bg-white/5 rounded-lg border border-white/5 p-3">
@@ -127,7 +127,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
           </div>
         </div>
       </div>
-
+      
     <!-- Variable status indicators -->
       <div
         :if={map_size(@variables) > 0}

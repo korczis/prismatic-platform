@@ -69,7 +69,7 @@ defmodule PrismaticWeb.SettingsSystemLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Settings Content -->
       <%= case @active_tab do %>
         <% "general" -> %>

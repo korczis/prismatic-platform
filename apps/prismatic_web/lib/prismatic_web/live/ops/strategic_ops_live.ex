@@ -462,7 +462,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -516,7 +516,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Operation Planning -->
           <div class="lg:col-span-2 space-y-6">
             <%= if @selected_operation do %>
@@ -546,7 +546,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                     </div>
                   </div>
                 </div>
-
+                
     <!-- Parameters -->
                 <div class="px-6 py-4">
                   <h4 class="text-sm font-medium text-gray-300 mb-4">
@@ -571,7 +571,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                       </div>
                     <% end %>
                   </form>
-
+                  
     <!-- Action Buttons -->
                   <div class="mt-6 flex space-x-3">
                     <button
@@ -605,7 +605,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                     </button>
                   </div>
                 </div>
-
+                
     <!-- Planning Phases -->
                 <%= if @planning_phases != [] do %>
                   <div class="px-6 py-4 border-t border-white/5 bg-gray-950">
@@ -640,7 +640,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                     </div>
                   </div>
                 <% end %>
-
+                
     <!-- Execution Results -->
                 <%= if @execution_result do %>
                   <div class="px-6 py-4 border-t border-white/5">

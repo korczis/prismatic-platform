@@ -91,12 +91,12 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
         {type_icon(@type)}
         <span class="sr-only">{String.capitalize(to_string(@type))} icon</span>
       </div>
-
+      
     <!-- Message -->
       <div class="ml-3 text-sm font-normal flex-1">
         {@message}
       </div>
-
+      
     <!-- Action Button -->
       <%= if @action do %>
         <button
@@ -109,7 +109,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
           <span class="text-xs font-medium">{@action.label}</span>
         </button>
       <% end %>
-
+      
     <!-- Dismiss Button -->
       <%= if @dismissible do %>
         <button

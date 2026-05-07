@@ -69,31 +69,31 @@ defmodule PrismaticWeb.LandingLive do
     <div class="min-h-screen bg-white bg-gray-950">
       <!-- Modern Hero Section -->
       <.landing_hero_section />
-
+      
     <!-- Platform Capabilities -->
       <.capabilities_section features={@features} />
-
+      
     <!-- Ops Suite Carousel -->
       <.ops_carousel items={@ops_carousel_items} />
-
+      
     <!-- Nine Core Principles Carousel -->
       <Marketing.carousel items={@carousel_items} />
-
+      
     <!-- 100 Features Showcase -->
       <.features_showcase_section />
-
+      
     <!-- Performance Stats -->
       <.stats_section stats={@platform_stats} animated={@stats_animated} />
-
+      
     <!-- Enterprise Benefits -->
       <.benefits_section benefits={@enterprise_benefits} />
-
+      
     <!-- Technology Stack -->
       <.technology_section />
-
+      
     <!-- Pricing Section -->
       <.pricing_section />
-
+      
     <!-- Final CTA -->
       <.cta_section />
     </div>
@@ -111,13 +111,13 @@ defmodule PrismaticWeb.LandingLive do
       <div class="absolute inset-0 bg-gradient-to-br from-indigo-600 via-purple-700 to-blue-800">
         <div class="absolute inset-0 bg-black/20"></div>
       </div>
-
+      
     <!-- Floating Gradient Orbs for Visual Interest -->
       <div class="absolute top-20 left-20 w-72 h-72 bg-white/10 rounded-full blur-3xl animate-pulse pointer-events-none">
       </div>
       <div class="absolute bottom-20 right-20 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse pointer-events-none">
       </div>
-
+      
     <!-- Hero Content -->
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 text-center">
         <!-- Logo Icon -->
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.LandingLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Hero Title -->
         <h1 class="text-6xl sm:text-7xl lg:text-8xl font-black text-white mb-6 leading-tight tracking-tight">
           Prismatic
@@ -150,14 +150,14 @@ defmodule PrismaticWeb.LandingLive do
             Platform
           </span>
         </h1>
-
+        
     <!-- Hero Subtitle -->
         <p class="text-xl sm:text-2xl md:text-3xl text-white/90 mb-12 max-w-4xl mx-auto leading-relaxed font-light">
           Next-generation intelligence platform with <span class="font-semibold text-cyan-300">100 integrated features</span>,
           unified storage, OSINT capabilities, enterprise analytics, interactive Livebooks, and AI-powered automation
           in one powerful ecosystem. <span class="font-bold text-green-300">Only $1,500 - Your gateway from darkness to leadership</span>.
         </p>
-
+        
     <!-- CTA Buttons -->
         <div class="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16">
           <.link
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.LandingLive do
             Due Diligence
           </.link>
         </div>
-
+        
     <!-- Quick Stats -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 text-white/80 text-sm">
           <.quick_stat icon="database" label="100 UI Features" />
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.LandingLive do
           <.quick_stat icon="chart" label="Real-time Analytics" />
         </div>
       </div>
-
+      
     <!-- Scroll Indicator -->
       <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce pointer-events-none">
         <svg
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.LandingLive do
           />
         </svg>
       </div>
-
+      
     <!-- Decorative Wave -->
       <div class="absolute bottom-0 left-0 right-0">
         <svg
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.LandingLive do
             everything you need in one unified platform.
           </p>
         </div>
-
+        
     <!-- Feature Cards Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           <%= for feature <- @features do %>
@@ -309,17 +309,17 @@ defmodule PrismaticWeb.LandingLive do
       <div class={"w-16 h-16 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform #{@feature.icon_bg}"}>
         {raw(@feature.icon_svg)}
       </div>
-
+      
     <!-- Feature Title -->
       <h3 class="text-2xl font-bold text-white mb-4">
         {@feature.title}
       </h3>
-
+      
     <!-- Feature Description -->
       <p class="text-gray-300 mb-6 leading-relaxed">
         {@feature.description}
       </p>
-
+      
     <!-- Feature Links -->
       <div class="space-y-2 mb-6">
         <%= for link <- @feature.links do %>
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.LandingLive do
           </button>
         <% end %>
       </div>
-
+      
     <!-- Call to Action -->
       <button
         phx-click="navigate_to"
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.LandingLive do
             all fully tested and production-ready.
           </p>
         </div>
-
+        
     <!-- Feature Modalities Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
           <!-- UI Features -->
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.LandingLive do
             <div class="text-4xl font-black text-cyan-400">100</div>
             <div class="text-white/60">Complete features</div>
           </div>
-
+          
     <!-- Livebooks -->
           <div class="bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300">
             <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl flex items-center justify-center mb-6">
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.LandingLive do
             <div class="text-4xl font-black text-purple-400">100</div>
             <div class="text-white/60">Livebook files (.livemd)</div>
           </div>
-
+          
     <!-- CLI Tools -->
           <div class="bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300">
             <div class="w-16 h-16 bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl flex items-center justify-center mb-6">
@@ -449,7 +449,7 @@ defmodule PrismaticWeb.LandingLive do
             <div class="text-white/60">Escript files (.exs)</div>
           </div>
         </div>
-
+        
     <!-- Coverage Stats -->
         <div class="bg-white/5 backdrop-blur-lg rounded-3xl p-8 border border-white/10">
           <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 text-center">
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.LandingLive do
             Proven at scale with production-ready reliability, security, and performance metrics.
           </p>
         </div>
-
+        
     <!-- Stats Grid -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
           <.landing_stat_card
@@ -528,7 +528,7 @@ defmodule PrismaticWeb.LandingLive do
             animated={@animated}
           />
         </div>
-
+        
     <!-- Architecture Benefits -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <.benefit_card
@@ -574,7 +574,7 @@ defmodule PrismaticWeb.LandingLive do
             Built for organizations that demand the highest standards of security, compliance, and performance.
           </p>
         </div>
-
+        
     <!-- Benefits Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <%= for benefit <- @benefits do %>
@@ -603,7 +603,7 @@ defmodule PrismaticWeb.LandingLive do
             Built with cutting-edge technologies for maximum performance, scalability, and developer experience.
           </p>
         </div>
-
+        
     <!-- Technology Grid -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
           <.tech_badge name="Elixir" description="Concurrent, fault-tolerant" />
@@ -638,7 +638,7 @@ defmodule PrismaticWeb.LandingLive do
             From individuals to Fortune 500 companies - transparent pricing with professional results at every tier.
           </p>
         </div>
-
+        
     <!-- Pricing Cards Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
           <!-- I. Ember - $15 -->
@@ -647,7 +647,7 @@ defmodule PrismaticWeb.LandingLive do
             <div class="inline-block bg-slate-600 text-white text-xs font-semibold px-3 py-1 rounded-full mb-4">
               I. EMBER
             </div>
-
+            
     <!-- Pricing -->
             <div class="mb-6">
               <div class="flex items-baseline justify-center mb-2">
@@ -657,7 +657,7 @@ defmodule PrismaticWeb.LandingLive do
                 Solo Spark
               </div>
             </div>
-
+            
     <!-- Features -->
             <div class="space-y-2 mb-6 min-h-[180px]">
               <div class="flex items-start">
@@ -725,7 +725,7 @@ defmodule PrismaticWeb.LandingLive do
                 <span class="text-xs text-gray-300">Lightweight risk note</span>
               </div>
             </div>
-
+            
     <!-- CTA Button -->
             <.link
               navigate={~p"/hub/dd?package=ember"}
@@ -733,20 +733,20 @@ defmodule PrismaticWeb.LandingLive do
             >
               Get Spark
             </.link>
-
+            
     <!-- Note -->
             <p class="text-xs text-gray-400 text-center mt-3">
               Instant overview
             </p>
           </div>
-
+          
     <!-- II. Alloy - $150 -->
           <div class="bg-gradient-to-br from-gray-50 to-gray-100 from-gray-900 to-gray-950 rounded-3xl p-6 border-2 border-white/10 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
             <!-- Badge -->
             <div class="inline-block bg-gray-600 text-white text-xs font-semibold px-3 py-1 rounded-full mb-4">
               II. ALLOY
             </div>
-
+            
     <!-- Pricing -->
             <div class="mb-6">
               <div class="flex items-baseline justify-center mb-2">
@@ -756,7 +756,7 @@ defmodule PrismaticWeb.LandingLive do
                 Operational Insight
               </div>
             </div>
-
+            
     <!-- Features -->
             <div class="space-y-2 mb-6 min-h-[180px]">
               <div class="flex items-start">
@@ -824,7 +824,7 @@ defmodule PrismaticWeb.LandingLive do
                 <span class="text-xs text-gray-300">Risk radar</span>
               </div>
             </div>
-
+            
     <!-- CTA Button -->
             <.link
               navigate={~p"/hub/dd?package=alloy"}
@@ -832,13 +832,13 @@ defmodule PrismaticWeb.LandingLive do
             >
               Get Insight
             </.link>
-
+            
     <!-- Note -->
             <p class="text-xs text-gray-400 text-center mt-3">
               Verified vhled
             </p>
           </div>
-
+          
     <!-- III. Prism - $1,500 (Featured) -->
           <div class="bg-gradient-to-br from-indigo-50 to-purple-50 from-indigo-900 to-purple-900 rounded-3xl p-6 border-4 border-indigo-500 border-indigo-600 shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 relative">
             <!-- Popular Badge -->
@@ -847,12 +847,12 @@ defmodule PrismaticWeb.LandingLive do
                 ⭐ POPULAR
               </span>
             </div>
-
+            
     <!-- Badge -->
             <div class="inline-block bg-indigo-600 text-white text-xs font-semibold px-3 py-1 rounded-full mb-4 mt-2">
               III. PRISM
             </div>
-
+            
     <!-- Pricing -->
             <div class="mb-6">
               <div class="flex items-baseline justify-center mb-2">
@@ -862,7 +862,7 @@ defmodule PrismaticWeb.LandingLive do
                 Corporate Deep Scan
               </div>
             </div>
-
+            
     <!-- Features -->
             <div class="space-y-2 mb-6 min-h-[180px]">
               <div class="flex items-start">
@@ -946,7 +946,7 @@ defmodule PrismaticWeb.LandingLive do
                 <span class="text-xs text-gray-300">Compliance check</span>
               </div>
             </div>
-
+            
     <!-- CTA Button -->
             <.link
               navigate={~p"/hub/dd?package=prism"}
@@ -954,20 +954,20 @@ defmodule PrismaticWeb.LandingLive do
             >
               Get Deep Scan
             </.link>
-
+            
     <!-- Note -->
             <p class="text-xs text-gray-300 text-center mt-3 font-medium">
               Analytical jistota
             </p>
           </div>
-
+          
     <!-- IV. Dominion - $15,000 -->
           <div class="bg-gradient-to-br from-yellow-50 to-orange-50 from-yellow-900 to-orange-900 rounded-3xl p-6 border-2 border-yellow-400 border-yellow-600 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
             <!-- Badge -->
             <div class="inline-block bg-gradient-to-r from-yellow-600 to-orange-600 text-white text-xs font-semibold px-3 py-1 rounded-full mb-4">
               IV. DOMINION
             </div>
-
+            
     <!-- Pricing -->
             <div class="mb-6">
               <div class="flex items-baseline justify-center mb-2">
@@ -977,7 +977,7 @@ defmodule PrismaticWeb.LandingLive do
                 Strategic Intelligence Suite
               </div>
             </div>
-
+            
     <!-- Features -->
             <div class="space-y-2 mb-6 min-h-[180px]">
               <div class="flex items-start">
@@ -1063,7 +1063,7 @@ defmodule PrismaticWeb.LandingLive do
                 <span class="text-xs text-gray-300">30-day monitoring</span>
               </div>
             </div>
-
+            
     <!-- CTA Button -->
             <.link
               navigate={~p"/hub/dd?package=dominion"}
@@ -1071,13 +1071,13 @@ defmodule PrismaticWeb.LandingLive do
             >
               Get Suite
             </.link>
-
+            
     <!-- Note -->
             <p class="text-xs text-gray-400 text-center mt-3">
               Strategic kontrola
             </p>
           </div>
-
+          
     <!-- V. Singularity - $150,000 -->
           <div class="bg-gradient-to-br from-pink-50 to-rose-50 from-pink-900 to-rose-900 rounded-3xl p-6 border-4 border-pink-500 border-pink-600 shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 relative">
             <!-- Singularity Badge -->
@@ -1086,12 +1086,12 @@ defmodule PrismaticWeb.LandingLive do
                 ⚡ SINGULARITY
               </span>
             </div>
-
+            
     <!-- Badge -->
             <div class="inline-block bg-gradient-to-r from-pink-600 to-rose-600 text-white text-xs font-semibold px-3 py-1 rounded-full mb-4 mt-2">
               V. SINGULARITY
             </div>
-
+            
     <!-- Pricing -->
             <div class="mb-6">
               <div class="flex items-baseline justify-center mb-2">
@@ -1101,7 +1101,7 @@ defmodule PrismaticWeb.LandingLive do
                 Total Spectrum Intelligence
               </div>
             </div>
-
+            
     <!-- Features -->
             <div class="space-y-2 mb-6 min-h-[180px]">
               <div class="flex items-start">
@@ -1185,7 +1185,7 @@ defmodule PrismaticWeb.LandingLive do
                 <span class="text-xs text-gray-300">Executive workshops</span>
               </div>
             </div>
-
+            
     <!-- CTA Button -->
             <.link
               navigate={~p"/hub/dd?package=singularity"}
@@ -1193,19 +1193,19 @@ defmodule PrismaticWeb.LandingLive do
             >
               Contact Us
             </.link>
-
+            
     <!-- Note -->
             <p class="text-xs text-gray-300 text-center mt-3 font-medium">
               ⚡ Total převaha
             </p>
           </div>
         </div>
-
+        
     <!-- Bottom Note -->
         <p class="text-center text-gray-400 mt-12 text-lg">
           All packages include professional reporting, data export, and 30-day support period.
         </p>
-
+        
     <!-- Comparison Cards Section -->
         <div class="mt-20">
           <h3 class="text-3xl font-bold text-white text-center mb-12">
@@ -1230,7 +1230,7 @@ defmodule PrismaticWeb.LandingLive do
               gradient1="from-slate-500 to-slate-600"
               gradient2="from-gray-500 to-gray-600"
             />
-
+            
     <!-- Comparison Card 2: Alloy vs Prism -->
             <.comparison_card
               tier1="II. ALLOY"
@@ -1249,7 +1249,7 @@ defmodule PrismaticWeb.LandingLive do
               gradient2="from-indigo-500 to-purple-600"
               highlight2={true}
             />
-
+            
     <!-- Comparison Card 3: Prism vs Dominion -->
             <.comparison_card
               tier1="III. PRISM"
@@ -1268,7 +1268,7 @@ defmodule PrismaticWeb.LandingLive do
               gradient2="from-yellow-500 to-orange-600"
               highlight1={true}
             />
-
+            
     <!-- Comparison Card 4: Dominion vs Singularity -->
             <.comparison_card
               tier1="IV. DOMINION"
@@ -1318,7 +1318,7 @@ defmodule PrismaticWeb.LandingLive do
           {@title}
         </h4>
       </div>
-
+      
     <!-- Tier Comparison Header -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-6 bg-gray-950">
         <!-- Tier 1 -->
@@ -1328,7 +1328,7 @@ defmodule PrismaticWeb.LandingLive do
           </div>
           <div class="text-2xl font-black text-white">{@price1}</div>
         </div>
-
+        
     <!-- Tier 2 -->
         <div class={"text-center p-4 rounded-xl #{if @highlight2, do: "ring-2 ring-indigo-500 scale-105", else: ""}"}>
           <div class={"inline-block bg-gradient-to-r #{@gradient2} text-white text-xs font-bold px-3 py-1 rounded-full mb-2"}>
@@ -1337,7 +1337,7 @@ defmodule PrismaticWeb.LandingLive do
           <div class="text-2xl font-black text-white">{@price2}</div>
         </div>
       </div>
-
+      
     <!-- Differences Table -->
       <div class="divide-y divide-white/5">
         <%= for diff <- @differences do %>
@@ -1346,12 +1346,12 @@ defmodule PrismaticWeb.LandingLive do
             <div class="col-span-2 text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
               {diff.feature}
             </div>
-
+            
     <!-- Tier 1 Value -->
             <div class="text-sm text-gray-300 pl-4 border-l-2 border-white/10">
               {diff.tier1}
             </div>
-
+            
     <!-- Tier 2 Value -->
             <div class="text-sm font-semibold text-white pl-4 border-l-2 border-indigo-500">
               {diff.tier2}
@@ -1359,7 +1359,7 @@ defmodule PrismaticWeb.LandingLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Upgrade Arrow -->
       <div class="flex items-center justify-center py-4 bg-gradient-to-r from-gray-50 to-indigo-50 from-gray-950 to-indigo-900">
         <svg
@@ -1516,17 +1516,17 @@ defmodule PrismaticWeb.LandingLive do
       <div class={"w-12 h-12 rounded-lg flex items-center justify-center mb-6 #{@benefit.icon_bg}"}>
         {raw(@benefit.icon_svg)}
       </div>
-
+      
     <!-- Title -->
       <h3 class="text-2xl font-semibold text-white mb-4">
         {@benefit.title}
       </h3>
-
+      
     <!-- Description -->
       <p class="text-gray-300 mb-6">
         {@benefit.description}
       </p>
-
+      
     <!-- Features List -->
       <ul class="space-y-2">
         <%= for feature <- @benefit.features do %>
@@ -2223,7 +2223,7 @@ defmodule PrismaticWeb.LandingLive do
             Comprehensive operational framework spanning the full spectrum from open intelligence to classified operations
           </p>
         </div>
-
+        
     <!-- Ops Carousel Container -->
         <div class="relative" data-carousel="slide" id="ops-carousel">
           <!-- Carousel Wrapper -->
@@ -2255,22 +2255,22 @@ defmodule PrismaticWeb.LandingLive do
                         {item.icon} {String.upcase(to_string(item.taxonomy))}
                       </span>
                     </div>
-
+                    
     <!-- Title -->
                     <h3 class="text-4xl lg:text-5xl font-bold text-white mb-4 leading-tight">
                       {item.title}
                     </h3>
-
+                    
     <!-- Subtitle -->
                     <p class="text-xl text-purple-200 mb-6 font-medium">
                       {item.subtitle}
                     </p>
-
+                    
     <!-- Description -->
                     <p class="text-lg text-white/80 mb-8 leading-relaxed">
                       {item.description}
                     </p>
-
+                    
     <!-- Features List -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
                       <%= for feature <- item.features do %>
@@ -2280,7 +2280,7 @@ defmodule PrismaticWeb.LandingLive do
                         </div>
                       <% end %>
                     </div>
-
+                    
     <!-- CTA Button -->
                     <.link
                       navigate={item.href}
@@ -2293,7 +2293,7 @@ defmodule PrismaticWeb.LandingLive do
                       <.icon name="hero-arrow-right" class="w-5 h-5 ml-2" />
                     </.link>
                   </div>
-
+                  
     <!-- Visual Column -->
                   <div class={[
                     "relative overflow-hidden flex items-center justify-center",
@@ -2303,10 +2303,10 @@ defmodule PrismaticWeb.LandingLive do
                     <div class="text-9xl opacity-20 text-white">
                       {item.icon}
                     </div>
-
+                    
     <!-- Overlay Pattern -->
                     <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-
+                    
     <!-- Floating Elements -->
                     <div class="absolute top-8 right-8 w-16 h-16 bg-white/10 rounded-full blur-xl"></div>
                     <div class="absolute bottom-8 left-8 w-24 h-24 bg-white/5 rounded-full blur-2xl"></div>
@@ -2315,7 +2315,7 @@ defmodule PrismaticWeb.LandingLive do
               </div>
             <% end %>
           </div>
-
+          
     <!-- Slider Indicators -->
           <div
             class="absolute z-30 flex -translate-x-1/2 bottom-8 left-1/2 space-x-3"
@@ -2340,7 +2340,7 @@ defmodule PrismaticWeb.LandingLive do
               </button>
             <% end %>
           </div>
-
+          
     <!-- Slider Controls -->
           <button
             type="button"
@@ -2366,7 +2366,7 @@ defmodule PrismaticWeb.LandingLive do
             </span>
           </button>
         </div>
-
+        
     <!-- Navigation Hint -->
         <div class="mt-8 text-center">
           <p class="text-sm text-white/60">

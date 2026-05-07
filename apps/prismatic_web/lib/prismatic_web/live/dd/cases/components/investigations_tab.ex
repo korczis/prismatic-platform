@@ -81,7 +81,7 @@ defmodule PrismaticWeb.DD.Cases.Components.InvestigationsTab do
                 {format_investigation_time(investigation.completed_at || investigation.inserted_at)}
               </span>
             </div>
-
+            
     <!-- Investigation Stats -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
@@ -103,7 +103,7 @@ defmodule PrismaticWeb.DD.Cases.Components.InvestigationsTab do
                 <div class="text-xs text-gray-500">Duration</div>
               </div>
             </div>
-
+            
     <!-- Findings List -->
             <%= if investigation.findings != [] do %>
               <div class="mt-3 pt-3 border-t border-white/5">

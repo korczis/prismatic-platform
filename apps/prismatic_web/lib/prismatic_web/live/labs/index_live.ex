@@ -808,7 +808,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
         expanded={@control_panel_expanded}
         mobile_expanded={@mobile_controls_expanded}
       />
-
+      
     <!-- Hero Section (Unified Platform Component) -->
       <.hero_section
         title="Prismatic Concept"
@@ -833,7 +833,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </.hero_cta_secondary>
         </:cta>
       </.hero_section>
-
+      
     <!-- Statistics Cards -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 sm:-mt-12 relative z-10">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
@@ -867,7 +867,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           />
         </div>
       </div>
-
+      
     <!-- Descriptive Content Section -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div class="text-center mb-12">
@@ -879,14 +879,14 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </p>
         </div>
       </div>
-
+      
     <!-- Unified Results Section -->
       <.unified_results_section
         tiles={@tiles}
         visitor_connections={@visitor_connections}
         recent_visitors={@recent_visitors}
       />
-
+      
     <!-- DD Investigation Panel (shown when navigated from DD case) -->
       <%= if @dd_case do %>
         <div id="dd-investigation" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
@@ -919,10 +919,10 @@ defmodule PrismaticWeb.Labs.IndexLive do
                 dd_entities={@dd_entities}
                 dd_entity_id={@dd_entity_id}
               />
-
+              
     <!-- Entity List with Investigate Actions -->
               <.tile_dd_entities dd_entities={@dd_entities} dd_case={@dd_case} />
-
+              
     <!-- Agent Task Execution -->
               <.tile_dd_agent_tasks
                 tile_state={@tiles.dd_investigation}
@@ -933,7 +933,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Footer CTA -->
       <div class="bg-white/5 border-t border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -999,7 +999,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
     ~H"""
     <div class="sticky top-0 z-50 bg-gray-950/95 backdrop-blur-sm border-b border-white/5" id="unified-control-panel">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
+        
     <!-- Mobile Controls Toggle (< lg) -->
         <div class="lg:hidden py-4">
           <button
@@ -1019,7 +1019,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Desktop Control Panel (≥ lg) -->
         <div class="hidden lg:block py-6">
           <!-- Tab Navigation -->
@@ -1053,7 +1053,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
               color="amber"
             />
           </div>
-
+          
     <!-- Active Tab Content -->
           <div class="mb-6">
             <%= case @active_tab do %>
@@ -1067,7 +1067,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
                 <.control_tab_system tiles={@tiles} />
             <% end %>
           </div>
-
+          
     <!-- Execution Status Bar -->
           <.execution_status_bar tiles={@tiles} />
         </div>
@@ -1122,7 +1122,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </.control_submit_button>
         </form>
       </.control_function_card>
-
+      
     <!-- LLM Trace -->
       <.control_function_card
         title="LLM Trace"
@@ -1144,7 +1144,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </.control_submit_button>
         </form>
       </.control_function_card>
-
+      
     <!-- Entity Signal -->
       <.control_function_card
         title="Entity Signal"
@@ -1166,7 +1166,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </.control_submit_button>
         </form>
       </.control_function_card>
-
+      
     <!-- Blackboard Peek -->
       <.control_function_card
         title="Blackboard Peek"
@@ -1219,7 +1219,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </.control_submit_button>
         </form>
       </.control_function_card>
-
+      
     <!-- Audit Trail -->
       <.control_function_card
         title="Audit Trail"
@@ -1269,7 +1269,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </.control_submit_button>
         </form>
       </.control_function_card>
-
+      
     <!-- Tenant Quota -->
       <.control_function_card
         title="Tenant Quota"
@@ -1291,7 +1291,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </.control_submit_button>
         </form>
       </.control_function_card>
-
+      
     <!-- Replay Proof -->
       <.control_function_card
         title="Replay Proof"
@@ -1420,7 +1420,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </span>
         </div>
       </div>
-
+      
     <!-- Results Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
         <%= for {tile_key, tile_state} <- @tiles do %>
@@ -1436,7 +1436,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <% end %>
         <% end %>
       </div>
-
+      
     <!-- Empty State -->
       <%= if count_results(@tiles) == 0 do %>
         <.empty_results_state />
@@ -1461,7 +1461,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <div class="w-2 h-2 bg-green-500 rounded-full" title="Success"></div>
         <% end %>
       </div>
-
+      
     <!-- Result Content -->
       <div class="text-sm">
         <%= if @tile_state.error do %>
@@ -1793,7 +1793,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Quick classify from DD entities -->
       <%= if @dd_entities != [] do %>
         <div class="mb-4">
@@ -1817,7 +1817,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Manual classify input -->
       <form phx-submit="dd_classify_entity" class="mb-4">
         <div class="mb-3">
@@ -1853,7 +1853,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <% end %>
         </button>
       </form>
-
+      
     <!-- Classification Result -->
       <%= if @tile_state.result && Map.has_key?(@tile_state.result, :signal) do %>
         <% signal = @tile_state.result.signal %>
@@ -1890,7 +1890,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <% end %>
         </div>
       <% end %>
-
+      
     <!-- Error State -->
       <%= if @tile_state.error do %>
         <div class="bg-red-500/10 border border-red-700 rounded-lg p-3 mt-3">
@@ -2031,7 +2031,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <.icon name="hero-play" class="w-4 h-4 text-gray-400" />
         </button>
       </div>
-
+      
     <!-- Loading indicator -->
       <%= if @tile_state.loading do %>
         <div class="flex items-center justify-center py-4">
@@ -2047,7 +2047,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <span class="ml-2 text-sm text-purple-300">Running agent task...</span>
         </div>
       <% end %>
-
+      
     <!-- Agent Result -->
       <%= if @tile_state.result && Map.has_key?(@tile_state.result, :task_type) do %>
         <div class="bg-white/5 rounded-lg p-4">
@@ -2064,7 +2064,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Error State -->
       <%= if @tile_state.error do %>
         <div class="bg-red-500/10 border border-red-700 rounded-lg p-3 mt-3">

@@ -255,7 +255,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
                 />
                 <span class="ml-2 text-sm text-gray-300">Auto-refresh</span>
               </label>
-
+              
     <!-- Refresh interval selector -->
               <select
                 phx-change="set_refresh_interval"
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
                 <option value="10000" selected={@refresh_interval == 10000}>10s</option>
                 <option value="30000" selected={@refresh_interval == 30000}>30s</option>
               </select>
-
+              
     <!-- Manual refresh button -->
               <button
                 phx-click="force_refresh"
@@ -283,7 +283,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
                 </svg>
                 Refresh
               </button>
-
+              
     <!-- Emergency protocols button -->
               <button
                 phx-click="trigger_emergency"
@@ -294,14 +294,14 @@ defmodule PrismaticWeb.MendelDashboardLive do
               </button>
             </div>
           </div>
-
+          
     <!-- Last update timestamp -->
           <div class="mt-2 text-xs text-gray-400">
             Last updated: {Calendar.strftime(@last_update, "%Y-%m-%d %H:%M:%S UTC")}
           </div>
         </div>
       </div>
-
+      
     <!-- Dashboard Content -->
       <div class="p-6 space-y-6">
         <!-- System Overview Row -->
@@ -311,20 +311,20 @@ defmodule PrismaticWeb.MendelDashboardLive do
           {render_active_processes(assigns)}
           {render_circuit_breakers(assigns)}
         </div>
-
+        
     <!-- Execution Intelligence Row -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {render_task_queue(assigns)}
           {render_assignment_metrics(assigns)}
           {render_learning_progress(assigns)}
         </div>
-
+        
     <!-- Network Topology Row -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {render_mcp_tools(assigns)}
           {render_llm_adapters(assigns)}
         </div>
-
+        
     <!-- Telemetry and Alerts Row -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {render_telemetry_overview(assigns)}
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             {format_health_level(@health_data.level)}
           </span>
         </div>
-
+        
     <!-- Resource Usage -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Recommendations -->
         <%= if @health_data.recommendations != [] do %>
           <div class="mt-4 p-3 bg-yellow-50 bg-yellow-500/10 rounded-md">
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             <div class="text-sm text-gray-400">Events Stored</div>
           </div>
         </div>
-
+        
     <!-- Buffer Status -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
@@ -445,7 +445,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Uptime -->
         <div class="flex items-center justify-between">
           <span class="text-sm text-gray-400">Uptime</span>
@@ -545,7 +545,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             <div class="text-sm text-gray-400">Active</div>
           </div>
         </div>
-
+        
     <!-- Worker Pool Status -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
@@ -562,7 +562,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Execution Stats -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
@@ -604,7 +604,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             <div class="text-sm text-gray-400">Successful</div>
           </div>
         </div>
-
+        
     <!-- Executor Types -->
         <div class="space-y-2">
           <div class="text-sm font-medium text-gray-300">
@@ -625,7 +625,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Health Score -->
         <div class="flex items-center justify-between">
           <span class="text-sm text-gray-400">Assignment Accuracy</span>
@@ -659,7 +659,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             <div class="text-sm text-gray-400">Generations</div>
           </div>
         </div>
-
+        
     <!-- Last Evolution -->
         <%= if @mendel_data.learning_engine.last_evolution do %>
           <div class="flex items-center justify-between">
@@ -669,7 +669,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             </span>
           </div>
         <% end %>
-
+        
     <!-- Learning Metrics -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
@@ -722,7 +722,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             <div class="text-sm text-gray-400">Categories</div>
           </div>
         </div>
-
+        
     <!-- Tool Categories -->
         <div class="space-y-2">
           <div class="text-sm font-medium text-gray-300">Top Categories</div>
@@ -733,7 +733,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Recent Activity -->
         <%= if @network_data.mcp_last_discovery do %>
           <div class="flex items-center justify-between">
@@ -775,7 +775,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             <div class="text-sm text-gray-400">Avg Latency</div>
           </div>
         </div>
-
+        
     <!-- Adapter List -->
         <div class="space-y-2">
           <div class="text-sm font-medium text-gray-300">Runtime Status</div>
@@ -817,7 +817,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             <div class="text-sm text-gray-400">Events Sampled</div>
           </div>
         </div>
-
+        
     <!-- Sampling Rate -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
@@ -834,7 +834,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Dashboard Status -->
         <div class="flex items-center justify-between">
           <span class="text-sm text-gray-400">Active Dashboards</span>
@@ -881,7 +881,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             <div class="text-sm text-gray-400">Info</div>
           </div>
         </div>
-
+        
     <!-- Recent Alerts -->
         <%= if @telemetry_data.active_alerts != [] do %>
           <div class="space-y-2">
@@ -910,7 +910,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Alert Rules -->
         <div class="flex items-center justify-between">
           <span class="text-sm text-gray-400">Alert Rules</span>

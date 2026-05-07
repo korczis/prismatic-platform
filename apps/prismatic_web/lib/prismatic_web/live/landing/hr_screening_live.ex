@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
               <rect width="100%" height="100%" fill="url(#grid)" />
             </svg>
           </div>
-
+          
     <!-- Floating elements -->
           <div class="absolute top-20 right-20 w-72 h-72 bg-violet-500/20 rounded-full blur-3xl animate-pulse"></div>
           <div class="absolute bottom-20 left-20 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                     Sjednat Demo
                   </button>
                 </div>
-
+                
     <!-- Trust indicators -->
                 <div class="flex items-center gap-8 text-gray-400">
                   <div class="flex items-center">
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                   </div>
                 </div>
               </div>
-
+              
     <!-- Right column - Visual -->
               <div class="hidden lg:block">
                 <div class="relative">
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                       <div class="w-3 h-3 rounded-full bg-green-500"></div>
                       <span class="ml-4 text-gray-400 text-sm">HR Screening - Marie Svobodova</span>
                     </div>
-
+                    
     <!-- Mock content -->
                     <div class="space-y-4">
                       <div class="flex items-center justify-between p-4 bg-green-500/10 border border-green-500/30 rounded-lg">
@@ -360,7 +360,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                       <span class="text-violet-400">23 zdroju skenovano</span>
                     </div>
                   </div>
-
+                  
     <!-- Floating badge -->
                   <div class="absolute -top-4 -right-4 bg-gradient-to-r from-violet-500 to-purple-500 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg">
                     CER Compliant
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             </div>
           </div>
         </section>
-
+        
     <!-- CER Compliance Info -->
         <section class="py-12 bg-violet-50 border-b border-violet-100">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -401,7 +401,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Problem/Solution Section -->
         <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                   </li>
                 </ul>
               </div>
-
+              
     <!-- Solution -->
               <div>
                 <div class="inline-flex items-center px-3 py-1 rounded-full bg-green-500/10 text-green-300 text-sm mb-6">
@@ -531,7 +531,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Features Section -->
         <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -585,7 +585,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                   </li>
                 </ul>
               </div>
-
+              
     <!-- Feature 2 -->
               <div class="rounded-xl border border-white/10 bg-gray-800/60 p-8 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-gray-800">
                 <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
@@ -626,7 +626,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
                   </li>
                 </ul>
               </div>
-
+              
     <!-- Feature 3 -->
               <div class="rounded-xl border border-white/10 bg-gray-800/60 p-8 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-gray-800">
                 <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center mb-6">
@@ -670,7 +670,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Pricing Section -->
         <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -778,7 +778,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             </div>
           </div>
         </section>
-
+        
     <!-- FAQ Section -->
         <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
           <div class="max-w-3xl mx-auto px-4">
@@ -814,7 +814,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Final CTA -->
         <section class="py-20 bg-gradient-to-r from-violet-600 to-purple-600">
           <div class="max-w-4xl mx-auto px-4 text-center">
@@ -840,7 +840,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Related glossary terms -->
         <section class="border-b border-white/5 bg-gray-900/40 py-12" aria-label="Related glossary terms">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -856,7 +856,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Footer -->
         <footer class="bg-gray-950 py-12">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -873,7 +873,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             </div>
           </div>
         </footer>
-
+        
     <!-- Contact Modal -->
         <%= if @show_contact_modal do %>
           <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">

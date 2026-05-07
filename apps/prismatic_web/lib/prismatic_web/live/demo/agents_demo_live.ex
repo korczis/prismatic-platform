@@ -55,7 +55,7 @@ defmodule PrismaticWeb.Demo.AgentsDemoLive do
             See how agents coordinate, vote, and reach consensus on decisions.
           </p>
         </div>
-
+        
     <!-- Decision Summary -->
         <div class="bg-gray-800 rounded-xl border border-gray-700 p-6 mb-6">
           <div class="flex items-center justify-between mb-4">
@@ -77,7 +77,7 @@ defmodule PrismaticWeb.Demo.AgentsDemoLive do
             </span>
           </div>
         </div>
-
+        
     <!-- Agent Votes -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div
@@ -92,7 +92,7 @@ defmodule PrismaticWeb.Demo.AgentsDemoLive do
                 {Map.get(agent, :vote, "N/A")}
               </span>
             </div>
-
+            
     <!-- Confidence Bar -->
             <div class="mb-2">
               <div class="flex justify-between text-xs text-gray-400 mb-1">
@@ -107,7 +107,7 @@ defmodule PrismaticWeb.Demo.AgentsDemoLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Expanded Detail -->
             <div
               :if={@show_detail == Map.get(agent, :name, "")}
@@ -119,7 +119,7 @@ defmodule PrismaticWeb.Demo.AgentsDemoLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Decision Pipeline -->
         <div class="bg-gray-800 rounded-xl border border-gray-700 p-6 mb-6">
           <h2 class="text-lg font-bold text-white mb-4">Decision Pipeline</h2>
@@ -137,7 +137,7 @@ defmodule PrismaticWeb.Demo.AgentsDemoLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Trace Footer -->
         <div class="bg-gray-800/50 rounded-lg border border-gray-700/50 p-4 flex items-center justify-between text-xs text-gray-500">
           <span>

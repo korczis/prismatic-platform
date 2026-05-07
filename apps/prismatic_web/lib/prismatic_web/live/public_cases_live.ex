@@ -186,7 +186,7 @@ defmodule PrismaticWeb.PublicCasesLive do
           </button>
         </div>
       </section>
-
+      
     <!-- Cards -->
       <section class="py-12 lg:py-16">
         <div class="max-w-screen-xl px-4 mx-auto">
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.PublicCasesLive do
                   </div>
                 <% end %>
               </article>
-
+              
     <!-- Add-case ghost card -->
               <div class="flex flex-col p-6 bg-gray-800/40 rounded-xl border border-gray-700/50 border-dashed">
                 <div class="flex items-center justify-center h-full text-center">

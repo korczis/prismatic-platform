@@ -600,7 +600,7 @@ defmodule PrismaticWeb.BlackboardLive do
             page_title="Blackboard Dashboard"
           />
         </div>
-
+        
     <!-- 2. PAGE HEADER -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <.page_header
@@ -608,7 +608,7 @@ defmodule PrismaticWeb.BlackboardLive do
             subtitle="Real-time monitoring and management of the Prismatic Blackboard system"
           />
         </div>
-
+        
     <!-- Navigation Tabs - Styled to match page header -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
@@ -627,7 +627,7 @@ defmodule PrismaticWeb.BlackboardLive do
             </nav>
           </div>
         </div>
-
+        
     <!-- Main Content -->
         <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
           <%= if @loading do %>
@@ -702,7 +702,7 @@ defmodule PrismaticWeb.BlackboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Memory Distribution Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <.memory_temperature_card
@@ -743,7 +743,7 @@ defmodule PrismaticWeb.BlackboardLive do
           }
         />
       </div>
-
+      
     <!-- Memory Health & Lifecycle -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Memory Health Status -->
@@ -851,7 +851,7 @@ defmodule PrismaticWeb.BlackboardLive do
           </dl>
         </div>
       </div>
-
+      
     <!-- Pattern Analysis Dashboard -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
@@ -884,7 +884,7 @@ defmodule PrismaticWeb.BlackboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Real-time Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <.activity_card title="Recent Frames" items={@recent_frames} type="frame" />
@@ -906,7 +906,7 @@ defmodule PrismaticWeb.BlackboardLive do
         <p class="text-sm text-gray-400 mb-6">
           Monitor and manage blackboard frames in real-time
         </p>
-
+        
     <!-- Frame Statistics -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.simple_stat_card
@@ -935,7 +935,7 @@ defmodule PrismaticWeb.BlackboardLive do
           />
         </div>
       </div>
-
+      
     <!-- Frames Table -->
       <div class="bg-white/5 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
@@ -1002,7 +1002,7 @@ defmodule PrismaticWeb.BlackboardLive do
             Add Knowledge Source
           </button>
         </div>
-
+        
     <!-- Statistics -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
           <.simple_stat_card
@@ -1031,7 +1031,7 @@ defmodule PrismaticWeb.BlackboardLive do
           />
         </div>
       </div>
-
+      
     <!-- Knowledge Sources Table -->
       <div class="bg-white/5 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
@@ -1090,7 +1090,7 @@ defmodule PrismaticWeb.BlackboardLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Add KS Modal -->
       <div
         id="add-ks-modal"
@@ -1193,7 +1193,7 @@ defmodule PrismaticWeb.BlackboardLive do
             </button>
           </div>
         </div>
-
+        
     <!-- Activation Statistics -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.simple_stat_card
@@ -1226,7 +1226,7 @@ defmodule PrismaticWeb.BlackboardLive do
           />
         </div>
       </div>
-
+      
     <!-- Activation Timeline -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-white mb-4">
@@ -1277,7 +1277,7 @@ defmodule PrismaticWeb.BlackboardLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Add KS Modal -->
       <div
         id="add-ks-modal"
@@ -1355,7 +1355,7 @@ defmodule PrismaticWeb.BlackboardLive do
         <p class="text-sm text-gray-400 mb-6">
           Real-time performance metrics and system health monitoring
         </p>
-
+        
     <!-- Key Performance Indicators -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <.simple_stat_card
@@ -1384,7 +1384,7 @@ defmodule PrismaticWeb.BlackboardLive do
           />
         </div>
       </div>
-
+      
     <!-- Performance Charts Placeholder -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-white mb-4">
@@ -1414,7 +1414,7 @@ defmodule PrismaticWeb.BlackboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- System Health Details -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white/5 shadow rounded-lg p-6">
@@ -1500,7 +1500,7 @@ defmodule PrismaticWeb.BlackboardLive do
           Test and experiment with blackboard frames and knowledge sources
         </p>
       </div>
-
+      
     <!-- Create Frame Form -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-white mb-4">
@@ -1575,7 +1575,7 @@ defmodule PrismaticWeb.BlackboardLive do
           </div>
         </form>
       </div>
-
+      
     <!-- Query Interface -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-white mb-4">
@@ -1629,7 +1629,7 @@ defmodule PrismaticWeb.BlackboardLive do
           </div>
         </form>
       </div>
-
+      
     <!-- Query Results -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-white mb-4">

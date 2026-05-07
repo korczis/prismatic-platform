@@ -99,7 +99,7 @@ defmodule PrismaticWeb.DevTools.Benchmarks.IndexLive do
     ~H"""
     <div class="max-w-7xl mx-auto px-4 py-8">
       <.dev_breadcrumb items={breadcrumb_items(@selected_app)} />
-
+      
     <!-- Header -->
       <div class="flex justify-between items-center mb-8">
         <div>
@@ -134,7 +134,7 @@ defmodule PrismaticWeb.DevTools.Benchmarks.IndexLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Execution Status -->
       <%= if @status.status == :running do %>
         <div class="mb-6 p-4 bg-gray-800 border border-gray-700 rounded-lg">
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.DevTools.Benchmarks.IndexLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- View Toggle -->
       <div class="mb-6">
         <div class="flex space-x-1 bg-gray-800 rounded-lg p-1 w-fit">
@@ -204,7 +204,7 @@ defmodule PrismaticWeb.DevTools.Benchmarks.IndexLive do
           </button>
         </div>
       </div>
-
+      
     <!-- Content -->
       <%= case @view_mode do %>
         <% "dashboard" -> %>
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.DevTools.Benchmarks.IndexLive do
           <!-- Chart.js chart will be rendered here -->
         </div>
       </div>
-
+      
     <!-- Top Performers -->
       <%= if @results != [] do %>
         <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">

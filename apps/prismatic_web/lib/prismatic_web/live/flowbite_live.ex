@@ -144,7 +144,7 @@ defmodule PrismaticWeb.FlowbiteLive do
             AI-powered UI component generation and analysis using Flowbite design system
           </p>
         </div>
-
+        
     <!-- Navigation Tabs with Enhanced Accessibility -->
         <div class="border-b border-white/5 mb-8">
           <nav class="-mb-px flex space-x-8" aria-label="Flowbite AI Assistant Tabs" role="tablist">
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.FlowbiteLive do
             </button>
           </nav>
         </div>
-
+        
     <!-- Tab Content -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <!-- Generate Component Tab -->
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.FlowbiteLive do
               </form>
             </div>
           </div>
-
+          
     <!-- Analyze Component Tab -->
           <div
             :if={@current_tab == "analyze"}
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.FlowbiteLive do
               </form>
             </div>
           </div>
-
+          
     <!-- Browse Components Tab -->
           <div
             :if={@current_tab == "browse"}
@@ -383,7 +383,7 @@ defmodule PrismaticWeb.FlowbiteLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Results Panel -->
           <div class="space-y-6">
             <!-- Generated Component Result -->
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.FlowbiteLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Analysis Result -->
             <div :if={@analysis_result} class="bg-white/5 rounded-lg overflow-hidden">
               <div class="px-6 py-4 border-b border-white/5">
@@ -486,7 +486,7 @@ defmodule PrismaticWeb.FlowbiteLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Default help text -->
             <div
               :if={!@generated_component and !@analysis_result and !@loading}

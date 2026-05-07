@@ -272,7 +272,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
           page_title="Blackboard Dashboard"
         />
       </div>
-
+      
     <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
@@ -280,7 +280,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
           subtitle="Real-time monitoring and management of the Prismatic Blackboard system"
         />
       </div>
-
+      
     <!-- Navigation Tabs - Styled to match page header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
@@ -309,27 +309,27 @@ defmodule PrismaticWeb.BlackboardFramesLive do
               <.search_input query={@search_query} />
               <.filter_dropdown filters={@filters} />
             </div>
-
+            
     <!-- Action Buttons -->
             <div class="flex items-center space-x-2">
               <.view_toggle view_mode={@view_mode} />
               <.action_buttons selected_count={MapSet.size(@selected_frames)} />
             </div>
           </div>
-
+          
     <!-- Selection Bar -->
           <%= if MapSet.size(@selected_frames) > 0 do %>
             <.selection_bar selected_count={MapSet.size(@selected_frames)} />
           <% end %>
         </div>
-
+        
     <!-- Frame Statistics -->
         <.frame_statistics
           total={length(@frames)}
           filtered={length(@filtered_frames)}
           metrics={@frame_metrics}
         />
-
+        
     <!-- Frame Content -->
         <%= if @loading do %>
           <.loading_spinner />
@@ -349,7 +349,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
           <% end %>
         <% end %>
       </div>
-
+      
     <!-- Modals -->
       <%= if @show_create_modal do %>
         <.create_frame_modal />

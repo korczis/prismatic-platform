@@ -53,12 +53,12 @@ defmodule PrismaticWeb.Components.Telemetry.ConnectionHeartbeatComponent do
           {@connection_status.label}
         </span>
       </div>
-
+      
     <!-- Last Heartbeat Timestamp -->
       <div class="text-xs text-gray-400">
         Last sync: {@connection_status.time_ago}
       </div>
-
+      
     <!-- Connection Quality Badge (if degraded) -->
       <%= if @connection_status.quality == :degraded do %>
         <span class="px-2 py-0.5 text-xs font-medium rounded bg-yellow-500/10 text-yellow-300">
@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Components.Telemetry.ConnectionHeartbeatComponent do
         connection_dot_class(@status.quality)
       ]}>
       </div>
-
+      
     <!-- Pulse Animation (when connected) -->
       <%= if @status.quality == :healthy do %>
         <span class="absolute inset-0 w-2.5 h-2.5 rounded-full bg-green-400 bg-green-500 opacity-75 animate-ping"></span>

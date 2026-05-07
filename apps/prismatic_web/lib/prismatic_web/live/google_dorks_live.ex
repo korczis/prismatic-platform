@@ -292,7 +292,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -316,7 +316,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
                 <% end %>
               </select>
             </div>
-
+            
     <!-- Dork Templates -->
             <div class="bg-white/5 rounded-lg shadow overflow-hidden">
               <div class="p-4 border-b border-white/5">
@@ -349,7 +349,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Center & Right Panel: Query Builder and Results -->
           <div class="lg:col-span-3 space-y-6">
             <!-- Query Builder -->
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
               <h2 class="text-lg font-semibold text-white mb-4">
                 ⚙️ Query Builder
               </h2>
-
+              
     <!-- Selected Dork Info -->
               <%= if @selected_dork do %>
                 <div class="mb-4 p-4 bg-blue-50 bg-blue-500/20 rounded-lg">
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
                   <% end %>
                 </div>
               <% end %>
-
+              
     <!-- Query Input -->
               <div class="space-y-4">
                 <div>
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
                     class="w-full px-4 py-3 border border-white/10 rounded-lg bg-white/5 text-white font-mono text-sm"
                   >{@custom_query}</textarea>
                 </div>
-
+                
     <!-- Execute Button -->
                 <div class="flex justify-between items-center">
                   <button
@@ -439,7 +439,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Search Results -->
             <%= if @results_count > 0 || @executing do %>
               <div class="bg-white/5 rounded-lg shadow p-6">

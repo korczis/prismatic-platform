@@ -157,7 +157,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
               <rect width="100%" height="100%" fill="url(#grid)" />
             </svg>
           </div>
-
+          
     <!-- Floating elements -->
           <div class="absolute top-20 right-20 w-72 h-72 bg-blue-500/20 rounded-full blur-3xl animate-pulse"></div>
           <div class="absolute bottom-20 left-20 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl"></div>
@@ -212,7 +212,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
                     Sjednat Demo
                   </button>
                 </div>
-
+                
     <!-- Trust indicators -->
                 <div class="flex items-center gap-8 text-gray-400">
                   <div class="flex items-center">
@@ -247,7 +247,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
                   </div>
                 </div>
               </div>
-
+              
     <!-- Right column - Visual -->
               <div class="hidden lg:block">
                 <div class="relative">
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
                       <div class="w-3 h-3 rounded-full bg-green-500"></div>
                       <span class="ml-4 text-gray-400 text-sm">OSINT Deep Dossier - Jan Novak</span>
                     </div>
-
+                    
     <!-- Mock content -->
                     <div class="space-y-4">
                       <div class="flex items-center justify-between p-3 bg-gray-800/60 rounded-lg">
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
                       <span class="text-blue-400">47 zdroju prohledano</span>
                     </div>
                   </div>
-
+                  
     <!-- Floating badge -->
                   <div class="absolute -top-4 -right-4 bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg">
                     233 AI agentu
@@ -338,7 +338,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Problem/Solution Section -->
         <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
                   </li>
                 </ul>
               </div>
-
+              
     <!-- Solution -->
               <div>
                 <div class="inline-flex items-center px-3 py-1 rounded-full bg-green-500/10 text-green-300 text-sm mb-6">
@@ -468,7 +468,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Features Section -->
         <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -522,7 +522,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
                   </li>
                 </ul>
               </div>
-
+              
     <!-- Feature 2 -->
               <div class="bg-gray-800/60 rounded-xl p-8 hover:shadow-lg transition-shadow">
                 <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center mb-6">
@@ -563,7 +563,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
                   </li>
                 </ul>
               </div>
-
+              
     <!-- Feature 3 -->
               <div class="bg-gray-800/60 rounded-xl p-8 hover:shadow-lg transition-shadow">
                 <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center mb-6">
@@ -607,7 +607,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Pricing Section -->
         <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -705,7 +705,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
             </div>
           </div>
         </section>
-
+        
     <!-- FAQ Section -->
         <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
           <div class="max-w-3xl mx-auto px-4">
@@ -741,7 +741,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Final CTA -->
         <section class="py-20 bg-gradient-to-r from-blue-600 to-cyan-600">
           <div class="max-w-4xl mx-auto px-4 text-center">
@@ -767,7 +767,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Related glossary terms -->
         <section class="border-b border-white/5 bg-gray-900/40 py-12" aria-label="Related glossary terms">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -783,7 +783,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Footer -->
         <footer class="bg-gray-950 py-12">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -800,7 +800,7 @@ defmodule PrismaticWeb.Landing.OsintDossierLive do
             </div>
           </div>
         </footer>
-
+        
     <!-- Contact Modal -->
         <%= if @show_contact_modal do %>
           <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">

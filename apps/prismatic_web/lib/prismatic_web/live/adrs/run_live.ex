@@ -310,7 +310,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
             Execute Architecture Decision Records through the Plan → Execute → Verify pipeline
           </p>
         </div>
-
+        
     <!-- ADR Selection Form -->
         <div class="p-6">
           <div class="space-y-6">
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
                 </option>
               </select>
             </div>
-
+            
     <!-- Parameters Input -->
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -346,7 +346,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
                 disabled={@run_status != :idle}
               ><%= @params %></textarea>
             </div>
-
+            
     <!-- Run Button -->
             <div>
               <button
@@ -363,7 +363,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Progress Pipeline -->
       <div :if={@run_status != :idle} class="bg-gray-950 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-200 mb-4">
@@ -384,7 +384,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
           <div class="flex-1 relative">
             <div class="absolute top-5 left-0 right-0 h-0.5 bg-white/10"></div>
           </div>
-
+          
     <!-- Execute Step -->
           <div class="flex-1">
             <div class="flex flex-col items-center">
@@ -398,7 +398,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
           <div class="flex-1 relative">
             <div class="absolute top-5 left-0 right-0 h-0.5 bg-white/10"></div>
           </div>
-
+          
     <!-- Verify Step -->
           <div class="flex-1">
             <div class="flex flex-col items-center">
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Logs -->
         <div :if={@current_run && Map.get(assigns, :current_run_data)} class="mt-6">
           <h4 class="text-sm font-medium text-gray-300 mb-2">
@@ -419,7 +419,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
             <pre class="text-xs font-mono text-gray-300"><%= Enum.join(@current_run_data.logs, "\n") %></pre>
           </div>
         </div>
-
+        
     <!-- Artifacts -->
         <div :if={@run_status == :completed && @verify_result.ok?} class="mt-6">
           <h4 class="text-sm font-medium text-gray-300 mb-2">
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Recent Runs -->
       <div class="bg-gray-950 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-white/5">

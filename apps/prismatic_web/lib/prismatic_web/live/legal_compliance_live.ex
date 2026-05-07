@@ -123,7 +123,7 @@ defmodule PrismaticWeb.LegalComplianceLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Filters Section -->
       <div class="mb-6 bg-white/5 rounded-lg shadow p-4">
         <div class="flex flex-wrap gap-4">
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.LegalComplianceLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Compliance Items Table -->
       <div class="bg-white/5 rounded-lg shadow overflow-hidden">
         <div class="overflow-x-auto">

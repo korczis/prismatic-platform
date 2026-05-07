@@ -115,7 +115,7 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
             {render_slot(@header)}
           <% end %>
         </div>
-
+        
     <!-- Chart Controls -->
         <div class="flex items-center space-x-2">
           <!-- Export Button -->
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
               />
             </svg>
           </button>
-
+          
     <!-- Refresh Button -->
           <button
             type="button"
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
           </button>
         </div>
       </div>
-
+      
     <!-- Chart Canvas -->
       <div class="p-6">
         <%= if @loading do %>
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Footer/Legend -->
       <div :if={@footer != [] || (@show_legend && !@loading)} class="px-6 pb-6">
         <%= if @footer != [] do %>

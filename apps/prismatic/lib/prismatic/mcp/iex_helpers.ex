@@ -1,8 +1,8 @@
 # credo:disable-for-this-file Credo.Check.Warning.IoInspectInProduction
 # Why: IEx-only dev helpers (per @moduledoc) — IO.inspect is the user-facing inspection.
 if Mix.env() == :dev do
-# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
-# Why: IEx helper module — stdout output to REPL is intentional.
+  # credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+  # Why: IEx helper module — stdout output to REPL is intentional.
   defmodule Prismatic.MCP.IExHelpers do
     @moduledoc """
     IEx helper functions for MCP development and testing.

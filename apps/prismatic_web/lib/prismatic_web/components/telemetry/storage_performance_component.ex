@@ -76,7 +76,7 @@ defmodule PrismaticWeb.Components.Telemetry.StoragePerformanceComponent do
             icon_color="text-red-500"
           />
         </div>
-
+        
     <!-- Operations Breakdown Table -->
         <.operations_table operations={@storage_performance.by_operation} />
       <% end %>

@@ -537,7 +537,7 @@ defmodule PrismaticWeb.CatchLive do
         current_path="/catch"
         page_title="Prismatic Catch"
       />
-
+      
     <!-- Hero Section -->
       <div class="relative overflow-hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
@@ -556,7 +556,7 @@ defmodule PrismaticWeb.CatchLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Trust Score Demo Section -->
       <div class="py-16 bg-white/5">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -581,7 +581,7 @@ defmodule PrismaticWeb.CatchLive do
                 aria_label={"Aktuální skóre důvěryhodnosti: #{@demo_trust_score}%"}
               />
             </div>
-
+            
     <!-- Demo Stats -->
             <div class="flex-1 space-y-4">
               <div
@@ -626,7 +626,7 @@ defmodule PrismaticWeb.CatchLive do
           </div>
         </div>
       </div>
-
+      
     <!-- AI Assistant Chat -->
       <div id="demo" class="py-24 bg-gray-950">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -685,7 +685,7 @@ defmodule PrismaticWeb.CatchLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Chat Messages -->
             <div
               class="h-96 overflow-y-auto p-6 space-y-4 bg-gray-950 scroll-smooth"
@@ -746,7 +746,7 @@ defmodule PrismaticWeb.CatchLive do
                 </div>
               <% end %>
             </div>
-
+            
     <!-- Chat Input -->
             <div class="border-t border-white/5 p-4 bg-white/5">
               <form
@@ -792,7 +792,7 @@ defmodule PrismaticWeb.CatchLive do
           </div>
         </div>
       </div>
-
+      
     <!-- AI Assistant Settings Modal -->
       <%= if @settings_modal_open do %>
         <div
@@ -818,7 +818,7 @@ defmodule PrismaticWeb.CatchLive do
                 <.icon name="hero-x-mark" class="w-6 h-6" />
               </button>
             </div>
-
+            
     <!-- Settings Content -->
             <div class="space-y-6">
               <!-- LLM Provider Selection -->
@@ -881,7 +881,7 @@ defmodule PrismaticWeb.CatchLive do
                   <% end %>
                 <% end %>
               </div>
-
+              
     <!-- Model Selection -->
               <div>
                 <label class="block text-sm font-medium text-gray-300 mb-3">
@@ -903,7 +903,7 @@ defmodule PrismaticWeb.CatchLive do
                   <% end %>
                 </select>
               </div>
-
+              
     <!-- Current Configuration Display -->
               <div class="bg-white/5 rounded-lg p-4">
                 <h4 class="font-medium text-white mb-2">Current Configuration</h4>
@@ -924,7 +924,7 @@ defmodule PrismaticWeb.CatchLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Modal Footer -->
             <div class="flex justify-end space-x-3 mt-6 pt-4 border-t border-white/5">
               <button

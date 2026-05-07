@@ -183,7 +183,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
                   <option value="advanced" selected={@user_level == :advanced}>Advanced</option>
                 </select>
               </div>
-
+              
     <!-- Format selector -->
               <div>
                 <label class="block text-xs text-gray-500 mb-1">Format</label>
@@ -198,7 +198,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
                   <option value="quick_start" selected={@format == :quick_start}>Quick Start</option>
                 </select>
               </div>
-
+              
     <!-- Back link -->
               <.link
                 navigate={~p"/hub/academy"}
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
               </.link>
             </div>
           </div>
-
+          
     <!-- Loading state -->
           <div :if={@loading} class="flex items-center justify-center py-20">
             <div class="text-center">
@@ -232,12 +232,12 @@ defmodule PrismaticWeb.Academy.LearnLive do
               </p>
             </div>
           </div>
-
+          
     <!-- Error state -->
           <div :if={@error && !@loading} class="mb-6 p-4 bg-red-900/30 border border-red-700 rounded-lg">
             <p class="text-red-400">{@error}</p>
           </div>
-
+          
     <!-- Content area -->
           <div :if={!@loading && @content} class="grid grid-cols-1 lg:grid-cols-4 gap-8">
             <!-- Main content (3 columns) -->
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
                   {MarkdownRenderer.render(@content.content, theme: :dark)}
                 </.prose_content>
               </div>
-
+              
     <!-- Examples section -->
               <div :if={@examples && @examples.examples != []} class="bg-white/5 rounded-lg border border-white/5 p-6">
                 <h2 class="text-lg font-semibold text-white mb-4">
@@ -277,7 +277,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Sidebar (1 column) -->
             <div class="space-y-6">
               <!-- Learning objectives -->
@@ -292,7 +292,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
                   </li>
                 </ul>
               </div>
-
+              
     <!-- Target info -->
               <div class="bg-white/5 rounded-lg border border-white/5 p-5">
                 <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.Academy.LearnLive do
                   </div>
                 </dl>
               </div>
-
+              
     <!-- Quick links -->
               <div class="bg-white/5 rounded-lg border border-white/5 p-5">
                 <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">

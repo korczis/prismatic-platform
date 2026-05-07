@@ -1,7 +1,7 @@
 # Only compile this module when Benchee is available (dev/test environments)
 if Code.ensure_loaded?(Benchee) do
-# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
-# Why: Benchmark module — stdout output is intentional.
+  # credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+  # Why: Benchmark module — stdout output is intentional.
   defmodule PrismaticWeb.LLM.Providers.OpenRouterBenchmarks do
     @moduledoc """
     Comprehensive performance benchmarks for OpenRouter adapter.

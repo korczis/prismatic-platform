@@ -145,7 +145,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
             Create Template
           </button>
         </div>
-
+        
     <!-- Filters Section -->
         <div class="mb-6 bg-white/5 rounded-lg shadow p-4">
           <div class="flex flex-wrap gap-4">
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Documents Grid -->
         <div class="grid gap-6 mb-8 lg:grid-cols-2 xl:grid-cols-3">
           <%= for document <- @documents do %>

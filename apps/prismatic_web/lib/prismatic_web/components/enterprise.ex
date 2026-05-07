@@ -109,7 +109,7 @@ defmodule PrismaticWeb.Components.Enterprise do
                   </span>
                 </div>
               </div>
-
+              
     <!-- Action Buttons -->
               <div class="flex space-x-3">
                 <button
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Components.Enterprise do
           </div>
         </div>
       </div>
-
+      
     <!-- Navigation Tabs - Flowbite Style -->
       <%= if @tab != [] do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
@@ -202,7 +202,7 @@ defmodule PrismaticWeb.Components.Enterprise do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Content Area -->
       <div class={["max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8", @class]}>
         {render_slot(@inner_block)}
@@ -283,7 +283,7 @@ defmodule PrismaticWeb.Components.Enterprise do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Card Content -->
       <div class="p-6">
         <!-- Metrics Section -->
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.Components.Enterprise do
             <% end %>
           </div>
         <% end %>
-
+        
     <!-- Chart Section -->
         <%= if @chart != [] do %>
           <%= for chart <- @chart do %>
@@ -315,13 +315,13 @@ defmodule PrismaticWeb.Components.Enterprise do
             </div>
           <% end %>
         <% end %>
-
+        
     <!-- Custom Content -->
         <%= if @inner_block do %>
           {render_slot(@inner_block)}
         <% end %>
       </div>
-
+      
     <!-- Card Actions -->
       <%= if @action != [] do %>
         <div class="px-6 py-4 border-t border-white/5">

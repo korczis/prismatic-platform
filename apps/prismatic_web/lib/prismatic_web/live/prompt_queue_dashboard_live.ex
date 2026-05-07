@@ -177,7 +177,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
                 Real-time monitoring of durable prompt queue with Postgres persistence
               </p>
             </div>
-
+            
     <!-- Demo Button -->
             <div class="mt-4 sm:mt-0">
               <button
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Queue Status Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">
           {render_status_card(assigns, "Queued", @queue_stats["queued"] || 0, "bg-blue-500")}
@@ -241,7 +241,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
           {render_status_card(assigns, "Failed", @queue_stats["failed"] || 0, "bg-red-500")}
           {render_status_card(assigns, "Cancelled", @queue_stats["cancelled"] || 0, "bg-gray-500")}
         </div>
-
+        
     <!-- Demo Results Section -->
         <%= if not Enum.empty?(@demo_timeline) do %>
           <div class="mb-8 space-y-6">
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
                       Success Rate
                     </div>
                   </div>
-
+                  
     <!-- Average Latency -->
                   <div class="text-center">
                     <div class="text-4xl font-bold text-blue-400 mb-2">
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
                       Avg Latency
                     </div>
                   </div>
-
+                  
     <!-- Total Cost -->
                   <div class="text-center">
                     <div class="text-4xl font-bold text-purple-400 mb-2">
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
                 </div>
               <% end %>
             </div>
-
+            
     <!-- Demo Timeline Visualization -->
             <div class="bg-white/5 rounded-lg shadow-sm p-6">
               <h2 class="text-xl font-semibold text-white mb-4">
@@ -297,7 +297,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
                     <div class="flex-shrink-0 w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">
                       {step.step}
                     </div>
-
+                    
     <!-- Step Details -->
                     <div class="flex-grow">
                       <div class="flex items-center justify-between mb-2">
@@ -346,7 +346,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Cache Info Card -->
         <div class="bg-white/5 rounded-lg shadow-sm p-6 mb-8">
           <h2 class="text-xl font-semibold text-white mb-4">
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
             In-memory cache for fast access
           </p>
         </div>
-
+        
     <!-- Chart.js Visualizations (A3: Export + Visualization) -->
         <!-- Queue Activity Chart -->
         <div class="bg-white/5 rounded-lg shadow-sm p-6 mb-8">
@@ -368,7 +368,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
           </h2>
           <.chart_canvas id="queue-activity-chart" hook="QueueActivityChart" class="w-full" height="h-64" />
         </div>
-
+        
     <!-- Score Trending Chart (A3) -->
         <div class="bg-white/5 rounded-lg shadow-sm p-6 mb-8">
           <h2 class="text-xl font-semibold text-white mb-4">
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
           </p>
           <.chart_canvas id="queue-score-trending-chart" hook="QueueScoreTrendingChart" class="w-full h-64" />
         </div>
-
+        
     <!-- Execution History (A1: Replay Minimal Loop + A3: Export/Visualization) -->
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <!-- Header with Export Buttons -->
@@ -387,7 +387,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
             <h2 class="text-xl font-semibold text-white mb-4 sm:mb-0">
               🔄 Execution History (Last 50)
             </h2>
-
+            
     <!-- Export Buttons (A3) -->
             <div class="flex gap-3">
               <a

@@ -31,7 +31,7 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
             Public Demo - No Authentication Required
           </p>
         </div>
-
+        
     <!-- Feature Cards -->
         <div class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
           <!-- Email Investigation -->
@@ -73,7 +73,7 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
               </div>
             </div>
           </.link>
-
+          
     <!-- Coming Soon: Domain Analysis -->
           <div class="bg-white/5 rounded-xl shadow-lg overflow-hidden opacity-60">
             <div class="p-8">
@@ -110,7 +110,7 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Coming Soon: IP Intelligence -->
           <div class="bg-white/5 rounded-xl shadow-lg overflow-hidden opacity-60">
             <div class="p-8">
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Platform Stats -->
         <div class="max-w-4xl mx-auto">
           <div class="bg-white/5 rounded-xl shadow-lg p-8">
@@ -175,7 +175,7 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
             </div>
           </div>
         </div>
-
+        
     <!-- CTA Section -->
         <div class="max-w-4xl mx-auto mt-16 text-center">
           <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl shadow-2xl p-8 text-white">
@@ -200,7 +200,7 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Disclaimer -->
         <div class="max-w-4xl mx-auto mt-8">
           <p class="text-xs text-center text-gray-400">

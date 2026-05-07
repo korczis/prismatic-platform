@@ -907,7 +907,7 @@ defmodule PrismaticWeb.ObservabilityLive do
               24h
             </button>
           </div>
-
+          
     <!-- Connection Status Indicator -->
           <div class="flex items-center space-x-2">
             <span class={[
@@ -935,7 +935,7 @@ defmodule PrismaticWeb.ObservabilityLive do
           </button>
         </div>
       </div>
-
+      
     <!-- Main Metrics Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Latency Card -->
@@ -986,7 +986,7 @@ defmodule PrismaticWeb.ObservabilityLive do
             </canvas>
           </div>
         </div>
-
+        
     <!-- Throughput Card -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
@@ -1031,7 +1031,7 @@ defmodule PrismaticWeb.ObservabilityLive do
             </canvas>
           </div>
         </div>
-
+        
     <!-- Error Rate Card -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
@@ -1073,7 +1073,7 @@ defmodule PrismaticWeb.ObservabilityLive do
             </canvas>
           </div>
         </div>
-
+        
     <!-- Circuit Breakers Card -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
@@ -1120,7 +1120,7 @@ defmodule PrismaticWeb.ObservabilityLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Active Alerts Section -->
       <div :if={@active_alerts != []} class="bg-white/5 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-white/5">
@@ -1186,7 +1186,7 @@ defmodule PrismaticWeb.ObservabilityLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Footer -->
       <div class="text-center text-sm text-gray-400">
         Last updated: {DateTime.to_string(@metrics.timestamp)} • Auto-refresh every second

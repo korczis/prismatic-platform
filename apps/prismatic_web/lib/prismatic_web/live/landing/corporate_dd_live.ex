@@ -138,7 +138,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
               <rect width="100%" height="100%" fill="url(#grid)" />
             </svg>
           </div>
-
+          
     <!-- Floating elements -->
           <div class="absolute top-20 right-20 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl animate-pulse"></div>
           <div class="absolute bottom-20 left-20 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl"></div>
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                     Sjednat Demo
                   </button>
                 </div>
-
+                
     <!-- Trust indicators -->
                 <div class="flex items-center gap-8 text-gray-400">
                   <div class="flex items-center">
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   </div>
                 </div>
               </div>
-
+              
     <!-- Right column - Visual -->
               <div class="hidden lg:block">
                 <div class="relative">
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                       <div class="w-3 h-3 rounded-full bg-green-500"></div>
                       <span class="ml-4 text-gray-400 text-sm">DD Report - ABC Holding s.r.o.</span>
                     </div>
-
+                    
     <!-- Mock content -->
                     <div class="space-y-4">
                       <div class="p-4 bg-gray-800/60 rounded-lg">
@@ -298,7 +298,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                       <span class="text-emerald-400">87 sources analyzed</span>
                     </div>
                   </div>
-
+                  
     <!-- Floating badge -->
                   <div class="absolute -top-4 -right-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg">
                     7x rychleji
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Problem/Solution Section -->
         <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   </li>
                 </ul>
               </div>
-
+              
     <!-- Solution -->
               <div>
                 <div class="inline-flex items-center px-3 py-1 rounded-full bg-green-500/10 text-green-300 text-sm mb-6">
@@ -438,7 +438,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Features Section -->
         <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -492,7 +492,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   </li>
                 </ul>
               </div>
-
+              
     <!-- Feature 2 -->
               <div class="bg-gray-800/60 rounded-xl p-8 hover:shadow-lg transition-shadow">
                 <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center mb-6">
@@ -533,7 +533,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
                   </li>
                 </ul>
               </div>
-
+              
     <!-- Feature 3 -->
               <div class="bg-gray-800/60 rounded-xl p-8 hover:shadow-lg transition-shadow">
                 <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
@@ -577,7 +577,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Pricing Section -->
         <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -685,7 +685,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             </div>
           </div>
         </section>
-
+        
     <!-- FAQ Section -->
         <section class="border-b border-white/5 py-16 sm:py-20 lg:py-24 bg-gray-950">
           <div class="max-w-3xl mx-auto px-4">
@@ -721,7 +721,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Final CTA -->
         <section class="py-20 bg-gradient-to-r from-emerald-600 to-teal-600">
           <div class="max-w-4xl mx-auto px-4 text-center">
@@ -753,7 +753,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Related glossary terms -->
         <section class="border-b border-white/5 bg-gray-900/40 py-12" aria-label="Related glossary terms">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -770,7 +770,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             </div>
           </div>
         </section>
-
+        
     <!-- Footer -->
         <footer class="bg-gray-950 py-12">
           <div class="mx-auto max-w-screen-xl px-4">
@@ -787,7 +787,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
             </div>
           </div>
         </footer>
-
+        
     <!-- Contact Modal -->
         <%= if @show_contact_modal do %>
           <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">

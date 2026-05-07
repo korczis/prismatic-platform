@@ -328,7 +328,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           Production-ready investigation platform for Czech government databases
         </p>
       </div>
-
+      
     <!-- Investigation Type Selector -->
       <div class="mb-6">
         <div class="flex space-x-4 border-b border-white/5">
@@ -366,7 +366,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           </button>
         </div>
       </div>
-
+      
     <!-- Investigation Form -->
       <div class="mb-8 bg-white/5 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-4">
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           </button>
         </form>
       </div>
-
+      
     <!-- Real-Time Progress Indicator -->
       <%= if @investigation_running do %>
         <div class="mb-8 bg-white/5 shadow rounded-lg p-6 border-l-4 border-blue-500">
@@ -493,7 +493,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
             </h3>
             <span class="text-2xl font-bold text-blue-600">{@investigation_progress}%</span>
           </div>
-
+          
     <!-- Progress Bar -->
           <div class="mb-4">
             <div class="w-full bg-white/10 rounded-full h-3">
@@ -504,13 +504,13 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Current Phase -->
           <div class="mb-4">
             <span class="text-sm text-gray-400">Current Phase:</span>
             <span class="ml-2 text-sm font-medium text-white">{@investigation_phase}</span>
           </div>
-
+          
     <!-- Agent Status Grid -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="flex items-center p-3 bg-white/5 rounded-lg">
@@ -559,7 +559,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Example Investigations -->
       <div class="mb-8">
         <h2 class="text-xl font-semibold text-white mb-4">
@@ -586,7 +586,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Error Message -->
       <%= if @error_message do %>
         <div class="mb-6 p-4 bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg">
@@ -613,7 +613,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Investigation Result -->
       <%= if @investigation_result do %>
         <div class="bg-white/5 shadow rounded-lg p-6">
@@ -670,7 +670,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               </button>
             </div>
           </div>
-
+          
     <!-- Data Completeness -->
           <%= if Map.has_key?(@investigation_result, :data_completeness) do %>
             <div class="mb-4 p-3 bg-blue-50 bg-blue-500/20 rounded-lg">
@@ -691,7 +691,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               </div>
             </div>
           <% end %>
-
+          
     <!-- ARES Data -->
           <%= if Map.has_key?(@investigation_result, :ares_data) && !Map.has_key?(@investigation_result.ares_data, :error) do %>
             <div class="mb-4">
@@ -737,7 +737,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               </dl>
             </div>
           <% end %>
-
+          
     <!-- Raw JSON for debugging -->
           <details class="mt-4">
             <summary class="cursor-pointer text-sm font-medium text-gray-300">
@@ -749,7 +749,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           </details>
         </div>
       <% end %>
-
+      
     <!-- Data Sources Status -->
       <div class="mt-8 bg-gray-950 rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-4">

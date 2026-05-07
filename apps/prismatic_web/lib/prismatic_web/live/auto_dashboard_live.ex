@@ -168,7 +168,7 @@ defmodule PrismaticWeb.AutoDashboardLive do
           {render_controls(assigns)}
         </div>
       </div>
-
+      
     <!-- Stats Bar -->
       <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
         <div class="bg-gray-900 border border-gray-700 rounded-lg p-4">
@@ -192,7 +192,7 @@ defmodule PrismaticWeb.AutoDashboardLive do
           <p class="text-lg font-bold text-red-400">{@error_count}</p>
         </div>
       </div>
-
+      
     <!-- GitLab Token Warning -->
       <%= if not @has_gitlab_token do %>
         <div class="bg-yellow-900/30 border border-yellow-600 rounded-lg p-4 mb-6">
@@ -200,7 +200,7 @@ defmodule PrismaticWeb.AutoDashboardLive do
           <p class="text-sm text-yellow-300">Set GITLAB_TOKEN environment variable to enable GitLab issue fetching.</p>
         </div>
       <% end %>
-
+      
     <!-- Tab Navigation -->
       <div class="flex gap-1 mb-6 border-b border-gray-700">
         <.tab_button tab="overview" active={@active_tab} />
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.AutoDashboardLive do
         <.tab_button tab="history" active={@active_tab} />
         <.tab_button tab="log" active={@active_tab} />
       </div>
-
+      
     <!-- Tab Content -->
       <div>
         <%= case @active_tab do %>
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.AutoDashboardLive do
           <p class="text-gray-500 italic">No item in progress</p>
         <% end %>
       </div>
-
+      
     <!-- Recent Progress -->
       <div class="bg-gray-900 border border-gray-700 rounded-lg p-6">
         <h2 class="text-lg font-semibold mb-4 text-gray-200">Recent Progress</h2>
@@ -335,7 +335,7 @@ defmodule PrismaticWeb.AutoDashboardLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Queue Preview -->
       <div class="bg-gray-900 border border-gray-700 rounded-lg p-6">
         <h2 class="text-lg font-semibold mb-4 text-gray-200">
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.AutoDashboardLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- History Preview -->
       <div class="bg-gray-900 border border-gray-700 rounded-lg p-6">
         <h2 class="text-lg font-semibold mb-4 text-gray-200">

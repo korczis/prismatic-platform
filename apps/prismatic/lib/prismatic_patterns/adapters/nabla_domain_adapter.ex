@@ -839,8 +839,8 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
 
   defp determine_gradient_strategy(_mission), do: :steepest_descent
   # REAL:DEMO_OK - demo/simulation data generator
-  defp simulate_optimization_path , do: []
-  defp calculate_convergence_metrics , do: %{}
+  defp simulate_optimization_path, do: []
+  defp calculate_convergence_metrics, do: %{}
 
   defp analyze_model_architecture(_model), do: %{layers: 5, parameters: 10_000}
 
@@ -850,13 +850,13 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
   defp design_validation_strategy(_mission), do: %{method: :k_fold, k: 5}
 
   # REAL:DEMO_OK - demo/simulation data generator
-  defp simulate_hyperparameter_optimization ,
+  defp simulate_hyperparameter_optimization,
     do: %{iterations: 50, best_config: %{learning_rate: 0.01, batch_size: 64}}
 
   # REAL:DEMO_OK - demo/simulation data generator
-  defp simulate_validation_performance , do: %{accuracy: 0.947, loss: 0.053}
-  defp extract_optimal_hyperparameters , do: %{learning_rate: 0.01, batch_size: 64, epochs: 100}
-  defp compile_training_statistics , do: %{final_loss: 0.053, training_time: "2.5 hours"}
+  defp simulate_validation_performance, do: %{accuracy: 0.947, loss: 0.053}
+  defp extract_optimal_hyperparameters, do: %{learning_rate: 0.01, batch_size: 64, epochs: 100}
+  defp compile_training_statistics, do: %{final_loss: 0.053, training_time: "2.5 hours"}
 
   defp determine_next_optimization_steps(verification_results) do
     if verification_results.quality_gates.mission_achieved do

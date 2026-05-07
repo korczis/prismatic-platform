@@ -180,7 +180,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Navigation Tabs -->
       <div class="bg-white/5 shadow-sm border-b border-white/5">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         <%= case @current_tab do %>
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           description="Benchmark score"
         />
       </div>
-
+      
     <!-- Quick Actions -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Quick Actions</h3>
@@ -352,7 +352,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           />
         </div>
       </div>
-
+      
     <!-- Recent Activity -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Recent Activity</h3>
@@ -415,7 +415,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Module Documentation List -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
@@ -522,7 +522,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
             </button>
           </div>
         </div>
-
+        
     <!-- Test Results Summary -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div class="text-center p-4 bg-green-50 bg-green-500/20 rounded-lg border border-green-500/20">
@@ -551,7 +551,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Detailed Test Results -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
@@ -706,7 +706,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- File Coverage Details -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
@@ -786,7 +786,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
             <% end %>
           </button>
         </div>
-
+        
     <!-- Benchmark Results Summary -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <%= for benchmark <- @performance_benchmarks.summary do %>
@@ -804,7 +804,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Detailed Benchmark Results -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <%= for category <- @performance_benchmarks.categories do %>
@@ -877,7 +877,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- API Endpoints -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
@@ -922,7 +922,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- WebSocket Events -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="px-6 py-4 border-b border-white/5">

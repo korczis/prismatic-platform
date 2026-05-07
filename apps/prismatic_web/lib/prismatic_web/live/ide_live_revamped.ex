@@ -789,30 +789,30 @@ defmodule PrismaticWeb.IdeLiveRevamped do
     <div class="h-screen flex flex-col bg-gray-950">
       <!-- Top Navigation Bar -->
       <.navbar {assigns} />
-
+      
     <!-- Main IDE Layout -->
       <div class="flex-1 flex overflow-hidden">
         <!-- Browser Pane (Left) -->
         <%= if !@browser_collapsed do %>
           <.browser_pane {assigns} />
         <% end %>
-
+        
     <!-- Inspector Pane (Center) -->
         <%= if !@inspector_collapsed do %>
           <.inspector_pane {assigns} />
         <% end %>
-
+        
     <!-- Transcript Pane (Right) -->
         <%= if !@transcript_collapsed do %>
           <.transcript_pane {assigns} />
         <% end %>
       </div>
-
+      
     <!-- Command Palette Modal -->
       <%= if @command_palette_open do %>
         <.command_palette {assigns} />
       <% end %>
-
+      
     <!-- Global Keyboard Shortcuts -->
       <div
         id="keyboard-shortcuts"
@@ -843,7 +843,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
             <p class="text-xs text-gray-400">Core Development</p>
           </div>
         </div>
-
+        
     <!-- Center: Quick Stats -->
         <div class="hidden lg:flex items-center space-x-6">
           <div class="flex items-center space-x-2">
@@ -865,7 +865,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
             </span>
           </div>
         </div>
-
+        
     <!-- Right: Actions -->
         <div class="flex items-center space-x-2">
           <button
@@ -917,7 +917,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
             <.icon name="hero-chevron-left" class="w-4 h-4" />
           </button>
         </div>
-
+        
     <!-- Search Filter -->
         <div class="relative">
           <.icon name="hero-magnifying-glass" class="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
@@ -932,7 +932,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
           />
         </div>
       </div>
-
+      
     <!-- Tree View -->
       <div class="flex-1 overflow-y-auto p-2">
         <%= for node <- @tree_data do %>
@@ -1023,7 +1023,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
             </button>
           </div>
         </div>
-
+        
     <!-- Tabs -->
         <div class="flex space-x-1 bg-white/5 rounded-lg p-1">
           <%= for {tab, label} <- [
@@ -1050,7 +1050,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Tab Content -->
       <div class="flex-1 overflow-y-auto p-6">
         <%= case @active_tab do %>
@@ -1091,7 +1091,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
             <.icon name="hero-chevron-right" class="w-4 h-4" />
           </button>
         </div>
-
+        
     <!-- Event Filters -->
         <div class="flex items-center space-x-2">
           <select
@@ -1115,7 +1115,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
           </button>
         </div>
       </div>
-
+      
     <!-- Event List -->
       <div class="flex-1 overflow-y-auto p-2 space-y-2">
         <%= for event <- filter_events(@events, @event_filter) |> Enum.take(100) do %>
@@ -1213,7 +1213,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
             </p>
           </div>
         </div>
-
+        
     <!-- Long-term Memory -->
         <div>
           <h4 class="text-sm font-medium text-gray-300 mb-2">Long-term</h4>
@@ -1223,7 +1223,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
             </p>
           </div>
         </div>
-
+        
     <!-- Episodic Memory -->
         <div>
           <h4 class="text-sm font-medium text-gray-300 mb-2">Episodic</h4>
@@ -1278,7 +1278,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
     ~H"""
     <div class="space-y-6">
       <h3 class="text-lg font-semibold text-white mb-4">Real-time Metrics</h3>
-
+      
     <!-- Metrics Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <DashboardCards.metric_card
@@ -1317,7 +1317,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
           color="blue"
         />
       </div>
-
+      
     <!-- Operations Chart -->
       <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6">
         <h4 class="text-sm font-semibold text-white mb-4">Operations Timeline</h4>
@@ -1401,7 +1401,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
             />
           </div>
         </div>
-
+        
     <!-- Results -->
         <div class="max-h-96 overflow-y-auto p-2">
           <%= for result <- @search_results do %>
@@ -1430,7 +1430,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Footer -->
         <div class="px-4 py-3 bg-white/5/50 border-t border-white/5 flex items-center justify-between text-xs text-gray-400">
           <div class="flex items-center space-x-4">

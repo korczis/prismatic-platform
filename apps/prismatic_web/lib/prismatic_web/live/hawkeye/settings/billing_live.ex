@@ -211,7 +211,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
           Monitor your Hawkeye visitor tracking usage and plan details.
         </p>
       </div>
-
+      
     <!-- Loading State -->
       <div :if={@loading} class="bg-white/5 rounded-lg shadow p-6">
         <div class="animate-pulse space-y-4">
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
           <div class="h-4 bg-white/10 rounded w-3/4"></div>
         </div>
       </div>
-
+      
     <!-- Billing Summary Card -->
       <div :if={not @loading and @billing_summary} class="space-y-6">
         <!-- Current Plan Section -->
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
             </div>
           </div>
         </div>
-
+        
     <!-- TASK F.5: Available Plans Section -->
         <div class="bg-white/5 rounded-lg shadow">
           <div class="p-6 border-b border-white/5">
@@ -288,7 +288,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                   </div>
                 </div>
               </div>
-
+              
     <!-- Pro Plan -->
               <div class={[
                 "border rounded-lg p-4 transition-all duration-200",
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                   </div>
                 </div>
               </div>
-
+              
     <!-- Business Plan -->
               <div class={[
                 "border rounded-lg p-4 transition-all duration-200",
@@ -360,7 +360,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                   </div>
                 </div>
               </div>
-
+              
     <!-- Enterprise Plan -->
               <div class={[
                 "border rounded-lg p-4 transition-all duration-200",
@@ -399,7 +399,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Usage Section -->
         <div class="bg-white/5 rounded-lg shadow">
           <div class="p-6 border-b border-white/5">
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                 <div class="text-sm text-gray-400">Remaining</div>
               </div>
             </div>
-
+            
     <!-- Usage Progress Bar -->
             <div class="mb-4">
               <div class="flex justify-between text-sm text-gray-400 mb-2">
@@ -447,14 +447,14 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Usage Description -->
             <p class="text-sm text-gray-400">
               Tracking continues uninterrupted. Upgrade to increase limits.
             </p>
           </div>
         </div>
-
+        
     <!-- Warnings Section -->
         <div :if={@billing_summary.warnings != []} class="space-y-3">
           <div
@@ -477,7 +477,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Upgrade Call-to-Action (TASK E.3) -->
         <div
           :if={@billing_summary.status in [:limit_exceeded, :approaching_limit]}
@@ -511,7 +511,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Refresh Button -->
         <div class="flex justify-between items-center pt-4 border-t border-white/5">
           <p class="text-sm text-gray-400">
@@ -525,7 +525,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
           </button>
         </div>
       </div>
-
+      
     <!-- Error State -->
       <div
         :if={not @loading and @error}

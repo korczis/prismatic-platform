@@ -44,7 +44,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Search Form -->
         <form phx-submit="search_terms" phx-change="update_search" class="space-y-4">
           <!-- Main Search Input -->
@@ -79,7 +79,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               </button>
             </div>
           </div>
-
+          
     <!-- Advanced Filters -->
           <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           </div>
         </form>
       </div>
-
+      
     <!-- Search Results -->
       <%= if @analysis_state.result do %>
         <.search_results_display results={@analysis_state.result} selected_terms={@selected_terms} />
@@ -184,7 +184,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </p>
           </div>
         </div>
-
+        
     <!-- Term Selection for Testing -->
         <div class="space-y-4">
           <div>
@@ -234,7 +234,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               </div>
             <% end %>
           </div>
-
+          
     <!-- Batch Testing Options -->
           <div class="flex items-center justify-between pt-4 border-t border-white/10">
             <div class="flex items-center space-x-3">
@@ -262,7 +262,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           </div>
         </div>
       </div>
-
+      
     <!-- Cross-Reference Results -->
       <%= if @analysis_state.result do %>
         <.cross_reference_results_display results={@analysis_state.result} />
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Quality Analysis Controls -->
         <form phx-submit="validate_quality" class="space-y-4">
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -341,7 +341,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               </button>
             </div>
           </div>
-
+          
     <!-- Quality Metrics Summary -->
           <%= if @quality_metrics != %{} do %>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-white/10">
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           <% end %>
         </form>
       </div>
-
+      
     <!-- Quality Analysis Results -->
       <%= if @analysis_state.result do %>
         <.quality_analysis_results_display results={@analysis_state.result} />
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </button>
           </div>
         </div>
-
+        
     <!-- Network Statistics -->
         <%= if @network_data.nodes != [] do %>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -455,7 +455,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             />
           </div>
         <% end %>
-
+        
     <!-- Visualization Controls -->
         <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg border border-white/5">
           <div class="flex items-center space-x-4">
@@ -501,7 +501,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           </div>
         </div>
       </div>
-
+      
     <!-- Network Visualization Canvas -->
       <div class="bg-white/5 rounded-xl border border-white/10 overflow-hidden">
         <div id="network-visualization" class="w-full h-96 bg-gray-900/50" phx-hook="NetworkVisualization">
@@ -520,7 +520,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Network Analysis Results -->
       <%= if @analysis_state.result do %>
         <.network_analysis_results_display results={@analysis_state.result} />
@@ -558,7 +558,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Performance Test Controls -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="bg-white/5 rounded-lg border border-white/5 p-5 hover:border-yellow-500/20 transition-all group">
@@ -618,7 +618,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </button>
           </div>
         </div>
-
+        
     <!-- Quick Performance Metrics -->
         <%= if @performance_data != %{} do %>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6 pt-6 border-t border-white/10">
@@ -653,7 +653,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Performance Results -->
       <%= if @analysis_state.result do %>
         <.performance_results_display results={@analysis_state.result} />
@@ -697,7 +697,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             <% end %>
           </button>
         </div>
-
+        
     <!-- Integrity Check Categories -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="space-y-3">
@@ -757,7 +757,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           </div>
         </div>
       </div>
-
+      
     <!-- Integrity Check Results -->
       <%= if @analysis_state.result do %>
         <.integrity_check_results_display results={@analysis_state.result} />
@@ -1123,7 +1123,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </p>
           </div>
         </div>
-
+        
     <!-- Health Bar -->
         <div>
           <div class="flex items-center justify-between mb-2">
@@ -1143,7 +1143,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
         </div>
-
+        
     <!-- Invalid Links Detail -->
         <%= if @invalid_count > 0 do %>
           <div>
@@ -1231,7 +1231,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
           <div class={["flex items-center justify-center w-20 h-20 rounded-2xl border-2", @grade.bg, @grade.border]}>
             <span class={["text-4xl font-black", @grade.color]}>{@grade.letter}</span>
           </div>
-
+          
     <!-- Score Details -->
           <div class="flex-1">
             <div class="flex items-baseline space-x-2">
@@ -1248,7 +1248,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
         </div>
-
+        
     <!-- Term Scores Distribution -->
         <%= if @term_scores != [] do %>
           <div>
@@ -1279,7 +1279,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Issues -->
         <%= if @issues != [] do %>
           <div>
@@ -1302,7 +1302,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Recommendations -->
         <%= if @recommendations != [] do %>
           <div>
@@ -1411,7 +1411,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               </div>
             <% end %>
           </div>
-
+          
     <!-- Isolated Nodes -->
           <div>
             <h4 class="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-3 flex items-center">
@@ -1522,7 +1522,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
               <p class="text-xs text-gray-500 mt-1">Based on latency, throughput, and memory efficiency</p>
             </div>
           </div>
-
+          
     <!-- Latency Percentiles -->
           <div class="space-y-3">
             <h4 class="text-xs font-medium text-gray-400 uppercase tracking-wider">Latency Distribution</h4>
@@ -1533,7 +1533,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
         </div>
-
+        
     <!-- Key Metrics -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white/5 rounded-lg p-3 border border-white/5">
@@ -1559,7 +1559,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </p>
           </div>
         </div>
-
+        
     <!-- Individual Benchmarks -->
         <%= if @benchmarks != [] do %>
           <div>
@@ -1711,7 +1711,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
         </div>
-
+        
     <!-- Individual Check Results -->
         <%= if @checks != [] do %>
           <div>
@@ -1725,7 +1725,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Critical Issues -->
         <%= if @critical_issues != [] do %>
           <div>
@@ -1745,7 +1745,7 @@ defmodule PrismaticWeb.Lab.GlossaryLiveComponents do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Warnings -->
         <%= if @warnings != [] do %>
           <div>

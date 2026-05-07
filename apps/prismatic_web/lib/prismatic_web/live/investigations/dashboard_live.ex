@@ -135,7 +135,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Status Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-white/5 rounded-lg shadow p-4">
@@ -175,7 +175,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Target Information -->
       <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
         <h2 class="text-lg font-semibold mb-4">Target Information</h2>
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
           <% end %>
         </dl>
       </div>
-
+      
     <!-- Data Sources Status -->
       <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
         <h2 class="text-lg font-semibold mb-4">Data Sources</h2>
@@ -225,7 +225,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Findings Summary -->
       <%= if map_size(@investigation.findings) > 0 do %>
         <div class="bg-white/5 rounded-lg shadow p-6">
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Report Status -->
       <%= if @investigation.report_generated_at do %>
         <div class="bg-green-50 border border-green-200 rounded-lg p-6 mt-6">

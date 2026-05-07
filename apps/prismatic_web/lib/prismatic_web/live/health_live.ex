@@ -66,7 +66,7 @@ defmodule PrismaticWeb.HealthLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Component Status Table -->
         <div class="bg-white/5 rounded-lg shadow-sm overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5">

@@ -52,7 +52,7 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
                 </span>
               <% end %>
             </div>
-
+            
     <!-- Score Progress Bar -->
             <div class="mb-3">
               <div class="flex items-center justify-between mb-1">
@@ -67,7 +67,7 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
                 </div>
               </div>
             </div>
-
+            
     <!-- Metrics -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-center">
               <div>
@@ -88,7 +88,7 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
               </div>
             </div>
           </div>
-
+          
     <!-- ZKB 264/2025 -->
           <div class="bg-gray-700/50 rounded-lg p-4">
             <div class="flex items-center justify-between mb-3">
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
                 </span>
               <% end %>
             </div>
-
+            
     <!-- Score Progress Bar -->
             <div class="mb-3">
               <div class="flex items-center justify-between mb-1">
@@ -121,7 +121,7 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
                 </div>
               </div>
             </div>
-
+            
     <!-- Metrics -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-center">
               <div>
@@ -145,7 +145,7 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
             </div>
           </div>
         </div>
-
+        
     <!-- View Details Link -->
         <div class="mt-4 pt-4 border-t border-gray-700">
           <button

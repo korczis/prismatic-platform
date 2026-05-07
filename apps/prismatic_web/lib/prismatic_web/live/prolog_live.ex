@@ -109,7 +109,7 @@ defmodule PrismaticWeb.PrologLive do
           Interactive logical query interface with SLD resolution and backtracking
         </p>
       </div>
-
+      
     <!-- Example Query Buttons -->
       <div class="mb-6 flex flex-wrap gap-2">
         <span class="text-sm font-medium text-gray-300 self-center mr-2">
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.PrologLive do
           All Parents
         </button>
       </div>
-
+      
     <!-- Query Input -->
       <div class="mb-8">
         <form phx-submit="execute_query" class="space-y-4">
@@ -183,7 +183,7 @@ defmodule PrismaticWeb.PrologLive do
           </div>
         </form>
       </div>
-
+      
     <!-- Error Display -->
       <div :if={@error} class="mb-6">
         <div class="p-4 bg-red-50 border border-red-200 rounded-lg bg-red-500/20 border-red-500/20">
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.PrologLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Results Display -->
       <div :if={@results != []} class="mb-8">
         <div class="bg-white/5 border border-white/5 rounded-lg shadow-sm bg-white/5 border-white/5">
@@ -248,7 +248,7 @@ defmodule PrismaticWeb.PrologLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Tabs for Knowledge Base and History -->
       <div class="mb-8">
         <div class="border-b border-white/5">
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.PrologLive do
             </li>
           </ul>
         </div>
-
+        
     <!-- Tab Content -->
         <div class="mt-4">
           <!-- Facts Tab -->

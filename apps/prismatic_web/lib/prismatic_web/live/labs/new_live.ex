@@ -144,7 +144,7 @@ defmodule PrismaticWeb.Labs.NewLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Progress Indicator -->
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="bg-white/5 rounded-xl shadow-md border border-white/5 p-6">
@@ -190,7 +190,7 @@ defmodule PrismaticWeb.Labs.NewLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div class="bg-white/5 rounded-xl shadow-md border border-white/5 overflow-hidden">
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.Labs.NewLive do
                 <.step_basic_info {assigns} />
             <% end %>
           </div>
-
+          
     <!-- Navigation Buttons -->
           <div class="flex items-center justify-between px-6 sm:px-8 py-4 bg-gray-950/50 border-t border-white/5">
             <div>

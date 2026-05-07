@@ -72,7 +72,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
               Settings
             </a>
           </nav>
-
+          
     <!-- Quick Actions (learns frequency) -->
           <div class="mt-6">
             <h3 class="text-sm font-medium text-gray-300 mb-2">Quick Actions</h3>
@@ -93,7 +93,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Content Area with Adaptive Widget Grid -->
       <div class="main-content flex-1 p-6">
         <div
@@ -133,7 +133,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
                     >
                     </div>
                   <% end %>
-
+                  
     <!-- Widget Controls -->
                   <button
                     type="button"
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
           <% end %>
         </div>
       </div>
-
+      
     <!-- AI Learning Status Indicator -->
       <div class="fixed bottom-4 right-4 z-50" id="ai-learning-status">
         <div
@@ -222,7 +222,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
           {round(@prediction_confidence * 100)}% confident
         </div>
       </div>
-
+      
     <!-- Primary Suggestions -->
       <div class="space-y-2">
         <%= for {suggestion, index} <- Enum.with_index(@suggestions) |> Enum.take(3) do %>
@@ -275,7 +275,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
                   </div>
                 </div>
               </div>
-
+              
     <!-- Quick Actions -->
               <button
                 type="button"
@@ -306,7 +306,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Learning Progress -->
       <div class="mt-4 pt-3 border-t border-gray-700">
         <div class="flex items-center justify-between text-xs text-gray-400">
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
           </div>
         </div>
       </div>
-
+      
     <!-- Feedback Learning -->
       <div class="mt-3 text-center">
         <button
@@ -411,7 +411,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
               />
             </svg>
           </button>
-
+          
     <!-- Controls Panel -->
           <div
             id="accessibility-controls"
@@ -420,7 +420,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
             <h3 class="text-lg font-medium text-gray-100 mb-4">
               Accessibility Controls
             </h3>
-
+            
     <!-- Font Size Control -->
             <div class="mb-4">
               <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -463,7 +463,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
                 </button>
               </div>
             </div>
-
+            
     <!-- Contrast Control -->
             <div class="mb-4">
               <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
                 </button>
               </div>
             </div>
-
+            
     <!-- Motion Control -->
             <div class="mb-4">
               <label class="flex items-center">
@@ -536,7 +536,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
                 </span>
               </label>
             </div>
-
+            
     <!-- Voice Control -->
             <div class="mb-4">
               <label class="flex items-center">
@@ -552,7 +552,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
                 </span>
               </label>
             </div>
-
+            
     <!-- Auto-Learning Toggle -->
             <div class="border-t border-gray-700 pt-4">
               <label class="flex items-center">
@@ -574,7 +574,7 @@ defmodule PrismaticWeb.AIPersonalizationComponents do
           </div>
         </div>
       </div>
-
+      
     <!-- Global Accessibility Styles -->
       <style>
         <%= if @accessibility_profile.font_scale && @accessibility_profile.font_scale != 100 do %>

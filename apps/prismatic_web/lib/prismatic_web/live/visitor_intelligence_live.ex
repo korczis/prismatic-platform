@@ -415,7 +415,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   />
                 </svg>
               </form>
-
+              
     <!-- Export Button -->
               <div class="relative" data-dropdown-toggle="export-dropdown">
                 <button
@@ -475,7 +475,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             tooltip="Unvalidated behavioral score. Not calibrated probability. Shows relative engagement patterns."
           />
         </div>
-
+        
     <!-- Main Content -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Visitor List -->
@@ -541,7 +541,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
               <% end %>
             </div>
           </div>
-
+          
     <!-- Right Sidebar -->
           <div class="space-y-6 sticky top-16 self-start">
             <!-- Inferred Roles Panel (NEW) -->
@@ -550,7 +550,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                 inferred_roles={@inferred_roles}
                 session_id={@selected_session.session_id}
               />
-
+              
     <!-- Candidate Shortlist Panel (NEW) -->
               <CandidateShortlistPanel.candidate_shortlist_panel
                 candidates={@scored_candidates}
@@ -558,7 +558,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                 max_display={5}
               />
             <% end %>
-
+            
     <!-- High Intent Visitors -->
             <div class="bg-white/5 rounded-xl shadow-sm border border-white/5">
               <div class="p-4 border-b border-white/5">
@@ -585,7 +585,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                 <% end %>
               </div>
             </div>
-
+            
     <!-- Intent Distribution -->
             <div class="bg-white/5 rounded-xl shadow-sm border border-white/5">
               <div class="p-4 border-b border-white/5">
@@ -597,7 +597,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                 <.intent_distribution_chart distribution={@analytics.intent_distribution} />
               </div>
             </div>
-
+            
     <!-- Device Breakdown -->
             <div class="bg-white/5 rounded-xl shadow-sm border border-white/5">
               <div class="p-4 border-b border-white/5">
@@ -611,7 +611,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Session Detail Modal -->
         <%= if @selected_session do %>
           <.session_detail_modal session={@selected_session} />
@@ -834,7 +834,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             </p>
             <p class="text-xs text-gray-400">Intent</p>
           </div>
-
+          
     <!-- Engagement Score -->
           <div class="text-right">
             <p class="text-sm font-semibold text-white">
@@ -842,7 +842,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             </p>
             <p class="text-xs text-gray-400">Engagement</p>
           </div>
-
+          
     <!-- Page Views -->
           <div class="text-right">
             <p class="text-sm font-semibold text-white">
@@ -1025,7 +1025,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
         <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
           &#8203;
         </span>
-
+        
     <!-- Modal panel -->
         <div class="inline-block align-bottom bg-white/5 rounded-xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
           <div class="p-6">
@@ -1048,7 +1048,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                 </svg>
               </button>
             </div>
-
+            
     <!-- Visitor Info -->
             <div class="space-y-6">
               <!-- Basic Info -->
@@ -1066,7 +1066,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   </p>
                 </div>
               </div>
-
+              
     <!-- Scores -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="p-4 bg-blue-50 bg-blue-500/20 rounded-lg">
@@ -1088,7 +1088,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   </p>
                 </div>
               </div>
-
+              
     <!-- Company Info -->
               <%= if @session.company do %>
                 <% # P0 FIX: Use format_company_safe to display with confidence indicator
@@ -1124,7 +1124,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   </div>
                 <% end %>
               <% end %>
-
+              
     <!-- Recommended Actions -->
               <%= if @session.recommended_actions && not Enum.empty?(@session.recommended_actions) do %>
                 <div>
@@ -1153,7 +1153,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   </div>
                 </div>
               <% end %>
-
+              
     <!-- Enrichment Data -->
               <%= if @session.enrichment && map_size(@session.enrichment) > 0 do %>
                 <div>

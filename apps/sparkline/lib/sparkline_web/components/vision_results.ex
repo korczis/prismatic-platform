@@ -24,17 +24,17 @@ defmodule SparklineWeb.Components.VisionResults do
     <div id={@id} class="space-y-4">
       <!-- Summary Level (Always Visible) -->
       <.summary_card result={@result} id={"#{@id}-summary"} />
-
+      
     <!-- Educational Warnings (if applicable) -->
       <.educational_warnings
         :if={@result.truth_laundering.risk_level in [:high, :critical]}
         laundering={@result.truth_laundering}
         id={"#{@id}-warnings"}
       />
-
+      
     <!-- Details Level (Collapsible) -->
       <.details_section result={@result} id={"#{@id}-details"} />
-
+      
     <!-- Technical Level (Collapsible within Details) -->
       <div id={"#{@id}-technical-wrapper"} class="hidden">
         <.technical_section result={@result} id={"#{@id}-technical"} />
@@ -101,7 +101,7 @@ defmodule SparklineWeb.Components.VisionResults do
             </svg>
           </button>
         </div>
-
+        
     <!-- Confidence Display -->
         <div class="mb-4">
           <div class="flex items-center justify-between mb-2">
@@ -129,7 +129,7 @@ defmodule SparklineWeb.Components.VisionResults do
             </div>
           </div>
         </div>
-
+        
     <!-- Risk Warning (if applicable) -->
         <%= if @result.truth_laundering.risk_level in [:high, :critical] do %>
           <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3 mb-4">
@@ -167,7 +167,7 @@ defmodule SparklineWeb.Components.VisionResults do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Cost Summary -->
         <div class="flex items-center justify-between pt-3 border-t border-gray-200 dark:border-gray-700">
           <span class="text-sm text-gray-600 dark:text-gray-400">Processing Cost</span>
@@ -215,7 +215,7 @@ defmodule SparklineWeb.Components.VisionResults do
             </p>
           </div>
         </div>
-
+        
     <!-- Visual Authority Gap -->
         <div class="bg-white dark:bg-gray-800 rounded-lg p-4 mb-4">
           <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -253,7 +253,7 @@ defmodule SparklineWeb.Components.VisionResults do
             Gap: {Float.round(@laundering.authority_gap, 2)} (Higher gap = Higher risk)
           </p>
         </div>
-
+        
     <!-- What This Means -->
         <div class="space-y-3">
           <div>
@@ -264,7 +264,7 @@ defmodule SparklineWeb.Components.VisionResults do
               {@laundering.educational_context}
             </p>
           </div>
-
+          
     <!-- Specific Concerns -->
           <%= if Enum.any?(@laundering.specific_concerns) do %>
             <div>
@@ -278,7 +278,7 @@ defmodule SparklineWeb.Components.VisionResults do
               </ul>
             </div>
           <% end %>
-
+          
     <!-- Recommendations -->
           <div class="bg-yellow-100 dark:bg-yellow-900/40 rounded-lg p-3">
             <p class="text-sm font-semibold text-yellow-800 dark:text-yellow-200 flex items-center gap-1 mb-1">
@@ -317,7 +317,7 @@ defmodule SparklineWeb.Components.VisionResults do
             </svg>
             Perception Results
           </h4>
-
+          
     <!-- OCR Text Extraction -->
           <div class="mb-6">
             <h5 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -372,7 +372,7 @@ defmodule SparklineWeb.Components.VisionResults do
               <% end %>
             </div>
           </div>
-
+          
     <!-- Scene Understanding -->
           <%= if @result.perception.scene_description do %>
             <div class="mb-6">
@@ -384,7 +384,7 @@ defmodule SparklineWeb.Components.VisionResults do
               </p>
             </div>
           <% end %>
-
+          
     <!-- Visual Elements -->
           <%= if map_size(@result.perception.visual_elements) > 0 do %>
             <div class="mb-6">
@@ -400,7 +400,7 @@ defmodule SparklineWeb.Components.VisionResults do
               </div>
             </div>
           <% end %>
-
+          
     <!-- Technical Details Toggle -->
           <button
             phx-click={toggle_technical(@id)}
@@ -490,7 +490,7 @@ defmodule SparklineWeb.Components.VisionResults do
               </div>
             </div>
           </div>
-
+          
     <!-- Cost Breakdown -->
           <div>
             <h5 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Cost Breakdown</h5>
@@ -522,7 +522,7 @@ defmodule SparklineWeb.Components.VisionResults do
             </div>
           </div>
         </div>
-
+        
     <!-- Provider Details -->
         <div class="mt-6">
           <h5 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Provider Details</h5>
@@ -547,7 +547,7 @@ defmodule SparklineWeb.Components.VisionResults do
                 </span>
               </div>
             </div>
-
+            
     <!-- Provenance -->
             <%= if @result.confidence.provenance && @result.confidence.provenance != "" do %>
               <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">

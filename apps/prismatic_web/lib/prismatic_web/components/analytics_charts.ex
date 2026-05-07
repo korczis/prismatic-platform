@@ -107,7 +107,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
         >
         </canvas>
       </div>
-
+      
     <!-- Chart.js hook implemented: PLAT-STEROID5-026 ✅ -->
     </div>
     """
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
           <% end %>
         </svg>
       </div>
-
+      
     <!-- Enhanced Gauge with Animations (PLAT-STEROID5-027) -->
       <div class="gauge-container relative">
         <canvas
@@ -306,7 +306,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
           style="position: relative; height: 200px; width: 200px;"
         >
         </canvas>
-
+        
     <!-- Gauge value display in center -->
         <div class="absolute inset-0 flex items-center justify-center">
           <div class="text-center">
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
       <%= if @title do %>
         <h3 class="text-lg font-semibold text-white mb-4">{@title}</h3>
       <% end %>
-
+      
     <!-- D3.js Heatmap Implementation (PLAT-STEROID5-028) -->
       <div class="heatmap-container bg-white/5 rounded-lg shadow p-4">
         <%= if @title do %>
@@ -398,7 +398,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
         >
           <!-- D3.js heatmap will be rendered here -->
         </div>
-
+        
     <!-- Color scale legend -->
         <div class="mt-4 flex items-center justify-between text-sm text-gray-400">
           <span>Low</span>

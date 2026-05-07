@@ -199,7 +199,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
     <div class="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 from-gray-950 via-gray-900 to-gray-950 transition-colors duration-300">
       <!-- Navigation -->
       <.main_navbar current_page={:knowledge_search} current_user={@current_user} />
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <!-- Header with Gradient -->
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
             </p>
           </div>
         </div>
-
+        
     <!-- Enhanced Search Bar with Glassmorphism -->
         <div class="bg-white/80 bg-white/5/80 backdrop-blur-xl rounded-2xl shadow-xl border border-gray-200/50 border-white/5/50 p-4 sm:p-6 mb-6 transition-all duration-300 hover:shadow-2xl">
           <form phx-submit="search" phx-change="search" class="space-y-4">
@@ -264,7 +264,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
                 </button>
               <% end %>
             </div>
-
+            
     <!-- Enhanced Filter Tabs with Scroll Indication -->
             <div class="relative">
               <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-thumb-gray-600 scrollbar-track-transparent">
@@ -283,7 +283,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
               <div class="absolute right-0 top-0 bottom-2 w-8 bg-gradient-to-l from-white from-gray-900 to-transparent pointer-events-none">
               </div>
             </div>
-
+            
     <!-- Enhanced Performance Metrics -->
             <%= if @query_time_ms do %>
               <div class="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
@@ -318,7 +318,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
             <% end %>
           </form>
         </div>
-
+        
     <!-- Enhanced Loading State with Animation -->
         <%= if @loading do %>
           <div class="bg-white/80 bg-white/5/80 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200/50 border-white/5/50 p-12 text-center transition-all duration-300">
@@ -332,7 +332,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
             </p>
           </div>
         <% end %>
-
+        
     <!-- Enhanced Error State -->
         <%= if @error do %>
           <div class="bg-red-50/80 bg-red-500/20 backdrop-blur-sm border-2 border-red-500/20 rounded-xl p-4 shadow-lg transition-all duration-300">
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Enhanced Search Results with Stagger Animation -->
         <%= if !@loading && @query != "" && @results != [] do %>
           <div class="space-y-3 sm:space-y-4">
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
               </div>
             <% end %>
           </div>
-
+          
     <!-- Enhanced Pagination -->
           <%= if @total_results > @per_page do %>
             <.pagination
@@ -384,7 +384,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
             />
           <% end %>
         <% end %>
-
+        
     <!-- Enhanced Empty State -->
         <%= if !@loading && @query != "" && @results == [] && !@error do %>
           <div class="bg-white/80 bg-white/5/80 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200/50 border-white/5/50 p-12 text-center transition-all duration-300">
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Enhanced Search History -->
         <%= if @query == "" && @search_history != [] do %>
           <div class="bg-white/80 bg-white/5/80 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200/50 border-white/5/50 p-6 transition-all duration-300">

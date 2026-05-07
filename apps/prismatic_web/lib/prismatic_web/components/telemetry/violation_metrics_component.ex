@@ -37,7 +37,7 @@ defmodule PrismaticWeb.Components.Telemetry.ViolationMetricsComponent do
       <h2 class="text-2xl font-semibold text-white mb-4">
         Guardrails Violations
       </h2>
-
+      
     <!-- Violation Cards Grid -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
         <.metric_card
@@ -61,7 +61,7 @@ defmodule PrismaticWeb.Components.Telemetry.ViolationMetricsComponent do
           icon_color="text-yellow-500"
         />
       </div>
-
+      
     <!-- Violation Trend Chart -->
       <div class="bg-white/5 rounded-lg shadow p-6 mb-4">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -74,7 +74,7 @@ defmodule PrismaticWeb.Components.Telemetry.ViolationMetricsComponent do
         >
         </canvas>
       </div>
-
+      
     <!-- Recent Violations Table -->
       <.violations_table violations={@violation_summary.recent} />
     </div>

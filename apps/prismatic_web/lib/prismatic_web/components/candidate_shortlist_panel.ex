@@ -87,7 +87,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
           </div>
         </div>
       </div>
-
+      
     <!-- Prominent Disclaimer -->
       <div class="px-4 pt-4">
         <div class="p-3 bg-amber-50 bg-amber-500/20 border border-amber-300 border-amber-700 rounded-lg">
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
               />
             <% end %>
           </div>
-
+          
     <!-- Accuracy Notice -->
           <div class="mt-4 p-3 bg-white/5/50 rounded-lg">
             <div class="flex items-start">
@@ -203,7 +203,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
           ]}>
             #{@rank}
           </div>
-
+          
     <!-- Candidate Info -->
           <div class="flex-1">
             <div class="flex items-start justify-between">
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
                   </p>
                 <% end %>
               </div>
-
+              
     <!-- Match Score -->
               <div class="text-right ml-4">
                 <div class={[
@@ -234,7 +234,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
                 </p>
               </div>
             </div>
-
+            
     <!-- Match Indicators -->
             <% match_reasons = Map.get(@candidate, :match_reasons, []) %>
             <%= if match_reasons != [] do %>
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
                 </div>
               </div>
             <% end %>
-
+            
     <!-- Actions -->
             <% linkedin_url = Map.get(@candidate, :linkedin_url) %>
             <div class="flex items-center gap-3 mt-3">
@@ -288,7 +288,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
                 </span>
               <% end %>
             </div>
-
+            
     <!-- Confidence Warning for Low Scores -->
             <%= if @match_score < 0.5 do %>
               <div class="mt-2 p-2 bg-yellow-50 bg-yellow-500/20 rounded text-xs text-yellow-300">

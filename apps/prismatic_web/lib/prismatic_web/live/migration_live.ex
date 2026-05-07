@@ -280,7 +280,7 @@ defmodule PrismaticWeb.MigrationLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Migration History -->
       <div class="bg-white/5 rounded-lg">
         <div class="px-4 py-5 sm:px-6">
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.MigrationLive do
           </ul>
         </div>
       </div>
-
+      
     <!-- New Migration Modal -->
       <%= if @show_new_migration do %>
         <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
@@ -555,7 +555,7 @@ defmodule PrismaticWeb.MigrationLive do
                 <dd class="mt-1 text-sm text-white">{@migration_details.progress}%</dd>
               </div>
             </div>
-
+            
     <!-- Progress Bar -->
             <div class="mt-6">
               <div class="flex justify-between text-sm text-gray-600 mb-2">
@@ -577,7 +577,7 @@ defmodule PrismaticWeb.MigrationLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Real-time Logs -->
       <div class="bg-white/5 rounded-lg">
         <div class="px-4 py-5 sm:px-6">

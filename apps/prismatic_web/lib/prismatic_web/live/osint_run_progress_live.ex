@@ -221,7 +221,7 @@ defmodule PrismaticWeb.OsintRunProgressLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Overall Progress -->
       <div class="mb-6 bg-white/5 rounded-lg shadow p-6">
         <div class="flex items-center justify-between mb-2">
@@ -250,14 +250,14 @@ defmodule PrismaticWeb.OsintRunProgressLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Phase Timeline -->
       <div class="mb-6 bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-white mb-4">Investigation Phases</h2>
         <div class="relative">
           <!-- Timeline Line -->
           <div class="absolute left-0 top-6 w-full h-0.5 bg-white/10"></div>
-
+          
     <!-- Phase Steps -->
           <div class="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2">
             <%= for phase <- @phases do %>
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.OsintRunProgressLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Findings Stream -->
       <div class="bg-white/5 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-white/5">

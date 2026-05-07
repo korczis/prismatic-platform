@@ -368,12 +368,12 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponent do
           {@topic.estimated_duration} min
         </div>
       </div>
-
+      
     <!-- Title -->
       <h3 class={["font-semibold mb-2", title_classes(@theme, @size)]}>
         {@topic.title}
       </h3>
-
+      
     <!-- Description -->
       <div class={["text-sm mb-3", description_classes(@theme)]}>
         <%= if @topic.rendered_description != "" do %>
@@ -382,14 +382,14 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponent do
           {@topic.description}
         <% end %>
       </div>
-
+      
     <!-- Content preview -->
       <%= if @topic.content_preview && @topic.content_preview != "" do %>
         <div class={["text-xs p-2 rounded border mb-3", preview_classes(@theme)]}>
           {@topic.content_preview}
         </div>
       <% end %>
-
+      
     <!-- Learning objectives -->
       <%= if @topic.learning_objectives != [] do %>
         <div class="mb-3">
@@ -403,7 +403,7 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponent do
           </ul>
         </div>
       <% end %>
-
+      
     <!-- Interconnections -->
       <%= if @show_interconnections && map_size(@topic.interconnections) > 0 do %>
         <div class="mb-3">
@@ -424,7 +424,7 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponent do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Related topics -->
       <%= if @topic.related_topics != [] do %>
         <div class="mb-3">
@@ -443,7 +443,7 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponent do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Footer with lab type -->
       <div class="flex items-center justify-between pt-2 border-t border-opacity-20">
         <div class={["text-xs", footer_classes(@theme)]}>

@@ -221,7 +221,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
           <% end %>
         </button>
       </div>
-
+      
     <!-- Health Status Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <!-- CPU Card -->
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Memory Card -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Storage Card -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
@@ -307,7 +307,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Trending Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <!-- CPU Trend Chart -->
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
             </canvas>
           </div>
         </div>
-
+        
     <!-- Memory Trend Chart -->
         <div class="bg-white/5 rounded-lg shadow p-6" data-system-type="memory">
           <h3 class="text-lg font-semibold text-white mb-4">Memory Usage Trend</h3>
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
             </canvas>
           </div>
         </div>
-
+        
     <!-- Storage Trend Chart -->
         <div class="bg-white/5 rounded-lg shadow p-6" data-system-type="storage">
           <h3 class="text-lg font-semibold text-white mb-4">
@@ -356,7 +356,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
           </div>
         </div>
       </div>
-
+      
     <!-- System Information -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold text-white mb-4">System Information</h3>
@@ -390,7 +390,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Footer -->
       <div class="mt-6 text-center text-sm text-gray-400">
         Last updated: {DateTime.to_string(@metrics.timestamp)} • Auto-refresh every 2 seconds

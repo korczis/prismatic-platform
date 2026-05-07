@@ -143,7 +143,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
             <div class="w-8 h-8 mr-2 bg-blue-600 rounded"></div>
             Prismatic Catch
           </a>
-
+          
     <!-- Registration Card -->
           <div class="w-full bg-white/5 rounded-lg shadow border md:mt-0 sm:max-w-md xl:p-0 bg-white/5 border-white/5">
             <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                 >
                   Opravte prosím chyby níže.
                 </div>
-
+                
     <!-- Name Field -->
                 <div>
                   <label
@@ -183,7 +183,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                     required
                   />
                 </div>
-
+                
     <!-- Email Field -->
                 <div>
                   <label
@@ -202,7 +202,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                     required
                   />
                 </div>
-
+                
     <!-- Password Field -->
                 <div>
                   <label
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                     required
                   />
                 </div>
-
+                
     <!-- Password Requirements -->
                 <div class="text-sm text-gray-400">
                   <p class="mb-1">Heslo musí obsahovat:</p>
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                     <li>Jednu číslici nebo speciální znak</li>
                   </ul>
                 </div>
-
+                
     <!-- Terms Acceptance -->
                 <div class="flex items-start">
                   <div class="flex items-center h-5">
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                     </label>
                   </div>
                 </div>
-
+                
     <!-- Terms Error Display -->
                 <div
                   :if={@check_errors and Keyword.get(@changeset.errors, :terms_accepted)}
@@ -274,7 +274,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                 >
                   {elem(Keyword.get(@changeset.errors, :terms_accepted, {"", []}), 0)}
                 </div>
-
+                
     <!-- Submit Button -->
                 <button
                   type="submit"
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                   Vytvořit účet
                 </button>
               </form>
-
+              
     <!-- Login Link -->
               <p class="text-sm font-light text-gray-400">
                 Již máte účet?

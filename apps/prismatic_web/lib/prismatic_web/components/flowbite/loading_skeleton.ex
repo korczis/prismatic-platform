@@ -44,7 +44,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
           <div class="flex-1 h-4 bg-white/10 rounded"></div>
         <% end %>
       </div>
-
+      
     <!-- Rows -->
       <%= for _ <- 1..@rows do %>
         <div class="flex space-x-4 mb-3 p-4 bg-white/5 border-b border-white/5">
@@ -74,14 +74,14 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
             <div class="h-6 bg-white/10 rounded w-1/3"></div>
             <div class="h-8 w-8 bg-white/10 rounded-full"></div>
           </div>
-
+          
     <!-- Content -->
           <div class="space-y-3">
             <div class="h-8 bg-white/10 rounded w-2/3"></div>
             <div class="h-4 bg-white/10 rounded w-full"></div>
             <div class="h-4 bg-white/10 rounded w-5/6"></div>
           </div>
-
+          
     <!-- Footer -->
           <div class="mt-6 flex items-center justify-between">
             <div class="h-4 bg-white/10 rounded w-1/4"></div>
@@ -112,7 +112,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
           <div class="h-8 w-20 bg-white/10 rounded"></div>
         </div>
       </div>
-
+      
     <!-- Chart Area -->
       <div class={"#{@height} bg-white/5 rounded relative overflow-hidden"}>
         <%= case @type do %>
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
             </div>
         <% end %>
       </div>
-
+      
     <!-- Chart Legend -->
       <div class="mt-6 flex items-center justify-center space-x-6">
         <%= for _ <- 1..3 do %>
@@ -184,13 +184,13 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
         <div class="animate-pulse flex items-center space-x-4 p-4 bg-white/5 rounded-lg shadow">
           <!-- Avatar -->
           <div :if={@avatar} class="rounded-full bg-white/10 h-12 w-12"></div>
-
+          
     <!-- Content -->
           <div class="flex-1 space-y-2">
             <div class="h-4 bg-white/10 rounded w-3/4"></div>
             <div class="h-3 bg-white/10 rounded w-1/2"></div>
           </div>
-
+          
     <!-- Action -->
           <div class="h-8 w-20 bg-white/10 rounded"></div>
         </div>
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.Components.Flowbite.LoadingSkeleton do
         <% end %>
         <span class={"relative inline-flex rounded-full h-3 w-3 #{status_color(@status)}"}></span>
       </span>
-
+      
     <!-- Status Label -->
       <span :if={@show_label} class="text-sm font-medium text-gray-300">
         {@label || status_label(@status)}

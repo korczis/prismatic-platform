@@ -65,7 +65,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
             </p>
           </div>
         </div>
-
+        
     <!-- Replay Controls -->
         <div class="flex items-center space-x-2">
           <button
@@ -107,7 +107,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
           </button>
         </div>
       </div>
-
+      
     <!-- Tenant Context (if enabled) -->
       <%= if @show_tenant_info do %>
         <div class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
@@ -126,7 +126,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
           </div>
         </div>
       <% end %>
-
+      
     <!-- External Effects List -->
       <%= if @external_effects != [] do %>
         <div class="space-y-3">
@@ -151,7 +151,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
           <p class="text-sm">No external side effects in this replay session</p>
         </div>
       <% end %>
-
+      
     <!-- Replay Progress -->
       <div class="mt-4 pt-4 border-t border-white/5">
         <div class="flex items-center justify-between text-sm text-gray-600">
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
         <div class="flex items-start space-x-3 flex-1">
           <!-- Effect Type Icon -->
           <.effect_type_icon type={@effect.type} idempotent={@effect.idempotent} />
-
+          
     <!-- Effect Details -->
           <div class="flex-1 min-w-0">
             <div class="flex items-center space-x-2">
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
             <% end %>
           </div>
         </div>
-
+        
     <!-- Replay Actions -->
         <div class="flex items-center space-x-1 ml-3">
           <%= if @effect.idempotent do %>
@@ -268,7 +268,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
         <% _ -> %>
           <.icon name="hero-arrow-top-right-on-square" class="h-5 w-5 text-gray-600" />
       <% end %>
-
+      
     <!-- Idempotent Indicator -->
       <%= if @idempotent do %>
         <div

@@ -143,7 +143,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
           Multi-source intelligence synthesis and correlation analysis
         </p>
       </div>
-
+      
     <!-- Synthesis Metrics Overview -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <div class="bg-purple-50 bg-purple-500/20 rounded-lg p-6">
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Synthesis Operations Control Panel -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Quick Synthesis Actions -->
@@ -225,7 +225,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
             </button>
           </div>
         </div>
-
+        
     <!-- Synthesis Queue Status -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
@@ -277,7 +277,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Correlation Matrix Visualization -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Correlation Heatmap -->
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Confidence Distribution -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Confidence Distribution</h3>
@@ -322,7 +322,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Pattern Matches and Cross-References -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Recent Pattern Matches -->
@@ -360,7 +360,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
             <% end %>
           </div>
         </div>
-
+        
     <!-- Cross-Reference Network -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
@@ -395,7 +395,7 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Performance Metrics -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-white mb-4">

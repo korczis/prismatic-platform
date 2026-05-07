@@ -228,7 +228,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
             50+ OSINT engines | Breach intelligence | Domain analysis | Social media discovery
           </p>
         </div>
-
+        
     <!-- Search Form -->
         <div class="max-w-2xl mx-auto mb-8">
           <form phx-submit="start_investigation" class="relative">
@@ -275,7 +275,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Progress Bar -->
         <%= if @investigation_running do %>
           <div class="max-w-2xl mx-auto mb-8">
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Results -->
         <%= if @results do %>
           <div class="max-w-4xl mx-auto">
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
                   </button>
                 </div>
               </div>
-
+              
     <!-- Results Content -->
               <div class="p-6 space-y-6">
                 <!-- Quick Stats -->
@@ -338,12 +338,12 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
                     </div>
                   </div>
                 </div>
-
+                
     <!-- Detailed Findings -->
                 <%= if @results["findings"] do %>
                   <div class="space-y-4">
                     <h3 class="text-lg font-semibold text-white">Detailed Findings</h3>
-
+                    
     <!-- Domain Analysis -->
                     <%= if @results["findings"]["domain_active"] do %>
                       <div class="border border-white/5 rounded-lg p-4">
@@ -356,7 +356,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
                         </p>
                       </div>
                     <% end %>
-
+                    
     <!-- Username Pattern -->
                     <%= if @results["findings"]["username_pattern"] do %>
                       <div class="border border-white/5 rounded-lg p-4">
@@ -369,7 +369,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
                         </p>
                       </div>
                     <% end %>
-
+                    
     <!-- Social Media Profiles -->
                     <%= if @results["findings"]["social_media_profiles"] do %>
                       <div class="border border-white/5 rounded-lg p-4">
@@ -390,7 +390,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
                         </div>
                       </div>
                     <% end %>
-
+                    
     <!-- Google Dorks -->
                     <%= if @results["findings"]["google_dorks"] do %>
                       <div class="border border-white/5 rounded-lg p-4">
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
                     <% end %>
                   </div>
                 <% end %>
-
+                
     <!-- Footer -->
                 <div class="pt-4 border-t border-white/5">
                   <p class="text-xs text-gray-400">
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.Osint.PublicEmailInvestigationLive do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Features -->
         <%= if !@investigation_running && !@results do %>
           <div class="max-w-4xl mx-auto mt-12">

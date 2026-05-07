@@ -38,7 +38,7 @@ defmodule PrismaticWeb.Demo.HealthDemoLive do
             Real platform statistics + synthetic runtime metrics.
           </p>
         </div>
-
+        
     <!-- Platform Stats (Real - derived from filesystem) -->
         <div class="mb-8">
           <h2 class="text-lg font-semibold text-white mb-4">
@@ -51,7 +51,7 @@ defmodule PrismaticWeb.Demo.HealthDemoLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Synthetic Health Metrics -->
         <div class="mb-8">
           <h2 class="text-lg font-semibold text-white mb-4">
@@ -74,7 +74,7 @@ defmodule PrismaticWeb.Demo.HealthDemoLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Doctrine Compliance -->
         <div class="mb-8">
           <h2 class="text-lg font-semibold text-white mb-4">

@@ -625,7 +625,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Diagnostic Results -->
       <div class="space-y-6">
         <%= for diagnostic <- @diagnostic_results do %>
@@ -660,7 +660,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
                 </.link>
               </div>
             </div>
-
+            
     <!-- Category Summary -->
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
               <%= for {category, checks} <- diagnostic.categories do %>
@@ -755,7 +755,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
             </button>
           </div>
         </div>
-
+        
     <!-- Recommendations -->
         <div class="mt-4">
           <h4 class="text-sm font-medium text-white mb-2">Recommendations</h4>
@@ -769,7 +769,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
           </ul>
         </div>
       </div>
-
+      
     <!-- Tabbed Interface -->
       <div class="mb-6">
         <div class="border-b border-white/5">
@@ -799,7 +799,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Tab Content -->
       <%= if @active_tab == :overview do %>
         {render_overview_tab(assigns)}
@@ -848,7 +848,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- System Health Chart Placeholder -->
       <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Health Trend</h3>
@@ -888,7 +888,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
             <% end %>
           </button>
         </div>
-
+        
     <!-- Category Metrics -->
         <%= for check <- @category_checks do %>
           <div class="border rounded-lg p-4 mb-4">
@@ -925,7 +925,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
             <% end %>
           </div>
         <% end %>
-
+        
     <!-- Deep Analysis Results -->
         <%= if Map.has_key?(@selected_diagnostic.deep_analysis, @category) do %>
           <div class="mt-6 p-4 bg-purple-50 border border-purple-200 rounded-lg">

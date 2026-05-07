@@ -217,7 +217,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Main Content based on view mode -->
         <div class="px-6 pb-6">
           <%= case @view_mode do %>
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Academy + DD Progress -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="bg-green-50 p-4 rounded-lg">
@@ -306,7 +306,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Performance Metrics -->
             <div class="bg-gray-50 p-4 rounded-lg">
               <h3 class="text-gray-900 font-medium mb-2">Performance Metrics</h3>
@@ -328,11 +328,11 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Topic-Case Mapping -->
       <div class="bg-white rounded-lg shadow-md p-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Topic-Case Mapping</h2>
-
+        
     <!-- Academy Topics -->
         <div class="mb-6">
           <h3 class="text-sm font-medium text-gray-700 mb-2">Academy Topics</h3>
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
             <p class="text-gray-500 text-sm">Loading topics...</p>
           <% end %>
         </div>
-
+        
     <!-- Related DD Cases -->
         <%= if Map.get(assigns, :topic_cases) do %>
           <div>
@@ -454,7 +454,7 @@ defmodule PrismaticWeb.Academy.IntegrationLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Quick Evidence Recording -->
         <div class="border-t pt-4">
           <h3 class="font-medium text-gray-900 mb-3">Record Cross-System Evidence</h3>

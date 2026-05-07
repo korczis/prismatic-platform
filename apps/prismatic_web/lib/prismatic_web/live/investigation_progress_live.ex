@@ -271,7 +271,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
           <h2 class="text-lg font-semibold text-white mb-4">Investigation Phases</h2>
           {render_phase_stepper(assigns)}
         </div>
-
+        
     <!-- Progress Bar -->
         <div class="mb-6 bg-white/5 rounded-lg shadow p-6">
           <div class="flex justify-between mb-2">
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
             <% end %>
           </div>
         </div>
-
+        
     <!-- Main Content Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           <!-- Active Agents -->
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
             </h3>
             {render_active_agents(assigns)}
           </div>
-
+          
     <!-- Artifacts Collected -->
           <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
             {render_artifacts_counter(assigns)}
           </div>
         </div>
-
+        
     <!-- Activity Feed -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
           </div>
           {render_activity_feed(assigns)}
         </div>
-
+        
     <!-- Error Display (if run failed) -->
         <%= if @run.status == :failed && @run.error_message do %>
           <div class="mt-6 bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg p-6">
@@ -465,7 +465,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
         >
         </div>
       </div>
-
+      
     <!-- Steps -->
       <div class="relative flex justify-between">
         <%= for {phase, index} <- Enum.with_index(@phases) do %>
@@ -529,7 +529,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
           Waiting for agents to start...
         </p>
       <% end %>
-
+      
     <!-- Completed agents -->
       <%= if completed_agents = get_completed_agents(@run) do %>
         <%= if completed_agents != [] do %>
@@ -565,7 +565,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
         </span>
       </div>
       <p class="text-sm text-gray-400">Total Artifacts</p>
-
+      
     <!-- Artifact type breakdown -->
       <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
         <div class="p-2 bg-white/5 rounded">

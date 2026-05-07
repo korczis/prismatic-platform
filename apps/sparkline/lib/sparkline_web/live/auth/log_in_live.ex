@@ -29,7 +29,7 @@ defmodule SparklineWeb.Auth.LogInLive do
               </div>
               <span class="text-2xl font-bold text-gray-900">Verdict</span>
             </a>
-
+            
     <!-- Page Title -->
             <h2 class="text-center text-3xl font-bold tracking-tight text-gray-900">
               Welcome back
@@ -38,11 +38,11 @@ defmodule SparklineWeb.Auth.LogInLive do
               Sign in to continue to your account
             </p>
           </div>
-
+          
     <!-- Authentication Form -->
           <form action="/auth/session" method="post" class="mt-8 space-y-6">
             <input type="hidden" name="_csrf_token" value={Phoenix.Controller.get_csrf_token()} />
-
+            
     <!-- Email Input -->
             <div>
               <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
@@ -60,7 +60,7 @@ defmodule SparklineWeb.Auth.LogInLive do
                 aria-required="true"
               />
             </div>
-
+            
     <!-- Password Input -->
             <div>
               <label for="password" class="block text-sm font-medium text-gray-700 mb-1">
@@ -78,7 +78,7 @@ defmodule SparklineWeb.Auth.LogInLive do
                 aria-required="true"
               />
             </div>
-
+            
     <!-- Remember Me & Forgot Password -->
             <div class="flex items-center justify-between">
               <div class="flex items-center">
@@ -102,7 +102,7 @@ defmodule SparklineWeb.Auth.LogInLive do
                 </a>
               </div>
             </div>
-
+            
     <!-- Submit Button -->
             <button
               type="submit"
@@ -111,7 +111,7 @@ defmodule SparklineWeb.Auth.LogInLive do
               Sign in
             </button>
           </form>
-
+          
     <!-- Divider -->
           <div class="relative mt-6">
             <div class="absolute inset-0 flex items-center" aria-hidden="true">
@@ -121,7 +121,7 @@ defmodule SparklineWeb.Auth.LogInLive do
               <span class="bg-white px-2 text-gray-500">Or</span>
             </div>
           </div>
-
+          
     <!-- Sign Up Link -->
           <p class="text-center text-sm text-gray-600">
             Don't have an account?
@@ -134,7 +134,7 @@ defmodule SparklineWeb.Auth.LogInLive do
           </p>
         </div>
       </div>
-
+      
     <!-- Right Side - Branding (Hidden on mobile) -->
       <div class="hidden lg:flex flex-1 bg-gradient-to-br from-gray-50 to-gray-100 items-center justify-center p-12">
         <div class="max-w-lg">
@@ -145,7 +145,7 @@ defmodule SparklineWeb.Auth.LogInLive do
             Get AI-powered content analysis that tells you exactly whether to post—and why.
             Make confident decisions with actionable verdicts in seconds.
           </p>
-
+          
     <!-- Feature List -->
           <div class="space-y-4">
             <div class="flex items-start">

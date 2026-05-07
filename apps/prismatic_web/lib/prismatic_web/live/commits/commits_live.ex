@@ -115,7 +115,7 @@ defmodule PrismaticWeb.Commits.CommitsLive do
             </button>
           </form>
         </:actions>
-
+        
     <!-- Search active indicator -->
         <div :if={@search != ""} class="mb-4 flex items-center gap-2 text-sm text-gray-400">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.Commits.CommitsLive do
           Filtering by: "<span class="font-medium text-white">{@search}</span>"
           ({@total} results)
         </div>
-
+        
     <!-- Commits Table -->
         <div class="bg-white/5 rounded-lg shadow overflow-hidden">
           <div class="overflow-x-auto">
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.Commits.CommitsLive do
               </tbody>
             </table>
           </div>
-
+          
     <!-- Empty state -->
           <div :if={@commits == []} class="p-12 text-center">
             <svg
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.Commits.CommitsLive do
               No commits match the current search criteria.
             </p>
           </div>
-
+          
     <!-- Pagination -->
           <div
             :if={@total_pages > 1}

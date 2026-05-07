@@ -60,7 +60,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
             <.health_status_badge health_status={@app.health_status} size="sm" />
           </div>
         </div>
-
+        
     <!-- Capabilities -->
         <div class="mb-4">
           <div class="flex flex-wrap gap-2">
@@ -75,7 +75,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
           </div>
         </div>
       </div>
-
+      
     <!-- Card Body - Flexible space -->
       <div class="px-6 flex-1 flex flex-col justify-between">
         <!-- Metrics -->
@@ -100,7 +100,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
             <% end %>
           </div>
         </div>
-
+        
     <!-- Tags -->
         <%= if @app.tags && @app.tags != [] do %>
           <div class="mb-4">
@@ -118,7 +118,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Classification and Features -->
         <div class="mb-4">
           <div class="flex flex-wrap items-center gap-2">
@@ -136,7 +136,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
           </div>
         </div>
       </div>
-
+      
     <!-- Card Footer -->
       <div class="px-6 py-4 bg-white/5/50 rounded-b-xl border-t border-white/5 flex-shrink-0">
         <div class="flex items-center justify-between">
@@ -407,7 +407,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
           class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-md leading-5 bg-white/5 text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
         />
       </div>
-
+      
     <!-- Filter Controls -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Capability Filter -->
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
             <% end %>
           </select>
         </div>
-
+        
     <!-- Status Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-1">
@@ -449,7 +449,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
             <option value="disabled" selected={@selected_status == :disabled}>Disabled</option>
           </select>
         </div>
-
+        
     <!-- Classification Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-1">
@@ -472,7 +472,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
             <% end %>
           </select>
         </div>
-
+        
     <!-- Health Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-1">

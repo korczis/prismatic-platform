@@ -186,7 +186,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Current Batch Status -->
       <div class="mb-8 bg-white/5 rounded-lg shadow-sm p-6">
         <h2 class="text-xl font-semibold text-white mb-4">Current Batch</h2>
@@ -219,7 +219,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Overall Progress -->
       <div class="mb-8 bg-white/5 rounded-lg shadow-sm p-6">
         <h2 class="text-xl font-semibold text-white mb-4">Overall Progress</h2>
@@ -253,7 +253,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Charts -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Before/After Comparison -->
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
             </canvas>
           </div>
         </div>
-
+        
     <!-- Cumulative Trend -->
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">Cumulative Trend</h2>
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Batch Timeline -->
       <div class="bg-white/5 rounded-lg shadow-sm p-6">
         <h2 class="text-xl font-semibold text-white mb-4">Batch Timeline</h2>

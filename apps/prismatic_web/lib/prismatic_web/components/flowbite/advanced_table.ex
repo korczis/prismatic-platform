@@ -107,7 +107,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
             </div>
           </form>
         </div>
-
+        
     <!-- Actions -->
         <div class="w-full md:w-auto flex flex-col md:flex-row space-y-2 md:space-y-0 items-stretch md:items-center justify-end md:space-x-3 flex-shrink-0">
           <!-- Export Dropdown -->
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
           </div>
         </div>
       </div>
-
+      
     <!-- Table -->
       <div class="overflow-x-auto">
         <!-- Loading Skeleton -->
@@ -170,7 +170,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
           <div class="h-12 bg-white/5 mb-2"></div>
           <div class="h-12 bg-white/5 mb-2"></div>
         </div>
-
+        
     <!-- Actual Table -->
         <table :if={!@loading} class="w-full text-sm text-left text-gray-400">
           <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
@@ -187,7 +187,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                   <label for={"#{@id}-checkbox-all"} class="sr-only">Select all</label>
                 </div>
               </th>
-
+              
     <!-- Column Headers -->
               <th
                 :for={col <- @col}
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                   </svg>
                 </div>
               </th>
-
+              
     <!-- Actions Column -->
               <th :if={@action != []} scope="col" class="px-6 py-3">
                 <span class="sr-only">Actions</span>
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
               </td>
               <td :if={@action != []} class="px-6 py-4"></td>
             </tr>
-
+            
     <!-- Data Rows -->
             <tr
               :for={row <- @rows}
@@ -252,12 +252,12 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                   <label for={"#{@id}-checkbox-#{row.id}"} class="sr-only">Select row</label>
                 </div>
               </td>
-
+              
     <!-- Column Data -->
               <td :for={col <- @col} class={"px-6 py-4 #{Map.get(col, :class, "")}"}>
                 {render_slot(col, row)}
               </td>
-
+              
     <!-- Actions -->
               <td :if={@action != []} class="px-6 py-4 text-right">
                 <div class="flex items-center justify-end space-x-2">
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
           </tbody>
         </table>
       </div>
-
+      
     <!-- Pagination -->
       <nav
         :if={!@loading && @total_count > @per_page}

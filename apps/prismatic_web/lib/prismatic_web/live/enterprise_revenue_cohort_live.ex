@@ -68,7 +68,7 @@ defmodule PrismaticWeb.EnterpriseRevenueCohortLive do
         %{label: "Cohort"}
       ]}
     >
-
+      
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Cohort Overview -->
@@ -91,7 +91,7 @@ defmodule PrismaticWeb.EnterpriseRevenueCohortLive do
               Refresh Data
             </button>
           </div>
-
+          
     <!-- Cohort Metrics Grid -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-6">
@@ -119,7 +119,7 @@ defmodule PrismaticWeb.EnterpriseRevenueCohortLive do
               </p>
             </div>
           </div>
-
+          
     <!-- Retention Analysis Chart -->
           <div class="mb-8">
             <h3 class="text-lg font-semibold text-white mb-4">
@@ -129,7 +129,7 @@ defmodule PrismaticWeb.EnterpriseRevenueCohortLive do
               <p class="text-gray-400">Retention Chart Placeholder</p>
             </div>
           </div>
-
+          
     <!-- Action Buttons -->
           <div class="flex space-x-4">
             <button

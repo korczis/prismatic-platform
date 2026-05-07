@@ -727,7 +727,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
                 <.icon name="hero-chevron-left" class="h-5 w-5" />
               </span>
             <% end %>
-
+            
     <!-- Page Numbers -->
             <%= for page_num <- pagination_range(@current_page, @total_pages) do %>
               <%= if page_num == @current_page do %>
@@ -747,7 +747,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
                 </.link>
               <% end %>
             <% end %>
-
+            
     <!-- Next Page Link -->
             <%= if @current_page < @total_pages do %>
               <.link

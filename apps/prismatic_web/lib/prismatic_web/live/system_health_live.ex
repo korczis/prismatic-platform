@@ -230,7 +230,7 @@ defmodule PrismaticWeb.SystemHealthLive do
           <span class="text-sm text-gray-600">Live updates every 3 seconds</span>
         </div>
       </div>
-
+      
     <!-- Current Status Overview -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <div class={"bg-white/5 rounded-lg shadow-md border-2 #{get_bg_color(Map.get(@metrics, :current_usage, 0))} p-6"}>
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.SystemHealthLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Real-time Chart -->
       <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6 mb-8">
         <div class="flex items-center justify-between mb-4">
@@ -384,7 +384,7 @@ defmodule PrismaticWeb.SystemHealthLive do
           <.chart_canvas id="system-chart" hook="SystemChart" />
         </div>
       </div>
-
+      
     <!-- Detailed Metrics Table -->
       <div class="bg-white/5 rounded-lg shadow-md border border-white/5">
         <div class="px-6 py-4 border-b border-white/5">

@@ -42,7 +42,7 @@ defmodule PrismaticWeb.ApiDashboardLive do
           Prismatic Platform REST API - Auto-introspecting endpoint gateway
         </p>
       </div>
-
+      
     <!-- Status Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
         <div class="p-4 bg-gray-800/50 rounded-lg border border-gray-700/50">
@@ -67,7 +67,7 @@ defmodule PrismaticWeb.ApiDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Quick Links -->
       <div class="mb-8">
         <h2 class="text-xl font-semibold text-white mb-4">Quick Access</h2>
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.ApiDashboardLive do
           </a>
         </div>
       </div>
-
+      
     <!-- API Sections -->
       <div class="mb-8">
         <h2 class="text-xl font-semibold text-white mb-4">API Sections</h2>

@@ -31,7 +31,7 @@ defmodule HawkeyeWeb.LandingLive do
             Identify high-intent visitors, understand their behavior, and convert anonymous traffic into qualified leads.
           </p>
         </div>
-
+        
     <!-- Features Grid -->
         <div class="grid md:grid-cols-3 gap-8 mb-16">
           <div class="bg-gray-800/50 backdrop-blur-sm rounded-lg p-6 border border-gray-700">
@@ -58,7 +58,7 @@ defmodule HawkeyeWeb.LandingLive do
             </p>
           </div>
         </div>
-
+        
     <!-- CTA Section -->
         <div class="text-center">
           <.link
@@ -73,7 +73,7 @@ defmodule HawkeyeWeb.LandingLive do
             / <code class="text-blue-400">demo123456</code>
           </p>
         </div>
-
+        
     <!-- Stats Section -->
         <div class="mt-16 grid md:grid-cols-4 gap-6 text-center">
           <div>

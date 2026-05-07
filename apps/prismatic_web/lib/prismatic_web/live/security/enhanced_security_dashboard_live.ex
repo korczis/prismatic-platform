@@ -199,7 +199,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Security Score Banner -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class={[
@@ -227,7 +227,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="border-b border-white/10">
@@ -256,7 +256,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @selected_tab do %>
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Recent Activity -->
       <div>
         <div class="bg-white/5 rounded-lg p-6">
@@ -486,7 +486,7 @@ defmodule PrismaticWeb.Security.EnhancedSecurityDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Attack Sources -->
       <div class="bg-white/5 rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Top Attack Sources</h3>

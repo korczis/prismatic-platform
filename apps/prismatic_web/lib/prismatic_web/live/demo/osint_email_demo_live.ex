@@ -75,7 +75,7 @@ defmodule PrismaticWeb.Demo.OsintEmailDemoLive do
             Watch how the platform investigates an email address across multiple intelligence sources.
           </p>
         </div>
-
+        
     <!-- Input Section -->
         <div class="bg-gray-800 rounded-xl border border-gray-700 p-6 mb-8">
           <form phx-submit="investigate" class="flex gap-4">
@@ -107,7 +107,7 @@ defmodule PrismaticWeb.Demo.OsintEmailDemoLive do
             </button>
           </div>
         </div>
-
+        
     <!-- Results -->
         <div :if={@result} class="space-y-6">
           <!-- Pipeline Steps -->
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.Demo.OsintEmailDemoLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Key Findings -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="bg-gray-800 rounded-xl border border-gray-700 p-5">
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.Demo.OsintEmailDemoLive do
               <p class="text-xs text-gray-500 mt-1">investigation confidence</p>
             </div>
           </div>
-
+          
     <!-- Social Profiles -->
           <div class="bg-gray-800 rounded-xl border border-gray-700 p-6">
             <h2 class="text-lg font-bold text-white mb-3">Social Profiles Found</h2>
@@ -173,7 +173,7 @@ defmodule PrismaticWeb.Demo.OsintEmailDemoLive do
               </span>
             </div>
           </div>
-
+          
     <!-- Domain Info -->
           <div :if={Map.get(@result.result, :domain_info)} class="bg-gray-800 rounded-xl border border-gray-700 p-6">
             <h2 class="text-lg font-bold text-white mb-3">Domain Intelligence</h2>
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.Demo.OsintEmailDemoLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Trace Footer -->
           <div class="bg-gray-800/50 rounded-lg border border-gray-700/50 p-4 flex items-center justify-between text-xs text-gray-500">
             <span>

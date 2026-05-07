@@ -170,7 +170,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
       subtitle="Advanced revenue analysis, forecasting, and performance monitoring"
       breadcrumbs={[%{label: "Enterprise", href: "/hub/enterprise"}, %{label: "Revenue Analytics"}]}
     >
-
+      
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Revenue Overview Cards -->
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Revenue Channels -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
           <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Revenue Forecast -->
         <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6 mb-8">
           <div class="flex items-center justify-between mb-6">
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
             <% end %>
           </div>
         </div>
-
+        
     <!-- Recent Transactions -->
         <div class="bg-white/5 rounded-lg shadow border border-white/5 p-6">
           <h3 class="text-lg font-medium text-white mb-6">Recent High-Value Transactions</h3>

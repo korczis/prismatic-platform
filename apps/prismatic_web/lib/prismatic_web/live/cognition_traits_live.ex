@@ -106,7 +106,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
       subtitle="Define, assign, and monitor behavioral traits across cognitive entities"
       breadcrumbs={[%{label: "Cognition", href: "/hub/cognition"}, %{label: "Traits"}]}
     >
-
+      
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
@@ -119,7 +119,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
@@ -141,12 +141,12 @@ defmodule PrismaticWeb.CognitionTraitsLive do
           <% end %>
         <% end %>
       </div>
-
+      
     <!-- Create Trait Modal -->
       <%= if @show_create_modal do %>
         <.create_trait_modal {assigns} />
       <% end %>
-
+      
     <!-- Assign Trait Modal -->
       <%= if @show_assign_modal do %>
         <.assign_trait_modal {assigns} />
@@ -214,7 +214,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
           subtitle="across all entities"
         />
       </div>
-
+      
     <!-- Quick Actions -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
@@ -247,7 +247,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
           </button>
         </div>
       </div>
-
+      
     <!-- Recent Trait Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <.activity_card title="Recent Trait Changes" items={@recent_trait_changes} type="trait" />
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
             <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Create Trait
           </button>
         </div>
-
+        
     <!-- Traits Statistics -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.trait_stat_card
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
           />
         </div>
       </div>
-
+      
     <!-- Traits Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for trait <- @available_traits do %>
@@ -383,7 +383,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
         <p class="text-sm text-gray-400 mb-6">
           Monitor and manage trait assignments across all cognitive entities
         </p>
-
+        
     <!-- Assignment Statistics -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.trait_stat_card
@@ -412,7 +412,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
           />
         </div>
       </div>
-
+      
     <!-- Assignment List -->
       <div class="bg-white/5 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
@@ -478,7 +478,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
         <p class="text-sm text-gray-400 mb-6">
           Organize traits into logical categories for better management
         </p>
-
+        
     <!-- Category Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <%= for category <- @trait_categories do %>

@@ -144,7 +144,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
           </span>
         </div>
       </div>
-
+      
     <!-- Frame Tabs -->
       <div class="border-b border-white/5">
         <nav class="flex space-x-8" aria-label="Frames">
@@ -166,7 +166,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
           <% end %>
         </nav>
       </div>
-
+      
     <!-- Filters -->
       <div class="flex flex-col sm:flex-row gap-4">
         <!-- Priority Filter -->
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
             <option value="low">Low</option>
           </select>
         </div>
-
+        
     <!-- Search -->
         <div class="flex-1">
           <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -203,7 +203,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
           />
         </div>
       </div>
-
+      
     <!-- Entries Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for entry <- @filtered_entries do %>

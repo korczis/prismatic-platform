@@ -260,7 +260,7 @@ defmodule PrismaticWeb.Apps.AppLive do
               %{label: @app.name, href: ~p"/apps/#{@app.slug}"}
             ]}
           >
-
+            
     <!-- App Header -->
             <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
               <div class="px-6 py-6">
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                         <% end %>
                       </div>
                     </div>
-
+                    
     <!-- Badges -->
                     <div class="flex flex-wrap gap-2 mb-4">
                       <AppsComponents.app_status_badge status={@app.status} />
@@ -304,7 +304,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                         </span>
                       <% end %>
                     </div>
-
+                    
     <!-- Capabilities -->
                     <div class="flex flex-wrap gap-2">
                       <%= for capability <- @app.capabilities do %>
@@ -312,7 +312,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                       <% end %>
                     </div>
                   </div>
-
+                  
     <!-- Action Buttons -->
                   <div class="flex flex-col space-y-3">
                     <button
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- App Details Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <!-- Main Content -->
@@ -349,7 +349,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                     </div>
                   </div>
                 <% end %>
-
+                
     <!-- Usage Metrics -->
                 <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
                   <div class="px-6 py-4 border-b border-white/5">
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                     <AppsComponents.app_metrics_display app={@app} />
                   </div>
                 </div>
-
+                
     <!-- Tags -->
                 <%= if @app.tags && @app.tags != [] do %>
                   <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
@@ -378,7 +378,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                   </div>
                 <% end %>
               </div>
-
+              
     <!-- Sidebar -->
               <div class="space-y-6">
                 <!-- App Information -->
@@ -419,7 +419,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                     <% end %>
                   </div>
                 </div>
-
+                
     <!-- Requirements -->
                 <%= if @app.requires_auth do %>
                   <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
@@ -433,7 +433,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                     </div>
                   </div>
                 <% end %>
-
+                
     <!-- Configuration -->
                 <%= if @app.config && map_size(@app.config) > 0 do %>
                   <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">

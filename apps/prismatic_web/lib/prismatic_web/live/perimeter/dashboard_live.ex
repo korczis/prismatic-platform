@@ -344,7 +344,7 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
               rating={@security_rating}
             />
           </div>
-
+          
     <!-- Key Metrics Grid -->
           <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
             <!-- Total Domains -->
@@ -369,7 +369,7 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Risk Score -->
             <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
               <div class="flex items-center justify-between">
@@ -394,7 +394,7 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Critical Findings -->
             <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
               <div class="flex items-center justify-between">
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Active Monitors -->
             <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
               <div class="flex items-center justify-between">
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Two Column Layout -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <!-- Risk Summary -->
@@ -459,7 +459,7 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
                 risk_trend={@risk_trend}
               />
             </div>
-
+            
     <!-- Compliance Status -->
             <div>
               <.live_component
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
               />
             </div>
           </div>
-
+          
     <!-- Recent Discoveries Timeline -->
           <div class="mt-8">
             <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">
@@ -515,7 +515,7 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Grade Distribution -->
           <div class="mt-8">
             <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">

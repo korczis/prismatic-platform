@@ -1235,7 +1235,7 @@ defmodule PrismaticWeb.LlmHubLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main 3-Column Layout -->
       <div class="flex-1 flex overflow-hidden">
         <!-- LEFT: Societies & Agents Tree (25%) -->
@@ -1276,7 +1276,7 @@ defmodule PrismaticWeb.LlmHubLive do
                 <% end %>
               </div>
             </div>
-
+            
     <!-- Agents Section -->
             <%= if @current_society do %>
               <div class="border-t border-white/5 pt-4">
@@ -1312,7 +1312,7 @@ defmodule PrismaticWeb.LlmHubLive do
                 </div>
               </div>
             <% end %>
-
+            
     <!-- Conversations Section -->
             <%= if @current_agent do %>
               <div class="border-t border-white/5 pt-4">
@@ -1350,7 +1350,7 @@ defmodule PrismaticWeb.LlmHubLive do
             <% end %>
           </div>
         </div>
-
+        
     <!-- CENTER: Chat Interface (50%) -->
         <div class="flex-1 flex flex-col bg-gray-950">
           <%= if @current_conversation do %>
@@ -1441,7 +1441,7 @@ defmodule PrismaticWeb.LlmHubLive do
                 </div>
               <% end %>
             </div>
-
+            
     <!-- Input Area -->
             <div class="border-t border-white/5 bg-white/5 p-4">
               <form phx-submit="send_message" class="flex space-x-2">
@@ -1488,7 +1488,7 @@ defmodule PrismaticWeb.LlmHubLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- RIGHT: Stats & Info (25%) -->
         <div class="w-1/4 border-l border-white/5 bg-white/5 overflow-y-auto">
           <div class="p-4 space-y-6">
@@ -1526,7 +1526,7 @@ defmodule PrismaticWeb.LlmHubLive do
                 </div>
               </div>
             <% end %>
-
+            
     <!-- Conversation Stats -->
             <%= if @current_conversation do %>
               <div class="border-t border-white/5 pt-6">
@@ -1569,7 +1569,7 @@ defmodule PrismaticWeb.LlmHubLive do
                 </div>
               </div>
             <% end %>
-
+            
     <!-- Memory Stats -->
             <div class="border-t border-white/5 pt-6">
               <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
@@ -1602,7 +1602,7 @@ defmodule PrismaticWeb.LlmHubLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Prompts Library -->
             <%= if @prompts != [] do %>
               <div class="border-t border-white/5 pt-6">

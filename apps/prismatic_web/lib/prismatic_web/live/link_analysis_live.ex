@@ -398,7 +398,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
         timeline_window={@timeline_window}
         loading={@loading}
       />
-
+      
     <!-- Main Content Area -->
       <div class="relative grid grid-cols-[280px_1fr_360px] gap-0 border-t border-white/5">
         <!-- Left Panel: Facets & Filters -->
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
             timeline_window={@timeline_window}
           />
         </aside>
-
+        
     <!-- Center: Graph Canvas -->
         <div class="relative">
           <div
@@ -419,7 +419,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
             class="h-full w-full bg-slate-50 bg-slate-900"
           >
           </div>
-
+          
     <!-- Loading Overlay -->
           <%= if @loading do %>
             <div class="absolute inset-0 bg-white/50 bg-slate-900/50 flex items-center justify-center z-50">
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
               </div>
             </div>
           <% end %>
-
+          
     <!-- Error Toast -->
           <%= if @error_message do %>
             <div class="absolute top-4 right-4 z-50">
@@ -466,7 +466,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Right Panel: Details & Notes -->
         <aside class="border-l border-white/5 bg-white bg-slate-800 overflow-auto sticky top-0 self-start">
           <.details_panel
@@ -476,7 +476,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           />
         </aside>
       </div>
-
+      
     <!-- Status Bar -->
       <footer class="border-t border-white/5 px-4 py-2 bg-white/80 bg-slate-800/80 backdrop-blur">
         <div class="flex items-center justify-between text-xs text-gray-400">
@@ -540,7 +540,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
               </svg>
             </div>
           </form>
-
+          
     <!-- Layout Selector -->
           <select
             phx-change="set_layout"
@@ -554,7 +554,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
             <option value="circular" selected={@layout == "circular"}>Circular</option>
             <option value="grid" selected={@layout == "grid"}>Grid</option>
           </select>
-
+          
     <!-- Mode Selector -->
           <select
             phx-change="set_mode"
@@ -565,7 +565,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
             <option value="topology" selected={@mode == "topology"}>Topology Ring</option>
             <option value="action" selected={@mode == "action"}>Action Ring</option>
           </select>
-
+          
     <!-- Degree Cap -->
           <div class="flex items-center space-x-2">
             <label class="text-xs text-gray-400">Cap:</label>
@@ -592,7 +592,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
               class="mr-2 rounded border-white/10 text-blue-600 focus:ring-blue-500"
             /> Timeline
           </label>
-
+          
     <!-- Export -->
           <button
             phx-click="export"
@@ -601,7 +601,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           >
             Export
           </button>
-
+          
     <!-- Snapshot -->
           <button
             phx-click="snapshot"
@@ -624,7 +624,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     ~H"""
     <div class="p-4">
       <h3 class="text-sm font-semibold text-white mb-4">Filters & Facets</h3>
-
+      
     <!-- Entity Types -->
       <div class="mb-6">
         <h4 class="text-xs font-medium text-gray-300 mb-2">Entity Types</h4>
@@ -641,7 +641,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Confidence Filter -->
       <div class="mb-6">
         <h4 class="text-xs font-medium text-gray-300 mb-2">Confidence</h4>
@@ -657,7 +657,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           <span>High</span>
         </div>
       </div>
-
+      
     <!-- Timeline -->
       <%= if @timeline_enabled do %>
         <div class="mb-6">
@@ -678,7 +678,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Apply Filters Button -->
       <button
         phx-click="apply_filters"
@@ -733,7 +733,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
             </button>
           </nav>
         </div>
-
+        
     <!-- Properties Tab -->
         <%= if @tab == "properties" do %>
           <div class="space-y-4">

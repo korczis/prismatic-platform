@@ -205,7 +205,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
             </button>
           </form>
         </div>
-
+        
     <!-- Plan Input -->
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
@@ -236,7 +236,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
           </form>
         </div>
       </div>
-
+      
     <!-- Diff Preview/Apply Section -->
       <div class="bg-white/5 rounded-lg shadow-sm p-6 mb-6">
         <h2 class="text-xl font-semibold text-white mb-4">
@@ -277,7 +277,7 @@ defmodule PrismaticWeb.ClaudeImportLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Launch Buttons -->
       <div class="bg-white/5 rounded-lg shadow-sm p-6">
         <h2 class="text-xl font-semibold text-white mb-4">

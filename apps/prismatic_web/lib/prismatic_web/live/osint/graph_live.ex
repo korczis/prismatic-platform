@@ -130,7 +130,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Controls Panel -->
         <div class="px-6 py-4 bg-white/5 border-b border-white/5">
           <div class="flex items-center justify-between">
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
                 <option value="radial" selected={@layout_type == "radial"}>Radial</option>
               </select>
             </div>
-
+            
     <!-- Zoom Controls -->
             <div class="flex items-center space-x-2">
               <button
@@ -211,7 +211,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Graph Visualization -->
         <div class="p-6">
           <div class="relative bg-white/5 border-2 border-white/5 rounded-xl overflow-hidden">
@@ -234,7 +234,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Selected Node Details -->
       <%= if @selected_node do %>
         <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5">
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Graph Statistics -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5 p-6">

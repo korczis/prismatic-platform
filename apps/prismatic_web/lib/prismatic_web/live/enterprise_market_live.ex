@@ -999,7 +999,7 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
       subtitle="Advanced market analysis, competitive intelligence, and positioning"
       breadcrumbs={[%{label: "Enterprise", href: "/hub/enterprise"}, %{label: "Market Intelligence"}]}
     >
-
+      
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <%= if @detail_view do %>

@@ -239,13 +239,13 @@ defmodule SparklineWeb.App.HomeLiveSimple do
                   <span>{@analysis_result.verdict}</span>
                 </div>
               </div>
-
+              
     <!-- Explanation -->
               <div>
                 <h3 class="font-semibold mb-2">Analysis</h3>
                 <p class="text-sm">{@analysis_result.explanation}</p>
               </div>
-
+              
     <!-- Metrics -->
               <div class="stats stats-vertical lg:stats-horizontal shadow">
                 <div class="stat">
@@ -261,7 +261,7 @@ defmodule SparklineWeb.App.HomeLiveSimple do
                   </div>
                 </div>
               </div>
-
+              
     <!-- Recommendations -->
               <%= if Enum.any?(@analysis_result.recommendations) do %>
                 <div>
@@ -282,7 +282,7 @@ defmodule SparklineWeb.App.HomeLiveSimple do
           <div class="card bg-base-200">
             <div class="card-body">
               <h2 class="card-title mb-4">Analyze Content</h2>
-
+              
     <!-- Content Text (Required) -->
               <div class="form-control">
                 <label class="label">
@@ -302,7 +302,7 @@ defmodule SparklineWeb.App.HomeLiveSimple do
                   </label>
                 <% end %>
               </div>
-
+              
     <!-- Platform Selection -->
               <div class="form-control">
                 <label class="label">
@@ -322,7 +322,7 @@ defmodule SparklineWeb.App.HomeLiveSimple do
                   </option>
                 </select>
               </div>
-
+              
     <!-- Image Upload (Optional) -->
               <div class="form-control">
                 <label class="label">
@@ -386,7 +386,7 @@ defmodule SparklineWeb.App.HomeLiveSimple do
                   </label>
                 <% end %>
               </div>
-
+              
     <!-- Error Message -->
               <%= if @error_message do %>
                 <div class="alert alert-error">
@@ -406,7 +406,7 @@ defmodule SparklineWeb.App.HomeLiveSimple do
                   <span>{@error_message}</span>
                 </div>
               <% end %>
-
+              
     <!-- Submit Button -->
               <div class="card-actions justify-end">
                 <button

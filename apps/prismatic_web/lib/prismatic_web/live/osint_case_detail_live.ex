@@ -193,7 +193,7 @@ defmodule PrismaticWeb.OsintCaseDetailLive do
             <% end %>
           </button>
         </div>
-
+        
     <!-- Case Details Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div class="bg-white/5 rounded-lg shadow p-4">
@@ -222,7 +222,7 @@ defmodule PrismaticWeb.OsintCaseDetailLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Runs Section -->
       <div class="bg-white/5 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-white/5">

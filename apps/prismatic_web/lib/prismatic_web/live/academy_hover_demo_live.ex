@@ -181,7 +181,7 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
                 Real Academy data integration with PrismaticAcademy.TopicRegistry
               </p>
             </div>
-
+            
     <!-- Theme toggle -->
             <button
               phx-click="toggle_theme"
@@ -211,7 +211,7 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Error State -->
         <%= if @error do %>
           <div class="mb-6 p-4 bg-red-900/20 border border-red-700 rounded-lg">
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
             </p>
           </div>
         <% end %>
-
+        
     <!-- Main Content -->
         <%= if !@loading && !@error do %>
           <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
@@ -231,7 +231,7 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
                 if(@theme == :light, do: "bg-white border-gray-200", else: "bg-gray-800 border-gray-700")
               ]}>
                 <h2 class="text-lg font-semibold mb-4">Control Panel</h2>
-
+                
     <!-- Registry Stats -->
                 <div class="mb-6">
                   <h3 class={[
@@ -257,7 +257,7 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
                     </div>
                   </div>
                 </div>
-
+                
     <!-- Display Options -->
                 <div class="space-y-4 mb-6">
                   <div>
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
                     </span>
                   </label>
                 </div>
-
+                
     <!-- Performance Controls -->
                 <div class="space-y-3 mb-6">
                   <h3 class={[
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
                     Benchmark Bulk
                   </button>
                 </div>
-
+                
     <!-- Performance Metrics -->
                 <%= if map_size(@performance_metrics) > 0 do %>
                   <div class={[
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
                     <% end %>
                   </div>
                 <% end %>
-
+                
     <!-- Topic Selector -->
                 <div class="mt-6">
                   <h3 class={[
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
                 </div>
               </div>
             </div>
-
+            
     <!-- Hover Cards Display -->
             <div class="xl:col-span-2">
               <div class="mb-4 flex items-center justify-between">
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
                     </div>
                   <% end %>
                 </div>
-
+                
     <!-- Bulk Hover Cards Demo -->
                 <%= if length(@selected_topics) >= 2 do %>
                   <div class="mt-8 pt-8 border-t border-gray-600">
@@ -498,7 +498,7 @@ defmodule PrismaticWeb.AcademyHoverDemoLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Documentation -->
       <div class={[
         "border-t mt-12 px-6 py-8",

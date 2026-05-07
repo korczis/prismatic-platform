@@ -129,7 +129,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
               Unified Due Diligence + OSINT Platform • 122 Intelligence Sources • Real-time Investigations
             </p>
           </div>
-
+          
     <!-- Hero Metrics -->
           <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
             <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
@@ -180,7 +180,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Quick Investigation -->
           <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
             <h3 class="text-lg font-semibold text-white mb-4">Quick Investigation Launch</h3>
@@ -202,14 +202,14 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Dashboard Content -->
       <div class="max-w-7xl mx-auto px-4 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
+          
     <!-- Left Column: DD Cases & OSINT Sources -->
           <div class="lg:col-span-2 space-y-8">
-
+            
     <!-- Active DD Cases -->
             <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
               <div class="flex items-center justify-between mb-6">
@@ -248,7 +248,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
                 <% end %>
               </div>
             </div>
-
+            
     <!-- OSINT Source Categories -->
             <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
               <div class="flex items-center justify-between mb-6">
@@ -283,10 +283,10 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Right Column: Live Activity & Alerts -->
           <div class="space-y-8">
-
+            
     <!-- Intelligence Alerts -->
             <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
               <h2 class="text-xl font-semibold text-white mb-6">Intelligence Alerts</h2>
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
                 <% end %>
               </div>
             </div>
-
+            
     <!-- Recent OSINT Findings -->
             <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
               <h2 class="text-xl font-semibold text-white mb-6">Recent Findings</h2>
@@ -326,7 +326,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
                 <% end %>
               </div>
             </div>
-
+            
     <!-- Quick Actions -->
             <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
               <h2 class="text-xl font-semibold text-white mb-6">Quick Actions</h2>

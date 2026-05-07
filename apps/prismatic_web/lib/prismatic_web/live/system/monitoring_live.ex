@@ -339,7 +339,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                   <.icon name="hero-table-cells" class="w-4 h-4" />
                 </button>
               </div>
-
+              
     <!-- Refresh Button -->
               <button
                 phx-click="refresh_data"
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
           </div>
         </div>
       </header>
-
+      
     <!-- Stats Bar -->
       <section class="bg-gray-900 border-b border-gray-800">
         <div class="px-4 sm:px-6 lg:px-8 py-4">
@@ -391,7 +391,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
           </div>
         </div>
       </section>
-
+      
     <!-- Main Content -->
       <div class="flex flex-1">
         <!-- Sidebar -->
@@ -420,7 +420,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                   <% end %>
                 </form>
               </div>
-
+              
     <!-- Level Filter -->
               <div>
                 <label class="text-sm font-medium text-gray-300 mb-3 block">Filter by Level</label>
@@ -437,7 +437,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                   <option value="critical" selected={@filter_level == :critical}>Critical</option>
                 </select>
               </div>
-
+              
     <!-- Kind Filter -->
               <div>
                 <label class="text-sm font-medium text-gray-300 mb-3 block">Filter by Kind</label>
@@ -454,7 +454,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                   <option value="telemetry" selected={@filter_kind == :telemetry}>Telemetry</option>
                 </select>
               </div>
-
+              
     <!-- Classification Filter -->
               <div>
                 <label class="text-sm font-medium text-gray-300 mb-3 block">Filter by Classification</label>
@@ -480,7 +480,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
                 </select>
               </div>
             </div>
-
+            
     <!-- Trending Patterns -->
             <%= if @trends != [] do %>
               <div class="mt-8">
@@ -508,7 +508,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
             <% end %>
           </div>
         </aside>
-
+        
     <!-- Main Content Area -->
         <main class="flex-1 overflow-hidden">
           <div class="h-full flex flex-col">
@@ -516,7 +516,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
             <div class="flex-1 overflow-y-auto p-6">
               {render_events_view(assigns)}
             </div>
-
+            
     <!-- Pagination -->
             <%= if total_pages(@events, @page_size) > 1 do %>
               <footer class="bg-gray-900 border-t border-gray-800 px-6 py-4">
@@ -547,7 +547,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
           </div>
         </main>
       </div>
-
+      
     <!-- Event Details Slide-over -->
       <%= if @show_recovery_panel && @selected_event do %>
         <div class="fixed inset-0 overflow-hidden z-50" x-show="true" x-transition>
@@ -570,7 +570,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Toast Messages -->
       <div class="fixed top-4 right-4 space-y-3 z-50">
         <%= for toast <- @toast_messages do %>
@@ -609,7 +609,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Alpine.js Component -->
       <script>
         document.addEventListener('alpine:init', () => {
@@ -903,7 +903,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
           </div>
         </dl>
       </div>
-
+      
     <!-- Recovery Suggestions -->
       <%= if @recovery_suggestions != [] do %>
         <div class="bg-gray-800 rounded-lg p-4">
@@ -936,7 +936,7 @@ defmodule PrismaticWeb.Live.System.MonitoringLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Event Details -->
       <%= if @selected_event.reason do %>
         <div class="bg-gray-800 rounded-lg p-4">

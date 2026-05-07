@@ -455,7 +455,7 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                 </p>
               <% end %>
             </div>
-
+            
     <!-- Quick Actions -->
             <%= if @asset && @asset.type in [:domain, :subdomain] do %>
               <div class="flex items-center space-x-3">
@@ -567,7 +567,7 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                     </div>
                   </div>
                 </div>
-
+                
     <!-- Risk Analysis -->
                 <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6">
                   <h2 class="text-xl font-bold text-white mb-4">Risk Analysis</h2>
@@ -609,7 +609,7 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                     </ul>
                   </div>
                 </div>
-
+                
     <!-- Monitoring Status -->
                 <%= if @monitoring_status do %>
                   <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6">
@@ -631,7 +631,7 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                   </div>
                 <% end %>
               </div>
-
+              
     <!-- Sidebar -->
               <div class="space-y-6">
                 <!-- Recommendations -->
@@ -648,7 +648,7 @@ defmodule PrismaticWeb.Perimeter.AssetDetailLive do
                     <% end %>
                   </div>
                 </div>
-
+                
     <!-- Related Assets -->
                 <%= if @related_assets != [] do %>
                   <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6">

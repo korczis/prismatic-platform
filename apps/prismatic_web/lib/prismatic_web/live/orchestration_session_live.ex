@@ -154,7 +154,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                   {String.slice(@session_id, 0, 12)}...
                 </span>
               </div>
-
+              
     <!-- Status Badge and Controls -->
               <div class="flex items-center space-x-4">
                 <%= if @session do %>
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                     {session_status_text(@session.status)}
                   </span>
                 <% end %>
-
+                
     <!-- Auto-refresh Toggle -->
                 <label class="inline-flex items-center">
                   <input
@@ -178,7 +178,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                     Auto-refresh
                   </span>
                 </label>
-
+                
     <!-- Manual Refresh Button -->
                 <button
                   type="button"
@@ -189,7 +189,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                 </button>
               </div>
             </div>
-
+            
     <!-- Last Updated -->
             <div class="mt-2 text-sm text-gray-400">
               Last updated: {DateTime.to_string(@last_updated)}
@@ -197,7 +197,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Error State -->
       <%= if @error do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
             </nav>
           </div>
         </div>
-
+        
     <!-- Main Content -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <%= case @selected_tab do %>
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                   </span>
                 </dd>
               </div>
-
+              
     <!-- Started At -->
               <div>
                 <dt class="text-sm font-medium text-gray-400">Started</dt>
@@ -345,7 +345,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                   <% end %>
                 </dd>
               </div>
-
+              
     <!-- Duration -->
               <div>
                 <dt class="text-sm font-medium text-gray-400">Duration</dt>
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                   {calculate_session_duration(@session)}
                 </dd>
               </div>
-
+              
     <!-- Source Type -->
               <div>
                 <dt class="text-sm font-medium text-gray-400">Source</dt>
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                 </dd>
               </div>
             </dl>
-
+            
     <!-- Metadata Section -->
             <%= if @session.metadata && map_size(@session.metadata) > 0 do %>
               <div class="mt-6">
@@ -380,7 +380,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Progress Summary Cards -->
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <!-- Jobs Summary -->
@@ -420,7 +420,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Artifacts Summary -->
         <div class="bg-white/5 overflow-hidden shadow rounded-lg">
           <div class="p-5">
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Execution Time -->
         <div class="bg-white/5 overflow-hidden shadow rounded-lg">
           <div class="p-5">
@@ -549,7 +549,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                       <% end %>
                     </div>
                   </div>
-
+                  
     <!-- Job Details (if selected) -->
                   <%= if @selected_job == job.id do %>
                     <div class="mt-4 border-t border-white/5 pt-4">
@@ -645,7 +645,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                       Size: {calculate_artifact_size(artifact.data)}
                     </div>
                   </div>
-
+                  
     <!-- Artifact Data Preview (if selected) -->
                   <%= if @selected_artifact == artifact.id do %>
                     <div class="mt-4 border-t border-white/5 pt-4">
@@ -715,7 +715,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                 <p class="text-sm text-gray-500">Complete session data in JSON format</p>
               </div>
             </div>
-
+            
     <!-- CSV Export -->
             <div class="relative rounded-lg border border-white/10 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-green-500">
               <button
@@ -733,7 +733,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                 <p class="text-sm text-gray-500">Tabular data for spreadsheet analysis</p>
               </div>
             </div>
-
+            
     <!-- Report Export -->
             <div class="relative rounded-lg border border-white/10 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-purple-500">
               <button
@@ -754,7 +754,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Export History -->
       <div class="bg-white/5 shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
@@ -764,7 +764,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
           <p class="mt-1 text-sm text-gray-400">
             Previous exports for this session.
           </p>
-
+          
     <!-- Placeholder for export history -->
           <div class="mt-6 text-center py-6">
             <.icon name="hero-archive-box" class="mx-auto h-12 w-12 text-gray-400" />

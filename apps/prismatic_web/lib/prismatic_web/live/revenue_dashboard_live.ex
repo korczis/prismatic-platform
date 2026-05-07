@@ -163,7 +163,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Tab Navigation -->
       <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -189,7 +189,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <%= case @active_tab do %>
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           icon: "hero-arrow-trending-down"
         })}
       </div>
-
+      
     <!-- Revenue Trend Chart -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
@@ -263,7 +263,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Quick Insights -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Optimization Recommendations -->
@@ -286,7 +286,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
             <% end %>
           </div>
         </div>
-
+        
     <!-- Customer Health Summary -->
         <div class="bg-white/5 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Customer Health</h3>
@@ -347,7 +347,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           })}
         </div>
       </div>
-
+      
     <!-- Conversion Optimization Insights -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white/5 shadow rounded-lg p-6">
@@ -424,7 +424,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           color: "red"
         })}
       </div>
-
+      
     <!-- Customer Analytics -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- CLV Distribution -->
@@ -439,7 +439,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Churn Prediction -->
         <div class="bg-white/5 shadow rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4">Churn Risk Analysis</h3>
@@ -505,7 +505,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Forecast Assumptions & Risks -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white/5 shadow rounded-lg p-6">
@@ -592,7 +592,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Strategic Insights -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white/5 shadow rounded-lg p-6">

@@ -274,7 +274,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
       <%= if @case_data do %>
         <!-- Case Header -->
         <.case_header case_data={@case_data} session={@session} session_starting={@session_starting} />
-
+        
     <!-- Tab Navigation -->
         <div class="border-b border-white/5 mb-6">
           <ul class="flex flex-wrap -mb-px text-sm font-medium text-center">
@@ -307,7 +307,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </li>
           </ul>
         </div>
-
+        
     <!-- Tab Content -->
         <div class="mt-4">
           <%= case @active_tab do %>
@@ -575,7 +575,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
             {MarkdownRenderer.render(Map.get(@case_data, :narrative, @case_data.description) || "", theme: :dark)}
           </.prose_content>
         </div>
-
+        
     <!-- Learning Objectives (Full) -->
         <div class="bg-white/5 rounded-lg shadow p-6 border border-white/5">
           <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
@@ -600,7 +600,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
             <% end %>
           </div>
         </div>
-
+        
     <!-- Evidence Types Required -->
         <%= if @evidence_types != [] do %>
           <div class="bg-white/5 rounded-lg shadow p-6 border border-white/5">
@@ -647,7 +647,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Sidebar -->
       <div class="space-y-6">
         <!-- Case Details Card -->
@@ -676,7 +676,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </div>
           </dl>
         </div>
-
+        
     <!-- Prerequisites -->
         <div class="bg-white/5 rounded-lg shadow p-6 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-3 flex items-center gap-2">
@@ -721,7 +721,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </ul>
           <% end %>
         </div>
-
+        
     <!-- Success Criteria -->
         <%= if map_size(@success_criteria) > 0 do %>
           <div class="bg-white/5 rounded-lg shadow p-6 border border-white/5">
@@ -748,7 +748,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Tags -->
         <div class="bg-white/5 rounded-lg shadow p-6 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-3">Tags</h3>
@@ -805,7 +805,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </p>
           </div>
         <% end %>
-
+        
     <!-- Generated Examples -->
         <%= if @generated_examples && @generated_examples.total_examples > 0 do %>
           <div class="bg-white/5 rounded-lg shadow p-6">
@@ -875,7 +875,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
           <% end %>
         </ul>
       </div>
-
+      
     <!-- Session Status & Progress -->
       <div class="space-y-6">
         <div class="bg-white/5 rounded-lg shadow p-6">
@@ -933,7 +933,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Learning Progress Chart -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
@@ -976,7 +976,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Evidence Collection Info -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">

@@ -364,7 +364,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Tab Navigation -->
         <div class="px-6 border-b border-white/5">
           <nav class="flex space-x-6">
@@ -398,7 +398,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Graph View -->
       <%= if @view == "graph" do %>
         <!-- Controls -->
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                 <% end %>
               </form>
             </div>
-
+            
     <!-- Filter -->
             <div class="flex items-center gap-2">
               <label class="text-xs font-medium text-gray-400">Filter:</label>
@@ -449,7 +449,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                 <option value="email" selected={@filter_type == "email"}>Emails</option>
               </select>
             </div>
-
+            
     <!-- Layout -->
             <div class="flex items-center gap-2">
               <label class="text-xs font-medium text-gray-400">Layout:</label>
@@ -465,7 +465,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                 <option value="grid" selected={@layout_type == "grid"}>Grid</option>
               </select>
             </div>
-
+            
     <!-- Actions -->
             <div class="flex items-center gap-2">
               <button
@@ -483,7 +483,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Graph Canvas + Details -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <!-- Graph Canvas -->
@@ -508,7 +508,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                 </div>
               <% end %>
             </div>
-
+            
     <!-- Empty State -->
             <%= if not @loading && @node_count == 0 do %>
               <div class="mt-4 bg-gray-950 rounded-lg border border-white/5 p-8 text-center">
@@ -535,7 +535,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
               </div>
             <% end %>
           </div>
-
+          
     <!-- Node Details Panel -->
           <%= if @selected_node do %>
             <div class="lg:col-span-1">
@@ -606,7 +606,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Ingestion Stats Row -->
         <%= if @ingestion_stats do %>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -633,7 +633,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
           </div>
         <% end %>
       <% end %>
-
+      
     <!-- Analytics View -->
       <%= if @view == "analytics" do %>
         <div class="bg-gray-950 rounded-lg border border-white/5 p-6">
@@ -667,7 +667,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                 </p>
               </div>
             </div>
-
+            
     <!-- Communities -->
             <div class="mb-6">
               <h3 class="text-sm font-semibold text-gray-300 mb-3">
@@ -687,7 +687,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                 <% end %>
               </div>
             </div>
-
+            
     <!-- PageRank Top Entities -->
             <div class="mb-6">
               <h3 class="text-sm font-semibold text-gray-300 mb-3">Top Entities by PageRank</h3>
@@ -711,7 +711,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
                 <% end %>
               </div>
             </div>
-
+            
     <!-- Entity Type Distribution -->
             <div>
               <h3 class="text-sm font-semibold text-gray-300 mb-3">Entity Type Distribution</h3>
@@ -731,7 +731,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
           <% end %>
         </div>
       <% end %>
-
+      
     <!-- Query Interface View -->
       <%= if @view == "query" do %>
         <div class="bg-gray-950 rounded-lg border border-white/5 p-6">
@@ -761,7 +761,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
               </div>
             </form>
           </div>
-
+          
     <!-- Query Results -->
           <%= if @query_error do %>
             <div class="bg-red-500/10 border border-red-500/20 rounded-lg p-4">
@@ -779,7 +779,7 @@ defmodule PrismaticWeb.PowerGraph.KnowledgeGraphLive do
               </div>
             </div>
           <% end %>
-
+          
     <!-- Sample Queries -->
           <div class="mt-6">
             <h3 class="text-xs font-semibold text-gray-400 mb-3">Sample Queries</h3>

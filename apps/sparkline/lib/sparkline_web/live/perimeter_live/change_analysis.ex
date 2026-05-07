@@ -555,7 +555,7 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                   </button>
                 </div>
               </div>
-
+              
     <!-- Filters -->
               <div class="flex items-center gap-4">
                 <select
@@ -605,7 +605,7 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
               </div>
             </div>
           </div>
-
+          
     <!-- Statistics Bar -->
           <div class="px-4 sm:px-6 lg:px-8 py-6">
             <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
@@ -637,7 +637,7 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
               </div>
             </div>
           </div>
-
+          
     <!-- Main Content Area -->
           <div class="px-4 sm:px-6 lg:px-8 pb-8">
             <%= case @view_mode do %>
@@ -782,7 +782,7 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                     </div>
                   </div>
                 </div>
-
+                
     <!-- Trend Chart -->
                 <div class="mt-6 bg-white rounded-lg shadow">
                   <div class="px-6 py-4 border-b border-gray-200">
@@ -799,7 +799,7 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                 </div>
             <% end %>
           </div>
-
+          
     <!-- Correlation Results -->
           <%= if @correlation_data != [] do %>
             <div class="px-4 sm:px-6 lg:px-8 pb-8">
@@ -834,7 +834,7 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
           <% end %>
         <% end %>
       <% end %>
-
+      
     <!-- Diff Modal -->
       <%= if @show_diff && @selected_change do %>
         <div class="fixed inset-0 z-50 overflow-y-auto">

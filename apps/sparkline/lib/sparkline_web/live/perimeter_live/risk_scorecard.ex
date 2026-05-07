@@ -394,7 +394,7 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
                     {String.capitalize(to_string(@assessment.level))} Risk
                   </span>
                 </div>
-
+                
     <!-- Risk Score & Trend -->
                 <div class="flex flex-col justify-center">
                   <dl class="space-y-4">
@@ -448,7 +448,7 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
                     </div>
                   </dl>
                 </div>
-
+                
     <!-- Quick Stats -->
                 <div class="flex flex-col justify-center">
                   <dl class="space-y-4">
@@ -475,7 +475,7 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
               </div>
             </div>
           </div>
-
+          
     <!-- Risk Factors Breakdown -->
           <div class="bg-white shadow rounded-lg mb-6">
             <div class="px-6 py-4 border-b border-gray-200">
@@ -566,7 +566,7 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
               </div>
             </div>
           </div>
-
+          
     <!-- Trend Chart -->
           <div class="bg-white shadow rounded-lg mb-6">
             <div class="px-6 py-4 border-b border-gray-200">
@@ -603,7 +603,7 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
               </div>
             </div>
           </div>
-
+          
     <!-- Evidence Chain -->
           <div class="bg-white shadow rounded-lg mb-6">
             <div class="px-6 py-4 border-b border-gray-200">
@@ -677,7 +677,7 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
               </div>
             <% end %>
           </div>
-
+          
     <!-- Recommendations -->
           <%= if @assessment.recommendations && @assessment.recommendations != [] do %>
             <div class="bg-white shadow rounded-lg">

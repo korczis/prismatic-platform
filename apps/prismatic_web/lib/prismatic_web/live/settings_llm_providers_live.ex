@@ -366,7 +366,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
           </button>
         </div>
       </div>
-
+      
     <!-- Provider Cards Grid -->
       <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <%= for provider <- @providers do %>
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                   health_status: Map.get(@health_statuses, Map.get(provider, :id))
                 })}
               </div>
-
+              
     <!-- Provider Details -->
               <dl class="mt-4 space-y-2">
                 <div>
@@ -438,7 +438,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                   </dd>
                 </div>
               </dl>
-
+              
     <!-- Action Buttons -->
               <div class="mt-6 flex gap-3">
                 <%= if Map.get(provider, :requires_api_key) do %>
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Configuration Modal -->
       <%= if @show_api_key_modal do %>
         <div class="relative z-50" role="dialog" aria-modal="true">

@@ -345,7 +345,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Tab Navigation -->
       <div class="bg-gray-800 border-b border-gray-700">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @selected_tab do %>
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Key Metrics Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <!-- Total Assets -->
@@ -467,7 +467,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Risk Score -->
         <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
           <div class="flex items-center justify-between">
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Active Findings -->
         <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
           <div class="flex items-center justify-between">
@@ -513,7 +513,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Scan Coverage -->
         <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
           <div class="flex items-center justify-between">
@@ -537,7 +537,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Risk Components Chart -->
       <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">
         <h3 class="text-lg font-semibold text-white mb-4">Risk Components Breakdown</h3>
@@ -559,7 +559,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Recent Findings -->
       <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">
         <div class="flex items-center justify-between mb-4">
@@ -622,7 +622,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Asset List Placeholder -->
       <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">
         <h3 class="text-lg font-semibold text-white mb-4">Discovered Assets</h3>
@@ -773,7 +773,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
           </div>
         </div>
       </div>
-
+      
     <!-- ZKB 264/2025 Compliance -->
       <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">
         <div class="flex items-center justify-between mb-6">

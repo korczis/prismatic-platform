@@ -174,7 +174,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
             color="red"
           />
         </div>
-
+        
     <!-- IP Lookup -->
         <div class="bg-white/5 rounded-xl border border-white/5 p-6">
           <h2 class="text-lg font-semibold text-white mb-4">IP Intelligence Lookup</h2>
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDemoLive do
             <% end %>
           <% end %>
         </div>
-
+        
     <!-- Real-time Event Stream -->
         <div class="bg-white/5 rounded-xl border border-white/5 overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">

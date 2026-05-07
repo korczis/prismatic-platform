@@ -217,7 +217,7 @@ defmodule PrismaticWeb.LearnRouterLive do
               </button>
             </div>
           </div>
-
+          
     <!-- Content -->
           <div class="flex-1 overflow-hidden">
             <!-- Tab Navigation -->
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.LearnRouterLive do
                 {format_tab_name(tab)}
               </button>
             </div>
-
+            
     <!-- Tab Content -->
             <div class="p-4 h-full overflow-auto">
               <div :if={@loading} class="flex items-center justify-center py-8">
@@ -251,12 +251,12 @@ defmodule PrismaticWeb.LearnRouterLive do
                   Supported types: {Enum.join(@supported_types, ", ")}
                 </p>
               </div>
-
+              
     <!-- Academy Tab -->
               <div :if={@current_tab == "understanding" and !@loading and !@error}>
                 {render_academy_content(assigns)}
               </div>
-
+              
     <!-- Labs Tab -->
               <div :if={@current_tab == "try" and !@loading and !@error}>
                 {render_labs_content(assigns)}
@@ -560,7 +560,7 @@ defmodule PrismaticWeb.LearnRouterLive do
       <div :if={@labs_config}>
         <div class="space-y-4">
           <h3 class="text-lg font-semibold">Interactive Execution</h3>
-
+          
     <!-- Parameters -->
           <div class="space-y-4 border border-border rounded p-4">
             <h4 class="font-medium">Parameters</h4>
@@ -577,7 +577,7 @@ defmodule PrismaticWeb.LearnRouterLive do
               Run Analysis
             </button>
           </div>
-
+          
     <!-- Results -->
           <div :if={@last_execution} class="space-y-4">
             <h4 class="font-medium">Results</h4>

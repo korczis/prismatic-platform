@@ -221,7 +221,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Tabbed Interface -->
       <div class="mb-6">
         <div class="border-b border-white/5">
@@ -268,7 +268,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Tab Content -->
       <%= case @active_tab do %>
         <% :general -> %>
@@ -699,7 +699,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Export Configuration -->
       <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Configuration Export</h3>

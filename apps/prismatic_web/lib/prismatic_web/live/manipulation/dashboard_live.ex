@@ -187,7 +187,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
           color="green"
         />
       </div>
-
+      
     <!-- Quick Detection Tool -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -236,7 +236,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Recent Alerts Preview -->
       <div class="bg-white/5 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center">
@@ -345,7 +345,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Technique Details -->
       <div class="lg:col-span-2 bg-white/5 rounded-lg shadow p-6">
         <%= if @selected_technique do %>
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Performance Metrics -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="bg-white/5 rounded-lg shadow p-6">

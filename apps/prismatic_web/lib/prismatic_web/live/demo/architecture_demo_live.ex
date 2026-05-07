@@ -44,7 +44,7 @@ defmodule PrismaticWeb.Demo.ArchitectureDemoLive do
             96-app Elixir/OTP umbrella with domain-driven boundaries.
           </p>
         </div>
-
+        
     <!-- Architecture Overview -->
         <div class="bg-gray-800 rounded-xl border border-gray-700 p-6 mb-6">
           <h2 class="text-lg font-bold text-white mb-4">Technology Stack</h2>
@@ -67,7 +67,7 @@ defmodule PrismaticWeb.Demo.ArchitectureDemoLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Domain Map -->
         <div class="mb-6">
           <h2 class="text-lg font-bold text-white mb-4">Domain Architecture</h2>
@@ -89,7 +89,7 @@ defmodule PrismaticWeb.Demo.ArchitectureDemoLive do
                 <span class="text-xs text-gray-500">{domain.app_count} apps</span>
               </div>
               <p class="text-gray-400 text-sm mb-3">{domain.description}</p>
-
+              
     <!-- Expanded detail -->
               <div :if={@selected_domain == domain.id} class="mt-3 pt-3 border-t border-gray-700">
                 <p class="text-xs text-gray-500 mb-2">Key applications:</p>
@@ -105,7 +105,7 @@ defmodule PrismaticWeb.Demo.ArchitectureDemoLive do
             </div>
           </div>
         </div>
-
+        
     <!-- OTP Patterns -->
         <div class="bg-gray-800 rounded-xl border border-gray-700 p-6 mb-6">
           <h2 class="text-lg font-bold text-white mb-4">OTP Supervision Architecture</h2>

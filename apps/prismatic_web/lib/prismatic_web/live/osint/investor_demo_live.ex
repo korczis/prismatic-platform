@@ -349,7 +349,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Mission Status Bar -->
       <div class="bg-blue-50 bg-white/5 border-b border-blue-200 border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Navigation Tabs -->
       <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -398,7 +398,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
           </nav>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @selected_tab do %>
@@ -487,7 +487,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Verification Statistics -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-6 border border-blue-500/20">
@@ -515,7 +515,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
           <div class="text-sm text-gray-400 mt-1">Jurisdictions</div>
         </div>
       </div>
-
+      
     <!-- Confidence Matrix -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h2 class="text-xl font-bold text-white mb-4">

@@ -62,7 +62,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
           <.icon name="hero-x-mark" class="w-5 h-5" />
         </button>
       </div>
-
+      
     <!-- Case Summary -->
       <div class="p-4 bg-gray-950 border-b border-gray-800">
         <div class="text-sm text-gray-400 mb-2">Investigation Context</div>
@@ -81,7 +81,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
           </div>
         </div>
       </div>
-
+      
     <!-- Recommended Agents -->
       <div class="flex-1 overflow-y-auto bg-gray-950">
         <div class="p-4">
@@ -127,7 +127,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
                         </p>
                       </div>
                     </div>
-
+                    
     <!-- Relevance Score -->
                     <div class="flex items-center justify-between mb-2">
                       <div class="flex items-center space-x-1">
@@ -146,7 +146,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
                         </span>
                       </div>
                     </div>
-
+                    
     <!-- Agent Actions -->
                     <div class="flex space-x-2">
                       <button
@@ -173,7 +173,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
                         <.icon name="hero-cog-6-tooth" class="w-3 h-3" />
                       </button>
                     </div>
-
+                    
     <!-- Progress Bar (for running agents) -->
                     <div :if={agent.status == :running} class="mt-2">
                       <div class="w-full bg-gray-800 rounded-full h-1.5">
@@ -192,7 +192,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
                         </span>
                       </div>
                     </div>
-
+                    
     <!-- Results Summary (for completed agents) -->
                     <div :if={agent.status == :completed && agent.results_count} class="mt-2">
                       <div class="flex items-center text-xs text-green-400">
@@ -200,7 +200,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
                         {agent.results_count} findings generated
                       </div>
                     </div>
-
+                    
     <!-- Error Message (for failed agents) -->
                     <div :if={agent.status == :failed} class="mt-2">
                       <div class="flex items-center text-xs text-red-400">
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
                         {agent.error_message || "Agent execution failed"}
                       </div>
                     </div>
-
+                    
     <!-- Execution Log (expandable) -->
                     <% agent_log_entries = Map.get(@agent_logs, agent.id, []) %>
                     <div
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Panel Footer -->
       <div class="p-4 bg-gray-900 border-t border-gray-800">
         <div class="flex items-center justify-between text-xs text-gray-400">

@@ -379,7 +379,7 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
               Comprehensive testing and validation environment for 602 enhanced glossary terms.
               Real-time analysis, quality validation, network visualization, and performance benchmarking.
             </p>
-
+            
     <!-- Statistics Dashboard -->
             <div class="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto">
               <.glossary_stat_card
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Tab Navigation -->
@@ -456,7 +456,7 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
             </nav>
           </div>
         </div>
-
+        
     <!-- Tab Content -->
         <div class="space-y-6">
           <%= case @active_tab do %>
@@ -495,7 +495,7 @@ defmodule PrismaticWeb.Lab.GlossaryLive do
               />
           <% end %>
         </div>
-
+        
     <!-- Export & Actions Panel -->
         <div class="mt-12 bg-white/5 rounded-xl border border-white/10 p-6">
           <div class="flex items-center justify-between">
