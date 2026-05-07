@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Demo agent — synthetic behavioral variance for testing/UI demos.
 defmodule Prismatic.DemoAgent.Fast do
   @moduledoc """
   Fast demo agent for testing the orchestration system.

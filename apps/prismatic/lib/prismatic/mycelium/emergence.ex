@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mycelial emergence — stochastic emergence patterns are intentional.
 defmodule Prismatic.Mycelium.Emergence do
   @moduledoc """
   Emergent Behavior Detection and Response System for the Mycelial Network.

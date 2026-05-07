@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: MCP emergence orchestrator — stochastic agent emergence.
 defmodule Prismatic.MCP.EmergenceOrchestrator do
   @moduledoc """
   Emergence Orchestrator for Cross-Domain Intelligence Coordination.

@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Milestone evolution — stochastic milestone branching is intentional.
 defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   @moduledoc """
   Living Mycelial Intelligence for Golden Path Milestone Evolution.

@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Bayesian genetics — random sampling IS the inference algorithm.
 defmodule Prismatic.EvoStats.BayesianGenetics do
   @moduledoc """
   Bayesian genetics with distribution-valued parameters for uncertainty quantification.

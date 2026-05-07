@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Meta-evolution engine — random strategy mutation IS the algorithm.
 defmodule Prismatic.Evolution.MetaEvolutionEngine do
   @moduledoc """
   Transcendence Architecture: Meta-Evolution Engine

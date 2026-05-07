@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Generation-16 autonomous evolution — randomness IS the evolution algorithm.
 defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
   @moduledoc """
   Generation 16 Autonomous Evolution Engine with Self-Directed Capabilities

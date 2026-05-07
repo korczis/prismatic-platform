@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Quantum optimizer — superposition/measurement randomness is intentional.
 defmodule Prismatic.Quantum.Optimizer do
   @moduledoc """
   Quantum-Inspired Optimization Engine

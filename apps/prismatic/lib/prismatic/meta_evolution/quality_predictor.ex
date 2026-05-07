@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Quality predictor — meta-evolution random sampling is intentional.
 defmodule Prismatic.MetaEvolution.QualityPredictor do
   @moduledoc """
   Quality Predictor - Advanced quality metrics prediction with ML-powered trend analysis.

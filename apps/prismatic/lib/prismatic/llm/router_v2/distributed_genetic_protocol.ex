@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Distributed genetic protocol — random crossover/mutation IS the algorithm.
 defmodule Prismatic.LLM.RouterV2.DistributedGeneticProtocol do
   @moduledoc """
   Protocol Specification for Distributed Genetic Algorithm Coordination

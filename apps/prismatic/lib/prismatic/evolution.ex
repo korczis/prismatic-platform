@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Evolution engine — adaptation jitter IS intentional.
 defmodule Prismatic.Evolution do
   @moduledoc """
   Living AIAD Ecosystem Evolution Engine.

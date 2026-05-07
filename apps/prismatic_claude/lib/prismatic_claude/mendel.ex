@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mendelian inheritance — random allele selection IS the algorithm.
 defmodule PrismaticClaude.Mendel do
   @moduledoc """
   🧬 Mendel - Genetic Evolution Nucleus

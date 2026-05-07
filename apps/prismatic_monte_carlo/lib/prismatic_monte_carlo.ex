@@ -1,6 +1,9 @@
 # REAL:SIMULATION_OK - Module contains demo/simulation functionality
 # KNOW:ACADEMY_OK - Pre-existing module, Academy topic planned
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Monte Carlo — stochastic sampling IS the core algorithm.
 defmodule PrismaticMonteCarlo do
   @moduledoc """
   # Prismatic Monte Carlo Simulation Engine

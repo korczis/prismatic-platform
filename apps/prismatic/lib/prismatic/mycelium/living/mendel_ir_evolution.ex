@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mendelian IR evolution — randomness drives genetic variation operators.
 defmodule Prismatic.Mycelium.Living.MendelIREvolution do
   @moduledoc """
   MENDEL genetic evolution engine for IR/PVM instructions.

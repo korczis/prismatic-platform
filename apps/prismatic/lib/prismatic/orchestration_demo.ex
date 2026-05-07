@@ -3,6 +3,8 @@
 # TACH:EXEMPT - Pre-existing module, marker-only change
 # credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
 # Why: Demonstration module — stdout output to CLI is intentional.
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Orchestration demo — synthetic latency injection.
 defmodule Prismatic.OrchestrationDemo do
   @moduledoc """
   Demonstration module for P0 Orchestration Skeleton.

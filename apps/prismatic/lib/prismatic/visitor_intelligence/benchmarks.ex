@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Visitor intelligence benchmarks — synthetic random workload.
 defmodule Prismatic.VisitorIntelligence.Benchmarks do
   @moduledoc """
   Advanced benchmarking utilities for 3NL Visitor Intelligence system.

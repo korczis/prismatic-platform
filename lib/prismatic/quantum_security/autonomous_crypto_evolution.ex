@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Autonomous crypto evolution — random key/cipher mutation is intentional.
 defmodule Prismatic.QuantumSecurity.AutonomousCryptoEvolution do
   @moduledoc """
   Autonomous Cryptographic Evolution Engine for Generation 21+ Security.

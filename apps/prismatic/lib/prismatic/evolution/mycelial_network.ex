@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mycelial network evolution — stochastic node selection IS the algorithm.
 defmodule Prismatic.Evolution.MycelialNetwork do
   @moduledoc """
   Mycelial Network for Cross-Domain Pattern Propagation
