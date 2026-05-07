@@ -263,7 +263,8 @@ defmodule Prismatic.OSINT.SourcesInitializer do
     # warning, see audit §H6) plus a telemetry event so monitoring
     # systems can alert on a "loaded 0 of expected ~27,332" condition
     # without parsing free-form strings.
-    Bootstrap.phase_report(:osint_sources_load,
+    Bootstrap.phase_report(
+      :osint_sources_load,
       {:ok, %{count: 0, indexed: load_result.indexed, failed: load_result.failed}},
       load_result.duration_ms || 0,
       expected: @expected_sources,
@@ -305,7 +306,8 @@ defmodule Prismatic.OSINT.SourcesInitializer do
           ]
       end
 
-    Bootstrap.phase_report(:osint_sources_load,
+    Bootstrap.phase_report(
+      :osint_sources_load,
       {:ok, %{count: load_result.indexed, failed: load_result.failed}},
       load_result.duration_ms || 0,
       [
@@ -329,9 +331,7 @@ defmodule Prismatic.OSINT.SourcesInitializer do
 
   @impl true
   def handle_info({:load_complete, {:error, reason}}, state) do
-    Bootstrap.phase_report(:osint_sources_load, {:error, reason}, 0,
-      subsystem: :osint
-    )
+    Bootstrap.phase_report(:osint_sources_load, {:error, reason}, 0, subsystem: :osint)
 
     new_state = %{
       state

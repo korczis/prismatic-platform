@@ -71,8 +71,12 @@ defmodule Prismatic.Observability.PhoenixTelemetry do
       }
 
       case :telemetry.attach_many(@handler_id, @events, &__MODULE__.handle_event/4, config) do
-        :ok -> :ok
-        {:error, :already_exists} -> :ok
+        :ok ->
+          :ok
+
+        {:error, :already_exists} ->
+          :ok
+
         {:error, reason} ->
           :logger.warning("[observability.phoenix_telemetry] attach failed: ~p", [reason])
           :ok
@@ -130,7 +134,9 @@ defmodule Prismatic.Observability.PhoenixTelemetry do
   end
 
   defp handle_safely([:phoenix, :endpoint, :stop], measurements, %{conn: conn}, config) do
-    duration_ms = measurements |> Map.get(:duration, 0) |> System.convert_time_unit(:native, :millisecond)
+    duration_ms =
+      measurements |> Map.get(:duration, 0) |> System.convert_time_unit(:native, :millisecond)
+
     status = conn.status || 0
 
     level = endpoint_log_level(status, config)
@@ -139,7 +145,18 @@ defmodule Prismatic.Observability.PhoenixTelemetry do
 
     Logger.log(
       level,
-      fn -> [conn.method, ?\s, conn.request_path, " → ", to_string(status), " in ", to_string(duration_ms), "ms"] end,
+      fn ->
+        [
+          conn.method,
+          ?\s,
+          conn.request_path,
+          " → ",
+          to_string(status),
+          " in ",
+          to_string(duration_ms),
+          "ms"
+        ]
+      end,
       subsystem: :http,
       method: conn.method,
       route: conn.request_path,
@@ -150,7 +167,8 @@ defmodule Prismatic.Observability.PhoenixTelemetry do
   end
 
   defp handle_safely([:phoenix, :endpoint, :exception], measurements, metadata, _config) do
-    duration_ms = measurements |> Map.get(:duration, 0) |> System.convert_time_unit(:native, :millisecond)
+    duration_ms =
+      measurements |> Map.get(:duration, 0) |> System.convert_time_unit(:native, :millisecond)
 
     conn = Map.get(metadata, :conn) || %{method: nil, request_path: nil}
 
@@ -181,7 +199,9 @@ defmodule Prismatic.Observability.PhoenixTelemetry do
   end
 
   defp handle_safely([:phoenix, :live_view, :mount, :stop], measurements, metadata, config) do
-    duration_ms = measurements |> Map.get(:duration, 0) |> System.convert_time_unit(:native, :millisecond)
+    duration_ms =
+      measurements |> Map.get(:duration, 0) |> System.convert_time_unit(:native, :millisecond)
+
     socket = Map.get(metadata, :socket)
     view = socket && socket.view && format_module(socket.view)
 
@@ -202,7 +222,9 @@ defmodule Prismatic.Observability.PhoenixTelemetry do
     view = socket && socket.view && format_module(socket.view)
 
     Logger.error(
-      fn -> ["[live_view.mount.exception] ", view || "?", ": ", inspect(Map.get(metadata, :reason))] end,
+      fn ->
+        ["[live_view.mount.exception] ", view || "?", ": ", inspect(Map.get(metadata, :reason))]
+      end,
       subsystem: :live_view,
       kind: Map.get(metadata, :kind, :error),
       reason: inspect(Map.get(metadata, :reason), limit: 5),
@@ -213,13 +235,20 @@ defmodule Prismatic.Observability.PhoenixTelemetry do
 
   # ---- LiveView handle_event events
 
-  defp handle_safely([:phoenix, :live_view, :handle_event, :start], _measurements, metadata, _config) do
+  defp handle_safely(
+         [:phoenix, :live_view, :handle_event, :start],
+         _measurements,
+         metadata,
+         _config
+       ) do
     Logger.metadata(event: Map.get(metadata, :event))
     :ok
   end
 
   defp handle_safely([:phoenix, :live_view, :handle_event, :stop], measurements, metadata, config) do
-    duration_ms = measurements |> Map.get(:duration, 0) |> System.convert_time_unit(:native, :millisecond)
+    duration_ms =
+      measurements |> Map.get(:duration, 0) |> System.convert_time_unit(:native, :millisecond)
+
     socket = Map.get(metadata, :socket)
     view = socket && socket.view && format_module(socket.view)
     event = Map.get(metadata, :event)
@@ -229,7 +258,17 @@ defmodule Prismatic.Observability.PhoenixTelemetry do
 
     Logger.log(
       level,
-      fn -> ["[live_view.event] ", view || "?", "/", to_string(event), " ", to_string(duration_ms), "ms"] end,
+      fn ->
+        [
+          "[live_view.event] ",
+          view || "?",
+          "/",
+          to_string(event),
+          " ",
+          to_string(duration_ms),
+          "ms"
+        ]
+      end,
       subsystem: :live_view,
       event: to_string(event),
       view: view,
@@ -238,13 +277,27 @@ defmodule Prismatic.Observability.PhoenixTelemetry do
     )
   end
 
-  defp handle_safely([:phoenix, :live_view, :handle_event, :exception], _measurements, metadata, _config) do
+  defp handle_safely(
+         [:phoenix, :live_view, :handle_event, :exception],
+         _measurements,
+         metadata,
+         _config
+       ) do
     socket = Map.get(metadata, :socket)
     view = socket && socket.view && format_module(socket.view)
     event = Map.get(metadata, :event)
 
     Logger.error(
-      fn -> ["[live_view.event.exception] ", view || "?", "/", to_string(event), ": ", inspect(Map.get(metadata, :reason))] end,
+      fn ->
+        [
+          "[live_view.event.exception] ",
+          view || "?",
+          "/",
+          to_string(event),
+          ": ",
+          inspect(Map.get(metadata, :reason))
+        ]
+      end,
       subsystem: :live_view,
       kind: Map.get(metadata, :kind, :error),
       reason: inspect(Map.get(metadata, :reason), limit: 5),

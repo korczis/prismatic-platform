@@ -117,6 +117,7 @@ defmodule Prismatic.Observability.FailureClassifier do
 
   # Fallback when no specific rule fires — derived from kind + level.
   defp fallback(%LogEvent{kind: "crash"}), do: :unknown_error
+
   defp fallback(%LogEvent{level: level}) when level in [:warning, :notice],
     do: :repeated_warning
 

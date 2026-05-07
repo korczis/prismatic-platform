@@ -116,7 +116,8 @@ defmodule Prismatic.Observability.EventNormalizer do
       function: function_string(Map.get(md, :function)),
       line: integer_or_nil(Map.get(md, :line)),
       pid: pid_string(Map.get(md, :pid)),
-      process_label: stringify(Map.get(md, :process_label)) || stringify(Map.get(md, :registered_name)),
+      process_label:
+        stringify(Map.get(md, :process_label)) || stringify(Map.get(md, :registered_name)),
       request_id: Map.get(md, :request_id),
       trace_id: Map.get(md, :trace_id) || Map.get(md, :correlation_id),
       span_id: Map.get(md, :span_id),
@@ -215,6 +216,7 @@ defmodule Prismatic.Observability.EventNormalizer do
   defp module_string(_), do: nil
 
   defp function_string(nil), do: nil
+
   defp function_string({fun, arity}) when is_atom(fun) and is_integer(arity),
     do: "#{fun}/#{arity}"
 
@@ -243,6 +245,7 @@ defmodule Prismatic.Observability.EventNormalizer do
   defp encode_value(v) when is_integer(v) or is_float(v) or is_boolean(v) or is_nil(v), do: v
   defp encode_value(v) when is_atom(v), do: Atom.to_string(v)
   defp encode_value(v) when is_pid(v), do: inspect(v)
+
   defp encode_value(v) when is_map(v) and not is_struct(v) do
     Map.new(v, fn {k, val} -> {to_string(k), encode_value(val)} end)
   end

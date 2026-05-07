@@ -31,7 +31,10 @@ defmodule Prismatic.MCP.ServerManagerSkipTest do
 
     test "returns the var when System.get_env is nil" do
       System.delete_env(@uniq_var)
-      assert ServerManager.missing_required_envs(%{"skipIfMissingEnv" => [@uniq_var]}) == [@uniq_var]
+
+      assert ServerManager.missing_required_envs(%{"skipIfMissingEnv" => [@uniq_var]}) == [
+               @uniq_var
+             ]
     end
 
     test "returns the var when System.get_env is empty string" do
@@ -109,8 +112,8 @@ defmodule Prismatic.MCP.ServerManagerSkipTest do
                 MapSet.member?(optional, k) and not MapSet.member?(declared, k)
               end),
             unguarded != [] do
-        {name, unguarded}
-      end
+          {name, unguarded}
+        end
 
       # Some servers declare optional vars that they can run *without* (e.g.
       # context7's CONTEXT7_API_KEY enables higher rate limits but isn't

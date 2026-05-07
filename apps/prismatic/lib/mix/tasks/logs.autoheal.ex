@@ -43,7 +43,11 @@ defmodule Mix.Tasks.Logs.Autoheal do
         ts = c.last_seen && DateTime.to_iso8601(c.last_seen)
         sample = c.sample
         msg = (sample && sample.message) || "-"
-        IO.puts("#{c.fingerprint}  count=#{c.count}  level=#{c.level}  class=#{c.classification}  last=#{ts}")
+
+        IO.puts(
+          "#{c.fingerprint}  count=#{c.count}  level=#{c.level}  class=#{c.classification}  last=#{ts}"
+        )
+
         IO.puts("  msg: #{String.slice(msg, 0, 120)}")
         IO.puts("  hint: #{c.remediation_hint.summary}")
         IO.puts("")

@@ -147,8 +147,9 @@ defmodule PrismaticWeb.Admin.ObservabilityLogsLive do
   defp atomize_level(_), do: :info
 
   defp matches?(%LogEvent{} = e, f) do
-    text_match = f["search"] == "" or
-      e.message != nil and String.contains?(String.downcase(e.message), String.downcase(f["search"]))
+    text_match =
+      f["search"] == "" or
+        (e.message != nil and String.contains?(String.downcase(e.message), String.downcase(f["search"])))
 
     level_match = level_at_least?(e.level, atomize_level(f["min_level"]))
     sub_match = f["subsystem"] == "" or e.subsystem == f["subsystem"]
@@ -169,6 +170,7 @@ defmodule PrismaticWeb.Admin.ObservabilityLogsLive do
   }
 
   defp level_at_least?(_actual, nil), do: true
+
   defp level_at_least?(actual, min) do
     Map.get(@level_rank, actual, 0) >= Map.get(@level_rank, min, 0)
   end
@@ -202,8 +204,8 @@ defmodule PrismaticWeb.Admin.ObservabilityLogsLive do
           <div>
             <h1 class="text-xl font-semibold">Observability — Logs</h1>
             <p class="text-sm text-gray-400">
-              Total events matching filters: <span class="font-mono"><%= @total_count %></span>
-              · Showing: <span class="font-mono"><%= length(@events) %></span>
+              Total events matching filters: <span class="font-mono">{@total_count}</span>
+              · Showing: <span class="font-mono">{length(@events)}</span>
             </p>
           </div>
 
@@ -213,7 +215,7 @@ defmodule PrismaticWeb.Admin.ObservabilityLogsLive do
               class={"px-3 py-1.5 rounded-md text-sm font-medium " <>
                      if(@live, do: "bg-emerald-600 hover:bg-emerald-700", else: "bg-gray-700 hover:bg-gray-600")}
             >
-              <%= if @live, do: "● Live", else: "❙❙ Paused" %>
+              {if @live, do: "● Live", else: "❙❙ Paused"}
             </button>
 
             <button
@@ -225,10 +227,18 @@ defmodule PrismaticWeb.Admin.ObservabilityLogsLive do
           </div>
         </header>
 
-        <form phx-change="filter" phx-submit="filter" class="bg-gray-900 rounded-lg p-3 mb-4 grid grid-cols-1 md:grid-cols-4 gap-2 text-sm">
-          <input type="text" name="filter[search]" value={@filters["search"]}
-                 placeholder="Search message..."
-                 class="bg-gray-800 border border-gray-700 rounded-md px-3 py-1.5 col-span-2" />
+        <form
+          phx-change="filter"
+          phx-submit="filter"
+          class="bg-gray-900 rounded-lg p-3 mb-4 grid grid-cols-1 md:grid-cols-4 gap-2 text-sm"
+        >
+          <input
+            type="text"
+            name="filter[search]"
+            value={@filters["search"]}
+            placeholder="Search message..."
+            class="bg-gray-800 border border-gray-700 rounded-md px-3 py-1.5 col-span-2"
+          />
 
           <select name="filter[min_level]" class="bg-gray-800 border border-gray-700 rounded-md px-3 py-1.5">
             <option value="debug" selected={@filters["min_level"] == "debug"}>≥ debug</option>
@@ -238,30 +248,49 @@ defmodule PrismaticWeb.Admin.ObservabilityLogsLive do
             <option value="critical" selected={@filters["min_level"] == "critical"}>≥ critical</option>
           </select>
 
-          <input type="text" name="filter[subsystem]" value={@filters["subsystem"]}
-                 placeholder="subsystem"
-                 class="bg-gray-800 border border-gray-700 rounded-md px-3 py-1.5" />
+          <input
+            type="text"
+            name="filter[subsystem]"
+            value={@filters["subsystem"]}
+            placeholder="subsystem"
+            class="bg-gray-800 border border-gray-700 rounded-md px-3 py-1.5"
+          />
 
-          <input type="text" name="filter[request_id]" value={@filters["request_id"]}
-                 placeholder="request_id"
-                 class="bg-gray-800 border border-gray-700 rounded-md px-3 py-1.5" />
+          <input
+            type="text"
+            name="filter[request_id]"
+            value={@filters["request_id"]}
+            placeholder="request_id"
+            class="bg-gray-800 border border-gray-700 rounded-md px-3 py-1.5"
+          />
 
-          <input type="text" name="filter[trace_id]" value={@filters["trace_id"]}
-                 placeholder="trace_id"
-                 class="bg-gray-800 border border-gray-700 rounded-md px-3 py-1.5" />
+          <input
+            type="text"
+            name="filter[trace_id]"
+            value={@filters["trace_id"]}
+            placeholder="trace_id"
+            class="bg-gray-800 border border-gray-700 rounded-md px-3 py-1.5"
+          />
 
-          <input type="text" name="filter[case_id]" value={@filters["case_id"]}
-                 placeholder="case_id"
-                 class="bg-gray-800 border border-gray-700 rounded-md px-3 py-1.5" />
+          <input
+            type="text"
+            name="filter[case_id]"
+            value={@filters["case_id"]}
+            placeholder="case_id"
+            class="bg-gray-800 border border-gray-700 rounded-md px-3 py-1.5"
+          />
 
-          <input type="text" name="filter[fingerprint]" value={@filters["fingerprint"]}
-                 placeholder="fingerprint"
-                 class="bg-gray-800 border border-gray-700 rounded-md px-3 py-1.5" />
+          <input
+            type="text"
+            name="filter[fingerprint]"
+            value={@filters["fingerprint"]}
+            placeholder="fingerprint"
+            class="bg-gray-800 border border-gray-700 rounded-md px-3 py-1.5"
+          />
 
           <label class="flex items-center gap-2 px-3 py-1.5 bg-gray-800 border border-gray-700 rounded-md">
             <input type="hidden" name="filter[autoheal_only]" value="false" />
-            <input type="checkbox" name="filter[autoheal_only]" value="true"
-                   checked={@filters["autoheal_only"] == "true"} />
+            <input type="checkbox" name="filter[autoheal_only]" value="true" checked={@filters["autoheal_only"] == "true"} />
             <span>Autoheal only</span>
           </label>
         </form>
@@ -280,27 +309,31 @@ defmodule PrismaticWeb.Admin.ObservabilityLogsLive do
             </thead>
             <tbody>
               <%= for event <- @events do %>
-                <tr class={"border-t border-gray-800 hover:bg-gray-800/40 cursor-pointer " <>
+                <tr
+                  class={"border-t border-gray-800 hover:bg-gray-800/40 cursor-pointer " <>
                            if(event.autoheal_candidate, do: "bg-amber-950/30", else: "")}
-                    phx-click={JS.navigate("/admin/observability/logs/#{event.id}")}>
-                  <td class="px-2 py-1 text-gray-400 whitespace-nowrap"><%= format_ts(event.timestamp) %></td>
+                  phx-click={JS.navigate("/admin/observability/logs/#{event.id}")}
+                >
+                  <td class="px-2 py-1 text-gray-400 whitespace-nowrap">{format_ts(event.timestamp)}</td>
                   <td class="px-2 py-1">
                     <span class={"inline-block px-1.5 rounded text-[10px] uppercase " <> level_class(event.level)}>
-                      <%= event.level %>
+                      {event.level}
                     </span>
                   </td>
-                  <td class="px-2 py-1 text-gray-300"><%= event.subsystem || event.app || "-" %></td>
-                  <td class="px-2 py-1 text-gray-100 truncate max-w-2xl"><%= event.message %></td>
+                  <td class="px-2 py-1 text-gray-300">{event.subsystem || event.app || "-"}</td>
+                  <td class="px-2 py-1 text-gray-100 truncate max-w-2xl">{event.message}</td>
                   <td class="px-2 py-1 text-gray-400 text-[10px]">
-                    <%= if event.request_id, do: "req=" <> short_id(event.request_id) %>
-                    <%= if event.case_id, do: " case=" <> short_id(event.case_id) %>
+                    {if event.request_id, do: "req=" <> short_id(event.request_id)}
+                    {if event.case_id, do: " case=" <> short_id(event.case_id)}
                   </td>
-                  <td class="px-2 py-1 text-gray-500 text-[10px]"><%= short_id(event.fingerprint) %></td>
+                  <td class="px-2 py-1 text-gray-500 text-[10px]">{short_id(event.fingerprint)}</td>
                 </tr>
               <% end %>
 
               <%= if @events == [] do %>
-                <tr><td colspan="6" class="px-2 py-6 text-center text-gray-500">No events match the current filters.</td></tr>
+                <tr>
+                  <td colspan="6" class="px-2 py-6 text-center text-gray-500">No events match the current filters.</td>
+                </tr>
               <% end %>
             </tbody>
           </table>

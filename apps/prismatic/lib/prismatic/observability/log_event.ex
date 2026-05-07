@@ -60,6 +60,7 @@ defmodule Prismatic.Observability.LogEvent do
   @primary_key {:id, :binary_id, autogenerate: true}
   schema "observability_events" do
     field :timestamp, :utc_datetime_usec
+
     field :level, Ecto.Enum,
       values: [:debug, :info, :notice, :warning, :error, :critical, :alert, :emergency]
 

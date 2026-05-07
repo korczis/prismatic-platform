@@ -89,7 +89,10 @@ defmodule Prismatic.Observability.Fingerprint do
   def normalize_message(msg) when is_binary(msg) do
     msg
     |> String.slice(0, 2048)
-    |> String.replace(~r/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i, "<UUID>")
+    |> String.replace(
+      ~r/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i,
+      "<UUID>"
+    )
     |> String.replace(~r/\b[0-9a-f]{8,}\b/i, "<HEX>")
     |> String.replace(~r/\d+\s*(ms|µs|us|ns|s|bytes|kb|mb|gb)\b/i, "<DURATION>")
     |> String.replace(~r/\b\d{4,}\b/, "<NUM>")

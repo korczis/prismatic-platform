@@ -67,7 +67,10 @@ defmodule Mix.Tasks.Observability.Retention do
       IO.puts(Jason.encode!(summary))
     else
       verb = if apply?, do: "deleted", else: "would delete"
-      Mix.shell().info("\n[observability.retention] #{verb} #{summary.deleted} events in #{summary.duration_ms}ms\n")
+
+      Mix.shell().info(
+        "\n[observability.retention] #{verb} #{summary.deleted} events in #{summary.duration_ms}ms\n"
+      )
 
       Enum.each(summary.per_level, &print_level_row(&1, verb))
     end

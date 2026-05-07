@@ -227,10 +227,26 @@ defmodule Prismatic.Observability.Retention do
     )
   end
 
-  defp handle_chunk_result({:ok, 0}, _state, _level, _cutoff, deleted_so_far, _dry_run?, _started_at),
-    do: deleted_so_far
+  defp handle_chunk_result(
+         {:ok, 0},
+         _state,
+         _level,
+         _cutoff,
+         deleted_so_far,
+         _dry_run?,
+         _started_at
+       ),
+       do: deleted_so_far
 
-  defp handle_chunk_result({:ok, n}, %{chunk_size: chunk_size}, _level, _cutoff, deleted_so_far, _dry_run?, _started_at)
+  defp handle_chunk_result(
+         {:ok, n},
+         %{chunk_size: chunk_size},
+         _level,
+         _cutoff,
+         deleted_so_far,
+         _dry_run?,
+         _started_at
+       )
        when n < chunk_size,
        do: deleted_so_far + n
 
@@ -239,8 +255,16 @@ defmodule Prismatic.Observability.Retention do
     do_chunked_delete(state, level, cutoff, deleted_so_far + n, dry_run?, started_at)
   end
 
-  defp handle_chunk_result(:error, _state, _level, _cutoff, deleted_so_far, _dry_run?, _started_at),
-    do: deleted_so_far
+  defp handle_chunk_result(
+         :error,
+         _state,
+         _level,
+         _cutoff,
+         deleted_so_far,
+         _dry_run?,
+         _started_at
+       ),
+       do: deleted_so_far
 
   defp delete_chunk(state, level, cutoff, dry_run?) do
     repo = state.repo
@@ -251,7 +275,8 @@ defmodule Prismatic.Observability.Retention do
       n =
         repo.aggregate(
           from(e in "observability_events",
-            where: e.level == ^level_str and e.timestamp < ^cutoff and e.autoheal_candidate == false
+            where:
+              e.level == ^level_str and e.timestamp < ^cutoff and e.autoheal_candidate == false
           ),
           :count
         )
@@ -299,8 +324,7 @@ defmodule Prismatic.Observability.Retention do
 
     %__MODULE__{
       enabled: Keyword.get(opts, :enabled, Keyword.get(cfg, :enabled, true)),
-      schedule:
-        Keyword.get(opts, :schedule, Keyword.get(cfg, :schedule, :daily_at_03_00_utc)),
+      schedule: Keyword.get(opts, :schedule, Keyword.get(cfg, :schedule, :daily_at_03_00_utc)),
       retention_days:
         Keyword.get(opts, :retention_days, Keyword.get(cfg, :retention_days, @default_retention)),
       autoheal_retention_days:
@@ -333,7 +357,10 @@ defmodule Prismatic.Observability.Retention do
 
   defp schedule_next_run(:hourly), do: Process.send_after(self(), :run_scheduled, 60 * 60 * 1_000)
   defp schedule_next_run(:disabled), do: :ok
-  defp schedule_next_run({:every_ms, n}) when is_integer(n), do: Process.send_after(self(), :run_scheduled, n)
+
+  defp schedule_next_run({:every_ms, n}) when is_integer(n),
+    do: Process.send_after(self(), :run_scheduled, n)
+
   defp schedule_next_run(_), do: :ok
 
   defp ms_until_next_03_utc do

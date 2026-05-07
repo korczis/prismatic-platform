@@ -401,8 +401,10 @@ defmodule Prismatic.Observability.FileSink do
     rotation_opts = Keyword.get(app_cfg, :rotation, [])
 
     rotation = %{
-      max_bytes: Keyword.get(opts, :max_bytes, Keyword.get(rotation_opts, :max_bytes, @default_max_bytes)),
-      max_files: Keyword.get(opts, :max_files, Keyword.get(rotation_opts, :max_files, @default_max_files))
+      max_bytes:
+        Keyword.get(opts, :max_bytes, Keyword.get(rotation_opts, :max_bytes, @default_max_bytes)),
+      max_files:
+        Keyword.get(opts, :max_files, Keyword.get(rotation_opts, :max_files, @default_max_files))
     }
 
     basename = Keyword.get(opts, :basename, Keyword.get(app_cfg, :basename, @default_basename))

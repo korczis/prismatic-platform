@@ -62,8 +62,12 @@ defmodule Prismatic.Observability.EctoTelemetry do
       }
 
       case :telemetry.attach_many(@handler_id, @events, &__MODULE__.handle_event/4, config) do
-        :ok -> :ok
-        {:error, :already_exists} -> :ok
+        :ok ->
+          :ok
+
+        {:error, :already_exists} ->
+          :ok
+
         {:error, reason} ->
           :logger.warning("[observability.ecto_telemetry] attach failed: ~p", [reason])
           :ok
@@ -119,7 +123,9 @@ defmodule Prismatic.Observability.EctoTelemetry do
     else
       Logger.log(
         config.level,
-        fn -> ["[ecto.slow_query] ", inspect(metadata.repo), " took ", to_string(total_ms), "ms"] end,
+        fn ->
+          ["[ecto.slow_query] ", inspect(metadata.repo), " took ", to_string(total_ms), "ms"]
+        end,
         slow_query_metadata(measurements, metadata, total_ms, config)
       )
     end
@@ -129,7 +135,9 @@ defmodule Prismatic.Observability.EctoTelemetry do
     duration_ms = measurements |> Map.get(:total_time, 0) |> native_to_ms()
 
     Logger.error(
-      fn -> ["[ecto.query_exception] ", inspect(metadata.repo), ": ", exception_summary(metadata)] end,
+      fn ->
+        ["[ecto.query_exception] ", inspect(metadata.repo), ": ", exception_summary(metadata)]
+      end,
       exception_metadata(measurements, metadata, duration_ms, config)
     )
   end
@@ -201,6 +209,7 @@ defmodule Prismatic.Observability.EctoTelemetry do
   defp rows_count(_), do: nil
 
   defp native_to_ms(0), do: 0
+
   defp native_to_ms(native) when is_integer(native),
     do: System.convert_time_unit(native, :native, :millisecond)
 

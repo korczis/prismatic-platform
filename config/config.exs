@@ -104,16 +104,10 @@ config :logger, Prismatic.ErrorLedger.StreamLoggerBackend,
   level: :info,
   max_buffer: 500
 
-# Canonical Logger formatter for the Prismatic Platform.
-#   - Dev / test: ANSI-colored, single-line, aligned metadata
-#   - Prod (compiled with MIX_ENV=prod): single-line JSON, ECS-friendly
-# See `Prismatic.Observability.Formatter` and
-# `docs/architecture/logger-observability.md` for the full contract.
-#
-# The metadata key list MUST stay in sync with
-# `Prismatic.Observability.Defaults.metadata_keys/0` — drift is asserted
-# in `Prismatic.ObservabilityTest.test "metadata key list matches Defaults"`.
-config :logger, :default_formatter,
+# Mirror of :default_formatter for the legacy `:console` backend (some
+# umbrella apps still pin a console reference). Same formatter, same
+# metadata — only the wiring key differs.
+config :logger, :console,
   format: {Prismatic.Observability, :format},
   metadata: [
     :request_id,
@@ -144,10 +138,16 @@ config :logger, :default_formatter,
     :correlation_id
   ]
 
-# Mirror of :default_formatter for the legacy `:console` backend (some
-# umbrella apps still pin a console reference). Same formatter, same
-# metadata — only the wiring key differs.
-config :logger, :console,
+# Canonical Logger formatter for the Prismatic Platform.
+#   - Dev / test: ANSI-colored, single-line, aligned metadata
+#   - Prod (compiled with MIX_ENV=prod): single-line JSON, ECS-friendly
+# See `Prismatic.Observability.Formatter` and
+# `docs/architecture/logger-observability.md` for the full contract.
+#
+# The metadata key list MUST stay in sync with
+# `Prismatic.Observability.Defaults.metadata_keys/0` — drift is asserted
+# in `Prismatic.ObservabilityTest.test "metadata key list matches Defaults"`.
+config :logger, :default_formatter,
   format: {Prismatic.Observability, :format},
   metadata: [
     :request_id,
@@ -248,21 +248,21 @@ config :prismatic, Prismatic.Audio.Supervisor,
   tts_adapters: [:mock]
 
 # Configure TTS Mock Adapter
-config :prismatic, Prismatic.Audio.TTS.Mock,
-  # Simulated processing delay (ms)
-  delay_ms: 300,
-  # Output sample rate (Hz)
-  sample_rate: 22_050,
-  # Default output format
-  format: :wav
-
 # Configures the mailer
 #
-# By default it uses the "Local" adapter which stores the emails
-# locally. You can see the emails in your browser, at "/dev/mailbox".
-#
-# For production it's recommended to configure a different adapter
-# at the `config/runtime.exs`.
+config :prismatic, Prismatic.Audio.TTS.Mock,
+  # Simulated processing delay (ms)
+  # By default it uses the "Local" adapter which stores the emails
+  # locally. You can see the emails in your browser, at "/dev/mailbox".
+  delay_ms: 300,
+  # Output sample rate (Hz)
+  #
+  # For production it's recommended to configure a different adapter
+  sample_rate: 22_050,
+  # Default output format
+  # at the `config/runtime.exs`.
+  format: :wav
+
 config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Local
 
 # Configure OSINT Enrichment System
@@ -713,14 +713,14 @@ config :prismatic_storage_core, PrismaticStorageCore.Health,
     :database
   ],
   # Number of consecutive failures before marking adapter unhealthy
+  # ============================================================================
+  # PRISMATIC STORAGE REDIS CONFIGURATION
   failure_threshold: 3,
   # Recovery check interval after marking unhealthy (1 minute)
+  # ============================================================================
+  # Redis adapter for distributed caching, pub/sub, and circuit breaker state
   recovery_check_interval: to_timeout.(minute: 1)
 
-# ============================================================================
-# PRISMATIC STORAGE REDIS CONFIGURATION
-# ============================================================================
-# Redis adapter for distributed caching, pub/sub, and circuit breaker state
 config :prismatic_storage_redis, PrismaticStorageRedis,
   host: "localhost",
   port: 6379,

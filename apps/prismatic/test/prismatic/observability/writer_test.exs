@@ -104,6 +104,7 @@ defmodule Prismatic.Observability.WriterTest do
     # both sides to string form for comparison.
     assert Ecto.UUID.cast!(persisted.id) == id,
            "Writer dropped/mangled the UUID id (got #{inspect(persisted.id)}, want #{id})"
+
     assert persisted.level == :info
     assert persisted.message == "writer test: uuid cast"
 

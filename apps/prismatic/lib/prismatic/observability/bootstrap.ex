@@ -60,7 +60,13 @@ defmodule Prismatic.Observability.Bootstrap do
     try do
       result = fun.()
       duration_ms = System.monotonic_time(:millisecond) - started
-      :telemetry.execute(@telemetry_prefix ++ [:phase, :stop], %{duration_ms: duration_ms}, start_meta)
+
+      :telemetry.execute(
+        @telemetry_prefix ++ [:phase, :stop],
+        %{duration_ms: duration_ms},
+        start_meta
+      )
+
       {duration_ms, result}
     rescue
       e ->
@@ -149,8 +155,7 @@ defmodule Prismatic.Observability.Bootstrap do
   defp classify({:ok, _}, _), do: {:info, "ok", %{}}
 
   defp classify({:error, reason}, _expected_meta) do
-    {:error, "error: #{inspect(reason, limit: 5)}",
-     %{count: 0, error: inspect(reason, limit: 5)}}
+    {:error, "error: #{inspect(reason, limit: 5)}", %{count: 0, error: inspect(reason, limit: 5)}}
   end
 
   defp classify(_, _), do: {:info, "ok", %{}}

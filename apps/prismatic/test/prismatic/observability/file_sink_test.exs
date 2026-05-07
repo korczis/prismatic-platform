@@ -5,7 +5,12 @@ defmodule Prismatic.Observability.FileSinkTest do
   alias Prismatic.Observability.LogEvent
 
   setup do
-    dir = Path.join(System.tmp_dir!(), "prismatic_filesink_test_#{:erlang.unique_integer([:positive])}")
+    dir =
+      Path.join(
+        System.tmp_dir!(),
+        "prismatic_filesink_test_#{:erlang.unique_integer([:positive])}"
+      )
+
     File.rm_rf!(dir)
     File.mkdir_p!(dir)
     on_exit(fn -> File.rm_rf!(dir) end)
@@ -20,7 +25,9 @@ defmodule Prismatic.Observability.FileSinkTest do
 
   test "writes a timestamped log file when enabled", %{dir: dir} do
     name = :"file_sink_test_#{System.unique_integer([:positive])}"
-    {:ok, _pid} = GenServer.start_link(FileSink, [enabled: true, dir: dir, env: :test], name: name)
+
+    {:ok, _pid} =
+      GenServer.start_link(FileSink, [enabled: true, dir: dir, env: :test], name: name)
 
     event = %LogEvent{
       timestamp: DateTime.utc_now(),
@@ -53,7 +60,10 @@ defmodule Prismatic.Observability.FileSinkTest do
     refute File.exists?(nested)
 
     name = :"file_sink_mkdir_#{System.unique_integer([:positive])}"
-    {:ok, _pid} = GenServer.start_link(FileSink, [enabled: true, dir: nested, env: :test], name: name)
+
+    {:ok, _pid} =
+      GenServer.start_link(FileSink, [enabled: true, dir: nested, env: :test], name: name)
+
     assert File.exists?(nested)
 
     GenServer.stop(name)

@@ -46,8 +46,12 @@ defmodule Prismatic.Observability.LoggerHandler do
            level: Keyword.get(opts, :level, :info),
            config: %{}
          }) do
-      :ok -> :ok
-      {:error, {:already_exist, _}} -> :ok
+      :ok ->
+        :ok
+
+      {:error, {:already_exist, _}} ->
+        :ok
+
       {:error, reason} ->
         :logger.error("[observability.handler] attach failed: ~p", [reason])
         :ok
@@ -99,6 +103,7 @@ defmodule Prismatic.Observability.LoggerHandler do
   # ---- private
 
   defp render_msg({:string, chardata}, _meta), do: IO.chardata_to_string(chardata)
+
   defp render_msg({:report, %{label: label, report: report}}, _meta) when is_atom(label),
     do: "#{label}: #{inspect(report, limit: 50, printable_limit: 1024)}"
 

@@ -80,6 +80,8 @@ defmodule Prismatic.Observability.FormatterTest do
     end
   end
 
-  defp format(level, msg, ts, meta), do: IO.iodata_to_binary(Formatter.format(level, msg, ts, meta))
+  defp format(level, msg, ts, meta),
+    do: IO.iodata_to_binary(Formatter.format(level, msg, ts, meta))
+
   defp t, do: {{2026, 5, 7}, {1, 42, 13, 482}}
 end

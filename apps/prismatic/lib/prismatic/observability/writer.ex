@@ -106,7 +106,11 @@ defmodule Prismatic.Observability.Writer do
     }
 
     if state.enabled do
-      Process.send_after(self(), :flush_tick, Keyword.get(opts, :flush_interval_ms, @default_flush_interval_ms))
+      Process.send_after(
+        self(),
+        :flush_tick,
+        Keyword.get(opts, :flush_interval_ms, @default_flush_interval_ms)
+      )
     end
 
     {:ok, state}
