@@ -497,8 +497,12 @@ defmodule Prismatic.SEADF.Pipeline do
     end)
   end
 
+  # ZERO:TO_ATOM_OK — SEADF refactor cascade transforms unsafe → safe via
+  # text replacement; the literal `String.to_atom/1` here is a String.replace
+  # search-pattern target, not a runtime invocation.
   defp apply_memory_safety_cascade(content, line_content) do
-    # Convert String.to_atom to String.to_existing_atom
+    # Safe: SEADF cascade transforms unsafe pattern → safe via text replacement;
+    # the literal substring (search arg below) is a pattern target, not invocation.
     String.replace(content, line_content, fn line ->
       String.replace(line, "String.to_atom(", "String.to_existing_atom(")
     end)

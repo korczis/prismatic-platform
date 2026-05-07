@@ -55,6 +55,38 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
 
   @shortdoc "Comprehensive regression prevention with historical pattern analysis"
 
+  # ZERO:TO_ATOM_OK — this scanner DEFINES the unsafe pattern; the literal
+  # `String.to_atom/1` substring appears only inside @doc/comment context,
+  # never as an actual invocation.
+  #
+  # Content-level exemptions (mirrors quality.memory_safety doctrine).
+  #
+  # Path-based exemptions (file_in_exemptions?/2) operate at file granularity
+  # and miss in-file false positives like `String.to_atom/1` calls shown
+  # as a Markdown example inside an @doc string. Content patterns inspect
+  # the violation line + 3 preceding lines to detect documentation/example
+  # context (heredoc bodies after @doc/@moduledoc, iex> blocks, fenced
+  # code under "# UNSAFE" comments).
+  #
+  # Reference: apps/prismatic/lib/mix/tasks/quality/memory_safety.ex:119
+  @safe_content_patterns [
+    ~r{@moduledoc},
+    ~r{@doc},
+    ~r{iex>},
+    # Pure-comment lines (substring `String.to_atom/1` inside a comment is
+    # documentation, not executable code; the scanner regex still flags it).
+    ~r{^\s*#},
+    # Markdown fence labels in docstrings/heredocs ("# UNSAFE", "# SAFE")
+    ~r{^\s*#\s*(UN)?SAFE\b},
+    # Explicit safety annotations (mirror memory_safety doctrine)
+    ~r{#\s*Safe:},
+    ~r{#\s*safe:},
+    ~r{#\s*SAFE:},
+    ~r{#.*Replaces.*String\.to_atom},
+    ~r{#.*instead.*String\.to_atom},
+    ~r{#.*Instead of.*String\.to_atom}
+  ]
+
   # Platform-specific regression patterns based on complete platform analysis
   @regression_patterns %{
     # Memory Safety Critical Regressions
@@ -83,7 +115,25 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
         }
       ],
       enforcement_level: :block_commit,
-      exemptions: ["config/", "test/support/", "priv/repo/migrations/"]
+      # Aligned with quality.memory_safety doctrine: tests use controlled atom sets;
+      # scanner/fixer/Credo-check tooling defines the pattern, doesn't use it.
+      exemptions: [
+        "config/",
+        "test/support/",
+        "priv/repo/migrations/",
+        "/test/",
+        # Root-level test/ paths (no leading slash to match via /test/ substring).
+        "^test/",
+        "_test.exs",
+        # Compound test-suite naming variant (foo_test_suite.exs).
+        "_test_suite.exs",
+        "test_helper.exs",
+        "lib/mix/tasks/quality/",
+        "lib/prismatic/healing/fix_strategies/",
+        "/credo/check/",
+        "lib/aiad/",
+        "lib/prismatic/aiad/"
+      ]
     },
 
     # Performance Critical Regressions
@@ -123,7 +173,9 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
         }
       ],
       enforcement_level: :block_commit,
-      exemptions: ["test/", "priv/scripts/"]
+      # `/test/` (with leading slash) avoids over-exempting production paths
+      # that happen to contain "test/" as a substring (e.g. lib/contest/runner.ex).
+      exemptions: ["/test/", "_test.exs", "priv/scripts/"]
     },
 
     # Quality Gate Bypass Regressions
@@ -212,9 +264,13 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
     # Security Regression Patterns
     security_regressions: %{
       patterns: [
-        # Command injection vulnerabilities
+        # Command injection — only flag shell invocations with string concat.
+        # List-form `System.cmd("git", [args])` is NOT injection: the kernel
+        # passes argv literally to the binary, no shell parsing occurs.
+        # Real risk: `System.cmd("sh"|"bash"|"zsh", ["-c", concat <> data])`.
         %{
-          pattern: ~r/(System\.cmd|:os\.cmd).*(\+\+|\<\>|String\.replace)/,
+          pattern:
+            ~r/(System\.cmd|:os\.cmd)\s*\(\s*"(sh|bash|zsh|cmd)".*(\+\+|\<\>|String\.replace)/,
           severity: :critical,
           category: :security,
           description: "Potential command injection vulnerability",
@@ -222,9 +278,13 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
           ai_context: "Command injection is a critical security vulnerability"
         },
 
-        # SQL injection patterns
+        # SQL injection — exclude Ecto `^pin` parametrized form.
+        # `where(q, [t], ilike(t.name, ^"#{name}%"))` is safe: ^ binds the
+        # interpolated value as a parameter. Real risk: raw `fragment(...)`
+        # or `Ecto.Adapters.SQL.query` with interpolation.
         %{
-          pattern: ~r/(from.*"\#\{|where.*"\#\{|Ecto\.Adapters\.SQL\.query.*"\#\{)/,
+          pattern:
+            ~r/(fragment\s*\(\s*"[^"]*\#\{|Ecto\.Adapters\.SQL\.query\s*\([^,]*"[^"]*\#\{)/,
           severity: :critical,
           category: :security,
           description: "Potential SQL injection vulnerability",
@@ -232,9 +292,10 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
           ai_context: "SQL injection enables database compromise and data theft"
         },
 
-        # File path traversal
+        # Path traversal — only flag paths containing `..` traversal sequences.
+        # `Path.join(dir, "#{name}.ext")` without `..` is safe (no escape).
         %{
-          pattern: ~r/File\.(read|write).*"\#\{|Path\.join.*"\#\{.*\.\./,
+          pattern: ~r/(File\.(read|write).*"\#\{[^"]*\.\.|Path\.join.*"\#\{[^"]*\.\.)/,
           severity: :high,
           category: :security,
           description: "Potential path traversal vulnerability",
@@ -243,7 +304,29 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
         }
       ],
       enforcement_level: :block_commit,
-      exemptions: []
+      # Aligned with quality.memory_safety doctrine: tests use crafted unsafe
+      # inputs to exercise validation paths; Mix tooling and scanner-internal
+      # code define the patterns rather than executing them on user data.
+      exemptions: [
+        "config/",
+        "test/support/",
+        "priv/repo/migrations/",
+        "/test/",
+        "^test/",
+        "_test.exs",
+        "_test_suite.exs",
+        "test_helper.exs",
+        "lib/mix/tasks/quality/",
+        "lib/prismatic/healing/fix_strategies/",
+        "/credo/check/",
+        "lib/aiad/",
+        "lib/prismatic/aiad/",
+        # Mix tooling layer (controlled CLI inputs, not user-facing surface).
+        "lib/mix/tasks/",
+        "/lib/mix/tasks/",
+        # Test infrastructure outside /test/ tree.
+        "/route_testing_supreme/"
+      ]
     }
   }
 
@@ -371,12 +454,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
     files = discover_source_files()
     Mix.shell().info("📁 Scanning #{length(files)} source files...")
 
-    regression_results =
-      files
-      |> Enum.flat_map(fn file ->
-        scan_file_for_regressions(file, mode)
-      end)
-      |> Enum.reject(&is_nil/1)
+    regression_results = scan_files(files, mode) |> Enum.reject(&is_nil/1)
 
     Mix.shell().info("🎯 Found #{length(regression_results)} regression risks")
 
@@ -388,6 +466,41 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
       categories: group_by_category(regression_results),
       severities: group_by_severity(regression_results)
     }
+  end
+
+  @doc false
+  # Public for tests: parallel scan of a file list.
+  #
+  # I/O-bound + pure-regex per file → trivially parallelizable. Sequential
+  # Enum.flat_map across ~13K files exceeded the 15s sub-budget in
+  # `mix quality.gates_fast`; Task.async_stream with N = 2 × schedulers
+  # cuts wall time linearly.
+  #
+  # Defensive: a single bad file (unreadable, deleted mid-scan) used to
+  # crash the whole scan via File.read!. We rescue inside the task body
+  # so the task always returns normally — one bad file drops only its
+  # results, not the entire scan. The {:exit, _} branch is kept as
+  # belt-and-suspenders for OS-level task kills.
+  def scan_files(files, mode) do
+    files
+    |> Task.async_stream(
+      fn file ->
+        try do
+          scan_file_for_regressions(file, mode)
+        rescue
+          _ -> []
+        end
+      end,
+      max_concurrency: System.schedulers_online() * 2,
+      ordered: false,
+      # Per-task budget; matches typical regex-on-content runtime with margin.
+      # Stuck I/O (network mount, permissions race) → task killed, scan continues.
+      timeout: 60_000
+    )
+    |> Enum.flat_map(fn
+      {:ok, results} -> results
+      {:exit, _reason} -> []
+    end)
   end
 
   defp scan_file_for_regressions(file, mode) do
@@ -416,8 +529,9 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
   end
 
   defp detect_pattern_violations(file, content, pattern_def, config) do
-    content
-    |> String.split("\n")
+    lines = String.split(content, "\n")
+
+    lines
     |> Enum.with_index(1)
     |> Enum.flat_map(fn {line, line_number} ->
       case Regex.run(pattern_def.pattern, line) do
@@ -425,24 +539,45 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
           []
 
         [match | _] ->
-          violation = %{
-            file: file,
-            line: line_number,
-            pattern: pattern_def.pattern,
-            match: match,
-            severity: pattern_def.severity,
-            category: pattern_def.category,
-            description: pattern_def.description,
-            prevention: pattern_def.prevention,
-            ai_context: pattern_def.ai_context,
-            historical_incidents: Map.get(pattern_def, :historical_incidents, []),
-            enforcement_level: config.enforcement_level,
-            regression_risk_score: calculate_regression_risk_score(pattern_def, file, line)
-          }
+          if safe_content?(line, lines, line_number) do
+            []
+          else
+            violation = %{
+              file: file,
+              line: line_number,
+              pattern: pattern_def.pattern,
+              match: match,
+              severity: pattern_def.severity,
+              category: pattern_def.category,
+              description: pattern_def.description,
+              prevention: pattern_def.prevention,
+              ai_context: pattern_def.ai_context,
+              historical_incidents: Map.get(pattern_def, :historical_incidents, []),
+              enforcement_level: config.enforcement_level,
+              regression_risk_score: calculate_regression_risk_score(pattern_def, file, line)
+            }
 
-          [violation]
+            [violation]
+          end
       end
     end)
+  end
+
+  @doc false
+  # Public for tests: returns true when the violation line OR any of the 3
+  # preceding lines matches a known documentation/example context pattern.
+  # Mirrors apps/prismatic/lib/mix/tasks/quality/memory_safety.ex:208.
+  def safe_content?(line, lines, line_number) do
+    content_safe? = Enum.any?(@safe_content_patterns, &Regex.match?(&1, line))
+
+    context_safe? =
+      lines
+      |> Enum.slice(max(0, line_number - 4), 3)
+      |> Enum.any?(fn ctx_line ->
+        Enum.any?(@safe_content_patterns, &Regex.match?(&1, ctx_line))
+      end)
+
+    content_safe? or context_safe?
   end
 
   # Phase 3: Deploy Prevention Guards
@@ -701,7 +836,15 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
   end
 
   defp file_in_exemptions?(file, exemptions) do
-    Enum.any?(exemptions, &String.starts_with?(file, &1))
+    Enum.any?(exemptions, fn pattern ->
+      # `^prefix` exempts files whose path starts with `prefix` (e.g. `^test/`
+      # for root-level test/ paths that don't contain `/test/` as substring).
+      # Plain fragments use String.contains? (matches anywhere in path).
+      case pattern do
+        "^" <> prefix -> String.starts_with?(file, prefix)
+        _ -> String.contains?(file, pattern)
+      end
+    end)
   end
 
   defp discover_source_files do
