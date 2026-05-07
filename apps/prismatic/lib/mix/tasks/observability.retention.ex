@@ -69,12 +69,14 @@ defmodule Mix.Tasks.Observability.Retention do
       verb = if apply?, do: "deleted", else: "would delete"
       Mix.shell().info("\n[observability.retention] #{verb} #{summary.deleted} events in #{summary.duration_ms}ms\n")
 
-      Enum.each(summary.per_level, fn {level, %{deleted: n} = d} ->
-        skipped = Map.get(d, :skipped)
-        suffix = if skipped, do: " (#{skipped})", else: ""
-        IO.puts("  #{level |> Atom.to_string() |> String.pad_trailing(10)} #{verb} #{n}#{suffix}")
-      end)
+      Enum.each(summary.per_level, &print_level_row(&1, verb))
     end
+  end
+
+  defp print_level_row({level, %{deleted: n} = d}, verb) do
+    skipped = Map.get(d, :skipped)
+    suffix = if skipped, do: " (#{skipped})", else: ""
+    IO.puts("  #{level |> Atom.to_string() |> String.pad_trailing(10)} #{verb} #{n}#{suffix}")
   end
 
   defp parse_level("debug"), do: :debug

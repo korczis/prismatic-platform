@@ -200,30 +200,47 @@ defmodule Prismatic.Observability.Retention do
   end
 
   defp do_chunked_delete(state, level, cutoff, deleted_so_far, dry_run?, started_at) do
-    if System.monotonic_time(:millisecond) - started_at > state.max_runtime_ms do
-      :logger.warning(
-        "[observability.retention] hit max_runtime_ms=~p (level=~p), stopping early",
-        [state.max_runtime_ms, level]
-      )
-
+    if runtime_exceeded?(state, started_at) do
+      log_runtime_abort(state.max_runtime_ms, level)
       deleted_so_far
     else
-      case delete_chunk(state, level, cutoff, dry_run?) do
-        {:ok, 0} ->
-          deleted_so_far
-
-        {:ok, n} when n < state.chunk_size ->
-          deleted_so_far + n
-
-        {:ok, n} ->
-          if state.chunk_pause_ms > 0, do: Process.sleep(state.chunk_pause_ms)
-          do_chunked_delete(state, level, cutoff, deleted_so_far + n, dry_run?, started_at)
-
-        :error ->
-          deleted_so_far
-      end
+      handle_chunk_result(
+        delete_chunk(state, level, cutoff, dry_run?),
+        state,
+        level,
+        cutoff,
+        deleted_so_far,
+        dry_run?,
+        started_at
+      )
     end
   end
+
+  defp runtime_exceeded?(state, started_at) do
+    System.monotonic_time(:millisecond) - started_at > state.max_runtime_ms
+  end
+
+  defp log_runtime_abort(max_runtime_ms, level) do
+    :logger.warning(
+      "[observability.retention] hit max_runtime_ms=~p (level=~p), stopping early",
+      [max_runtime_ms, level]
+    )
+  end
+
+  defp handle_chunk_result({:ok, 0}, _state, _level, _cutoff, deleted_so_far, _dry_run?, _started_at),
+    do: deleted_so_far
+
+  defp handle_chunk_result({:ok, n}, %{chunk_size: chunk_size}, _level, _cutoff, deleted_so_far, _dry_run?, _started_at)
+       when n < chunk_size,
+       do: deleted_so_far + n
+
+  defp handle_chunk_result({:ok, n}, state, level, cutoff, deleted_so_far, dry_run?, started_at) do
+    if state.chunk_pause_ms > 0, do: Process.sleep(state.chunk_pause_ms)
+    do_chunked_delete(state, level, cutoff, deleted_so_far + n, dry_run?, started_at)
+  end
+
+  defp handle_chunk_result(:error, _state, _level, _cutoff, deleted_so_far, _dry_run?, _started_at),
+    do: deleted_so_far
 
   defp delete_chunk(state, level, cutoff, dry_run?) do
     repo = state.repo

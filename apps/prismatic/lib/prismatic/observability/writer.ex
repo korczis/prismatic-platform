@@ -255,36 +255,31 @@ defmodule Prismatic.Observability.Writer do
   defp insert_all(_repo, []), do: {:ok, 0}
 
   defp insert_all(repo, rows) when is_list(rows) do
-    try do
-      # Pass the LogEvent schema so Ecto runs field casters (binary_id
-      # UUID → 16-byte binary, Ecto.Enum atom → string). Calling with
-      # the raw table name "observability_events" bypasses casting and
-      # causes Postgrex to reject UUID strings.
-      {count, _} = repo.insert_all(LogEvent, rows)
-      {:ok, count}
-    rescue
-      e ->
-        # bare_log bypasses the standard Logger handler tree, avoiding
-        # the obvious recursive death spiral where insert failure
-        # generates a log that we try to insert. Goes straight to the
-        # Erlang :logger primary handler.
-        :logger.error("[observability.writer] insert_all failed: ~p", [Exception.message(e)])
-
-        :error
-    catch
-      kind, reason ->
-        :logger.error("[observability.writer] insert_all #{kind}: ~p", [reason])
-        :error
-    end
+    # Pass the LogEvent schema so Ecto runs field casters (binary_id
+    # UUID → 16-byte binary, Ecto.Enum atom → string). Calling with
+    # the raw table name "observability_events" bypasses casting and
+    # causes Postgrex to reject UUID strings.
+    {count, _} = repo.insert_all(LogEvent, rows)
+    {:ok, count}
+  rescue
+    e ->
+      # bare_log bypasses the standard Logger handler tree, avoiding
+      # the obvious recursive death spiral where insert failure
+      # generates a log that we try to insert. Goes straight to the
+      # Erlang :logger primary handler.
+      :logger.error("[observability.writer] insert_all failed: ~p", [Exception.message(e)])
+      :error
+  catch
+    kind, reason ->
+      :logger.error("[observability.writer] insert_all #{kind}: ~p", [reason])
+      :error
   end
 
   defp broadcast_event(pubsub, event) do
-    try do
-      Phoenix.PubSub.broadcast(pubsub, @pubsub_topic, {:observability_event, event})
-    rescue
-      _ -> :ok
-    catch
-      _, _ -> :ok
-    end
+    Phoenix.PubSub.broadcast(pubsub, @pubsub_topic, {:observability_event, event})
+  rescue
+    _ -> :ok
+  catch
+    _, _ -> :ok
   end
 end

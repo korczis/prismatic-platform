@@ -87,23 +87,23 @@ defmodule Mix.Tasks.Logs.Search do
 
   defp parse_time(spec) when is_binary(spec) do
     case Regex.run(~r/^(\d+)\s*([smhd])?$/i, spec) do
-      [_, n, unit] ->
-        seconds =
-          case String.downcase(unit || "s") do
-            "s" -> String.to_integer(n)
-            "m" -> String.to_integer(n) * 60
-            "h" -> String.to_integer(n) * 3600
-            "d" -> String.to_integer(n) * 86_400
-            _ -> 0
-          end
+      [_, n, unit] -> relative_time(n, unit)
+      _ -> parse_iso8601(spec)
+    end
+  end
 
-        DateTime.utc_now() |> DateTime.add(-seconds, :second)
+  defp relative_time(n, unit) do
+    seconds = String.to_integer(n) * unit_seconds(unit)
+    DateTime.utc_now() |> DateTime.add(-seconds, :second)
+  end
 
-      _ ->
-        case DateTime.from_iso8601(spec) do
-          {:ok, dt, _} -> dt
-          _ -> nil
-        end
+  @unit_seconds %{"s" => 1, "m" => 60, "h" => 3600, "d" => 86_400}
+  defp unit_seconds(unit), do: Map.get(@unit_seconds, String.downcase(unit || "s"), 0)
+
+  defp parse_iso8601(spec) do
+    case DateTime.from_iso8601(spec) do
+      {:ok, dt, _} -> dt
+      _ -> nil
     end
   end
 end

@@ -260,19 +260,24 @@ defmodule Prismatic.Observability.FileSink do
     Path.join(dir, "#{iso}-#{basename}-#{env}.log")
   end
 
+  defp path_with_size(dir, name) do
+    path = Path.join(dir, name)
+
+    size =
+      case File.stat(path) do
+        {:ok, %{size: s}} -> s
+        _ -> 0
+      end
+
+    {path, size}
+  end
+
   defp do_list_files(dir) do
     case File.ls(dir) do
       {:ok, names} ->
         names
         |> Enum.filter(&String.ends_with?(&1, ".log"))
-        |> Enum.map(fn name ->
-          path = Path.join(dir, name)
-          size = case File.stat(path) do
-            {:ok, %{size: s}} -> s
-            _ -> 0
-          end
-          {path, size}
-        end)
+        |> Enum.map(&path_with_size(dir, &1))
         |> Enum.sort_by(fn {p, _} -> p end, :desc)
 
       _ ->
@@ -284,6 +289,24 @@ defmodule Prismatic.Observability.FileSink do
 
   defp format_line(%LogEvent{} = e) do
     [
+      header_iodata(e),
+      correlation_iodata(e),
+      ?\s,
+      e.module || "-",
+      maybe_pair(":", e.line && to_string(e.line)),
+      ?\s,
+      sanitize(e.message || ""),
+      trailer_iodata(e),
+      ?\n
+    ]
+    |> IO.iodata_to_binary()
+  end
+
+  # Three small helpers below split the line into stable column groups
+  # — keeps each function under cyclomatic 9 while preserving the
+  # exact byte-for-byte output.
+  defp header_iodata(e) do
+    [
       iso8601_ms(e.timestamp || DateTime.utc_now()),
       ?\s,
       level_label(e.level),
@@ -293,38 +316,47 @@ defmodule Prismatic.Observability.FileSink do
       ?],
       ?\s,
       "pid=",
-      e.pid || "-",
+      e.pid || "-"
+    ]
+  end
+
+  defp correlation_iodata(e) do
+    [
       maybe_pair(" req=", short(e.request_id)),
       maybe_pair(" trace=", short(e.trace_id)),
       maybe_pair(" case=", e.case_id),
-      maybe_pair(" user=", e.user_id),
-      ?\s,
-      e.module || "-",
-      maybe_pair(":", e.line && to_string(e.line)),
-      ?\s,
-      sanitize(e.message || ""),
-      maybe_pair(" duration_ms=", e.duration_ms && to_string(e.duration_ms)),
-      maybe_pair(" status=", e.status && to_string(e.status)),
-      maybe_pair(" fingerprint=", e.fingerprint),
-      ?\n
+      maybe_pair(" user=", e.user_id)
     ]
-    |> IO.iodata_to_binary()
   end
 
+  defp trailer_iodata(e) do
+    [
+      maybe_pair(" duration_ms=", e.duration_ms && to_string(e.duration_ms)),
+      maybe_pair(" status=", e.status && to_string(e.status)),
+      maybe_pair(" fingerprint=", e.fingerprint)
+    ]
+  end
+
+  # Pre-built 5-char labels keep the format columns aligned. Map
+  # lookup keeps cyclomatic complexity flat (was 11 before, now 1).
+  @level_labels %{
+    emergency: "EMERG",
+    alert: "ALERT",
+    critical: "CRIT ",
+    error: "ERROR",
+    warning: "WARN ",
+    warn: "WARN ",
+    notice: "NOTIC",
+    info: "INFO ",
+    debug: "DEBUG"
+  }
+
   defp level_label(nil), do: "INFO "
+
   defp level_label(level) do
-    case level do
-      :emergency -> "EMERG"
-      :alert -> "ALERT"
-      :critical -> "CRIT "
-      :error -> "ERROR"
-      :warning -> "WARN "
-      :warn -> "WARN "
-      :notice -> "NOTIC"
-      :info -> "INFO "
-      :debug -> "DEBUG"
-      _ -> level |> to_string() |> String.upcase() |> String.pad_trailing(5)
-    end
+    Map.get_lazy(@level_labels, level, fn ->
+      level |> to_string() |> String.upcase() |> String.pad_trailing(5)
+    end)
   end
 
   defp maybe_pair(_label, nil), do: ""

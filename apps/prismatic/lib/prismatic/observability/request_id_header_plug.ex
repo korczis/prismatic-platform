@@ -23,20 +23,20 @@ defmodule Prismatic.Observability.RequestIdHeaderPlug do
 
   @impl true
   def call(conn, _opts) do
-    Plug.Conn.register_before_send(conn, fn conn ->
-      case Logger.metadata()[:request_id] do
-        nil ->
-          conn
+    Plug.Conn.register_before_send(conn, &copy_request_id_to_response/1)
+  end
 
-        id when is_binary(id) ->
-          case Plug.Conn.get_resp_header(conn, "x-request-id") do
-            [] -> Plug.Conn.put_resp_header(conn, "x-request-id", id)
-            _ -> conn
-          end
+  defp copy_request_id_to_response(conn) do
+    case Logger.metadata()[:request_id] do
+      id when is_binary(id) -> put_header_if_missing(conn, "x-request-id", id)
+      _ -> conn
+    end
+  end
 
-        _ ->
-          conn
-      end
-    end)
+  defp put_header_if_missing(conn, name, value) do
+    case Plug.Conn.get_resp_header(conn, name) do
+      [] -> Plug.Conn.put_resp_header(conn, name, value)
+      _ -> conn
+    end
   end
 end

@@ -225,10 +225,7 @@ defmodule Prismatic.Observability.PhoenixTelemetry do
     event = Map.get(metadata, :event)
 
     level =
-      cond do
-        duration_ms >= config.slow_event_ms -> :warning
-        true -> config.lv_event_log_level
-      end
+      if duration_ms >= config.slow_event_ms, do: :warning, else: config.lv_event_log_level
 
     Logger.log(
       level,

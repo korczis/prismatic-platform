@@ -69,31 +69,29 @@ defmodule Prismatic.Observability.LoggerHandler do
   configured filter accepts.
   """
   def log(%{level: level, msg: msg, meta: meta} = _event, _config) do
-    try do
-      message = render_msg(msg, meta)
-      timestamp = build_timestamp(meta)
-      metadata = Map.to_list(Map.delete(meta, :time))
+    message = render_msg(msg, meta)
+    timestamp = build_timestamp(meta)
+    metadata = Map.to_list(Map.delete(meta, :time))
 
-      log_event = EventNormalizer.normalize(level, message, timestamp, metadata)
+    log_event = EventNormalizer.normalize(level, message, timestamp, metadata)
 
-      if Sampler.should_persist?(log_event) do
-        # Persist + PubSub fanout.
-        _ = Writer.enqueue(log_event)
+    if Sampler.should_persist?(log_event) do
+      # Persist + PubSub fanout.
+      _ = Writer.enqueue(log_event)
 
-        # Dev filesystem multiplex.
-        _ = FileSink.write(log_event)
-      end
-
-      :ok
-    rescue
-      e ->
-        bump_failure(:rescue, e)
-        :ok
-    catch
-      kind, reason ->
-        bump_failure(kind, reason)
-        :ok
+      # Dev filesystem multiplex.
+      _ = FileSink.write(log_event)
     end
+
+    :ok
+  rescue
+    e ->
+      bump_failure(:rescue, e)
+      :ok
+  catch
+    kind, reason ->
+      bump_failure(kind, reason)
+      :ok
   end
 
   def log(_event, _config), do: :ok
@@ -109,11 +107,9 @@ defmodule Prismatic.Observability.LoggerHandler do
   end
 
   defp render_msg({format, args}, _meta) when is_list(format) or is_binary(format) do
-    try do
-      :io_lib.format(format, args) |> IO.chardata_to_string()
-    rescue
-      _ -> inspect({format, args}, limit: 20)
-    end
+    :io_lib.format(format, args) |> IO.chardata_to_string()
+  rescue
+    _ -> inspect({format, args}, limit: 20)
   end
 
   defp render_msg(other, _meta), do: inspect(other, limit: 20)

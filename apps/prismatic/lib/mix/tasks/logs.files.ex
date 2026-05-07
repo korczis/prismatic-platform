@@ -24,11 +24,13 @@ defmodule Mix.Tasks.Logs.Files do
     else
       Mix.shell().info("[logs.files] active = #{current || "(none)"}")
 
-      Enum.each(files, fn {path, size} ->
-        marker = if path == current, do: "*", else: " "
-        IO.puts("#{marker} #{format_size(size)}\t#{path}")
-      end)
+      Enum.each(files, &print_file_row(&1, current))
     end
+  end
+
+  defp print_file_row({path, size}, current) do
+    marker = if path == current, do: "*", else: " "
+    IO.puts("#{marker} #{format_size(size)}\t#{path}")
   end
 
   defp format_size(n) when n < 1024, do: "#{n}B"

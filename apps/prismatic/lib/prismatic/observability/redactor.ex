@@ -83,20 +83,15 @@ defmodule Prismatic.Observability.Redactor do
   # ---- private
 
   defp redact_value(key, value) do
-    cond do
-      redacted_key?(key) -> "[REDACTED]"
-      true -> redact_nested(value)
-    end
+    if redacted_key?(key), do: "[REDACTED]", else: redact_nested(value)
   end
 
   # Recursively redact nested maps/keyword lists. Bounded recursion is
   # provided by Elixir term sizes, but we don't try to be clever here.
   defp redact_nested(value) when is_map(value) and not is_struct(value), do: redact(value)
+
   defp redact_nested(value) when is_list(value) do
-    cond do
-      Keyword.keyword?(value) -> redact(value)
-      true -> Enum.map(value, &redact_nested/1)
-    end
+    if Keyword.keyword?(value), do: redact(value), else: Enum.map(value, &redact_nested/1)
   end
 
   defp redact_nested(other), do: other
