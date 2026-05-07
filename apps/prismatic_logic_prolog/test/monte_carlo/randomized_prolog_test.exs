@@ -366,7 +366,7 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
 
       for pred <- predicates do
         solutions = PrismaticLogicProlog.find_all(kb, {:compound, pred, [{:var, "X"}]})
-        assert not Enum.empty?(solutions)0
+        assert length(solutions) >= 10
       end
 
       GenServer.stop(kb)
