@@ -257,9 +257,10 @@ defmodule PrismaticAuth.Policy.Model do
     end
   rescue
     ArgumentError ->
-      raise ArgumentError,
-            "Unknown Casbin token #{inspect(token)}. " <>
-              "Add it to @known_casbin_atoms in #{__MODULE__} if it is a valid PERM model token."
+      reraise ArgumentError,
+              "Unknown Casbin token #{inspect(token)}. " <>
+                "Add it to @known_casbin_atoms in #{__MODULE__} if it is a valid PERM model token.",
+              __STACKTRACE__
   end
 
   # ============================================================================

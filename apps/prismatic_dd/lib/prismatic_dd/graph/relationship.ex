@@ -224,7 +224,8 @@ defmodule PrismaticDd.Graph.Relationship do
       raise ArgumentError, "Invalid relationship type: #{str}"
     end
   rescue
-    ArgumentError -> raise ArgumentError, "Invalid relationship type: #{str}"
+    ArgumentError ->
+      reraise ArgumentError, "Invalid relationship type: #{str}", __STACKTRACE__
   end
 
   # Support both string and atom keys

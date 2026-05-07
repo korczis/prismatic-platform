@@ -229,7 +229,8 @@ defmodule PrismaticDd.Entity do
       raise ArgumentError, "Invalid entity type: #{str}"
     end
   rescue
-    ArgumentError -> raise ArgumentError, "Invalid entity type: #{str}"
+    ArgumentError ->
+      reraise ArgumentError, "Invalid entity type: #{str}", __STACKTRACE__
   end
 
   # Support both string and atom keys
