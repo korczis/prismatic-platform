@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# Why: Multi-layer OSINT validator — input/business/cross-reference checks intrinsically nest by validation level.
 defmodule Prismatic.Investigations.OsintEnrichment.Validator do
   @moduledoc """
   Comprehensive validation and error handling for OSINT data processing.

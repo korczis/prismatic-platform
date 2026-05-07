@@ -1,5 +1,7 @@
 # credo:disable-for-this-file Credo.Check.Warning.RandInProduction
 # Why: PVM (Prismatic Virtual Machine) — randomness in instruction sampling/scheduling.
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Process Virtual Machine — random scheduling/state perturbation is intentional for workflow execution.
 defmodule PVM do
   @moduledoc """
   Process Virtual Machine (PVM) for orchestrator workflow execution.

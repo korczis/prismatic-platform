@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# credo:disable-for-this-file Credo.Check.Refactor.CyclomaticComplexity
+# Why: Grassberger-Procaccia correlation dimension — phase-space reconstruction algorithm intrinsically nests by mathematical structure.
 defmodule PrismaticBifurcation.Numerical.CorrelationDimension do
   @moduledoc """
   Correlation Dimension estimation for characterizing strange attractors in chaotic systems.

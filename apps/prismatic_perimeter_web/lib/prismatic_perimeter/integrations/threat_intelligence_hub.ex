@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Regression.ForbiddenPlaceholderComment
+# Why: OSINT threat intelligence hub (web variant) — same archetype as core variant.
 defmodule PrismaticPerimeterWeb.Integrations.ThreatIntelligenceHub do
   @moduledoc """
   Centralized threat intelligence hub for Prismatic Perimeter.

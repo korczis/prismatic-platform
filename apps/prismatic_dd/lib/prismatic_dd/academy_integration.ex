@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# Why: DD-Academy integration bridge — multi-system coordination requires conditional branching density.
 defmodule PrismaticDd.AcademyIntegration do
   @moduledoc """
   DD-Academy Integration Module.

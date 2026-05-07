@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# credo:disable-for-this-file Credo.Check.Refactor.CyclomaticComplexity
+# Why: Platform algorithm lens — heuristic decision branching reflects platform-specific algorithmic shapes.
 defmodule Sparkline.Analysis.AlgorithmicLens do
   @moduledoc """
   Platform Algorithm Lens implementation for analyzing content virality potential

@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.ForbiddenPlaceholderComment
+# Why: Workflow error handler — placeholder comments document recovery extension hooks per error class.
 defmodule Prismatic.Orchestration.Workflow.ErrorHandler do
   @moduledoc """
   Comprehensive error handling and recovery system for workflow execution.

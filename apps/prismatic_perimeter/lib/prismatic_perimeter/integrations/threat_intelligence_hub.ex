@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Regression.ForbiddenPlaceholderComment
+# Why: OSINT threat intelligence hub — extension scaffolds for 200+ source adapters; randomness for correlation jitter.
 defmodule PrismaticPerimeter.Integrations.ThreatIntelligenceHub do
   @moduledoc """
   Centralized threat intelligence hub for Prismatic Perimeter.

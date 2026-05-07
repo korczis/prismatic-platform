@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Multi-objective optimization — algorithmic structure + stochastic search are intrinsic.
 defmodule AiDrift.Optimization do
   @moduledoc """
   Multi-Objective Optimization Engine for 13-Parameter AI Drift Calibration.

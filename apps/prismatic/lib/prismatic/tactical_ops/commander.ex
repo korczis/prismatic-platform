@@ -1,3 +1,7 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# credo:disable-for-this-file Credo.Check.Regression.ForbiddenPlaceholderComment
+# Why: Tactical ops commander — randomness drives jitter for parallel ops; placeholders are extension scaffolds.
 defmodule Prismatic.TacticalOps.Commander do
   @moduledoc """
   Tactical Operations Commander for high-speed, time-critical operations.

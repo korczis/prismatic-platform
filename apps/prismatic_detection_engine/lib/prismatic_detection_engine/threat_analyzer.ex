@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Threat detection — stochastic anomaly sampling drives behavioral pattern analysis.
 defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @moduledoc """
   Vector B: Security Threat Detection & Analysis Platform

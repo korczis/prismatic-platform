@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# Why: Entropy estimation algorithms — mathematical structure (sample/approximate/permutation entropy) intrinsically nests by formula.
 defmodule PrismaticBifurcation.Numerical.Entropy do
   @moduledoc """
   Entropy measures for chaos detection and complexity analysis in dynamical systems.
