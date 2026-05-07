@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Usage-example module — stdout demonstrates workflows.
 defmodule Prismatic.NCLB.UsageExamples do
   @moduledoc """
   Comprehensive usage examples for the NCLB (No Claim Left Behind) system.

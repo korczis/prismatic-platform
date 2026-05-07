@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: P5.js academy demo — synthetic visualization data.
 defmodule PrismaticWeb.Academy.P5DemoLive do
   @moduledoc """
   Academy P5.js Visualization Demo LiveView

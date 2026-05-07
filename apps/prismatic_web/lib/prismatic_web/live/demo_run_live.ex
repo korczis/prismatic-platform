@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: One-click demo execution — synthetic timeline visualization data.
 defmodule PrismaticWeb.DemoRunLive do
   @moduledoc """
   One-click demo execution with live timeline visualization.

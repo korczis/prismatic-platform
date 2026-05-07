@@ -1,5 +1,8 @@
 # REAL:SIMULATION_OK - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mock EU OSINT provider context — synthetic provider data for UI demo.
 defmodule PrismaticWeb.Contexts.EuOsintProviders do
   @moduledoc """
   EU OSINT Providers context for managing 27,000+ European OSINT data sources.

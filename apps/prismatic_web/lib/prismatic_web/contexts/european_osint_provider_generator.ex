@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Fixture/seed data generator — stdout progress output is intentional.
 defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
   @moduledoc """
   European OSINT Provider Generator - Creates 27,000 European OSINT providers.

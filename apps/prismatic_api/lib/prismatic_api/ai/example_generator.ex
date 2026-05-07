@@ -1,6 +1,9 @@
 # REAL:SIMULATION_OK
 # REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: AI example generator — diverse mock payloads for API documentation.
 defmodule PrismaticApi.AI.ExampleGenerator do
   @moduledoc """
   AI-powered request/response example generator for API documentation.

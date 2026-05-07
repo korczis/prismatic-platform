@@ -9,6 +9,9 @@
 #   mix hawkeye.simulate --company acme  # Simulate specific company
 #   mix hawkeye.simulate --stop          # Stop simulation
 
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Simulation mix task — synthetic visitor intelligence data.
 defmodule Mix.Tasks.Hawkeye.Simulate do
   @compile {:no_warn_undefined, [Prismatic.VisitorIntelligence.Broadway.Pipeline]}
 

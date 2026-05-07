@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: CLI tool — stdout output to terminal is intentional.
 defmodule PrismaticCrawler.CzechRegistryCli do
   @moduledoc """
   Command Line Interface for Czech Registry Investigation System

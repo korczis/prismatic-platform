@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Performance benchmark task — randomized load testing.
 defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   @moduledoc """
   Comprehensive performance benchmarks for 3NL-enhanced distributed systems.

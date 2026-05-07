@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Demo walkthrough — stdout output is intentional.
 defmodule PrismaticCer.Demo do
   @moduledoc """
   Demo data and guided walkthrough for CER Platform staging environment.

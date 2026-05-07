@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: CLI tool — stdout output to terminal is intentional.
 defmodule PrismaticCrawler.CLI do
   @moduledoc """
   Command-line interface for intelligent business intelligence crawling.

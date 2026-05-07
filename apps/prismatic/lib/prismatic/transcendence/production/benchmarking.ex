@@ -1,5 +1,8 @@
 # REAL:SIMULATION_OK - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Performance benchmarking — synthetic load/stress test scenarios.
 defmodule Prismatic.Transcendence.Production.Benchmarking do
   @moduledoc """
   ARCHER SUPREME Mission Delta-001 Phase 3: Performance Benchmarking Suite
