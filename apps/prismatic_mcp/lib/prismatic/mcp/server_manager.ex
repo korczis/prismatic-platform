@@ -40,8 +40,13 @@ defmodule Prismatic.MCP.ServerManager do
 
   @doc """
   Start a specific MCP server.
+
+  Returns `{:skipped, missing_envs}` when the server's `skipIfMissingEnv`
+  config lists env vars that are unset/empty, instead of starting npx and
+  producing E404/auth-failure noise. See `missing_required_envs/1`.
   """
-  @spec start_server(term()) :: {:ok, pid() | port() | atom()} | {:error, term()}
+  @spec start_server(term()) ::
+          {:ok, pid() | port() | atom()} | {:skipped, [String.t()]} | {:error, term()}
   def start_server(server_name) do
     GenServer.call(__MODULE__, {:start_server, server_name}, @startup_timeout + 5_000)
   end
@@ -132,6 +137,10 @@ defmodule Prismatic.MCP.ServerManager do
         update_server_status(server_name, :running, %{pid: pid})
         {:reply, {:ok, pid}, state}
 
+      {:skipped, missing} ->
+        update_server_status(server_name, :skipped, %{missing_envs: missing})
+        {:reply, {:skipped, missing}, state}
+
       {:error, reason} ->
         update_server_status(server_name, :failed, %{error: reason})
         {:reply, {:error, reason}, state}
@@ -173,6 +182,10 @@ defmodule Prismatic.MCP.ServerManager do
         update_server_status(server_name, :running, %{pid: pid})
         {:reply, {:ok, pid}, state}
 
+      {:skipped, missing} ->
+        update_server_status(server_name, :skipped, %{missing_envs: missing})
+        {:reply, {:skipped, missing}, state}
+
       {:error, reason} ->
         update_server_status(server_name, :failed, %{error: reason})
         {:reply, {:error, reason}, state}
@@ -189,6 +202,34 @@ defmodule Prismatic.MCP.ServerManager do
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
+  end
+
+  @impl true
+  def handle_info({port, {:exit_status, status}}, state) when is_port(port) do
+    # Child MCP server (npx process) exited — typical for npm-404 packages or
+    # auth-required servers ("Credentials not found"). Demote to debug so dev
+    # logs stay quiet; supervised restart logic owns recovery.
+    Logger.debug(fn -> "MCP child port #{inspect(port)} exited with status #{status}" end)
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info({port, {:data, _data}}, state) when is_port(port) do
+    # Child stdout/stderr stream — npx prints during install + run. Discard
+    # silently; child proc is supervised externally (its lifecycle is owned
+    # by the npx invocation, not by us reading every chunk).
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info({:EXIT, port, _reason}, state) when is_port(port) do
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info(msg, state) do
+    Logger.debug(fn -> "MCP.ServerManager unhandled message: #{inspect(msg)}" end)
+    {:noreply, state}
   end
 
   # Private Functions
@@ -281,6 +322,20 @@ defmodule Prismatic.MCP.ServerManager do
   end
 
   defp start_stdio_server(server_name, config) do
+    case missing_required_envs(config) do
+      [] ->
+        do_start_stdio_server(server_name, config)
+
+      missing ->
+        Logger.info(fn ->
+          "Skipping stdio MCP server #{server_name}: missing env #{Enum.join(missing, ", ")} (skipIfMissingEnv)"
+        end)
+
+        {:skipped, missing}
+    end
+  end
+
+  defp do_start_stdio_server(server_name, config) do
     command = Map.get(config, "command")
     args = Map.get(config, "args", [])
     env = Map.get(config, "env", %{})
@@ -334,6 +389,29 @@ defmodule Prismatic.MCP.ServerManager do
   end
 
   def expand_env_placeholders(value), do: value
+
+  @doc """
+  Return env var names listed in `config["skipIfMissingEnv"]` that are
+  currently unset or empty in `System.get_env/1`.
+
+  Honored by `start_stdio_server/2` so that servers configured with optional
+  credentials are SKIPPED cleanly when env is absent, instead of emitting
+  npm E404 / auth-failure noise. Public to enable regression tests.
+  """
+  @spec missing_required_envs(map()) :: [String.t()]
+  def missing_required_envs(config) when is_map(config) do
+    config
+    |> Map.get("skipIfMissingEnv", [])
+    |> Enum.filter(fn var ->
+      case System.get_env(var) do
+        nil -> true
+        "" -> true
+        _ -> false
+      end
+    end)
+  end
+
+  def missing_required_envs(_), do: []
 
   defp start_http_server(_server_name, _config) do
     # HTTP servers are typically external services that we connect to
