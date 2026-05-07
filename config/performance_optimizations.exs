@@ -17,8 +17,11 @@ import Config
 # (the OTP default). Removed the lines — the actual memory-related keys
 # (`truncate`, `discard_threshold`) stay.
 config :logger,
-  # Reduce truncate from 8KB to 4KB for memory efficiency
-  truncate: 4096,
+  # Truncate aligned to 8KB across all environments (was 4KB here, 8KB
+  # in dev.exs — last-write-wins meant non-deterministic behavior).
+  # Standardized 2026-05-07 as part of the logger overhaul. See
+  # docs/architecture/logger-observability-audit.md §H2.
+  truncate: 8192,
   # Optimize logger disk writes
   discard_threshold: 1000
 

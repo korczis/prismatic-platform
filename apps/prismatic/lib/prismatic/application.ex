@@ -324,6 +324,13 @@ defmodule Prismatic.Application do
       # :rest_for_one ensures all subsequent layers restart if infrastructure fails
       {Prismatic.Supervisors.InfrastructureSupervisor, [env: env]},
 
+      # Layer 1b: Observability substrate (Writer + FileSink). Depends
+      # on Layer 1 (Repo + PubSub). Started before MCP/OSINT/Runtime so
+      # those layers' bootstrap logs land in the persistent event store.
+      # The :logger handler is attached after the supervision tree
+      # comes up — see `attach_observability_handler/1`.
+      {Prismatic.Observability.Supervisor, []},
+
       # Layer 2: MCP - Depends on Infrastructure (Finch, PubSub)
       # :one_for_one - Independent MCP components
       {Prismatic.Supervisors.MCPSupervisor, [env: env]},
@@ -427,6 +434,14 @@ defmodule Prismatic.Application do
   # ==========================================================================
 
   defp schedule_post_startup_tasks({:ok, _pid}) do
+    # Attach the OTP :logger handler that bridges every Logger event
+    # into the Prismatic Observability substrate (Writer + FileSink +
+    # PubSub fanout to LiveView). Done after Supervisor.start_link so
+    # the Writer GenServer is guaranteed online.
+    Task.start(fn ->
+      Prismatic.Observability.LoggerHandler.attach(level: :info)
+    end)
+
     # Warm .claude MCP caches
     Task.start(fn ->
       Prismatic.MCP.Claude.Commands.warm_cache()

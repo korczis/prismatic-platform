@@ -79,8 +79,13 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   use GenServer
   require Logger
 
-  alias Prismatic.OSINT.SourcesLoader
+  alias Prismatic.Observability.Bootstrap
   alias Prismatic.OSINT.SourceRegistry
+  alias Prismatic.OSINT.SourcesLoader
+
+  # Expected source count is documented as ~27,332 in the moduledoc.
+  # Used by phase_report to flag bootstrap load failures.
+  @expected_sources 27_332
   # SourceNormalizer available for future deep deduplication implementation
   # alias Prismatic.OSINT.SourceNormalizer
 
@@ -199,7 +204,10 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:load_sources, state) do
-    Logger.info("[OSINT Initializer] Starting OSINT sources initialization with deduplication...")
+    Logger.info("[OSINT Initializer] Starting OSINT sources initialization with deduplication...",
+      subsystem: :osint,
+      phase: :sources_load_start
+    )
 
     new_state = %{
       state
@@ -207,13 +215,35 @@ defmodule Prismatic.OSINT.SourcesInitializer do
         started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    # Capture config for the async task
+    # Capture config and parent Logger metadata for the async task.
+    # Without explicit propagation the spawned process would log
+    # without the parent's request_id/trace_id context — see audit
+    # §C3. (Inlined call instead of using
+    # `Prismatic.Observability.Metadata.capture/0` to avoid intra-app
+    # parallel-compile ordering warnings.)
     config = state.config
     initializer_pid = self()
+    parent_metadata = Logger.metadata()
 
     Task.start(fn ->
-      result = load_with_deduplication(config)
-      send(initializer_pid, {:load_complete, result})
+      Logger.metadata(parent_metadata)
+      Logger.metadata(subsystem: :osint, phase: :sources_load_async)
+
+      try do
+        result = load_with_deduplication(config)
+        send(initializer_pid, {:load_complete, result})
+      rescue
+        e ->
+          Logger.error("[OSINT Initializer] Loader task crashed",
+            error: Exception.message(e),
+            kind: :error,
+            subsystem: :osint,
+            phase: :sources_load_async
+          )
+
+          send(initializer_pid, {:load_complete, {:error, {:task_crashed, Exception.message(e)}}})
+          reraise e, __STACKTRACE__
+      end
     end)
 
     {:noreply, new_state}
@@ -229,15 +259,18 @@ defmodule Prismatic.OSINT.SourcesInitializer do
         {:error, reason} -> "unknown (#{inspect(reason)})"
       end
 
-    Logger.warning("""
-    [OSINT Initializer] Loaded 0 OSINT sources — sources directory missing or empty
-    - Total: #{load_result.total_sources}
-    - Indexed: #{load_result.indexed}
-    - Failed: #{load_result.failed}
-    - Duration: #{load_result.duration_ms}ms
-    - Expected: ~27,332 sources
-    Action: verify sources directory exists at the configured path (cwd=#{cwd})
-    """)
+    # Structured bootstrap diagnostic — emits an ERROR log (not a
+    # warning, see audit §H6) plus a telemetry event so monitoring
+    # systems can alert on a "loaded 0 of expected ~27,332" condition
+    # without parsing free-form strings.
+    Bootstrap.phase_report(:osint_sources_load,
+      {:ok, %{count: 0, indexed: load_result.indexed, failed: load_result.failed}},
+      load_result.duration_ms || 0,
+      expected: @expected_sources,
+      total_sources: load_result.total_sources,
+      cwd: cwd,
+      subsystem: :osint
+    )
 
     new_state = %{
       state
@@ -256,26 +289,32 @@ defmodule Prismatic.OSINT.SourcesInitializer do
 
     dedup_report = Map.get(load_result, :deduplication_report)
 
-    dedup_info =
-      if dedup_report do
-        """
-        - Original Sources: #{dedup_report.original_count}
-        - After Deduplication: #{dedup_report.deduplicated_count}
-        - Duplicates Removed: #{dedup_report.duplicates_removed} (#{dedup_report.reduction_percentage}%)
-        """
-      else
-        ""
+    rate = Bootstrap.rate_per_second(load_result.indexed, load_result.duration_ms || 0)
+
+    dedup_meta =
+      case dedup_report do
+        nil ->
+          []
+
+        r ->
+          [
+            dedup_original: r.original_count,
+            dedup_after: r.deduplicated_count,
+            dedup_removed: r.duplicates_removed,
+            dedup_reduction_pct: r.reduction_percentage
+          ]
       end
 
-    Logger.info("""
-    [OSINT Initializer] Successfully initialized OSINT sources
-    - Total: #{load_result.total_sources}
-    - Indexed: #{load_result.indexed}
-    - Failed: #{load_result.failed}
-    - Duration: #{load_result.duration_ms}ms
-    - Rate: #{load_result.sources_per_second} sources/sec
-    #{dedup_info}
-    """)
+    Bootstrap.phase_report(:osint_sources_load,
+      {:ok, %{count: load_result.indexed, failed: load_result.failed}},
+      load_result.duration_ms || 0,
+      [
+        expected: @expected_sources,
+        total_sources: load_result.total_sources,
+        sources_per_second: rate,
+        subsystem: :osint
+      ] ++ dedup_meta
+    )
 
     new_state = %{
       state
@@ -290,7 +329,9 @@ defmodule Prismatic.OSINT.SourcesInitializer do
 
   @impl true
   def handle_info({:load_complete, {:error, reason}}, state) do
-    Logger.warning("[OSINT Initializer] Failed to load OSINT sources: #{inspect(reason)}")
+    Bootstrap.phase_report(:osint_sources_load, {:error, reason}, 0,
+      subsystem: :osint
+    )
 
     new_state = %{
       state

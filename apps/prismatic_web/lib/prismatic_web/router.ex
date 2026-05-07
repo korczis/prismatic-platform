@@ -1523,6 +1523,8 @@ defmodule PrismaticWeb.Router do
     live "/rollout", RolloutLive, :index
     live "/chaos", ChaosLive, :index
     live "/observability", ObservabilityLive, :index
+    live "/observability/logs", ObservabilityLogsLive, :index
+    live "/observability/logs/:id", ObservabilityLogDetailLive, :show
     live "/error-feed", ErrorFeedLive, :index
     live "/error-intelligence", ErrorIntelligenceLive, :index
     live "/supervision-tree", SupervisionTreeLive, :index

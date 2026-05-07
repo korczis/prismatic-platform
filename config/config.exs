@@ -104,15 +104,86 @@ config :logger, Prismatic.ErrorLedger.StreamLoggerBackend,
   level: :info,
   max_buffer: 500
 
+# Canonical Logger formatter for the Prismatic Platform.
+#   - Dev / test: ANSI-colored, single-line, aligned metadata
+#   - Prod (compiled with MIX_ENV=prod): single-line JSON, ECS-friendly
+# See `Prismatic.Observability.Formatter` and
+# `docs/architecture/logger-observability.md` for the full contract.
+#
+# The metadata key list MUST stay in sync with
+# `Prismatic.Observability.Defaults.metadata_keys/0` — drift is asserted
+# in `Prismatic.ObservabilityTest.test "metadata key list matches Defaults"`.
+config :logger, :default_formatter,
+  format: {Prismatic.Observability, :format},
+  metadata: [
+    :request_id,
+    :trace_id,
+    :span_id,
+    :user_id,
+    :session_id,
+    :case_id,
+    :entity_id,
+    :tool,
+    :app,
+    :subsystem,
+    :module,
+    :function,
+    :line,
+    :file,
+    :pid,
+    :node,
+    :registered_name,
+    :initial_call,
+    :crash_reason,
+    :duration_ms,
+    :transport,
+    :view,
+    :live_view,
+    :websocket_state,
+    :source,
+    :correlation_id
+  ]
+
+# Mirror of :default_formatter for the legacy `:console` backend (some
+# umbrella apps still pin a console reference). Same formatter, same
+# metadata — only the wiring key differs.
 config :logger, :console,
-  format: "$time $metadata[$level] $message\n",
-  metadata: []
+  format: {Prismatic.Observability, :format},
+  metadata: [
+    :request_id,
+    :trace_id,
+    :span_id,
+    :user_id,
+    :session_id,
+    :case_id,
+    :entity_id,
+    :tool,
+    :app,
+    :subsystem,
+    :module,
+    :function,
+    :line,
+    :file,
+    :pid,
+    :node,
+    :registered_name,
+    :initial_call,
+    :crash_reason,
+    :duration_ms,
+    :transport,
+    :view,
+    :live_view,
+    :websocket_state,
+    :source,
+    :correlation_id
+  ]
 
 # Configures Elixir's Logger
 # Note: Custom backends should be added via LoggerBackends.add/1 in application startup
 # The :backends key is deprecated in Elixir 1.19+
 config :logger,
   level: :debug,
+  truncate: 8192,
   compile_time_purge_matching: [
     [level_lower_than: :debug]
   ]
@@ -483,25 +554,6 @@ config :prismatic_core, :rbac,
   enable_context_permissions: true,
   # Cache permissions for performance
   cache_permissions: true
-
-# Configure PrismaticDarkWeb Phoenix endpoint
-config :prismatic_dark, PrismaticDarkWeb.Endpoint,
-  url: [host: "localhost"],
-  adapter: Bandit.PhoenixAdapter,
-  render_errors: [
-    formats: [html: PrismaticDarkWeb.ErrorHTML, json: PrismaticDarkWeb.ErrorJSON],
-    layout: false
-  ],
-  pubsub_server: Prismatic.PubSub,
-  live_view: [signing_salt: "prismatic_dark_edu_signing_salt"],
-  secret_key_base: "prismatic_dark_educational_secret_key_base_for_development_only_replace_in_production"
-
-# ============================================================================
-# PRISMATIC DARK CONFIGURATION
-# ============================================================================
-# Educational surveillance simulation system with strict ethical constraints.
-# Default environment type for all environments (override in test.exs/dev.exs as needed)
-config :prismatic_dark, :environment_type, :synthetic_educational
 
 # Configure IR/PVM Ecto repository
 config :prismatic_ir_pvm,
@@ -924,10 +976,24 @@ config :stripity_stripe,
 
 config :tailwind,
   version: "3.4.13",
+  # Output file is `app.tailwind.css` (NOT `app.css`). Reason: esbuild's
+  # bundle of `js/app.js` includes `import('monaco-editor')`, and esbuild
+  # auto-extracts every CSS file imported transitively from JS into a
+  # sibling `<entry>.css`. So esbuild always emits `app.css` filled with
+  # monaco's stylesheet. If Tailwind also wrote `app.css`, esbuild (which
+  # runs second in the `assets.build` alias) would overwrite the entire
+  # Tailwind utility layer, leaving the platform unstyled (this regression
+  # was introduced 2026-02-28 in 0950f4a08b2 and not noticed until now).
+  #
+  # Layouts link BOTH files in this order: Tailwind first (base layer),
+  # then esbuild's app.css (monaco styles, scoped to .monaco-editor).
+  # Pattern matches the canonical Phoenix-monaco recipe at
+  # https://github.com/szajbus/phoenix_monaco_example.
   prismatic_web: [
     args: ~w(
+      --config=assets/tailwind.config.js
       --input=assets/css/app.css
-      --output=priv/static/assets/app.css
+      --output=priv/static/assets/app.tailwind.css
     ),
     cd: Path.expand("../apps/prismatic_web", __DIR__)
   ],

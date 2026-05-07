@@ -1,37 +1,24 @@
 # Telemetry and Structured Logging Configuration
 # This file configures telemetry collection, structured logging,
 # and monitoring for the Prismatic Platform.
+#
+# NOTE 2026-05-07 (logger overhaul): this file is *dormant* — it is not
+# `import_config`-ed from `config/config.exs`. The legacy console
+# format / per-env Logger overrides have been removed because they
+# were duplicates of the new canonical formatter
+# (`Prismatic.Observability.Formatter`). The remaining
+# `config :prismatic_telemetry, ...` blocks are still useful for the
+# Prometheus / metrics aggregation subsystem and stay.
 
 import Config
 
 # ============================================================================
 # Telemetry Configuration
 # ============================================================================
-
-# Console backend with JSON formatting
-config :logger, :console,
-  format: {PrismaticTelemetry.StructuredLogger, :format},
-  metadata: [
-    :correlation_id,
-    :request_id,
-    :trace_id,
-    :module,
-    :function,
-    :line,
-    :pid,
-    :node,
-    :structured
-  ],
-  # Disable colors for JSON output
-  colors: [enabled: false]
-
-config :logger,
-  # Set compile-time log level
-  compile_time_purge_matching: [
-    [level_lower_than: :info]
-  ],
-  # Runtime log level
-  level: :info
+#
+# Logger formatter and Logger level are configured in `config/config.exs`
+# (default_formatter / :console) and `config/dev.exs|prod.exs|test.exs`
+# (per-env level + truncate). Do not duplicate here.
 
 config :prismatic_telemetry,
   # Enable structured JSON logging
@@ -82,9 +69,6 @@ config :prismatic_telemetry,
 # ============================================================================
 
 if config_env() == :dev do
-  config :logger,
-    level: :debug
-
   config :prismatic_telemetry,
     # More verbose logging in development
     log_level_filters: %{},
@@ -99,9 +83,6 @@ if config_env() == :dev do
 end
 
 if config_env() == :test do
-  config :logger,
-    level: :warning
-
   config :prismatic_telemetry,
     # Minimal logging in tests
     structured_logging: false,
@@ -124,44 +105,11 @@ if config_env() == :test do
 end
 
 if config_env() == :prod do
-  config :logger, :error,
-    path: "logs/error.log",
-    level: :error,
-    format: {PrismaticTelemetry.StructuredLogger, :format},
-    metadata: [
-      :correlation_id,
-      :request_id,
-      :trace_id,
-      :module,
-      :function,
-      :line,
-      :pid,
-      :node,
-      :error_message,
-      :stacktrace
-    ]
-
-  config :logger, :info,
-    path: "logs/info.log",
-    level: :info,
-    format: {PrismaticTelemetry.StructuredLogger, :format},
-    metadata: [
-      :correlation_id,
-      :request_id,
-      :trace_id,
-      :module,
-      :function,
-      :line,
-      :pid,
-      :node
-    ]
-
-  # Production logging with log rotation
-  config :logger,
-    backends: [:console, {LoggerFileBackend, :info}, {LoggerFileBackend, :error}]
-
-  config :logger,
-    level: :info
+  # Logger backend file rotation was previously configured here with
+  # `LoggerFileBackend`, but that hex package is NOT in any mix.exs.
+  # The reference was dead code (this file isn't import_config'd) but
+  # also actively misleading. Removed 2026-05-07. If file-based log
+  # archiving is needed in the future, add the dep first.
 
   config :prismatic_telemetry,
     # Enable Prometheus metrics in production

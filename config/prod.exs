@@ -26,14 +26,19 @@ config :esbuild,
     env: %{"NODE_ENV" => "production"}
   ]
 
-config :logger, :console,
-  format: "$time $metadata[$level] $message\n",
-  metadata: [:request_id]
+# Logger console format/metadata are inherited from `config/config.exs`
+# via `Prismatic.Observability.Formatter` (mode :json in prod, selected
+# at compile time via `Mix.env/0`). Do NOT re-define
+# `config :logger, :console, format: ...` here — it would silently
+# override the JSON formatter and break log aggregation.
 
-# Enterprise logging configuration - structured for monitoring
-# Purge debug and info logs at compile time for maximum performance
+# Enterprise logging configuration — purge debug and info logs at
+# compile time for maximum performance. Production runs at :info but
+# the compile-time purge means debug strings are erased entirely from
+# beam output, removing eager-interpolation cost at hot callsites.
 config :logger,
   level: :info,
+  truncate: 8192,
   compile_time_purge_matching: [
     [level_lower_than: :info]
   ]

@@ -28,34 +28,18 @@ config :ai_drift,
   enable_hr_monitoring: true,
   enable_production: false
 
-# Console backend configuration with rich metadata
-config :logger, :console,
-  format: "[$level] $message $metadata\n",
-  metadata: [
-    :application,
-    :module,
-    :function,
-    :file,
-    :line,
-    :pid,
-    :crash_reason,
-    :initial_call,
-    :registered_name,
-    :request_id,
-    :user_id
-  ],
-  colors: [
-    debug: :cyan,
-    info: :normal,
-    warn: :yellow,
-    error: :red
-  ]
+# Logger console format/metadata are inherited from `config/config.exs`
+# via `Prismatic.Observability.Formatter` (mode :pretty in dev). ANSI
+# colors and metadata layout are the formatter's responsibility — do
+# NOT re-define `config :logger, :console, format: ...` here.
 
 # Development logging - info level for cleaner CLI output (mix llm.chat)
-# Set to :debug for verbose debugging when needed
+# Set to :debug for verbose debugging when needed.
+# Truncation set to 8KB (was :infinity — causes memory issues with
+# large log messages). Mirror in performance_optimizations.exs has been
+# brought into alignment so last-write-wins no longer matters.
 config :logger,
   level: :info,
-  # Truncate at 8KB (was :infinity - causes memory issues with large log messages)
   truncate: 8192,
   compile_time_purge_matching: [
     [level_lower_than: :debug]
@@ -483,11 +467,12 @@ config :app_ide,
 
 # `:pdf_generator` hex package is NOT in mix.exs deps — internal modules at
 # apps/prismatic/lib/prismatic/ma/reports/pdf_generator.ex and
+
+# HOTEL SQUAD: Optimized PrismaticApi development endpoint
 # apps/prismatic_perimeter/lib/prismatic_perimeter/reporting/pdf_generator.ex
 # don't read this config. Removed to silence "configured but not available"
 # boot warning. If a hex package is added later, restore the config.
 
-# HOTEL SQUAD: Optimized PrismaticApi development endpoint
 config :prismatic_api, PrismaticApi.Endpoint,
   http: [
     ip: {127, 0, 0, 1},
@@ -501,6 +486,14 @@ config :prismatic_api, PrismaticApi.Endpoint,
   # API-specific development settings
   server: true,
   reloadable_compilers: [:elixir, :app]
+
+# PrismaticKernel.Health.Monitor periodically spawns `mix compile` /
+# `mix test --max-failures 5` / `mix credo --strict` / `mix sobelow` /
+# `mix hex.outdated` / `mix hex.audit` via System.cmd/2 from
+# PrismaticKernel.Health.Diagnostics. Same _build lock contention as
+# PrismaticSafety guardians above — disabled in dev so canonical Phoenix
+# code_reloader works. Production default keeps full self-healing kernel.
+config :prismatic_kernel, :health_monitor_enabled, false
 
 # PRISMATIC PERIMETER ENDPOINT CONFIGURATION (DEVELOPMENT)
 # Primary Perimeter endpoint (business logic)
@@ -519,13 +512,22 @@ config :prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint,
   adapter: Bandit.PhoenixAdapter,
   http: [ip: {127, 0, 0, 1}, port: String.to_integer(System.get_env("PERIMETER_WEB_PORT") || "4006")],
   check_origin: false,
+  # Enable for testing
   debug_errors: true,
   secret_key_base: "perimeter-web-dev-secret-key-base-must-be-at-least-64-bytes-long-for-phoenix-security",
   server: true
 
-config :prismatic_web, PrismaticWeb.LLM.RoomLive, llm_client: PrismaticWeb.LLM.Client.Gateway
+# PrismaticSafety guardians (QualityFloorGuardian, NMNDCoordinator, Gen16
+# Trinity Gate, AutonomousEvolutionEngine, QualityPredictionEngine) periodically
+# spawn `mix quality.gates` / `mix compile` / `mix credo` / `mix autoevolve`
+# via System.cmd/2. Each subprocess holds the `_build/dev` lock; combined with
+# Phoenix.CodeReloader.Server's `GenServer.call(..., :infinity)` this deadlocks
+# every dynamic HTTP request. Disabled in dev so the canonical Phoenix
+# `code_reloader: true` works without _build lock contention. Production
+# default (PrismaticSafety.Application.guardians_enabled?/0) keeps them on.
+config :prismatic_safety, :guardians_enabled, false
 
-# Enable for testing
+config :prismatic_web, PrismaticWeb.LLM.RoomLive, llm_client: PrismaticWeb.LLM.Client.Gateway
 
 # MCP Authentication - Bypass in development for localhost
 config :prismatic_web, PrismaticWeb.Plugs.McpAuth,
@@ -581,7 +583,14 @@ config :prismatic_web, :llm_health,
   timeout: 10_000,
   enabled_backends: [:openai, :anthropic, :ollama, :gemini, :together, :groq, :mistral]
 
+# ============================================================================
+# LLM BACKEND CONFIGURATION - ARCHER SUPREME DEPLOYMENT
+
 # Mistral AI Configuration
+# ============================================================================
+# Development LLM backend configurations for all 7 providers
+# Environment variables take precedence for security
+
 config :prismatic_web, :mistral,
   api_key: System.get_env("MISTRAL_API_KEY") || "test-mistral-key-for-development",
   timeout: 60_000,
@@ -594,12 +603,6 @@ config :prismatic_web, :ollama,
   timeout: 120_000,
   max_retries: 2,
   health_endpoint: "/api/tags"
-
-# ============================================================================
-# LLM BACKEND CONFIGURATION - ARCHER SUPREME DEPLOYMENT
-# ============================================================================
-# Development LLM backend configurations for all 7 providers
-# Environment variables take precedence for security
 
 # OpenAI Configuration
 config :prismatic_web, :openai,
@@ -740,24 +743,6 @@ config :stripity_stripe,
 # Enable Swoosh mailbox preview in development
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
-
-# PrismaticSafety guardians (QualityFloorGuardian, NMNDCoordinator, Gen16
-# Trinity Gate, AutonomousEvolutionEngine, QualityPredictionEngine) periodically
-# spawn `mix quality.gates` / `mix compile` / `mix credo` / `mix autoevolve`
-# via System.cmd/2. Each subprocess holds the `_build/dev` lock; combined with
-# Phoenix.CodeReloader.Server's `GenServer.call(..., :infinity)` this deadlocks
-# every dynamic HTTP request. Disabled in dev so the canonical Phoenix
-# `code_reloader: true` works without _build lock contention. Production
-# default (PrismaticSafety.Application.guardians_enabled?/0) keeps them on.
-config :prismatic_safety, :guardians_enabled, false
-
-# PrismaticKernel.Health.Monitor periodically spawns `mix compile` /
-# `mix test --max-failures 5` / `mix credo --strict` / `mix sobelow` /
-# `mix hex.outdated` / `mix hex.audit` via System.cmd/2 from
-# PrismaticKernel.Health.Diagnostics. Same _build lock contention as
-# PrismaticSafety guardians above — disabled in dev so canonical Phoenix
-# code_reloader works. Production default keeps full self-healing kernel.
-config :prismatic_kernel, :health_monitor_enabled, false
 
 # Enterprise-scale telemetry configuration
 config :telemetry_poller, :default,
