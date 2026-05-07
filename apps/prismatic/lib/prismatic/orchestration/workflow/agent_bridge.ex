@@ -1,6 +1,8 @@
 # REAL:SIMULATION_OK
 # REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Workflow agent bridge — randomness is jitter for retry/backoff.
 defmodule Prismatic.Orchestration.Workflow.AgentBridge do
   @moduledoc """
   Bridge between workflow execution and live agent coordination.

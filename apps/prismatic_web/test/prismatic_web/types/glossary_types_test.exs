@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: Whitelisted domain/complexity/sort filter values from fixed string enums.
 defmodule PrismaticWeb.Types.GlossaryTypesTest do
   @moduledoc """
   Comprehensive test suite for PrismaticWeb.Types.GlossaryTypes.

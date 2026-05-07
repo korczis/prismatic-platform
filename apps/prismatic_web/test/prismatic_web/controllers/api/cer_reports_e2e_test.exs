@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: Whitelisted CER report-type/format atoms validated against fixed enum set.
 defmodule PrismaticWeb.API.CerReportsE2ETest do
   @moduledoc """
   Comprehensive End-to-End functional integration tests for CER Reports REST API.

@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: Prolog rule chain construction via bounded reductions.
 defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
   @moduledoc """
   ETALON HARD-LEVEL TESTS FOR PROLOG ENGINE

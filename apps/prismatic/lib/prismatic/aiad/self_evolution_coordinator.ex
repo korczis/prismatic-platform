@@ -1,3 +1,7 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Self-evolution coordinator — genetic crossover/mutation by design.
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Self-evolution coordinator — Enum.random for genetic operator selection.
 defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
   @moduledoc """
   AIAD Self-Evolution Coordinator

@@ -1,4 +1,6 @@
 # TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Performance dashboard LiveView — synthetic perf metrics for visualization.
 defmodule PrismaticWeb.PerformanceDashboardLive do
   @moduledoc """
   Advanced Performance Dashboard LiveView with NO MERCY monitoring.

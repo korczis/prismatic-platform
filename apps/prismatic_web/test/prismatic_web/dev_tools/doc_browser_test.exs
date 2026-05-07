@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: Module fixture generation via bounded `for i <- 1..N` browser pagination tests.
 defmodule PrismaticWeb.DevTools.DocBrowserTest do
   use ExUnit.Case, async: true
 

@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: AIAD conflict resolver bridge — interactive CLI UI prints diffs/decisions to stdout.
 defmodule AIAD.Bridge.ConflictResolver do
   @moduledoc """
   Conflict resolution engine for concurrent AIAD ↔ Registry modifications.

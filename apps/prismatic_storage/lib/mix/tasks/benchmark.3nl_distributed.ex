@@ -4,6 +4,8 @@
 # credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
 # Why: 3NL distributed benchmark mix task prints per-stage results to stdout.
 #
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# Why: Distributed 3NL benchmark mix task — deep nesting is intrinsic to measure-blocks.
 defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
   @moduledoc """
   Comprehensive performance benchmarks for 3NL-enhanced distributed systems.

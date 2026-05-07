@@ -1,5 +1,7 @@
 # credo:disable-for-this-file Credo.Check.Warning.RandInProduction
 # Why: Evolution engine — adaptation jitter IS intentional.
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Top-level evolution engine — IO.puts is progress reporting in user-facing live cycle.
 defmodule Prismatic.Evolution do
   @moduledoc """
   Living AIAD Ecosystem Evolution Engine.

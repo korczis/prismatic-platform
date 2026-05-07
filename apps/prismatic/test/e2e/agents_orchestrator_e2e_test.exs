@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: Bounded agent_id construction in `for i <- 1..N` orchestrator concurrency tests.
 defmodule Prismatic.AgentsOrchestratorE2ETest do
   @moduledoc """
   End-to-End tests for PrismaticAgents.Orchestrator - Main Agent Orchestrator.

@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: Subsystem registration in bounded `for i <- 1..3` rolling-upgrade fixtures.
 defmodule Prismatic.Evolution.EvolutionCoordinatorTest do
   @moduledoc """
   GENERATION 19 EVOLUTION COORDINATOR TEST SUITE

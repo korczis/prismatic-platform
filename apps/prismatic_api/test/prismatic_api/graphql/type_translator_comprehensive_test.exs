@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: EndpointDef fixture builder for fixed test action_name strings.
 defmodule PrismaticApi.GraphQL.TypeTranslatorComprehensiveTest do
   @moduledoc """
   Comprehensive tests for GraphQL TypeTranslator.

@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: E2E concurrent evolution tasks indexed by bounded Task.async loop counter.
 defmodule Prismatic.Transcendence.E2EIntegrationTest do
   @moduledoc """
   ARCHER SUPREME Mission Delta-001 Phase 4: End-to-End Integration Testing

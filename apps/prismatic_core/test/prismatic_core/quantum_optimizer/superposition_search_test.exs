@@ -2,6 +2,8 @@
 # Why: Quantum superposition test — operator spacing reflects mathematical notation.
 # credo:disable-for-this-file Credo.Check.Warning.UnsafeToAtom
 # Why: Test fixtures legitimately create test atoms.
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: Quantum optimizer variable name fixtures via bounded `1..20` problem-size sweeps.
 defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
   @moduledoc """
   Comprehensive test coverage for SuperpositionSearch algorithm.

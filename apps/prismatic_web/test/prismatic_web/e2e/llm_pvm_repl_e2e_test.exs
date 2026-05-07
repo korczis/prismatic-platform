@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: Test ETS table naming for per-listener event store, fixed listener_id scope.
 defmodule PrismaticWeb.E2E.LlmPvmReplTest do
   @moduledoc """
   End-to-end Wallaby tests for LLM-PVM REPL interface.

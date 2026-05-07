@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: TopicRegistry fixture generation via bounded `1..N` loops over test slugs.
 defmodule PrismaticAcademy.TopicMetaprogrammingTest do
   @moduledoc """
   Comprehensive test suite for the metaprogramming-driven Academy topic system.

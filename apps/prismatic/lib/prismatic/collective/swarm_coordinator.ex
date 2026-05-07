@@ -1,3 +1,7 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: PSO/ACO/bee-colony swarm coordinator — stochastic search by definition.
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Swarm coordinator — Enum.random for swarm member selection.
 defmodule Prismatic.Collective.SwarmCoordinator do
   @moduledoc """
   Swarm Intelligence Coordinator - Particle Swarm and Bee Colony Algorithms

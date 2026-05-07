@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: Quantum optimizer benchmark variables via bounded `Enum.map(1..size, ...)`.
 defmodule PrismaticCore.QuantumOptimizerTest do
   use ExUnit.Case, async: true
 

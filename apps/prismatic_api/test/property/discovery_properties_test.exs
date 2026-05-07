@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: StreamData property test generators bounded by max_length and max_runs.
 defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
   @moduledoc """
   Property-based tests for the module discovery system.

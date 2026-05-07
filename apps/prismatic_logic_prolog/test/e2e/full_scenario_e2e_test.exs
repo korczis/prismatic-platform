@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: Prolog parent/child fact assertions via bounded family tree fixtures.
 defmodule PrismaticLogicProlog.E2E.FullScenarioE2ETest do
   @moduledoc """
   END-TO-END SCENARIO TESTS

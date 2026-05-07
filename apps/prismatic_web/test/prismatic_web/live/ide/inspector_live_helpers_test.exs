@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: FieldMapper test mock for fixed thread/turn Ecto column names.
 defmodule PrismaticWeb.Ide.InspectorLiveHelpersTest do
   @moduledoc """
   Tests for IDE Inspector helper functions (database integration).

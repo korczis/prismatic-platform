@@ -1,3 +1,7 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Mendelian transcendental consciousness — genetic randomness IS the algorithm.
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mendelian transcendental consciousness — Enum.random for genetic crossover.
 defmodule PrismaticWeb.Transcendental.MendelizedConsciousness do
   @moduledoc """
   Hereditary transcendental consciousness with genetic trait evolution.
