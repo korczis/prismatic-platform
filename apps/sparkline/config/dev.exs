@@ -19,7 +19,9 @@ config :sparkline, Sparkline.Repo,
 config :sparkline, SparklineWeb.Endpoint,
   # Binding to loopback ipv4 address prevents access from other machines.
   # Change to `ip: {0, 0, 0, 0}` to allow access from other machines.
-  http: [ip: {127, 0, 0, 1}, port: 4000],
+  # Canonical Sparkline port is 4002 (per apps/sparkline/CLAUDE.md). Override with
+  # SPARKLINE_PORT to avoid collisions when running alongside PrismaticWeb (port 4000).
+  http: [ip: {127, 0, 0, 1}, port: String.to_integer(System.get_env("SPARKLINE_PORT") || "4002")],
   check_origin: false,
   code_reloader: false,
   debug_errors: true,
