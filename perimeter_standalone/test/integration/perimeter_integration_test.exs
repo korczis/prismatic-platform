@@ -216,7 +216,7 @@ defmodule PrismaticPerimeterWeb.IntegrationTest do
 
       Enum.each(findings, fn f ->
         assert Map.has_key?(f, :evidence)
-        assert length(f.evidence) > 0
+        refute Enum.empty?(f.evidence)
       end)
     end
 

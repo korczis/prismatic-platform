@@ -160,7 +160,7 @@ defmodule Prismatic.AIAD.Quality.SelfHealingIntegrationTest do
 
     test "yellow is warning level" do
       blocked = get_blocked_operations(:yellow)
-      assert length(blocked) > 0
+      refute Enum.empty?(blocked)
       assert length(blocked) < 5
     end
 
@@ -193,7 +193,7 @@ defmodule Prismatic.AIAD.Quality.SelfHealingIntegrationTest do
   describe "Lockdown Recovery" do
     test "recovery steps are level-appropriate" do
       yellow_steps = get_recovery_steps(:yellow)
-      assert length(yellow_steps) > 0
+      refute Enum.empty?(yellow_steps)
       assert :run_quality_gates in yellow_steps
 
       orange_steps = get_recovery_steps(:orange)

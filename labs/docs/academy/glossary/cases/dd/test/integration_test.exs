@@ -64,7 +64,7 @@ defmodule Labs.Academy.DD.IntegrationTest do
 
       # Step 4: Verify evidence chain was initialized
       assert {:ok, evidence_list} = EvidenceChain.get_case_evidence(case_id)
-      assert length(evidence_list) > 0
+      refute Enum.empty?(evidence_list)
 
       initial_evidence = List.first(evidence_list)
       assert initial_evidence.type == :entity_data
@@ -418,7 +418,7 @@ defmodule Labs.Academy.DD.IntegrationTest do
       assert entity.id in linked_entities
 
       assert {:ok, evidence_list} = EvidenceChain.get_case_evidence(case_id)
-      assert length(evidence_list) > 0
+      refute Enum.empty?(evidence_list)
     end
   end
 
@@ -469,7 +469,7 @@ defmodule Labs.Academy.DD.IntegrationTest do
 
       Enum.each(successful_case_ids, fn case_id ->
         {:ok, evidence_list} = EvidenceChain.get_case_evidence(case_id)
-        assert length(evidence_list) > 0
+        refute Enum.empty?(evidence_list)
       end)
     end
 
@@ -699,7 +699,7 @@ defmodule Labs.Academy.DD.IntegrationTest do
             {:ok, evidence_list} = EvidenceChain.get_case_evidence(case_id)
 
             assert entity_id in linked_entities
-            assert length(evidence_list) > 0
+            refute Enum.empty?(evidence_list)
 
             initial_evidence = List.first(evidence_list)
             assert initial_evidence.case_id == case_id

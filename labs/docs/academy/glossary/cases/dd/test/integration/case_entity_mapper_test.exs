@@ -472,7 +472,7 @@ defmodule Labs.Academy.DD.Integration.CaseEntityMapperTest do
       end)
 
       assert {:error, issues} = CaseEntityMapper.validate_mapping_integrity()
-      assert length(issues) > 0
+      refute Enum.empty?(issues)
 
       invalid_confidence_issue = Enum.find(issues, &(&1.issue == :invalid_confidence))
       assert invalid_confidence_issue != nil

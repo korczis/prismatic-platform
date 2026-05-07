@@ -560,7 +560,7 @@ defmodule AIAD.LoaderTest do
       {:ok, context} = Loader.build_runtime_context(tmp_dir)
       {:error, {:validation_errors, errors}} = Loader.validate_context(context)
 
-      assert length(errors) > 0
+      refute Enum.empty?(errors)
       assert Enum.any?(errors, &match?({:missing_agent, :command, _, _}, &1))
 
       cleanup_tmp_dir(tmp_dir)

@@ -229,7 +229,7 @@ defmodule Prismatic.AIAD.Quality.AuthorityValidationTest do
 
       result = AuthorityValidator.validate_modifications(files, user)
       assert {:unauthorized, violations} = result
-      assert length(violations) >= 1
+      refute Enum.empty?(violations)
     end
 
     test "returns all violations not just first" do
@@ -272,19 +272,19 @@ defmodule Prismatic.AIAD.Quality.AuthorityValidationTest do
       protected = AuthorityValidator.list_protected_files()
 
       assert is_list(protected)
-      assert length(protected) > 0
+      refute Enum.empty?(protected)
 
       # Should include L4 files
       l4_files = Enum.filter(protected, &(&1.authority == :l4))
-      assert length(l4_files) > 0
+      refute Enum.empty?(l4_files)
 
       # Should include L3 files
       l3_files = Enum.filter(protected, &(&1.authority == :l3))
-      assert length(l3_files) > 0
+      refute Enum.empty?(l3_files)
 
       # Should include L2 files
       l2_files = Enum.filter(protected, &(&1.authority == :l2))
-      assert length(l2_files) > 0
+      refute Enum.empty?(l2_files)
     end
 
     test "protected files sorted by authority (highest first)" do

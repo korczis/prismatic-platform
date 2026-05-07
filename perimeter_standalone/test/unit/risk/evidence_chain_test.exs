@@ -252,7 +252,7 @@ defmodule PrismaticPerimeterWeb.Risk.EvidenceChainTest do
 
       {:ok, explanation} = EvidenceChain.explain_factor(chain, :network_security)
 
-      assert length(explanation.recommendations) > 0
+      refute Enum.empty?(explanation.recommendations)
     end
 
     test "sorts evidence items by impact descending" do

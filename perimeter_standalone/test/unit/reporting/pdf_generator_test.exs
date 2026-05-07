@@ -381,7 +381,7 @@ defmodule PrismaticPerimeterWeb.Reporting.PDFGeneratorTest do
       templates = PDFGenerator.list_templates()
 
       assert is_list(templates)
-      assert length(templates) > 0
+      refute Enum.empty?(templates)
 
       template_ids = Enum.map(templates, & &1.id)
       assert :executive_summary in template_ids

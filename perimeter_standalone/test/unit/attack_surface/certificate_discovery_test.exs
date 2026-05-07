@@ -128,7 +128,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.CertificateDiscoveryTest do
 
       assert analysis.validation.expiry_status in [:warning, :critical]
       assert analysis.validation.days_until_expiry == 15
-      assert length(analysis.recommendations) > 0
+      refute Enum.empty?(analysis.recommendations)
       assert Enum.any?(analysis.recommendations, &String.contains?(&1, "renew"))
     end
 
@@ -145,7 +145,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.CertificateDiscoveryTest do
 
       assert analysis.security.key_strength == :weak
       assert analysis.security.algorithm_security == :deprecated
-      assert length(analysis.security.vulnerabilities) > 0
+      refute Enum.empty?(analysis.security.vulnerabilities)
       assert analysis.risk_score < 0.5
     end
 
@@ -289,7 +289,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.CertificateDiscoveryTest do
 
       {:ok, analysis} = CertificateDiscovery.analyze_certificate(expired_cert)
 
-      assert length(analysis.recommendations) > 0
+      refute Enum.empty?(analysis.recommendations)
       assert Enum.any?(analysis.recommendations, &String.contains?(&1, "URGENT"))
     end
   end

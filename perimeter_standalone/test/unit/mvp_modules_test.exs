@@ -212,7 +212,7 @@ defmodule PrismaticPerimeterWeb.MVPModulesTest do
       rules = Recommender.list_rules()
 
       assert is_list(rules)
-      assert length(rules) > 0
+      refute Enum.empty?(rules)
     end
 
     test "get_rule returns specific rule" do

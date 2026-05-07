@@ -50,7 +50,7 @@ defmodule Prismatic.AIAD.Quality.BypassDetectionTest do
       with_bypass_env("SKIP_QUALITY_GATES", fn ->
         assert BypassDetector.is_bypass_environment_set?()
         findings = BypassDetector.detect_environment_bypasses()
-        assert length(findings) >= 1
+        refute Enum.empty?(findings)
         assert Enum.any?(findings, &(&1.location == "ENV:SKIP_QUALITY_GATES"))
       end)
     end
@@ -209,7 +209,7 @@ defmodule Prismatic.AIAD.Quality.BypassDetectionTest do
       """)
 
       findings = BypassDetector.check_file_for_bypasses(file_path)
-      assert length(findings) >= 1
+      refute Enum.empty?(findings)
       assert Enum.all?(findings, &(&1.severity == :critical))
     end
 
@@ -221,7 +221,7 @@ defmodule Prismatic.AIAD.Quality.BypassDetectionTest do
       """)
 
       findings = BypassDetector.check_file_for_bypasses(file_path)
-      assert length(findings) >= 1
+      refute Enum.empty?(findings)
     end
 
     test "detects return true # bypass pattern", %{quality_dir: quality_dir} do
@@ -257,7 +257,7 @@ defmodule Prismatic.AIAD.Quality.BypassDetectionTest do
       """)
 
       findings = BypassDetector.check_file_for_bypasses(file_path)
-      assert length(findings) >= 1
+      refute Enum.empty?(findings)
     end
 
     test "detects allow_failure: true in CI config", %{quality_dir: quality_dir} do
@@ -269,7 +269,7 @@ defmodule Prismatic.AIAD.Quality.BypassDetectionTest do
       """)
 
       findings = BypassDetector.check_file_for_bypasses(file_path)
-      assert length(findings) >= 1
+      refute Enum.empty?(findings)
     end
 
     test "does not flag legitimate exit codes", %{quality_dir: quality_dir} do
@@ -312,7 +312,7 @@ defmodule Prismatic.AIAD.Quality.BypassDetectionTest do
       try do
         result = BypassDetector.full_scan()
         assert {:bypasses_detected, findings} = result
-        assert length(findings) >= 1
+        refute Enum.empty?(findings)
         assert Enum.any?(findings, &(&1.type == :environment))
       after
         System.delete_env("SKIP_QUALITY_GATES")
@@ -403,7 +403,7 @@ defmodule Prismatic.AIAD.Quality.BypassDetectionTest do
 
       try do
         findings = BypassDetector.detect_environment_bypasses()
-        assert length(findings) >= 1
+        refute Enum.empty?(findings)
 
         finding = hd(findings)
         assert finding.type == :environment
@@ -467,7 +467,7 @@ defmodule Prismatic.AIAD.Quality.BypassDetectionTest do
       File.write!(large_path, content)
 
       findings = BypassDetector.check_file_for_bypasses(large_path)
-      assert length(findings) >= 1
+      refute Enum.empty?(findings)
     end
 
     test "handles file with special characters in name", %{quality_dir: quality_dir} do
@@ -540,7 +540,7 @@ defmodule Prismatic.AIAD.Quality.BypassDetectionTest do
           {:compromised, findings} ->
             # Should include bypass detection findings
             bypass_findings = Enum.filter(findings, &(&1.category == :bypass_detected))
-            assert length(bypass_findings) >= 1
+            refute Enum.empty?(bypass_findings)
 
           :secure ->
             # This should not happen when bypass is set

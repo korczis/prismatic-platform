@@ -103,7 +103,7 @@ defmodule PrismaticPerimeterWeb.Remediation.RecommenderPropertyTest do
     test "returns list of all templates" do
       rules = Recommender.list_rules()
       assert is_list(rules)
-      assert length(rules) > 0
+      refute Enum.empty?(rules)
       assert Enum.all?(rules, &is_atom/1)
     end
   end

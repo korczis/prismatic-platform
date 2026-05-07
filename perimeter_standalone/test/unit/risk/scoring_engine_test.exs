@@ -381,7 +381,7 @@ defmodule PrismaticPerimeterWeb.Risk.ScoringEngineTest do
       {:ok, result} = ScoringEngine.calculate("example.com", data)
 
       # Should have recommendations for factors below threshold
-      assert length(result.recommendations) > 0
+      refute Enum.empty?(result.recommendations)
 
       Enum.each(result.recommendations, fn rec ->
         assert is_binary(rec)

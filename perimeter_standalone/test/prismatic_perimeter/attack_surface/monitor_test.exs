@@ -38,7 +38,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.MonitorTest do
 
       # Verify metadata indicates real data
       assert surface.metadata.real_data == true
-      assert length(surface.metadata.sources_queried) > 0
+      refute Enum.empty?(surface.metadata.sources_queried)
       assert surface.metadata.coverage > 0
     end
 

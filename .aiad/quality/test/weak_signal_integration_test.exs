@@ -74,7 +74,7 @@ defmodule Prismatic.AIAD.Quality.WeakSignalIntegrationTest do
 
       # Should not detect performance degradation for 10% increase
       # (threshold is 20%)
-      assert length(perf_signals) == 0 or
+      assert Enum.empty?(perf_signals) or
              Enum.all?(perf_signals, &(&1.degradation_ratio < 1.2))
     end
 
@@ -143,7 +143,7 @@ defmodule Prismatic.AIAD.Quality.WeakSignalIntegrationTest do
       failure_signals = Enum.filter(weak_signals, &(&1.type == :failure_rate_increase))
 
       # 20% current vs 15% historical - within tolerance
-      assert length(failure_signals) == 0 or
+      assert Enum.empty?(failure_signals) or
              hd(failure_signals).increase_ratio < 1.5
     end
   end

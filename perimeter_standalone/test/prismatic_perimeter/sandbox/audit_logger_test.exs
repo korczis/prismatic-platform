@@ -285,7 +285,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLoggerTest do
       # No entries from the future
       future = DateTime.add(DateTime.utc_now(), 1, :hour)
       {:ok, entries} = AuditLogger.get_audit_trail(since: future)
-      assert length(entries) == 0
+      assert Enum.empty?(entries)
     end
 
     test "filters by until timestamp" do
@@ -297,7 +297,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLoggerTest do
       # No entries from before past
       past = DateTime.add(DateTime.utc_now(), -1, :hour)
       {:ok, entries} = AuditLogger.get_audit_trail(until: past)
-      assert length(entries) == 0
+      assert Enum.empty?(entries)
     end
 
     test "combines multiple filters" do
@@ -372,7 +372,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLoggerTest do
       assert removed == 1
 
       {:ok, entries} = AuditLogger.get_audit_trail()
-      assert length(entries) == 0
+      assert Enum.empty?(entries)
     end
 
     test "clears entries older than hours" do
@@ -459,7 +459,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.AuditLoggerTest do
 
       # Verify everything is cleared
       {:ok, entries} = AuditLogger.get_audit_trail()
-      assert length(entries) == 0
+      assert Enum.empty?(entries)
 
       stats = AuditLogger.get_stats()
       assert stats.entry_count == 0

@@ -81,14 +81,14 @@ defmodule Prismatic.AIAD.Quality.MQOEndToEndTest do
         # 2. Full scan detects bypass
         result = BypassDetector.full_scan()
         assert {:bypasses_detected, findings} = result
-        assert length(findings) >= 1
+        refute Enum.empty?(findings)
 
         # 3. TamperGuard check includes bypass
         guard_result = TamperGuard.check()
         case guard_result do
           {:compromised, findings} ->
             bypass_findings = Enum.filter(findings, &(&1.category == :bypass_detected))
-            assert length(bypass_findings) >= 1
+            refute Enum.empty?(bypass_findings)
 
           :secure ->
             flunk("TamperGuard should detect bypass")
@@ -214,7 +214,7 @@ defmodule Prismatic.AIAD.Quality.MQOEndToEndTest do
 
       # 3. Recovery should be possible
       recovery_steps = get_recovery_steps(:yellow)
-      assert length(recovery_steps) > 0
+      refute Enum.empty?(recovery_steps)
 
       # 4. Execute recovery (simulated)
       recovery_results = Enum.map(recovery_steps, fn step ->

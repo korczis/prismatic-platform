@@ -502,7 +502,7 @@ defmodule Labs.Academy.DD.Integration.EvidenceChainTest do
       assert validation.status == :issues_found
 
       gap_issues = Enum.filter(validation.issues, &(&1.issue_type == :chain_gap))
-      assert length(gap_issues) > 0
+      refute Enum.empty?(gap_issues)
     end
 
     test "detects invalid confidence values" do
@@ -526,7 +526,7 @@ defmodule Labs.Academy.DD.Integration.EvidenceChainTest do
       assert validation.status == :issues_found
 
       confidence_issues = Enum.filter(validation.issues, &(&1.issue_type == :invalid_confidence))
-      assert length(confidence_issues) > 0
+      refute Enum.empty?(confidence_issues)
       assert List.first(confidence_issues).evidence_id == evidence_id
     end
 
@@ -548,7 +548,7 @@ defmodule Labs.Academy.DD.Integration.EvidenceChainTest do
 
       # For preservation-required evidence, missing audit info should be flagged
       audit_issues = Enum.filter(validation.issues, &(&1.issue_type == :missing_audit_trail))
-      assert length(audit_issues) > 0
+      refute Enum.empty?(audit_issues)
     end
   end
 
@@ -605,8 +605,8 @@ defmodule Labs.Academy.DD.Integration.EvidenceChainTest do
       # Verify data exists
       {:ok, case1_evidence} = EvidenceChain.get_case_evidence("case_1")
       {:ok, case2_evidence} = EvidenceChain.get_case_evidence("case_2")
-      assert length(case1_evidence) > 0
-      assert length(case2_evidence) > 0
+      refute Enum.empty?(case1_evidence)
+      refute Enum.empty?(case2_evidence)
 
       # Clear all evidence
       assert :ok = EvidenceChain.clear_all_evidence()

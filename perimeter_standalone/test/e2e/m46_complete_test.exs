@@ -25,14 +25,14 @@ defmodule PrismaticPerimeterWeb.E2E.M46CompleteTest do
       # Phase 1: Discovery
       assert {:ok, surface} = PrismaticPerimeterWeb.discover(@test_domain, depth: :deep)
       assert surface.domain == @test_domain
-      assert length(surface.assets) > 0
+      refute Enum.empty?(surface.assets)
       assert surface.discovered_at
 
       # Phase 2: Risk Assessment
       assert {:ok, risk} = PrismaticPerimeterWeb.assess_risk(@test_domain)
       assert risk.score >= 0 and risk.score <= 1
       assert risk.level in [:minimal, :low, :medium, :high, :critical]
-      assert length(risk.evidence_chain) > 0
+      refute Enum.empty?(risk.evidence_chain)
 
       # Phase 3: Security Rating
       assert {:ok, rating} = PrismaticPerimeterWeb.security_rating(@test_domain)
@@ -84,7 +84,7 @@ defmodule PrismaticPerimeterWeb.E2E.M46CompleteTest do
       assert is_list(intel.vulnerabilities)
       assert is_list(intel.data_leaks)
       assert intel.aggregated_at
-      assert length(intel.sources) > 0
+      refute Enum.empty?(intel.sources)
 
       # Performance check
       elapsed_ms = System.monotonic_time(:millisecond) - start_time
@@ -101,14 +101,14 @@ defmodule PrismaticPerimeterWeb.E2E.M46CompleteTest do
       nis2 = assessment.nis2
       assert nis2.compliant in [true, false]
       assert nis2.score >= 0 and nis2.score <= 100
-      assert length(nis2.requirements) > 0
+      refute Enum.empty?(nis2.requirements)
       assert length(nis2.gaps) >= 0
 
       # Verify ZKB compliance
       zkb = assessment.zkb_264_2025
       assert zkb.compliant in [true, false]
       assert zkb.score >= 0 and zkb.score <= 100
-      assert length(zkb.requirements) > 0
+      refute Enum.empty?(zkb.requirements)
       assert length(zkb.gaps) >= 0
 
       # Individual assessments
@@ -122,7 +122,7 @@ defmodule PrismaticPerimeterWeb.E2E.M46CompleteTest do
 
       # Verify evidence chain
       assert risk.score >= 0 and risk.score <= 1
-      assert length(risk.evidence_chain) > 0
+      refute Enum.empty?(risk.evidence_chain)
 
       Enum.each(risk.evidence_chain, fn evidence ->
         assert evidence.type in [:vulnerability, :exposure, :threat, :compliance]

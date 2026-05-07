@@ -59,7 +59,7 @@ defmodule PrismaticPerimeterWeb.Exposure.AnalyzerTest do
         "TLS_AES_128_GCM_SHA256"
       ]
 
-      assert length(strong_ciphers) >= 1
+      refute Enum.empty?(strong_ciphers)
       assert "TLS_AES_256_GCM_SHA384" in strong_ciphers
     end
 
@@ -69,7 +69,7 @@ defmodule PrismaticPerimeterWeb.Exposure.AnalyzerTest do
         "TLS_RSA_WITH_RC4_128_MD5"
       ]
 
-      assert length(weak_ciphers) >= 1
+      refute Enum.empty?(weak_ciphers)
     end
   end
 

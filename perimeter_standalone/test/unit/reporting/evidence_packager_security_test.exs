@@ -268,7 +268,7 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackagerSecurityTest do
         evidence: [%{type: :test, data: "x"}]
       )
 
-      assert length(package.chain_of_custody) >= 1
+      refute Enum.empty?(package.chain_of_custody)
       [first_entry | _] = package.chain_of_custody
       assert first_entry.action == "package_created"
     end

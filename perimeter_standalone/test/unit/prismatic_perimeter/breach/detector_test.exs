@@ -68,7 +68,7 @@ defmodule PrismaticPerimeterWeb.Breach.DetectorTest do
       {:ok, result} = Detector.detect("example.com")
 
       assert result.breach_summary.total_breaches > 0
-      assert length(result.breaches) > 0
+      refute Enum.empty?(result.breaches)
 
       first_breach = hd(result.breaches)
       assert Map.has_key?(first_breach, :name)
