@@ -36,7 +36,7 @@ defmodule Prismatic.Social.Search do
 
   import Ecto.Query
   alias Prismatic.Repo
-  alias Prismatic.Social.{Trait, Modality}
+  alias Prismatic.Social.{Modality, Trait}
 
   @type search_opts :: [
           category: String.t(),

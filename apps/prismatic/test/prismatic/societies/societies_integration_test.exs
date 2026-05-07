@@ -69,10 +69,10 @@ defmodule Prismatic.Societies.IntegrationTest do
 
   alias Prismatic.Societies.Schema.{
     Society,
+    SocietyArtifact,
     SocietyMember,
-    SocietyTask,
     SocietyRun,
-    SocietyArtifact
+    SocietyTask
   }
 
   setup_all do

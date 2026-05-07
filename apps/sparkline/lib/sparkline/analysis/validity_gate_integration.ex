@@ -16,7 +16,7 @@ defmodule Sparkline.Analysis.ValidityGateIntegration do
   - No credits consumed for invalid content
   """
 
-  alias Sparkline.Analysis.{ValidityGate, Input}
+  alias Sparkline.Analysis.{Input, ValidityGate}
   alias SparklineWeb.JsonUtils
   require Logger
 

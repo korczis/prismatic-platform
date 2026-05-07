@@ -44,7 +44,7 @@ if Mix.env() == :dev do
         iex> mcp_exec_dry("blackboard.list", %{limit: 10})
     """
 
-    alias Prismatic.MCP.{Manifest, State, Tools, Executor, RateLimiter}
+    alias Prismatic.MCP.{Executor, Manifest, RateLimiter, State, Tools}
 
     @doc """
     Show MCP configuration.

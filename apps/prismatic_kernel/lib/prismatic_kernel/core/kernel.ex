@@ -41,7 +41,7 @@ defmodule PrismaticKernel.Core.Kernel do
 
   alias PrismaticKernel.Core.{DecisionEngine, ModeManager, SafetyController}
   alias PrismaticKernel.Operations.Manager
-  alias PrismaticKernel.Implementation.{FixGenerator, CodeModifier}
+  alias PrismaticKernel.Implementation.{CodeModifier, FixGenerator}
   alias PrismaticKernel.ADR.Manager, as: ADRManager
 
   @type kernel_state :: :idle | :detecting | :analyzing | :generating_fix | :waiting_approval |

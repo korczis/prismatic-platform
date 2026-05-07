@@ -3,7 +3,7 @@ defmodule Prismatic.UniversalAiTest do
   use Prismatic.DataCase
 
   alias Prismatic.UniversalAi
-  alias Prismatic.UniversalAi.{Task, Result, Coordinator, ConsciousnessBridge}
+  alias Prismatic.UniversalAi.{ConsciousnessBridge, Coordinator, Result, Task}
 
   describe "Universal AI Integration" do
     test "creates and executes simple reasoning task" do

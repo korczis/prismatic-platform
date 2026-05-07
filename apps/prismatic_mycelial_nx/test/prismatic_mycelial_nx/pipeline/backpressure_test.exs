@@ -5,7 +5,7 @@ defmodule PrismaticMycelialNx.Pipeline.BackpressureTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticMycelialNx.Pipeline.Backpressure.{SpilloverQueue, RateLimiter, LoadBalancer}
+  alias PrismaticMycelialNx.Pipeline.Backpressure.{LoadBalancer, RateLimiter, SpilloverQueue}
 
   describe "SpilloverQueue" do
     @tag :unit

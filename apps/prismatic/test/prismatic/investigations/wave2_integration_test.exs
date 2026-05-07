@@ -4,9 +4,9 @@ defmodule Prismatic.Investigations.Wave2IntegrationTest do
   alias Prismatic.Investigations
 
   alias Prismatic.Investigations.{
-    RunCoordinator,
     CoordinatorCache,
-    MCPContextManager
+    MCPContextManager,
+    RunCoordinator
   }
 
   @moduledoc """

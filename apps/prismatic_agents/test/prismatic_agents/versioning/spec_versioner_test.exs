@@ -8,7 +8,7 @@ defmodule PrismaticAgents.Versioning.SpecVersionerTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticAgents.Versioning.{SpecVersioner, SpecLineage}
+  alias PrismaticAgents.Versioning.{SpecLineage, SpecVersioner}
 
   @test_agents_dir "test/fixtures/agents"
   @test_snapshots_dir "test/fixtures/agent-snapshots"

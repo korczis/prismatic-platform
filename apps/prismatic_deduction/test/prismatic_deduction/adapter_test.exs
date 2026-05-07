@@ -13,7 +13,7 @@ defmodule PrismaticDeduction.AdapterTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticDeduction.{Adapter, Graph, Claim, Relation}
+  alias PrismaticDeduction.{Adapter, Claim, Graph, Relation}
 
   # ============================================================================
   # Test Adapters

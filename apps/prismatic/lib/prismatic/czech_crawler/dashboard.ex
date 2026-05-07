@@ -13,7 +13,7 @@ defmodule Prismatic.CzechCrawler.Dashboard do
   """
 
   require Logger
-  alias Prismatic.CzechCrawler.{Pipeline, Sources, RateLimiter}
+  alias Prismatic.CzechCrawler.{Pipeline, RateLimiter, Sources}
   alias Prismatic.Repo
 
   @doc """

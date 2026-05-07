@@ -8,7 +8,7 @@ defmodule Mix.Tasks.Check.Doctrines.Docs do
   iex> doctests on public functions (AST-aware via DoctestAnalyzer).
   """
 
-  alias Mix.Tasks.Check.Doctrines.{Helpers, DoctestAnalyzer}
+  alias Mix.Tasks.Check.Doctrines.{DoctestAnalyzer, Helpers}
 
   @spec check([String.t()], keyword()) :: Helpers.check_result()
   def check(files, opts) do

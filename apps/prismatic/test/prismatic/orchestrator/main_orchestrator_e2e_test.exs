@@ -31,9 +31,9 @@ defmodule Prismatic.Orchestrator.MainOrchestratorE2ETest do
   use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{
+    DeterministicUUID,
     MainOrchestrator,
     OrchestrationBridge,
-    DeterministicUUID,
     SessionCoordinator
   }
 

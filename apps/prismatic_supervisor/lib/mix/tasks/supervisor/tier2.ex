@@ -31,7 +31,7 @@ defmodule Mix.Tasks.Supervisor.Tier2 do
 
   use Mix.Task
 
-  alias PrismaticSupervisor.{PlatformCoordinator, HealthMonitor, Tier2HealthChecks}
+  alias PrismaticSupervisor.{HealthMonitor, PlatformCoordinator, Tier2HealthChecks}
 
   @shortdoc "Manage Tier 2 health monitoring"
 

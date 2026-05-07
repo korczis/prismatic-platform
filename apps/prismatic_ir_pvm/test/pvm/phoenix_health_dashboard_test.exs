@@ -5,7 +5,7 @@ defmodule PVM.PhoenixHealthDashboardTest do
 
   use ExUnit.Case, async: true
 
-  alias PVM.{PhoenixHealthDashboard, IntegratedExecutor, Program, Instruction}
+  alias PVM.{Instruction, IntegratedExecutor, PhoenixHealthDashboard, Program}
 
   require Logger
 

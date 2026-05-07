@@ -63,7 +63,7 @@ defmodule PrismaticMcp.Client do
   require Logger
 
   alias Prismatic.Blackboard
-  alias PrismaticMcp.Client.{Discovery, Handshake, EventStream, ToolExecutor, CommandRegistry}
+  alias PrismaticMcp.Client.{CommandRegistry, Discovery, EventStream, Handshake, ToolExecutor}
 
   # Prismatic.Blackboard lives in the `prismatic` umbrella app, which depends
   # on `prismatic_mcp` — adding the reverse dep would cycle. The module is

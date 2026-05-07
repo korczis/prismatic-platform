@@ -1,7 +1,7 @@
 defmodule Prismatic.Orchestrator.PlanTemplatesTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestrator.{PlanTemplates, Session, Job}
+  alias Prismatic.Orchestrator.{Job, PlanTemplates, Session}
 
   doctest PlanTemplates
 

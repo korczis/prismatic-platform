@@ -50,7 +50,7 @@ defmodule Prismatic.Genetics.Commander do
 
   require Logger
 
-  alias Prismatic.Genetics.{Population, Individual, Chromosome, Gene}
+  alias Prismatic.Genetics.{Chromosome, Gene, Individual, Population}
 
   @vsn "1.0.0"
 

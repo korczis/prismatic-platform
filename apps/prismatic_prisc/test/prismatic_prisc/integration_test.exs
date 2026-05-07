@@ -9,7 +9,7 @@ defmodule PrismaticPrisc.IntegrationTest do
 
   alias PrismaticPrisc.StateMachine
   alias PrismaticPrisc.Guardian.Council
-  alias PrismaticPrisc.Vault.{SecretStorage, ReleaseController}
+  alias PrismaticPrisc.Vault.{ReleaseController, SecretStorage}
   alias PrismaticPrisc.Audit.EventStore
 
   setup do

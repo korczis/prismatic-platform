@@ -27,7 +27,7 @@ defmodule Prismatic.Reasoning.AbductiveReasoner do
       ]}
   """
 
-  alias Prismatic.Mycelium.EpistemicGraph.{Node, Edge}
+  alias Prismatic.Mycelium.EpistemicGraph.{Edge, Node}
 
   require Logger
 

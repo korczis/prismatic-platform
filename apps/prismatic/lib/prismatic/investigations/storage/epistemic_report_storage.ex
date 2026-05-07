@@ -6,7 +6,7 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
   built-in export format generation and caching.
   """
 
-  alias Prismatic.{Repo, Investigations.EpistemicReport}
+  alias Prismatic.{Investigations.EpistemicReport, Repo}
   alias PrismaticStorage
 
   require Logger

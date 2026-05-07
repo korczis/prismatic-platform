@@ -9,17 +9,17 @@ defmodule PrismaticPerimeterWeb.ApiSpec do
   - Risk scoring and vulnerability detection
   """
 
-  alias OpenApiSpex.{OpenApi, Info}
+  alias OpenApiSpex.{Info, OpenApi}
   alias PrismaticPerimeterWeb.Router
 
   alias PrismaticPerimeterWeb.Schemas.{
-    SecurityRatingApi,
     AssetDiscoveryApi,
-    DiscoveryApi,
+    Common,
     ComplianceApi,
+    DiscoveryApi,
     RiskScoringApi,
-    VulnerabilityApi,
-    Common
+    SecurityRatingApi,
+    VulnerabilityApi
   }
 
   @behaviour OpenApi

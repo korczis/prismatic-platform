@@ -12,7 +12,7 @@ defmodule PrismaticApi.AssetDiscovery.StrictModeTest do
 
   import Ecto.Query
 
-  alias PrismaticApi.AssetDiscovery.{Pipeline, Discovery, Asset}
+  alias PrismaticApi.AssetDiscovery.{Asset, Discovery, Pipeline}
   alias Prismatic.Repo
 
   describe "STRICT mode status enforcement" do

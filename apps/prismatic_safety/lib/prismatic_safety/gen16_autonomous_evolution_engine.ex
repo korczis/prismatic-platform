@@ -63,8 +63,8 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
   require Logger
 
   alias Prismatic.Safety.{
-    Gen16OmegaPointTrinityGate,
     Gen16ConsciousnessPipeline,
+    Gen16OmegaPointTrinityGate,
     QualityFloorGuardian
   }
 

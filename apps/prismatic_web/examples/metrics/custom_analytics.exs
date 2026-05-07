@@ -446,7 +446,7 @@ defmodule CustomAnalytics do
     Comprehensive analytics dashboard data provider.
     """
 
-    alias CustomAnalytics.{CustomTypes, SeasonalAnalyzer, Forecaster}
+    alias CustomAnalytics.{CustomTypes, Forecaster, SeasonalAnalyzer}
     alias PrismaticWeb.Metrics.HistoryManager
 
     def get_comprehensive_analytics(metric_name) do

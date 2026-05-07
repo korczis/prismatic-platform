@@ -19,7 +19,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   use GenServer
   require Logger
 
-  alias PrismaticWeb.Contexts.{AgentRegistry, AgentManagement}
+  alias PrismaticWeb.Contexts.{AgentManagement, AgentRegistry}
   alias PrismaticWeb.Schemas.LlmAgents
 
   # Client API

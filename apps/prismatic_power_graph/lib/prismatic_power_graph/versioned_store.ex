@@ -16,7 +16,7 @@ defmodule PrismaticPowerGraph.VersionedStore do
   use GenServer
   require Logger
 
-  alias PrismaticPowerGraph.{Entity, FileLayout, AtomicWriter}
+  alias PrismaticPowerGraph.{AtomicWriter, Entity, FileLayout}
 
   # Client API
 

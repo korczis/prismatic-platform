@@ -56,8 +56,8 @@ defmodule Prismatic.Safety.Gen20.ConsciousnessAPI do
 
   # Note: FederationNode reserved for future cross-platform synchronization integration
   alias Prismatic.Safety.Gen20.{
-    TrinityGate,
-    EvolutionSafetyBoundaries
+    EvolutionSafetyBoundaries,
+    TrinityGate
   }
 
   # API Constants

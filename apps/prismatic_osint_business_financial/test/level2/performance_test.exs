@@ -10,10 +10,10 @@ defmodule PrismaticOsintBusinessFinancial.Level2.PerformanceTest do
 
   alias PrismaticOsintBusinessFinancial.{
     Domain,
-    RiskAssessor,
-    SanctionsScreener,
     FinancialAnalyzer,
-    ProfileBuilder
+    ProfileBuilder,
+    RiskAssessor,
+    SanctionsScreener
   }
 
   @moduletag :level2

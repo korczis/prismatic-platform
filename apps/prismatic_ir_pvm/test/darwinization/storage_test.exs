@@ -2,7 +2,7 @@ defmodule Darwinization.StorageTest do
   use ExUnit.Case, async: true
   # doctest Darwinization.Storage
 
-  alias Darwinization.{Storage, Lineage, FitnessStats, FitnessSample}
+  alias Darwinization.{FitnessSample, FitnessStats, Lineage, Storage}
 
   setup do
     # Start storage with ETS mode for testing with unique table

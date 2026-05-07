@@ -11,13 +11,13 @@ defmodule PrismaticCzechAutocrawler.Benchmarks do
   alias PrismaticCzechAutocrawler.L1Pattern.{
     CzechValidators,
     HTMLAnalyzer,
-    QualityAssessor,
-    LanguageProcessor
+    LanguageProcessor,
+    QualityAssessor
   }
 
   alias PrismaticCzechAutocrawler.L2Synthesis.{EntityResolver, RelationshipMapper}
   alias PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer
-  alias PrismaticCzechAutocrawler.{PipelineIntegration, MeilisearchIndexer}
+  alias PrismaticCzechAutocrawler.{MeilisearchIndexer, PipelineIntegration}
   alias PrismaticCzechAutocrawler
 
   # Sample data for benchmarking

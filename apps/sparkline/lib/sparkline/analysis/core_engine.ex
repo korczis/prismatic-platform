@@ -13,10 +13,10 @@ defmodule Sparkline.Analysis.CoreEngine do
   """
 
   alias Sparkline.Analysis.{
-    EpistemicFramework,
-    EmojiInterpreter,
+    AlgorithmicLens,
     DecisionBrief,
-    AlgorithmicLens
+    EmojiInterpreter,
+    EpistemicFramework
   }
 
   alias Sparkline.Analysis.{TraitProfileBuilder, ViralityScorer}

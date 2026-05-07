@@ -7,7 +7,7 @@ defmodule Sparkline.Analysis.ResponseFormatterSemanticTest do
   """
   use ExUnit.Case, async: true
 
-  alias Sparkline.Analysis.{ResponseFormatter, Input}
+  alias Sparkline.Analysis.{Input, ResponseFormatter}
 
   describe "explanation semantic consistency" do
     test "viral potential explanation matches numeric precision" do

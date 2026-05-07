@@ -54,7 +54,7 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
 
   alias Prismatic.Repo
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.{IRResult, EpistemicReport, EpistemicRun}
+  alias Prismatic.Investigations.{EpistemicReport, EpistemicRun, IRResult}
   alias Prismatic.Investigations.Storage.IRResultStorage
   alias Phoenix.PubSub
 

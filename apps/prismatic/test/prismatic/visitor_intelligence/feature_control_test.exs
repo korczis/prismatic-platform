@@ -14,7 +14,7 @@ defmodule Prismatic.VisitorIntelligence.FeatureControlTest do
   use ExUnitProperties
 
   alias Prismatic.VisitorIntelligence.FeatureControl
-  alias Prismatic.VisitorIntelligence.FeatureControl.{MLEngine, ConfigStore, AnalyticsTracker}
+  alias Prismatic.VisitorIntelligence.FeatureControl.{AnalyticsTracker, ConfigStore, MLEngine}
 
   @test_workspace_id "test_workspace_123"
   @test_features [:visitor_tracking, :rate_limiting, :personalization, :advanced_analytics]

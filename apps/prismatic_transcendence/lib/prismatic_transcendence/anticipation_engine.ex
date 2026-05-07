@@ -43,9 +43,9 @@ defmodule PrismaticTranscendence.AnticipationEngine do
   require Logger
 
   alias PrismaticTranscendence.{
-    TemporalCoherenceAnalyzer,
     SemanticEntropyCalculator,
-    TelemetrySupervisor
+    TelemetrySupervisor,
+    TemporalCoherenceAnalyzer
   }
 
   # ML model thresholds for prediction

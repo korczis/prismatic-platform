@@ -56,7 +56,7 @@ defmodule PrismaticPowerGraph.OsintIngestion do
 
   require Logger
 
-  alias PrismaticPowerGraph.{OsintEntityMapper, KuzuSync}
+  alias PrismaticPowerGraph.{KuzuSync, OsintEntityMapper}
 
   @osint_pubsub PrismaticOsintCore.PubSub
   @power_graph_pubsub_topic "power_graph:updated"

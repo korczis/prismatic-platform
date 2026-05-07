@@ -50,15 +50,15 @@ defmodule PrismaticTranscendence do
 
   alias PrismaticTranscendence.{
     AnticipationEngine,
-    QualityParadigmEvolver,
-    MarketIntelligenceTranscendence,
-    SecurityTranscendenceEngine,
     AutonomousThreatDetector,
+    DataIntelligenceTranscendence,
+    MarketIntelligenceTranscendence,
     PredictiveDefenseIntelligence,
+    QualityParadigmEvolver,
     SecurityOrchestrator,
-    ZeroTrustArchitect,
     SecuritySupremacyEngine,
-    DataIntelligenceTranscendence
+    SecurityTranscendenceEngine,
+    ZeroTrustArchitect
   }
 
   require Logger

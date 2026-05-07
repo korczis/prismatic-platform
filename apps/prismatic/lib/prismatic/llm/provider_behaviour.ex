@@ -34,7 +34,7 @@ defmodule Prismatic.LLM.ProviderBehaviour do
       end
   """
 
-  alias Prismatic.LLM.{Request, Response, Capabilities}
+  alias Prismatic.LLM.{Capabilities, Request, Response}
 
   @doc "Unique provider identifier atom."
   @callback name() :: atom()

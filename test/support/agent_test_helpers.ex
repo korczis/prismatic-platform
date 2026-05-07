@@ -31,7 +31,7 @@ defmodule PrismaticPlatform.AgentTestHelpers do
   ```
   """
 
-  alias PrismaticAgents.{Registry, Orchestrator, TaskRouter}
+  alias PrismaticAgents.{Orchestrator, Registry, TaskRouter}
 
   # ===========================================================================
   # Agent Creation Helpers

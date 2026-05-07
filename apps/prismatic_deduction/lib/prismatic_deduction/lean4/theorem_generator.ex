@@ -27,7 +27,7 @@ defmodule PrismaticDeduction.Lean4.TheoremGenerator do
       true
   """
 
-  alias PrismaticDeduction.{Findings, Graph, Claim, Relation}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation}
 
   @type lean_theorem :: %{
           name: String.t(),

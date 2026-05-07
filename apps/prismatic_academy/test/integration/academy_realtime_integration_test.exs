@@ -12,7 +12,7 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
 
   import PrismaticAcademy.IntegrationHelpers
 
-  alias PrismaticAcademy.{SessionManager, ProgressTracker, Telemetry}
+  alias PrismaticAcademy.{ProgressTracker, SessionManager, Telemetry}
 
   # ================================================================================================
   # Setup and Teardown

@@ -77,7 +77,7 @@ defmodule PrismaticDeduction.Adapter do
       end
   """
 
-  alias PrismaticDeduction.{Claim, Relation, Graph}
+  alias PrismaticDeduction.{Claim, Graph, Relation}
 
   @doc """
   Converts external data into a Claim structure.

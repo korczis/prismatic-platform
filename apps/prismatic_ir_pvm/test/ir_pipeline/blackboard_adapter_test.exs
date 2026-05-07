@@ -2,7 +2,7 @@ defmodule IRPipeline.BlackboardAdapterTest do
   use ExUnit.Case, async: true
 
   alias IRPipeline.BlackboardAdapter
-  alias IR.{Case, Node, Edge}
+  alias IR.{Case, Edge, Node}
   alias PrismaticBlackboard.MCP.Client, as: MCPClient
 
   # Test frame for isolation

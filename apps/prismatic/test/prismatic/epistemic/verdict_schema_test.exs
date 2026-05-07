@@ -1,7 +1,7 @@
 defmodule Prismatic.Epistemic.VerdictSchemaTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Epistemic.{VerdictSchema, State}
+  alias Prismatic.Epistemic.{State, VerdictSchema}
 
   describe "from_trinity_bridge/3" do
     test "creates verdict from Trinity Bridge result" do

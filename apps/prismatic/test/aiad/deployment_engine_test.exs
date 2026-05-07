@@ -2,7 +2,7 @@ defmodule AIAD.DeploymentEngineTest do
   use ExUnit.Case, async: true
   doctest AIAD.DeploymentEngine
 
-  alias AIAD.{DeploymentEngine, BackupManager}
+  alias AIAD.{BackupManager, DeploymentEngine}
 
   @test_project_dir "test/fixtures/aiad_deployment_test_project"
 

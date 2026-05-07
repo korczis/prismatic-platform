@@ -10,7 +10,7 @@ defmodule Prismatic.EvolutionTest do
   use ExUnitProperties
 
   alias Prismatic.Evolution
-  alias Prismatic.Evolution.{Analyzer, Executor, Coordination, Telemetry}
+  alias Prismatic.Evolution.{Analyzer, Coordination, Executor, Telemetry}
 
   describe "Evolution.analyze/1" do
     test "returns analysis with health score" do

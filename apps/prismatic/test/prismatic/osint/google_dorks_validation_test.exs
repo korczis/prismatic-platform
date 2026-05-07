@@ -1,7 +1,7 @@
 defmodule Prismatic.OSINT.GoogleDorksValidationTest do
   use Prismatic.DataCase, async: true
 
-  alias Prismatic.OSINT.{GoogleDorks, GoogleDork}
+  alias Prismatic.OSINT.{GoogleDork, GoogleDorks}
 
   @moduletag :validation
   @moduletag :google_dorks

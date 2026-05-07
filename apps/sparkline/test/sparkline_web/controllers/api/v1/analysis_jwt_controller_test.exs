@@ -4,7 +4,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtControllerTest do
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures
 
-  alias Sparkline.{Auth, Repo, Analysis}
+  alias Sparkline.{Analysis, Auth, Repo}
 
   setup %{test: test_name} do
     # Use unique email based on test name and timestamp to avoid collisions

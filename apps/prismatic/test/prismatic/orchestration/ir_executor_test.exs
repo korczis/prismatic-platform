@@ -1,7 +1,7 @@
 defmodule Prismatic.Orchestration.IRExecutorTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestration.{Session, Job, Artifact, IRExecutor}
+  alias Prismatic.Orchestration.{Artifact, IRExecutor, Job, Session}
   alias Prismatic.SessionContext
 
   setup do

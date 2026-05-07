@@ -54,13 +54,13 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
 
   alias PrismaticOsintSources.Adapters.Czech.{
     Ares,
-    Isir,
-    Justice,
+    Cnb,
     CommercialRegister,
     CourtCases,
     Executors,
-    Cnb,
     HlidacStatu,
+    Isir,
+    Justice,
     RejstrikFirem
   }
 

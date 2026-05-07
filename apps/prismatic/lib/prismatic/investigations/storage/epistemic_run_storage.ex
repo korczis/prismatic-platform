@@ -6,7 +6,7 @@ defmodule Prismatic.Investigations.Storage.EpistemicRunStorage do
   progress updates and status monitoring.
   """
 
-  alias Prismatic.{Repo, Investigations.EpistemicRun}
+  alias Prismatic.{Investigations.EpistemicRun, Repo}
   alias PrismaticStorage
 
   @type run_id :: Ecto.UUID.t()

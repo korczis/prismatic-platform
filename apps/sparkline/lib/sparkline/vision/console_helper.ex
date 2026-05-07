@@ -16,7 +16,7 @@ defmodule Sparkline.Vision.ConsoleHelper do
   """
 
   require Logger
-  alias Sparkline.Vision.{Debug, ProviderResolver, Perception}
+  alias Sparkline.Vision.{Debug, Perception, ProviderResolver}
 
   @doc """
   Check current provider configuration and status.

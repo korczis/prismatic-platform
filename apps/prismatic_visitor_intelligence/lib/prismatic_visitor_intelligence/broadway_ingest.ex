@@ -164,11 +164,11 @@ defmodule PrismaticVisitorIntelligence.BroadwayIngest do
   # Note: SafeCandidate and IntentExtractor are planned future implementations
   # alias PrismaticVisitorIntelligence.{SafeCandidate, IntentExtractor}
   alias PrismaticVisitorIntelligence.BroadwayIngest.{
-    EventProcessor,
-    EnrichmentProcessor,
-    StorageBatcher,
-    RealtimeBatcher,
     CircuitBreaker,
+    EnrichmentProcessor,
+    EventProcessor,
+    RealtimeBatcher,
+    StorageBatcher,
     TelemetryReporter
   }
 

@@ -9,7 +9,7 @@ defmodule Prismatic.Cortex.TypesTest do
   doctest Prismatic.Cortex.Types.ExecutionResult
   doctest Prismatic.Cortex.Types.UIState
 
-  alias Prismatic.Cortex.Types.{AgentMeta, Decision, Metrics, ExecutionResult, UIState}
+  alias Prismatic.Cortex.Types.{AgentMeta, Decision, ExecutionResult, Metrics, UIState}
 
   describe "AgentMeta" do
     test "creates a new agent with defaults" do

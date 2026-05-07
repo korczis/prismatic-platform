@@ -46,8 +46,8 @@ defmodule PrismaticApi.GraphQL.SchemaGenerator do
       import_types SchemaGenerator.absinthe_types()
   """
 
-  alias PrismaticApi.Discovery.{Registry, EndpointDef}
-  alias PrismaticApi.GraphQL.{TypeTranslator, ResolverBuilder}
+  alias PrismaticApi.Discovery.{EndpointDef, Registry}
+  alias PrismaticApi.GraphQL.{ResolverBuilder, TypeTranslator}
 
   require Logger
 

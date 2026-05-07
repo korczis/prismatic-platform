@@ -118,11 +118,11 @@ defmodule PrismaticMycelialNx.Sync do
   """
 
   alias PrismaticMycelialNx.Sync.{
-    VectorClock,
     CRDT,
-    KnowledgeState,
+    Consensus,
     Coordinator,
-    Consensus
+    KnowledgeState,
+    VectorClock
   }
 
   # Re-export submodules

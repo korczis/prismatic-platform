@@ -11,7 +11,7 @@ defmodule PrismaticOsintCore.ToolPerformanceTest do
 
   use ExUnit.Case, async: false
 
-  alias PrismaticOsintCore.{ToolRegistry, ToolExecutor, ToolRunStore}
+  alias PrismaticOsintCore.{ToolExecutor, ToolRegistry, ToolRunStore}
 
   @moduletag :performance
   @moduletag :requires_platform

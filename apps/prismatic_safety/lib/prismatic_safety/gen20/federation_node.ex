@@ -56,8 +56,8 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
 
   # Note: QualityFloorGuardian reserved for future quality coordination integration
   alias Prismatic.Safety.{
-    NMNDCoordinator,
-    MycelialSafetyBrake
+    MycelialSafetyBrake,
+    NMNDCoordinator
   }
 
   # Generation 20 Constants

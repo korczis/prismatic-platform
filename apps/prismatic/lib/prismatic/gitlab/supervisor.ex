@@ -15,12 +15,12 @@ defmodule Prismatic.GitLab.Supervisor do
   require Logger
 
   alias Prismatic.GitLab.{
-    TokenCoordinator,
     BoundedCoordinator,
-    SecureSessionStore,
+    MilestoneAutomator,
     Orchestrator,
+    SecureSessionStore,
     TimeTracker,
-    MilestoneAutomator
+    TokenCoordinator
   }
 
   def start_link(opts \\ []) do

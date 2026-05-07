@@ -48,9 +48,9 @@ defmodule PrismaticIrPvm.WorkflowExecutor do
   require Logger
 
   alias PrismaticIrPvm.Workflows
-  alias PrismaticIrPvm.Stores.{CaseStore, ProgramStore, ExecutionStore}
-  alias PrismaticIrPvm.Schemas.{IRCase, Execution}
-  alias PVM.{Compiler, Executor, Runtime, Program, Instruction}
+  alias PrismaticIrPvm.Stores.{CaseStore, ExecutionStore, ProgramStore}
+  alias PrismaticIrPvm.Schemas.{Execution, IRCase}
+  alias PVM.{Compiler, Executor, Instruction, Program, Runtime}
 
   @type execution_options :: [
           user_id: Ecto.UUID.t(),

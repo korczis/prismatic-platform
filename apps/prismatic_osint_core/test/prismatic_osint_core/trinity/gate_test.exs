@@ -2,7 +2,7 @@ defmodule PrismaticOsintCore.Trinity.GateTest do
   use ExUnit.Case, async: true
 
   alias PrismaticOsintCore.Hypothesis
-  alias PrismaticOsintCore.Hypothesis.{Evidence, Conflict}
+  alias PrismaticOsintCore.Hypothesis.{Conflict, Evidence}
   alias PrismaticOsintCore.Trinity.Gate
 
   describe "evaluate/1" do

@@ -5,8 +5,8 @@ defmodule SparklineWeb.WebhookController do
   use SparklineWeb, :controller
 
   # alias Sparkline.Billing
-  alias Sparkline.Billing.{BillingAudit, AIADContracts}
-  alias Sparkline.{WebhookEvent, Repo}
+  alias Sparkline.Billing.{AIADContracts, BillingAudit}
+  alias Sparkline.{Repo, WebhookEvent}
 
   require Logger
 

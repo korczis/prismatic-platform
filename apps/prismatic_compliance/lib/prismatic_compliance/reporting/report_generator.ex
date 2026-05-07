@@ -24,7 +24,7 @@ defmodule PrismaticCompliance.Reporting.ReportGenerator do
   """
 
   alias PrismaticCompliance.Assessment
-  alias PrismaticCompliance.Schema.{Finding, Evidence}
+  alias PrismaticCompliance.Schema.{Evidence, Finding}
 
   @type format :: :markdown | :json | :html
   @type report_opts :: keyword()

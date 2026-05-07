@@ -7,16 +7,16 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintAdaptersIntegrationTest do
   use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Adapters.Global.{
-    Shodan,
     Censys,
-    VirusTotal,
+    Dehashed,
+    GreyNoise,
     HIBP,
     Hunter,
+    IntelligenceX,
     SecurityTrails,
-    GreyNoise,
+    Shodan,
     URLScan,
-    Dehashed,
-    IntelligenceX
+    VirusTotal
   }
 
   alias PrismaticOsintCore.Schemas.Finding

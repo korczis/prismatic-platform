@@ -44,8 +44,8 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
   alias PrismaticTranscendence.{
     AnticipationEngine,
     QualityParadigmEvolver,
-    TemporalCoherenceAnalyzer,
-    SemanticEntropyCalculator
+    SemanticEntropyCalculator,
+    TemporalCoherenceAnalyzer
   }
 
   # Protection thresholds

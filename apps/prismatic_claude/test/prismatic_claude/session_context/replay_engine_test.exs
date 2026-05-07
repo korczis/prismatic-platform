@@ -2,7 +2,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
   use ExUnit.Case, async: true
 
   alias PrismaticClaude.SessionContext.ReplayEngine
-  alias PVM.{Program, Instruction}
+  alias PVM.{Instruction, Program}
 
   @moduletag :replay_engine
 

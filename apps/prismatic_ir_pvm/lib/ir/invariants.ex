@@ -61,7 +61,7 @@ defmodule IR.Invariants do
   checks (from IR.FlowAnalysis) for complete validation.
   """
 
-  alias IR.{Case, EdgeInvariants, FlowAnalysis, ArtifactBinding}
+  alias IR.{ArtifactBinding, Case, EdgeInvariants, FlowAnalysis}
 
   @typedoc """
   Invariant violation with detailed context.

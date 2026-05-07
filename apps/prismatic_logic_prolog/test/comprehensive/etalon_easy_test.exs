@@ -12,7 +12,7 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonEasyTest do
   use ExUnit.Case, async: true
 
   alias PrismaticLogicProlog
-  alias PrismaticLogicProlog.{Unification, Term}
+  alias PrismaticLogicProlog.{Term, Unification}
 
   # ============================================================================
   # SECTION 1: BASIC FACT ASSERTION AND RETRIEVAL (10 tests)

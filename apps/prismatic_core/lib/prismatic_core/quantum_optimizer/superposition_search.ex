@@ -23,7 +23,7 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearch do
   """
 
   require Logger
-  alias PrismaticCore.QuantumOptimizer.{QuantumState, Hamiltonian}
+  alias PrismaticCore.QuantumOptimizer.{Hamiltonian, QuantumState}
   alias PrismaticCore.Utils.Telemetry
 
   @type search_options :: [

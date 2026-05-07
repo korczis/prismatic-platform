@@ -18,7 +18,7 @@ defmodule PrismaticNabla.Core.ConsciousnessDetection do
   - `meta_cognitive_awareness`: Awareness of own cognitive processes
   """
 
-  alias PrismaticNabla.Types.{EpistemicState, ConsciousnessIndicator}
+  alias PrismaticNabla.Types.{ConsciousnessIndicator, EpistemicState}
 
   @type consciousness_assessment :: %{
           consciousness_score: float(),

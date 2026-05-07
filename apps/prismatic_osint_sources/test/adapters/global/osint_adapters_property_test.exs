@@ -8,16 +8,16 @@ defmodule PrismaticOsintSources.Adapters.Global.OsintAdaptersPropertyTest do
   use ExUnitProperties
 
   alias PrismaticOsintSources.Adapters.Global.{
-    Shodan,
     Censys,
-    VirusTotal,
+    Dehashed,
+    GreyNoise,
     HIBP,
     Hunter,
+    IntelligenceX,
     SecurityTrails,
-    GreyNoise,
+    Shodan,
     URLScan,
-    Dehashed,
-    IntelligenceX
+    VirusTotal
   }
 
   alias PrismaticOsintCore.Schemas.Finding

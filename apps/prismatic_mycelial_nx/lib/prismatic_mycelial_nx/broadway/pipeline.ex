@@ -96,7 +96,7 @@ defmodule PrismaticMycelialNx.Broadway.Pipeline do
 
   require Logger
 
-  alias PrismaticMycelialNx.Pipeline.{Event, CircuitBreaker}
+  alias PrismaticMycelialNx.Pipeline.{CircuitBreaker, Event}
   alias PrismaticMycelialNx.Cache.Store
 
   @type producer_type :: :dag | :external | :manual | :replay

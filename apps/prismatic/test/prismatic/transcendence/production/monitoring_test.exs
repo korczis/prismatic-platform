@@ -9,9 +9,9 @@ defmodule Prismatic.Transcendence.Production.MonitoringTest do
   alias Prismatic.Transcendence.Production.Monitoring
 
   alias Prismatic.Transcendence.Production.Monitoring.{
+    AlertEvaluation,
     HealthReport,
-    MetricsReport,
-    AlertEvaluation
+    MetricsReport
   }
 
   describe "health monitoring" do

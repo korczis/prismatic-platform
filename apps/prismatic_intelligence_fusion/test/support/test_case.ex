@@ -20,10 +20,10 @@ defmodule PrismaticIntelligenceFusion.TestCase do
       import PrismaticIntelligenceFusion.PubSubHelpers
 
       alias PrismaticIntelligenceFusion.{
+        PubSubBridge,
         SessionCoordinator,
         SessionRegistry,
-        SessionSupervisor,
-        PubSubBridge
+        SessionSupervisor
       }
     end
   end

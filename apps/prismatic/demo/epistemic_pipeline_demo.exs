@@ -21,7 +21,7 @@ Wave-1 Sources:
 =============================================================================
 """
 
-alias Prismatic.Epistemic.{SourceSpec, Entity, Pipeline, Artifact, Assertion, ConflictDetector}
+alias Prismatic.Epistemic.{Artifact, Assertion, ConflictDetector, Entity, Pipeline, SourceSpec}
 alias Prismatic.Epistemic.{AutocrawlerBridge, MycelialIntegration}
 
 # Initialize mycelial network

@@ -86,11 +86,11 @@ defmodule PrismaticManipulation do
   """
 
   alias PrismaticManipulation.{
-    Core,
-    Detection,
     Analysis,
-    Safety,
-    DIL
+    Core,
+    DIL,
+    Detection,
+    Safety
   }
 
   @typedoc "Manipulation detection result"

@@ -1,7 +1,7 @@
 defmodule PVM.TracerTest do
   use ExUnit.Case, async: true
 
-  alias PVM.{Tracer, Runtime, Program, Instruction}
+  alias PVM.{Instruction, Program, Runtime, Tracer}
 
   describe "enable/1 and disable/1" do
     test "enables tracing on runtime" do

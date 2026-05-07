@@ -32,7 +32,7 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
 
   require Logger
 
-  alias PVM.{Program, Instruction, Mycelium}
+  alias PVM.{Instruction, Mycelium, Program}
   alias IRPipeline
 
   @doc """

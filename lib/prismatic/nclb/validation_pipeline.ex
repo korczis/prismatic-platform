@@ -27,9 +27,9 @@ defmodule Prismatic.NCLB.ValidationPipeline do
 
   alias Prismatic.NCLB.{
     ClaimRegistry,
+    DocUpdater,
     EvidenceCollector,
-    PlatformMetrics,
-    DocUpdater
+    PlatformMetrics
   }
 
   @pipeline_interval_ms 120_000  # 2 minutes

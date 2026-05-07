@@ -4,10 +4,10 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
   alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
 
   alias Prismatic.OSINT.CzechLegal.Agents.{
-    ISIRAgent,
+    AggregatorAgent,
     CourtCasesAgent,
     ExecutorsAgent,
-    AggregatorAgent
+    ISIRAgent
   }
 
   @moduletag :integration

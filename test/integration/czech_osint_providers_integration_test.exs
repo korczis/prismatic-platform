@@ -22,11 +22,11 @@ defmodule CzechOsintProvidersIntegrationTest do
   import ExUnit.CaptureLog
 
   alias Prismatic.Osint.CzechProviders.{
-    ProviderRegistry,
     Autocrawler,
+    DataValidator,
     ExtractionEngine,
-    QualityScorer,
-    DataValidator
+    ProviderRegistry,
+    QualityScorer
   }
 
   alias PrismaticStorage

@@ -20,7 +20,7 @@ defmodule PrismaticClaude.SessionHooks.GitLabTimeTrackingHook do
 
   require Logger
 
-  alias Prismatic.GitLab.{TimeTracker, CommitAnalyzer}
+  alias Prismatic.GitLab.{CommitAnalyzer, TimeTracker}
 
   @doc """
   Start time tracking when a session begins.

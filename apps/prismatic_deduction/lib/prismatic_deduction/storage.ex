@@ -36,7 +36,7 @@ defmodule PrismaticDeduction.Storage do
 
   """
 
-  alias PrismaticDeduction.{Graph, Claim, Relation}
+  alias PrismaticDeduction.{Claim, Graph, Relation}
 
   # Note: Behaviours are conditionally compiled when PrismaticStorageCore is available
   # @behaviour PrismaticStorageCore.Traits.Storable

@@ -32,12 +32,12 @@ defmodule Prismatic.Mycelium.Living.Benchmark do
   """
 
   alias Prismatic.Mycelium.Living.{
-    LivingIntelligence,
+    AgentSwarm,
+    FormalLayer,
     Introspection,
     LiveAST,
-    SelfEvolution,
-    AgentSwarm,
-    FormalLayer
+    LivingIntelligence,
+    SelfEvolution
   }
 
   require Logger

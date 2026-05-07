@@ -8,12 +8,12 @@ defmodule Prismatic.Mycelium.LivingIntelligenceTest do
   use ExUnitProperties
 
   alias Prismatic.Mycelium.{
+    AgentSwarm,
+    FormalLayer,
     Introspection,
     LiveAST,
-    SelfEvolution,
-    AgentSwarm,
     MendelIntegration,
-    FormalLayer
+    SelfEvolution
   }
 
   # ============================================================================

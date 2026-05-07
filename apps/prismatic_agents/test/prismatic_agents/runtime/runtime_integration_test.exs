@@ -12,7 +12,7 @@ defmodule PrismaticAgents.Runtime.RuntimeIntegrationTest do
   use ExUnit.Case, async: true
   require Logger
 
-  alias PrismaticAgents.Runtime.{Factory, ExecutionEngine, LifecycleManager}
+  alias PrismaticAgents.Runtime.{ExecutionEngine, Factory, LifecycleManager}
 
   @moduletag :runtime_integration
 

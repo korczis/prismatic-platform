@@ -10,13 +10,13 @@ defmodule AIAD.ExecutionPlan do
   """
 
   alias AIAD.ExecutionPlan.{
-    Meta,
-    Context,
-    Intent,
-    Test,
     AcceptanceCriteria,
+    Context,
+    ExecutionHints,
+    Intent,
+    Meta,
     RiskFlag,
-    ExecutionHints
+    Test
   }
 
   @derive {Jason.Encoder,

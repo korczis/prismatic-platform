@@ -2,8 +2,8 @@ defmodule Mix.Tasks.DarwinCLITasksTest do
   use ExUnit.Case, async: true
   import ExUnit.CaptureIO
 
-  alias Darwinization.{Storage, Lineage, FitnessStats, DarwinEngine}
-  alias Mix.Tasks.Darwin.{Lineages, Stats, Promote}
+  alias Darwinization.{DarwinEngine, FitnessStats, Lineage, Storage}
+  alias Mix.Tasks.Darwin.{Lineages, Promote, Stats}
 
   setup_all do
     # Ensure Mix project is loaded

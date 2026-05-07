@@ -1,7 +1,7 @@
 defmodule Prismatic.Agents.AgentTest do
   use ExUnit.Case, async: false
 
-  alias Prismatic.Agents.{Agent, Supervisor, Memory, Health}
+  alias Prismatic.Agents.{Agent, Health, Memory, Supervisor}
 
   # Test agent implementation
   defmodule TestAgent do

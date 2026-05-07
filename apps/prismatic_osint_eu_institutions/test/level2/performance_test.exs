@@ -11,10 +11,10 @@ defmodule PrismaticOsintEuInstitutions.Level2.PerformanceTest do
   alias PrismaticOsintEuInstitutions.Domain
 
   alias PrismaticOsintEuInstitutions.Domain.{
-    RiskAssessor,
-    VotingAnalyzer,
     ComplianceMonitor,
-    MultilingualSearch
+    MultilingualSearch,
+    RiskAssessor,
+    VotingAnalyzer
   }
 
   @moduletag :level2

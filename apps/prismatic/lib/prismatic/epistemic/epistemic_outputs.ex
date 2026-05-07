@@ -39,7 +39,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
 
   require Logger
 
-  alias Prismatic.Epistemic.{Hypothesis, FalsePositiveDetector, ObserverModels}
+  alias Prismatic.Epistemic.{FalsePositiveDetector, Hypothesis, ObserverModels}
 
   # ============================================================================
   # EPISTEMIC REPORT

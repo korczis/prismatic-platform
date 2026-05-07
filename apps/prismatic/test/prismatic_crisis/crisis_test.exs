@@ -12,12 +12,12 @@ defmodule PrismaticCrisis.CrisisTest do
   alias PrismaticCrisis.Crisis
 
   alias PrismaticCrisis.Schemas.{
-    ScenarioTemplate,
-    Exercise,
     Decision,
-    UserProgress,
+    Exercise,
+    Replay,
+    ScenarioTemplate,
     UserBadge,
-    Replay
+    UserProgress
   }
 
   # ---------------------------------------------------------------------------

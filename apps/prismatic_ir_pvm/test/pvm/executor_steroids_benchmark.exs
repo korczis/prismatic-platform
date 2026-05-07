@@ -20,9 +20,9 @@ defmodule PVM.ExecutorSteroidseBenchmarkTest do
 
   use ExUnit.Case, async: false
 
-  alias PVM.{Program, Instruction, Runtime}
+  alias PVM.{Instruction, Program, Runtime}
   alias PVM.{ExecutorEnhanced, ExecutorSteroids}
-  alias PVM.{FaultModel, FaultClassifierSteroids}
+  alias PVM.{FaultClassifierSteroids, FaultModel}
   alias PVM.JSONEncoderSteroids
 
   require Logger

@@ -2,7 +2,7 @@ defmodule PrismaticIntelligence.Evaluation.BenchmarkTest do
   use ExUnit.Case
 
   alias PrismaticIntelligence.Evaluation.Benchmark
-  alias PrismaticIntelligence.Evaluation.Benchmark.{TruthSpec, BenchmarkCase, BenchmarkResult}
+  alias PrismaticIntelligence.Evaluation.Benchmark.{BenchmarkCase, BenchmarkResult, TruthSpec}
   alias PrismaticIntelligence.Decision.Coordinator
   alias PrismaticIntelligence.Evaluation.Pipeline
   alias PrismaticIntelligence.Feedback.Loop

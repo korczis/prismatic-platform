@@ -110,8 +110,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   require Logger
 
   alias Prismatic.Safety.{
-    NMNDCoordinator,
     MycelialSafetyBrake,
+    NMNDCoordinator,
     QualityFloorGuardian
   }
 

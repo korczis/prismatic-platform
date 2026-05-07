@@ -12,7 +12,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
 
   require Logger
 
-  alias Prismatic.LLM.Clients.{Claude, OpenAI, OpenRouter, Local}
+  alias Prismatic.LLM.Clients.{Claude, Local, OpenAI, OpenRouter}
   # Unused aliases - kept for reference/future use
   # alias Prismatic.LLM.Router
   # alias Prismatic.LLM.ConversationMemory
@@ -384,7 +384,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
 
     require Logger
 
-    alias Prismatic.LLM.Clients.{Claude, OpenAI, OpenRouter, Local}
+    alias Prismatic.LLM.Clients.{Claude, Local, OpenAI, OpenRouter}
 
     def execute(prompt, opts, trace_id) do
       with {:ok, provider, model} <-

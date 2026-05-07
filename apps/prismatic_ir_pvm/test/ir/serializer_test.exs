@@ -1,7 +1,7 @@
 defmodule IR.SerializerTest do
   use ExUnit.Case, async: true
 
-  alias IR.{Serializer, Case, Node, Edge}
+  alias IR.{Case, Edge, Node, Serializer}
 
   # doctest IR.Serializer
 

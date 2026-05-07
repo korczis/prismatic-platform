@@ -1,7 +1,7 @@
 defmodule PrismaticBrowser.TypesTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticBrowser.Types.{Target, Action, Snapshot, Step, ExecutionResult}
+  alias PrismaticBrowser.Types.{Action, ExecutionResult, Snapshot, Step, Target}
 
   describe "Target.new/1" do
     test "creates CSS target" do

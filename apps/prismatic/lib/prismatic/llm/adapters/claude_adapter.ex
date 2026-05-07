@@ -62,7 +62,7 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapter do
 
   @behaviour Prismatic.LLM.ProviderBehaviour
 
-  alias Prismatic.LLM.{Request, Response, Capabilities}
+  alias Prismatic.LLM.{Capabilities, Request, Response}
 
   require Logger
 

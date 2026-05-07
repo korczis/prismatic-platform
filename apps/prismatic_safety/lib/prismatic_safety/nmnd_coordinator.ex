@@ -82,10 +82,10 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   )
 
   alias Prismatic.Safety.{
-    MendelEvolutionConstraints,
-    AutohealAutoevolveSafetyLimits,
-    NormalizaceUcinkuDetection,
     AgentChannelRestrictions,
+    AutohealAutoevolveSafetyLimits,
+    MendelEvolutionConstraints,
+    NormalizaceUcinkuDetection,
     RealityTestingFramework,
     WeaponizationIncidentResponse
   }

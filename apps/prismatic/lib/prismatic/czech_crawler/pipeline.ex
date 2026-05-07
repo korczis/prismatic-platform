@@ -16,7 +16,7 @@ defmodule Prismatic.CzechCrawler.Pipeline do
   """
 
   require Logger
-  alias Prismatic.CzechCrawler.{Sources, DiscoveryJob}
+  alias Prismatic.CzechCrawler.{DiscoveryJob, Sources}
   alias PrismaticStorage
 
   @doc """

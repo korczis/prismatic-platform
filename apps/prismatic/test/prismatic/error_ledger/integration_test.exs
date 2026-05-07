@@ -15,7 +15,7 @@ defmodule Prismatic.ErrorLedger.IntegrationTest do
 
   use ExUnit.Case
 
-  alias Prismatic.ErrorLedger.{Event, Writer, LoggerBackend}
+  alias Prismatic.ErrorLedger.{Event, LoggerBackend, Writer}
 
   @test_base_dir "test/tmp/error_ledger_integration"
 

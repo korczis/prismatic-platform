@@ -2,7 +2,7 @@ defmodule LLM.OsintIRGeneratorTest do
   use ExUnit.Case, async: true
 
   alias LLM.OsintIRGenerator
-  alias IR.{Case, Node, Edge}
+  alias IR.{Case, Edge, Node}
 
   @moduletag :osint
   @moduletag :ir_generator

@@ -7,7 +7,7 @@ defmodule Sparkline.Billing.Provider do
   """
 
   alias Sparkline.Workspace.Workspace
-  alias Sparkline.Billing.{Subscription, PaymentMethod}
+  alias Sparkline.Billing.{PaymentMethod, Subscription}
 
   @type error :: {:error, term()}
 

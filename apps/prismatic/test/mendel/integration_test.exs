@@ -41,7 +41,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
 
   alias Prismatic.Mendel
   alias Prismatic.Mendel.{Health, Telemetry}
-  alias Prismatic.Mendel.MCP.{Registry, Dispatcher}
+  alias Prismatic.Mendel.MCP.{Dispatcher, Registry}
 
   describe "Full Ecosystem Startup" do
     test "all components start and reach healthy state", %{test_id: test_id} do

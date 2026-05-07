@@ -13,7 +13,7 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
   use ExUnit.Case, async: true
   require Logger
 
-  alias Prismatic.Healing.{WarningAggregator, HealthIntegration, WarningSupervisor}
+  alias Prismatic.Healing.{HealthIntegration, WarningAggregator, WarningSupervisor}
 
   @moduletag :edge_cases
   @moduletag capture_log: true

@@ -49,7 +49,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   use GenServer
   require Logger
 
-  alias PrismaticWeb.Schemas.{LlmSocieties, LlmAgents}
+  alias PrismaticWeb.Schemas.{LlmAgents, LlmSocieties}
   alias Prismatic.Repo
 
   # M5M:DECOMPOSITION_OK - Performance thresholds for event triggering

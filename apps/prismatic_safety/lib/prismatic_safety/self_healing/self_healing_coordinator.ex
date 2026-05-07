@@ -79,9 +79,9 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   require Logger
 
   alias Prismatic.Safety.SelfHealing.{
+    CircuitBreakerRegistry,
     FailurePatternEngine,
-    HealingStrategyEngine,
-    CircuitBreakerRegistry
+    HealingStrategyEngine
   }
 
   # ETS tables

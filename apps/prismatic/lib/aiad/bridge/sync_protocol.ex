@@ -42,7 +42,7 @@ defmodule AIAD.Bridge.SyncProtocol do
   """
 
   require Logger
-  alias AIAD.Bridge.{Sync, ToolDetector, ConflictResolver}
+  alias AIAD.Bridge.{ConflictResolver, Sync, ToolDetector}
 
   @type sync_trigger :: :manual | :file_change | :timer | :command
   @type sync_result :: %{

@@ -100,9 +100,9 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
   """
 
   alias PrismaticPatterns.ArcherSupreme.{
-    StrategicTacticalSynthesis,
+    QualityGateEnforcement,
     RiskStratifiedOperations,
-    QualityGateEnforcement
+    StrategicTacticalSynthesis
   }
 
   require Logger

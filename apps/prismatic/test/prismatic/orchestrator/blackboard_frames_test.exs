@@ -1,7 +1,7 @@
 defmodule Prismatic.Orchestrator.BlackboardFramesTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestrator.{BlackboardFrames, Session, Job, Artifact}
+  alias Prismatic.Orchestrator.{Artifact, BlackboardFrames, Job, Session}
 
   setup do
     # Generate unique session IDs for test isolation

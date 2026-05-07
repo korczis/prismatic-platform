@@ -66,9 +66,9 @@ defmodule Mix.Tasks.SelfHeal do
   require Logger
 
   alias Prismatic.Safety.SelfHealing.{
+    CircuitBreakerRegistry,
     Coordinator,
-    FailurePatternEngine,
-    CircuitBreakerRegistry
+    FailurePatternEngine
   }
 
   @shortdoc "Manage platform self-healing infrastructure"

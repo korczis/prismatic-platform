@@ -9,7 +9,7 @@ defmodule Prismatic.OSINT.DDFinding do
   import Ecto.Changeset
 
   alias Prismatic.Repo
-  alias Prismatic.OSINT.{DDInvestigation, DDFinding}
+  alias Prismatic.OSINT.{DDFinding, DDInvestigation}
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id

@@ -57,12 +57,12 @@ defmodule Prismatic.Epistemic.SelfDeep.LeanLayer do
 
   alias Prismatic.Epistemic.SelfDeep.Types.{
     ContentArtifact,
+    EpistemicInvariant,
     Metadata,
-    WeakSignal,
     PerceptionHypothesis,
     ReputationHypothesis,
     RoleHypothesis,
-    EpistemicInvariant
+    WeakSignal
   }
 
   alias Prismatic.Formal.Lean4Adapter

@@ -13,11 +13,11 @@ defmodule Prismatic.Orchestrator.ComprehensivePerformanceTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{
-    ExecutionPlanBuilder,
     DAGScheduler,
-    Session,
+    DependencyGraph,
+    ExecutionPlanBuilder,
     Job,
-    DependencyGraph
+    Session
   }
 
   @tag :performance

@@ -15,7 +15,7 @@ defmodule PrismaticBifurcation.Integration.Lean4PrologIntegrationTest do
 
   alias PrismaticBifurcation.Lean4.VerificationBridge
   alias PrismaticBifurcation.Prolog.BifurcationRules
-  alias PrismaticBifurcation.Detectors.{SaddleNode, Hopf, Pitchfork}
+  alias PrismaticBifurcation.Detectors.{Hopf, Pitchfork, SaddleNode}
   alias PrismaticBifurcation.Supreme.UnifiedEngine
 
   @moduletag :integration

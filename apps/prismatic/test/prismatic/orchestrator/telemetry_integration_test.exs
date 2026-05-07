@@ -14,8 +14,8 @@ defmodule Prismatic.Orchestrator.TelemetryIntegrationTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{
-    ExecutionPlanBuilder,
     DAGScheduler,
+    ExecutionPlanBuilder,
     Session
   }
 

@@ -47,10 +47,10 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
   """
 
   alias Prismatic.Epistemic.SelfDeep.Types.{
+    ObserverModel,
     PerceptionHypothesis,
     ReputationHypothesis,
-    RoleHypothesis,
-    ObserverModel
+    RoleHypothesis
   }
 
   alias PrismaticLogicProlog, as: Prolog

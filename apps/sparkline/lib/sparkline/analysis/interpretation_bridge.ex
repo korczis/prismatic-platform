@@ -14,10 +14,10 @@ defmodule Sparkline.Analysis.InterpretationBridge do
   """
 
   alias Sparkline.Analysis.{
+    DecisionBrief,
     DecisionInterpretationV2,
-    InterpretationTemplates,
     DecisionLayer,
-    DecisionBrief
+    InterpretationTemplates
   }
 
   require Logger

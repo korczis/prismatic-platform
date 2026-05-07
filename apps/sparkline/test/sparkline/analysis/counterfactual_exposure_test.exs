@@ -8,7 +8,7 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
   """
   use ExUnit.Case, async: true
 
-  alias Sparkline.Analysis.{CoreEngine, ResponseFormatter, Input}
+  alias Sparkline.Analysis.{CoreEngine, Input, ResponseFormatter}
 
   describe "counterfactual exposure with backward compatibility" do
     test "exposes all counterfactuals via counterfactuals_all field" do

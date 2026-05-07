@@ -15,10 +15,10 @@ defmodule PrismaticPerimeterWeb.OpenApiSpecValidationTest do
   use ExUnit.Case, async: true
 
   alias PrismaticPerimeterWeb.Schemas.{
-    VulnerabilityApi,
     ComplianceApi,
     RiskScoringApi,
-    SecurityRatingApi
+    SecurityRatingApi,
+    VulnerabilityApi
   }
 
   describe "Vulnerability API schemas" do

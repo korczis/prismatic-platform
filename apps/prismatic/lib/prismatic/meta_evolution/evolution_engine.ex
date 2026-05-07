@@ -69,13 +69,13 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
   require Logger
 
   alias Prismatic.MetaEvolution.{
-    TrinityGateEvolution,
+    AutonomousRefactor,
+    DependencyOptimizer,
     PredictiveQuality,
+    QualityPredictor,
     SafetyArchitecture,
     TechnicalDebtEliminator,
-    AutonomousRefactor,
-    QualityPredictor,
-    DependencyOptimizer
+    TrinityGateEvolution
   }
 
   @vsn "1.0.0"

@@ -34,7 +34,7 @@ defmodule Prismatic.SessionContext.FoundationPerformanceBench do
   use ExUnit.Case, async: false
 
   alias Prismatic.SessionContext
-  alias Prismatic.SessionContext.{Store, Cache, IRBridge}
+  alias Prismatic.SessionContext.{Cache, IRBridge, Store}
 
   # Number of iterations for each benchmark
   @iterations 1000

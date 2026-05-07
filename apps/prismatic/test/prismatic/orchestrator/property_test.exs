@@ -20,10 +20,10 @@ defmodule Prismatic.Orchestrator.PropertyTest do
   alias Prismatic.Orchestrator
 
   alias Prismatic.Orchestrator.{
-    Session,
-    Job,
     Artifact,
-    DeterministicUUID
+    DeterministicUUID,
+    Job,
+    Session
   }
 
   # Target: Property tests should complete in <5 seconds total

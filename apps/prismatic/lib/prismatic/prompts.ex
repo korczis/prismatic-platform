@@ -37,7 +37,7 @@ defmodule Prismatic.Prompts do
       {:ok, all_prompts} = Prompts.list()
   """
 
-  alias Prismatic.Prompts.Core.Types.{Prompt, Fragment, Overlay}
+  alias Prismatic.Prompts.Core.Types.{Fragment, Overlay, Prompt}
   alias Prismatic.Prompts.Storage.PrismaticAdapter
 
   @doc """

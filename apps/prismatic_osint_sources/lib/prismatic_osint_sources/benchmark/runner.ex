@@ -52,15 +52,15 @@ defmodule PrismaticOsintSources.Benchmark.Runner do
   require Logger
 
   alias PrismaticOsintSources.Benchmark.{
-    ThreatIntelligence,
+    AdapterBenchmarks,
+    BreachIntelligence,
+    CryptoIntelligence,
+    CzechIntelligence,
     DomainIntelligence,
     EmailIntelligence,
     IpIntelligence,
-    CryptoIntelligence,
-    BreachIntelligence,
     SocialIntelligence,
-    CzechIntelligence,
-    AdapterBenchmarks
+    ThreatIntelligence
   }
 
   @categories %{

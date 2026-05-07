@@ -2,7 +2,7 @@ defmodule PrismaticAcademy.LearningPathsTest do
   use ExUnit.Case, async: true
 
   alias PrismaticAcademy.LearningPaths
-  alias PrismaticAcademy.LearningPaths.{Path, Step, ProgressRecord}
+  alias PrismaticAcademy.LearningPaths.{Path, ProgressRecord, Step}
 
   @valid_user_profile %{
     skill_level: :intermediate,

@@ -45,7 +45,7 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
 
   use Mix.Task
 
-  alias PVM.{IntegratedExecutor, Program, Instruction, PhoenixHealthDashboard}
+  alias PVM.{Instruction, IntegratedExecutor, PhoenixHealthDashboard, Program}
 
   require Logger
 

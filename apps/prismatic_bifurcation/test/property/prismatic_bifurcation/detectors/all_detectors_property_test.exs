@@ -18,13 +18,13 @@ defmodule PrismaticBifurcation.Detectors.AllDetectorsPropertyTest do
   use ExUnitProperties
 
   alias PrismaticBifurcation.Detectors.{
-    Hopf,
-    Pitchfork,
-    PeriodDoubling,
-    NeimarkSacker,
-    Transcritical,
     Cusp,
-    SaddleNode
+    Hopf,
+    NeimarkSacker,
+    PeriodDoubling,
+    Pitchfork,
+    SaddleNode,
+    Transcritical
   }
 
   @moduletag :property

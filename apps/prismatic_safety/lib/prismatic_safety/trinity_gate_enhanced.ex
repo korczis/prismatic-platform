@@ -50,7 +50,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   use GenServer
   require Logger
 
-  alias Prismatic.Safety.{QualityFloorGuardian, EnhancedQualityGuardian, BuildIntelligence}
+  alias Prismatic.Safety.{BuildIntelligence, EnhancedQualityGuardian, QualityFloorGuardian}
 
   # Trinity Gate configuration
   @structural_layers 5

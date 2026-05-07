@@ -45,7 +45,7 @@ defmodule PrismaticMycelialNx.DependencyGraph.Analyzer do
   require Logger
 
   alias PrismaticMycelialNx.Graph.{DAG, Node}
-  alias PrismaticMycelialNx.Cache.{Store, Hasher}
+  alias PrismaticMycelialNx.Cache.{Hasher, Store}
 
   @type module_name :: atom()
   @type file_path :: String.t()

@@ -2,7 +2,7 @@ defmodule Darwinization.FitnessStatsTest do
   use ExUnit.Case, async: true
   # doctest Darwinization.FitnessStats
 
-  alias Darwinization.{FitnessStats, FitnessSample}
+  alias Darwinization.{FitnessSample, FitnessStats}
 
   describe "empty/0" do
     test "creates empty fitness stats with zero values" do

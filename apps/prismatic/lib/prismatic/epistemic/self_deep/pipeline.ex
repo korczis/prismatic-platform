@@ -48,16 +48,16 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
 
   alias Prismatic.Epistemic.SelfDeep.{
     KuzuLayer,
-    PrologLayer,
     LeanLayer,
+    PrologLayer,
     Types
   }
 
   alias Types.{
     ContentArtifact,
-    WeakSignal,
+    EpistemicInvariant,
     ObserverModel,
-    EpistemicInvariant
+    WeakSignal
   }
 
   require Logger

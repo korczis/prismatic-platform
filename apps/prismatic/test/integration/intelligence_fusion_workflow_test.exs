@@ -30,7 +30,7 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
   import Prismatic.IntelligenceFusionHelpers
 
   alias Prismatic.Intelligence.Fusion.SessionCoordinator
-  alias Prismatic.{OSINT, DD, Academy}
+  alias Prismatic.{Academy, DD, OSINT}
 
   # Test timeout for complete workflows
   @workflow_timeout 60_000

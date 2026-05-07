@@ -2,7 +2,7 @@ defmodule Darwinization.TelemetryTest do
   use ExUnit.Case, async: true
   # doctest Darwinization.Telemetry
 
-  alias Darwinization.{Telemetry, FitnessSample}
+  alias Darwinization.{FitnessSample, Telemetry}
 
   # Capture telemetry events for testing
   def capture_events(event_names, fun) do

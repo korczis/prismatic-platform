@@ -308,7 +308,7 @@ defmodule Mix.Tasks.WarningSystem do
   end
 
   defp show_comprehensive_stats do
-    alias Prismatic.Healing.{WarningStore, WarningAggregator}
+    alias Prismatic.Healing.{WarningAggregator, WarningStore}
 
     Mix.shell().info("""
 

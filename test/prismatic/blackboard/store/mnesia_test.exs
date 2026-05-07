@@ -10,7 +10,7 @@ defmodule Prismatic.Blackboard.Store.MnesiaTest do
   use ExUnitProperties
 
   alias Prismatic.Blackboard.Store.Mnesia, as: MnesiaStore
-  alias Prismatic.Blackboard.Types.{Frame, Activation, Transcript}
+  alias Prismatic.Blackboard.Types.{Activation, Frame, Transcript}
   alias Test.Support.BlackboardGenerators
 
   @moduletag :integration

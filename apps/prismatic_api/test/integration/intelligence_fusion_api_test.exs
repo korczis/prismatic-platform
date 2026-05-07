@@ -16,7 +16,7 @@ defmodule PrismaticApi.Integration.IntelligenceFusionApiTest do
 
   use PrismaticApi.ConnCase, async: true
 
-  alias PrismaticApi.Discovery.{Registry, Scanner, ModuleFilter}
+  alias PrismaticApi.Discovery.{ModuleFilter, Registry, Scanner}
   alias PrismaticApi.Spec.ApiSpec
 
   # Mock the Intelligence Fusion module since dependencies may not be available

@@ -5,7 +5,7 @@ defmodule Prismatic.Mycelium.KuzuStoreTest do
   # doctest Prismatic.Mycelium.KuzuStore
 
   alias Prismatic.Mycelium.KuzuStore
-  alias Prismatic.Mycelium.EpistemicGraph.{Node, Edge}
+  alias Prismatic.Mycelium.EpistemicGraph.{Edge, Node}
 
   @moduletag :integration
   @moduletag timeout: 120_000

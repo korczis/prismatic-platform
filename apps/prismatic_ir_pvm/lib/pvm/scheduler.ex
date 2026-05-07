@@ -43,7 +43,7 @@ defmodule PVM.Scheduler do
 
   require Logger
 
-  alias PVM.Scheduler.{PriorityQueue, FairScheduler, PreemptionManager, SchedulerStats}
+  alias PVM.Scheduler.{FairScheduler, PreemptionManager, PriorityQueue, SchedulerStats}
 
   defmodule State do
     @moduledoc false

@@ -55,7 +55,7 @@ defmodule PrismaticCer.ComplianceConfig do
 
   require Logger
 
-  alias PrismaticCer.{MinimalVetting, Vetting, Screening}
+  alias PrismaticCer.{MinimalVetting, Screening, Vetting}
 
   @default_mode :minimal
   @valid_modes [:minimal, :comprehensive, :adaptive]

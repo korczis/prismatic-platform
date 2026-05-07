@@ -7,10 +7,10 @@ defmodule PrismaticCompliance.ErrorsTest do
 
   alias PrismaticCompliance.Errors
   alias PrismaticCompliance.Errors.{
+    ControlEvaluationError,
+    IRContextError,
     InvalidTargetError,
     UnknownFrameworkError,
-    IRContextError,
-    ControlEvaluationError,
     ValidationError
   }
 

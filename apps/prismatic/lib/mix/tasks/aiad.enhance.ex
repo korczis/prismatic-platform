@@ -42,11 +42,11 @@ defmodule Mix.Tasks.Aiad.Enhance do
   use Mix.Task
 
   alias Prismatic.AIAD.Enhancement.{
-    TemplateParser,
-    FileProcessor,
     AgentAnalyzer,
-    Validator,
-    Reporter
+    FileProcessor,
+    Reporter,
+    TemplateParser,
+    Validator
   }
 
   @shortdoc "Enhance AIAD agents with Wave 4 template"

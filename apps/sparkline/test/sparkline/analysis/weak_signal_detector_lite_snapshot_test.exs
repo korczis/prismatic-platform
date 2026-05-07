@@ -1,7 +1,7 @@
 defmodule Sparkline.Analysis.WeakSignalDetectorLiteSnapshotTest do
   use ExUnit.Case, async: true
 
-  alias Sparkline.Analysis.{Analyzer, Analysis, WeakSignalDetector, EpistemicFramework}
+  alias Sparkline.Analysis.{Analysis, Analyzer, EpistemicFramework, WeakSignalDetector}
 
   @moduletag :snapshot
   @moduletag :epistemic_v1

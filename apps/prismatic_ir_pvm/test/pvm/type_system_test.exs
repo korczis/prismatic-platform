@@ -1,7 +1,7 @@
 defmodule PVM.TypeSystemTest do
   use ExUnit.Case, async: true
 
-  alias PVM.{TypeSystem, Instruction, Program}
+  alias PVM.{Instruction, Program, TypeSystem}
 
   describe "type checking" do
     test "checks simple instruction sequence" do

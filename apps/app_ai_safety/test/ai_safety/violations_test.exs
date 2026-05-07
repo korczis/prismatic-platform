@@ -1,7 +1,7 @@
 defmodule AppAiSafety.ViolationsTest do
   use ExUnit.Case, async: true
 
-  alias AppAiSafety.{Violations, Constraints}
+  alias AppAiSafety.{Constraints, Violations}
 
   setup do
     Constraints.init()

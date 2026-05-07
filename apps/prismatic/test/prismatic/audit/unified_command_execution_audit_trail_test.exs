@@ -4,7 +4,7 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrailTest do
   """
 
   use Prismatic.DataCase, async: true
-  alias Prismatic.Audit.{UnifiedCommandExecutionAuditTrail, ExecutionContext}
+  alias Prismatic.Audit.{ExecutionContext, UnifiedCommandExecutionAuditTrail}
 
   # Alias for convenience
   @uceat UnifiedCommandExecutionAuditTrail

@@ -40,7 +40,7 @@ defmodule Mix.Tasks.Infodeska.Reset do
   use Mix.Task
   require Logger
 
-  alias PrismaticCrawler.{InfodeskaJusticeCrawlerV2, HttpClient}
+  alias PrismaticCrawler.{HttpClient, InfodeskaJusticeCrawlerV2}
 
   @shortdoc "Reset crawler data and indexes"
 

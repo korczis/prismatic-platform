@@ -19,9 +19,9 @@ defmodule Prismatic.NCLB.EvidenceCollector do
   alias Prismatic.NCLB.MetricCollectors.{
     AgentCollector,
     CommandCollector,
-    PlatformCollector,
+    InfrastructureCollector,
     PerformanceCollector,
-    InfrastructureCollector
+    PlatformCollector
   }
 
   @evidence_collection_interval_ms 60_000  # 1 minute

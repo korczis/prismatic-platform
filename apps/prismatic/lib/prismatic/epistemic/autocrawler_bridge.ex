@@ -21,7 +21,7 @@ defmodule Prismatic.Epistemic.AutocrawlerBridge do
 
   require Logger
 
-  alias Prismatic.Epistemic.{Entity, SourceSpec, Pipeline, Assertion, ConflictDetector}
+  alias Prismatic.Epistemic.{Assertion, ConflictDetector, Entity, Pipeline, SourceSpec}
 
   @doc """
   Execute epistemic investigation using AutoCrawler intelligence.

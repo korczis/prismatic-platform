@@ -8,8 +8,8 @@ defmodule PrismaticNabla.Integration.FullPipelineTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticNabla.{Axioms, Evidence, Hypothesis, TrinityGate, Confidence}
-  alias PrismaticNabla.{ProhibitionsEnforcer, FailureHandler, Refusal}
+  alias PrismaticNabla.{Axioms, Confidence, Evidence, Hypothesis, TrinityGate}
+  alias PrismaticNabla.{FailureHandler, ProhibitionsEnforcer, Refusal}
   alias PrismaticNabla.EpistemicStateMachine
   alias PrismaticNabla.Contradiction
 

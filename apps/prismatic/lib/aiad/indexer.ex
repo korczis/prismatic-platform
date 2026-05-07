@@ -9,7 +9,7 @@ defmodule AIAD.Indexer do
       AIAD.Indexer.index_pipelines()
   """
 
-  alias AIAD.{Parser, Extractor, Builder}
+  alias AIAD.{Builder, Extractor, Parser}
 
   @base_path ".aiad"
   @agents_path Path.join(@base_path, "agents")

@@ -51,7 +51,7 @@ defmodule Prismatic.AIAD.SixSigma.MCPTools do
   require Logger
 
   alias Prismatic.AIAD.QualityGuards
-  alias Prismatic.AIAD.SixSigma.{EvidenceEmitter, IncidentTracker, GateExecutor}
+  alias Prismatic.AIAD.SixSigma.{EvidenceEmitter, GateExecutor, IncidentTracker}
   # Note: Reporter accessed via full path when needed
 
   @type tool_name :: String.t()

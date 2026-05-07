@@ -10,7 +10,7 @@ defmodule Prismatic.FormalVerification.IntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.FormalVerification.{Engine, QualityGateIntegration, Benchmark}
+  alias Prismatic.FormalVerification.{Benchmark, Engine, QualityGateIntegration}
 
   @moduletag :integration
   @moduletag :formal_verification

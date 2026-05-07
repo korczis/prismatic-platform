@@ -6,7 +6,7 @@ defmodule Sparkline.Analysis.ValidityGateIntegrationImageBypassTest do
   the validation bypass works correctly to prevent needs_more_context responses.
   """
   use ExUnit.Case, async: true
-  alias Sparkline.Analysis.{ValidityGateIntegration, Input}
+  alias Sparkline.Analysis.{Input, ValidityGateIntegration}
 
   describe "validate_content/1 - image bypass logic" do
     test "image_url present + content missing -> :ok (bypass)" do

@@ -14,12 +14,12 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilderTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{
-    ExecutionPlanBuilder,
-    Session,
-    Job,
-    DependencyGraph,
+    Artifact,
     DAGScheduler,
-    Artifact
+    DependencyGraph,
+    ExecutionPlanBuilder,
+    Job,
+    Session
   }
 
   # ============================================================================

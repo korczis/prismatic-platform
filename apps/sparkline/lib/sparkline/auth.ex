@@ -5,7 +5,7 @@ defmodule Sparkline.Auth do
 
   import Ecto.Query
   alias Sparkline.Repo
-  alias Sparkline.Auth.{ApiKey, ApiKeyLog, RateLimiter, User, UserToken, Guardian}
+  alias Sparkline.Auth.{ApiKey, ApiKeyLog, Guardian, RateLimiter, User, UserToken}
 
   @doc """
   Validates an API key string and returns the key data.

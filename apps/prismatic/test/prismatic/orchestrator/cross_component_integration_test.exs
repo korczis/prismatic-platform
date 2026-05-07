@@ -16,16 +16,16 @@ defmodule Prismatic.Orchestrator.CrossComponentIntegrationTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{
-    ExecutionPlanBuilder,
-    DAGScheduler,
-    PlanTemplates,
-    TemplateCache,
-    TemplateDiscovery,
-    TemplateComposer,
     DAGRenderer,
+    DAGScheduler,
+    ExecutionPlanBuilder,
     HealthChecker,
     MetricsExporter,
-    Session
+    PlanTemplates,
+    Session,
+    TemplateCache,
+    TemplateComposer,
+    TemplateDiscovery
   }
 
   # ============================================================================

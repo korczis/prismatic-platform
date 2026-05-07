@@ -7,7 +7,7 @@ defmodule PrismaticApi.ExtraMile2.EnterpriseTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.Enterprise.{MultiTenant, ApiKeyManager, RateLimitTiers}
+  alias PrismaticApi.Enterprise.{ApiKeyManager, MultiTenant, RateLimitTiers}
 
   describe "RateLimitTiers.get_tier/1" do
     test "returns free tier config" do

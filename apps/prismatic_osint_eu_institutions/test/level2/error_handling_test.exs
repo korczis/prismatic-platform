@@ -11,12 +11,12 @@ defmodule PrismaticOsintEuInstitutions.Level2.ErrorHandlingTest do
   alias PrismaticOsintEuInstitutions.Domain
 
   alias PrismaticOsintEuInstitutions.Domain.{
-    RiskAssessor,
-    PolicyTracker,
-    VotingAnalyzer,
-    ProcurementMatcher,
     ComplianceMonitor,
-    MultilingualSearch
+    MultilingualSearch,
+    PolicyTracker,
+    ProcurementMatcher,
+    RiskAssessor,
+    VotingAnalyzer
   }
 
   @moduletag :level2

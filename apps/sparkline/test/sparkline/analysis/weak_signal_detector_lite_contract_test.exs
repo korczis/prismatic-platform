@@ -1,7 +1,7 @@
 defmodule Sparkline.Analysis.WeakSignalDetectorLiteContractTest do
   use ExUnit.Case, async: true
 
-  alias Sparkline.Analysis.{WeakSignalDetector, EpistemicFramework}
+  alias Sparkline.Analysis.{EpistemicFramework, WeakSignalDetector}
 
   @moduletag :lite
   @moduletag :contract

@@ -49,7 +49,7 @@ defmodule PrismaticPlatform.Integration.ApiTypeSystemIntegrationTest do
 
   import ExUnit.CaptureLog
 
-  alias PrismaticApi.{Registry, Dispatcher, TypeMapper, Scanner}
+  alias PrismaticApi.{Dispatcher, Registry, Scanner, TypeMapper}
   alias PrismaticWeb.Types.{ApiResponseTypes, GlossaryTypes}
 
   @moduletag :integration

@@ -10,10 +10,10 @@ defmodule Prismatic.Intelligence.UsageExample do
   """
 
   alias Prismatic.Intelligence.{
-    PatternExtractor,
-    InvestigationPredictor,
     CorrelationEngine,
-    IntelligenceAdvisor
+    IntelligenceAdvisor,
+    InvestigationPredictor,
+    PatternExtractor
   }
 
   alias Prismatic.SessionContext

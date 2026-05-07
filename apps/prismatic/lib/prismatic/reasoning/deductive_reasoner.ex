@@ -25,7 +25,7 @@ defmodule Prismatic.Reasoning.DeductiveReasoner do
       {:ok, [%Node{type: :belief, content: %{conclusion: "..."}}]}
   """
 
-  alias Prismatic.Mycelium.EpistemicGraph.{Node, Edge}
+  alias Prismatic.Mycelium.EpistemicGraph.{Edge, Node}
 
   require Logger
 

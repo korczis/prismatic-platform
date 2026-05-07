@@ -11,12 +11,12 @@ defmodule PrismaticWeb.SocietyCoordinatorIntegrationTest do
 
   alias Prismatic.Kernel.AiPlatform.SocietyCoordinator
   alias PrismaticWeb.Schemas.{
-    LlmSocieties,
     LlmAgents,
-    SocietyTask,
-    SocietyWorkflow,
+    LlmSocieties,
+    SocietyCollaboration,
     SocietyExecution,
-    SocietyCollaboration
+    SocietyTask,
+    SocietyWorkflow
   }
   alias Prismatic.Blackboard
   alias PrismaticWeb.LLM.Orchestrator

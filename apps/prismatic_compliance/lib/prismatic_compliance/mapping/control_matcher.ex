@@ -28,7 +28,7 @@ defmodule PrismaticCompliance.Mapping.ControlMatcher do
 
   """
 
-  alias PrismaticCompliance.Schema.{Framework, Requirement, Control, Evidence, Finding}
+  alias PrismaticCompliance.Schema.{Control, Evidence, Finding, Framework, Requirement}
 
   require Logger
 

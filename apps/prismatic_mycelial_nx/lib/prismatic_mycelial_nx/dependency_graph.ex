@@ -88,7 +88,7 @@ defmodule PrismaticMycelialNx.DependencyGraph do
   | pr_impact | ~10ms | ~100ms |
   """
 
-  alias PrismaticMycelialNx.DependencyGraph.{Analyzer, AffectedEngine, GitIntegration, FlowIntegration}
+  alias PrismaticMycelialNx.DependencyGraph.{AffectedEngine, Analyzer, FlowIntegration, GitIntegration}
   alias PrismaticMycelialNx.Graph.DAG
 
   @type module_name :: atom()

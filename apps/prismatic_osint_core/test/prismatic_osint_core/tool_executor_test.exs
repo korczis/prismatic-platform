@@ -1,7 +1,7 @@
 defmodule PrismaticOsintCore.ToolExecutorTest do
   use ExUnit.Case, async: false
 
-  alias PrismaticOsintCore.{ToolExecutor, ToolRunStore, ToolRegistry}
+  alias PrismaticOsintCore.{ToolExecutor, ToolRegistry, ToolRunStore}
 
   setup do
     # Ensure PubSub is running (required for event streaming tests)

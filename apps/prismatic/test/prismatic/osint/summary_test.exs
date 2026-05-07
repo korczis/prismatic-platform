@@ -2,7 +2,7 @@ defmodule Prismatic.OSINT.SummaryTest do
   use ExUnit.Case, async: true
   doctest Prismatic.OSINT.Summary
 
-  alias Prismatic.OSINT.{Summary, Finding}
+  alias Prismatic.OSINT.{Finding, Summary}
 
   @moduletag :dd_mvp
 

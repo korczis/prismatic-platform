@@ -24,7 +24,7 @@ defmodule PrismaticPlatform.E2E.Performance.ConcurrentUserLoadTest do
   use PrismaticPlatform.E2ECase, async: false
 
   alias PrismaticPlatform.MockServices
-  alias PrismaticPlatform.MockServices.{OSINTMocks, LLMMocks}
+  alias PrismaticPlatform.MockServices.{LLMMocks, OSINTMocks}
 
   @moduletag :e2e
   @moduletag :performance

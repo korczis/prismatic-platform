@@ -5,7 +5,7 @@ defmodule PrismaticDeduction.Benchmarks.RulesBenchmark do
   Run with: mix run test/benchmarks/rules_benchmark.exs
   """
 
-  alias PrismaticDeduction.{Graph, Claim, Relation, Rules}
+  alias PrismaticDeduction.{Claim, Graph, Relation, Rules}
 
   def run do
     IO.puts("\n=== PrismaticDeduction Rules Benchmarks ===\n")

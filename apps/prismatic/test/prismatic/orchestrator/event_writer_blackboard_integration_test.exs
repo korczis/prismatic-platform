@@ -1,7 +1,7 @@
 defmodule Prismatic.Orchestrator.EventWriterBlackboardIntegrationTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestrator.{EventWriter, BlackboardFrames}
+  alias Prismatic.Orchestrator.{BlackboardFrames, EventWriter}
 
   setup do
     # Start EventWriter for integration tests

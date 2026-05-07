@@ -21,8 +21,8 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
   require Logger
 
   alias Prismatic.OSINT.CzechProviders.{
-    ProviderRegistry,
     Autocrawler,
+    ProviderRegistry,
     QualityScorer
   }
 

@@ -11,7 +11,7 @@ defmodule PrismaticCompliance.IntegrationTest do
 
   alias PrismaticCompliance
   alias PrismaticCompliance.{TestFixtures, TestTelemetryHelper}
-  alias PrismaticCompliance.Errors.{InvalidTargetError, UnknownFrameworkError, IRContextError}
+  alias PrismaticCompliance.Errors.{IRContextError, InvalidTargetError, UnknownFrameworkError}
 
   setup :verify_on_exit!
 

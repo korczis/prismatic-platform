@@ -15,7 +15,7 @@ defmodule Prismatic.LLM.Adapters.LMStudioAdapter do
 
   @behaviour Prismatic.LLM.ProviderBehaviour
 
-  alias Prismatic.LLM.{Request, Response, Error, Capabilities, Config}
+  alias Prismatic.LLM.{Capabilities, Config, Error, Request, Response}
 
   require Logger
 

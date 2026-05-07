@@ -67,7 +67,7 @@ defmodule PrismaticClaude.SessionContext.Recommendations do
 
   require Logger
   alias PrismaticIrPvm.Repo
-  alias PrismaticIrPvm.Schemas.{SessionMetadata, SessionAnalysis}
+  alias PrismaticIrPvm.Schemas.{SessionAnalysis, SessionMetadata}
 
   @type recommendation :: %{
           action: String.t(),

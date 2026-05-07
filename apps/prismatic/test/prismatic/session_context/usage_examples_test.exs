@@ -22,7 +22,7 @@ defmodule Prismatic.SessionContext.UsageExamplesTest do
   use Prismatic.DataCase, async: true
 
   alias Prismatic.SessionContext
-  alias Prismatic.SessionContext.{Store, IRBridge}
+  alias Prismatic.SessionContext.{IRBridge, Store}
 
   # ============================================================================
   # Setup

@@ -7,7 +7,7 @@ defmodule SparklineWeb.Api.V1.DualAnalysisIntegrationTest do
   use SparklineWeb.ConnCase, async: true
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures
-  alias Sparkline.Billing.{LedgerIntegration, CreditLedgerRepository}
+  alias Sparkline.Billing.{CreditLedgerRepository, LedgerIntegration}
   alias Sparkline.Analysis
 
   setup do

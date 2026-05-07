@@ -10,7 +10,7 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerRefundTest do
   use SparklineWeb.ConnCase, async: true
 
   alias Sparkline.{Auth, Workspace}
-  alias Sparkline.Billing.{LedgerIntegration, CreditLedgerRepository}
+  alias Sparkline.Billing.{CreditLedgerRepository, LedgerIntegration}
 
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures

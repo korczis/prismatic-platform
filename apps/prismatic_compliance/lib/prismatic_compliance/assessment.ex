@@ -29,7 +29,7 @@ defmodule PrismaticCompliance.Assessment do
 
   """
 
-  alias PrismaticCompliance.Schema.{Framework, Finding, Evidence}
+  alias PrismaticCompliance.Schema.{Evidence, Finding, Framework}
 
   @enforce_keys [:id, :framework, :findings, :evidence, :assessed_at]
   defstruct [

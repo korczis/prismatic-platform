@@ -1,7 +1,7 @@
 defmodule Darwinization.StorageDebugTest do
   use ExUnit.Case, async: true
 
-  alias Darwinization.{Storage, Lineage}
+  alias Darwinization.{Lineage, Storage}
 
   test "debug storage operations step by step" do
     # Start storage

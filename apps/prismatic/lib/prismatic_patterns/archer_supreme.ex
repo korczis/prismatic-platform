@@ -22,11 +22,11 @@ defmodule PrismaticPatterns.ArcherSupreme do
   """
 
   alias PrismaticPatterns.ArcherSupreme.{
-    MultiAgentCoordination,
-    StrategicTacticalSynthesis,
-    RiskStratifiedOperations,
     CrisisRecoveryProtocols,
-    QualityGateEnforcement
+    MultiAgentCoordination,
+    QualityGateEnforcement,
+    RiskStratifiedOperations,
+    StrategicTacticalSynthesis
   }
 
   @pattern_version "1.0.0"

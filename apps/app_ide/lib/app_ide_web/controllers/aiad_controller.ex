@@ -20,7 +20,7 @@ defmodule AppIdeWeb.AIADController do
 
   use AppIdeWeb, :controller
 
-  alias AppIde.AIAD.{Registry, QualityDNA, SessionContext}
+  alias AppIde.AIAD.{QualityDNA, Registry, SessionContext}
 
   @doc """
   Returns registry statistics.

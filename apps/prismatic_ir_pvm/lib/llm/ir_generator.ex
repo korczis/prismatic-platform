@@ -26,7 +26,7 @@ defmodule LLM.IRGenerator do
       # - generation_time_ms: total time
   """
 
-  alias IR.{Case, Node, Edge, Validator}
+  alias IR.{Case, Edge, Node, Validator}
   alias LLM.Prompts
 
   require Logger

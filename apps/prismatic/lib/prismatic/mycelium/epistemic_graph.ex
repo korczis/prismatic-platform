@@ -44,7 +44,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph do
   - `:observes` - Measurement or detection relationship
   """
 
-  alias Prismatic.Mycelium.EpistemicGraph.{Node, Edge}
+  alias Prismatic.Mycelium.EpistemicGraph.{Edge, Node}
 
   @type node_type :: :belief | :observation | :action | :hypothesis | :generalization
   @type relation_type :: :supports | :contradicts | :derives | :explains | :observes

@@ -58,7 +58,7 @@ defmodule IR.Linter do
   during CI/CD pipelines.
   """
 
-  alias IR.{Case, FlowAnalysis, TypeGuards, Serializer}
+  alias IR.{Case, FlowAnalysis, Serializer, TypeGuards}
 
   # === Type Specifications ===
 

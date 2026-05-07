@@ -38,7 +38,7 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
 
   use Mix.Task
 
-  alias PVM.{ParallelExecutor, Program, RuntimeETS, DependencyAnalyzer}
+  alias PVM.{DependencyAnalyzer, ParallelExecutor, Program, RuntimeETS}
 
   require Logger
 

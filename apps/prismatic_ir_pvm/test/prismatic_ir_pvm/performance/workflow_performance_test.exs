@@ -14,7 +14,7 @@ defmodule PrismaticIrPvm.Performance.WorkflowPerformanceTest do
 
   use PrismaticIrPvm.DataCase, async: true
 
-  alias PrismaticIrPvm.{Workflows, WorkflowExecutor, Cache}
+  alias PrismaticIrPvm.{Cache, WorkflowExecutor, Workflows}
   alias PrismaticIrPvm.Stores.{CaseStore, ExecutionStore}
 
   @ui_response_target_ms 100

@@ -13,7 +13,7 @@ defmodule PrismaticDeduction.BlackboardAdapterExtendedTest do
   use ExUnit.Case, async: true
 
   alias PrismaticDeduction.BlackboardAdapter
-  alias PrismaticDeduction.{Findings, Graph, Claim, Relation}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation}
 
   # Module to mock PrismaticBlackboard for testing
   defmodule MockBlackboard do

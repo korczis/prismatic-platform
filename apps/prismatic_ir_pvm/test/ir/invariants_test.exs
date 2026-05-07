@@ -1,7 +1,7 @@
 defmodule IR.InvariantsTest do
   use ExUnit.Case, async: true
 
-  alias IR.{Invariants, Case, Node, Edge}
+  alias IR.{Case, Edge, Invariants, Node}
 
   # Doctests disabled - examples use undefined variables (illustrative only)
   # doctest IR.Invariants

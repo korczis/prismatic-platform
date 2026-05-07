@@ -16,9 +16,9 @@ defmodule Prismatic.VisitorIntelligence.HAWKEYE.FailureHandlingTest do
   alias Prismatic.VisitorIntelligence.HAWKEYE.FailureHandling
 
   alias Prismatic.VisitorIntelligence.HAWKEYE.FailureHandling.{
+    BackpressureManager,
     CircuitBreaker,
     DeadLetterQueue,
-    BackpressureManager,
     HealthMonitor
   }
 

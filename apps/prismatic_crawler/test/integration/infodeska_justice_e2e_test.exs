@@ -58,13 +58,13 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
   require Logger
 
   alias PrismaticCrawler.{
+    HttpClient,
     InfodeskaJusticeCrawler,
     InfodeskaJusticeCrawlerV2,
     InfodeskaJusticePipeline,
     InfodeskaJusticeProducer,
-    HttpClient,
-    PdfDownloadJob,
-    MeilisearchIndexJob
+    MeilisearchIndexJob,
+    PdfDownloadJob
   }
 
   # Test configuration

@@ -1,7 +1,7 @@
 defmodule Prismatic.Orchestrator.TemplateComposerTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestrator.{TemplateComposer, Session}
+  alias Prismatic.Orchestrator.{Session, TemplateComposer}
 
   setup do
     session = Session.new(%{type: "osint"}, %{}, %{})

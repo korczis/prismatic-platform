@@ -43,16 +43,16 @@ defmodule PrismaticOsintSources.Bench.OsintAdaptersBench do
   """
 
   alias PrismaticOsintSources.Adapters.Global.{
-    Shodan,
     Censys,
-    VirusTotal,
+    Dehashed,
+    GreyNoise,
     HIBP,
     Hunter,
+    IntelligenceX,
     SecurityTrails,
-    GreyNoise,
+    Shodan,
     URLScan,
-    Dehashed,
-    IntelligenceX
+    VirusTotal
   }
 
   alias PrismaticOsintCore.Schemas.Finding

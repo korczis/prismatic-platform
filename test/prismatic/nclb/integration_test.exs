@@ -8,11 +8,11 @@ defmodule Prismatic.NCLB.IntegrationTest do
   use ExUnit.Case, async: false
 
   alias Prismatic.NCLB.{
-    PlatformMetrics,
     ClaimRegistry,
+    DocUpdater,
     EvidenceCollector,
-    ValidationPipeline,
-    DocUpdater
+    PlatformMetrics,
+    ValidationPipeline
   }
 
   @moduletag timeout: 60_000  # Extended timeout for integration tests

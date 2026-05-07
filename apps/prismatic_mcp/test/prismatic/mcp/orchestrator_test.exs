@@ -2,7 +2,7 @@ defmodule Prismatic.MCP.OrchestratorTest do
   use ExUnit.Case, async: true
   doctest Prismatic.MCP.Orchestrator
 
-  alias Prismatic.MCP.{Orchestrator, Context, PubSub, Capability}
+  alias Prismatic.MCP.{Capability, Context, Orchestrator, PubSub}
 
   @moduletag :orchestrator
 

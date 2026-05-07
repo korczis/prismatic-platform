@@ -29,7 +29,7 @@ defmodule PrismaticNabla.Benchmark do
   Follows 3NL approach for systematic coverage and pattern recognition.
   """
 
-  alias PrismaticNabla.{Hypothesis, Confidence, Axioms, TrinityGate}
+  alias PrismaticNabla.{Axioms, Confidence, Hypothesis, TrinityGate}
 
   # ==========================================================================
   # Test Data Generators

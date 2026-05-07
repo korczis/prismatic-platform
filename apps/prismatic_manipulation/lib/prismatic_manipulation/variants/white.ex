@@ -36,7 +36,7 @@ defmodule PrismaticManipulation.Variants.White do
 
   @behaviour PrismaticManipulation.Variants.Behaviour
 
-  alias PrismaticManipulation.{Detection, Core}
+  alias PrismaticManipulation.{Core, Detection}
 
   @allowed_operations [
     :detect,

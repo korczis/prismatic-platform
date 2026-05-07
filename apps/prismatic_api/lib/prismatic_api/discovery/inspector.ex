@@ -27,7 +27,7 @@ defmodule PrismaticApi.Discovery.Inspector do
       PrismaticApi.Discovery.Inspector.health_summary()
   """
 
-  alias PrismaticApi.Discovery.{Registry, ModuleFilter, FunctionFilter, EndpointDef}
+  alias PrismaticApi.Discovery.{EndpointDef, FunctionFilter, ModuleFilter, Registry}
 
   @doc """
   Returns comprehensive statistics about the discovery engine.

@@ -995,7 +995,7 @@ defmodule Prismatic.SessionContext do
   @spec correlate_signals(t(), [Prismatic.Detection.Signal.t()]) ::
           {:ok, [map()]} | {:error, term()}
   def correlate_signals(%__MODULE__{} = ctx, new_signals) when is_list(new_signals) do
-    alias Prismatic.Detection.{Universal, Signal}
+    alias Prismatic.Detection.{Signal, Universal}
 
     # Extract existing signals from detection_state
     existing_signal_maps = get_in(ctx, [Access.key(:detection_state), "signals"]) || []

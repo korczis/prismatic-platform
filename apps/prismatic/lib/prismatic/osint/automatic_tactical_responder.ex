@@ -56,7 +56,7 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
   require Logger
 
   alias Prismatic.Investigations
-  alias Prismatic.Agents.Osint.{OsintEngines, CzechBusiness}
+  alias Prismatic.Agents.Osint.{CzechBusiness, OsintEngines}
 
   @type intelligence_request :: %{
           identifier: String.t(),

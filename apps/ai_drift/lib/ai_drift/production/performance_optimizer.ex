@@ -28,7 +28,7 @@ defmodule AiDrift.Production.PerformanceOptimizer do
   """
 
   require Logger
-  alias AiDrift.{Policy, Decision, Pipeline}
+  alias AiDrift.{Decision, Pipeline, Policy}
   alias AiDrift.Calibrator.Params
 
   @optimization_config %{

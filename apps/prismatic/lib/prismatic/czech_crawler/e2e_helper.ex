@@ -21,7 +21,7 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
   """
 
   require Logger
-  alias Prismatic.CzechCrawler.{Dashboard, Pipeline, Sources, RateLimiter}
+  alias Prismatic.CzechCrawler.{Dashboard, Pipeline, RateLimiter, Sources}
 
   @doc """
   Quick validation of Czech Crawler system.

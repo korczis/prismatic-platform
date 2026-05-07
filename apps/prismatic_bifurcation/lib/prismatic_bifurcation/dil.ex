@@ -97,9 +97,9 @@ defmodule PrismaticBifurcation.DIL do
 
   alias PrismaticBifurcation.DIL.{
     BidirectionalValidator,
-    OrchestrateIntegration,
+    MycelialPropagation,
     NablaEpistemic,
-    MycelialPropagation
+    OrchestrateIntegration
   }
 
   alias PrismaticBifurcation.DecisionEnvelope

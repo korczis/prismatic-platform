@@ -30,10 +30,10 @@ defmodule Prismatic.Kernel.AiPlatform do
   require Logger
 
   alias Prismatic.Kernel.AiPlatform.{
-    PromptGenerator,
     AgentDeployer,
     BlackboardSync,
     LlmOptimizer,
+    PromptGenerator,
     SocietyCoordinator
   }
 

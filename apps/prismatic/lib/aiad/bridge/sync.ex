@@ -23,7 +23,7 @@ defmodule AIAD.Bridge.Sync do
       {:ok, :rolled_back} = AIAD.Bridge.Sync.rollback("sync-2025-11-11T21-00-00Z")
   """
 
-  alias AIAD.Bridge.{Exporter, Validator, ChangeDetector}
+  alias AIAD.Bridge.{ChangeDetector, Exporter, Validator}
 
   @doc """
   Perform sync operation from AIAD to registry.

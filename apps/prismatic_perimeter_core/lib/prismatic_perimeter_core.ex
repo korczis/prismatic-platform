@@ -70,7 +70,7 @@ defmodule PrismaticPerimeterCore do
   - Replay attack prevention
   """
 
-  alias PrismaticPerimeterCore.{WorkspaceManager, EvidenceManager, TrustBoundary, AuditTrail}
+  alias PrismaticPerimeterCore.{AuditTrail, EvidenceManager, TrustBoundary, WorkspaceManager}
 
   require Logger
 

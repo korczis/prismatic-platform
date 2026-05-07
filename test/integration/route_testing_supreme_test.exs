@@ -7,7 +7,7 @@ defmodule RouteTestingSupremeTest do
   """
 
   use ExUnit.Case, async: true
-  alias RouteTestingSupreme.{Discovery, Analysis, Generator, Verification}
+  alias RouteTestingSupreme.{Analysis, Discovery, Generator, Verification}
 
   @moduletag :integration
   @moduletag :route_testing

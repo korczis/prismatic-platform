@@ -43,8 +43,8 @@ defmodule PrismaticMycelialNx.Benchmark.PipelineBenchmark do
 
   require Logger
 
-  alias PrismaticMycelialNx.Pipeline.{Producer, Processor, Consumer, Event, CircuitBreaker}
-  alias PrismaticMycelialNx.Pipeline.Backpressure.{SpilloverQueue, RateLimiter, LoadBalancer}
+  alias PrismaticMycelialNx.Pipeline.{CircuitBreaker, Consumer, Event, Processor, Producer}
+  alias PrismaticMycelialNx.Pipeline.Backpressure.{LoadBalancer, RateLimiter, SpilloverQueue}
   alias PrismaticMycelialNx.Flow.Stage, as: FlowStage
   alias PrismaticMycelialNx.Cache.Store
 

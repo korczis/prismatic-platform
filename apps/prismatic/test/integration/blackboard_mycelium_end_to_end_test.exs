@@ -12,7 +12,7 @@ defmodule Prismatic.Integration.BlackboardMyceliumEndToEndTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Mycelium.EpistemicGraph.{Node, CoherenceLoop, TemporalDecay, MemoryStore}
+  alias Prismatic.Mycelium.EpistemicGraph.{CoherenceLoop, MemoryStore, Node, TemporalDecay}
   alias Prismatic.Societies.{BlackboardBridge, RepairQueue}
 
   setup do

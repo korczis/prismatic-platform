@@ -30,7 +30,7 @@ defmodule PVM.Runtime do
   6. Return final state with results
   """
 
-  alias PVM.{Program, Instruction}
+  alias PVM.{Instruction, Program}
 
   @enforce_keys [:program, :registers, :instruction_pointer, :audit_trail]
   defstruct [

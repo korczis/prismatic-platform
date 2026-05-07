@@ -35,11 +35,11 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
   require Logger
 
   alias Prismatic.Orchestration.{
-    Session,
-    Job,
     Artifact,
+    IRExecutor,
+    Job,
     OSINTOrchestrationAdapter,
-    IRExecutor
+    Session
   }
 
   @type execution_result :: %{

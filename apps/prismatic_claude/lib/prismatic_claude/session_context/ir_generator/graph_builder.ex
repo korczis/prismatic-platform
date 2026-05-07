@@ -52,7 +52,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilder do
       5
   """
 
-  alias PrismaticClaude.SessionContext.IRGenerator.{NodeTypes, EdgeTypes}
+  alias PrismaticClaude.SessionContext.IRGenerator.{EdgeTypes, NodeTypes}
 
   require Logger
 

@@ -10,8 +10,8 @@ defmodule Sparkline.Analysis.Wave4CalibrationTest do
   use ExUnit.Case, async: true
 
   alias Sparkline.Analysis.{
-    Analyzer,
     Analysis,
+    Analyzer,
     EpistemicFramework
   }
 

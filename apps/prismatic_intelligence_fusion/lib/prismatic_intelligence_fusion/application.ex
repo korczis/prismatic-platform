@@ -19,15 +19,15 @@ defmodule PrismaticIntelligenceFusion.Application do
   use Application
 
   alias PrismaticIntelligenceFusion.{
+    AcademyContextInjector,
+    DdIntegrator,
+    KnowledgeGraphUpdater,
+    OsintAdapter,
+    ProductionHealthMonitor,
+    PubSubBridge,
     SessionRegistry,
     SessionSupervisor,
-    PubSubBridge,
-    OsintAdapter,
-    DdIntegrator,
-    AcademyContextInjector,
-    TrinityGateVerifier,
-    KnowledgeGraphUpdater,
-    ProductionHealthMonitor
+    TrinityGateVerifier
   }
 
   require Logger

@@ -30,7 +30,7 @@ defmodule Mix.Tasks.Evolve do
   """
 
   use Mix.Task
-  alias Prismatic.Evolution.{Orchestrator, Planner, Validator, Applicator, Verifier, Reporter}
+  alias Prismatic.Evolution.{Applicator, Orchestrator, Planner, Reporter, Validator, Verifier}
 
   @shortdoc "AIAD Ecosystem Evolution System"
 

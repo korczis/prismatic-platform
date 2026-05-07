@@ -50,7 +50,7 @@ defmodule Prismatic.Investigations.OSINTOrchestrator do
   require Logger
 
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.{OsintCollector, IRResult}
+  alias Prismatic.Investigations.{IRResult, OsintCollector}
   alias Prismatic.OSINT.SourceRegistry
   alias Phoenix.PubSub
 

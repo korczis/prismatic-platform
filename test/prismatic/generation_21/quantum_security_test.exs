@@ -19,14 +19,14 @@ defmodule Prismatic.Generation21.QuantumSecurityTest do
   use PropCheck
 
   alias Prismatic.QuantumSecurity.{
-    Foundation,
-    PostQuantumCrypto,
     Algorithms,
     AutonomousCryptoEvolution,
-    QuantumThreatMonitor,
     CryptoTransitionEngine,
+    EmergencyResponse,
+    Foundation,
+    PostQuantumCrypto,
     QuantumSafeAuth,
-    EmergencyResponse
+    QuantumThreatMonitor
   }
 
   require Logger

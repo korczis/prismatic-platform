@@ -13,7 +13,7 @@ defmodule PVM.IntegratedExecutorTest do
 
   use ExUnit.Case, async: true
 
-  alias PVM.{IntegratedExecutor, Program, Instruction, Runtime}
+  alias PVM.{Instruction, IntegratedExecutor, Program, Runtime}
 
   require Logger
 

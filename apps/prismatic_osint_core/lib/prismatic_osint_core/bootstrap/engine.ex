@@ -22,9 +22,9 @@ defmodule PrismaticOsintCore.Bootstrap.Engine do
 
   alias PrismaticOsintCore.Bootstrap.{
     Catalog,
+    Installers,
     Platform,
-    Types,
-    Installers
+    Types
   }
 
   require Logger

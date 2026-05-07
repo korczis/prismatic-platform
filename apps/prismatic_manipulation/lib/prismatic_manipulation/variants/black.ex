@@ -60,7 +60,7 @@ defmodule PrismaticManipulation.Variants.Black do
 
   @behaviour PrismaticManipulation.Variants.Behaviour
 
-  alias PrismaticManipulation.{Detection, Analysis, Core}
+  alias PrismaticManipulation.{Analysis, Core, Detection}
 
   @allowed_operations [
     # All WHITE operations

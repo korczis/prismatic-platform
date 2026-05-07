@@ -33,11 +33,11 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   use GenServer
   require Logger
 
-  alias Prismatic.VisitorIntelligence.{SafeCandidate, IntentExtractor, FeatureControl, Telemetry}
+  alias Prismatic.VisitorIntelligence.{FeatureControl, IntentExtractor, SafeCandidate, Telemetry}
 
   alias Prismatic.VisitorIntelligence.AiadIntegration.{
-    PatternRegistry,
     KnowledgeBase,
+    PatternRegistry,
     PerformanceMonitor
   }
 

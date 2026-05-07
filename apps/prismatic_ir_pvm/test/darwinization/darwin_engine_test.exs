@@ -2,7 +2,7 @@ defmodule Darwinization.DarwinEngineTest do
   use ExUnit.Case, async: true  # GenServer tests need to be synchronous
   # doctest Darwinization.DarwinEngine
 
-  alias Darwinization.{DarwinEngine, Storage, Lineage, FitnessStats, FitnessSample, Telemetry}
+  alias Darwinization.{DarwinEngine, FitnessSample, FitnessStats, Lineage, Storage, Telemetry}
 
   # Test setup and cleanup
   setup_all do

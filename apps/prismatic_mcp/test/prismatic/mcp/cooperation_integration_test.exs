@@ -56,8 +56,8 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Prismatic.MCP.{Server, Cache, Blackboard, Context}
-  alias Prismatic.MCP.Server.{ClientHandler, AuthManager, RateLimiter}
+  alias Prismatic.MCP.{Blackboard, Cache, Context, Server}
+  alias Prismatic.MCP.Server.{AuthManager, ClientHandler, RateLimiter}
   alias PrismaticMcp.Cooperation
 
   import ExUnit.CaptureLog

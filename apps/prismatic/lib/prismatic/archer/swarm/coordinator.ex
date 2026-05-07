@@ -42,7 +42,7 @@ defmodule Prismatic.ARCHER.Swarm.Coordinator do
   use GenServer
   require Logger
 
-  alias Prismatic.ARCHER.Swarm.{Mission, CommanderNode, ConsensusEngine}
+  alias Prismatic.ARCHER.Swarm.{CommanderNode, ConsensusEngine, Mission}
 
   @type swarm_config :: %{
           min_nodes: pos_integer(),

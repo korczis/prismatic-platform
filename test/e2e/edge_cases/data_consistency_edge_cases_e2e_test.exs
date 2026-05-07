@@ -25,7 +25,7 @@ defmodule PrismaticPlatform.E2E.EdgeCases.DataConsistencyEdgeCasesTest do
   use PrismaticPlatform.E2ECase, async: false
 
   alias PrismaticPlatform.{FixtureLoader, MockServices}
-  alias PrismaticPlatform.MockServices.{OSINTMocks, LLMMocks, AgentMocks}
+  alias PrismaticPlatform.MockServices.{AgentMocks, LLMMocks, OSINTMocks}
 
   @moduletag :e2e
   @moduletag :edge_cases

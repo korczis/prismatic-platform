@@ -28,7 +28,7 @@ defmodule PrismaticBifurcation.DecisionEnvelope.Validator do
   """
 
   alias PrismaticBifurcation.DecisionEnvelope
-  alias PrismaticBifurcation.DecisionEnvelope.{Invariants, Audit}
+  alias PrismaticBifurcation.DecisionEnvelope.{Audit, Invariants}
 
   @type validation_opts :: [
           level: DecisionEnvelope.validation_level(),

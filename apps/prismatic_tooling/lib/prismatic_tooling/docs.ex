@@ -49,7 +49,7 @@ defmodule PrismaticTooling.Docs do
         enforce_links: true
   """
 
-  alias PrismaticTooling.Docs.{Validator, Generator, LinkChecker, Stats}
+  alias PrismaticTooling.Docs.{Generator, LinkChecker, Stats, Validator}
 
   @type validation_result :: %{
           status: :ok | :error | :warning,

@@ -3,7 +3,7 @@ defmodule Prismatic.OSINT.GoogleDorksTest do
 
   use Prismatic.DataCase
 
-  alias Prismatic.OSINT.{GoogleDorks, GoogleDork}
+  alias Prismatic.OSINT.{GoogleDork, GoogleDorks}
 
   @valid_attrs %{
     name: "Test Dork",

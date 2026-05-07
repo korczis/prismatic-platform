@@ -11,7 +11,7 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
   """
 
   require Logger
-  alias Prismatic.VisitorIntelligence.{SafeCandidate, IntentExtractor, FeatureControl, Telemetry}
+  alias Prismatic.VisitorIntelligence.{FeatureControl, IntentExtractor, SafeCandidate, Telemetry}
 
   @doc """
   Run comprehensive 3NL layer performance analysis.

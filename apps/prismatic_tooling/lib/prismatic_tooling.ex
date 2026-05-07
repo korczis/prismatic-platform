@@ -52,7 +52,7 @@ defmodule PrismaticTooling do
       staleness = PrismaticTooling.Context.check_staleness(context)
   """
 
-  alias PrismaticTooling.{Quality, Mcp, Context}
+  alias PrismaticTooling.{Context, Mcp, Quality}
 
   @type overall_health :: :healthy | :degraded | :unhealthy | :critical
   @type health_result :: %{

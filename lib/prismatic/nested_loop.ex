@@ -89,7 +89,7 @@ defmodule Prismatic.NestedLoop do
     :started_at     # Start timestamp
   ]
 
-  alias Prismatic.NestedLoop.{Executor, CircuitBreaker, Telemetry}
+  alias Prismatic.NestedLoop.{CircuitBreaker, Executor, Telemetry}
 
   @doc """
   Execute a nested loop workflow with unified coordination

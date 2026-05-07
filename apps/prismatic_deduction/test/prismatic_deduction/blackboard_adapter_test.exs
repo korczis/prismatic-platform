@@ -2,7 +2,7 @@ defmodule PrismaticDeduction.BlackboardAdapterTest do
   use ExUnit.Case, async: true
 
   alias PrismaticDeduction.BlackboardAdapter
-  alias PrismaticDeduction.{Findings, Graph, Claim}
+  alias PrismaticDeduction.{Claim, Findings, Graph}
 
   setup do
     # Start the adapter if not already running

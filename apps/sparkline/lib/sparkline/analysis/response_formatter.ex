@@ -13,9 +13,9 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     ContractEnforcer,
     CounterfactualSanitizer,
     Decision,
-    InterpretationLayer,
-    InterpretationLLM,
     DecisionLayerV2,
+    InterpretationLLM,
+    InterpretationLayer,
     LLMJudgeV1
   }
 

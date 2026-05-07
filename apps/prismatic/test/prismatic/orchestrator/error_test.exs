@@ -20,10 +20,10 @@ defmodule Prismatic.Orchestrator.ErrorTest do
   alias Prismatic.Orchestrator
 
   alias Prismatic.Orchestrator.{
-    Session,
-    Job,
     Artifact,
     EventWriter,
+    Job,
+    Session,
     SnapshotManager
   }
 

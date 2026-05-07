@@ -3,8 +3,8 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2Test do
 
   alias Sparkline.Analysis.{
     DecisionInterpretationV2,
-    InterpretationTemplates,
-    InterpretationBridge
+    InterpretationBridge,
+    InterpretationTemplates
   }
 
   describe "interpret/1" do

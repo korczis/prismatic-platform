@@ -78,13 +78,13 @@ defmodule PrismaticCzechAutocrawler do
   alias PrismaticCzechAutocrawler.L1Pattern.{
     CzechValidators,
     HTMLAnalyzer,
-    QualityAssessor,
-    LanguageProcessor
+    LanguageProcessor,
+    QualityAssessor
   }
 
   alias PrismaticCzechAutocrawler.L2Synthesis.{EntityResolver, RelationshipMapper}
   alias PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer
-  alias PrismaticCzechAutocrawler.{PipelineIntegration, MeilisearchIndexer, CommandInterface}
+  alias PrismaticCzechAutocrawler.{CommandInterface, MeilisearchIndexer, PipelineIntegration}
 
   @version "1.0.0"
 

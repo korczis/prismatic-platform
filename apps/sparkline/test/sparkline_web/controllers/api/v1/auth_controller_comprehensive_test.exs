@@ -27,7 +27,7 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
   import Ecto.Query
 
   alias Sparkline.Auth
-  alias Sparkline.Auth.{User, UserToken, Guardian}
+  alias Sparkline.Auth.{Guardian, User, UserToken}
   alias Sparkline.Repo
 
   describe "🔐 POST /api/v1/auth/register - User Registration" do

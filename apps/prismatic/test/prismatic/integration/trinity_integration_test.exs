@@ -30,10 +30,10 @@ defmodule Prismatic.Integration.TrinityIntegrationTest do
   doctest Prismatic.Integration.TrinityOrchestrator, except: []
 
   alias Prismatic.Integration.{
-    TrinityOrchestrator,
-    GitLabSupremeCoordinator,
     AIADSupremeCoordinator,
+    GitLabSupremeCoordinator,
     SelfSupremeCoordinator,
+    TrinityOrchestrator,
     TrinitySupervisor,
     TrinityTelemetry
   }

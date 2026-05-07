@@ -18,14 +18,14 @@ defmodule PrismaticVisitorIntelligence.Context do
 
   alias PrismaticVisitorIntelligence.{Cache, Telemetry}
   alias PrismaticVisitorIntelligence.Schemas.{
-    VisitorSession,
-    CompanyProfile
+    CompanyProfile,
+    VisitorSession
   }
   alias PrismaticVisitorIntelligence.Scoring.{EngagementScorer, IntentAnalyzer}
   alias PrismaticVisitorIntelligence.Enrichment.{
-    IPIntelligence,
     CompanyLookup,
-    GeoIntelligence
+    GeoIntelligence,
+    IPIntelligence
   }
 
   @cache_table :visitor_sessions

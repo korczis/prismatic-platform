@@ -11,7 +11,7 @@ defmodule PrismaticMycelialNx.Sync.CRDTPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticMycelialNx.Sync.CRDT.{GCounter, PNCounter, GSet, ORSet, LWWRegister}
+  alias PrismaticMycelialNx.Sync.CRDT.{GCounter, GSet, LWWRegister, ORSet, PNCounter}
 
   @moduletag :property
 

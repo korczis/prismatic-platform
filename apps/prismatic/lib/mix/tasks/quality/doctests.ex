@@ -63,9 +63,9 @@ defmodule Mix.Tasks.Quality.Doctests do
   alias Mix.Tasks.Quality.Doctests.{
     AstAnalyzer,
     DoctestGenerator,
-    TypespecInferrer,
     PropertyTestGenerator,
-    Reporter
+    Reporter,
+    TypespecInferrer
   }
 
   @shortdoc "Generate doctests, typespecs, and property tests for all public functions"

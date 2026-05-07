@@ -2,7 +2,7 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
   use ExUnit.Case, async: true
 
   alias PrismaticClaude.SessionContext.Compressor
-  alias PrismaticClaude.SessionContext.Compressor.{Parser, Extractor, Summarizer, Formatter}
+  alias PrismaticClaude.SessionContext.Compressor.{Extractor, Formatter, Parser, Summarizer}
 
   # Sample session for testing - deliberately concise to ensure compression works properly
   # Note: File paths in Actions are NOT duplicated in Files Modified section

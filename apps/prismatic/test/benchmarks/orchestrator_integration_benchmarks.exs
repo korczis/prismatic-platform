@@ -14,11 +14,11 @@ defmodule Prismatic.Orchestrator.IntegrationBenchmarks do
   use Benchee
 
   alias Prismatic.Orchestrator.{
-    ExecutionPlanBuilder,
     DAGScheduler,
-    Session,
+    DependencyGraph,
+    ExecutionPlanBuilder,
     Job,
-    DependencyGraph
+    Session
   }
 
   @moduledoc """

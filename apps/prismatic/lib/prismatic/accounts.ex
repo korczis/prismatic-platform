@@ -9,7 +9,7 @@ defmodule Prismatic.Accounts do
   import Ecto.Query, warn: false
   alias Prismatic.Repo
 
-  alias Prismatic.Accounts.{User, UserToken, UserNotifier}
+  alias Prismatic.Accounts.{User, UserNotifier, UserToken}
 
   # Type definitions
   @type user_attrs :: map()

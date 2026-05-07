@@ -40,7 +40,7 @@ defmodule Prismatic.Memory do
 
   """
 
-  alias Prismatic.Memory.{Decay, Compression, Linking, Episodic}
+  alias Prismatic.Memory.{Compression, Decay, Episodic, Linking}
 
   @doc """
   Apply temporal decay to a memory based on age, access patterns, and importance.

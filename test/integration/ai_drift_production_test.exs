@@ -17,7 +17,7 @@ defmodule Integration.AiDriftProductionTest do
 
   import Phoenix.LiveViewTest
 
-  alias AiDrift.{Enterprise, Policy, Decision, Pipeline}
+  alias AiDrift.{Decision, Enterprise, Pipeline, Policy}
 
   @moduletag :integration
   @moduletag :ai_drift_production

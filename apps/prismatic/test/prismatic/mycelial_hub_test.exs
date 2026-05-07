@@ -2,7 +2,7 @@ defmodule Prismatic.MycelialHubTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.MycelialHub
-  alias Prismatic.MycelialHub.{Events, CycleDetector, Propagator}
+  alias Prismatic.MycelialHub.{CycleDetector, Events, Propagator}
 
   setup do
     # Start MycelialHub and dependencies

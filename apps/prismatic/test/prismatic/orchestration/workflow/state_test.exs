@@ -1,7 +1,7 @@
 defmodule Prismatic.Orchestration.Workflow.StateTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestration.Workflow.{State, Scheduler}
+  alias Prismatic.Orchestration.Workflow.{Scheduler, State}
 
   describe "new_workflow_run/3" do
     test "creates new workflow run in pending state" do

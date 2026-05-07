@@ -15,7 +15,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCacheTest do
   use ExUnit.Case, async: true
 
   alias PrismaticMycelialNx.Cache.ComputationalCache
-  alias PrismaticMycelialNx.Cache.ComputationalCache.{Stats, Compressor}
+  alias PrismaticMycelialNx.Cache.ComputationalCache.{Compressor, Stats}
 
   @moduletag :cache
 

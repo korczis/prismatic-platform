@@ -58,7 +58,7 @@ defmodule Prismatic.MycelialHub.Propagator do
   use GenServer
   require Logger
 
-  alias Prismatic.MycelialHub.{Events, CycleDetector}
+  alias Prismatic.MycelialHub.{CycleDetector, Events}
   alias PrismaticBlackboard.MCP.Client, as: MCPClient
 
   @propagation_timeout_ms 30_000

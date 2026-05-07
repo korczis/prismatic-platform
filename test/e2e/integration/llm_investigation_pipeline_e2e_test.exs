@@ -24,7 +24,7 @@ defmodule PrismaticPlatform.E2E.Integration.LLMInvestigationPipelineTest do
   use PrismaticPlatform.E2ECase, async: false
 
   alias PrismaticPlatform.{FixtureLoader, MockServices}
-  alias PrismaticPlatform.MockServices.{LLMMocks, OSINTMocks, MCPMocks}
+  alias PrismaticPlatform.MockServices.{LLMMocks, MCPMocks, OSINTMocks}
 
   @moduletag :e2e
   @moduletag :integration

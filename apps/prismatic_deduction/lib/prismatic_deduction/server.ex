@@ -38,7 +38,7 @@ defmodule PrismaticDeduction.Server do
 
   require Logger
 
-  alias PrismaticDeduction.{Graph, Claim, Relation, Rules, Findings, Storage}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation, Rules, Storage}
 
   @type graph_id :: String.t()
   @type graph_entry :: %{

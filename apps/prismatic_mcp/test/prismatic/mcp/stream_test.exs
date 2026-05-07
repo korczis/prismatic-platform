@@ -2,7 +2,7 @@ defmodule Prismatic.MCP.StreamTest do
   use ExUnit.Case, async: true
   use Plug.Test
 
-  alias Prismatic.MCP.{Stream, PubSub}
+  alias Prismatic.MCP.{PubSub, Stream}
 
   setup do
     # Clean up subscriptions before each test

@@ -69,19 +69,19 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
   # Import core Czech adapters used in the pipeline
   alias PrismaticOsintSources.Adapters.Czech.{
     Ares,
-    Res,
-    Isir,
-    Justice,
+    Cedr,
+    Cnb,
     CommercialRegister,
     CourtCases,
-    Executors,
-    Cnb,
-    HlidacStatu,
-    RejstrikFirem,
-    Cedr,
     Dph,
+    Executors,
+    HlidacStatu,
+    Isir,
+    Justice,
     NespolehlivyPlatce,
     RegistrSmluv,
+    RejstrikFirem,
+    Res,
     VerejneZakazky
   }
 

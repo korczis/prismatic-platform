@@ -11,7 +11,7 @@ defmodule PrismaticDeduction.StreamExtendedTest do
   use ExUnit.Case, async: true
 
   alias PrismaticDeduction.Stream
-  alias PrismaticDeduction.{Graph, Claim, Relation, Findings}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation}
 
   describe "windowed mode" do
     test "creates context with windowed mode and processes claims" do

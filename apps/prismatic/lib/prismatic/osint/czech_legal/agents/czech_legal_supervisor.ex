@@ -271,9 +271,9 @@ defmodule Prismatic.OSINT.CzechLegal.Supervisor do
   require Logger
 
   alias Prismatic.OSINT.CzechLegal.Agents.{
-    ExecutorsAgent,
+    AggregatorAgent,
     CourtCasesAgent,
-    AggregatorAgent
+    ExecutorsAgent
   }
 
   @doc """

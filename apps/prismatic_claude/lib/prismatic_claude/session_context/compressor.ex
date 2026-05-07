@@ -25,10 +25,10 @@ defmodule PrismaticClaude.SessionContext.Compressor do
   """
 
   alias PrismaticClaude.SessionContext.Compressor.{
-    Parser,
     Extractor,
-    Summarizer,
-    Formatter
+    Formatter,
+    Parser,
+    Summarizer
   }
 
   require Logger

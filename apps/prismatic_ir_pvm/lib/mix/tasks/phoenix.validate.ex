@@ -52,7 +52,7 @@ defmodule Mix.Tasks.Phoenix.Validate do
 
   use Mix.Task
 
-  alias PVM.{IntegratedExecutor, Program, Instruction, Executor}
+  alias PVM.{Executor, Instruction, IntegratedExecutor, Program}
 
   require Logger
 

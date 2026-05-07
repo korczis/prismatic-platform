@@ -2,10 +2,10 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14Test do
   use ExUnit.Case, async: true
 
   alias PrismaticQuantumSecurity.TrinityGate.{
-    ValidationProtocol,
+    Layer14,
     Layer14Report,
     ProofAggregator,
-    Layer14
+    ValidationProtocol
   }
 
   @moduletag :trinity_gate_layer14

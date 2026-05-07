@@ -1,7 +1,7 @@
 defmodule Sparkline.Analysis.ViralityScorerVersionedTest do
   use ExUnit.Case, async: true
 
-  alias Sparkline.Analysis.{ViralityScorerVersioned, ViralityScorerConfig}
+  alias Sparkline.Analysis.{ViralityScorerConfig, ViralityScorerVersioned}
 
   setup do
     # Save original config

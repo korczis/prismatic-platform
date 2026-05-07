@@ -37,7 +37,7 @@ defmodule Prismatic.PerformanceTestCase do
       import Prismatic.PerformanceTestCase.Benchmarks
       import Prismatic.PerformanceTestCase.Monitoring
 
-      alias Prismatic.PerformanceTestCase.{Collector, Analyzer}
+      alias Prismatic.PerformanceTestCase.{Analyzer, Collector}
     end
   end
 

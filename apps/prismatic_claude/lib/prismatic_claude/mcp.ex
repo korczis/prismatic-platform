@@ -40,7 +40,7 @@ defmodule PrismaticClaude.MCP do
   but emergent routing behavior that adapts and learns.
   """
 
-  alias PrismaticClaude.{TaskContext, Blackboard}
+  alias PrismaticClaude.{Blackboard, TaskContext}
 
   require Logger
 

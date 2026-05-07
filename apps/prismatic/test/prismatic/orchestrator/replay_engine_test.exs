@@ -4,11 +4,11 @@ defmodule Prismatic.Orchestrator.ReplayEngineTest do
   alias Prismatic.ErrorLedger.Event
 
   alias Prismatic.Orchestrator.{
-    ReplayEngine,
-    Session,
-    Job,
     Artifact,
     EventWriter,
+    Job,
+    ReplayEngine,
+    Session,
     SnapshotManager
   }
 

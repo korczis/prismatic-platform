@@ -98,7 +98,7 @@ defmodule Prismatic.Catch.Society.Instance do
   import Ecto.Query
 
   alias Prismatic.Repo
-  alias Prismatic.Catch.Society.{Society, Agent, ChatMessage, Snapshot}
+  alias Prismatic.Catch.Society.{Agent, ChatMessage, Snapshot, Society}
   alias Prismatic.LLM.IR.V2, as: IR
 
   @type society_id :: String.t()

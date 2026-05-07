@@ -24,10 +24,10 @@ defmodule Prismatic.Integration.OsintIrPvmIntegrationTest do
   alias Prismatic.OSINT.{Core, SignalProcessor}
 
   alias Prismatic.Intelligence.{
-    PatternExtractor,
-    InvestigationPredictor,
     CorrelationEngine,
-    IntelligenceAdvisor
+    IntelligenceAdvisor,
+    InvestigationPredictor,
+    PatternExtractor
   }
 
   alias Prismatic.SessionContext

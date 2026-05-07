@@ -63,7 +63,7 @@ defmodule Prismatic.LLM.RouterV2.ABTesting do
   use GenServer
   require Logger
 
-  alias Prismatic.LLM.RouterV2.{Genome, Crossover}
+  alias Prismatic.LLM.RouterV2.{Crossover, Genome}
   alias PrismaticBlackboard.MCP.Client, as: MCPClient
 
   @default_config %{

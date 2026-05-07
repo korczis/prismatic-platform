@@ -4,13 +4,13 @@ defmodule Prismatic.AutoLoopTest do
   alias Prismatic.AutoLoop
 
   alias Prismatic.AutoLoop.{
-    Signal,
-    Issue,
     ActionPlan,
+    Issue,
+    LearnedPattern,
+    LoopResult,
     PatchProposal,
     ReviewVerdict,
-    LearnedPattern,
-    LoopResult
+    Signal
   }
 
   describe "data models" do

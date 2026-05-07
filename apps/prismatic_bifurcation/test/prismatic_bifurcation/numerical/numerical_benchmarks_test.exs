@@ -14,10 +14,10 @@ defmodule PrismaticBifurcation.Numerical.NumericalBenchmarksTest do
   use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Numerical.{
-    Matrix,
     Hilbert,
-    TakensEmbedding,
-    Poincare
+    Matrix,
+    Poincare,
+    TakensEmbedding
   }
 
   @moduletag :benchmark

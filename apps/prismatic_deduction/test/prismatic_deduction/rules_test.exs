@@ -2,7 +2,7 @@ defmodule PrismaticDeduction.RulesTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticDeduction.{Graph, Claim, Relation, Rules, Findings}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation, Rules}
 
   setup do
     # Create test claims

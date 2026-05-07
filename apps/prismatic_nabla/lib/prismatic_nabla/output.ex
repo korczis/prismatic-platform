@@ -44,7 +44,7 @@ defmodule PrismaticNabla.Output do
     :generated_at
   ]
 
-  alias PrismaticNabla.{Hypothesis, Confidence}
+  alias PrismaticNabla.{Confidence, Hypothesis}
 
   @doc """
   Generates a complete output from hypothesis and analysis.

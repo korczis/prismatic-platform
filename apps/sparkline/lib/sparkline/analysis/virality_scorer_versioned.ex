@@ -21,7 +21,7 @@ defmodule Sparkline.Analysis.ViralityScorerVersioned do
 
   require Logger
 
-  alias Sparkline.Analysis.{ViralityScorer, ViralityScorerV2, ViralityScorerConfig}
+  alias Sparkline.Analysis.{ViralityScorer, ViralityScorerConfig, ViralityScorerV2}
 
   @doc """
   Scores viral potential using the configured version.

@@ -26,7 +26,7 @@ defmodule Prismatic.MCP.Orchestrator do
   require Logger
 
   alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
-  alias Prismatic.MCP.{Context, PubSub, Capability}
+  alias Prismatic.MCP.{Capability, Context, PubSub}
 
   # 10 seconds
   @heartbeat_interval 10_000

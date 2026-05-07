@@ -15,7 +15,7 @@ defmodule Prismatic.LLM.RoutingProtocolTest do
   use PropCheck
 
   alias Prismatic.LLM.RoutingProtocol
-  alias Prismatic.LLM.RoutingProtocol.{RequestBased, CapabilityBased}
+  alias Prismatic.LLM.RoutingProtocol.{CapabilityBased, RequestBased}
 
   require Logger
 

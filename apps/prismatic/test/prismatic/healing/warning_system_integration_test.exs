@@ -13,7 +13,7 @@ defmodule Prismatic.Healing.WarningSystemIntegrationTest do
   use ExUnit.Case, async: true
   require Logger
 
-  alias Prismatic.Healing.{WarningSupervisor, WarningAggregator, HealthIntegration}
+  alias Prismatic.Healing.{HealthIntegration, WarningAggregator, WarningSupervisor}
 
   @moduletag :integration
 

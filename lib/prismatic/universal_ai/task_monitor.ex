@@ -31,7 +31,7 @@ defmodule Prismatic.UniversalAi.TaskMonitor do
   use GenServer
   require Logger
 
-  alias Prismatic.UniversalAi.{Task, Result}
+  alias Prismatic.UniversalAi.{Result, Task}
 
   # State structure
   defstruct [

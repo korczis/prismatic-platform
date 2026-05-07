@@ -3,9 +3,9 @@ defmodule Prismatic.Performance.OptimizerTest do
 
   alias Prismatic.Performance.{
     Optimizer,
-    ResultCache,
     ParallelCoordinator,
-    PerformanceMonitor
+    PerformanceMonitor,
+    ResultCache
   }
 
   setup do

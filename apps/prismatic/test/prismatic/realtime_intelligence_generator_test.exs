@@ -19,11 +19,11 @@ defmodule Prismatic.RealtimeIntelligenceGeneratorTest do
   use ExUnit.Case, async: false
 
   alias Prismatic.{
-    RealtimeIntelligenceGenerator,
+    Analytics.TelemetryAggregator,
+    ApplicationRegistry,
     Blackboard,
     HealthMonitor,
-    ApplicationRegistry,
-    Analytics.TelemetryAggregator
+    RealtimeIntelligenceGenerator
   }
 
   import ExUnit.CaptureLog

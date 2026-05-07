@@ -25,7 +25,7 @@ defmodule PrismaticPlatform.E2E.EdgeCases.PlatformResilienceTest do
   use PrismaticPlatform.E2ECase, async: false
 
   alias PrismaticPlatform.MockServices
-  alias PrismaticPlatform.MockServices.{OSINTMocks, LLMMocks, MCPMocks, AgentMocks}
+  alias PrismaticPlatform.MockServices.{AgentMocks, LLMMocks, MCPMocks, OSINTMocks}
 
   @moduletag :e2e
   @moduletag :edge_cases

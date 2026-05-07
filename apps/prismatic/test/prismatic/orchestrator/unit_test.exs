@@ -14,10 +14,10 @@ defmodule Prismatic.Orchestrator.UnitTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{
-    Session,
-    Job,
     Artifact,
-    DeterministicUUID
+    DeterministicUUID,
+    Job,
+    Session
   }
 
   # ============================================================================

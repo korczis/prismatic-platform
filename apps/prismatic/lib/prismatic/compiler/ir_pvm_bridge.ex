@@ -49,8 +49,8 @@ defmodule Prismatic.Compiler.IRPVMBridge do
   - `{:error, %BridgeError{}}` on failure with detailed diagnostics
   """
 
-  alias IR.{Case, Node, Edge, Validator}
-  alias PVM.{Compiler, Program, Instruction, Executor, Runtime}
+  alias IR.{Case, Edge, Node, Validator}
+  alias PVM.{Compiler, Executor, Instruction, Program, Runtime}
 
   require Logger
 

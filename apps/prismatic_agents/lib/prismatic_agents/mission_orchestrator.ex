@@ -37,7 +37,7 @@ defmodule PrismaticAgents.MissionOrchestrator do
   use GenServer
   require Logger
 
-  alias PrismaticAgents.{SwarmRegistry, SwarmIntelligence}
+  alias PrismaticAgents.{SwarmIntelligence, SwarmRegistry}
 
   @active_missions_table :active_missions
   @mission_history_table :mission_history

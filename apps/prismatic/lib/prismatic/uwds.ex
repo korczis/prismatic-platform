@@ -35,7 +35,7 @@ defmodule Prismatic.UWDS do
 
   """
 
-  alias Prismatic.UWDS.{Loader, Executor, SessionSync}
+  alias Prismatic.UWDS.{Executor, Loader, SessionSync}
 
   # ============================================================================
   # Workflow Execution

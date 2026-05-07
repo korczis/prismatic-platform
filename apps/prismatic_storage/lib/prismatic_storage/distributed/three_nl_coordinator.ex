@@ -59,9 +59,9 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
   require Logger
 
   alias PrismaticStorage.Distributed.{
+    LinguisticLayer,
     LogicLayer,
     NeuralLayer,
-    LinguisticLayer,
     TrinityGate
   }
 

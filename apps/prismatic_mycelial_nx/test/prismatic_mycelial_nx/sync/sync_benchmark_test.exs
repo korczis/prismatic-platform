@@ -17,15 +17,15 @@ defmodule PrismaticMycelialNx.Sync.SyncBenchmarkTest do
   use ExUnit.Case, async: true
 
   alias PrismaticMycelialNx.Sync.{
-    VectorClock,
     CRDT.GCounter,
-    CRDT.PNCounter,
     CRDT.GSet,
-    CRDT.ORSet,
     CRDT.LWWRegister,
     CRDT.MVRegister,
+    CRDT.ORSet,
+    CRDT.PNCounter,
     KnowledgeState,
-    StreamProducer
+    StreamProducer,
+    VectorClock
   }
 
   @moduletag :benchmark

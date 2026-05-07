@@ -2,7 +2,7 @@ defmodule Prismatic.VisitorIntelligenceTest do
   use Prismatic.DataCase, async: true
 
   alias Prismatic.VisitorIntelligence
-  alias Prismatic.VisitorIntelligence.{VisitorSession, SessionEvent}
+  alias Prismatic.VisitorIntelligence.{SessionEvent, VisitorSession}
 
   describe "list_recent_company_visits/2" do
     setup do

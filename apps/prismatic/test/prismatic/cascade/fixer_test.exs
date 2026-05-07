@@ -1,7 +1,7 @@
 defmodule Prismatic.CASCADE.FixerTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.CASCADE.{Fixer, Scanner, PatternDB}
+  alias Prismatic.CASCADE.{Fixer, PatternDB, Scanner}
 
   @test_fixtures_dir "test/fixtures/cascade_fixer"
 

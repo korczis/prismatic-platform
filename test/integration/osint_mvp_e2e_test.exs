@@ -17,8 +17,8 @@ defmodule PrismaticPlatform.OsintMvpE2ETest do
   use ExUnit.Case, async: false
 
   alias Prismatic.Investigations.{
-    DAGOrchestrator,
     Case,
+    DAGOrchestrator,
     EntityUnificationLayer,
     GraphInferenceEngine
   }

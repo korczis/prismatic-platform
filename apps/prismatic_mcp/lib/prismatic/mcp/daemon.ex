@@ -67,8 +67,8 @@ defmodule Prismatic.MCP.Daemon do
   use GenServer
   require Logger
 
-  alias Prismatic.MCP.{Discovery, Cache, Blackboard, HealthChecker}
-  alias Prismatic.MCP.Background.{StateStore, TaskQueue, CoordinationEngine}
+  alias Prismatic.MCP.{Blackboard, Cache, Discovery, HealthChecker}
+  alias Prismatic.MCP.Background.{CoordinationEngine, StateStore, TaskQueue}
 
   @default_pid_file "/tmp/prismatic-mcp.pid"
   @default_log_file "/tmp/prismatic-mcp.log"

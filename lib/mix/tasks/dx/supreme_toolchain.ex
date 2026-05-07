@@ -55,11 +55,11 @@ defmodule Mix.Tasks.Dx.SupremeToolchain do
   use Mix.Task
 
   alias Mix.Tasks.Dx.SupremeToolchain.{
-    QualityPerfectionEngine,
     AiadEcosystemTurbo,
-    WorkflowRevolution,
+    DeveloperProfileManager,
     ProductivityMaximizer,
-    DeveloperProfileManager
+    QualityPerfectionEngine,
+    WorkflowRevolution
   }
 
   @shortdoc "ARCHER SUPREME DX Toolchain - Ultimate Developer Experience"

@@ -19,7 +19,7 @@ defmodule Prismatic.Ingest.DlqIntegrationTest do
 
   use Prismatic.DataCase, async: false
 
-  alias PrismaticCore.Ingest.{Envelope, Outbox, Dlq}
+  alias PrismaticCore.Ingest.{Dlq, Envelope, Outbox}
   alias PrismaticCore.Ingest.Dlq.Record
   alias PrismaticCore.Ingest.Outbox.Row
 

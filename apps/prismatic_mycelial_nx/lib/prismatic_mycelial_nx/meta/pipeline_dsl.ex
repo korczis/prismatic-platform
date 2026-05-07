@@ -405,7 +405,7 @@ defmodule PrismaticMycelialNx.Meta.PipelineDSL.Runtime do
 
   require Logger
 
-  alias PrismaticMycelialNx.Pipeline.{Producer, Processor, Consumer}
+  alias PrismaticMycelialNx.Pipeline.{Consumer, Processor, Producer}
 
   @doc """
   Starts a pipeline from its definition.

@@ -2,7 +2,7 @@ defmodule PrismaticDeduction.Prolog.ExporterTest do
   use ExUnit.Case, async: true
 
   alias PrismaticDeduction.Prolog.Exporter
-  alias PrismaticDeduction.{Graph, Claim, Relation, Findings}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation}
 
   describe "export/2" do
     test "exports empty graph" do

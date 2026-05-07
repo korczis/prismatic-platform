@@ -1,7 +1,7 @@
 defmodule Prismatic.Orchestrator.TemplateDiscoveryTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestrator.{TemplateDiscovery, Session}
+  alias Prismatic.Orchestrator.{Session, TemplateDiscovery}
 
   describe "suggest_templates/2" do
     test "suggests osint_email template for email investigation" do

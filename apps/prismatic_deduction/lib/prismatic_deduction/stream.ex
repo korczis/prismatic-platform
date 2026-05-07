@@ -35,7 +35,7 @@ defmodule PrismaticDeduction.Stream do
 
   """
 
-  alias PrismaticDeduction.{Graph, Claim, Relation, Rules, Findings}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation, Rules}
 
   @type stream_context :: %{
           graph: Graph.t(),

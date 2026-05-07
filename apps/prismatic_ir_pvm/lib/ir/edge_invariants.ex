@@ -76,7 +76,7 @@ defmodule IR.EdgeInvariants do
       }
   """
 
-  alias IR.{Case, Node, Edge}
+  alias IR.{Case, Edge, Node}
 
   @typedoc """
   Edge invariant identifier.

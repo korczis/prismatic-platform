@@ -1,7 +1,7 @@
 defmodule Prismatic.OSINT.FulltextSimpleTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.OSINT.{Fulltext, Core}
+  alias Prismatic.OSINT.{Core, Fulltext}
   alias Prismatic.SessionContext
 
   @moduletag :osint_storage

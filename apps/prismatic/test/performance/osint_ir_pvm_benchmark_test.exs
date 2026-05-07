@@ -15,10 +15,10 @@ defmodule Prismatic.Performance.OsintIrPvmBenchmarkTest do
   alias Prismatic.OSINT.SignalProcessor
 
   alias Prismatic.Intelligence.{
-    PatternExtractor,
-    InvestigationPredictor,
     CorrelationEngine,
-    IntelligenceAdvisor
+    IntelligenceAdvisor,
+    InvestigationPredictor,
+    PatternExtractor
   }
 
   alias Prismatic.SessionContext

@@ -40,7 +40,7 @@ defmodule PrismaticCer.Demo.Playbook do
 
   require Logger
 
-  alias PrismaticCer.{Vetting, Screening, Reporting, Cache}
+  alias PrismaticCer.{Cache, Reporting, Screening, Vetting}
 
   @demo_entities_path "priv/demo/demo_entities.json"
 

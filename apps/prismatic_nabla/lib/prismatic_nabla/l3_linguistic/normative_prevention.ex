@@ -63,8 +63,8 @@ defmodule PrismaticNabla.L3Linguistic.NormativePrevention do
   require Logger
 
   alias PrismaticNabla.L3Linguistic.{
-    PatternMatcher,
     ConfidenceScorer,
+    PatternMatcher,
     Rewriter,
     StreamFilter
   }

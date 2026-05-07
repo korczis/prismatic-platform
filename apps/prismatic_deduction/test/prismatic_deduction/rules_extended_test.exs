@@ -4,7 +4,7 @@ defmodule PrismaticDeduction.RulesExtendedTest do
   """
   use ExUnit.Case, async: true
 
-  alias PrismaticDeduction.{Graph, Claim, Relation, Rules, Findings}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation, Rules}
 
   describe "to_dil_format/1" do
     test "converts empty findings" do

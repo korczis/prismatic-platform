@@ -29,7 +29,7 @@ defmodule IR.Examples.MCPIntegrationExample do
       {:ok, runtime} = PVM.Executor.execute_with_mcp(program)
   """
 
-  alias IR.{Case, Node, Edge}
+  alias IR.{Case, Edge, Node}
 
   @doc """
   Builds an IR Case demonstrating MCP integration.

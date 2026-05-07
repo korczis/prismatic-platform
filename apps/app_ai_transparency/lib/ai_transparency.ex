@@ -35,7 +35,7 @@ defmodule AppAiTransparency do
 
   """
 
-  alias AppAiTransparency.{DataProvenance, DecisionAudit, Reporting, Metrics, MycelialBridge}
+  alias AppAiTransparency.{DataProvenance, DecisionAudit, Metrics, MycelialBridge, Reporting}
 
   # Data Provenance
 

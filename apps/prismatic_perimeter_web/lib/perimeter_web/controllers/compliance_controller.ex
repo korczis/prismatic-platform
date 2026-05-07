@@ -6,7 +6,7 @@ defmodule PrismaticPerimeterWeb.ComplianceController do
   use PrismaticPerimeterWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
-  alias PrismaticPerimeterWeb.Schemas.{ComplianceApi, Common}
+  alias PrismaticPerimeterWeb.Schemas.{Common, ComplianceApi}
 
   tags ["Compliance"]
 

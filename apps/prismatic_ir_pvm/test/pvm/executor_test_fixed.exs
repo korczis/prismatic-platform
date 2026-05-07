@@ -1,7 +1,7 @@
 defmodule PVM.ExecutorTest do
   use ExUnit.Case, async: true
 
-  alias IR.{Case, Node, Edge}
+  alias IR.{Case, Edge, Node}
   alias PVM.{Compiler, Executor, Runtime}
 
   describe "execute/1" do

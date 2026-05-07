@@ -42,10 +42,10 @@ defmodule Prismatic.Investigations do
 
   alias Prismatic.Investigations.{
     Case,
+    CompanyEntity,
+    EpistemicReport,
     EpistemicRun,
     IRResult,
-    EpistemicReport,
-    CompanyEntity,
     OsintRawSource
   }
 

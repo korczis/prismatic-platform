@@ -13,7 +13,7 @@ defmodule PrismaticLabs.SandboxManager do
   require Logger
 
   alias PrismaticLabs.{ResourceMonitor, Telemetry}
-  alias PrismaticLabs.Schemas.{LabSession, LabExecution}
+  alias PrismaticLabs.Schemas.{LabExecution, LabSession}
 
   # Client API
 

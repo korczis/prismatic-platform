@@ -26,7 +26,7 @@ defmodule Prismatic.Rollback.StateSnapshot do
   @compile {:no_warn_undefined, PrismaticWeb.Deploy}
   @compile {:no_warn_undefined, PrismaticWeb.Health}
 
-  alias PrismaticWeb.{Repo, Deploy}
+  alias PrismaticWeb.{Deploy, Repo}
 
   @type snapshot :: %{
           id: String.t(),

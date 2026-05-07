@@ -1,7 +1,7 @@
 defmodule PVM.RuntimeTest do
   use ExUnit.Case, async: true
 
-  alias PVM.{Runtime, Program, Instruction}
+  alias PVM.{Instruction, Program, Runtime}
 
   describe "new/1" do
     test "initializes runtime with empty registers" do

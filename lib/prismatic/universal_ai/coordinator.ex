@@ -36,7 +36,7 @@ defmodule Prismatic.UniversalAi.Coordinator do
   use GenServer
   require Logger
 
-  alias Prismatic.UniversalAi.{Task, Result}
+  alias Prismatic.UniversalAi.{Result, Task}
   alias Prismatic.Quality.Guardian
   alias Prismatic.Telemetry
 

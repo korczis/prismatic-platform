@@ -64,7 +64,7 @@ defmodule PrismaticCompliance.Frameworks.ZKB264_2025 do
   - NUKIB guidelines and implementing regulations
   """
 
-  alias PrismaticCompliance.Schema.{Framework, Requirement, Control}
+  alias PrismaticCompliance.Schema.{Control, Framework, Requirement}
 
   @doc """
   Returns the ZKB 264/2025 Sb. framework definition.

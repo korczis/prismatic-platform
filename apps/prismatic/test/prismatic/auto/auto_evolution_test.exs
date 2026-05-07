@@ -8,14 +8,14 @@ defmodule Prismatic.Auto.AutoEvolutionTest do
   use ExUnitProperties
 
   alias Prismatic.Auto.{
-    Engine,
-    SensingLayer,
     DecisionEngine,
-    IterativeExecution,
+    Engine,
     GeneticOptimization,
-    SwarmIntelligence,
+    IterativeExecution,
+    LearningSystem,
     QuantumDecision,
-    LearningSystem
+    SensingLayer,
+    SwarmIntelligence
   }
 
   # ============================================================================

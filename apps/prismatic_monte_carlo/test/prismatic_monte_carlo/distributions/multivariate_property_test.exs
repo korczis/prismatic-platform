@@ -13,11 +13,11 @@ defmodule PrismaticMonteCarlo.Distributions.MultivariatePropertyTest do
   use ExUnitProperties
 
   alias PrismaticMonteCarlo.Distributions.{
-    Multinomial,
     Dirichlet,
+    Hypergeometric,
+    Multinomial,
     VonMises,
-    Zipf,
-    Hypergeometric
+    Zipf
   }
 
   # =============================================================================

@@ -2,7 +2,7 @@ defmodule PrismaticCompliance.IncidentContextTest do
   use ExUnit.Case, async: true
 
   alias PrismaticCompliance.IncidentContext
-  alias PrismaticCompliance.SharedTypes.{Incident, IncidentState, IncidentSeverity, IncidentAction}
+  alias PrismaticCompliance.SharedTypes.{Incident, IncidentAction, IncidentSeverity, IncidentState}
 
   setup do
     server_name = :"test_incident_context_#{System.unique_integer()}"

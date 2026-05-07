@@ -33,14 +33,14 @@ defmodule PrismaticTracking.Fingerprint.Collector do
   require Logger
 
   alias PrismaticTracking.Fingerprint.{
-    Canvas,
-    WebGL,
     Audio,
+    Behavioral,
+    Canvas,
     Fonts,
     Hardware,
-    Plugins,
     Network,
-    Behavioral
+    Plugins,
+    WebGL
   }
 
   @type session_id :: binary()

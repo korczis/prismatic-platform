@@ -94,7 +94,7 @@ defmodule PrismaticPerimeterCore.Application do
 
   require Logger
 
-  alias PrismaticPerimeterCore.{WorkspaceManager, EvidenceManager, TrustBoundary, AuditTrail, Telemetry}
+  alias PrismaticPerimeterCore.{AuditTrail, EvidenceManager, Telemetry, TrustBoundary, WorkspaceManager}
 
   @impl true
   @spec start(atom(), list()) :: term()

@@ -522,7 +522,7 @@ end
 # Setup
 # =============================================================================
 
-alias AuditBench.{Helpers, MockVersionStore, VersionBuilder, DiffCalculator, ComplianceChecker}
+alias AuditBench.{ComplianceChecker, DiffCalculator, Helpers, MockVersionStore, VersionBuilder}
 
 # Start required processes
 {:ok, _pid} = MockVersionStore.start_link()

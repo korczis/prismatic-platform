@@ -20,7 +20,7 @@ defmodule Mix.Tasks.Todo.Audit do
 
   use Mix.Task
 
-  alias Prismatic.Todo.{Scanner, Classifier, Reporter}
+  alias Prismatic.Todo.{Classifier, Reporter, Scanner}
 
   @shortdoc "Audit TODO ticket compliance"
 

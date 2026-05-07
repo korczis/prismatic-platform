@@ -22,11 +22,11 @@ defmodule PrismaticOsintEuInstitutions.Application do
 
   alias PrismaticOsintEuInstitutions.Adapters.EU.{
     Commission,
+    ECJ,
     EurLex,
-    Parliament,
-    TED,
     Eurostat,
-    ECJ
+    Parliament,
+    TED
   }
 
   require Logger

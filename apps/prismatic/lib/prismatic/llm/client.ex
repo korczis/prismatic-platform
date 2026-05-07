@@ -84,7 +84,7 @@ defmodule Prismatic.LLM.Client do
   """
   @spec run_routed(atom(), prompt(), options()) :: result()
   def run_routed(provider, prompt, opts \\ []) do
-    alias Prismatic.LLM.{Request, ProviderBehaviour, Health}
+    alias Prismatic.LLM.{Health, ProviderBehaviour, Request}
 
     task_profile = Keyword.get(opts, :task_profile)
     model = Keyword.get(opts, :model)

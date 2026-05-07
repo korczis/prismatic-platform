@@ -32,9 +32,9 @@ defmodule Prismatic.Orchestrator.OrchestratorBenchmarkTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{
-    SessionCoordinator,
+    DeterministicUUID,
     OrchestrationBridge,
-    DeterministicUUID
+    SessionCoordinator
   }
 
   @moduletag :benchmark

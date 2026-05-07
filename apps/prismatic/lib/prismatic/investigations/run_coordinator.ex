@@ -41,7 +41,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
   require Logger
 
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.{MCPContextManager, Storage, PhaseExecutor}
+  alias Prismatic.Investigations.{MCPContextManager, PhaseExecutor, Storage}
   alias Prismatic.Investigations.MCPClient.CircuitBreaker
   alias Phoenix.PubSub
 

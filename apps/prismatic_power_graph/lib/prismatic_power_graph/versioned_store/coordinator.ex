@@ -10,7 +10,7 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
   use GenServer
   require Logger
 
-  alias PrismaticPowerGraph.{Entity, VersionedStore, FileLayout}
+  alias PrismaticPowerGraph.{Entity, FileLayout, VersionedStore}
 
   @type coordinator_state :: %{
           active_stores: MapSet.t(),

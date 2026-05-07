@@ -2,7 +2,7 @@ defmodule Prismatic.MCP.RouterTest do
   use ExUnit.Case, async: true
   doctest Prismatic.MCP.Router
 
-  alias Prismatic.MCP.{Router, Discovery, Capability}
+  alias Prismatic.MCP.{Capability, Discovery, Router}
 
   setup do
     # Clear ETS tables before each test

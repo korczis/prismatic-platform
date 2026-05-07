@@ -10,8 +10,8 @@ defmodule SparklineWeb.Api.V1.BillingController do
   alias Sparkline.Billing.LedgerIntegration
 
   alias SparklineWeb.Schemas.BillingApi.{
-    UpdateSubscriptionRequest,
-    SubscriptionResponse
+    SubscriptionResponse,
+    UpdateSubscriptionRequest
   }
 
   require Logger

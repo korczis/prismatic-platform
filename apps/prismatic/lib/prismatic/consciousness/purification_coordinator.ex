@@ -38,9 +38,9 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
   alias Prismatic.Consciousness.{
     EntropyDampening,
     EpistemicIsolation,
+    MCPDecoupling,
     ModalitySandboxing,
-    RecursionGuards,
-    MCPDecoupling
+    RecursionGuards
   }
 
   # 5 seconds

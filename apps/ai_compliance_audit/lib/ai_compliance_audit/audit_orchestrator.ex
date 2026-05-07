@@ -28,16 +28,16 @@ defmodule AiComplianceAudit.AuditOrchestrator do
   enterprise clients like DVTV.cz with 4-week delivery timeline.
   """
 
-  alias PrismaticCore.{MonteCarlo, Schema}
-  alias PrismaticAlgorithms.{Calibration, Drift, Uncertainty}
-
   alias AiComplianceAudit.{
-    StabilityScorer,
     ComplianceAssessors,
     GapAnalysis,
     RemediationRoadmap,
-    ReportGenerator
+    ReportGenerator,
+    StabilityScorer
   }
+
+  alias PrismaticAlgorithms.{Calibration, Drift, Uncertainty}
+  alias PrismaticCore.{MonteCarlo, Schema}
 
   require Logger
 

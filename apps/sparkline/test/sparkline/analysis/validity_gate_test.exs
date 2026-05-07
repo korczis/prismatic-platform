@@ -7,7 +7,7 @@ defmodule Sparkline.Analysis.ValidityGateTest do
   """
 
   use ExUnit.Case, async: true
-  alias Sparkline.Analysis.{ValidityGate, Input}
+  alias Sparkline.Analysis.{Input, ValidityGate}
 
   describe "deterministic validation layer" do
     test "rejects empty content" do

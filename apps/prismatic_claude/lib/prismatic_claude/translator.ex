@@ -8,13 +8,13 @@ defmodule PrismaticClaude.Translator do
 
   alias PrismaticClaude.Canon.{
     AgentSpec,
-    FlowSpec,
-    ToolSpec,
-    Prompt,
-    PolicySpec,
     EvalSpec,
-    Traits,
-    ModalityProfile
+    FlowSpec,
+    ModalityProfile,
+    PolicySpec,
+    Prompt,
+    ToolSpec,
+    Traits
   }
 
   @spec to_canonical([map()]) :: %{

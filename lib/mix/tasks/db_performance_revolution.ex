@@ -40,7 +40,7 @@ defmodule Mix.Tasks.DbPerformanceRevolution do
   use Mix.Task
   require Logger
 
-  alias Prismatic.Database.{PerformanceMonitor, ConnectionPoolOptimizer}
+  alias Prismatic.Database.{ConnectionPoolOptimizer, PerformanceMonitor}
 
   @doc false
   def run(args) do

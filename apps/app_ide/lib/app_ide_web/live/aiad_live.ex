@@ -18,7 +18,7 @@ defmodule AppIdeWeb.AIADLive do
 
   use AppIdeWeb, :live_view
 
-  alias AppIde.AIAD.{Registry, QualityDNA, SessionContext}
+  alias AppIde.AIAD.{QualityDNA, Registry, SessionContext}
 
   require Logger
 

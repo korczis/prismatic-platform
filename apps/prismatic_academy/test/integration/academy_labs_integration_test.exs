@@ -13,7 +13,7 @@ defmodule PrismaticAcademy.Integration.AcademyLabsIntegrationTest do
 
   import PrismaticAcademy.IntegrationHelpers
 
-  alias PrismaticAcademy.{LabsBridge, SessionManager, Session, Progress}
+  alias PrismaticAcademy.{LabsBridge, Progress, Session, SessionManager}
   alias PrismaticAcademy.Exercises.Catalog
 
   # ================================================================================================

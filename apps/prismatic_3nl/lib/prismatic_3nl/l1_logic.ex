@@ -82,10 +82,10 @@ defmodule Prismatic3NL.L1Logic do
   """
 
   alias Prismatic3NL.L1Logic.{
+    FactStore,
+    InferenceEngine,
     PrologEngine,
     RuleManager,
-    InferenceEngine,
-    FactStore,
     Supervisor
   }
 

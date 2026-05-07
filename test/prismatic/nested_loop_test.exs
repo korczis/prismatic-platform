@@ -2,7 +2,7 @@ defmodule Prismatic.NestedLoopTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.NestedLoop
-  alias Prismatic.NestedLoop.{Executor, CircuitBreaker, Telemetry}
+  alias Prismatic.NestedLoop.{CircuitBreaker, Executor, Telemetry}
 
   describe "unified nested loop behavior" do
     test "executes simple nested workflow successfully" do

@@ -58,12 +58,12 @@ defmodule AIAD.InjectionCoordinator do
   require Logger
 
   alias AIAD.{
-    ProjectAnalyzer,
-    IntelligenceSelector,
     AdaptationEngine,
-    TemplateGenerator,
     BackupManager,
     DeploymentEngine,
+    IntelligenceSelector,
+    ProjectAnalyzer,
+    TemplateGenerator,
     VerificationEngine
   }
 

@@ -30,7 +30,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
 
   alias Sparkline.Repo
   alias Sparkline.Workspace.Workspace
-  alias Sparkline.Billing.{Subscription, PaymentMethod, Invoice}
+  alias Sparkline.Billing.{Invoice, PaymentMethod, Subscription}
   alias Sparkline.Billing.Providers.Dodo.ProductMapping
 
   require Logger

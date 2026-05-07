@@ -63,9 +63,9 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
 
   # PerformanceIntelligence - defined below as submodule
   alias Prismatic.VisitorIntelligence.Telemetry.{
-    BehaviorAnalyzer,
     AnalyticsEngine,
     AnomalyDetector,
+    BehaviorAnalyzer,
     MetricsStore,
     StreamProcessor
   }

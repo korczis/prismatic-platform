@@ -5,7 +5,7 @@ defmodule PrismaticMycelialNx.Sync.StreamProducerTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticMycelialNx.Sync.{StreamProducer, KnowledgeState}
+  alias PrismaticMycelialNx.Sync.{KnowledgeState, StreamProducer}
 
   @moduletag :unit
 

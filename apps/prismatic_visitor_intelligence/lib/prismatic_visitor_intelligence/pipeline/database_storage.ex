@@ -8,7 +8,7 @@ defmodule PrismaticVisitorIntelligence.Pipeline.DatabaseStorage do
 
   require Logger
   alias Prismatic.Repo
-  alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, VisitorEvent}
+  alias PrismaticVisitorIntelligence.Schemas.{VisitorEvent, VisitorSession}
   alias PrismaticVisitorIntelligence.Enrichment.{CompanyEnricher, PeopleDataFetcher}
 
   @doc """

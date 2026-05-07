@@ -10,7 +10,7 @@ defmodule PrismaticWeb.BlackboardSystemIntegrationTest do
   import Phoenix.LiveViewTest
 
   alias Prismatic.Blackboard
-  alias PrismaticWeb.{BlackboardLive, BlackboardFramesLive}
+  alias PrismaticWeb.{BlackboardFramesLive, BlackboardLive}
   alias PrismaticWeb.LLM.BlackboardBridge
 
   @moduletag :integration

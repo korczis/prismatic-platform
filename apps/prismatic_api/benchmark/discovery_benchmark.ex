@@ -23,7 +23,7 @@ defmodule PrismaticApi.Benchmark.DiscoveryBenchmark do
 
   require Logger
 
-  alias PrismaticApi.Discovery.{Scanner, ModuleFilter, FunctionFilter}
+  alias PrismaticApi.Discovery.{FunctionFilter, ModuleFilter, Scanner}
 
   @default_opts [
     warmup: 2,

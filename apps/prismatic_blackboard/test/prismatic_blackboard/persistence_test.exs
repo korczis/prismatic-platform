@@ -1,7 +1,7 @@
 defmodule PrismaticBlackboard.PersistenceTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticBlackboard.{Persistence, Memory}
+  alias PrismaticBlackboard.{Memory, Persistence}
 
   @moduletag :persistence
 

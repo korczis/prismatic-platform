@@ -14,7 +14,7 @@ defmodule PrismaticWeb.AiIntegrationTestHelpers do
   import Phoenix.LiveViewTest
 
   alias Prismatic.Kernel.AiPlatform
-  alias PrismaticWeb.Schemas.{LlmAgents, LlmSocieties, LlmConversations}
+  alias PrismaticWeb.Schemas.{LlmAgents, LlmConversations, LlmSocieties}
   alias Prismatic.Blackboard
 
   @doc """

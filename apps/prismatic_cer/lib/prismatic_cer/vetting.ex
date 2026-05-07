@@ -34,7 +34,7 @@ defmodule PrismaticCer.Vetting do
 
   require Logger
 
-  alias PrismaticCer.{BeneficialOwnership, Cache, Telemetry, Sanctions, TaxAuthority}
+  alias PrismaticCer.{BeneficialOwnership, Cache, Sanctions, TaxAuthority, Telemetry}
   alias PrismaticCer.Risk.Calculator
   alias PrismaticCer.Schema.VettingResult
 

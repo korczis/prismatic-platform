@@ -16,7 +16,7 @@ defmodule Prismatic.NestedLoop.Executor do
   """
 
   alias Prismatic.NestedLoop
-  alias Prismatic.NestedLoop.{Telemetry, CircuitBreaker}
+  alias Prismatic.NestedLoop.{CircuitBreaker, Telemetry}
 
   require Logger
 

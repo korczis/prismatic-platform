@@ -46,7 +46,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
 
   require Logger
 
-  alias Prismatic.OSINT.{Finding, Summary, Provider, DDInvestigation, DDFinding}
+  alias Prismatic.OSINT.{DDFinding, DDInvestigation, Finding, Provider, Summary}
   alias Prismatic.OSINT.Providers.StubBasicProfile
 
   @type subject :: String.t() | map()

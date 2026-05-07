@@ -49,7 +49,7 @@ defmodule Prismatic3NL.Coordinator do
 
   require Logger
 
-  alias Prismatic3NL.{Pipeline, FusionEngine}
+  alias Prismatic3NL.{FusionEngine, Pipeline}
 
   @type query :: String.t() | map()
   @type context :: map()

@@ -6,7 +6,7 @@ defmodule Prismatic.Investigations.Storage.CaseStorage do
   backends (PostgreSQL for persistence, Meilisearch for search).
   """
 
-  alias Prismatic.{Repo, Investigations.Case}
+  alias Prismatic.{Investigations.Case, Repo}
   alias PrismaticStorage
 
   @type case_id :: Ecto.UUID.t()

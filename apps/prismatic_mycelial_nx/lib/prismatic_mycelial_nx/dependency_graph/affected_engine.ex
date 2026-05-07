@@ -45,7 +45,7 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEngine do
   require Logger
 
   alias PrismaticMycelialNx.Graph.DAG
-  alias PrismaticMycelialNx.Cache.{Store, Hasher}
+  alias PrismaticMycelialNx.Cache.{Hasher, Store}
   alias PrismaticMycelialNx.Affected.Detector
 
   @type module_name :: atom()

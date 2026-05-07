@@ -35,7 +35,7 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
   """
 
   alias Prismatic.Epistemic.SelfDeep.Types.{ContentArtifact, Metadata, WeakSignal}
-  alias Prismatic.Mycelium.EpistemicGraph.{Node, Edge}
+  alias Prismatic.Mycelium.EpistemicGraph.{Edge, Node}
 
   require Logger
 

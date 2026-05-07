@@ -11,7 +11,7 @@ defmodule Prismatic.MA.DataCollector do
   Returns canonical data model defined in Prismatic.MA.Types.
   """
 
-  alias Prismatic.OSINT.CzechLegal.Clients.{CommercialRegister, ISIR, CourtCases, Executors}
+  alias Prismatic.OSINT.CzechLegal.Clients.{CommercialRegister, CourtCases, Executors, ISIR}
   alias Prismatic.MA.Types
 
   require Logger

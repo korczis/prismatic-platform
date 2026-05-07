@@ -21,7 +21,7 @@ defmodule PrismaticMonteCarlo.EpistemicCalibration do
   - `Prismatic3NL` for natural language belief extraction
   """
 
-  alias PrismaticMonteCarlo.Distributions.{Normal, Beta}
+  alias PrismaticMonteCarlo.Distributions.{Beta, Normal}
 
   @type belief_id :: String.t()
   @type confidence :: float()

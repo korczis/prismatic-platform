@@ -1,7 +1,7 @@
 defmodule IR.ValidatorTest do
   use ExUnit.Case, async: true
 
-  alias IR.{Case, Node, Edge, Validator}
+  alias IR.{Case, Edge, Node, Validator}
 
   # doctest IR.Validator
 

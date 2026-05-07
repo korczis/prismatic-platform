@@ -16,7 +16,7 @@ defmodule Prismatic.Performance.NmndOptimizationTest do
 
   use ExUnit.Case, async: false
 
-  alias Prismatic.Performance.{NmndOptimizer, PatternCache, MemoryBoundedProcessing}
+  alias Prismatic.Performance.{MemoryBoundedProcessing, NmndOptimizer, PatternCache}
 
   require Logger
 

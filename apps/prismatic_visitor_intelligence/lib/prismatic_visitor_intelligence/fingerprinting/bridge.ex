@@ -48,9 +48,9 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
   # Alias reserved for future Context integration
   # alias PrismaticVisitorIntelligence.Context
   alias PrismaticVisitorIntelligence.Fingerprinting.{
-    EmailExtractor,
     CompanyResolver,
-    ConfidenceScorer
+    ConfidenceScorer,
+    EmailExtractor
   }
 
   # NMND Confidence Thresholds

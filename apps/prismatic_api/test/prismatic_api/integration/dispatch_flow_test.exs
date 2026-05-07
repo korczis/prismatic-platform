@@ -8,7 +8,7 @@ defmodule PrismaticApi.Integration.DispatchFlowTest do
 
   use PrismaticApi.ConnCase, async: false
 
-  alias PrismaticApi.Discovery.{Registry, EndpointDef}
+  alias PrismaticApi.Discovery.{EndpointDef, Registry}
   alias PrismaticApi.Controllers.DispatchController
 
   # ================================================================================================

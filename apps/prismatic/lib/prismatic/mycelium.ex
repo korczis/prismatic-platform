@@ -121,7 +121,7 @@ defmodule Prismatic.Mycelium do
   - **Rollback**: Can be disabled instantly without system restart
   """
 
-  alias Prismatic.Mycelium.{Supervisor, Coordinator, Signals, Emergence}
+  alias Prismatic.Mycelium.{Coordinator, Emergence, Signals, Supervisor}
 
   ## Main API
 

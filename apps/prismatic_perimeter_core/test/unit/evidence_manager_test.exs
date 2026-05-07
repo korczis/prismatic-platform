@@ -8,7 +8,7 @@ defmodule PrismaticPerimeterCore.EvidenceManagerTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticPerimeterCore.{EvidenceManager, AuditTrail, Telemetry}
+  alias PrismaticPerimeterCore.{AuditTrail, EvidenceManager, Telemetry}
 
   @moduletag :unit
 

@@ -33,17 +33,17 @@ defmodule Mix.Tasks.Check.Doctrines do
   @shortdoc "Enforce all 17 doctrine pillars (canonical source of truth)"
 
   alias Mix.Tasks.Check.Doctrines.{
-    Helpers,
-    Zero,
-    Perf,
-    Seal,
     Deps,
     Docs,
-    Otel,
-    Rdme,
-    Tach,
+    Helpers,
     Nmnd,
-    Orch
+    Orch,
+    Otel,
+    Perf,
+    Rdme,
+    Seal,
+    Tach,
+    Zero
   }
 
   @all_pillars ~w(zero perf seal deps docs otel rdme tach nmnd nmsc nwb fllm m5m nclb nllb gitl know hygiene orch)a

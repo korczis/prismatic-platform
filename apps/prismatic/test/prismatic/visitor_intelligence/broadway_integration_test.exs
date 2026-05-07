@@ -14,13 +14,13 @@ defmodule Prismatic.VisitorIntelligence.BroadwayIntegrationTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Prismatic.VisitorIntelligence.{SafeCandidate, IntentExtractor, FeatureControl, Telemetry}
+  alias Prismatic.VisitorIntelligence.{FeatureControl, IntentExtractor, SafeCandidate, Telemetry}
 
   alias Prismatic.VisitorIntelligence.Broadway.{
-    Ingest,
     EventProcessor,
-    WebSocketProducer,
-    TelemetryReporter
+    Ingest,
+    TelemetryReporter,
+    WebSocketProducer
   }
 
   @integration_timeout 10_000

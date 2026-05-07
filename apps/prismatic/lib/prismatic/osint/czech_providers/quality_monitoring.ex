@@ -23,8 +23,8 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
   require Logger
 
   alias Prismatic.OSINT.CzechProviders.{
-    QualityScorer,
-    ProviderRegistry
+    ProviderRegistry,
+    QualityScorer
   }
 
   alias PrismaticStorage

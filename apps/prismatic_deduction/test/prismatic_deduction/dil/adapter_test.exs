@@ -2,7 +2,7 @@ defmodule PrismaticDeduction.DIL.AdapterTest do
   use ExUnit.Case, async: true
 
   alias PrismaticDeduction.DIL.Adapter
-  alias PrismaticDeduction.{Findings, Graph, Claim}
+  alias PrismaticDeduction.{Claim, Findings, Graph}
 
   describe "to_dil_format/2" do
     test "converts empty findings to DIL format" do

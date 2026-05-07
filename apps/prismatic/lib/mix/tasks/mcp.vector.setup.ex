@@ -40,11 +40,11 @@ defmodule Mix.Tasks.Mcp.Vector.Setup do
   alias Prismatic.Storage.Meilisearch.Adapter, as: MeiliAdapter
 
   alias Prismatic.Search.Indexes.{
+    LLMMemory,
     MCPBlackboard,
-    MCPTools,
     MCPExecutions,
-    Societies,
-    LLMMemory
+    MCPTools,
+    Societies
   }
 
   @shortdoc "Bootstrap Meilisearch vector memory indexes"

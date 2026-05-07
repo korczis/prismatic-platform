@@ -14,7 +14,7 @@ defmodule Prismatic.CzechCrawler.DiscoveryJob do
   use Oban.Worker, queue: :discovery, max_attempts: 3
 
   require Logger
-  alias Prismatic.CzechCrawler.{Sources, ExtractionJob}
+  alias Prismatic.CzechCrawler.{ExtractionJob, Sources}
 
   @impl Oban.Worker
   @spec perform(Oban.Job.t()) :: {:ok, term()} | {:error, term()} | {:snooze, integer()}

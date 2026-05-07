@@ -1,7 +1,7 @@
 defmodule Prismatic.OrchestratorDAGTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestrator.{DependencyGraph, DAGScheduler, Job, Session}
+  alias Prismatic.Orchestrator.{DAGScheduler, DependencyGraph, Job, Session}
 
   setup do
     # Start EventWriter for DAGScheduler tests

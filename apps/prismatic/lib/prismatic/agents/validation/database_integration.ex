@@ -34,13 +34,13 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   require Logger
 
   alias PrismaticCore.Schema.{
-    ValidationSession,
+    Lean4Validation,
+    NablaConfidenceScore,
+    PrologValidation,
+    ValidationAuditLog,
     ValidationRequest,
     ValidationResult,
-    ValidationAuditLog,
-    PrologValidation,
-    Lean4Validation,
-    NablaConfidenceScore
+    ValidationSession
   }
 
   alias Ecto.Multi

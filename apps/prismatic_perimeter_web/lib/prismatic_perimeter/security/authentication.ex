@@ -16,7 +16,7 @@ defmodule PrismaticPerimeterWeb.Security.Authentication do
   use GenServer
   require Logger
 
-  alias PrismaticPerimeterWeb.Security.{RateLimiter, InputValidator, Token}
+  alias PrismaticPerimeterWeb.Security.{InputValidator, RateLimiter, Token}
 
   @type auth_method :: :jwt | :api_key | :basic_auth
   @type permission :: :read | :write | :admin | :monitor

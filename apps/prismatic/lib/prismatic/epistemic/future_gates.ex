@@ -55,7 +55,7 @@ defmodule Prismatic.Epistemic.FutureGates do
 
   require Logger
 
-  alias Prismatic.Epistemic.{Hypothesis, EpistemicOutputs}
+  alias Prismatic.Epistemic.{EpistemicOutputs, Hypothesis}
 
   # ============================================================================
   # CAPABILITY STATUS

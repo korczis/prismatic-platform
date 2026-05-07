@@ -12,9 +12,9 @@ defmodule PrismaticIrPvm.Integration.WorkflowPipelineTest do
 
   use PrismaticIrPvm.DataCase, async: true
 
-  alias PrismaticIrPvm.{Workflows, WorkflowExecutor}
-  alias PrismaticIrPvm.Stores.{CaseStore, ProgramStore, ExecutionStore}
-  alias PrismaticIrPvm.Schemas.{IRCase, PVMProgram, Execution}
+  alias PrismaticIrPvm.{WorkflowExecutor, Workflows}
+  alias PrismaticIrPvm.Stores.{CaseStore, ExecutionStore, ProgramStore}
+  alias PrismaticIrPvm.Schemas.{Execution, IRCase, PVMProgram}
 
   # Generate deterministic workflow ID for reproducible tests
   defp deterministic_workflow_id(tenant_id, user_id) do

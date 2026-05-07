@@ -1,7 +1,7 @@
 defmodule Prismatic.Orchestrator.DAGRendererTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestrator.{DAGRenderer, Session, Job}
+  alias Prismatic.Orchestrator.{DAGRenderer, Job, Session}
 
   doctest DAGRenderer
 

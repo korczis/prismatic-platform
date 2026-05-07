@@ -103,7 +103,7 @@ defmodule PrismaticNabla.Levels.RawPerception do
 
   @behaviour PrismaticNabla.Levels.LevelBehaviour
 
-  alias PrismaticNabla.Types.{Signal, Modality}
+  alias PrismaticNabla.Types.{Modality, Signal}
 
   @type raw_input :: binary() | String.t() | map() | list()
   @type perception_result :: %{

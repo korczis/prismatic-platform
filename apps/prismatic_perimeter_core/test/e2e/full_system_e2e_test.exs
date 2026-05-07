@@ -10,12 +10,12 @@ defmodule PrismaticPerimeterCore.FullSystemE2ETest do
 
   alias PrismaticPerimeterCore.{
     Application,
-    WorkspaceManager,
-    EvidenceManager,
-    TrustBoundary,
     AuditTrail,
+    EvidenceManager,
     Telemetry,
-    TestHelpers
+    TestHelpers,
+    TrustBoundary,
+    WorkspaceManager
   }
 
   @moduletag :e2e

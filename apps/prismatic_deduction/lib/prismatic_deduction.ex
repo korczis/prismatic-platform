@@ -86,7 +86,7 @@ defmodule PrismaticDeduction do
   - **Evolution-Ready**: Hooks for DIL, Lean4, and mycelial patterns
   """
 
-  alias PrismaticDeduction.{Graph, Claim, Relation, Rules, Findings, Adapter}
+  alias PrismaticDeduction.{Adapter, Claim, Findings, Graph, Relation, Rules}
 
   @type graph_options :: [
           index: map(),

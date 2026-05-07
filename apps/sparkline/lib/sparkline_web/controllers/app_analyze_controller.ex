@@ -41,8 +41,8 @@ defmodule SparklineWeb.AppAnalyzeController do
 
   use SparklineWeb, :controller
 
-  alias Sparkline.Analysis.{Input, Analyzer, Analysis}
-  alias Sparkline.Image.{Security, Ingestor}
+  alias Sparkline.Analysis.{Analysis, Analyzer, Input}
+  alias Sparkline.Image.{Ingestor, Security}
   alias Sparkline.Vision.Analyzer, as: VisionAnalyzer
 
   require Logger

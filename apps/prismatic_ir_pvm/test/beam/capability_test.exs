@@ -15,7 +15,7 @@ defmodule Prismatic.IR.BEAM.CapabilityTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Prismatic.IR.BEAM.{Capability, IOProfile, CostProfile, Constraints, Scanner, Registry}
+  alias Prismatic.IR.BEAM.{Capability, Constraints, CostProfile, IOProfile, Registry, Scanner}
 
   import StreamData
 

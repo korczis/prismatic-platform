@@ -14,7 +14,7 @@ defmodule PrismaticVisitorIntelligence.Mycelial.BridgeTest do
   use ExUnit.Case, async: true
 
   alias PrismaticVisitorIntelligence.Mycelial.Bridge
-  alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, CompanyProfile}
+  alias PrismaticVisitorIntelligence.Schemas.{CompanyProfile, VisitorSession}
 
   setup do
     # Start the bridge if not running

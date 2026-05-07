@@ -23,7 +23,7 @@ defmodule PrismaticNabla.Types.EpistemicStateTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticNabla.Types.{EpistemicState, Belief, Signal}
+  alias PrismaticNabla.Types.{Belief, EpistemicState, Signal}
 
   # Helper functions
   # Create a signal map with id field (required by Belief.from_signals)

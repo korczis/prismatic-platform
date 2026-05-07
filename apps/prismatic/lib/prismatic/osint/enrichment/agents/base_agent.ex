@@ -11,7 +11,7 @@ defmodule Prismatic.OSINT.Enrichment.Agents.BaseAgent do
     quote do
       @behaviour Prismatic.OSINT.Enrichment.Agents.BaseAgent
 
-      alias Prismatic.OSINT.Enrichment.{PromptBuilder, ClaudeClient}
+      alias Prismatic.OSINT.Enrichment.{ClaudeClient, PromptBuilder}
       require Logger
 
       @doc """

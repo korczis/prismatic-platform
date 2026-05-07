@@ -4,8 +4,8 @@ defmodule Prismatic.Orchestrator.DistributedOrchestratorTest do
 
   alias Prismatic.Orchestrator.{
     DistributedOrchestrator,
-    NodeHealthMonitor,
-    JobDistributor
+    JobDistributor,
+    NodeHealthMonitor
   }
 
   setup do

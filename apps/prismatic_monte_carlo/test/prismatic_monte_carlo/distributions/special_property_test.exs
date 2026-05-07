@@ -25,16 +25,16 @@ defmodule PrismaticMonteCarlo.Distributions.SpecialPropertyTest do
   use ExUnitProperties
 
   alias PrismaticMonteCarlo.Distributions.{
-    LogNormal,
-    Weibull,
     Cauchy,
-    Pareto,
     ChiSquared,
-    StudentT,
     FDistribution,
     Gumbel,
+    Laplace,
+    LogNormal,
+    Pareto,
+    StudentT,
     Triangular,
-    Laplace
+    Weibull
   }
 
   # =============================================================================

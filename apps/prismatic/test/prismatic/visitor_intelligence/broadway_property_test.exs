@@ -14,13 +14,13 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
   use ExUnitProperties
 
   alias Prismatic.VisitorIntelligence.Broadway.{
-    Ingest,
     EventProcessor,
-    WebSocketProducer,
-    TelemetryReporter
+    Ingest,
+    TelemetryReporter,
+    WebSocketProducer
   }
 
-  alias Prismatic.VisitorIntelligence.{SafeCandidate, IntentExtractor, FeatureControl, Telemetry}
+  alias Prismatic.VisitorIntelligence.{FeatureControl, IntentExtractor, SafeCandidate, Telemetry}
 
   @max_runs 50
   @timeout 30_000

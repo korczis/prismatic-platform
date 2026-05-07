@@ -48,7 +48,7 @@ defmodule Prismatic.NGAGeonamesLoader do
   """
 
   require Logger
-  alias Prismatic.{Repo, NGAGeoname}
+  alias Prismatic.{NGAGeoname, Repo}
   alias Flow
 
   @type load_result :: %{

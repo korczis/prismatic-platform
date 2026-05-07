@@ -13,12 +13,12 @@ defmodule PrismaticVisitorIntelligence.Performance.CoreEngineBenchmarkTest do
   use ExUnit.Case, async: true
 
   alias PrismaticVisitorIntelligence.Core.{
-    DistributionSimulator,
-    PlatformGates,
-    CounterfactualEngine,
     AudienceResonance,
+    CoreOrchestrator,
+    CounterfactualEngine,
+    DistributionSimulator,
     EpistemicConfidence,
-    CoreOrchestrator
+    PlatformGates
   }
 
   @moduletag :benchmark

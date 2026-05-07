@@ -47,7 +47,7 @@ defmodule Darwinization.Lineage do
   """
 
   alias __MODULE__
-  alias IR.{TypeGuards, Linter}
+  alias IR.{Linter, TypeGuards}
 
   @enforce_keys [:id, :name, :version, :task_type, :ir_case_ref, :status]
   defstruct [

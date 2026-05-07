@@ -24,12 +24,12 @@ defmodule Sparkline.Billing do
   alias Sparkline.Repo
 
   alias Sparkline.Billing.{
-    Subscription,
-    UsageEvent,
-    PaymentMethod,
-    Invoice,
     BillingAudit,
-    ProviderManager
+    Invoice,
+    PaymentMethod,
+    ProviderManager,
+    Subscription,
+    UsageEvent
   }
 
   alias Sparkline.Workspace.Workspace

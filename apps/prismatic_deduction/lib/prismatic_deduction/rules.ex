@@ -28,7 +28,7 @@ defmodule PrismaticDeduction.Rules do
   - Different non-global scopes are incompatible
   """
 
-  alias PrismaticDeduction.{Graph, Claim, Relation, Findings}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation}
 
   @type rule_options :: [
           min_confidence: float(),

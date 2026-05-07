@@ -8,7 +8,7 @@ defmodule Test.Support.BlackboardGenerators do
 
   use ExUnitProperties
   import StreamData
-  alias Prismatic.Blackboard.Types.{Frame, Activation, Transcript, Event, Meta, Provenance}
+  alias Prismatic.Blackboard.Types.{Activation, Event, Frame, Meta, Provenance, Transcript}
 
   ## Frame Generators
 

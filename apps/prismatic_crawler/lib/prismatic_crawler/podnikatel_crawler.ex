@@ -13,7 +13,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
   use GenServer
   require Logger
 
-  alias PrismaticCrawler.{StateManager, HttpClient}
+  alias PrismaticCrawler.{HttpClient, StateManager}
 
   @base_url "https://www.podnikatel.cz"
   @search_endpoint "/vyhledavani"

@@ -6,7 +6,7 @@ defmodule Prismatic.Investigations.Storage.IRResultStorage do
   batch processing for high-volume agent artifacts.
   """
 
-  alias Prismatic.{Repo, Investigations.IRResult}
+  alias Prismatic.{Investigations.IRResult, Repo}
   alias PrismaticStorage
 
   @type result_id :: Ecto.UUID.t()

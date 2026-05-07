@@ -15,7 +15,7 @@ defmodule Prismatic.Agents.Eliminator.Supervisor do
   require Logger
 
   alias Prismatic.Agents.{Eliminator, Schema.AgentRegistry}
-  alias PrismaticCore.Utils.{Telemetry, Logging}
+  alias PrismaticCore.Utils.{Logging, Telemetry}
 
   @supervisor_name __MODULE__
   @registry_name Prismatic.Agents.Eliminator.Registry

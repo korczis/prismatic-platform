@@ -54,7 +54,7 @@ defmodule PrismaticAgents.Agent do
     quote do
       use GenServer
 
-      alias PrismaticAgents.{Registry, Telemetry, Mycelium, MCP}
+      alias PrismaticAgents.{MCP, Mycelium, Registry, Telemetry}
 
       require Logger
 

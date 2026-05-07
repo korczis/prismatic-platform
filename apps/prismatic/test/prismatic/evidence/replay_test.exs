@@ -2,7 +2,7 @@ defmodule Prismatic.Evidence.ReplayTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.Evidence.{Events, Graph, Node, Relation, Replay}
-  alias Prismatic.Evidence.Replay.{ReplayState, ReplayEvent}
+  alias Prismatic.Evidence.Replay.{ReplayEvent, ReplayState}
 
   @tenant_id "test_tenant_replay"
   @investigation_id "inv_replay_test"

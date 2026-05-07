@@ -64,13 +64,13 @@ defmodule PrismaticCompliance do
 
   alias PrismaticCompliance.{
     Assessment,
-    Telemetry,
+    Engine.ControlEvaluator,
     Errors,
-    Schema.Framework,
-    Schema.Finding,
-    Mapping.EvidenceExtractor,
     Mapping.ControlMatcher,
-    Engine.ControlEvaluator
+    Mapping.EvidenceExtractor,
+    Schema.Finding,
+    Schema.Framework,
+    Telemetry
   }
 
   require Logger

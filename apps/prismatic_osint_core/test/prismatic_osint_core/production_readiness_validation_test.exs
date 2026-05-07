@@ -22,7 +22,7 @@ defmodule PrismaticOsintCore.ProductionReadinessValidationTest do
 
   use ExUnit.Case, async: false
 
-  alias PrismaticOsintCore.{ToolRegistry, ToolExecutor, ToolRunStore, RateLimiter}
+  alias PrismaticOsintCore.{RateLimiter, ToolExecutor, ToolRegistry, ToolRunStore}
 
   # Requires full platform with all tools and infrastructure
   @moduletag :requires_platform

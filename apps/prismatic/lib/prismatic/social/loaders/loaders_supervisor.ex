@@ -35,7 +35,7 @@ defmodule Prismatic.Social.Loaders.LoadersSupervisor do
   """
   use Supervisor
 
-  alias Prismatic.Social.Loaders.{TraitsLoader, ModalitiesLoader}
+  alias Prismatic.Social.Loaders.{ModalitiesLoader, TraitsLoader}
 
   @doc """
   Starts the loaders supervisor.

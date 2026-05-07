@@ -11,7 +11,7 @@ defmodule Prismatic.ReplayTest do
   use Prismatic.DataCase, async: true
 
   alias Prismatic.Replay
-  alias Prismatic.Prompts.{QueueItem, QueueRun, PromptQueue}
+  alias Prismatic.Prompts.{PromptQueue, QueueItem, QueueRun}
   alias Prismatic.Repo
 
   require Logger

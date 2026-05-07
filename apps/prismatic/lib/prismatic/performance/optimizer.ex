@@ -48,10 +48,10 @@ defmodule Prismatic.Performance.Optimizer do
   require Logger
 
   alias Prismatic.Performance.{
-    ResultCache,
     ParallelCoordinator,
+    PerformanceMonitor,
     QueryOptimizer,
-    PerformanceMonitor
+    ResultCache
   }
 
   @type optimization_opts :: [

@@ -2,7 +2,7 @@ defmodule PrismaticDeduction.Bridges.Lean4BridgeTest do
   use ExUnit.Case, async: true
 
   alias PrismaticDeduction.Bridges.Lean4Bridge
-  alias PrismaticDeduction.{Findings, Graph, Claim}
+  alias PrismaticDeduction.{Claim, Findings, Graph}
 
   describe "verify_findings/2" do
     test "verifies empty findings successfully" do

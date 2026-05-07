@@ -14,7 +14,7 @@ defmodule PrismaticClaude.McpTest do
   """
 
   use ExUnit.Case, async: true
-  alias PrismaticClaude.{MCP, TaskContext, Blackboard}
+  alias PrismaticClaude.{Blackboard, MCP, TaskContext}
   import ExUnit.CaptureLog
 
   setup do

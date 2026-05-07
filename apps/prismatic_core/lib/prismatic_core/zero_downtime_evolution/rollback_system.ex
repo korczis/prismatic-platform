@@ -10,7 +10,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
   - Graceful degradation handling
   """
 
-  alias PrismaticCore.Utils.{Telemetry, Logging}
+  alias PrismaticCore.Utils.{Logging, Telemetry}
   alias PrismaticCore.ZeroDowntimeEvolution.{CheckpointManager, SafetySystem}
 
   require Logger

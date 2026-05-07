@@ -21,7 +21,7 @@ defmodule PrismaticMonteCarlo.Distributions.PropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticMonteCarlo.Distributions.{Uniform, Normal, Exponential, Gamma, Beta}
+  alias PrismaticMonteCarlo.Distributions.{Beta, Exponential, Gamma, Normal, Uniform}
 
   # Sample sizes for different test types
   @quick_sample_size 100

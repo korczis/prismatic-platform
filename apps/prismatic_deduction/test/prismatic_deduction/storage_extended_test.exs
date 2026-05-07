@@ -12,7 +12,7 @@ defmodule PrismaticDeduction.StorageExtendedTest do
   """
   use ExUnit.Case, async: true
 
-  alias PrismaticDeduction.{Storage, Graph, Claim, Relation}
+  alias PrismaticDeduction.{Claim, Graph, Relation, Storage}
 
   setup do
     Storage.init()

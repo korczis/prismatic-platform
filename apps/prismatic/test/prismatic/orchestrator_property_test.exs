@@ -3,7 +3,7 @@ defmodule Prismatic.OrchestratorPropertyTest do
   use ExUnitProperties
 
   alias Prismatic.Orchestrator
-  alias Prismatic.Orchestrator.{Session, Job, Artifact, Sequencer}
+  alias Prismatic.Orchestrator.{Artifact, Job, Sequencer, Session}
 
   setup do
     start_supervised!(Prismatic.Orchestrator.EventWriter)

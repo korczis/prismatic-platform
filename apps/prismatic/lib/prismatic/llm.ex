@@ -190,7 +190,7 @@ defmodule Prismatic.LLM do
 
   require Logger
 
-  alias Prismatic.LLM.Client.{OpenAI, Anthropic, Ollama, LMStudio, Mock}
+  alias Prismatic.LLM.Client.{Anthropic, LMStudio, Mock, Ollama, OpenAI}
 
   # Type definitions
   @type provider :: :openai | :anthropic | :ollama | :lm_studio | :mock

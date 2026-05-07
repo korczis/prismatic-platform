@@ -16,7 +16,7 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
 
   require Logger
 
-  alias PrismaticApi.Discovery.{Registry, EndpointDef}
+  alias PrismaticApi.Discovery.{EndpointDef, Registry}
 
   @type coercion_result :: {:ok, [term()]} | {:error, String.t()}
 

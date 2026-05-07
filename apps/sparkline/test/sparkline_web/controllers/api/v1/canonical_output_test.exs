@@ -11,7 +11,7 @@ defmodule SparklineWeb.Api.V1.CanonicalOutputTest do
   import Sparkline.Factory
   alias Sparkline.Analysis
   alias Sparkline.Auth
-  alias Sparkline.Analysis.{Analyzer, ResponseFormatter, Input}
+  alias Sparkline.Analysis.{Analyzer, Input, ResponseFormatter}
 
   describe "canonical output preservation" do
     setup %{conn: conn} do

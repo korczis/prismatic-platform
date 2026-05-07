@@ -78,7 +78,7 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
   use GenServer
   require Logger
 
-  alias Prismatic.Mycelium.{Signals, AgentSociety}
+  alias Prismatic.Mycelium.{AgentSociety, Signals}
 
   @resource_thresholds %{
     # 80% average agent load

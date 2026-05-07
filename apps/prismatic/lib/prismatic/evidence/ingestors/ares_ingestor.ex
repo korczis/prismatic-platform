@@ -40,7 +40,7 @@ defmodule Prismatic.Evidence.Ingestors.AresIngestor do
 
   @behaviour Prismatic.Evidence.Ingestor
 
-  alias Prismatic.Evidence.{Node, Relation, Ingestor}
+  alias Prismatic.Evidence.{Ingestor, Node, Relation}
 
   require Logger
 

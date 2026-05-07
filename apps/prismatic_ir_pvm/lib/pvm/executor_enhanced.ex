@@ -60,7 +60,7 @@ defmodule PVM.ExecutorEnhanced do
     execute_squad_aggregate: 3
   ]}
 
-  alias PVM.{Program, Instruction, Runtime, FaultModel, Tracer}
+  alias PVM.{FaultModel, Instruction, Program, Runtime, Tracer}
 
   require Logger
 

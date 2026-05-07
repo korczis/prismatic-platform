@@ -20,13 +20,13 @@ defmodule PrismaticOsintBusinessFinancial.Domain do
   """
 
   alias PrismaticOsintSources.Adapters.UK.CompaniesHouse
-  alias PrismaticOsintSources.Adapters.Sanctions.{OfacSdn, EUSanctions, UNSanctions}
+  alias PrismaticOsintSources.Adapters.Sanctions.{EUSanctions, OfacSdn, UNSanctions}
 
   alias PrismaticOsintBusinessFinancial.{
     OwnershipAnalyzer,
-    SanctionsScreener,
     ProfileBuilder,
-    RiskAssessor
+    RiskAssessor,
+    SanctionsScreener
   }
 
   require Logger

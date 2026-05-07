@@ -7,7 +7,7 @@ defmodule PrismaticBrowserOrchestrator.Types do
   Covers task state, policy decisions, and approval workflow.
   """
 
-  alias PrismaticBrowser.Types.{Action, Step, Snapshot}
+  alias PrismaticBrowser.Types.{Action, Snapshot, Step}
 
   defmodule TaskState do
     @moduledoc """

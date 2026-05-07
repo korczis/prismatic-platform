@@ -38,10 +38,10 @@ defmodule Prismatic.NCLB.Application do
   require Logger
 
   alias Prismatic.NCLB.{
-    PlatformMetrics,
     ClaimRegistry,
-    EvidenceCollector,
     DocUpdater,
+    EvidenceCollector,
+    PlatformMetrics,
     ValidationPipeline
   }
 

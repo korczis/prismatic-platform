@@ -29,7 +29,7 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumAnnealing do
   """
 
   require Logger
-  alias PrismaticCore.QuantumOptimizer.{QuantumState, Hamiltonian}
+  alias PrismaticCore.QuantumOptimizer.{Hamiltonian, QuantumState}
   alias PrismaticCore.Utils.Telemetry
 
   @type cooling_schedule :: %{

@@ -27,9 +27,9 @@ defmodule Prismatic.NCLB.PlatformMetrics do
   alias Prismatic.NCLB.MetricCollectors.{
     AgentCollector,
     CommandCollector,
-    PlatformCollector,
+    InfrastructureCollector,
     PerformanceCollector,
-    InfrastructureCollector
+    PlatformCollector
   }
 
   @table_name :platform_metrics

@@ -15,7 +15,7 @@ defmodule Darwinization.IntegrationTest do
   """
 
   use ExUnit.Case, async: true
-  alias Darwinization.{Lineage, FitnessStats, FitnessSample, Storage, DarwinEngine, Fitness}
+  alias Darwinization.{DarwinEngine, Fitness, FitnessSample, FitnessStats, Lineage, Storage}
 
   @sample_ir_case %{
     case_id: "test-case-001",

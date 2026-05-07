@@ -13,7 +13,7 @@ defmodule PrismaticLogicProlog.Comprehensive.EtalonHardTest do
   use ExUnit.Case, async: true
 
   alias PrismaticLogicProlog
-  alias PrismaticLogicProlog.{Unification, Term}
+  alias PrismaticLogicProlog.{Term, Unification}
 
   # ============================================================================
   # SECTION 1: COMPLEX RECURSION PATTERNS (10 tests)

@@ -78,7 +78,7 @@ defmodule PrismaticBlackboard do
 
   """
 
-  alias PrismaticBlackboard.{Memory, Query, ProductionErrorHandling, Telemetry, HealthCheck}
+  alias PrismaticBlackboard.{HealthCheck, Memory, ProductionErrorHandling, Query, Telemetry}
 
   @type blackboard_pid :: pid() | atom()
   @type memory_frame :: map()

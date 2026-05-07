@@ -37,7 +37,7 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
   require Logger
 
   alias PrismaticVisitorIntelligence.Context
-  alias PrismaticVisitorIntelligence.Schemas.{VisitorSession, CompanyProfile}
+  alias PrismaticVisitorIntelligence.Schemas.{CompanyProfile, VisitorSession}
 
   @retry_attempts 3
   @retry_base_delay 1_000

@@ -42,8 +42,8 @@ defmodule PrismaticPlatform.Integration.OsintGlossaryIntegrationTest do
 
   import ExUnit.CaptureLog
 
-  alias PrismaticOsintSources.{ToolRegistry, ExecutionCoordinator}
-  alias PrismaticWeb.Types.{GlossaryTypes, ApiResponseTypes}
+  alias PrismaticOsintSources.{ExecutionCoordinator, ToolRegistry}
+  alias PrismaticWeb.Types.{ApiResponseTypes, GlossaryTypes}
 
   @moduletag :integration
   @moduletag :osint_glossary

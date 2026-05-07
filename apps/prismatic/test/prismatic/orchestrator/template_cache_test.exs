@@ -2,7 +2,7 @@ defmodule Prismatic.Orchestrator.TemplateCacheTest do
   # async: true because we're using ETS
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestrator.{TemplateCache, Session, Job}
+  alias Prismatic.Orchestrator.{Job, Session, TemplateCache}
 
   setup do
     # Start cache

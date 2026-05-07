@@ -7,8 +7,8 @@ defmodule PrismaticTranscendenceEngine do
   """
 
   alias PrismaticTranscendenceEngine.{
-    TranscendenceEngine,
-    FitnessEvaluator
+    FitnessEvaluator,
+    TranscendenceEngine
   }
 
   @spec start_evolution() :: {:ok, pid()} | {:error, term()}

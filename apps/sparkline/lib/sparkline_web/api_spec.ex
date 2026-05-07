@@ -3,20 +3,20 @@ defmodule SparklineWeb.ApiSpec do
   OpenAPI specification for Viral Expert API
   """
 
-  alias OpenApiSpex.{OpenApi, Server, Info}
+  alias OpenApiSpex.{Info, OpenApi, Server}
   alias SparklineWeb.{Endpoint, Router}
 
   alias SparklineWeb.Schemas.{
-    SparklineAnalyzeApi,
     AnalysisApi,
-    DualAnalysisApi,
     AuthApi,
     BillingApi,
-    UserApi,
-    EmailTestApi,
-    SparklineApiKey,
+    Common,
     CreditApi,
-    Common
+    DualAnalysisApi,
+    EmailTestApi,
+    SparklineAnalyzeApi,
+    SparklineApiKey,
+    UserApi
   }
 
   alias SparklineWeb.Schemas.Api.V1.AnalysisHistory

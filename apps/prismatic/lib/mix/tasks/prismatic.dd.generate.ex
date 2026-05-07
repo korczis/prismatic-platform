@@ -30,8 +30,8 @@ defmodule Mix.Tasks.Prismatic.Dd.Generate do
 
   use Mix.Task
 
-  alias Prismatic.MA.{EntityResolver, DataCollector}
-  alias Prismatic.MA.Reports.{ReportGenerator, PDFGenerator}
+  alias Prismatic.MA.{DataCollector, EntityResolver}
+  alias Prismatic.MA.Reports.{PDFGenerator, ReportGenerator}
 
   require Logger
 

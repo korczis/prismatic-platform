@@ -25,13 +25,13 @@ defmodule Prismatic.AutoEvolve.MetaEvolutionTest do
   alias Prismatic.AutoEvolve.MetaEvolution
 
   alias Prismatic.AutoEvolve.MetaEvolution.{
+    GeneticOperations,
     Level1,
     Level2,
     Level3,
-    Orchestrator,
-    State,
     Metrics,
-    GeneticOperations
+    Orchestrator,
+    State
   }
 
   @moduletag timeout: :infinity

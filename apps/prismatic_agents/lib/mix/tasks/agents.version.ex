@@ -124,7 +124,7 @@ defmodule Mix.Tasks.Agents.Version do
 
   use Mix.Task
 
-  alias PrismaticAgents.Versioning.{SpecVersioner, SpecLineage}
+  alias PrismaticAgents.Versioning.{SpecLineage, SpecVersioner}
 
   @shortdoc "Agent specification versioning and immutability"
 

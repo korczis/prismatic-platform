@@ -9,7 +9,7 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyController do
   use OpenApiSpex.ControllerSpecs
 
   alias Sparkline.{Auth, Repo}
-  alias Sparkline.Auth.{Guardian, ApiKey}
+  alias Sparkline.Auth.{ApiKey, Guardian}
 
   import Ecto.Query
   require Logger

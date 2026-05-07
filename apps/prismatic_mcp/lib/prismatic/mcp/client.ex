@@ -37,7 +37,7 @@ defmodule Prismatic.MCP.Client do
 
   require Logger
 
-  alias Prismatic.MCP.{Discovery, Cache, Client.Worker}
+  alias Prismatic.MCP.{Cache, Client.Worker, Discovery}
 
   @pool_name :mcp_connection_pool
   @default_timeout 30_000

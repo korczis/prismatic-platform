@@ -54,7 +54,7 @@ defmodule Mix.Tasks.Cascade.Scan do
 
   use Mix.Task
 
-  alias Prismatic.CASCADE.{Scanner, PatternDB}
+  alias Prismatic.CASCADE.{PatternDB, Scanner}
 
   @switches [
     domain: :keep,

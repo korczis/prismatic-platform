@@ -51,10 +51,10 @@ defmodule Prismatic3NL.L1Logic.Supervisor do
   require Logger
 
   alias Prismatic3NL.L1Logic.{
-    PrologEngine,
-    RuleManager,
+    FactStore,
     InferenceEngine,
-    FactStore
+    PrologEngine,
+    RuleManager
   }
 
   @doc """

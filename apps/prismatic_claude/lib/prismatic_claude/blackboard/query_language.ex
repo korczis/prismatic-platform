@@ -46,7 +46,7 @@ defmodule PrismaticClaude.Blackboard.QueryLanguage do
       {:ok, results} = QueryLanguage.execute(blackboard_pid, query)
   """
 
-  alias PrismaticClaude.Blackboard.{QueryBuilder, QueryOptimizer, QueryExecutor}
+  alias PrismaticClaude.Blackboard.{QueryBuilder, QueryExecutor, QueryOptimizer}
 
   require Logger
 

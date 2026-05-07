@@ -91,7 +91,7 @@ defmodule Mix.Tasks.Aiad.Status do
     end
   end
 
-  alias AIAD.Bridge.{Parser, Validator, Sync}
+  alias AIAD.Bridge.{Parser, Sync, Validator}
 
   @impl Mix.Task
   @spec run(term()) :: term()

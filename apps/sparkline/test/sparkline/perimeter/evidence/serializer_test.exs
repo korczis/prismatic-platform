@@ -1,7 +1,7 @@
 defmodule Sparkline.Perimeter.Evidence.SerializerTest do
   use ExUnit.Case, async: true
 
-  alias Sparkline.Perimeter.Evidence.{Serializer, Replayer, Validator, Compressor}
+  alias Sparkline.Perimeter.Evidence.{Compressor, Replayer, Serializer, Validator}
   alias Sparkline.Perimeter.Evidence.Types.{Belief, EpistemicState}
 
   describe "evidence chain serialization" do

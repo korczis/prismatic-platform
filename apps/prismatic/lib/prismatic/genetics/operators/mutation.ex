@@ -14,7 +14,7 @@ defmodule Prismatic.Genetics.Operators.Mutation do
 
   """
 
-  alias Prismatic.Genetics.{Individual, Chromosome, Gene}
+  alias Prismatic.Genetics.{Chromosome, Gene, Individual}
 
   @doc """
   Applies mutation to an individual with given probability.

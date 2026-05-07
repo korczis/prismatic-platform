@@ -29,7 +29,7 @@ defmodule Prismatic.E2E.EpistemicOsintMvpTest do
   import Ecto.Query
 
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.{Case, EpistemicRun, IRResult, EpistemicReport}
+  alias Prismatic.Investigations.{Case, EpistemicReport, EpistemicRun, IRResult}
   alias Prismatic.Repo
 
   @moduletag :e2e

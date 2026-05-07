@@ -2,8 +2,8 @@ defmodule Prismatic.Orchestration.Workflow.ExecutorTest do
   # P0 Orchestration uses ETS
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestration.Workflow.{Executor, DSL}
-  alias Prismatic.Orchestration.{Job, Artifact}
+  alias Prismatic.Orchestration.Workflow.{DSL, Executor}
+  alias Prismatic.Orchestration.{Artifact, Job}
 
   setup do
     # Initialize ETS tables for P0 Orchestration

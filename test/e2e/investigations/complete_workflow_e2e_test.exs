@@ -27,7 +27,7 @@ defmodule PrismaticPlatform.E2E.Investigations.CompleteWorkflowTest do
   use PrismaticPlatform.E2ECase, async: false
 
   alias PrismaticPlatform.{FixtureLoader, MockServices}
-  alias PrismaticPlatform.MockServices.{OSINTMocks, LLMMocks, MCPMocks}
+  alias PrismaticPlatform.MockServices.{LLMMocks, MCPMocks, OSINTMocks}
 
   @moduletag :e2e
   @moduletag :investigations

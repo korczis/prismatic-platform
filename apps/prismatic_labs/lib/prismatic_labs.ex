@@ -38,7 +38,7 @@ defmodule PrismaticLabs do
   """
 
   alias PrismaticLabs.SessionManager
-  alias PrismaticLabs.Schemas.{LabSession, LabExecution}
+  alias PrismaticLabs.Schemas.{LabExecution, LabSession}
 
   @doc """
   Creates a new lab session with sandbox isolation.

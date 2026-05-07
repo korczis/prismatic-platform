@@ -12,7 +12,7 @@ defmodule PrismaticAcademy.Integration.AcademyGlossaryIntegrationTest do
 
   import PrismaticAcademy.IntegrationHelpers
 
-  alias PrismaticAcademy.{TopicRegistry, InterconnectionEngine}
+  alias PrismaticAcademy.{InterconnectionEngine, TopicRegistry}
 
   # ================================================================================================
   # Setup and Teardown

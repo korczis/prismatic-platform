@@ -40,8 +40,8 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
   use Mix.Task
   require Logger
 
-  alias Prismatic.Social.{TraitsRegistry, ModalitiesRegistry}
-  alias Prismatic.Social.{Trait, Modality}
+  alias Prismatic.Social.{ModalitiesRegistry, TraitsRegistry}
+  alias Prismatic.Social.{Modality, Trait}
   alias Prismatic.Repo
 
   import Ecto.Query

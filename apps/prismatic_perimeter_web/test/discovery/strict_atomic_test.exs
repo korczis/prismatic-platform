@@ -11,7 +11,7 @@ defmodule PrismaticPerimeterWeb.Discovery.StrictAtomicTest do
   """
 
   use PrismaticPerimeterWeb.ConnCase
-  alias PrismaticPerimeterWeb.Discovery.{Orchestrator, Repository, NetworkAnalyzer}
+  alias PrismaticPerimeterWeb.Discovery.{NetworkAnalyzer, Orchestrator, Repository}
 
   describe "PROOF 1: Success persists everything (github.com)" do
     test "successful discovery atomically persists discovery + 3 assets", %{conn: conn} do

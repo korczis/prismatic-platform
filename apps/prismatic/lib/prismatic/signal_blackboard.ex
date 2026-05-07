@@ -31,7 +31,7 @@ defmodule Prismatic.SignalBlackboard do
   use GenServer
   require Logger
 
-  alias Prismatic.{SessionContext, Blackboard}
+  alias Prismatic.{Blackboard, SessionContext}
   alias Prismatic.Detection.Signal
 
   # State structure for the GenServer

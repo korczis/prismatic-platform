@@ -14,7 +14,7 @@ defmodule Prismatic.Healing.WarningLoggerBackendTest do
   use ExUnit.Case, async: true
   require Logger
 
-  alias Prismatic.Healing.{WarningLoggerBackend, WarningAggregator}
+  alias Prismatic.Healing.{WarningAggregator, WarningLoggerBackend}
 
   @moduletag capture_log: true
 

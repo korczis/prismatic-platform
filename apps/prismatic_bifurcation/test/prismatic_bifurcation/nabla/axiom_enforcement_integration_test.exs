@@ -16,7 +16,7 @@ defmodule PrismaticBifurcation.Nabla.AxiomEnforcementIntegrationTest do
   use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Nabla.AxiomEnforcement
-  alias PrismaticBifurcation.{Detection, State, Epistemic}
+  alias PrismaticBifurcation.{Detection, Epistemic, State}
 
   # ---------------------------------------------------------------------------
   # Integration Setup

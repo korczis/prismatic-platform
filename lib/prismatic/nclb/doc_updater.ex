@@ -24,7 +24,7 @@ defmodule Prismatic.NCLB.DocUpdater do
   use GenServer
   require Logger
 
-  alias Prismatic.NCLB.{PlatformMetrics, ClaimRegistry, EvidenceCollector}
+  alias Prismatic.NCLB.{ClaimRegistry, EvidenceCollector, PlatformMetrics}
 
   @update_interval_ms 300_000  # 5 minutes
   @template_dir ".claude/templates"

@@ -13,7 +13,7 @@ defmodule PrismaticDeduction.Bridges.Lean4BridgeExtendedTest do
   use ExUnit.Case, async: true
 
   alias PrismaticDeduction.Bridges.Lean4Bridge
-  alias PrismaticDeduction.{Findings, Graph, Claim, Relation}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation}
 
   describe "verify_findings/2 with all proof_style options" do
     test "proof_style :sorry" do

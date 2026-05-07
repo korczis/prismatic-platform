@@ -53,7 +53,7 @@ defmodule Mix.Tasks.Issues do
   use Mix.Task
   require Logger
 
-  alias Prismatic.Issues.{Tracker, Issue}
+  alias Prismatic.Issues.{Issue, Tracker}
 
   @impl true
   def run(args) do

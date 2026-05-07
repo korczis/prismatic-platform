@@ -1131,7 +1131,7 @@ defmodule PrismaticBifurcation.Detection do
     validation_level = Keyword.get(opts, :validation_level, :l2)
     record_metrics = Keyword.get(opts, :record_metrics, true)
 
-    alias PrismaticBifurcation.Infrastructure.{RealtimeValidator, PerformanceMonitor}
+    alias PrismaticBifurcation.Infrastructure.{PerformanceMonitor, RealtimeValidator}
 
     # Record start time for metrics
     start_time = System.monotonic_time(:microsecond)
@@ -1227,7 +1227,7 @@ defmodule PrismaticBifurcation.Detection do
     validation_level = Keyword.get(opts, :validation_level, :l2)
     record_metrics = Keyword.get(opts, :record_metrics, true)
 
-    alias PrismaticBifurcation.Infrastructure.{RealtimeValidator, PerformanceMonitor}
+    alias PrismaticBifurcation.Infrastructure.{PerformanceMonitor, RealtimeValidator}
 
     start_time = System.monotonic_time(:microsecond)
 
@@ -1370,7 +1370,7 @@ defmodule PrismaticBifurcation.Detection do
   """
   @spec infrastructure_health() :: map()
   def infrastructure_health do
-    alias PrismaticBifurcation.Infrastructure.{RealtimeValidator, PerformanceMonitor}
+    alias PrismaticBifurcation.Infrastructure.{PerformanceMonitor, RealtimeValidator}
 
     validator_status =
       if Code.ensure_loaded?(RealtimeValidator) do

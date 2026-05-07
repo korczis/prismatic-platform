@@ -31,11 +31,11 @@ defmodule AppAiInterpretability do
 
   alias AppAiInterpretability.{
     Analyzer,
-    SHAP,
-    LIME,
-    FeatureImportance,
     DecisionPaths,
-    MycelialBridge
+    FeatureImportance,
+    LIME,
+    MycelialBridge,
+    SHAP
   }
 
   # Explanation

@@ -29,7 +29,7 @@ defmodule PrismaticMycelialNx.Testing.Generators do
 
   use ExUnitProperties
 
-  alias PrismaticMycelialNx.Graph.{DAG, Node, Edge}
+  alias PrismaticMycelialNx.Graph.{DAG, Edge, Node}
 
   # ============================================================================
   # Graph Generators

@@ -10,12 +10,12 @@ defmodule PrismaticOsintBusinessFinancial.Level2.ErrorHandlingTest do
 
   alias PrismaticOsintBusinessFinancial.{
     Domain,
-    RiskAssessor,
-    SanctionsScreener,
     FinancialAnalyzer,
-    ProfileBuilder,
     NetworkBuilder,
-    OwnershipAnalyzer
+    OwnershipAnalyzer,
+    ProfileBuilder,
+    RiskAssessor,
+    SanctionsScreener
   }
 
   @moduletag :level2

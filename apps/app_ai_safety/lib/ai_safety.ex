@@ -28,7 +28,7 @@ defmodule AppAiSafety do
 
   """
 
-  alias AppAiSafety.{Monitor, Constraints, Halt, Remediation, MycelialBridge}
+  alias AppAiSafety.{Constraints, Halt, Monitor, MycelialBridge, Remediation}
 
   # Safety checking
 

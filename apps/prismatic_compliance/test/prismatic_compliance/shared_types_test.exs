@@ -3,7 +3,7 @@ defmodule PrismaticCompliance.SharedTypesTest do
   use ExUnitProperties
 
   alias PrismaticCompliance.SharedTypes
-  alias PrismaticCompliance.SharedTypes.{StatusTransition, TimestampedEvent, CrossModuleLink, RegulatoryContext}
+  alias PrismaticCompliance.SharedTypes.{CrossModuleLink, RegulatoryContext, StatusTransition, TimestampedEvent}
 
   describe "validate_status_transition/4" do
     test "allows valid incident status transitions" do

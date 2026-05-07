@@ -6,7 +6,7 @@ defmodule AppAiInterpretability.Analyzer do
   provides trait-compliant interfaces for the alignment framework.
   """
 
-  alias AppAiInterpretability.{SHAP, LIME, FeatureImportance}
+  alias AppAiInterpretability.{FeatureImportance, LIME, SHAP}
 
   use PrismaticAiAlignmentCore.Adapter,
     traits: [

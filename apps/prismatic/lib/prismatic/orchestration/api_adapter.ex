@@ -5,7 +5,7 @@ defmodule Prismatic.Orchestration.APIAdapter do
   Converts internal domain objects (Case/Run/Result) to stable API schemas.
   """
 
-  alias Prismatic.Investigations.{Case, EpistemicRun, IRResult, EpistemicReport}
+  alias Prismatic.Investigations.{Case, EpistemicReport, EpistemicRun, IRResult}
 
   ## Case → Session Transformation
 

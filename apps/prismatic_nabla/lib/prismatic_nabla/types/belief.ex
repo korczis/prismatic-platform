@@ -6,7 +6,7 @@ defmodule PrismaticNabla.Types.Belief do
   representing the agent's epistemic commitments.
   """
 
-  alias PrismaticNabla.Types.{Signal, Modality}
+  alias PrismaticNabla.Types.{Modality, Signal}
 
   @type belief_type :: :factual | :modal | :normative | :hypothetical | :meta
 

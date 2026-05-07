@@ -512,7 +512,7 @@ end
 # Setup
 # =============================================================================
 
-alias TrackingBench.{Helpers, MockDetectionEngine, FingerprintCalculator, AnalyticsEngine}
+alias TrackingBench.{AnalyticsEngine, FingerprintCalculator, Helpers, MockDetectionEngine}
 
 # Start required processes
 {:ok, _pid} = MockDetectionEngine.start_link()

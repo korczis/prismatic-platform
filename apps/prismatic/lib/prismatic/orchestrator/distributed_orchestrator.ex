@@ -63,9 +63,9 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
   require Logger
 
   alias Prismatic.Orchestrator.{
+    EventStreamingAdapter,
     JobDistributor,
-    NodeHealthMonitor,
-    EventStreamingAdapter
+    NodeHealthMonitor
   }
 
   @ets_table :distributed_orchestrator_state

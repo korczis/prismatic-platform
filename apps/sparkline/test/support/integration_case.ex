@@ -41,7 +41,7 @@ defmodule SparklineWeb.IntegrationCase do
   import Plug.Conn
 
   # Aliases for helper functions in this module
-  alias Sparkline.{Auth, Workspace, Billing, Analysis}
+  alias Sparkline.{Analysis, Auth, Billing, Workspace}
 
   using do
     quote do
@@ -59,7 +59,7 @@ defmodule SparklineWeb.IntegrationCase do
       import Ecto.Query
 
       # Common aliases
-      alias Sparkline.{Auth, Workspace, Billing, Analysis}
+      alias Sparkline.{Analysis, Auth, Billing, Workspace}
       alias SparklineWeb.Schemas
 
       # Endpoint for Phoenix.ConnTest

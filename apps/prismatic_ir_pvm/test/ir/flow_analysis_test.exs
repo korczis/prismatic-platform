@@ -1,7 +1,7 @@
 defmodule IR.FlowAnalysisTest do
   use ExUnit.Case, async: true
 
-  alias IR.{FlowAnalysis, Case, Node, Edge}
+  alias IR.{Case, Edge, FlowAnalysis, Node}
 
   # Doctests disabled - examples use undefined variables (illustrative only)
   # doctest IR.FlowAnalysis

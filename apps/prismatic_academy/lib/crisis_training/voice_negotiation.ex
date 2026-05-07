@@ -35,7 +35,7 @@ defmodule CrisisTraining.VoiceNegotiation do
 
   require Logger
 
-  alias CrisisTraining.{SpeechProcessor, CharacterVoice, CoachingSystem}
+  alias CrisisTraining.{CharacterVoice, CoachingSystem, SpeechProcessor}
 
   @type negotiation_state :: %{
           user_id: String.t(),

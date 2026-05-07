@@ -57,7 +57,7 @@ defmodule Darwinization.IR.VariantGenerator do
 
   require Logger
 
-  alias IR.{Case, Edge, TypeGuards, Linter, FlowAnalysis}
+  alias IR.{Case, Edge, FlowAnalysis, Linter, TypeGuards}
 
   # Mutation type definitions
   @type mutation_type :: :parameter_tweak | :flow_tweak | :substitution

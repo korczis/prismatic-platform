@@ -10,7 +10,7 @@
 
 Application.ensure_all_started(:prismatic_api)
 
-alias PrismaticApi.Discovery.{Scanner, ModuleFilter, FunctionFilter, Registry}
+alias PrismaticApi.Discovery.{FunctionFilter, ModuleFilter, Registry, Scanner}
 alias PrismaticApi.Types.Mapper
 
 # Warm up - ensure everything is loaded

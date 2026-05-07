@@ -36,8 +36,8 @@ defmodule PrismaticMycelialNx.Benchmark.Suite do
 
   require Logger
 
-  alias PrismaticMycelialNx.Graph.{DAG, Node, Edge}
-  alias PrismaticMycelialNx.Cache.{Store, Hasher}
+  alias PrismaticMycelialNx.Graph.{DAG, Edge, Node}
+  alias PrismaticMycelialNx.Cache.{Hasher, Store}
 
   @suites [:graph, :cache, :hash, :affected]
   @baseline_path "priv/benchmarks/mycelial_nx_baseline.json"

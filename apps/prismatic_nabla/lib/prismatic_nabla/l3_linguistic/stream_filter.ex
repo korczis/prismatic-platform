@@ -54,7 +54,7 @@ defmodule PrismaticNabla.L3Linguistic.StreamFilter do
       end
   """
 
-  alias PrismaticNabla.L3Linguistic.{PatternMatcher, ConfidenceScorer, Rewriter}
+  alias PrismaticNabla.L3Linguistic.{ConfidenceScorer, PatternMatcher, Rewriter}
 
   require Logger
 

@@ -22,7 +22,7 @@ defmodule IR.SerializerBench do
 
   use ExUnit.Case
 
-  alias IR.{Serializer, Case, Node, Edge}
+  alias IR.{Case, Edge, Node, Serializer}
 
   # === Benchmark Setup ===
 

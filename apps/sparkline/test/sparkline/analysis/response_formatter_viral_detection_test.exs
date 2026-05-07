@@ -7,7 +7,7 @@ defmodule Sparkline.Analysis.ResponseFormatterViralDetectionTest do
   """
   use ExUnit.Case, async: true
 
-  alias Sparkline.Analysis.{ResponseFormatter, Input}
+  alias Sparkline.Analysis.{Input, ResponseFormatter}
 
   describe "viral detection explanation clarity" do
     test "includes viral detection clarification when detection is false" do

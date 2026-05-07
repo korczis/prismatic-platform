@@ -1,7 +1,7 @@
 defmodule Prismatic.OSINT.GraphSimpleTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.OSINT.{Graph, Core}
+  alias Prismatic.OSINT.{Core, Graph}
   alias Prismatic.SessionContext
 
   @moduletag :osint_storage

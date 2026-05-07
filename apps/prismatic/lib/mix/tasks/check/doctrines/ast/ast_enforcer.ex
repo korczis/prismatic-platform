@@ -10,7 +10,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcer do
   suppression comments (e.g., `# ZERO:OK`).
   """
 
-  alias Mix.Tasks.Check.Doctrines.Ast.{ZeroChecker, PerfChecker, SealChecker}
+  alias Mix.Tasks.Check.Doctrines.Ast.{PerfChecker, SealChecker, ZeroChecker}
 
   @type violation :: %{
           file: String.t(),

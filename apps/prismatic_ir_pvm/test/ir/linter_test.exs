@@ -1,7 +1,7 @@
 defmodule IR.LinterTest do
   use ExUnit.Case, async: true
 
-  alias IR.{Linter, Case, Node, Edge}
+  alias IR.{Case, Edge, Linter, Node}
 
   # Doctests disabled - examples use undefined variables (illustrative only)
   # doctest IR.Linter

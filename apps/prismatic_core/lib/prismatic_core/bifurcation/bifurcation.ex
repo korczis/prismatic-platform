@@ -60,7 +60,7 @@ defmodule PrismaticCore.Bifurcation do
   - `PrismaticCore.Bifurcation.Detection` - Bifurcation detection
   """
 
-  alias PrismaticCore.Bifurcation.{SaddleNode, Transcritical, Pitchfork, Hopf, Stability}
+  alias PrismaticCore.Bifurcation.{Hopf, Pitchfork, SaddleNode, Stability, Transcritical}
 
   @type equilibrium :: list(float())
   @type parameter :: float()

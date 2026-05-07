@@ -2,9 +2,9 @@ defmodule PrismaticNabla.L3Linguistic.NormativePreventionTest do
   use ExUnit.Case, async: true
 
   alias PrismaticNabla.L3Linguistic.{
+    ConfidenceScorer,
     NormativePrevention,
     PatternMatcher,
-    ConfidenceScorer,
     Rewriter,
     StreamFilter
   }

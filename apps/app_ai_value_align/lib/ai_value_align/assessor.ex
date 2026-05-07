@@ -6,7 +6,7 @@ defmodule AppAiValueAlign.Assessor do
   producing scored results with confidence levels and violation detection.
   """
 
-  alias AppAiValueAlign.{ValueSystem, Dimensions, Violations}
+  alias AppAiValueAlign.{Dimensions, ValueSystem, Violations}
 
   use PrismaticAiAlignmentCore.Adapter,
     traits: [

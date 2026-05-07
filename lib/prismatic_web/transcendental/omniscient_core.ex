@@ -7,11 +7,11 @@ defmodule PrismaticWeb.Transcendental.OmniscientCore do
   use GenServer
   require Logger
   alias PrismaticWeb.Transcendental.{
-    MendelizedConsciousness,
     ConsciousnessCore,
+    MendelizedConsciousness,
     QuantumCoordinator,
-    TemporalSynthesis,
-    RealityInterface
+    RealityInterface,
+    TemporalSynthesis
   }
 
   @vsn "1.0.0"

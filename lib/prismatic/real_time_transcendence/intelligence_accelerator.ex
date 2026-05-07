@@ -19,7 +19,7 @@ defmodule Prismatic.RealTimeTranscendence.IntelligenceAccelerator do
   use GenServer
   require Logger
 
-  alias Prismatic.RealTimeTranscendence.{CacheManager, AgentCoordinator, MCPAccelerator}
+  alias Prismatic.RealTimeTranscendence.{AgentCoordinator, CacheManager, MCPAccelerator}
 
   @type intelligence_request :: %{
     type: :osint | :agent | :mcp | :threat_detection,

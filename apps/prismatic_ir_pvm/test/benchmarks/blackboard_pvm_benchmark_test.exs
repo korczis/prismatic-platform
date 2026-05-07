@@ -22,7 +22,7 @@ defmodule PVM.BlackboardPVMBenchmarkTest do
 
   use ExUnit.Case, async: true  # Benchmarks run sequentially for accuracy
 
-  alias PVM.{Scheduler, Instruction, CostModel}
+  alias PVM.{CostModel, Instruction, Scheduler}
   alias PVM.Scheduler.Adaptive
 
   import ExUnit.CaptureLog

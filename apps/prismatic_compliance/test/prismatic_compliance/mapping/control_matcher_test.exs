@@ -2,7 +2,7 @@ defmodule PrismaticCompliance.Mapping.ControlMatcherTest do
   use ExUnit.Case, async: true
 
   alias PrismaticCompliance.Mapping.{ControlMatcher, EvidenceExtractor}
-  alias PrismaticCompliance.Schema.{Framework, Requirement, Control, Finding}
+  alias PrismaticCompliance.Schema.{Control, Finding, Framework, Requirement}
   alias PrismaticCompliance.TestFixtures
 
   describe "match/3" do

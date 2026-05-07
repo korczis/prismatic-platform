@@ -14,7 +14,7 @@ defmodule PrismaticWeb.CrossSystemIntegrationTest do
   import PrismaticWeb.AiIntegrationTestHelpers
 
   alias Prismatic.Kernel.AiPlatform
-  alias PrismaticWeb.{LLM.Orchestrator, SSEConsumer, Prompts.Renderer}
+  alias PrismaticWeb.{LLM.Orchestrator, Prompts.Renderer, SSEConsumer}
   alias PrismaticWeb.Schemas.{LlmAgents, LlmSocieties, SocietyTask, SocietyWorkflow}
   alias Prismatic.Blackboard
 

@@ -16,10 +16,10 @@ defmodule PrismaticAcademy.CaseTest do
       import PrismaticAcademy.Factory
 
       alias PrismaticAcademy.{
+        InterconnectionEngine,
         ProgressTracker,
         SessionManager,
         Telemetry,
-        InterconnectionEngine,
         TopicRegistry
       }
 

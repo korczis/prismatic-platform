@@ -11,7 +11,7 @@ Application.ensure_all_started(:telemetry)
 Application.ensure_all_started(:jason)
 Application.ensure_all_started(:uuid)
 
-alias PrismaticPerimeterCore.{AuditTrail, EvidenceManager, WorkspaceManager, TrustBoundary, Telemetry}
+alias PrismaticPerimeterCore.{AuditTrail, EvidenceManager, Telemetry, TrustBoundary, WorkspaceManager}
 
 # =============================================================================
 # SETUP

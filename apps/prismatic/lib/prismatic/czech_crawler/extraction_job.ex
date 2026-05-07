@@ -16,7 +16,7 @@ defmodule Prismatic.CzechCrawler.ExtractionJob do
 
   require Logger
   alias Prismatic.Catch.{Evidence, Jobs.IngestEvidenceJob}
-  alias Prismatic.CzechCrawler.{RateLimiter, ProcessingJob}
+  alias Prismatic.CzechCrawler.{ProcessingJob, RateLimiter}
   alias Prismatic.Repo
 
   @impl Oban.Worker

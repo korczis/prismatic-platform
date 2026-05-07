@@ -8,14 +8,14 @@ defmodule Sparkline.Analysis.Analyzer do
 
   alias Sparkline.Analysis.{
     Analysis,
-    PlatformAdapter,
-    WeakSignalDetector,
-    EpistemicFramework,
     ClaudeIntegration,
+    ContentModeClassifier,
     CoreContract,
     CoreEngine,
-    ContentModeClassifier,
-    ResponseFormatter
+    EpistemicFramework,
+    PlatformAdapter,
+    ResponseFormatter,
+    WeakSignalDetector
   }
 
   alias Sparkline.Vision

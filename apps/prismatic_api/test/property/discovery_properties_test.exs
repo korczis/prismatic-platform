@@ -11,7 +11,7 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticApi.Discovery.{Scanner, ModuleFilter, FunctionFilter}
+  alias PrismaticApi.Discovery.{FunctionFilter, ModuleFilter, Scanner}
 
   # ============================================================================
   # Generators

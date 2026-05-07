@@ -28,7 +28,7 @@ defmodule PrismaticCompliance.Frameworks.NIS2 do
   - Effective date: 17 October 2024
   """
 
-  alias PrismaticCompliance.Schema.{Framework, Requirement, Control}
+  alias PrismaticCompliance.Schema.{Control, Framework, Requirement}
 
   @doc """
   Returns the NIS2 framework definition.

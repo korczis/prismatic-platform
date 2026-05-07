@@ -4,10 +4,10 @@ defmodule PrismaticMonteCarlo.IntegrationTest do
   alias PrismaticMonteCarlo, as: MonteCarlo
 
   alias PrismaticMonteCarlo.{
+    AIADIntegration,
     MendelIntegration,
     MycelialIntegration,
-    SocietiesIntegration,
-    AIADIntegration
+    SocietiesIntegration
   }
 
   @moduletag :integration

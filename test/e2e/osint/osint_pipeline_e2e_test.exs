@@ -13,7 +13,7 @@ defmodule PrismaticWeb.E2E.OSINT.PipelineTest do
 
   use PrismaticPlatform.E2ECase, async: false
 
-  alias PrismaticPlatform.MockServices.{OSINTMocks, LLMMocks}
+  alias PrismaticPlatform.MockServices.{LLMMocks, OSINTMocks}
 
   @moduletag :e2e
   @moduletag :osint

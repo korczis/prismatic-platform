@@ -7,7 +7,7 @@ defmodule Prismatic.UniversalAi.ConsciousnessBridgeNMNDTest do
   """
 
   use ExUnit.Case
-  alias Prismatic.UniversalAi.{ConsciousnessBridge, Task, Result}
+  alias Prismatic.UniversalAi.{ConsciousnessBridge, Result, Task}
 
   describe "cross-platform insights retrieval - NMND compliance" do
     test "get_cross_platform_insights processes execution history" do

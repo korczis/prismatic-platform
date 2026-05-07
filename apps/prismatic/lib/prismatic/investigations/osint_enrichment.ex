@@ -25,7 +25,7 @@ defmodule Prismatic.Investigations.OsintEnrichment do
 
   alias Prismatic.Repo
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.{OsintRawSource, CompanyEntity}
+  alias Prismatic.Investigations.{CompanyEntity, OsintRawSource}
   alias Prismatic.Registries.AresClient
   alias PrismaticStorage
 

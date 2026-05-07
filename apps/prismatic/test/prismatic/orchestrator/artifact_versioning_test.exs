@@ -1,7 +1,7 @@
 defmodule Prismatic.Orchestrator.ArtifactVersioningTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestrator.{Artifact, ArtifactVersioning, ArtifactStore}
+  alias Prismatic.Orchestrator.{Artifact, ArtifactStore, ArtifactVersioning}
 
   setup do
     # Start ArtifactStore for tests

@@ -19,7 +19,7 @@ defmodule PrismaticOsintCore.Runner do
   """
 
   alias PrismaticOsintCore.Hypothesis
-  alias PrismaticOsintCore.Hypothesis.{Evidence, Conflict}
+  alias PrismaticOsintCore.Hypothesis.{Conflict, Evidence}
   alias PrismaticOsintCore.Lifecycle.Engine, as: Lifecycle
   alias PrismaticOsintCore.Tools.Resolver
 

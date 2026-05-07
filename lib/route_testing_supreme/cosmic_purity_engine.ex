@@ -28,7 +28,7 @@ defmodule RouteTestingSupreme.CosmicPurityEngine do
 
   use GenServer
   require Logger
-  alias RouteTestingSupreme.{Discovery, Analysis, Generator, Verification}
+  alias RouteTestingSupreme.{Analysis, Discovery, Generator, Verification}
 
   @cosmic_clearance_level :maximum
   @mycelial_propagation_rate 0.99999

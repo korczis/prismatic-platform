@@ -18,11 +18,11 @@ defmodule Prismatic.SafetyTheoremsTest do
   use ExUnitProperties
 
   alias Prismatic.SafetyTheorems.{
+    HumanOverridePreservation,
     QualityPreservation,
     RegressionPrevention,
     SafetyBoundedness,
     TerminationGuarantee,
-    HumanOverridePreservation,
     TheoremValidator
   }
 

@@ -12,8 +12,8 @@ defmodule PrismaticLabs.SessionManager do
   use GenServer
   require Logger
 
-  alias PrismaticLabs.{SandboxManager, ResourceMonitor, Telemetry}
-  alias PrismaticLabs.Schemas.{LabSession, LabExecution}
+  alias PrismaticLabs.{ResourceMonitor, SandboxManager, Telemetry}
+  alias PrismaticLabs.Schemas.{LabExecution, LabSession}
 
   defp labs_context do
     Application.get_env(:prismatic_labs, :labs_context, PrismaticLabs.Context)

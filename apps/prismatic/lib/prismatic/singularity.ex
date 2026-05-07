@@ -14,7 +14,7 @@ defmodule Prismatic.Singularity do
   use GenServer
   require Logger
 
-  alias Prismatic.{Societies, Cognition}
+  alias Prismatic.{Cognition, Societies}
 
   # Type definitions
   @type coherence_index :: float()

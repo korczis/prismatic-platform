@@ -22,7 +22,7 @@ defmodule Prismatic3NL.QeveBridge do
   - `PrismaticMonteCarlo.EpistemicCalibration` for confidence calibration
   """
 
-  alias Prismatic3NL.L3Language.{NLPEngine, ContextManager}
+  alias Prismatic3NL.L3Language.{ContextManager, NLPEngine}
 
   @type epistemic_translation :: %{
           belief: String.t(),

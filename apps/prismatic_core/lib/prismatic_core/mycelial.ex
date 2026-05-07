@@ -81,7 +81,7 @@ defmodule PrismaticCore.Mycelial do
   ```
   """
 
-  alias PrismaticCore.Mycelial.{Signal, SignalRouter, Hub}
+  alias PrismaticCore.Mycelial.{Hub, Signal, SignalRouter}
 
   @type hub :: pid() | atom()
   @type domain :: atom()

@@ -30,8 +30,8 @@ defmodule PrismaticMycelialNx.DependencyGraph.Benchmark do
 
   require Logger
 
-  alias PrismaticMycelialNx.DependencyGraph.{Analyzer, AffectedEngine, GitIntegration}
-  alias PrismaticMycelialNx.Graph.{DAG, Node, Edge}
+  alias PrismaticMycelialNx.DependencyGraph.{AffectedEngine, Analyzer, GitIntegration}
+  alias PrismaticMycelialNx.Graph.{DAG, Edge, Node}
 
   @suites [:affected, :incremental, :git, :flow, :analyzer]
   @baseline_path "priv/benchmarks/dependency_graph_baseline.json"

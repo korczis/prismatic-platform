@@ -7,7 +7,7 @@ defmodule PrismaticSupervisor.Tier2HealthChecksTest do
   """
 
   use ExUnit.Case, async: true
-  alias PrismaticSupervisor.{Tier2HealthChecks, HealthMonitor}
+  alias PrismaticSupervisor.{HealthMonitor, Tier2HealthChecks}
 
   describe "register_all/0" do
     test "registers health checks for all Tier 2 applications" do

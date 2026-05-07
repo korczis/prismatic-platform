@@ -65,7 +65,7 @@ defmodule PVM.Tracer do
 
   require Logger
 
-  alias PVM.{Runtime, Instruction, FaultModel}
+  alias PVM.{FaultModel, Instruction, Runtime}
 
   @type step_trace :: %{
           step_id: String.t(),

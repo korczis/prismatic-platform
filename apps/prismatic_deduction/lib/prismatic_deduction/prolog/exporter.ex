@@ -23,7 +23,7 @@ defmodule PrismaticDeduction.Prolog.Exporter do
       true
   """
 
-  alias PrismaticDeduction.{Graph, Claim, Relation, Findings}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation}
 
   @type export_options :: [
           include_header: boolean(),

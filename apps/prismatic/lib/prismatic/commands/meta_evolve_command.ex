@@ -45,7 +45,7 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
   require Logger
 
   # alias Prismatic.AutoEvolve.MetaEvolution
-  alias Prismatic.AutoEvolve.MetaEvolution.{Level1, Level2, Level3, Orchestrator, State, Metrics}
+  alias Prismatic.AutoEvolve.MetaEvolution.{Level1, Level2, Level3, Metrics, Orchestrator, State}
 
   @doc """
   Executes the `/meta-evolve` command with specified action and options.

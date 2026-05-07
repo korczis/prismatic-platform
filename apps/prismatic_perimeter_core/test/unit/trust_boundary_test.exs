@@ -8,7 +8,7 @@ defmodule PrismaticPerimeterCore.TrustBoundaryTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticPerimeterCore.{TrustBoundary, AuditTrail, Telemetry}
+  alias PrismaticPerimeterCore.{AuditTrail, Telemetry, TrustBoundary}
 
   @moduletag :unit
 

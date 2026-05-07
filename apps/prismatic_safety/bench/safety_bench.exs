@@ -469,7 +469,7 @@ end
 # Setup
 # =============================================================================
 
-alias SafetyBench.{Helpers, MockQualityGuardian, MockNMNDCoordinator, ViolationDetector, ThreatAnalyzer}
+alias SafetyBench.{Helpers, MockNMNDCoordinator, MockQualityGuardian, ThreatAnalyzer, ViolationDetector}
 
 # Start required processes
 {:ok, _pid1} = MockQualityGuardian.start_link()

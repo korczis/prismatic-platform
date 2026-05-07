@@ -22,7 +22,7 @@ defmodule PrismaticDd.Decision.RecommendationEngine do
   - score > 70 → critical
   """
 
-  alias PrismaticDd.Schemas.{ScoreCard, HypothesisRecord, Recommendation}
+  alias PrismaticDd.Schemas.{HypothesisRecord, Recommendation, ScoreCard}
 
   @proceed_threshold 35
   @conditional_threshold 55

@@ -11,7 +11,7 @@ defmodule Sparkline.Analysis.CoreOnlyEnforcementTest do
   use ExUnit.Case, async: true
   use SparklineWeb.ConnCase, async: true
 
-  alias Sparkline.Analysis.{Analyzer, Analysis}
+  alias Sparkline.Analysis.{Analysis, Analyzer}
   alias Sparkline.Core.Orchestrator
   alias SparklineWeb.Presenters.AnalysisResultPresenter
   alias Ecto.UUID

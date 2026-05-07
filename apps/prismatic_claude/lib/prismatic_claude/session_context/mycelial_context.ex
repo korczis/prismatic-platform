@@ -73,7 +73,7 @@ defmodule PrismaticClaude.SessionContext.MycelialContext do
   require Logger
 
   alias PrismaticClaude.SessionContext.CompressionPipeline
-  alias PrismaticClaude.SessionContext.Compressor.{Parser, Extractor}
+  alias PrismaticClaude.SessionContext.Compressor.{Extractor, Parser}
 
   @base_dir ".claude/session-context"
   @compressed_dir ".claude/session-context/compressed"

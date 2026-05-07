@@ -1,7 +1,7 @@
 defmodule PVM.CompilerTest do
   use ExUnit.Case, async: true
 
-  alias IR.{Case, Node, Edge}
+  alias IR.{Case, Edge, Node}
   alias PVM.{Compiler, Program}
 
   describe "compile/1" do

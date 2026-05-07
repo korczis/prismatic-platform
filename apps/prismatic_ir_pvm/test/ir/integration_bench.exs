@@ -34,7 +34,7 @@ defmodule IR.IntegrationBench do
 
   use ExUnit.Case, async: true
 
-  alias IR.{Case, Node, Edge, TypeGuards, Serializer, FlowAnalysis, Invariants, Linter}
+  alias IR.{Case, Edge, FlowAnalysis, Invariants, Linter, Node, Serializer, TypeGuards}
 
   # === Benchmark Helpers ===
 

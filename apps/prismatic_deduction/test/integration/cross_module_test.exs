@@ -4,7 +4,7 @@ defmodule PrismaticDeduction.Integration.CrossModuleTest do
   """
   use ExUnit.Case, async: true
 
-  alias PrismaticDeduction.{Graph, Claim, Relation, Rules, Findings, Adapter}
+  alias PrismaticDeduction.{Adapter, Claim, Findings, Graph, Relation, Rules}
   alias PrismaticDeduction.Lean4.TheoremGenerator
   alias PrismaticDeduction.Prolog.Exporter
   alias PrismaticDeduction.DIL.Adapter, as: DILAdapter

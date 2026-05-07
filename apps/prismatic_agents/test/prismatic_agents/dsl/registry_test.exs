@@ -2,7 +2,7 @@
 defmodule PrismaticAgents.DSL.RegistryTest do
   use ExUnit.Case, async: false
 
-  alias PrismaticAgents.DSL.{Registry, AgentDefinition}
+  alias PrismaticAgents.DSL.{AgentDefinition, Registry}
 
   @moduledoc """
   Tests for DSL agent registry.

@@ -1,7 +1,7 @@
 defmodule Prismatic.OSINT.GoogleDorksIntegrationTest do
   use Prismatic.DataCase, async: true
 
-  alias Prismatic.OSINT.{GoogleDorks, GoogleDork}
+  alias Prismatic.OSINT.{GoogleDork, GoogleDorks}
 
   @moduletag :integration
   @moduletag :google_dorks

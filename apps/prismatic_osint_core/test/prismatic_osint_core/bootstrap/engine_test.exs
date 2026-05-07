@@ -1,7 +1,7 @@
 defmodule PrismaticOsintCore.Bootstrap.EngineTest do
   use ExUnit.Case
 
-  alias PrismaticOsintCore.Bootstrap.{Engine, Catalog}
+  alias PrismaticOsintCore.Bootstrap.{Catalog, Engine}
 
   describe "bootstrap/1 with dry_run" do
     test "dry run returns pending status for tools" do

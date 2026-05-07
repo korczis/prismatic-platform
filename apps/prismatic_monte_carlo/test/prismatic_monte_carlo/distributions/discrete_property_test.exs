@@ -18,9 +18,9 @@ defmodule PrismaticMonteCarlo.Distributions.DiscretePropertyTest do
   alias PrismaticMonteCarlo.Distributions.{
     Bernoulli,
     Binomial,
-    Poisson,
     Geometric,
-    NegativeBinomial
+    NegativeBinomial,
+    Poisson
   }
 
   # Sample size for statistical convergence tests

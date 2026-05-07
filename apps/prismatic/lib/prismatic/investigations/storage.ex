@@ -32,12 +32,12 @@ defmodule Prismatic.Investigations.Storage do
 
   alias Prismatic.Investigations.Storage.{
     CaseStorage,
+    EpistemicReportStorage,
     EpistemicRunStorage,
-    IRResultStorage,
-    EpistemicReportStorage
+    IRResultStorage
   }
 
-  alias Prismatic.Investigations.{Case, EpistemicRun, IRResult, EpistemicReport}
+  alias Prismatic.Investigations.{Case, EpistemicReport, EpistemicRun, IRResult}
 
   @type case_id :: Ecto.UUID.t()
   @type run_id :: Ecto.UUID.t()

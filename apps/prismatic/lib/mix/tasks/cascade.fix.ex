@@ -48,7 +48,7 @@ defmodule Mix.Tasks.Cascade.Fix do
 
   use Mix.Task
 
-  alias Prismatic.CASCADE.{Scanner, Fixer, PatternDB}
+  alias Prismatic.CASCADE.{Fixer, PatternDB, Scanner}
 
   @switches [
     interactive: :boolean,

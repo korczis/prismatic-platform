@@ -40,7 +40,7 @@ defmodule Prismatic.IR.BEAM.TelemetryAdapter do
 
   use GenServer
 
-  alias Prismatic.IR.BEAM.{Registry, CostProfile}
+  alias Prismatic.IR.BEAM.{CostProfile, Registry}
 
   require Logger
 

@@ -6,7 +6,7 @@ defmodule PrismaticOsintEuInstitutions.Domain.ComplianceMonitor do
   regulatory risks for organizations.
   """
 
-  alias PrismaticOsintEuInstitutions.Adapters.EU.{EDPS, Agencies}
+  alias PrismaticOsintEuInstitutions.Adapters.EU.{Agencies, EDPS}
 
   @doc "Check compliance status for organization"
   @spec check_compliance(String.t(), keyword()) :: {:ok, map()} | {:error, term()}

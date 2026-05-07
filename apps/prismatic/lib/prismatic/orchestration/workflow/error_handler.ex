@@ -39,7 +39,7 @@ defmodule Prismatic.Orchestration.Workflow.ErrorHandler do
 
   """
 
-  alias Prismatic.Orchestration.Workflow.{State, AgentBridge}
+  alias Prismatic.Orchestration.Workflow.{AgentBridge, State}
 
   require Logger
 

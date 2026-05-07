@@ -67,16 +67,16 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
   require Logger
 
   alias Prismatic.Orchestrator.{
-    SessionManager,
-    JobScheduler,
-    IRExecutor,
-    PVMExecutor,
     ArtifactCollector,
-    EventLogger,
-    SnapshotManager,
-    TelemetryBroadcaster,
+    DeterministicUUID,
     ErrorHandler,
-    DeterministicUUID
+    EventLogger,
+    IRExecutor,
+    JobScheduler,
+    PVMExecutor,
+    SessionManager,
+    SnapshotManager,
+    TelemetryBroadcaster
   }
 
   # Use canonical structs for compatibility

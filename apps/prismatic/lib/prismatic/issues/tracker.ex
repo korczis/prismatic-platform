@@ -57,7 +57,7 @@ defmodule Prismatic.Issues.Tracker do
   use GenServer
   require Logger
 
-  alias Prismatic.Issues.{Issue, Extractor}
+  alias Prismatic.Issues.{Extractor, Issue}
 
   @pubsub Prismatic.PubSub
   @topic "issues"

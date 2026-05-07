@@ -14,7 +14,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
   """
 
   require Logger
-  alias Sparkline.Perimeter.Monitoring.Performance.{ChangeDetector, ChangeCache}
+  alias Sparkline.Perimeter.Monitoring.Performance.{ChangeCache, ChangeDetector}
 
   @small_dataset_size 100
   @medium_dataset_size 500

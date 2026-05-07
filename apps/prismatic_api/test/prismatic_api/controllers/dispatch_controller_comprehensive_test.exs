@@ -16,7 +16,7 @@ defmodule PrismaticApi.Controllers.DispatchControllerComprehensiveTest do
   use PrismaticApi.ConnCase, async: false
 
   alias PrismaticApi.Controllers.DispatchController
-  alias PrismaticApi.Discovery.{Registry, EndpointDef}
+  alias PrismaticApi.Discovery.{EndpointDef, Registry}
 
   @moduletag capture_log: true
 

@@ -46,8 +46,8 @@ defmodule Prismatic.Performance.ParallelCoordinator do
   require Logger
 
   alias Prismatic.OSINT.CzechLegal.Agents.{
-    ExecutorsAgent,
     CourtCasesAgent,
+    ExecutorsAgent,
     ISIRAgent
   }
 

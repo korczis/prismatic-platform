@@ -32,15 +32,15 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
   require Logger
 
   alias Mix.Tasks.Quality.{
-    MemorySafety,
-    TimingPatterns,
-    GuardFunctions,
-    TodoTriage,
-    RegressionPrevention,
     DatetimePrecision,
-    UnsafeMapAccess,
+    ForbiddenPatterns,
+    GuardFunctions,
     ImplCoverage,
-    ForbiddenPatterns
+    MemorySafety,
+    RegressionPrevention,
+    TimingPatterns,
+    TodoTriage,
+    UnsafeMapAccess
   }
 
   @shortdoc "Supreme quality gates orchestrator with <30s execution"

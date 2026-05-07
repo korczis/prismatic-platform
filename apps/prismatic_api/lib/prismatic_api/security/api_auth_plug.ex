@@ -46,7 +46,7 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
   import Plug.Conn
   import Phoenix.Controller, only: [json: 2]
 
-  alias PrismaticApi.Security.{ApiKeyManager, JWTManager, APIShield, RateLimiter}
+  alias PrismaticApi.Security.{APIShield, ApiKeyManager, JWTManager, RateLimiter}
 
   require Logger
 

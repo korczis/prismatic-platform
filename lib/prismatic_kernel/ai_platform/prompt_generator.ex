@@ -20,7 +20,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   require Logger
 
   alias PrismaticWeb.PromptLibrary
-  alias PrismaticWeb.Schemas.{LlmPrompts, LlmExecutions}
+  alias PrismaticWeb.Schemas.{LlmExecutions, LlmPrompts}
   alias Prismatic.Repo
 
   # Client API

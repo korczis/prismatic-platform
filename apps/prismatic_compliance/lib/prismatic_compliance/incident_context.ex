@@ -9,7 +9,7 @@ defmodule PrismaticCompliance.IncidentContext do
   use GenServer
   require Logger
 
-  alias PrismaticCompliance.SharedTypes.{Incident, IncidentState, IncidentAction}
+  alias PrismaticCompliance.SharedTypes.{Incident, IncidentAction, IncidentState}
 
   @type incident_id :: String.t()
   @type server :: pid() | atom()

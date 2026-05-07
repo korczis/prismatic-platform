@@ -29,7 +29,7 @@ defmodule PrismaticApi.Controllers.DispatchController do
 
   use Phoenix.Controller, formats: [:json]
 
-  alias PrismaticApi.Discovery.{Registry, EndpointDef}
+  alias PrismaticApi.Discovery.{EndpointDef, Registry}
   alias PrismaticApi.Plugs.{ParamCoercion, Serializer}
 
   require Logger

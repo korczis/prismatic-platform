@@ -12,7 +12,7 @@ defmodule AiDrift.Schemas.Policy do
   use Ecto.Schema
   import Ecto.Changeset
 
-  alias AiDrift.Schemas.{Decision, Calibration}
+  alias AiDrift.Schemas.{Calibration, Decision}
   # PolicyVersion, Deployment, AuditLog schemas not yet created — aliases deferred.
 
   @primary_key {:id, :binary_id, autogenerate: true}

@@ -2,7 +2,7 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
   # Not async due to shared healing system state
   use ExUnit.Case, async: true
 
-  alias Prismatic.Healing.{WarningSupervisor, WarningAggregator, HealthIntegration}
+  alias Prismatic.Healing.{HealthIntegration, WarningAggregator, WarningSupervisor}
 
   @moduletag capture_log: true
   @moduletag integration: true

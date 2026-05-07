@@ -1,7 +1,7 @@
 defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoopTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Mycelium.EpistemicGraph.{CoherenceLoop, Node, Edge, MemoryStore}
+  alias Prismatic.Mycelium.EpistemicGraph.{CoherenceLoop, Edge, MemoryStore, Node}
 
   @moduletag :coherence_loop
 

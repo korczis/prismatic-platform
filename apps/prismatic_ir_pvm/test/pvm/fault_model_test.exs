@@ -1,7 +1,7 @@
 defmodule PVM.FaultModelTest do
   use ExUnit.Case, async: true
 
-  alias PVM.{FaultModel, Runtime, Program, Instruction}
+  alias PVM.{FaultModel, Instruction, Program, Runtime}
 
   describe "classify_error/2" do
     test "classifies timeout errors as recoverable" do

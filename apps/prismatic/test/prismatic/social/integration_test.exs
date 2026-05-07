@@ -2,14 +2,14 @@ defmodule Prismatic.Social.IntegrationTest do
   use Prismatic.DataCase, async: false
 
   alias Prismatic.Social.{
-    Trait,
-    Modality,
-    TraitsRegistry,
     ModalitiesRegistry,
-    Search
+    Modality,
+    Search,
+    Trait,
+    TraitsRegistry
   }
 
-  alias Prismatic.Social.Loaders.{TraitsLoader, ModalitiesLoader}
+  alias Prismatic.Social.Loaders.{ModalitiesLoader, TraitsLoader}
   alias Prismatic.Repo
 
   import ExUnit.CaptureLog

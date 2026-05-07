@@ -17,7 +17,7 @@ defmodule Prismatic.InvestigationsTest do
   import Ecto.Query
 
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.{Case, EpistemicRun, IRResult, EpistemicReport}
+  alias Prismatic.Investigations.{Case, EpistemicReport, EpistemicRun, IRResult}
   alias Prismatic.Repo
 
   # ============================================================================

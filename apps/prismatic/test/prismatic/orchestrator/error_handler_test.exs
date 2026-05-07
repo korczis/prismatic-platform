@@ -1,7 +1,7 @@
 defmodule Prismatic.Orchestrator.ErrorHandlerTest do
   use ExUnit.Case, async: false
 
-  alias Prismatic.Orchestrator.{ErrorHandler, SnapshotManager, EventWriter}
+  alias Prismatic.Orchestrator.{ErrorHandler, EventWriter, SnapshotManager}
 
   setup do
     # Ensure ETS table exists

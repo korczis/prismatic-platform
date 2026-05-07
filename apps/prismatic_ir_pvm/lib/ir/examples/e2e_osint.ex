@@ -23,7 +23,7 @@ defmodule IR.Examples.E2EOSINT do
       :ok = IR.Validator.validate(ir_case)
   """
 
-  alias IR.{Case, Node, Edge}
+  alias IR.{Case, Edge, Node}
 
   @doc """
   Builds a complete IR Case for the E2E OSINT pilot scenario.

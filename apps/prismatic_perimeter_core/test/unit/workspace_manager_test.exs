@@ -8,7 +8,7 @@ defmodule PrismaticPerimeterCore.WorkspaceManagerTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticPerimeterCore.{WorkspaceManager, AuditTrail, Telemetry}
+  alias PrismaticPerimeterCore.{AuditTrail, Telemetry, WorkspaceManager}
 
   @moduletag :unit
 

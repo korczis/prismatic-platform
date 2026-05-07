@@ -7,7 +7,7 @@ defmodule AppAiMetacognitive.Analyzer do
   EpistemicAware, Verifiable, Observable, and Configurable traits.
   """
 
-  alias AppAiMetacognitive.{BiasDetection, UncertaintyQuantification, ReasoningPatterns}
+  alias AppAiMetacognitive.{BiasDetection, ReasoningPatterns, UncertaintyQuantification}
 
   use PrismaticAiAlignmentCore.Adapter,
     traits: [

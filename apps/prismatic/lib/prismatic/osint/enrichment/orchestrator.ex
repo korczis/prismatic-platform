@@ -23,11 +23,11 @@ defmodule Prismatic.OSINT.Enrichment.Orchestrator do
   alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 
   alias Prismatic.OSINT.Enrichment.{
-    FileScanner,
-    MetadataParser,
+    Agents,
     Checkpoint,
     DocumentBuilder,
-    Agents
+    FileScanner,
+    MetadataParser
   }
 
   @base_dir Path.join([File.cwd!(), ".claude", "knowledge", "06-osint", "27k-sources"])

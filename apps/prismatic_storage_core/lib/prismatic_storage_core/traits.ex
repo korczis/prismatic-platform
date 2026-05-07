@@ -37,13 +37,13 @@ defmodule PrismaticStorageCore.Traits do
   """
 
   alias PrismaticStorageCore.Traits.{
-    Storable,
+    Exportable,
     Identifiable,
-    Queryable,
-    Streamable,
-    Transactional,
     Observable,
-    Exportable
+    Queryable,
+    Storable,
+    Streamable,
+    Transactional
   }
 
   @doc """

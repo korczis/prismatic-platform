@@ -38,7 +38,7 @@ defmodule PrismaticBifurcation do
 
   """
 
-  alias PrismaticBifurcation.{Detection, Engine, Detectors}
+  alias PrismaticBifurcation.{Detection, Detectors, Engine}
 
   @type time_series :: [number()]
   @type detector :: struct()

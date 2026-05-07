@@ -18,7 +18,7 @@ defmodule PrismaticOsintCore.ToolExecutionGuaranteesTest do
 
   use ExUnit.Case, async: false
 
-  alias PrismaticOsintCore.{ToolRegistry, ToolExecutor, RateLimiter, ToolRunStore}
+  alias PrismaticOsintCore.{RateLimiter, ToolExecutor, ToolRegistry, ToolRunStore}
 
   # Requires full platform with 127+ tools registered
   @moduletag :requires_platform

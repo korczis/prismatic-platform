@@ -18,7 +18,7 @@ defmodule Prismatic.Transcendence.E2EIntegrationTest do
   use ExUnit.Case, async: true
   alias Prismatic.Transcendence.MetaEvolutionEngine
   alias Prismatic.Transcendence.MetaEvolutionSafetyBridge
-  alias Prismatic.Transcendence.Production.{Monitoring, Alerting, Deployment, Benchmarking}
+  alias Prismatic.Transcendence.Production.{Alerting, Benchmarking, Deployment, Monitoring}
 
   require Logger
 

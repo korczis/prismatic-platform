@@ -124,7 +124,7 @@ defmodule Prismatic3NL.L2Learning.Core.Behaviour do
     quote do
       @behaviour Prismatic3NL.L2Learning.Core.Behaviour
 
-      alias Prismatic3NL.L2Learning.Core.{Types, Behaviour}
+      alias Prismatic3NL.L2Learning.Core.{Behaviour, Types}
 
       require Logger
 

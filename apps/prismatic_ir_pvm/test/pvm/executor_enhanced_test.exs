@@ -1,8 +1,8 @@
 defmodule PVM.ExecutorEnhancedTest do
   use ExUnit.Case, async: true
 
-  alias IR.{Case, Node, Edge}
-  alias PVM.{Compiler, ExecutorEnhanced, Runtime, Tracer, FaultModel}
+  alias IR.{Case, Edge, Node}
+  alias PVM.{Compiler, ExecutorEnhanced, FaultModel, Runtime, Tracer}
 
   describe "execute/2 with basic programs" do
     test "executes simple linear program successfully" do

@@ -40,7 +40,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.ModuleEvolution do
   require Logger
 
   alias PrismaticCore.Utils.{Logging, Telemetry}
-  alias PrismaticCore.ZeroDowntimeEvolution.{SafetySystem, CheckpointManager}
+  alias PrismaticCore.ZeroDowntimeEvolution.{CheckpointManager, SafetySystem}
 
   # GenServer state
   defstruct [

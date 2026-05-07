@@ -66,7 +66,7 @@ defmodule PVM.Benchmark do
   - Resource-constrained workflow
   """
 
-  alias PVM.{RuntimeETS, ParallelExecutor, CircuitBreaker, ExecutionCoordinator, Program}
+  alias PVM.{CircuitBreaker, ExecutionCoordinator, ParallelExecutor, Program, RuntimeETS}
 
   require Logger
 

@@ -37,7 +37,7 @@ defmodule PrismaticNabla.Connectors.DarkOpsConnector do
 
   """
 
-  alias PrismaticNabla.Core.{LevelCoordinator, ConvergenceDetector}
+  alias PrismaticNabla.Core.{ConvergenceDetector, LevelCoordinator}
   alias PrismaticNabla.GraphEvidence
 
   require Logger

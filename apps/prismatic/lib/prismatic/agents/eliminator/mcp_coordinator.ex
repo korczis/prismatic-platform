@@ -34,7 +34,7 @@ defmodule Prismatic.Agents.Eliminator.MCPCoordinator do
   require Logger
 
   alias Prismatic.Agents.Eliminator
-  alias PrismaticCore.Utils.{UUID, Telemetry, Logging}
+  alias PrismaticCore.Utils.{Logging, Telemetry, UUID}
 
   @coordination_topic "mcp:coordination"
   @agents_topic "mcp:agents"

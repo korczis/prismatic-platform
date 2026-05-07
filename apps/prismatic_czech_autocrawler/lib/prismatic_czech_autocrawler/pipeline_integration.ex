@@ -53,8 +53,8 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
   alias PrismaticCzechAutocrawler.L1Pattern.{
     CzechValidators,
     HTMLAnalyzer,
-    QualityAssessor,
-    LanguageProcessor
+    LanguageProcessor,
+    QualityAssessor
   }
 
   alias PrismaticCzechAutocrawler.L2Synthesis.{EntityResolver, RelationshipMapper}

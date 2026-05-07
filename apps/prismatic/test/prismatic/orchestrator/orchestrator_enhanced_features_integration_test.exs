@@ -2,8 +2,8 @@ defmodule Prismatic.Orchestrator.EnhancedFeaturesIntegrationTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{
-    PlanTemplates,
     DAGRenderer,
+    PlanTemplates,
     PlanValidator,
     Session
   }

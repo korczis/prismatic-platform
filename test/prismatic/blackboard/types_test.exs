@@ -4,7 +4,7 @@ defmodule Prismatic.Blackboard.TypesTest do
   """
   use ExUnit.Case, async: true
 
-  alias Prismatic.Blackboard.Types.{Frame, Activation, Transcript, Event}
+  alias Prismatic.Blackboard.Types.{Activation, Event, Frame, Transcript}
 
   describe "Frame" do
     test "creates a new frame with default metadata" do

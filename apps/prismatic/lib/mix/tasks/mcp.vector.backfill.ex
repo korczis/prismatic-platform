@@ -49,11 +49,11 @@ defmodule Mix.Tasks.Mcp.Vector.Backfill do
   alias Prismatic.Embeddings.Client, as: EmbeddingsClient
 
   alias Prismatic.Search.Indexes.{
+    LLMMemory,
     MCPBlackboard,
-    MCPTools,
     MCPExecutions,
-    Societies,
-    LLMMemory
+    MCPTools,
+    Societies
   }
 
   alias Prismatic.Storage.Meilisearch.Adapter, as: MeiliAdapter

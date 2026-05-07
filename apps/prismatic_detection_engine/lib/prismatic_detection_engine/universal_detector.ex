@@ -52,11 +52,11 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
   """
 
   alias PrismaticDetectionEngine.{
+    CompetitiveAnalyzer,
     EntityCorrelator,
-    ThreatAnalyzer,
-    QualityValidator,
     PatternDetector,
-    CompetitiveAnalyzer
+    QualityValidator,
+    ThreatAnalyzer
   }
 
   require Logger

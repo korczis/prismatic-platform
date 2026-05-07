@@ -2,9 +2,9 @@ defmodule Prismatic.VisitorIntelligence.Broadway.CircuitBreakerTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.VisitorIntelligence.Broadway.{
+    CircuitBreakerAdapter,
     CircuitBreakerServer,
-    CircuitBreakerSupervisor,
-    CircuitBreakerAdapter
+    CircuitBreakerSupervisor
   }
 
   describe "CircuitBreakerServer" do

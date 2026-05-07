@@ -19,12 +19,12 @@ defmodule Prismatic.OrchestratorBenchmarksTest do
   alias Prismatic.Orchestrator
 
   alias Prismatic.Orchestrator.{
-    Session,
-    Job,
     Artifact,
-    ReplayEngine,
     DAGScheduler,
-    DependencyGraph
+    DependencyGraph,
+    Job,
+    ReplayEngine,
+    Session
   }
 
   @moduletag :benchmark

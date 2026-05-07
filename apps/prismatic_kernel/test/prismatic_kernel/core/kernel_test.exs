@@ -1,7 +1,7 @@
 defmodule PrismaticKernel.Core.KernelTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticKernel.Core.{Kernel, ModeManager, DecisionEngine, SafetyController}
+  alias PrismaticKernel.Core.{DecisionEngine, Kernel, ModeManager, SafetyController}
   alias PrismaticKernel.Health.Monitor
   alias PrismaticKernel.Schemas.DiagnosticResult
 

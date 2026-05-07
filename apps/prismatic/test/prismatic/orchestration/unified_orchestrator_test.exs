@@ -4,13 +4,13 @@ defmodule Prismatic.Orchestration.UnifiedOrchestratorTest do
   alias Prismatic.Orchestration.UnifiedOrchestrator
 
   alias Prismatic.Orchestration.UnifiedOrchestrator.{
-    MissionAnalyzer,
-    CommandSelector,
     AgentDiscovery,
-    StrategicPlanner,
-    TacticalPlanner,
+    CommandSelector,
+    DashboardManager,
     ExecutionEngine,
-    DashboardManager
+    MissionAnalyzer,
+    StrategicPlanner,
+    TacticalPlanner
   }
 
   describe "UnifiedOrchestrator.orchestrate/2" do

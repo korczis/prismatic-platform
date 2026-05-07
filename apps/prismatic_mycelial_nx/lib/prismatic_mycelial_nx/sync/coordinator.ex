@@ -76,11 +76,11 @@ defmodule PrismaticMycelialNx.Sync.Coordinator do
   require Logger
 
   alias PrismaticMycelialNx.Sync.{
-    StreamProducer,
-    StreamConsumer,
+    Consensus,
     KnowledgeState,
-    VectorClock,
-    Consensus
+    StreamConsumer,
+    StreamProducer,
+    VectorClock
   }
 
   # Pipeline integrations (used in start_broadway_for_domain)

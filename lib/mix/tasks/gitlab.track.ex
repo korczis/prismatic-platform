@@ -33,7 +33,7 @@ defmodule Mix.Tasks.Gitlab.Track do
 
   use Mix.Task
 
-  alias Prismatic.GitLab.{TimeTracker, CommitAnalyzer}
+  alias Prismatic.GitLab.{CommitAnalyzer, TimeTracker}
 
   @impl Mix.Task
   def run(args) do

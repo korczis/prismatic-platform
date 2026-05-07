@@ -27,7 +27,7 @@ defmodule PrismaticPerimeterWeb.Discovery.Orchestrator do
 
   require Logger
   alias PrismaticPerimeterWeb.Discovery.NetworkAnalyzer
-  alias PrismaticPerimeterWeb.{PhaseGuard, MemoryStore}
+  alias PrismaticPerimeterWeb.{MemoryStore, PhaseGuard}
 
   @type discovery_request :: %{
     domain: String.t(),

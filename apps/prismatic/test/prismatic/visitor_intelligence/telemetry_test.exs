@@ -19,10 +19,10 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
   alias Prismatic.VisitorIntelligence.Telemetry.{
     AnalyticsEngine,
     AnomalyDetector,
-    StreamProcessor,
+    BehaviorAnalyzer,
     MetricsStore,
     PerformanceIntelligence,
-    BehaviorAnalyzer
+    StreamProcessor
   }
 
   @test_events [

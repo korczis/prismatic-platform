@@ -5,7 +5,7 @@ defmodule Sparkline.Workspace do
 
   import Ecto.Query, warn: false
   alias Sparkline.Repo
-  alias Sparkline.Workspace.{Workspace, Membership}
+  alias Sparkline.Workspace.{Membership, Workspace}
   alias Sparkline.Auth.User
 
   @doc """

@@ -3,7 +3,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   JSON view for Analysis API responses.
   """
 
-  alias Sparkline.Analysis.{Analysis, CounterfactualSanitizer, CounterfactualContractFixer}
+  alias Sparkline.Analysis.{Analysis, CounterfactualContractFixer, CounterfactualSanitizer}
   require Logger
 
   # FIX C: Centralized version management for consistency

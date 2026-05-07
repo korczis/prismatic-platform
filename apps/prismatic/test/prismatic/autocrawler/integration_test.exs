@@ -13,13 +13,13 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.AutoCrawler.{
-    Orchestrator,
-    Supervisor,
-    Planner,
-    FetchWorker,
+    EvidenceLedger,
     FetchSupervisor,
+    FetchWorker,
+    Orchestrator,
     Parser,
-    EvidenceLedger
+    Planner,
+    Supervisor
   }
 
   alias Prismatic.AutoCrawler.ML.{

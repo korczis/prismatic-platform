@@ -7,7 +7,7 @@ defmodule PVM.GenServerExecutorTest do
 
   use ExUnit.Case, async: true
 
-  alias PVM.{GenServerExecutor, Executor, Program, Runtime, Instruction}
+  alias PVM.{Executor, GenServerExecutor, Instruction, Program, Runtime}
 
   require Logger
 

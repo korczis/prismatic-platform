@@ -2,7 +2,7 @@ defmodule PrismaticDeduction.StreamTest do
   use ExUnit.Case, async: true
 
   alias PrismaticDeduction.Stream
-  alias PrismaticDeduction.{Graph, Claim, Relation, Findings}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation}
 
   describe "new_context/1" do
     test "creates a default streaming context" do

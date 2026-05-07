@@ -5,7 +5,7 @@ defmodule PrismaticMycelialNx.Sync.CRDTTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticMycelialNx.Sync.CRDT.{GCounter, PNCounter, GSet, ORSet, LWWRegister, MVRegister}
+  alias PrismaticMycelialNx.Sync.CRDT.{GCounter, GSet, LWWRegister, MVRegister, ORSet, PNCounter}
 
   @moduletag :unit
 

@@ -21,7 +21,7 @@ defmodule PrismaticOsintCore.Lifecycle.Engine do
   """
 
   alias PrismaticOsintCore.Hypothesis
-  alias PrismaticOsintCore.Hypothesis.{Evidence, Conflict, Types}
+  alias PrismaticOsintCore.Hypothesis.{Conflict, Evidence, Types}
   alias PrismaticOsintCore.Trinity.Gate
 
   require Logger

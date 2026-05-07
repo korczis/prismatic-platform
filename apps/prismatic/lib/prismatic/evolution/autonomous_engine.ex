@@ -80,7 +80,7 @@ defmodule Prismatic.Evolution.AutonomousEngine do
   use GenServer
   require Logger
 
-  alias Prismatic.Evolution.{Planner, Validator, Applicator}
+  alias Prismatic.Evolution.{Applicator, Planner, Validator}
   alias Prismatic.Healing.WarningAggregator
   alias Prismatic.Health
 

@@ -4,7 +4,7 @@ defmodule PrismaticDeduction.GraphTest do
 
   doctest PrismaticDeduction.Graph
 
-  alias PrismaticDeduction.{Graph, Claim, Relation}
+  alias PrismaticDeduction.{Claim, Graph, Relation}
 
   setup do
     {:ok, claim1} = Claim.new(%{id: "c1", subject: :alice, predicate: :age, object: 25})

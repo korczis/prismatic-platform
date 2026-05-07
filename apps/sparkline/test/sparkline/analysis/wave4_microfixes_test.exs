@@ -10,11 +10,11 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
   use ExUnit.Case, async: true
 
   alias Sparkline.Analysis.{
-    Analyzer,
     Analysis,
-    EpistemicFramework,
+    Analyzer,
+    CoreEngine,
     DecisionBrief,
-    CoreEngine
+    EpistemicFramework
   }
 
   describe "MICROFIX 1: Platform-specific content length thresholds" do

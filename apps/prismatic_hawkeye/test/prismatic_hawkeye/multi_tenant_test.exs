@@ -14,7 +14,7 @@ defmodule PrismaticHawkeye.MultiTenantTest do
   use PrismaticHawkeye.DataCase, async: true
 
   alias PrismaticHawkeye.MultiTenant
-  alias PrismaticHawkeye.MultiTenant.{Tenant, Context, SchemaManager}
+  alias PrismaticHawkeye.MultiTenant.{Context, SchemaManager, Tenant}
 
   describe "tenant creation" do
     test "creates tenant with valid configuration" do

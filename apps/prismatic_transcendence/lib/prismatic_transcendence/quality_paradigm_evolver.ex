@@ -32,9 +32,9 @@ defmodule PrismaticTranscendence.QualityParadigmEvolver do
 
   alias PrismaticTranscendence.{
     QualityDimensionDiscovery,
-    TemporalCoherenceAnalyzer,
     SemanticEntropyCalculator,
-    TelemetrySupervisor
+    TelemetrySupervisor,
+    TemporalCoherenceAnalyzer
   }
 
   @type paradigm_state :: %{

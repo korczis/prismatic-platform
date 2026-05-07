@@ -36,7 +36,7 @@ defmodule Prismatic.Orchestrator.TemplateComposer do
       ])
   """
 
-  alias Prismatic.Orchestrator.{Job, Session, PlanTemplates, DAGRenderer}
+  alias Prismatic.Orchestrator.{DAGRenderer, Job, PlanTemplates, Session}
 
   @type template_spec :: {atom(), map()}
   @type composition_result :: {:ok, [Job.t()]} | {:error, term()}

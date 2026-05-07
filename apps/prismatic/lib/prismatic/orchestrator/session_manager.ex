@@ -29,7 +29,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
   use GenServer
   require Logger
 
-  alias Prismatic.Orchestrator.{EventLogger, DeterministicUUID, RuntimeAdapter}
+  alias Prismatic.Orchestrator.{DeterministicUUID, EventLogger, RuntimeAdapter}
 
   @ets_table :orchestrator_sessions
 

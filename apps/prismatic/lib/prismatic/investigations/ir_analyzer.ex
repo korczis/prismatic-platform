@@ -55,7 +55,7 @@ defmodule Prismatic.Investigations.IRAnalyzer do
     Storage.IRResultStorage
   }
 
-  alias Prismatic.{Repo, Investigations}
+  alias Prismatic.{Investigations, Repo}
   alias PrismaticAgents.Coordination.Orchestrator, as: AgentOrchestrator
 
   require Logger

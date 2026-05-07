@@ -11,7 +11,7 @@ Code.require_file("lib/prismatic/orchestration/session.ex", app_dir)
 Code.require_file("lib/prismatic/orchestration/job.ex", app_dir)
 Code.require_file("lib/prismatic/orchestration/artifact.ex", app_dir)
 
-alias Prismatic.Orchestration.{Session, Job, Artifact}
+alias Prismatic.Orchestration.{Artifact, Job, Session}
 
 IO.puts("\n" <> String.duplicate("=", 70))
 IO.puts("P0 ORCHESTRATION SKELETON - STANDALONE TEST")

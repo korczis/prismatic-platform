@@ -40,12 +40,12 @@ defmodule PrismaticBifurcation.Supreme do
   """
 
   alias PrismaticBifurcation.Supreme.{
-    UnifiedEngine,
-    StackModeIntegration,
     AIADIntegration,
-    QualityGateIntegration,
+    MCPServices,
     NABLAPipelineIntegration,
-    MCPServices
+    QualityGateIntegration,
+    StackModeIntegration,
+    UnifiedEngine
   }
 
   # ============================================================================

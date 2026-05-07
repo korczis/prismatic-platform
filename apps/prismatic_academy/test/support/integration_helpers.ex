@@ -7,7 +7,7 @@ defmodule PrismaticAcademy.IntegrationHelpers do
   """
 
   import ExUnit.Assertions
-  alias PrismaticAcademy.{TopicRegistry, InterconnectionEngine}
+  alias PrismaticAcademy.{InterconnectionEngine, TopicRegistry}
 
   @doc """
   Creates a test topic for integration testing.

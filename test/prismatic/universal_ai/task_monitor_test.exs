@@ -2,7 +2,7 @@ defmodule Prismatic.UniversalAi.TaskMonitorTest do
   use ExUnit.Case, async: false
   use Prismatic.DataCase
 
-  alias Prismatic.UniversalAi.{TaskMonitor, Task, Result}
+  alias Prismatic.UniversalAi.{Result, Task, TaskMonitor}
 
   @moduletag :universal_ai
 

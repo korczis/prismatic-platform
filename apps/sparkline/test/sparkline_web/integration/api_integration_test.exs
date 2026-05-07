@@ -7,7 +7,7 @@ defmodule SparklineWeb.Integration.ApiIntegrationTest do
   use SparklineWeb.ConnCase, async: true
   import Sparkline.Factory
 
-  alias Sparkline.{Repo, Auth, Analysis, Billing}
+  alias Sparkline.{Analysis, Auth, Billing, Repo}
 
   setup do
     # Clean database state

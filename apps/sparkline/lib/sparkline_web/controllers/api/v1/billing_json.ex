@@ -3,7 +3,7 @@ defmodule SparklineWeb.Api.V1.BillingJSON do
   JSON rendering for billing endpoints.
   """
 
-  alias Sparkline.Billing.{Subscription, Invoice, PaymentMethod}
+  alias Sparkline.Billing.{Invoice, PaymentMethod, Subscription}
 
   @doc """
   Renders subscription details.

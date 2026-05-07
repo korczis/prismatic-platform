@@ -49,7 +49,7 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
   use GenServer
   require Logger
 
-  alias Prismatic.Trinity.{StructuralGate, LogicalGate, FormalGate}
+  alias Prismatic.Trinity.{FormalGate, LogicalGate, StructuralGate}
   alias Prismatic.MetaEvolution.SafetyArchitecture
 
   @vsn "1.0.0"

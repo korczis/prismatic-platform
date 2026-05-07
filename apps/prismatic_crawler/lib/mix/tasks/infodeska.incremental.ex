@@ -36,7 +36,7 @@ defmodule Mix.Tasks.Infodeska.Incremental do
   use Mix.Task
   require Logger
 
-  alias PrismaticCrawler.{InfodeskaJusticeCrawler, HttpClient}
+  alias PrismaticCrawler.{HttpClient, InfodeskaJusticeCrawler}
 
   @shortdoc "Incremental crawl for new/updated documents"
 

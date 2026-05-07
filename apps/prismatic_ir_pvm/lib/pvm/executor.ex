@@ -53,7 +53,7 @@ defmodule PVM.Executor do
               execute_assert: 3
             ]}
 
-  alias PVM.{Program, Instruction, Runtime}
+  alias PVM.{Instruction, Program, Runtime}
 
   require Logger
 

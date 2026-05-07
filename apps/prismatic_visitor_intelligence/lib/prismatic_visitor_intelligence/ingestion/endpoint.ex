@@ -59,7 +59,7 @@ defmodule PrismaticVisitorIntelligence.Ingestion.Endpoint do
 
   alias PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline
   alias PrismaticVisitorIntelligence.Cache
-  alias PrismaticVisitorIntelligence.Compliance.{DecisionEngine, ConsentManager}
+  alias PrismaticVisitorIntelligence.Compliance.{ConsentManager, DecisionEngine}
   alias PrismaticVisitorIntelligence.GDPR.SuppressionList
 
   @max_batch_size 1000

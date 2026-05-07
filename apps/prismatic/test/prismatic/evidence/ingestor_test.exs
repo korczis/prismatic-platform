@@ -1,7 +1,7 @@
 defmodule Prismatic.Evidence.IngestorTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Evidence.{Ingestor, Node, Relation, Graph}
+  alias Prismatic.Evidence.{Graph, Ingestor, Node, Relation}
   alias Prismatic.Evidence.Ingestors.AresIngestor
 
   @tenant_id "test_tenant_123"

@@ -132,8 +132,8 @@ defmodule PrismaticMcp.Cooperation do
     Envelope,
     Session,
     ToolContract,
-    Validator,
-    TurnManager
+    TurnManager,
+    Validator
   }
 
   alias Prismatic.Blackboard

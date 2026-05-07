@@ -30,7 +30,7 @@ defmodule Prismatic.MCP.StreamController do
   plug(:match)
   plug(:dispatch)
 
-  alias Prismatic.MCP.{Stream, PubSub}
+  alias Prismatic.MCP.{PubSub, Stream}
 
   # GET /stream/:topic - Stream events from a specific topic
   # Parameters: topic (one of: "mcp:system", "mcp:coordination", "mcp:tools", "mcp:cache")

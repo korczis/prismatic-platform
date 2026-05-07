@@ -11,7 +11,7 @@ defmodule Sparkline.Billing.LedgerIntegrationTest do
   """
   use Sparkline.DataCase
 
-  alias Sparkline.Billing.{LedgerIntegration, CreditLedgerRepository}
+  alias Sparkline.Billing.{CreditLedgerRepository, LedgerIntegration}
   alias Sparkline.Auth.User
   alias Sparkline.Workspace.Workspace
   alias Sparkline.Repo

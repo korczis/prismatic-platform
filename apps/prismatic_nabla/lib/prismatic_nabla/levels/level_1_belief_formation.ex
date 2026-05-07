@@ -102,7 +102,7 @@ defmodule PrismaticNabla.Levels.BeliefFormation do
 
   @behaviour PrismaticNabla.Levels.LevelBehaviour
 
-  alias PrismaticNabla.Types.{Signal, Belief}
+  alias PrismaticNabla.Types.{Belief, Signal}
 
   @impl true
   def level, do: 1

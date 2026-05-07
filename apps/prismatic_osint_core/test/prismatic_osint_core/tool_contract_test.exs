@@ -11,7 +11,7 @@ defmodule PrismaticOsintCore.ToolContractTest do
   # Requires full OSINT source compilation (127+ tools registered)
   @moduletag :requires_platform
 
-  alias PrismaticOsintCore.{ToolRegistry, ToolExecutor}
+  alias PrismaticOsintCore.{ToolExecutor, ToolRegistry}
 
   setup_all do
     # Start required processes

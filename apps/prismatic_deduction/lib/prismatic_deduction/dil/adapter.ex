@@ -28,7 +28,7 @@ defmodule PrismaticDeduction.DIL.Adapter do
       true
   """
 
-  alias PrismaticDeduction.{Findings, Graph, Claim, Relation}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation}
 
   @type dil_decision_event :: %{
           event_id: String.t(),

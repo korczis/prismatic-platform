@@ -1,12 +1,12 @@
 defmodule PrismaticCompliance.MonitoringOrchestratorTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticCompliance.{MonitoringOrchestrator, MonitoringContext}
+  alias PrismaticCompliance.{MonitoringContext, MonitoringOrchestrator}
   alias PrismaticCompliance.MonitoringOrchestrator.{
+    MonitoringInsight,
     MonitoringWorkflow,
-    WorkflowTrigger,
     WorkflowAction,
-    MonitoringInsight
+    WorkflowTrigger
   }
 
   setup do

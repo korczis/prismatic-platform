@@ -7,7 +7,7 @@ defmodule Prismatic.Orchestrator.EventLoggerConsumerTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestrator.{EventProducer, EventLoggerConsumer}
+  alias Prismatic.Orchestrator.{EventLoggerConsumer, EventProducer}
 
   @test_base_path "/tmp/event_consumer_test_#{:rand.uniform(100_000)}"
 

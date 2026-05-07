@@ -9,7 +9,7 @@ defmodule PrismaticWeb.E2E.InvestigationsWithMocksTest do
   use PrismaticPlatform.E2ECase, async: false
 
   alias PrismaticPlatform.MockServices
-  alias PrismaticPlatform.MockServices.{OSINTMocks, LLMMocks, MCPMocks}
+  alias PrismaticPlatform.MockServices.{LLMMocks, MCPMocks, OSINTMocks}
 
   @moduletag :e2e
   @moduletag :slow

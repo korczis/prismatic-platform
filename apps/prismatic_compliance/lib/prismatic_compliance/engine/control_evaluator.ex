@@ -28,12 +28,12 @@ defmodule PrismaticCompliance.Engine.ControlEvaluator do
 
   alias PrismaticCompliance.{
     Assessment,
-    Mapping.EvidenceExtractor,
     Mapping.ControlMatcher,
-    Schema.Framework,
+    Mapping.EvidenceExtractor,
     Schema.Control,
     Schema.Evidence,
-    Schema.Finding
+    Schema.Finding,
+    Schema.Framework
   }
 
   require Logger

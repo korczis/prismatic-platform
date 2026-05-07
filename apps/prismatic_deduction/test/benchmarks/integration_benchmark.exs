@@ -5,7 +5,7 @@ defmodule PrismaticDeduction.Benchmarks.IntegrationBenchmark do
   Run with: mix run test/benchmarks/integration_benchmark.exs
   """
 
-  alias PrismaticDeduction.{Graph, Claim, Relation, Rules, Findings}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation, Rules}
   alias PrismaticDeduction.Lean4.TheoremGenerator
   alias PrismaticDeduction.Prolog.Exporter
   alias PrismaticDeduction.DIL.Adapter

@@ -11,7 +11,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
   doctest Prismatic.AgentCoordination.Protocol
 
   alias Prismatic.AgentCoordination.Protocol
-  alias Prismatic.AgentCoordination.Protocol.{Message, Envelope, Routing}
+  alias Prismatic.AgentCoordination.Protocol.{Envelope, Message, Routing}
 
   describe "Message Structure" do
     test "creates valid message with required fields" do

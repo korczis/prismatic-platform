@@ -42,7 +42,7 @@ defmodule Sparkline.Vision.Analyzer do
 
   require Logger
 
-  alias Sparkline.Vision.{AnalysisResult, Perception, Limits, ImagePreflight, ImageFetcher}
+  alias Sparkline.Vision.{AnalysisResult, ImageFetcher, ImagePreflight, Limits, Perception}
   alias Sparkline.Vision.Safety.{HallucinationGuard, TruthLaundering}
   alias Sparkline.Vision.Integration.ConfidenceFusion
   alias Sparkline.Vision.Algorithmic.Lens, as: AlgorithmicLens

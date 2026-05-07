@@ -83,7 +83,7 @@ defmodule PrismaticMonteCarlo.Pipeline do
 
   require Logger
 
-  alias PrismaticMonteCarlo.Pipeline.{Producer, Processor, Consumer}
+  alias PrismaticMonteCarlo.Pipeline.{Consumer, Processor, Producer}
 
   # ===========================================================================
   # Types

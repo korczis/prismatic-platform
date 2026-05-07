@@ -26,10 +26,10 @@ defmodule Prismatic.Orchestrator.MainOrchestratorLiveTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator.{
-    MainOrchestrator,
-    Session,
     Artifact,
     EventLogger,
+    MainOrchestrator,
+    Session,
     SnapshotManager
   }
 

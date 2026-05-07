@@ -8,10 +8,10 @@ defmodule PrismaticOsintCore.OsintE2EInvestigationWorkflowTest do
   @moduletag :requires_platform
 
   alias PrismaticOsintCore.{
-    ToolRegistry,
+    InvestigationOrchestrator,
     ToolExecutor,
-    ToolRunStore,
-    InvestigationOrchestrator
+    ToolRegistry,
+    ToolRunStore
   }
 
   describe "E2E Investigation Workflow: Single Tool" do

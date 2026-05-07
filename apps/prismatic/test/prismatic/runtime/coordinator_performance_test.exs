@@ -1,7 +1,7 @@
 defmodule Prismatic.Runtime.CoordinatorPerformanceTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Runtime.{Coordinator, Adapter}
+  alias Prismatic.Runtime.{Adapter, Coordinator}
 
   @moduletag :performance
 

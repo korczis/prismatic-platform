@@ -1,7 +1,7 @@
 defmodule Prismatic.OSINT.IRReasoningBridgeTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.OSINT.{IRReasoningBridge, FeedbackLoopControls}
+  alias Prismatic.OSINT.{FeedbackLoopControls, IRReasoningBridge}
   alias Prismatic.Detection.Signal
 
   setup do

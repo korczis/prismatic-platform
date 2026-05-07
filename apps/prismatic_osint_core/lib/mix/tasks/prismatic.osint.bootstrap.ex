@@ -48,7 +48,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Bootstrap do
 
   use Mix.Task
 
-  alias PrismaticOsintCore.Bootstrap.{Engine, Catalog, Platform}
+  alias PrismaticOsintCore.Bootstrap.{Catalog, Engine, Platform}
 
   @shortdoc "Bootstrap OSINT tools for the Prismatic platform"
 

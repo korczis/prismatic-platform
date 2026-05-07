@@ -62,7 +62,7 @@ defmodule Mix.Tasks.Ir.Harvest do
 
   use Mix.Task
 
-  alias Prismatic.IR.BEAM.{Scanner, Registry, Capability}
+  alias Prismatic.IR.BEAM.{Capability, Registry, Scanner}
 
   @switches [
     # Scanning options

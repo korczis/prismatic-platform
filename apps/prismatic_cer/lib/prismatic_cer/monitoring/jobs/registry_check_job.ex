@@ -43,7 +43,7 @@ defmodule PrismaticCer.Monitoring.Jobs.RegistryCheckJob do
   require Logger
 
   alias PrismaticCer.{Cache, Telemetry}
-  alias PrismaticCer.Monitoring.{RegistryPoller, AlertAggregator}
+  alias PrismaticCer.Monitoring.{AlertAggregator, RegistryPoller}
   alias PrismaticCer.Risk
 
   @impl Oban.Worker

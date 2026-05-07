@@ -31,7 +31,7 @@ defmodule PrismaticCer.Reporting do
 
   require Logger
 
-  alias PrismaticCer.{Cache, Telemetry, Vetting, Screening, Risk}
+  alias PrismaticCer.{Cache, Risk, Screening, Telemetry, Vetting}
 
   @type entity_id :: String.t()
   @type report_type ::

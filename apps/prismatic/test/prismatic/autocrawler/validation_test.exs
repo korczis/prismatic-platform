@@ -12,12 +12,12 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
   use ExUnit.Case, async: false
 
   alias Prismatic.AutoCrawler.{
-    Orchestrator,
-    Supervisor,
-    Planner,
-    Parser,
     EvidenceLedger,
-    RuleInduction
+    Orchestrator,
+    Parser,
+    Planner,
+    RuleInduction,
+    Supervisor
   }
 
   alias Prismatic.AutoCrawler.ML.{

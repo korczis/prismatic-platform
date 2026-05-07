@@ -84,7 +84,7 @@ defmodule Prismatic.Agents.Eliminator do
 
   require Logger
 
-  alias PrismaticCore.Utils.{UUID, Telemetry, Logging}
+  alias PrismaticCore.Utils.{Logging, Telemetry, UUID}
 
   @vsn "1.0.0"
 

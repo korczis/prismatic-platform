@@ -18,7 +18,7 @@ defmodule Prismatic.SessionContext.StressTest do
   use Prismatic.DataCase, async: true
 
   alias Prismatic.SessionContext
-  alias Prismatic.SessionContext.{Store, Cache, IRBridge}
+  alias Prismatic.SessionContext.{Cache, IRBridge, Store}
 
   # ============================================================================
   # Setup

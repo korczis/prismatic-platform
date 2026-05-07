@@ -10,8 +10,8 @@ defmodule PrismaticApi.AssetDiscovery.Pipeline do
   import Ecto.Query, only: [from: 2]
 
   alias Prismatic.Repo
-  alias PrismaticApi.AssetDiscovery.{Discovery, Asset}
-  alias PrismaticApi.AssetDiscovery.Analyzers.{DnsAnalyzer, TlsAnalyzer, HttpAnalyzer}
+  alias PrismaticApi.AssetDiscovery.{Asset, Discovery}
+  alias PrismaticApi.AssetDiscovery.Analyzers.{DnsAnalyzer, HttpAnalyzer, TlsAnalyzer}
 
   require Logger
 

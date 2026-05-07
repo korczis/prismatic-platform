@@ -26,7 +26,7 @@ defmodule IR.IntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias IR.{Case, Node, Edge, TypeGuards, Serializer, FlowAnalysis, ArtifactBinding, Invariants, Linter}
+  alias IR.{ArtifactBinding, Case, Edge, FlowAnalysis, Invariants, Linter, Node, Serializer, TypeGuards}
 
   # === Test Fixtures ===
 

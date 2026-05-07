@@ -101,7 +101,7 @@ defmodule Prismatic.Issues do
   Pipeline: `issue-*.pipe`
   """
 
-  alias Prismatic.Issues.{Issue, Tracker, PipelineIntegration, Telemetry, Webhook}
+  alias Prismatic.Issues.{Issue, PipelineIntegration, Telemetry, Tracker, Webhook}
 
   @doc """
   Starts the issue tracking system.

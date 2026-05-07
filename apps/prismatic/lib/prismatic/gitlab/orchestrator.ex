@@ -47,7 +47,7 @@ defmodule Prismatic.GitLab.Orchestrator do
   use GenServer
   require Logger
 
-  alias Prismatic.GitLab.{TokenCoordinator, BoundedCoordinator}
+  alias Prismatic.GitLab.{BoundedCoordinator, TokenCoordinator}
   alias Prismatic.MCP.Blackboard
   alias Prismatic.Mycelium.MCPBridge
 

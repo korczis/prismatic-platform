@@ -15,7 +15,7 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
   """
 
   require Logger
-  alias Prismatic.OSINT.{GoogleDorks, GoogleDork}
+  alias Prismatic.OSINT.{GoogleDork, GoogleDorks}
   alias Prismatic.Repo
 
   # Get the umbrella root directory (two levels up from apps/prismatic)

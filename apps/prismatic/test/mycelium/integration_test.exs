@@ -14,7 +14,7 @@ defmodule Prismatic.Mycelium.IntegrationTest do
   require Logger
 
   alias Prismatic.Mycelium
-  alias Prismatic.Mycelium.{Supervisor, Coordinator, Signals, Emergence}
+  alias Prismatic.Mycelium.{Coordinator, Emergence, Signals, Supervisor}
 
   @moduletag timeout: 30_000
 

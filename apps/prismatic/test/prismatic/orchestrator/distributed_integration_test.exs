@@ -19,8 +19,8 @@ defmodule Prismatic.Orchestrator.DistributedIntegrationTest do
 
   alias Prismatic.Orchestrator.{
     DistributedOrchestrator,
-    NodeHealthMonitor,
-    JobDistributor
+    JobDistributor,
+    NodeHealthMonitor
   }
 
   @moduletag :integration

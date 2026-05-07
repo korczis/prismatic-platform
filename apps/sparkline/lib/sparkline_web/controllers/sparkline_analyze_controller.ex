@@ -38,8 +38,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     Analyzer,
     Decision,
     Input,
-    InterpretationLayer,
     InterpretationLLM,
+    InterpretationLayer,
     NonsenseDetector,
     ValidityGateIntegration
   }

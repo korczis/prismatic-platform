@@ -14,7 +14,7 @@ defmodule Prismatic.LLM.RoutingProtocolPropertyTest do
   use PropCheck
 
   alias Prismatic.LLM.RoutingProtocol
-  alias Prismatic.LLM.RoutingProtocol.{RequestBased, CapabilityBased}
+  alias Prismatic.LLM.RoutingProtocol.{CapabilityBased, RequestBased}
 
   @tag :property
   describe "routing stability properties" do

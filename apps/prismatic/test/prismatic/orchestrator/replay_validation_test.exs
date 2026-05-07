@@ -2,7 +2,7 @@ defmodule Prismatic.Orchestrator.ReplayValidationTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.Orchestrator
-  alias Prismatic.Orchestrator.{EventLogger, SnapshotManager, DeterministicUUID}
+  alias Prismatic.Orchestrator.{DeterministicUUID, EventLogger, SnapshotManager}
 
   @moduledoc """
   ReplayValidationTest validating determinism as required by orchestrate command.

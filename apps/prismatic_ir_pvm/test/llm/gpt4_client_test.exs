@@ -1,7 +1,7 @@
 defmodule LLM.GPT4ClientTest do
   use ExUnit.Case, async: true
 
-  alias LLM.{GPT4Client, Config}
+  alias LLM.{Config, GPT4Client}
 
   describe "generate/2" do
     test "returns error when API key not configured" do

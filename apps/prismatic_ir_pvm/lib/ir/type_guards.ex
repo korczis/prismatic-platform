@@ -23,7 +23,7 @@ defmodule IR.TypeGuards do
   For comprehensive validation with detailed error messages, use `IR.Validator`.
   """
 
-  alias IR.{Node, Edge, Case}
+  alias IR.{Case, Edge, Node}
 
   # === Node Type Guards ===
 

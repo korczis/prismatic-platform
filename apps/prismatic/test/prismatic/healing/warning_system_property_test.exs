@@ -9,7 +9,7 @@ defmodule Prismatic.Healing.WarningSystemPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Prismatic.Healing.{WarningAggregator, HealthIntegration, WarningSupervisor}
+  alias Prismatic.Healing.{HealthIntegration, WarningAggregator, WarningSupervisor}
 
   @moduletag :property_based
   @moduletag capture_log: true

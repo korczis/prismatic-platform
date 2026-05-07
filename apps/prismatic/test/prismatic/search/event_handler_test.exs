@@ -2,7 +2,7 @@ defmodule Prismatic.Search.EventHandlerTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.Search.{EventHandler, Events}
-  alias Prismatic.Embeddings.{Client, Batch}
+  alias Prismatic.Embeddings.{Batch, Client}
 
   setup do
     # Start EventHandler for tests

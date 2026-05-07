@@ -14,7 +14,7 @@ defmodule Prismatic.Mendel.EngineTest do
   @moduletag :mendel_engine
 
   alias Prismatic.Mendel
-  alias Prismatic.Mendel.{Planner, Assignment}
+  alias Prismatic.Mendel.{Assignment, Planner}
 
   describe "Engine Initialization" do
     test "starts with default configuration", %{test_id: test_id} do

@@ -26,8 +26,8 @@ defmodule Prismatic.Rollback.Scenarios do
 
   # Note: Planner and Executor are defined but not yet used in scenario implementations
   # They will be utilized when upgrade scenarios are added to the drill system
-  alias Prismatic.Upgrades.{Planner, Executor}
-  alias PrismaticWeb.{Repo, Deploy}
+  alias Prismatic.Upgrades.{Executor, Planner}
+  alias PrismaticWeb.{Deploy, Repo}
 
   # Suppress unused alias warnings - these will be used in future scenarios
   _ = {Planner, Executor}

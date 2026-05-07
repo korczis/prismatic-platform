@@ -84,9 +84,9 @@ defmodule PrismaticPatterns.Adapters.OsintDomainAdapter do
 
   alias PrismaticPatterns.ArcherSupreme.{
     MultiAgentCoordination,
-    StrategicTacticalSynthesis,
+    QualityGateEnforcement,
     RiskStratifiedOperations,
-    QualityGateEnforcement
+    StrategicTacticalSynthesis
   }
 
   require Logger

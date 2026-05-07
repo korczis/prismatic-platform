@@ -47,7 +47,7 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
   require Logger
 
   alias PrismaticQuantumSecurity.AlgorithmRegistry
-  alias PrismaticQuantumSecurity.TrinityGate.{ValidationProtocol, ProofAggregator, Layer14Report}
+  alias PrismaticQuantumSecurity.TrinityGate.{Layer14Report, ProofAggregator, ValidationProtocol}
 
   @table_name_prefix :layer14_validation_cache
   # 5 minutes

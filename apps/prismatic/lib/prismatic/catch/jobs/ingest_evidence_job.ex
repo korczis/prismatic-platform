@@ -30,7 +30,7 @@ defmodule Prismatic.Catch.Jobs.IngestEvidenceJob do
 
   require Logger
   alias Prismatic.Catch.{Evidence, RAG}
-  alias Prismatic.Catch.Processing.{OCR, DocumentExtractor}
+  alias Prismatic.Catch.Processing.{DocumentExtractor, OCR}
   alias Prismatic.Repo
 
   @doc """

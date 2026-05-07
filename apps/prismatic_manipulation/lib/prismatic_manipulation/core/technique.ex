@@ -36,7 +36,7 @@ defmodule PrismaticManipulation.Core.Technique do
 
   """
 
-  alias PrismaticManipulation.Core.{Indicator, Signature, Countermeasure}
+  alias PrismaticManipulation.Core.{Countermeasure, Indicator, Signature}
 
   @type category :: :cognitive | :emotional | :social | :informational | :technical
 

@@ -10,10 +10,10 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   alias Sparkline.Analysis
 
   alias Sparkline.Analysis.{
-    Input,
-    ValidityGateIntegration,
+    CounterfactualContractFixer,
     DualComparisonEngine,
-    CounterfactualContractFixer
+    Input,
+    ValidityGateIntegration
   }
 
   alias Sparkline.Billing.LedgerIntegration

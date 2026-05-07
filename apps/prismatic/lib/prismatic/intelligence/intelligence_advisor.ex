@@ -42,8 +42,8 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
   require Logger
 
   alias Prismatic.Intelligence.{
-    PatternExtractor,
-    InvestigationPredictor
+    InvestigationPredictor,
+    PatternExtractor
   }
 
   alias Prismatic.SessionContext

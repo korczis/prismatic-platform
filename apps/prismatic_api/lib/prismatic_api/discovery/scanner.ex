@@ -24,7 +24,7 @@ defmodule PrismaticApi.Discovery.Scanner do
   - `{:type, 0, :tuple, [types]}` - tuple type
   """
 
-  alias PrismaticApi.Discovery.{EndpointDef, ModuleFilter, FunctionFilter}
+  alias PrismaticApi.Discovery.{EndpointDef, FunctionFilter, ModuleFilter}
   alias PrismaticApi.Types.Mapper
 
   # Types that indicate complex parameters requiring POST requests

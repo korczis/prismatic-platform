@@ -46,7 +46,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
 
   alias Sparkline.Repo
   alias Sparkline.Workspace.Workspace
-  alias Sparkline.Billing.{Subscription, PaymentMethod, Invoice}
+  alias Sparkline.Billing.{Invoice, PaymentMethod, Subscription}
 
   require Logger
 

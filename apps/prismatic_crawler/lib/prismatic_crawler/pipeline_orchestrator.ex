@@ -25,7 +25,7 @@ defmodule PrismaticCrawler.PipelineOrchestrator do
 
   require Logger
 
-  alias PrismaticCrawler.Pipeline.{Fetch, Parse, Summarize, Store}
+  alias PrismaticCrawler.Pipeline.{Fetch, Parse, Store, Summarize}
 
   @typedoc "Pipeline result"
   @type pipeline_result :: %{

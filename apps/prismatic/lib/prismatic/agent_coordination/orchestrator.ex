@@ -40,7 +40,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
 
   require Logger
 
-  alias Prismatic.AgentCoordination.{Protocol, LoadBalancer}
+  alias Prismatic.AgentCoordination.{LoadBalancer, Protocol}
   alias Prismatic.AgentCoordination.Workflow
   alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 

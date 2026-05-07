@@ -14,7 +14,7 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
   use ExUnit.Case, async: false
   import ExUnit.CaptureLog
 
-  alias PrismaticCore.{AdaptiveSupervisor, ZeroDowntimeEvolution, QuantumOptimizer}
+  alias PrismaticCore.{AdaptiveSupervisor, QuantumOptimizer, ZeroDowntimeEvolution}
 
   @moduletag :integration
   @moduletag :three_innovations

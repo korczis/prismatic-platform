@@ -51,17 +51,17 @@ defmodule PrismaticAiAlignmentCore.Traits do
 
   alias PrismaticAiAlignmentCore.Traits.{
     Alignable,
-    ValueAssessable,
-    SafetyCheckable,
-    Interpretable,
-    Transparent,
-    Measurable,
-    Evolvable,
-    Verifiable,
-    Mycelializable,
+    Configurable,
     EpistemicAware,
+    Evolvable,
+    Interpretable,
+    Measurable,
+    Mycelializable,
     Observable,
-    Configurable
+    SafetyCheckable,
+    Transparent,
+    ValueAssessable,
+    Verifiable
   }
 
   @doc """

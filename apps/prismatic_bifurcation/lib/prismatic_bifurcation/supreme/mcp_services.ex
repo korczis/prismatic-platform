@@ -39,7 +39,7 @@ defmodule PrismaticBifurcation.Supreme.MCPServices do
 
   require Logger
 
-  alias PrismaticBifurcation.Supreme.{UnifiedEngine, StackModeIntegration}
+  alias PrismaticBifurcation.Supreme.{StackModeIntegration, UnifiedEngine}
 
   @doc """
   Get the list of MCP tool definitions for bifurcation services.

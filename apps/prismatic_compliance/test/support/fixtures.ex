@@ -20,7 +20,7 @@ defmodule PrismaticCompliance.TestFixtures do
 
   """
 
-  alias PrismaticCompliance.Schema.{Evidence, Finding, Control, Requirement, Framework}
+  alias PrismaticCompliance.Schema.{Control, Evidence, Finding, Framework, Requirement}
 
   @doc """
   Returns sample IR results for testing.

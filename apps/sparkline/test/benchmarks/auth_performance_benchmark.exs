@@ -9,7 +9,7 @@ defmodule Sparkline.AuthPerformanceBenchmark do
   """
 
   alias Sparkline.Auth
-  alias Sparkline.Auth.{User, Guardian}
+  alias Sparkline.Auth.{Guardian, User}
   alias Sparkline.Repo
   alias SparklineWeb.Endpoint
 

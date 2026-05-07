@@ -55,7 +55,7 @@ defmodule Mix.Tasks.Darwin.Promote do
   """
 
   use Mix.Task
-  alias Darwinization.{DarwinEngine, Storage, FitnessStats}
+  alias Darwinization.{DarwinEngine, FitnessStats, Storage}
   alias IO.ANSI
 
   @impl true

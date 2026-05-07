@@ -30,7 +30,7 @@ defmodule PrismaticCompliance.Frameworks.ZKB do
   - Czech Business Registry requirements
   """
 
-  alias PrismaticCompliance.Schema.{Framework, Requirement, Control}
+  alias PrismaticCompliance.Schema.{Control, Framework, Requirement}
 
   @doc """
   Returns the ZKB framework definition.

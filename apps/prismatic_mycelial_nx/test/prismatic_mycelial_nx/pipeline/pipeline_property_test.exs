@@ -6,7 +6,7 @@ defmodule PrismaticMycelialNx.Pipeline.PipelinePropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticMycelialNx.Pipeline.{Producer, Processor, Consumer, Event}
+  alias PrismaticMycelialNx.Pipeline.{Consumer, Event, Processor, Producer}
   alias PrismaticMycelialNx.Testing.Generators, as: Gen
 
   @moduletag :property

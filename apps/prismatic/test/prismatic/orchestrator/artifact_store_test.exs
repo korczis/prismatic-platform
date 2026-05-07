@@ -1,7 +1,7 @@
 defmodule Prismatic.Orchestrator.ArtifactStoreTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestrator.{ArtifactStore, Artifact}
+  alias Prismatic.Orchestrator.{Artifact, ArtifactStore}
 
   @moduletag :artifact_store
 

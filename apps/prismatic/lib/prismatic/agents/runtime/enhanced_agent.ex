@@ -57,7 +57,7 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
 
   alias Prismatic.LLM.Provider
   alias Prismatic.LLM.ProviderRegistry
-  alias Prismatic.Modalities.{Engine, AgentModality}
+  alias Prismatic.Modalities.{AgentModality, Engine}
   alias Prismatic.Blackboard
 
   @type agent_id :: String.t()

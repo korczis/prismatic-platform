@@ -1,7 +1,7 @@
 defmodule Prismatic.Orchestrator.StepRunnerTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestrator.{StepRunner, Job, Session}
+  alias Prismatic.Orchestrator.{Job, Session, StepRunner}
 
   @moduletag :step_runner
 

@@ -146,7 +146,7 @@ defmodule PrismaticBifurcation.Numerical.Entropy do
 
   """
 
-  alias PrismaticBifurcation.Numerical.{Statistics, FFT}
+  alias PrismaticBifurcation.Numerical.{FFT, Statistics}
 
   @type signal :: [float()]
   @type result :: {:ok, float()} | {:error, atom()}

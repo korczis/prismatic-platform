@@ -79,7 +79,7 @@ defmodule PrismaticClaude.SessionContext.CompressionPipeline do
 
   require Logger
 
-  alias PrismaticClaude.SessionContext.{Compressor, IRGenerator, PVMCompiler, Storage, PVMStorage}
+  alias PrismaticClaude.SessionContext.{Compressor, IRGenerator, PVMCompiler, PVMStorage, Storage}
 
   @base_dir ".claude/session-context"
   @compressed_dir ".claude/session-context/compressed"

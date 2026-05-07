@@ -28,7 +28,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.EventProcessor do
   use GenStage
   require Logger
 
-  alias Prismatic.VisitorIntelligence.{SafeCandidate, IntentExtractor, Telemetry}
+  alias Prismatic.VisitorIntelligence.{IntentExtractor, SafeCandidate, Telemetry}
 
   @default_concurrency System.schedulers_online() * 2
   @dedup_ttl_seconds 60

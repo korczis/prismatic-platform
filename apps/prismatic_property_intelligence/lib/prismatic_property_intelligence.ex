@@ -65,8 +65,8 @@ defmodule PrismaticPropertyIntelligence do
   alias PrismaticPropertyIntelligence.{
     CUZKClient,
     PropertyCrawler,
-    ValuationAgent,
-    Storage
+    Storage,
+    ValuationAgent
   }
 
   require Logger

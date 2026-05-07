@@ -8,7 +8,7 @@ defmodule PrismaticClaude.OrganismVitalsTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticClaude.{Blackboard, Mendel, Telemetry, TaskContext}
+  alias PrismaticClaude.{Blackboard, Mendel, TaskContext, Telemetry}
   alias PrismaticClaude.API.{BlackboardAdapter, Replay, RequestOrchestrator}
 
   describe "organism startup" do

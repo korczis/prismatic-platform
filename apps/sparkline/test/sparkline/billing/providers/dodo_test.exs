@@ -2,7 +2,7 @@ defmodule Sparkline.Billing.Providers.DodoTest do
   use Sparkline.DataCase, async: true
 
   alias Sparkline.Billing.Providers.Dodo
-  alias Sparkline.{WorkspaceFixtures, AuthFixtures}
+  alias Sparkline.{AuthFixtures, WorkspaceFixtures}
 
   describe "create_checkout_session/4" do
     setup do

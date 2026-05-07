@@ -469,7 +469,7 @@ defmodule PrismaticAgents do
       ["osint", "humint", "sigint", "geoint", "cybint"]
   """
 
-  alias PrismaticAgents.{Registry, Runtime, Health, Coordination}
+  alias PrismaticAgents.{Coordination, Health, Registry, Runtime}
 
   @doc """
   Starts an agent with the given specification.

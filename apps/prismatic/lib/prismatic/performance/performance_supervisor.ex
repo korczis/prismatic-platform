@@ -28,7 +28,7 @@ defmodule Prismatic.Performance.PerformanceSupervisor do
 
   use Supervisor
 
-  alias Prismatic.Performance.{Config, PatternCache, AdaptiveConcurrency}
+  alias Prismatic.Performance.{AdaptiveConcurrency, Config, PatternCache}
 
   require Logger
 

@@ -11,7 +11,7 @@ defmodule PVM.CircuitBreakerIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias PVM.{CircuitBreaker, RuntimeETS, ParallelExecutor, Program}
+  alias PVM.{CircuitBreaker, ParallelExecutor, Program, RuntimeETS}
 
   # Helper to safely stop a GenServer
   defp safe_stop(pid) when is_pid(pid) do

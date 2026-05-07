@@ -42,7 +42,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   """
 
   alias PrismaticStorageCore.Canonical.OsintReport
-  alias PrismaticStorageCore.Traits.{Storable, Queryable, Streamable, Observable}
+  alias PrismaticStorageCore.Traits.{Observable, Queryable, Storable, Streamable}
 
   @behaviour Storable
   @behaviour Queryable

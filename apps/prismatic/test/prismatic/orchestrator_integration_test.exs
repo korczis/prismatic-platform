@@ -2,7 +2,7 @@ defmodule Prismatic.OrchestratorIntegrationTest do
   use ExUnit.Case
 
   alias Prismatic.Orchestrator
-  alias Prismatic.Orchestrator.{Session, Job, Artifact, EventWriter}
+  alias Prismatic.Orchestrator.{Artifact, EventWriter, Job, Session}
 
   setup do
     # Start Orchestrator components

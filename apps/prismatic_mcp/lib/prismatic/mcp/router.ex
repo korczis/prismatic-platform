@@ -28,7 +28,7 @@ defmodule Prismatic.MCP.Router do
   use GenServer
   require Logger
 
-  alias Prismatic.MCP.{Discovery, Capability}
+  alias Prismatic.MCP.{Capability, Discovery}
 
   @table_name :mcp_router_metrics
   @default_strategy :round_robin

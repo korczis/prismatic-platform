@@ -5,7 +5,7 @@ defmodule PrismaticDeduction.Property.GraphPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticDeduction.{Graph, Claim, Relation}
+  alias PrismaticDeduction.{Claim, Graph, Relation}
 
   # Generators
   def claim_gen do

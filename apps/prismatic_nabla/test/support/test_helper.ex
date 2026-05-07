@@ -3,7 +3,7 @@ defmodule PrismaticNabla.TestHelper do
   Test helper functions for PrismaticNabla test suite.
   """
 
-  alias PrismaticNabla.Types.{EpistemicState, Belief, Signal}
+  alias PrismaticNabla.Types.{Belief, EpistemicState, Signal}
 
   @doc """
   Creates a simple test epistemic state.

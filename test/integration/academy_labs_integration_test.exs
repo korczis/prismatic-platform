@@ -42,8 +42,8 @@ defmodule PrismaticPlatform.Integration.AcademyLabsIntegrationTest do
 
   import ExUnit.CaptureLog
 
-  alias PrismaticAcademy.{TopicRegistry, SessionManager, LabsBridge, Session}
-  alias PrismaticLabs.{SessionManager, ExecutionEngine}
+  alias PrismaticAcademy.{LabsBridge, Session, SessionManager, TopicRegistry}
+  alias PrismaticLabs.{ExecutionEngine, SessionManager}
   alias PrismaticWeb.Types.ApiResponseTypes
 
   @moduletag :integration

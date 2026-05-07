@@ -88,8 +88,8 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
   require Logger
 
   alias Prismatic.Safety.{
-    NMNDCoordinator,
     MycelialSafetyBrake,
+    NMNDCoordinator,
     QualityFloorGuardian
   }
 

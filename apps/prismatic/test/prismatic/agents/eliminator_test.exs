@@ -17,7 +17,7 @@ defmodule Prismatic.Agents.EliminatorTest do
   import Mox
 
   alias Prismatic.Agents.Eliminator
-  alias PrismaticCore.Utils.{UUID, Telemetry}
+  alias PrismaticCore.Utils.{Telemetry, UUID}
 
   # Setup mocks
   setup :verify_on_exit!

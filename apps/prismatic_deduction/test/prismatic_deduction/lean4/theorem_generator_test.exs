@@ -2,7 +2,7 @@ defmodule PrismaticDeduction.Lean4.TheoremGeneratorTest do
   use ExUnit.Case, async: true
 
   alias PrismaticDeduction.Lean4.TheoremGenerator
-  alias PrismaticDeduction.{Findings, Graph, Claim, Relation}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation}
 
   describe "generate/2" do
     test "generates Lean4 code from empty findings" do

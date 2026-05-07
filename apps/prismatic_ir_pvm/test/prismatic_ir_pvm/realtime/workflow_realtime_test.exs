@@ -15,7 +15,7 @@ defmodule PrismaticIrPvm.Realtime.WorkflowRealtimeTest do
 
   use PrismaticIrPvm.DataCase, async: true
 
-  alias PrismaticIrPvm.{Workflows, WorkflowExecutor, Cache}
+  alias PrismaticIrPvm.{Cache, WorkflowExecutor, Workflows}
   alias PrismaticIrPvm.Stores.ExecutionStore
 
   describe "real-time workflow updates via cache invalidation" do

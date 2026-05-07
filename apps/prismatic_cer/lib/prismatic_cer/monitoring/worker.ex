@@ -28,8 +28,8 @@ defmodule PrismaticCer.Monitoring.Worker do
 
   require Logger
 
-  alias PrismaticCer.{Telemetry, Risk, Vetting}
-  alias PrismaticCer.Monitoring.{RegistryPoller, AlertAggregator, Health}
+  alias PrismaticCer.{Risk, Telemetry, Vetting}
+  alias PrismaticCer.Monitoring.{AlertAggregator, Health, RegistryPoller}
 
   # ============================================================================
   # Client API

@@ -13,7 +13,7 @@ defmodule Prismatic.Investigations.OsintRawSourceTest do
   use ExUnit.Case, async: true
   use Prismatic.DataCase
 
-  alias Prismatic.Investigations.{OsintRawSource, Case}
+  alias Prismatic.Investigations.{Case, OsintRawSource}
   alias Prismatic.Repo
 
   # ============================================================================

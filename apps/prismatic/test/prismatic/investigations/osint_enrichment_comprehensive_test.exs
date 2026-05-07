@@ -16,7 +16,7 @@ defmodule Prismatic.Investigations.OsintEnrichmentComprehensiveTest do
   use Prismatic.DataCase
 
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.{OsintEnrichment, OsintRawSource, CompanyEntity, Case}
+  alias Prismatic.Investigations.{Case, CompanyEntity, OsintEnrichment, OsintRawSource}
   alias Prismatic.Repo
 
   # ============================================================================

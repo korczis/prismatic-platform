@@ -29,9 +29,17 @@ defmodule PrismaticPatterns.SafeCallTest do
     def quick_success, do: :ok
     def quick_success(arg), do: {:ok, arg}
     def quick_success(arg1, arg2), do: {:ok, {arg1, arg2}}
-    def slow_success, do: (Process.sleep(100); :ok)
+    def slow_success do
+      Process.sleep(100)
+      :ok
+    end
+
     def always_fails, do: raise("Service error")
-    def timeout_test, do: (Process.sleep(10_000); :ok)
+
+    def timeout_test do
+      Process.sleep(10_000)
+      :ok
+    end
   end
 
   defmodule TestGenServer do

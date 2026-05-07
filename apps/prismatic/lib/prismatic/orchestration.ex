@@ -41,7 +41,7 @@ defmodule Prismatic.Orchestration do
       {:ok, report} = Orchestration.get_report(job.id)
   """
 
-  alias Prismatic.Orchestration.{SessionManager, CommandRouter, APIAdapter}
+  alias Prismatic.Orchestration.{APIAdapter, CommandRouter, SessionManager}
 
   require Logger
 

@@ -11,10 +11,10 @@ defmodule Prismatic.Kernel.AiPlatformIntegrationTest do
 
   alias Prismatic.Kernel.AiPlatform
   alias Prismatic.Kernel.AiPlatform.{
-    PromptGenerator,
     AgentDeployer,
     BlackboardSync,
     LlmOptimizer,
+    PromptGenerator,
     SocietyCoordinator
   }
 

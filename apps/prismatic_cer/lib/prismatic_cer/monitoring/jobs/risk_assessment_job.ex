@@ -28,7 +28,7 @@ defmodule PrismaticCer.Monitoring.Jobs.RiskAssessmentJob do
 
   require Logger
 
-  alias PrismaticCer.{Cache, Telemetry, Vetting, Risk}
+  alias PrismaticCer.{Cache, Risk, Telemetry, Vetting}
   alias PrismaticCer.Monitoring.AlertAggregator
 
   @impl Oban.Worker

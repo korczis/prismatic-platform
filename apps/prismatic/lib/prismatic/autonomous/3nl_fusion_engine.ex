@@ -69,10 +69,10 @@ defmodule Prismatic.Autonomous.ThreeNLFusionEngine do
   require Logger
 
   alias Prismatic.Autonomous.ThreeNLFusionEngine.{
+    FusionLayer,
     L1Logic,
     L2Neural,
-    L3Linguistic,
-    FusionLayer
+    L3Linguistic
   }
 
   # Confidence thresholds

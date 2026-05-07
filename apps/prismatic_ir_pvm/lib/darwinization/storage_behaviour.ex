@@ -56,7 +56,7 @@ defmodule Darwinization.StorageBehaviour do
       end
   """
 
-  alias Darwinization.{Lineage, FitnessStats, FitnessSample}
+  alias Darwinization.{FitnessSample, FitnessStats, Lineage}
 
   # Type definitions
   @type lineage_id :: String.t()

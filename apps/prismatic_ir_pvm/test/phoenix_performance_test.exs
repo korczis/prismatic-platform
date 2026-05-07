@@ -8,7 +8,7 @@ defmodule PhoenixPerformanceTest do
 
   use ExUnit.Case, async: true
 
-  alias PVM.{IntegratedExecutor, Program, Instruction, Executor}
+  alias PVM.{Executor, Instruction, IntegratedExecutor, Program}
 
   require Logger
 

@@ -4,7 +4,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
   # that aren't meant to be executed
   # doctest Prismatic.Mycelium.EpistemicGraph.TemporalDecay
 
-  alias Prismatic.Mycelium.EpistemicGraph.{TemporalDecay, Node, MemoryStore}
+  alias Prismatic.Mycelium.EpistemicGraph.{MemoryStore, Node, TemporalDecay}
 
   @moduletag :temporal_decay
 

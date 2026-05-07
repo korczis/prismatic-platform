@@ -4,9 +4,9 @@ defmodule PrismaticMonteCarlo.Distributions.DiscreteDistributionsTest do
   alias PrismaticMonteCarlo.Distributions.{
     Bernoulli,
     Binomial,
-    Poisson,
     Geometric,
-    NegativeBinomial
+    NegativeBinomial,
+    Poisson
   }
 
   doctest Bernoulli

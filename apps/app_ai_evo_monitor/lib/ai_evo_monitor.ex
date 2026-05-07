@@ -38,10 +38,10 @@ defmodule AppAiEvoMonitor do
   alias AppAiEvoMonitor.{
     BifurcationDetector,
     DriftDetector,
-    VersionControl,
-    RollbackManager,
     EvolutionHistory,
-    MycelialBridge
+    MycelialBridge,
+    RollbackManager,
+    VersionControl
   }
 
   # Monitoring

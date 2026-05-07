@@ -23,7 +23,7 @@ defmodule PrismaticDd.Decision.Explanation do
   - Deterministic: same inputs produce same explanation
   """
 
-  alias PrismaticDd.Schemas.{DecisionCase, EvidenceItem, ScoreCard, Recommendation, HypothesisRecord}
+  alias PrismaticDd.Schemas.{DecisionCase, EvidenceItem, HypothesisRecord, Recommendation, ScoreCard}
 
   @type evidence_contribution :: %{
           evidence_id: Ecto.UUID.t(),

@@ -42,7 +42,7 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
 
   require Logger
 
-  alias PrismaticPerimeterCore.{WorkspaceManager, EvidenceManager, TrustBoundary, AuditTrail}
+  alias PrismaticPerimeterCore.{AuditTrail, EvidenceManager, TrustBoundary, WorkspaceManager}
 
   @doc """
   Start the CoreServicesSupervisor.

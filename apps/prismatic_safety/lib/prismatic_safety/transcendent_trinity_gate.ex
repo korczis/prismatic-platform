@@ -79,8 +79,8 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
   require Logger
 
   alias Prismatic.Safety.{
-    NMNDCoordinator,
-    MycelialSafetyBrake
+    MycelialSafetyBrake,
+    NMNDCoordinator
   }
 
   # Layer definitions

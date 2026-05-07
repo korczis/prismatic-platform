@@ -3,7 +3,7 @@ defmodule Prismatic.Social.SearchPropertyTest do
   use ExUnitProperties
 
   alias Prismatic.Social.Search
-  alias Prismatic.Social.{Trait, Modality}
+  alias Prismatic.Social.{Modality, Trait}
   alias Prismatic.Repo
 
   # Setup: Load test data before each test

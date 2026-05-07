@@ -1,7 +1,7 @@
 #!/usr/bin/env elixir
 
 # Debug script for Storage issues
-alias Darwinization.{Storage, Lineage, FitnessStats}
+alias Darwinization.{FitnessStats, Lineage, Storage}
 
 IO.puts("=== Storage Debug Session ===")
 

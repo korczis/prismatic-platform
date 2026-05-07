@@ -1,7 +1,7 @@
 defmodule PrismaticPerimeterWeb.DiscoveryControllerTest do
   use PrismaticPerimeterWeb.ConnCase, async: true
 
-  alias PrismaticPerimeterWeb.Discovery.{Orchestrator, NetworkAnalyzer, Repository}
+  alias PrismaticPerimeterWeb.Discovery.{NetworkAnalyzer, Orchestrator, Repository}
 
   @valid_domain "example.com"
   @invalid_domain "invalid..domain"

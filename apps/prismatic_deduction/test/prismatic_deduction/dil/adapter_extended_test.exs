@@ -10,7 +10,7 @@ defmodule PrismaticDeduction.DIL.AdapterExtendedTest do
   use ExUnit.Case, async: true
 
   alias PrismaticDeduction.DIL.Adapter
-  alias PrismaticDeduction.{Findings, Graph, Claim}
+  alias PrismaticDeduction.{Claim, Findings, Graph}
 
   describe "to_dil_format/2 with implied_missing" do
     test "generates integrity constraints from implied_missing" do

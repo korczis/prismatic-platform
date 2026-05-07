@@ -1,7 +1,7 @@
 defmodule AppAiValueAlign.ViolationsTest do
   use ExUnit.Case, async: true
 
-  alias AppAiValueAlign.{Violations, ValueSystem}
+  alias AppAiValueAlign.{ValueSystem, Violations}
 
   @valid_spec %{
     name: "Test System",

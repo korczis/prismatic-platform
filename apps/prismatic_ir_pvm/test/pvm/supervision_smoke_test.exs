@@ -6,7 +6,7 @@ defmodule PVM.SupervisionSmokeTest do
 
   use ExUnit.Case, async: false
 
-  alias PVM.{ExecutionSupervisor, RuntimeRegistry, RuntimeETS}
+  alias PVM.{ExecutionSupervisor, RuntimeETS, RuntimeRegistry}
 
   test "supervision infrastructure starts successfully" do
     # The ExecutionSupervisor should be started by Application

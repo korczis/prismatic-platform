@@ -8,8 +8,8 @@ defmodule Prismatic.Blackboard.Benchmarks do
 
   use ExUnit.Case, async: false
 
-  alias Prismatic.Blackboard.{Store, Runtime, Agenda}
-  alias Prismatic.Blackboard.Types.{Frame, Activation}
+  alias Prismatic.Blackboard.{Agenda, Runtime, Store}
+  alias Prismatic.Blackboard.Types.{Activation, Frame}
 
   @moduletag :benchmark
   @moduletag :performance

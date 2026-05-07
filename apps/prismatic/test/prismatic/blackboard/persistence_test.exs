@@ -23,7 +23,7 @@ defmodule Prismatic.Blackboard.PersistenceTest do
   use ExUnit.Case, async: false
 
   alias Prismatic.Blackboard.Persistence
-  alias Prismatic.Blackboard.Test.{MockAdapter, Fixtures, Helpers}
+  alias Prismatic.Blackboard.Test.{Fixtures, Helpers, MockAdapter}
 
   import Fixtures
   import Helpers

@@ -18,7 +18,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCachePropertyTest do
   use ExUnitProperties
 
   alias PrismaticMycelialNx.Cache.ComputationalCache
-  alias PrismaticMycelialNx.Cache.ComputationalCache.{Stats, Compressor}
+  alias PrismaticMycelialNx.Cache.ComputationalCache.{Compressor, Stats}
   alias PrismaticMycelialNx.Cache.Hasher
 
   @moduletag :property

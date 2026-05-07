@@ -29,7 +29,7 @@ defmodule PrismaticNabla.Core.LevelCoordinator do
 
   use GenServer
 
-  alias PrismaticNabla.Core.{Blackboard, RecursionManager, ConvergenceDetector, SafetyGuards}
+  alias PrismaticNabla.Core.{Blackboard, ConvergenceDetector, RecursionManager, SafetyGuards}
   alias PrismaticNabla.Types.EpistemicState
   alias PrismaticNabla.Levels
 

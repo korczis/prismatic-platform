@@ -1,7 +1,7 @@
 defmodule IR.ArtifactBindingTest do
   use ExUnit.Case, async: true
 
-  alias IR.{ArtifactBinding, Case, Node, Edge}
+  alias IR.{ArtifactBinding, Case, Edge, Node}
 
   # Doctests disabled - examples use undefined variables (illustrative only)
   # doctest IR.ArtifactBinding

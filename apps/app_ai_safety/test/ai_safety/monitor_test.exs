@@ -1,7 +1,7 @@
 defmodule AppAiSafety.MonitorTest do
   use ExUnit.Case, async: true
 
-  alias AppAiSafety.{Monitor, Constraints}
+  alias AppAiSafety.{Constraints, Monitor}
 
   setup do
     Constraints.init()

@@ -51,7 +51,7 @@ defmodule AiDrift.Production do
   use GenServer
   require Logger
 
-  alias AiDrift.{Policy, Decision}
+  alias AiDrift.{Decision, Policy}
   alias AiDrift.Production.{
     ABTestingFramework,
     ConfigurationManager,

@@ -6,7 +6,7 @@ defmodule Sparkline.Analysis.CanonicalStructureTest do
 
   use Sparkline.DataCase
 
-  alias Sparkline.Analysis.{Analyzer, Analysis}
+  alias Sparkline.Analysis.{Analysis, Analyzer}
 
   describe "canonical structure preservation" do
     test "analyze_core returns ResponseFormatter canonical structure" do

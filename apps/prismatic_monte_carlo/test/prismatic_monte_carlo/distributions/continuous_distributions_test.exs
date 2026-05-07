@@ -11,7 +11,7 @@ defmodule PrismaticMonteCarlo.Distributions.ContinuousDistributionsTest do
   doctest PrismaticMonteCarlo.Distributions.Laplace
   doctest PrismaticMonteCarlo.Distributions.Gumbel
 
-  alias PrismaticMonteCarlo.Distributions.{StudentT, FDistribution, Triangular, Laplace, Gumbel}
+  alias PrismaticMonteCarlo.Distributions.{FDistribution, Gumbel, Laplace, StudentT, Triangular}
 
   describe "StudentT distribution" do
     test "sampling produces values with expected mean (large sample)" do

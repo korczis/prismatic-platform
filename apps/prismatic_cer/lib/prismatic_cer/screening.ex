@@ -104,7 +104,7 @@ defmodule PrismaticCer.Screening do
 
   alias PrismaticCer.{Cache, Telemetry}
   alias PrismaticCer.Risk.Calculator
-  alias PrismaticCer.OSINT.{DigitalProfile, LegalEconomicRisk, TechnicalSecurity, SupplierRisk}
+  alias PrismaticCer.OSINT.{DigitalProfile, LegalEconomicRisk, SupplierRisk, TechnicalSecurity}
   alias PrismaticCer.Intelligence.EpistemicEngine
   alias PrismaticCer.Schema.ScreeningResult
 

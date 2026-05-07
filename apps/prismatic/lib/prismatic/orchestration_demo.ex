@@ -18,7 +18,7 @@ defmodule Prismatic.OrchestrationDemo do
 
   """
 
-  alias Prismatic.Orchestration.{Session, Job, Artifact}
+  alias Prismatic.Orchestration.{Artifact, Job, Session}
 
   require Logger
 

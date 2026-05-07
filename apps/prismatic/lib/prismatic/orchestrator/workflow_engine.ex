@@ -61,11 +61,11 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
   require Logger
 
   alias Prismatic.Orchestrator.{
-    Workflow,
-    WorkflowStep,
     AgentSelector,
     EventStreamingAdapter,
-    Job
+    Job,
+    Workflow,
+    WorkflowStep
   }
 
   @ets_table :workflow_engine_state

@@ -14,7 +14,7 @@ defmodule Prismatic.SessionContextDetectionTest do
   """
   use Prismatic.DataCase, async: true
 
-  alias Prismatic.{SessionContext, Detection.Signal, Detection.Universal}
+  alias Prismatic.{Detection.Signal, Detection.Universal, SessionContext}
   alias Prismatic.Repo
 
   describe "run_detection/2" do

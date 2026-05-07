@@ -2,7 +2,7 @@ defmodule PrismaticDeduction.ServerTest do
   use ExUnit.Case, async: true
 
   alias PrismaticDeduction.Server
-  alias PrismaticDeduction.{Graph, Claim, Relation, Findings}
+  alias PrismaticDeduction.{Claim, Findings, Graph, Relation}
 
   setup do
     # Start a unique server for each test

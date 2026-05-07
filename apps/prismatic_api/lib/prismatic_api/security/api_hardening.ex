@@ -35,7 +35,7 @@ defmodule PrismaticApi.Security.ApiHardening do
   require Logger
 
   alias PrismaticCore.Auth.RBAC
-  alias PrismaticWeb.Security.{SecurityMonitoring, InputValidation}
+  alias PrismaticWeb.Security.{InputValidation, SecurityMonitoring}
 
   @behaviour Plug
 

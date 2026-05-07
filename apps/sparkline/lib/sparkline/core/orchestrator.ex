@@ -23,11 +23,11 @@ defmodule Sparkline.Core.Orchestrator do
   require Logger
 
   alias Sparkline.Core.{
-    DistributionSimulator,
-    PlatformGates,
-    CounterfactualEngine,
     AudienceResonance,
-    EpistemicConfidence
+    CounterfactualEngine,
+    DistributionSimulator,
+    EpistemicConfidence,
+    PlatformGates
   }
 
   # Type definitions

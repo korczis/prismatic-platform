@@ -8,7 +8,7 @@ defmodule AppAiSafety.Monitor do
   traits from PrismaticAiAlignmentCore.
   """
 
-  alias AppAiSafety.{Constraints, Violations, Halt, Remediation}
+  alias AppAiSafety.{Constraints, Halt, Remediation, Violations}
 
   use PrismaticAiAlignmentCore.Adapter,
     traits: [

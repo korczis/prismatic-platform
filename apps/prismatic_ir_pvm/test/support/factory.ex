@@ -23,7 +23,7 @@ defmodule PrismaticIrPvm.Factory do
 
   use ExMachina.Ecto, repo: PrismaticIrPvm.Repo
 
-  alias PrismaticIrPvm.Schemas.{Tenant, User, IRCase, PVMProgram, Execution, WorkflowVersion}
+  alias PrismaticIrPvm.Schemas.{Execution, IRCase, PVMProgram, Tenant, User, WorkflowVersion}
 
   @doc """
   Factory for Tenant schema.

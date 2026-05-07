@@ -15,7 +15,7 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
   @moduletag :skip
   @moduletag :phase3_pending_implementation
 
-  alias Prismatic.CrossDomain.{Workflow, WorkflowEngine, Workflow.Step, WebBridge}
+  alias Prismatic.CrossDomain.{WebBridge, Workflow, Workflow.Step, WorkflowEngine}
 
   @registry_name Prismatic.CrossDomain.WorkflowRegistry
   @concurrent_workflows_small 10

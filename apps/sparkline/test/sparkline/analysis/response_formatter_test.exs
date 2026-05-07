@@ -2,7 +2,7 @@ defmodule Sparkline.Analysis.ResponseFormatterTest do
   use ExUnit.Case
   import Mox
 
-  alias Sparkline.Analysis.{ResponseFormatter, Input}
+  alias Sparkline.Analysis.{Input, ResponseFormatter}
 
   setup :verify_on_exit!
 

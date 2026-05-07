@@ -2,7 +2,7 @@ defmodule Prismatic.OSINT.OrchestratorTest do
   # async: true due to live investigation tests
   use ExUnit.Case, async: true
 
-  alias Prismatic.{SessionContext, OSINT.Orchestrator}
+  alias Prismatic.{OSINT.Orchestrator, SessionContext}
 
   setup do
     on_exit(fn ->

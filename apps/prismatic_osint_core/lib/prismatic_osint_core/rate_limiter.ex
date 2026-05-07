@@ -115,7 +115,7 @@ defmodule PrismaticOsintCore.RateLimiter do
 
   require Logger
 
-  alias PrismaticOsintCore.RateLimiter.{TestMode, CircuitBreaker}
+  alias PrismaticOsintCore.RateLimiter.{CircuitBreaker, TestMode}
 
   @type options :: [
           source: String.t(),

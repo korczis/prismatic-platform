@@ -7,7 +7,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestration.{OrchestrationAdapter, Session, Job, Artifact}
+  alias Prismatic.Orchestration.{Artifact, Job, OrchestrationAdapter, Session}
 
   setup do
     # Initialize storage for each test

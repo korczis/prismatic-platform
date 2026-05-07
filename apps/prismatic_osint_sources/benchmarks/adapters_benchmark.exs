@@ -8,16 +8,16 @@
 
 alias PrismaticOsintSources.Adapters.Global.{
   BGPView,
-  ThreatCrowd,
-  CrtSh,
-  Robtex,
-  DNSDumpster,
-  RIPEStat,
-  IPinfo,
-  ViewDNS,
   BuiltWith,
-  Whoisology,
-  DomainBigData
+  CrtSh,
+  DNSDumpster,
+  DomainBigData,
+  IPinfo,
+  RIPEStat,
+  Robtex,
+  ThreatCrowd,
+  ViewDNS,
+  Whoisology
 }
 
 # ============================================================================

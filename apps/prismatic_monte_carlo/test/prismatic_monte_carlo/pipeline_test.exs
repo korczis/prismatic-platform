@@ -2,7 +2,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
   use ExUnit.Case, async: true
 
   alias PrismaticMonteCarlo.Pipeline
-  alias PrismaticMonteCarlo.Pipeline.{Producer, Processor, Consumer}
+  alias PrismaticMonteCarlo.Pipeline.{Consumer, Processor, Producer}
 
   @moduletag :pipeline
 

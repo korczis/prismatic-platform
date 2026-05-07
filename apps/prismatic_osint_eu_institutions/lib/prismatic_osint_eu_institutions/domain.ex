@@ -43,19 +43,19 @@ defmodule PrismaticOsintEuInstitutions.Domain do
   """
 
   alias PrismaticOsintEuInstitutions.Adapters.EU.{
+    Agencies,
     Commission,
+    CourtOfAuditors,
+    ECB,
+    ECJ,
+    EDPS,
+    EEAS,
     EurLex,
+    Eurostat,
+    Ombudsman,
     Parliament,
     TED,
-    Eurostat,
-    ECJ,
-    CourtOfAuditors,
-    Ombudsman,
-    EDPS,
-    TransparencyRegister,
-    Agencies,
-    ECB,
-    EEAS
+    TransparencyRegister
   }
 
   require Logger

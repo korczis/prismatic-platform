@@ -13,7 +13,7 @@ defmodule Prismatic.Intelligence.Fusion.SessionCoordinatorTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Intelligence.Fusion.{SessionCoordinator, WorkflowState, SessionRegistry}
+  alias Prismatic.Intelligence.Fusion.{SessionCoordinator, SessionRegistry, WorkflowState}
 
   setup do
     # Start required services

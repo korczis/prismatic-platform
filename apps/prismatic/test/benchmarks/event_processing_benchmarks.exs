@@ -18,7 +18,7 @@ defmodule Prismatic.EventProcessingBenchmarksTest do
 
   use ExUnit.Case
 
-  alias Prismatic.Orchestrator.{EventProducer, EventLoggerConsumer, EventStreamingAdapter}
+  alias Prismatic.Orchestrator.{EventLoggerConsumer, EventProducer, EventStreamingAdapter}
 
   @moduletag :benchmark
   @moduletag timeout: 600_000

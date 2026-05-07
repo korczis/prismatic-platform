@@ -3,9 +3,9 @@ defmodule PrismaticCompliance.Controls.ControlEvaluatorTest do
 
   alias PrismaticCompliance.Engine.ControlEvaluator
   alias PrismaticCompliance.Controls.{
-    IncidentReporting,
-    ContinuousMonitoring,
     AssetInventory,
+    ContinuousMonitoring,
+    IncidentReporting,
     LogManagement,
     NetworkSecurity
   }

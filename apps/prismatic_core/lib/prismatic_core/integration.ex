@@ -65,7 +65,7 @@ defmodule PrismaticCore.Integration do
   ```
   """
 
-  alias PrismaticCore.Integration.{Gateway, EventBus, UnifiedTelemetry}
+  alias PrismaticCore.Integration.{EventBus, Gateway, UnifiedTelemetry}
 
   # -------------------------------------------------------------------
   # Gateway delegation

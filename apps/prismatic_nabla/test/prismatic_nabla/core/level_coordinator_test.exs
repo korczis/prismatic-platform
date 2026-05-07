@@ -5,7 +5,7 @@ defmodule PrismaticNabla.Core.LevelCoordinatorTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticNabla.Core.{LevelCoordinator, Blackboard}
+  alias PrismaticNabla.Core.{Blackboard, LevelCoordinator}
   alias PrismaticNabla.Types.EpistemicState
 
   # Setup helper to start coordinator with test blackboard

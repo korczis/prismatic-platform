@@ -45,7 +45,7 @@ defmodule PrismaticMycelialNx.Flow.Stage do
   | reduce_incremental | ~10us/checkpoint | Crash recovery |
   """
 
-  alias PrismaticMycelialNx.Cache.{Store, Hasher}
+  alias PrismaticMycelialNx.Cache.{Hasher, Store}
   alias PrismaticMycelialNx.Affected.Detector
 
   @default_stages System.schedulers_online()

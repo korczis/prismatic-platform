@@ -55,12 +55,12 @@ defmodule Prismatic.QuantumSecurity.Foundation do
   use GenServer
 
   alias Prismatic.QuantumSecurity.{
-    PostQuantumCrypto,
     AutonomousCryptoEvolution,
-    QuantumThreatMonitor,
     CryptoTransitionEngine,
+    EmergencyResponse,
+    PostQuantumCrypto,
     QuantumSafeAuth,
-    EmergencyResponse
+    QuantumThreatMonitor
   }
 
   alias Prismatic.Telemetry
