@@ -177,11 +177,16 @@ defmodule Mix.Tasks.Aiad.SixSigma do
   defp parse_bypass_gates(""), do: []
 
   defp parse_bypass_gates(bypass_str) do
+    valid_gate_names =
+      QualityGuards.all_gates()
+      |> Enum.map(&Atom.to_string/1)
+      |> MapSet.new()
+
     bypass_str
     |> String.split(",")
     |> Enum.map(&String.trim/1)
-    |> Enum.map(&String.to_atom/1)
-    |> Enum.filter(&(&1 in QualityGuards.all_gates()))
+    |> Enum.filter(&MapSet.member?(valid_gate_names, &1))
+    |> Enum.map(&String.to_existing_atom/1)
   end
 
   # ===========================================================================

@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Quality benchmark gate task — synthetic load data.
 defmodule Mix.Tasks.Quality.Benchmark do
   @moduledoc """
   Comprehensive Benchee benchmarking for critical platform components.

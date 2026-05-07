@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Computational cache benchmark — synthetic cache test data.
 defmodule PrismaticMycelialNx.Cache.ComputationalCache.Benchmark do
   @moduledoc """
   Benchee-based benchmark suite for computational cache.

@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Benchee Nx integration tests — synthetic test data.
 defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
   @moduledoc """
   Benchee performance tests for Nx tensor library integration.

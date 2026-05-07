@@ -477,19 +477,14 @@ defmodule PrismaticAgents.Protocol.Message do
 
   defp parse_type(map) do
     type_str = Map.get(map, "type") || Map.get(map, :type)
-
-    case type_str do
-      "command" -> {:ok, :command}
-      "response" -> {:ok, :response}
-      "event" -> {:ok, :event}
-      "heartbeat" -> {:ok, :heartbeat}
-      :command -> {:ok, :command}
-      :response -> {:ok, :response}
-      :event -> {:ok, :event}
-      :heartbeat -> {:ok, :heartbeat}
-      _ -> {:error, {:invalid_type, type_str}}
-    end
+    normalize_type(type_str)
   end
+
+  defp normalize_type(type) when type in ["command", :command], do: {:ok, :command}
+  defp normalize_type(type) when type in ["response", :response], do: {:ok, :response}
+  defp normalize_type(type) when type in ["event", :event], do: {:ok, :event}
+  defp normalize_type(type) when type in ["heartbeat", :heartbeat], do: {:ok, :heartbeat}
+  defp normalize_type(type), do: {:error, {:invalid_type, type}}
 
   defp parse_timestamp(map) do
     ts = Map.get(map, "timestamp") || Map.get(map, :timestamp)

@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mock BlackboardBridge for development/testing — synthetic data.
 defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
   @moduledoc """
   Mock implementation of BlackboardBridge for development and testing.

@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mix benchmark gate task — synthetic load testing data.
 defmodule Mix.Tasks.Benchmark.Gate do
   @moduledoc """
   Runs performance benchmarks as a quality gate with NO MERCY enforcement.

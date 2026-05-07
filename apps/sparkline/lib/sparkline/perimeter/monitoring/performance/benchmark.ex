@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Performance benchmark suite — synthetic load testing.
 defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
   @moduledoc """
   Comprehensive benchmarking suite for perimeter monitoring performance.

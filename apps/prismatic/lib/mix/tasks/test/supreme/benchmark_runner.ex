@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Supreme test executor benchmark runner — synthetic test data.
 defmodule Mix.Tasks.Test.Supreme.BenchmarkRunner do
   @moduledoc """
   Benchee-based performance testing runner for the Supreme comprehensive testing framework.

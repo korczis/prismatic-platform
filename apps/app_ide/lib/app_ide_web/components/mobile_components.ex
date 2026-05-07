@@ -669,20 +669,19 @@ defmodule AppIdeWeb.MobileComponents do
 
   defp file_icon_color(name) do
     ext = Path.extname(name) |> String.downcase()
-
-    case ext do
-      ".ex" -> "text-purple-400"
-      ".exs" -> "text-purple-300"
-      ".heex" -> "text-orange-400"
-      ".js" -> "text-yellow-400"
-      ".ts" -> "text-blue-400"
-      ".json" -> "text-yellow-300"
-      ".md" -> "text-sky-400"
-      ".html" -> "text-orange-500"
-      ".css" -> "text-blue-500"
-      _ -> "text-ide-text-dim"
-    end
+    icon_color_by_ext(ext)
   end
+
+  defp icon_color_by_ext(".ex"), do: "text-purple-400"
+  defp icon_color_by_ext(".exs"), do: "text-purple-300"
+  defp icon_color_by_ext(".heex"), do: "text-orange-400"
+  defp icon_color_by_ext(".js"), do: "text-yellow-400"
+  defp icon_color_by_ext(".ts"), do: "text-blue-400"
+  defp icon_color_by_ext(".json"), do: "text-yellow-300"
+  defp icon_color_by_ext(".md"), do: "text-sky-400"
+  defp icon_color_by_ext(".html"), do: "text-orange-500"
+  defp icon_color_by_ext(".css"), do: "text-blue-500"
+  defp icon_color_by_ext(_), do: "text-ide-text-dim"
 
   defp file_icon_char(name) do
     ext = Path.extname(name) |> String.downcase()

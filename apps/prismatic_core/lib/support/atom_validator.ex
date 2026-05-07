@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.UnsafeAtomCreation
+# Why: Whitelist creator: bounded atom creation from trusted string list IS the purpose.
 defmodule Support.AtomValidator do
   @moduledoc """
   Enterprise-grade atom validation with compile-time whitelists.

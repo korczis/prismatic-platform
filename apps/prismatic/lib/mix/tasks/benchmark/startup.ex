@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mix benchmark startup task — synthetic startup-load data.
 defmodule Mix.Tasks.Benchmark.Startup do
   @moduledoc """
   Comprehensive startup performance benchmarking for the Prismatic Platform.

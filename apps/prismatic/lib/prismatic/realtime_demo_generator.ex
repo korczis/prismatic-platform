@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Realtime demo data generator — stdout + synthetic data are intentional.
 defmodule Prismatic.RealtimeDemoGenerator do
   @moduledoc """
   Generates real-time demo data for MCP and Blackboard LiveViews.

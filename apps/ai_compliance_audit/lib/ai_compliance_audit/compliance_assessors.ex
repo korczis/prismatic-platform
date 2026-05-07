@@ -356,20 +356,7 @@ defmodule AiComplianceAudit.ComplianceAssessors do
   defp classify_single_system_risk(system, _analysis_results) do
     domain = Map.get(system, :domain, :general)
     use_case = Map.get(system, :type, :general)
-
-    # Risk classification based on AI Act Annex III
-    risk_level =
-      case {domain, use_case} do
-        {:biometric, _} -> :prohibited
-        {:law_enforcement, _} -> :high_risk
-        {:critical_infrastructure, _} -> :high_risk
-        {:education, _} -> :high_risk
-        {:employment, _} -> :high_risk
-        {:healthcare, _} -> :high_risk
-        {:finance, _} -> :high_risk
-        {:media, :recommendation} -> :limited_risk
-        _ -> :minimal_risk
-      end
+    risk_level = assess_ai_risk({domain, use_case})
 
     %{
       system: system,
@@ -379,6 +366,17 @@ defmodule AiComplianceAudit.ComplianceAssessors do
       regulatory_requirements: get_risk_level_requirements(risk_level)
     }
   end
+
+  # Risk classification based on AI Act Annex III
+  defp assess_ai_risk({:biometric, _}), do: :prohibited
+  defp assess_ai_risk({:law_enforcement, _}), do: :high_risk
+  defp assess_ai_risk({:critical_infrastructure, _}), do: :high_risk
+  defp assess_ai_risk({:education, _}), do: :high_risk
+  defp assess_ai_risk({:employment, _}), do: :high_risk
+  defp assess_ai_risk({:healthcare, _}), do: :high_risk
+  defp assess_ai_risk({:finance, _}), do: :high_risk
+  defp assess_ai_risk({:media, :recommendation}), do: :limited_risk
+  defp assess_ai_risk(_), do: :minimal_risk
 
   defp determine_overall_risk_classification(classifications) do
     risk_levels = classifications |> Enum.map(& &1.risk_level)
