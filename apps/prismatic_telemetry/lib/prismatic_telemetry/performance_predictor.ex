@@ -76,22 +76,22 @@ defmodule PrismaticTelemetry.PerformancePredictor do
 
   @spec get_prediction(atom()) :: {:ok, prediction()} | {:error, term()}
   def get_prediction(metric) do
-    GenServer.call(__MODULE__, {:get_prediction, metric})
+    GenServer.call(__MODULE__, {:get_prediction, metric}, 5_000)
   end
 
   @spec get_all_predictions() :: [prediction()]
   def get_all_predictions do
-    GenServer.call(__MODULE__, :get_all_predictions)
+    GenServer.call(__MODULE__, :get_all_predictions, 5_000)
   end
 
   @spec get_capacity_forecast(atom(), pos_integer()) :: {:ok, [prediction()]} | {:error, term()}
   def get_capacity_forecast(metric, horizon_hours \\ 24) do
-    GenServer.call(__MODULE__, {:get_capacity_forecast, metric, horizon_hours})
+    GenServer.call(__MODULE__, {:get_capacity_forecast, metric, horizon_hours}, 5_000)
   end
 
   @spec get_model_diagnostics(atom()) :: {:ok, map()} | {:error, term()}
   def get_model_diagnostics(metric) do
-    GenServer.call(__MODULE__, {:get_model_diagnostics, metric})
+    GenServer.call(__MODULE__, {:get_model_diagnostics, metric}, 5_000)
   end
 
   @spec configure(map()) :: :ok

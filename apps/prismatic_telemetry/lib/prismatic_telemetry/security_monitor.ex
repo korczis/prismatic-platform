@@ -135,7 +135,7 @@ defmodule PrismaticTelemetry.SecurityMonitor do
   """
   @spec get_security_dashboard() :: map()
   def get_security_dashboard do
-    GenServer.call(__MODULE__, :get_security_dashboard)
+    GenServer.call(__MODULE__, :get_security_dashboard, 5_000)
   end
 
   @doc """

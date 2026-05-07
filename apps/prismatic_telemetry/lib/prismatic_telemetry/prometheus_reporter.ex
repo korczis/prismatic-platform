@@ -20,7 +20,6 @@ defmodule PrismaticTelemetry.PrometheusReporter do
 
   alias PrismaticTelemetry.Metrics
 
-
   @prometheus_port 9568
   @metrics_path "/metrics"
   @update_interval 5_000  # 5 seconds
@@ -51,7 +50,7 @@ defmodule PrismaticTelemetry.PrometheusReporter do
   """
   @spec registry_stats() :: map()
   def registry_stats do
-    GenServer.call(__MODULE__, :get_registry_stats)
+    GenServer.call(__MODULE__, :get_registry_stats, 5_000)
   end
 
   @doc """
@@ -227,7 +226,11 @@ defmodule PrismaticTelemetry.PrometheusReporter do
     :telemetry.execute([:prismatic, :telemetry, :health], %{status: health_value}, %{source: :prometheus_export})
 
     # Platform statistics
-    :telemetry.execute([:prismatic, :telemetry, :stats], %{timestamp: System.system_time()}, %{source: :prometheus_export})
+    :telemetry.execute(
+      [:prismatic, :telemetry, :stats],
+      %{timestamp: System.system_time()},
+      %{source: :prometheus_export}
+    )
   end
 
   @spec schedule_update() :: reference()
@@ -261,7 +264,7 @@ defmodule PrismaticTelemetry.PrometheusReporter do
       distribution("prismatic.phoenix.endpoint.stop.duration",
         description: "Phoenix endpoint response time distribution",
         unit: {:native, :millisecond},
-        buckets: [1, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000],
+        buckets: [1, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10_000],
         tags: [:method, :status]
       ),
 
@@ -288,7 +291,7 @@ defmodule PrismaticTelemetry.PrometheusReporter do
       distribution("prismatic.agent.execution.duration",
         description: "Agent execution time distribution",
         unit: :millisecond,
-        buckets: [100, 250, 500, 1000, 2500, 5000, 10000, 30000, 60000],
+        buckets: [100, 250, 500, 1000, 2500, 5000, 10_000, 30_000, 60_000],
         tags: [:agent_type, :command]
       ),
 
@@ -301,7 +304,7 @@ defmodule PrismaticTelemetry.PrometheusReporter do
       distribution("prismatic.osint.tool.execution.duration",
         description: "OSINT tool execution time distribution",
         unit: :millisecond,
-        buckets: [1000, 2500, 5000, 10000, 30000, 60000, 120000, 300000],
+        buckets: [1000, 2500, 5000, 10_000, 30_000, 60_000, 120_000, 300_000],
         tags: [:tool, :category]
       ),
 

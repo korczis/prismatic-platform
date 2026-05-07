@@ -107,7 +107,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
   """
   @spec get_component_analytics(atom()) :: map()
   def get_component_analytics(component_id) do
-    GenServer.call(__MODULE__, {:get_component_analytics, component_id})
+    GenServer.call(__MODULE__, {:get_component_analytics, component_id}, 5_000)
   end
 
   @doc """
@@ -120,7 +120,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
   """
   @spec get_platform_health() :: map()
   def get_platform_health do
-    GenServer.call(__MODULE__, :get_platform_health)
+    GenServer.call(__MODULE__, :get_platform_health, 5_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
   """
   @spec get_quality_gates_status() :: map()
   def get_quality_gates_status do
-    GenServer.call(__MODULE__, :get_quality_gates_status)
+    GenServer.call(__MODULE__, :get_quality_gates_status, 5_000)
   end
 
   @doc """
@@ -146,7 +146,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
   """
   @spec get_security_status() :: map()
   def get_security_status do
-    GenServer.call(__MODULE__, :get_security_status)
+    GenServer.call(__MODULE__, :get_security_status, 5_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
   """
   @spec get_optimization_recommendations() :: [map()]
   def get_optimization_recommendations do
-    GenServer.call(__MODULE__, :get_optimization_recommendations)
+    GenServer.call(__MODULE__, :get_optimization_recommendations, 5_000)
   end
 
   @doc """
@@ -185,7 +185,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
   """
   @spec configure_threshold(atom(), atom(), number()) :: :ok
   def configure_threshold(component, metric, threshold) do
-    GenServer.call(__MODULE__, {:configure_threshold, component, metric, threshold})
+    GenServer.call(__MODULE__, {:configure_threshold, component, metric, threshold}, 5_000)
   end
 
   # ============================================================================
@@ -1222,7 +1222,7 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
   defp get_active_osint_tools_count, do: 157
 
   # Gets OSINT tool execution time percentiles
-  defp get_osint_tool_execution_times, do: %{avg: 2500, p95: 5000, p99: 15000}
+  defp get_osint_tool_execution_times, do: %{avg: 2500, p95: 5000, p99: 15_000}
 
   # Gets OSINT tool success rate metrics
   defp get_osint_tool_success_rates, do: %{overall: 98.2}

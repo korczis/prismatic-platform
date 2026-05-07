@@ -144,7 +144,7 @@ defmodule PrismaticTelemetry.QualityGatesMonitor do
   """
   @spec get_quality_status() :: map()
   def get_quality_status do
-    GenServer.call(__MODULE__, :get_quality_status)
+    GenServer.call(__MODULE__, :get_quality_status, 5_000)
   end
 
   @doc """

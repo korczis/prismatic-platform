@@ -26,31 +26,31 @@ defmodule PrismaticTelemetry.EnhancedAlerting do
   @doc "Register a custom alert channel."
   @spec register_channel(channel(), module(), keyword()) :: :ok
   def register_channel(name, module, opts \\ []) do
-    GenServer.call(__MODULE__, {:register_channel, name, module, opts})
+    GenServer.call(__MODULE__, {:register_channel, name, module, opts}, 5_000)
   end
 
   @doc "Configure alert routing rules."
   @spec configure_routing(map()) :: :ok
   def configure_routing(rules) do
-    GenServer.call(__MODULE__, {:configure_routing, rules})
+    GenServer.call(__MODULE__, {:configure_routing, rules}, 5_000)
   end
 
   @doc "Start maintenance mode to suppress alerts."
   @spec start_maintenance(non_neg_integer(), String.t()) :: :ok
   def start_maintenance(duration_ms, reason) do
-    GenServer.call(__MODULE__, {:start_maintenance, duration_ms, reason})
+    GenServer.call(__MODULE__, {:start_maintenance, duration_ms, reason}, 5_000)
   end
 
   @doc "Stop maintenance mode."
   @spec stop_maintenance() :: :ok
   def stop_maintenance do
-    GenServer.call(__MODULE__, :stop_maintenance)
+    GenServer.call(__MODULE__, :stop_maintenance, 5_000)
   end
 
   @doc "Get current alerting statistics."
   @spec get_statistics() :: {:ok, map()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 5_000)
   end
 
   # ============================================================================

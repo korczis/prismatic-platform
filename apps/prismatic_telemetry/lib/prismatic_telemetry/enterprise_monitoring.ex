@@ -61,7 +61,7 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
   """
   @spec get_performance_dashboard() :: map()
   def get_performance_dashboard do
-    GenServer.call(__MODULE__, :get_performance_dashboard)
+    GenServer.call(__MODULE__, :get_performance_dashboard, 5_000)
   end
 
   @doc """
@@ -77,7 +77,7 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
   """
   @spec register_component(atom(), module(), keyword()) :: :ok | {:error, term()}
   def register_component(component_id, health_check_module, opts \\ []) do
-    GenServer.call(__MODULE__, {:register_component, component_id, health_check_module, opts})
+    GenServer.call(__MODULE__, {:register_component, component_id, health_check_module, opts}, 5_000)
   end
 
   @doc """
@@ -85,7 +85,7 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
   """
   @spec get_alerts() :: [map()]
   def get_alerts do
-    GenServer.call(__MODULE__, :get_alerts)
+    GenServer.call(__MODULE__, :get_alerts, 5_000)
   end
 
   @doc """
@@ -93,7 +93,7 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
   """
   @spec acknowledge_alert(String.t()) :: :ok | {:error, :not_found}
   def acknowledge_alert(alert_id) do
-    GenServer.call(__MODULE__, {:acknowledge_alert, alert_id})
+    GenServer.call(__MODULE__, {:acknowledge_alert, alert_id}, 5_000)
   end
 
   # ============================================================================

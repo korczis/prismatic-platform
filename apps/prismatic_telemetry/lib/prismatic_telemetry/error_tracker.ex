@@ -40,7 +40,7 @@ defmodule PrismaticTelemetry.ErrorTracker do
 
   @spec get_stats() :: error_stats()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @spec reset_stats() :: :ok

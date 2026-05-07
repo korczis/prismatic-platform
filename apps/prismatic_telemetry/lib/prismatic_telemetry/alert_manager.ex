@@ -64,7 +64,7 @@ defmodule PrismaticTelemetry.AlertManager do
   """
   @spec fire_alert(map()) :: {:ok, String.t()} | {:error, term()}
   def fire_alert(alert_data) do
-    GenServer.call(__MODULE__, {:fire_alert, alert_data})
+    GenServer.call(__MODULE__, {:fire_alert, alert_data}, 5_000)
   end
 
   @doc """
@@ -72,7 +72,7 @@ defmodule PrismaticTelemetry.AlertManager do
   """
   @spec acknowledge_alert(String.t(), String.t()) :: :ok | {:error, term()}
   def acknowledge_alert(alert_id, acknowledged_by) do
-    GenServer.call(__MODULE__, {:acknowledge_alert, alert_id, acknowledged_by})
+    GenServer.call(__MODULE__, {:acknowledge_alert, alert_id, acknowledged_by}, 5_000)
   end
 
   @doc """
@@ -80,7 +80,7 @@ defmodule PrismaticTelemetry.AlertManager do
   """
   @spec resolve_alert(String.t(), String.t()) :: :ok | {:error, term()}
   def resolve_alert(alert_id, resolved_by) do
-    GenServer.call(__MODULE__, {:resolve_alert, alert_id, resolved_by})
+    GenServer.call(__MODULE__, {:resolve_alert, alert_id, resolved_by}, 5_000)
   end
 
   @doc """
@@ -88,7 +88,7 @@ defmodule PrismaticTelemetry.AlertManager do
   """
   @spec get_active_alerts() :: [alert()]
   def get_active_alerts do
-    GenServer.call(__MODULE__, :get_active_alerts)
+    GenServer.call(__MODULE__, :get_active_alerts, 5_000)
   end
 
   @doc """
@@ -96,7 +96,7 @@ defmodule PrismaticTelemetry.AlertManager do
   """
   @spec get_alert_stats() :: map()
   def get_alert_stats do
-    GenServer.call(__MODULE__, :get_alert_stats)
+    GenServer.call(__MODULE__, :get_alert_stats, 5_000)
   end
 
   @doc """
@@ -104,7 +104,7 @@ defmodule PrismaticTelemetry.AlertManager do
   """
   @spec configure_channel(atom(), map()) :: :ok | {:error, term()}
   def configure_channel(channel_type, config) do
-    GenServer.call(__MODULE__, {:configure_channel, channel_type, config})
+    GenServer.call(__MODULE__, {:configure_channel, channel_type, config}, 5_000)
   end
 
   @doc """
@@ -112,7 +112,7 @@ defmodule PrismaticTelemetry.AlertManager do
   """
   @spec set_escalation_policy(String.t(), map()) :: :ok
   def set_escalation_policy(policy_name, policy_config) do
-    GenServer.call(__MODULE__, {:set_escalation_policy, policy_name, policy_config})
+    GenServer.call(__MODULE__, {:set_escalation_policy, policy_name, policy_config}, 5_000)
   end
 
   @doc """
@@ -120,7 +120,7 @@ defmodule PrismaticTelemetry.AlertManager do
   """
   @spec suppress_alerts(map(), pos_integer()) :: :ok
   def suppress_alerts(criteria, duration_seconds) do
-    GenServer.call(__MODULE__, {:suppress_alerts, criteria, duration_seconds})
+    GenServer.call(__MODULE__, {:suppress_alerts, criteria, duration_seconds}, 5_000)
   end
 
   # ============================================================================
@@ -759,7 +759,7 @@ defmodule PrismaticTelemetry.AlertManager do
   defp build_alert_stats(state) do
     now = DateTime.utc_now()
     one_hour_ago = DateTime.add(now, -3600, :second)
-    one_day_ago = DateTime.add(now, -86400, :second)
+    one_day_ago = DateTime.add(now, -86_400, :second)
 
     alerts_last_hour = count_alerts_since(state.alerts, one_hour_ago)
     alerts_last_24h = count_alerts_since(state.alerts, one_day_ago)

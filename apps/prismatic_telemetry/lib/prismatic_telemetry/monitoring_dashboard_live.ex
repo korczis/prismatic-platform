@@ -1215,8 +1215,8 @@ defmodule PrismaticTelemetry.MonitoringDashboardLive do
     case DateTime.diff(DateTime.utc_now(), datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff when diff < 86400 -> "#{div(diff, 3600)}h ago"
-      diff -> "#{div(diff, 86400)}d ago"
+      diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"
+      diff -> "#{div(diff, 86_400)}d ago"
     end
   end
 

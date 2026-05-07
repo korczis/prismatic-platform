@@ -35,12 +35,12 @@ defmodule PrismaticTelemetry.EventAggregator do
 
   @spec get_stats() :: event_stats()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @spec get_event_summary(String.t()) :: map() | nil
   def get_event_summary(event_name) do
-    GenServer.call(__MODULE__, {:get_event_summary, event_name})
+    GenServer.call(__MODULE__, {:get_event_summary, event_name}, 5_000)
   end
 
   @spec reset_stats() :: :ok
