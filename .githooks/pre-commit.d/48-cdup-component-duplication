@@ -5,7 +5,10 @@
 # PrismaticWeb.Components.CaseBadges module. Doctrine:
 #   .aiad/policies/cdup-component-duplication-prevention.policy.md
 #
-# Whitelist annotation: `# CDUP_OK: <reason ≥10 chars>` on same line as defp.
+# Whitelist annotation: `# CDUP_OK: <reason ≥10 chars>` on the SAME line
+# as the defp, OR on the IMMEDIATELY PRECEDING line. (The "preceding-line"
+# placement is what `mix format` produces for trailing comments — both
+# positions are accepted to avoid format/CDUP doctrine conflict.)
 #
 # Bypass (audit-logged): SKIP_PRECOMMIT_LAYER2=1
 #
@@ -50,26 +53,47 @@ declare -a OFFENDERS
 check_file() {
     local f="$1"
     [[ ! -f "$REPO_ROOT/$f" ]] && return 0
-    local content
-    if [[ "$MODE" == "--full-scan" ]]; then
-        content="$(cat "$REPO_ROOT/$f")"
-    else
-        content="$(cd "$REPO_ROOT" && git diff --cached -U0 -- "$f" 2>/dev/null \
-                   | grep -E '^\+' | grep -vE '^\+\+\+')"
-    fi
-    [[ -z "$content" ]] && return 0
 
-    local hits
-    hits="$(echo "$content" \
-        | grep -nE "^\s*\+?\s*defp?\s+(${RESERVED})\s*\(" 2>/dev/null \
-        | grep -v "CDUP_OK" || true)"
-    if [[ -n "$hits" ]]; then
-        while IFS= read -r line; do
-            [[ -z "$line" ]] && continue
-            OFFENDERS+=("${RED}$f${NC}: $(echo "$line" | head -c 200)")
-            VIOLATIONS=$((VIOLATIONS + 1))
-        done <<< "$hits"
+    # Resolve target line numbers (in the working file) of reserved-defp
+    # definitions. In full-scan mode: scan the whole file. In staged mode:
+    # only consider added/modified defp lines, mapped to their working-file
+    # line numbers via git diff hunk headers.
+    local target_lines
+    if [[ "$MODE" == "--full-scan" ]]; then
+        target_lines="$(grep -nE "^\s*defp?\s+(${RESERVED})\s*\(" "$REPO_ROOT/$f" 2>/dev/null || true)"
+    else
+        target_lines="$(cd "$REPO_ROOT" && git diff --cached -U0 -- "$f" 2>/dev/null \
+            | awk -v reserved="$RESERVED" '
+                /^@@/ { split($3, a, ","); n = substr(a[1], 2) - 1; next }
+                /^\+\+\+/ { next }
+                /^\+/ {
+                    n++
+                    line = substr($0, 2)
+                    if (line ~ "^\\s*defp?\\s+(" reserved ")\\s*\\(") {
+                        print n ":" line
+                    }
+                    next
+                }
+                /^[^-]/ { n++ }
+            ' || true)"
     fi
+    [[ -z "$target_lines" ]] && return 0
+
+    while IFS= read -r entry; do
+        [[ -z "$entry" ]] && continue
+        local linenum="${entry%%:*}"
+        local line="${entry#*:}"
+        # Accept CDUP_OK on the same line OR on the immediately preceding
+        # line in the working file (covers both inline and `mix format`
+        # comment-above-defp placements).
+        if [[ "$line" == *CDUP_OK* ]]; then continue; fi
+        local prev_line
+        prev_line="$(sed -n "$((linenum - 1))p" "$REPO_ROOT/$f" 2>/dev/null || true)"
+        if [[ "$prev_line" == *CDUP_OK* ]]; then continue; fi
+
+        OFFENDERS+=("${RED}$f${NC}: $(echo "$entry" | head -c 200)")
+        VIOLATIONS=$((VIOLATIONS + 1))
+    done <<< "$target_lines"
 }
 
 for f in $TARGETS; do
@@ -93,7 +117,8 @@ if [[ $VIOLATIONS -gt 0 ]]; then
     echo "  with a corresponding test case."
     echo ""
     echo "${YELLOW}Whitelist (genuinely-different domain, e.g. system-monitoring):${NC}"
-    echo "  Add ${CYAN}# CDUP_OK: <reason ≥10 chars>${NC} on the same line as defp."
+    echo "  Add ${CYAN}# CDUP_OK: <reason ≥10 chars>${NC} on the same line as defp,"
+    echo "  or on the immediately preceding line (mix format-friendly placement)."
     echo ""
     echo "${YELLOW}Doctrine:${NC} .aiad/policies/cdup-component-duplication-prevention.policy.md"
     exit 1

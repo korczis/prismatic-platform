@@ -96,7 +96,12 @@ For genuinely-different domain semantics that cannot reuse the canonical
 function (e.g. system-health badge with completely different states):
 
 - Add `# CDUP_OK: <reason ≥10 chars explaining domain difference>` on the
-  same line as the offending `defp` declaration
+  same line as the offending `defp` declaration, **OR** on the
+  immediately preceding line. Both placements are accepted because
+  `mix format` rewrites trailing `# comment` annotations onto a dedicated
+  line above the `defp` — without dual placement, the `mix format` and
+  CDUP doctrines would conflict and one or the other would have to be
+  bypassed on every formatted file.
 - Reason MUST NOT contain `TODO`, `FIXME`, `TBD`, `LATER`
 - Hook accepts the line; doctrine review may still question the choice
 
