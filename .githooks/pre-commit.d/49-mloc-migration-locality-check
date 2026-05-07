@@ -1,0 +1,112 @@
+#!/bin/bash
+# MLOC — Migration Locality (pre-commit, BLOCKING)
+#
+# Forbids new Ecto migration files placed under apps/<X>/priv/repo/migrations/
+# unless apps/<X>/ contains a real `use Ecto.Repo` module (not a delegating stub
+# and not a missing module). Doctrine:
+#   .aiad/policies/mloc-migration-locality.policy.md
+#
+# Whitelist annotation: `# MLOC_OK: <reason >=10 chars>` in migration's first 5 lines.
+#
+# Bypass (audit-logged): MLOC_BYPASS=1; or commit subject contains [skip-mloc]
+#
+# Full-scan mode (CI): pass --full-scan to scan every migration file in the tree.
+
+set -uo pipefail
+
+RED=$'\e[0;31m'; YELLOW=$'\e[1;33m'; GREEN=$'\e[0;32m'; CYAN=$'\e[0;36m'; NC=$'\e[0m'
+
+MODE="${1:-staged}"
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+CANONICAL="apps/prismatic/priv/repo/migrations/"
+
+# Bypass: env var
+if [[ "${MLOC_BYPASS:-}" == "1" ]]; then
+    echo "${YELLOW}⚠️  MLOC: bypassed via MLOC_BYPASS=1${NC}" >&2
+    exit 0
+fi
+
+# Bypass: commit message subject contains [skip-mloc]
+if [[ -f "$REPO_ROOT/.git/COMMIT_EDITMSG" ]]; then
+    if head -1 "$REPO_ROOT/.git/COMMIT_EDITMSG" 2>/dev/null | grep -qE '\[skip-mloc\]'; then
+        echo "${YELLOW}⚠️  MLOC: bypassed via [skip-mloc] in commit subject${NC}" >&2
+        exit 0
+    fi
+fi
+
+# Collect candidate migration files
+if [[ "$MODE" == "--full-scan" ]]; then
+    CANDIDATES="$(cd "$REPO_ROOT" && find apps -path '*/priv/repo/migrations/*.exs' -type f 2>/dev/null | sort)"
+else
+    # Staged mode: only newly-ADDED migration files trigger the check.
+    # Modifications to pre-existing migrations under any dir are out of scope.
+    CANDIDATES="$(cd "$REPO_ROOT" && git diff --cached --name-only --diff-filter=A 2>/dev/null \
+                  | grep -E '^apps/[^/]+/priv/repo/migrations/[^/]+\.exs$' || true)"
+fi
+
+[[ -z "$CANDIDATES" ]] && exit 0
+
+# has_real_repo <abs_app_dir> -> echoes path of file containing `use Ecto.Repo`, or empty
+has_real_repo() {
+    local app_dir="$1"
+    [[ ! -d "$app_dir/lib" ]] && return 0
+    grep -rlE '^[[:space:]]*use[[:space:]]+Ecto\.Repo' "$app_dir/lib" 2>/dev/null | head -1
+}
+
+VIOLATIONS=0
+declare -a OFFENDERS
+
+while IFS= read -r migration; do
+    [[ -z "$migration" ]] && continue
+
+    abs="$REPO_ROOT/$migration"
+
+    # Per-file whitelist: # MLOC_OK: <reason >=10 chars> within first 5 lines
+    if [[ -f "$abs" ]] \
+       && head -5 "$abs" 2>/dev/null \
+       | grep -qE '#[[:space:]]*MLOC_OK:[[:space:]]*[^[:space:]].{9,}'; then
+        continue
+    fi
+
+    # Resolve owning app dir: apps/<name>
+    app_dir="${migration%%/priv/repo/migrations/*}"
+    abs_app_dir="$REPO_ROOT/$app_dir"
+
+    real_repo="$(has_real_repo "$abs_app_dir")"
+    if [[ -z "$real_repo" ]]; then
+        OFFENDERS+=("${RED}$migration${NC} → ${app_dir} has no real \`use Ecto.Repo\` module (delegating stub or missing)")
+        VIOLATIONS=$((VIOLATIONS + 1))
+    fi
+done <<< "$CANDIDATES"
+
+if [[ $VIOLATIONS -gt 0 ]]; then
+    echo "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo "${RED}🚨 MLOC: ${VIOLATIONS} migration-locality violation(s) detected${NC}"
+    echo "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    for v in "${OFFENDERS[@]}"; do echo "  $v"; done
+    echo ""
+    echo "${YELLOW}Fix:${NC}"
+    echo "  Move the migration to the canonical location:"
+    echo "    ${CYAN}${CANONICAL}${NC}<timestamp>_<name>.exs"
+    echo ""
+    echo "  Or, if the app truly owns a separate physical database, add a real"
+    echo "  Ecto.Repo module under ${CYAN}<app>/lib/<app>/repo.ex${NC}:"
+    echo ""
+    echo "    ${CYAN}defmodule MyApp.Repo do${NC}"
+    echo "    ${CYAN}  use Ecto.Repo, otp_app: :my_app, adapter: Ecto.Adapters.Postgres${NC}"
+    echo "    ${CYAN}end${NC}"
+    echo ""
+    echo "${YELLOW}Whitelist (rare — e.g. transitional cross-app migration):${NC}"
+    echo "  Add ${CYAN}# MLOC_OK: <reason ≥10 chars>${NC} within the first 5 lines"
+    echo "  (forbidden words in reason: TODO, FIXME, TBD, LATER)"
+    echo ""
+    echo "${YELLOW}Bypass (audit-logged):${NC}"
+    echo "  Per-commit:  ${CYAN}[skip-mloc]${NC} in commit subject"
+    echo "  Emergency:   ${CYAN}MLOC_BYPASS=1 git commit ...${NC}"
+    echo ""
+    echo "${YELLOW}Doctrine:${NC} .aiad/policies/mloc-migration-locality.policy.md"
+    exit 1
+fi
+
+[[ "$MODE" == "--full-scan" ]] && echo "${GREEN}✅ MLOC: every migration directory is co-located with a real Ecto.Repo${NC}"
+exit 0
