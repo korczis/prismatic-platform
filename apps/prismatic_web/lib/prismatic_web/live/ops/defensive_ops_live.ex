@@ -1,5 +1,8 @@
 # REAL:SIMULATION_OK - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mock defensive-ops dashboard — synthetic security simulation data (REAL:SIMULATION_OK).
 defmodule PrismaticWeb.Ops.DefensiveOpsLive do
   @moduledoc """
   Defensive Operations interface for security hardening and threat mitigation.

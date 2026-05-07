@@ -1,5 +1,8 @@
 # TACH:PROPERTY_OK - LiveView UI module, not a pure function
 # OTEL:NO_LOGGING_OK - LiveView dashboard, telemetry via PubSub events
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mock kernel diagnostics dashboard — synthetic metrics for UI demo.
 defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   @moduledoc """
   Enhanced Kernel Diagnostics LiveView with Ultimate Self-Healing and AI-Powered Analysis.

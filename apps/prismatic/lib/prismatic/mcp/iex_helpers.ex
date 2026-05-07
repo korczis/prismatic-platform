@@ -1,4 +1,6 @@
 if Mix.env() == :dev do
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: IEx helper module — stdout output to REPL is intentional.
   defmodule Prismatic.MCP.IExHelpers do
     @moduledoc """
     IEx helper functions for MCP development and testing.

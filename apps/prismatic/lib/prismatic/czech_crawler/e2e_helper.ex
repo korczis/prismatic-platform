@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: End-to-end testing helper — stdout output to CLI is intentional.
 defmodule Prismatic.CzechCrawler.E2EHelper do
   @moduledoc """
   End-to-end testing helper for Czech Crawler.

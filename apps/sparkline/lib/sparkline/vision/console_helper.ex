@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Console helper for testing — stdout output is intentional.
 defmodule Sparkline.Vision.ConsoleHelper do
   @moduledoc """
   Console helpers for testing vision provider selection in development.

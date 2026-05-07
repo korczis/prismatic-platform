@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Benchmark suite — stdout output to CLI is intentional.
 defmodule PVM.Benchmark do
   @moduledoc """
   Comprehensive benchmark suite for PVM components and workflows.

@@ -1,6 +1,9 @@
 # REAL:SIMULATION_OK
 # REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mock dark-web intelligence dashboard — synthetic threat data is intentional (REAL:DEMO_OK).
 defmodule PrismaticWeb.DarkWebIntelligenceLive do
   @moduledoc """
   Enterprise Dark Web Intelligence Dashboard

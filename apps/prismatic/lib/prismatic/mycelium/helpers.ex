@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Mycelialize CLI helper — stdout output is intentional.
 defmodule Prismatic.Mycelium.Helpers do
   @moduledoc """
   Helper Functions for Mycelialize Operations.

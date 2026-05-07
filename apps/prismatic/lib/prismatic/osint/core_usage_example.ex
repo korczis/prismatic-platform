@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Usage-example module — stdout output to CLI is intentional.
 defmodule Prismatic.OSINT.CoreUsageExample do
   @moduledoc """
   Usage examples for the OSINT Core orchestrator.

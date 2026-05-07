@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Integration demo module — stdout output to CLI is intentional.
 defmodule Prismatic.Transcendence.IntegrationDemo do
   @moduledoc """
   ARCHER SUPREME Mission Delta-001 Phase 2: Integration Demo

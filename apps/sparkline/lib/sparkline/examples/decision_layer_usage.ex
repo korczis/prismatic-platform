@@ -1,5 +1,7 @@
 # REAL:SIMULATION_OK - Pre-existing module with demo/simulation data
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Usage-example module — stdout output to CLI is intentional.
 defmodule Sparkline.Examples.DecisionLayerUsage do
   @moduledoc """
   Example usage of the Decision Layer system for transforming Prismatic engine

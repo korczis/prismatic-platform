@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mock telemetry API controller — synthetic metrics for glossary visualization.
 defmodule PrismaticApi.Controllers.TelemetryController do
   @moduledoc """
   Telemetry and Performance Metrics API Controller

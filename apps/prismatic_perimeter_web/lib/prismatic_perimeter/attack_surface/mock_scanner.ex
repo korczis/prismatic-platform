@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mock scanner for MVP demonstration — seeded synthetic attack-surface data.
 defmodule PrismaticPerimeterWeb.AttackSurface.MockScanner do
   @moduledoc """
   Mock scanner for MVP demonstration and testing.

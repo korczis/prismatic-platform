@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Human observer interface — stdout output to CLI is intentional.
 defmodule Prismatic.Autoevolve.ObserverInterface do
   @moduledoc """
   HUMAN OBSERVER INTERFACE

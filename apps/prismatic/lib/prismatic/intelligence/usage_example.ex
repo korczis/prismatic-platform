@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Demo/usage-example module — stdout output to CLI is intentional (not debug logging).
 defmodule Prismatic.Intelligence.UsageExample do
   @moduledoc """
   Usage examples for the Cross-Investigation Learning Engine.

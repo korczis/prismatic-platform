@@ -1,5 +1,8 @@
 # TACH:PROPERTY_OK - LiveView UI module, not a pure function
 # OTEL:NO_LOGGING_OK - LiveView dashboard, telemetry via PubSub events
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mock analytics dashboard — synthetic performance numbers for UI demo.
 defmodule PrismaticWeb.AnalyticsLive do
   @moduledoc false
   use PrismaticWeb, :live_view

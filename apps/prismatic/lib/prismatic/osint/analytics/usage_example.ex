@@ -1,6 +1,8 @@
 # REAL:SIMULATION_OK
 # REAL:DEMO_OK - Contains documentation examples - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Usage-example module — stdout output to CLI is intentional.
 defmodule Prismatic.OSINT.Analytics.UsageExample do
   @moduledoc """
   Usage example for OSINT Analytics Dashboard.
