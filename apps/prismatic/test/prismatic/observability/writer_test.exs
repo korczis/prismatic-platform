@@ -28,6 +28,15 @@ defmodule Prismatic.Observability.WriterTest do
     :ok
   end
 
+  setup do
+    # Clean any stale rows from previous failed runs BEFORE the test
+    # exercises the Writer — otherwise a fingerprint-match SELECT
+    # picks up the orphan instead of the row we just inserted.
+    cleanup_test_events("writer-uuid-cast-test")
+    cleanup_test_events("writer-enum-cast-test")
+    :ok
+  end
+
   test "event_to_row leaves the level atom unchanged so Ecto.Enum can cast it" do
     # Black-box: enqueue an event with an atom level and confirm
     # flush returns no insert errors.
@@ -90,7 +99,11 @@ defmodule Prismatic.Observability.WriterTest do
     assert %LogEvent{} = persisted,
            "Writer.flush succeeded but the row was not persisted (UUID cast may be silently dropping)"
 
-    assert persisted.id == id, "Writer dropped/mangled the UUID id"
+    # `:binary_id` columns load back as 16-byte raw binary, not as
+    # a hyphen-separated UUID string. `Ecto.UUID.cast!/1` normalises
+    # both sides to string form for comparison.
+    assert Ecto.UUID.cast!(persisted.id) == id,
+           "Writer dropped/mangled the UUID id (got #{inspect(persisted.id)}, want #{id})"
     assert persisted.level == :info
     assert persisted.message == "writer test: uuid cast"
 

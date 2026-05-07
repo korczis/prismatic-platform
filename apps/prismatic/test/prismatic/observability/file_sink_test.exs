@@ -31,7 +31,11 @@ defmodule Prismatic.Observability.FileSinkTest do
     }
 
     send(name, {:write, event})
-    Process.sleep(150)
+    # Allow the cast to be processed, then stop the GenServer — close
+    # forces `:delayed_write` to flush the buffer to disk so the
+    # assertions see the actual line.
+    Process.sleep(50)
+    GenServer.stop(name)
 
     files = File.ls!(dir)
     assert files != []
@@ -42,8 +46,6 @@ defmodule Prismatic.Observability.FileSinkTest do
     assert contents =~ "INFO"
     assert contents =~ "hello world"
     assert contents =~ "[test]"
-
-    GenServer.stop(name)
   end
 
   test "directory is created if missing", %{dir: dir} do

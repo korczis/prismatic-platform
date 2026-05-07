@@ -25,11 +25,26 @@ defmodule Prismatic.Observability.RedactorTest do
       assert get_in(out, [:user, :name]) == "Alice"
     end
 
-    test "redacts bearer-token-shaped values" do
-      token = String.duplicate("a", 64)
-      out = Redactor.redact(%{some_field: token, name: "Alice"})
-      assert out[:some_field] == "[REDACTED]"
-      assert out[:name] == "Alice"
+    test "does NOT redact long module names disguised as token-shape strings" do
+      # Regression for the field bug 2026-05-07: PhoenixTelemetry was
+      # setting `:live_view` metadata to a module name (e.g.
+      # "PrismaticWeb.Admin.ObservabilityLogsLive", 39 chars, only
+      # alphanumerics + dots). The bearer-token heuristic flagged it
+      # as a token and the LiveView UI explorer rendered "[REDACTED]"
+      # as the view label. Removed the value-shape heuristic; per-key
+      # redaction only.
+      module = "PrismaticWeb.Admin.ObservabilityLogsLive"
+      out = Redactor.redact(%{live_view: module, view: module})
+      assert out[:live_view] == module
+      assert out[:view] == module
+    end
+
+    test "does NOT redact request_id values that happen to be base64ish" do
+      # request_id from Plug.RequestId is base64-shaped, similar
+      # length to a token. Must not be redacted.
+      rid = "GK0jcfQ7HQGK0jck7shN1234"
+      out = Redactor.redact(%{request_id: rid})
+      assert out[:request_id] == rid
     end
   end
 

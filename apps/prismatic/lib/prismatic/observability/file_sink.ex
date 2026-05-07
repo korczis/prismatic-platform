@@ -189,7 +189,12 @@ defmodule Prismatic.Observability.FileSink do
     line = format_line(event)
     line_size = byte_size(line)
 
-    case IO.write(state.io, line) do
+    # Use `:file.write/2` (Erlang low-level) because the file was
+    # opened with `:raw` — `IO.write/2` would call into `:io.request/3`
+    # which has no clause for raw file handles and crashes the
+    # GenServer (was the production issue in 2026-05-07 dev probe:
+    # all tmp/logs/*.log files staying at 0 bytes).
+    case :file.write(state.io, line) do
       :ok ->
         new_state = %{state | written_bytes: state.written_bytes + line_size}
 
@@ -223,7 +228,12 @@ defmodule Prismatic.Observability.FileSink do
 
     path = build_path(state.dir, state.basename, state.env)
 
-    case File.open(path, [:append, :binary, :raw, :delayed_write]) do
+    # `:delayed_write` with defaults uses a ~64KB buffer + ~2s delay,
+    # which means a low-volume dev session can leave the file at 0
+    # bytes for minutes (or until BEAM exit). Use an explicit short
+    # buffer (1KB / 1s) so files become visible to `tail -f` and
+    # `mix logs.tail --file --follow` quickly.
+    case File.open(path, [:append, :binary, :raw, {:delayed_write, 1024, 1000}]) do
       {:ok, io} ->
         {:ok, %{state | io: io, path: path, written_bytes: 0, mode: :ok}}
 

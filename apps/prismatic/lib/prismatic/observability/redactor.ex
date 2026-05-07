@@ -15,8 +15,13 @@ defmodule Prismatic.Observability.Redactor do
     * Keys whose name **matches a secret pattern** (case-insensitive
       substring match against `password|secret|token|api_key|apikey|
       auth|authorization|credit_card|ssn`)
-    * Values that are **bearer-token shaped** (long base64-ish
-      strings) under any key.
+
+  **No value-shape heuristic.** A previous version flagged any
+  ≥32-char `^[A-Za-z0-9_\-=\.\/]+$` string as a "bearer token" and
+  redacted it, but module names like `PrismaticWeb.Admin.ObservabilityLogsLive`
+  (39 chars, only allowed chars + dots) collided with the heuristic
+  and got blanked in production. Per-key redaction is sufficient —
+  callers MUST place secrets behind a canonical key name.
 
   Replaced values become the literal string `"[REDACTED]"`.
 
@@ -80,7 +85,6 @@ defmodule Prismatic.Observability.Redactor do
   defp redact_value(key, value) do
     cond do
       redacted_key?(key) -> "[REDACTED]"
-      bearer_token?(value) -> "[REDACTED]"
       true -> redact_nested(value)
     end
   end
@@ -96,13 +100,4 @@ defmodule Prismatic.Observability.Redactor do
   end
 
   defp redact_nested(other), do: other
-
-  # Bearer-token heuristic: long base64ish/hex string. Loose match —
-  # we'd rather over-redact than leak.
-  defp bearer_token?(v) when is_binary(v) and byte_size(v) >= 32 do
-    Regex.match?(~r/^[A-Za-z0-9_\-=\.\/]+$/, v) and
-      String.length(v) >= 32
-  end
-
-  defp bearer_token?(_), do: false
 end
