@@ -885,12 +885,10 @@ defmodule Prismatic.OSINT.Core do
 
   # Memory Safety: Safe detector atom conversion with whitelist
   defp safe_detector_atom(detector) when is_binary(detector) do
-    try do
-      atom = String.to_existing_atom(detector)
-      if atom in @valid_detectors, do: atom, else: :unknown
-    rescue
-      ArgumentError -> :unknown
-    end
+    atom = String.to_existing_atom(detector)
+    if atom in @valid_detectors, do: atom, else: :unknown
+  rescue
+    ArgumentError -> :unknown
   end
 
   # Format error for logging

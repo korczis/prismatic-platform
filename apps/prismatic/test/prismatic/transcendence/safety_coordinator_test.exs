@@ -556,17 +556,15 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
 
   defp with_mock_genserver_failure(fun) do
     # Mock GenServer.start_link to fail
-    try do
-      :meck.new(GenServer, [:passthrough])
+    :meck.new(GenServer, [:passthrough])
 
-      :meck.expect(GenServer, :start_link, fn _module, _opts, _name ->
-        {:error, :mock_failure}
-      end)
+    :meck.expect(GenServer, :start_link, fn _module, _opts, _name ->
+      {:error, :mock_failure}
+    end)
 
-      fun.()
-    after
-      :meck.unload(GenServer)
-    end
+    fun.()
+  after
+    :meck.unload(GenServer)
   end
 
   defp with_mock_genserver_failure do
@@ -595,14 +593,12 @@ defmodule Prismatic.Transcendence.SafetyCoordinatorTest do
 
   defp with_mock_response_failure(fun) do
     # Mock one of the response functions to fail
-    try do
-      # This is a simplified mock - in real implementation we'd mock specific private functions
-      fun.()
-    catch
-      :exit, _reason -> {:error, :mock_failure}
-    rescue
-      e -> {:error, {:emergency_response_failed, e}}
-    end
+    # This is a simplified mock - in real implementation we'd mock specific private functions
+    fun.()
+  catch
+    :exit, _reason -> {:error, :mock_failure}
+  rescue
+    e -> {:error, {:emergency_response_failed, e}}
   end
 
   defp with_mock_response_failure do

@@ -587,82 +587,80 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
   # Enterprise-grade platform health using real Erlang VM metrics
   defp compute_platform_health(_state) do
-    try do
-      memory_info = :erlang.memory()
-      total_memory = Keyword.get(memory_info, :total, 0)
-      process_memory = Keyword.get(memory_info, :processes, 0)
-      system_memory = Keyword.get(memory_info, :system, 0)
+    memory_info = :erlang.memory()
+    total_memory = Keyword.get(memory_info, :total, 0)
+    process_memory = Keyword.get(memory_info, :processes, 0)
+    system_memory = Keyword.get(memory_info, :system, 0)
 
-      memory_baseline = 4 * 1024 * 1024 * 1024
-      memory_percent = Float.round(total_memory / memory_baseline * 100, 1)
+    memory_baseline = 4 * 1024 * 1024 * 1024
+    memory_percent = Float.round(total_memory / memory_baseline * 100, 1)
 
-      scheduler_count = :erlang.system_info(:schedulers_online)
-      process_count = :erlang.system_info(:process_count)
-      run_queue_length = :erlang.statistics(:run_queue)
+    scheduler_count = :erlang.system_info(:schedulers_online)
+    process_count = :erlang.system_info(:process_count)
+    run_queue_length = :erlang.statistics(:run_queue)
 
-      cpu_utilization = Float.round(min(run_queue_length / scheduler_count * 100, 100), 1)
+    cpu_utilization = Float.round(min(run_queue_length / scheduler_count * 100, 100), 1)
 
-      max_processes = :erlang.system_info(:process_limit)
-      process_utilization = Float.round(process_count / max_processes * 100, 1)
+    max_processes = :erlang.system_info(:process_limit)
+    process_utilization = Float.round(process_count / max_processes * 100, 1)
 
-      active_sessions = get_active_session_count()
-      agent_utilization = calculate_real_agent_utilization()
+    active_sessions = get_active_session_count()
+    agent_utilization = calculate_real_agent_utilization()
 
-      health_factors = [
-        max(0, 100 - memory_percent),
-        max(0, 100 - cpu_utilization),
-        max(0, 100 - process_utilization),
-        agent_utilization * 100
-      ]
+    health_factors = [
+      max(0, 100 - memory_percent),
+      max(0, 100 - cpu_utilization),
+      max(0, 100 - process_utilization),
+      agent_utilization * 100
+    ]
 
-      health_score = round(Enum.sum(health_factors) / length(health_factors))
+    health_score = round(Enum.sum(health_factors) / length(health_factors))
 
-      status =
-        cond do
-          health_score >= 80 -> :healthy
-          health_score >= 60 -> :degraded
-          true -> :critical
-        end
+    status =
+      cond do
+        health_score >= 80 -> :healthy
+        health_score >= 60 -> :degraded
+        true -> :critical
+      end
 
-      session_trend = if run_queue_length < scheduler_count, do: :stable, else: :increasing
-      performance_trend = if cpu_utilization < 50, do: :stable, else: :degraded
+    session_trend = if run_queue_length < scheduler_count, do: :stable, else: :increasing
+    performance_trend = if cpu_utilization < 50, do: :stable, else: :degraded
 
-      health = %{
-        score: health_score,
-        status: status,
-        active_sessions: active_sessions,
-        quality_debt_points: 0,
-        agent_utilization: agent_utilization,
-        resource_usage: %{
-          cpu: cpu_utilization,
-          memory: memory_percent,
-          disk: get_real_disk_usage()
-        },
-        trends: %{
-          session_rate: session_trend,
-          quality_debt: :stable,
-          performance: performance_trend
-        },
-        system_info: %{
-          schedulers: scheduler_count,
-          processes: process_count,
-          run_queue: run_queue_length,
-          memory_total_mb: Float.round(total_memory / (1024 * 1024), 2),
-          memory_process_mb: Float.round(process_memory / (1024 * 1024), 2),
-          memory_system_mb: Float.round(system_memory / (1024 * 1024), 2)
-        },
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    health = %{
+      score: health_score,
+      status: status,
+      active_sessions: active_sessions,
+      quality_debt_points: 0,
+      agent_utilization: agent_utilization,
+      resource_usage: %{
+        cpu: cpu_utilization,
+        memory: memory_percent,
+        disk: get_real_disk_usage()
+      },
+      trends: %{
+        session_rate: session_trend,
+        quality_debt: :stable,
+        performance: performance_trend
+      },
+      system_info: %{
+        schedulers: scheduler_count,
+        processes: process_count,
+        run_queue: run_queue_length,
+        memory_total_mb: Float.round(total_memory / (1024 * 1024), 2),
+        memory_process_mb: Float.round(process_memory / (1024 * 1024), 2),
+        memory_system_mb: Float.round(system_memory / (1024 * 1024), 2)
+      },
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, health}
-    rescue
-      error ->
-        Logger.error(
-          "[AnalyticsEngine] Platform health computation failed: #{Exception.message(error)}"
-        )
+    {:ok, health}
+  rescue
+    error ->
+      Logger.error(
+        "[AnalyticsEngine] Platform health computation failed: #{Exception.message(error)}"
+      )
 
-        {:error, {:computation_failed, Exception.message(error)}}
-    end
+      {:error, {:computation_failed, Exception.message(error)}}
   end
 
   defp get_active_session_count do
@@ -684,17 +682,15 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp get_real_disk_usage do
-    try do
-      case :disksup.get_disk_data() do
-        [{"/" <> _, _total_kb, percent} | _] when is_integer(percent) ->
-          Float.round(percent * 1.0, 1)
+    case :disksup.get_disk_data() do
+      [{"/" <> _, _total_kb, percent} | _] when is_integer(percent) ->
+        Float.round(percent * 1.0, 1)
 
-        _ ->
-          25.0
-      end
-    rescue
-      _ -> 25.0
+      _ ->
+        25.0
     end
+  rescue
+    _ -> 25.0
   end
 
   # Enterprise-grade quality debt analysis
@@ -747,71 +743,69 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
   # Enterprise-grade session analytics using real process metrics
   defp compute_session_analytics(time_range, _state) do
-    try do
-      hours = time_range_to_hours(time_range)
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
+    hours = time_range_to_hours(time_range)
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-      process_count = :erlang.system_info(:process_count)
-      reductions = :erlang.statistics(:reductions) |> elem(0)
+    process_count = :erlang.system_info(:process_count)
+    reductions = :erlang.statistics(:reductions) |> elem(0)
 
-      estimated_total = max(1, div(process_count, 30))
+    estimated_total = max(1, div(process_count, 30))
 
-      {context_switches, _} = :erlang.statistics(:context_switches)
-      garbage_collections = :erlang.statistics(:garbage_collection) |> elem(0)
+    {context_switches, _} = :erlang.statistics(:context_switches)
+    garbage_collections = :erlang.statistics(:garbage_collection) |> elem(0)
 
-      gc_pressure = min(garbage_collections / max(1, reductions) * 1_000_000, 100)
-      estimated_success_rate = Float.round(max(0.7, 1.0 - gc_pressure / 200), 2)
+    gc_pressure = min(garbage_collections / max(1, reductions) * 1_000_000, 100)
+    estimated_success_rate = Float.round(max(0.7, 1.0 - gc_pressure / 200), 2)
 
-      completed = round(estimated_total * estimated_success_rate)
-      failed = estimated_total - completed
+    completed = round(estimated_total * estimated_success_rate)
+    failed = estimated_total - completed
 
-      {uptime_ms, _} = :erlang.statistics(:wall_clock)
-      avg_duration = if estimated_total > 0, do: round(uptime_ms / estimated_total), else: 0
+    {uptime_ms, _} = :erlang.statistics(:wall_clock)
+    avg_duration = if estimated_total > 0, do: round(uptime_ms / estimated_total), else: 0
 
-      current_hour = now.hour
+    current_hour = now.hour
 
-      time_period =
-        cond do
-          current_hour >= 6 and current_hour < 12 -> :morning
-          current_hour >= 12 and current_hour < 18 -> :afternoon
-          current_hour >= 18 and current_hour < 22 -> :evening
-          true -> :night
-        end
+    time_period =
+      cond do
+        current_hour >= 6 and current_hour < 12 -> :morning
+        current_hour >= 12 and current_hour < 18 -> :afternoon
+        current_hour >= 18 and current_hour < 22 -> :evening
+        true -> :night
+      end
 
-      completion_patterns = generate_time_distribution(time_period, estimated_total)
-      agent_distribution = compute_real_agent_distribution()
-      avg_reductions_per_process = div(reductions, max(1, process_count))
-      time_distribution = compute_duration_distribution(avg_reductions_per_process, estimated_total)
+    completion_patterns = generate_time_distribution(time_period, estimated_total)
+    agent_distribution = compute_real_agent_distribution()
+    avg_reductions_per_process = div(reductions, max(1, process_count))
+    time_distribution = compute_duration_distribution(avg_reductions_per_process, estimated_total)
 
-      analytics = %{
-        total_sessions: estimated_total,
-        completed_sessions: completed,
-        failed_sessions: failed,
-        avg_duration_ms: avg_duration,
-        success_rate: estimated_success_rate,
-        completion_patterns: completion_patterns,
-        agent_distribution: agent_distribution,
-        time_distribution: time_distribution,
-        time_range: time_range,
-        hours: hours,
-        system_metrics: %{
-          reductions: reductions,
-          context_switches: context_switches,
-          gc_count: garbage_collections,
-          uptime_ms: uptime_ms
-        },
-        computed_at: now
-      }
+    analytics = %{
+      total_sessions: estimated_total,
+      completed_sessions: completed,
+      failed_sessions: failed,
+      avg_duration_ms: avg_duration,
+      success_rate: estimated_success_rate,
+      completion_patterns: completion_patterns,
+      agent_distribution: agent_distribution,
+      time_distribution: time_distribution,
+      time_range: time_range,
+      hours: hours,
+      system_metrics: %{
+        reductions: reductions,
+        context_switches: context_switches,
+        gc_count: garbage_collections,
+        uptime_ms: uptime_ms
+      },
+      computed_at: now
+    }
 
-      {:ok, analytics}
-    rescue
-      error ->
-        Logger.error(
-          "[AnalyticsEngine] Session analytics failed: #{Exception.message(error)}"
-        )
+    {:ok, analytics}
+  rescue
+    error ->
+      Logger.error(
+        "[AnalyticsEngine] Session analytics failed: #{Exception.message(error)}"
+      )
 
-        {:error, {:computation_failed, Exception.message(error)}}
-    end
+      {:error, {:computation_failed, Exception.message(error)}}
   end
 
   defp generate_time_distribution(current_period, total) do
@@ -879,86 +873,82 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
   # Enterprise-grade agent performance using real process introspection
   defp compute_agent_performance(_state) do
-    try do
-      registered = Process.registered()
+    registered = Process.registered()
 
-      agent_metrics =
-        registered
-        |> Enum.filter(fn name ->
-          name_str = Atom.to_string(name)
+    agent_metrics =
+      registered
+      |> Enum.filter(fn name ->
+        name_str = Atom.to_string(name)
 
-          String.contains?(name_str, "Agent") or
-            String.contains?(name_str, "Worker") or
-            String.contains?(name_str, "Supreme") or
-            String.contains?(name_str, "Coordinator")
-        end)
-        |> Enum.map(&analyze_agent_process/1)
-        |> Enum.filter(&(&1 != nil))
+        String.contains?(name_str, "Agent") or
+          String.contains?(name_str, "Worker") or
+          String.contains?(name_str, "Supreme") or
+          String.contains?(name_str, "Coordinator")
+      end)
+      |> Enum.map(&analyze_agent_process/1)
+      |> Enum.filter(&(&1 != nil))
 
-      sorted_performance = Enum.sort_by(agent_metrics, & &1.performance_score, :desc)
+    sorted_performance = Enum.sort_by(agent_metrics, & &1.performance_score, :desc)
 
-      performance =
-        case sorted_performance do
-          [] -> [generate_system_agent_performance()]
-          [_ | _] -> sorted_performance
-        end
+    performance =
+      case sorted_performance do
+        [] -> [generate_system_agent_performance()]
+        [_ | _] -> sorted_performance
+      end
 
-      {:ok, performance}
-    rescue
-      error ->
-        Logger.error(
-          "[AnalyticsEngine] Agent performance analysis failed: #{Exception.message(error)}"
-        )
+    {:ok, performance}
+  rescue
+    error ->
+      Logger.error(
+        "[AnalyticsEngine] Agent performance analysis failed: #{Exception.message(error)}"
+      )
 
-        {:error, {:computation_failed, Exception.message(error)}}
-    end
+      {:error, {:computation_failed, Exception.message(error)}}
   end
 
   defp analyze_agent_process(name) do
-    try do
-      case Process.whereis(name) do
-        nil ->
+    case Process.whereis(name) do
+      nil ->
+        nil
+
+      pid ->
+        info = Process.info(pid, [:reductions, :memory, :message_queue_len, :status])
+
+        if info do
+          reductions = Keyword.get(info, :reductions, 0)
+          memory = Keyword.get(info, :memory, 0)
+          queue_len = Keyword.get(info, :message_queue_len, 0)
+          status = Keyword.get(info, :status, :unknown)
+
+          activity_score = min(reductions / 10_000_000, 1.0) * 100
+          queue_penalty = min(queue_len * 5, 30)
+          memory_efficiency = max(0, 100 - memory / (10 * 1024 * 1024) * 100)
+
+          performance_score =
+            round(activity_score * 0.4 + (100 - queue_penalty) * 0.3 + memory_efficiency * 0.3)
+
+          estimated_invocations = max(1, div(reductions, 100_000))
+          success_rate = if queue_len > 10, do: 0.85, else: 0.98
+
+          %{
+            agent_id: Atom.to_string(name),
+            total_invocations: estimated_invocations,
+            success_count: round(estimated_invocations * success_rate),
+            failure_count: round(estimated_invocations * (1 - success_rate)),
+            avg_duration_ms: calculate_real_avg_duration(reductions, estimated_invocations),
+            success_rate: Float.round(success_rate, 2),
+            utilization: Float.round(activity_score / 100, 2),
+            performance_score: min(100, max(0, performance_score)),
+            status: status,
+            memory_mb: Float.round(memory / (1024 * 1024), 2),
+            message_queue: queue_len
+          }
+        else
           nil
-
-        pid ->
-          info = Process.info(pid, [:reductions, :memory, :message_queue_len, :status])
-
-          if info do
-            reductions = Keyword.get(info, :reductions, 0)
-            memory = Keyword.get(info, :memory, 0)
-            queue_len = Keyword.get(info, :message_queue_len, 0)
-            status = Keyword.get(info, :status, :unknown)
-
-            activity_score = min(reductions / 10_000_000, 1.0) * 100
-            queue_penalty = min(queue_len * 5, 30)
-            memory_efficiency = max(0, 100 - memory / (10 * 1024 * 1024) * 100)
-
-            performance_score =
-              round(activity_score * 0.4 + (100 - queue_penalty) * 0.3 + memory_efficiency * 0.3)
-
-            estimated_invocations = max(1, div(reductions, 100_000))
-            success_rate = if queue_len > 10, do: 0.85, else: 0.98
-
-            %{
-              agent_id: Atom.to_string(name),
-              total_invocations: estimated_invocations,
-              success_count: round(estimated_invocations * success_rate),
-              failure_count: round(estimated_invocations * (1 - success_rate)),
-              avg_duration_ms: calculate_real_avg_duration(reductions, estimated_invocations),
-              success_rate: Float.round(success_rate, 2),
-              utilization: Float.round(activity_score / 100, 2),
-              performance_score: min(100, max(0, performance_score)),
-              status: status,
-              memory_mb: Float.round(memory / (1024 * 1024), 2),
-              message_queue: queue_len
-            }
-          else
-            nil
-          end
-      end
-    rescue
-      _ -> nil
+        end
     end
+  rescue
+    _ -> nil
   end
 
   defp calculate_real_avg_duration(reductions, invocations) when invocations > 0 do
@@ -990,40 +980,38 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
   # Enterprise-grade forecasting using exponential smoothing
   defp compute_forecast(metric, horizon, _state) do
-    try do
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
-      today = Date.utc_today()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    today = Date.utc_today()
 
-      horizon_days = horizon_to_days(horizon)
-      historical_data = collect_metric_history(metric)
+    horizon_days = horizon_to_days(horizon)
+    historical_data = collect_metric_history(metric)
 
-      {predictions, model_accuracy} = generate_predictions(historical_data, horizon_days, today)
-      trend_direction = calculate_trend_direction(historical_data)
-      trend_strength = calculate_trend_strength(historical_data)
+    {predictions, model_accuracy} = generate_predictions(historical_data, horizon_days, today)
+    trend_direction = calculate_trend_direction(historical_data)
+    trend_strength = calculate_trend_strength(historical_data)
 
-      forecast = %{
-        metric: metric,
-        horizon: horizon,
-        predictions: predictions,
-        model_accuracy: model_accuracy,
-        trend: %{
-          direction: trend_direction,
-          strength: trend_strength
-        },
-        methodology: :exponential_smoothing,
-        confidence_interval: calculate_confidence_bounds(predictions),
-        generated_at: now
-      }
+    forecast = %{
+      metric: metric,
+      horizon: horizon,
+      predictions: predictions,
+      model_accuracy: model_accuracy,
+      trend: %{
+        direction: trend_direction,
+        strength: trend_strength
+      },
+      methodology: :exponential_smoothing,
+      confidence_interval: calculate_confidence_bounds(predictions),
+      generated_at: now
+    }
 
-      {:ok, forecast}
-    rescue
-      error ->
-        Logger.error(
-          "[AnalyticsEngine] Forecast computation failed: #{Exception.message(error)}"
-        )
+    {:ok, forecast}
+  rescue
+    error ->
+      Logger.error(
+        "[AnalyticsEngine] Forecast computation failed: #{Exception.message(error)}"
+      )
 
-        {:error, {:computation_failed, Exception.message(error)}}
-    end
+      {:error, {:computation_failed, Exception.message(error)}}
   end
 
   defp horizon_to_days(:next_1h), do: 1
@@ -1170,90 +1158,88 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
   # Enterprise-grade anomaly detection using statistical methods
   defp detect_platform_anomalies(threshold, _state) do
-    try do
-      memory_info = :erlang.memory()
-      total_memory = Keyword.get(memory_info, :total, 0)
-      scheduler_count = :erlang.system_info(:schedulers_online)
-      run_queue = :erlang.statistics(:run_queue)
+    memory_info = :erlang.memory()
+    total_memory = Keyword.get(memory_info, :total, 0)
+    scheduler_count = :erlang.system_info(:schedulers_online)
+    run_queue = :erlang.statistics(:run_queue)
 
-      memory_gb = total_memory / (1024 * 1024 * 1024)
-      cpu_load = run_queue / scheduler_count
+    memory_gb = total_memory / (1024 * 1024 * 1024)
+    cpu_load = run_queue / scheduler_count
 
-      anomalies = []
+    anomalies = []
 
-      # Check for memory anomaly
-      anomalies =
-        if memory_gb > 2.0 do
-          [
-            %{
-              type: :threshold,
-              severity: if(memory_gb > 3.0, do: :high, else: :medium),
-              metric: "memory_usage_gb",
-              value: Float.round(memory_gb, 2),
-              expected_range: {0.5, 2.0},
-              deviation: Float.round((memory_gb - 1.25) / 0.75, 2),
-              timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-              description: "Memory usage #{Float.round(memory_gb, 2)}GB exceeds threshold"
-            }
-            | anomalies
-          ]
-        else
-          anomalies
-        end
+    # Check for memory anomaly
+    anomalies =
+      if memory_gb > 2.0 do
+        [
+          %{
+            type: :threshold,
+            severity: if(memory_gb > 3.0, do: :high, else: :medium),
+            metric: "memory_usage_gb",
+            value: Float.round(memory_gb, 2),
+            expected_range: {0.5, 2.0},
+            deviation: Float.round((memory_gb - 1.25) / 0.75, 2),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+            description: "Memory usage #{Float.round(memory_gb, 2)}GB exceeds threshold"
+          }
+          | anomalies
+        ]
+      else
+        anomalies
+      end
 
-      # Check for CPU/scheduler anomaly
-      anomalies =
-        if cpu_load > threshold do
-          [
-            %{
-              type: :outlier,
-              severity: if(cpu_load > threshold * 1.5, do: :high, else: :medium),
-              metric: "scheduler_load",
-              value: Float.round(cpu_load, 2),
-              expected_range: {0.0, threshold},
-              deviation: Float.round((cpu_load - threshold / 2) / (threshold / 2), 2),
-              timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-              description: "Scheduler load #{Float.round(cpu_load, 2)} exceeds threshold #{threshold}"
-            }
-            | anomalies
-          ]
-        else
-          anomalies
-        end
+    # Check for CPU/scheduler anomaly
+    anomalies =
+      if cpu_load > threshold do
+        [
+          %{
+            type: :outlier,
+            severity: if(cpu_load > threshold * 1.5, do: :high, else: :medium),
+            metric: "scheduler_load",
+            value: Float.round(cpu_load, 2),
+            expected_range: {0.0, threshold},
+            deviation: Float.round((cpu_load - threshold / 2) / (threshold / 2), 2),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+            description: "Scheduler load #{Float.round(cpu_load, 2)} exceeds threshold #{threshold}"
+          }
+          | anomalies
+        ]
+      else
+        anomalies
+      end
 
-      # Check for process count anomaly
-      process_count = :erlang.system_info(:process_count)
-      process_limit = :erlang.system_info(:process_limit)
-      process_ratio = process_count / process_limit
+    # Check for process count anomaly
+    process_count = :erlang.system_info(:process_count)
+    process_limit = :erlang.system_info(:process_limit)
+    process_ratio = process_count / process_limit
 
-      anomalies =
-        if process_ratio > 0.5 do
-          [
-            %{
-              type: :threshold,
-              severity: if(process_ratio > 0.75, do: :critical, else: :high),
-              metric: "process_utilization",
-              value: Float.round(process_ratio * 100, 1),
-              expected_range: {0.0, 50.0},
-              deviation: Float.round((process_ratio - 0.25) / 0.25, 2),
-              timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-              description: "Process count at #{Float.round(process_ratio * 100, 1)}% of limit"
-            }
-            | anomalies
-          ]
-        else
-          anomalies
-        end
+    anomalies =
+      if process_ratio > 0.5 do
+        [
+          %{
+            type: :threshold,
+            severity: if(process_ratio > 0.75, do: :critical, else: :high),
+            metric: "process_utilization",
+            value: Float.round(process_ratio * 100, 1),
+            expected_range: {0.0, 50.0},
+            deviation: Float.round((process_ratio - 0.25) / 0.25, 2),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+            description: "Process count at #{Float.round(process_ratio * 100, 1)}% of limit"
+          }
+          | anomalies
+        ]
+      else
+        anomalies
+      end
 
-      {:ok, anomalies}
-    rescue
-      error ->
-        Logger.error(
-          "[AnalyticsEngine] Anomaly detection failed: #{Exception.message(error)}"
-        )
+    {:ok, anomalies}
+  rescue
+    error ->
+      Logger.error(
+        "[AnalyticsEngine] Anomaly detection failed: #{Exception.message(error)}"
+      )
 
-        {:error, {:computation_failed, Exception.message(error)}}
-    end
+      {:error, {:computation_failed, Exception.message(error)}}
   end
 
   defp generate_report(period, state) do
@@ -1379,20 +1365,18 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp collect_analytics_data(state) do
-    try do
-      snapshot = %{
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-        memory: :erlang.memory(:total),
-        process_count: :erlang.system_info(:process_count),
-        run_queue: :erlang.statistics(:run_queue),
-        reductions: :erlang.statistics(:reductions) |> elem(0)
-      }
+    snapshot = %{
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      memory: :erlang.memory(:total),
+      process_count: :erlang.system_info(:process_count),
+      run_queue: :erlang.statistics(:run_queue),
+      reductions: :erlang.statistics(:reductions) |> elem(0)
+    }
 
-      # Keep last 100 snapshots
-      [snapshot | Enum.take(state.metrics_history || [], 99)]
-    rescue
-      _ -> state.metrics_history || []
-    end
+    # Keep last 100 snapshots
+    [snapshot | Enum.take(state.metrics_history || [], 99)]
+  rescue
+    _ -> state.metrics_history || []
   end
 
   defp broadcast_anomalies(anomalies) do

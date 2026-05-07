@@ -245,11 +245,9 @@ defmodule PVM.ExecutorPool do
   end
 
   defp init_connection_pool do
-    try do
-      :ets.new(:pvm_connection_pool, [:set, :named_table, :public])
-    rescue
-      ArgumentError -> :ok
-    end
+    :ets.new(:pvm_connection_pool, [:set, :named_table, :public])
+  rescue
+    ArgumentError -> :ok
   end
 
   defp establish_connection(data_source, opts) do

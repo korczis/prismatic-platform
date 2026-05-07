@@ -190,54 +190,50 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
 
   # PLAT-346: Check adapter health
   defp check_adapter_health(_adapter) do
-    try do
-      # Attempt a simple health check operation
-      # Real implementation using actual adapter health metrics
-      response_time = get_real_adapter_response_time()
+    # Attempt a simple health check operation
+    # Real implementation using actual adapter health metrics
+    response_time = get_real_adapter_response_time()
 
+    %{
+      healthy: true,
+      status: :healthy,
+      error_rate: 0.0,
+      response_time_ms: response_time,
+      last_check: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    }
+  rescue
+    _ ->
       %{
-        healthy: true,
-        status: :healthy,
-        error_rate: 0.0,
-        response_time_ms: response_time,
+        healthy: false,
+        status: :unhealthy,
+        error_rate: 100.0,
+        response_time_ms: 0.0,
         last_check: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
-    rescue
-      _ ->
-        %{
-          healthy: false,
-          status: :unhealthy,
-          error_rate: 100.0,
-          response_time_ms: 0.0,
-          last_check: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        }
-    end
   end
 
   # PLAT-347: Measure adapter performance
   defp measure_adapter_performance(_adapter) do
-    try do
-      # Real implementation using actual operation metrics
-      ops_per_sec = get_real_operations_per_second()
-      avg_response = get_real_average_response_time()
-      availability = get_real_availability_percent()
+    # Real implementation using actual operation metrics
+    ops_per_sec = get_real_operations_per_second()
+    avg_response = get_real_average_response_time()
+    availability = get_real_availability_percent()
 
+    %{
+      operations_per_second: ops_per_sec,
+      avg_response_time: avg_response,
+      availability_percent: availability,
+      last_updated: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    }
+  rescue
+    _ ->
       %{
-        operations_per_second: ops_per_sec,
-        avg_response_time: avg_response,
-        availability_percent: availability,
-        last_updated: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        operations_per_second: 0.0,
+        avg_response_time: 0.0,
+        availability_percent: 0.0,
+        last_updated:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
-    rescue
-      _ ->
-        %{
-          operations_per_second: 0.0,
-          avg_response_time: 0.0,
-          availability_percent: 0.0,
-          last_updated:
-            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        }
-    end
   end
 
   defp generate_alerts_for_adapter(adapter, health, performance) do

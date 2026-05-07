@@ -371,19 +371,17 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
   defp start_introspection_analysis(_depth, _scope) do
     # Simulate introspection analysis
     # In a real implementation, this would analyze system effectiveness
-    try do
-      analysis_data = %{
-        evolution_effectiveness: 0.85,
-        bottlenecks: ["l2_parameter_convergence", "l1_component_diversity"],
-        opportunities: ["cross_domain_synthesis", "emergent_pattern_detection"],
-        health_score: 0.92,
-        system_stability: 0.88
-      }
+    analysis_data = %{
+      evolution_effectiveness: 0.85,
+      bottlenecks: ["l2_parameter_convergence", "l1_component_diversity"],
+      opportunities: ["cross_domain_synthesis", "emergent_pattern_detection"],
+      health_score: 0.92,
+      system_stability: 0.88
+    }
 
-      {:ok, analysis_data}
-    rescue
-      error -> {:error, {:introspection_failed, error}}
-    end
+    {:ok, analysis_data}
+  rescue
+    error -> {:error, {:introspection_failed, error}}
   end
 
   defp execute_3nl_evolution(level, iterations) do
@@ -414,114 +412,100 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
 
   defp extract_genetic_material(_scope) do
     # Simulate genetic material extraction
-    try do
-      traits = [
-        %{name: "high_fitness_agents", fitness: 0.95, heritable: true},
-        %{name: "efficient_workflows", fitness: 0.88, heritable: true},
-        %{name: "emergent_patterns", fitness: 0.92, heritable: false}
-      ]
+    traits = [
+      %{name: "high_fitness_agents", fitness: 0.95, heritable: true},
+      %{name: "efficient_workflows", fitness: 0.88, heritable: true},
+      %{name: "emergent_patterns", fitness: 0.92, heritable: false}
+    ]
 
-      {:ok, traits}
-    rescue
-      error -> {:error, {:extraction_failed, error}}
-    end
+    {:ok, traits}
+  rescue
+    error -> {:error, {:extraction_failed, error}}
   end
 
   defp run_breeding_cycle(population_size, generations, _fitness_threshold) do
     # Simulate breeding cycle
-    try do
-      results = %{
-        variants_generated: population_size * generations,
-        successful_variants: trunc(population_size * 0.3),
-        average_fitness: 0.87,
-        best_fitness: 0.94,
-        promoted_variants: 3
-      }
+    results = %{
+      variants_generated: population_size * generations,
+      successful_variants: trunc(population_size * 0.3),
+      average_fitness: 0.87,
+      best_fitness: 0.94,
+      promoted_variants: 3
+    }
 
-      {:ok, results}
-    rescue
-      error -> {:error, {:breeding_failed, error}}
-    end
+    {:ok, results}
+  rescue
+    error -> {:error, {:breeding_failed, error}}
   end
 
   defp integrate_feedback do
     # Simulate feedback integration
-    try do
-      results = %{
-        feedback_entries_processed: 15,
-        patterns_updated: 8,
-        parameters_adjusted: 12,
-        fitness_improvements: 0.03
-      }
+    results = %{
+      feedback_entries_processed: 15,
+      patterns_updated: 8,
+      parameters_adjusted: 12,
+      fitness_improvements: 0.03
+    }
 
-      {:ok, results}
-    rescue
-      error -> {:error, {:feedback_integration_failed, error}}
-    end
+    {:ok, results}
+  rescue
+    error -> {:error, {:feedback_integration_failed, error}}
   end
 
   defp perform_healing do
     # Simulate healing operations
-    try do
-      results = %{
-        issues_detected: 3,
-        issues_resolved: 3,
-        infrastructure_health: 0.98,
-        healing_actions: ["connection_repair", "state_restoration", "metric_cleanup"]
-      }
+    results = %{
+      issues_detected: 3,
+      issues_resolved: 3,
+      infrastructure_health: 0.98,
+      healing_actions: ["connection_repair", "state_restoration", "metric_cleanup"]
+    }
 
-      {:ok, results}
-    rescue
-      error -> {:error, {:healing_failed, error}}
-    end
+    {:ok, results}
+  rescue
+    error -> {:error, {:healing_failed, error}}
   end
 
   defp amplify_patterns(_scope) do
     # Simulate pattern amplification
-    try do
-      results = %{
-        patterns_identified: 5,
-        patterns_amplified: 3,
-        propagation_coverage: 0.78,
-        adoption_rate: 0.65
-      }
+    results = %{
+      patterns_identified: 5,
+      patterns_amplified: 3,
+      propagation_coverage: 0.78,
+      adoption_rate: 0.65
+    }
 
-      {:ok, results}
-    rescue
-      error -> {:error, {:amplification_failed, error}}
-    end
+    {:ok, results}
+  rescue
+    error -> {:error, {:amplification_failed, error}}
   end
 
   defp converge_branches(_strategy) do
     # Simulate branch convergence
-    try do
-      results = %{
-        branches_analyzed: 4,
-        branches_merged: 2,
-        diversity_preserved: 0.72,
-        convergence_score: 0.89
-      }
+    results = %{
+      branches_analyzed: 4,
+      branches_merged: 2,
+      diversity_preserved: 0.72,
+      convergence_score: 0.89
+    }
 
-      {:ok, results}
-    rescue
-      error -> {:error, {:convergence_failed, error}}
-    end
+    {:ok, results}
+  rescue
+    error -> {:error, {:convergence_failed, error}}
   end
 
   defp run_fusion_cycle do
     # Simulate mycelial-mendel fusion
-    try do
-      results = %{
-        mycelial_patterns_harvested: 12,
-        genetic_traits_translated: 8,
-        bidirectional_transfers: 5,
-        fusion_effectiveness: 0.84
-      }
+    results = %{
+      mycelial_patterns_harvested: 12,
+      genetic_traits_translated: 8,
+      bidirectional_transfers: 5,
+      fusion_effectiveness: 0.84
+    }
 
-      {:ok, results}
-    rescue
-      error -> {:error, {:fusion_failed, error}}
-    end
+    {:ok, results}
+  rescue
+    error -> {:error, {:fusion_failed, error}}
   end
 
   # Helper Functions
@@ -562,12 +546,10 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
   end
 
   defp parse_flags(flag_parts) do
-    try do
-      flags = parse_flag_parts(flag_parts, [])
-      {:ok, flags}
-    rescue
-      _ -> {:error, :invalid_flags}
-    end
+    flags = parse_flag_parts(flag_parts, [])
+    {:ok, flags}
+  rescue
+    _ -> {:error, :invalid_flags}
   end
 
   defp parse_flag_parts([], acc), do: acc

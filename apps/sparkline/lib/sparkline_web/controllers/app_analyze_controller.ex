@@ -212,28 +212,26 @@ defmodule SparklineWeb.AppAnalyzeController do
   end
 
   defp perform_analysis(content, platform, image_data) do
-    try do
-      # Build input params
-      input_params = %{
-        "content" => content,
-        "platform" => platform
-      }
+    # Build input params
+    input_params = %{
+      "content" => content,
+      "platform" => platform
+    }
 
-      # Create and validate input
-      input = Input.from_params(input_params)
+    # Create and validate input
+    input = Input.from_params(input_params)
 
-      with {:ok, validated_input} <- Input.validate(input),
-           enriched_input <- enrich_input_with_image(validated_input, image_data),
-           analysis <- build_analysis(enriched_input),
-           {:ok, result} <- Analyzer.analyze_core(analysis) do
-        {:ok, result}
-      else
-        {:error, reason} -> {:error, reason}
-      end
-    rescue
-      e ->
-        {:error, Exception.message(e)}
+    with {:ok, validated_input} <- Input.validate(input),
+         enriched_input <- enrich_input_with_image(validated_input, image_data),
+         analysis <- build_analysis(enriched_input),
+         {:ok, result} <- Analyzer.analyze_core(analysis) do
+      {:ok, result}
+    else
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    e ->
+      {:error, Exception.message(e)}
   end
 
   defp enrich_input_with_image(input, nil), do: input

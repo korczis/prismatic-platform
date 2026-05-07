@@ -388,25 +388,23 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
   @doc false
   @spec restore_session_state([Event.t()]) :: {:ok, Session.t()} | {:error, term()}
   def restore_session_state(events) when is_list(events) do
-    try do
-      session_events =
-        events
-        |> Enum.filter(&session_event?/1)
-        |> Enum.sort_by(&get_event_sequence/1)
+    session_events =
+      events
+      |> Enum.filter(&session_event?/1)
+      |> Enum.sort_by(&get_event_sequence/1)
 
-      case session_events do
-        [] ->
-          {:error, :no_session_events}
+    case session_events do
+      [] ->
+        {:error, :no_session_events}
 
-        [session_started | updates] ->
-          {:ok, session} = build_session_from_event(session_started)
-          final_session = apply_session_updates(session, updates)
-          {:ok, final_session}
-      end
-    rescue
-      error ->
-        {:error, {:session_reconstruction_failed, error}}
+      [session_started | updates] ->
+        {:ok, session} = build_session_from_event(session_started)
+        final_session = apply_session_updates(session, updates)
+        {:ok, final_session}
     end
+  rescue
+    error ->
+      {:error, {:session_reconstruction_failed, error}}
   end
 
   @doc false
@@ -493,33 +491,31 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
   @doc false
   @spec restore_job_state([Event.t()]) :: {:ok, [Job.t()]} | {:error, term()}
   def restore_job_state(events) when is_list(events) do
-    try do
-      job_events =
-        events
-        |> Enum.filter(&job_event?/1)
-        |> Enum.sort_by(&get_event_sequence/1)
+    job_events =
+      events
+      |> Enum.filter(&job_event?/1)
+      |> Enum.sort_by(&get_event_sequence/1)
 
-      # Extract session_id from first job event
-      session_id =
-        case job_events do
-          [first_event | _] ->
-            metadata = first_event.metadata
-            Map.get(metadata, :session_id, Map.get(metadata, "session_id"))
+    # Extract session_id from first job event
+    session_id =
+      case job_events do
+        [first_event | _] ->
+          metadata = first_event.metadata
+          Map.get(metadata, :session_id, Map.get(metadata, "session_id"))
 
-          [] ->
-            nil
-        end
-
-      if session_id do
-        jobs = build_jobs_from_events(job_events, session_id)
-        {:ok, jobs}
-      else
-        {:ok, []}
+        [] ->
+          nil
       end
-    rescue
-      error ->
-        {:error, {:job_reconstruction_failed, error}}
+
+    if session_id do
+      jobs = build_jobs_from_events(job_events, session_id)
+      {:ok, jobs}
+    else
+      {:ok, []}
     end
+  rescue
+    error ->
+      {:error, {:job_reconstruction_failed, error}}
   end
 
   @doc false
@@ -691,18 +687,16 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
   @doc false
   @spec rebuild_artifacts([Event.t()]) :: {:ok, [Artifact.t()]} | {:error, term()}
   def rebuild_artifacts(events) when is_list(events) do
-    try do
-      artifact_events =
-        events
-        |> Enum.filter(&artifact_event?/1)
-        |> Enum.sort_by(&get_event_sequence/1)
+    artifact_events =
+      events
+      |> Enum.filter(&artifact_event?/1)
+      |> Enum.sort_by(&get_event_sequence/1)
 
-      artifacts = build_artifacts_from_events(artifact_events)
-      {:ok, artifacts}
-    rescue
-      error ->
-        {:error, {:artifact_reconstruction_failed, error}}
-    end
+    artifacts = build_artifacts_from_events(artifact_events)
+    {:ok, artifacts}
+  rescue
+    error ->
+      {:error, {:artifact_reconstruction_failed, error}}
   end
 
   @doc false
@@ -931,46 +925,44 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
   @doc false
   @spec apply_events_to_jobs(map(), [Event.t()]) :: {:ok, [Job.t()]} | {:error, term()}
   defp apply_events_to_jobs(snapshot_jobs, events) when is_map(snapshot_jobs) do
-    try do
-      # Filter job-related events
-      job_events = Enum.filter(events, &job_event?/1)
+    # Filter job-related events
+    job_events = Enum.filter(events, &job_event?/1)
 
-      # Group events by job_id
-      events_by_job = group_events_by_job(job_events)
+    # Group events by job_id
+    events_by_job = group_events_by_job(job_events)
 
-      # Apply updates to existing snapshot jobs or create new ones
-      updated_jobs =
-        events_by_job
-        |> Enum.map(fn {job_id, job_events} ->
-          case Map.get(snapshot_jobs, job_id) do
-            nil ->
-              # New job created after snapshot, reconstruct from events
-              session_id = extract_session_id_from_events(job_events)
-              build_single_job(job_id, job_events, session_id)
+    # Apply updates to existing snapshot jobs or create new ones
+    updated_jobs =
+      events_by_job
+      |> Enum.map(fn {job_id, job_events} ->
+        case Map.get(snapshot_jobs, job_id) do
+          nil ->
+            # New job created after snapshot, reconstruct from events
+            session_id = extract_session_id_from_events(job_events)
+            build_single_job(job_id, job_events, session_id)
 
-            existing_job ->
-              # Apply incremental updates to snapshot job
-              sorted_events = Enum.sort_by(job_events, &get_event_sequence/1)
-              apply_job_updates(existing_job, sorted_events)
-          end
-        end)
-        |> Enum.reject(&is_nil/1)
+          existing_job ->
+            # Apply incremental updates to snapshot job
+            sorted_events = Enum.sort_by(job_events, &get_event_sequence/1)
+            apply_job_updates(existing_job, sorted_events)
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
 
-      # Include snapshot jobs that weren't modified
-      snapshot_only_jobs =
-        snapshot_jobs
-        |> Map.keys()
-        |> Enum.reject(&Map.has_key?(events_by_job, &1))
-        |> Enum.map(&Map.get(snapshot_jobs, &1))
+    # Include snapshot jobs that weren't modified
+    snapshot_only_jobs =
+      snapshot_jobs
+      |> Map.keys()
+      |> Enum.reject(&Map.has_key?(events_by_job, &1))
+      |> Enum.map(&Map.get(snapshot_jobs, &1))
 
-      all_jobs = updated_jobs ++ snapshot_only_jobs
-      sorted_jobs = Enum.sort_by(all_jobs, & &1.seq)
+    all_jobs = updated_jobs ++ snapshot_only_jobs
+    sorted_jobs = Enum.sort_by(all_jobs, & &1.seq)
 
-      {:ok, sorted_jobs}
-    rescue
-      error ->
-        {:error, {:job_event_application_failed, error}}
-    end
+    {:ok, sorted_jobs}
+  rescue
+    error ->
+      {:error, {:job_event_application_failed, error}}
   end
 
   @doc false
@@ -986,36 +978,34 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
   @spec apply_events_to_artifacts(map(), [Event.t()]) ::
           {:ok, [Artifact.t()]} | {:error, term()}
   defp apply_events_to_artifacts(snapshot_artifacts, events) when is_map(snapshot_artifacts) do
-    try do
-      # Filter artifact-related events
-      artifact_events =
-        events
-        |> Enum.filter(&artifact_event?/1)
-        |> Enum.sort_by(&get_event_sequence/1)
+    # Filter artifact-related events
+    artifact_events =
+      events
+      |> Enum.filter(&artifact_event?/1)
+      |> Enum.sort_by(&get_event_sequence/1)
 
-      # Create new artifacts from events
-      new_artifacts = build_artifacts_from_events(artifact_events)
+    # Create new artifacts from events
+    new_artifacts = build_artifacts_from_events(artifact_events)
 
-      # Combine snapshot artifacts with new ones
-      snapshot_artifact_list = Map.values(snapshot_artifacts)
-      all_artifacts = snapshot_artifact_list ++ new_artifacts
+    # Combine snapshot artifacts with new ones
+    snapshot_artifact_list = Map.values(snapshot_artifacts)
+    all_artifacts = snapshot_artifact_list ++ new_artifacts
 
-      # Remove duplicates (prefer newer artifacts from events)
-      artifact_map =
-        all_artifacts
-        |> Enum.map(fn artifact -> {artifact.id, artifact} end)
-        |> Map.new()
+    # Remove duplicates (prefer newer artifacts from events)
+    artifact_map =
+      all_artifacts
+      |> Enum.map(fn artifact -> {artifact.id, artifact} end)
+      |> Map.new()
 
-      final_artifacts =
-        artifact_map
-        |> Map.values()
-        |> Enum.sort_by(& &1.seq)
+    final_artifacts =
+      artifact_map
+      |> Map.values()
+      |> Enum.sort_by(& &1.seq)
 
-      {:ok, final_artifacts}
-    rescue
-      error ->
-        {:error, {:artifact_event_application_failed, error}}
-    end
+    {:ok, final_artifacts}
+  rescue
+    error ->
+      {:error, {:artifact_event_application_failed, error}}
   end
 
   # ============================================================================

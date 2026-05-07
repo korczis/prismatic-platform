@@ -925,14 +925,12 @@ defmodule Prismatic.SEADF.Reporter do
   # Storage Functions
 
   defp store_report(report_type, report) do
-    try do
-      key = "seadf:reports:#{report_type}:#{DateTime.utc_now() |> DateTime.to_unix()}"
-      # Store for 1 week
-      Blackboard.put(key, report, %{ttl: 3600 * 24 * 7})
-      Logger.debug("[SEADF.Reporter] Report stored: #{key}")
-    rescue
-      error ->
-        Logger.warning("[SEADF.Reporter] Failed to store report: #{inspect(error)}")
-    end
+    key = "seadf:reports:#{report_type}:#{DateTime.utc_now() |> DateTime.to_unix()}"
+    # Store for 1 week
+    Blackboard.put(key, report, %{ttl: 3600 * 24 * 7})
+    Logger.debug("[SEADF.Reporter] Report stored: #{key}")
+  rescue
+    error ->
+      Logger.warning("[SEADF.Reporter] Failed to store report: #{inspect(error)}")
   end
 end

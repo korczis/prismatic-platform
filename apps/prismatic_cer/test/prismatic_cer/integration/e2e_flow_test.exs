@@ -455,13 +455,11 @@ defmodule PrismaticCer.Integration.E2EFlowTest do
   # ============================================================================
 
   defp clean_test_state do
-    try do
-      # Clean caches if they exist
-      if :ets.whereis(:cer_cache) != :undefined, do: :ets.delete_all_objects(:cer_cache)
-      if :ets.whereis(:cer_screening) != :undefined, do: :ets.delete_all_objects(:cer_screening)
-      if :ets.whereis(:cer_vetting) != :undefined, do: :ets.delete_all_objects(:cer_vetting)
-    rescue
-      _ -> :ok
-    end
+    # Clean caches if they exist
+    if :ets.whereis(:cer_cache) != :undefined, do: :ets.delete_all_objects(:cer_cache)
+    if :ets.whereis(:cer_screening) != :undefined, do: :ets.delete_all_objects(:cer_screening)
+    if :ets.whereis(:cer_vetting) != :undefined, do: :ets.delete_all_objects(:cer_vetting)
+  rescue
+    _ -> :ok
   end
 end

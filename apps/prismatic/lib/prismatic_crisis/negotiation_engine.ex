@@ -406,11 +406,9 @@ defmodule PrismaticCrisis.NegotiationEngine do
   end
 
   defp safe_to_existing_atom(str) do
-    try do
-      String.to_existing_atom(str)
-    rescue
-      ArgumentError -> nil
-    end
+    String.to_existing_atom(str)
+  rescue
+    ArgumentError -> nil
   end
 
   defp evaluate_tone(:collaborative, :collaborative, _score), do: 0.9

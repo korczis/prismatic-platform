@@ -247,38 +247,34 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
 
   @impl true
   def handle_call({:publish_detection, detection_result}, _from, state) do
-    try do
-      event = build_detection_event(detection_result)
+    event = build_detection_event(detection_result)
 
-      case publish_to_blackboard(event) do
-        :ok ->
-          new_state = add_to_audit_trail(state, event)
-          {:reply, :ok, new_state}
+    case publish_to_blackboard(event) do
+      :ok ->
+        new_state = add_to_audit_trail(state, event)
+        {:reply, :ok, new_state}
 
-        {:error, reason} ->
-          {:reply, {:error, reason}, state}
-      end
-    rescue
-      error -> {:reply, {:error, {:event_build_failed, error}}, state}
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
     end
+  rescue
+    error -> {:reply, {:error, {:event_build_failed, error}}, state}
   end
 
   @impl true
   def handle_call({:publish_weak_signal, weak_signal}, _from, state) do
-    try do
-      event = build_weak_signal_event(weak_signal)
+    event = build_weak_signal_event(weak_signal)
 
-      case publish_to_blackboard(event) do
-        :ok ->
-          new_state = add_to_audit_trail(state, event)
-          {:reply, :ok, new_state}
+    case publish_to_blackboard(event) do
+      :ok ->
+        new_state = add_to_audit_trail(state, event)
+        {:reply, :ok, new_state}
 
-        {:error, reason} ->
-          {:reply, {:error, reason}, state}
-      end
-    rescue
-      error -> {:reply, {:error, {:weak_signal_publish_failed, error}}, state}
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
     end
+  rescue
+    error -> {:reply, {:error, {:weak_signal_publish_failed, error}}, state}
   end
 
   @impl true

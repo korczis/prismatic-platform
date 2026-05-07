@@ -115,44 +115,40 @@ defmodule Prismatic.Mycelium.StartupValidator do
   end
 
   defp validate_mycelium_commander do
-    try do
-      case Process.whereis(Prismatic.Mycelium.Commander) do
-        nil ->
-          {:error, :not_started}
+    case Process.whereis(Prismatic.Mycelium.Commander) do
+      nil ->
+        {:error, :not_started}
 
-        pid when is_pid(pid) ->
-          # Try to call the commander to ensure it's responsive
-          try do
-            case GenServer.call(pid, :get_health, 5000) do
-              {:ok, _health} -> :healthy
-              {:error, reason} -> {:error, :unresponsive, reason}
-            end
-          rescue
-            e -> {:error, :exception, e}
+      pid when is_pid(pid) ->
+        # Try to call the commander to ensure it's responsive
+        try do
+          case GenServer.call(pid, :get_health, 5000) do
+            {:ok, _health} -> :healthy
+            {:error, reason} -> {:error, :unresponsive, reason}
           end
-      end
-    rescue
-      e -> {:error, :validation_failed, e}
+        rescue
+          e -> {:error, :exception, e}
+        end
     end
+  rescue
+    e -> {:error, :validation_failed, e}
   end
 
   defp validate_mycelium_bootstrap do
-    try do
-      # Check if Bootstrap module exists and has expected functions
-      if Code.ensure_loaded?(Prismatic.Mycelium.Bootstrap) do
-        # Try to get bootstrap status
-        case apply(Prismatic.Mycelium.Bootstrap, :get_status, []) do
-          {:ok, status} -> {:healthy, status}
-          {:error, reason} -> {:error, :bootstrap_error, reason}
-          other -> {:warning, :unexpected_response, other}
-        end
-      else
-        {:error, :module_not_loaded}
+    # Check if Bootstrap module exists and has expected functions
+    if Code.ensure_loaded?(Prismatic.Mycelium.Bootstrap) do
+      # Try to get bootstrap status
+      case apply(Prismatic.Mycelium.Bootstrap, :get_status, []) do
+        {:ok, status} -> {:healthy, status}
+        {:error, reason} -> {:error, :bootstrap_error, reason}
+        other -> {:warning, :unexpected_response, other}
       end
-    rescue
-      UndefinedFunctionError -> {:warning, :function_not_implemented}
-      e -> {:error, :validation_failed, e}
+    else
+      {:error, :module_not_loaded}
     end
+  rescue
+    UndefinedFunctionError -> {:warning, :function_not_implemented}
+    e -> {:error, :validation_failed, e}
   end
 
   defp validate_ets_tables do
@@ -198,14 +194,12 @@ defmodule Prismatic.Mycelium.StartupValidator do
   end
 
   defp validate_pubsub_bridge do
-    try do
-      case Process.whereis(Prismatic.PubSub.Bridge) do
-        nil -> {:warning, :bridge_not_started}
-        pid when is_pid(pid) -> :healthy
-      end
-    rescue
-      e -> {:error, :validation_failed, e}
+    case Process.whereis(Prismatic.PubSub.Bridge) do
+      nil -> {:warning, :bridge_not_started}
+      pid when is_pid(pid) -> :healthy
     end
+  rescue
+    e -> {:error, :validation_failed, e}
   end
 
   # Status Determination

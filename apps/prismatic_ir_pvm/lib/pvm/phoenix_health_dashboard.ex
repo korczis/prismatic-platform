@@ -342,82 +342,74 @@ defmodule PVM.PhoenixHealthDashboard do
 
   defp collect_executor_metrics(nil), do: %{available: false}
   defp collect_executor_metrics(executor_pid) when is_pid(executor_pid) do
-    try do
-      stats = IntegratedExecutor.get_stats(executor_pid)
+    stats = IntegratedExecutor.get_stats(executor_pid)
 
-      %{
-        available: Process.alive?(executor_pid),
-        executions: stats.executions,
-        successful_executions: stats.successful_executions,
-        failed_executions: stats.failed_executions,
-        success_rate: stats.success_rate,
-        avg_execution_time_ms: stats.avg_execution_time_ms,
-        throughput_per_second: stats.throughput_per_second
-      }
-    rescue
-      _error ->
-        %{available: false, error: :metrics_collection_failed}
-    end
+    %{
+      available: Process.alive?(executor_pid),
+      executions: stats.executions,
+      successful_executions: stats.successful_executions,
+      failed_executions: stats.failed_executions,
+      success_rate: stats.success_rate,
+      avg_execution_time_ms: stats.avg_execution_time_ms,
+      throughput_per_second: stats.throughput_per_second
+    }
+  rescue
+    _error ->
+      %{available: false, error: :metrics_collection_failed}
   end
 
   defp collect_pool_metrics(nil), do: %{available: false}
   defp collect_pool_metrics(pool_name) when is_atom(pool_name) do
-    try do
-      stats = ProcessPool.get_stats(pool_name)
+    stats = ProcessPool.get_stats(pool_name)
 
-      %{
-        available: true,
-        total_workers: stats.total_workers,
-        available_workers: stats.available_workers,
-        busy_workers: stats.busy_workers,
-        overflow_workers: stats.overflow_workers,
-        queue_depth: stats.queue_depth,
-        checkout_success_rate: calculate_checkout_success_rate(stats),
-        utilization: stats.busy_workers / max(stats.total_workers, 1)
-      }
-    rescue
-      _error ->
-        %{available: false, error: :metrics_collection_failed}
-    end
+    %{
+      available: true,
+      total_workers: stats.total_workers,
+      available_workers: stats.available_workers,
+      busy_workers: stats.busy_workers,
+      overflow_workers: stats.overflow_workers,
+      queue_depth: stats.queue_depth,
+      checkout_success_rate: calculate_checkout_success_rate(stats),
+      utilization: stats.busy_workers / max(stats.total_workers, 1)
+    }
+  rescue
+    _error ->
+      %{available: false, error: :metrics_collection_failed}
   end
 
   defp collect_scheduler_metrics(nil), do: %{available: false}
   defp collect_scheduler_metrics(scheduler_pid) when is_pid(scheduler_pid) do
-    try do
-      stats = Scheduler.get_stats(scheduler_pid)
+    stats = Scheduler.get_stats(scheduler_pid)
 
-      %{
-        available: Process.alive?(scheduler_pid),
-        total_tasks_scheduled: stats.total_tasks_scheduled,
-        total_tasks_completed: stats.total_tasks_completed,
-        queue_depth: stats.queue_depth,
-        avg_scheduling_latency_ms: stats.avg_scheduling_latency_ms,
-        processing_rate: calculate_processing_rate(stats)
-      }
-    rescue
-      _error ->
-        %{available: false, error: :metrics_collection_failed}
-    end
+    %{
+      available: Process.alive?(scheduler_pid),
+      total_tasks_scheduled: stats.total_tasks_scheduled,
+      total_tasks_completed: stats.total_tasks_completed,
+      queue_depth: stats.queue_depth,
+      avg_scheduling_latency_ms: stats.avg_scheduling_latency_ms,
+      processing_rate: calculate_processing_rate(stats)
+    }
+  rescue
+    _error ->
+      %{available: false, error: :metrics_collection_failed}
   end
 
   defp collect_state_manager_metrics(nil), do: %{available: false}
   defp collect_state_manager_metrics(state_manager_pid) when is_pid(state_manager_pid) do
-    try do
-      metrics = StateManager.get_metrics(state_manager_pid)
+    metrics = StateManager.get_metrics(state_manager_pid)
 
-      %{
-        available: Process.alive?(state_manager_pid),
-        cache_hit_rate: metrics.cache_hit_rate,
-        total_reads: metrics.total_reads,
-        total_writes: metrics.total_writes,
-        avg_read_time_us: metrics.avg_read_time_us,
-        avg_write_time_us: metrics.avg_write_time_us,
-        memory_usage_bytes: metrics.memory_usage_bytes
-      }
-    rescue
-      _error ->
-        %{available: false, error: :metrics_collection_failed}
-    end
+    %{
+      available: Process.alive?(state_manager_pid),
+      cache_hit_rate: metrics.cache_hit_rate,
+      total_reads: metrics.total_reads,
+      total_writes: metrics.total_writes,
+      avg_read_time_us: metrics.avg_read_time_us,
+      avg_write_time_us: metrics.avg_write_time_us,
+      memory_usage_bytes: metrics.memory_usage_bytes
+    }
+  rescue
+    _error ->
+      %{available: false, error: :metrics_collection_failed}
   end
 
   defp analyze_health_status(state, metrics) do

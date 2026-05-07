@@ -246,16 +246,14 @@ defmodule PrismaticQuantumSecurity do
   end
 
   defp check_algorithm_registry_health do
-    try do
-      case PrismaticQuantumSecurity.AlgorithmRegistry.list_algorithms() do
-        algorithms when is_list(algorithms) and algorithms != [] -> :ok
-        [] -> {:error, :no_algorithms_registered}
-      end
-    rescue
-      _ -> {:error, :algorithm_registry_unavailable}
-    catch
-      :exit, _ -> {:error, :algorithm_registry_unavailable}
+    case PrismaticQuantumSecurity.AlgorithmRegistry.list_algorithms() do
+      algorithms when is_list(algorithms) and algorithms != [] -> :ok
+      [] -> {:error, :no_algorithms_registered}
     end
+  rescue
+    _ -> {:error, :algorithm_registry_unavailable}
+  catch
+    :exit, _ -> {:error, :algorithm_registry_unavailable}
   end
 
   defp check_process_alive(process_name) do

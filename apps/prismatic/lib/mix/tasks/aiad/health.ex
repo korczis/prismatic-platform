@@ -73,20 +73,18 @@ defmodule Mix.Tasks.Aiad.Health do
   end
 
   defp check_bootstrap do
-    try do
-      health = Prismatic.AIAD.BootstrapService.health()
+    health = Prismatic.AIAD.BootstrapService.health()
 
-      %{
-        status: health.status,
-        ready: health.ready,
-        agents_loaded: health.agents,
-        commands_loaded: health.commands,
-        policies_loaded: health.policies,
-        load_time_ms: health.load_duration_ms
-      }
-    rescue
-      _ -> %{status: :down, ready: false, error: "Service not running"}
-    end
+    %{
+      status: health.status,
+      ready: health.ready,
+      agents_loaded: health.agents,
+      commands_loaded: health.commands,
+      policies_loaded: health.policies,
+      load_time_ms: health.load_duration_ms
+    }
+  rescue
+    _ -> %{status: :down, ready: false, error: "Service not running"}
   end
 
   defp check_agents do

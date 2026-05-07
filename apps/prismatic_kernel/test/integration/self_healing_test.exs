@@ -193,16 +193,14 @@ defmodule Integration.SelfHealingTest do
 
   defp run_mix_task(task, args) do
     # Run mix task and capture output
-    try do
-      output =
-        ExUnit.CaptureIO.capture_io(fn ->
-          Mix.Task.run(task, args)
-        end)
+    output =
+      ExUnit.CaptureIO.capture_io(fn ->
+        Mix.Task.run(task, args)
+      end)
 
-      {:ok, output}
-    rescue
-      error ->
-        {:error, error}
-    end
+    {:ok, output}
+  rescue
+    error ->
+      {:error, error}
   end
 end

@@ -308,27 +308,23 @@ defmodule PrismaticQuantumSecurity.AlgorithmRegistry do
   end
 
   defp implements_algorithm_behaviour?(module) do
-    try do
-      Code.ensure_loaded(module)
-      behaviours = module.module_info(:attributes)[:behaviour] || []
-      PrismaticQuantumSecurity.Algorithm in behaviours
-    rescue
-      _ -> false
-    end
+    Code.ensure_loaded(module)
+    behaviours = module.module_info(:attributes)[:behaviour] || []
+    PrismaticQuantumSecurity.Algorithm in behaviours
+  rescue
+    _ -> false
   end
 
   defp register_discovered_algorithm(module) do
-    try do
-      if function_exported?(module, :get_config, 0) do
-        config = module.get_config()
-        register_algorithm_internal(module, config)
-      end
-    rescue
-      error ->
-        Logger.warning(
-          "[AlgorithmRegistry] Failed to register discovered algorithm #{module}: #{inspect(error)}"
-        )
+    if function_exported?(module, :get_config, 0) do
+      config = module.get_config()
+      register_algorithm_internal(module, config)
     end
+  rescue
+    error ->
+      Logger.warning(
+        "[AlgorithmRegistry] Failed to register discovered algorithm #{module}: #{inspect(error)}"
+      )
   end
 
   defp register_algorithm_internal(module, config) do

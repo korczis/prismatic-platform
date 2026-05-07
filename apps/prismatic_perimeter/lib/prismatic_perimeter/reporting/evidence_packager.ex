@@ -195,22 +195,20 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
   defp validate_leaf_type(_data), do: :ok
 
   defp validate_leaf_size(data) do
-    try do
-      # Check if data is effectively empty
-      if is_empty_data?(data) do
-        {:error, :leaf_too_small}
-      else
-        binary = :erlang.term_to_binary(data)
-        size = byte_size(binary)
+    # Check if data is effectively empty
+    if is_empty_data?(data) do
+      {:error, :leaf_too_small}
+    else
+      binary = :erlang.term_to_binary(data)
+      size = byte_size(binary)
 
-        cond do
-          size > @max_leaf_size -> {:error, :leaf_too_large}
-          true -> :ok
-        end
+      cond do
+        size > @max_leaf_size -> {:error, :leaf_too_large}
+        true -> :ok
       end
-    rescue
-      ArgumentError -> {:error, :unserializable_data}
     end
+  rescue
+    ArgumentError -> {:error, :unserializable_data}
   end
 
   defp is_empty_data?(""), do: true
@@ -220,13 +218,11 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
   defp is_empty_data?(_), do: false
 
   defp compute_leaf_hash(data) do
-    try do
-      canonical = Jason.encode!(data, keys: :atoms!)
-      hash = :crypto.hash(@hash_algorithm, canonical)
-      {:ok, Base.encode16(hash, case: :lower)}
-    rescue
-      _ -> {:error, :hash_computation_failed}
-    end
+    canonical = Jason.encode!(data, keys: :atoms!)
+    hash = :crypto.hash(@hash_algorithm, canonical)
+    {:ok, Base.encode16(hash, case: :lower)}
+  rescue
+    _ -> {:error, :hash_computation_failed}
   end
 
   defp validate_hash_format(hash) when is_binary(hash) do
@@ -1093,12 +1089,10 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
   defp looks_like_json?(_), do: false
 
   defp extract_archive(data, :tar_gz) do
-    try do
-      uncompressed = :zlib.gunzip(data)
-      {:ok, uncompressed}
-    rescue
-      _ -> {:error, :decompression_failed}
-    end
+    uncompressed = :zlib.gunzip(data)
+    {:ok, uncompressed}
+  rescue
+    _ -> {:error, :decompression_failed}
   end
 
   defp extract_archive(data, :zip) do

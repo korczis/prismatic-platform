@@ -1763,14 +1763,12 @@ defmodule PrismaticCer.ReportBuilder do
   # ============================================================================
 
   defp emit_telemetry(product_type, format, duration, status) do
-    try do
-      :telemetry.execute(
-        [:prismatic_cer, :report_builder, :generate],
-        %{duration: duration},
-        %{product_type: product_type, format: format, status: status}
-      )
-    rescue
-      _ -> :ok
-    end
+    :telemetry.execute(
+      [:prismatic_cer, :report_builder, :generate],
+      %{duration: duration},
+      %{product_type: product_type, format: format, status: status}
+    )
+  rescue
+    _ -> :ok
   end
 end

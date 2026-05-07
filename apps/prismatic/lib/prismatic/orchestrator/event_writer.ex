@@ -710,40 +710,38 @@ defmodule Prismatic.Orchestrator.EventWriter do
           {:ok, [{event_type(), non_neg_integer(), event_data()}], non_neg_integer()}
           | {:error, term()}
   defp write_events_batch_to_file(file_handle, session_id, start_seq, events) do
-    try do
-      {json_lines, puel_events, final_seq} =
-        Enum.reduce(events, {[], [], start_seq}, fn {event_type, data}, {lines, puel_list, seq} ->
-          next_seq = seq + 1
-          puel_event = create_orchestrator_event(event_type, session_id, next_seq, data)
+    {json_lines, puel_events, final_seq} =
+      Enum.reduce(events, {[], [], start_seq}, fn {event_type, data}, {lines, puel_list, seq} ->
+        next_seq = seq + 1
+        puel_event = create_orchestrator_event(event_type, session_id, next_seq, data)
 
-          case Event.to_jsonl(puel_event) do
-            {:ok, json_line} ->
-              {[json_line | lines], [{event_type, next_seq, data} | puel_list], next_seq}
+        case Event.to_jsonl(puel_event) do
+          {:ok, json_line} ->
+            {[json_line | lines], [{event_type, next_seq, data} | puel_list], next_seq}
 
-            {:error, reason} ->
-              throw({:json_encode_failed, reason, event_type})
-          end
-        end)
+          {:error, reason} ->
+            throw({:json_encode_failed, reason, event_type})
+        end
+      end)
 
-      # Write all lines in single operation
-      all_lines = Enum.reverse(json_lines) |> Enum.join("")
+    # Write all lines in single operation
+    all_lines = Enum.reverse(json_lines) |> Enum.join("")
 
-      case :file.write(file_handle, all_lines) do
-        :ok ->
-          # Sync to ensure durability
-          :file.sync(file_handle)
-          {:ok, Enum.reverse(puel_events), final_seq}
+    case :file.write(file_handle, all_lines) do
+      :ok ->
+        # Sync to ensure durability
+        :file.sync(file_handle)
+        {:ok, Enum.reverse(puel_events), final_seq}
 
-        {:error, reason} ->
-          {:error, {:batch_write_failed, reason}}
-      end
-    rescue
-      error ->
-        {:error, {:batch_write_exception, error}}
-    catch
-      {:json_encode_failed, reason, event_type} ->
-        {:error, {:json_encode_failed, reason, event_type}}
+      {:error, reason} ->
+        {:error, {:batch_write_failed, reason}}
     end
+  rescue
+    error ->
+      {:error, {:batch_write_exception, error}}
+  catch
+    {:json_encode_failed, reason, event_type} ->
+      {:error, {:json_encode_failed, reason, event_type}}
   end
 
   # Event log validation
@@ -751,66 +749,64 @@ defmodule Prismatic.Orchestrator.EventWriter do
   @doc false
   @spec validate_event_log_file(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
   defp validate_event_log_file(file_path, _session_id) do
-    try do
-      events =
-        file_path
-        |> File.stream!()
-        |> Stream.map(&String.trim/1)
-        |> Stream.reject(&(&1 == ""))
-        |> Stream.map(fn line ->
-          case Event.from_jsonl(line) do
-            {:ok, event} -> event
-            {:error, reason} -> throw({:invalid_event, reason, line})
+    events =
+      file_path
+      |> File.stream!()
+      |> Stream.map(&String.trim/1)
+      |> Stream.reject(&(&1 == ""))
+      |> Stream.map(fn line ->
+        case Event.from_jsonl(line) do
+          {:ok, event} -> event
+          {:error, reason} -> throw({:invalid_event, reason, line})
+        end
+      end)
+      |> Enum.to_list()
+
+    # Extract sequence numbers
+    sequences =
+      events
+      |> Enum.map(fn event ->
+        event.metadata
+        |> Map.get("seq", Map.get(event.metadata || %{}, :seq))
+      end)
+      |> Enum.reject(&is_nil/1)
+
+    # Check for sequence continuity
+    case validate_sequence_continuity(sequences) do
+      :ok ->
+        {min_seq, max_seq} =
+          if Enum.empty?(sequences) do
+            {0, 0}
+          else
+            {Enum.min(sequences), Enum.max(sequences)}
           end
-        end)
-        |> Enum.to_list()
 
-      # Extract sequence numbers
-      sequences =
-        events
-        |> Enum.map(fn event ->
-          event.metadata
-          |> Map.get("seq", Map.get(event.metadata || %{}, :seq))
-        end)
-        |> Enum.reject(&is_nil/1)
+        {:ok,
+         %{
+           valid: true,
+           event_count: length(events),
+           sequence_range: {min_seq, max_seq},
+           has_gaps: false
+         }}
 
-      # Check for sequence continuity
-      case validate_sequence_continuity(sequences) do
-        :ok ->
-          {min_seq, max_seq} =
-            if Enum.empty?(sequences) do
-              {0, 0}
-            else
-              {Enum.min(sequences), Enum.max(sequences)}
-            end
+      {:error, gaps} ->
+        {min_seq, max_seq} = {Enum.min(sequences), Enum.max(sequences)}
 
-          {:ok,
-           %{
-             valid: true,
-             event_count: length(events),
-             sequence_range: {min_seq, max_seq},
-             has_gaps: false
-           }}
-
-        {:error, gaps} ->
-          {min_seq, max_seq} = {Enum.min(sequences), Enum.max(sequences)}
-
-          {:error,
-           %{
-             valid: false,
-             event_count: length(events),
-             sequence_range: {min_seq, max_seq},
-             has_gaps: true,
-             gaps: gaps
-           }}
-      end
-    rescue
-      error ->
-        {:error, {:validation_failed, error}}
-    catch
-      {:invalid_event, reason, _line} ->
-        {:error, {:invalid_event_format, reason}}
+        {:error,
+         %{
+           valid: false,
+           event_count: length(events),
+           sequence_range: {min_seq, max_seq},
+           has_gaps: true,
+           gaps: gaps
+         }}
     end
+  rescue
+    error ->
+      {:error, {:validation_failed, error}}
+  catch
+    {:invalid_event, reason, _line} ->
+      {:error, {:invalid_event_format, reason}}
   end
 
   @doc false
@@ -1020,30 +1016,28 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   @spec read_events_from_file(String.t()) :: {:ok, [Event.t()]} | {:error, term()}
   defp read_events_from_file(file_path) do
-    try do
-      events =
-        file_path
-        |> File.stream!()
-        |> Stream.map(&String.trim/1)
-        |> Stream.reject(&(&1 == ""))
-        |> Stream.map(fn line ->
-          case Event.from_jsonl(line) do
-            {:ok, event} ->
-              event
+    events =
+      file_path
+      |> File.stream!()
+      |> Stream.map(&String.trim/1)
+      |> Stream.reject(&(&1 == ""))
+      |> Stream.map(fn line ->
+        case Event.from_jsonl(line) do
+          {:ok, event} ->
+            event
 
-            {:error, reason} ->
-              Logger.warning("Failed to parse event line: #{inspect(reason)}")
-              nil
-          end
-        end)
-        |> Stream.reject(&is_nil/1)
-        |> Enum.to_list()
+          {:error, reason} ->
+            Logger.warning("Failed to parse event line: #{inspect(reason)}")
+            nil
+        end
+      end)
+      |> Stream.reject(&is_nil/1)
+      |> Enum.to_list()
 
-      {:ok, events}
-    rescue
-      error ->
-        {:error, error}
-    end
+    {:ok, events}
+  rescue
+    error ->
+      {:error, error}
   end
 
   @spec datetime_to_erl_timestamp(DateTime.t()) :: tuple()

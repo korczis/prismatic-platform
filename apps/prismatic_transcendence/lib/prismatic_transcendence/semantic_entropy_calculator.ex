@@ -34,55 +34,53 @@ defmodule PrismaticTranscendence.SemanticEntropyCalculator do
   """
   @spec calculate() :: {:ok, float()} | {:error, term()}
   def calculate do
-    try do
-      Logger.debug("🧠 L4 SEMANTIC ANALYSIS: Starting entropy calculation")
+    Logger.debug("🧠 L4 SEMANTIC ANALYSIS: Starting entropy calculation")
 
-      start_time = System.monotonic_time(:millisecond)
+    start_time = System.monotonic_time(:millisecond)
 
-      # Calculate entropy across multiple dimensions
-      naming_entropy = calculate_naming_entropy()
-      abstraction_entropy = calculate_abstraction_entropy()
-      responsibility_entropy = calculate_responsibility_entropy()
-      organization_entropy = calculate_organization_entropy()
+    # Calculate entropy across multiple dimensions
+    naming_entropy = calculate_naming_entropy()
+    abstraction_entropy = calculate_abstraction_entropy()
+    responsibility_entropy = calculate_responsibility_entropy()
+    organization_entropy = calculate_organization_entropy()
 
-      # Calculate weighted overall entropy
-      overall_entropy =
-        naming_entropy * 0.30 +
-          abstraction_entropy * 0.25 +
-          responsibility_entropy * 0.25 +
-          organization_entropy * 0.20
+    # Calculate weighted overall entropy
+    overall_entropy =
+      naming_entropy * 0.30 +
+        abstraction_entropy * 0.25 +
+        responsibility_entropy * 0.25 +
+        organization_entropy * 0.20
 
-      # Convert entropy to clarity score (inverted)
-      clarity_score = 1.0 - overall_entropy
+    # Convert entropy to clarity score (inverted)
+    clarity_score = 1.0 - overall_entropy
 
-      duration = System.monotonic_time(:millisecond) - start_time
+    duration = System.monotonic_time(:millisecond) - start_time
 
-      clarity_level = classify_clarity_level(clarity_score)
+    clarity_level = classify_clarity_level(clarity_score)
 
-      Logger.info("🔬 Semantic Entropy Calculation Complete",
-        entropy_score: Float.round(overall_entropy, 3),
-        clarity_score: Float.round(clarity_score, 3),
-        clarity_level: clarity_level,
-        naming: Float.round(naming_entropy, 3),
-        abstraction: Float.round(abstraction_entropy, 3),
-        responsibility: Float.round(responsibility_entropy, 3),
-        organization: Float.round(organization_entropy, 3),
-        duration_ms: duration
-      )
+    Logger.info("🔬 Semantic Entropy Calculation Complete",
+      entropy_score: Float.round(overall_entropy, 3),
+      clarity_score: Float.round(clarity_score, 3),
+      clarity_level: clarity_level,
+      naming: Float.round(naming_entropy, 3),
+      abstraction: Float.round(abstraction_entropy, 3),
+      responsibility: Float.round(responsibility_entropy, 3),
+      organization: Float.round(organization_entropy, 3),
+      duration_ms: duration
+    )
 
-      # Emit telemetry
-      :telemetry.execute(
-        [:prismatic_transcendence, :semantic_entropy, :calculation_complete],
-        %{entropy_score: overall_entropy, overall_entropy: overall_entropy, duration: duration},
-        %{clarity_level: clarity_level}
-      )
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic_transcendence, :semantic_entropy, :calculation_complete],
+      %{entropy_score: overall_entropy, overall_entropy: overall_entropy, duration: duration},
+      %{clarity_level: clarity_level}
+    )
 
-      {:ok, clarity_score}
-    rescue
-      e ->
-        Logger.error("❌ L4 semantic entropy calculation failed: #{inspect(e)}")
-        {:error, {:calculation_failed, e}}
-    end
+    {:ok, clarity_score}
+  rescue
+    e ->
+      Logger.error("❌ L4 semantic entropy calculation failed: #{inspect(e)}")
+      {:error, {:calculation_failed, e}}
   end
 
   @doc """
@@ -90,69 +88,67 @@ defmodule PrismaticTranscendence.SemanticEntropyCalculator do
   """
   @spec detailed_analysis() :: {:ok, map()} | {:error, term()}
   def detailed_analysis do
-    try do
-      Logger.debug("🧠 L4 DETAILED SEMANTIC ANALYSIS: Starting comprehensive calculation")
+    Logger.debug("🧠 L4 DETAILED SEMANTIC ANALYSIS: Starting comprehensive calculation")
 
-      start_time = System.monotonic_time(:millisecond)
+    start_time = System.monotonic_time(:millisecond)
 
-      # Detailed analysis of each entropy dimension
-      naming_analysis = detailed_naming_entropy_analysis()
-      abstraction_analysis = detailed_abstraction_entropy_analysis()
-      responsibility_analysis = detailed_responsibility_entropy_analysis()
-      organization_analysis = detailed_organization_entropy_analysis()
+    # Detailed analysis of each entropy dimension
+    naming_analysis = detailed_naming_entropy_analysis()
+    abstraction_analysis = detailed_abstraction_entropy_analysis()
+    responsibility_analysis = detailed_responsibility_entropy_analysis()
+    organization_analysis = detailed_organization_entropy_analysis()
 
-      # Calculate entropy scores
-      naming_entropy = naming_analysis.entropy
-      abstraction_entropy = abstraction_analysis.entropy
-      responsibility_entropy = responsibility_analysis.entropy
-      organization_entropy = organization_analysis.entropy
+    # Calculate entropy scores
+    naming_entropy = naming_analysis.entropy
+    abstraction_entropy = abstraction_analysis.entropy
+    responsibility_entropy = responsibility_analysis.entropy
+    organization_entropy = organization_analysis.entropy
 
-      overall_entropy =
-        naming_entropy * 0.30 +
-          abstraction_entropy * 0.25 +
-          responsibility_entropy * 0.25 +
-          organization_entropy * 0.20
+    overall_entropy =
+      naming_entropy * 0.30 +
+        abstraction_entropy * 0.25 +
+        responsibility_entropy * 0.25 +
+        organization_entropy * 0.20
 
-      clarity_score = 1.0 - overall_entropy
+    clarity_score = 1.0 - overall_entropy
 
-      duration = System.monotonic_time(:millisecond) - start_time
+    duration = System.monotonic_time(:millisecond) - start_time
 
-      result = %{
-        overall_entropy: overall_entropy,
-        clarity_score: clarity_score,
-        clarity_level: classify_clarity_level(clarity_score),
-        analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-        dimensions: %{
-          naming: naming_analysis,
-          abstraction: abstraction_analysis,
-          responsibility: responsibility_analysis,
-          organization: organization_analysis
-        },
-        recommendations:
-          generate_entropy_recommendations(overall_entropy, %{
-            naming: naming_entropy,
-            abstraction: abstraction_entropy,
-            responsibility: responsibility_entropy,
-            organization: organization_entropy
-          }),
-        entropy_hotspots: identify_entropy_hotspots(),
-        improvement_opportunities: identify_improvement_opportunities(),
-        duration_ms: duration
-      }
+    result = %{
+      overall_entropy: overall_entropy,
+      clarity_score: clarity_score,
+      clarity_level: classify_clarity_level(clarity_score),
+      analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      dimensions: %{
+        naming: naming_analysis,
+        abstraction: abstraction_analysis,
+        responsibility: responsibility_analysis,
+        organization: organization_analysis
+      },
+      recommendations:
+        generate_entropy_recommendations(overall_entropy, %{
+          naming: naming_entropy,
+          abstraction: abstraction_entropy,
+          responsibility: responsibility_entropy,
+          organization: organization_entropy
+        }),
+      entropy_hotspots: identify_entropy_hotspots(),
+      improvement_opportunities: identify_improvement_opportunities(),
+      duration_ms: duration
+    }
 
-      Logger.info("📊 Detailed Semantic Entropy Analysis Complete",
-        overall_entropy: Float.round(overall_entropy, 3),
-        clarity_score: Float.round(clarity_score, 3),
-        clarity_level: result.clarity_level,
-        duration_ms: duration
-      )
+    Logger.info("📊 Detailed Semantic Entropy Analysis Complete",
+      overall_entropy: Float.round(overall_entropy, 3),
+      clarity_score: Float.round(clarity_score, 3),
+      clarity_level: result.clarity_level,
+      duration_ms: duration
+    )
 
-      {:ok, result}
-    rescue
-      e ->
-        Logger.error("❌ L4 detailed semantic analysis failed: #{inspect(e)}")
-        {:error, {:detailed_analysis_failed, e}}
-    end
+    {:ok, result}
+  rescue
+    e ->
+      Logger.error("❌ L4 detailed semantic analysis failed: #{inspect(e)}")
+      {:error, {:detailed_analysis_failed, e}}
   end
 
   ## Entropy Calculation Functions

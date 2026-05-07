@@ -792,35 +792,33 @@ defmodule Prismatic.AutonomousCoordinator do
   end
 
   defp check_safety_limits(operation) do
-    try do
-      # Check if safety limits module is available and running
-      case request_safety_modification(operation) do
-        :ok ->
-          :ok
-
-        {:error, reason} ->
-          {:error, reason}
-
-        :unavailable ->
-          # Safety module not available or not running, proceed with caution
-          Logger.debug("[AutonomousCoordinator] Safety limits not available, proceeding")
-          :ok
-      end
-    rescue
-      e ->
-        Logger.warning(
-          "[AutonomousCoordinator] Safety limits check failed: #{inspect(e)}, proceeding"
-        )
-
+    # Check if safety limits module is available and running
+    case request_safety_modification(operation) do
+      :ok ->
         :ok
-    catch
-      :exit, reason ->
-        Logger.warning(
-          "[AutonomousCoordinator] Safety limits GenServer not responding: #{inspect(reason)}, proceeding"
-        )
 
+      {:error, reason} ->
+        {:error, reason}
+
+      :unavailable ->
+        # Safety module not available or not running, proceed with caution
+        Logger.debug("[AutonomousCoordinator] Safety limits not available, proceeding")
         :ok
     end
+  rescue
+    e ->
+      Logger.warning(
+        "[AutonomousCoordinator] Safety limits check failed: #{inspect(e)}, proceeding"
+      )
+
+      :ok
+  catch
+    :exit, reason ->
+      Logger.warning(
+        "[AutonomousCoordinator] Safety limits GenServer not responding: #{inspect(reason)}, proceeding"
+      )
+
+      :ok
   end
 
   defp request_safety_modification(operation) do
@@ -884,19 +882,17 @@ defmodule Prismatic.AutonomousCoordinator do
   end
 
   defp emit_telemetry(event, measurements) do
-    try do
-      module = :telemetry
+    module = :telemetry
 
-      if Code.ensure_loaded(module) do
-        apply(module, :execute, [
-          @telemetry_prefix ++ [event],
-          Map.put(measurements, :timestamp, System.system_time()),
-          %{module: __MODULE__}
-        ])
-      end
-    rescue
-      _ -> :ok
+    if Code.ensure_loaded(module) do
+      apply(module, :execute, [
+        @telemetry_prefix ++ [event],
+        Map.put(measurements, :timestamp, System.system_time()),
+        %{module: __MODULE__}
+      ])
     end
+  rescue
+    _ -> :ok
   end
 
   defp broadcast_status(event, state) do
@@ -927,119 +923,113 @@ defmodule Prismatic.AutonomousCoordinator do
   # ============================================================================
 
   defp create_gitlab_healing_issue(state, trigger) do
-    try do
-      if gitlab_available?() do
-        params = %{
-          title: "AutoHeal: Health score #{state.health_score}/100 - #{trigger}",
-          description: """
-          Autonomous healing triggered by #{trigger}.
+    if gitlab_available?() do
+      params = %{
+        title: "AutoHeal: Health score #{state.health_score}/100 - #{trigger}",
+        description: """
+        Autonomous healing triggered by #{trigger}.
 
-          **Health Score**: #{state.health_score}/100
-          **Threshold**: #{state.config.health_threshold}
-          **Healing Level**: #{state.config.healing_level}
-          **Healing Count**: #{state.healing_count + 1}
-          """,
-          severity: determine_severity(state.health_score),
-          health_score: state.health_score
-        }
+        **Health Score**: #{state.health_score}/100
+        **Threshold**: #{state.config.health_threshold}
+        **Healing Level**: #{state.config.healing_level}
+        **Healing Count**: #{state.healing_count + 1}
+        """,
+        severity: determine_severity(state.health_score),
+        health_score: state.health_score
+      }
 
-        case apply(GitLabIntegration, :create_healing_issue, [params]) do
-          {:ok, issue} ->
-            Logger.info("[AutonomousCoordinator] Created GitLab healing issue ##{issue["iid"]}")
-            {:ok, issue}
+      case apply(GitLabIntegration, :create_healing_issue, [params]) do
+        {:ok, issue} ->
+          Logger.info("[AutonomousCoordinator] Created GitLab healing issue ##{issue["iid"]}")
+          {:ok, issue}
 
-          {:error, reason} ->
-            Logger.debug(
-              "[AutonomousCoordinator] GitLab issue creation failed: #{inspect(reason)}"
-            )
+        {:error, reason} ->
+          Logger.debug(
+            "[AutonomousCoordinator] GitLab issue creation failed: #{inspect(reason)}"
+          )
 
-            {:error, reason}
-        end
-      else
-        {:error, :gitlab_not_available}
+          {:error, reason}
       end
-    rescue
-      e ->
-        Logger.debug("[AutonomousCoordinator] GitLab integration error: #{inspect(e)}")
-        {:error, e}
-    catch
-      :exit, reason ->
-        Logger.debug("[AutonomousCoordinator] GitLab integration exit: #{inspect(reason)}")
-        {:error, reason}
+    else
+      {:error, :gitlab_not_available}
     end
+  rescue
+    e ->
+      Logger.debug("[AutonomousCoordinator] GitLab integration error: #{inspect(e)}")
+      {:error, e}
+  catch
+    :exit, reason ->
+      Logger.debug("[AutonomousCoordinator] GitLab integration exit: #{inspect(reason)}")
+      {:error, reason}
   end
 
   defp create_gitlab_evolution_issue(state) do
-    try do
-      if gitlab_available?() do
-        params = %{
-          title: "AutoEvolve: Evolution cycle ##{state.evolution_count + 1}",
-          description: """
-          Autonomous evolution cycle triggered.
+    if gitlab_available?() do
+      params = %{
+        title: "AutoEvolve: Evolution cycle ##{state.evolution_count + 1}",
+        description: """
+        Autonomous evolution cycle triggered.
 
-          **Health Score**: #{state.health_score}/100
-          **Evolution Scope**: #{state.config.evolution_scope}
-          **Evolution Count**: #{state.evolution_count + 1}
-          **Previous Improvements**: #{state.metrics.evolution_improvements}
-          """,
-          severity: :low,
-          health_score: state.health_score
-        }
+        **Health Score**: #{state.health_score}/100
+        **Evolution Scope**: #{state.config.evolution_scope}
+        **Evolution Count**: #{state.evolution_count + 1}
+        **Previous Improvements**: #{state.metrics.evolution_improvements}
+        """,
+        severity: :low,
+        health_score: state.health_score
+      }
 
-        case apply(GitLabIntegration, :create_evolution_issue, [params]) do
-          {:ok, issue} ->
-            Logger.info("[AutonomousCoordinator] Created GitLab evolution issue ##{issue["iid"]}")
-            {:ok, issue}
+      case apply(GitLabIntegration, :create_evolution_issue, [params]) do
+        {:ok, issue} ->
+          Logger.info("[AutonomousCoordinator] Created GitLab evolution issue ##{issue["iid"]}")
+          {:ok, issue}
 
-          {:error, reason} ->
-            Logger.debug(
-              "[AutonomousCoordinator] GitLab issue creation failed: #{inspect(reason)}"
-            )
+        {:error, reason} ->
+          Logger.debug(
+            "[AutonomousCoordinator] GitLab issue creation failed: #{inspect(reason)}"
+          )
 
-            {:error, reason}
-        end
-      else
-        {:error, :gitlab_not_available}
+          {:error, reason}
       end
-    rescue
-      e ->
-        Logger.debug("[AutonomousCoordinator] GitLab integration error: #{inspect(e)}")
-        {:error, e}
-    catch
-      :exit, reason ->
-        Logger.debug("[AutonomousCoordinator] GitLab integration exit: #{inspect(reason)}")
-        {:error, reason}
+    else
+      {:error, :gitlab_not_available}
     end
+  rescue
+    e ->
+      Logger.debug("[AutonomousCoordinator] GitLab integration error: #{inspect(e)}")
+      {:error, e}
+  catch
+    :exit, reason ->
+      Logger.debug("[AutonomousCoordinator] GitLab integration exit: #{inspect(reason)}")
+      {:error, reason}
   end
 
   defp update_gitlab_issue_with_result({:ok, issue}, result, type) do
-    try do
-      if gitlab_available?() do
-        issue_iid = issue["iid"]
+    if gitlab_available?() do
+      issue_iid = issue["iid"]
 
-        progress = %{
-          status: result.status,
-          details: format_result_details(result, type)
-        }
+      progress = %{
+        status: result.status,
+        details: format_result_details(result, type)
+      }
 
-        case result.status do
-          :ok ->
-            resolution = %{
-              resolution: :completed,
-              improvements: format_improvements(result, type)
-            }
+      case result.status do
+        :ok ->
+          resolution = %{
+            resolution: :completed,
+            improvements: format_improvements(result, type)
+          }
 
-            apply(GitLabIntegration, :close_issue, [issue_iid, resolution])
+          apply(GitLabIntegration, :close_issue, [issue_iid, resolution])
 
-          _ ->
-            apply(GitLabIntegration, :update_issue_progress, [issue_iid, progress])
-        end
+        _ ->
+          apply(GitLabIntegration, :update_issue_progress, [issue_iid, progress])
       end
-    rescue
-      _ -> :ok
-    catch
-      :exit, _ -> :ok
     end
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 
   defp update_gitlab_issue_with_result(_, _, _), do: :ok
@@ -1075,77 +1065,73 @@ defmodule Prismatic.AutonomousCoordinator do
   # ============================================================================
 
   defp dispatch_aiad_healing_task(state, trigger) do
-    try do
-      if aiad_available?() do
-        task = %{
-          type: :healing,
-          trigger: trigger,
-          health_score: state.health_score,
-          severity: determine_severity(state.health_score),
-          config: %{
-            healing_level: state.config.healing_level
-          }
+    if aiad_available?() do
+      task = %{
+        type: :healing,
+        trigger: trigger,
+        health_score: state.health_score,
+        severity: determine_severity(state.health_score),
+        config: %{
+          healing_level: state.config.healing_level
         }
+      }
 
-        case apply(AIADOrchestrator, :dispatch_healing_task, [task]) do
-          {:ok, result} ->
-            Logger.info("[AutonomousCoordinator] Dispatched AIAD healing task to #{result.agent}")
-            {:ok, result}
+      case apply(AIADOrchestrator, :dispatch_healing_task, [task]) do
+        {:ok, result} ->
+          Logger.info("[AutonomousCoordinator] Dispatched AIAD healing task to #{result.agent}")
+          {:ok, result}
 
-          {:error, reason} ->
-            Logger.debug("[AutonomousCoordinator] AIAD dispatch failed: #{inspect(reason)}")
-            {:error, reason}
-        end
-      else
-        {:error, :aiad_not_available}
+        {:error, reason} ->
+          Logger.debug("[AutonomousCoordinator] AIAD dispatch failed: #{inspect(reason)}")
+          {:error, reason}
       end
-    rescue
-      e ->
-        Logger.debug("[AutonomousCoordinator] AIAD integration error: #{inspect(e)}")
-        {:error, e}
-    catch
-      :exit, reason ->
-        Logger.debug("[AutonomousCoordinator] AIAD integration exit: #{inspect(reason)}")
-        {:error, reason}
+    else
+      {:error, :aiad_not_available}
     end
+  rescue
+    e ->
+      Logger.debug("[AutonomousCoordinator] AIAD integration error: #{inspect(e)}")
+      {:error, e}
+  catch
+    :exit, reason ->
+      Logger.debug("[AutonomousCoordinator] AIAD integration exit: #{inspect(reason)}")
+      {:error, reason}
   end
 
   defp dispatch_aiad_evolution_task(state) do
-    try do
-      if aiad_available?() do
-        task = %{
-          type: :evolution,
-          health_score: state.health_score,
-          evolution_count: state.evolution_count,
-          config: %{
-            evolution_scope: state.config.evolution_scope
-          }
+    if aiad_available?() do
+      task = %{
+        type: :evolution,
+        health_score: state.health_score,
+        evolution_count: state.evolution_count,
+        config: %{
+          evolution_scope: state.config.evolution_scope
         }
+      }
 
-        case apply(AIADOrchestrator, :dispatch_evolution_task, [task]) do
-          {:ok, result} ->
-            Logger.info(
-              "[AutonomousCoordinator] Dispatched AIAD evolution task to #{result.agent}"
-            )
+      case apply(AIADOrchestrator, :dispatch_evolution_task, [task]) do
+        {:ok, result} ->
+          Logger.info(
+            "[AutonomousCoordinator] Dispatched AIAD evolution task to #{result.agent}"
+          )
 
-            {:ok, result}
+          {:ok, result}
 
-          {:error, reason} ->
-            Logger.debug("[AutonomousCoordinator] AIAD dispatch failed: #{inspect(reason)}")
-            {:error, reason}
-        end
-      else
-        {:error, :aiad_not_available}
+        {:error, reason} ->
+          Logger.debug("[AutonomousCoordinator] AIAD dispatch failed: #{inspect(reason)}")
+          {:error, reason}
       end
-    rescue
-      e ->
-        Logger.debug("[AutonomousCoordinator] AIAD integration error: #{inspect(e)}")
-        {:error, e}
-    catch
-      :exit, reason ->
-        Logger.debug("[AutonomousCoordinator] AIAD integration exit: #{inspect(reason)}")
-        {:error, reason}
+    else
+      {:error, :aiad_not_available}
     end
+  rescue
+    e ->
+      Logger.debug("[AutonomousCoordinator] AIAD integration error: #{inspect(e)}")
+      {:error, e}
+  catch
+    :exit, reason ->
+      Logger.debug("[AutonomousCoordinator] AIAD integration exit: #{inspect(reason)}")
+      {:error, reason}
   end
 
   defp aiad_available? do

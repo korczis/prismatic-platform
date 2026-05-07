@@ -359,15 +359,13 @@ defmodule Prismatic.SessionSnapshot do
   """
   @spec decompress(t()) :: {:ok, term()} | {:error, term()}
   def decompress(%__MODULE__{compressed_data: compressed_data}) do
-    try do
-      # Decompress using binary_to_term (handles compressed binaries automatically)
-      state = :erlang.binary_to_term(compressed_data, [:safe])
-      {:ok, state}
-    rescue
-      e in [ArgumentError, ErlangError] ->
-        Logger.error("Failed to decompress snapshot: #{inspect(e)}")
-        {:error, :decompression_failed}
-    end
+    # Decompress using binary_to_term (handles compressed binaries automatically)
+    state = :erlang.binary_to_term(compressed_data, [:safe])
+    {:ok, state}
+  rescue
+    e in [ArgumentError, ErlangError] ->
+      Logger.error("Failed to decompress snapshot: #{inspect(e)}")
+      {:error, :decompression_failed}
   end
 
   @doc """

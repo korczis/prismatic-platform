@@ -400,13 +400,11 @@ defmodule Prismatic.LLM.RouterV2.Crossover do
 
   defp safe_to_atom(str) when is_binary(str) do
     # Only convert known atoms to prevent atom table exhaustion
-    try do
-      String.to_existing_atom(str)
-    rescue
-      ArgumentError ->
-        # Return the string instead of creating new atom to prevent atom table exhaustion
-        str
-    end
+    String.to_existing_atom(str)
+  rescue
+    ArgumentError ->
+      # Return the string instead of creating new atom to prevent atom table exhaustion
+      str
   end
 
   defp safe_to_atom(atom) when is_atom(atom), do: atom

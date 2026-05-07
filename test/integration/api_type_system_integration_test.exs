@@ -968,39 +968,37 @@ defmodule PrismaticPlatform.Integration.ApiTypeSystemIntegrationTest do
 
   # Validation functions
   defp validate_endpoint_type_safety(endpoint, scenario, opts) do
-    try do
-      # Simulate API request execution with type validation
-      conn = build_conn()
-      |> put_req_header("content-type", "application/json")
+    # Simulate API request execution with type validation
+    conn = build_conn()
+    |> put_req_header("content-type", "application/json")
 
-      conn = case endpoint.http_method do
-        :get -> get(conn, endpoint.path, scenario.data)
-        :post -> post(conn, endpoint.path, scenario.data)
-        :put -> put(conn, endpoint.path, scenario.data)
-        :delete -> delete(conn, endpoint.path, scenario.data)
-        _ -> get(conn, endpoint.path)
-      end
+    conn = case endpoint.http_method do
+      :get -> get(conn, endpoint.path, scenario.data)
+      :post -> post(conn, endpoint.path, scenario.data)
+      :put -> put(conn, endpoint.path, scenario.data)
+      :delete -> delete(conn, endpoint.path, scenario.data)
+      _ -> get(conn, endpoint.path)
+    end
 
-      # Analyze response for type safety
-      response_validation = analyze_response_type_safety(conn, endpoint)
+    # Analyze response for type safety
+    response_validation = analyze_response_type_safety(conn, endpoint)
 
+    %{
+      scenario_type: scenario.type,
+      success: conn.status < 500,  # Not a server error
+      response_status: conn.status,
+      type_validation: response_validation,
+      expected_outcome: scenario.expected_outcome,
+      actual_outcome: classify_actual_outcome(conn.status)
+    }
+  rescue
+    error ->
       %{
         scenario_type: scenario.type,
-        success: conn.status < 500,  # Not a server error
-        response_status: conn.status,
-        type_validation: response_validation,
-        expected_outcome: scenario.expected_outcome,
-        actual_outcome: classify_actual_outcome(conn.status)
+        success: false,
+        error: error,
+        type_validation: %{valid: false, error: "Exception during validation"}
       }
-    rescue
-      error ->
-        %{
-          scenario_type: scenario.type,
-          success: false,
-          error: error,
-          type_validation: %{valid: false, error: "Exception during validation"}
-        }
-    end
   end
 
   defp analyze_response_type_safety(conn, _endpoint) do

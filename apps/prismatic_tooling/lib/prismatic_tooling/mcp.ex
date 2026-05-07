@@ -98,43 +98,41 @@ defmodule PrismaticTooling.Mcp do
   """
   @spec health() :: {:ok, mcp_status()} | {:error, term()}
   def health do
-    try do
-      # Gather all status data
-      loaded_servers = get_loaded_servers()
-      health_status = get_health_status()
-      connector_status = get_connector_status()
+    # Gather all status data
+    loaded_servers = get_loaded_servers()
+    health_status = get_health_status()
+    connector_status = get_connector_status()
 
-      # Build server status list
-      servers =
-        Enum.map(loaded_servers, fn {name, config} ->
-          server_health = Map.get(health_status, name, :unknown)
+    # Build server status list
+    servers =
+      Enum.map(loaded_servers, fn {name, config} ->
+        server_health = Map.get(health_status, name, :unknown)
 
-          %{
-            name: name,
-            config: config,
-            health: server_health,
-            metadata: build_server_metadata(name, config, server_health)
-          }
-        end)
-        |> Enum.sort_by(fn server ->
-          Map.get(server.config, "priority", 999)
-        end)
+        %{
+          name: name,
+          config: config,
+          health: server_health,
+          metadata: build_server_metadata(name, config, server_health)
+        }
+      end)
+      |> Enum.sort_by(fn server ->
+        Map.get(server.config, "priority", 999)
+      end)
 
-      # Calculate summary
-      summary = calculate_summary(servers, connector_status)
+    # Calculate summary
+    summary = calculate_summary(servers, connector_status)
 
-      status = %{
-        servers: servers,
-        connector_status: connector_status,
-        summary: summary,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    status = %{
+      servers: servers,
+      connector_status: connector_status,
+      summary: summary,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, status}
-    rescue
-      error ->
-        {:error, {:health_check_failed, error}}
-    end
+    {:ok, status}
+  rescue
+    error ->
+      {:error, {:health_check_failed, error}}
   end
 
   @doc """

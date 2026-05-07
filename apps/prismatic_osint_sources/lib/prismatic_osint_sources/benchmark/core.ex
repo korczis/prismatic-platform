@@ -216,196 +216,180 @@ defmodule PrismaticOsintSources.Benchmark.Core do
   """
   @spec safe_execute((-> any())) :: {:ok, any()} | {:error, term()}
   def safe_execute(fun) when is_function(fun, 0) do
-    try do
-      {:ok, fun.()}
-    rescue
-      e in [
-        UndefinedFunctionError,
-        FunctionClauseError,
-        ArgumentError,
-        RuntimeError,
-        MatchError,
-        KeyError,
-        ErlangError
-      ] ->
-        {:error, {:execution_failed, e}}
-    catch
-      :exit, reason -> {:error, {:process_exit, reason}}
-    end
+    {:ok, fun.()}
+  rescue
+    e in [
+      UndefinedFunctionError,
+      FunctionClauseError,
+      ArgumentError,
+      RuntimeError,
+      MatchError,
+      KeyError,
+      ErlangError
+    ] ->
+      {:error, {:execution_failed, e}}
+  catch
+    :exit, reason -> {:error, {:process_exit, reason}}
   end
 
   defp safe_init(adapter, opts) do
-    try do
-      adapter.init(opts)
-    rescue
-      _ in [
-        UndefinedFunctionError,
-        FunctionClauseError,
-        ArgumentError,
-        RuntimeError,
-        MatchError,
-        KeyError,
-        ErlangError
-      ] ->
-        {:error, :init_failed}
-    catch
-      _, _ -> {:error, :init_failed}
-    end
+    adapter.init(opts)
+  rescue
+    _ in [
+      UndefinedFunctionError,
+      FunctionClauseError,
+      ArgumentError,
+      RuntimeError,
+      MatchError,
+      KeyError,
+      ErlangError
+    ] ->
+      {:error, :init_failed}
+  catch
+    _, _ -> {:error, :init_failed}
   end
 
   defp safe_run_cached(adapter) do
-    try do
-      case safe_init(adapter, api_key: "benchmark_test") do
-        {:ok, state} ->
-          adapter.run("test_input", state)
+    case safe_init(adapter, api_key: "benchmark_test") do
+      {:ok, state} ->
+        adapter.run("test_input", state)
 
-        error ->
-          error
-      end
-    rescue
-      _ in [
-        UndefinedFunctionError,
-        FunctionClauseError,
-        ArgumentError,
-        RuntimeError,
-        MatchError,
-        KeyError,
-        ErlangError
-      ] ->
-        {:error, :run_failed}
-    catch
-      _, _ -> {:error, :run_failed}
+      error ->
+        error
     end
+  rescue
+    _ in [
+      UndefinedFunctionError,
+      FunctionClauseError,
+      ArgumentError,
+      RuntimeError,
+      MatchError,
+      KeyError,
+      ErlangError
+    ] ->
+      {:error, :run_failed}
+  catch
+    _, _ -> {:error, :run_failed}
   end
 
   defp safe_parse_response(adapter) do
-    try do
-      sample_response = %{
-        "data" => %{"id" => "test", "attributes" => %{}},
-        "meta" => %{"count" => 1}
-      }
+    sample_response = %{
+      "data" => %{"id" => "test", "attributes" => %{}},
+      "meta" => %{"count" => 1}
+    }
 
-      if function_exported?(adapter, :parse_response, 1) do
-        adapter.parse_response(sample_response)
-      else
-        {:ok, sample_response}
-      end
-    rescue
-      _ in [
-        UndefinedFunctionError,
-        FunctionClauseError,
-        ArgumentError,
-        RuntimeError,
-        MatchError,
-        KeyError,
-        ErlangError
-      ] ->
-        {:error, :parse_failed}
-    catch
-      _, _ -> {:error, :parse_failed}
+    if function_exported?(adapter, :parse_response, 1) do
+      adapter.parse_response(sample_response)
+    else
+      {:ok, sample_response}
     end
+  rescue
+    _ in [
+      UndefinedFunctionError,
+      FunctionClauseError,
+      ArgumentError,
+      RuntimeError,
+      MatchError,
+      KeyError,
+      ErlangError
+    ] ->
+      {:error, :parse_failed}
+  catch
+    _, _ -> {:error, :parse_failed}
   end
 
   defp safe_health_check(adapter) do
-    try do
-      if function_exported?(adapter, :health_check, 1) do
-        case safe_init(adapter, api_key: "benchmark_test") do
-          {:ok, state} -> adapter.health_check(state)
-          error -> error
-        end
-      else
-        :ok
+    if function_exported?(adapter, :health_check, 1) do
+      case safe_init(adapter, api_key: "benchmark_test") do
+        {:ok, state} -> adapter.health_check(state)
+        error -> error
       end
-    rescue
-      _ in [
-        UndefinedFunctionError,
-        FunctionClauseError,
-        ArgumentError,
-        RuntimeError,
-        MatchError,
-        KeyError,
-        ErlangError
-      ] ->
-        {:error, :health_check_failed}
-    catch
-      _, _ -> {:error, :health_check_failed}
+    else
+      :ok
     end
+  rescue
+    _ in [
+      UndefinedFunctionError,
+      FunctionClauseError,
+      ArgumentError,
+      RuntimeError,
+      MatchError,
+      KeyError,
+      ErlangError
+    ] ->
+      {:error, :health_check_failed}
+  catch
+    _, _ -> {:error, :health_check_failed}
   end
 
   defp safe_rate_limit_check(adapter) do
-    try do
-      if function_exported?(adapter, :rate_limit_info, 1) do
-        case safe_init(adapter, api_key: "benchmark_test") do
-          {:ok, state} -> adapter.rate_limit_info(state)
-          error -> error
-        end
-      else
-        %{limit: 100, remaining: 100}
+    if function_exported?(adapter, :rate_limit_info, 1) do
+      case safe_init(adapter, api_key: "benchmark_test") do
+        {:ok, state} -> adapter.rate_limit_info(state)
+        error -> error
       end
-    rescue
-      _ in [
-        UndefinedFunctionError,
-        FunctionClauseError,
-        ArgumentError,
-        RuntimeError,
-        MatchError,
-        KeyError,
-        ErlangError
-      ] ->
-        {:error, :rate_limit_failed}
-    catch
-      _, _ -> {:error, :rate_limit_failed}
+    else
+      %{limit: 100, remaining: 100}
     end
+  rescue
+    _ in [
+      UndefinedFunctionError,
+      FunctionClauseError,
+      ArgumentError,
+      RuntimeError,
+      MatchError,
+      KeyError,
+      ErlangError
+    ] ->
+      {:error, :rate_limit_failed}
+  catch
+    _, _ -> {:error, :rate_limit_failed}
   end
 
   defp safe_batch_run(adapter, count) do
-    try do
-      case safe_init(adapter, api_key: "benchmark_test") do
-        {:ok, state} ->
-          Enum.map(1..count, fn i ->
-            adapter.run("test_input_#{i}", state)
-          end)
+    case safe_init(adapter, api_key: "benchmark_test") do
+      {:ok, state} ->
+        Enum.map(1..count, fn i ->
+          adapter.run("test_input_#{i}", state)
+        end)
 
-        error ->
-          error
-      end
-    rescue
-      _ in [
-        UndefinedFunctionError,
-        FunctionClauseError,
-        ArgumentError,
-        RuntimeError,
-        MatchError,
-        KeyError,
-        ErlangError
-      ] ->
-        {:error, :batch_failed}
-    catch
-      _, _ -> {:error, :batch_failed}
+      error ->
+        error
     end
+  rescue
+    _ in [
+      UndefinedFunctionError,
+      FunctionClauseError,
+      ArgumentError,
+      RuntimeError,
+      MatchError,
+      KeyError,
+      ErlangError
+    ] ->
+      {:error, :batch_failed}
+  catch
+    _, _ -> {:error, :batch_failed}
   end
 
   defp safe_error_handling(adapter) do
-    try do
-      case safe_init(adapter, api_key: "") do
-        {:error, :missing_api_key} -> :ok
-        {:error, _} -> :ok
-        {:ok, _} -> {:error, :should_have_failed}
-      end
-    rescue
-      _ in [
-        UndefinedFunctionError,
-        FunctionClauseError,
-        ArgumentError,
-        RuntimeError,
-        MatchError,
-        KeyError,
-        ErlangError
-      ] ->
-        :ok
-    catch
-      _, _ -> :ok
+    case safe_init(adapter, api_key: "") do
+      {:error, :missing_api_key} -> :ok
+      {:error, _} -> :ok
+      {:ok, _} -> {:error, :should_have_failed}
     end
+  rescue
+    _ in [
+      UndefinedFunctionError,
+      FunctionClauseError,
+      ArgumentError,
+      RuntimeError,
+      MatchError,
+      KeyError,
+      ErlangError
+    ] ->
+      :ok
+  catch
+    _, _ -> :ok
   end
 
   # Category to adapter mapping

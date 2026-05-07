@@ -133,16 +133,14 @@ defmodule PrismaticStorageDuckdb.Test.RealBackends do
   """
   @spec duckdb_available?() :: boolean()
   def duckdb_available? do
-    try do
-      case setup_duckdb() do
-        {:ok, db_path} ->
-          File.rm(db_path)
-          true
-        {:error, _reason} ->
-          false
-      end
-    rescue
-      _ -> false
+    case setup_duckdb() do
+      {:ok, db_path} ->
+        File.rm(db_path)
+        true
+      {:error, _reason} ->
+        false
     end
+  rescue
+    _ -> false
   end
 end

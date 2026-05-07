@@ -950,26 +950,22 @@ defmodule Darwinization.Mendel.GeneticIREngine do
   # ===== Helper Functions =====
 
   defp get_lineages_for_task(task_type) do
-    try do
-      DarwinEngine.list_lineages(task_type: task_type)
-    rescue
-      _ -> []
-    catch
-      :exit, _ -> []
-    end
+    DarwinEngine.list_lineages(task_type: task_type)
+  rescue
+    _ -> []
+  catch
+    :exit, _ -> []
   end
 
   defp get_lineage_fitness(lineage_id) do
-    try do
-      case DarwinEngine.get_stats(lineage_id) do
-        {:ok, stats} -> {:ok, Map.get(stats, :raw_fitness_score, 0.0)}
-        error -> error
-      end
-    rescue
-      _ -> {:error, :not_found}
-    catch
-      :exit, _ -> {:error, :not_found}
+    case DarwinEngine.get_stats(lineage_id) do
+      {:ok, stats} -> {:ok, Map.get(stats, :raw_fitness_score, 0.0)}
+      error -> error
     end
+  rescue
+    _ -> {:error, :not_found}
+  catch
+    :exit, _ -> {:error, :not_found}
   end
 
   defp lineage_to_genome({lineage, stats}, generation) do

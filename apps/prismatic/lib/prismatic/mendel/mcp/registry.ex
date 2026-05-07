@@ -387,33 +387,31 @@ defmodule Prismatic.Mendel.MCP.Registry do
 
   defp discover_mcp_tools do
     # Discover tools from Prismatic.MCP.Tools
-    try do
-      tools = Prismatic.MCP.Tools.registry()
+    tools = Prismatic.MCP.Tools.registry()
 
-      Enum.reduce(tools, %{}, fn tool, acc ->
-        tool_name = tool.name
+    Enum.reduce(tools, %{}, fn tool, acc ->
+      tool_name = tool.name
 
-        tool_details = %{
-          name: tool_name,
-          description: tool.description,
-          capabilities: infer_tool_capabilities(tool),
-          category: tool.category || "mcp",
-          health: :healthy,
-          last_seen: DateTime.utc_now() |> DateTime.truncate(:second),
-          metadata: %{
-            source: :mcp_tools,
-            requires_auth: tool.requires_auth || false,
-            requires_exec: tool.requires_exec_permission || false
-          }
+      tool_details = %{
+        name: tool_name,
+        description: tool.description,
+        capabilities: infer_tool_capabilities(tool),
+        category: tool.category || "mcp",
+        health: :healthy,
+        last_seen: DateTime.utc_now() |> DateTime.truncate(:second),
+        metadata: %{
+          source: :mcp_tools,
+          requires_auth: tool.requires_auth || false,
+          requires_exec: tool.requires_exec_permission || false
         }
+      }
 
-        Map.put(acc, tool_name, tool_details)
-      end)
-    rescue
-      e ->
-        Logger.error("🧬 MCP Registry: Error discovering MCP tools - #{inspect(e)}")
-        %{}
-    end
+      Map.put(acc, tool_name, tool_details)
+    end)
+  rescue
+    e ->
+      Logger.error("🧬 MCP Registry: Error discovering MCP tools - #{inspect(e)}")
+      %{}
   end
 
   defp discover_llm_adapters do
@@ -751,15 +749,13 @@ defmodule Prismatic.Mendel.MCP.Registry do
   end
 
   defp check_mcp_tool_health(tool_name) do
-    try do
-      # Simple health check by attempting to get tool info
-      case Prismatic.MCP.Tools.get_tool(tool_name) do
-        {:ok, _tool} -> :healthy
-        {:error, _} -> :unhealthy
-      end
-    rescue
-      _ -> :unhealthy
+    # Simple health check by attempting to get tool info
+    case Prismatic.MCP.Tools.get_tool(tool_name) do
+      {:ok, _tool} -> :healthy
+      {:error, _} -> :unhealthy
     end
+  rescue
+    _ -> :unhealthy
   end
 
   defp perform_capability_inference(state) do

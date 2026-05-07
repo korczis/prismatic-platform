@@ -101,26 +101,24 @@ defmodule Prismatic.MCP.Claude.Agents do
   """
   @spec list(map()) :: {:ok, map()} | {:error, term()}
   def list(params \\ %{}) do
-    try do
-      agents =
-        get_all_agents()
-        |> filter_by_classification(Map.get(params, :classification))
-        |> filter_by_domain(Map.get(params, :domain))
-        |> filter_by_authority(Map.get(params, :authority_level))
-        |> filter_by_status(Map.get(params, :status))
-        |> filter_by_capabilities(Map.get(params, :capabilities))
-        |> limit_results(Map.get(params, :limit, 50))
+    agents =
+      get_all_agents()
+      |> filter_by_classification(Map.get(params, :classification))
+      |> filter_by_domain(Map.get(params, :domain))
+      |> filter_by_authority(Map.get(params, :authority_level))
+      |> filter_by_status(Map.get(params, :status))
+      |> filter_by_capabilities(Map.get(params, :capabilities))
+      |> limit_results(Map.get(params, :limit, 50))
 
-      {:ok,
-       %{
-         agents: agents,
-         total: length(agents)
-       }}
-    rescue
-      error ->
-        Logger.error("Failed to list agents: #{inspect(error)}")
-        {:error, :list_failed}
-    end
+    {:ok,
+     %{
+       agents: agents,
+       total: length(agents)
+     }}
+  rescue
+    error ->
+      Logger.error("Failed to list agents: #{inspect(error)}")
+      {:error, :list_failed}
   end
 
   @doc """
@@ -184,52 +182,50 @@ defmodule Prismatic.MCP.Claude.Agents do
   """
   @spec discover(map()) :: {:ok, map()} | {:error, term()}
   def discover(%{task_description: task} = params) do
-    try do
-      agents = get_all_agents()
+    agents = get_all_agents()
 
-      # Filter by domain hint if provided
-      agents =
-        if Map.get(params, :domain_hint) do
-          filter_by_domain(agents, Map.get(params, :domain_hint))
-        else
-          agents
-        end
-
-      # Filter by minimum authority if provided
-      agents =
-        if Map.get(params, :min_authority) do
-          filter_by_authority(agents, Map.get(params, :min_authority))
-        else
-          agents
-        end
-
-      # Calculate match scores
-      scored_agents =
+    # Filter by domain hint if provided
+    agents =
+      if Map.get(params, :domain_hint) do
+        filter_by_domain(agents, Map.get(params, :domain_hint))
+      else
         agents
-        |> Enum.map(&calculate_match_score(&1, task))
-        |> Enum.sort_by(fn {_agent, score} -> score end, :desc)
-        |> Enum.take(Map.get(params, :max_agents, 8))
+      end
 
-      # Extract agents and scores
-      matched_agents =
-        Enum.map(scored_agents, fn {agent, score} ->
-          Map.put(agent, :match_score, score)
-        end)
+    # Filter by minimum authority if provided
+    agents =
+      if Map.get(params, :min_authority) do
+        filter_by_authority(agents, Map.get(params, :min_authority))
+      else
+        agents
+      end
 
-      match_scores = Enum.map(scored_agents, fn {_agent, score} -> score end)
+    # Calculate match scores
+    scored_agents =
+      agents
+      |> Enum.map(&calculate_match_score(&1, task))
+      |> Enum.sort_by(fn {_agent, score} -> score end, :desc)
+      |> Enum.take(Map.get(params, :max_agents, 8))
 
-      {:ok,
-       %{
-         agents: matched_agents,
-         match_scores: match_scores,
-         reasoning: generate_reasoning(matched_agents, task),
-         total_candidates: length(agents)
-       }}
-    rescue
-      error ->
-        Logger.error("Failed to discover agents: #{inspect(error)}")
-        {:error, :discovery_failed}
-    end
+    # Extract agents and scores
+    matched_agents =
+      Enum.map(scored_agents, fn {agent, score} ->
+        Map.put(agent, :match_score, score)
+      end)
+
+    match_scores = Enum.map(scored_agents, fn {_agent, score} -> score end)
+
+    {:ok,
+     %{
+       agents: matched_agents,
+       match_scores: match_scores,
+       reasoning: generate_reasoning(matched_agents, task),
+       total_candidates: length(agents)
+     }}
+  rescue
+    error ->
+      Logger.error("Failed to discover agents: #{inspect(error)}")
+      {:error, :discovery_failed}
   end
 
   @doc """
@@ -390,52 +386,50 @@ defmodule Prismatic.MCP.Claude.Agents do
   end
 
   defp extract_agent_metadata(file_path) do
-    try do
-      content = File.read!(file_path)
-      filename = Path.basename(file_path, ".md")
+    content = File.read!(file_path)
+    filename = Path.basename(file_path, ".md")
 
-      # Extract YAML frontmatter if present
-      metadata =
-        case Regex.run(~r/^---\n(.+?)\n---/s, content) do
-          [_, yaml] -> parse_yaml_metadata(yaml)
-          _ -> %{}
-        end
+    # Extract YAML frontmatter if present
+    metadata =
+      case Regex.run(~r/^---\n(.+?)\n---/s, content) do
+        [_, yaml] -> parse_yaml_metadata(yaml)
+        _ -> %{}
+      end
 
-      # Extract from markdown if YAML not available
-      agent_id = Map.get(metadata, :id) || filename_to_id(filename)
-      name = Map.get(metadata, :name) || extract_title(content) || humanize_filename(filename)
-      description = Map.get(metadata, :description) || extract_description(content)
+    # Extract from markdown if YAML not available
+    agent_id = Map.get(metadata, :id) || filename_to_id(filename)
+    name = Map.get(metadata, :name) || extract_title(content) || humanize_filename(filename)
+    description = Map.get(metadata, :description) || extract_description(content)
 
-      %{
-        id: agent_id,
-        name: name,
-        filename: filename,
-        description: description,
-        classification:
-          Map.get(metadata, :classification) || infer_classification(filename, content),
-        domain: Map.get(metadata, :domain) || infer_domain(filename, content),
-        authority_level: Map.get(metadata, :authority_level) || "standard",
-        status: Map.get(metadata, :status) || "active",
-        capabilities: Map.get(metadata, :capabilities) || extract_capabilities(content),
-        tools: Map.get(metadata, :tools) || extract_tools(content),
-        coordination_type: Map.get(metadata, :coordination_type),
-        file_path: file_path
-      }
-    rescue
-      error in File.Error ->
-        if error.reason == :enoent do
-          # Broken symlink in .claude/agents/ pointing at .aiad/agents/*.agent.md
-          # that's not on disk. Optional agent — skip silently.
-          nil
-        else
-          Logger.warning("Failed to parse agent file #{file_path}: #{inspect(error)}")
-          nil
-        end
-
-      error ->
+    %{
+      id: agent_id,
+      name: name,
+      filename: filename,
+      description: description,
+      classification:
+        Map.get(metadata, :classification) || infer_classification(filename, content),
+      domain: Map.get(metadata, :domain) || infer_domain(filename, content),
+      authority_level: Map.get(metadata, :authority_level) || "standard",
+      status: Map.get(metadata, :status) || "active",
+      capabilities: Map.get(metadata, :capabilities) || extract_capabilities(content),
+      tools: Map.get(metadata, :tools) || extract_tools(content),
+      coordination_type: Map.get(metadata, :coordination_type),
+      file_path: file_path
+    }
+  rescue
+    error in File.Error ->
+      if error.reason == :enoent do
+        # Broken symlink in .claude/agents/ pointing at .aiad/agents/*.agent.md
+        # that's not on disk. Optional agent — skip silently.
+        nil
+      else
         Logger.warning("Failed to parse agent file #{file_path}: #{inspect(error)}")
         nil
-    end
+      end
+
+    error ->
+      Logger.warning("Failed to parse agent file #{file_path}: #{inspect(error)}")
+      nil
   end
 
   # Known YAML metadata keys (bounded set)
@@ -617,35 +611,33 @@ defmodule Prismatic.MCP.Claude.Agents do
   end
 
   defp parse_agent_file(file_path) do
-    try do
-      content = File.read!(file_path)
-      metadata = extract_agent_metadata(file_path)
+    content = File.read!(file_path)
+    metadata = extract_agent_metadata(file_path)
 
-      # Extract additional sections
-      sections = extract_sections(content)
+    # Extract additional sections
+    sections = extract_sections(content)
 
-      {:ok,
-       Map.merge(metadata, %{
-         usage_examples: extract_examples(content),
-         coordination: extract_coordination(content),
-         reporting: extract_reporting(content),
-         sections: sections,
-         raw_content: content
-       })}
-    rescue
-      error in File.Error ->
-        if error.reason == :enoent do
-          # Broken symlink — return :enoent so the caller filters out without logging.
-          {:error, :enoent}
-        else
-          Logger.error("Failed to parse agent file #{file_path}: #{inspect(error)}")
-          {:error, :parse_failed}
-        end
-
-      error ->
+    {:ok,
+     Map.merge(metadata, %{
+       usage_examples: extract_examples(content),
+       coordination: extract_coordination(content),
+       reporting: extract_reporting(content),
+       sections: sections,
+       raw_content: content
+     })}
+  rescue
+    error in File.Error ->
+      if error.reason == :enoent do
+        # Broken symlink — return :enoent so the caller filters out without logging.
+        {:error, :enoent}
+      else
         Logger.error("Failed to parse agent file #{file_path}: #{inspect(error)}")
         {:error, :parse_failed}
-    end
+      end
+
+    error ->
+      Logger.error("Failed to parse agent file #{file_path}: #{inspect(error)}")
+      {:error, :parse_failed}
   end
 
   defp extract_sections(content) do

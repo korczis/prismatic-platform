@@ -391,37 +391,33 @@ defmodule Prismatic.Orchestrator.Artifact do
   @doc false
   @spec ensure_json_safe(term()) :: term()
   defp ensure_json_safe(data) do
-    try do
-      # Test JSON encoding and decode back for consistency
-      Jason.encode!(data) |> Jason.decode!()
-    rescue
-      # Catch all JSON encoding errors (Protocol.UndefinedError, Jason.EncodeError, etc.)
-      _error ->
-        # If data contains non-JSON-encodable types, convert to safe representation
-        original_type =
-          case data do
-            %{__struct__: mod} -> inspect(mod)
-            _other -> "map"
-          end
+    # Test JSON encoding and decode back for consistency
+    Jason.encode!(data) |> Jason.decode!()
+  rescue
+    # Catch all JSON encoding errors (Protocol.UndefinedError, Jason.EncodeError, etc.)
+    _error ->
+      # If data contains non-JSON-encodable types, convert to safe representation
+      original_type =
+        case data do
+          %{__struct__: mod} -> inspect(mod)
+          _other -> "map"
+        end
 
-        %{
-          original_data: inspect(data, limit: 1000, pretty: true),
-          data_type: "non_json_encodable",
-          warning: "Original data converted to string representation for JSON safety",
-          original_type: original_type
-        }
-    end
+      %{
+        original_data: inspect(data, limit: 1000, pretty: true),
+        data_type: "non_json_encodable",
+        warning: "Original data converted to string representation for JSON safety",
+        original_type: original_type
+      }
   end
 
   @doc false
   @spec calculate_data_size(term()) :: non_neg_integer()
   defp calculate_data_size(data) do
-    try do
-      byte_size(Jason.encode!(data))
-    rescue
-      _ ->
-        byte_size(inspect(data))
-    end
+    byte_size(Jason.encode!(data))
+  rescue
+    _ ->
+      byte_size(inspect(data))
   end
 
   @doc false
@@ -454,13 +450,11 @@ defmodule Prismatic.Orchestrator.Artifact do
   @doc false
   @spec validate_json_safety(map()) :: :ok | {:error, :data_not_json_safe}
   defp validate_json_safety(%{data: data}) do
-    try do
-      Jason.encode!(data)
-      :ok
-    rescue
-      Protocol.UndefinedError ->
-        {:error, :data_not_json_safe}
-    end
+    Jason.encode!(data)
+    :ok
+  rescue
+    Protocol.UndefinedError ->
+      {:error, :data_not_json_safe}
   end
 
   @doc false

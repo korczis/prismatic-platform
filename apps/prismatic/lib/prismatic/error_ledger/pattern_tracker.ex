@@ -320,19 +320,17 @@ defmodule Prismatic.ErrorLedger.PatternTracker do
   end
 
   defp broadcast_pattern_update(pattern, type) do
-    try do
-      endpoint = Module.concat([PrismaticWeb, Endpoint])
+    endpoint = Module.concat([PrismaticWeb, Endpoint])
 
-      if Code.ensure_loaded?(endpoint) do
-        payload = %{
-          type: type,
-          pattern: pattern_to_map(pattern)
-        }
+    if Code.ensure_loaded?(endpoint) do
+      payload = %{
+        type: type,
+        pattern: pattern_to_map(pattern)
+      }
 
-        apply(endpoint, :broadcast, [@pubsub_topic, "pattern_update", payload])
-      end
-    rescue
-      _ -> :ok
+      apply(endpoint, :broadcast, [@pubsub_topic, "pattern_update", payload])
     end
+  rescue
+    _ -> :ok
   end
 end

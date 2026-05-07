@@ -489,15 +489,13 @@ defmodule PrismaticQuantumSecurity.SessionVault do
     # Attempt to overwrite binary data with zeros
     # Note: This is best-effort in Elixir/Erlang due to garbage collection
     # and immutable data structures, but it's still good practice
-    try do
-      size = byte_size(binary)
-      zeros = :binary.copy(<<0>>, size)
-      # The assignment doesn't actually overwrite the original binary
-      # due to immutability, but signals intent for memory clearing
-      _overwritten = zeros
-      :ok
-    rescue
-      _ -> :ok
-    end
+    size = byte_size(binary)
+    zeros = :binary.copy(<<0>>, size)
+    # The assignment doesn't actually overwrite the original binary
+    # due to immutability, but signals intent for memory clearing
+    _overwritten = zeros
+    :ok
+  rescue
+    _ -> :ok
   end
 end

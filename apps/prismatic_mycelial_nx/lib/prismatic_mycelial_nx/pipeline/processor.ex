@@ -394,47 +394,45 @@ defmodule PrismaticMycelialNx.Pipeline.Processor do
   end
 
   defp execute_handler(event, state) do
-    try do
-      case state.handler.(event, state.context) do
-        {:ok, result_event, new_context} when is_struct(result_event, Event) ->
-          result_event = add_processing_metadata(result_event, state.level)
-          cache_result(event, result_event, state)
-          state = %{state | context: new_context}
-          state = update_in(state, [:stats, :processed], &(&1 + 1))
-          {{:emit, [result_event]}, state}
+    case state.handler.(event, state.context) do
+      {:ok, result_event, new_context} when is_struct(result_event, Event) ->
+        result_event = add_processing_metadata(result_event, state.level)
+        cache_result(event, result_event, state)
+        state = %{state | context: new_context}
+        state = update_in(state, [:stats, :processed], &(&1 + 1))
+        {{:emit, [result_event]}, state}
 
-        {:ok, result_events, new_context} when is_list(result_events) ->
-          result_events = Enum.map(result_events, &add_processing_metadata(&1, state.level))
-          state = %{state | context: new_context}
-          state = update_in(state, [:stats, :processed], &(&1 + length(result_events)))
-          {{:emit, result_events}, state}
+      {:ok, result_events, new_context} when is_list(result_events) ->
+        result_events = Enum.map(result_events, &add_processing_metadata(&1, state.level))
+        state = %{state | context: new_context}
+        state = update_in(state, [:stats, :processed], &(&1 + length(result_events)))
+        {{:emit, result_events}, state}
 
-        {:skip, new_context} ->
-          state = %{state | context: new_context}
-          state = update_in(state, [:stats, :skipped], &(&1 + 1))
-          emit_telemetry(state, :skip, %{event_id: event.id})
-          {:skip, state}
+      {:skip, new_context} ->
+        state = %{state | context: new_context}
+        state = update_in(state, [:stats, :skipped], &(&1 + 1))
+        emit_telemetry(state, :skip, %{event_id: event.id})
+        {:skip, state}
 
-        {:error, reason, new_context} ->
-          state = %{state | context: new_context}
-          state = update_in(state, [:stats, :errors], &(&1 + 1))
-          emit_telemetry(state, :error, %{event_id: event.id, reason: reason})
-
-          error_event = Event.error(event, :processing_error, inspect(reason))
-          {{:emit, [error_event]}, state}
-      end
-    rescue
-      e ->
-        Logger.error(
-          "[Processor:#{state.level}] Handler crashed: #{Exception.message(e)}\n#{Exception.format_stacktrace(__STACKTRACE__)}"
-        )
-
+      {:error, reason, new_context} ->
+        state = %{state | context: new_context}
         state = update_in(state, [:stats, :errors], &(&1 + 1))
-        emit_telemetry(state, :error, %{event_id: event.id, reason: :handler_crash})
+        emit_telemetry(state, :error, %{event_id: event.id, reason: reason})
 
-        error_event = Event.error(event, :handler_crash, Exception.message(e))
+        error_event = Event.error(event, :processing_error, inspect(reason))
         {{:emit, [error_event]}, state}
     end
+  rescue
+    e ->
+      Logger.error(
+        "[Processor:#{state.level}] Handler crashed: #{Exception.message(e)}\n#{Exception.format_stacktrace(__STACKTRACE__)}"
+      )
+
+      state = update_in(state, [:stats, :errors], &(&1 + 1))
+      emit_telemetry(state, :error, %{event_id: event.id, reason: :handler_crash})
+
+      error_event = Event.error(event, :handler_crash, Exception.message(e))
+      {{:emit, [error_event]}, state}
   end
 
   defp check_cache(_event, %{cache: nil} = state), do: {:miss, state}

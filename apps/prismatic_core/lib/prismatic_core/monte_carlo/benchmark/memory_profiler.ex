@@ -237,11 +237,9 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
   """
   @spec get_monitor_stats(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_monitor_stats(name) do
-    try do
-      GenServer.call(via_tuple(name), :get_stats, 5_000)
-    catch
-      :exit, _ -> {:error, :not_found}
-    end
+    GenServer.call(via_tuple(name), :get_stats, 5_000)
+  catch
+    :exit, _ -> {:error, :not_found}
   end
 
   # ===========================================================================

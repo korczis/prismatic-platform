@@ -173,52 +173,44 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
 
   @impl true
   def handle_call({:discover_relationships, entity}, _from, state) do
-    try do
-      _entity_id = generate_entity_id(entity)
-      relationships = discover_individual_relationships(entity, state)
+    _entity_id = generate_entity_id(entity)
+    relationships = discover_individual_relationships(entity, state)
 
-      {:reply, {:ok, relationships}, state}
-    rescue
-      error ->
-        Logger.error("[RelationshipMapper] Relationship discovery failed: #{inspect(error)}")
-        {:reply, {:error, {:discovery_failed, error}}, state}
-    end
+    {:reply, {:ok, relationships}, state}
+  rescue
+    error ->
+      Logger.error("[RelationshipMapper] Relationship discovery failed: #{inspect(error)}")
+      {:reply, {:error, {:discovery_failed, error}}, state}
   end
 
   @impl true
   def handle_call({:analyze_ownership, entity_id}, _from, state) do
-    try do
-      ownership_structure = analyze_ownership_hierarchy(entity_id, state)
-      {:reply, {:ok, ownership_structure}, state}
-    rescue
-      error ->
-        Logger.error("[RelationshipMapper] Ownership analysis failed: #{inspect(error)}")
-        {:reply, {:error, {:analysis_failed, error}}, state}
-    end
+    ownership_structure = analyze_ownership_hierarchy(entity_id, state)
+    {:reply, {:ok, ownership_structure}, state}
+  rescue
+    error ->
+      Logger.error("[RelationshipMapper] Ownership analysis failed: #{inspect(error)}")
+      {:reply, {:error, {:analysis_failed, error}}, state}
   end
 
   @impl true
   def handle_call({:find_clusters, cluster_type}, _from, state) do
-    try do
-      clusters = find_entity_clusters(cluster_type, state)
-      {:reply, {:ok, clusters}, state}
-    rescue
-      error ->
-        Logger.error("[RelationshipMapper] Cluster analysis failed: #{inspect(error)}")
-        {:reply, {:error, {:cluster_analysis_failed, error}}, state}
-    end
+    clusters = find_entity_clusters(cluster_type, state)
+    {:reply, {:ok, clusters}, state}
+  rescue
+    error ->
+      Logger.error("[RelationshipMapper] Cluster analysis failed: #{inspect(error)}")
+      {:reply, {:error, {:cluster_analysis_failed, error}}, state}
   end
 
   @impl true
   def handle_call({:get_path, source_id, target_id}, _from, state) do
-    try do
-      path = find_shortest_relationship_path(source_id, target_id, state)
-      {:reply, {:ok, path}, state}
-    rescue
-      error ->
-        Logger.error("[RelationshipMapper] Path finding failed: #{inspect(error)}")
-        {:reply, {:error, {:path_finding_failed, error}}, state}
-    end
+    path = find_shortest_relationship_path(source_id, target_id, state)
+    {:reply, {:ok, path}, state}
+  rescue
+    error ->
+      Logger.error("[RelationshipMapper] Path finding failed: #{inspect(error)}")
+      {:reply, {:error, {:path_finding_failed, error}}, state}
   end
 
   @impl true
@@ -686,14 +678,12 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.RelationshipMapper do
 
   defp dates_close?(date1, date2) do
     # Check if dates are within 30 days of each other
-    try do
-      d1 = Date.from_iso8601!(date1)
-      d2 = Date.from_iso8601!(date2)
+    d1 = Date.from_iso8601!(date1)
+    d2 = Date.from_iso8601!(date2)
 
-      abs(Date.diff(d1, d2)) <= 30
-    rescue
-      _ -> false
-    end
+    abs(Date.diff(d1, d2)) <= 30
+  rescue
+    _ -> false
   end
 
   defp calculate_geographic_proximity(addr1, addr2) do

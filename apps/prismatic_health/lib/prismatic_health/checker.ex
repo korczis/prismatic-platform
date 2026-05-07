@@ -26,19 +26,17 @@ defmodule PrismaticHealth.Checker do
 
         @impl true
         def health_check(opts) do
-          try do
-            case check_my_component(opts) do
-              {:ok, metrics} ->
-                status = determine_status(metrics)
-                {:ok, status, %{metrics: metrics, timestamp: DateTime.utc_now()}}
+          case check_my_component(opts) do
+            {:ok, metrics} ->
+              status = determine_status(metrics)
+              {:ok, status, %{metrics: metrics, timestamp: DateTime.utc_now()}}
 
-              {:error, reason} ->
-                {:error, reason}
-            end
-          rescue
-            error ->
-              {:error, {:exception, Exception.message(error)}}
+            {:error, reason} ->
+              {:error, reason}
           end
+        rescue
+          error ->
+            {:error, {:exception, Exception.message(error)}}
         end
       end
   """

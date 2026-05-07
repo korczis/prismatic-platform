@@ -1341,29 +1341,27 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
   end
 
   defp register_with_blackboard(agent_id, consciousness_level) do
-    try do
-      frame = %{
-        id: "validation_orchestrator_#{agent_id}_registration",
-        type: :agent_registration,
-        level: :meta,
-        content: %{
-          type: "agent_registration",
-          agent_id: agent_id,
-          agent_type: "validation_orchestrator",
-          capabilities: @agent_capabilities,
-          consciousness_level: consciousness_level,
-          registered_at:
-            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        },
-        metadata: %{agent_id: agent_id, consciousness_level: consciousness_level}
-      }
+    frame = %{
+      id: "validation_orchestrator_#{agent_id}_registration",
+      type: :agent_registration,
+      level: :meta,
+      content: %{
+        type: "agent_registration",
+        agent_id: agent_id,
+        agent_type: "validation_orchestrator",
+        capabilities: @agent_capabilities,
+        consciousness_level: consciousness_level,
+        registered_at:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      },
+      metadata: %{agent_id: agent_id, consciousness_level: consciousness_level}
+    }
 
-      Blackboard.post_frame(frame)
-    rescue
-      error ->
-        Logger.warning("Failed to register with blackboard: #{inspect(error)}")
-        :ok
-    end
+    Blackboard.post_frame(frame)
+  rescue
+    error ->
+      Logger.warning("Failed to register with blackboard: #{inspect(error)}")
+      :ok
   end
 
   defp initialize_performance_metrics do

@@ -997,16 +997,14 @@ defmodule Prismatic.Mendel.Health do
   defp get_cpu_usage do
     # Simplified CPU usage calculation
     # In production, would use :cpu_sup.avg1/0 or system tools
-    try do
-      case :cpu_sup.avg1() do
-        {:error, _} -> 0.0
-        # Convert load to percentage (simplified)
-        load -> min(load * 10, 100.0)
-      end
-    rescue
-      # Fallback value
-      _ -> 15.0
+    case :cpu_sup.avg1() do
+      {:error, _} -> 0.0
+      # Convert load to percentage (simplified)
+      load -> min(load * 10, 100.0)
     end
+  rescue
+    # Fallback value
+    _ -> 15.0
   end
 
   defp get_system_memory_total do

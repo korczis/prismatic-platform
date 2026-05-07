@@ -228,34 +228,32 @@ defmodule PrismaticKernel.MCPSafe do
   end
 
   defp safe_call_with_timeout(fun, operation) do
-    try do
-      # Call with timeout to prevent hanging
-      task = Task.async(fn -> fun.() end)
+    # Call with timeout to prevent hanging
+    task = Task.async(fn -> fun.() end)
 
-      case Task.await(task, @timeout) do
-        result when is_tuple(result) and elem(result, 0) in [:ok, :error] ->
-          result
+    case Task.await(task, @timeout) do
+      result when is_tuple(result) and elem(result, 0) in [:ok, :error] ->
+        result
 
-        other_result ->
-          # Convert non-tuple results to standard format
-          {:ok, other_result}
-      end
-    rescue
-      error ->
-        Logger.error("[MCPSafe] Operation #{operation} raised: #{inspect(error)}")
-        {:error, {:exception, error}}
-    catch
-      :exit, {:timeout, _} ->
-        {:error, :timeout}
-
-      :exit, {:noproc, _} ->
-        Logger.warning("[MCPSafe] Blackboard process died during #{operation}")
-        {:error, :blackboard_not_running}
-
-      :exit, reason ->
-        Logger.error("[MCPSafe] Operation #{operation} failed: #{inspect(reason)}")
-        {:error, {:call_failed, reason}}
+      other_result ->
+        # Convert non-tuple results to standard format
+        {:ok, other_result}
     end
+  rescue
+    error ->
+      Logger.error("[MCPSafe] Operation #{operation} raised: #{inspect(error)}")
+      {:error, {:exception, error}}
+  catch
+    :exit, {:timeout, _} ->
+      {:error, :timeout}
+
+    :exit, {:noproc, _} ->
+      Logger.warning("[MCPSafe] Blackboard process died during #{operation}")
+      {:error, :blackboard_not_running}
+
+    :exit, reason ->
+      Logger.error("[MCPSafe] Operation #{operation} failed: #{inspect(reason)}")
+      {:error, {:call_failed, reason}}
   end
 
   defp mcp_should_be_enabled? do

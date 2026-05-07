@@ -237,32 +237,30 @@ defmodule Prismatic.Orchestrator.Supervisor do
   """
   @spec health() :: map()
   def health do
-    try do
-      children = Supervisor.which_children(__MODULE__)
+    children = Supervisor.which_children(__MODULE__)
 
-      children_status =
-        Enum.map(children, fn {name, pid, _type, _modules} ->
-          status = if is_pid(pid) and Process.alive?(pid), do: :running, else: :dead
-          %{name: name, status: status, pid: pid}
-        end)
+    children_status =
+      Enum.map(children, fn {name, pid, _type, _modules} ->
+        status = if is_pid(pid) and Process.alive?(pid), do: :running, else: :dead
+        %{name: name, status: status, pid: pid}
+      end)
 
-      active_sessions = length(list_session_coordinators())
+    active_sessions = length(list_session_coordinators())
+
+    %{
+      status: :healthy,
+      supervisor: :running,
+      children: children_status,
+      active_sessions: active_sessions
+    }
+  rescue
+    e ->
+      Logger.error("Health check failed: #{inspect(e)}")
 
       %{
-        status: :healthy,
-        supervisor: :running,
-        children: children_status,
-        active_sessions: active_sessions
+        status: :unhealthy,
+        supervisor: :error,
+        error: inspect(e)
       }
-    rescue
-      e ->
-        Logger.error("Health check failed: #{inspect(e)}")
-
-        %{
-          status: :unhealthy,
-          supervisor: :error,
-          error: inspect(e)
-        }
-    end
   end
 end

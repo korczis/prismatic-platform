@@ -82,11 +82,9 @@ defmodule Prismatic.MCP.PoolTelemetry do
   """
   @spec get_metrics() :: map()
   def get_metrics do
-    try do
-      Prismatic.MCP.ConnectionPool.get_pool_stats()
-    rescue
-      _ -> %{error: :pool_unavailable}
-    end
+    Prismatic.MCP.ConnectionPool.get_pool_stats()
+  rescue
+    _ -> %{error: :pool_unavailable}
   end
 
   @doc """

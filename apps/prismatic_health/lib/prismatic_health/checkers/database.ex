@@ -91,31 +91,27 @@ defmodule PrismaticHealth.Checkers.Database do
 
   defp discover_repos do
     # Auto-discover Ecto repos in the application
-    try do
-      :application.get_key(:prismatic_platform, :modules)
-      |> case do
-        {:ok, modules} ->
-          modules
-          |> Enum.filter(&is_repo_module?/1)
+    :application.get_key(:prismatic_platform, :modules)
+    |> case do
+      {:ok, modules} ->
+        modules
+        |> Enum.filter(&is_repo_module?/1)
 
-        _ ->
-          # Fallback to common repo names
-          []
-      end
-    rescue
       _ ->
+        # Fallback to common repo names
         []
     end
+  rescue
+    _ ->
+      []
   end
 
   defp is_repo_module?(module) do
-    try do
-      Code.ensure_loaded(module)
-      function_exported?(module, :__adapter__, 0) and
-      function_exported?(module, :query, 2)
-    rescue
-      _ -> false
-    end
+    Code.ensure_loaded(module)
+    function_exported?(module, :__adapter__, 0) and
+    function_exported?(module, :query, 2)
+  rescue
+    _ -> false
   end
 
   defp collect_database_info(config) do
@@ -176,12 +172,10 @@ defmodule PrismaticHealth.Checkers.Database do
   end
 
   defp repo_available?(repo) do
-    try do
-      Code.ensure_loaded(repo) == {:module, repo} and
-      function_exported?(repo, :__adapter__, 0)
-    rescue
-      _ -> false
-    end
+    Code.ensure_loaded(repo) == {:module, repo} and
+    function_exported?(repo, :__adapter__, 0)
+  rescue
+    _ -> false
   end
 
   defp test_connection(repo, config) do
@@ -378,12 +372,10 @@ defmodule PrismaticHealth.Checkers.Database do
   end
 
   defp get_adapter_name(repo) do
-    try do
-      adapter = repo.__adapter__()
-      to_string(adapter)
-    rescue
-      _ -> "unknown"
-    end
+    adapter = repo.__adapter__()
+    to_string(adapter)
+  rescue
+    _ -> "unknown"
   end
 
   defp get_version_query(repo) do
@@ -436,22 +428,20 @@ defmodule PrismaticHealth.Checkers.Database do
   end
 
   defp get_pool_info(repo) do
-    try do
-      # Try to get DBConnection pool stats - handle case when DBConnection not available
-      pool_name = repo.get_dynamic_repo() || repo
+    # Try to get DBConnection pool stats - handle case when DBConnection not available
+    pool_name = repo.get_dynamic_repo() || repo
 
-      if Code.ensure_loaded?(DBConnection) do
-        case DBConnection.status(pool_name) do
-          %{} = status -> status
-          _ -> %{error: "pool_status_unavailable"}
-        end
-      else
-        %{error: "dbconnection_not_available"}
+    if Code.ensure_loaded?(DBConnection) do
+      case DBConnection.status(pool_name) do
+        %{} = status -> status
+        _ -> %{error: "pool_status_unavailable"}
       end
-    rescue
-      _ ->
-        %{error: "pool_info_unavailable"}
+    else
+      %{error: "dbconnection_not_available"}
     end
+  rescue
+    _ ->
+      %{error: "pool_info_unavailable"}
   end
 
   defp maybe_add_slow_query_analysis(info, repos_info, %{include_slow_queries: true}) do

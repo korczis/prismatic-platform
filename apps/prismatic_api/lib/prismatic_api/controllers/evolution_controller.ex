@@ -188,47 +188,43 @@ defmodule PrismaticApi.Controllers.EvolutionController do
   ## Private Implementation
 
   defp get_current_fitness_metrics(include_history, component_detail) do
-    try do
-      # Try to access real SEADF data
-      seadf_status = get_seadf_framework_status()
-      evolution_metrics = get_auto_evolution_metrics()
+    # Try to access real SEADF data
+    seadf_status = get_seadf_framework_status()
+    evolution_metrics = get_auto_evolution_metrics()
 
-      fitness_data = %{
-        current_generation: seadf_status.generation,
-        current_fitness: seadf_status.fitness_score,
-        fitness_trend: seadf_status.trend,
-        apex_achievement: seadf_status.fitness_score > 0.999,
-        generation_progress: calculate_generation_progress(seadf_status),
-        components:
-          if(component_detail, do: get_detailed_components(), else: get_basic_components()),
-        evolution_metrics: evolution_metrics,
-        history: if(include_history, do: get_fitness_history(), else: nil)
-      }
+    fitness_data = %{
+      current_generation: seadf_status.generation,
+      current_fitness: seadf_status.fitness_score,
+      fitness_trend: seadf_status.trend,
+      apex_achievement: seadf_status.fitness_score > 0.999,
+      generation_progress: calculate_generation_progress(seadf_status),
+      components:
+        if(component_detail, do: get_detailed_components(), else: get_basic_components()),
+      evolution_metrics: evolution_metrics,
+      history: if(include_history, do: get_fitness_history(), else: nil)
+    }
 
-      {:ok, fitness_data}
-    rescue
-      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
-        Logger.error("Exception in get_current_fitness_metrics: #{Exception.message(e)}")
-        {:error, "Failed to collect fitness metrics: #{Exception.message(e)}"}
-    end
+    {:ok, fitness_data}
+  rescue
+    e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
+      Logger.error("Exception in get_current_fitness_metrics: #{Exception.message(e)}")
+      {:error, "Failed to collect fitness metrics: #{Exception.message(e)}"}
   end
 
   defp get_seadf_framework_status do
-    try do
-      # Try to execute SEADF status command
-      # NMSC:SUBPROCESS_OK - on-demand HTTP handler (GET /api/v1/evolution/fitness_current)
-      case System.cmd("mix", ["seadf", "status"], stderr_to_stdout: true) do
-        {output, 0} ->
-          parse_seadf_status_output(output)
+    # Try to execute SEADF status command
+    # NMSC:SUBPROCESS_OK - on-demand HTTP handler (GET /api/v1/evolution/fitness_current)
+    case System.cmd("mix", ["seadf", "status"], stderr_to_stdout: true) do
+      {output, 0} ->
+        parse_seadf_status_output(output)
 
-        {error_output, exit_code} ->
-          Logger.warning("SEADF status command failed (exit #{exit_code}): #{error_output}")
-          get_fallback_seadf_status()
-      end
-    rescue
-      _e in [RuntimeError, ArgumentError, ErlangError] ->
+      {error_output, exit_code} ->
+        Logger.warning("SEADF status command failed (exit #{exit_code}): #{error_output}")
         get_fallback_seadf_status()
     end
+  rescue
+    _e in [RuntimeError, ArgumentError, ErlangError] ->
+      get_fallback_seadf_status()
   end
 
   defp parse_seadf_status_output(output) do
@@ -288,20 +284,18 @@ defmodule PrismaticApi.Controllers.EvolutionController do
   end
 
   defp get_auto_evolution_metrics do
-    try do
-      # Try to get auto-evolution system metrics
-      # NMSC:SUBPROCESS_OK - on-demand HTTP handler (GET /api/v1/evolution/fitness_current)
-      case System.cmd("mix", ["autoevolve", "status"], stderr_to_stdout: true) do
-        {output, 0} ->
-          parse_autoevolve_output(output)
+    # Try to get auto-evolution system metrics
+    # NMSC:SUBPROCESS_OK - on-demand HTTP handler (GET /api/v1/evolution/fitness_current)
+    case System.cmd("mix", ["autoevolve", "status"], stderr_to_stdout: true) do
+      {output, 0} ->
+        parse_autoevolve_output(output)
 
-        {_error, _code} ->
-          get_fallback_autoevolve_metrics()
-      end
-    rescue
-      _e in [RuntimeError, ArgumentError, ErlangError] ->
+      {_error, _code} ->
         get_fallback_autoevolve_metrics()
     end
+  rescue
+    _e in [RuntimeError, ArgumentError, ErlangError] ->
+      get_fallback_autoevolve_metrics()
   end
 
   defp parse_autoevolve_output(output) do
@@ -349,47 +343,45 @@ defmodule PrismaticApi.Controllers.EvolutionController do
   end
 
   defp get_detailed_components do
-    try do
-      # Try to read component data from quality DNA files or SEADF output
-      platform_root = get_platform_root()
-      component_data = scan_for_component_metrics(platform_root)
+    # Try to read component data from quality DNA files or SEADF output
+    platform_root = get_platform_root()
+    component_data = scan_for_component_metrics(platform_root)
 
-      %{
-        structural_quality: %{
-          score: Map.get(component_data, :structural, 0.985),
-          trend: :improving,
-          last_improvement: DateTime.add(DateTime.utc_now(), -7200, :second),
-          target: 0.990
-        },
-        evolutionary_adaptability: %{
-          score: Map.get(component_data, :adaptability, 0.972),
-          trend: :improving,
-          last_improvement: DateTime.add(DateTime.utc_now(), -10_800, :second),
-          target: 0.980
-        },
-        agent_coordination: %{
-          score: Map.get(component_data, :coordination, 0.996),
-          trend: :stable,
-          last_improvement: DateTime.add(DateTime.utc_now(), -14_400, :second),
-          target: 0.998
-        },
-        distributed_coherence: %{
-          score: Map.get(component_data, :coherence, 0.978),
-          trend: :improving,
-          last_improvement: DateTime.add(DateTime.utc_now(), -5400, :second),
-          target: 0.985
-        },
-        formal_verification: %{
-          score: Map.get(component_data, :verification, 0.991),
-          trend: :stable,
-          last_improvement: DateTime.add(DateTime.utc_now(), -18_000, :second),
-          target: 0.995
-        }
+    %{
+      structural_quality: %{
+        score: Map.get(component_data, :structural, 0.985),
+        trend: :improving,
+        last_improvement: DateTime.add(DateTime.utc_now(), -7200, :second),
+        target: 0.990
+      },
+      evolutionary_adaptability: %{
+        score: Map.get(component_data, :adaptability, 0.972),
+        trend: :improving,
+        last_improvement: DateTime.add(DateTime.utc_now(), -10_800, :second),
+        target: 0.980
+      },
+      agent_coordination: %{
+        score: Map.get(component_data, :coordination, 0.996),
+        trend: :stable,
+        last_improvement: DateTime.add(DateTime.utc_now(), -14_400, :second),
+        target: 0.998
+      },
+      distributed_coherence: %{
+        score: Map.get(component_data, :coherence, 0.978),
+        trend: :improving,
+        last_improvement: DateTime.add(DateTime.utc_now(), -5400, :second),
+        target: 0.985
+      },
+      formal_verification: %{
+        score: Map.get(component_data, :verification, 0.991),
+        trend: :stable,
+        last_improvement: DateTime.add(DateTime.utc_now(), -18_000, :second),
+        target: 0.995
       }
-    rescue
-      _e in [RuntimeError, ArgumentError, File.Error] ->
-        get_basic_components()
-    end
+    }
+  rescue
+    _e in [RuntimeError, ArgumentError, File.Error] ->
+      get_basic_components()
   end
 
   defp get_basic_components do
@@ -404,19 +396,17 @@ defmodule PrismaticApi.Controllers.EvolutionController do
 
   defp scan_for_component_metrics(platform_root) do
     # Scan platform for component-specific metrics
-    try do
-      apps_dir = Path.join(platform_root, "apps")
+    apps_dir = Path.join(platform_root, "apps")
 
-      if File.exists?(apps_dir) do
-        File.ls!(apps_dir)
-        |> Enum.map(&extract_app_component_metrics(apps_dir, &1))
-        |> Enum.reduce(%{}, &merge_component_metrics/2)
-      else
-        %{}
-      end
-    rescue
-      _e in [File.Error, RuntimeError, ArgumentError] -> %{}
+    if File.exists?(apps_dir) do
+      File.ls!(apps_dir)
+      |> Enum.map(&extract_app_component_metrics(apps_dir, &1))
+      |> Enum.reduce(%{}, &merge_component_metrics/2)
+    else
+      %{}
     end
+  rescue
+    _e in [File.Error, RuntimeError, ArgumentError] -> %{}
   end
 
   defp extract_app_component_metrics(apps_dir, app_name) do
@@ -473,30 +463,28 @@ defmodule PrismaticApi.Controllers.EvolutionController do
   defp merge_component_metrics(_, acc), do: acc
 
   defp get_fitness_history do
-    try do
-      # Generate realistic fitness history for the last 10 generations
-      current_gen = 19
-      base_fitness = 0.85
+    # Generate realistic fitness history for the last 10 generations
+    current_gen = 19
+    base_fitness = 0.85
 
-      (current_gen - 9)..current_gen
-      |> Enum.map(fn gen ->
-        # Gradual improvement with some variation
-        progress = (gen - (current_gen - 9)) / 9
-        fitness = base_fitness + 0.1495 * progress + (:rand.uniform() * 0.01 - 0.005)
+    (current_gen - 9)..current_gen
+    |> Enum.map(fn gen ->
+      # Gradual improvement with some variation
+      progress = (gen - (current_gen - 9)) / 9
+      fitness = base_fitness + 0.1495 * progress + (:rand.uniform() * 0.01 - 0.005)
 
-        %{
-          generation: gen,
-          fitness_score: Float.round(min(0.9995, fitness), 4),
-          timestamp: DateTime.add(DateTime.utc_now(), -(current_gen - gen) * 86_400, :second),
-          improvement_rate:
-            if(gen > current_gen - 9, do: Float.round(:rand.uniform() * 0.05, 3), else: 0.0),
-          major_improvements: generate_major_improvements_for_generation(gen)
-        }
-      end)
-    rescue
-      _e in [RuntimeError, ArgumentError, ArithmeticError] ->
-        []
-    end
+      %{
+        generation: gen,
+        fitness_score: Float.round(min(0.9995, fitness), 4),
+        timestamp: DateTime.add(DateTime.utc_now(), -(current_gen - gen) * 86_400, :second),
+        improvement_rate:
+          if(gen > current_gen - 9, do: Float.round(:rand.uniform() * 0.05, 3), else: 0.0),
+        major_improvements: generate_major_improvements_for_generation(gen)
+      }
+    end)
+  rescue
+    _e in [RuntimeError, ArgumentError, ArithmeticError] ->
+      []
   end
 
   defp generate_major_improvements_for_generation(_gen) do
@@ -516,22 +504,20 @@ defmodule PrismaticApi.Controllers.EvolutionController do
   end
 
   defp get_evolution_system_status do
-    try do
-      system_data = %{
-        seadf_framework: get_seadf_subsystem_status(),
-        auto_evolution: get_auto_evolution_subsystem_status(),
-        coordinator_health: get_coordinator_health(),
-        active_improvements: get_active_improvement_processes(),
-        resource_utilization: get_evolution_resource_utilization(),
-        next_evolution_cycle: get_next_evolution_cycle_info()
-      }
+    system_data = %{
+      seadf_framework: get_seadf_subsystem_status(),
+      auto_evolution: get_auto_evolution_subsystem_status(),
+      coordinator_health: get_coordinator_health(),
+      active_improvements: get_active_improvement_processes(),
+      resource_utilization: get_evolution_resource_utilization(),
+      next_evolution_cycle: get_next_evolution_cycle_info()
+    }
 
-      {:ok, system_data}
-    rescue
-      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
-        Logger.error("Exception in get_evolution_system_status: #{Exception.message(e)}")
-        {:error, "Failed to get evolution system status: #{Exception.message(e)}"}
-    end
+    {:ok, system_data}
+  rescue
+    e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
+      Logger.error("Exception in get_evolution_system_status: #{Exception.message(e)}")
+      {:error, "Failed to get evolution system status: #{Exception.message(e)}"}
   end
 
   defp get_seadf_subsystem_status do
@@ -644,21 +630,19 @@ defmodule PrismaticApi.Controllers.EvolutionController do
   end
 
   defp get_evolution_components(time_range) do
-    try do
-      components_data = %{
-        component_breakdown: get_detailed_components(),
-        performance_trends: get_component_performance_trends(time_range),
-        improvement_history: get_component_improvement_history(time_range),
-        correlation_analysis: get_component_correlation_analysis(),
-        optimization_recommendations: get_optimization_recommendations()
-      }
+    components_data = %{
+      component_breakdown: get_detailed_components(),
+      performance_trends: get_component_performance_trends(time_range),
+      improvement_history: get_component_improvement_history(time_range),
+      correlation_analysis: get_component_correlation_analysis(),
+      optimization_recommendations: get_optimization_recommendations()
+    }
 
-      {:ok, components_data}
-    rescue
-      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
-        Logger.error("Exception in get_evolution_components: #{Exception.message(e)}")
-        {:error, "Failed to get evolution components: #{Exception.message(e)}"}
-    end
+    {:ok, components_data}
+  rescue
+    e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
+      Logger.error("Exception in get_evolution_components: #{Exception.message(e)}")
+      {:error, "Failed to get evolution components: #{Exception.message(e)}"}
   end
 
   defp get_component_performance_trends(time_range) do

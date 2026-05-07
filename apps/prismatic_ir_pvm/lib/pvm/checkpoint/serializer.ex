@@ -137,40 +137,38 @@ defmodule PVM.Checkpoint.Serializer do
   """
   @spec deserialize(binary()) :: {:ok, map()} | {:error, term()}
   def deserialize(binary) when is_binary(binary) and byte_size(binary) > 2 do
-    try do
-      # Extract magic bytes
-      <<magic::binary-size(2), rest::binary>> = binary
+    # Extract magic bytes
+    <<magic::binary-size(2), rest::binary>> = binary
 
-      # Determine format
-      {format, _compressed} = identify_format(magic)
+    # Determine format
+    {format, _compressed} = identify_format(magic)
 
-      # Decode the serialized structure
-      serialized = :erlang.binary_to_term(rest, [:safe])
+    # Decode the serialized structure
+    serialized = :erlang.binary_to_term(rest, [:safe])
 
-      # Verify checksum
-      case verify_checksum(serialized) do
-        :ok ->
-          # Handle compression
-          # Note: compressed_term format uses term_to_binary compression, not zlib
-          # So only decompress if it's zlib compressed (compressed flag from serialize)
-          data =
-            if Map.get(serialized, :compressed, false) and format != :compressed_term do
-              :zlib.uncompress(serialized.data)
-            else
-              serialized.data
-            end
+    # Verify checksum
+    case verify_checksum(serialized) do
+      :ok ->
+        # Handle compression
+        # Note: compressed_term format uses term_to_binary compression, not zlib
+        # So only decompress if it's zlib compressed (compressed flag from serialize)
+        data =
+          if Map.get(serialized, :compressed, false) and format != :compressed_term do
+            :zlib.uncompress(serialized.data)
+          else
+            serialized.data
+          end
 
-          # Decode state
-          decode_state(data, format, serialized.version)
+        # Decode state
+        decode_state(data, format, serialized.version)
 
-        {:error, :checksum_mismatch} = error ->
-          error
-      end
-    rescue
-      error ->
-        Logger.error("[PVM.Checkpoint.Serializer] Deserialization failed: #{inspect(error)}")
-        {:error, {:deserialization_failed, error}}
+      {:error, :checksum_mismatch} = error ->
+        error
     end
+  rescue
+    error ->
+      Logger.error("[PVM.Checkpoint.Serializer] Deserialization failed: #{inspect(error)}")
+      {:error, {:deserialization_failed, error}}
   end
 
   def deserialize(_invalid), do: {:error, :invalid_binary}
@@ -197,15 +195,13 @@ defmodule PVM.Checkpoint.Serializer do
   """
   @spec from_json(String.t()) :: {:ok, map()} | {:error, term()}
   def from_json(json_string) when is_binary(json_string) do
-    try do
-      decoded = Jason.decode!(json_string)
-      # Convert string keys to atoms for known fields
-      state = atomize_keys(decoded)
-      {:ok, state}
-    rescue
-      error ->
-        {:error, {:json_parse_failed, error}}
-    end
+    decoded = Jason.decode!(json_string)
+    # Convert string keys to atoms for known fields
+    state = atomize_keys(decoded)
+    {:ok, state}
+  rescue
+    error ->
+      {:error, {:json_parse_failed, error}}
   end
 
   @doc """

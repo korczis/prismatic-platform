@@ -191,26 +191,24 @@ defmodule AIAD.Bridge.Sync do
   """
   @spec rollback(sync_id :: String.t()) :: {:ok, :rolled_back} | {:error, term()}
   def rollback(sync_id) do
-    try do
-      # Load sync history
-      {:ok, history} = load_sync_history(sync_id)
+    # Load sync history
+    {:ok, history} = load_sync_history(sync_id)
 
-      # Check if backup exists
-      backup_path = get_in(history, ["write_info", "backup"])
+    # Check if backup exists
+    backup_path = get_in(history, ["write_info", "backup"])
 
-      if is_nil(backup_path) or not File.exists?(backup_path) do
-        {:error, "Backup not found for sync #{sync_id}"}
-      else
-        # Restore from backup
-        registry_path = get_in(history, ["write_info", "updated"])
-        content = File.read!(backup_path)
-        File.write!(registry_path, content)
+    if is_nil(backup_path) or not File.exists?(backup_path) do
+      {:error, "Backup not found for sync #{sync_id}"}
+    else
+      # Restore from backup
+      registry_path = get_in(history, ["write_info", "updated"])
+      content = File.read!(backup_path)
+      File.write!(registry_path, content)
 
-        {:ok, :rolled_back}
-      end
-    rescue
-      e -> {:error, "Rollback failed: #{Exception.message(e)}"}
+      {:ok, :rolled_back}
     end
+  rescue
+    e -> {:error, "Rollback failed: #{Exception.message(e)}"}
   end
 
   @doc """
@@ -220,43 +218,41 @@ defmodule AIAD.Bridge.Sync do
   """
   @spec verify(sync_id :: String.t()) :: {:ok, :verified} | {:error, term()}
   def verify(sync_id) do
-    try do
-      {:ok, history} = load_sync_history(sync_id)
+    {:ok, history} = load_sync_history(sync_id)
 
-      registry_path = get_in(history, ["write_info", "updated"])
+    registry_path = get_in(history, ["write_info", "updated"])
 
-      if is_nil(registry_path) do
-        {:error, "Registry path not found in sync history"}
+    if is_nil(registry_path) do
+      {:error, "Registry path not found in sync history"}
+    else
+      registry_path_str = to_string(registry_path)
+
+      if not File.exists?(registry_path_str) do
+        {:error, "Registry file does not exist: #{registry_path_str}"}
       else
-        registry_path_str = to_string(registry_path)
+        # Load current registry state
+        case AIAD.Bridge.Parser.parse_agent_registry(registry_path_str) do
+          {:ok, current_agents} ->
+            # Compare with expected state
+            added = get_in(history, ["changes", "added"]) |> ensure_integer()
+            modified = get_in(history, ["changes", "modified"]) |> ensure_integer()
+            unchanged = get_in(history, ["changes", "unchanged"]) |> ensure_integer()
+            expected_count = added + modified + unchanged
 
-        if not File.exists?(registry_path_str) do
-          {:error, "Registry file does not exist: #{registry_path_str}"}
-        else
-          # Load current registry state
-          case AIAD.Bridge.Parser.parse_agent_registry(registry_path_str) do
-            {:ok, current_agents} ->
-              # Compare with expected state
-              added = get_in(history, ["changes", "added"]) |> ensure_integer()
-              modified = get_in(history, ["changes", "modified"]) |> ensure_integer()
-              unchanged = get_in(history, ["changes", "unchanged"]) |> ensure_integer()
-              expected_count = added + modified + unchanged
+            if length(current_agents) == expected_count do
+              {:ok, :verified}
+            else
+              {:error,
+               "Agent count mismatch: expected #{expected_count}, got #{length(current_agents)}"}
+            end
 
-              if length(current_agents) == expected_count do
-                {:ok, :verified}
-              else
-                {:error,
-                 "Agent count mismatch: expected #{expected_count}, got #{length(current_agents)}"}
-              end
-
-            {:error, reason} ->
-              {:error, "Failed to parse registry: #{inspect(reason)}"}
-          end
+          {:error, reason} ->
+            {:error, "Failed to parse registry: #{inspect(reason)}"}
         end
       end
-    rescue
-      e -> {:error, "Verification failed: #{Exception.message(e)}"}
     end
+  rescue
+    e -> {:error, "Verification failed: #{Exception.message(e)}"}
   end
 
   @doc """

@@ -674,20 +674,18 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
   defp reset_test_state do
     # Clean up any test data in ETS tables, databases, etc.
     # This ensures test isolation
-    try do
-      # Clear cooperation sessions
-      case Process.whereis(PrismaticMcp.Cooperation) do
-        nil ->
-          :ok
+    # Clear cooperation sessions
+    case Process.whereis(PrismaticMcp.Cooperation) do
+      nil ->
+        :ok
 
-        _pid ->
-          for session <- PrismaticMcp.Cooperation.list_sessions() do
-            PrismaticMcp.Cooperation.complete_session(session.id, %{reason: :test_cleanup})
-          end
-      end
-    rescue
-      _ -> :ok
+      _pid ->
+        for session <- PrismaticMcp.Cooperation.list_sessions() do
+          PrismaticMcp.Cooperation.complete_session(session.id, %{reason: :test_cleanup})
+        end
     end
+  rescue
+    _ -> :ok
   end
 
   defp connect_and_initialize(opts \\ []) do

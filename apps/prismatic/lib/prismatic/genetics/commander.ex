@@ -595,23 +595,21 @@ defmodule Prismatic.Genetics.Commander do
   end
 
   def handle_call({:analyze, opts}, _from, state) do
-    try do
-      case perform_analysis(opts, state) do
-        {:ok, result} ->
-          emit_telemetry([:genetics, :analysis, :completed], %{
-            population_size: Map.get(result, :population_size, 0),
-            diversity_index: Map.get(result, :diversity_index, 0.0)
-          })
+    case perform_analysis(opts, state) do
+      {:ok, result} ->
+        emit_telemetry([:genetics, :analysis, :completed], %{
+          population_size: Map.get(result, :population_size, 0),
+          diversity_index: Map.get(result, :diversity_index, 0.0)
+        })
 
-          {:reply, {:ok, result}, state}
+        {:reply, {:ok, result}, state}
 
-          # perform_analysis always returns {:ok, result} based on implementation
-      end
-    rescue
-      exception ->
-        Logger.error("Analysis operation failed", error: inspect(exception))
-        {:reply, {:error, :analysis_failed}, state}
+        # perform_analysis always returns {:ok, result} based on implementation
     end
+  rescue
+    exception ->
+      Logger.error("Analysis operation failed", error: inspect(exception))
+      {:reply, {:error, :analysis_failed}, state}
   end
 
   def handle_call(:get_population_health, _from, state) do
@@ -858,33 +856,31 @@ defmodule Prismatic.Genetics.Commander do
 
   @spec initialize_population(state()) :: {:ok, state()} | {:error, term()}
   defp initialize_population(state) do
-    try do
-      # Create initial random population
-      individuals =
-        Enum.map(1..state.population_size, fn i ->
-          %Individual{
-            id: "individual-#{i}",
-            chromosomes: generate_random_chromosomes(),
-            fitness: 0.0,
-            age: 0,
-            traits: %{}
-          }
-        end)
+    # Create initial random population
+    individuals =
+      Enum.map(1..state.population_size, fn i ->
+        %Individual{
+          id: "individual-#{i}",
+          chromosomes: generate_random_chromosomes(),
+          fitness: 0.0,
+          age: 0,
+          traits: %{}
+        }
+      end)
 
-      population = %Population{
-        individuals: individuals,
-        size: state.population_size,
-        generation: 0,
-        diversity: 1.0,
-        avg_fitness: 0.0
-      }
+    population = %Population{
+      individuals: individuals,
+      size: state.population_size,
+      generation: 0,
+      diversity: 1.0,
+      avg_fitness: 0.0
+    }
 
-      {:ok, %{state | population: population}}
-    rescue
-      exception ->
-        Logger.error("Failed to initialize population", error: inspect(exception))
-        {:error, :initialization_failed}
-    end
+    {:ok, %{state | population: population}}
+  rescue
+    exception ->
+      Logger.error("Failed to initialize population", error: inspect(exception))
+      {:error, :initialization_failed}
   end
 
   @spec generate_random_chromosomes() :: list(Chromosome.t())
@@ -1389,21 +1385,19 @@ defmodule Prismatic.Genetics.Commander do
 
   @spec emit_telemetry(list(atom()), map()) :: :ok
   defp emit_telemetry(event, measurements, metadata \\ %{}) do
-    try do
-      :telemetry.execute(
-        [:prismatic | event],
-        Map.merge(%{timestamp: System.system_time()}, measurements),
-        Map.merge(%{source: :genetics_commander}, metadata)
-      )
-    catch
-      :error, :undef ->
-        Logger.debug("Telemetry not available, skipping event", event: event)
-        :ok
+    :telemetry.execute(
+      [:prismatic | event],
+      Map.merge(%{timestamp: System.system_time()}, measurements),
+      Map.merge(%{source: :genetics_commander}, metadata)
+    )
+  catch
+    :error, :undef ->
+      Logger.debug("Telemetry not available, skipping event", event: event)
+      :ok
 
-      :exit, _ ->
-        Logger.debug("Telemetry error, skipping event", event: event)
-        :ok
-    end
+    :exit, _ ->
+      Logger.debug("Telemetry error, skipping event", event: event)
+      :ok
   end
 
   @doc false

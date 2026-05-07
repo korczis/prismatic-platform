@@ -93,49 +93,47 @@ defmodule PrismaticCompliance.IncidentContext do
 
   @impl true
   def handle_call({:create_incident, attrs}, _from, state) do
-    try do
-      incident_id = generate_incident_id(state.incident_counter)
+    incident_id = generate_incident_id(state.incident_counter)
 
-      incident = %Incident{
-        id: incident_id,
-        title: Map.get(attrs, :title, "Untitled Incident"),
-        description: Map.get(attrs, :description, ""),
-        severity: Map.get(attrs, :severity, :medium),
-        source: Map.get(attrs, :source, "manual"),
-        source_data: Map.get(attrs, :source_data, %{}),
-        state: :open,
-        assignee: Map.get(attrs, :assignee),
-        created_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now(),
-        resolved_at: nil,
-        actions: []
-      }
+    incident = %Incident{
+      id: incident_id,
+      title: Map.get(attrs, :title, "Untitled Incident"),
+      description: Map.get(attrs, :description, ""),
+      severity: Map.get(attrs, :severity, :medium),
+      source: Map.get(attrs, :source, "manual"),
+      source_data: Map.get(attrs, :source_data, %{}),
+      state: :open,
+      assignee: Map.get(attrs, :assignee),
+      created_at: DateTime.utc_now(),
+      updated_at: DateTime.utc_now(),
+      resolved_at: nil,
+      actions: []
+    }
 
-      # Add creation action
-      creation_action = %IncidentAction{
-        id: "action-#{System.unique_integer([:positive])}",
-        action_type: :created,
-        description: "Incident created",
-        performed_by: Map.get(attrs, :created_by, "system"),
-        performed_at: incident.created_at,
-        metadata: %{initial_attrs: attrs}
-      }
+    # Add creation action
+    creation_action = %IncidentAction{
+      id: "action-#{System.unique_integer([:positive])}",
+      action_type: :created,
+      description: "Incident created",
+      performed_by: Map.get(attrs, :created_by, "system"),
+      performed_at: incident.created_at,
+      metadata: %{initial_attrs: attrs}
+    }
 
-      incident = %{incident | actions: [creation_action]}
+    incident = %{incident | actions: [creation_action]}
 
-      new_incidents = Map.put(state.incidents, incident_id, incident)
-      new_state = %{state |
-        incidents: new_incidents,
-        incident_counter: state.incident_counter + 1
-      }
+    new_incidents = Map.put(state.incidents, incident_id, incident)
+    new_state = %{state |
+      incidents: new_incidents,
+      incident_counter: state.incident_counter + 1
+    }
 
-      Logger.info("Created incident #{incident_id}: #{incident.title}")
-      {:reply, {:ok, incident}, new_state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Failed to create incident: #{Exception.message(error)}")
-        {:reply, {:error, :creation_failed}, state}
-    end
+    Logger.info("Created incident #{incident_id}: #{incident.title}")
+    {:reply, {:ok, incident}, new_state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Failed to create incident: #{Exception.message(error)}")
+      {:reply, {:error, :creation_failed}, state}
   end
 
   @impl true
@@ -195,19 +193,17 @@ defmodule PrismaticCompliance.IncidentContext do
 
   @impl true
   def handle_call({:list_incidents, opts}, _from, state) do
-    try do
-      incidents = state.incidents
-                  |> Map.values()
-                  |> apply_filters(opts)
-                  |> sort_incidents(opts)
-                  |> limit_incidents(opts)
+    incidents = state.incidents
+                |> Map.values()
+                |> apply_filters(opts)
+                |> sort_incidents(opts)
+                |> limit_incidents(opts)
 
-      {:reply, {:ok, incidents}, state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Failed to list incidents: #{Exception.message(error)}")
-        {:reply, {:error, :list_failed}, state}
-    end
+    {:reply, {:ok, incidents}, state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Failed to list incidents: #{Exception.message(error)}")
+      {:reply, {:error, :list_failed}, state}
   end
 
   @impl true
@@ -270,32 +266,30 @@ defmodule PrismaticCompliance.IncidentContext do
   @impl true
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
   def handle_call(:cleanup_incidents, _from, state) do
-    try do
-      cutoff_time = DateTime.add(DateTime.utc_now(), -state.auto_cleanup_hours, :hour)
+    cutoff_time = DateTime.add(DateTime.utc_now(), -state.auto_cleanup_hours, :hour)
 
-      {kept_incidents, archived_count} =
-        Enum.reduce(state.incidents, {%{}, 0}, fn {id, incident}, {kept, archived} ->
-          if incident.state == :resolved and
-             incident.resolved_at &&
-             DateTime.compare(incident.resolved_at, cutoff_time) == :lt do
-            # Archive this incident (remove from memory)
-            {kept, archived + 1}
-          else
-            # Keep this incident
-            {Map.put(kept, id, incident), archived}
-          end
-        end)
+    {kept_incidents, archived_count} =
+      Enum.reduce(state.incidents, {%{}, 0}, fn {id, incident}, {kept, archived} ->
+        if incident.state == :resolved and
+           incident.resolved_at &&
+           DateTime.compare(incident.resolved_at, cutoff_time) == :lt do
+          # Archive this incident (remove from memory)
+          {kept, archived + 1}
+        else
+          # Keep this incident
+          {Map.put(kept, id, incident), archived}
+        end
+      end)
 
-      new_state = %{state | incidents: kept_incidents}
-      total_remaining = map_size(kept_incidents)
+    new_state = %{state | incidents: kept_incidents}
+    total_remaining = map_size(kept_incidents)
 
-      Logger.info("Cleaned up #{archived_count} resolved incidents, #{total_remaining} remaining")
-      {:reply, {:ok, {archived_count, total_remaining}}, new_state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Failed to cleanup incidents: #{Exception.message(error)}")
-        {:reply, {:error, :cleanup_failed}, state}
-    end
+    Logger.info("Cleaned up #{archived_count} resolved incidents, #{total_remaining} remaining")
+    {:reply, {:ok, {archived_count, total_remaining}}, new_state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Failed to cleanup incidents: #{Exception.message(error)}")
+      {:reply, {:error, :cleanup_failed}, state}
   end
 
   @impl true

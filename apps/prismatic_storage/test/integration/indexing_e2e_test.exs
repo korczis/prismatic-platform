@@ -617,16 +617,14 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
 
   defp create_ets_adapter do
     # ETS adapter for primary storage - use proper adapter constructor
-    try do
-      PrismaticStorageEts.new(table_name: :"e2e_test_#{System.unique_integer([:positive])}")
-    rescue
-      UndefinedFunctionError ->
-        # Fallback for test environment - create mock struct
-        %{
-          __struct__: PrismaticStorageEts,
-          table_name: :"e2e_test_#{System.unique_integer([:positive])}"
-        }
-    end
+    PrismaticStorageEts.new(table_name: :"e2e_test_#{System.unique_integer([:positive])}")
+  rescue
+    UndefinedFunctionError ->
+      # Fallback for test environment - create mock struct
+      %{
+        __struct__: PrismaticStorageEts,
+        table_name: :"e2e_test_#{System.unique_integer([:positive])}"
+      }
   end
 
   defp create_meilisearch_adapter(index_name) do

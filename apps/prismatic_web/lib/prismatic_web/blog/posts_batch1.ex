@@ -690,13 +690,11 @@ defmodule PrismaticWeb.Blog.PostsBatch1 do
 
     ```elixir
     def mount(params, session, socket) do
-      try do
-        {:ok, do_mount(params, session, socket)}
-      rescue
-        e in [Ecto.QueryError, ArgumentError] ->
-          Logger.error("Mount failed: \#{Exception.message(e)}")
-          {:ok, assign(socket, :error, "Failed to load page")}
-      end
+      {:ok, do_mount(params, session, socket)}
+    rescue
+      e in [Ecto.QueryError, ArgumentError] ->
+        Logger.error("Mount failed: \#{Exception.message(e)}")
+        {:ok, assign(socket, :error, "Failed to load page")}
     end
     ```
 

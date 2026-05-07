@@ -436,11 +436,9 @@ defmodule Prismatic.VisitorIntelligence.Broadway.WebSocketProducer do
   defp normalize_event_type(type) when is_atom(type), do: type
 
   defp normalize_event_type(type) when is_binary(type) do
-    try do
-      String.to_existing_atom(type)
-    rescue
-      ArgumentError -> :unknown
-    end
+    String.to_existing_atom(type)
+  rescue
+    ArgumentError -> :unknown
   end
 
   defp normalize_event_type(_), do: :unknown

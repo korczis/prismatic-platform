@@ -187,12 +187,10 @@ defmodule PrismaticHealth.DeploymentGate do
   end
 
   defp get_tier_scores do
-    try do
-      health_score = SupervisorCoordinator.platform_health_score()
-      {:ok, health_score.tier_scores}
-    rescue
-      error -> {:error, {:tier_scores_failed, error}}
-    end
+    health_score = SupervisorCoordinator.platform_health_score()
+    {:ok, health_score.tier_scores}
+  rescue
+    error -> {:error, {:tier_scores_failed, error}}
   end
 
   defp get_overall_score(platform_health, tier_scores) do

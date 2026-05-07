@@ -245,112 +245,110 @@ defmodule Prismatic.Mycelium.Transport do
   """
   @spec decode(transport_data()) :: {:ok, pattern()} | {:error, term()}
   def decode(transport_data) when is_map(transport_data) do
-    try do
-      # Extract metadata
-      version = Map.get(transport_data, :version, @transport_version)
-      encoding = Map.get(transport_data, :encoding, @encoding_json)
-      compression = Map.get(transport_data, :compression)
-      checksum = Map.get(transport_data, :checksum)
+    # Extract metadata
+    version = Map.get(transport_data, :version, @transport_version)
+    encoding = Map.get(transport_data, :encoding, @encoding_json)
+    compression = Map.get(transport_data, :compression)
+    checksum = Map.get(transport_data, :checksum)
 
-      # Validate version compatibility
-      case validate_version_compatibility(version) do
-        :ok ->
-          :ok
+    # Validate version compatibility
+    case validate_version_compatibility(version) do
+      :ok ->
+        :ok
 
-        {:error, reason} ->
-          throw({:unsupported_version, reason})
+      {:error, reason} ->
+        throw({:unsupported_version, reason})
+    end
+
+    # Extract and decompress payload
+    {payload_data, checksum_data} =
+      case compression do
+        @compression_gzip ->
+          compressed_payload = Map.get(transport_data, :payload_compressed)
+
+          if is_nil(compressed_payload) do
+            throw(:missing_payload)
+          end
+
+          decompressed = compressed_payload |> Base.decode64!() |> :zlib.gunzip()
+          {decompressed, compressed_payload}
+
+        @compression_none ->
+          payload = Map.get(transport_data, :payload)
+
+          if is_nil(payload) do
+            throw(:missing_payload)
+          end
+
+          json_payload = Jason.encode!(payload)
+          {json_payload, json_payload}
+
+        _ ->
+          throw({:unsupported_compression, compression})
       end
 
-      # Extract and decompress payload
-      {payload_data, checksum_data} =
-        case compression do
-          @compression_gzip ->
-            compressed_payload = Map.get(transport_data, :payload_compressed)
+    # Verify checksum
+    expected_checksum =
+      "sha256:" <> (:crypto.hash(:sha256, checksum_data) |> Base.encode16(case: :lower))
 
-            if is_nil(compressed_payload) do
-              throw(:missing_payload)
-            end
-
-            decompressed = compressed_payload |> Base.decode64!() |> :zlib.gunzip()
-            {decompressed, compressed_payload}
-
-          @compression_none ->
-            payload = Map.get(transport_data, :payload)
-
-            if is_nil(payload) do
-              throw(:missing_payload)
-            end
-
-            json_payload = Jason.encode!(payload)
-            {json_payload, json_payload}
-
-          _ ->
-            throw({:unsupported_compression, compression})
-        end
-
-      # Verify checksum
-      expected_checksum =
-        "sha256:" <> (:crypto.hash(:sha256, checksum_data) |> Base.encode16(case: :lower))
-
-      if checksum != expected_checksum do
-        # Emit checksum mismatch telemetry
-        :telemetry.execute(
-          [:prismatic, :mycelium, :transport, :checksum_mismatch],
-          %{},
-          %{expected: expected_checksum, actual: checksum}
-        )
-
-        Logger.error("Transport checksum mismatch",
-          expected: expected_checksum,
-          actual: checksum
-        )
-
-        throw(:checksum_mismatch)
-      end
-
-      # Decode JSON (convert string keys to atoms for known fields)
-      decoded_pattern =
-        case encoding do
-          @encoding_json ->
-            Jason.decode!(payload_data)
-            |> atomize_known_keys()
-
-          _ ->
-            throw({:unsupported_encoding, encoding})
-        end
-
-      # Emit telemetry
+    if checksum != expected_checksum do
+      # Emit checksum mismatch telemetry
       :telemetry.execute(
-        [:prismatic, :mycelium, :transport, :decoded],
-        %{payload_size: byte_size(payload_data)},
-        %{pattern_id: Map.get(decoded_pattern, :pattern_id, "unknown")}
+        [:prismatic, :mycelium, :transport, :checksum_mismatch],
+        %{},
+        %{expected: expected_checksum, actual: checksum}
       )
 
-      {:ok, decoded_pattern}
-    rescue
-      e in Jason.DecodeError ->
-        Logger.error("JSON decoding failed", error: Exception.message(e))
-        {:error, :invalid_json}
+      Logger.error("Transport checksum mismatch",
+        expected: expected_checksum,
+        actual: checksum
+      )
 
-      e ->
-        Logger.error("Pattern decoding failed", error: Exception.message(e))
-        {:error, {:decoding_failed, Exception.message(e)}}
-    catch
-      :missing_payload ->
-        {:error, :missing_payload}
-
-      :checksum_mismatch ->
-        {:error, :checksum_mismatch}
-
-      {:unsupported_version, reason} ->
-        {:error, {:unsupported_version, reason}}
-
-      {:unsupported_compression, compression} ->
-        {:error, {:unsupported_compression, compression}}
-
-      {:unsupported_encoding, encoding} ->
-        {:error, {:unsupported_encoding, encoding}}
+      throw(:checksum_mismatch)
     end
+
+    # Decode JSON (convert string keys to atoms for known fields)
+    decoded_pattern =
+      case encoding do
+        @encoding_json ->
+          Jason.decode!(payload_data)
+          |> atomize_known_keys()
+
+        _ ->
+          throw({:unsupported_encoding, encoding})
+      end
+
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic, :mycelium, :transport, :decoded],
+      %{payload_size: byte_size(payload_data)},
+      %{pattern_id: Map.get(decoded_pattern, :pattern_id, "unknown")}
+    )
+
+    {:ok, decoded_pattern}
+  rescue
+    e in Jason.DecodeError ->
+      Logger.error("JSON decoding failed", error: Exception.message(e))
+      {:error, :invalid_json}
+
+    e ->
+      Logger.error("Pattern decoding failed", error: Exception.message(e))
+      {:error, {:decoding_failed, Exception.message(e)}}
+  catch
+    :missing_payload ->
+      {:error, :missing_payload}
+
+    :checksum_mismatch ->
+      {:error, :checksum_mismatch}
+
+    {:unsupported_version, reason} ->
+      {:error, {:unsupported_version, reason}}
+
+    {:unsupported_compression, compression} ->
+      {:error, {:unsupported_compression, compression}}
+
+    {:unsupported_encoding, encoding} ->
+      {:error, {:unsupported_encoding, encoding}}
   end
 
   @doc """

@@ -100,19 +100,15 @@ defmodule Mix.Tasks.Kernel.Status do
   end
 
   defp get_active_operations do
-    try do
-      Manager.list_active_operations()
-    rescue
-      _ -> []
-    end
+    Manager.list_active_operations()
+  rescue
+    _ -> []
   end
 
   defp get_operation_history(limit) do
-    try do
-      Manager.list_operation_history(limit)
-    rescue
-      _ -> []
-    end
+    Manager.list_operation_history(limit)
+  rescue
+    _ -> []
   end
 
   defp output_table(health_status, active_operations, operation_history) do

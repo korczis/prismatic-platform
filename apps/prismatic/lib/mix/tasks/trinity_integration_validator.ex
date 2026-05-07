@@ -383,29 +383,25 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
   end
 
   defp check_trinity_coordination do
-    try do
-      # In validation mode without running processes, check if module has the function
-      case function_exported?(Prismatic.Integration.TrinityOrchestrator, :coordinate_all, 0) do
-        # Function exists, would work if process was running
-        true -> true
-        false -> false
-      end
-    catch
-      _, _ -> false
+    # In validation mode without running processes, check if module has the function
+    case function_exported?(Prismatic.Integration.TrinityOrchestrator, :coordinate_all, 0) do
+      # Function exists, would work if process was running
+      true -> true
+      false -> false
     end
+  catch
+    _, _ -> false
   end
 
   defp check_trinity_status do
-    try do
-      # In validation mode, check if the status function is properly defined
-      case function_exported?(Prismatic.Integration.TrinityOrchestrator, :get_status, 0) do
-        # Function exists
-        true -> true
-        false -> false
-      end
-    catch
-      _, _ -> false
+    # In validation mode, check if the status function is properly defined
+    case function_exported?(Prismatic.Integration.TrinityOrchestrator, :get_status, 0) do
+      # Function exists
+      true -> true
+      false -> false
     end
+  catch
+    _, _ -> false
   end
 
   defp check_all_coordinators do
@@ -428,16 +424,14 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
   end
 
   defp check_gitlab_coordination do
-    try do
-      # In validation mode, check if coordination function exists
-      case function_exported?(Prismatic.Integration.GitLabSupremeCoordinator, :coordinate_all, 0) do
-        # Function exists
-        true -> true
-        false -> false
-      end
-    catch
-      _, _ -> false
+    # In validation mode, check if coordination function exists
+    case function_exported?(Prismatic.Integration.GitLabSupremeCoordinator, :coordinate_all, 0) do
+      # Function exists
+      true -> true
+      false -> false
     end
+  catch
+    _, _ -> false
   end
 
   defp check_gitlab_issue_management do
@@ -471,16 +465,14 @@ defmodule Mix.Tasks.TrinityIntegrationValidator do
   end
 
   defp check_aiad_agent_registry do
-    try do
-      # In validation mode, check if get_status function exists
-      case function_exported?(Prismatic.Integration.AIADSupremeCoordinator, :get_status, 0) do
-        # Function exists, assume agent registry would be ready
-        true -> true
-        false -> false
-      end
-    catch
-      _, _ -> false
+    # In validation mode, check if get_status function exists
+    case function_exported?(Prismatic.Integration.AIADSupremeCoordinator, :get_status, 0) do
+      # Function exists, assume agent registry would be ready
+      true -> true
+      false -> false
     end
+  catch
+    _, _ -> false
   end
 
   defp check_aiad_command_executor do

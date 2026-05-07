@@ -80,20 +80,18 @@ defmodule Prismatic.Investigations do
           {:ok, list(Investigation.t())} | {:error, term()}
   @spec list_investigations(term()) :: list()
   def list_investigations(opts \\ []) do
-    try do
-      query = from(i in Investigation)
+    query = from(i in Investigation)
 
-      query = apply_filters(query, opts)
-      query = apply_ordering(query, opts)
-      query = apply_pagination(query, opts)
+    query = apply_filters(query, opts)
+    query = apply_ordering(query, opts)
+    query = apply_pagination(query, opts)
 
-      investigations = Repo.all(query)
-      {:ok, investigations}
-    rescue
-      e ->
-        Logger.error("Failed to list investigations: #{inspect(e)}")
-        {:error, :database_error}
-    end
+    investigations = Repo.all(query)
+    {:ok, investigations}
+  rescue
+    e ->
+      Logger.error("Failed to list investigations: #{inspect(e)}")
+      {:error, :database_error}
   end
 
   @doc """
@@ -111,16 +109,14 @@ defmodule Prismatic.Investigations do
           {:ok, Investigation.t()} | {:error, :not_found | term()}
   @spec get_investigation(term()) :: {:ok, term()} | {:error, term()}
   def get_investigation(id) when is_binary(id) do
-    try do
-      case Repo.get(Investigation, id) do
-        nil -> {:error, :not_found}
-        investigation -> {:ok, investigation}
-      end
-    rescue
-      e ->
-        Logger.error("Failed to get investigation #{id}: #{inspect(e)}")
-        {:error, :database_error}
+    case Repo.get(Investigation, id) do
+      nil -> {:error, :not_found}
+      investigation -> {:ok, investigation}
     end
+  rescue
+    e ->
+      Logger.error("Failed to get investigation #{id}: #{inspect(e)}")
+      {:error, :database_error}
   end
 
   @doc """
@@ -173,15 +169,13 @@ defmodule Prismatic.Investigations do
           {:ok, Investigation.t()} | {:error, Ecto.Changeset.t() | term()}
   @spec create_investigation(term()) :: {:ok, term()} | {:error, term()}
   def create_investigation(attrs) when is_map(attrs) do
-    try do
-      %Investigation{}
-      |> Investigation.changeset(attrs)
-      |> Repo.insert()
-    rescue
-      e ->
-        Logger.error("Failed to create investigation: #{inspect(e)}")
-        {:error, :database_error}
-    end
+    %Investigation{}
+    |> Investigation.changeset(attrs)
+    |> Repo.insert()
+  rescue
+    e ->
+      Logger.error("Failed to create investigation: #{inspect(e)}")
+      {:error, :database_error}
   end
 
   @doc """
@@ -199,15 +193,13 @@ defmodule Prismatic.Investigations do
           {:ok, Investigation.t()} | {:error, Ecto.Changeset.t() | term()}
   @spec update_investigation(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_investigation(%Investigation{} = investigation, attrs) when is_map(attrs) do
-    try do
-      investigation
-      |> Investigation.changeset(attrs)
-      |> Repo.update()
-    rescue
-      e ->
-        Logger.error("Failed to update investigation #{investigation.id}: #{inspect(e)}")
-        {:error, :database_error}
-    end
+    investigation
+    |> Investigation.changeset(attrs)
+    |> Repo.update()
+  rescue
+    e ->
+      Logger.error("Failed to update investigation #{investigation.id}: #{inspect(e)}")
+      {:error, :database_error}
   end
 
   @doc """
@@ -257,43 +249,41 @@ defmodule Prismatic.Investigations do
           {:ok, map} | {:error, term()}
   @spec list_investigations_paginated(term()) :: list()
   def list_investigations_paginated(params) when is_map(params) do
-    try do
-      page = max(Map.get(params, :page, 1), 1)
-      page_size = min(Map.get(params, :page_size, 25), 100)
-      offset = (page - 1) * page_size
+    page = max(Map.get(params, :page, 1), 1)
+    page_size = min(Map.get(params, :page_size, 25), 100)
+    offset = (page - 1) * page_size
 
-      query = from(i in Investigation)
+    query = from(i in Investigation)
 
-      # Apply filters
-      query = apply_filters(query, Map.to_list(params))
+    # Apply filters
+    query = apply_filters(query, Map.to_list(params))
 
-      # Get total count
-      total_count = Repo.aggregate(query, :count)
+    # Get total count
+    total_count = Repo.aggregate(query, :count)
 
-      # Apply ordering and pagination
-      query = apply_ordering(query, Map.to_list(params))
-      query = from q in query, limit: ^page_size, offset: ^offset
+    # Apply ordering and pagination
+    query = apply_ordering(query, Map.to_list(params))
+    query = from q in query, limit: ^page_size, offset: ^offset
 
-      investigations = Repo.all(query)
+    investigations = Repo.all(query)
 
-      total_pages = ceil(total_count / page_size)
+    total_pages = ceil(total_count / page_size)
 
-      result = %{
-        data: investigations,
-        total_count: total_count,
-        page: page,
-        page_size: page_size,
-        total_pages: total_pages,
-        has_next: page < total_pages,
-        has_prev: page > 1
-      }
+    result = %{
+      data: investigations,
+      total_count: total_count,
+      page: page,
+      page_size: page_size,
+      total_pages: total_pages,
+      has_next: page < total_pages,
+      has_prev: page > 1
+    }
 
-      {:ok, result}
-    rescue
-      e ->
-        Logger.error("Failed to list paginated investigations: #{inspect(e)}")
-        {:error, :database_error}
-    end
+    {:ok, result}
+  rescue
+    e ->
+      Logger.error("Failed to list paginated investigations: #{inspect(e)}")
+      {:error, :database_error}
   end
 
   @doc """
@@ -369,40 +359,38 @@ defmodule Prismatic.Investigations do
   """
   @spec list_cases(opts) :: {:ok, list(Case.t())} | {:error, term()}
   def list_cases(opts \\ []) do
-    try do
-      query = from(c in Case)
+    query = from(c in Case)
 
-      query =
-        Enum.reduce(opts, query, fn
-          {:status, status}, q when is_atom(status) ->
-            from c in q, where: c.status == ^status
+    query =
+      Enum.reduce(opts, query, fn
+        {:status, status}, q when is_atom(status) ->
+          from c in q, where: c.status == ^status
 
-          {:priority, priority}, q when is_atom(priority) ->
-            from c in q, where: c.priority == ^priority
+        {:priority, priority}, q when is_atom(priority) ->
+          from c in q, where: c.priority == ^priority
 
-          {:identifier_type, type}, q when is_atom(type) ->
-            from c in q, where: c.identifier_type == ^type
+        {:identifier_type, type}, q when is_atom(type) ->
+          from c in q, where: c.identifier_type == ^type
 
-          _other, q ->
-            q
-        end)
+        _other, q ->
+          q
+      end)
 
-      limit = Keyword.get(opts, :limit, 100)
-      offset = Keyword.get(opts, :offset, 0)
+    limit = Keyword.get(opts, :limit, 100)
+    offset = Keyword.get(opts, :offset, 0)
 
-      query =
-        query
-        |> order_by([c], desc: c.inserted_at)
-        |> limit(^limit)
-        |> offset(^offset)
+    query =
+      query
+      |> order_by([c], desc: c.inserted_at)
+      |> limit(^limit)
+      |> offset(^offset)
 
-      cases = Repo.all(query)
-      {:ok, cases}
-    rescue
-      e ->
-        Logger.error("Failed to list cases: #{inspect(e)}")
-        {:error, :database_error}
-    end
+    cases = Repo.all(query)
+    {:ok, cases}
+  rescue
+    e ->
+      Logger.error("Failed to list cases: #{inspect(e)}")
+      {:error, :database_error}
   end
 
   @doc """
@@ -1462,55 +1450,53 @@ defmodule Prismatic.Investigations do
 
   # Execute the actual investigation workflow steps
   defp execute_investigation_workflow(%Investigation{} = investigation) do
-    try do
-      Logger.info("Executing workflow steps for investigation #{investigation.id}")
+    Logger.info("Executing workflow steps for investigation #{investigation.id}")
 
-      # Step 1: Data Collection (25% progress)
-      update_investigation(investigation, %{progress: 25})
-      # Simulate processing time (non-blocking)
-      receive do
-        {:cancel_investigation} -> throw(:cancelled)
-      after
-        2000 -> :ok
-      end
-
-      # Step 2: Analysis & Processing (50% progress)
-      update_investigation(investigation, %{progress: 50})
-      # Simulate processing time (non-blocking)
-      receive do
-        {:cancel_investigation} -> throw(:cancelled)
-      after
-        3000 -> :ok
-      end
-
-      # Step 3: Report Generation (75% progress)
-      update_investigation(investigation, %{progress: 75})
-      # Simulate processing time (non-blocking)
-      receive do
-        {:cancel_investigation} -> throw(:cancelled)
-      after
-        2000 -> :ok
-      end
-
-      # Step 4: Completion (100% progress)
-      {:ok, _completed_investigation} =
-        update_investigation(investigation, %{
-          status: :completed,
-          progress: 100,
-          completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        })
-
-      Logger.info("Investigation workflow completed for #{investigation.id}")
-    rescue
-      e ->
-        Logger.error("Investigation workflow failed for #{investigation.id}: #{inspect(e)}")
-
-        # Update investigation status to failed
-        update_investigation(investigation, %{
-          status: :failed,
-          failed_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        })
+    # Step 1: Data Collection (25% progress)
+    update_investigation(investigation, %{progress: 25})
+    # Simulate processing time (non-blocking)
+    receive do
+      {:cancel_investigation} -> throw(:cancelled)
+    after
+      2000 -> :ok
     end
+
+    # Step 2: Analysis & Processing (50% progress)
+    update_investigation(investigation, %{progress: 50})
+    # Simulate processing time (non-blocking)
+    receive do
+      {:cancel_investigation} -> throw(:cancelled)
+    after
+      3000 -> :ok
+    end
+
+    # Step 3: Report Generation (75% progress)
+    update_investigation(investigation, %{progress: 75})
+    # Simulate processing time (non-blocking)
+    receive do
+      {:cancel_investigation} -> throw(:cancelled)
+    after
+      2000 -> :ok
+    end
+
+    # Step 4: Completion (100% progress)
+    {:ok, _completed_investigation} =
+      update_investigation(investigation, %{
+        status: :completed,
+        progress: 100,
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
+
+    Logger.info("Investigation workflow completed for #{investigation.id}")
+  rescue
+    e ->
+      Logger.error("Investigation workflow failed for #{investigation.id}: #{inspect(e)}")
+
+      # Update investigation status to failed
+      update_investigation(investigation, %{
+        status: :failed,
+        failed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
   end
 
   defp apply_filters(query, opts) do

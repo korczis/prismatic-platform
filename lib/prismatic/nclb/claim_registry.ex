@@ -375,34 +375,32 @@ defmodule Prismatic.NCLB.ClaimRegistry do
   end
 
   defp collect_evidence_from_source(source, _claim) do
-    try do
-      case source do
-        "PlatformTruth:" <> claim_key ->
-          # Resolve dynamically via PlatformTruth.compute_claim/1
-          case Prismatic.NCLB.PlatformTruth.compute_claim(claim_key) do
-            {:ok, value} -> {:ok, %{source: "PlatformTruth", key: claim_key, value: value}}
-            {:error, reason} -> {:error, reason}
-          end
+    case source do
+      "PlatformTruth:" <> claim_key ->
+        # Resolve dynamically via PlatformTruth.compute_claim/1
+        case Prismatic.NCLB.PlatformTruth.compute_claim(claim_key) do
+          {:ok, value} -> {:ok, %{source: "PlatformTruth", key: claim_key, value: value}}
+          {:error, reason} -> {:error, reason}
+        end
 
-        "runtime_check" ->
-          {:ok, %{source: "runtime_check", note: "validated at runtime"}}
+      "runtime_check" ->
+        {:ok, %{source: "runtime_check", note: "validated at runtime"}}
 
-        "performance_target" ->
-          {:ok, %{source: "performance_target", note: "design-time target, not runtime-measurable"}}
+      "performance_target" ->
+        {:ok, %{source: "performance_target", note: "design-time target, not runtime-measurable"}}
 
-        "manual_verification" ->
-          {:ok, %{source: "manual_verification", note: "requires manual verification"}}
+      "manual_verification" ->
+        {:ok, %{source: "manual_verification", note: "requires manual verification"}}
 
-        "file_scan" ->
-          {:ok, %{source: "file_scan", note: "discovered from documentation scan"}}
+      "file_scan" ->
+        {:ok, %{source: "file_scan", note: "discovered from documentation scan"}}
 
-        _ ->
-          {:error, "Unknown evidence source: #{source}"}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
-        {:error, "Evidence collection failed: #{Exception.message(e)}"}
+      _ ->
+        {:error, "Unknown evidence source: #{source}"}
     end
+  rescue
+    e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
+      {:error, "Evidence collection failed: #{Exception.message(e)}"}
   end
 
   defp determine_validation_status(_claim, evidence_results) do

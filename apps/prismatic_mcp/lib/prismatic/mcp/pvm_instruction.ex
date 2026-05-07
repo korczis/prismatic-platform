@@ -121,23 +121,21 @@ defmodule Prismatic.MCP.PvmInstruction do
   """
   @spec from_map(map()) :: {:ok, t()} | {:error, String.t()}
   def from_map(data) when is_map(data) do
-    try do
-      op = data |> Map.fetch!("op") |> parse_op()
+    op = data |> Map.fetch!("op") |> parse_op()
 
-      instruction = %__MODULE__{
-        id: Map.get(data, "id"),
-        op: op,
-        node_id: Map.get(data, "node_id"),
-        args: Map.get(data, "args", %{}),
-        inputs: Map.get(data, "inputs", []),
-        outputs: Map.get(data, "outputs", []),
-        metadata: Map.get(data, "metadata", %{})
-      }
+    instruction = %__MODULE__{
+      id: Map.get(data, "id"),
+      op: op,
+      node_id: Map.get(data, "node_id"),
+      args: Map.get(data, "args", %{}),
+      inputs: Map.get(data, "inputs", []),
+      outputs: Map.get(data, "outputs", []),
+      metadata: Map.get(data, "metadata", %{})
+    }
 
-      {:ok, instruction}
-    rescue
-      e -> {:error, Exception.message(e)}
-    end
+    {:ok, instruction}
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   @spec parse_op(String.t() | atom()) :: op()

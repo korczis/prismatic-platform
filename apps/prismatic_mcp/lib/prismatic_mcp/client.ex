@@ -549,65 +549,59 @@ defmodule PrismaticMcp.Client do
   # Private Helpers
 
   defp log_to_blackboard(event_type, payload) do
-    try do
-      Blackboard.post_frame(%{
-        type: "mycelium_event",
-        topic: "mycelium_events",
-        event_type: event_type,
-        payload: payload,
-        source: "mcp_client",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      })
-    rescue
-      error ->
-        Logger.warning("[MCP Client] Blackboard logging failed: #{inspect(error)}")
-    end
+    Blackboard.post_frame(%{
+      type: "mycelium_event",
+      topic: "mycelium_events",
+      event_type: event_type,
+      payload: payload,
+      source: "mcp_client",
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    })
+  rescue
+    error ->
+      Logger.warning("[MCP Client] Blackboard logging failed: #{inspect(error)}")
   end
 
   defp create_escalation(title, reason) do
-    try do
-      Blackboard.post_frame(%{
-        type: "mycelium_escalation",
-        topic: "mycelium_escalations",
-        event_type: "escalation.created",
-        payload: %{
-          title: title,
-          reason: inspect(reason),
-          severity: "high",
-          source: "mcp_client"
-        },
-        source: "mcp_client",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      })
-    rescue
-      error ->
-        Logger.warning("[MCP Client] Escalation creation failed: #{inspect(error)}")
-    end
+    Blackboard.post_frame(%{
+      type: "mycelium_escalation",
+      topic: "mycelium_escalations",
+      event_type: "escalation.created",
+      payload: %{
+        title: title,
+        reason: inspect(reason),
+        severity: "high",
+        source: "mcp_client"
+      },
+      source: "mcp_client",
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    })
+  rescue
+    error ->
+      Logger.warning("[MCP Client] Escalation creation failed: #{inspect(error)}")
   end
 
   defp dump_to_file(dump_type, content) do
-    try do
-      date_str = Date.utc_today() |> to_string()
-      ticket = Base.encode16(:crypto.strong_rand_bytes(4))
+    date_str = Date.utc_today() |> to_string()
+    ticket = Base.encode16(:crypto.strong_rand_bytes(4))
 
-      dumps_dir =
-        Path.expand("~/.prismatic/logs/dumps/#{date_str}")
-        |> Path.expand()
+    dumps_dir =
+      Path.expand("~/.prismatic/logs/dumps/#{date_str}")
+      |> Path.expand()
 
-      File.mkdir_p!(dumps_dir)
+    File.mkdir_p!(dumps_dir)
 
-      file_path = Path.join(dumps_dir, "mcp.#{dump_type}.#{ticket}.dump")
+    file_path = Path.join(dumps_dir, "mcp.#{dump_type}.#{ticket}.dump")
 
-      content_json = Jason.encode!(content, pretty: true)
-      File.write!(file_path, content_json)
+    content_json = Jason.encode!(content, pretty: true)
+    File.write!(file_path, content_json)
 
-      Logger.debug("[MCP Client] Dump written: #{file_path}")
-      {:ok, file_path}
-    rescue
-      error ->
-        Logger.warning("[MCP Client] File dump failed: #{inspect(error)}")
-        {:error, error}
-    end
+    Logger.debug("[MCP Client] Dump written: #{file_path}")
+    {:ok, file_path}
+  rescue
+    error ->
+      Logger.warning("[MCP Client] File dump failed: #{inspect(error)}")
+      {:error, error}
   end
 
   # Safe PII field keys (whitelist for atom conversion)

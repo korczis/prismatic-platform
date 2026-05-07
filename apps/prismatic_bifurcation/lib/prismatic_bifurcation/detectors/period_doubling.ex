@@ -257,24 +257,22 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoubling do
 
   @spec preprocess_for_period_doubling([number()], t()) :: {:ok, [number()]} | {:error, term()}
   defp preprocess_for_period_doubling(time_series, _detector) do
-    try do
-      max_val = Enum.max(time_series)
-      min_val = Enum.min(time_series)
+    max_val = Enum.max(time_series)
+    min_val = Enum.min(time_series)
 
-      if abs(max_val - min_val) < 1.0e-10 do
-        {:error, :constant_time_series}
-      else
-        # Remove DC component and normalize
-        processed =
-          time_series
-          |> remove_dc_component()
-          |> normalize_amplitude()
+    if abs(max_val - min_val) < 1.0e-10 do
+      {:error, :constant_time_series}
+    else
+      # Remove DC component and normalize
+      processed =
+        time_series
+        |> remove_dc_component()
+        |> normalize_amplitude()
 
-        {:ok, processed}
-      end
-    rescue
-      error -> {:error, {:preprocessing_failed, error}}
+      {:ok, processed}
     end
+  rescue
+    error -> {:error, {:preprocessing_failed, error}}
   end
 
   @spec remove_dc_component([number()]) :: [number()]
@@ -301,31 +299,29 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoubling do
 
   @spec analyze_floquet_multiplier([number()], t()) :: {:ok, map()} | {:error, term()}
   defp analyze_floquet_multiplier(time_series, detector) do
-    try do
-      # Estimate Floquet multiplier from return map
-      return_map = compute_return_map(time_series, detector)
-      floquet_estimate = estimate_floquet_from_return_map(return_map)
+    # Estimate Floquet multiplier from return map
+    return_map = compute_return_map(time_series, detector)
+    floquet_estimate = estimate_floquet_from_return_map(return_map)
 
-      # Check proximity to -1
-      distance_to_minus_one = abs(floquet_estimate + 1.0)
-      eigenvalue_near_minus_one = distance_to_minus_one < detector.eigenvalue_threshold
+    # Check proximity to -1
+    distance_to_minus_one = abs(floquet_estimate + 1.0)
+    eigenvalue_near_minus_one = distance_to_minus_one < detector.eigenvalue_threshold
 
-      # Analyze eigenvalue trajectory if we have enough data
-      eigenvalue_trajectory = compute_eigenvalue_trajectory(time_series, detector)
+    # Analyze eigenvalue trajectory if we have enough data
+    eigenvalue_trajectory = compute_eigenvalue_trajectory(time_series, detector)
 
-      analysis = %{
-        estimated_floquet: floquet_estimate,
-        distance_to_minus_one: distance_to_minus_one,
-        eigenvalue_near_minus_one: eigenvalue_near_minus_one,
-        eigenvalue_trajectory: eigenvalue_trajectory,
-        return_map_points: length(return_map),
-        return_map_correlation: compute_return_map_correlation(return_map)
-      }
+    analysis = %{
+      estimated_floquet: floquet_estimate,
+      distance_to_minus_one: distance_to_minus_one,
+      eigenvalue_near_minus_one: eigenvalue_near_minus_one,
+      eigenvalue_trajectory: eigenvalue_trajectory,
+      return_map_points: length(return_map),
+      return_map_correlation: compute_return_map_correlation(return_map)
+    }
 
-      {:ok, analysis}
-    rescue
-      error -> {:error, {:floquet_analysis_failed, error}}
-    end
+    {:ok, analysis}
+  rescue
+    error -> {:error, {:floquet_analysis_failed, error}}
   end
 
   @spec compute_return_map([number()], t()) :: [{number(), number()}]
@@ -446,40 +442,38 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoubling do
 
   @spec analyze_period_structure([number()], t()) :: {:ok, map()} | {:error, term()}
   defp analyze_period_structure(time_series, detector) do
-    try do
-      # Find fundamental period using autocorrelation
-      autocorr = compute_autocorrelation(time_series, detector.window_size)
-      fundamental_period = find_fundamental_period(autocorr)
+    # Find fundamental period using autocorrelation
+    autocorr = compute_autocorrelation(time_series, detector.window_size)
+    fundamental_period = find_fundamental_period(autocorr)
 
-      # Check for period-2 pattern (alternating behavior)
-      alternation_analysis = analyze_alternation_pattern(time_series, detector)
+    # Check for period-2 pattern (alternating behavior)
+    alternation_analysis = analyze_alternation_pattern(time_series, detector)
 
-      # Compute period ratio
-      period_ratio =
-        if fundamental_period > 0 and alternation_analysis.alternation_period > 0 do
-          alternation_analysis.alternation_period / fundamental_period
-        else
-          1.0
-        end
+    # Compute period ratio
+    period_ratio =
+      if fundamental_period > 0 and alternation_analysis.alternation_period > 0 do
+        alternation_analysis.alternation_period / fundamental_period
+      else
+        1.0
+      end
 
-      # Detect if period has doubled
-      period_doubled =
-        abs(period_ratio - 2.0) < detector.period_tolerance or alternation_analysis.strong_alternation
+    # Detect if period has doubled
+    period_doubled =
+      abs(period_ratio - 2.0) < detector.period_tolerance or alternation_analysis.strong_alternation
 
-      analysis = %{
-        fundamental_period: fundamental_period,
-        alternation_period: alternation_analysis.alternation_period,
-        period_ratio: period_ratio,
-        period_doubled: period_doubled,
-        alternation_strength: alternation_analysis.strength,
-        autocorrelation_peaks: find_autocorr_peaks(autocorr),
-        subharmonic_present: detect_subharmonic(autocorr, fundamental_period)
-      }
+    analysis = %{
+      fundamental_period: fundamental_period,
+      alternation_period: alternation_analysis.alternation_period,
+      period_ratio: period_ratio,
+      period_doubled: period_doubled,
+      alternation_strength: alternation_analysis.strength,
+      autocorrelation_peaks: find_autocorr_peaks(autocorr),
+      subharmonic_present: detect_subharmonic(autocorr, fundamental_period)
+    }
 
-      {:ok, analysis}
-    rescue
-      error -> {:error, {:period_analysis_failed, error}}
-    end
+    {:ok, analysis}
+  rescue
+    error -> {:error, {:period_analysis_failed, error}}
   end
 
   @spec compute_autocorrelation([number()], pos_integer()) :: [float()]
@@ -624,30 +618,28 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoubling do
 
   @spec analyze_cascade_pattern([number()], t()) :: {:ok, map()} | {:error, term()}
   defp analyze_cascade_pattern(time_series, detector) do
-    try do
-      # Detect successive period doublings (Feigenbaum cascade)
-      period_sequence = detect_period_sequence(time_series, detector)
+    # Detect successive period doublings (Feigenbaum cascade)
+    period_sequence = detect_period_sequence(time_series, detector)
 
-      # Check if periods follow doubling pattern
-      {cascade_detected, detected_depth} = analyze_period_sequence(period_sequence)
+    # Check if periods follow doubling pattern
+    {cascade_detected, detected_depth} = analyze_period_sequence(period_sequence)
 
-      # Check for Feigenbaum scaling
-      feigenbaum_ratio = compute_feigenbaum_ratio(period_sequence)
-      feigenbaum_match = abs(feigenbaum_ratio - detector.feigenbaum_delta) < 1.0
+    # Check for Feigenbaum scaling
+    feigenbaum_ratio = compute_feigenbaum_ratio(period_sequence)
+    feigenbaum_match = abs(feigenbaum_ratio - detector.feigenbaum_delta) < 1.0
 
-      analysis = %{
-        period_sequence: period_sequence,
-        cascade_detected: cascade_detected,
-        detected_depth: detected_depth,
-        feigenbaum_ratio: feigenbaum_ratio,
-        feigenbaum_match: feigenbaum_match,
-        approaching_chaos: detected_depth >= 3 or feigenbaum_match
-      }
+    analysis = %{
+      period_sequence: period_sequence,
+      cascade_detected: cascade_detected,
+      detected_depth: detected_depth,
+      feigenbaum_ratio: feigenbaum_ratio,
+      feigenbaum_match: feigenbaum_match,
+      approaching_chaos: detected_depth >= 3 or feigenbaum_match
+    }
 
-      {:ok, analysis}
-    rescue
-      error -> {:error, {:cascade_analysis_failed, error}}
-    end
+    {:ok, analysis}
+  rescue
+    error -> {:error, {:cascade_analysis_failed, error}}
   end
 
   @spec detect_period_sequence([number()], t()) :: [pos_integer()]
@@ -721,33 +713,31 @@ defmodule PrismaticBifurcation.Detectors.PeriodDoubling do
 
   @spec analyze_lyapunov_exponent([number()], t()) :: {:ok, map()} | {:error, term()}
   defp analyze_lyapunov_exponent(time_series, detector) do
-    try do
-      # Estimate maximum Lyapunov exponent using embedding
-      lyapunov_estimate = estimate_lyapunov_exponent(time_series, detector)
+    # Estimate maximum Lyapunov exponent using embedding
+    lyapunov_estimate = estimate_lyapunov_exponent(time_series, detector)
 
-      # Track Lyapunov exponent evolution
-      lyapunov_trajectory = compute_lyapunov_trajectory(time_series, detector)
+    # Track Lyapunov exponent evolution
+    lyapunov_trajectory = compute_lyapunov_trajectory(time_series, detector)
 
-      # Detect crossing through zero (transition to chaos)
-      zero_crossing = detect_lyapunov_zero_crossing(lyapunov_trajectory)
+    # Detect crossing through zero (transition to chaos)
+    zero_crossing = detect_lyapunov_zero_crossing(lyapunov_trajectory)
 
-      # Lyapunov exponent characteristics
-      approaching_zero = abs(lyapunov_estimate) < 0.1
-      positive = lyapunov_estimate > 0
+    # Lyapunov exponent characteristics
+    approaching_zero = abs(lyapunov_estimate) < 0.1
+    positive = lyapunov_estimate > 0
 
-      analysis = %{
-        estimated_lyapunov: lyapunov_estimate,
-        lyapunov_trajectory: lyapunov_trajectory,
-        zero_crossing_detected: zero_crossing,
-        approaching_zero: approaching_zero,
-        positive_lyapunov: positive,
-        chaos_indicator: positive and lyapunov_estimate > 0.1
-      }
+    analysis = %{
+      estimated_lyapunov: lyapunov_estimate,
+      lyapunov_trajectory: lyapunov_trajectory,
+      zero_crossing_detected: zero_crossing,
+      approaching_zero: approaching_zero,
+      positive_lyapunov: positive,
+      chaos_indicator: positive and lyapunov_estimate > 0.1
+    }
 
-      {:ok, analysis}
-    rescue
-      error -> {:error, {:lyapunov_analysis_failed, error}}
-    end
+    {:ok, analysis}
+  rescue
+    error -> {:error, {:lyapunov_analysis_failed, error}}
   end
 
   @spec estimate_lyapunov_exponent([number()], t()) :: float()

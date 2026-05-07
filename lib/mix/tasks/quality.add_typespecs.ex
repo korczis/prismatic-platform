@@ -149,29 +149,27 @@ defmodule Mix.Tasks.Quality.AddTypespecs do
   end
 
   defp analyze_and_generate_specs(content, file_path) do
-    try do
-      # Parse the AST
-      {:ok, ast} = Code.string_to_quoted(content)
+    # Parse the AST
+    {:ok, ast} = Code.string_to_quoted(content)
 
-      # Extract module information
-      module_info = extract_module_info(ast)
+    # Extract module information
+    module_info = extract_module_info(ast)
 
-      # Find functions without specs
-      functions_without_specs = find_functions_without_specs(ast, module_info)
+    # Find functions without specs
+    functions_without_specs = find_functions_without_specs(ast, module_info)
 
-      # Generate new content with specs
-      new_content = insert_typespecs(content, functions_without_specs)
+    # Generate new content with specs
+    new_content = insert_typespecs(content, functions_without_specs)
 
-      stats = %{
-        total_functions: length(module_info.functions),
-        specs_added: length(functions_without_specs)
-      }
+    stats = %{
+      total_functions: length(module_info.functions),
+      specs_added: length(functions_without_specs)
+    }
 
-      {:ok, new_content, stats}
-    rescue
-      e ->
-        {:error, Exception.message(e)}
-    end
+    {:ok, new_content, stats}
+  rescue
+    e ->
+      {:error, Exception.message(e)}
   end
 
   defp extract_module_info(ast) do

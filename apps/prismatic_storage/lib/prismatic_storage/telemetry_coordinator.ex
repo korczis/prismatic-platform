@@ -77,28 +77,26 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   """
   @spec get_dashboard_data() :: {:ok, term()} | {:error, term()}
   def get_dashboard_data do
-    try do
-      # Collect data from all sources
-      system_metrics = get_system_metrics()
-      operation_metrics = get_operation_metrics()
-      adapter_metrics = get_adapter_metrics()
-      health_data = get_health_data()
+    # Collect data from all sources
+    system_metrics = get_system_metrics()
+    operation_metrics = get_operation_metrics()
+    adapter_metrics = get_adapter_metrics()
+    health_data = get_health_data()
 
-      # Build comprehensive dashboard data
-      %{
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-        overall_health: build_overall_health(health_data, system_metrics),
-        performance: build_performance_summary(operation_metrics),
-        system_resources: build_system_summary(system_metrics),
-        adapters: build_adapter_summary(adapter_metrics),
-        alerts: get_active_alerts(),
-        trends: get_trend_data()
-      }
-    rescue
-      exception ->
-        Logger.error("Error getting dashboard data: #{inspect(exception)}")
-        get_fallback_dashboard_data()
-    end
+    # Build comprehensive dashboard data
+    %{
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      overall_health: build_overall_health(health_data, system_metrics),
+      performance: build_performance_summary(operation_metrics),
+      system_resources: build_system_summary(system_metrics),
+      adapters: build_adapter_summary(adapter_metrics),
+      alerts: get_active_alerts(),
+      trends: get_trend_data()
+    }
+  rescue
+    exception ->
+      Logger.error("Error getting dashboard data: #{inspect(exception)}")
+      get_fallback_dashboard_data()
   end
 
   @doc """
@@ -106,49 +104,47 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   """
   @spec get_operations_metrics() :: {:ok, term()} | {:error, term()}
   def get_operations_metrics do
-    try do
-      case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
-        nil ->
-          collect_real_operations_metrics()
-
-        _pid ->
-          metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
-
-          # Safely extract metrics with defaults
-          operation_counts = Map.get(metrics, :operation_counts, %{})
-          collection_count = Map.get(metrics, :collection_count, 0)
-
-          # Calculate operations per second from operation counts and collection count
-          total_operations =
-            operation_counts
-            |> Map.values()
-            |> Enum.sum()
-
-          # Calculate ops per second based on collection interval (5 seconds default)
-          operations_per_second =
-            if collection_count > 0 do
-              total_operations / (collection_count * 5.0)
-            else
-              0.0
-            end
-
-          # PLAT-343: Get throughput history from OperationCollector ✅
-          throughput_history = Map.get(metrics, :throughput_history, [])
-
-          %{
-            current_operations_per_second: operations_per_second,
-            total_operations: total_operations,
-            operations_by_type: operation_counts,
-            # PLAT-348: Will be implemented with adapter tracking
-            operations_by_adapter: %{},
-            throughput_history: format_history_for_charts(throughput_history)
-          }
-      end
-    rescue
-      exception ->
-        Logger.warning("Error getting operations metrics: #{inspect(exception)}")
+    case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
+      nil ->
         collect_real_operations_metrics()
+
+      _pid ->
+        metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
+
+        # Safely extract metrics with defaults
+        operation_counts = Map.get(metrics, :operation_counts, %{})
+        collection_count = Map.get(metrics, :collection_count, 0)
+
+        # Calculate operations per second from operation counts and collection count
+        total_operations =
+          operation_counts
+          |> Map.values()
+          |> Enum.sum()
+
+        # Calculate ops per second based on collection interval (5 seconds default)
+        operations_per_second =
+          if collection_count > 0 do
+            total_operations / (collection_count * 5.0)
+          else
+            0.0
+          end
+
+        # PLAT-343: Get throughput history from OperationCollector ✅
+        throughput_history = Map.get(metrics, :throughput_history, [])
+
+        %{
+          current_operations_per_second: operations_per_second,
+          total_operations: total_operations,
+          operations_by_type: operation_counts,
+          # PLAT-348: Will be implemented with adapter tracking
+          operations_by_adapter: %{},
+          throughput_history: format_history_for_charts(throughput_history)
+        }
     end
+  rescue
+    exception ->
+      Logger.warning("Error getting operations metrics: #{inspect(exception)}")
+      collect_real_operations_metrics()
   end
 
   @doc """
@@ -156,51 +152,49 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   """
   @spec get_system_health() :: {:ok, term()} | {:error, term()}
   def get_system_health do
-    try do
-      # Get data from system collector
-      system_data =
-        case Process.whereis(PrismaticStorage.Telemetry.SystemCollector) do
-          nil ->
+    # Get data from system collector
+    system_data =
+      case Process.whereis(PrismaticStorage.Telemetry.SystemCollector) do
+        nil ->
+          collect_real_system_data()
+
+        _pid ->
+          raw_data = PrismaticStorage.Telemetry.SystemCollector.get_metrics()
+          # Handle empty metrics gracefully
+          if raw_data == %{} do
             collect_real_system_data()
+          else
+            raw_data
+          end
+      end
 
-          _pid ->
-            raw_data = PrismaticStorage.Telemetry.SystemCollector.get_metrics()
-            # Handle empty metrics gracefully
-            if raw_data == %{} do
-              collect_real_system_data()
-            else
-              raw_data
-            end
-        end
+    # Get health score from health collector
+    health_score =
+      case Process.whereis(PrismaticStorage.Telemetry.HealthCollector) do
+        nil ->
+          85.0
 
-      # Get health score from health collector
-      health_score =
-        case Process.whereis(PrismaticStorage.Telemetry.HealthCollector) do
-          nil ->
-            85.0
+        _pid ->
+          health = PrismaticStorage.Telemetry.HealthCollector.get_health()
+          # Calculate overall health score from adapter health
+          calculate_overall_health_score(health)
+      end
 
-          _pid ->
-            health = PrismaticStorage.Telemetry.HealthCollector.get_health()
-            # Calculate overall health score from adapter health
-            calculate_overall_health_score(health)
-        end
-
-      %{
-        overall_health_score: health_score,
-        cpu_usage: get_in(system_data, [:cpu, :usage_percent]) || 0.0,
-        memory_usage: get_in(system_data, [:memory, :system_usage_percent]) || 0.0,
-        disk_usage: get_in(system_data, [:disk, :usage_percent]) || 0.0,
-        network_rx: get_in(system_data, [:network, :rx_bytes_per_sec]) || 0.0,
-        network_tx: get_in(system_data, [:network, :tx_bytes_per_sec]) || 0.0,
-        vm_processes: get_in(system_data, [:vm, :process_count]) || 0,
-        vm_memory: get_in(system_data, [:memory, :vm_total_bytes]) || 0,
-        uptime_seconds: Map.get(system_data, :uptime, 0)
-      }
-    rescue
-      exception ->
-        Logger.warning("Error getting system health: #{inspect(exception)}")
-        collect_real_system_health()
-    end
+    %{
+      overall_health_score: health_score,
+      cpu_usage: get_in(system_data, [:cpu, :usage_percent]) || 0.0,
+      memory_usage: get_in(system_data, [:memory, :system_usage_percent]) || 0.0,
+      disk_usage: get_in(system_data, [:disk, :usage_percent]) || 0.0,
+      network_rx: get_in(system_data, [:network, :rx_bytes_per_sec]) || 0.0,
+      network_tx: get_in(system_data, [:network, :tx_bytes_per_sec]) || 0.0,
+      vm_processes: get_in(system_data, [:vm, :process_count]) || 0,
+      vm_memory: get_in(system_data, [:memory, :vm_total_bytes]) || 0,
+      uptime_seconds: Map.get(system_data, :uptime, 0)
+    }
+  rescue
+    exception ->
+      Logger.warning("Error getting system health: #{inspect(exception)}")
+      collect_real_system_health()
   end
 
   @doc """
@@ -208,56 +202,54 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   """
   @spec get_latency_metrics() :: {:ok, term()} | {:error, term()}
   def get_latency_metrics do
-    try do
-      case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
-        nil ->
-          collect_real_latency_metrics()
-
-        _pid ->
-          metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
-          # PLAT-344: Get latency metrics from OperationCollector ✅
-          latency_samples = Map.get(metrics, :latency_samples) || []
-
-          # Build latency history from samples (group by timestamp)
-          latency_history =
-            latency_samples
-            |> Enum.group_by(fn sample ->
-              # Group by minute
-              DateTime.from_unix!(sample.timestamp, :millisecond)
-              |> DateTime.truncate(:second)
-              |> Map.put(:second, 0)
-            end)
-            |> Enum.map(fn {timestamp, samples} ->
-              avg_latency =
-                samples
-                |> Enum.map(& &1.latency_ms)
-                |> then(fn latencies ->
-                  if latencies != [] do
-                    Enum.sum(latencies) / length(latencies)
-                  else
-                    0.0
-                  end
-                end)
-                |> Float.round(2)
-
-              %{timestamp: timestamp, avg_latency_ms: avg_latency}
-            end)
-            |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
-            |> Enum.take(60)
-
-          %{
-            avg_latency_ms: Map.get(metrics, :avg_latency_ms, 0.0),
-            p50_latency_ms: Map.get(metrics, :p50_latency_ms, 0.0),
-            p95_latency_ms: Map.get(metrics, :p95_latency_ms, 0.0),
-            p99_latency_ms: Map.get(metrics, :p99_latency_ms, 0.0),
-            latency_history: format_history_for_charts(latency_history)
-          }
-      end
-    rescue
-      exception ->
-        Logger.warning("Error getting latency metrics: #{inspect(exception)}")
+    case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
+      nil ->
         collect_real_latency_metrics()
+
+      _pid ->
+        metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
+        # PLAT-344: Get latency metrics from OperationCollector ✅
+        latency_samples = Map.get(metrics, :latency_samples) || []
+
+        # Build latency history from samples (group by timestamp)
+        latency_history =
+          latency_samples
+          |> Enum.group_by(fn sample ->
+            # Group by minute
+            DateTime.from_unix!(sample.timestamp, :millisecond)
+            |> DateTime.truncate(:second)
+            |> Map.put(:second, 0)
+          end)
+          |> Enum.map(fn {timestamp, samples} ->
+            avg_latency =
+              samples
+              |> Enum.map(& &1.latency_ms)
+              |> then(fn latencies ->
+                if latencies != [] do
+                  Enum.sum(latencies) / length(latencies)
+                else
+                  0.0
+                end
+              end)
+              |> Float.round(2)
+
+            %{timestamp: timestamp, avg_latency_ms: avg_latency}
+          end)
+          |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
+          |> Enum.take(60)
+
+        %{
+          avg_latency_ms: Map.get(metrics, :avg_latency_ms, 0.0),
+          p50_latency_ms: Map.get(metrics, :p50_latency_ms, 0.0),
+          p95_latency_ms: Map.get(metrics, :p95_latency_ms, 0.0),
+          p99_latency_ms: Map.get(metrics, :p99_latency_ms, 0.0),
+          latency_history: format_history_for_charts(latency_history)
+        }
     end
+  rescue
+    exception ->
+      Logger.warning("Error getting latency metrics: #{inspect(exception)}")
+      collect_real_latency_metrics()
   end
 
   @doc """
@@ -265,36 +257,34 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   """
   @spec get_error_metrics() :: {:ok, term()} | {:error, term()}
   def get_error_metrics do
-    try do
-      case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
-        nil ->
-          collect_real_error_metrics()
-
-        _pid ->
-          metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
-          # PLAT-345: Get error metrics from OperationCollector ✅
-          total_errors = Map.get(metrics, :total_errors, 0)
-          errors_by_type = Map.get(metrics, :errors_by_type, %{})
-          errors_by_adapter = Map.get(metrics, :errors_by_adapter, %{})
-          error_rate = Map.get(metrics, :error_rate, 0.0)
-
-          # Error rate history can be derived from throughput history
-          # Will be implemented with historical tracking
-          error_rate_history = []
-
-          %{
-            current_error_rate: error_rate,
-            total_errors: total_errors,
-            errors_by_type: errors_by_type,
-            errors_by_adapter: errors_by_adapter,
-            error_rate_history: format_history_for_charts(error_rate_history)
-          }
-      end
-    rescue
-      exception ->
-        Logger.warning("Error getting error metrics: #{inspect(exception)}")
+    case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
+      nil ->
         collect_real_error_metrics()
+
+      _pid ->
+        metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
+        # PLAT-345: Get error metrics from OperationCollector ✅
+        total_errors = Map.get(metrics, :total_errors, 0)
+        errors_by_type = Map.get(metrics, :errors_by_type, %{})
+        errors_by_adapter = Map.get(metrics, :errors_by_adapter, %{})
+        error_rate = Map.get(metrics, :error_rate, 0.0)
+
+        # Error rate history can be derived from throughput history
+        # Will be implemented with historical tracking
+        error_rate_history = []
+
+        %{
+          current_error_rate: error_rate,
+          total_errors: total_errors,
+          errors_by_type: errors_by_type,
+          errors_by_adapter: errors_by_adapter,
+          error_rate_history: format_history_for_charts(error_rate_history)
+        }
     end
+  rescue
+    exception ->
+      Logger.warning("Error getting error metrics: #{inspect(exception)}")
+      collect_real_error_metrics()
   end
 
   @doc """
@@ -302,72 +292,70 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   """
   @spec get_adapter_performance() :: {:ok, term()} | {:error, term()}
   def get_adapter_performance do
-    try do
-      adapters = get_registered_adapters()
+    adapters = get_registered_adapters()
 
-      adapter_data =
-        Enum.map(adapters, fn adapter ->
-          # Get health data
-          health_data =
-            case Process.whereis(PrismaticStorage.Telemetry.AdapterMonitor) do
-              nil ->
-                collect_real_adapter_health(adapter)
+    adapter_data =
+      Enum.map(adapters, fn adapter ->
+        # Get health data
+        health_data =
+          case Process.whereis(PrismaticStorage.Telemetry.AdapterMonitor) do
+            nil ->
+              collect_real_adapter_health(adapter)
 
-              _pid ->
-                # PLAT-346: Get adapter health from AdapterMonitor ✅
-                PrismaticStorage.Telemetry.AdapterMonitor.get_adapter_health(adapter)
-            end
+            _pid ->
+              # PLAT-346: Get adapter health from AdapterMonitor ✅
+              PrismaticStorage.Telemetry.AdapterMonitor.get_adapter_health(adapter)
+          end
 
-          # Get performance data
-          performance_data =
-            case Process.whereis(PrismaticStorage.Telemetry.AdapterMonitor) do
-              nil ->
-                collect_real_adapter_performance(adapter)
+        # Get performance data
+        performance_data =
+          case Process.whereis(PrismaticStorage.Telemetry.AdapterMonitor) do
+            nil ->
+              collect_real_adapter_performance(adapter)
 
-              _pid ->
-                # PLAT-347: Get adapter performance from AdapterMonitor ✅
-                PrismaticStorage.Telemetry.AdapterMonitor.get_adapter_performance(adapter)
-            end
+            _pid ->
+              # PLAT-347: Get adapter performance from AdapterMonitor ✅
+              PrismaticStorage.Telemetry.AdapterMonitor.get_adapter_performance(adapter)
+          end
 
-          # Get operation data
-          operation_data =
-            case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
-              nil ->
-                %{}
+        # Get operation data
+        operation_data =
+          case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
+            nil ->
+              %{}
 
-              _pid ->
-                # Get adapter-specific metrics using new filtering capability
-                case PrismaticStorage.Telemetry.OperationCollector.get_metrics_by_adapter(adapter) do
-                  metrics when is_map(metrics) ->
-                    %{
-                      operations_per_second: calculate_ops_per_second(metrics.throughput_history),
-                      error_rate: metrics.error_rate || 0.0
-                    }
+            _pid ->
+              # Get adapter-specific metrics using new filtering capability
+              case PrismaticStorage.Telemetry.OperationCollector.get_metrics_by_adapter(adapter) do
+                metrics when is_map(metrics) ->
+                  %{
+                    operations_per_second: calculate_ops_per_second(metrics.throughput_history),
+                    error_rate: metrics.error_rate || 0.0
+                  }
 
-                  _ ->
-                    %{}
-                end
-            end
+                _ ->
+                  %{}
+              end
+          end
 
-          %{
-            name: to_string(adapter),
-            healthy: Map.get(health_data, :healthy, false),
-            status: determine_adapter_status(health_data, performance_data),
-            operations_per_second: Map.get(operation_data, :operations_per_second, 0.0),
-            avg_latency_ms: Map.get(performance_data, :avg_response_time, 0.0),
-            error_rate_percent: Map.get(operation_data, :error_rate, 0.0),
-            availability_percent: Map.get(performance_data, :availability_percent, 0.0),
-            last_check:
-              Map.get(health_data, :timestamp) || DateTime.utc_now() |> DateTime.truncate(:second)
-          }
-        end)
+        %{
+          name: to_string(adapter),
+          healthy: Map.get(health_data, :healthy, false),
+          status: determine_adapter_status(health_data, performance_data),
+          operations_per_second: Map.get(operation_data, :operations_per_second, 0.0),
+          avg_latency_ms: Map.get(performance_data, :avg_response_time, 0.0),
+          error_rate_percent: Map.get(operation_data, :error_rate, 0.0),
+          availability_percent: Map.get(performance_data, :availability_percent, 0.0),
+          last_check:
+            Map.get(health_data, :timestamp) || DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+      end)
 
-      adapter_data
-    rescue
-      exception ->
-        Logger.warning("Error getting adapter performance: #{inspect(exception)}")
-        collect_real_adapter_data()
-    end
+    adapter_data
+  rescue
+    exception ->
+      Logger.warning("Error getting adapter performance: #{inspect(exception)}")
+      collect_real_adapter_data()
   end
 
   @doc """
@@ -375,29 +363,27 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   """
   @spec get_health_report() :: {:ok, term()} | {:error, term()}
   def get_health_report do
-    try do
-      case Process.whereis(PrismaticStorage.Telemetry.HealthCollector) do
-        nil ->
-          collect_real_health_report()
-
-        _pid ->
-          health = PrismaticStorage.Telemetry.HealthCollector.get_health()
-          # Transform health data into report format
-          %{
-            overall_status:
-              if(Map.values(health) |> Enum.all?(&(&1 == :healthy)),
-                do: :healthy,
-                else: :degraded
-              ),
-            components: health,
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-          }
-      end
-    rescue
-      exception ->
-        Logger.warning("Error getting health report: #{inspect(exception)}")
+    case Process.whereis(PrismaticStorage.Telemetry.HealthCollector) do
+      nil ->
         collect_real_health_report()
+
+      _pid ->
+        health = PrismaticStorage.Telemetry.HealthCollector.get_health()
+        # Transform health data into report format
+        %{
+          overall_status:
+            if(Map.values(health) |> Enum.all?(&(&1 == :healthy)),
+              do: :healthy,
+              else: :degraded
+            ),
+          components: health,
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
     end
+  rescue
+    exception ->
+      Logger.warning("Error getting health report: #{inspect(exception)}")
+      collect_real_health_report()
   end
 
   @doc """
@@ -405,64 +391,62 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   """
   @spec get_active_alerts() :: {:ok, term()} | {:error, term()}
   def get_active_alerts do
-    try do
-      # Collect alerts from all sources
-      health_alerts =
-        case Process.whereis(PrismaticStorage.Telemetry.HealthCollector) do
-          nil ->
-            []
+    # Collect alerts from all sources
+    health_alerts =
+      case Process.whereis(PrismaticStorage.Telemetry.HealthCollector) do
+        nil ->
+          []
 
-          _pid ->
-            # Get active alerts from HealthCollector - alerts are already properly formatted
-            PrismaticStorage.Telemetry.HealthCollector.get_active_alerts()
-            |> Enum.map(fn alert ->
-              %{
-                id: alert.id,
-                severity: alert.severity,
-                component: alert.component,
-                message: alert.message,
-                timestamp: alert.created_at
-              }
-            end)
-        end
+        _pid ->
+          # Get active alerts from HealthCollector - alerts are already properly formatted
+          PrismaticStorage.Telemetry.HealthCollector.get_active_alerts()
+          |> Enum.map(fn alert ->
+            %{
+              id: alert.id,
+              severity: alert.severity,
+              component: alert.component,
+              message: alert.message,
+              timestamp: alert.created_at
+            }
+          end)
+      end
 
-      adapter_alerts =
-        case Process.whereis(PrismaticStorage.Telemetry.AdapterMonitor) do
-          nil ->
-            []
+    adapter_alerts =
+      case Process.whereis(PrismaticStorage.Telemetry.AdapterMonitor) do
+        nil ->
+          []
 
-          _pid ->
-            alerts = PrismaticStorage.Telemetry.AdapterMonitor.get_alerts()
-            # Transform alerts to expected format
-            Enum.map(alerts, fn alert ->
-              %{
-                id: "adapter_#{alert.adapter}_#{alert.severity}",
-                severity: alert.severity,
-                component: alert.adapter,
-                message: alert.message,
-                timestamp: alert.timestamp
-              }
-            end)
-        end
+        _pid ->
+          alerts = PrismaticStorage.Telemetry.AdapterMonitor.get_alerts()
+          # Transform alerts to expected format
+          Enum.map(alerts, fn alert ->
+            %{
+              id: "adapter_#{alert.adapter}_#{alert.severity}",
+              severity: alert.severity,
+              component: alert.adapter,
+              message: alert.message,
+              timestamp: alert.timestamp
+            }
+          end)
+      end
 
-      # Combine and format alerts
-      all_alerts = health_alerts ++ adapter_alerts
+    # Combine and format alerts
+    all_alerts = health_alerts ++ adapter_alerts
 
-      Enum.map(all_alerts, fn alert ->
-        %{
-          id: alert.id || generate_alert_id(),
-          severity: alert.severity || :info,
-          message: alert.message || "Unknown alert",
-          timestamp: alert.triggered_at || DateTime.utc_now() |> DateTime.truncate(:second),
-          source: determine_alert_source(alert)
-        }
-      end)
-      |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
-    rescue
-      exception ->
-        Logger.warning("Error getting active alerts: #{inspect(exception)}")
-        []
-    end
+    Enum.map(all_alerts, fn alert ->
+      %{
+        id: alert.id || generate_alert_id(),
+        severity: alert.severity || :info,
+        message: alert.message || "Unknown alert",
+        timestamp: alert.triggered_at || DateTime.utc_now() |> DateTime.truncate(:second),
+        source: determine_alert_source(alert)
+      }
+    end)
+    |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
+  rescue
+    exception ->
+      Logger.warning("Error getting active alerts: #{inspect(exception)}")
+      []
   end
 
   @doc """
@@ -568,52 +552,50 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   end
 
   defp get_operation_metrics do
-    try do
-      case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
-        nil ->
-          collect_real_operations_data()
-
-        _pid ->
-          raw_metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
-
-          # Safely extract operation counts with default empty map
-          operation_counts = Map.get(raw_metrics, :operation_counts, %{})
-          collection_count = Map.get(raw_metrics, :collection_count, 0)
-
-          # Transform raw metrics to expected structure
-          total_operations =
-            operation_counts
-            |> Map.values()
-            |> Enum.sum()
-
-          # Calculate ops per second based on collection interval (5 seconds default)
-          operations_per_second =
-            if collection_count > 0 do
-              total_operations / (collection_count * 5.0)
-            else
-              0.0
-            end
-
-          # Calculate average latency from collected metrics
-          latencies = Map.get(raw_metrics, :latencies, [])
-          avg_latency_ms = calculate_average_latency(latencies)
-
-          # Calculate error rate from collected metrics
-          errors = Map.get(raw_metrics, :errors, [])
-          error_rate = calculate_error_rate(errors, total_operations)
-
-          %{
-            operations_per_second: operations_per_second,
-            total_operations: total_operations,
-            avg_latency_ms: avg_latency_ms,
-            error_rate: error_rate
-          }
-      end
-    rescue
-      exception ->
-        Logger.warning("Error in get_operation_metrics: #{inspect(exception)}")
+    case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
+      nil ->
         collect_real_operations_data()
+
+      _pid ->
+        raw_metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
+
+        # Safely extract operation counts with default empty map
+        operation_counts = Map.get(raw_metrics, :operation_counts, %{})
+        collection_count = Map.get(raw_metrics, :collection_count, 0)
+
+        # Transform raw metrics to expected structure
+        total_operations =
+          operation_counts
+          |> Map.values()
+          |> Enum.sum()
+
+        # Calculate ops per second based on collection interval (5 seconds default)
+        operations_per_second =
+          if collection_count > 0 do
+            total_operations / (collection_count * 5.0)
+          else
+            0.0
+          end
+
+        # Calculate average latency from collected metrics
+        latencies = Map.get(raw_metrics, :latencies, [])
+        avg_latency_ms = calculate_average_latency(latencies)
+
+        # Calculate error rate from collected metrics
+        errors = Map.get(raw_metrics, :errors, [])
+        error_rate = calculate_error_rate(errors, total_operations)
+
+        %{
+          operations_per_second: operations_per_second,
+          total_operations: total_operations,
+          avg_latency_ms: avg_latency_ms,
+          error_rate: error_rate
+        }
     end
+  rescue
+    exception ->
+      Logger.warning("Error in get_operation_metrics: #{inspect(exception)}")
+      collect_real_operations_data()
   end
 
   defp get_adapter_metrics do
@@ -645,25 +627,23 @@ defmodule PrismaticStorage.TelemetryCoordinator do
 
   defp get_trend_data do
     # Get historical data for trend analysis
-    try do
-      case Process.whereis(PrismaticStorage.Telemetry.StreamAggregator) do
-        nil ->
-          collect_real_trend_data()
+    case Process.whereis(PrismaticStorage.Telemetry.StreamAggregator) do
+      nil ->
+        collect_real_trend_data()
 
-        _pid ->
-          %{
-            operations:
-              PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:operations, 20),
-            latency:
-              PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:latency, 20),
-            errors: PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:errors, 20),
-            system_health:
-              PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:system_health, 20)
-          }
-      end
-    rescue
-      _ -> collect_real_trend_data()
+      _pid ->
+        %{
+          operations:
+            PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:operations, 20),
+          latency:
+            PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:latency, 20),
+          errors: PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:errors, 20),
+          system_health:
+            PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:system_health, 20)
+        }
     end
+  rescue
+    _ -> collect_real_trend_data()
   end
 
   ## Private Functions - Data Formatting
@@ -773,11 +753,9 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   defp calculate_error_rate(_errors, _total_ops), do: 0.0
 
   defp get_registered_adapters do
-    try do
-      PrismaticStorage.Registry.list_adapters()
-    rescue
-      _ -> [:ets_cache, :postgres_db, :meilisearch, :redis_cache]
-    end
+    PrismaticStorage.Registry.list_adapters()
+  rescue
+    _ -> [:ets_cache, :postgres_db, :meilisearch, :redis_cache]
   end
 
   defp determine_adapter_status(health_data, performance_data) do

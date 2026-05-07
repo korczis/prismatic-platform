@@ -431,24 +431,22 @@ defmodule PrismaticCore.SafeAtoms do
   # Gets registered agents from runtime registry (if available)
   @spec get_registered_agents() :: {:ok, [atom()]} | {:error, String.t()}
   defp get_registered_agents do
-    try do
-      # Try to get agents from PrismaticAgents.Registry if available
-      # Use apply/3 to avoid compilation-time dependency
-      if Code.ensure_loaded?(PrismaticAgents.Registry) do
-        case apply(PrismaticAgents.Registry, :list_agents, []) do
-          agents when is_list(agents) ->
-            agent_atoms = Enum.map(agents, fn agent -> Map.get(agent, :name) || Map.get(agent, :id) end)
-            {:ok, agent_atoms}
+    # Try to get agents from PrismaticAgents.Registry if available
+    # Use apply/3 to avoid compilation-time dependency
+    if Code.ensure_loaded?(PrismaticAgents.Registry) do
+      case apply(PrismaticAgents.Registry, :list_agents, []) do
+        agents when is_list(agents) ->
+          agent_atoms = Enum.map(agents, fn agent -> Map.get(agent, :name) || Map.get(agent, :id) end)
+          {:ok, agent_atoms}
 
-          _ ->
-            {:error, "Could not retrieve agent list from registry"}
-        end
-      else
-        {:error, "PrismaticAgents.Registry not available"}
+        _ ->
+          {:error, "Could not retrieve agent list from registry"}
       end
-    rescue
-      _error ->
-        {:error, "Failed to access agent registry"}
+    else
+      {:error, "PrismaticAgents.Registry not available"}
     end
+  rescue
+    _error ->
+      {:error, "Failed to access agent registry"}
   end
 end

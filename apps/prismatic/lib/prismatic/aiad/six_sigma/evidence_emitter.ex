@@ -133,13 +133,11 @@ defmodule Prismatic.AIAD.SixSigma.EvidenceEmitter do
   """
   @spec emit(map(), emit_opts()) :: {:ok, String.t()} | {:error, term()}
   def emit(gate_results, opts \\ []) do
-    try do
-      do_emit(gate_results, opts)
-    rescue
-      e ->
-        Logger.error("Evidence emission failed: #{Exception.message(e)}")
-        {:error, {:emission_failed, Exception.message(e)}}
-    end
+    do_emit(gate_results, opts)
+  rescue
+    e ->
+      Logger.error("Evidence emission failed: #{Exception.message(e)}")
+      {:error, {:emission_failed, Exception.message(e)}}
   end
 
   @doc """

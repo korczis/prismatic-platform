@@ -173,60 +173,52 @@ defmodule Mix.Tasks.Hawkeye.Verify do
   end
 
   defp check_configuration do
-    try do
-      # Check critical configuration
-      _db_config = Application.get_env(:prismatic, Prismatic.Repo)
-      _redis_config = Application.get_env(:prismatic_web, :redis)
-      _meilisearch_config = Application.get_env(:prismatic, :meilisearch)
+    # Check critical configuration
+    _db_config = Application.get_env(:prismatic, Prismatic.Repo)
+    _redis_config = Application.get_env(:prismatic_web, :redis)
+    _meilisearch_config = Application.get_env(:prismatic, :meilisearch)
 
-      {:ok, "All required configurations present"}
-    rescue
-      _ -> {:error, "Missing critical configuration"}
-    end
+    {:ok, "All required configurations present"}
+  rescue
+    _ -> {:error, "Missing critical configuration"}
   end
 
   defp check_database do
-    try do
-      # Test database connection
-      case Ecto.Adapters.SQL.query(PrismaticWeb.Repo, "SELECT 1", []) do
-        {:ok, _} -> {:ok, "Connected"}
-        {:error, reason} -> {:error, "Connection failed: #{inspect(reason)}"}
-      end
-    rescue
-      error -> {:error, "Database check failed: #{inspect(error)}"}
+    # Test database connection
+    case Ecto.Adapters.SQL.query(PrismaticWeb.Repo, "SELECT 1", []) do
+      {:ok, _} -> {:ok, "Connected"}
+      {:error, reason} -> {:error, "Connection failed: #{inspect(reason)}"}
     end
+  rescue
+    error -> {:error, "Database check failed: #{inspect(error)}"}
   end
 
   defp check_redis do
-    try do
-      # Test Redis connection
-      case Application.get_env(:prismatic_web, :redis) do
-        nil ->
-          {:warning, "Redis not configured"}
+    # Test Redis connection
+    case Application.get_env(:prismatic_web, :redis) do
+      nil ->
+        {:warning, "Redis not configured"}
 
-        _config ->
-          # Simple connection test
-          {:ok, "Configuration present (connection not tested)"}
-      end
-    rescue
-      error -> {:error, "Redis check failed: #{inspect(error)}"}
+      _config ->
+        # Simple connection test
+        {:ok, "Configuration present (connection not tested)"}
     end
+  rescue
+    error -> {:error, "Redis check failed: #{inspect(error)}"}
   end
 
   defp check_meilisearch do
-    try do
-      # Test Meilisearch configuration
-      case Application.get_env(:prismatic, :meilisearch) do
-        nil ->
-          {:warning, "Meilisearch not configured"}
+    # Test Meilisearch configuration
+    case Application.get_env(:prismatic, :meilisearch) do
+      nil ->
+        {:warning, "Meilisearch not configured"}
 
-        config ->
-          host = Keyword.get(config, :host, "not configured")
-          {:ok, "Host: #{host}"}
-      end
-    rescue
-      error -> {:error, "Meilisearch check failed: #{inspect(error)}"}
+      config ->
+        host = Keyword.get(config, :host, "not configured")
+        {:ok, "Host: #{host}"}
     end
+  rescue
+    error -> {:error, "Meilisearch check failed: #{inspect(error)}"}
   end
 
   defp check_hawkeye_mode do
@@ -354,18 +346,16 @@ defmodule Mix.Tasks.Hawkeye.Verify do
 
   defp test_mock_provider do
     # Test mock provider functionality
-    try do
-      # Simple mock enrichment
-      mock_data = %{
-        ip_geo: %{country: "US", city: "Test City"},
-        company: %{name: "Test Company", domain: "test.com"},
-        confidence: 0.85
-      }
+    # Simple mock enrichment
+    mock_data = %{
+      ip_geo: %{country: "US", city: "Test City"},
+      company: %{name: "Test Company", domain: "test.com"},
+      confidence: 0.85
+    }
 
-      {:ok, mock_data}
-    rescue
-      error -> {:error, "Mock provider failed: #{inspect(error)}"}
-    end
+    {:ok, mock_data}
+  rescue
+    error -> {:error, "Mock provider failed: #{inspect(error)}"}
   end
 
   # ============================================================================
@@ -516,67 +506,61 @@ defmodule Mix.Tasks.Hawkeye.Verify do
   end
 
   defp test_event_generation do
-    try do
-      # Generate a test event
-      event = %{
-        event_id: "test_#{:rand.uniform(10000)}",
-        session_id: "session_#{:rand.uniform(1000)}",
-        event_type: "page_view",
-        page_url: "https://test.com/page",
-        timestamp: DateTime.utc_now(),
-        metadata: %{test: true}
-      }
+    # Generate a test event
+    event = %{
+      event_id: "test_#{:rand.uniform(10000)}",
+      session_id: "session_#{:rand.uniform(1000)}",
+      event_type: "page_view",
+      page_url: "https://test.com/page",
+      timestamp: DateTime.utc_now(),
+      metadata: %{test: true}
+    }
 
-      {:ok, "Generated test event with ID: #{event.event_id}"}
-    rescue
-      error -> {:error, "Event generation failed: #{inspect(error)}"}
-    end
+    {:ok, "Generated test event with ID: #{event.event_id}"}
+  rescue
+    error -> {:error, "Event generation failed: #{inspect(error)}"}
   end
 
   defp test_ets_storage do
-    try do
-      table_name = :hawkeye_test_table
+    table_name = :hawkeye_test_table
 
-      # Create test table
-      case :ets.info(table_name) do
-        :undefined ->
-          :ets.new(table_name, [:set, :named_table, :public])
+    # Create test table
+    case :ets.info(table_name) do
+      :undefined ->
+        :ets.new(table_name, [:set, :named_table, :public])
 
-        _ ->
-          :ets.delete_all_objects(table_name)
-      end
-
-      # Test insert and lookup
-      test_key = "test_#{:rand.uniform(1000)}"
-      test_value = %{data: "test", timestamp: DateTime.utc_now()}
-
-      :ets.insert(table_name, {test_key, test_value})
-
-      case :ets.lookup(table_name, test_key) do
-        [{^test_key, ^test_value}] ->
-          {:ok, "ETS operations working correctly"}
-
-        _ ->
-          {:error, "ETS lookup failed"}
-      end
-    rescue
-      error -> {:error, "ETS test failed: #{inspect(error)}"}
+      _ ->
+        :ets.delete_all_objects(table_name)
     end
+
+    # Test insert and lookup
+    test_key = "test_#{:rand.uniform(1000)}"
+    test_value = %{data: "test", timestamp: DateTime.utc_now()}
+
+    :ets.insert(table_name, {test_key, test_value})
+
+    case :ets.lookup(table_name, test_key) do
+      [{^test_key, ^test_value}] ->
+        {:ok, "ETS operations working correctly"}
+
+      _ ->
+        {:error, "ETS lookup failed"}
+    end
+  rescue
+    error -> {:error, "ETS test failed: #{inspect(error)}"}
   end
 
   defp test_broadway_integration do
     # Test Broadway pipeline availability
-    try do
-      case Code.ensure_loaded(Prismatic.VisitorIntelligence.Broadway.Pipeline) do
-        {:module, _} ->
-          {:ok, "Broadway pipeline module available"}
+    case Code.ensure_loaded(Prismatic.VisitorIntelligence.Broadway.Pipeline) do
+      {:module, _} ->
+        {:ok, "Broadway pipeline module available"}
 
-        {:error, _} ->
-          {:error, "Broadway pipeline module not found"}
-      end
-    rescue
-      error -> {:error, "Broadway test failed: #{inspect(error)}"}
+      {:error, _} ->
+        {:error, "Broadway pipeline module not found"}
     end
+  rescue
+    error -> {:error, "Broadway test failed: #{inspect(error)}"}
   end
 
   # ============================================================================
@@ -615,112 +599,104 @@ defmodule Mix.Tasks.Hawkeye.Verify do
   end
 
   defp benchmark_event_processing do
-    try do
-      # Benchmark event generation and storage
-      event_count = 100
+    # Benchmark event generation and storage
+    event_count = 100
 
-      {duration_ms, _} =
-        :timer.tc(fn ->
-          Enum.each(1..event_count, fn i ->
-            event = %{
-              event_id: "bench_#{i}",
-              session_id: "session_bench",
-              event_type: "page_view",
-              timestamp: DateTime.utc_now()
-            }
+    {duration_ms, _} =
+      :timer.tc(fn ->
+        Enum.each(1..event_count, fn i ->
+          event = %{
+            event_id: "bench_#{i}",
+            session_id: "session_bench",
+            event_type: "page_view",
+            timestamp: DateTime.utc_now()
+          }
 
-            # Store in ETS (simulating pipeline processing)
-            table_name = :hawkeye_benchmark_events
+          # Store in ETS (simulating pipeline processing)
+          table_name = :hawkeye_benchmark_events
 
-            unless :ets.info(table_name) != :undefined do
-              :ets.new(table_name, [:set, :named_table, :public])
-            end
+          unless :ets.info(table_name) != :undefined do
+            :ets.new(table_name, [:set, :named_table, :public])
+          end
 
-            :ets.insert(table_name, {event.event_id, event})
-          end)
+          :ets.insert(table_name, {event.event_id, event})
         end)
+      end)
 
-      avg_latency = duration_ms / 1000 / event_count
-      throughput = event_count / (duration_ms / 1_000_000)
+    avg_latency = duration_ms / 1000 / event_count
+    throughput = event_count / (duration_ms / 1_000_000)
 
-      {:ok,
-       %{
-         avg_latency_ms: Float.round(avg_latency, 2),
-         throughput_events_per_sec: Float.round(throughput, 2),
-         total_events: event_count
-       }}
-    rescue
-      error -> {:error, "Event processing benchmark failed: #{inspect(error)}"}
-    end
+    {:ok,
+     %{
+       avg_latency_ms: Float.round(avg_latency, 2),
+       throughput_events_per_sec: Float.round(throughput, 2),
+       total_events: event_count
+     }}
+  rescue
+    error -> {:error, "Event processing benchmark failed: #{inspect(error)}"}
   end
 
   defp benchmark_enrichment do
-    try do
-      # Benchmark enrichment provider response times
-      test_ip = "8.8.8.8"
+    # Benchmark enrichment provider response times
+    test_ip = "8.8.8.8"
 
-      {duration_ms, _} =
-        :timer.tc(fn ->
-          # Test MaxMind lookup if available
-          case Code.ensure_loaded(Geolix) do
-            {:module, _} -> Geolix.lookup(test_ip)
-            _ -> :no_geolix
-          end
-        end)
+    {duration_ms, _} =
+      :timer.tc(fn ->
+        # Test MaxMind lookup if available
+        case Code.ensure_loaded(Geolix) do
+          {:module, _} -> Geolix.lookup(test_ip)
+          _ -> :no_geolix
+        end
+      end)
 
-      latency_ms = duration_ms / 1000
+    latency_ms = duration_ms / 1000
 
-      {:ok,
-       %{
-         maxmind_latency_ms: Float.round(latency_ms, 2),
-         test_ip: test_ip
-       }}
-    rescue
-      error -> {:error, "Enrichment benchmark failed: #{inspect(error)}"}
-    end
+    {:ok,
+     %{
+       maxmind_latency_ms: Float.round(latency_ms, 2),
+       test_ip: test_ip
+     }}
+  rescue
+    error -> {:error, "Enrichment benchmark failed: #{inspect(error)}"}
   end
 
   defp benchmark_database_writes do
-    try do
-      # Simple database write benchmark
-      write_count = 10
+    # Simple database write benchmark
+    write_count = 10
 
-      {duration_ms, _} =
-        :timer.tc(fn ->
-          Enum.each(1..write_count, fn i ->
-            # Simulate database write with a simple query
-            Ecto.Adapters.SQL.query(PrismaticWeb.Repo, "SELECT $1 as benchmark_id", [i])
-          end)
+    {duration_ms, _} =
+      :timer.tc(fn ->
+        Enum.each(1..write_count, fn i ->
+          # Simulate database write with a simple query
+          Ecto.Adapters.SQL.query(PrismaticWeb.Repo, "SELECT $1 as benchmark_id", [i])
         end)
+      end)
 
-      avg_write_time = duration_ms / 1000 / write_count
-      writes_per_sec = write_count / (duration_ms / 1_000_000)
+    avg_write_time = duration_ms / 1000 / write_count
+    writes_per_sec = write_count / (duration_ms / 1_000_000)
 
-      {:ok,
-       %{
-         avg_write_time_ms: Float.round(avg_write_time, 2),
-         writes_per_sec: Float.round(writes_per_sec, 2),
-         total_writes: write_count
-       }}
-    rescue
-      error -> {:error, "Database benchmark failed: #{inspect(error)}"}
-    end
+    {:ok,
+     %{
+       avg_write_time_ms: Float.round(avg_write_time, 2),
+       writes_per_sec: Float.round(writes_per_sec, 2),
+       total_writes: write_count
+     }}
+  rescue
+    error -> {:error, "Database benchmark failed: #{inspect(error)}"}
   end
 
   defp benchmark_memory_usage do
-    try do
-      # Get current memory usage
-      memory_info = :erlang.memory()
+    # Get current memory usage
+    memory_info = :erlang.memory()
 
-      {:ok,
-       %{
-         total_mb: Float.round(Keyword.get(memory_info, :total) / 1024 / 1024, 2),
-         process_mb: Float.round(Keyword.get(memory_info, :processes) / 1024 / 1024, 2),
-         system_mb: Float.round(Keyword.get(memory_info, :system) / 1024 / 1024, 2)
-       }}
-    rescue
-      error -> {:error, "Memory benchmark failed: #{inspect(error)}"}
-    end
+    {:ok,
+     %{
+       total_mb: Float.round(Keyword.get(memory_info, :total) / 1024 / 1024, 2),
+       process_mb: Float.round(Keyword.get(memory_info, :processes) / 1024 / 1024, 2),
+       system_mb: Float.round(Keyword.get(memory_info, :system) / 1024 / 1024, 2)
+     }}
+  rescue
+    error -> {:error, "Memory benchmark failed: #{inspect(error)}"}
   end
 
   defp format_metrics(metrics) when is_map(metrics) do

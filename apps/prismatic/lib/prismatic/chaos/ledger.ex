@@ -279,20 +279,18 @@ defmodule Prismatic.Chaos.Ledger do
 
   @spec append_to_wal(Types.chaos_event(), String.t()) :: :ok
   defp append_to_wal(event, wal_path) do
-    try do
-      json = Jason.encode!(event)
-      File.write!(wal_path, json <> "\n", [:append])
-      :ok
-    rescue
-      e ->
-        Logger.error(
-          "[Chaos Ledger] Failed to append to WAL",
-          error: Exception.message(e),
-          event_id: event.id
-        )
+    json = Jason.encode!(event)
+    File.write!(wal_path, json <> "\n", [:append])
+    :ok
+  rescue
+    e ->
+      Logger.error(
+        "[Chaos Ledger] Failed to append to WAL",
+        error: Exception.message(e),
+        event_id: event.id
+      )
 
-        :ok
-    end
+      :ok
   end
 
   @spec decode_event(map()) :: Types.chaos_event()

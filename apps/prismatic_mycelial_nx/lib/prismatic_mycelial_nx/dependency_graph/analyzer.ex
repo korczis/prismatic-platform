@@ -752,52 +752,48 @@ defmodule PrismaticMycelialNx.DependencyGraph.Analyzer do
   end
 
   defp introspect_module(module) do
-    try do
-      behaviours =
-        if function_exported?(module, :__info__, 1) do
-          Keyword.get(module.__info__(:attributes), :behaviour, [])
-        else
-          []
-        end
-
-      # Get compile-time info
-      compile_info =
-        if function_exported?(module, :__info__, 1) do
-          module.__info__(:compile)
-        else
-          []
-        end
-
-      source = Keyword.get(compile_info, :source, nil)
-
-      deps =
-        behaviours
-        |> Enum.map(&{&1, :behaviour})
-
-      analysis = %{
-        module: module,
-        file: source && to_string(source),
-        dependencies: deps,
-        exports: get_module_exports(module),
-        hash: nil
-      }
-
-      {:ok, analysis}
-    rescue
-      e -> {:error, {:introspection_failed, Exception.message(e)}}
-    end
-  end
-
-  defp get_module_exports(module) do
-    try do
+    behaviours =
       if function_exported?(module, :__info__, 1) do
-        module.__info__(:functions) ++ module.__info__(:macros)
+        Keyword.get(module.__info__(:attributes), :behaviour, [])
       else
         []
       end
-    rescue
-      _ -> []
+
+    # Get compile-time info
+    compile_info =
+      if function_exported?(module, :__info__, 1) do
+        module.__info__(:compile)
+      else
+        []
+      end
+
+    source = Keyword.get(compile_info, :source, nil)
+
+    deps =
+      behaviours
+      |> Enum.map(&{&1, :behaviour})
+
+    analysis = %{
+      module: module,
+      file: source && to_string(source),
+      dependencies: deps,
+      exports: get_module_exports(module),
+      hash: nil
+    }
+
+    {:ok, analysis}
+  rescue
+    e -> {:error, {:introspection_failed, Exception.message(e)}}
+  end
+
+  defp get_module_exports(module) do
+    if function_exported?(module, :__info__, 1) do
+      module.__info__(:functions) ++ module.__info__(:macros)
+    else
+      []
     end
+  rescue
+    _ -> []
   end
 
   defp beam_to_source_path(beam_path) do

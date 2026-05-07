@@ -472,19 +472,17 @@ defmodule PrismaticTranscendence.QualityParadigmEvolver do
   end
 
   defp calculate_commit_velocity do
-    try do
-      case System.cmd("git", ["rev-list", "--count", "HEAD", "--since=1.month.ago"],
-             stderr_to_stdout: true
-           ) do
-        {output, 0} ->
-          output |> String.trim() |> String.to_integer()
+    case System.cmd("git", ["rev-list", "--count", "HEAD", "--since=1.month.ago"],
+           stderr_to_stdout: true
+         ) do
+      {output, 0} ->
+        output |> String.trim() |> String.to_integer()
 
-        _ ->
-          20
-      end
-    rescue
-      ErlangError -> 20
+      _ ->
+        20
     end
+  rescue
+    ErlangError -> 20
   end
 
   defp analyze_naming_consistency do

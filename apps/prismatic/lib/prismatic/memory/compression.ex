@@ -339,33 +339,31 @@ defmodule Prismatic.Memory.Compression do
   """
   @spec cache_put(String.t(), term(), term(), keyword()) :: :ok | {:error, term()}
   def cache_put(cache_id, key, value, options \\ []) do
-    try do
-      tier = Keyword.get(options, :tier, :hot)
-      ttl = Keyword.get(options, :ttl)
-      compress = Keyword.get(options, :compress)
+    tier = Keyword.get(options, :tier, :hot)
+    ttl = Keyword.get(options, :ttl)
+    compress = Keyword.get(options, :compress)
 
-      # Determine if value should be compressed
-      should_compress = should_compress_value?(value, compress, tier)
+    # Determine if value should be compressed
+    should_compress = should_compress_value?(value, compress, tier)
 
-      # Prepare value for storage
-      stored_value =
-        if should_compress do
-          case compress_value(value) do
-            {:ok, compressed} -> %{data: compressed, compressed: true}
-            {:error, _} -> %{data: value, compressed: false}
-          end
-        else
-          %{data: value, compressed: false}
+    # Prepare value for storage
+    stored_value =
+      if should_compress do
+        case compress_value(value) do
+          {:ok, compressed} -> %{data: compressed, compressed: true}
+          {:error, _} -> %{data: value, compressed: false}
         end
-
-      # Store in appropriate cache tier
-      case store_in_cache_tier(cache_id, key, stored_value, tier, ttl) do
-        :ok -> :ok
-        {:error, reason} -> {:error, reason}
+      else
+        %{data: value, compressed: false}
       end
-    rescue
-      error -> {:error, {:cache_put_failed, error}}
+
+    # Store in appropriate cache tier
+    case store_in_cache_tier(cache_id, key, stored_value, tier, ttl) do
+      :ok -> :ok
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    error -> {:error, {:cache_put_failed, error}}
   end
 
   @doc """
@@ -491,29 +489,27 @@ defmodule Prismatic.Memory.Compression do
   end
 
   defp normalize_embeddings(embeddings) do
-    try do
-      normalized =
-        Enum.map(embeddings, fn embedding ->
-          case embedding do
-            %{vector: vector} = emb when is_list(vector) ->
-              %{emb | vector: normalize_vector(vector)}
+    normalized =
+      Enum.map(embeddings, fn embedding ->
+        case embedding do
+          %{vector: vector} = emb when is_list(vector) ->
+            %{emb | vector: normalize_vector(vector)}
 
-            vector when is_list(vector) ->
-              %{id: generate_embedding_id(), vector: normalize_vector(vector), metadata: %{}}
+          vector when is_list(vector) ->
+            %{id: generate_embedding_id(), vector: normalize_vector(vector), metadata: %{}}
 
-            _ ->
-              {:error, {:invalid_embedding_format, embedding}}
-          end
-        end)
+          _ ->
+            {:error, {:invalid_embedding_format, embedding}}
+        end
+      end)
 
-      # Check for any errors
-      case Enum.find(normalized, fn x -> match?({:error, _}, x) end) do
-        nil -> {:ok, normalized}
-        {:error, reason} -> {:error, reason}
-      end
-    rescue
-      error -> {:error, {:normalization_failed, error}}
+    # Check for any errors
+    case Enum.find(normalized, fn x -> match?({:error, _}, x) end) do
+      nil -> {:ok, normalized}
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    error -> {:error, {:normalization_failed, error}}
   end
 
   defp normalize_vector(vector) when is_list(vector) do
@@ -537,70 +533,64 @@ defmodule Prismatic.Memory.Compression do
   end
 
   defp perform_kmeans_clustering(embeddings, config) do
-    try do
-      k = min(config.max_clusters, length(embeddings))
-      vectors = Enum.map(embeddings, & &1.vector)
+    k = min(config.max_clusters, length(embeddings))
+    vectors = Enum.map(embeddings, & &1.vector)
 
-      # Initialize centroids randomly
-      centroids = initialize_random_centroids(vectors, k)
+    # Initialize centroids randomly
+    centroids = initialize_random_centroids(vectors, k)
 
-      # Run k-means iterations
-      {final_centroids, assignments} =
-        kmeans_iterations(vectors, centroids, config.max_iterations, config.convergence_threshold)
+    # Run k-means iterations
+    {final_centroids, assignments} =
+      kmeans_iterations(vectors, centroids, config.max_iterations, config.convergence_threshold)
 
-      # Group embeddings by cluster
-      clusters = group_by_clusters(embeddings, assignments, k)
+    # Group embeddings by cluster
+    clusters = group_by_clusters(embeddings, assignments, k)
 
-      {:ok,
-       %{
-         centroids: final_centroids,
-         assignments: assignments,
-         clusters: clusters,
-         algorithm: :kmeans,
-         iterations: config.max_iterations
-       }}
-    rescue
-      error -> {:error, {:kmeans_failed, error}}
-    end
+    {:ok,
+     %{
+       centroids: final_centroids,
+       assignments: assignments,
+       clusters: clusters,
+       algorithm: :kmeans,
+       iterations: config.max_iterations
+     }}
+  rescue
+    error -> {:error, {:kmeans_failed, error}}
   end
 
   defp perform_kmeans_plus_plus_clustering(embeddings, config) do
     # K-means++ initialization for better centroid selection
-    try do
-      k = min(config.max_clusters, length(embeddings))
-      vectors = Enum.map(embeddings, & &1.vector)
+    k = min(config.max_clusters, length(embeddings))
+    vectors = Enum.map(embeddings, & &1.vector)
 
-      # Initialize centroids with k-means++ algorithm
-      centroids = initialize_kmeans_plus_plus_centroids(vectors, k)
+    # Initialize centroids with k-means++ algorithm
+    centroids = initialize_kmeans_plus_plus_centroids(vectors, k)
 
-      # Run standard k-means with better initialization
-      {final_centroids, assignments} =
-        kmeans_iterations(vectors, centroids, config.max_iterations, config.convergence_threshold)
+    # Run standard k-means with better initialization
+    {final_centroids, assignments} =
+      kmeans_iterations(vectors, centroids, config.max_iterations, config.convergence_threshold)
 
-      clusters = group_by_clusters(embeddings, assignments, k)
+    clusters = group_by_clusters(embeddings, assignments, k)
 
-      {:ok,
-       %{
-         centroids: final_centroids,
-         assignments: assignments,
-         clusters: clusters,
-         algorithm: :kmeans_plus_plus,
-         iterations: config.max_iterations
-       }}
-    rescue
-      error -> {:error, {:kmeans_plus_plus_failed, error}}
-    end
+    {:ok,
+     %{
+       centroids: final_centroids,
+       assignments: assignments,
+       clusters: clusters,
+       algorithm: :kmeans_plus_plus,
+       iterations: config.max_iterations
+     }}
+  rescue
+    error -> {:error, {:kmeans_plus_plus_failed, error}}
   end
 
   defp perform_hierarchical_clustering(embeddings, config) do
     # Simplified hierarchical clustering
-    try do
-      # For now, implement as a simplified version
-      # In production, would use proper hierarchical clustering algorithms
-      perform_kmeans_clustering(embeddings, Map.put(config, :algorithm, :kmeans))
-    rescue
-      error -> {:error, {:hierarchical_clustering_failed, error}}
-    end
+    # For now, implement as a simplified version
+    # In production, would use proper hierarchical clustering algorithms
+    perform_kmeans_clustering(embeddings, Map.put(config, :algorithm, :kmeans))
+  rescue
+    error -> {:error, {:hierarchical_clustering_failed, error}}
   end
 
   defp initialize_random_centroids(vectors, k) do
@@ -921,21 +911,17 @@ defmodule Prismatic.Memory.Compression do
   end
 
   defp compress_value(value) do
-    try do
-      compressed = :erlang.term_to_binary(value, [:compressed])
-      {:ok, compressed}
-    rescue
-      error -> {:error, {:compression_failed, error}}
-    end
+    compressed = :erlang.term_to_binary(value, [:compressed])
+    {:ok, compressed}
+  rescue
+    error -> {:error, {:compression_failed, error}}
   end
 
   defp decompress_value(compressed_data) do
-    try do
-      decompressed = :erlang.binary_to_term(compressed_data, [:safe])
-      {:ok, decompressed}
-    rescue
-      error -> {:error, {:decompression_failed, error}}
-    end
+    decompressed = :erlang.binary_to_term(compressed_data, [:safe])
+    {:ok, decompressed}
+  rescue
+    error -> {:error, {:decompression_failed, error}}
   end
 
   defp store_in_cache_tier(_cache_id, _key, _value, _tier, _ttl) do

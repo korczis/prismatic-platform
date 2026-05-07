@@ -532,32 +532,30 @@ defmodule PrismaticDeduction.Storage do
 
   @spec deserialize_graph(binary(), boolean()) :: {:ok, Graph.t()} | {:error, term()}
   defp deserialize_graph(binary, compress) do
-    try do
-      data =
-        if compress do
-          :zlib.uncompress(binary)
-        else
-          binary
-        end
-        |> :erlang.binary_to_term([:safe])
+    data =
+      if compress do
+        :zlib.uncompress(binary)
+      else
+        binary
+      end
+      |> :erlang.binary_to_term([:safe])
 
-      # Rebuild claims map
-      claims_map =
-        data.claims
-        |> Enum.map(fn claim -> {claim.id, claim} end)
-        |> Enum.into(%{})
+    # Rebuild claims map
+    claims_map =
+      data.claims
+      |> Enum.map(fn claim -> {claim.id, claim} end)
+      |> Enum.into(%{})
 
-      graph = %Graph{
-        claims: claims_map,
-        edges_out: data.edges_out,
-        edges_in: data.edges_in,
-        index: data.index
-      }
+    graph = %Graph{
+      claims: claims_map,
+      edges_out: data.edges_out,
+      edges_in: data.edges_in,
+      index: data.index
+    }
 
-      {:ok, graph}
-    rescue
-      e -> {:error, {:deserialization_failed, e}}
-    end
+    {:ok, graph}
+  rescue
+    e -> {:error, {:deserialization_failed, e}}
   end
 
   # ===========================================================================

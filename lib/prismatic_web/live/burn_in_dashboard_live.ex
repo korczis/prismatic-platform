@@ -273,35 +273,31 @@ defmodule PrismaticWeb.BurnInDashboardLive do
   end
 
   defp generate_json_report(file_path, report_data) do
-    try do
-      json_content = Jason.encode!(report_data, pretty: true)
-      File.write!(file_path, json_content)
-      {:ok, file_path}
-    rescue
-      e ->
-        Logger.error("[BurnInDashboard] Failed to generate JSON report: #{inspect(e)}")
-        {:error, e}
-    end
+    json_content = Jason.encode!(report_data, pretty: true)
+    File.write!(file_path, json_content)
+    {:ok, file_path}
+  rescue
+    e ->
+      Logger.error("[BurnInDashboard] Failed to generate JSON report: #{inspect(e)}")
+      {:error, e}
   end
 
   defp generate_markdown_report(file_path, report_data) do
-    try do
-      markdown_content = """
-      # Burn-In Report
+    markdown_content = """
+    # Burn-In Report
 
-      **Generated**: #{report_data.timestamp}
+    **Generated**: #{report_data.timestamp}
 
-      ## Status
+    ## Status
 
-      #{inspect(report_data.status, pretty: true)}
-      """
+    #{inspect(report_data.status, pretty: true)}
+    """
 
-      File.write!(file_path, markdown_content)
-      {:ok, file_path}
-    rescue
-      e ->
-        Logger.error("[BurnInDashboard] Failed to generate Markdown report: #{inspect(e)}")
-        {:error, e}
-    end
+    File.write!(file_path, markdown_content)
+    {:ok, file_path}
+  rescue
+    e ->
+      Logger.error("[BurnInDashboard] Failed to generate Markdown report: #{inspect(e)}")
+      {:error, e}
   end
 end

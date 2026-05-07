@@ -253,19 +253,17 @@ defmodule Prismatic.Agents.Eliminator.MCPCoordinator do
 
   @impl GenServer
   def handle_call({:get_artifacts, artifact_type, filters}, _from, state) do
-    try do
-      artifacts = retrieve_artifacts_from_blackboard(artifact_type, filters)
-      {:reply, {:ok, artifacts}, state}
-    rescue
-      error ->
-        Logging.error("Failed to retrieve artifacts", %{
-          agent_id: state.agent_id,
-          artifact_type: artifact_type,
-          error: inspect(error)
-        })
+    artifacts = retrieve_artifacts_from_blackboard(artifact_type, filters)
+    {:reply, {:ok, artifacts}, state}
+  rescue
+    error ->
+      Logging.error("Failed to retrieve artifacts", %{
+        agent_id: state.agent_id,
+        artifact_type: artifact_type,
+        error: inspect(error)
+      })
 
-        {:reply, {:error, error}, state}
-    end
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer

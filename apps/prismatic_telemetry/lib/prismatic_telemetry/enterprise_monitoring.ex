@@ -501,30 +501,28 @@ defmodule PrismaticTelemetry.EnterpriseMonitoring do
   end
 
   defp perform_component_health_check(component) do
-    try do
-      case apply(component.health_check_module, :health_check, []) do
-        :ok ->
-          %{status: :healthy, metadata: %{}}
+    case apply(component.health_check_module, :health_check, []) do
+      :ok ->
+        %{status: :healthy, metadata: %{}}
 
-        {:ok, metadata} when is_map(metadata) ->
-          %{status: :healthy, metadata: metadata}
+      {:ok, metadata} when is_map(metadata) ->
+        %{status: :healthy, metadata: metadata}
 
-        {:error, reason} ->
-          %{status: :unhealthy, metadata: %{error: reason}}
+      {:error, reason} ->
+        %{status: :unhealthy, metadata: %{error: reason}}
 
-        :error ->
-          %{status: :unhealthy, metadata: %{error: "Health check failed"}}
+      :error ->
+        %{status: :unhealthy, metadata: %{error: "Health check failed"}}
 
-        other ->
-          %{status: :unhealthy, metadata: %{error: "Invalid health check response: #{inspect(other)}"}}
-      end
-    catch
-      kind, reason ->
-        %{status: :unhealthy, metadata: %{error: "Health check crashed: #{kind} #{inspect(reason)}"}}
-    after
-      # Ensure timeout protection (yield)
-      :ok
+      other ->
+        %{status: :unhealthy, metadata: %{error: "Invalid health check response: #{inspect(other)}"}}
     end
+  catch
+    kind, reason ->
+      %{status: :unhealthy, metadata: %{error: "Health check crashed: #{kind} #{inspect(reason)}"}}
+  after
+    # Ensure timeout protection (yield)
+    :ok
   end
 
   # ============================================================================

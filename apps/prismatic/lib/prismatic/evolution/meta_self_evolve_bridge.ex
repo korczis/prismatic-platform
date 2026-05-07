@@ -354,31 +354,29 @@ defmodule Prismatic.Evolution.MetaSelfEvolveBridge do
   defp parse_generation_yaml(content, file_path) do
     # Simple YAML parsing for generation genetics
     # Extract key fields from the YAML content
-    try do
-      lines = String.split(content, "\n")
+    lines = String.split(content, "\n")
 
-      generation = extract_yaml_value(lines, "generation:", &String.to_integer/1) || 0
-      name = extract_yaml_value(lines, "name:", &Function.identity/1) || "unknown"
-      fitness = extract_yaml_value(lines, "fitness:", &parse_float/1) || 0.0
+    generation = extract_yaml_value(lines, "generation:", &String.to_integer/1) || 0
+    name = extract_yaml_value(lines, "name:", &Function.identity/1) || "unknown"
+    fitness = extract_yaml_value(lines, "fitness:", &parse_float/1) || 0.0
 
-      traits = extract_traits_section(content)
+    traits = extract_traits_section(content)
 
-      {:ok,
-       %{
-         generation: generation,
-         name: name,
-         fitness: fitness,
-         traits: traits,
-         file_path: file_path
-       }}
-    rescue
-      e ->
-        Logger.warning(
-          "[MetaSelfEvolveBridge] Failed to parse #{file_path}: #{Exception.message(e)}"
-        )
+    {:ok,
+     %{
+       generation: generation,
+       name: name,
+       fitness: fitness,
+       traits: traits,
+       file_path: file_path
+     }}
+  rescue
+    e ->
+      Logger.warning(
+        "[MetaSelfEvolveBridge] Failed to parse #{file_path}: #{Exception.message(e)}"
+      )
 
-        {:error, {:parse_failed, file_path}}
-    end
+      {:error, {:parse_failed, file_path}}
   end
 
   defp extract_yaml_value(lines, key, parser) do
@@ -578,21 +576,19 @@ defmodule Prismatic.Evolution.MetaSelfEvolveBridge do
   # ============================================================================
 
   defp get_self_evolution_status do
-    try do
-      status = SelfEvolutionCoordinator.get_status()
-      {:ok, status}
-    rescue
-      e ->
-        Logger.warning(
-          "[MetaSelfEvolveBridge] SelfEvolutionCoordinator not available: #{Exception.message(e)}"
-        )
+    status = SelfEvolutionCoordinator.get_status()
+    {:ok, status}
+  rescue
+    e ->
+      Logger.warning(
+        "[MetaSelfEvolveBridge] SelfEvolutionCoordinator not available: #{Exception.message(e)}"
+      )
 
-        {:ok, default_self_evolve_status()}
-    catch
-      :exit, {:noproc, _} ->
-        Logger.warning("[MetaSelfEvolveBridge] SelfEvolutionCoordinator not running")
-        {:ok, default_self_evolve_status()}
-    end
+      {:ok, default_self_evolve_status()}
+  catch
+    :exit, {:noproc, _} ->
+      Logger.warning("[MetaSelfEvolveBridge] SelfEvolutionCoordinator not running")
+      {:ok, default_self_evolve_status()}
   end
 
   defp default_self_evolve_status do

@@ -188,37 +188,35 @@ defmodule Mix.Tasks.Docs.Generate do
   end
 
   defp execute_generation_task(task, config, results) do
-    try do
-      case task do
-        :api_documentation ->
-          generated_count = generate_api_documentation(config)
-          %{results | generated_files: results.generated_files + generated_count}
+    case task do
+      :api_documentation ->
+        generated_count = generate_api_documentation(config)
+        %{results | generated_files: results.generated_files + generated_count}
 
-        :module_documentation ->
-          generated_count = generate_module_documentation(config)
-          %{results | generated_files: results.generated_files + generated_count}
+      :module_documentation ->
+        generated_count = generate_module_documentation(config)
+        %{results | generated_files: results.generated_files + generated_count}
 
-        :user_guides ->
-          generated_count = generate_user_guides(config)
-          %{results | generated_files: results.generated_files + generated_count}
+      :user_guides ->
+        generated_count = generate_user_guides(config)
+        %{results | generated_files: results.generated_files + generated_count}
 
-        :troubleshooting ->
-          generated_count = generate_troubleshooting_guides(config)
-          %{results | generated_files: results.generated_files + generated_count}
+      :troubleshooting ->
+        generated_count = generate_troubleshooting_guides(config)
+        %{results | generated_files: results.generated_files + generated_count}
 
-        :architecture ->
-          generated_count = generate_architecture_docs(config)
-          %{results | generated_files: results.generated_files + generated_count}
+      :architecture ->
+        generated_count = generate_architecture_docs(config)
+        %{results | generated_files: results.generated_files + generated_count}
 
-        _ ->
-          error = "Unknown generation task: #{task}"
-          %{results | errors: [error | results.errors]}
-      end
-    rescue
-      error ->
-        error_msg = "Error in #{task}: #{inspect(error)}"
-        %{results | errors: [error_msg | results.errors]}
+      _ ->
+        error = "Unknown generation task: #{task}"
+        %{results | errors: [error | results.errors]}
     end
+  rescue
+    error ->
+      error_msg = "Error in #{task}: #{inspect(error)}"
+      %{results | errors: [error_msg | results.errors]}
   end
 
   # API Documentation Generation
@@ -2801,27 +2799,25 @@ defmodule Mix.Tasks.Docs.Generate do
   end
 
   defp analyze_generated_documentation(path) do
-    try do
-      File.ls!(path)
-      |> Enum.reduce(%{directories: [], files: [], total_size: 0}, fn item, acc ->
-        item_path = Path.join(path, item)
+    File.ls!(path)
+    |> Enum.reduce(%{directories: [], files: [], total_size: 0}, fn item, acc ->
+      item_path = Path.join(path, item)
 
-        if File.dir?(item_path) do
-          %{acc | directories: [item | acc.directories]}
-        else
-          stat = File.stat!(item_path)
+      if File.dir?(item_path) do
+        %{acc | directories: [item | acc.directories]}
+      else
+        stat = File.stat!(item_path)
 
-          %{
-            acc
-            | files: [%{name: item, size: stat.size} | acc.files],
-              total_size: acc.total_size + stat.size
-          }
-        end
-      end)
-    rescue
-      _ ->
-        %{directories: [], files: [], total_size: 0}
-    end
+        %{
+          acc
+          | files: [%{name: item, size: stat.size} | acc.files],
+            total_size: acc.total_size + stat.size
+        }
+      end
+    end)
+  rescue
+    _ ->
+      %{directories: [], files: [], total_size: 0}
   end
 
   defp format_documentation_structure(structure) do

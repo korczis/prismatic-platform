@@ -153,26 +153,22 @@ defmodule Prismatic.Orchestration.APIAdapter do
   defp extract_phase(_), do: "init"
 
   defp check_investigations do
-    try do
-      # Simple check: can we query cases?
-      case Prismatic.Investigations.list_cases(limit: 1) do
-        {:ok, _} -> "healthy"
-        {:error, _} -> "degraded"
-      end
-    rescue
-      _ -> "unhealthy"
+    # Simple check: can we query cases?
+    case Prismatic.Investigations.list_cases(limit: 1) do
+      {:ok, _} -> "healthy"
+      {:error, _} -> "degraded"
     end
+  rescue
+    _ -> "unhealthy"
   end
 
   defp check_database do
-    try do
-      case Prismatic.Repo.query("SELECT 1", []) do
-        {:ok, _} -> "healthy"
-        {:error, _} -> "unhealthy"
-      end
-    rescue
-      _ -> "unhealthy"
+    case Prismatic.Repo.query("SELECT 1", []) do
+      {:ok, _} -> "healthy"
+      {:error, _} -> "unhealthy"
     end
+  rescue
+    _ -> "unhealthy"
   end
 
   defp check_mcp do

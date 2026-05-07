@@ -290,12 +290,10 @@ defmodule AIAD.DeploymentEngine do
   # Applies all changes atomically
   @spec apply_changes([change()]) :: {:ok, [change()]} | {:error, term()}
   defp apply_changes(changes) do
-    try do
-      Enum.each(changes, &write_change/1)
-      {:ok, changes}
-    rescue
-      e in [File.Error, RuntimeError, ArgumentError] -> {:error, {:write_failed, e}}
-    end
+    Enum.each(changes, &write_change/1)
+    {:ok, changes}
+  rescue
+    e in [File.Error, RuntimeError, ArgumentError] -> {:error, {:write_failed, e}}
   end
 
   # Writes a single change to disk

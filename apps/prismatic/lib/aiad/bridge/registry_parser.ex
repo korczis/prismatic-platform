@@ -75,24 +75,22 @@ defmodule AIAD.Bridge.RegistryParser do
   """
   @spec parse_registry_content(String.t()) :: {:ok, list(map())} | {:error, term()}
   def parse_registry_content(content) do
-    try do
-      # Split by agent headers (#### pattern)
-      sections = split_into_agent_sections(content)
+    # Split by agent headers (#### pattern)
+    sections = split_into_agent_sections(content)
 
-      # Parse each section
-      agents =
-        sections
-        |> Enum.map(&parse_agent_section/1)
-        |> Enum.filter(fn
-          {:ok, _} -> true
-          _ -> false
-        end)
-        |> Enum.map(fn {:ok, agent} -> agent end)
+    # Parse each section
+    agents =
+      sections
+      |> Enum.map(&parse_agent_section/1)
+      |> Enum.filter(fn
+        {:ok, _} -> true
+        _ -> false
+      end)
+      |> Enum.map(fn {:ok, agent} -> agent end)
 
-      {:ok, agents}
-    rescue
-      e -> {:error, Exception.message(e)}
-    end
+    {:ok, agents}
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   @doc """
@@ -191,63 +189,61 @@ defmodule AIAD.Bridge.RegistryParser do
   end
 
   defp parse_agent_section(section) do
-    try do
-      # Extract agent header line
-      lines = String.split(section, "\n")
-      header_line = List.first(lines) || ""
+    # Extract agent header line
+    lines = String.split(section, "\n")
+    header_line = List.first(lines) || ""
 
-      # Parse header: **AGENT NAME** (`agent-file.md`)
-      agent_data = parse_agent_header(header_line)
+    # Parse header: **AGENT NAME** (`agent-file.md`)
+    agent_data = parse_agent_header(header_line)
 
-      # Extract description (first paragraph after header)
-      description = extract_description(lines)
+    # Extract description (first paragraph after header)
+    description = extract_description(lines)
 
-      # Extract classification
-      classification = extract_classification(section)
+    # Extract classification
+    classification = extract_classification(section)
 
-      # Extract domain
-      domain = extract_domain(section)
+    # Extract domain
+    domain = extract_domain(section)
 
-      # Extract specialization
-      specialization = extract_specialization(section)
+    # Extract specialization
+    specialization = extract_specialization(section)
 
-      # Extract authority level
-      authority = extract_authority(section)
+    # Extract authority level
+    authority = extract_authority(section)
 
-      # Extract capabilities
-      capabilities = extract_capabilities(section)
+    # Extract capabilities
+    capabilities = extract_capabilities(section)
 
-      # Extract responsibilities
-      responsibilities = extract_responsibilities(section)
+    # Extract responsibilities
+    responsibilities = extract_responsibilities(section)
 
-      # Extract tools
-      tools = extract_tools(section)
+    # Extract tools
+    tools = extract_tools(section)
 
-      # Extract examples
-      examples = extract_examples(section)
+    # Extract examples
+    examples = extract_examples(section)
 
-      # Build agent map
-      agent =
-        Map.merge(agent_data, %{
-          description: description,
-          classification: classification,
-          domain: domain,
-          specialization: specialization,
-          authority: authority,
-          capabilities: capabilities,
-          responsibilities: responsibilities,
-          tools: tools,
-          examples: examples,
-          source: :registry,
-          parsed_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        })
+    # Build agent map
+    agent =
+      Map.merge(agent_data, %{
+        description: description,
+        classification: classification,
+        domain: domain,
+        specialization: specialization,
+        authority: authority,
+        capabilities: capabilities,
+        responsibilities: responsibilities,
+        tools: tools,
+        examples: examples,
+        source: :registry,
+        parsed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
 
-      {:ok, agent}
-    rescue
-      e ->
-        Logger.warning("Failed to parse agent section: #{Exception.message(e)}")
-        {:error, :parse_failed}
-    end
+    {:ok, agent}
+  rescue
+    e ->
+      Logger.warning("Failed to parse agent section: #{Exception.message(e)}")
+      {:error, :parse_failed}
   end
 
   defp parse_agent_header(header_line) do

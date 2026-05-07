@@ -257,14 +257,12 @@ defmodule PrismaticTooling.Quality.Check do
   end
 
   defp parse_credo_json(output) do
-    try do
-      case Jason.decode(output) do
-        {:ok, %{"issues" => issues}} -> issues
-        _ -> []
-      end
-    rescue
+    case Jason.decode(output) do
+      {:ok, %{"issues" => issues}} -> issues
       _ -> []
     end
+  rescue
+    _ -> []
   end
 
   defp parse_unformatted_files(output) do

@@ -289,14 +289,12 @@ defmodule PrismaticCer.Sanctions do
   defp parse_sanctions_xml(xml_body) do
     # Parse XML and extract entity entries
     # This is a simplified parser - production should use proper XML parsing
-    try do
-      entries = extract_sanctions_entries(xml_body)
-      {:ok, entries}
-    rescue
-      e ->
-        Logger.error("Failed to parse sanctions XML: #{inspect(e)}")
-        {:ok, []}
-    end
+    entries = extract_sanctions_entries(xml_body)
+    {:ok, entries}
+  rescue
+    e ->
+      Logger.error("Failed to parse sanctions XML: #{inspect(e)}")
+      {:ok, []}
   end
 
   defp extract_sanctions_entries(xml_body) do

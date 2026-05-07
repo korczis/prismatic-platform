@@ -549,30 +549,28 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
   @doc false
   @spec execute_with_circuit_breaker(String.t(), (-> any()), circuit_breaker()) :: any()
   defp execute_with_circuit_breaker(circuit_name, fun, circuit_breaker) do
-    try do
-      # Execute with timeout
-      task = Task.async(fun)
+    # Execute with timeout
+    task = Task.async(fun)
 
-      case Task.yield(task, circuit_breaker.timeout_ms) do
-        {:ok, result} ->
-          # Success - reset circuit breaker
-          updated_circuit = %{circuit_breaker | failures: 0, state: :closed}
-          store_circuit_breaker(circuit_name, updated_circuit)
-          result
+    case Task.yield(task, circuit_breaker.timeout_ms) do
+      {:ok, result} ->
+        # Success - reset circuit breaker
+        updated_circuit = %{circuit_breaker | failures: 0, state: :closed}
+        store_circuit_breaker(circuit_name, updated_circuit)
+        result
 
-        nil ->
-          # Timeout
-          Task.shutdown(task)
-          handle_circuit_breaker_failure(circuit_name, circuit_breaker, :timeout)
+      nil ->
+        # Timeout
+        Task.shutdown(task)
+        handle_circuit_breaker_failure(circuit_name, circuit_breaker, :timeout)
 
-        {:exit, reason} ->
-          # Task failed
-          handle_circuit_breaker_failure(circuit_name, circuit_breaker, reason)
-      end
-    rescue
-      error ->
-        handle_circuit_breaker_failure(circuit_name, circuit_breaker, error)
+      {:exit, reason} ->
+        # Task failed
+        handle_circuit_breaker_failure(circuit_name, circuit_breaker, reason)
     end
+  rescue
+    error ->
+      handle_circuit_breaker_failure(circuit_name, circuit_breaker, error)
   end
 
   @doc false

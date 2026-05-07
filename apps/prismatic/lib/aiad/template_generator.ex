@@ -39,14 +39,12 @@ defmodule AIAD.TemplateGenerator do
   @spec generate_claude_md(analysis(), components()) ::
           {:ok, String.t()} | {:error, term()}
   def generate_claude_md(analysis, components) do
-    try do
-      content = build_claude_md(analysis, components)
-      {:ok, content}
-    rescue
-      e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
-        Logger.error("Failed to generate CLAUDE.md: #{inspect(e)}")
-        {:error, {:generation_failed, e}}
-    end
+    content = build_claude_md(analysis, components)
+    {:ok, content}
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
+      Logger.error("Failed to generate CLAUDE.md: #{inspect(e)}")
+      {:error, {:generation_failed, e}}
   end
 
   defp build_claude_md(analysis, components) do

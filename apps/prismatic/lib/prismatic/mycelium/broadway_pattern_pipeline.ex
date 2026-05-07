@@ -269,26 +269,24 @@ defmodule Prismatic.Mycelium.BroadwayPatternPipeline do
 
   @spec process_pattern_data(map()) :: {:ok, map()} | {:error, term()}
   defp process_pattern_data(raw_data) do
-    try do
-      # Validate input data structure
-      case validate_pattern_data(raw_data) do
-        {:ok, validated_data} ->
-          # Encode through PatternEncoder
-          case PatternEncoder.encode_pattern(validated_data) do
-            {:ok, encoded_pattern} ->
-              {:ok, encoded_pattern}
+    # Validate input data structure
+    case validate_pattern_data(raw_data) do
+      {:ok, validated_data} ->
+        # Encode through PatternEncoder
+        case PatternEncoder.encode_pattern(validated_data) do
+          {:ok, encoded_pattern} ->
+            {:ok, encoded_pattern}
 
-            {:error, reason} ->
-              {:error, {:encoding_failed, reason}}
-          end
+          {:error, reason} ->
+            {:error, {:encoding_failed, reason}}
+        end
 
-        {:error, reason} ->
-          {:error, {:validation_failed, reason}}
-      end
-    rescue
-      error ->
-        {:error, {:processing_exception, error}}
+      {:error, reason} ->
+        {:error, {:validation_failed, reason}}
     end
+  rescue
+    error ->
+      {:error, {:processing_exception, error}}
   end
 
   @spec validate_pattern_data(map()) :: {:ok, map()} | {:error, term()}
@@ -370,19 +368,17 @@ defmodule Prismatic.Mycelium.BroadwayPatternPipeline do
 
   @spec propagate_to_target_domains([atom()], [map()]) :: {:ok, map()} | {:error, term()}
   defp propagate_to_target_domains(target_domains, patterns) do
-    try do
-      # Use PatternStreamingPropagator for batch propagation
-      case PatternStreamingPropagator.propagate_batch(patterns, target_domains: target_domains) do
-        {:ok, results} ->
-          {:ok, %{target_domains: target_domains, results: results}}
+    # Use PatternStreamingPropagator for batch propagation
+    case PatternStreamingPropagator.propagate_batch(patterns, target_domains: target_domains) do
+      {:ok, results} ->
+        {:ok, %{target_domains: target_domains, results: results}}
 
-        {:error, reason} ->
-          {:error, {:propagation_failed, reason}}
-      end
-    rescue
-      error ->
-        {:error, {:propagation_exception, error}}
+      {:error, reason} ->
+        {:error, {:propagation_failed, reason}}
     end
+  rescue
+    error ->
+      {:error, {:propagation_exception, error}}
   end
 
   # Metrics calculation functions

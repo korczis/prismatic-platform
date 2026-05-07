@@ -999,27 +999,25 @@ defmodule Prismatic.WebFetch.Fetcher do
   defp test_network_connectivity do
     # Self-contained health check based on internal component state
     # No external service dependencies
-    try do
-      # Check if RateLimiter and RequestCache processes are responsive
-      case GenServer.whereis(__MODULE__) do
-        nil ->
-          {:error, :fetcher_not_started}
+    # Check if RateLimiter and RequestCache processes are responsive
+    case GenServer.whereis(__MODULE__) do
+      nil ->
+        {:error, :fetcher_not_started}
 
-        pid when is_pid(pid) ->
-          # Verify GenServer is responsive
-          case GenServer.call(pid, :get_stats, 1_000) do
-            %{rate_limiter_status: %{}, cache_status: %{}} ->
-              :ok
+      pid when is_pid(pid) ->
+        # Verify GenServer is responsive
+        case GenServer.call(pid, :get_stats, 1_000) do
+          %{rate_limiter_status: %{}, cache_status: %{}} ->
+            :ok
 
-            _ ->
-              {:error, :invalid_stats_response}
-          end
-      end
-    rescue
-      e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
-        {:error, {:health_check_exception, e}}
-    catch
-      :exit, reason -> {:error, {:health_check_exit, reason}}
+          _ ->
+            {:error, :invalid_stats_response}
+        end
     end
+  rescue
+    e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
+      {:error, {:health_check_exception, e}}
+  catch
+    :exit, reason -> {:error, {:health_check_exit, reason}}
   end
 end

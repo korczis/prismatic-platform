@@ -260,13 +260,11 @@ defmodule PrismaticCer.Monitoring do
   """
   @spec health() :: {:ok, map()} | {:error, term()}
   def health do
-    try do
-      report = PrismaticCer.Monitoring.Health.get_health_report()
-      {:ok, report}
-    rescue
-      e ->
-        {:error, {:health_check_failed, e}}
-    end
+    report = PrismaticCer.Monitoring.Health.get_health_report()
+    {:ok, report}
+  rescue
+    e ->
+      {:error, {:health_check_failed, e}}
   end
 
   @doc """
@@ -274,13 +272,11 @@ defmodule PrismaticCer.Monitoring do
   """
   @spec check_health_now() :: {:ok, map()}
   def check_health_now do
-    try do
-      report = PrismaticCer.Monitoring.Health.check_now()
-      {:ok, report}
-    rescue
-      e ->
-        {:error, {:health_check_failed, e}}
-    end
+    report = PrismaticCer.Monitoring.Health.check_now()
+    {:ok, report}
+  rescue
+    e ->
+      {:error, {:health_check_failed, e}}
   end
 
   @doc """
@@ -295,12 +291,10 @@ defmodule PrismaticCer.Monitoring do
   """
   @spec alert_stats() :: map()
   def alert_stats do
-    try do
-      PrismaticCer.Monitoring.AlertAggregator.stats()
-    rescue
-      _ ->
-        %{error: :aggregator_unavailable}
-    end
+    PrismaticCer.Monitoring.AlertAggregator.stats()
+  rescue
+    _ ->
+      %{error: :aggregator_unavailable}
   end
 
   @doc """
@@ -310,12 +304,10 @@ defmodule PrismaticCer.Monitoring do
   """
   @spec flush_alerts() :: :ok
   def flush_alerts do
-    try do
-      PrismaticCer.Monitoring.AlertAggregator.flush()
-    rescue
-      _ ->
-        :ok
-    end
+    PrismaticCer.Monitoring.AlertAggregator.flush()
+  rescue
+    _ ->
+      :ok
   end
 
   @doc """

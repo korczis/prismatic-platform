@@ -261,24 +261,22 @@ defmodule Sparkline.Analysis.OutputRewriteLLM do
   end
 
   defp parse_rewrite_response(response) do
-    try do
-      # Extract the assistant's message content
-      content = get_in(response, ["content", Access.at(0), "text"]) || ""
+    # Extract the assistant's message content
+    content = get_in(response, ["content", Access.at(0), "text"]) || ""
 
-      # Clean up the response (remove any markdown or extra formatting)
-      cleaned =
-        content
-        |> String.trim()
-        # Remove code blocks
-        |> String.replace(~r/```.*?```/s, "")
-        |> String.trim()
+    # Clean up the response (remove any markdown or extra formatting)
+    cleaned =
+      content
+      |> String.trim()
+      # Remove code blocks
+      |> String.replace(~r/```.*?```/s, "")
+      |> String.trim()
 
-      {:ok, cleaned}
-    rescue
-      error ->
-        Logger.debug("Failed to parse rewrite response: #{inspect(error)}")
-        {:error, :parse_failed}
-    end
+    {:ok, cleaned}
+  rescue
+    error ->
+      Logger.debug("Failed to parse rewrite response: #{inspect(error)}")
+      {:error, :parse_failed}
   end
 
   defp create_safe_fallback(original_text, field_name) do

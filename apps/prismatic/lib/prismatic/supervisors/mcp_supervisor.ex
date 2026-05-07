@@ -131,12 +131,10 @@ defmodule Prismatic.Supervisors.MCPSupervisor do
   """
   @spec pool_status() :: {:ok, map()} | {:error, term()}
   def pool_status do
-    try do
-      stats = Prismatic.MCP.ConnectionPool.get_pool_stats()
-      {:ok, stats}
-    rescue
-      e -> {:error, e}
-    end
+    stats = Prismatic.MCP.ConnectionPool.get_pool_stats()
+    {:ok, stats}
+  rescue
+    e -> {:error, e}
   end
 
   # Private Functions

@@ -382,13 +382,11 @@ defmodule PrismaticMycelialNx do
   end
 
   defp execute_and_cache(fun, cache, key, ttl) do
-    try do
-      result = fun.()
-      CacheStore.put(cache, key, result, ttl: ttl)
-      {:ok, result}
-    rescue
-      e -> {:error, {:computation_failed, Exception.message(e)}}
-    end
+    result = fun.()
+    CacheStore.put(cache, key, result, ttl: ttl)
+    {:ok, result}
+  rescue
+    e -> {:error, {:computation_failed, Exception.message(e)}}
   end
 
   @doc """

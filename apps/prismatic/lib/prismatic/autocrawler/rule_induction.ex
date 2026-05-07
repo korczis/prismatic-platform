@@ -263,27 +263,23 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
 
   @impl GenServer
   def handle_call({:induce_rules, feature_vector, page_type}, _from, state) do
-    try do
-      rules = generate_rules_for_page(feature_vector, page_type, state)
-      {:reply, {:ok, rules}, state}
-    rescue
-      e ->
-        Logger.error("Rule induction failed: #{inspect(e)}")
-        {:reply, {:error, :induction_failed}, state}
-    end
+    rules = generate_rules_for_page(feature_vector, page_type, state)
+    {:reply, {:ok, rules}, state}
+  rescue
+    e ->
+      Logger.error("Rule induction failed: #{inspect(e)}")
+      {:reply, {:error, :induction_failed}, state}
   end
 
   @impl GenServer
   def handle_call({:apply_rules, html_content, rules}, _from, state) do
-    try do
-      result = execute_extraction_rules(html_content, rules, state)
-      updated_state = update_rule_usage_stats(rules, state)
-      {:reply, {:ok, result}, updated_state}
-    rescue
-      e ->
-        Logger.error("Rule application failed: #{inspect(e)}")
-        {:reply, {:error, :application_failed}, state}
-    end
+    result = execute_extraction_rules(html_content, rules, state)
+    updated_state = update_rule_usage_stats(rules, state)
+    {:reply, {:ok, result}, updated_state}
+  rescue
+    e ->
+      Logger.error("Rule application failed: #{inspect(e)}")
+      {:reply, {:error, :application_failed}, state}
   end
 
   @impl GenServer

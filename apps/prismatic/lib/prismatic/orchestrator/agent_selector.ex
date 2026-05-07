@@ -397,22 +397,20 @@ defmodule Prismatic.Orchestrator.AgentSelector do
 
   @spec fetch_aiad_agents() :: [String.t()]
   defp fetch_aiad_agents do
-    try do
-      # Read AIAD index file if available
-      case File.read(".aiad/exports/claude-code-index.json") do
-        {:ok, content} ->
-          content
-          |> Jason.decode!()
-          |> Map.get("agents", [])
-          |> Enum.map(fn agent -> Map.get(agent, "name", "") end)
-          |> Enum.filter(&(&1 != ""))
+    # Read AIAD index file if available
+    case File.read(".aiad/exports/claude-code-index.json") do
+      {:ok, content} ->
+        content
+        |> Jason.decode!()
+        |> Map.get("agents", [])
+        |> Enum.map(fn agent -> Map.get(agent, "name", "") end)
+        |> Enum.filter(&(&1 != ""))
 
-        {:error, _} ->
-          get_fallback_agents()
-      end
-    rescue
-      _ -> get_fallback_agents()
+      {:error, _} ->
+        get_fallback_agents()
     end
+  rescue
+    _ -> get_fallback_agents()
   end
 
   @spec get_fallback_agents() :: [String.t()]
@@ -452,25 +450,23 @@ defmodule Prismatic.Orchestrator.AgentSelector do
 
   @spec fetch_aiad_agent_capabilities() :: [{String.t(), [String.t()]}]
   defp fetch_aiad_agent_capabilities do
-    try do
-      case File.read(".aiad/exports/claude-code-index.json") do
-        {:ok, content} ->
-          content
-          |> Jason.decode!()
-          |> Map.get("agents", [])
-          |> Enum.map(fn agent ->
-            name = Map.get(agent, "name", "")
-            capabilities = extract_capabilities_from_agent(agent)
-            {name, capabilities}
-          end)
-          |> Enum.filter(fn {name, _} -> name != "" end)
+    case File.read(".aiad/exports/claude-code-index.json") do
+      {:ok, content} ->
+        content
+        |> Jason.decode!()
+        |> Map.get("agents", [])
+        |> Enum.map(fn agent ->
+          name = Map.get(agent, "name", "")
+          capabilities = extract_capabilities_from_agent(agent)
+          {name, capabilities}
+        end)
+        |> Enum.filter(fn {name, _} -> name != "" end)
 
-        {:error, _} ->
-          get_fallback_capabilities()
-      end
-    rescue
-      _ -> get_fallback_capabilities()
+      {:error, _} ->
+        get_fallback_capabilities()
     end
+  rescue
+    _ -> get_fallback_capabilities()
   end
 
   @spec extract_capabilities_from_agent(map()) :: [String.t()]
@@ -539,19 +535,17 @@ defmodule Prismatic.Orchestrator.AgentSelector do
 
   # Query agents by priority level from AIAD registry
   defp query_agents_by_priority_level(priority) do
-    try do
-      all_agents = get_available_agents()
+    all_agents = get_available_agents()
 
-      # Filter agents by priority capability based on agent name patterns
-      priority_agents =
-        Enum.filter(all_agents, fn agent_id ->
-          supports_priority?(agent_id, priority)
-        end)
+    # Filter agents by priority capability based on agent name patterns
+    priority_agents =
+      Enum.filter(all_agents, fn agent_id ->
+        supports_priority?(agent_id, priority)
+      end)
 
-      {:ok, priority_agents}
-    rescue
-      error -> {:error, error}
-    end
+    {:ok, priority_agents}
+  rescue
+    error -> {:error, error}
   end
 
   # Check if agent supports specific priority level
@@ -626,27 +620,25 @@ defmodule Prismatic.Orchestrator.AgentSelector do
 
   @spec query_agent_load_from_mcp(String.t()) :: {:ok, float()} | {:error, term()}
   defp query_agent_load_from_mcp(agent_id) do
-    try do
-      # Query MCP blackboard for agent metrics
-      blackboard_key = "agent_metrics:#{agent_id}"
+    # Query MCP blackboard for agent metrics
+    blackboard_key = "agent_metrics:#{agent_id}"
 
-      case PrismaticStorage.get(:cache, blackboard_key) do
-        {:ok, metrics} ->
-          load = Map.get(metrics, "load", 0.1)
-          {:ok, load}
+    case PrismaticStorage.get(:cache, blackboard_key) do
+      {:ok, metrics} ->
+        load = Map.get(metrics, "load", 0.1)
+        {:ok, load}
 
-        {:error, :not_found} ->
-          # Initialize agent metrics if not found
-          initial_metrics = %{"load" => 0.1, "last_updated" => DateTime.utc_now()}
-          PrismaticStorage.put(:cache, blackboard_key, initial_metrics, ttl: :timer.minutes(5))
-          {:ok, 0.1}
+      {:error, :not_found} ->
+        # Initialize agent metrics if not found
+        initial_metrics = %{"load" => 0.1, "last_updated" => DateTime.utc_now()}
+        PrismaticStorage.put(:cache, blackboard_key, initial_metrics, ttl: :timer.minutes(5))
+        {:ok, 0.1}
 
-        error ->
-          error
-      end
-    rescue
-      _ -> {:error, :mcp_unavailable}
+      error ->
+        error
     end
+  rescue
+    _ -> {:error, :mcp_unavailable}
   end
 
   @spec update_agent_load(String.t(), float()) :: :ok | {:error, term()}
@@ -689,17 +681,15 @@ defmodule Prismatic.Orchestrator.AgentSelector do
   @spec get_active_task_count(String.t()) :: non_neg_integer()
   def get_active_task_count(agent_id) when is_binary(agent_id) do
     # Basic implementation - count active tasks in ETS with safety check
-    try do
-      ensure_ets_table()
+    ensure_ets_table()
 
-      case :ets.lookup(:prismatic_agent_selector, {:agent_tasks, agent_id}) do
-        [] -> 0
-        [{_key, tasks}] when is_list(tasks) -> length(tasks)
-        _ -> 0
-      end
-    rescue
-      ArgumentError -> 0
+    case :ets.lookup(:prismatic_agent_selector, {:agent_tasks, agent_id}) do
+      [] -> 0
+      [{_key, tasks}] when is_list(tasks) -> length(tasks)
+      _ -> 0
     end
+  rescue
+    ArgumentError -> 0
   end
 
   # Ensure ETS table exists, create if not

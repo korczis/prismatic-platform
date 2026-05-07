@@ -357,14 +357,12 @@ defmodule PrismaticPerimeterCore.CoreServicesSupervisor do
   end
 
   defp calculate_total_memory_usage do
-    try do
-      children = Supervisor.which_children(__MODULE__)
+    children = Supervisor.which_children(__MODULE__)
 
-      Enum.reduce(children, 0, fn {_id, pid, _type, _modules}, acc ->
-        acc + get_process_memory_usage(pid)
-      end)
-    rescue
-      _ -> 0
-    end
+    Enum.reduce(children, 0, fn {_id, pid, _type, _modules}, acc ->
+      acc + get_process_memory_usage(pid)
+    end)
+  rescue
+    _ -> 0
   end
 end

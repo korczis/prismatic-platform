@@ -575,21 +575,19 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinator do
   defp send_pre_prepare_impl(server, proposal) do
     # Simulate pre-prepare message to MCP server
     # In production, this would use actual MCP protocol
-    try do
-      case BlackboardClient.store(
-             "consensus:pre_prepare:#{proposal.id}",
-             %{
-               server: server,
-               proposal: proposal,
-               phase: :pre_prepare
-             }
-           ) do
-        {:ok, _} -> {:ok, %{server: server, ack: true}}
-        error -> error
-      end
-    rescue
-      e in [RuntimeError, ArgumentError, ErlangError] -> {:error, {:pre_prepare_failed, e}}
+    case BlackboardClient.store(
+           "consensus:pre_prepare:#{proposal.id}",
+           %{
+             server: server,
+             proposal: proposal,
+             phase: :pre_prepare
+           }
+         ) do
+      {:ok, _} -> {:ok, %{server: server, ack: true}}
+      error -> error
     end
+  rescue
+    e in [RuntimeError, ArgumentError, ErlangError] -> {:error, {:pre_prepare_failed, e}}
   end
 
   defp collect_prepare_votes(proposal, pre_prepare_results, _state) do
@@ -643,36 +641,34 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinator do
 
   defp execute_commit_impl(proposal) do
     # Execute the committed proposal
-    try do
-      # Store in blackboard
-      {:ok, _} =
-        BlackboardClient.store(
-          "consensus:committed:#{proposal.id}",
-          %{
-            proposal: proposal,
-            status: :committed,
-            committed_at: DateTime.utc_now() |> DateTime.truncate(:second)
-          }
-        )
+    # Store in blackboard
+    {:ok, _} =
+      BlackboardClient.store(
+        "consensus:committed:#{proposal.id}",
+        %{
+          proposal: proposal,
+          status: :committed,
+          committed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+      )
 
-      # Notify topic subscribers
-      {:ok, _} =
-        BlackboardClient.store(
-          proposal.topic,
-          %{
-            type: :consensus_committed,
-            value: proposal.value,
-            proposal_id: proposal.id,
-            round: proposal.round
-          }
-        )
+    # Notify topic subscribers
+    {:ok, _} =
+      BlackboardClient.store(
+        proposal.topic,
+        %{
+          type: :consensus_committed,
+          value: proposal.value,
+          proposal_id: proposal.id,
+          round: proposal.round
+        }
+      )
 
-      %{status: :success, committed_at: DateTime.utc_now() |> DateTime.truncate(:second)}
-    rescue
-      e in [RuntimeError, ArgumentError, ErlangError] ->
-        Logger.error("[DistributedCoordinator] Commit failed: #{inspect(e)}")
-        %{status: :failed, error: inspect(e)}
-    end
+    %{status: :success, committed_at: DateTime.utc_now() |> DateTime.truncate(:second)}
+  rescue
+    e in [RuntimeError, ArgumentError, ErlangError] ->
+      Logger.error("[DistributedCoordinator] Commit failed: #{inspect(e)}")
+      %{status: :failed, error: inspect(e)}
   end
 
   # ===========================================================================
@@ -899,19 +895,17 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinator do
 
   defp initialize_horde_membership do
     # Attempt to join Horde cluster if available
-    try do
-      if Code.ensure_loaded?(PrismaticAgents.Ecosystem.DistributedRegistry) do
-        PrismaticAgents.Ecosystem.DistributedRegistry.trigger_evolution_event(
-          :coordinator_joined,
-          %{
-            coordinator: __MODULE__,
-            node: Node.self()
-          }
-        )
-      end
-    rescue
-      _e in [RuntimeError, ArgumentError, UndefinedFunctionError] -> :ok
+    if Code.ensure_loaded?(PrismaticAgents.Ecosystem.DistributedRegistry) do
+      PrismaticAgents.Ecosystem.DistributedRegistry.trigger_evolution_event(
+        :coordinator_joined,
+        %{
+          coordinator: __MODULE__,
+          node: Node.self()
+        }
+      )
     end
+  rescue
+    _e in [RuntimeError, ArgumentError, UndefinedFunctionError] -> :ok
   end
 
   # ===========================================================================

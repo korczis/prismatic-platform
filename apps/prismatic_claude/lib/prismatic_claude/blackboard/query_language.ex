@@ -146,17 +146,15 @@ defmodule PrismaticClaude.Blackboard.QueryLanguage do
   """
   @spec parse(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def parse(query_string, opts \\ []) do
-    try do
-      with {:ok, parsed} <- Jason.decode(query_string),
-           {:ok, compiled} <- compile_parsed_query(parsed, opts) do
-        {:ok, compiled}
-      else
-        {:error, reason} -> {:error, {:parse_error, reason}}
-      end
-    rescue
-      e in Jason.DecodeError ->
-        {:error, {:json_parse_error, e.data}}
+    with {:ok, parsed} <- Jason.decode(query_string),
+         {:ok, compiled} <- compile_parsed_query(parsed, opts) do
+      {:ok, compiled}
+    else
+      {:error, reason} -> {:error, {:parse_error, reason}}
     end
+  rescue
+    e in Jason.DecodeError ->
+      {:error, {:json_parse_error, e.data}}
   end
 
   @doc """

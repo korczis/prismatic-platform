@@ -884,28 +884,24 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
   end
 
   defp register_with_safety_systems(node_id) do
-    try do
-      NMNDCoordinator.register_threat(
-        "Gen20 Federation Node #{node_id} initialized",
-        :low
-      )
-    rescue
-      _ -> :ok
-    catch
-      :exit, _ -> :ok
-    end
+    NMNDCoordinator.register_threat(
+      "Gen20 Federation Node #{node_id} initialized",
+      :low
+    )
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 
   defp notify_node_started(node_id, platform) do
-    try do
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "federation:nodes",
-        {:node_started, node_id, platform, @generation}
-      )
-    rescue
-      _ -> :ok
-    end
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "federation:nodes",
+      {:node_started, node_id, platform, @generation}
+    )
+  rescue
+    _ -> :ok
   end
 
   defp determine_priority(reason, context) do
@@ -918,15 +914,13 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
   end
 
   defp send_oversight_notification(request) do
-    try do
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "federation:oversight",
-        {:human_intervention_requested, request}
-      )
-    rescue
-      _ -> :ok
-    end
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "federation:oversight",
+      {:human_intervention_requested, request}
+    )
+  rescue
+    _ -> :ok
   end
 
   defp summarize_consciousness_state(consciousness) do

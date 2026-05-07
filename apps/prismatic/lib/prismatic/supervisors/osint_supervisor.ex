@@ -137,14 +137,12 @@ defmodule Prismatic.Supervisors.OSINTSupervisor do
   """
   @spec sources_status() :: {:ok, map()} | {:error, term()}
   def sources_status do
-    try do
-      # Check if sources are loaded via deduplication report
-      report = Prismatic.OSINT.SourcesInitializer.get_deduplication_report()
-      count = Map.get(report, :total_sources, 0)
-      {:ok, %{loaded_sources: count, status: if(count > 0, do: :loaded, else: :pending)}}
-    rescue
-      e -> {:error, e}
-    end
+    # Check if sources are loaded via deduplication report
+    report = Prismatic.OSINT.SourcesInitializer.get_deduplication_report()
+    count = Map.get(report, :total_sources, 0)
+    {:ok, %{loaded_sources: count, status: if(count > 0, do: :loaded, else: :pending)}}
+  rescue
+    e -> {:error, e}
   end
 
   # Private Functions

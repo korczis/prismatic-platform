@@ -41,36 +41,34 @@ defmodule PrismaticCore.Telemetry.StorageConsoleLogger do
   """
   @spec handle_event(term(), term(), term(), term()) :: term()
   def handle_event(_event, measurements, metadata, _config) do
-    try do
-      cond do
-        Map.get(metadata, :result) == {:error, :adapter_not_found} ->
-          Logging.error(
-            "Storage adapter not found for telemetry event",
-            Map.merge(metadata, %{measurements: measurements})
-          )
-
-        Map.has_key?(metadata, :exception) ->
-          Logging.error(
-            "Exception in storage adapter operation",
-            Map.merge(metadata, %{measurements: measurements})
-          )
-
-        Map.get(measurements, :duration, 0) > 5_000_000 ->
-          Logging.warn(
-            "Slow storage operation detected",
-            Map.merge(metadata, %{duration_us: measurements.duration})
-          )
-
-        true ->
-          :ok
-      end
-    rescue
-      err ->
+    cond do
+      Map.get(metadata, :result) == {:error, :adapter_not_found} ->
         Logging.error(
-          "Error in storage telemetry handler: #{Exception.message(err)}",
-          %{original_metadata: metadata, original_measurements: measurements}
+          "Storage adapter not found for telemetry event",
+          Map.merge(metadata, %{measurements: measurements})
         )
+
+      Map.has_key?(metadata, :exception) ->
+        Logging.error(
+          "Exception in storage adapter operation",
+          Map.merge(metadata, %{measurements: measurements})
+        )
+
+      Map.get(measurements, :duration, 0) > 5_000_000 ->
+        Logging.warn(
+          "Slow storage operation detected",
+          Map.merge(metadata, %{duration_us: measurements.duration})
+        )
+
+      true ->
         :ok
     end
+  rescue
+    err ->
+      Logging.error(
+        "Error in storage telemetry handler: #{Exception.message(err)}",
+        %{original_metadata: metadata, original_measurements: measurements}
+      )
+      :ok
   end
 end

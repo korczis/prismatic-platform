@@ -92,15 +92,13 @@ defmodule Prismatic.ContentScanner do
   end
 
   defp scan_academy_ets do
-    try do
-      topics = :ets.tab2list(:academy_topics)
-      %{
-        "topics_total" => length(topics),
-        "source" => "ets_registry"
-      }
-    rescue
-      _ -> scan_academy_filesystem()
-    end
+    topics = :ets.tab2list(:academy_topics)
+    %{
+      "topics_total" => length(topics),
+      "source" => "ets_registry"
+    }
+  rescue
+    _ -> scan_academy_filesystem()
   end
 
   defp scan_osint_tools do

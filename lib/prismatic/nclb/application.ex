@@ -259,18 +259,16 @@ defmodule Prismatic.NCLB.Application do
   end
 
   defp initialize_platform_configuration(config) do
-    try do
-      # Set platform root in application environment
-      Application.put_env(:prismatic, :platform_root, config.platform_root)
+    # Set platform root in application environment
+    Application.put_env(:prismatic, :platform_root, config.platform_root)
 
-      # Create necessary directories
-      create_nclb_directories(config.platform_root)
+    # Create necessary directories
+    create_nclb_directories(config.platform_root)
 
-      Logger.debug("Platform configuration initialized")
-    rescue
-      e ->
-        Logger.error("Failed to initialize platform configuration: #{inspect(e)}")
-    end
+    Logger.debug("Platform configuration initialized")
+  rescue
+    e ->
+      Logger.error("Failed to initialize platform configuration: #{inspect(e)}")
   end
 
   defp create_nclb_directories(platform_root) do
@@ -290,18 +288,16 @@ defmodule Prismatic.NCLB.Application do
   end
 
   defp perform_initial_claim_discovery(config) do
-    try do
-      # Give the system a moment to start up
-      Process.sleep(1000)
+    # Give the system a moment to start up
+    Process.sleep(1000)
 
-      # Discover claims from documentation
-      ClaimRegistry.discover_claims_from_docs()
+    # Discover claims from documentation
+    ClaimRegistry.discover_claims_from_docs()
 
-      Logger.info("Initial claim discovery completed")
-    rescue
-      e ->
-        Logger.error("Initial claim discovery failed: #{inspect(e)}")
-    end
+    Logger.info("Initial claim discovery completed")
+  rescue
+    e ->
+      Logger.error("Initial claim discovery failed: #{inspect(e)}")
   end
 
   defp setup_health_monitoring(config) do
@@ -321,34 +317,32 @@ defmodule Prismatic.NCLB.Application do
   # Health Monitoring
 
   def perform_health_check do
-    try do
-      health_status = %{
-        platform_metrics: check_platform_metrics_health(),
-        claim_registry: check_claim_registry_health(),
-        evidence_collector: check_evidence_collector_health(),
-        doc_updater: check_doc_updater_health(),
-        validation_pipeline: check_validation_pipeline_health(),
-        timestamp: DateTime.utc_now()
-      }
+    health_status = %{
+      platform_metrics: check_platform_metrics_health(),
+      claim_registry: check_claim_registry_health(),
+      evidence_collector: check_evidence_collector_health(),
+      doc_updater: check_doc_updater_health(),
+      validation_pipeline: check_validation_pipeline_health(),
+      timestamp: DateTime.utc_now()
+    }
 
-      # Check overall system health
-      overall_health = determine_overall_health(health_status)
+    # Check overall system health
+    overall_health = determine_overall_health(health_status)
 
-      if overall_health != :healthy do
-        Logger.warning("NCLB system health check failed: #{inspect(health_status)}")
+    if overall_health != :healthy do
+      Logger.warning("NCLB system health check failed: #{inspect(health_status)}")
 
-        # Broadcast health alert
-        Phoenix.PubSub.broadcast(Prismatic.PubSub, "nclb_health",
-          {:health_alert, overall_health, health_status})
-      end
-
-      # Store health status for monitoring
-      :ets.insert(:nclb_health_status, {:latest, health_status})
-
-    rescue
-      e ->
-        Logger.error("Health check failed: #{inspect(e)}")
+      # Broadcast health alert
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, "nclb_health",
+        {:health_alert, overall_health, health_status})
     end
+
+    # Store health status for monitoring
+    :ets.insert(:nclb_health_status, {:latest, health_status})
+
+  rescue
+    e ->
+      Logger.error("Health check failed: #{inspect(e)}")
   end
 
   defp check_platform_metrics_health do

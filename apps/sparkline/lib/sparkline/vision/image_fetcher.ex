@@ -187,21 +187,19 @@ defmodule Sparkline.Vision.ImageFetcher do
 
   # Get CA certificates with fallback mechanisms
   defp get_cacerts do
-    try do
-      # First try to get certificates from public_key
-      cacerts = :public_key.cacerts_get()
+    # First try to get certificates from public_key
+    cacerts = :public_key.cacerts_get()
 
-      if cacerts && cacerts != [] do
-        Logger.debug("Using cacerts from public_key (#{length(cacerts)} certs)")
-        cacerts
-      else
-        load_system_cacerts()
-      end
-    rescue
-      _e ->
-        # Fallback to loading from system
-        load_system_cacerts()
+    if cacerts && cacerts != [] do
+      Logger.debug("Using cacerts from public_key (#{length(cacerts)} certs)")
+      cacerts
+    else
+      load_system_cacerts()
     end
+  rescue
+    _e ->
+      # Fallback to loading from system
+      load_system_cacerts()
   end
 
   # Load CA certificates from system paths

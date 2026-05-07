@@ -105,29 +105,27 @@ defmodule Prismatic.MCP.Manifest do
   """
   @spec generate_agents_info() :: list(map())
   def generate_agents_info do
-    try do
-      # Get agent registry if available
-      agents = get_agent_registry()
+    # Get agent registry if available
+    agents = get_agent_registry()
 
-      Enum.map(agents, fn agent ->
-        %{
-          id: agent.id,
-          name: agent.name,
-          type: agent.type,
-          status: agent.status,
-          capabilities: agent.capabilities || [],
-          description: agent.description,
-          classification: agent.classification,
-          authority_level: agent.authority_level,
-          coordination_type: agent.coordination_type,
-          last_activity: agent.last_activity
-        }
-      end)
-    rescue
-      error ->
-        Logger.warning("Failed to get agent registry: #{inspect(error)}")
-        []
-    end
+    Enum.map(agents, fn agent ->
+      %{
+        id: agent.id,
+        name: agent.name,
+        type: agent.type,
+        status: agent.status,
+        capabilities: agent.capabilities || [],
+        description: agent.description,
+        classification: agent.classification,
+        authority_level: agent.authority_level,
+        coordination_type: agent.coordination_type,
+        last_activity: agent.last_activity
+      }
+    end)
+  rescue
+    error ->
+      Logger.warning("Failed to get agent registry: #{inspect(error)}")
+      []
   end
 
   @doc """
@@ -378,19 +376,17 @@ defmodule Prismatic.MCP.Manifest do
 
   defp get_agent_registry do
     # Try to get agents from agent registry
-    try do
-      case Code.ensure_loaded(Prismatic.Agents.Registry) do
-        {:module, _} ->
-          # Call list_agents/0 and convert to simple list of agent names
-          Prismatic.Agents.Registry.list_agents()
-          |> Enum.map(& &1.name)
+    case Code.ensure_loaded(Prismatic.Agents.Registry) do
+      {:module, _} ->
+        # Call list_agents/0 and convert to simple list of agent names
+        Prismatic.Agents.Registry.list_agents()
+        |> Enum.map(& &1.name)
 
-        _ ->
-          []
-      end
-    rescue
-      _ -> []
+      _ ->
+        []
     end
+  rescue
+    _ -> []
   end
 
   defp blackboard_available? do
@@ -402,33 +398,27 @@ defmodule Prismatic.MCP.Manifest do
   end
 
   defp get_available_llm_providers do
-    try do
-      config = Application.get_env(:prismatic, :llm_providers, [])
-      Enum.map(config, fn {provider, _config} -> to_string(provider) end)
-    rescue
-      _ -> ["openai", "anthropic", "ollama", "mock"]
-    end
+    config = Application.get_env(:prismatic, :llm_providers, [])
+    Enum.map(config, fn {provider, _config} -> to_string(provider) end)
+  rescue
+    _ -> ["openai", "anthropic", "ollama", "mock"]
   end
 
   defp get_available_storage_adapters do
-    try do
-      config = Application.get_env(:prismatic_storage, :adapters, [])
-      Enum.map(config, fn {adapter, _config} -> to_string(adapter) end)
-    rescue
-      _ -> ["ets_cache", "database", "search", "graph"]
-    end
+    config = Application.get_env(:prismatic_storage, :adapters, [])
+    Enum.map(config, fn {adapter, _config} -> to_string(adapter) end)
+  rescue
+    _ -> ["ets_cache", "database", "search", "graph"]
   end
 
   defp count_osint_sources do
     # Count OSINT sources if available
-    try do
-      # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
-      osint_path = ".claude/knowledge/06-osint/27k-sources"
-      {:ok, files} = PrismaticCore.GitTrees.list_files(osint_path, extension: ".md")
-      length(files)
-    rescue
-      _ -> 0
-    end
+    # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
+    osint_path = ".claude/knowledge/06-osint/27k-sources"
+    {:ok, files} = PrismaticCore.GitTrees.list_files(osint_path, extension: ".md")
+    length(files)
+  rescue
+    _ -> 0
   end
 
   defp agent_coordination_available? do
@@ -458,62 +448,54 @@ defmodule Prismatic.MCP.Manifest do
 
   defp get_pubsub_topics do
     # Get active PubSub topics if possible
-    try do
-      # This is a simplified implementation
-      ["system_events", "agent_events", "blackboard_updates", "metrics"]
-    rescue
-      _ -> []
-    end
+    # This is a simplified implementation
+    ["system_events", "agent_events", "blackboard_updates", "metrics"]
+  rescue
+    _ -> []
   end
 
   defp count_pubsub_subscribers do
     # Count PubSub subscribers if possible
-    try do
-      case Process.whereis(Prismatic.PubSub) do
-        nil -> 0
-        # Placeholder count
-        _pid -> 5
-      end
-    rescue
-      _ -> 0
+    case Process.whereis(Prismatic.PubSub) do
+      nil -> 0
+      # Placeholder count
+      _pid -> 5
     end
+  rescue
+    _ -> 0
   end
 
   defp get_blackboard_topics do
-    try do
-      case blackboard_available?() do
-        true ->
-          # Get all frames from blackboard and extract unique types as topics
-          frames = Prismatic.Blackboard.get_all_frames()
+    case blackboard_available?() do
+      true ->
+        # Get all frames from blackboard and extract unique types as topics
+        frames = Prismatic.Blackboard.get_all_frames()
 
-          frames
-          |> Enum.map(&Map.get(&1, :type))
-          |> Enum.uniq()
-          |> Enum.filter(&is_binary/1)
-          |> Enum.sort()
+        frames
+        |> Enum.map(&Map.get(&1, :type))
+        |> Enum.uniq()
+        |> Enum.filter(&is_binary/1)
+        |> Enum.sort()
 
-        false ->
-          []
-      end
-    rescue
-      _ -> []
+      false ->
+        []
     end
+  rescue
+    _ -> []
   end
 
   defp count_blackboard_messages do
-    try do
-      case blackboard_available?() do
-        true ->
-          # Count all frames in the blackboard as messages
-          frames = Prismatic.Blackboard.get_all_frames()
-          length(frames)
+    case blackboard_available?() do
+      true ->
+        # Count all frames in the blackboard as messages
+        frames = Prismatic.Blackboard.get_all_frames()
+        length(frames)
 
-        false ->
-          0
-      end
-    rescue
-      _ -> 0
+      false ->
+        0
     end
+  rescue
+    _ -> 0
   end
 
   defp get_adapter_type(adapter) do
@@ -528,23 +510,21 @@ defmodule Prismatic.MCP.Manifest do
 
   defp get_adapter_status(adapter) do
     # Simplified status check
-    try do
-      case adapter do
-        "ets_cache" ->
-          "active"
+    case adapter do
+      "ets_cache" ->
+        "active"
 
-        "database" ->
-          case Repo.query("SELECT 1", []) do
-            {:ok, _} -> "active"
-            _ -> "error"
-          end
+      "database" ->
+        case Repo.query("SELECT 1", []) do
+          {:ok, _} -> "active"
+          _ -> "error"
+        end
 
-        _ ->
-          "unknown"
-      end
-    rescue
-      _ -> "error"
+      _ ->
+        "unknown"
     end
+  rescue
+    _ -> "error"
   end
 
   defp get_adapter_capabilities(adapter) do
@@ -598,14 +578,12 @@ defmodule Prismatic.MCP.Manifest do
   end
 
   defp get_dependency_version(dep) do
-    try do
-      case Application.spec(dep, :vsn) do
-        vsn when is_list(vsn) -> to_string(vsn)
-        _ -> "unknown"
-      end
-    rescue
+    case Application.spec(dep, :vsn) do
+      vsn when is_list(vsn) -> to_string(vsn)
       _ -> "unknown"
     end
+  rescue
+    _ -> "unknown"
   end
 
   @doc """
@@ -628,57 +606,53 @@ defmodule Prismatic.MCP.Manifest do
   end
 
   defp generate_claude_commands_info do
-    try do
-      stats = Prismatic.MCP.Claude.Commands.get_categories()
+    stats = Prismatic.MCP.Claude.Commands.get_categories()
 
+    %{
+      total: Enum.sum(Map.values(stats)),
+      categories: Map.keys(stats),
+      by_category: stats,
+      available: true,
+      path: ".claude/commands"
+    }
+  rescue
+    _ ->
       %{
-        total: Enum.sum(Map.values(stats)),
-        categories: Map.keys(stats),
-        by_category: stats,
-        available: true,
+        total: 0,
+        categories: [],
+        by_category: %{},
+        available: false,
         path: ".claude/commands"
       }
-    rescue
-      _ ->
-        %{
-          total: 0,
-          categories: [],
-          by_category: %{},
-          available: false,
-          path: ".claude/commands"
-        }
-    end
   end
 
   defp generate_claude_agents_info do
-    try do
-      stats = Prismatic.MCP.Claude.Agents.get_stats()
+    stats = Prismatic.MCP.Claude.Agents.get_stats()
 
+    %{
+      total: stats.total_agents,
+      classifications: Map.keys(stats.by_classification),
+      domains: Map.keys(stats.by_domain),
+      by_classification: stats.by_classification,
+      by_domain: stats.by_domain,
+      by_authority: stats.by_authority,
+      active_count: stats.active_count,
+      discovery_enabled: true,
+      path: ".claude/agents"
+    }
+  rescue
+    _ ->
       %{
-        total: stats.total_agents,
-        classifications: Map.keys(stats.by_classification),
-        domains: Map.keys(stats.by_domain),
-        by_classification: stats.by_classification,
-        by_domain: stats.by_domain,
-        by_authority: stats.by_authority,
-        active_count: stats.active_count,
-        discovery_enabled: true,
+        total: 0,
+        classifications: [],
+        domains: [],
+        by_classification: %{},
+        by_domain: %{},
+        by_authority: %{},
+        active_count: 0,
+        discovery_enabled: false,
         path: ".claude/agents"
       }
-    rescue
-      _ ->
-        %{
-          total: 0,
-          classifications: [],
-          domains: [],
-          by_classification: %{},
-          by_domain: %{},
-          by_authority: %{},
-          active_count: 0,
-          discovery_enabled: false,
-          path: ".claude/agents"
-        }
-    end
   end
 
   defp generate_claude_knowledge_info do

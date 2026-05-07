@@ -95,26 +95,24 @@ defmodule Mix.Tasks.Quality.Debt do
   end
 
   defp analyze_file(file) do
-    try do
-      content = File.read!(file)
-      lines = String.split(content, "\n")
-      complexity = analyze_complexity(content, lines)
-      coupling = analyze_coupling(content)
-      duplication = analyze_duplication(lines)
-      debt_score = calculate_debt_score(complexity, coupling, duplication)
+    content = File.read!(file)
+    lines = String.split(content, "\n")
+    complexity = analyze_complexity(content, lines)
+    coupling = analyze_coupling(content)
+    duplication = analyze_duplication(lines)
+    debt_score = calculate_debt_score(complexity, coupling, duplication)
 
-      %{
-        file: file,
-        debt_score: debt_score,
-        debt_category: categorize_debt(debt_score),
-        complexity: complexity,
-        coupling: coupling,
-        duplication: duplication,
-        line_count: length(lines)
-      }
-    rescue
-      _ -> %{file: file, debt_score: 0.0, debt_category: :none, error: true}
-    end
+    %{
+      file: file,
+      debt_score: debt_score,
+      debt_category: categorize_debt(debt_score),
+      complexity: complexity,
+      coupling: coupling,
+      duplication: duplication,
+      line_count: length(lines)
+    }
+  rescue
+    _ -> %{file: file, debt_score: 0.0, debt_category: :none, error: true}
   end
 
   defp analyze_complexity(content, lines) do
@@ -312,51 +310,43 @@ defmodule Mix.Tasks.Quality.Debt do
   end
 
   defp get_detector_status do
-    try do
-      case GenServer.call(Prismatic.Safety.ArchitectureDebtDetector, :get_status, 5000) do
-        s when is_map(s) -> {:ok, s}
-        _ -> {:error, :invalid}
-      end
-    catch
-      :exit, _ -> {:error, :not_running}
+    case GenServer.call(Prismatic.Safety.ArchitectureDebtDetector, :get_status, 5000) do
+      s when is_map(s) -> {:ok, s}
+      _ -> {:error, :invalid}
     end
+  catch
+    :exit, _ -> {:error, :not_running}
   end
 
   defp trigger_scan do
-    try do
-      case GenServer.call(Prismatic.Safety.ArchitectureDebtDetector, :scan_now, 60_000) do
-        {:ok, r} -> {:ok, r}
-        _ -> {:error, :failed}
-      end
-    catch
-      :exit, _ -> {:error, :not_running}
+    case GenServer.call(Prismatic.Safety.ArchitectureDebtDetector, :scan_now, 60_000) do
+      {:ok, r} -> {:ok, r}
+      _ -> {:error, :failed}
     end
+  catch
+    :exit, _ -> {:error, :not_running}
   end
 
   defp analyze_module_via_genserver(name) do
-    try do
-      case GenServer.call(
-             Prismatic.Safety.ArchitectureDebtDetector,
-             {:analyze_module, name},
-             30_000
-           ) do
-        {:ok, r} -> {:ok, r}
-        _ -> {:error, :failed}
-      end
-    catch
-      :exit, _ -> {:error, :not_running}
+    case GenServer.call(
+           Prismatic.Safety.ArchitectureDebtDetector,
+           {:analyze_module, name},
+           30_000
+         ) do
+      {:ok, r} -> {:ok, r}
+      _ -> {:error, :failed}
     end
+  catch
+    :exit, _ -> {:error, :not_running}
   end
 
   defp get_trend_data do
-    try do
-      case GenServer.call(Prismatic.Safety.ArchitectureDebtDetector, :analyze_trend, 10_000) do
-        {:ok, t} -> {:ok, t}
-        _ -> {:error, :unavailable}
-      end
-    catch
-      :exit, _ -> {:error, :not_running}
+    case GenServer.call(Prismatic.Safety.ArchitectureDebtDetector, :analyze_trend, 10_000) do
+      {:ok, t} -> {:ok, t}
+      _ -> {:error, :unavailable}
     end
+  catch
+    :exit, _ -> {:error, :not_running}
   end
 
   defp display_results(result, duration, opts) do

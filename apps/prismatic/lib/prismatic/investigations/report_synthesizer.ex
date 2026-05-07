@@ -249,46 +249,44 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
   @spec build_report_data(EpistemicRun.t(), [IRResult.t()], synthesis_opts()) ::
           {:ok, map()} | {:error, term()}
   defp build_report_data(run, ir_results, opts) do
-    try do
-      # Categorize results by type
-      osint_results = filter_by_type(ir_results, :osint_data)
-      analysis_results = filter_by_type(ir_results, :analysis)
-      evidence_results = filter_by_type(ir_results, :evidence)
+    # Categorize results by type
+    osint_results = filter_by_type(ir_results, :osint_data)
+    analysis_results = filter_by_type(ir_results, :analysis)
+    evidence_results = filter_by_type(ir_results, :evidence)
 
-      # Build report components
-      context = build_context(run)
-      summary = generate_summary(ir_results, context)
-      sources = extract_sources(ir_results)
-      risk_assessment = build_risk_assessment(analysis_results)
-      evidence = collect_evidence(evidence_results, osint_results, opts)
-      recommendations = generate_recommendations(risk_assessment, evidence)
-      confidence_score = calculate_confidence(ir_results)
-      sections = build_sections(ir_results, context)
+    # Build report components
+    context = build_context(run)
+    summary = generate_summary(ir_results, context)
+    sources = extract_sources(ir_results)
+    risk_assessment = build_risk_assessment(analysis_results)
+    evidence = collect_evidence(evidence_results, osint_results, opts)
+    recommendations = generate_recommendations(risk_assessment, evidence)
+    confidence_score = calculate_confidence(ir_results)
+    sections = build_sections(ir_results, context)
 
-      report_data = %{
-        summary: summary,
-        sections: sections,
-        sources: sources,
-        risk_assessment: risk_assessment,
-        evidence: evidence,
-        recommendations: recommendations,
-        confidence_score: confidence_score,
-        metadata: %{
-          synthesized_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          total_artifacts: length(ir_results),
-          osint_count: length(osint_results),
-          analysis_count: length(analysis_results),
-          evidence_count: length(evidence_results),
-          context: context
-        }
+    report_data = %{
+      summary: summary,
+      sections: sections,
+      sources: sources,
+      risk_assessment: risk_assessment,
+      evidence: evidence,
+      recommendations: recommendations,
+      confidence_score: confidence_score,
+      metadata: %{
+        synthesized_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        total_artifacts: length(ir_results),
+        osint_count: length(osint_results),
+        analysis_count: length(analysis_results),
+        evidence_count: length(evidence_results),
+        context: context
       }
+    }
 
-      {:ok, report_data}
-    rescue
-      e ->
-        Logger.error("Report data building failed: #{Exception.message(e)}")
-        {:error, {:synthesis_failed, e}}
-    end
+    {:ok, report_data}
+  rescue
+    e ->
+      Logger.error("Report data building failed: #{Exception.message(e)}")
+      {:error, {:synthesis_failed, e}}
   end
 
   @spec build_context(EpistemicRun.t()) :: map()

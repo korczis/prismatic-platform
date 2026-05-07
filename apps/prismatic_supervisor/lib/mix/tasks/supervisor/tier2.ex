@@ -263,12 +263,10 @@ defmodule Mix.Tasks.Supervisor.Tier2 do
   end
 
   defp get_health_data do
-    try do
-      HealthMonitor.health_check()
-    rescue
-      _e in [RuntimeError, ArgumentError] ->
-        %{}
-    end
+    HealthMonitor.health_check()
+  rescue
+    _e in [RuntimeError, ArgumentError] ->
+      %{}
   end
 
   defp print_table_status(health_data) do

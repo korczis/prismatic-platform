@@ -419,51 +419,49 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
 
   @spec discover_via_ares(String.t(), non_neg_integer()) :: {:ok, [map()]} | {:error, term()}
   defp discover_via_ares(search_term, limit) do
-    try do
-      case Code.ensure_loaded(PrismaticOsintSources.Adapters.Czech.Ares) do
-        {:module, ares_module} ->
-          case apply(ares_module, :search, [search_term, [limit: limit]]) do
-            {:ok, results} ->
-              entities =
-                Enum.map(results, fn result ->
-                  %{
-                    ico: Map.get(result, :identifier, ""),
-                    name: Map.get(result, :title, Map.get(result, :name, "")),
-                    source: :ares,
-                    discovered_at: DateTime.utc_now() |> DateTime.truncate(:second),
-                    raw_data: result
-                  }
-                end)
+    case Code.ensure_loaded(PrismaticOsintSources.Adapters.Czech.Ares) do
+      {:module, ares_module} ->
+        case apply(ares_module, :search, [search_term, [limit: limit]]) do
+          {:ok, results} ->
+            entities =
+              Enum.map(results, fn result ->
+                %{
+                  ico: Map.get(result, :identifier, ""),
+                  name: Map.get(result, :title, Map.get(result, :name, "")),
+                  source: :ares,
+                  discovered_at: DateTime.utc_now() |> DateTime.truncate(:second),
+                  raw_data: result
+                }
+              end)
 
-              {:ok, entities}
+            {:ok, entities}
 
-            {:error, reason} ->
-              {:error, reason}
-          end
+          {:error, reason} ->
+            {:error, reason}
+        end
 
-        {:error, _} ->
-          # ARES module not available, return stub for development
-          {:ok,
-           [
-             %{
-               ico: "12345678",
-               name: "#{search_term} Example s.r.o.",
-               source: :stub,
-               discovered_at: DateTime.utc_now() |> DateTime.truncate(:second)
-             },
-             %{
-               ico: "87654321",
-               name: "#{search_term} Test a.s.",
-               source: :stub,
-               discovered_at: DateTime.utc_now() |> DateTime.truncate(:second)
-             }
-           ]}
-      end
-    rescue
-      error ->
-        Logger.warning("[CzechAutocrawler] ARES discovery error: #{inspect(error)}")
-        {:error, error}
+      {:error, _} ->
+        # ARES module not available, return stub for development
+        {:ok,
+         [
+           %{
+             ico: "12345678",
+             name: "#{search_term} Example s.r.o.",
+             source: :stub,
+             discovered_at: DateTime.utc_now() |> DateTime.truncate(:second)
+           },
+           %{
+             ico: "87654321",
+             name: "#{search_term} Test a.s.",
+             source: :stub,
+             discovered_at: DateTime.utc_now() |> DateTime.truncate(:second)
+           }
+         ]}
     end
+  rescue
+    error ->
+      Logger.warning("[CzechAutocrawler] ARES discovery error: #{inspect(error)}")
+      {:error, error}
   end
 
   @spec process_entities([map()], crawl_config()) :: {:ok, [map()]} | {:error, term()}
@@ -484,29 +482,27 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
 
   @spec process_single_entity(map(), crawl_config()) :: map() | nil
   defp process_single_entity(entity, _config) do
-    try do
-      # Extract and validate data quality
-      ico = Map.get(entity, :ico, "")
-      name = Map.get(entity, :name, "")
+    # Extract and validate data quality
+    ico = Map.get(entity, :ico, "")
+    name = Map.get(entity, :name, "")
 
-      # Calculate data completeness score
-      completeness = calculate_completeness(entity)
+    # Calculate data completeness score
+    completeness = calculate_completeness(entity)
 
-      # Detect potential relationships based on name patterns
-      relationships = extract_name_patterns(name)
+    # Detect potential relationships based on name patterns
+    relationships = extract_name_patterns(name)
 
-      Map.merge(entity, %{
-        processed_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        quality_score: completeness,
-        data_completeness: completeness,
-        relationships: relationships,
-        validated: validate_ico(ico)
-      })
-    rescue
-      error ->
-        Logger.warning("[CzechAutocrawler] Entity processing failed: #{inspect(error)}")
-        nil
-    end
+    Map.merge(entity, %{
+      processed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      quality_score: completeness,
+      data_completeness: completeness,
+      relationships: relationships,
+      validated: validate_ico(ico)
+    })
+  rescue
+    error ->
+      Logger.warning("[CzechAutocrawler] Entity processing failed: #{inspect(error)}")
+      nil
   end
 
   @spec calculate_completeness(map()) :: float()
@@ -665,115 +661,109 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
 
   @spec index_realtime([map()], crawl_config()) :: {:ok, non_neg_integer()} | {:error, term()}
   defp index_realtime(entities, config) do
-    try do
-      case get_meilisearch_adapter(config) do
-        {:ok, adapter} ->
-          indexed_count =
-            entities
-            |> Enum.reduce(0, fn entity, count ->
-              doc = prepare_document(entity)
-              key = "czech_entity:#{Map.get(entity, :ico, System.unique_integer())}"
+    case get_meilisearch_adapter(config) do
+      {:ok, adapter} ->
+        indexed_count =
+          entities
+          |> Enum.reduce(0, fn entity, count ->
+            doc = prepare_document(entity)
+            key = "czech_entity:#{Map.get(entity, :ico, System.unique_integer())}"
 
-              case apply(PrismaticStorageMeilisearch, :put, [adapter, key, doc]) do
-                :ok ->
-                  count + 1
+            case apply(PrismaticStorageMeilisearch, :put, [adapter, key, doc]) do
+              :ok ->
+                count + 1
 
-                {:ok, _} ->
-                  count + 1
+              {:ok, _} ->
+                count + 1
 
-                {:error, reason} ->
-                  Logger.warning("[CzechAutocrawler] Failed to index #{key}: #{inspect(reason)}")
-                  count
-              end
-            end)
+              {:error, reason} ->
+                Logger.warning("[CzechAutocrawler] Failed to index #{key}: #{inspect(reason)}")
+                count
+            end
+          end)
 
-          Logger.info("[CzechAutocrawler] Indexed #{indexed_count} entities in realtime")
-          {:ok, indexed_count}
+        Logger.info("[CzechAutocrawler] Indexed #{indexed_count} entities in realtime")
+        {:ok, indexed_count}
 
-        {:error, reason} ->
-          Logger.warning(
-            "[CzechAutocrawler] Meilisearch not available: #{inspect(reason)}, skipping indexing"
-          )
+      {:error, reason} ->
+        Logger.warning(
+          "[CzechAutocrawler] Meilisearch not available: #{inspect(reason)}, skipping indexing"
+        )
 
-          {:ok, 0}
-      end
-    rescue
-      error ->
-        Logger.error("[CzechAutocrawler] Realtime indexing failed: #{inspect(error)}")
         {:ok, 0}
     end
+  rescue
+    error ->
+      Logger.error("[CzechAutocrawler] Realtime indexing failed: #{inspect(error)}")
+      {:ok, 0}
   end
 
   @spec index_batch([map()], non_neg_integer(), crawl_config()) ::
           {:ok, non_neg_integer()} | {:error, term()}
   defp index_batch(entities, batch_size, config) do
-    try do
-      case get_meilisearch_adapter(config) do
-        {:ok, adapter} ->
-          indexed_count =
-            entities
-            |> Enum.chunk_every(batch_size)
-            |> Enum.reduce(0, fn batch, total_count ->
-              batch_docs =
-                Enum.map(batch, fn entity ->
-                  key = "czech_entity:#{Map.get(entity, :ico, System.unique_integer())}"
-                  doc = prepare_document(entity)
-                  {key, doc}
-                end)
+    case get_meilisearch_adapter(config) do
+      {:ok, adapter} ->
+        indexed_count =
+          entities
+          |> Enum.chunk_every(batch_size)
+          |> Enum.reduce(0, fn batch, total_count ->
+            batch_docs =
+              Enum.map(batch, fn entity ->
+                key = "czech_entity:#{Map.get(entity, :ico, System.unique_integer())}"
+                doc = prepare_document(entity)
+                {key, doc}
+              end)
 
-              case apply(PrismaticStorageMeilisearch, :put_batch, [adapter, batch_docs]) do
-                :ok ->
-                  total_count + length(batch)
+            case apply(PrismaticStorageMeilisearch, :put_batch, [adapter, batch_docs]) do
+              :ok ->
+                total_count + length(batch)
 
-                {:ok, _} ->
-                  total_count + length(batch)
+              {:ok, _} ->
+                total_count + length(batch)
 
-                {:error, reason} ->
-                  Logger.warning("[CzechAutocrawler] Batch indexing failed: #{inspect(reason)}")
-                  total_count
-              end
-            end)
+              {:error, reason} ->
+                Logger.warning("[CzechAutocrawler] Batch indexing failed: #{inspect(reason)}")
+                total_count
+            end
+          end)
 
-          Logger.info(
-            "[CzechAutocrawler] Indexed #{indexed_count} entities in batches of #{batch_size}"
-          )
+        Logger.info(
+          "[CzechAutocrawler] Indexed #{indexed_count} entities in batches of #{batch_size}"
+        )
 
-          {:ok, indexed_count}
+        {:ok, indexed_count}
 
-        {:error, reason} ->
-          Logger.warning(
-            "[CzechAutocrawler] Meilisearch not available: #{inspect(reason)}, skipping batch indexing"
-          )
+      {:error, reason} ->
+        Logger.warning(
+          "[CzechAutocrawler] Meilisearch not available: #{inspect(reason)}, skipping batch indexing"
+        )
 
-          {:ok, 0}
-      end
-    rescue
-      error ->
-        Logger.error("[CzechAutocrawler] Batch indexing failed: #{inspect(error)}")
         {:ok, 0}
     end
+  rescue
+    error ->
+      Logger.error("[CzechAutocrawler] Batch indexing failed: #{inspect(error)}")
+      {:ok, 0}
   end
 
   @spec get_meilisearch_adapter(crawl_config()) :: {:ok, term()} | {:error, term()}
   defp get_meilisearch_adapter(config) do
-    try do
-      case Code.ensure_loaded(PrismaticStorageMeilisearch) do
-        {:module, _} ->
-          meilisearch_config = Map.get(config, :meilisearch, %{})
-          host = Map.get(meilisearch_config, :host, "http://localhost:7700")
-          index_name = Map.get(meilisearch_config, :index_name, "czech_entities")
+    case Code.ensure_loaded(PrismaticStorageMeilisearch) do
+      {:module, _} ->
+        meilisearch_config = Map.get(config, :meilisearch, %{})
+        host = Map.get(meilisearch_config, :host, "http://localhost:7700")
+        index_name = Map.get(meilisearch_config, :index_name, "czech_entities")
 
-          adapter =
-            apply(PrismaticStorageMeilisearch, :new, [[host: host, index_name: index_name]])
+        adapter =
+          apply(PrismaticStorageMeilisearch, :new, [[host: host, index_name: index_name]])
 
-          {:ok, adapter}
+        {:ok, adapter}
 
-        {:error, reason} ->
-          {:error, {:module_not_loaded, reason}}
-      end
-    rescue
-      error -> {:error, error}
+      {:error, reason} ->
+        {:error, {:module_not_loaded, reason}}
     end
+  rescue
+    error -> {:error, error}
   end
 
   @spec prepare_document(map()) :: map()

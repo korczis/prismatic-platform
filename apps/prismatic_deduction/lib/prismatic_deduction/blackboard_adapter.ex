@@ -323,25 +323,23 @@ defmodule PrismaticDeduction.BlackboardAdapter do
 
   @impl true
   def handle_call({:publish_findings, findings, opts}, _from, state) do
-    try do
-      events = build_findings_events(findings, opts)
+    events = build_findings_events(findings, opts)
 
-      results =
-        Enum.map(events, fn event ->
-          publish_to_blackboard(event)
-        end)
+    results =
+      Enum.map(events, fn event ->
+        publish_to_blackboard(event)
+      end)
 
-      if Enum.all?(results, &(&1 == :ok)) do
-        new_state = add_to_history(state, events)
-        {:reply, :ok, new_state}
-      else
-        {:reply, {:error, :partial_publish_failure}, state}
-      end
-    rescue
-      error ->
-        Logger.error("[BlackboardAdapter] Failed to publish findings: #{inspect(error)}")
-        {:reply, {:error, {:publish_failed, error}}, state}
+    if Enum.all?(results, &(&1 == :ok)) do
+      new_state = add_to_history(state, events)
+      {:reply, :ok, new_state}
+    else
+      {:reply, {:error, :partial_publish_failure}, state}
     end
+  rescue
+    error ->
+      Logger.error("[BlackboardAdapter] Failed to publish findings: #{inspect(error)}")
+      {:reply, {:error, {:publish_failed, error}}, state}
   end
 
   @impl true

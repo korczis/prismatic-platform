@@ -162,29 +162,27 @@ defmodule PrismaticPerimeterWeb.Supervisor do
   """
   @spec health() :: {:ok, map()} | {:error, term()}
   def health do
-    try do
-      supervisors = %{
-        core: get_supervisor_health(PrismaticPerimeterWeb.Core.Supervisor),
-        intelligence: get_supervisor_health(PrismaticPerimeterWeb.Intelligence.Supervisor),
-        risk: get_supervisor_health(PrismaticPerimeterWeb.Risk.Supervisor),
-        operations: get_supervisor_health(PrismaticPerimeterWeb.Operations.Supervisor)
-      }
+    supervisors = %{
+      core: get_supervisor_health(PrismaticPerimeterWeb.Core.Supervisor),
+      intelligence: get_supervisor_health(PrismaticPerimeterWeb.Intelligence.Supervisor),
+      risk: get_supervisor_health(PrismaticPerimeterWeb.Risk.Supervisor),
+      operations: get_supervisor_health(PrismaticPerimeterWeb.Operations.Supervisor)
+    }
 
-      overall_status = calculate_overall_status(supervisors)
+    overall_status = calculate_overall_status(supervisors)
 
-      status = %{
-        status: overall_status,
-        supervisors: supervisors,
-        metrics: collect_metrics(),
-        timestamp: DateTime.utc_now()
-      }
+    status = %{
+      status: overall_status,
+      supervisors: supervisors,
+      metrics: collect_metrics(),
+      timestamp: DateTime.utc_now()
+    }
 
-      {:ok, status}
-    rescue
-      e ->
-        Logger.error("[PrismaticPerimeterWeb.Supervisor] Health check failed: #{inspect(e)}")
-        {:error, {:health_check_failed, Exception.message(e)}}
-    end
+    {:ok, status}
+  rescue
+    e ->
+      Logger.error("[PrismaticPerimeterWeb.Supervisor] Health check failed: #{inspect(e)}")
+      {:error, {:health_check_failed, Exception.message(e)}}
   end
 
   @doc """
@@ -304,31 +302,29 @@ defmodule PrismaticPerimeterWeb.Supervisor do
   end
 
   defp get_children_status(supervisor_module) do
-    try do
-      supervisor_module
-      |> Supervisor.which_children()
-      |> Enum.map(fn {id, pid, type, modules} ->
-        status =
-          cond do
-            pid == :undefined -> :restarting
-            pid == :restarting -> :restarting
-            is_pid(pid) and Process.alive?(pid) -> :running
-            true -> :down
-          end
+    supervisor_module
+    |> Supervisor.which_children()
+    |> Enum.map(fn {id, pid, type, modules} ->
+      status =
+        cond do
+          pid == :undefined -> :restarting
+          pid == :restarting -> :restarting
+          is_pid(pid) and Process.alive?(pid) -> :running
+          true -> :down
+        end
 
-        %{
-          id: id,
-          pid: pid,
-          type: type,
-          modules: modules,
-          status: status,
-          memory: if(is_pid(pid), do: get_process_memory(pid), else: 0),
-          message_queue_len: if(is_pid(pid), do: get_message_queue_length(pid), else: 0)
-        }
-      end)
-    rescue
-      _ -> []
-    end
+      %{
+        id: id,
+        pid: pid,
+        type: type,
+        modules: modules,
+        status: status,
+        memory: if(is_pid(pid), do: get_process_memory(pid), else: 0),
+        message_queue_len: if(is_pid(pid), do: get_message_queue_length(pid), else: 0)
+      }
+    end)
+  rescue
+    _ -> []
   end
 
   defp calculate_overall_status(supervisors) do

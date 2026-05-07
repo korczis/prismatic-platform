@@ -278,26 +278,24 @@ defmodule Prismatic.UnifiedAgentRegistry do
   # AIAD Agent Discovery
 
   defp discover_aiad_agents do
-    try do
-      aiad_files = Path.wildcard(".aiad/agents/**/*.agent.md")
+    aiad_files = Path.wildcard(".aiad/agents/**/*.agent.md")
 
-      agents = Enum.flat_map(aiad_files, fn file ->
-        case parse_aiad_agent_file(file) do
-          {:ok, agent_spec} -> [agent_spec]
-          {:error, _reason} -> []
-        end
-      end)
+    agents = Enum.flat_map(aiad_files, fn file ->
+      case parse_aiad_agent_file(file) do
+        {:ok, agent_spec} -> [agent_spec]
+        {:error, _reason} -> []
+      end
+    end)
 
-      Enum.each(agents, fn agent_spec ->
-        register_agent_internal(agent_spec.id, agent_spec, :aiad)
-      end)
+    Enum.each(agents, fn agent_spec ->
+      register_agent_internal(agent_spec.id, agent_spec, :aiad)
+    end)
 
-      length(agents)
-    rescue
-      error ->
-        Logger.warning("Failed to discover AIAD agents: #{inspect(error)}")
-        0
-    end
+    length(agents)
+  rescue
+    error ->
+      Logger.warning("Failed to discover AIAD agents: #{inspect(error)}")
+      0
   end
 
   defp parse_aiad_agent_file(file_path) do
@@ -332,26 +330,24 @@ defmodule Prismatic.UnifiedAgentRegistry do
   # Claude Agent Discovery
 
   defp discover_claude_agents do
-    try do
-      # Use existing PrismaticAgents.Runtime.Loader if available
-      case Code.ensure_loaded(PrismaticAgents.Runtime.Loader) do
-        {:module, _} ->
-          case PrismaticAgents.Runtime.Loader.load_all_agents() do
-            {:ok, count} ->
-              Logger.debug("Discovered #{count} Claude agents via Runtime.Loader")
-              count
-            {:error, reason} ->
-              Logger.warning("Failed to discover Claude agents: #{inspect(reason)}")
-              discover_claude_agents_fallback()
-          end
+    # Use existing PrismaticAgents.Runtime.Loader if available
+    case Code.ensure_loaded(PrismaticAgents.Runtime.Loader) do
+      {:module, _} ->
+        case PrismaticAgents.Runtime.Loader.load_all_agents() do
+          {:ok, count} ->
+            Logger.debug("Discovered #{count} Claude agents via Runtime.Loader")
+            count
+          {:error, reason} ->
+            Logger.warning("Failed to discover Claude agents: #{inspect(reason)}")
+            discover_claude_agents_fallback()
+        end
 
-        {:error, _} ->
-          discover_claude_agents_fallback()
-      end
-    rescue
-      _error ->
+      {:error, _} ->
         discover_claude_agents_fallback()
     end
+  rescue
+    _error ->
+      discover_claude_agents_fallback()
   end
 
   defp discover_claude_agents_fallback do
@@ -404,25 +400,23 @@ defmodule Prismatic.UnifiedAgentRegistry do
 
   defp discover_runtime_agents do
     # Discovery for runtime/compiled agents through GenServer registry
-    try do
-      # Discover running GenServers that implement agent behaviors
-      running_agents = Registry.select(Registry.ViaTest, [{{:"$1", :"$2", :"$3"}, [], [:"$1"]}])
+    # Discover running GenServers that implement agent behaviors
+    running_agents = Registry.select(Registry.ViaTest, [{{:"$1", :"$2", :"$3"}, [], [:"$1"]}])
 
-      # Filter for agent-like processes
-      agent_processes = running_agents
-      |> Enum.filter(fn pid ->
-        case Process.info(pid, :registered_name) do
-          {:registered_name, name} ->
-            name_str = to_string(name)
-            String.contains?(name_str, "Agent") or String.contains?(name_str, "agent")
-          _ -> false
-        end
-      end)
+    # Filter for agent-like processes
+    agent_processes = running_agents
+    |> Enum.filter(fn pid ->
+      case Process.info(pid, :registered_name) do
+        {:registered_name, name} ->
+          name_str = to_string(name)
+          String.contains?(name_str, "Agent") or String.contains?(name_str, "agent")
+        _ -> false
+      end
+    end)
 
-      length(agent_processes)
-    rescue
-      _ -> 0  # Fallback if registry access fails
-    end
+    length(agent_processes)
+  rescue
+    _ -> 0  # Fallback if registry access fails
   end
 
   # Registration Helpers

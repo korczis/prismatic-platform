@@ -98,22 +98,20 @@ defmodule PrismaticCrawler.CLI do
   end
 
   defp execute_single_strategy(strategy, opts) do
-    try do
-      # Start crawler for this strategy
-      {:ok, crawler_pid} = PodnikatelCrawler.search_company(strategy.query, opts)
+    # Start crawler for this strategy
+    {:ok, crawler_pid} = PodnikatelCrawler.search_company(strategy.query, opts)
 
-      # Monitor progress
-      monitor_search_progress(crawler_pid, strategy.query)
+    # Monitor progress
+    monitor_search_progress(crawler_pid, strategy.query)
 
-      # Get final results
-      companies = PodnikatelCrawler.get_companies(strategy.query)
-      {:ok, companies}
+    # Get final results
+    companies = PodnikatelCrawler.get_companies(strategy.query)
+    {:ok, companies}
 
-    rescue
-      error ->
-        Logger.error("Search strategy failed: #{inspect(error)}")
-        {:error, error}
-    end
+  rescue
+    error ->
+      Logger.error("Search strategy failed: #{inspect(error)}")
+      {:error, error}
   end
 
   defp monitor_search_progress(_crawler_pid, query) do

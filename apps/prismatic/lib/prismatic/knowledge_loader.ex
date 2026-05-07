@@ -307,24 +307,22 @@ defmodule Prismatic.KnowledgeLoader do
   """
   @spec stop_replay(String.t()) :: :ok | {:error, term()}
   def stop_replay(replay_id) do
-    try do
-      case GenServer.call({:global, replay_id}, :stop, 5000) do
-        :ok ->
-          # Emit telemetry
-          :telemetry.execute(
-            [:prismatic, :knowledge_loader, :replay, :stopped],
-            %{count: 1},
-            %{replay_id: replay_id}
-          )
+    case GenServer.call({:global, replay_id}, :stop, 5000) do
+      :ok ->
+        # Emit telemetry
+        :telemetry.execute(
+          [:prismatic, :knowledge_loader, :replay, :stopped],
+          %{count: 1},
+          %{replay_id: replay_id}
+        )
 
-          :ok
+        :ok
 
-        {:error, reason} ->
-          {:error, reason}
-      end
-    catch
-      :exit, _ -> {:error, :replay_not_found}
+      {:error, reason} ->
+        {:error, reason}
     end
+  catch
+    :exit, _ -> {:error, :replay_not_found}
   end
 
   @doc """
@@ -352,11 +350,9 @@ defmodule Prismatic.KnowledgeLoader do
   """
   @spec next_event(String.t()) :: {:ok, map()} | {:error, term()}
   def next_event(replay_id) do
-    try do
-      GenServer.call({:global, replay_id}, :next_event, 5000)
-    catch
-      :exit, _ -> {:error, :replay_not_found}
-    end
+    GenServer.call({:global, replay_id}, :next_event, 5000)
+  catch
+    :exit, _ -> {:error, :replay_not_found}
   end
 
   @doc """
@@ -377,11 +373,9 @@ defmodule Prismatic.KnowledgeLoader do
   """
   @spec previous_event(String.t()) :: {:ok, map()} | {:error, term()}
   def previous_event(replay_id) do
-    try do
-      GenServer.call({:global, replay_id}, :previous_event, 5000)
-    catch
-      :exit, _ -> {:error, :replay_not_found}
-    end
+    GenServer.call({:global, replay_id}, :previous_event, 5000)
+  catch
+    :exit, _ -> {:error, :replay_not_found}
   end
 
   @doc """
@@ -403,11 +397,9 @@ defmodule Prismatic.KnowledgeLoader do
   """
   @spec seek_to_event(String.t(), non_neg_integer()) :: {:ok, map()} | {:error, term()}
   def seek_to_event(replay_id, position) do
-    try do
-      GenServer.call({:global, replay_id}, {:seek, position}, 5000)
-    catch
-      :exit, _ -> {:error, :replay_not_found}
-    end
+    GenServer.call({:global, replay_id}, {:seek, position}, 5000)
+  catch
+    :exit, _ -> {:error, :replay_not_found}
   end
 
   @doc """
@@ -436,11 +428,9 @@ defmodule Prismatic.KnowledgeLoader do
   """
   @spec get_replay_state(String.t()) :: {:ok, map()} | {:error, term()}
   def get_replay_state(replay_id) do
-    try do
-      GenServer.call({:global, replay_id}, :get_state, 5000)
-    catch
-      :exit, _ -> {:error, :replay_not_found}
-    end
+    GenServer.call({:global, replay_id}, :get_state, 5000)
+  catch
+    :exit, _ -> {:error, :replay_not_found}
   end
 
   @doc """

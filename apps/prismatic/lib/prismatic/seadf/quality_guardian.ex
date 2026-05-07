@@ -339,31 +339,29 @@ defmodule Prismatic.SEADF.QualityGuardian do
   end
 
   defp parse_quality_output(output) do
-    try do
-      # Parse quality gates output for detailed domain information
-      lines = String.split(output, "\n", trim: true)
+    # Parse quality gates output for detailed domain information
+    lines = String.split(output, "\n", trim: true)
 
-      # Extract overall score
-      overall_score = extract_overall_score(lines)
+    # Extract overall score
+    overall_score = extract_overall_score(lines)
 
-      # Extract domain violations
-      domain_violations = extract_domain_violations(lines)
+    # Extract domain violations
+    domain_violations = extract_domain_violations(lines)
 
-      # Build assessment
-      assessment = %{
-        overall_score: overall_score,
-        perfect_domains: count_perfect_domains(domain_violations),
-        total_domains: 13,
-        domain_violations: domain_violations,
-        violations_by_type: group_violations_by_type(domain_violations),
-        timestamp: DateTime.utc_now()
-      }
+    # Build assessment
+    assessment = %{
+      overall_score: overall_score,
+      perfect_domains: count_perfect_domains(domain_violations),
+      total_domains: 13,
+      domain_violations: domain_violations,
+      violations_by_type: group_violations_by_type(domain_violations),
+      timestamp: DateTime.utc_now()
+    }
 
-      {:ok, assessment}
-    rescue
-      error ->
-        {:error, {:parse_error, error}}
-    end
+    {:ok, assessment}
+  rescue
+    error ->
+      {:error, {:parse_error, error}}
   end
 
   defp extract_overall_score(lines) do

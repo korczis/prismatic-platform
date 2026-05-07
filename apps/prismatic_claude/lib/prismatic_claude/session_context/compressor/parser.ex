@@ -57,26 +57,24 @@ defmodule PrismaticClaude.SessionContext.Compressor.Parser do
   """
   @spec parse(String.t()) :: {:ok, parsed_sections()} | {:error, term()}
   def parse(markdown) when is_binary(markdown) do
-    try do
-      sections = %{
-        title: extract_title(markdown),
-        objective: extract_section(markdown, ~r/##\s*(Objective|Mission|Goal)/i),
-        actions: extract_list_items(markdown, ~r/##\s*Actions/i),
-        decisions: extract_decisions(markdown),
-        files: extract_files(markdown),
-        tickets: extract_tickets(markdown),
-        metrics: extract_metrics(markdown),
-        deliverables: extract_list_items(markdown, ~r/##\s*(Deliverables|Key Deliverables)/i),
-        next_steps: extract_list_items(markdown, ~r/##\s*(Next Steps|# NMND_IMPLEMENTATION_REQUIRED: |Remaining Work)/i),
-        raw_sections: extract_all_sections(markdown)
-      }
+    sections = %{
+      title: extract_title(markdown),
+      objective: extract_section(markdown, ~r/##\s*(Objective|Mission|Goal)/i),
+      actions: extract_list_items(markdown, ~r/##\s*Actions/i),
+      decisions: extract_decisions(markdown),
+      files: extract_files(markdown),
+      tickets: extract_tickets(markdown),
+      metrics: extract_metrics(markdown),
+      deliverables: extract_list_items(markdown, ~r/##\s*(Deliverables|Key Deliverables)/i),
+      next_steps: extract_list_items(markdown, ~r/##\s*(Next Steps|# NMND_IMPLEMENTATION_REQUIRED: |Remaining Work)/i),
+      raw_sections: extract_all_sections(markdown)
+    }
 
-      {:ok, sections}
-    rescue
-      error ->
-        Logger.error("Parse failed: #{inspect(error)}")
-        {:error, {:parse_error, error}}
-    end
+    {:ok, sections}
+  rescue
+    error ->
+      Logger.error("Parse failed: #{inspect(error)}")
+      {:error, {:parse_error, error}}
   end
 
   # Private Functions

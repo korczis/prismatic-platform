@@ -666,52 +666,50 @@ defmodule Prismatic.LLM.RuntimeAdapter do
 
   @impl true
   def handle_call({:handle_response, response_data}, _from, state) do
-    try do
-      # Extract required fields
-      request_id = Map.get(response_data, :request_id)
-      session_id = Map.get(response_data, :session_id)
-      provider = Map.get(response_data, :provider)
-      content = Map.get(response_data, :content)
-      duration_ms = Map.get(response_data, :duration_ms, 0)
-      usage = Map.get(response_data, :usage, %{})
-      cost = Map.get(response_data, :cost, 0.0)
+    # Extract required fields
+    request_id = Map.get(response_data, :request_id)
+    session_id = Map.get(response_data, :session_id)
+    provider = Map.get(response_data, :provider)
+    content = Map.get(response_data, :content)
+    duration_ms = Map.get(response_data, :duration_ms, 0)
+    usage = Map.get(response_data, :usage, %{})
+    cost = Map.get(response_data, :cost, 0.0)
 
-      # Extract or build runtime metadata
-      runtime_metadata =
-        case Map.get(response_data, :metadata) do
-          %{tenant_id: _} = metadata -> metadata
-          _ -> build_default_metadata(response_data)
-        end
-
-      # Store response to Blackboard if enabled
-      if state.config.blackboard_enabled and request_id do
-        store_response_to_blackboard(
-          request_id,
-          content,
-          session_id,
-          provider,
-          duration_ms,
-          usage,
-          cost,
-          runtime_metadata
-        )
+    # Extract or build runtime metadata
+    runtime_metadata =
+      case Map.get(response_data, :metadata) do
+        %{tenant_id: _} = metadata -> metadata
+        _ -> build_default_metadata(response_data)
       end
 
-      # Broadcast to UI if enabled
-      if state.config.ui_broadcast_enabled do
-        broadcast_to_ui(session_id, response_data, runtime_metadata)
-      end
-
-      {:reply, :ok, state}
-    rescue
-      error ->
-        Logger.error("Error handling response",
-          error: inspect(error),
-          response_data: inspect(response_data)
-        )
-
-        {:reply, {:error, :handler_error}, state}
+    # Store response to Blackboard if enabled
+    if state.config.blackboard_enabled and request_id do
+      store_response_to_blackboard(
+        request_id,
+        content,
+        session_id,
+        provider,
+        duration_ms,
+        usage,
+        cost,
+        runtime_metadata
+      )
     end
+
+    # Broadcast to UI if enabled
+    if state.config.ui_broadcast_enabled do
+      broadcast_to_ui(session_id, response_data, runtime_metadata)
+    end
+
+    {:reply, :ok, state}
+  rescue
+    error ->
+      Logger.error("Error handling response",
+        error: inspect(error),
+        response_data: inspect(response_data)
+      )
+
+      {:reply, {:error, :handler_error}, state}
   end
 
   @impl true

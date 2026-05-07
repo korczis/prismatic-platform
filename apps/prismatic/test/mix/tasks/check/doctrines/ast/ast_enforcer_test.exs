@@ -48,11 +48,9 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       source = ~S"""
       defmodule TestMod do
         def bad do
-          try do
-            something()
-          rescue
-            _ -> :error
-          end
+          something()
+        rescue
+          _ -> :error
         end
       end
       """
@@ -70,11 +68,9 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       source = ~S"""
       defmodule TestMod do
         def bad do
-          try do
-            something()
-          rescue
-            e -> {:error, e}
-          end
+          something()
+        rescue
+          e -> {:error, e}
         end
       end
       """
@@ -110,11 +106,9 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       source = ~S"""
       defmodule TestMod do
         def good do
-          try do
-            something()
-          rescue
-            e in [RuntimeError] -> {:error, e}
-          end
+          something()
+        rescue
+          e in [RuntimeError] -> {:error, e}
         end
       end
       """
@@ -443,11 +437,9 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       defmodule TestMod do
         def boundary do
           # ZERO:RESCUE_OK
-          try do
-            something()
-          rescue
-            _ -> :error
-          end
+          something()
+        rescue
+          _ -> :error
         end
       end
       """
@@ -464,11 +456,9 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       defmodule TestMod do
         def boundary do
           # ZERO:BARE_RESCUE_OK
-          try do
-            something()
-          rescue
-            _ -> :error
-          end
+          something()
+        rescue
+          _ -> :error
         end
       end
       """
@@ -566,19 +556,15 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       defmodule TestMod do
         # ZERO:RESCUE_OK
         def fenced do
-          try do
-            x()
-          rescue
-            _ -> :ok
-          end
+          x()
+        rescue
+          _ -> :ok
         end
 
         def unfenced do
-          try do
-            y()
-          rescue
-            _ -> :ok
-          end
+          y()
+        rescue
+          _ -> :ok
         end
       end
       """

@@ -27,11 +27,9 @@ defmodule Mix.Tasks.Check.Doctrines.ZeroTest do
         write_lib_file("""
         defmodule Foo do
           def bar do
-            try do
-              risky()
-            rescue
-              _ -> :error
-            end
+            risky()
+          rescue
+            _ -> :error
           end
         end
         """)
@@ -45,11 +43,9 @@ defmodule Mix.Tasks.Check.Doctrines.ZeroTest do
         write_lib_file("""
         defmodule Foo do
           def bar do
-            try do
-              risky()
-            rescue
-              e in [ArgumentError] -> {:error, e}
-            end
+            risky()
+          rescue
+            e in [ArgumentError] -> {:error, e}
           end
         end
         """)
@@ -62,12 +58,10 @@ defmodule Mix.Tasks.Check.Doctrines.ZeroTest do
         write_lib_file("""
         defmodule Foo do
           def call(conn, opts) do
-            try do
-              Plug.Parsers.call(conn, opts)
-            rescue
-              _e in Plug.Parsers.ParseError ->
-                conn |> halt()
-            end
+            Plug.Parsers.call(conn, opts)
+          rescue
+            _e in Plug.Parsers.ParseError ->
+              conn |> halt()
           end
         end
         """)
@@ -80,11 +74,9 @@ defmodule Mix.Tasks.Check.Doctrines.ZeroTest do
         write_lib_file("""
         defmodule Foo do
           def bar do
-            try do
-              risky()
-            rescue
-              _e in ArgumentError -> :ok
-            end
+            risky()
+          rescue
+            _e in ArgumentError -> :ok
           end
         end
         """)
@@ -99,11 +91,9 @@ defmodule Mix.Tasks.Check.Doctrines.ZeroTest do
         write_lib_file("""
         defmodule Foo do
           def bar do
-            try do
-              risky()
-            rescue
-              _ -> :error # ZERO:BARE_RESCUE_OK
-            end
+            risky()
+          rescue
+            _ -> :error # ZERO:BARE_RESCUE_OK
           end
         end
         """)
@@ -116,12 +106,10 @@ defmodule Mix.Tasks.Check.Doctrines.ZeroTest do
         write_lib_file("""
         defmodule Foo do
           def bar do
-            try do
-              risky()
-            # ZERO:BARE_RESCUE_OK - defensive boundary, intentional
-            rescue
-              _ -> :error
-            end
+            risky()
+          # ZERO:BARE_RESCUE_OK - defensive boundary, intentional
+          rescue
+            _ -> :error
           end
         end
         """)
@@ -135,14 +123,12 @@ defmodule Mix.Tasks.Check.Doctrines.ZeroTest do
         defmodule Foo do
           # ZERO:BARE_RESCUE_OK
           def bar do
-            try do
-              risky()
-              another_call()
-              third_call()
-              fourth_call()
-            rescue
-              _ -> :error
-            end
+            risky()
+            another_call()
+            third_call()
+            fourth_call()
+          rescue
+            _ -> :error
           end
         end
         """)
@@ -171,12 +157,10 @@ defmodule Mix.Tasks.Check.Doctrines.ZeroTest do
         write_lib_file("""
         defmodule Foo do
           def bar do
-            try do
-              risky()
-            # ZERO:RESCUE_OK - documented defensive boundary
-            rescue
-              _ -> :error
-            end
+            risky()
+          # ZERO:RESCUE_OK - documented defensive boundary
+          rescue
+            _ -> :error
           end
         end
         """)

@@ -170,20 +170,16 @@ defmodule Prismatic.Rollback.StateSnapshot do
   end
 
   defp get_health_status do
-    try do
-      PrismaticWeb.Health.check_all_components()
-    rescue
-      _ -> %{overall: "unknown"}
-    end
+    PrismaticWeb.Health.check_all_components()
+  rescue
+    _ -> %{overall: "unknown"}
   end
 
   defp get_deployment_records do
-    try do
-      Deploy.list_deployments(limit: 10)
-      |> Enum.map(fn d -> %{id: d.id, version: d.version, status: d.status} end)
-    rescue
-      _ -> []
-    end
+    Deploy.list_deployments(limit: 10)
+    |> Enum.map(fn d -> %{id: d.id, version: d.version, status: d.status} end)
+  rescue
+    _ -> []
   end
 
   # Private Functions - Database State Capture

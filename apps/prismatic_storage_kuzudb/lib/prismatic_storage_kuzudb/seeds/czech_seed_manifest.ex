@@ -166,12 +166,10 @@ defmodule PrismaticStorageKuzudb.Seeds.CzechSeedManifest do
   end
 
   defp count_lines(file_path) do
-    try do
-      count = file_path |> File.stream!() |> Enum.count()
-      {:ok, count}
-    rescue
-      exception ->
-        {:error, exception}
-    end
+    count = file_path |> File.stream!() |> Enum.count()
+    {:ok, count}
+  rescue
+    exception ->
+      {:error, exception}
   end
 end

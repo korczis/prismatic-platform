@@ -426,19 +426,15 @@ defmodule Prismatic.Operations.Handler do
   end
 
   defp call(operation_id, request) do
-    try do
-      GenStateMachine.call(via_tuple(operation_id), request)
-    catch
-      :exit, {:noproc, _} -> {:error, :not_found}
-    end
+    GenStateMachine.call(via_tuple(operation_id), request)
+  catch
+    :exit, {:noproc, _} -> {:error, :not_found}
   end
 
   defp cast(operation_id, request) do
-    try do
-      GenStateMachine.cast(via_tuple(operation_id), request)
-    catch
-      :exit, {:noproc, _} -> {:error, :not_found}
-    end
+    GenStateMachine.cast(via_tuple(operation_id), request)
+  catch
+    :exit, {:noproc, _} -> {:error, :not_found}
   end
 
   defp calculate_backoff(retry_count) do

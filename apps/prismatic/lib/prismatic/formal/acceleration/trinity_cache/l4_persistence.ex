@@ -260,16 +260,14 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache.L4Persistence do
   # Private helpers
 
   defp increment_hit_count(cache_key) do
-    try do
-      Prismatic.Repo.query(
-        "UPDATE #{@table_name} SET hit_count = hit_count + 1, updated_at = NOW() WHERE cache_key = $1",
-        [cache_key],
-        timeout: 5_000
-      )
+    Prismatic.Repo.query(
+      "UPDATE #{@table_name} SET hit_count = hit_count + 1, updated_at = NOW() WHERE cache_key = $1",
+      [cache_key],
+      timeout: 5_000
+    )
 
-      :ok
-    rescue
-      _ -> :ok
-    end
+    :ok
+  rescue
+    _ -> :ok
   end
 end

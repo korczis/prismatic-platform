@@ -206,300 +206,288 @@ defmodule PrismaticVisitorIntelligence.Analytics.BehaviorAggregator do
   end
 
   defp calculate_summary_direct(opts) do
-    try do
-      time_window = Keyword.get(opts, :time_window, :timer.minutes(30))
-      sessions = Context.list_active_sessions(limit: 10_000)
-      cutoff = calculate_cutoff(time_window)
+    time_window = Keyword.get(opts, :time_window, :timer.minutes(30))
+    sessions = Context.list_active_sessions(limit: 10_000)
+    cutoff = calculate_cutoff(time_window)
 
-      active_sessions =
-        Enum.filter(sessions, fn s ->
-          NaiveDateTime.compare(s.last_activity_at, cutoff) == :gt
-        end)
+    active_sessions =
+      Enum.filter(sessions, fn s ->
+        NaiveDateTime.compare(s.last_activity_at, cutoff) == :gt
+      end)
 
-      summary = %{
-        total_sessions: length(sessions),
-        active_sessions: length(active_sessions),
-        avg_engagement_score: calculate_avg(sessions, :engagement_score),
-        avg_intent_score: calculate_avg(sessions, :intent_score),
-        avg_page_views: calculate_avg(sessions, :page_views),
-        high_intent_count: Enum.count(sessions, &(&1.intent_score >= 0.7)),
-        medium_intent_count: Enum.count(sessions, &(&1.intent_score >= 0.4 and &1.intent_score < 0.7)),
-        low_intent_count: Enum.count(sessions, &(&1.intent_score < 0.4)),
-        unique_companies: count_unique_companies(sessions),
-        device_breakdown: get_device_breakdown(sessions),
-        traffic_sources: get_traffic_sources(sessions),
-        top_pages: get_top_pages(sessions),
-        generated_at: DateTime.utc_now()
-      }
+    summary = %{
+      total_sessions: length(sessions),
+      active_sessions: length(active_sessions),
+      avg_engagement_score: calculate_avg(sessions, :engagement_score),
+      avg_intent_score: calculate_avg(sessions, :intent_score),
+      avg_page_views: calculate_avg(sessions, :page_views),
+      high_intent_count: Enum.count(sessions, &(&1.intent_score >= 0.7)),
+      medium_intent_count: Enum.count(sessions, &(&1.intent_score >= 0.4 and &1.intent_score < 0.7)),
+      low_intent_count: Enum.count(sessions, &(&1.intent_score < 0.4)),
+      unique_companies: count_unique_companies(sessions),
+      device_breakdown: get_device_breakdown(sessions),
+      traffic_sources: get_traffic_sources(sessions),
+      top_pages: get_top_pages(sessions),
+      generated_at: DateTime.utc_now()
+    }
 
-      {:ok, summary}
-    rescue
-      e ->
-        Logger.error("[BehaviorAggregator] Summary calculation failed: #{inspect(e)}")
-        {:error, "Failed to calculate summary: #{Exception.message(e)}"}
-    end
+    {:ok, summary}
+  rescue
+    e ->
+      Logger.error("[BehaviorAggregator] Summary calculation failed: #{inspect(e)}")
+      {:error, "Failed to calculate summary: #{Exception.message(e)}"}
   end
 
   defp calculate_company_analytics_direct(domain, opts) do
-    try do
-      limit = Keyword.get(opts, :limit, 100)
-      {:ok, sessions} = Context.list_visitors_by_company(domain, limit: limit)
+    limit = Keyword.get(opts, :limit, 100)
+    {:ok, sessions} = Context.list_visitors_by_company(domain, limit: limit)
 
-      analytics = %{
-        domain: domain,
-        total_sessions: length(sessions),
-        unique_visitors: count_unique_fingerprints(sessions),
-        avg_engagement_score: calculate_avg(sessions, :engagement_score),
-        avg_intent_score: calculate_avg(sessions, :intent_score),
-        total_page_views: Enum.sum(Enum.map(sessions, & &1.page_views)),
-        avg_session_duration_ms: calculate_avg(sessions, :total_duration_ms),
-        intent_distribution: get_session_intent_distribution(sessions),
-        top_pages: get_top_pages(sessions),
-        recent_activity: get_recent_activity(sessions),
-        generated_at: DateTime.utc_now()
-      }
+    analytics = %{
+      domain: domain,
+      total_sessions: length(sessions),
+      unique_visitors: count_unique_fingerprints(sessions),
+      avg_engagement_score: calculate_avg(sessions, :engagement_score),
+      avg_intent_score: calculate_avg(sessions, :intent_score),
+      total_page_views: Enum.sum(Enum.map(sessions, & &1.page_views)),
+      avg_session_duration_ms: calculate_avg(sessions, :total_duration_ms),
+      intent_distribution: get_session_intent_distribution(sessions),
+      top_pages: get_top_pages(sessions),
+      recent_activity: get_recent_activity(sessions),
+      generated_at: DateTime.utc_now()
+    }
 
-      {:ok, analytics}
-    rescue
-      e ->
-        Logger.error("[BehaviorAggregator] Company analytics failed: #{inspect(e)}")
-        {:error, "Failed to calculate company analytics: #{Exception.message(e)}"}
-    end
+    {:ok, analytics}
+  rescue
+    e ->
+      Logger.error("[BehaviorAggregator] Company analytics failed: #{inspect(e)}")
+      {:error, "Failed to calculate company analytics: #{Exception.message(e)}"}
   end
 
   defp calculate_time_patterns_direct(opts) do
-    try do
-      hours = Keyword.get(opts, :last_hours, 24)
-      sessions = Context.list_active_sessions(limit: 10_000)
+    hours = Keyword.get(opts, :last_hours, 24)
+    sessions = Context.list_active_sessions(limit: 10_000)
 
-      # Group sessions by hour
-      hourly_data =
-        sessions
-        |> Enum.group_by(fn s ->
-          s.last_activity_at
-          |> NaiveDateTime.to_iso8601()
-          |> String.slice(0, 13)
-        end)
-        |> Enum.map(fn {hour, hour_sessions} ->
-          %{
-            hour: hour,
-            session_count: length(hour_sessions),
-            avg_engagement: calculate_avg(hour_sessions, :engagement_score),
-            avg_intent: calculate_avg(hour_sessions, :intent_score),
-            page_views: Enum.sum(Enum.map(hour_sessions, & &1.page_views))
-          }
-        end)
-        |> Enum.sort_by(& &1.hour)
-        |> Enum.take(-hours)
+    # Group sessions by hour
+    hourly_data =
+      sessions
+      |> Enum.group_by(fn s ->
+        s.last_activity_at
+        |> NaiveDateTime.to_iso8601()
+        |> String.slice(0, 13)
+      end)
+      |> Enum.map(fn {hour, hour_sessions} ->
+        %{
+          hour: hour,
+          session_count: length(hour_sessions),
+          avg_engagement: calculate_avg(hour_sessions, :engagement_score),
+          avg_intent: calculate_avg(hour_sessions, :intent_score),
+          page_views: Enum.sum(Enum.map(hour_sessions, & &1.page_views))
+        }
+      end)
+      |> Enum.sort_by(& &1.hour)
+      |> Enum.take(-hours)
 
-      # Day of week patterns
-      day_of_week_data =
-        sessions
-        |> Enum.group_by(fn s ->
-          s.last_activity_at
-          |> NaiveDateTime.to_date()
-          |> Date.day_of_week()
-        end)
-        |> Enum.map(fn {day, day_sessions} ->
-          day_name =
-            case day do
-              1 -> "Monday"
-              2 -> "Tuesday"
-              3 -> "Wednesday"
-              4 -> "Thursday"
-              5 -> "Friday"
-              6 -> "Saturday"
-              7 -> "Sunday"
-            end
+    # Day of week patterns
+    day_of_week_data =
+      sessions
+      |> Enum.group_by(fn s ->
+        s.last_activity_at
+        |> NaiveDateTime.to_date()
+        |> Date.day_of_week()
+      end)
+      |> Enum.map(fn {day, day_sessions} ->
+        day_name =
+          case day do
+            1 -> "Monday"
+            2 -> "Tuesday"
+            3 -> "Wednesday"
+            4 -> "Thursday"
+            5 -> "Friday"
+            6 -> "Saturday"
+            7 -> "Sunday"
+          end
 
-          %{
-            day: day_name,
-            day_number: day,
-            session_count: length(day_sessions),
-            avg_engagement: calculate_avg(day_sessions, :engagement_score)
-          }
-        end)
-        |> Enum.sort_by(& &1.day_number)
+        %{
+          day: day_name,
+          day_number: day,
+          session_count: length(day_sessions),
+          avg_engagement: calculate_avg(day_sessions, :engagement_score)
+        }
+      end)
+      |> Enum.sort_by(& &1.day_number)
 
-      patterns = %{
-        hourly: hourly_data,
-        day_of_week: day_of_week_data,
-        peak_hour: find_peak(hourly_data, :session_count),
-        peak_day: find_peak(day_of_week_data, :session_count),
-        generated_at: DateTime.utc_now()
-      }
+    patterns = %{
+      hourly: hourly_data,
+      day_of_week: day_of_week_data,
+      peak_hour: find_peak(hourly_data, :session_count),
+      peak_day: find_peak(day_of_week_data, :session_count),
+      generated_at: DateTime.utc_now()
+    }
 
-      {:ok, patterns}
-    rescue
-      e ->
-        Logger.error("[BehaviorAggregator] Time patterns calculation failed: #{inspect(e)}")
-        {:error, "Failed to calculate time patterns: #{Exception.message(e)}"}
-    end
+    {:ok, patterns}
+  rescue
+    e ->
+      Logger.error("[BehaviorAggregator] Time patterns calculation failed: #{inspect(e)}")
+      {:error, "Failed to calculate time patterns: #{Exception.message(e)}"}
   end
 
   defp calculate_engagement_trends_direct(opts) do
-    try do
-      sessions = Context.list_active_sessions(limit: Keyword.get(opts, :limit, 10_000))
+    sessions = Context.list_active_sessions(limit: Keyword.get(opts, :limit, 10_000))
 
-      # Calculate engagement distribution
-      engagement_distribution =
-        sessions
-        |> Enum.group_by(fn s ->
-          cond do
-            s.engagement_score >= 0.8 -> "high"
-            s.engagement_score >= 0.5 -> "medium"
-            s.engagement_score >= 0.2 -> "low"
-            true -> "minimal"
-          end
-        end)
-        |> Enum.map(fn {level, level_sessions} ->
-          {level, length(level_sessions)}
-        end)
-        |> Map.new()
+    # Calculate engagement distribution
+    engagement_distribution =
+      sessions
+      |> Enum.group_by(fn s ->
+        cond do
+          s.engagement_score >= 0.8 -> "high"
+          s.engagement_score >= 0.5 -> "medium"
+          s.engagement_score >= 0.2 -> "low"
+          true -> "minimal"
+        end
+      end)
+      |> Enum.map(fn {level, level_sessions} ->
+        {level, length(level_sessions)}
+      end)
+      |> Map.new()
 
-      # Calculate page view distribution
-      page_view_distribution =
-        sessions
-        |> Enum.group_by(fn s ->
-          cond do
-            s.page_views >= 10 -> "10+"
-            s.page_views >= 5 -> "5-9"
-            s.page_views >= 3 -> "3-4"
-            s.page_views >= 2 -> "2"
-            true -> "1"
-          end
-        end)
-        |> Enum.map(fn {level, level_sessions} ->
-          {level, length(level_sessions)}
-        end)
-        |> Map.new()
+    # Calculate page view distribution
+    page_view_distribution =
+      sessions
+      |> Enum.group_by(fn s ->
+        cond do
+          s.page_views >= 10 -> "10+"
+          s.page_views >= 5 -> "5-9"
+          s.page_views >= 3 -> "3-4"
+          s.page_views >= 2 -> "2"
+          true -> "1"
+        end
+      end)
+      |> Enum.map(fn {level, level_sessions} ->
+        {level, length(level_sessions)}
+      end)
+      |> Map.new()
 
-      trends = %{
-        engagement_distribution: engagement_distribution,
-        page_view_distribution: page_view_distribution,
-        avg_engagement: calculate_avg(sessions, :engagement_score),
-        avg_page_views: calculate_avg(sessions, :page_views),
-        total_sessions: length(sessions),
-        highly_engaged_count: Enum.count(sessions, &(&1.engagement_score >= 0.7)),
-        bounce_rate: calculate_bounce_rate(sessions),
-        generated_at: DateTime.utc_now()
-      }
+    trends = %{
+      engagement_distribution: engagement_distribution,
+      page_view_distribution: page_view_distribution,
+      avg_engagement: calculate_avg(sessions, :engagement_score),
+      avg_page_views: calculate_avg(sessions, :page_views),
+      total_sessions: length(sessions),
+      highly_engaged_count: Enum.count(sessions, &(&1.engagement_score >= 0.7)),
+      bounce_rate: calculate_bounce_rate(sessions),
+      generated_at: DateTime.utc_now()
+    }
 
-      {:ok, trends}
-    rescue
-      e ->
-        Logger.error("[BehaviorAggregator] Engagement trends calculation failed: #{inspect(e)}")
-        {:error, "Failed to calculate engagement trends: #{Exception.message(e)}"}
-    end
+    {:ok, trends}
+  rescue
+    e ->
+      Logger.error("[BehaviorAggregator] Engagement trends calculation failed: #{inspect(e)}")
+      {:error, "Failed to calculate engagement trends: #{Exception.message(e)}"}
   end
 
   defp calculate_intent_distribution_direct(opts) do
-    try do
-      sessions = Context.list_active_sessions(limit: Keyword.get(opts, :limit, 10_000))
+    sessions = Context.list_active_sessions(limit: Keyword.get(opts, :limit, 10_000))
 
-      # Intent level distribution
-      intent_levels =
-        sessions
-        |> Enum.group_by(fn s ->
-          classify_intent(s.intent_score)
-        end)
-        |> Enum.map(fn {level, level_sessions} ->
-          {level, length(level_sessions)}
-        end)
-        |> Map.new()
+    # Intent level distribution
+    intent_levels =
+      sessions
+      |> Enum.group_by(fn s ->
+        classify_intent(s.intent_score)
+      end)
+      |> Enum.map(fn {level, level_sessions} ->
+        {level, length(level_sessions)}
+      end)
+      |> Map.new()
 
-      # Intent by traffic source
-      intent_by_source =
-        sessions
-        |> Enum.group_by(& &1.referrer_domain)
-        |> Enum.map(fn {source, source_sessions} ->
-          {source || "direct", calculate_avg(source_sessions, :intent_score)}
-        end)
-        |> Enum.sort_by(fn {_, avg} -> avg end, :desc)
-        |> Enum.take(10)
-        |> Map.new()
+    # Intent by traffic source
+    intent_by_source =
+      sessions
+      |> Enum.group_by(& &1.referrer_domain)
+      |> Enum.map(fn {source, source_sessions} ->
+        {source || "direct", calculate_avg(source_sessions, :intent_score)}
+      end)
+      |> Enum.sort_by(fn {_, avg} -> avg end, :desc)
+      |> Enum.take(10)
+      |> Map.new()
 
-      distribution = %{
-        intent_levels: intent_levels,
-        intent_by_source: intent_by_source,
-        avg_intent: calculate_avg(sessions, :intent_score),
-        high_intent_percentage:
-          if(sessions != [], do: Enum.count(sessions, &(&1.intent_score >= 0.7)) / length(sessions) * 100, else: 0.0),
-        hot_leads: Enum.count(sessions, &(&1.intent_score >= 0.8)),
-        warm_leads: Enum.count(sessions, &(&1.intent_score >= 0.5 and &1.intent_score < 0.8)),
-        generated_at: DateTime.utc_now()
-      }
+    distribution = %{
+      intent_levels: intent_levels,
+      intent_by_source: intent_by_source,
+      avg_intent: calculate_avg(sessions, :intent_score),
+      high_intent_percentage:
+        if(sessions != [], do: Enum.count(sessions, &(&1.intent_score >= 0.7)) / length(sessions) * 100, else: 0.0),
+      hot_leads: Enum.count(sessions, &(&1.intent_score >= 0.8)),
+      warm_leads: Enum.count(sessions, &(&1.intent_score >= 0.5 and &1.intent_score < 0.8)),
+      generated_at: DateTime.utc_now()
+    }
 
-      {:ok, distribution}
-    rescue
-      e ->
-        Logger.error("[BehaviorAggregator] Intent distribution calculation failed: #{inspect(e)}")
-        {:error, "Failed to calculate intent distribution: #{Exception.message(e)}"}
-    end
+    {:ok, distribution}
+  rescue
+    e ->
+      Logger.error("[BehaviorAggregator] Intent distribution calculation failed: #{inspect(e)}")
+      {:error, "Failed to calculate intent distribution: #{Exception.message(e)}"}
   end
 
   defp calculate_page_flow_direct(opts) do
-    try do
-      sessions = Context.list_active_sessions(limit: Keyword.get(opts, :limit, 10_000))
+    sessions = Context.list_active_sessions(limit: Keyword.get(opts, :limit, 10_000))
 
-      # Get all page transitions
-      transitions =
-        sessions
-        |> Enum.flat_map(fn s ->
-          metadata = s.metadata || %{}
-          pages = Map.get(metadata, :pages_visited, [])
+    # Get all page transitions
+    transitions =
+      sessions
+      |> Enum.flat_map(fn s ->
+        metadata = s.metadata || %{}
+        pages = Map.get(metadata, :pages_visited, [])
 
-          pages
-          |> Enum.chunk_every(2, 1, :discard)
-          |> Enum.map(fn [from, to] -> {from, to} end)
-        end)
-        |> Enum.frequencies()
-        |> Enum.sort_by(fn {_, count} -> count end, :desc)
-        |> Enum.take(20)
-        |> Map.new()
+        pages
+        |> Enum.chunk_every(2, 1, :discard)
+        |> Enum.map(fn [from, to] -> {from, to} end)
+      end)
+      |> Enum.frequencies()
+      |> Enum.sort_by(fn {_, count} -> count end, :desc)
+      |> Enum.take(20)
+      |> Map.new()
 
-      # Entry pages
-      entry_pages =
-        sessions
-        |> Enum.map(fn s ->
-          metadata = s.metadata || %{}
-          pages = Map.get(metadata, :pages_visited, [])
-          List.last(pages)
-        end)
-        |> Enum.reject(&is_nil/1)
-        |> Enum.frequencies()
-        |> Enum.sort_by(fn {_, count} -> count end, :desc)
-        |> Enum.take(10)
-        |> Map.new()
+    # Entry pages
+    entry_pages =
+      sessions
+      |> Enum.map(fn s ->
+        metadata = s.metadata || %{}
+        pages = Map.get(metadata, :pages_visited, [])
+        List.last(pages)
+      end)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.frequencies()
+      |> Enum.sort_by(fn {_, count} -> count end, :desc)
+      |> Enum.take(10)
+      |> Map.new()
 
-      # Exit pages
-      exit_pages =
-        sessions
-        |> Enum.map(fn s ->
-          metadata = s.metadata || %{}
-          pages = Map.get(metadata, :pages_visited, [])
-          List.first(pages)
-        end)
-        |> Enum.reject(&is_nil/1)
-        |> Enum.frequencies()
-        |> Enum.sort_by(fn {_, count} -> count end, :desc)
-        |> Enum.take(10)
-        |> Map.new()
+    # Exit pages
+    exit_pages =
+      sessions
+      |> Enum.map(fn s ->
+        metadata = s.metadata || %{}
+        pages = Map.get(metadata, :pages_visited, [])
+        List.first(pages)
+      end)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.frequencies()
+      |> Enum.sort_by(fn {_, count} -> count end, :desc)
+      |> Enum.take(10)
+      |> Map.new()
 
-      flow = %{
-        top_transitions: transitions,
-        entry_pages: entry_pages,
-        exit_pages: exit_pages,
-        avg_pages_per_session: calculate_avg(sessions, :page_views),
-        generated_at: DateTime.utc_now()
-      }
+    flow = %{
+      top_transitions: transitions,
+      entry_pages: entry_pages,
+      exit_pages: exit_pages,
+      avg_pages_per_session: calculate_avg(sessions, :page_views),
+      generated_at: DateTime.utc_now()
+    }
 
-      {:ok, flow}
-    rescue
-      e ->
-        Logger.error("[BehaviorAggregator] Page flow calculation failed: #{inspect(e)}")
-        {:error, "Failed to calculate page flow: #{Exception.message(e)}"}
-    end
+    {:ok, flow}
+  rescue
+    e ->
+      Logger.error("[BehaviorAggregator] Page flow calculation failed: #{inspect(e)}")
+      {:error, "Failed to calculate page flow: #{Exception.message(e)}"}
   end
 
   # Helper Functions

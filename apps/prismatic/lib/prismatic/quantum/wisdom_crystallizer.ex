@@ -649,78 +649,76 @@ defmodule Prismatic.Quantum.WisdomCrystallizer do
 
   @spec do_sync_quality_dna(%__MODULE__{}) :: :ok | {:error, term()}
   defp do_sync_quality_dna(state) do
-    try do
-      # Read current Quality DNA
-      case File.read(@quality_dna_path) do
-        {:ok, content} ->
-          case Jason.decode(content) do
-            {:ok, quality_dna} ->
-              # Update crystallization section
-              crystal_summary =
-                Enum.map(state.crystals, fn {id, crystal} ->
+    # Read current Quality DNA
+    case File.read(@quality_dna_path) do
+      {:ok, content} ->
+        case Jason.decode(content) do
+          {:ok, quality_dna} ->
+            # Update crystallization section
+            crystal_summary =
+              Enum.map(state.crystals, fn {id, crystal} ->
+                %{
+                  "id" => id,
+                  "type" => to_string(crystal.type),
+                  "quality_score" => crystal.quality_score,
+                  "usage_count" => crystal.usage_count,
+                  "created_at" => DateTime.to_iso8601(crystal.created_at)
+                }
+              end)
+              |> Enum.sort_by(& &1["quality_score"], :desc)
+              |> Enum.take(50)
+
+            updated_dna =
+              put_in(
+                quality_dna,
+                ["knowledge_crystallization", "crystals"],
+                crystal_summary
+              )
+              |> put_in(
+                ["knowledge_crystallization", "total_crystals_formed"],
+                state.total_crystallized
+              )
+              |> put_in(
+                ["knowledge_crystallization", "crystal_quality_average"],
+                calculate_average_quality(state.crystals)
+              )
+              |> put_in(
+                ["knowledge_crystallization", "formation_events"],
+                [
                   %{
-                    "id" => id,
-                    "type" => to_string(crystal.type),
-                    "quality_score" => crystal.quality_score,
-                    "usage_count" => crystal.usage_count,
-                    "created_at" => DateTime.to_iso8601(crystal.created_at)
+                    "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
+                    "count" => map_size(state.crystals)
                   }
-                end)
-                |> Enum.sort_by(& &1["quality_score"], :desc)
-                |> Enum.take(50)
-
-              updated_dna =
-                put_in(
-                  quality_dna,
-                  ["knowledge_crystallization", "crystals"],
-                  crystal_summary
-                )
-                |> put_in(
-                  ["knowledge_crystallization", "total_crystals_formed"],
-                  state.total_crystallized
-                )
-                |> put_in(
-                  ["knowledge_crystallization", "crystal_quality_average"],
-                  calculate_average_quality(state.crystals)
-                )
-                |> put_in(
-                  ["knowledge_crystallization", "formation_events"],
-                  [
-                    %{
-                      "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
-                      "count" => map_size(state.crystals)
-                    }
-                    | get_in(quality_dna, ["knowledge_crystallization", "formation_events"]) ||
-                        []
-                  ]
-                  |> Enum.take(100)
-                )
-
-              File.write!(@quality_dna_path, Jason.encode!(updated_dna, pretty: true))
-
-              Logger.debug(
-                "[WisdomCrystallizer] Synced #{map_size(state.crystals)} crystals to Quality DNA"
+                  | get_in(quality_dna, ["knowledge_crystallization", "formation_events"]) ||
+                      []
+                ]
+                |> Enum.take(100)
               )
 
-              :ok
+            File.write!(@quality_dna_path, Jason.encode!(updated_dna, pretty: true))
 
-            {:error, reason} ->
-              Logger.warning(
-                "[WisdomCrystallizer] Failed to parse Quality DNA: #{inspect(reason)}"
-              )
+            Logger.debug(
+              "[WisdomCrystallizer] Synced #{map_size(state.crystals)} crystals to Quality DNA"
+            )
 
-              {:error, reason}
-          end
+            :ok
 
-        {:error, reason} ->
-          Logger.warning("[WisdomCrystallizer] Failed to read Quality DNA: #{inspect(reason)}")
-          {:error, reason}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError, File.Error, Jason.DecodeError] ->
-        Logger.warning("[WisdomCrystallizer] Quality DNA sync error: #{inspect(e)}")
-        {:error, e}
+          {:error, reason} ->
+            Logger.warning(
+              "[WisdomCrystallizer] Failed to parse Quality DNA: #{inspect(reason)}"
+            )
+
+            {:error, reason}
+        end
+
+      {:error, reason} ->
+        Logger.warning("[WisdomCrystallizer] Failed to read Quality DNA: #{inspect(reason)}")
+        {:error, reason}
     end
+  rescue
+    e in [RuntimeError, ArgumentError, File.Error, Jason.DecodeError] ->
+      Logger.warning("[WisdomCrystallizer] Quality DNA sync error: #{inspect(e)}")
+      {:error, e}
   end
 
   @spec calculate_average_quality(%{crystal_id() => crystal()}) :: float()

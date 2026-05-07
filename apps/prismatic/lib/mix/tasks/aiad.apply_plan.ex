@@ -137,14 +137,12 @@ defmodule Mix.Tasks.Aiad.ApplyPlan do
   end
 
   defp execute_plan(opts) do
-    try do
-      apply_execution_plan(opts)
-    rescue
-      error ->
-        Mix.shell().error("Error applying execution plan: #{Exception.message(error)}")
-        Mix.shell().error("Stack trace:\n#{Exception.format_stacktrace(__STACKTRACE__)}")
-        exit(1)
-    end
+    apply_execution_plan(opts)
+  rescue
+    error ->
+      Mix.shell().error("Error applying execution plan: #{Exception.message(error)}")
+      Mix.shell().error("Stack trace:\n#{Exception.format_stacktrace(__STACKTRACE__)}")
+      exit(1)
   end
 
   # Private functions

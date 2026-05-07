@@ -309,25 +309,23 @@ defmodule Prismatic.Enforcement.MCPProtector do
   end
 
   defp safe_execute(operation) do
-    try do
-      case operation.() do
-        {:ok, _} = result -> result
-        {:error, _} = result -> result
-        :ok -> {:ok, :ok}
-        result -> {:ok, result}
-      end
-    rescue
-      e ->
-        Logger.error("[MCPProtector] Operation failed: #{inspect(e)}")
-        {:error, {:exception, e}}
-    catch
-      :exit, reason ->
-        Logger.error("[MCPProtector] Operation exited: #{inspect(reason)}")
-        {:error, {:exit, reason}}
-
-      :throw, reason ->
-        {:error, {:throw, reason}}
+    case operation.() do
+      {:ok, _} = result -> result
+      {:error, _} = result -> result
+      :ok -> {:ok, :ok}
+      result -> {:ok, result}
     end
+  rescue
+    e ->
+      Logger.error("[MCPProtector] Operation failed: #{inspect(e)}")
+      {:error, {:exception, e}}
+  catch
+    :exit, reason ->
+      Logger.error("[MCPProtector] Operation exited: #{inspect(reason)}")
+      {:error, {:exit, reason}}
+
+    :throw, reason ->
+      {:error, {:throw, reason}}
   end
 
   defp record_success(state) do

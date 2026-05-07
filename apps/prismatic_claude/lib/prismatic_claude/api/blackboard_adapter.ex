@@ -405,13 +405,11 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
   end
 
   defp estimate_byte_size(value) do
-    try do
-      value
-      |> Jason.encode!()
-      |> byte_size()
-    rescue
-      _ -> 0
-    end
+    value
+    |> Jason.encode!()
+    |> byte_size()
+  rescue
+    _ -> 0
   end
 
   # Helper to convert string keys to atoms for consistent access patterns
@@ -456,29 +454,27 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
 
   # Helper for safe string-to-atom conversion
   defp safe_string_to_atom(string) when is_binary(string) do
-    try do
-      # Try to use existing atom first
-      atom = String.to_existing_atom(string)
-      # Only return if it's in our whitelist
-      if atom in @known_status_atoms, do: atom, else: string
-    rescue
-      ArgumentError ->
-        # For status/state strings, convert only whitelisted ones
-        case string do
-          "pending" -> :pending
-          "running" -> :running
-          "started" -> :started
-          "streaming" -> :streaming
-          "completed" -> :completed
-          "error" -> :error
-          "success" -> :success
-          "timeout" -> :timeout
-          "cancelled" -> :cancelled
-          "failed" -> :failed
-          # Keep as string if not in whitelist - prevents atom table pollution
-          _ -> string
-        end
-    end
+    # Try to use existing atom first
+    atom = String.to_existing_atom(string)
+    # Only return if it's in our whitelist
+    if atom in @known_status_atoms, do: atom, else: string
+  rescue
+    ArgumentError ->
+      # For status/state strings, convert only whitelisted ones
+      case string do
+        "pending" -> :pending
+        "running" -> :running
+        "started" -> :started
+        "streaming" -> :streaming
+        "completed" -> :completed
+        "error" -> :error
+        "success" -> :success
+        "timeout" -> :timeout
+        "cancelled" -> :cancelled
+        "failed" -> :failed
+        # Keep as string if not in whitelist - prevents atom table pollution
+        _ -> string
+      end
   end
 
   defp safe_string_to_atom(value), do: value

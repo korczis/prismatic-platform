@@ -12,18 +12,16 @@ defmodule PrismaticIsds.Soap.Parser do
 
   @spec parse_response(String.t()) :: {:ok, term()} | {:error, term()}
   def parse_response(xml_string) when is_binary(xml_string) do
-    try do
-      doc = parse(xml_string)
+    doc = parse(xml_string)
 
-      case check_for_fault(doc) do
-        {:fault, fault} -> {:error, {:soap_fault, fault}}
-        :ok -> {:ok, doc}
-      end
-    rescue
-      e -> {:error, {:xml_parse_error, Exception.message(e)}}
-    catch
-      :exit, reason -> {:error, {:xml_parse_error, inspect(reason)}}
+    case check_for_fault(doc) do
+      {:fault, fault} -> {:error, {:soap_fault, fault}}
+      :ok -> {:ok, doc}
     end
+  rescue
+    e -> {:error, {:xml_parse_error, Exception.message(e)}}
+  catch
+    :exit, reason -> {:error, {:xml_parse_error, inspect(reason)}}
   end
 
   @doc """

@@ -411,45 +411,43 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   end
 
   defp attempt_subsystem_initialization(module) do
-    try do
-      # Check if module exists and has required functions
-      case Code.ensure_loaded(module) do
-        {:module, ^module} ->
-          # Try to get status (most modules should implement this)
-          case function_exported?(module, :get_safety_status, 0) do
-            true ->
-              status = apply(module, :get_safety_status, [])
-              {:ok, %{initialized: true, status: status}}
+    # Check if module exists and has required functions
+    case Code.ensure_loaded(module) do
+      {:module, ^module} ->
+        # Try to get status (most modules should implement this)
+        case function_exported?(module, :get_safety_status, 0) do
+          true ->
+            status = apply(module, :get_safety_status, [])
+            {:ok, %{initialized: true, status: status}}
 
-            false ->
-              # Module exists but doesn't implement get_safety_status/0
-              # NMND DOCTRINE: Provide working status instead of :not_implemented
-              Logger.warning(
-                "[NMNDCoordinator] Module #{module} missing get_safety_status/0 - providing safe default status"
-              )
+          false ->
+            # Module exists but doesn't implement get_safety_status/0
+            # NMND DOCTRINE: Provide working status instead of :not_implemented
+            Logger.warning(
+              "[NMNDCoordinator] Module #{module} missing get_safety_status/0 - providing safe default status"
+            )
 
-              {:ok,
-               %{
-                 initialized: true,
-                 status: %{
-                   level: :operational,
-                   message: "Module loaded but status interface not implemented",
-                   module: module,
-                   fallback_active: true,
-                   safety_level: :moderate
-                 }
-               }}
-          end
+            {:ok,
+             %{
+               initialized: true,
+               status: %{
+                 level: :operational,
+                 message: "Module loaded but status interface not implemented",
+                 module: module,
+                 fallback_active: true,
+                 safety_level: :moderate
+               }
+             }}
+        end
 
-        {:error, reason} ->
-          # Module doesn't exist yet (might be in development)
-          Logger.debug("[NMNDCoordinator] Module #{module} not available: #{reason}")
-          {:ok, %{initialized: false, reason: reason}}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError, ErlangError] ->
-        {:error, error}
+      {:error, reason} ->
+        # Module doesn't exist yet (might be in development)
+        Logger.debug("[NMNDCoordinator] Module #{module} not available: #{reason}")
+        {:ok, %{initialized: false, reason: reason}}
     end
+  rescue
+    error in [RuntimeError, ArgumentError, ErlangError] ->
+      {:error, error}
   end
 
   defp collect_comprehensive_status(state) do
@@ -489,31 +487,29 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   end
 
   defp safe_get_subsystem_status(module) do
-    try do
-      if function_exported?(module, :get_safety_status, 0) do
-        apply(module, :get_safety_status, [])
-      else
-        # NMND DOCTRINE: Provide working status instead of :not_implemented
-        %{
-          status: :operational_fallback,
-          level: :moderate,
-          module: module,
-          message: "Safety status interface not implemented - using fallback monitoring",
-          fallback_monitoring: true,
-          safety_checks: %{
-            module_loaded: true,
-            basic_functionality: :assumed_operational,
-            last_check: DateTime.utc_now()
-          }
+    if function_exported?(module, :get_safety_status, 0) do
+      apply(module, :get_safety_status, [])
+    else
+      # NMND DOCTRINE: Provide working status instead of :not_implemented
+      %{
+        status: :operational_fallback,
+        level: :moderate,
+        module: module,
+        message: "Safety status interface not implemented - using fallback monitoring",
+        fallback_monitoring: true,
+        safety_checks: %{
+          module_loaded: true,
+          basic_functionality: :assumed_operational,
+          last_check: DateTime.utc_now()
         }
-      end
-    rescue
-      error in [RuntimeError, ArgumentError, ErlangError] ->
-        %{status: :error, error: inspect(error)}
-    catch
-      :exit, reason ->
-        %{status: :exit, reason: inspect(reason)}
+      }
     end
+  rescue
+    error in [RuntimeError, ArgumentError, ErlangError] ->
+      %{status: :error, error: inspect(error)}
+  catch
+    :exit, reason ->
+      %{status: :exit, reason: inspect(reason)}
   end
 
   defp determine_overall_safety_level(subsystem_status, active_threats) do
@@ -584,22 +580,20 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   end
 
   defp safe_validate_subsystem(module) do
-    try do
-      cond do
-        function_exported?(module, :validate_safety, 0) ->
-          apply(module, :validate_safety, [])
+    cond do
+      function_exported?(module, :validate_safety, 0) ->
+        apply(module, :validate_safety, [])
 
-        function_exported?(module, :get_safety_status, 0) ->
-          status = apply(module, :get_safety_status, [])
-          %{status: :validated, details: status}
+      function_exported?(module, :get_safety_status, 0) ->
+        status = apply(module, :get_safety_status, [])
+        %{status: :validated, details: status}
 
-        true ->
-          %{status: :no_validation_available}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError, ErlangError] ->
-        %{status: :validation_failed, error: inspect(error)}
+      true ->
+        %{status: :no_validation_available}
     end
+  rescue
+    error in [RuntimeError, ArgumentError, ErlangError] ->
+      %{status: :validation_failed, error: inspect(error)}
   end
 
   defp analyze_threat_landscape(threats) do
@@ -858,21 +852,19 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   end
 
   defp safe_activate_emergency_brake(module) do
-    try do
-      cond do
-        function_exported?(module, :activate_emergency_brake, 1) ->
-          apply(module, :activate_emergency_brake, ["NMND Coordinator Emergency Shutdown"])
+    cond do
+      function_exported?(module, :activate_emergency_brake, 1) ->
+        apply(module, :activate_emergency_brake, ["NMND Coordinator Emergency Shutdown"])
 
-        function_exported?(module, :emergency_halt, 0) ->
-          apply(module, :emergency_halt, [])
+      function_exported?(module, :emergency_halt, 0) ->
+        apply(module, :emergency_halt, [])
 
-        true ->
-          %{status: :no_emergency_brake_available}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError, ErlangError] ->
-        %{status: :brake_activation_failed, error: inspect(error)}
+      true ->
+        %{status: :no_emergency_brake_available}
     end
+  rescue
+    error in [RuntimeError, ArgumentError, ErlangError] ->
+      %{status: :brake_activation_failed, error: inspect(error)}
   end
 
   defp halt_all_evolution_processes(state) do
@@ -911,25 +903,23 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   end
 
   defp halt_evolution_module(module) do
-    try do
-      case Process.whereis(module) do
-        nil ->
-          %{status: :not_running}
+    case Process.whereis(module) do
+      nil ->
+        %{status: :not_running}
 
-        pid when is_pid(pid) ->
-          if function_exported?(module, :emergency_halt, 0) do
-            apply(module, :emergency_halt, [])
-            %{status: :halted, pid: pid}
-          else
-            # Send generic halt signal
-            send(pid, {:nmnd_emergency_halt, self()})
-            %{status: :halt_signal_sent, pid: pid}
-          end
-      end
-    rescue
-      error in [RuntimeError, ArgumentError, ErlangError] ->
-        %{status: :halt_failed, error: inspect(error)}
+      pid when is_pid(pid) ->
+        if function_exported?(module, :emergency_halt, 0) do
+          apply(module, :emergency_halt, [])
+          %{status: :halted, pid: pid}
+        else
+          # Send generic halt signal
+          send(pid, {:nmnd_emergency_halt, self()})
+          %{status: :halt_signal_sent, pid: pid}
+        end
     end
+  rescue
+    error in [RuntimeError, ArgumentError, ErlangError] ->
+      %{status: :halt_failed, error: inspect(error)}
   end
 
   defp halt_mendel_operations(_state) do
@@ -1319,22 +1309,20 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   end
 
   defp safe_validate_action_against_subsystem(module, action) do
-    try do
-      cond do
-        function_exported?(module, :validate_action, 1) ->
-          apply(module, :validate_action, [action])
+    cond do
+      function_exported?(module, :validate_action, 1) ->
+        apply(module, :validate_action, [action])
 
-        function_exported?(module, :is_action_safe, 1) ->
-          result = apply(module, :is_action_safe, [action])
-          %{status: if(result, do: :allowed, else: :denied)}
+      function_exported?(module, :is_action_safe, 1) ->
+        result = apply(module, :is_action_safe, [action])
+        %{status: if(result, do: :allowed, else: :denied)}
 
-        true ->
-          %{status: :no_validation_available}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError, ErlangError] ->
-        %{status: :validation_error, error: inspect(error)}
+      true ->
+        %{status: :no_validation_available}
     end
+  rescue
+    error in [RuntimeError, ArgumentError, ErlangError] ->
+      %{status: :validation_error, error: inspect(error)}
   end
 
   defp determine_action_validation_result(validation_results) do
@@ -1394,41 +1382,39 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   end
 
   defp safe_get_subsystem_health(module) do
-    try do
-      cond do
-        function_exported?(module, :health_check, 0) ->
-          case Process.whereis(module) do
-            nil ->
-              %{status: :unavailable, error: "Process #{inspect(module)} not started"}
+    cond do
+      function_exported?(module, :health_check, 0) ->
+        case Process.whereis(module) do
+          nil ->
+            %{status: :unavailable, error: "Process #{inspect(module)} not started"}
 
-            _pid ->
-              # Use Task with timeout to prevent deadlocks during startup
-              task = Task.async(fn -> apply(module, :health_check, []) end)
+          _pid ->
+            # Use Task with timeout to prevent deadlocks during startup
+            task = Task.async(fn -> apply(module, :health_check, []) end)
 
-              case Task.yield(task, 5_000) || Task.shutdown(task) do
-                {:ok, result} -> result
-                nil -> %{status: :timeout, error: "Health check timed out for #{inspect(module)}"}
-              end
-          end
+            case Task.yield(task, 5_000) || Task.shutdown(task) do
+              {:ok, result} -> result
+              nil -> %{status: :timeout, error: "Health check timed out for #{inspect(module)}"}
+            end
+        end
 
-        function_exported?(module, :get_safety_status, 0) ->
-          task = Task.async(fn -> apply(module, :get_safety_status, []) end)
+      function_exported?(module, :get_safety_status, 0) ->
+        task = Task.async(fn -> apply(module, :get_safety_status, []) end)
 
-          case Task.yield(task, 5_000) || Task.shutdown(task) do
-            {:ok, status} -> %{status: :healthy, details: status}
-            nil -> %{status: :timeout, error: "Safety status timed out for #{inspect(module)}"}
-          end
+        case Task.yield(task, 5_000) || Task.shutdown(task) do
+          {:ok, status} -> %{status: :healthy, details: status}
+          nil -> %{status: :timeout, error: "Safety status timed out for #{inspect(module)}"}
+        end
 
-        true ->
-          %{status: :no_health_check_available}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError, ErlangError] ->
-        %{status: :unhealthy, error: inspect(error)}
-    catch
-      kind, reason ->
-        %{status: :unhealthy, error: "#{kind}: #{inspect(reason)}"}
+      true ->
+        %{status: :no_health_check_available}
     end
+  rescue
+    error in [RuntimeError, ArgumentError, ErlangError] ->
+      %{status: :unhealthy, error: inspect(error)}
+  catch
+    kind, reason ->
+      %{status: :unhealthy, error: "#{kind}: #{inspect(reason)}"}
   end
 
   defp detect_health_based_threats(health_results, _existing_threats) do

@@ -74,48 +74,46 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer do
   end
 
   defp parse_certificate(cert) do
-    try do
-      tbs_cert = elem(cert, 1)
+    tbs_cert = elem(cert, 1)
 
-      # Extract subject
-      subject = extract_dn(elem(tbs_cert, 5))
+    # Extract subject
+    subject = extract_dn(elem(tbs_cert, 5))
 
-      # Extract issuer
-      issuer = extract_dn(elem(tbs_cert, 3))
+    # Extract issuer
+    issuer = extract_dn(elem(tbs_cert, 3))
 
-      # Extract serial number
-      serial_number =
-        case elem(tbs_cert, 1) do
-          serial when is_integer(serial) ->
-            Integer.to_string(serial, 16)
+    # Extract serial number
+    serial_number =
+      case elem(tbs_cert, 1) do
+        serial when is_integer(serial) ->
+          Integer.to_string(serial, 16)
 
-          _ ->
-            "unknown"
-        end
+        _ ->
+          "unknown"
+      end
 
-      # Extract validity
-      validity = elem(tbs_cert, 4)
-      not_before = extract_time(elem(validity, 0))
-      not_after = extract_time(elem(validity, 1))
+    # Extract validity
+    validity = elem(tbs_cert, 4)
+    not_before = extract_time(elem(validity, 0))
+    not_after = extract_time(elem(validity, 1))
 
-      # Extract extensions (including SAN)
-      extensions = elem(tbs_cert, 7)
-      san = extract_san(extensions)
+    # Extract extensions (including SAN)
+    extensions = elem(tbs_cert, 7)
+    san = extract_san(extensions)
 
-      {:ok,
-       %{
-         subject: subject,
-         issuer: issuer,
-         serial_number: serial_number,
-         not_before: not_before,
-         not_after: not_after,
-         san: san,
-         discovered_at: DateTime.utc_now() |> DateTime.truncate(:second)
-       }}
-    rescue
-      e in [RuntimeError, ErlangError, MatchError, ArgumentError] ->
-        {:error, {:cert_parse_exception, e}}
-    end
+    {:ok,
+     %{
+       subject: subject,
+       issuer: issuer,
+       serial_number: serial_number,
+       not_before: not_before,
+       not_after: not_after,
+       san: san,
+       discovered_at: DateTime.utc_now() |> DateTime.truncate(:second)
+     }}
+  rescue
+    e in [RuntimeError, ErlangError, MatchError, ArgumentError] ->
+      {:error, {:cert_parse_exception, e}}
   end
 
   defp extract_dn({:rdnSequence, rdn_list}) do

@@ -439,54 +439,52 @@ defmodule Prismatic.QuantumSecurity.Foundation do
   # --- Private Functions ---
 
   defp initialize_quantum_subsystems do
-    try do
-      # Initialize post-quantum cryptographic engine
-      {:ok, crypto_pid} = PostQuantumCrypto.start_link()
+    # Initialize post-quantum cryptographic engine
+    {:ok, crypto_pid} = PostQuantumCrypto.start_link()
 
-      # Initialize autonomous evolution engine
-      {:ok, evolution_pid} = AutonomousCryptoEvolution.start_link()
+    # Initialize autonomous evolution engine
+    {:ok, evolution_pid} = AutonomousCryptoEvolution.start_link()
 
-      # Initialize quantum threat monitor
-      {:ok, monitor_pid} = QuantumThreatMonitor.start_link()
+    # Initialize quantum threat monitor
+    {:ok, monitor_pid} = QuantumThreatMonitor.start_link()
 
-      # Initialize crypto transition engine
-      {:ok, transition_pid} = CryptoTransitionEngine.start_link()
+    # Initialize crypto transition engine
+    {:ok, transition_pid} = CryptoTransitionEngine.start_link()
 
-      # Initialize quantum-safe authentication
-      {:ok, auth_pid} = QuantumSafeAuth.start_link()
+    # Initialize quantum-safe authentication
+    {:ok, auth_pid} = QuantumSafeAuth.start_link()
 
-      # Initialize emergency response system
-      {:ok, emergency_pid} = EmergencyResponse.start_link()
+    # Initialize emergency response system
+    {:ok, emergency_pid} = EmergencyResponse.start_link()
 
-      subsystems = %{
-        crypto: crypto_pid,
-        evolution: evolution_pid,
-        monitor: monitor_pid,
-        transition: transition_pid,
-        auth: auth_pid,
-        emergency: emergency_pid
-      }
+    subsystems = %{
+      crypto: crypto_pid,
+      evolution: evolution_pid,
+      monitor: monitor_pid,
+      transition: transition_pid,
+      auth: auth_pid,
+      emergency: emergency_pid
+    }
 
-      # Initialize algorithms
-      case PostQuantumCrypto.initialize_algorithms() do
-        {:ok, algorithms} ->
-          record_quantum_event(:subsystems_initialized, %{
-            subsystems: Map.keys(subsystems),
-            algorithms: Map.keys(algorithms),
-            timestamp: DateTime.utc_now()
-          })
+    # Initialize algorithms
+    case PostQuantumCrypto.initialize_algorithms() do
+      {:ok, algorithms} ->
+        record_quantum_event(:subsystems_initialized, %{
+          subsystems: Map.keys(subsystems),
+          algorithms: Map.keys(algorithms),
+          timestamp: DateTime.utc_now()
+        })
 
-          {:ok, subsystems}
+        {:ok, subsystems}
 
-        {:error, reason} ->
-          {:error, {:algorithm_initialization_failed, reason}}
-      end
-
-    rescue
-      error ->
-        Logger.error("Error initializing quantum subsystems: #{inspect(error)}")
-        {:error, {:initialization_error, error}}
+      {:error, reason} ->
+        {:error, {:algorithm_initialization_failed, reason}}
     end
+
+  rescue
+    error ->
+      Logger.error("Error initializing quantum subsystems: #{inspect(error)}")
+      {:error, {:initialization_error, error}}
   end
 
   defp trigger_autonomous_evolution(state, evolution_data \\ nil) do
@@ -670,13 +668,11 @@ defmodule Prismatic.QuantumSecurity.Foundation do
   end
 
   defp verify_all_mathematical_proofs do
-    try do
-      PostQuantumCrypto.verify_mathematical_proofs()
-    rescue
-      error ->
-        Logger.error("Mathematical proof verification failed: #{inspect(error)}")
-        false
-    end
+    PostQuantumCrypto.verify_mathematical_proofs()
+  rescue
+    error ->
+      Logger.error("Mathematical proof verification failed: #{inspect(error)}")
+      false
   end
 
   defp check_compliance_boundaries(state) do

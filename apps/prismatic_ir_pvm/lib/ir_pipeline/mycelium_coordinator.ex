@@ -430,26 +430,24 @@ defmodule IRPipeline.MyceliumCoordinator do
 
   defp release_investigation_agents(coordination_id) do
     # Release all agents claimed by this coordination_id using enterprise Mycelium integration
-    try do
-      # Lookup claimed agents from investigation context
-      case :ets.lookup(:investigation_contexts, coordination_id) do
-        [{^coordination_id, context}] ->
-          claimed_agents = Map.get(context, :claimed_agents, [])
+    # Lookup claimed agents from investigation context
+    case :ets.lookup(:investigation_contexts, coordination_id) do
+      [{^coordination_id, context}] ->
+        claimed_agents = Map.get(context, :claimed_agents, [])
 
-          Enum.each(claimed_agents, fn agent_id ->
-            PrismaticIrPvm.MyceliumIntegration.release_agent(agent_id, coordination_id)
-          end)
+        Enum.each(claimed_agents, fn agent_id ->
+          PrismaticIrPvm.MyceliumIntegration.release_agent(agent_id, coordination_id)
+        end)
 
-        [] ->
-          Logger.debug("No investigation context found for #{coordination_id}")
-      end
-    rescue
-      e ->
-        Logger.warning("Failed to release agents for #{coordination_id}: #{inspect(e)}")
-    catch
-      :exit, reason ->
-        Logger.warning("Agent release exited for #{coordination_id}: #{inspect(reason)}")
+      [] ->
+        Logger.debug("No investigation context found for #{coordination_id}")
     end
+  rescue
+    e ->
+      Logger.warning("Failed to release agents for #{coordination_id}: #{inspect(e)}")
+  catch
+    :exit, reason ->
+      Logger.warning("Agent release exited for #{coordination_id}: #{inspect(reason)}")
   end
 
   defp notify_mcp_investigation_complete(coordination_id, investigation_results) do
@@ -513,107 +511,99 @@ defmodule IRPipeline.MyceliumCoordinator do
   # ALPHA-2: Safe Signals.emit wrapper with fallback
   @spec emit_signal_safe(atom(), atom(), map()) :: :ok | {:error, term()}
   defp emit_signal_safe(signal_type, strength, metadata) do
-    try do
-      # Use enterprise Mycelium integration for signal emission
-      PrismaticIrPvm.MyceliumIntegration.emit_signal(signal_type, strength, metadata)
-    rescue
-      e ->
-        Logger.warning("MyceliumIntegration.emit_signal failed: #{inspect(e)}, signal emission degraded gracefully")
-        :ok
-    catch
-      :exit, reason ->
-        Logger.warning("MyceliumIntegration.emit_signal exited: #{inspect(reason)}, signal emission degraded gracefully")
-        :ok
-    end
+    # Use enterprise Mycelium integration for signal emission
+    PrismaticIrPvm.MyceliumIntegration.emit_signal(signal_type, strength, metadata)
+  rescue
+    e ->
+      Logger.warning("MyceliumIntegration.emit_signal failed: #{inspect(e)}, signal emission degraded gracefully")
+      :ok
+  catch
+    :exit, reason ->
+      Logger.warning("MyceliumIntegration.emit_signal exited: #{inspect(reason)}, signal emission degraded gracefully")
+      :ok
   end
 
   # ALPHA-1: Safe AgentSociety allocation wrapper with fallback
   @spec allocate_agent_safe(map(), String.t()) :: {:ok, map()} | {:error, term()}
   defp allocate_agent_safe(req, coordination_id) do
-    try do
-      task_spec = %{
-        capabilities: req.capabilities,
-        priority: req.priority
-      }
+    task_spec = %{
+      capabilities: req.capabilities,
+      priority: req.priority
+    }
 
-      # First, request agent allocation through enterprise Mycelium integration
-      case PrismaticIrPvm.MyceliumIntegration.request_agent_allocation(task_spec, coordination_id) do
-        {:ok, agent_id} when not is_nil(agent_id) ->
-          # Then, claim the allocated agent
-          case PrismaticIrPvm.MyceliumIntegration.claim_agent(agent_id, coordination_id) do
-            {:ok, claimed_agent_id} ->
-              # Track claimed agent for later release
-              add_claimed_agent_to_context(coordination_id, claimed_agent_id)
-              {:ok, %{agent_id: claimed_agent_id, capabilities: req.capabilities}}
+    # First, request agent allocation through enterprise Mycelium integration
+    case PrismaticIrPvm.MyceliumIntegration.request_agent_allocation(task_spec, coordination_id) do
+      {:ok, agent_id} when not is_nil(agent_id) ->
+        # Then, claim the allocated agent
+        case PrismaticIrPvm.MyceliumIntegration.claim_agent(agent_id, coordination_id) do
+          {:ok, claimed_agent_id} ->
+            # Track claimed agent for later release
+            add_claimed_agent_to_context(coordination_id, claimed_agent_id)
+            {:ok, %{agent_id: claimed_agent_id, capabilities: req.capabilities}}
 
-            {:error, reason} ->
-              Logger.warning("Failed to claim agent #{agent_id}: #{inspect(reason)}")
-              {:error, reason}
-          end
+          {:error, reason} ->
+            Logger.warning("Failed to claim agent #{agent_id}: #{inspect(reason)}")
+            {:error, reason}
+        end
 
-        {:ok, nil} ->
-          Logger.debug("No agents available for capabilities: #{inspect(req.capabilities)}")
-          {:error, :no_agents_available}
+      {:ok, nil} ->
+        Logger.debug("No agents available for capabilities: #{inspect(req.capabilities)}")
+        {:error, :no_agents_available}
 
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      e ->
-        Logger.warning("MyceliumIntegration call failed: #{inspect(e)}")
-        {:error, {:exception, e}}
-    catch
-      :exit, {:timeout, _} ->
-        Logger.warning("MyceliumIntegration call timed out after #{@mycelium_timeout}ms")
-        {:error, :timeout}
-
-      :exit, reason ->
-        Logger.warning("MyceliumIntegration call exited: #{inspect(reason)}")
-        {:error, {:exit, reason}}
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    e ->
+      Logger.warning("MyceliumIntegration call failed: #{inspect(e)}")
+      {:error, {:exception, e}}
+  catch
+    :exit, {:timeout, _} ->
+      Logger.warning("MyceliumIntegration call timed out after #{@mycelium_timeout}ms")
+      {:error, :timeout}
+
+    :exit, reason ->
+      Logger.warning("MyceliumIntegration call exited: #{inspect(reason)}")
+      {:error, {:exit, reason}}
   end
 
   # ALPHA-3: Safe MCPBridge notification wrapper with fallback
   @spec notify_mcp_safe(String.t(), map()) :: :ok
   defp notify_mcp_safe(topic, message) do
-    try do
-      # Use enterprise Mycelium integration for MCP signal emission
-      signal_type = topic_to_signal_type(topic)
-      PrismaticIrPvm.MyceliumIntegration.emit_signal(signal_type, :moderate, message)
+    # Use enterprise Mycelium integration for MCP signal emission
+    signal_type = topic_to_signal_type(topic)
+    PrismaticIrPvm.MyceliumIntegration.emit_signal(signal_type, :moderate, message)
+    :ok
+  rescue
+    e ->
+      Logger.warning("MyceliumIntegration MCP notification failed: #{inspect(e)}, notification degraded gracefully")
       :ok
-    rescue
-      e ->
-        Logger.warning("MyceliumIntegration MCP notification failed: #{inspect(e)}, notification degraded gracefully")
-        :ok
-    catch
-      :exit, reason ->
-        Logger.warning("MyceliumIntegration MCP notification exited: #{inspect(reason)}, notification degraded gracefully")
-        :ok
-    end
+  catch
+    :exit, reason ->
+      Logger.warning("MyceliumIntegration MCP notification exited: #{inspect(reason)}, notification degraded gracefully")
+      :ok
   end
 
   # ALPHA-4: Safe Emergence pattern detection wrapper with fallback
   @spec detect_patterns_safe(atom(), map()) :: :ok
   defp detect_patterns_safe(pattern_type, pattern_data) do
-    try do
-      # Use enterprise Mycelium integration for pattern emergence
-      metadata = %{
-        pattern_type: pattern_type,
-        pattern_data: pattern_data,
-        source: :ir_pipeline,
-        timestamp: DateTime.utc_now()
-      }
-      PrismaticIrPvm.MyceliumIntegration.emit_signal(:emergence_pattern, :weak, metadata)
+    # Use enterprise Mycelium integration for pattern emergence
+    metadata = %{
+      pattern_type: pattern_type,
+      pattern_data: pattern_data,
+      source: :ir_pipeline,
+      timestamp: DateTime.utc_now()
+    }
+    PrismaticIrPvm.MyceliumIntegration.emit_signal(:emergence_pattern, :weak, metadata)
+    :ok
+  rescue
+    e ->
+      Logger.warning("MyceliumIntegration pattern detection failed: #{inspect(e)}, pattern detection degraded gracefully")
       :ok
-    rescue
-      e ->
-        Logger.warning("MyceliumIntegration pattern detection failed: #{inspect(e)}, pattern detection degraded gracefully")
-        :ok
-    catch
-      :exit, reason ->
-        Logger.warning("MyceliumIntegration pattern detection exited: #{inspect(reason)}, pattern detection degraded gracefully")
-        :ok
-    end
+  catch
+    :exit, reason ->
+      Logger.warning("MyceliumIntegration pattern detection exited: #{inspect(reason)}, pattern detection degraded gracefully")
+      :ok
   end
 
   # Helper to convert topic string to signal atom

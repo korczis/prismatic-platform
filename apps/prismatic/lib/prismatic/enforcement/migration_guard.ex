@@ -235,26 +235,24 @@ defmodule Prismatic.Enforcement.MigrationGuard do
 
   defp check_migration_status do
     # Safe check that never crashes
-    try do
-      # Try to get migration status
-      case Ecto.Migrator.migrations(Prismatic.Repo) do
-        migrations when is_list(migrations) ->
-          pending = Enum.filter(migrations, fn {status, _, _} -> status == :down end)
+    # Try to get migration status
+    case Ecto.Migrator.migrations(Prismatic.Repo) do
+      migrations when is_list(migrations) ->
+        pending = Enum.filter(migrations, fn {status, _, _} -> status == :down end)
 
-          if Enum.empty?(pending) do
-            {:ok, :up_to_date}
-          else
-            {:ok, {:pending, pending}}
-          end
-
-        _ ->
+        if Enum.empty?(pending) do
           {:ok, :up_to_date}
-      end
-    rescue
-      _ -> {:ok, :up_to_date}
-    catch
-      :exit, _ -> {:ok, :up_to_date}
+        else
+          {:ok, {:pending, pending}}
+        end
+
+      _ ->
+        {:ok, :up_to_date}
     end
+  rescue
+    _ -> {:ok, :up_to_date}
+  catch
+    :exit, _ -> {:ok, :up_to_date}
   end
 
   defp attempt_healing(state) do

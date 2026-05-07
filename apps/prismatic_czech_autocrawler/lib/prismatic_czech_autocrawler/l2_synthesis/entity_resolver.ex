@@ -165,26 +165,22 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolver do
 
   @impl true
   def handle_call({:find_duplicates, entity}, _from, state) do
-    try do
-      duplicates = find_entity_duplicates(entity, state)
-      {:reply, {:ok, duplicates}, state}
-    rescue
-      error ->
-        Logger.error("[EntityResolver] Duplicate search failed: #{inspect(error)}")
-        {:reply, {:error, {:duplicate_search_failed, error}}, state}
-    end
+    duplicates = find_entity_duplicates(entity, state)
+    {:reply, {:ok, duplicates}, state}
+  rescue
+    error ->
+      Logger.error("[EntityResolver] Duplicate search failed: #{inspect(error)}")
+      {:reply, {:error, {:duplicate_search_failed, error}}, state}
   end
 
   @impl true
   def handle_call({:merge_entities, entities}, _from, state) do
-    try do
-      merged_entity = perform_entity_merge(entities)
-      {:reply, {:ok, merged_entity}, state}
-    rescue
-      error ->
-        Logger.error("[EntityResolver] Entity merge failed: #{inspect(error)}")
-        {:reply, {:error, {:merge_failed, error}}, state}
-    end
+    merged_entity = perform_entity_merge(entities)
+    {:reply, {:ok, merged_entity}, state}
+  rescue
+    error ->
+      Logger.error("[EntityResolver] Entity merge failed: #{inspect(error)}")
+      {:reply, {:error, {:merge_failed, error}}, state}
   end
 
   @impl true

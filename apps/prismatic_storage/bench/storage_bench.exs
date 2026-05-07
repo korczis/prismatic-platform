@@ -395,19 +395,17 @@ defmodule MockCircuitBreaker do
   end
 
   defp execute_with_tracking(circuit_name, fun) do
-    try do
-      result = fun.()
-      case result do
-        {:ok, _} = success -> success
-        {:error, _} = error ->
-          record_failure(circuit_name)
-          error
-      end
-    rescue
-      _exception ->
+    result = fun.()
+    case result do
+      {:ok, _} = success -> success
+      {:error, _} = error ->
         record_failure(circuit_name)
-        {:error, :exception}
+        error
     end
+  rescue
+    _exception ->
+      record_failure(circuit_name)
+      {:error, :exception}
   end
 
   defp record_failure(circuit_name) do

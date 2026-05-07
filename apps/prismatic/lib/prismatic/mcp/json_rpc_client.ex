@@ -335,27 +335,25 @@ defmodule Prismatic.MCP.JsonRpcClient do
   defp execute_via_server(request, timeout) do
     # Execute via MCP.Server with timeout
     # Note: Server.handle_request expects a map, not JSON string
-    try do
-      # Use Task with timeout
-      task =
-        Task.async(fn ->
-          Prismatic.MCP.Server.handle_request(request)
-        end)
+    # Use Task with timeout
+    task =
+      Task.async(fn ->
+        Prismatic.MCP.Server.handle_request(request)
+      end)
 
-      case Task.yield(task, timeout) || Task.shutdown(task) do
-        {:ok, response} when is_map(response) ->
-          {:ok, response}
+    case Task.yield(task, timeout) || Task.shutdown(task) do
+      {:ok, response} when is_map(response) ->
+        {:ok, response}
 
-        nil ->
-          {:error, :timeout}
+      nil ->
+        {:error, :timeout}
 
-        {:exit, reason} ->
-          {:error, {:execution_failed, reason}}
-      end
-    rescue
-      error ->
-        {:error, {:exception, error}}
+      {:exit, reason} ->
+        {:error, {:execution_failed, reason}}
     end
+  rescue
+    error ->
+      {:error, {:exception, error}}
   end
 
   defp parse_jsonrpc_response(%{"result" => result}) do

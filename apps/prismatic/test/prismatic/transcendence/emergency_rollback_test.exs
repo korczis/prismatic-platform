@@ -564,17 +564,15 @@ defmodule Prismatic.Transcendence.EmergencyRollbackTest do
 
   defp with_mock_pubsub_failure(fun) do
     # Mock PubSub.subscribe to fail
-    try do
-      :meck.new(Phoenix.PubSub, [:passthrough])
+    :meck.new(Phoenix.PubSub, [:passthrough])
 
-      :meck.expect(Phoenix.PubSub, :subscribe, fn _pubsub, _topic ->
-        raise "PubSub failure"
-      end)
+    :meck.expect(Phoenix.PubSub, :subscribe, fn _pubsub, _topic ->
+      raise "PubSub failure"
+    end)
 
-      fun.()
-    after
-      :meck.unload(Phoenix.PubSub)
-    end
+    fun.()
+  after
+    :meck.unload(Phoenix.PubSub)
   end
 
   defp with_mock_pubsub_failure do

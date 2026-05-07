@@ -192,79 +192,77 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
   @spec get_success_rate(component()) :: {:ok, float()} | {:error, term()}
   def get_success_rate(component) do
     # PLAT-STEROID6-028: Query success rate from database [priority:low]
-    try do
-      # Query healing_attempts table if it exists
-      query = """
-      SELECT
-        COUNT(*) FILTER (WHERE status = 'success') as success_count,
-        COUNT(*) as total_count
-      FROM healing_attempts
-      WHERE component = $1
-      AND attempted_at > NOW() - INTERVAL '30 days'
-      """
+    # Query healing_attempts table if it exists
+    query = """
+    SELECT
+      COUNT(*) FILTER (WHERE status = 'success') as success_count,
+      COUNT(*) as total_count
+    FROM healing_attempts
+    WHERE component = $1
+    AND attempted_at > NOW() - INTERVAL '30 days'
+    """
 
-      # Execute healing success rate query with intelligent fallback
-      case Prismatic.Repo.query(query, [Atom.to_string(component)]) do
-        {:ok, %{rows: rows}} when is_list(rows) and rows != [] ->
-          [success_count, total_count] = hd(rows)
+    # Execute healing success rate query with intelligent fallback
+    case Prismatic.Repo.query(query, [Atom.to_string(component)]) do
+      {:ok, %{rows: rows}} when is_list(rows) and rows != [] ->
+        [success_count, total_count] = hd(rows)
 
-          rate = if total_count > 0 do
-            success_count / total_count
-          else
-            0.85  # Default for new components
-          end
+        rate = if total_count > 0 do
+          success_count / total_count
+        else
+          0.85  # Default for new components
+        end
 
-          Logger.info(
-            "[RecoveryProtocols] Success rate for #{component}: #{Float.round(rate, 3)} (#{success_count}/#{total_count})"
-          )
+        Logger.info(
+          "[RecoveryProtocols] Success rate for #{component}: #{Float.round(rate, 3)} (#{success_count}/#{total_count})"
+        )
 
-          {:ok, rate}
+        {:ok, rate}
 
-        {:ok, %{rows: []}} ->
-          # No healing history - use optimistic default
-          Logger.info("[RecoveryProtocols] No healing history for #{component}, using optimistic default")
-          {:ok, 0.85}
-
-        {:error, :not_implemented} ->
-          Logger.info("[RecoveryProtocols] Database query not available, using component-based estimation")
-
-          # Component-specific fallback rates based on complexity and criticality
-          fallback_rate = case component do
-            :database -> 0.95  # High success rate, simple restarts usually work
-            :meilisearch -> 0.90  # Good success rate, well-behaved service
-            :redis -> 0.93  # Very good success rate, stateless
-            :mcp_server -> 0.75  # Lower rate, complex protocol layer
-            :genserver -> 0.88  # Good rate, OTP supervision helps
-            :filesystem -> 0.82  # Moderate rate, depends on underlying issues
-            _ -> 0.85  # Conservative default for unknown components
-          end
-
-          Logger.info(
-            "[RecoveryProtocols] Using fallback success rate for #{component}: #{fallback_rate}"
-          )
-
-          {:ok, fallback_rate}
-
-        {:error, reason} ->
-          Logger.error(
-            "[RecoveryProtocols] Database query failed for #{component}: #{inspect(reason)}"
-          )
-
-          # Emit telemetry for monitoring
-          :telemetry.execute(
-            [:prismatic_claude, :auto_healing, :success_rate, :query_failed],
-            %{error_count: 1},
-            %{component: component, reason: reason}
-          )
-
-          # Still provide a fallback rate to avoid blocking recovery
-          {:ok, 0.75}  # Conservative fallback when database is unavailable
-      end
-    rescue
-      e ->
-        Logger.error("[RecoveryProtocols] Success rate query exception: #{inspect(e)}")
+      {:ok, %{rows: []}} ->
+        # No healing history - use optimistic default
+        Logger.info("[RecoveryProtocols] No healing history for #{component}, using optimistic default")
         {:ok, 0.85}
+
+      {:error, :not_implemented} ->
+        Logger.info("[RecoveryProtocols] Database query not available, using component-based estimation")
+
+        # Component-specific fallback rates based on complexity and criticality
+        fallback_rate = case component do
+          :database -> 0.95  # High success rate, simple restarts usually work
+          :meilisearch -> 0.90  # Good success rate, well-behaved service
+          :redis -> 0.93  # Very good success rate, stateless
+          :mcp_server -> 0.75  # Lower rate, complex protocol layer
+          :genserver -> 0.88  # Good rate, OTP supervision helps
+          :filesystem -> 0.82  # Moderate rate, depends on underlying issues
+          _ -> 0.85  # Conservative default for unknown components
+        end
+
+        Logger.info(
+          "[RecoveryProtocols] Using fallback success rate for #{component}: #{fallback_rate}"
+        )
+
+        {:ok, fallback_rate}
+
+      {:error, reason} ->
+        Logger.error(
+          "[RecoveryProtocols] Database query failed for #{component}: #{inspect(reason)}"
+        )
+
+        # Emit telemetry for monitoring
+        :telemetry.execute(
+          [:prismatic_claude, :auto_healing, :success_rate, :query_failed],
+          %{error_count: 1},
+          %{component: component, reason: reason}
+        )
+
+        # Still provide a fallback rate to avoid blocking recovery
+        {:ok, 0.75}  # Conservative fallback when database is unavailable
     end
+  rescue
+    e ->
+      Logger.error("[RecoveryProtocols] Success rate query exception: #{inspect(e)}")
+      {:ok, 0.85}
   end
 
   @doc """
@@ -469,74 +467,70 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
   # Helper functions for database recovery
 
   defp get_pool_status(repo) do
-    try do
-      pool_config = repo.config()
+    pool_config = repo.config()
 
-      %{
-        pool_size: Keyword.get(pool_config, :pool_size, 10),
-        timeout: Keyword.get(pool_config, :timeout, 15_000),
-        queue_target: Keyword.get(pool_config, :queue_target, 50),
-        queue_interval: Keyword.get(pool_config, :queue_interval, 1_000)
-      }
-    rescue
-      _ -> %{error: "Unable to fetch pool status"}
-    end
+    %{
+      pool_size: Keyword.get(pool_config, :pool_size, 10),
+      timeout: Keyword.get(pool_config, :timeout, 15_000),
+      queue_target: Keyword.get(pool_config, :queue_target, 50),
+      queue_interval: Keyword.get(pool_config, :queue_interval, 1_000)
+    }
+  rescue
+    _ -> %{error: "Unable to fetch pool status"}
   end
 
   defp kill_stuck_connections(repo, actions, _pool_status) do
-    try do
-      # Query pg_stat_activity for long-running queries (>5 minutes)
-      query = """
-      SELECT pid, state, query_start, state_change
-      FROM pg_stat_activity
-      WHERE state != 'idle'
-      AND query_start < NOW() - INTERVAL '5 minutes'
-      AND pid != pg_backend_pid()
-      """
+    # Query pg_stat_activity for long-running queries (>5 minutes)
+    query = """
+    SELECT pid, state, query_start, state_change
+    FROM pg_stat_activity
+    WHERE state != 'idle'
+    AND query_start < NOW() - INTERVAL '5 minutes'
+    AND pid != pg_backend_pid()
+    """
 
-      case repo.query(query) do
-        {:ok, %{rows: rows, num_rows: count}} when count > 0 ->
-          Logger.warning("[RecoveryProtocols.Database] Found #{count} stuck connections")
+    case repo.query(query) do
+      {:ok, %{rows: rows, num_rows: count}} when count > 0 ->
+        Logger.warning("[RecoveryProtocols.Database] Found #{count} stuck connections")
 
-          # Kill stuck connections
-          killed_count =
-            Enum.reduce(rows, 0, fn [pid | _rest], acc ->
-              kill_query = "SELECT pg_terminate_backend(#{pid})"
+        # Kill stuck connections
+        killed_count =
+          Enum.reduce(rows, 0, fn [pid | _rest], acc ->
+            kill_query = "SELECT pg_terminate_backend(#{pid})"
 
-              case repo.query(kill_query) do
-                {:ok, _} ->
-                  Logger.info("[RecoveryProtocols.Database] Terminated stuck connection: #{pid}")
-                  acc + 1
+            case repo.query(kill_query) do
+              {:ok, _} ->
+                Logger.info("[RecoveryProtocols.Database] Terminated stuck connection: #{pid}")
+                acc + 1
 
-                {:error, reason} ->
-                  Logger.warning(
-                    "[RecoveryProtocols.Database] Failed to terminate connection #{pid}: #{inspect(reason)}"
-                  )
+              {:error, reason} ->
+                Logger.warning(
+                  "[RecoveryProtocols.Database] Failed to terminate connection #{pid}: #{inspect(reason)}"
+                )
 
-                  acc
-              end
-            end)
+                acc
+            end
+          end)
 
-          {actions ++ ["Killed #{killed_count} stuck connections"], killed_count}
+        {actions ++ ["Killed #{killed_count} stuck connections"], killed_count}
 
-        {:ok, %{num_rows: 0}} ->
-          {actions ++ ["No stuck connections found"], 0}
+      {:ok, %{num_rows: 0}} ->
+        {actions ++ ["No stuck connections found"], 0}
 
-        {:error, reason} ->
-          Logger.warning(
-            "[RecoveryProtocols.Database] Failed to query stuck connections: #{inspect(reason)}"
-          )
-
-          {actions, 0}
-      end
-    rescue
-      e ->
-        Logger.error(
-          "[RecoveryProtocols.Database] Exception while killing stuck connections: #{inspect(e)}"
+      {:error, reason} ->
+        Logger.warning(
+          "[RecoveryProtocols.Database] Failed to query stuck connections: #{inspect(reason)}"
         )
 
         {actions, 0}
     end
+  rescue
+    e ->
+      Logger.error(
+        "[RecoveryProtocols.Database] Exception while killing stuck connections: #{inspect(e)}"
+      )
+
+      {actions, 0}
   end
 
   defp verify_database_connection(repo) do
@@ -557,34 +551,30 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
   end
 
   defp run_health_query(repo) do
-    try do
-      # Query system catalog to count tables (simple health check)
-      query = """
-      SELECT COUNT(*)
-      FROM information_schema.tables
-      WHERE table_schema = 'public'
-      """
+    # Query system catalog to count tables (simple health check)
+    query = """
+    SELECT COUNT(*)
+    FROM information_schema.tables
+    WHERE table_schema = 'public'
+    """
 
-      case repo.query(query) do
-        {:ok, %{rows: [[count]]}} -> {:ok, count}
-        {:error, reason} -> {:error, reason}
-      end
-    rescue
-      e -> {:error, e}
+    case repo.query(query) do
+      {:ok, %{rows: [[count]]}} -> {:ok, count}
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    e -> {:error, e}
   end
 
   defp attempt_reconnection(repo) do
-    try do
-      # Force checkout and checkin to trigger reconnection
-      conn = repo.checkout()
-      repo.checkin(conn)
+    # Force checkout and checkin to trigger reconnection
+    conn = repo.checkout()
+    repo.checkin(conn)
 
-      # Verify connection works
-      verify_database_connection(repo)
-    rescue
-      e -> {:error, e}
-    end
+    # Verify connection works
+    verify_database_connection(repo)
+  rescue
+    e -> {:error, e}
   end
 
   defp recover_redis(_opts) do
@@ -799,68 +789,62 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
   end
 
   defp verify_meilisearch_health(config) do
-    try do
-      host = Keyword.get(config, :host, "http://localhost:7700")
+    host = Keyword.get(config, :host, "http://localhost:7700")
 
-      # Try to fetch health endpoint
-      case HTTPoison.get("#{host}/health") do
-        {:ok, %HTTPoison.Response{status_code: 200, body: body}} ->
-          case Jason.decode(body) do
-            {:ok, health_data} ->
-              {:ok, %{version: Map.get(health_data, "version", "unknown"), status: :healthy}}
-            {:error, _} ->
-              {:ok, %{version: "unknown", status: :healthy}}
-          end
+    # Try to fetch health endpoint
+    case HTTPoison.get("#{host}/health") do
+      {:ok, %HTTPoison.Response{status_code: 200, body: body}} ->
+        case Jason.decode(body) do
+          {:ok, health_data} ->
+            {:ok, %{version: Map.get(health_data, "version", "unknown"), status: :healthy}}
+          {:error, _} ->
+            {:ok, %{version: "unknown", status: :healthy}}
+        end
 
-        {:ok, %HTTPoison.Response{status_code: status}} ->
-          {:error, {:unhealthy_status, status}}
+      {:ok, %HTTPoison.Response{status_code: status}} ->
+        {:error, {:unhealthy_status, status}}
 
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      _e -> {:error, :connection_failed}
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    _e -> {:error, :connection_failed}
   end
 
   defp check_meilisearch_indexes(config) do
-    try do
-      host = Keyword.get(config, :host, "http://localhost:7700")
+    host = Keyword.get(config, :host, "http://localhost:7700")
 
-      case HTTPoison.get("#{host}/indexes") do
-        {:ok, %HTTPoison.Response{status_code: 200, body: body}} ->
-          case Jason.decode(body) do
-            {:ok, %{"results" => indexes}} when is_list(indexes) ->
-              {:ok, length(indexes)}
-            {:ok, indexes} when is_list(indexes) ->
-              {:ok, length(indexes)}
-            _ ->
-              {:ok, 0}
-          end
+    case HTTPoison.get("#{host}/indexes") do
+      {:ok, %HTTPoison.Response{status_code: 200, body: body}} ->
+        case Jason.decode(body) do
+          {:ok, %{"results" => indexes}} when is_list(indexes) ->
+            {:ok, length(indexes)}
+          {:ok, indexes} when is_list(indexes) ->
+            {:ok, length(indexes)}
+          _ ->
+            {:ok, 0}
+        end
 
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      _e -> {:error, :index_check_failed}
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    _e -> {:error, :index_check_failed}
   end
 
   defp test_meilisearch_search(config) do
-    try do
-      host = Keyword.get(config, :host, "http://localhost:7700")
+    host = Keyword.get(config, :host, "http://localhost:7700")
 
-      # Try a simple search query (will work even with no indexes)
-      case HTTPoison.get("#{host}/health") do
-        {:ok, %HTTPoison.Response{status_code: 200}} ->
-          {:ok, :working}
+    # Try a simple search query (will work even with no indexes)
+    case HTTPoison.get("#{host}/health") do
+      {:ok, %HTTPoison.Response{status_code: 200}} ->
+        {:ok, :working}
 
-        _ ->
-          {:error, :search_failed}
-      end
-    rescue
-      _e -> {:error, :search_test_failed}
+      _ ->
+        {:error, :search_failed}
     end
+  rescue
+    _e -> {:error, :search_test_failed}
   end
 
   defp recover_mcp_server(opts) do
@@ -874,49 +858,47 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     # started_at = System.monotonic_time(:millisecond)
     # actions = []
 
-    try do
-      # Step 1: Check MCP Exec.Server process health
-      # actions = actions ++ ["Checking MCP Exec.Server process health"]
+    # Step 1: Check MCP Exec.Server process health
+    # actions = actions ++ ["Checking MCP Exec.Server process health"]
 
-      mcp_server_status = check_mcp_server_process()
+    mcp_server_status = check_mcp_server_process()
 
-      case mcp_server_status do
-        {:ok, :running} ->
-          # actions = actions ++ ["MCP Exec.Server is running"]
+    case mcp_server_status do
+      {:ok, :running} ->
+        # actions = actions ++ ["MCP Exec.Server is running"]
 
-          # Step 2: Verify tool availability (stub always fails)
-          # verify_tool_availability() always returns {:error, :tools_module_unavailable} - go to error handling
-          {:error, reason} = verify_tool_availability()
-          Logger.error(
-            "[RecoveryProtocols.MCP] Tool availability check failed: #{inspect(reason)}"
-          )
+        # Step 2: Verify tool availability (stub always fails)
+        # verify_tool_availability() always returns {:error, :tools_module_unavailable} - go to error handling
+        {:error, reason} = verify_tool_availability()
+        Logger.error(
+          "[RecoveryProtocols.MCP] Tool availability check failed: #{inspect(reason)}"
+        )
 
-          {:error, {:tool_check_failed, reason}}
+        {:error, {:tool_check_failed, reason}}
 
-        {:error, :not_running} ->
-          # MCP Exec.Server is not running, attempt restart
-          # actions = actions ++ ["MCP Exec.Server not running, attempting restart"]
+      {:error, :not_running} ->
+        # MCP Exec.Server is not running, attempt restart
+        # actions = actions ++ ["MCP Exec.Server not running, attempting restart"]
 
-          case attempt_mcp_server_restart(opts) do
-            {:ok, :restarted} ->
-              # Tool verification after restart (stub always fails)
-              {:error, reason} = verify_tool_availability()
-              Logger.error(
-                "[RecoveryProtocols.MCP] Tool verification failed after restart: #{inspect(reason)}"
-              )
+        case attempt_mcp_server_restart(opts) do
+          {:ok, :restarted} ->
+            # Tool verification after restart (stub always fails)
+            {:error, reason} = verify_tool_availability()
+            Logger.error(
+              "[RecoveryProtocols.MCP] Tool verification failed after restart: #{inspect(reason)}"
+            )
 
-              {:error, {:post_restart_tool_check_failed, reason}}
+            {:error, {:post_restart_tool_check_failed, reason}}
 
-            {:error, reason} ->
-              Logger.error("[RecoveryProtocols.MCP] MCP server restart failed: #{inspect(reason)}")
-              {:error, {:restart_failed, reason}}
-          end
-      end
-    rescue
-      e ->
-        Logger.error("[RecoveryProtocols.MCP] Recovery failed with exception: #{inspect(e)}")
-        {:error, {:exception, e}}
+          {:error, reason} ->
+            Logger.error("[RecoveryProtocols.MCP] MCP server restart failed: #{inspect(reason)}")
+            {:error, {:restart_failed, reason}}
+        end
     end
+  rescue
+    e ->
+      Logger.error("[RecoveryProtocols.MCP] Recovery failed with exception: #{inspect(e)}")
+      {:error, {:exception, e}}
   end
 
   # Helper functions for MCP server recovery
@@ -972,79 +954,77 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
   # end
 
   defp attempt_mcp_server_restart(_opts) do
-    try do
-      # The MCP Exec.Server is supervised, so if it crashed it should auto-restart
-      # We'll trigger a restart by finding the supervisor and restarting the child
-      case Process.whereis(Prismatic.MCP.Exec.Server) do
-        nil ->
-          # Try to find the supervisor and restart the child
-          # The Exec.Server should be under Prismatic.Application supervision
-          Logger.info("[RecoveryProtocols.MCP] Triggering MCP Exec.Server restart via supervisor")
+    # The MCP Exec.Server is supervised, so if it crashed it should auto-restart
+    # We'll trigger a restart by finding the supervisor and restarting the child
+    case Process.whereis(Prismatic.MCP.Exec.Server) do
+      nil ->
+        # Try to find the supervisor and restart the child
+        # The Exec.Server should be under Prismatic.Application supervision
+        Logger.info("[RecoveryProtocols.MCP] Triggering MCP Exec.Server restart via supervisor")
 
-          # In a real implementation, we would:
-          # 1. Find the supervisor
-          # 2. Call Supervisor.restart_child
-          # For now, we'll start it directly if not running
-          # Execute MCP server restart with comprehensive error handling
-          case Prismatic.MCP.Exec.Server.start_link([]) do
-            {:ok, pid} when is_pid(pid) ->
-              Logger.info("[RecoveryProtocols.MCP] MCP Exec.Server successfully started: #{inspect(pid)}")
+        # In a real implementation, we would:
+        # 1. Find the supervisor
+        # 2. Call Supervisor.restart_child
+        # For now, we'll start it directly if not running
+        # Execute MCP server restart with comprehensive error handling
+        case Prismatic.MCP.Exec.Server.start_link([]) do
+          {:ok, pid} when is_pid(pid) ->
+            Logger.info("[RecoveryProtocols.MCP] MCP Exec.Server successfully started: #{inspect(pid)}")
 
-              # Register the new process for monitoring
-              :telemetry.execute(
-                [:prismatic_claude, :auto_healing, :mcp_server, :restarted],
-                %{restart_count: 1},
-                %{pid: pid, restart_reason: :recovery_triggered}
-              )
+            # Register the new process for monitoring
+            :telemetry.execute(
+              [:prismatic_claude, :auto_healing, :mcp_server, :restarted],
+              %{restart_count: 1},
+              %{pid: pid, restart_reason: :recovery_triggered}
+            )
 
-              {:ok, :restarted}
+            {:ok, :restarted}
 
-            {:error, {:already_started, existing_pid}} ->
-              Logger.info("[RecoveryProtocols.MCP] MCP Exec.Server already running: #{inspect(existing_pid)}")
-              {:ok, :already_running}
+          {:error, {:already_started, existing_pid}} ->
+            Logger.info("[RecoveryProtocols.MCP] MCP Exec.Server already running: #{inspect(existing_pid)}")
+            {:ok, :already_running}
 
-            {:error, :not_implemented} ->
-              Logger.info("[RecoveryProtocols.MCP] MCP server module not available, using fallback recovery")
+          {:error, :not_implemented} ->
+            Logger.info("[RecoveryProtocols.MCP] MCP server module not available, using fallback recovery")
 
-              # Fallback: Check if we can at least verify module loading
-              case Code.ensure_loaded(Prismatic.MCP.Exec.Server) do
-                {:module, _} ->
-                  Logger.info("[RecoveryProtocols.MCP] MCP server module exists but start_link not implemented")
+            # Fallback: Check if we can at least verify module loading
+            case Code.ensure_loaded(Prismatic.MCP.Exec.Server) do
+              {:module, _} ->
+                Logger.info("[RecoveryProtocols.MCP] MCP server module exists but start_link not implemented")
 
-                  # Emit event to track fallback usage
-                  :telemetry.execute(
-                    [:prismatic_claude, :auto_healing, :mcp_server, :fallback_recovery],
-                    %{fallback_count: 1},
-                    %{reason: :start_link_not_implemented}
-                  )
+                # Emit event to track fallback usage
+                :telemetry.execute(
+                  [:prismatic_claude, :auto_healing, :mcp_server, :fallback_recovery],
+                  %{fallback_count: 1},
+                  %{reason: :start_link_not_implemented}
+                )
 
-                  {:error, :start_link_not_available}
+                {:error, :start_link_not_available}
 
-                {:error, :nofile} ->
-                  Logger.warning("[RecoveryProtocols.MCP] MCP server module not found")
-                  {:error, :module_not_found}
-              end
+              {:error, :nofile} ->
+                Logger.warning("[RecoveryProtocols.MCP] MCP server module not found")
+                {:error, :module_not_found}
+            end
 
-            {:error, reason} ->
-              Logger.error("[RecoveryProtocols.MCP] Failed to restart MCP Exec.Server: #{inspect(reason)}")
+          {:error, reason} ->
+            Logger.error("[RecoveryProtocols.MCP] Failed to restart MCP Exec.Server: #{inspect(reason)}")
 
-              # Emit telemetry for monitoring
-              :telemetry.execute(
-                [:prismatic_claude, :auto_healing, :mcp_server, :restart_failed],
-                %{error_count: 1},
-                %{reason: reason}
-              )
+            # Emit telemetry for monitoring
+            :telemetry.execute(
+              [:prismatic_claude, :auto_healing, :mcp_server, :restart_failed],
+              %{error_count: 1},
+              %{reason: reason}
+            )
 
-              {:error, reason}
-          end
+            {:error, reason}
+        end
 
-        _pid ->
-          # Already running, no need to restart
-          {:ok, :restarted}
-      end
-    rescue
-      e -> {:error, e}
+      _pid ->
+        # Already running, no need to restart
+        {:ok, :restarted}
     end
+  rescue
+    e -> {:error, e}
   end
 
   defp recover_blackboard(_opts) do
@@ -1155,26 +1135,24 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
   end
 
   defp test_blackboard_operations do
-    try do
-      test_key = "recovery_test_#{:erlang.unique_integer()}"
-      test_value = %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second), test: true}
+    test_key = "recovery_test_#{:erlang.unique_integer()}"
+    test_value = %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second), test: true}
 
-      # Try to write to hot memory
-      :ets.insert(:blackboard_hot_memory, {test_key, test_value})
+    # Try to write to hot memory
+    :ets.insert(:blackboard_hot_memory, {test_key, test_value})
 
-      # Try to read it back
-      case :ets.lookup(:blackboard_hot_memory, test_key) do
-        [{^test_key, _value}] ->
-          # Clean up test data
-          :ets.delete(:blackboard_hot_memory, test_key)
-          {:ok, :operations_working}
+    # Try to read it back
+    case :ets.lookup(:blackboard_hot_memory, test_key) do
+      [{^test_key, _value}] ->
+        # Clean up test data
+        :ets.delete(:blackboard_hot_memory, test_key)
+        {:ok, :operations_working}
 
-        [] ->
-          {:error, :read_failed}
-      end
-    rescue
-      _e -> {:error, :operations_failed}
+      [] ->
+        {:error, :read_failed}
     end
+  rescue
+    _e -> {:error, :operations_failed}
   end
 
   defp recover_oban(opts) do
@@ -1284,58 +1262,52 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
   end
 
   defp get_oban_queue_stats(oban_instance) do
-    try do
-      # Use Oban.check_queue/2 to get queue stats
-      # This is a simplified version - real implementation would query all configured queues
-      queue_info = Oban.check_queue(oban_instance, queue: :default)
+    # Use Oban.check_queue/2 to get queue stats
+    # This is a simplified version - real implementation would query all configured queues
+    queue_info = Oban.check_queue(oban_instance, queue: :default)
 
-      %{
-        total_jobs: Map.get(queue_info, :count, 0),
-        executing: Map.get(queue_info, :running, 0),
-        available: Map.get(queue_info, :available, 0),
-        scheduled: Map.get(queue_info, :scheduled, 0)
-      }
-    rescue
-      _e ->
-        %{total_jobs: 0, executing: 0, available: 0, scheduled: 0}
-    end
+    %{
+      total_jobs: Map.get(queue_info, :count, 0),
+      executing: Map.get(queue_info, :running, 0),
+      available: Map.get(queue_info, :available, 0),
+      scheduled: Map.get(queue_info, :scheduled, 0)
+    }
+  rescue
+    _e ->
+      %{total_jobs: 0, executing: 0, available: 0, scheduled: 0}
   end
 
   defp check_stuck_oban_jobs(oban_instance, opts) do
-    try do
-      stuck_threshold_seconds = Keyword.get(opts, :stuck_job_threshold, 3600)  # 1 hour default
+    stuck_threshold_seconds = Keyword.get(opts, :stuck_job_threshold, 3600)  # 1 hour default
 
-      # Query for jobs that have been executing for too long
-      # This is a simplified check - real implementation would use Oban's built-in functions
-      repo = get_oban_repo(oban_instance)
+    # Query for jobs that have been executing for too long
+    # This is a simplified check - real implementation would use Oban's built-in functions
+    repo = get_oban_repo(oban_instance)
 
-      if repo do
-        query = """
-        SELECT COUNT(*)
-        FROM oban_jobs
-        WHERE state = 'executing'
-        AND attempted_at < NOW() - INTERVAL '#{stuck_threshold_seconds} seconds'
-        """
+    if repo do
+      query = """
+      SELECT COUNT(*)
+      FROM oban_jobs
+      WHERE state = 'executing'
+      AND attempted_at < NOW() - INTERVAL '#{stuck_threshold_seconds} seconds'
+      """
 
-        case repo.query(query) do
-          {:ok, %{rows: [[count]]}} -> count
-          _ -> 0
-        end
-      else
-        0
+      case repo.query(query) do
+        {:ok, %{rows: [[count]]}} -> count
+        _ -> 0
       end
-    rescue
-      _e -> 0
+    else
+      0
     end
+  rescue
+    _e -> 0
   end
 
   defp get_oban_repo(oban_instance) do
-    try do
-      config = Oban.config(oban_instance)
-      Map.get(config, :repo)
-    rescue
-      _ -> nil
-    end
+    config = Oban.config(oban_instance)
+    Map.get(config, :repo)
+  rescue
+    _ -> nil
   end
 
   defp recover_phoenix_pubsub(opts) do
@@ -1644,15 +1616,13 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
   # Helper functions for network recovery
 
   defp test_dns_resolution do
-    try do
-      # Try to resolve a well-known hostname
-      case :inet.gethostbyname(~c"localhost") do
-        {:ok, _hostent} -> {:ok, :working}
-        {:error, reason} -> {:error, reason}
-      end
-    rescue
-      _e -> {:error, :dns_test_failed}
+    # Try to resolve a well-known hostname
+    case :inet.gethostbyname(~c"localhost") do
+      {:ok, _hostent} -> {:ok, :working}
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    _e -> {:error, :dns_test_failed}
   end
 
   defp test_connectivity_to_hosts(hosts) do

@@ -317,32 +317,30 @@ defmodule Prismatic.QuantumSecurity.AutonomousCryptoEvolution do
   # --- Private Functions ---
 
   defp perform_evolution_assessment(state) do
-    try do
-      # Gather current threat intelligence
-      {:ok, threat_data} = QuantumThreatMonitor.get_comprehensive_assessment()
+    # Gather current threat intelligence
+    {:ok, threat_data} = QuantumThreatMonitor.get_comprehensive_assessment()
 
-      # Assess current algorithm performance
-      {:ok, performance_data} = PostQuantumCrypto.health_check()
+    # Assess current algorithm performance
+    {:ok, performance_data} = PostQuantumCrypto.health_check()
 
-      # Run AI threat prediction models
-      threat_predictions = run_threat_prediction_models(threat_data, state)
+    # Run AI threat prediction models
+    threat_predictions = run_threat_prediction_models(threat_data, state)
 
-      # Evaluate evolution necessity
-      case evaluate_evolution_necessity(threat_data, performance_data, threat_predictions, state) do
-        {:evolution_needed, trigger} ->
-          new_state = update_threat_intelligence(state, threat_data)
-          {:evolution_needed, trigger, new_state}
+    # Evaluate evolution necessity
+    case evaluate_evolution_necessity(threat_data, performance_data, threat_predictions, state) do
+      {:evolution_needed, trigger} ->
+        new_state = update_threat_intelligence(state, threat_data)
+        {:evolution_needed, trigger, new_state}
 
-        {:no_evolution_needed, assessment} ->
-          new_state = update_assessment_data(state, threat_data, performance_data)
-          {:no_evolution_needed, assessment, new_state}
-      end
-
-    rescue
-      error ->
-        Logger.error("Evolution assessment failed: #{inspect(error)}")
-        {:error, {:assessment_failed, error}}
+      {:no_evolution_needed, assessment} ->
+        new_state = update_assessment_data(state, threat_data, performance_data)
+        {:no_evolution_needed, assessment, new_state}
     end
+
+  rescue
+    error ->
+      Logger.error("Evolution assessment failed: #{inspect(error)}")
+      {:error, {:assessment_failed, error}}
   end
 
   defp evaluate_evolution_necessity(threat_data, performance_data, predictions, state) do
@@ -415,52 +413,50 @@ defmodule Prismatic.QuantumSecurity.AutonomousCryptoEvolution do
   end
 
   defp create_evolution_plan(trigger, state) do
-    try do
-      plan_id = generate_plan_id()
+    plan_id = generate_plan_id()
 
-      # Analyze optimal target algorithms
-      target_algorithms = select_optimal_algorithms(trigger, state)
+    # Analyze optimal target algorithms
+    target_algorithms = select_optimal_algorithms(trigger, state)
 
-      # Create transition strategy
-      transition_strategy = create_transition_strategy(target_algorithms, trigger)
+    # Create transition strategy
+    transition_strategy = create_transition_strategy(target_algorithms, trigger)
 
-      # Assess expected outcomes
-      expected_outcomes = predict_evolution_outcomes(target_algorithms, transition_strategy)
+    # Assess expected outcomes
+    expected_outcomes = predict_evolution_outcomes(target_algorithms, transition_strategy)
 
-      # Perform risk assessment
-      risk_assessment = assess_evolution_risks(trigger, transition_strategy, expected_outcomes)
+    # Perform risk assessment
+    risk_assessment = assess_evolution_risks(trigger, transition_strategy, expected_outcomes)
 
-      # Define safety checks
-      safety_checks = define_safety_checks(trigger, expected_outcomes)
+    # Define safety checks
+    safety_checks = define_safety_checks(trigger, expected_outcomes)
 
-      evolution_plan = %{
-        plan_id: plan_id,
-        trigger: trigger,
-        target_algorithms: target_algorithms,
-        transition_strategy: transition_strategy,
-        expected_outcomes: expected_outcomes,
-        risk_assessment: risk_assessment,
-        safety_checks: safety_checks,
-        created_at: DateTime.utc_now(),
-        estimated_duration: estimate_evolution_duration(transition_strategy)
-      }
+    evolution_plan = %{
+      plan_id: plan_id,
+      trigger: trigger,
+      target_algorithms: target_algorithms,
+      transition_strategy: transition_strategy,
+      expected_outcomes: expected_outcomes,
+      risk_assessment: risk_assessment,
+      safety_checks: safety_checks,
+      created_at: DateTime.utc_now(),
+      estimated_duration: estimate_evolution_duration(transition_strategy)
+    }
 
-      # Validate plan safety
-      case validate_evolution_plan_safety(evolution_plan, state) do
-        :ok ->
-          new_state = record_evolution_plan(state, evolution_plan)
-          {:ok, evolution_plan, new_state}
+    # Validate plan safety
+    case validate_evolution_plan_safety(evolution_plan, state) do
+      :ok ->
+        new_state = record_evolution_plan(state, evolution_plan)
+        {:ok, evolution_plan, new_state}
 
-        {:error, reason} ->
-          Logger.error("Evolution plan failed safety validation: #{inspect(reason)}")
-          {:error, {:plan_unsafe, reason}}
-      end
-
-    rescue
-      error ->
-        Logger.error("Failed to create evolution plan: #{inspect(error)}")
-        {:error, {:plan_creation_failed, error}}
+      {:error, reason} ->
+        Logger.error("Evolution plan failed safety validation: #{inspect(reason)}")
+        {:error, {:plan_unsafe, reason}}
     end
+
+  rescue
+    error ->
+      Logger.error("Failed to create evolution plan: #{inspect(error)}")
+      {:error, {:plan_creation_failed, error}}
   end
 
   defp select_optimal_algorithms(trigger, state) do
@@ -559,19 +555,17 @@ defmodule Prismatic.QuantumSecurity.AutonomousCryptoEvolution do
   end
 
   defp initialize_ai_threat_models do
-    try do
-      models = %{
-        threat_assessment: initialize_threat_assessment_model(),
-        performance_prediction: initialize_performance_prediction_model(),
-        security_optimization: initialize_security_optimization_model(),
-        risk_analysis: initialize_risk_analysis_model()
-      }
+    models = %{
+      threat_assessment: initialize_threat_assessment_model(),
+      performance_prediction: initialize_performance_prediction_model(),
+      security_optimization: initialize_security_optimization_model(),
+      risk_analysis: initialize_risk_analysis_model()
+    }
 
-      {:ok, models}
-    rescue
-      error ->
-        {:error, {:model_initialization_failed, error}}
-    end
+    {:ok, models}
+  rescue
+    error ->
+      {:error, {:model_initialization_failed, error}}
   end
 
   defp initialize_threat_assessment_model do

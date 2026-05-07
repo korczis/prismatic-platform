@@ -81,43 +81,41 @@ defmodule Prismatic.PostgreSQLHealth do
   """
   @spec get_metrics(module()) :: {:ok, map()} | {:error, term()}
   def get_metrics(repo) when is_atom(repo) do
-    try do
-      with {:ok, connection_metrics} <- get_connection_metrics(repo),
-           {:ok, database_metrics} <- get_database_metrics(repo),
-           {:ok, performance_metrics} <- get_performance_metrics(repo) do
-        metrics = %{
-          status: :healthy,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-          connection: connection_metrics,
-          database: database_metrics,
-          performance: performance_metrics,
-          health_score:
-            calculate_health_score(connection_metrics, database_metrics, performance_metrics)
-        }
+    with {:ok, connection_metrics} <- get_connection_metrics(repo),
+         {:ok, database_metrics} <- get_database_metrics(repo),
+         {:ok, performance_metrics} <- get_performance_metrics(repo) do
+      metrics = %{
+        status: :healthy,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+        connection: connection_metrics,
+        database: database_metrics,
+        performance: performance_metrics,
+        health_score:
+          calculate_health_score(connection_metrics, database_metrics, performance_metrics)
+      }
 
-        {:ok, metrics}
-      else
-        {:error, reason} ->
-          {:error,
-           %{
-             status: :unhealthy,
-             timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-             reason: reason,
-             message: "Failed to collect database metrics: #{inspect(reason)}"
-           }}
-      end
-    rescue
-      error ->
-        Logger.error("PostgreSQL metrics collection failed: #{inspect(error)}")
-
+      {:ok, metrics}
+    else
+      {:error, reason} ->
         {:error,
          %{
            status: :unhealthy,
            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-           reason: error,
-           message: "Database metrics collection exception: #{Exception.message(error)}"
+           reason: reason,
+           message: "Failed to collect database metrics: #{inspect(reason)}"
          }}
     end
+  rescue
+    error ->
+      Logger.error("PostgreSQL metrics collection failed: #{inspect(error)}")
+
+      {:error,
+       %{
+         status: :unhealthy,
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+         reason: error,
+         message: "Database metrics collection exception: #{Exception.message(error)}"
+       }}
   end
 
   @doc """
@@ -206,184 +204,176 @@ defmodule Prismatic.PostgreSQLHealth do
   end
 
   defp get_connection_metrics(repo) do
-    try do
-      # Get connection pool information
-      pool_info = get_pool_info(repo)
+    # Get connection pool information
+    pool_info = get_pool_info(repo)
 
-      # Get active connections count
-      active_connections_query = """
-      SELECT count(*) as active_connections
-      FROM pg_stat_activity
-      WHERE state = 'active'
-      """
+    # Get active connections count
+    active_connections_query = """
+    SELECT count(*) as active_connections
+    FROM pg_stat_activity
+    WHERE state = 'active'
+    """
 
-      {:ok, %{rows: [[active_count]]}} = repo.query(active_connections_query)
+    {:ok, %{rows: [[active_count]]}} = repo.query(active_connections_query)
 
-      # Get total connections
-      total_connections_query = """
-      SELECT count(*) as total_connections
-      FROM pg_stat_activity
-      """
+    # Get total connections
+    total_connections_query = """
+    SELECT count(*) as total_connections
+    FROM pg_stat_activity
+    """
 
-      {:ok, %{rows: [[total_count]]}} = repo.query(total_connections_query)
+    {:ok, %{rows: [[total_count]]}} = repo.query(total_connections_query)
 
-      # Get max connections setting
-      max_connections_query = "SHOW max_connections"
-      {:ok, %{rows: [[max_connections_str]]}} = repo.query(max_connections_query)
-      max_connections = String.to_integer(max_connections_str)
+    # Get max connections setting
+    max_connections_query = "SHOW max_connections"
+    {:ok, %{rows: [[max_connections_str]]}} = repo.query(max_connections_query)
+    max_connections = String.to_integer(max_connections_str)
 
-      metrics = %{
-        active_connections: active_count,
-        total_connections: total_count,
-        max_connections: max_connections,
-        connection_utilization: Float.round(total_count / max_connections * 100, 2),
-        pool_info: pool_info
-      }
+    metrics = %{
+      active_connections: active_count,
+      total_connections: total_count,
+      max_connections: max_connections,
+      connection_utilization: Float.round(total_count / max_connections * 100, 2),
+      pool_info: pool_info
+    }
 
-      {:ok, metrics}
-    rescue
-      error ->
-        {:error, {:connection_metrics_failed, error}}
-    end
+    {:ok, metrics}
+  rescue
+    error ->
+      {:error, {:connection_metrics_failed, error}}
   end
 
   defp get_database_metrics(repo) do
-    try do
-      # Get database size
-      db_size_query = "SELECT pg_size_pretty(pg_database_size(current_database())) as size"
-      {:ok, %{rows: [[db_size]]}} = repo.query(db_size_query)
+    # Get database size
+    db_size_query = "SELECT pg_size_pretty(pg_database_size(current_database())) as size"
+    {:ok, %{rows: [[db_size]]}} = repo.query(db_size_query)
 
-      # Get database name and basic info
-      db_info_query = """
-      SELECT
-        current_database() as name,
-        current_user as user,
-        inet_server_addr() as host,
-        inet_server_port() as port
-      """
+    # Get database name and basic info
+    db_info_query = """
+    SELECT
+      current_database() as name,
+      current_user as user,
+      inet_server_addr() as host,
+      inet_server_port() as port
+    """
 
-      {:ok, %{rows: [[db_name, db_user, host, port]]}} = repo.query(db_info_query)
+    {:ok, %{rows: [[db_name, db_user, host, port]]}} = repo.query(db_info_query)
 
-      # Get table count (if we can access information_schema)
-      table_count_query = """
-      SELECT count(*) as table_count
-      FROM information_schema.tables
-      WHERE table_schema = 'public'
-      """
+    # Get table count (if we can access information_schema)
+    table_count_query = """
+    SELECT count(*) as table_count
+    FROM information_schema.tables
+    WHERE table_schema = 'public'
+    """
 
-      table_count =
-        case repo.query(table_count_query) do
-          {:ok, %{rows: [[count]]}} -> count
-          _ -> 0
-        end
+    table_count =
+      case repo.query(table_count_query) do
+        {:ok, %{rows: [[count]]}} -> count
+        _ -> 0
+      end
 
-      metrics = %{
-        name: db_name,
-        user: db_user,
-        host: host,
-        port: port,
-        size: db_size,
-        table_count: table_count
-      }
+    metrics = %{
+      name: db_name,
+      user: db_user,
+      host: host,
+      port: port,
+      size: db_size,
+      table_count: table_count
+    }
 
-      {:ok, metrics}
-    rescue
-      error ->
-        {:error, {:database_metrics_failed, error}}
-    end
+    {:ok, metrics}
+  rescue
+    error ->
+      {:error, {:database_metrics_failed, error}}
   end
 
   defp get_performance_metrics(repo) do
-    try do
-      # Get cache hit ratio
-      cache_hit_query = """
-      SELECT
-        round(
-          sum(blks_hit) * 100.0 / sum(blks_hit + blks_read), 2
-        ) as cache_hit_ratio
-      FROM pg_stat_database
-      WHERE blks_read > 0
-      """
+    # Get cache hit ratio
+    cache_hit_query = """
+    SELECT
+      round(
+        sum(blks_hit) * 100.0 / sum(blks_hit + blks_read), 2
+      ) as cache_hit_ratio
+    FROM pg_stat_database
+    WHERE blks_read > 0
+    """
 
-      cache_hit_ratio =
-        case repo.query(cache_hit_query) do
-          {:ok, %{rows: [[ratio]]}} when is_number(ratio) -> ratio
-          _ -> 0.0
-        end
+    cache_hit_ratio =
+      case repo.query(cache_hit_query) do
+        {:ok, %{rows: [[ratio]]}} when is_number(ratio) -> ratio
+        _ -> 0.0
+      end
 
-      # Get transaction stats
-      txn_stats_query = """
-      SELECT
-        xact_commit as commits,
-        xact_rollback as rollbacks,
-        blks_read as blocks_read,
-        blks_hit as blocks_hit
-      FROM pg_stat_database
-      WHERE datname = current_database()
-      """
+    # Get transaction stats
+    txn_stats_query = """
+    SELECT
+      xact_commit as commits,
+      xact_rollback as rollbacks,
+      blks_read as blocks_read,
+      blks_hit as blocks_hit
+    FROM pg_stat_database
+    WHERE datname = current_database()
+    """
 
-      {commits, rollbacks, blocks_read, blocks_hit} =
-        case repo.query(txn_stats_query) do
-          {:ok, %{rows: [[c, r, br, bh]]}} -> {c, r, br, bh}
-          _ -> {0, 0, 0, 0}
-        end
+    {commits, rollbacks, blocks_read, blocks_hit} =
+      case repo.query(txn_stats_query) do
+        {:ok, %{rows: [[c, r, br, bh]]}} -> {c, r, br, bh}
+        _ -> {0, 0, 0, 0}
+      end
 
-      # Calculate transactions per second (rough estimate)
-      uptime_query = """
-      SELECT EXTRACT(EPOCH FROM (now() - pg_postmaster_start_time())) as uptime_seconds
-      """
+    # Calculate transactions per second (rough estimate)
+    uptime_query = """
+    SELECT EXTRACT(EPOCH FROM (now() - pg_postmaster_start_time())) as uptime_seconds
+    """
 
-      uptime_seconds =
-        case repo.query(uptime_query) do
-          {:ok, %{rows: [[uptime]]}} when is_number(uptime) and uptime > 0 ->
-            Float.round(uptime, 0)
+    uptime_seconds =
+      case repo.query(uptime_query) do
+        {:ok, %{rows: [[uptime]]}} when is_number(uptime) and uptime > 0 ->
+          Float.round(uptime, 0)
 
-          _ ->
-            1
-        end
+        _ ->
+          1
+      end
 
-      transactions_per_sec = Float.round((commits + rollbacks) / uptime_seconds, 2)
+    transactions_per_sec = Float.round((commits + rollbacks) / uptime_seconds, 2)
 
-      metrics = %{
-        cache_hit_ratio: cache_hit_ratio,
-        transactions_committed: commits,
-        transactions_rolled_back: rollbacks,
-        transactions_per_second: transactions_per_sec,
-        blocks_read: blocks_read,
-        blocks_hit: blocks_hit,
-        uptime_seconds: uptime_seconds
-      }
+    metrics = %{
+      cache_hit_ratio: cache_hit_ratio,
+      transactions_committed: commits,
+      transactions_rolled_back: rollbacks,
+      transactions_per_second: transactions_per_sec,
+      blocks_read: blocks_read,
+      blocks_hit: blocks_hit,
+      uptime_seconds: uptime_seconds
+    }
 
-      {:ok, metrics}
-    rescue
-      error ->
-        {:error, {:performance_metrics_failed, error}}
-    end
+    {:ok, metrics}
+  rescue
+    error ->
+      {:error, {:performance_metrics_failed, error}}
   end
 
   defp get_pool_info(repo) do
-    try do
-      # Try to get DBConnection pool information
-      case repo.__pool__() do
-        pool when is_atom(pool) ->
-          %{
-            pool_module: pool,
-            status: :available
-          }
+    # Try to get DBConnection pool information
+    case repo.__pool__() do
+      pool when is_atom(pool) ->
+        %{
+          pool_module: pool,
+          status: :available
+        }
 
-        _ ->
-          %{
-            pool_module: :unknown,
-            status: :unknown
-          }
-      end
-    rescue
       _ ->
         %{
           pool_module: :unknown,
-          status: :error
+          status: :unknown
         }
     end
+  rescue
+    _ ->
+      %{
+        pool_module: :unknown,
+        status: :error
+      }
   end
 
   defp calculate_health_score(connection_metrics, _database_metrics, performance_metrics) do

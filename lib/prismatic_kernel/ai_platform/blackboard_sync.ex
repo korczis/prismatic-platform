@@ -244,48 +244,44 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
 
   @impl GenServer
   def handle_call({:get_knowledge_for_agent, agent_id}, _from, state) do
-    try do
-      # M5M:DECOMPOSITION_OK - Get relevant knowledge for agent
-      agent_knowledge = get_agent_relevant_knowledge(agent_id, state)
-      {:reply, {:ok, agent_knowledge}, state}
-    rescue
-      error ->
-        {:reply, {:error, error}, state}
-    end
+    # M5M:DECOMPOSITION_OK - Get relevant knowledge for agent
+    agent_knowledge = get_agent_relevant_knowledge(agent_id, state)
+    {:reply, {:ok, agent_knowledge}, state}
+  rescue
+    error ->
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer
   def handle_call({:create_knowledge_frame, frame_data}, _from, state) do
-    try do
-      # M5M:DECOMPOSITION_OK - Validate frame data
-      validated_frame = validate_frame_data(frame_data)
+    # M5M:DECOMPOSITION_OK - Validate frame data
+    validated_frame = validate_frame_data(frame_data)
 
-      # M5M:DECOMPOSITION_OK - Create frame in blackboard
-      frame_result = create_blackboard_frame(validated_frame)
+    # M5M:DECOMPOSITION_OK - Create frame in blackboard
+    frame_result = create_blackboard_frame(validated_frame)
 
-      case frame_result do
-        {:ok, frame_id} ->
-          # M5M:DECOMPOSITION_OK - Update cache and index
-          updated_cache = add_frame_to_cache(state.knowledge_cache, frame_id, validated_frame)
-          updated_index = add_frame_to_index(state.frame_index, frame_id, validated_frame)
+    case frame_result do
+      {:ok, frame_id} ->
+        # M5M:DECOMPOSITION_OK - Update cache and index
+        updated_cache = add_frame_to_cache(state.knowledge_cache, frame_id, validated_frame)
+        updated_index = add_frame_to_index(state.frame_index, frame_id, validated_frame)
 
-          new_stats = %{state.sync_stats |
-            frames_created: state.sync_stats.frames_created + 1
-          }
+        new_stats = %{state.sync_stats |
+          frames_created: state.sync_stats.frames_created + 1
+        }
 
-          {:reply, {:ok, frame_id}, %{state |
-            knowledge_cache: updated_cache,
-            frame_index: updated_index,
-            sync_stats: new_stats
-          }}
+        {:reply, {:ok, frame_id}, %{state |
+          knowledge_cache: updated_cache,
+          frame_index: updated_index,
+          sync_stats: new_stats
+        }}
 
-        {:error, reason} ->
-          {:reply, {:error, reason}, state}
-      end
-    rescue
-      error ->
-        {:reply, {:error, error}, state}
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
     end
+  rescue
+    error ->
+      {:reply, {:error, error}, state}
   end
 
   @impl true
@@ -418,15 +414,13 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   end
 
   defp sync_frames_from_blackboard do
-    try do
-      # M5M:DECOMPOSITION_OK - This would integrate with the actual Blackboard system
-      case Blackboard.list_frames() do
-        {:ok, frames} -> frames
-        {:error, _} -> []
-      end
-    rescue
-      _ -> []
+    # M5M:DECOMPOSITION_OK - This would integrate with the actual Blackboard system
+    case Blackboard.list_frames() do
+      {:ok, frames} -> frames
+      {:error, _} -> []
     end
+  rescue
+    _ -> []
   end
 
   defp update_knowledge_cache(cache, frames) do
@@ -441,20 +435,18 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   end
 
   defp sync_knowledge_to_systems(knowledge_cache) do
-    try do
-      # M5M:DECOMPOSITION_OK - Sync knowledge to LLM Hub
-      sync_to_llm_hub(knowledge_cache)
+    # M5M:DECOMPOSITION_OK - Sync knowledge to LLM Hub
+    sync_to_llm_hub(knowledge_cache)
 
-      # M5M:DECOMPOSITION_OK - Sync knowledge to Agent Registry
-      sync_to_agent_registry(knowledge_cache)
+    # M5M:DECOMPOSITION_OK - Sync knowledge to Agent Registry
+    sync_to_agent_registry(knowledge_cache)
 
-      # M5M:DECOMPOSITION_OK - Sync knowledge to Societies
-      sync_to_societies(knowledge_cache)
+    # M5M:DECOMPOSITION_OK - Sync knowledge to Societies
+    sync_to_societies(knowledge_cache)
 
-      :ok
-    rescue
-      error -> {:error, error}
-    end
+    :ok
+  rescue
+    error -> {:error, error}
   end
 
   defp sync_to_llm_hub(knowledge_cache) do
@@ -631,15 +623,13 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   end
 
   defp create_blackboard_frame(frame_data) do
-    try do
-      # M5M:DECOMPOSITION_OK - This would integrate with the actual Blackboard API
-      case Blackboard.create_frame(frame_data) do
-        {:ok, frame} -> {:ok, frame.id}
-        {:error, reason} -> {:error, reason}
-      end
-    rescue
-      error -> {:error, error}
+    # M5M:DECOMPOSITION_OK - This would integrate with the actual Blackboard API
+    case Blackboard.create_frame(frame_data) do
+      {:ok, frame} -> {:ok, frame.id}
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    error -> {:error, error}
   end
 
   defp update_agent_knowledge_cache(cache, agent_id, frames) do
@@ -984,12 +974,10 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
 
   # Metrics calculation functions
   defp count_total_frames do
-    try do
-      # M5M:DECOMPOSITION_OK - This would query the actual blackboard
-      8934
-    rescue
-      _ -> 0
-    end
+    # M5M:DECOMPOSITION_OK - This would query the actual blackboard
+    8934
+  rescue
+    _ -> 0
   end
 
   defp calculate_sync_rate(state) do

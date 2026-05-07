@@ -326,35 +326,33 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   """
   @spec get_orchestration_metrics(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def get_orchestration_metrics(time_range, opts \\ []) do
-    try do
-      since_datetime = calculate_since_datetime(time_range)
-      include_agent_breakdown = Keyword.get(opts, :include_agent_breakdown, true)
+    since_datetime = calculate_since_datetime(time_range)
+    include_agent_breakdown = Keyword.get(opts, :include_agent_breakdown, true)
 
-      session_metrics = get_session_metrics(since_datetime)
-      result_metrics = get_result_metrics(since_datetime)
+    session_metrics = get_session_metrics(since_datetime)
+    result_metrics = get_result_metrics(since_datetime)
 
-      agent_metrics =
-        if include_agent_breakdown do
-          get_agent_metrics(since_datetime)
-        else
-          %{}
-        end
+    agent_metrics =
+      if include_agent_breakdown do
+        get_agent_metrics(since_datetime)
+      else
+        %{}
+      end
 
-      metrics = %{
-        time_range: time_range,
-        since: since_datetime,
-        sessions: session_metrics,
-        results: result_metrics,
-        agents: agent_metrics,
-        calculated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    metrics = %{
+      time_range: time_range,
+      since: since_datetime,
+      sessions: session_metrics,
+      results: result_metrics,
+      agents: agent_metrics,
+      calculated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, metrics}
-    rescue
-      error ->
-        Logger.error("Failed to get orchestration metrics: #{inspect(error)}")
-        {:error, {:query_failed, error}}
-    end
+    {:ok, metrics}
+  rescue
+    error ->
+      Logger.error("Failed to get orchestration metrics: #{inspect(error)}")
+      {:error, {:query_failed, error}}
   end
 
   @doc """

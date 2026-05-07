@@ -401,13 +401,11 @@ defmodule Prismatic.QuantumSecurity.Algorithms do
   """
   @spec available?() :: boolean()
   def available? do
-    try do
-      case init() do
-        :ok -> true
-        _ -> false
-      end
-    rescue
+    case init() do
+      :ok -> true
       _ -> false
     end
+  rescue
+    _ -> false
   end
 end

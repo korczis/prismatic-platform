@@ -152,42 +152,40 @@ defmodule Prismatic.Orchestrator.RelationshipGraph do
   @spec remove_relationship(String.t(), String.t(), relationship_type() | nil) ::
           {:ok, non_neg_integer()} | {:error, term()}
   def remove_relationship(source_id, target_id, type \\ nil) do
-    try do
-      case ArtifactStore.get(source_id) do
-        {:ok, source} ->
-          {removed, remaining} =
-            Enum.split_with(source.relationships, fn rel ->
-              rel.target_id == target_id and (is_nil(type) or rel.type == type)
-            end)
+    case ArtifactStore.get(source_id) do
+      {:ok, source} ->
+        {removed, remaining} =
+          Enum.split_with(source.relationships, fn rel ->
+            rel.target_id == target_id and (is_nil(type) or rel.type == type)
+          end)
 
-          if removed != [] do
-            updated_artifact = %{source | relationships: remaining}
+        if removed != [] do
+          updated_artifact = %{source | relationships: remaining}
 
-            case ArtifactStore.store(updated_artifact) do
-              {:ok, _} ->
-                Logger.debug("Relationships removed",
-                  source: source_id,
-                  target: target_id,
-                  count: length(removed)
-                )
+          case ArtifactStore.store(updated_artifact) do
+            {:ok, _} ->
+              Logger.debug("Relationships removed",
+                source: source_id,
+                target: target_id,
+                count: length(removed)
+              )
 
-                {:ok, length(removed)}
+              {:ok, length(removed)}
 
-              {:error, reason} ->
-                {:error, {:store_failed, reason}}
-            end
-          else
-            {:ok, 0}
+            {:error, reason} ->
+              {:error, {:store_failed, reason}}
           end
+        else
+          {:ok, 0}
+        end
 
-        {:error, :not_found} ->
-          {:error, :artifact_not_found}
-      end
-    rescue
-      error ->
-        Logger.error("Remove relationship failed", error: inspect(error))
-        {:error, {:remove_failed, error}}
+      {:error, :not_found} ->
+        {:error, :artifact_not_found}
     end
+  rescue
+    error ->
+      Logger.error("Remove relationship failed", error: inspect(error))
+      {:error, {:remove_failed, error}}
   end
 
   @doc """
@@ -216,48 +214,46 @@ defmodule Prismatic.Orchestrator.RelationshipGraph do
   @spec get_relationships(String.t(), direction()) ::
           {:ok, [map()]} | {:error, term()}
   def get_relationships(artifact_id, direction \\ :both) do
-    try do
-      case direction do
-        :downstream ->
-          # Get outgoing relationships (this artifact → others)
-          case ArtifactStore.get(artifact_id) do
-            {:ok, artifact} -> {:ok, artifact.relationships}
-            error -> error
-          end
+    case direction do
+      :downstream ->
+        # Get outgoing relationships (this artifact → others)
+        case ArtifactStore.get(artifact_id) do
+          {:ok, artifact} -> {:ok, artifact.relationships}
+          error -> error
+        end
 
-        :upstream ->
-          # Get incoming relationships (others → this artifact)
-          # Query all artifacts to find references
-          {:ok, all_artifacts} = ArtifactStore.query(%{})
+      :upstream ->
+        # Get incoming relationships (others → this artifact)
+        # Query all artifacts to find references
+        {:ok, all_artifacts} = ArtifactStore.query(%{})
 
-          incoming =
-            Enum.flat_map(all_artifacts, fn artifact ->
-              Enum.filter(artifact.relationships, fn rel ->
-                rel.target_id == artifact_id
-              end)
-              |> Enum.map(fn rel ->
-                Map.put(rel, :source_id, artifact.id)
-              end)
+        incoming =
+          Enum.flat_map(all_artifacts, fn artifact ->
+            Enum.filter(artifact.relationships, fn rel ->
+              rel.target_id == artifact_id
             end)
+            |> Enum.map(fn rel ->
+              Map.put(rel, :source_id, artifact.id)
+            end)
+          end)
 
-          {:ok, incoming}
+        {:ok, incoming}
 
-        :both ->
-          # Get both incoming and outgoing
-          with {:ok, downstream} <- get_relationships(artifact_id, :downstream),
-               {:ok, upstream} <- get_relationships(artifact_id, :upstream) do
-            {:ok, %{downstream: downstream, upstream: upstream}}
-          end
-      end
-    rescue
-      error ->
-        Logger.error("Get relationships failed",
-          artifact_id: artifact_id,
-          error: inspect(error)
-        )
-
-        {:error, {:get_relationships_failed, error}}
+      :both ->
+        # Get both incoming and outgoing
+        with {:ok, downstream} <- get_relationships(artifact_id, :downstream),
+             {:ok, upstream} <- get_relationships(artifact_id, :upstream) do
+          {:ok, %{downstream: downstream, upstream: upstream}}
+        end
     end
+  rescue
+    error ->
+      Logger.error("Get relationships failed",
+        artifact_id: artifact_id,
+        error: inspect(error)
+      )
+
+      {:error, {:get_relationships_failed, error}}
   end
 
   @doc """
@@ -294,20 +290,18 @@ defmodule Prismatic.Orchestrator.RelationshipGraph do
   @spec get_lineage(String.t(), direction(), pos_integer()) ::
           {:ok, map()} | {:error, term()}
   def get_lineage(artifact_id, direction, max_depth \\ 10) do
-    try do
-      case ArtifactStore.get(artifact_id) do
-        {:ok, artifact} ->
-          lineage = build_lineage_tree(artifact, direction, 0, max_depth, MapSet.new())
-          {:ok, lineage}
+    case ArtifactStore.get(artifact_id) do
+      {:ok, artifact} ->
+        lineage = build_lineage_tree(artifact, direction, 0, max_depth, MapSet.new())
+        {:ok, lineage}
 
-        error ->
-          error
-      end
-    rescue
       error ->
-        Logger.error("Get lineage failed", artifact_id: artifact_id, error: inspect(error))
-        {:error, {:lineage_failed, error}}
+        error
     end
+  rescue
+    error ->
+      Logger.error("Get lineage failed", artifact_id: artifact_id, error: inspect(error))
+      {:error, {:lineage_failed, error}}
   end
 
   @doc """
@@ -330,14 +324,12 @@ defmodule Prismatic.Orchestrator.RelationshipGraph do
   """
   @spec detect_cycle(String.t()) :: {:ok, boolean()} | {:error, term()}
   def detect_cycle(artifact_id) do
-    try do
-      has_cycle = detect_cycle_dfs(artifact_id, MapSet.new(), MapSet.new())
-      {:ok, has_cycle}
-    rescue
-      error ->
-        Logger.error("Cycle detection failed", artifact_id: artifact_id, error: inspect(error))
-        {:error, {:cycle_detection_failed, error}}
-    end
+    has_cycle = detect_cycle_dfs(artifact_id, MapSet.new(), MapSet.new())
+    {:ok, has_cycle}
+  rescue
+    error ->
+      Logger.error("Cycle detection failed", artifact_id: artifact_id, error: inspect(error))
+      {:error, {:cycle_detection_failed, error}}
   end
 
   @doc """
@@ -361,18 +353,16 @@ defmodule Prismatic.Orchestrator.RelationshipGraph do
   """
   @spec export_graph([String.t()], graph_format()) :: {:ok, String.t() | map()} | {:error, term()}
   def export_graph(artifact_ids, format \\ :dot) do
-    try do
-      case format do
-        :dot -> export_to_dot(artifact_ids)
-        :json -> export_to_json(artifact_ids)
-        :cytoscape -> export_to_cytoscape(artifact_ids)
-        _ -> {:error, {:unsupported_format, format}}
-      end
-    rescue
-      error ->
-        Logger.error("Graph export failed", format: format, error: inspect(error))
-        {:error, {:export_failed, error}}
+    case format do
+      :dot -> export_to_dot(artifact_ids)
+      :json -> export_to_json(artifact_ids)
+      :cytoscape -> export_to_cytoscape(artifact_ids)
+      _ -> {:error, {:unsupported_format, format}}
     end
+  rescue
+    error ->
+      Logger.error("Graph export failed", format: format, error: inspect(error))
+      {:error, {:export_failed, error}}
   end
 
   # === Private Functions ===

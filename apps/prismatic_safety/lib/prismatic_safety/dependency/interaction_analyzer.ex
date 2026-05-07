@@ -333,102 +333,92 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
 
   @impl GenServer
   def handle_call({:analyze_interaction, interaction, _opts}, _from, state) do
-    try do
-      # Extract comprehensive features
-      features = extract_comprehensive_features(interaction, state)
+    # Extract comprehensive features
+    features = extract_comprehensive_features(interaction, state)
 
-      # Perform multi-dimensional analysis
-      analysis = perform_revolutionary_analysis(interaction, features, state)
+    # Perform multi-dimensional analysis
+    analysis = perform_revolutionary_analysis(interaction, features, state)
 
-      # Update user profile
-      updated_state = update_user_profile(state, interaction.user_id, analysis)
+    # Update user profile
+    updated_state = update_user_profile(state, interaction.user_id, analysis)
 
-      {:reply, {:ok, analysis}, updated_state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("[InteractionAnalyzer] Analysis failed: #{inspect(error)}")
-        {:reply, {:error, :analysis_failed}, state}
-    end
+    {:reply, {:ok, analysis}, updated_state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("[InteractionAnalyzer] Analysis failed: #{inspect(error)}")
+      {:reply, {:error, :analysis_failed}, state}
   end
 
   @impl GenServer
   def handle_call({:analyze_sequence, interactions, opts}, _from, state) do
-    try do
-      # Group by user and session for temporal analysis
-      grouped = group_interactions(interactions)
+    # Group by user and session for temporal analysis
+    grouped = group_interactions(interactions)
 
-      # Perform revolutionary sequence analysis
-      sequence_analysis =
-        Enum.map(grouped, fn {user_id, user_interactions} ->
-          {user_id, analyze_user_sequence(user_interactions, state)}
-        end)
-        |> Map.new()
+    # Perform revolutionary sequence analysis
+    sequence_analysis =
+      Enum.map(grouped, fn {user_id, user_interactions} ->
+        {user_id, analyze_user_sequence(user_interactions, state)}
+      end)
+      |> Map.new()
 
-      # Aggregate and synthesize results
-      comprehensive_result = synthesize_sequence_analysis(sequence_analysis, opts)
+    # Aggregate and synthesize results
+    comprehensive_result = synthesize_sequence_analysis(sequence_analysis, opts)
 
-      {:reply, {:ok, comprehensive_result}, state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("[InteractionAnalyzer] Sequence analysis failed: #{inspect(error)}")
-        {:reply, {:error, :sequence_analysis_failed}, state}
-    end
+    {:reply, {:ok, comprehensive_result}, state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("[InteractionAnalyzer] Sequence analysis failed: #{inspect(error)}")
+      {:reply, {:error, :sequence_analysis_failed}, state}
   end
 
   @impl GenServer
   def handle_call({:predict_trajectory, user_id, days_ahead}, _from, state) do
-    try do
-      # Get user's historical data
-      user_profile = Map.get(state.user_profiles, user_id)
+    # Get user's historical data
+    user_profile = Map.get(state.user_profiles, user_id)
 
-      if user_profile do
-        # Generate predictive model
-        prediction = generate_dependency_prediction(user_profile, days_ahead)
-        {:reply, {:ok, prediction}, state}
-      else
-        {:reply, {:error, :insufficient_data}, state}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("[InteractionAnalyzer] Prediction failed: #{inspect(error)}")
-        {:reply, {:error, :prediction_failed}, state}
+    if user_profile do
+      # Generate predictive model
+      prediction = generate_dependency_prediction(user_profile, days_ahead)
+      {:reply, {:ok, prediction}, state}
+    else
+      {:reply, {:error, :insufficient_data}, state}
     end
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("[InteractionAnalyzer] Prediction failed: #{inspect(error)}")
+      {:reply, {:error, :prediction_failed}, state}
   end
 
   @impl GenServer
   def handle_call({:extract_fingerprint, user_id}, _from, state) do
-    try do
-      user_profile = Map.get(state.user_profiles, user_id)
+    user_profile = Map.get(state.user_profiles, user_id)
 
-      if user_profile do
-        fingerprint = create_behavioral_fingerprint(user_profile)
-        {:reply, {:ok, fingerprint}, state}
-      else
-        {:reply, {:error, :user_not_found}, state}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("[InteractionAnalyzer] Fingerprint extraction failed: #{inspect(error)}")
-        {:reply, {:error, :fingerprint_failed}, state}
+    if user_profile do
+      fingerprint = create_behavioral_fingerprint(user_profile)
+      {:reply, {:ok, fingerprint}, state}
+    else
+      {:reply, {:error, :user_not_found}, state}
     end
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("[InteractionAnalyzer] Fingerprint extraction failed: #{inspect(error)}")
+      {:reply, {:error, :fingerprint_failed}, state}
   end
 
   @impl GenServer
   def handle_call({:optimize_intervention, user_id, intervention_type}, _from, state) do
-    try do
-      user_profile = Map.get(state.user_profiles, user_id)
+    user_profile = Map.get(state.user_profiles, user_id)
 
-      if user_profile do
-        optimization = optimize_intervention_strategy(user_profile, intervention_type)
-        {:reply, {:ok, optimization}, state}
-      else
-        {:reply, {:error, :user_not_found}, state}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("[InteractionAnalyzer] Intervention optimization failed: #{inspect(error)}")
-        {:reply, {:error, :optimization_failed}, state}
+    if user_profile do
+      optimization = optimize_intervention_strategy(user_profile, intervention_type)
+      {:reply, {:ok, optimization}, state}
+    else
+      {:reply, {:error, :user_not_found}, state}
     end
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("[InteractionAnalyzer] Intervention optimization failed: #{inspect(error)}")
+      {:reply, {:error, :optimization_failed}, state}
   end
 
   # ==========================================================================

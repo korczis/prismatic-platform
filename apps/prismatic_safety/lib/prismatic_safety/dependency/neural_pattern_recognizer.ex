@@ -209,28 +209,26 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
   """
   @spec extract_features(map()) :: {:ok, interaction_features()} | {:error, atom()}
   def extract_features(interaction_data) do
-    try do
-      features = %{
-        session_duration_normalized:
-          normalize_duration(Map.get(interaction_data, :session_duration_ms)),
-        query_frequency_rate: calculate_query_rate(interaction_data),
-        decision_delegation_ratio: Map.get(interaction_data, :delegation_ratio, 0.0),
-        complexity_trend_slope: Map.get(interaction_data, :complexity_trend, 0.0),
-        follow_up_question_ratio: Map.get(interaction_data, :follow_up_ratio, 0.0),
-        verification_behavior_score: Map.get(interaction_data, :verification_score, 1.0),
-        source_diversity_index: Map.get(interaction_data, :source_diversity, 1.0),
-        critical_thinking_markers: Map.get(interaction_data, :critical_thinking, 1.0),
-        temporal_concentration: Map.get(interaction_data, :temporal_concentration, 0.0),
-        topic_concentration: Map.get(interaction_data, :topic_concentration, 0.0),
-        emotional_dependency_markers: Map.get(interaction_data, :emotional_markers, 0.0),
-        authority_outsourcing_signals: Map.get(interaction_data, :authority_signals, 0.0)
-      }
+    features = %{
+      session_duration_normalized:
+        normalize_duration(Map.get(interaction_data, :session_duration_ms)),
+      query_frequency_rate: calculate_query_rate(interaction_data),
+      decision_delegation_ratio: Map.get(interaction_data, :delegation_ratio, 0.0),
+      complexity_trend_slope: Map.get(interaction_data, :complexity_trend, 0.0),
+      follow_up_question_ratio: Map.get(interaction_data, :follow_up_ratio, 0.0),
+      verification_behavior_score: Map.get(interaction_data, :verification_score, 1.0),
+      source_diversity_index: Map.get(interaction_data, :source_diversity, 1.0),
+      critical_thinking_markers: Map.get(interaction_data, :critical_thinking, 1.0),
+      temporal_concentration: Map.get(interaction_data, :temporal_concentration, 0.0),
+      topic_concentration: Map.get(interaction_data, :topic_concentration, 0.0),
+      emotional_dependency_markers: Map.get(interaction_data, :emotional_markers, 0.0),
+      authority_outsourcing_signals: Map.get(interaction_data, :authority_signals, 0.0)
+    }
 
-      {:ok, features}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        {:error, {:feature_extraction_failed, error}}
-    end
+    {:ok, features}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      {:error, {:feature_extraction_failed, error}}
   end
 
   @doc """
@@ -286,27 +284,25 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
 
   @impl GenServer
   def handle_call({:analyze_sequence, feature_sequence}, _from, state) do
-    try do
-      # Validate input sequence
-      with {:ok, validated_sequence} <- validate_sequence(feature_sequence),
-           {:ok, assessment} <- perform_analysis(validated_sequence, state) do
-        new_state = %{
-          state
-          | assessments_performed: state.assessments_performed + 1,
-            last_assessment: DateTime.utc_now(),
-            performance_stats: update_performance_stats(state.performance_stats, assessment)
-        }
+    # Validate input sequence
+    with {:ok, validated_sequence} <- validate_sequence(feature_sequence),
+         {:ok, assessment} <- perform_analysis(validated_sequence, state) do
+      new_state = %{
+        state
+        | assessments_performed: state.assessments_performed + 1,
+          last_assessment: DateTime.utc_now(),
+          performance_stats: update_performance_stats(state.performance_stats, assessment)
+      }
 
-        {:reply, {:ok, assessment}, new_state}
-      else
-        {:error, reason} ->
-          {:reply, {:error, reason}, state}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("[DependencyDetector.Neural] Analysis error: #{inspect(error)}")
-        {:reply, {:error, :analysis_failed}, state}
+      {:reply, {:ok, assessment}, new_state}
+    else
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
     end
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("[DependencyDetector.Neural] Analysis error: #{inspect(error)}")
+      {:reply, {:error, :analysis_failed}, state}
   end
 
   @impl GenServer

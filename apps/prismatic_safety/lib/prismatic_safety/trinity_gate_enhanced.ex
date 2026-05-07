@@ -997,37 +997,35 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   @spec verify_cache_validity() :: map()
   defp verify_cache_validity do
     # Crisis-informed cache validation
-    try do
-      # Integration with Enhanced Quality Guardian for cache validation
-      if GenServer.whereis(EnhancedQualityGuardian) do
-        {:ok, cache_result} = EnhancedQualityGuardian.validate_cache_integrity()
+    # Integration with Enhanced Quality Guardian for cache validation
+    if GenServer.whereis(EnhancedQualityGuardian) do
+      {:ok, cache_result} = EnhancedQualityGuardian.validate_cache_integrity()
 
-        validity_status = determine_cache_validity(cache_result)
+      validity_status = determine_cache_validity(cache_result)
 
-        %{
-          validity_status: validity_status,
-          cache_analysis: cache_result,
-          integration_source: "enhanced_quality_guardian",
-          cache_age: Map.get(cache_result, :build_timestamp),
-          integrity_issues: []
-        }
-      else
-        %{
-          validity_status: :valid,
-          cache_analysis: %{},
-          integration_source: "fallback",
-          note: "Enhanced Quality Guardian not available"
-        }
-      end
-    rescue
-      _ ->
-        %{
-          validity_status: :questionable,
-          cache_analysis: %{},
-          integration_source: "error_fallback",
-          note: "Cache validation failed"
-        }
+      %{
+        validity_status: validity_status,
+        cache_analysis: cache_result,
+        integration_source: "enhanced_quality_guardian",
+        cache_age: Map.get(cache_result, :build_timestamp),
+        integrity_issues: []
+      }
+    else
+      %{
+        validity_status: :valid,
+        cache_analysis: %{},
+        integration_source: "fallback",
+        note: "Enhanced Quality Guardian not available"
+      }
     end
+  rescue
+    _ ->
+      %{
+        validity_status: :questionable,
+        cache_analysis: %{},
+        integration_source: "error_fallback",
+        note: "Cache validation failed"
+      }
   end
 
   @spec determine_cache_validity(map()) :: :valid | :questionable | :invalid | :corrupted
@@ -1067,68 +1065,64 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   @spec validate_quality_gates_compliance() :: map()
   defp validate_quality_gates_compliance do
     # Integration with quality guardian systems
-    try do
-      if GenServer.whereis(QualityFloorGuardian) do
-        status = QualityFloorGuardian.get_status()
-        quality_score = Map.get(status, :score, 100)
+    if GenServer.whereis(QualityFloorGuardian) do
+      status = QualityFloorGuardian.get_status()
+      quality_score = Map.get(status, :score, 100)
 
-        %{
-          quality_score: quality_score,
-          enforcement_level: Map.get(status, :level, :optimal),
-          emergency_active: Map.get(status, :emergency_active, false),
-          integration_source: "quality_floor_guardian"
-        }
-      else
-        %{
-          quality_score: 100,
-          enforcement_level: :unknown,
-          emergency_active: false,
-          integration_source: "fallback",
-          note: "Quality Floor Guardian not available"
-        }
-      end
-    rescue
-      _ ->
-        %{
-          quality_score: 80,
-          enforcement_level: :warning,
-          emergency_active: false,
-          integration_source: "error_fallback"
-        }
+      %{
+        quality_score: quality_score,
+        enforcement_level: Map.get(status, :level, :optimal),
+        emergency_active: Map.get(status, :emergency_active, false),
+        integration_source: "quality_floor_guardian"
+      }
+    else
+      %{
+        quality_score: 100,
+        enforcement_level: :unknown,
+        emergency_active: false,
+        integration_source: "fallback",
+        note: "Quality Floor Guardian not available"
+      }
     end
+  rescue
+    _ ->
+      %{
+        quality_score: 80,
+        enforcement_level: :warning,
+        emergency_active: false,
+        integration_source: "error_fallback"
+      }
   end
 
   @spec detect_regression_patterns() :: map()
   defp detect_regression_patterns do
     # Crisis-informed regression detection
-    try do
-      if GenServer.whereis(EnhancedQualityGuardian) do
-        assessment = EnhancedQualityGuardian.get_risk_assessment()
-        regression_risk = Map.get(assessment, :regression_risk, 0.0)
+    if GenServer.whereis(EnhancedQualityGuardian) do
+      assessment = EnhancedQualityGuardian.get_risk_assessment()
+      regression_risk = Map.get(assessment, :regression_risk, 0.0)
 
-        %{
-          regression_risk: regression_risk,
-          patterns_detected: Map.get(assessment, :early_warning_signals, []),
-          crisis_probability: Map.get(assessment, :crisis_probability, 0.0),
-          integration_source: "enhanced_quality_guardian"
-        }
-      else
-        %{
-          regression_risk: 0.1,
-          patterns_detected: [],
-          crisis_probability: 0.0,
-          integration_source: "fallback"
-        }
-      end
-    rescue
-      _ ->
-        %{
-          regression_risk: 0.5,
-          patterns_detected: [],
-          crisis_probability: 0.2,
-          integration_source: "error_fallback"
-        }
+      %{
+        regression_risk: regression_risk,
+        patterns_detected: Map.get(assessment, :early_warning_signals, []),
+        crisis_probability: Map.get(assessment, :crisis_probability, 0.0),
+        integration_source: "enhanced_quality_guardian"
+      }
+    else
+      %{
+        regression_risk: 0.1,
+        patterns_detected: [],
+        crisis_probability: 0.0,
+        integration_source: "fallback"
+      }
     end
+  rescue
+    _ ->
+      %{
+        regression_risk: 0.5,
+        patterns_detected: [],
+        crisis_probability: 0.2,
+        integration_source: "error_fallback"
+      }
   end
 
   @spec verify_modal_logic_properties() :: map()

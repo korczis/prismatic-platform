@@ -669,10 +669,8 @@ defmodule Prismatic.Turbo.EngineTest do
   # ============================================================================
 
   defp safe_status do
-    try do
-      {:ok, Engine.status()}
-    rescue
-      _ -> {:error, :unavailable}
-    end
+    {:ok, Engine.status()}
+  rescue
+    _ -> {:error, :unavailable}
   end
 end

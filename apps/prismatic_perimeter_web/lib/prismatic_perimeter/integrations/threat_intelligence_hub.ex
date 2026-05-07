@@ -227,15 +227,13 @@ defmodule PrismaticPerimeterWeb.Integrations.ThreatIntelligenceHub do
   end
 
   defp query_source(source, _indicator, _state) do
-    try do
-      # case Client.search(source.adapter, indicator) do
-      case {:ok, []} do  # Awaiting PrismaticOsintSources.Client module availability
-        {:ok, result} -> %{source: source.name, data: result, status: :success}
-        {:error, reason} -> %{source: source.name, error: reason, status: :failed}
-      end
-    rescue
-      e -> %{source: source.name, error: Exception.message(e), status: :error}
+    # case Client.search(source.adapter, indicator) do
+    case {:ok, []} do  # Awaiting PrismaticOsintSources.Client module availability
+      {:ok, result} -> %{source: source.name, data: result, status: :success}
+      {:error, reason} -> %{source: source.name, error: reason, status: :failed}
     end
+  rescue
+    e -> %{source: source.name, error: Exception.message(e), status: :error}
   end
 
   defp aggregate_results(results) do

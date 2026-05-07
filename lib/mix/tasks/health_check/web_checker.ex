@@ -20,132 +20,124 @@ defmodule Mix.Tasks.Health.Check.WebChecker do
   end
 
   def check_endpoint(_opts) do
-    try do
-      case Process.whereis(PrismaticWeb.Endpoint) do
-        nil ->
-          %{
-            name: "Phoenix Endpoint",
-            status: :critical,
-            message: "Web endpoint not running"
-          }
-
-        pid when is_pid(pid) ->
-          # Check if endpoint is accepting connections
-          port = Application.get_env(:prismatic_web, PrismaticWeb.Endpoint)[:http][:port] || 4000
-
-          case :gen_tcp.connect('localhost', port, [], 1000) do
-            {:ok, socket} ->
-              :gen_tcp.close(socket)
-
-              %{
-                name: "Phoenix Endpoint",
-                status: :ok,
-                message: "Web endpoint accepting connections on port #{port}"
-              }
-
-            {:error, reason} ->
-              %{
-                name: "Phoenix Endpoint",
-                status: :error,
-                message: "Web endpoint not accepting connections",
-                details: inspect(reason)
-              }
-          end
-      end
-    rescue
-      error ->
+    case Process.whereis(PrismaticWeb.Endpoint) do
+      nil ->
         %{
           name: "Phoenix Endpoint",
           status: :critical,
-          message: "Endpoint check failed",
-          details: inspect(error)
+          message: "Web endpoint not running"
         }
+
+      pid when is_pid(pid) ->
+        # Check if endpoint is accepting connections
+        port = Application.get_env(:prismatic_web, PrismaticWeb.Endpoint)[:http][:port] || 4000
+
+        case :gen_tcp.connect('localhost', port, [], 1000) do
+          {:ok, socket} ->
+            :gen_tcp.close(socket)
+
+            %{
+              name: "Phoenix Endpoint",
+              status: :ok,
+              message: "Web endpoint accepting connections on port #{port}"
+            }
+
+          {:error, reason} ->
+            %{
+              name: "Phoenix Endpoint",
+              status: :error,
+              message: "Web endpoint not accepting connections",
+              details: inspect(reason)
+            }
+        end
     end
+  rescue
+    error ->
+      %{
+        name: "Phoenix Endpoint",
+        status: :critical,
+        message: "Endpoint check failed",
+        details: inspect(error)
+      }
   end
 
   def check_liveview(_opts) do
-    try do
-      # Check if LiveView supervision tree is running
-      case Process.whereis(Phoenix.LiveView.Socket) do
-        nil ->
-          # LiveView socket might not be registered globally, check differently
-          check_liveview_alternative()
+    # Check if LiveView supervision tree is running
+    case Process.whereis(Phoenix.LiveView.Socket) do
+      nil ->
+        # LiveView socket might not be registered globally, check differently
+        check_liveview_alternative()
 
-        _pid ->
-          %{
-            name: "LiveView System",
-            status: :ok,
-            message: "LiveView system running"
-          }
-      end
-    rescue
-      error ->
+      _pid ->
         %{
           name: "LiveView System",
-          status: :critical,
-          message: "LiveView check failed",
-          details: inspect(error)
+          status: :ok,
+          message: "LiveView system running"
         }
     end
+  rescue
+    error ->
+      %{
+        name: "LiveView System",
+        status: :critical,
+        message: "LiveView check failed",
+        details: inspect(error)
+      }
   end
 
   defp check_liveview_alternative do
     # Check if LiveView is configured in the endpoint
-    try do
-      endpoint_config = Application.get_env(:prismatic_web, PrismaticWeb.Endpoint, [])
-      live_view_config = endpoint_config[:live_view]
+    endpoint_config = Application.get_env(:prismatic_web, PrismaticWeb.Endpoint, [])
+    live_view_config = endpoint_config[:live_view]
 
-      if live_view_config do
-        %{
-          name: "LiveView System",
-          status: :ok,
-          message: "LiveView configured in endpoint"
-        }
-      else
-        %{
-          name: "LiveView System",
-          status: :warning,
-          message: "LiveView configuration not found"
-        }
-      end
-    rescue
-      error ->
-        %{
-          name: "LiveView System",
-          status: :error,
-          message: "LiveView configuration check failed",
-          details: inspect(error)
-        }
+    if live_view_config do
+      %{
+        name: "LiveView System",
+        status: :ok,
+        message: "LiveView configured in endpoint"
+      }
+    else
+      %{
+        name: "LiveView System",
+        status: :warning,
+        message: "LiveView configuration not found"
+      }
     end
+  rescue
+    error ->
+      %{
+        name: "LiveView System",
+        status: :error,
+        message: "LiveView configuration check failed",
+        details: inspect(error)
+      }
   end
 
   def check_sessions(_opts) do
-    try do
-      # Check session storage configuration
-      endpoint_config = Application.get_env(:prismatic_web, PrismaticWeb.Endpoint, [])
-      session_config = get_in(endpoint_config, [:session_store])
+    # Check session storage configuration
+    endpoint_config = Application.get_env(:prismatic_web, PrismaticWeb.Endpoint, [])
+    session_config = get_in(endpoint_config, [:session_store])
 
-      case session_config do
-        nil ->
-          %{
-            name: "Session Management",
-            status: :warning,
-            message: "Session store not configured"
-          }
-
-        _store ->
-          # Try to test session functionality
-          check_session_store()
-      end
-    rescue
-      error ->
+    case session_config do
+      nil ->
         %{
           name: "Session Management",
-          status: :critical,
-          message: "Session check failed",
-          details: inspect(error)
+          status: :warning,
+          message: "Session store not configured"
         }
+
+      _store ->
+        # Try to test session functionality
+        check_session_store()
     end
+  rescue
+    error ->
+      %{
+        name: "Session Management",
+        status: :critical,
+        message: "Session check failed",
+        details: inspect(error)
+      }
   end
 
   defp check_session_store do
@@ -158,26 +150,24 @@ defmodule Mix.Tasks.Health.Check.WebChecker do
   end
 
   def check_assets(_opts) do
-    try do
-      # Check if asset files exist
-      asset_checks = [
-        check_css_assets(),
-        check_js_assets(),
-        check_static_assets()
-      ]
+    # Check if asset files exist
+    asset_checks = [
+      check_css_assets(),
+      check_js_assets(),
+      check_static_assets()
+    ]
 
-      asset_checks
-    rescue
-      error ->
-        [
-          %{
-            name: "Asset Compilation",
-            status: :critical,
-            message: "Asset check failed",
-            details: inspect(error)
-          }
-        ]
-    end
+    asset_checks
+  rescue
+    error ->
+      [
+        %{
+          name: "Asset Compilation",
+          status: :critical,
+          message: "Asset check failed",
+          details: inspect(error)
+        }
+      ]
   end
 
   defp check_css_assets do

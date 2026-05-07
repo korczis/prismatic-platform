@@ -465,11 +465,9 @@ defmodule PrismaticClaude.ReloadValidator do
   @spec run_runtime_checks() :: {:ok, :healthy} | {:error, term()}
   defp run_runtime_checks do
     # Placeholder for runtime monitoring
-    try do
-      {:ok, :healthy}
-    rescue
-      e -> {:error, Exception.message(e)}
-    end
+    {:ok, :healthy}
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   defp validate_process_stability(_components, _opts) do
@@ -601,14 +599,12 @@ defmodule PrismaticClaude.ReloadValidator do
   # ============================================================================
 
   defp run_aiad_validation do
-    try do
-      case System.cmd("./.aiad/bin/aiad", ["validate", "--strict"], cd: "./.aiad/") do
-        {_output, 0} -> {:ok, %{validation: "passed"}}
-        {output, exit_code} -> {:error, %{exit_code: exit_code, output: output}}
-      end
-    rescue
-      error -> {:error, error}
+    case System.cmd("./.aiad/bin/aiad", ["validate", "--strict"], cd: "./.aiad/") do
+      {_output, 0} -> {:ok, %{validation: "passed"}}
+      {output, exit_code} -> {:error, %{exit_code: exit_code, output: output}}
     end
+  rescue
+    error -> {:error, error}
   end
 
   defp get_required_modules(components) do
@@ -633,37 +629,31 @@ defmodule PrismaticClaude.ReloadValidator do
   end
 
   defp check_mcp_service_health do
-    try do
-      # Simple HTTP health check
-      case HTTPoison.get("http://localhost:4000/health", [], recv_timeout: 5_000) do
-        {:ok, %{status_code: 200}} -> {:ok, :healthy}
-        {:ok, response} -> {:error, {:http_error, response.status_code}}
-        {:error, reason} -> {:error, {:connection_error, reason}}
-      end
-    rescue
-      _ -> {:error, :httpoison_not_available}
+    # Simple HTTP health check
+    case HTTPoison.get("http://localhost:4000/health", [], recv_timeout: 5_000) do
+      {:ok, %{status_code: 200}} -> {:ok, :healthy}
+      {:ok, response} -> {:error, {:http_error, response.status_code}}
+      {:error, reason} -> {:error, {:connection_error, reason}}
     end
+  rescue
+    _ -> {:error, :httpoison_not_available}
   end
 
   defp test_aiad_functionality do
-    try do
-      case System.cmd("./.aiad/bin/aiad", ["stats"], cd: "./.aiad/") do
-        {_output, 0} -> {:ok, :functional}
-        {output, exit_code} -> {:error, %{exit_code: exit_code, output: output}}
-      end
-    rescue
-      error -> {:error, error}
+    case System.cmd("./.aiad/bin/aiad", ["stats"], cd: "./.aiad/") do
+      {_output, 0} -> {:ok, :functional}
+      {output, exit_code} -> {:error, %{exit_code: exit_code, output: output}}
     end
+  rescue
+    error -> {:error, error}
   end
 
   @spec run_compliance_checks() :: {:ok, map()} | {:error, term()}
   defp run_compliance_checks do
     # Placeholder for comprehensive compliance validation
-    try do
-      {:ok, %{compliance_score: 100}}
-    rescue
-      e -> {:error, Exception.message(e)}
-    end
+    {:ok, %{compliance_score: 100}}
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   defp create_check_result(name, status, level, message, details) do

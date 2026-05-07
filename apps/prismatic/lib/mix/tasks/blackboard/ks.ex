@@ -494,30 +494,28 @@ defmodule Mix.Tasks.Blackboard.Ks.Register do
   end
 
   defp register_knowledge_source(module_name, opts) do
-    try do
-      # Validate module exists and implements KS behavior
-      module = String.to_existing_atom("Elixir.#{module_name}")
+    # Validate module exists and implements KS behavior
+    module = String.to_existing_atom("Elixir.#{module_name}")
 
-      unless function_exported?(module, :preconditions, 0) do
-        Mix.shell().error("❌ Module #{module_name} does not implement Knowledge Source behavior")
-        {:error, :invalid_module}
-      end
-
-      config = build_ks_config(opts)
-
-      # In real implementation, would call KnowledgeSource.Registry.register()
-      Logger.info("Registering Knowledge Source: #{module_name}")
-
-      Mix.shell().info("✅ Registered #{module_name}")
-      Mix.shell().info("   Salience: #{config.salience}")
-      Mix.shell().info("   Enabled: #{config.enabled}")
-
-      :ok
-    rescue
-      error ->
-        Mix.shell().error("❌ Failed to register #{module_name}: #{inspect(error)}")
-        {:error, error}
+    unless function_exported?(module, :preconditions, 0) do
+      Mix.shell().error("❌ Module #{module_name} does not implement Knowledge Source behavior")
+      {:error, :invalid_module}
     end
+
+    config = build_ks_config(opts)
+
+    # In real implementation, would call KnowledgeSource.Registry.register()
+    Logger.info("Registering Knowledge Source: #{module_name}")
+
+    Mix.shell().info("✅ Registered #{module_name}")
+    Mix.shell().info("   Salience: #{config.salience}")
+    Mix.shell().info("   Enabled: #{config.enabled}")
+
+    :ok
+  rescue
+    error ->
+      Mix.shell().error("❌ Failed to register #{module_name}: #{inspect(error)}")
+      {:error, error}
   end
 
   defp build_ks_config(opts) do

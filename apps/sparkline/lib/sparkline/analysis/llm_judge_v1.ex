@@ -282,20 +282,18 @@ defmodule Sparkline.Analysis.LLMJudgeV1 do
   end
 
   defp parse_judgment_response(response) do
-    try do
-      content = get_in(response, ["content", Access.at(0), "text"]) || ""
+    content = get_in(response, ["content", Access.at(0), "text"]) || ""
 
-      case extract_json(content) do
-        {:ok, parsed} ->
-          {:ok, normalize_judgment(parsed)}
+    case extract_json(content) do
+      {:ok, parsed} ->
+        {:ok, normalize_judgment(parsed)}
 
-        {:error, _} ->
-          {:error, "Failed to extract JSON from response"}
-      end
-    rescue
-      error ->
-        {:error, error}
+      {:error, _} ->
+        {:error, "Failed to extract JSON from response"}
     end
+  rescue
+    error ->
+      {:error, error}
   end
 
   defp extract_json(text) do

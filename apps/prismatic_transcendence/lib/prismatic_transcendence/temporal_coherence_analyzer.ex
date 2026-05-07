@@ -27,48 +27,46 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
   """
   @spec analyze() :: {:ok, float()} | {:error, term()}
   def analyze do
-    try do
-      Logger.debug("🔍 L4 TEMPORAL ANALYSIS: Starting coherence analysis")
+    Logger.debug("🔍 L4 TEMPORAL ANALYSIS: Starting coherence analysis")
 
-      start_time = System.monotonic_time(:millisecond)
+    start_time = System.monotonic_time(:millisecond)
 
-      # Analyze multiple coherence dimensions
-      naming_coherence = analyze_naming_consistency()
-      architectural_coherence = analyze_architectural_patterns()
-      principle_coherence = analyze_principle_maintenance()
-      velocity_coherence = analyze_velocity_stability()
+    # Analyze multiple coherence dimensions
+    naming_coherence = analyze_naming_consistency()
+    architectural_coherence = analyze_architectural_patterns()
+    principle_coherence = analyze_principle_maintenance()
+    velocity_coherence = analyze_velocity_stability()
 
-      # Calculate weighted coherence score
-      coherence_score =
-        naming_coherence * 0.25 +
-          architectural_coherence * 0.30 +
-          principle_coherence * 0.25 +
-          velocity_coherence * 0.20
+    # Calculate weighted coherence score
+    coherence_score =
+      naming_coherence * 0.25 +
+        architectural_coherence * 0.30 +
+        principle_coherence * 0.25 +
+        velocity_coherence * 0.20
 
-      duration = System.monotonic_time(:millisecond) - start_time
+    duration = System.monotonic_time(:millisecond) - start_time
 
-      Logger.info("📈 Temporal Coherence Analysis Complete",
-        coherence_score: Float.round(coherence_score, 3),
-        naming: Float.round(naming_coherence, 3),
-        architectural: Float.round(architectural_coherence, 3),
-        principle: Float.round(principle_coherence, 3),
-        velocity: Float.round(velocity_coherence, 3),
-        duration_ms: duration
-      )
+    Logger.info("📈 Temporal Coherence Analysis Complete",
+      coherence_score: Float.round(coherence_score, 3),
+      naming: Float.round(naming_coherence, 3),
+      architectural: Float.round(architectural_coherence, 3),
+      principle: Float.round(principle_coherence, 3),
+      velocity: Float.round(velocity_coherence, 3),
+      duration_ms: duration
+    )
 
-      # Emit telemetry
-      :telemetry.execute(
-        [:prismatic_transcendence, :temporal_coherence, :analysis_complete],
-        %{coherence_score: coherence_score, duration: duration},
-        %{temporal_window_days: 30}
-      )
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic_transcendence, :temporal_coherence, :analysis_complete],
+      %{coherence_score: coherence_score, duration: duration},
+      %{temporal_window_days: 30}
+    )
 
-      {:ok, coherence_score}
-    rescue
-      e ->
-        Logger.error("❌ L4 temporal coherence analysis failed: #{inspect(e)}")
-        {:error, {:analysis_failed, e}}
-    end
+    {:ok, coherence_score}
+  rescue
+    e ->
+      Logger.error("❌ L4 temporal coherence analysis failed: #{inspect(e)}")
+      {:error, {:analysis_failed, e}}
   end
 
   @doc """
@@ -76,64 +74,62 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
   """
   @spec detailed_analysis() :: {:ok, map()} | {:error, term()}
   def detailed_analysis do
-    try do
-      Logger.debug("🔍 L4 DETAILED TEMPORAL ANALYSIS: Starting comprehensive analysis")
+    Logger.debug("🔍 L4 DETAILED TEMPORAL ANALYSIS: Starting comprehensive analysis")
 
-      start_time = System.monotonic_time(:millisecond)
+    start_time = System.monotonic_time(:millisecond)
 
-      # Detailed analysis of each dimension
-      naming_analysis = detailed_naming_analysis()
-      architectural_analysis = detailed_architectural_analysis()
-      principle_analysis = detailed_principle_analysis()
-      velocity_analysis = detailed_velocity_analysis()
+    # Detailed analysis of each dimension
+    naming_analysis = detailed_naming_analysis()
+    architectural_analysis = detailed_architectural_analysis()
+    principle_analysis = detailed_principle_analysis()
+    velocity_analysis = detailed_velocity_analysis()
 
-      # Calculate overall scores
-      naming_score = naming_analysis.score
-      architectural_score = architectural_analysis.score
-      principle_score = principle_analysis.score
-      velocity_score = velocity_analysis.score
+    # Calculate overall scores
+    naming_score = naming_analysis.score
+    architectural_score = architectural_analysis.score
+    principle_score = principle_analysis.score
+    velocity_score = velocity_analysis.score
 
-      overall_score =
-        naming_score * 0.25 +
-          architectural_score * 0.30 +
-          principle_score * 0.25 +
-          velocity_score * 0.20
+    overall_score =
+      naming_score * 0.25 +
+        architectural_score * 0.30 +
+        principle_score * 0.25 +
+        velocity_score * 0.20
 
-      duration = System.monotonic_time(:millisecond) - start_time
+    duration = System.monotonic_time(:millisecond) - start_time
 
-      result = %{
-        overall_coherence: overall_score,
-        coherence_level: classify_coherence_level(overall_score),
-        analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-        temporal_window_days: 30,
-        dimensions: %{
-          naming: naming_analysis,
-          architectural: architectural_analysis,
-          principle: principle_analysis,
-          velocity: velocity_analysis
-        },
-        recommendations:
-          generate_coherence_recommendations(overall_score, %{
-            naming: naming_score,
-            architectural: architectural_score,
-            principle: principle_score,
-            velocity: velocity_score
-          }),
-        duration_ms: duration
-      }
+    result = %{
+      overall_coherence: overall_score,
+      coherence_level: classify_coherence_level(overall_score),
+      analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      temporal_window_days: 30,
+      dimensions: %{
+        naming: naming_analysis,
+        architectural: architectural_analysis,
+        principle: principle_analysis,
+        velocity: velocity_analysis
+      },
+      recommendations:
+        generate_coherence_recommendations(overall_score, %{
+          naming: naming_score,
+          architectural: architectural_score,
+          principle: principle_score,
+          velocity: velocity_score
+        }),
+      duration_ms: duration
+    }
 
-      Logger.info("📊 Detailed Temporal Coherence Analysis Complete",
-        overall_score: Float.round(overall_score, 3),
-        coherence_level: result.coherence_level,
-        duration_ms: duration
-      )
+    Logger.info("📊 Detailed Temporal Coherence Analysis Complete",
+      overall_score: Float.round(overall_score, 3),
+      coherence_level: result.coherence_level,
+      duration_ms: duration
+    )
 
-      {:ok, result}
-    rescue
-      e ->
-        Logger.error("❌ L4 detailed temporal analysis failed: #{inspect(e)}")
-        {:error, {:detailed_analysis_failed, e}}
-    end
+    {:ok, result}
+  rescue
+    e ->
+      Logger.error("❌ L4 detailed temporal analysis failed: #{inspect(e)}")
+      {:error, {:detailed_analysis_failed, e}}
   end
 
   ## Private Analysis Functions
@@ -278,22 +274,20 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
   ## Helper Functions for Git Analysis
 
   defp get_recent_commits(days) do
-    try do
-      case System.cmd("git", ["log", "--oneline", "--since=#{days}.days.ago"],
-             stderr_to_stdout: true
-           ) do
-        {output, 0} ->
-          output
-          |> String.split("\n")
-          |> Enum.reject(&(&1 == ""))
-          |> Enum.map(&String.trim/1)
+    case System.cmd("git", ["log", "--oneline", "--since=#{days}.days.ago"],
+           stderr_to_stdout: true
+         ) do
+      {output, 0} ->
+        output
+        |> String.split("\n")
+        |> Enum.reject(&(&1 == ""))
+        |> Enum.map(&String.trim/1)
 
-        _ ->
-          []
-      end
-    rescue
-      ErlangError -> []
+      _ ->
+        []
     end
+  rescue
+    ErlangError -> []
   end
 
   defp count_naming_violations(_commits) do
@@ -307,39 +301,37 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
   end
 
   defp analyze_file_structure_changes do
-    try do
-      case System.cmd("git", ["log", "--name-status", "--since=1.month.ago", "--pretty=format:"],
-             stderr_to_stdout: true
-           ) do
-        {output, 0} ->
-          changes = output |> String.split("\n") |> Enum.reject(&(&1 == ""))
+    case System.cmd("git", ["log", "--name-status", "--since=1.month.ago", "--pretty=format:"],
+           stderr_to_stdout: true
+         ) do
+      {output, 0} ->
+        changes = output |> String.split("\n") |> Enum.reject(&(&1 == ""))
 
-          case changes do
-            [_ | _] ->
-              dir_changes =
-                changes
-                |> Enum.filter(
-                  &(String.starts_with?(&1, "A\t") or String.starts_with?(&1, "D\t"))
-                )
-                |> Enum.map(&(String.split(&1, "\t") |> Enum.at(1, "")))
-                |> Enum.map(&Path.dirname/1)
-                |> Enum.uniq()
-                |> length()
+        case changes do
+          [_ | _] ->
+            dir_changes =
+              changes
+              |> Enum.filter(
+                &(String.starts_with?(&1, "A\t") or String.starts_with?(&1, "D\t"))
+              )
+              |> Enum.map(&(String.split(&1, "\t") |> Enum.at(1, "")))
+              |> Enum.map(&Path.dirname/1)
+              |> Enum.uniq()
+              |> length()
 
-              total_changes = length(changes)
-              stability_ratio = 1.0 - dir_changes / max(1, total_changes)
-              max(0.5, min(1.0, stability_ratio))
+            total_changes = length(changes)
+            stability_ratio = 1.0 - dir_changes / max(1, total_changes)
+            max(0.5, min(1.0, stability_ratio))
 
-            [] ->
-              0.85
-          end
+          [] ->
+            0.85
+        end
 
-        _ ->
-          0.80
-      end
-    rescue
-      ErlangError -> 0.80
+      _ ->
+        0.80
     end
+  rescue
+    ErlangError -> 0.80
   end
 
   defp analyze_dependency_pattern_changes do
@@ -461,14 +453,12 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
   ## Helper Functions for Dependency Analysis
 
   defp extract_dependencies(mix_file) do
-    try do
-      content = File.read!(mix_file)
-      # Simple regex to extract deps - in real implementation would parse AST
-      deps = Regex.scan(~r/{:(\w+),/, content) |> Enum.map(&Enum.at(&1, 1))
-      deps
-    rescue
-      _ -> []
-    end
+    content = File.read!(mix_file)
+    # Simple regex to extract deps - in real implementation would parse AST
+    deps = Regex.scan(~r/{:(\w+),/, content) |> Enum.map(&Enum.at(&1, 1))
+    deps
+  rescue
+    _ -> []
   end
 
   defp analyze_dependency_consistency(deps_lists) do

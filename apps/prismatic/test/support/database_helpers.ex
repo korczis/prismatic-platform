@@ -380,22 +380,20 @@ defmodule Prismatic.DatabaseHelpers do
   # Memory Safety: Safe atom conversion for JSONB field names
   # Uses String.to_existing_atom/1 with whitelist fallback to prevent atom table exhaustion
   defp safe_field_atom(field) when is_binary(field) do
-    try do
-      String.to_existing_atom(field)
-    rescue
-      _e in ArgumentError ->
-        atom = String.to_atom(field)
+    String.to_existing_atom(field)
+  rescue
+    _e in ArgumentError ->
+      atom = String.to_atom(field)
 
-        if atom in @allowed_jsonb_fields do
-          atom
-        else
-          reraise %ArgumentError{
-                    message:
-                      "Unknown JSONB field: #{field}. Add to @allowed_jsonb_fields whitelist."
-                  },
-                  __STACKTRACE__
-        end
-    end
+      if atom in @allowed_jsonb_fields do
+        atom
+      else
+        reraise %ArgumentError{
+                  message:
+                    "Unknown JSONB field: #{field}. Add to @allowed_jsonb_fields whitelist."
+                },
+                __STACKTRACE__
+      end
   end
 
   defp safe_field_atom(field) when is_atom(field), do: field

@@ -506,12 +506,10 @@ defmodule Prismatic.Storage.StreamProcessor do
 
   @spec estimate_result_size(term()) :: non_neg_integer()
   defp estimate_result_size(result) do
-    try do
-      result
-      |> :erlang.term_to_binary()
-      |> byte_size()
-    rescue
-      _ -> 0
-    end
+    result
+    |> :erlang.term_to_binary()
+    |> byte_size()
+  rescue
+    _ -> 0
   end
 end

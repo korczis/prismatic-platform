@@ -1154,12 +1154,10 @@ defmodule PrismaticStorage.ChartData do
 
   defp estimate_adapter_memory(:ets_cache) do
     # Estimate ETS memory usage
-    try do
-      :ets.info(:prismatic_storage_ets, :memory) * :erlang.system_info(:wordsize)
-    rescue
-      # 50MB fallback
-      _ -> 50 * 1024 * 1024
-    end
+    :ets.info(:prismatic_storage_ets, :memory) * :erlang.system_info(:wordsize)
+  rescue
+    # 50MB fallback
+    _ -> 50 * 1024 * 1024
   end
 
   defp estimate_adapter_memory(:postgres_db) do

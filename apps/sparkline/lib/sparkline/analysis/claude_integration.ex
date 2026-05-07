@@ -129,24 +129,22 @@ defmodule Sparkline.Analysis.ClaudeIntegration do
   end
 
   defp parse_claude_response(response) do
-    try do
-      # Extract the assistant's message content
-      content = get_in(response, ["content", Access.at(0), "text"]) || ""
+    # Extract the assistant's message content
+    content = get_in(response, ["content", Access.at(0), "text"]) || ""
 
-      # Try to parse JSON from the response
-      case extract_and_parse_json(content) do
-        {:ok, parsed} ->
-          {:ok, normalize_response(parsed)}
+    # Try to parse JSON from the response
+    case extract_and_parse_json(content) do
+      {:ok, parsed} ->
+        {:ok, normalize_response(parsed)}
 
-        {:error, _} ->
-          # Fallback: extract key information from text
-          {:ok, extract_fallback_analysis(content)}
-      end
-    rescue
-      error ->
-        Logger.error("Failed to parse Claude response: #{inspect(error)}")
-        {:error, "Failed to parse AI response"}
+      {:error, _} ->
+        # Fallback: extract key information from text
+        {:ok, extract_fallback_analysis(content)}
     end
+  rescue
+    error ->
+      Logger.error("Failed to parse Claude response: #{inspect(error)}")
+      {:error, "Failed to parse AI response"}
   end
 
   defp extract_and_parse_json(text) do

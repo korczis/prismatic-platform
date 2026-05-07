@@ -1235,12 +1235,10 @@ defmodule Prismatic.Darwinization.Commander do
   end
 
   defp emit_telemetry(event, measurements, metadata) do
-    try do
-      :telemetry.execute(event, measurements, metadata)
-    rescue
-      _ -> :ok
-    catch
-      :exit, _ -> :ok
-    end
+    :telemetry.execute(event, measurements, metadata)
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 end

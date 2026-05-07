@@ -238,30 +238,28 @@ defmodule Prismatic.Transcendence.QualityFloor do
   # ============================================================================
 
   defp get_current_quality_score do
-    try do
-      case Prismatic.SEADF.QualityGuardian.get_current_quality_score() do
-        score when is_number(score) ->
-          {:ok, score}
+    case Prismatic.SEADF.QualityGuardian.get_current_quality_score() do
+      score when is_number(score) ->
+        {:ok, score}
 
-        {:ok, score} ->
-          {:ok, score}
+      {:ok, score} ->
+        {:ok, score}
 
-        {:error, reason} ->
-          {:error, reason}
+      {:error, reason} ->
+        {:error, reason}
 
-        other ->
-          Logger.warning("[QualityFloor] Unexpected quality score format: #{inspect(other)}")
-          {:error, {:unexpected_format, other}}
-      end
-    rescue
-      UndefinedFunctionError ->
-        # Fallback for development/testing
-        Logger.warning("[QualityFloor] QualityGuardian not available - using fallback")
-        {:ok, @quality_floor}
-
-      e ->
-        {:error, {:quality_guardian_error, e}}
+      other ->
+        Logger.warning("[QualityFloor] Unexpected quality score format: #{inspect(other)}")
+        {:error, {:unexpected_format, other}}
     end
+  rescue
+    UndefinedFunctionError ->
+      # Fallback for development/testing
+      Logger.warning("[QualityFloor] QualityGuardian not available - using fallback")
+      {:ok, @quality_floor}
+
+    e ->
+      {:error, {:quality_guardian_error, e}}
   end
 
   defp monitor_score(current_score, transcendence_ref) do
@@ -308,20 +306,18 @@ defmodule Prismatic.Transcendence.QualityFloor do
   end
 
   defp get_quality_history(size) do
-    try do
-      case Prismatic.SEADF.QualityGuardian.get_quality_history(size) do
-        {:ok, history} -> {:ok, history}
-        history when is_list(history) -> {:ok, history}
-        _ -> {:error, :no_history_available}
-      end
-    rescue
-      UndefinedFunctionError ->
-        # Fallback for development/testing
-        {:ok, List.duplicate(@quality_floor, size)}
-
-      e ->
-        {:error, {:history_error, e}}
+    case Prismatic.SEADF.QualityGuardian.get_quality_history(size) do
+      {:ok, history} -> {:ok, history}
+      history when is_list(history) -> {:ok, history}
+      _ -> {:error, :no_history_available}
     end
+  rescue
+    UndefinedFunctionError ->
+      # Fallback for development/testing
+      {:ok, List.duplicate(@quality_floor, size)}
+
+    e ->
+      {:error, {:history_error, e}}
   end
 
   defp calculate_quality_trend([_]), do: :insufficient_data

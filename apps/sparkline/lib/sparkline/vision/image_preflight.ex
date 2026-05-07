@@ -74,69 +74,67 @@ defmodule Sparkline.Vision.ImagePreflight do
 
   def normalize_for_vision(image_data, _opts) when is_binary(image_data) do
     # ALPHA SQUAD: Ultimate safety wrapper
-    try do
-      # Check for empty binary or obviously invalid data
-      if byte_size(image_data) == 0 do
-        metadata = %{
-          status: :rejected,
-          rejection_reason: :invalid_input,
-          error: "Empty image data provided",
-          resize_attempted: false
-        }
+    # Check for empty binary or obviously invalid data
+    if byte_size(image_data) == 0 do
+      metadata = %{
+        status: :rejected,
+        rejection_reason: :invalid_input,
+        error: "Empty image data provided",
+        resize_attempted: false
+      }
 
-        {:rejected, :invalid_input, metadata}
+      {:rejected, :invalid_input, metadata}
+    else
+      Logger.debug("Image preflight: checking #{byte_size(image_data)} bytes")
+
+      with {:ok, dimensions} <- detect_dimensions_fast(image_data),
+           {:ok, {final_data, metadata}} <- check_dimensions_and_resize(image_data, dimensions) do
+        {:ok, final_data, metadata}
       else
-        Logger.debug("Image preflight: checking #{byte_size(image_data)} bytes")
+        {:error, {reason, metadata}} ->
+          # Resize failed with metadata
+          Logger.debug("Image preflight rejected: #{reason}")
+          {:rejected, reason, metadata}
 
-        with {:ok, dimensions} <- detect_dimensions_fast(image_data),
-             {:ok, {final_data, metadata}} <- check_dimensions_and_resize(image_data, dimensions) do
-          {:ok, final_data, metadata}
-        else
-          {:error, {reason, metadata}} ->
-            # Resize failed with metadata
-            Logger.debug("Image preflight rejected: #{reason}")
-            {:rejected, reason, metadata}
+        {:error, reason} ->
+          metadata = %{
+            status: :rejected,
+            rejection_reason: reason,
+            error: format_rejection_reason(reason),
+            resize_attempted: false
+          }
 
-          {:error, reason} ->
-            metadata = %{
-              status: :rejected,
-              rejection_reason: reason,
-              error: format_rejection_reason(reason),
-              resize_attempted: false
-            }
+          Logger.debug("Image preflight rejected: #{reason}")
+          {:rejected, reason, metadata}
 
-            Logger.debug("Image preflight rejected: #{reason}")
-            {:rejected, reason, metadata}
+        # Catch any unexpected patterns from with clause
+        other ->
+          Logger.warning("Image preflight unexpected pattern: #{inspect(other)}")
 
-          # Catch any unexpected patterns from with clause
-          other ->
-            Logger.warning("Image preflight unexpected pattern: #{inspect(other)}")
+          metadata = %{
+            status: :rejected,
+            rejection_reason: :unexpected_error,
+            error: "Image analysis failed unexpectedly",
+            resize_attempted: false,
+            debug_info: inspect(other)
+          }
 
-            metadata = %{
-              status: :rejected,
-              rejection_reason: :unexpected_error,
-              error: "Image analysis failed unexpectedly",
-              resize_attempted: false,
-              debug_info: inspect(other)
-            }
-
-            {:rejected, :unexpected_error, metadata}
-        end
+          {:rejected, :unexpected_error, metadata}
       end
-    rescue
-      error ->
-        Logger.error("Image preflight crashed: #{inspect(error)}")
-
-        metadata = %{
-          status: :rejected,
-          rejection_reason: :preflight_crash,
-          error: "Image processing failed",
-          resize_attempted: false,
-          crash_info: inspect(error)
-        }
-
-        {:rejected, :preflight_crash, metadata}
     end
+  rescue
+    error ->
+      Logger.error("Image preflight crashed: #{inspect(error)}")
+
+      metadata = %{
+        status: :rejected,
+        rejection_reason: :preflight_crash,
+        error: "Image processing failed",
+        resize_attempted: false,
+        crash_info: inspect(error)
+      }
+
+      {:rejected, :preflight_crash, metadata}
   end
 
   def normalize_for_vision(_, _) do
@@ -348,47 +346,43 @@ defmodule Sparkline.Vision.ImagePreflight do
   # Safe image resize implementation with fallback
   defp resize_image_safe(image_data, {target_width, target_height}) do
     # Try to use Vix (libvips) if available, fallback to reject
-    try do
-      # Check if Vix is available
-      if Code.ensure_loaded?(Vix.Vips.Image) do
-        resize_with_vix(image_data, target_width, target_height)
-      else
-        # Vix not available, reject for now
-        # In production, could integrate with other libraries
-        {:error, "Image processing library not available"}
-      end
-    rescue
-      error ->
-        Logger.warning("Image resize failed: #{inspect(error)}")
-        {:error, "Resize operation failed"}
+    # Check if Vix is available
+    if Code.ensure_loaded?(Vix.Vips.Image) do
+      resize_with_vix(image_data, target_width, target_height)
+    else
+      # Vix not available, reject for now
+      # In production, could integrate with other libraries
+      {:error, "Image processing library not available"}
     end
+  rescue
+    error ->
+      Logger.warning("Image resize failed: #{inspect(error)}")
+      {:error, "Resize operation failed"}
   end
 
   # Resize using Vix (libvips) - handle optional dependency
   if Code.ensure_loaded?(Vix.Vips.Image) do
     defp resize_with_vix(image_data, target_width, target_height) do
-      try do
-        with {:ok, image} <- Vix.Vips.Image.new_from_buffer(image_data),
-             width when is_integer(width) <- Vix.Vips.Image.width(image),
-             height when is_integer(height) <- Vix.Vips.Image.height(image),
-             scale <- target_width / width,
-             {:ok, resized} <- Vix.Vips.Operation.resize(image, scale),
-             {:ok, output_data} <- Vix.Vips.Image.write_to_buffer(resized, ".jpg[Q=85]") do
-          Logger.debug(
-            "Successfully resized from #{width}x#{height} to #{target_width}x#{target_height} using Vix"
-          )
+      with {:ok, image} <- Vix.Vips.Image.new_from_buffer(image_data),
+           width when is_integer(width) <- Vix.Vips.Image.width(image),
+           height when is_integer(height) <- Vix.Vips.Image.height(image),
+           scale <- target_width / width,
+           {:ok, resized} <- Vix.Vips.Operation.resize(image, scale),
+           {:ok, output_data} <- Vix.Vips.Image.write_to_buffer(resized, ".jpg[Q=85]") do
+        Logger.debug(
+          "Successfully resized from #{width}x#{height} to #{target_width}x#{target_height} using Vix"
+        )
 
-          {:ok, output_data}
-        else
-          error ->
-            Logger.warning("Vix resize failed: #{inspect(error)}")
-            {:error, "Vix resize failed: #{inspect(error)}"}
-        end
-      rescue
+        {:ok, output_data}
+      else
         error ->
-          Logger.warning("Vix resize error: #{inspect(error)}")
-          {:error, "Vix operation failed"}
+          Logger.warning("Vix resize failed: #{inspect(error)}")
+          {:error, "Vix resize failed: #{inspect(error)}"}
       end
+    rescue
+      error ->
+        Logger.warning("Vix resize error: #{inspect(error)}")
+        {:error, "Vix operation failed"}
     end
   else
     defp resize_with_vix(_image_data, _target_width, _target_height) do

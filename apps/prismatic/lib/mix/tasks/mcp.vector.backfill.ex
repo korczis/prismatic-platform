@@ -198,105 +198,99 @@ defmodule Mix.Tasks.Mcp.Vector.Backfill do
 
   defp fetch_source_data("mcp_executions", date_range) do
     # Fetch from executions table (if it exists)
-    try do
-      query = """
-      SELECT * FROM mcp_executions
-      WHERE timestamp >= $1 AND timestamp <= $2
-      ORDER BY timestamp DESC
-      """
+    query = """
+    SELECT * FROM mcp_executions
+    WHERE timestamp >= $1 AND timestamp <= $2
+    ORDER BY timestamp DESC
+    """
 
-      {from_date, to_date} = date_range || {~D[2000-01-01], Date.utc_today()}
+    {from_date, to_date} = date_range || {~D[2000-01-01], Date.utc_today()}
 
-      case Prismatic.Repo.query(query, [from_date, to_date]) do
-        {:ok, %{rows: rows, columns: columns}} ->
-          executions =
-            Enum.map(rows, fn row ->
-              Enum.zip(columns, row) |> Enum.into(%{})
-            end)
+    case Prismatic.Repo.query(query, [from_date, to_date]) do
+      {:ok, %{rows: rows, columns: columns}} ->
+        executions =
+          Enum.map(rows, fn row ->
+            Enum.zip(columns, row) |> Enum.into(%{})
+          end)
 
-          {:ok, executions}
+        {:ok, executions}
 
-        {:error, %Postgrex.Error{postgres: %{code: :undefined_table}}} ->
-          Mix.shell().info("ℹ️  mcp_executions table not found, skipping")
-          {:ok, []}
-
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      e ->
-        Mix.shell().error("⚠️  Error fetching executions: #{inspect(e)}")
+      {:error, %Postgrex.Error{postgres: %{code: :undefined_table}}} ->
+        Mix.shell().info("ℹ️  mcp_executions table not found, skipping")
         {:ok, []}
+
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    e ->
+      Mix.shell().error("⚠️  Error fetching executions: #{inspect(e)}")
+      {:ok, []}
   end
 
   defp fetch_source_data("societies", date_range) do
     # Fetch from societies table
-    try do
-      query = """
-      SELECT * FROM societies
-      WHERE created_at >= $1 AND created_at <= $2
-      ORDER BY created_at DESC
-      """
+    query = """
+    SELECT * FROM societies
+    WHERE created_at >= $1 AND created_at <= $2
+    ORDER BY created_at DESC
+    """
 
-      {from_date, to_date} = date_range || {~D[2000-01-01], Date.utc_today()}
+    {from_date, to_date} = date_range || {~D[2000-01-01], Date.utc_today()}
 
-      case Prismatic.Repo.query(query, [from_date, to_date]) do
-        {:ok, %{rows: rows, columns: columns}} ->
-          societies =
-            Enum.map(rows, fn row ->
-              Enum.zip(columns, row) |> Enum.into(%{})
-            end)
+    case Prismatic.Repo.query(query, [from_date, to_date]) do
+      {:ok, %{rows: rows, columns: columns}} ->
+        societies =
+          Enum.map(rows, fn row ->
+            Enum.zip(columns, row) |> Enum.into(%{})
+          end)
 
-          {:ok, societies}
+        {:ok, societies}
 
-        {:error, %Postgrex.Error{postgres: %{code: :undefined_table}}} ->
-          Mix.shell().info("ℹ️  societies table not found, skipping")
-          {:ok, []}
-
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      e ->
-        Mix.shell().error("⚠️  Error fetching societies: #{inspect(e)}")
+      {:error, %Postgrex.Error{postgres: %{code: :undefined_table}}} ->
+        Mix.shell().info("ℹ️  societies table not found, skipping")
         {:ok, []}
+
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    e ->
+      Mix.shell().error("⚠️  Error fetching societies: #{inspect(e)}")
+      {:ok, []}
   end
 
   defp fetch_source_data("llm_memory", date_range) do
     # Fetch from LLM memory tables (conversations, turns)
-    try do
-      query = """
-      SELECT * FROM llm_conversation_turns
-      WHERE created_at >= $1 AND created_at <= $2
-      ORDER BY created_at DESC
-      LIMIT 10000
-      """
+    query = """
+    SELECT * FROM llm_conversation_turns
+    WHERE created_at >= $1 AND created_at <= $2
+    ORDER BY created_at DESC
+    LIMIT 10000
+    """
 
-      {from_date, to_date} = date_range || {~D[2000-01-01], Date.utc_today()}
+    {from_date, to_date} = date_range || {~D[2000-01-01], Date.utc_today()}
 
-      case Prismatic.Repo.query(query, [from_date, to_date]) do
-        {:ok, %{rows: rows, columns: columns}} ->
-          turns =
-            Enum.map(rows, fn row ->
-              Enum.zip(columns, row) |> Enum.into(%{})
-            end)
+    case Prismatic.Repo.query(query, [from_date, to_date]) do
+      {:ok, %{rows: rows, columns: columns}} ->
+        turns =
+          Enum.map(rows, fn row ->
+            Enum.zip(columns, row) |> Enum.into(%{})
+          end)
 
-          {:ok, turns}
+        {:ok, turns}
 
-        {:error, %Postgrex.Error{postgres: %{code: :undefined_table}}} ->
-          Mix.shell().info("ℹ️  llm_conversation_turns table not found, skipping")
-          {:ok, []}
-
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      e ->
-        Mix.shell().error("⚠️  Error fetching LLM memory: #{inspect(e)}")
+      {:error, %Postgrex.Error{postgres: %{code: :undefined_table}}} ->
+        Mix.shell().info("ℹ️  llm_conversation_turns table not found, skipping")
         {:ok, []}
+
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    e ->
+      Mix.shell().error("⚠️  Error fetching LLM memory: #{inspect(e)}")
+      {:ok, []}
   end
 
   defp process_batches(index_name, source_data, batch_size, concurrency) do
@@ -400,16 +394,14 @@ defmodule Mix.Tasks.Mcp.Vector.Backfill do
   end
 
   defp transform_document(index_module, record, embedding) do
-    try do
-      # Convert string keys to atoms if needed
-      normalized_record = normalize_keys(record)
-      document = index_module.to_document(normalized_record, embedding)
-      {:ok, document}
-    rescue
-      e ->
-        Logger.error("[Backfill] Document transformation failed: #{inspect(e)}")
-        {:error, {:transformation_failed, e}}
-    end
+    # Convert string keys to atoms if needed
+    normalized_record = normalize_keys(record)
+    document = index_module.to_document(normalized_record, embedding)
+    {:ok, document}
+  rescue
+    e ->
+      Logger.error("[Backfill] Document transformation failed: #{inspect(e)}")
+      {:error, {:transformation_failed, e}}
   end
 
   defp normalize_keys(map) when is_map(map) do

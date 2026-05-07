@@ -414,19 +414,17 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   end
 
   defp execute_phase(phase, plan) do
-    try do
-      Logger.info("Executing phase: #{phase.name}")
+    Logger.info("Executing phase: #{phase.name}")
 
-      # Coordinate agents for this phase using Orchestrator
-      case coordinate_phase_agents(phase, plan) do
-        {:ok, results} ->
-          {:ok, %{phase_id: phase.phase_id, status: :completed, results: results}}
-        {:error, reason} ->
-          {:error, {:phase_execution_failed, reason}}
-      end
-    rescue
-      error -> {:error, {:phase_execution_failed, error}}
+    # Coordinate agents for this phase using Orchestrator
+    case coordinate_phase_agents(phase, plan) do
+      {:ok, results} ->
+        {:ok, %{phase_id: phase.phase_id, status: :completed, results: results}}
+      {:error, reason} ->
+        {:error, {:phase_execution_failed, reason}}
     end
+  rescue
+    error -> {:error, {:phase_execution_failed, error}}
   end
 
   defp coordinate_phase_agents(phase, plan) do

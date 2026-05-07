@@ -115,60 +115,56 @@ defmodule Mix.Tasks.Ratchet.Check do
 
   defp count_credo_issues do
     # Production implementation of Credo integration with timeout protection
-    try do
-      case System.cmd("mix", ["credo", "--format", "flycheck", "--strict"],
-             stderr_to_stdout: true,
-             timeout: 30_000
-           ) do
-        {output, 0} ->
-          # Count issues from flycheck format output
-          output
-          |> String.split("\n")
-          |> Enum.filter(&String.contains?(&1, ":"))
-          |> length()
+    case System.cmd("mix", ["credo", "--format", "flycheck", "--strict"],
+           stderr_to_stdout: true,
+           timeout: 30_000
+         ) do
+      {output, 0} ->
+        # Count issues from flycheck format output
+        output
+        |> String.split("\n")
+        |> Enum.filter(&String.contains?(&1, ":"))
+        |> length()
 
-        {output, _exit_code} ->
-          # If Credo fails or times out, parse warnings from output
-          output
-          |> String.split("\n")
-          |> Enum.filter(&String.contains?(&1, "warning:"))
-          |> length()
-      end
-    rescue
-      # Timeout or other execution error - fallback to 0 for stability
-      _ -> 0
+      {output, _exit_code} ->
+        # If Credo fails or times out, parse warnings from output
+        output
+        |> String.split("\n")
+        |> Enum.filter(&String.contains?(&1, "warning:"))
+        |> length()
     end
+  rescue
+    # Timeout or other execution error - fallback to 0 for stability
+    _ -> 0
   end
 
   defp check_coverage do
     # Production implementation of ExCoveralls integration with timeout protection
-    try do
-      case System.cmd("mix", ["coveralls", "--no-start"],
-             stderr_to_stdout: true,
-             timeout: 60_000
-           ) do
-        {output, 0} ->
-          # Parse coverage percentage from Coveralls output
-          case Regex.run(~r/\[TOTAL\]\s+(\d+\.\d+)%/, output) do
-            [_, percentage] ->
-              String.to_float(percentage)
+    case System.cmd("mix", ["coveralls", "--no-start"],
+           stderr_to_stdout: true,
+           timeout: 60_000
+         ) do
+      {output, 0} ->
+        # Parse coverage percentage from Coveralls output
+        case Regex.run(~r/\[TOTAL\]\s+(\d+\.\d+)%/, output) do
+          [_, percentage] ->
+            String.to_float(percentage)
 
-            _ ->
-              # Fallback: parse alternative format
-              case Regex.run(~r/(\d+\.\d+)%\s+\|/, output) do
-                [_, percentage] -> String.to_float(percentage)
-                _ -> 0.0
-              end
-          end
+          _ ->
+            # Fallback: parse alternative format
+            case Regex.run(~r/(\d+\.\d+)%\s+\|/, output) do
+              [_, percentage] -> String.to_float(percentage)
+              _ -> 0.0
+            end
+        end
 
-        {_output, _exit_code} ->
-          # If Coveralls fails or times out, try simple test coverage estimation
-          estimate_basic_coverage()
-      end
-    rescue
-      # Timeout or other execution error - use estimation
-      _ -> estimate_basic_coverage()
+      {_output, _exit_code} ->
+        # If Coveralls fails or times out, try simple test coverage estimation
+        estimate_basic_coverage()
     end
+  rescue
+    # Timeout or other execution error - use estimation
+    _ -> estimate_basic_coverage()
   end
 
   defp estimate_basic_coverage do

@@ -1010,12 +1010,10 @@ defmodule Prismatic.Memory.Linking do
   ## Private Functions - Statistics and Maintenance
 
   defp get_total_link_count do
-    try do
-      info = :ets.info(@links_table)
-      Keyword.get(info, :size, 0)
-    rescue
-      _ -> 0
-    end
+    info = :ets.info(@links_table)
+    Keyword.get(info, :size, 0)
+  rescue
+    _ -> 0
   end
 
   defp count_links_by_type do

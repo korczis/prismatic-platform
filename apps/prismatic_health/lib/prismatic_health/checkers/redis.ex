@@ -263,26 +263,24 @@ defmodule PrismaticHealth.Checkers.Redis do
   end
 
   defp connect_to_redis(config) do
-    try do
-      # This is a simplified Redis connection implementation
-      # In a real implementation, you'd use a Redis client library like Redix
-      connection_opts = build_connection_options(config)
+    # This is a simplified Redis connection implementation
+    # In a real implementation, you'd use a Redis client library like Redix
+    connection_opts = build_connection_options(config)
 
-      # Simulate connection attempt with timeout
-      case attempt_connection_with_retry(connection_opts, config.max_retries) do
-        {:ok, conn} ->
-          {:ok, conn}
-        {:error, reason} ->
-          {:error, reason}
-      end
-
-    rescue
-      error ->
-        {:error, Exception.message(error)}
-    catch
-      kind, error ->
-        {:error, inspect({kind, error})}
+    # Simulate connection attempt with timeout
+    case attempt_connection_with_retry(connection_opts, config.max_retries) do
+      {:ok, conn} ->
+        {:ok, conn}
+      {:error, reason} ->
+        {:error, reason}
     end
+
+  rescue
+    error ->
+      {:error, Exception.message(error)}
+  catch
+    kind, error ->
+      {:error, inspect({kind, error})}
   end
 
   defp build_connection_options(config) do
@@ -380,135 +378,125 @@ defmodule PrismaticHealth.Checkers.Redis do
 
   defp test_ping_command(_connection, _config) do
     # Simulate PING command - in real implementation you'd use Redix.command/2
-    try do
-      # Simulate successful ping
+    # Simulate successful ping
+    %{
+      command: "PING",
+      response: "PONG",
+      success: true,
+      response_time_ms: :rand.uniform(10) + 1
+    }
+  rescue
+    error ->
       %{
         command: "PING",
-        response: "PONG",
-        success: true,
-        response_time_ms: :rand.uniform(10) + 1
+        success: false,
+        error: Exception.message(error)
       }
-    rescue
-      error ->
-        %{
-          command: "PING",
-          success: false,
-          error: Exception.message(error)
-        }
-    end
   end
 
   defp get_server_info(_connection, _config) do
     # Simulate Redis INFO command - in real implementation you'd use Redix.command/2
-    try do
-      # Simulate server info response
-      %{
-        version: "6.2.6",
-        uptime_seconds: :rand.uniform(86_400) + 3600,
-        connected_clients: :rand.uniform(20) + 1,
-        used_cpu_sys: :rand.uniform(100) / 100,
-        used_cpu_user: :rand.uniform(100) / 100,
-        arch_bits: 64,
-        multiplexing_api: "epoll",
-        process_id: :rand.uniform(32_768) + 1000
-      }
-    rescue
-      error ->
-        %{error: Exception.message(error)}
-    catch
-      kind, error ->
-        %{error: inspect({kind, error})}
-    end
+    # Simulate server info response
+    %{
+      version: "6.2.6",
+      uptime_seconds: :rand.uniform(86_400) + 3600,
+      connected_clients: :rand.uniform(20) + 1,
+      used_cpu_sys: :rand.uniform(100) / 100,
+      used_cpu_user: :rand.uniform(100) / 100,
+      arch_bits: 64,
+      multiplexing_api: "epoll",
+      process_id: :rand.uniform(32_768) + 1000
+    }
+  rescue
+    error ->
+      %{error: Exception.message(error)}
+  catch
+    kind, error ->
+      %{error: inspect({kind, error})}
   end
 
   defp get_memory_info(_connection, _config) do
     # Simulate Redis memory info
-    try do
-      used_memory = :rand.uniform(100_000_000) + 1_000_000
+    used_memory = :rand.uniform(100_000_000) + 1_000_000
 
-      %{
-        used_memory: used_memory,
-        used_memory_human: format_bytes(used_memory),
-        used_memory_rss: used_memory + :rand.uniform(1_000_000),
-        used_memory_peak: used_memory + :rand.uniform(10_000_000),
-        maxmemory: 0,  # 0 means no limit
-        maxmemory_human: "0B",
-        mem_fragmentation_ratio: 1.0 + (:rand.uniform(50) / 100)
-      }
-    rescue
-      error ->
-        %{error: Exception.message(error)}
-    catch
-      kind, error ->
-        %{error: inspect({kind, error})}
-    end
+    %{
+      used_memory: used_memory,
+      used_memory_human: format_bytes(used_memory),
+      used_memory_rss: used_memory + :rand.uniform(1_000_000),
+      used_memory_peak: used_memory + :rand.uniform(10_000_000),
+      maxmemory: 0,  # 0 means no limit
+      maxmemory_human: "0B",
+      mem_fragmentation_ratio: 1.0 + (:rand.uniform(50) / 100)
+    }
+  rescue
+    error ->
+      %{error: Exception.message(error)}
+  catch
+    kind, error ->
+      %{error: inspect({kind, error})}
   end
 
   defp get_keyspace_info(_connection, _config) do
     # Simulate Redis keyspace info
-    try do
-      db_count = :rand.uniform(3)
+    db_count = :rand.uniform(3)
 
-      keyspaces = for db_num <- 0..db_count do
-        keys = :rand.uniform(10_000)
-        expires = :rand.uniform(keys)
+    keyspaces = for db_num <- 0..db_count do
+      keys = :rand.uniform(10_000)
+      expires = :rand.uniform(keys)
 
-        {:"db#{db_num}", %{
-          keys: keys,
-          expires: expires,
-          avg_ttl: (if expires > 0, do: :rand.uniform(86_400) + 3600, else: 0)
-        }}
-      end
-
-      Map.new(keyspaces)
-    rescue
-      error ->
-        %{error: Exception.message(error)}
-    catch
-      kind, error ->
-        %{error: inspect({kind, error})}
+      {:"db#{db_num}", %{
+        keys: keys,
+        expires: expires,
+        avg_ttl: (if expires > 0, do: :rand.uniform(86_400) + 3600, else: 0)
+      }}
     end
+
+    Map.new(keyspaces)
+  rescue
+    error ->
+      %{error: Exception.message(error)}
+  catch
+    kind, error ->
+      %{error: inspect({kind, error})}
   end
 
   defp get_replication_info(_connection, _config) do
     # Simulate Redis replication info
-    try do
-      role = Enum.random(["master", "slave"])
+    role = Enum.random(["master", "slave"])
 
-      base_info = %{
-        role: role,
-        master_failover_state: "no-failover"
-      }
+    base_info = %{
+      role: role,
+      master_failover_state: "no-failover"
+    }
 
-      case role do
-        "master" ->
-          Map.merge(base_info, %{
-            connected_slaves: :rand.uniform(5),
-            master_replid: generate_repl_id(),
-            master_replid2: "0000000000000000000000000000000000000000",
-            master_repl_offset: :rand.uniform(1_000_000) + 100_000,
-            second_repl_offset: -1
-          })
+    case role do
+      "master" ->
+        Map.merge(base_info, %{
+          connected_slaves: :rand.uniform(5),
+          master_replid: generate_repl_id(),
+          master_replid2: "0000000000000000000000000000000000000000",
+          master_repl_offset: :rand.uniform(1_000_000) + 100_000,
+          second_repl_offset: -1
+        })
 
-        "slave" ->
-          Map.merge(base_info, %{
-            master_host: "127.0.0.1",
-            master_port: 6379,
-            master_link_status: "up",
-            master_last_io_seconds_ago: :rand.uniform(10),
-            master_sync_in_progress: 0,
-            slave_repl_offset: :rand.uniform(1_000_000) + 100_000,
-            slave_priority: 100,
-            slave_read_only: 1
-          })
-      end
-    rescue
-      error ->
-        %{error: Exception.message(error)}
-    catch
-      kind, error ->
-        %{error: inspect({kind, error})}
+      "slave" ->
+        Map.merge(base_info, %{
+          master_host: "127.0.0.1",
+          master_port: 6379,
+          master_link_status: "up",
+          master_last_io_seconds_ago: :rand.uniform(10),
+          master_sync_in_progress: 0,
+          slave_repl_offset: :rand.uniform(1_000_000) + 100_000,
+          slave_priority: 100,
+          slave_read_only: 1
+        })
     end
+  rescue
+    error ->
+      %{error: Exception.message(error)}
+  catch
+    kind, error ->
+      %{error: inspect({kind, error})}
   end
 
   defp determine_status(results, response_time_ms, config) do

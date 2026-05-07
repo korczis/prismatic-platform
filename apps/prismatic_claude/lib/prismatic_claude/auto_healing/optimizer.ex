@@ -1327,45 +1327,43 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     # PLAT-STEROID6-017: Implement metrics collection [priority:high]
     # Production metrics collection from actual system state
 
-    try do
-      case type do
-        :database_pool ->
-          collect_database_pool_metrics()
+    case type do
+      :database_pool ->
+        collect_database_pool_metrics()
 
-        :cache ->
-          collect_cache_metrics()
+      :cache ->
+        collect_cache_metrics()
 
-        :memory ->
-          collect_memory_metrics()
+      :memory ->
+        collect_memory_metrics()
 
-        :cpu ->
-          collect_cpu_metrics()
+      :cpu ->
+        collect_cpu_metrics()
 
-        :query ->
-          collect_query_metrics()
+      :query ->
+        collect_query_metrics()
 
-        :cost ->
-          collect_cost_metrics()
+      :cost ->
+        collect_cost_metrics()
 
-        :all ->
-          # Collect all metrics for comprehensive optimization
-          %{
-            database_pool: collect_database_pool_metrics(),
-            cache: collect_cache_metrics(),
-            memory: collect_memory_metrics(),
-            cpu: collect_cpu_metrics(),
-            query: collect_query_metrics(),
-            cost: collect_cost_metrics()
-          }
+      :all ->
+        # Collect all metrics for comprehensive optimization
+        %{
+          database_pool: collect_database_pool_metrics(),
+          cache: collect_cache_metrics(),
+          memory: collect_memory_metrics(),
+          cpu: collect_cpu_metrics(),
+          query: collect_query_metrics(),
+          cost: collect_cost_metrics()
+        }
 
-        _ ->
-          %{}
-      end
-    rescue
-      error ->
-        Logger.warning("[Optimizer] Metrics collection failed for #{type}: #{inspect(error)}")
+      _ ->
         %{}
     end
+  rescue
+    error ->
+      Logger.warning("[Optimizer] Metrics collection failed for #{type}: #{inspect(error)}")
+      %{}
   end
 
   defp collect_database_pool_metrics do
@@ -1471,166 +1469,158 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
   end
 
   defp collect_cache_metrics do
-    try do
-      # Get ETS table stats for Blackboard (primary cache)
-      tables = [:blackboard_hot_memory, :blackboard_warm_memory, :blackboard_cold_memory]
+    # Get ETS table stats for Blackboard (primary cache)
+    tables = [:blackboard_hot_memory, :blackboard_warm_memory, :blackboard_cold_memory]
 
-      total_entries =
-        Enum.reduce(tables, 0, fn table, acc ->
-          case :ets.info(table, :size) do
-            :undefined -> acc
-            size -> acc + size
-          end
-        end)
+    total_entries =
+      Enum.reduce(tables, 0, fn table, acc ->
+        case :ets.info(table, :size) do
+          :undefined -> acc
+          size -> acc + size
+        end
+      end)
 
-      total_memory_bytes =
-        Enum.reduce(tables, 0, fn table, acc ->
-          case :ets.info(table, :memory) do
-            :undefined -> acc
-            words -> acc + words * :erlang.system_info(:wordsize)
-          end
-        end)
+    total_memory_bytes =
+      Enum.reduce(tables, 0, fn table, acc ->
+        case :ets.info(table, :memory) do
+          :undefined -> acc
+          words -> acc + words * :erlang.system_info(:wordsize)
+        end
+      end)
 
-      %{
-        total_entries: total_entries,
-        memory_mb: (total_memory_bytes / (1024 * 1024)) |> Float.round(2),
-        ets_tables_count: length(tables),
-        # Hit rate would require instrumentation - return placeholder for now
-        hit_rate: nil,
-        miss_rate: nil
-      }
-    rescue
-      _error ->
-        %{total_entries: 0, memory_mb: 0.0, ets_tables_count: 0}
-    end
+    %{
+      total_entries: total_entries,
+      memory_mb: (total_memory_bytes / (1024 * 1024)) |> Float.round(2),
+      ets_tables_count: length(tables),
+      # Hit rate would require instrumentation - return placeholder for now
+      hit_rate: nil,
+      miss_rate: nil
+    }
+  rescue
+    _error ->
+      %{total_entries: 0, memory_mb: 0.0, ets_tables_count: 0}
   end
 
   defp collect_memory_metrics do
-    try do
-      memory_data = :erlang.memory()
+    memory_data = :erlang.memory()
 
-      total_bytes = Keyword.get(memory_data, :total, 0)
-      processes_bytes = Keyword.get(memory_data, :processes, 0)
-      system_bytes = Keyword.get(memory_data, :system, 0)
-      binary_bytes = Keyword.get(memory_data, :binary, 0)
-      ets_bytes = Keyword.get(memory_data, :ets, 0)
+    total_bytes = Keyword.get(memory_data, :total, 0)
+    processes_bytes = Keyword.get(memory_data, :processes, 0)
+    system_bytes = Keyword.get(memory_data, :system, 0)
+    binary_bytes = Keyword.get(memory_data, :binary, 0)
+    ets_bytes = Keyword.get(memory_data, :ets, 0)
 
-      total_mb = total_bytes / (1024 * 1024)
-      processes_mb = processes_bytes / (1024 * 1024)
+    total_mb = total_bytes / (1024 * 1024)
+    processes_mb = processes_bytes / (1024 * 1024)
 
-      %{
-        total_mb: total_mb |> Float.round(2),
-        processes_mb: processes_mb |> Float.round(2),
-        system_mb: (system_bytes / (1024 * 1024)) |> Float.round(2),
-        binary_mb: (binary_bytes / (1024 * 1024)) |> Float.round(2),
-        ets_mb: (ets_bytes / (1024 * 1024)) |> Float.round(2),
-        usage_percent: (processes_mb / total_mb * 100) |> Float.round(2),
-        process_count: length(Process.list())
-      }
-    rescue
-      _error ->
-        %{total_mb: 0.0, processes_mb: 0.0, usage_percent: 0.0, process_count: 0}
-    end
+    %{
+      total_mb: total_mb |> Float.round(2),
+      processes_mb: processes_mb |> Float.round(2),
+      system_mb: (system_bytes / (1024 * 1024)) |> Float.round(2),
+      binary_mb: (binary_bytes / (1024 * 1024)) |> Float.round(2),
+      ets_mb: (ets_bytes / (1024 * 1024)) |> Float.round(2),
+      usage_percent: (processes_mb / total_mb * 100) |> Float.round(2),
+      process_count: length(Process.list())
+    }
+  rescue
+    _error ->
+      %{total_mb: 0.0, processes_mb: 0.0, usage_percent: 0.0, process_count: 0}
   end
 
   # Suppress dialyzer warning for optional :cpu_sup module (from os_mon)
   @dialyzer {:nowarn_function, collect_cpu_metrics: 0}
   defp collect_cpu_metrics do
-    try do
-      # Try cpu_sup first (requires os_mon application)
-      cpu_usage =
-        if Code.ensure_loaded?(:cpu_sup) do
-          try do
-            case :cpu_sup.util([:detailed]) do
-              {:all, 0, 0, []} ->
-                # Fallback: estimate from scheduler utilization
-                estimate_cpu_from_schedulers()
+    # Try cpu_sup first (requires os_mon application)
+    cpu_usage =
+      if Code.ensure_loaded?(:cpu_sup) do
+        try do
+          case :cpu_sup.util([:detailed]) do
+            {:all, 0, 0, []} ->
+              # Fallback: estimate from scheduler utilization
+              estimate_cpu_from_schedulers()
 
-              cpu_data when is_list(cpu_data) ->
-                # Extract average utilization
-                Keyword.get(cpu_data, :busy, 0) |> Float.round(2)
-
-              _ ->
-                estimate_cpu_from_schedulers()
-            end
-          rescue
-            _ -> estimate_cpu_from_schedulers()
-          end
-        else
-          estimate_cpu_from_schedulers()
-        end
-
-      # Get scheduler utilization
-      scheduler_count = :erlang.system_info(:schedulers_online)
-
-      scheduler_util =
-        for i <- 1..scheduler_count do
-          case :erlang.statistics({:scheduler_wall_time, i}) do
-            {active, total} when total > 0 ->
-              (active / total * 100) |> Float.round(2)
+            cpu_data when is_list(cpu_data) ->
+              # Extract average utilization
+              Keyword.get(cpu_data, :busy, 0) |> Float.round(2)
 
             _ ->
-              0.0
+              estimate_cpu_from_schedulers()
           end
+        rescue
+          _ -> estimate_cpu_from_schedulers()
         end
+      else
+        estimate_cpu_from_schedulers()
+      end
 
-      # Get reduction rate (proxy for CPU work)
-      {total_reductions, _} = :erlang.statistics(:reductions)
-      reductions_per_sec = total_reductions  # Approximation
+    # Get scheduler utilization
+    scheduler_count = :erlang.system_info(:schedulers_online)
 
-      %{
-        usage_percent: cpu_usage,
-        scheduler_utilization: scheduler_util,
-        avg_scheduler_util: (Enum.sum(scheduler_util) / scheduler_count) |> Float.round(2),
-        reductions_per_sec: reductions_per_sec,
-        scheduler_count: scheduler_count
-      }
-    rescue
-      _error ->
-        %{usage_percent: 0.0, scheduler_utilization: [], avg_scheduler_util: 0.0, reductions_per_sec: 0}
-    end
+    scheduler_util =
+      for i <- 1..scheduler_count do
+        case :erlang.statistics({:scheduler_wall_time, i}) do
+          {active, total} when total > 0 ->
+            (active / total * 100) |> Float.round(2)
+
+          _ ->
+            0.0
+        end
+      end
+
+    # Get reduction rate (proxy for CPU work)
+    {total_reductions, _} = :erlang.statistics(:reductions)
+    reductions_per_sec = total_reductions  # Approximation
+
+    %{
+      usage_percent: cpu_usage,
+      scheduler_utilization: scheduler_util,
+      avg_scheduler_util: (Enum.sum(scheduler_util) / scheduler_count) |> Float.round(2),
+      reductions_per_sec: reductions_per_sec,
+      scheduler_count: scheduler_count
+    }
+  rescue
+    _error ->
+      %{usage_percent: 0.0, scheduler_utilization: [], avg_scheduler_util: 0.0, reductions_per_sec: 0}
   end
 
   defp estimate_cpu_from_schedulers do
     # Estimate CPU usage from scheduler utilization
     # This is less accurate but works when :cpu_sup is unavailable
-    try do
-      :erlang.system_flag(:scheduler_wall_time, true)
+    :erlang.system_flag(:scheduler_wall_time, true)
 
-      # Take two samples with minimal delay to calculate utilization delta
-      # This eliminates the need for blocking sleep while still getting accurate stats
-      sample1 = get_scheduler_sample()
-      Process.send_after(self(), :scheduler_sample_ready, 10)
-      receive do
-        :scheduler_sample_ready -> :ok
-      after
-        50 -> :ok  # Timeout fallback
-      end
-      sample2 = get_scheduler_sample()
-
-      scheduler_count = :erlang.system_info(:schedulers_online)
-
-      utilization =
-        for i <- 1..scheduler_count do
-          active1 = elem(Enum.at(sample1, i - 1, {0, 0}), 0)
-          total1 = elem(Enum.at(sample1, i - 1, {0, 0}), 1)
-          active2 = elem(Enum.at(sample2, i - 1, {0, 0}), 0)
-          total2 = elem(Enum.at(sample2, i - 1, {0, 0}), 1)
-
-          total_diff = total2 - total1
-          if total_diff > 0 do
-            (active2 - active1) / total_diff
-          else
-            0.0
-          end
-        end
-
-      avg_util = Enum.sum(utilization) / scheduler_count * 100
-      avg_util |> Float.round(2)
-    rescue
-      _error ->
-        0.0
+    # Take two samples with minimal delay to calculate utilization delta
+    # This eliminates the need for blocking sleep while still getting accurate stats
+    sample1 = get_scheduler_sample()
+    Process.send_after(self(), :scheduler_sample_ready, 10)
+    receive do
+      :scheduler_sample_ready -> :ok
+    after
+      50 -> :ok  # Timeout fallback
     end
+    sample2 = get_scheduler_sample()
+
+    scheduler_count = :erlang.system_info(:schedulers_online)
+
+    utilization =
+      for i <- 1..scheduler_count do
+        active1 = elem(Enum.at(sample1, i - 1, {0, 0}), 0)
+        total1 = elem(Enum.at(sample1, i - 1, {0, 0}), 1)
+        active2 = elem(Enum.at(sample2, i - 1, {0, 0}), 0)
+        total2 = elem(Enum.at(sample2, i - 1, {0, 0}), 1)
+
+        total_diff = total2 - total1
+        if total_diff > 0 do
+          (active2 - active1) / total_diff
+        else
+          0.0
+        end
+      end
+
+    avg_util = Enum.sum(utilization) / scheduler_count * 100
+    avg_util |> Float.round(2)
+  rescue
+    _error ->
+      0.0
   end
 
   defp get_scheduler_sample do
@@ -1746,284 +1736,278 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
   defp collect_cost_metrics do
     # Calculate cost based on resource usage
     # This is a simplified cost model - adjust weights based on actual cloud costs
-    try do
-      memory_data = :erlang.memory()
-      total_memory_gb = Keyword.get(memory_data, :total, 0) / (1024 * 1024 * 1024)
+    memory_data = :erlang.memory()
+    total_memory_gb = Keyword.get(memory_data, :total, 0) / (1024 * 1024 * 1024)
 
-      # Simplified cost model (adjust based on actual cloud pricing)
-      memory_cost_per_gb_hour = 0.10  # $0.10 per GB per hour
-      cpu_cost_per_core_hour = 0.05   # $0.05 per core per hour
+    # Simplified cost model (adjust based on actual cloud pricing)
+    memory_cost_per_gb_hour = 0.10  # $0.10 per GB per hour
+    cpu_cost_per_core_hour = 0.05   # $0.05 per core per hour
 
-      scheduler_count = :erlang.system_info(:schedulers_online)
+    scheduler_count = :erlang.system_info(:schedulers_online)
 
-      memory_cost = total_memory_gb * memory_cost_per_gb_hour
-      cpu_cost = scheduler_count * cpu_cost_per_core_hour
+    memory_cost = total_memory_gb * memory_cost_per_gb_hour
+    cpu_cost = scheduler_count * cpu_cost_per_core_hour
 
-      %{
-        total_cost: (memory_cost + cpu_cost) |> Float.round(2),
-        memory_cost: memory_cost |> Float.round(2),
-        cpu_cost: cpu_cost |> Float.round(2),
-        storage_cost: 0.0,  # Would require querying database size
-        resource_efficiency: 0.0  # Would require historical comparison
-      }
-    rescue
-      _error ->
-        %{total_cost: 0.0, memory_cost: 0.0, cpu_cost: 0.0, storage_cost: 0.0}
-    end
+    %{
+      total_cost: (memory_cost + cpu_cost) |> Float.round(2),
+      memory_cost: memory_cost |> Float.round(2),
+      cpu_cost: cpu_cost |> Float.round(2),
+      storage_cost: 0.0,  # Would require querying database size
+      resource_efficiency: 0.0  # Would require historical comparison
+    }
+  rescue
+    _error ->
+      %{total_cost: 0.0, memory_cost: 0.0, cpu_cost: 0.0, storage_cost: 0.0}
   end
 
   defp generate_recommendations(state) do
     # PLAT-STEROID6-018: Implement recommendation generation [priority:medium]
     # Generate actionable recommendations from optimization history
 
-    try do
-      # Analyze recent optimization history
-      recent_optimizations = Enum.take(state.optimization_history, 20)
+    # Analyze recent optimization history
+    recent_optimizations = Enum.take(state.optimization_history, 20)
 
-      # Group improvements by action type
-      improvements_by_action = Enum.flat_map(recent_optimizations, fn opt ->
-        Map.get(opt, :improvements, [])
-      end)
-      |> Enum.group_by(fn imp -> Map.get(imp, :action) end)
+    # Group improvements by action type
+    improvements_by_action = Enum.flat_map(recent_optimizations, fn opt ->
+      Map.get(opt, :improvements, [])
+    end)
+    |> Enum.group_by(fn imp -> Map.get(imp, :action) end)
 
-      recommendations = []
+    recommendations = []
 
-      # Recommendation 1: Frequent pool size adjustments
-      pool_adjustments = Map.get(improvements_by_action, "increase_pool_size", []) ++
-                        Map.get(improvements_by_action, "decrease_pool_size", [])
+    # Recommendation 1: Frequent pool size adjustments
+    pool_adjustments = Map.get(improvements_by_action, "increase_pool_size", []) ++
+                      Map.get(improvements_by_action, "decrease_pool_size", [])
 
-      recommendations = if length(pool_adjustments) > 3 do
-        recommendations ++ [
-          %{
-            priority: :high,
-            category: "Database",
-            description: "Connection pool size frequently adjusted (#{length(pool_adjustments)} times) - consider setting a higher baseline",
-            impact: :high,
-            effort: :low,
-            estimated_improvement: 0.30,
-            supporting_data: %{
-              adjustment_count: length(pool_adjustments),
-              recent_optimizations: Enum.take(pool_adjustments, 3)
-            }
+    recommendations = if length(pool_adjustments) > 3 do
+      recommendations ++ [
+        %{
+          priority: :high,
+          category: "Database",
+          description: "Connection pool size frequently adjusted (#{length(pool_adjustments)} times) - consider setting a higher baseline",
+          impact: :high,
+          effort: :low,
+          estimated_improvement: 0.30,
+          supporting_data: %{
+            adjustment_count: length(pool_adjustments),
+            recent_optimizations: Enum.take(pool_adjustments, 3)
           }
-        ]
-      else
-        recommendations
-      end
+        }
+      ]
+    else
+      recommendations
+    end
 
-      # Recommendation 2: Repeated cache optimization
-      cache_optimizations = Map.get(improvements_by_action, "evict_cold_entries", []) ++
-                           Map.get(improvements_by_action, "warm_cache", [])
+    # Recommendation 2: Repeated cache optimization
+    cache_optimizations = Map.get(improvements_by_action, "evict_cold_entries", []) ++
+                         Map.get(improvements_by_action, "warm_cache", [])
 
-      recommendations = if length(cache_optimizations) > 2 do
-        recommendations ++ [
-          %{
-            priority: :medium,
-            category: "Cache",
-            description: "Cache optimization triggered #{length(cache_optimizations)} times - implement smarter caching strategy",
-            impact: :medium,
-            effort: :medium,
-            estimated_improvement: 0.20,
-            supporting_data: %{
-              optimization_count: length(cache_optimizations)
-            }
+    recommendations = if length(cache_optimizations) > 2 do
+      recommendations ++ [
+        %{
+          priority: :medium,
+          category: "Cache",
+          description: "Cache optimization triggered #{length(cache_optimizations)} times - implement smarter caching strategy",
+          impact: :medium,
+          effort: :medium,
+          estimated_improvement: 0.20,
+          supporting_data: %{
+            optimization_count: length(cache_optimizations)
           }
-        ]
-      else
-        recommendations
-      end
+        }
+      ]
+    else
+      recommendations
+    end
 
-      # Recommendation 3: Frequent GC triggering
-      gc_triggers = Map.get(improvements_by_action, "force_garbage_collection", [])
+    # Recommendation 3: Frequent GC triggering
+    gc_triggers = Map.get(improvements_by_action, "force_garbage_collection", [])
 
-      recommendations = if length(gc_triggers) > 5 do
-        recommendations ++ [
-          %{
-            priority: :high,
-            category: "Memory",
-            description: "Frequent garbage collection (#{length(gc_triggers)} times) indicates memory pressure - investigate memory leaks",
-            impact: :high,
-            effort: :high,
-            estimated_improvement: 0.35,
-            supporting_data: %{
-              gc_count: length(gc_triggers)
-            }
+    recommendations = if length(gc_triggers) > 5 do
+      recommendations ++ [
+        %{
+          priority: :high,
+          category: "Memory",
+          description: "Frequent garbage collection (#{length(gc_triggers)} times) indicates memory pressure - investigate memory leaks",
+          impact: :high,
+          effort: :high,
+          estimated_improvement: 0.35,
+          supporting_data: %{
+            gc_count: length(gc_triggers)
           }
-        ]
-      else
-        recommendations
-      end
+        }
+      ]
+    else
+      recommendations
+    end
 
-      # Recommendation 4: Query optimization opportunities
-      slow_query_detections = Map.get(improvements_by_action, "investigate_slow_queries", [])
+    # Recommendation 4: Query optimization opportunities
+    slow_query_detections = Map.get(improvements_by_action, "investigate_slow_queries", [])
 
-      recommendations = if length(slow_query_detections) > 1 do
-        recommendations ++ [
-          %{
-            priority: :high,
-            category: "Database",
-            description: "Slow queries detected #{length(slow_query_detections)} times - review and add missing indexes",
-            impact: :high,
-            effort: :medium,
-            estimated_improvement: 0.50,
-            supporting_data: %{
-              detection_count: length(slow_query_detections)
-            }
+    recommendations = if length(slow_query_detections) > 1 do
+      recommendations ++ [
+        %{
+          priority: :high,
+          category: "Database",
+          description: "Slow queries detected #{length(slow_query_detections)} times - review and add missing indexes",
+          impact: :high,
+          effort: :medium,
+          estimated_improvement: 0.50,
+          supporting_data: %{
+            detection_count: length(slow_query_detections)
           }
-        ]
-      else
-        recommendations
-      end
+        }
+      ]
+    else
+      recommendations
+    end
 
-      # Recommendation 5: CPU bottlenecks
-      cpu_bottlenecks = Map.get(improvements_by_action, "investigate_cpu_bottleneck", [])
+    # Recommendation 5: CPU bottlenecks
+    cpu_bottlenecks = Map.get(improvements_by_action, "investigate_cpu_bottleneck", [])
 
-      recommendations = if length(cpu_bottlenecks) > 2 do
-        recommendations ++ [
-          %{
-            priority: :medium,
-            category: "CPU",
-            description: "CPU bottlenecks detected #{length(cpu_bottlenecks)} times - optimize CPU-intensive operations",
-            impact: :high,
-            effort: :high,
-            estimated_improvement: 0.25,
-            supporting_data: %{
-              bottleneck_count: length(cpu_bottlenecks)
-            }
+    recommendations = if length(cpu_bottlenecks) > 2 do
+      recommendations ++ [
+        %{
+          priority: :medium,
+          category: "CPU",
+          description: "CPU bottlenecks detected #{length(cpu_bottlenecks)} times - optimize CPU-intensive operations",
+          impact: :high,
+          effort: :high,
+          estimated_improvement: 0.25,
+          supporting_data: %{
+            bottleneck_count: length(cpu_bottlenecks)
           }
-        ]
-      else
+        }
+      ]
+    else
+      recommendations
+    end
+
+    # Recommendation 6: Cost awareness
+    cost_reports = Map.get(improvements_by_action, "cost_awareness_report", [])
+
+    recommendations = case cost_reports do
+      [] ->
         recommendations
-      end
 
-      # Recommendation 6: Cost awareness
-      cost_reports = Map.get(improvements_by_action, "cost_awareness_report", [])
+      [_ | _] ->
+        latest_cost_report = List.first(cost_reports)
+        total_cost = Map.get(latest_cost_report, :total_cost, 0.0)
 
-      recommendations = case cost_reports do
-        [] ->
-          recommendations
-
-        [_ | _] ->
-          latest_cost_report = List.first(cost_reports)
-          total_cost = Map.get(latest_cost_report, :total_cost, 0.0)
-
-          if total_cost > 2.0 do
-            recommendations ++ [
-              %{
-                priority: :low,
-                category: "Cost",
-                description: "Current cost ($#{total_cost}/hour) - consider right-sizing resources",
-                impact: :medium,
-                effort: :medium,
-                estimated_improvement: 0.15,
-                supporting_data: %{
-                  hourly_cost: total_cost,
-                  daily_cost: (total_cost * 24) |> Float.round(2),
-                  monthly_cost: (total_cost * 24 * 30) |> Float.round(2)
-                }
-              }
-            ]
-          else
-            recommendations
-          end
-      end
-
-      # If no specific recommendations, provide general guidance
-      recommendations = case recommendations do
-        [] ->
-          [
+        if total_cost > 2.0 do
+          recommendations ++ [
             %{
-              priority: :info,
-              category: "General",
-              description: "System performance is stable - continue monitoring",
-              impact: :low,
-              effort: :low,
-              estimated_improvement: 0.0,
+              priority: :low,
+              category: "Cost",
+              description: "Current cost ($#{total_cost}/hour) - consider right-sizing resources",
+              impact: :medium,
+              effort: :medium,
+              estimated_improvement: 0.15,
               supporting_data: %{
-                optimization_history_size: length(recent_optimizations)
+                hourly_cost: total_cost,
+                daily_cost: (total_cost * 24) |> Float.round(2),
+                monthly_cost: (total_cost * 24 * 30) |> Float.round(2)
               }
             }
           ]
-
-        [_ | _] ->
+        else
           recommendations
-      end
-
-      # Sort by priority and estimated improvement
-      sorted_recommendations = Enum.sort_by(recommendations, fn rec ->
-        priority_order = %{critical: 0, high: 1, medium: 2, low: 3, info: 4}
-        {Map.get(priority_order, rec.priority, 99), -rec.estimated_improvement}
-      end)
-
-      {:ok, sorted_recommendations}
-    rescue
-      error ->
-        Logger.error("[Optimizer] Recommendation generation failed: #{inspect(error)}")
-        {:error, :recommendation_generation_failed}
+        end
     end
+
+    # If no specific recommendations, provide general guidance
+    recommendations = case recommendations do
+      [] ->
+        [
+          %{
+            priority: :info,
+            category: "General",
+            description: "System performance is stable - continue monitoring",
+            impact: :low,
+            effort: :low,
+            estimated_improvement: 0.0,
+            supporting_data: %{
+              optimization_history_size: length(recent_optimizations)
+            }
+          }
+        ]
+
+      [_ | _] ->
+        recommendations
+    end
+
+    # Sort by priority and estimated improvement
+    sorted_recommendations = Enum.sort_by(recommendations, fn rec ->
+      priority_order = %{critical: 0, high: 1, medium: 2, low: 3, info: 4}
+      {Map.get(priority_order, rec.priority, 99), -rec.estimated_improvement}
+    end)
+
+    {:ok, sorted_recommendations}
+  rescue
+    error ->
+      Logger.error("[Optimizer] Recommendation generation failed: #{inspect(error)}")
+      {:error, :recommendation_generation_failed}
   end
 
   defp compute_performance_baseline(state) do
     # PLAT-STEROID6-019: Implement baseline computation [priority:medium]
     # Compute performance baseline from current system state
 
-    try do
-      # Collect current metrics as baseline
-      # In a real implementation, this would query historical data
-      # For now, we use current metrics as the baseline
+    # Collect current metrics as baseline
+    # In a real implementation, this would query historical data
+    # For now, we use current metrics as the baseline
 
-      database_metrics = collect_database_pool_metrics()
-      cache_metrics = collect_cache_metrics()
-      memory_metrics = collect_memory_metrics()
-      cpu_metrics = collect_cpu_metrics()
-      query_metrics = collect_query_metrics()
+    database_metrics = collect_database_pool_metrics()
+    cache_metrics = collect_cache_metrics()
+    memory_metrics = collect_memory_metrics()
+    cpu_metrics = collect_cpu_metrics()
+    query_metrics = collect_query_metrics()
 
-      baseline = %{
-        computed_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        period_days: state.baseline_period,
-        metrics: %{
-          # Database metrics
-          pool_size: Map.get(database_metrics, :pool_size, 10),
-          pool_usage_percent: Map.get(database_metrics, :pool_usage_percent, 0.0),
-          avg_active_time_ms: Map.get(database_metrics, :avg_active_time_ms, 0.0),
+    baseline = %{
+      computed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      period_days: state.baseline_period,
+      metrics: %{
+        # Database metrics
+        pool_size: Map.get(database_metrics, :pool_size, 10),
+        pool_usage_percent: Map.get(database_metrics, :pool_usage_percent, 0.0),
+        avg_active_time_ms: Map.get(database_metrics, :avg_active_time_ms, 0.0),
 
-          # Cache metrics
-          cache_entries: Map.get(cache_metrics, :total_entries, 0),
-          cache_memory_mb: Map.get(cache_metrics, :memory_mb, 0.0),
+        # Cache metrics
+        cache_entries: Map.get(cache_metrics, :total_entries, 0),
+        cache_memory_mb: Map.get(cache_metrics, :memory_mb, 0.0),
 
-          # Memory metrics
-          memory_total_mb: Map.get(memory_metrics, :total_mb, 0.0),
-          memory_processes_mb: Map.get(memory_metrics, :processes_mb, 0.0),
-          memory_usage_percent: Map.get(memory_metrics, :usage_percent, 0.0),
-          process_count: Map.get(memory_metrics, :process_count, 0),
+        # Memory metrics
+        memory_total_mb: Map.get(memory_metrics, :total_mb, 0.0),
+        memory_processes_mb: Map.get(memory_metrics, :processes_mb, 0.0),
+        memory_usage_percent: Map.get(memory_metrics, :usage_percent, 0.0),
+        process_count: Map.get(memory_metrics, :process_count, 0),
 
-          # CPU metrics
-          cpu_usage_percent: Map.get(cpu_metrics, :usage_percent, 0.0),
-          avg_scheduler_util: Map.get(cpu_metrics, :avg_scheduler_util, 0.0),
+        # CPU metrics
+        cpu_usage_percent: Map.get(cpu_metrics, :usage_percent, 0.0),
+        avg_scheduler_util: Map.get(cpu_metrics, :avg_scheduler_util, 0.0),
 
-          # Query metrics
-          query_avg_time_ms: Map.get(query_metrics, :avg_query_time_ms, 0.0),
-          slow_queries_count: Map.get(query_metrics, :slow_queries_count, 0)
-        },
-        thresholds: %{
-          # Derived thresholds from metrics (baseline + 2σ)
-          max_pool_usage_percent: min((Map.get(database_metrics, :pool_usage_percent, 0.0)) + 30.0, 95.0),
-          max_memory_usage_percent: min((Map.get(memory_metrics, :usage_percent, 0.0)) + 20.0, 90.0),
-          max_cpu_usage_percent: min((Map.get(cpu_metrics, :usage_percent, 0.0)) + 25.0, 85.0),
-          max_query_time_ms: ((Map.get(query_metrics, :avg_query_time_ms, 0.0)) + 50.0) |> Float.round(2)
-        },
-        baseline_type: :snapshot,  # :snapshot (current) or :historical (averaged)
-        confidence: 0.80  # Confidence level (snapshot has lower confidence)
-      }
+        # Query metrics
+        query_avg_time_ms: Map.get(query_metrics, :avg_query_time_ms, 0.0),
+        slow_queries_count: Map.get(query_metrics, :slow_queries_count, 0)
+      },
+      thresholds: %{
+        # Derived thresholds from metrics (baseline + 2σ)
+        max_pool_usage_percent: min((Map.get(database_metrics, :pool_usage_percent, 0.0)) + 30.0, 95.0),
+        max_memory_usage_percent: min((Map.get(memory_metrics, :usage_percent, 0.0)) + 20.0, 90.0),
+        max_cpu_usage_percent: min((Map.get(cpu_metrics, :usage_percent, 0.0)) + 25.0, 85.0),
+        max_query_time_ms: ((Map.get(query_metrics, :avg_query_time_ms, 0.0)) + 50.0) |> Float.round(2)
+      },
+      baseline_type: :snapshot,  # :snapshot (current) or :historical (averaged)
+      confidence: 0.80  # Confidence level (snapshot has lower confidence)
+    }
 
-      Logger.info("[Optimizer] Performance baseline computed: pool=#{baseline.metrics.pool_size}, memory=#{baseline.metrics.memory_total_mb}MB, cpu=#{baseline.metrics.cpu_usage_percent}%")
+    Logger.info("[Optimizer] Performance baseline computed: pool=#{baseline.metrics.pool_size}, memory=#{baseline.metrics.memory_total_mb}MB, cpu=#{baseline.metrics.cpu_usage_percent}%")
 
-      {:ok, baseline}
-    rescue
-      error ->
-        Logger.error("[Optimizer] Baseline computation failed: #{inspect(error)}")
-        {:error, :baseline_computation_failed}
-    end
+    {:ok, baseline}
+  rescue
+    error ->
+      Logger.error("[Optimizer] Baseline computation failed: #{inspect(error)}")
+      {:error, :baseline_computation_failed}
   end
 
   defp persist_optimization_result(result) do

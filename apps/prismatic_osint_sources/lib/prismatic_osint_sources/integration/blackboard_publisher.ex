@@ -272,26 +272,24 @@ defmodule PrismaticOsintSources.Integration.BlackboardPublisher do
   def get_investigation_frames(_blackboard, investigation_id) do
     # Query all tiers for frames with matching investigation_id
     # Note: This is a simplified implementation - production would use indexed queries
-    try do
-      frames =
-        [:blackboard_hot, :blackboard_warm, :blackboard_cold]
-        |> Enum.flat_map(fn table ->
-          if :ets.whereis(table) != :undefined do
-            :ets.tab2list(table)
-            |> Enum.filter(fn {_id, frame} ->
-              get_in(frame, [:data, :investigation_id]) == investigation_id
-            end)
-            |> Enum.map(fn {_id, frame} -> frame end)
-          else
-            []
-          end
-        end)
-        |> Enum.sort_by(& &1.created_at, {:desc, DateTime})
+    frames =
+      [:blackboard_hot, :blackboard_warm, :blackboard_cold]
+      |> Enum.flat_map(fn table ->
+        if :ets.whereis(table) != :undefined do
+          :ets.tab2list(table)
+          |> Enum.filter(fn {_id, frame} ->
+            get_in(frame, [:data, :investigation_id]) == investigation_id
+          end)
+          |> Enum.map(fn {_id, frame} -> frame end)
+        else
+          []
+        end
+      end)
+      |> Enum.sort_by(& &1.created_at, {:desc, DateTime})
 
-      {:ok, frames}
-    rescue
-      e in [ArgumentError, RuntimeError, ErlangError, KeyError, MatchError] -> {:error, e}
-    end
+    {:ok, frames}
+  rescue
+    e in [ArgumentError, RuntimeError, ErlangError, KeyError, MatchError] -> {:error, e}
   end
 
   @doc """

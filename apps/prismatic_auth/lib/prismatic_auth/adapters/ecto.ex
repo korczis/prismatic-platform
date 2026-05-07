@@ -210,12 +210,10 @@ defmodule PrismaticAuth.Adapters.Ecto do
   # ============================================================================
 
   defp execute_query(repo, query, params \\ []) do
-    try do
-      result = Ecto.Adapters.SQL.query!(repo, query, params)
-      {:ok, result}
-    rescue
-      e -> {:error, e}
-    end
+    result = Ecto.Adapters.SQL.query!(repo, query, params)
+    {:ok, result}
+  rescue
+    e -> {:error, e}
   end
 
   defp classify_db_error(%DBConnection.ConnectionError{}), do: "database_connection_error"

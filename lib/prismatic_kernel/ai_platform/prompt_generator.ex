@@ -217,13 +217,11 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
 
   @impl GenServer
   def handle_call({:analyze_prompt_performance, prompt_id}, _from, state) do
-    try do
-      performance_data = analyze_single_prompt_performance(prompt_id)
-      {:reply, {:ok, performance_data}, state}
-    rescue
-      error ->
-        {:reply, {:error, error}, state}
-    end
+    performance_data = analyze_single_prompt_performance(prompt_id)
+    {:reply, {:ok, performance_data}, state}
+  rescue
+    error ->
+      {:reply, {:error, error}, state}
   end
 
   @impl true
@@ -358,32 +356,26 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
 
   defp sync_templates_from_ide do
     # Sync templates from Prompt IDE
-    try do
-      # This would integrate with the actual Prompt IDE API
-      %{}
-    rescue
-      _ -> %{}
-    end
+    # This would integrate with the actual Prompt IDE API
+    %{}
+  rescue
+    _ -> %{}
   end
 
   defp sync_prompts_to_ide(state) do
     # Sync generated prompts to Prompt IDE
-    try do
-      # This would integrate with the actual Prompt IDE API
-      :ok
-    rescue
-      _ -> {:error, :sync_failed}
-    end
+    # This would integrate with the actual Prompt IDE API
+    :ok
+  rescue
+    _ -> {:error, :sync_failed}
   end
 
   defp collect_performance_data do
     # Collect performance data from executions
-    try do
-      # This would query the actual execution data
-      %{}
-    rescue
-      _ -> %{}
-    end
+    # This would query the actual execution data
+    %{}
+  rescue
+    _ -> %{}
   end
 
   defp generate_prompts_for_category(category, templates) do
@@ -440,30 +432,28 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
 
   defp store_generated_prompts(prompts) do
     # Store prompts in the database
-    try do
-      stored_prompts =
-        Enum.map(prompts, fn prompt ->
-          %{
-            title: generate_prompt_title(prompt.text),
-            content: prompt.text,
-            category: "generated",
-            tags: extract_tags_from_prompt(prompt),
-            metadata: %{
-              generated: true,
-              pattern: prompt.pattern,
-              variables: prompt.variables,
-              generated_at: prompt.generated_at
-            },
-            inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
-            updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-          }
-        end)
+    stored_prompts =
+      Enum.map(prompts, fn prompt ->
+        %{
+          title: generate_prompt_title(prompt.text),
+          content: prompt.text,
+          category: "generated",
+          tags: extract_tags_from_prompt(prompt),
+          metadata: %{
+            generated: true,
+            pattern: prompt.pattern,
+            variables: prompt.variables,
+            generated_at: prompt.generated_at
+          },
+          inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+      end)
 
-      # This would use the actual PromptLibrary API
-      length(stored_prompts)
-    rescue
-      _ -> 0
-    end
+    # This would use the actual PromptLibrary API
+    length(stored_prompts)
+  rescue
+    _ -> 0
   end
 
   defp generate_prompt_title(text) do
@@ -518,35 +508,31 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
 
   defp analyze_all_prompt_performance do
     # Analyze performance of all prompts
-    try do
-      # This would query execution data and calculate metrics
-      %{
-        total_prompts: count_total_prompts(),
-        avg_success_rate: 0.85,
-        top_performers: [],
-        underperformers: [],
-        optimization_opportunities: []
-      }
-    rescue
-      _ -> %{}
-    end
+    # This would query execution data and calculate metrics
+    %{
+      total_prompts: count_total_prompts(),
+      avg_success_rate: 0.85,
+      top_performers: [],
+      underperformers: [],
+      optimization_opportunities: []
+    }
+  rescue
+    _ -> %{}
   end
 
   defp analyze_single_prompt_performance(prompt_id) do
     # Analyze performance of a specific prompt
-    try do
-      # This would query execution data for the specific prompt
-      %{
-        prompt_id: prompt_id,
-        execution_count: 0,
-        success_rate: 0.0,
-        avg_response_time: 0.0,
-        user_satisfaction: 0.0,
-        improvement_suggestions: []
-      }
-    rescue
-      _ -> %{}
-    end
+    # This would query execution data for the specific prompt
+    %{
+      prompt_id: prompt_id,
+      execution_count: 0,
+      success_rate: 0.0,
+      avg_response_time: 0.0,
+      user_satisfaction: 0.0,
+      improvement_suggestions: []
+    }
+  rescue
+    _ -> %{}
   end
 
   defp identify_optimization_candidates(performance_analysis) do
@@ -594,12 +580,10 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
 
   defp count_total_prompts do
     # Count total prompts in the system
-    try do
-      # This would query the actual database
-      1247
-    rescue
-      _ -> 0
-    end
+    # This would query the actual database
+    1247
+  rescue
+    _ -> 0
   end
 
   defp calculate_generation_rate(state) do

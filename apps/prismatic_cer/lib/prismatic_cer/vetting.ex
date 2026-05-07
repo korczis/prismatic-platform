@@ -1312,136 +1312,130 @@ defmodule PrismaticCer.Vetting do
 
   # Detects court-imposed business restrictions (10-year subsidy ban, etc.)
   defp has_court_imposed_restrictions?(vetting_data) do
-    try do
-      commercial_register = get_in(vetting_data, [:commercial_register]) || %{}
-      other_facts = Map.get(commercial_register, :other_facts) || Map.get(commercial_register, "other_facts") || ""
+    commercial_register = get_in(vetting_data, [:commercial_register]) || %{}
+    other_facts = Map.get(commercial_register, :other_facts) || Map.get(commercial_register, "other_facts") || ""
 
-      # ARCHER SUPREME v4.0: DEFENSIVE FIX - Handle potential malformed data
-      # Ensure other_facts is a binary string and safe for regex processing
-      safe_other_facts = case other_facts do
-        s when is_binary(s) -> s
-        s when is_list(s) -> Jason.encode!(s)  # Convert list to JSON string
-        s -> inspect(s)  # Convert any other type to string representation
-      end
-
-      # Check for court-imposed restrictions patterns
-      # Czech: "soud", "zákaz", "dotace", "veřejné zakázky", "omezení"
-      # English: "court", "ban", "subsidy", "public contract", "restriction"
-      # ARCHER SUPREME v3.0: CRITICAL FIX - Handle Czech verb forms (zakázal, zakázala, etc.)
-      restriction_patterns = [
-        ~r/soud.*zákaz/i,                 # "soud zákaz" (noun - exact diacritics)
-        ~r/soud.*zakaz/i,                 # "soud zakaz" (noun - no diacritics)
-        ~r/soud.*zakázal/i,               # "soud zakázal" (verb past tense masculine)
-        ~r/soud.*zakazal/i,               # "soud zakazal" (verb - no diacritics)
-        ~r/soud.*zakázala/i,              # "soud zakázala" (verb past tense feminine)
-        ~r/soud.*zakazala/i,              # "soud zakazala" (verb - no diacritics)
-        ~r/krajský.*soud/i,               # "krajský soud" with diacritics
-        ~r/krajsky.*soud/i,               # "krajsky soud" without diacritics
-        ~r/zákaz.*dotac/i,                # "zákaz dotací" with variations
-        ~r/zakaz.*dotac/i,                # "zakaz dotaci" without diacritics
-        ~r/zákaz.*veřejn/i,               # "zákaz veřejných" with diacritics
-        ~r/zakaz.*verejn/i,               # "zakaz verejnych" without diacritics
-        ~r/omezen.*dotac/i,               # "omezení dotací"
-        ~r/rozhodl.*zákaz/i,              # "rozhodl o zákazu"
-        ~r/rozhodl.*zakaz/i,              # "rozhodl o zakazu" (no diacritics)
-        ~r/court.*ban/i,
-        ~r/court.*restriction/i,
-        ~r/subsidy.*ban/i,
-        ~r/public.*contract.*ban/i
-      ]
-
-      Enum.any?(restriction_patterns, fn pattern ->
-        Regex.match?(pattern, safe_other_facts)
-      end)
-    rescue
-      error ->
-        Logger.error("ARCHER SUPREME v4.0: Court restrictions detection failed: #{inspect(error)}, vetting_data: #{inspect(vetting_data)}")
-        # Return false on error to allow vetting to continue
-        false
+    # ARCHER SUPREME v4.0: DEFENSIVE FIX - Handle potential malformed data
+    # Ensure other_facts is a binary string and safe for regex processing
+    safe_other_facts = case other_facts do
+      s when is_binary(s) -> s
+      s when is_list(s) -> Jason.encode!(s)  # Convert list to JSON string
+      s -> inspect(s)  # Convert any other type to string representation
     end
+
+    # Check for court-imposed restrictions patterns
+    # Czech: "soud", "zákaz", "dotace", "veřejné zakázky", "omezení"
+    # English: "court", "ban", "subsidy", "public contract", "restriction"
+    # ARCHER SUPREME v3.0: CRITICAL FIX - Handle Czech verb forms (zakázal, zakázala, etc.)
+    restriction_patterns = [
+      ~r/soud.*zákaz/i,                 # "soud zákaz" (noun - exact diacritics)
+      ~r/soud.*zakaz/i,                 # "soud zakaz" (noun - no diacritics)
+      ~r/soud.*zakázal/i,               # "soud zakázal" (verb past tense masculine)
+      ~r/soud.*zakazal/i,               # "soud zakazal" (verb - no diacritics)
+      ~r/soud.*zakázala/i,              # "soud zakázala" (verb past tense feminine)
+      ~r/soud.*zakazala/i,              # "soud zakazala" (verb - no diacritics)
+      ~r/krajský.*soud/i,               # "krajský soud" with diacritics
+      ~r/krajsky.*soud/i,               # "krajsky soud" without diacritics
+      ~r/zákaz.*dotac/i,                # "zákaz dotací" with variations
+      ~r/zakaz.*dotac/i,                # "zakaz dotaci" without diacritics
+      ~r/zákaz.*veřejn/i,               # "zákaz veřejných" with diacritics
+      ~r/zakaz.*verejn/i,               # "zakaz verejnych" without diacritics
+      ~r/omezen.*dotac/i,               # "omezení dotací"
+      ~r/rozhodl.*zákaz/i,              # "rozhodl o zákazu"
+      ~r/rozhodl.*zakaz/i,              # "rozhodl o zakazu" (no diacritics)
+      ~r/court.*ban/i,
+      ~r/court.*restriction/i,
+      ~r/subsidy.*ban/i,
+      ~r/public.*contract.*ban/i
+    ]
+
+    Enum.any?(restriction_patterns, fn pattern ->
+      Regex.match?(pattern, safe_other_facts)
+    end)
+  rescue
+    error ->
+      Logger.error("ARCHER SUPREME v4.0: Court restrictions detection failed: #{inspect(error)}, vetting_data: #{inspect(vetting_data)}")
+      # Return false on error to allow vetting to continue
+      false
   end
 
   # Detects prohibition from receiving public funds
   defp cannot_receive_public_funds?(vetting_data) do
-    try do
-      commercial_register = get_in(vetting_data, [:commercial_register]) || %{}
-      other_facts = Map.get(commercial_register, :other_facts) || Map.get(commercial_register, "other_facts") || ""
+    commercial_register = get_in(vetting_data, [:commercial_register]) || %{}
+    other_facts = Map.get(commercial_register, :other_facts) || Map.get(commercial_register, "other_facts") || ""
 
-      # ARCHER SUPREME v4.0: DEFENSIVE FIX - Handle potential malformed data
-      safe_other_facts = case other_facts do
-        s when is_binary(s) -> s
-        s when is_list(s) -> Jason.encode!(s)
-        s -> inspect(s)
-      end
-
-      # Check for public fund restrictions
-      # ARCHER SUPREME v3.0: Enhanced patterns for Czech fund restrictions - FIXED diacritics
-      fund_restriction_patterns = [
-        ~r/nemůže.*přijímat.*dotac/i,                    # "nemůže přijímat dotace" (exact)
-        ~r/nemuze.*prijimat.*dotac/i,                    # "nemuze prijimat dotace" (no diacritics)
-        ~r/zákaz.*čerpání.*dotac/i,                      # "zákaz čerpání dotací"
-        ~r/zakaz.*cerpani.*dotac/i,                      # "zakaz cerpani dotaci" (no diacritics)
-        ~r/vyloučen.*veřejn/i,                           # "vyloučena z veřejných"
-        ~r/vyloucen.*verejn/i,                           # "vyloucena z verejnych" (no diacritics)
-        ~r/zákaz.*veřejn.*zakázek/i,                     # "zákaz veřejných zakázek"
-        ~r/zakaz.*verejn.*zakazek/i,                     # "zakaz verejnych zakazek" (no diacritics)
-        ~r/nemůže.*účastnit.*veřejn/i,                   # "nemůže účastnit veřejných zakázek"
-        ~r/nemuze.*ucastnit.*verejn/i,                   # "nemuze ucastnit verejnych zakazek" (no diacritics)
-        ~r/cannot.*receive.*subsid/i,
-        ~r/prohibited.*public.*fund/i,
-        ~r/excluded.*public.*contract/i,
-        ~r/ban.*public.*procurement/i
-      ]
-
-      Enum.any?(fund_restriction_patterns, fn pattern ->
-        Regex.match?(pattern, safe_other_facts)
-      end)
-    rescue
-      error ->
-        Logger.error("ARCHER SUPREME v4.0: Public funds restriction detection failed: #{inspect(error)}")
-        false
+    # ARCHER SUPREME v4.0: DEFENSIVE FIX - Handle potential malformed data
+    safe_other_facts = case other_facts do
+      s when is_binary(s) -> s
+      s when is_list(s) -> Jason.encode!(s)
+      s -> inspect(s)
     end
+
+    # Check for public fund restrictions
+    # ARCHER SUPREME v3.0: Enhanced patterns for Czech fund restrictions - FIXED diacritics
+    fund_restriction_patterns = [
+      ~r/nemůže.*přijímat.*dotac/i,                    # "nemůže přijímat dotace" (exact)
+      ~r/nemuze.*prijimat.*dotac/i,                    # "nemuze prijimat dotace" (no diacritics)
+      ~r/zákaz.*čerpání.*dotac/i,                      # "zákaz čerpání dotací"
+      ~r/zakaz.*cerpani.*dotac/i,                      # "zakaz cerpani dotaci" (no diacritics)
+      ~r/vyloučen.*veřejn/i,                           # "vyloučena z veřejných"
+      ~r/vyloucen.*verejn/i,                           # "vyloucena z verejnych" (no diacritics)
+      ~r/zákaz.*veřejn.*zakázek/i,                     # "zákaz veřejných zakázek"
+      ~r/zakaz.*verejn.*zakazek/i,                     # "zakaz verejnych zakazek" (no diacritics)
+      ~r/nemůže.*účastnit.*veřejn/i,                   # "nemůže účastnit veřejných zakázek"
+      ~r/nemuze.*ucastnit.*verejn/i,                   # "nemuze ucastnit verejnych zakazek" (no diacritics)
+      ~r/cannot.*receive.*subsid/i,
+      ~r/prohibited.*public.*fund/i,
+      ~r/excluded.*public.*contract/i,
+      ~r/ban.*public.*procurement/i
+    ]
+
+    Enum.any?(fund_restriction_patterns, fn pattern ->
+      Regex.match?(pattern, safe_other_facts)
+    end)
+  rescue
+    error ->
+      Logger.error("ARCHER SUPREME v4.0: Public funds restriction detection failed: #{inspect(error)}")
+      false
   end
 
   # Detects criminal court rulings
   defp has_criminal_court_ruling?(vetting_data) do
-    try do
-      commercial_register = get_in(vetting_data, [:commercial_register]) || %{}
-      other_facts = Map.get(commercial_register, :other_facts) || Map.get(commercial_register, "other_facts") || ""
+    commercial_register = get_in(vetting_data, [:commercial_register]) || %{}
+    other_facts = Map.get(commercial_register, :other_facts) || Map.get(commercial_register, "other_facts") || ""
 
-      # ARCHER SUPREME v4.0: DEFENSIVE FIX - Handle potential malformed data
-      safe_other_facts = case other_facts do
-        s when is_binary(s) -> s
-        s when is_list(s) -> Jason.encode!(s)
-        s -> inspect(s)
-      end
-
-      # Check for criminal court proceedings patterns
-      # ARCHER SUPREME v3.0: Enhanced criminal court detection - FIXED diacritics
-      criminal_patterns = [
-        ~r/trestní.*řízení/i,                         # "trestní řízení" (exact)
-        ~r/trestni.*rizeni/i,                         # "trestni rizeni" (no diacritics)
-        ~r/krajský.*soud.*rozhodl/i,                  # "krajský soud rozhodl"
-        ~r/krajsky.*soud.*rozhodl/i,                  # "krajsky soud rozhodl" (no diacritics)
-        ~r/rozsudek.*soudu/i,                         # "rozsudek soudu"
-        ~r/odsouzení.*k/i,                            # "odsouzení k" (exact)
-        ~r/odsouzeni.*k/i,                            # "odsouzeni k" (no diacritics)
-        ~r/trestný.*čin/i,                            # "trestný čin" (exact)
-        ~r/trestny.*cin/i,                            # "trestny cin" (no diacritics)
-        ~r/criminal.*proceed/i,
-        ~r/court.*ruling/i,
-        ~r/criminal.*court/i,
-        ~r/court.*judgment/i
-      ]
-
-      Enum.any?(criminal_patterns, fn pattern ->
-        Regex.match?(pattern, safe_other_facts)
-      end)
-    rescue
-      error ->
-        Logger.error("ARCHER SUPREME v4.0: Criminal court ruling detection failed: #{inspect(error)}")
-        false
+    # ARCHER SUPREME v4.0: DEFENSIVE FIX - Handle potential malformed data
+    safe_other_facts = case other_facts do
+      s when is_binary(s) -> s
+      s when is_list(s) -> Jason.encode!(s)
+      s -> inspect(s)
     end
+
+    # Check for criminal court proceedings patterns
+    # ARCHER SUPREME v3.0: Enhanced criminal court detection - FIXED diacritics
+    criminal_patterns = [
+      ~r/trestní.*řízení/i,                         # "trestní řízení" (exact)
+      ~r/trestni.*rizeni/i,                         # "trestni rizeni" (no diacritics)
+      ~r/krajský.*soud.*rozhodl/i,                  # "krajský soud rozhodl"
+      ~r/krajsky.*soud.*rozhodl/i,                  # "krajsky soud rozhodl" (no diacritics)
+      ~r/rozsudek.*soudu/i,                         # "rozsudek soudu"
+      ~r/odsouzení.*k/i,                            # "odsouzení k" (exact)
+      ~r/odsouzeni.*k/i,                            # "odsouzeni k" (no diacritics)
+      ~r/trestný.*čin/i,                            # "trestný čin" (exact)
+      ~r/trestny.*cin/i,                            # "trestny cin" (no diacritics)
+      ~r/criminal.*proceed/i,
+      ~r/court.*ruling/i,
+      ~r/criminal.*court/i,
+      ~r/court.*judgment/i
+    ]
+
+    Enum.any?(criminal_patterns, fn pattern ->
+      Regex.match?(pattern, safe_other_facts)
+    end)
+  rescue
+    error ->
+      Logger.error("ARCHER SUPREME v4.0: Criminal court ruling detection failed: #{inspect(error)}")
+      false
   end
 
   # ARCHER SUPREME v6.1: Check for court rulings in Commercial Register data

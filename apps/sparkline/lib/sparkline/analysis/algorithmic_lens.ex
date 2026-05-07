@@ -27,138 +27,136 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
   @spec build(map(), map(), map() | nil, float(), atom() | boolean()) ::
           {:ok, map()} | {:error, String.t()}
   def build(features, platform_gates, epistemic, confidence_score, verdict) do
-    try do
-      # CRITICAL: Normalize platform_gates FIRST to prevent BadMapError crashes
-      platform_gates = normalize_platform_gates(platform_gates)
+    # CRITICAL: Normalize platform_gates FIRST to prevent BadMapError crashes
+    platform_gates = normalize_platform_gates(platform_gates)
 
-      # Defensive programming: ensure all inputs are valid
-      features = ensure_map(features, "features")
-      epistemic = ensure_map(epistemic, "epistemic")
+    # Defensive programming: ensure all inputs are valid
+    features = ensure_map(features, "features")
+    epistemic = ensure_map(epistemic, "epistemic")
 
-      # Ensure confidence_score is a valid float
-      confidence_score = ensure_float(confidence_score, 0.5)
+    # Ensure confidence_score is a valid float
+    confidence_score = ensure_float(confidence_score, 0.5)
 
-      # Convert verdict to atom if boolean
-      verdict =
-        case verdict do
-          true -> :post
-          false -> :reject
-          v when is_atom(v) -> v
-          _ -> :unknown
-        end
+    # Convert verdict to atom if boolean
+    verdict =
+      case verdict do
+        true -> :post
+        false -> :reject
+        v when is_atom(v) -> v
+        _ -> :unknown
+      end
 
-      # Compute platform-specific reach probabilities
-      platform_probabilities = compute_reach_probability_per_platform(features, platform_gates)
+    # Compute platform-specific reach probabilities
+    platform_probabilities = compute_reach_probability_per_platform(features, platform_gates)
 
-      # Calculate overall reach across platforms
-      overall_reach = compute_overall_reach(platform_probabilities)
+    # Calculate overall reach across platforms
+    overall_reach = compute_overall_reach(platform_probabilities)
 
-      # Extract epistemic confidence, defaulting to confidence_score if not present
-      epistemic_confidence = Map.get(epistemic, :confidence, confidence_score)
+    # Extract epistemic confidence, defaulting to confidence_score if not present
+    epistemic_confidence = Map.get(epistemic, :confidence, confidence_score)
 
-      # Calculate evidence backing score
-      evidence_score = evidence_backing_score(epistemic)
+    # Calculate evidence backing score
+    evidence_score = evidence_backing_score(epistemic)
 
-      # Compute divergence between algorithmic and epistemic signals
-      divergence_gap = compute_divergence(overall_reach, epistemic_confidence, verdict)
-      divergence_band = AlgorithmicLensThresholds.divergence_level(divergence_gap)
+    # Compute divergence between algorithmic and epistemic signals
+    divergence_gap = compute_divergence(overall_reach, epistemic_confidence, verdict)
+    divergence_band = AlgorithmicLensThresholds.divergence_level(divergence_gap)
 
-      # Detect primary tension in the content
-      primary_tension = detect_primary_tension(features, epistemic, overall_reach, evidence_score)
+    # Detect primary tension in the content
+    primary_tension = detect_primary_tension(features, epistemic, overall_reach, evidence_score)
 
-      # Build disclaimer based on divergence
-      disclaimer = build_disclaimer(divergence_gap, divergence_band, primary_tension)
+    # Build disclaimer based on divergence
+    disclaimer = build_disclaimer(divergence_gap, divergence_band, primary_tension)
 
-      # Build per-platform analysis with defensive error handling
-      # Use platform_scores from normalized platform_gates structure
-      platform_scores = Map.get(platform_gates, :platform_scores, %{})
+    # Build per-platform analysis with defensive error handling
+    # Use platform_scores from normalized platform_gates structure
+    platform_scores = Map.get(platform_gates, :platform_scores, %{})
 
-      # Add try-catch to prevent any crashes during platform_lens building
-      platform_lens =
-        try do
-          platform_scores
-          |> Enum.map(fn {platform_str, _gate_score} ->
-            # Safe conversion with fallback
-            platform_atom =
-              case platform_str do
-                str when is_binary(str) ->
-                  case str do
-                    "x" -> :x
-                    "twitter" -> :twitter
-                    "linkedin" -> :linkedin
-                    "instagram" -> :instagram
-                    "tiktok" -> :tiktok
-                    "threads" -> :facebook
-                    "facebook" -> :facebook
-                    _ -> :unknown
-                  end
+    # Add try-catch to prevent any crashes during platform_lens building
+    platform_lens =
+      try do
+        platform_scores
+        |> Enum.map(fn {platform_str, _gate_score} ->
+          # Safe conversion with fallback
+          platform_atom =
+            case platform_str do
+              str when is_binary(str) ->
+                case str do
+                  "x" -> :x
+                  "twitter" -> :twitter
+                  "linkedin" -> :linkedin
+                  "instagram" -> :instagram
+                  "tiktok" -> :tiktok
+                  "threads" -> :facebook
+                  "facebook" -> :facebook
+                  _ -> :unknown
+                end
 
-                atom when is_atom(atom) ->
-                  atom
+              atom when is_atom(atom) ->
+                atom
 
-                # Catchall for any other type (integers, etc.)
-                _ ->
-                  :unknown
-              end
+              # Catchall for any other type (integers, etc.)
+              _ ->
+                :unknown
+            end
 
-            reach_score = Map.get(platform_probabilities, platform_atom, 0.0)
+          reach_score = Map.get(platform_probabilities, platform_atom, 0.0)
 
-            risk_level =
-              case reach_score do
-                score when score >= 0.7 -> :high
-                score when score >= 0.4 -> :medium
-                _ -> :low
-              end
+          risk_level =
+            case reach_score do
+              score when score >= 0.7 -> :high
+              score when score >= 0.4 -> :medium
+              _ -> :low
+            end
 
-            # Ensure build_factors and build_conflicts return proper data
-            factors =
-              try do
-                build_factors(platform_atom, features, reach_score)
-              rescue
-                _ -> []
-              end
+          # Ensure build_factors and build_conflicts return proper data
+          factors =
+            try do
+              build_factors(platform_atom, features, reach_score)
+            rescue
+              _ -> []
+            end
 
-            conflicts =
-              try do
-                build_conflicts(platform_atom, epistemic_confidence, evidence_score, reach_score)
-              rescue
-                _ -> []
-              end
+          conflicts =
+            try do
+              build_conflicts(platform_atom, epistemic_confidence, evidence_score, reach_score)
+            rescue
+              _ -> []
+            end
 
-            {platform_str,
-             %{
-               reach_score: normalize_score(reach_score),
-               risk: risk_level,
-               algorithm_factors: factors,
-               epistemic_conflicts: conflicts
-             }}
-          end)
-          |> Map.new()
-        rescue
-          error ->
-            Logger.error("AlgorithmicLens: Failed to build platform_lens: #{inspect(error)}")
-            # Return empty map on failure
-            %{}
-        end
+          {platform_str,
+           %{
+             reach_score: normalize_score(reach_score),
+             risk: risk_level,
+             algorithm_factors: factors,
+             epistemic_conflicts: conflicts
+           }}
+        end)
+        |> Map.new()
+      rescue
+        error ->
+          Logger.error("AlgorithmicLens: Failed to build platform_lens: #{inspect(error)}")
+          # Return empty map on failure
+          %{}
+      end
 
-      # Final result structure with guaranteed shape
-      result = %{
-        summary: %{
-          overall_reach_probability: normalize_score(overall_reach),
-          divergence_gap: normalize_score(divergence_gap),
-          divergence_band: divergence_band,
-          primary_tension: primary_tension,
-          disclaimer: disclaimer
-        },
-        platform_lens: platform_lens
-      }
+    # Final result structure with guaranteed shape
+    result = %{
+      summary: %{
+        overall_reach_probability: normalize_score(overall_reach),
+        divergence_gap: normalize_score(divergence_gap),
+        divergence_band: divergence_band,
+        primary_tension: primary_tension,
+        disclaimer: disclaimer
+      },
+      platform_lens: platform_lens
+    }
 
-      {:ok, result}
-    rescue
-      e ->
-        Logger.warning("AlgorithmicLens.build failed: #{inspect(e)}")
-        {:error, "AlgorithmicLens processing failed: #{Exception.message(e)}"}
-    end
+    {:ok, result}
+  rescue
+    e ->
+      Logger.warning("AlgorithmicLens.build failed: #{inspect(e)}")
+      {:error, "AlgorithmicLens processing failed: #{Exception.message(e)}"}
   end
 
   # Compute platform-specific reach probabilities based on heuristics

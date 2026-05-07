@@ -398,71 +398,69 @@ defmodule PVM.Mycelium.Orchestrator do
 
   # BRAVO-2: AgentSociety integration with 30-second timeout
   defp allocate_via_mycelium(exec_id, requirements) do
-    try do
-      coordination_id = "pvm_exec_#{exec_id}"
-      agent_count = Map.get(requirements, :count, 1)
-      capabilities = Map.get(requirements, :capabilities, [])
-      priority = Map.get(requirements, :priority, :normal)
+    coordination_id = "pvm_exec_#{exec_id}"
+    agent_count = Map.get(requirements, :count, 1)
+    capabilities = Map.get(requirements, :capabilities, [])
+    priority = Map.get(requirements, :priority, :normal)
 
-      # Emit orchestration start signal
-      emit_mycelium_signal(:assembly_call, :strong, %{
+    # Emit orchestration start signal
+    emit_mycelium_signal(:assembly_call, :strong, %{
+      coordination_id: coordination_id,
+      execution_id: exec_id,
+      required_agents: agent_count,
+      capabilities: capabilities,
+      priority: priority
+    })
+
+    # Claim multiple agents via AgentSociety
+    agents =
+      Enum.reduce_while(1..agent_count, [], fn _i, acc ->
+        task_spec = %{
+          capabilities: capabilities,
+          priority: priority,
+          preferred_agents: [],
+          exclude_agents: Enum.map(acc, & &1.agent_id)
+        }
+
+        case MyceliumIntegration.request_agent_allocation(task_spec, coordination_id) do
+          {:ok, agent_id} when not is_nil(agent_id) ->
+            case MyceliumIntegration.claim_agent(agent_id, coordination_id) do
+              {:ok, claimed_agent} ->
+                {:cont, [claimed_agent | acc]}
+
+              {:error, _reason} ->
+                # Skip this agent, try next
+                {:cont, acc}
+            end
+
+          {:ok, nil} ->
+            # No agents available
+            {:halt, acc}
+
+          {:error, _reason} ->
+            {:halt, acc}
+        end
+      end)
+
+    if agents != [] do
+      # Track resource allocation
+      track_mycelium_resource(exec_id, :agents, length(agents), %{
         coordination_id: coordination_id,
-        execution_id: exec_id,
-        required_agents: agent_count,
-        capabilities: capabilities,
-        priority: priority
+        agent_ids: Enum.map(agents, & &1.agent_id)
       })
 
-      # Claim multiple agents via AgentSociety
-      agents =
-        Enum.reduce_while(1..agent_count, [], fn _i, acc ->
-          task_spec = %{
-            capabilities: capabilities,
-            priority: priority,
-            preferred_agents: [],
-            exclude_agents: Enum.map(acc, & &1.agent_id)
-          }
-
-          case MyceliumIntegration.request_agent_allocation(task_spec, coordination_id) do
-            {:ok, agent_id} when not is_nil(agent_id) ->
-              case MyceliumIntegration.claim_agent(agent_id, coordination_id) do
-                {:ok, claimed_agent} ->
-                  {:cont, [claimed_agent | acc]}
-
-                {:error, _reason} ->
-                  # Skip this agent, try next
-                  {:cont, acc}
-              end
-
-            {:ok, nil} ->
-              # No agents available
-              {:halt, acc}
-
-            {:error, _reason} ->
-              {:halt, acc}
-          end
-        end)
-
-      if agents != [] do
-        # Track resource allocation
-        track_mycelium_resource(exec_id, :agents, length(agents), %{
-          coordination_id: coordination_id,
-          agent_ids: Enum.map(agents, & &1.agent_id)
-        })
-
-        {:ok, agents}
-      else
-        {:error, :no_agents_available}
-      end
-    rescue
-      e ->
-        Logger.warning("[PVM.Mycelium] AgentSociety error: #{inspect(e)}")
-        {:error, :mycelium_not_available}
-    catch
-      :exit, {:timeout, _} ->
-        Logger.warning("[PVM.Mycelium] AgentSociety timeout")
-        {:error, :mycelium_not_available}
+      {:ok, agents}
+    else
+      {:error, :no_agents_available}
     end
+  rescue
+    e ->
+      Logger.warning("[PVM.Mycelium] AgentSociety error: #{inspect(e)}")
+      {:error, :mycelium_not_available}
+  catch
+    :exit, {:timeout, _} ->
+      Logger.warning("[PVM.Mycelium] AgentSociety timeout")
+      {:error, :mycelium_not_available}
   end
 
   defp distribute_work(plan, agents, exec_id) do
@@ -930,19 +928,17 @@ defmodule PVM.Mycelium.Orchestrator do
 
   # BRAVO-3: Emit signal to mycelium network with graceful fallback
   defp emit_mycelium_signal(signal_type, strength, metadata) do
-    try do
-      MyceliumIntegration.emit_signal(signal_type, strength, metadata)
-      Logger.debug("[PVM.Mycelium] Emitted mycelium signal: #{signal_type} (#{strength})")
+    MyceliumIntegration.emit_signal(signal_type, strength, metadata)
+    Logger.debug("[PVM.Mycelium] Emitted mycelium signal: #{signal_type} (#{strength})")
+    :ok
+  rescue
+    e ->
+      Logger.warning("[PVM.Mycelium] Failed to emit signal: #{inspect(e)}")
       :ok
-    rescue
-      e ->
-        Logger.warning("[PVM.Mycelium] Failed to emit signal: #{inspect(e)}")
-        :ok
-    catch
-      :exit, {:timeout, _} ->
-        Logger.warning("[PVM.Mycelium] Signal emission timeout")
-        :ok
-    end
+  catch
+    :exit, {:timeout, _} ->
+      Logger.warning("[PVM.Mycelium] Signal emission timeout")
+      :ok
   end
 
   # BRAVO-4: Track resource allocation via ResourceOptimizer
@@ -972,43 +968,41 @@ defmodule PVM.Mycelium.Orchestrator do
 
   # BRAVO-4: Release agents back to mycelium network
   defp release_agents_to_mycelium(exec_id, agents) do
-    try do
-      coordination_id = "pvm_exec_#{exec_id}"
+    coordination_id = "pvm_exec_#{exec_id}"
 
-      released_count =
-        Enum.reduce(agents, 0, fn agent, count ->
-          agent_id = Map.get(agent, :agent_id)
+    released_count =
+      Enum.reduce(agents, 0, fn agent, count ->
+        agent_id = Map.get(agent, :agent_id)
 
-          if agent_id do
-            case MyceliumIntegration.release_agent(agent_id, coordination_id) do
-              :ok ->
-                count + 1
+        if agent_id do
+          case MyceliumIntegration.release_agent(agent_id, coordination_id) do
+            :ok ->
+              count + 1
 
-              {:error, _reason} ->
-                count
-            end
-          else
-            count
+            {:error, _reason} ->
+              count
           end
-        end)
+        else
+          count
+        end
+      end)
 
-      # Emit dispersal signal
-      emit_mycelium_signal(:dispersal_signal, :moderate, %{
-        execution_id: exec_id,
-        coordination_id: coordination_id,
-        agents_released: released_count
-      })
+    # Emit dispersal signal
+    emit_mycelium_signal(:dispersal_signal, :moderate, %{
+      execution_id: exec_id,
+      coordination_id: coordination_id,
+      agents_released: released_count
+    })
 
-      Logger.info("[PVM.Mycelium] Released #{released_count} agents to mycelium for #{exec_id}")
-      {:ok, released_count}
-    rescue
-      e ->
-        Logger.warning("[PVM.Mycelium] Failed to release agents: #{inspect(e)}")
-        {:ok, 0}
-    catch
-      :exit, {:timeout, _} ->
-        Logger.warning("[PVM.Mycelium] Agent release timeout")
-        {:ok, 0}
-    end
+    Logger.info("[PVM.Mycelium] Released #{released_count} agents to mycelium for #{exec_id}")
+    {:ok, released_count}
+  rescue
+    e ->
+      Logger.warning("[PVM.Mycelium] Failed to release agents: #{inspect(e)}")
+      {:ok, 0}
+  catch
+    :exit, {:timeout, _} ->
+      Logger.warning("[PVM.Mycelium] Agent release timeout")
+      {:ok, 0}
   end
 end

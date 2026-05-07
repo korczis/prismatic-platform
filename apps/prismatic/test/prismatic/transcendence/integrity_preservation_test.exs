@@ -532,17 +532,15 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
   # ============================================================================
 
   defp with_mock_genserver_failure(fun) do
-    try do
-      :meck.new(GenServer, [:passthrough])
+    :meck.new(GenServer, [:passthrough])
 
-      :meck.expect(GenServer, :start_link, fn _module, _init_args, _opts ->
-        {:error, :mock_genserver_failure}
-      end)
+    :meck.expect(GenServer, :start_link, fn _module, _init_args, _opts ->
+      {:error, :mock_genserver_failure}
+    end)
 
-      fun.()
-    after
-      :meck.unload(GenServer)
-    end
+    fun.()
+  after
+    :meck.unload(GenServer)
   end
 
   defp with_mock_genserver_failure do
@@ -551,17 +549,15 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
 
   defp with_mock_registration_failure(fun) do
     # Mock GenServer.call to fail for resource registration
-    try do
-      :meck.new(GenServer, [:passthrough])
+    :meck.new(GenServer, [:passthrough])
 
-      :meck.expect(GenServer, :call, fn _server, {:register_resource, _resource}, _timeout ->
-        {:error, :registration_failed}
-      end)
+    :meck.expect(GenServer, :call, fn _server, {:register_resource, _resource}, _timeout ->
+      {:error, :registration_failed}
+    end)
 
-      fun.()
-    after
-      :meck.unload(GenServer)
-    end
+    fun.()
+  after
+    :meck.unload(GenServer)
   end
 
   defp with_mock_registration_failure do
@@ -569,17 +565,15 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
   end
 
   defp with_mock_database_failure(fun) do
-    try do
-      :meck.new(Ecto.Adapters.SQL, [:passthrough])
+    :meck.new(Ecto.Adapters.SQL, [:passthrough])
 
-      :meck.expect(Ecto.Adapters.SQL, :query, fn _repo, _query, _params ->
-        {:error, :connection_lost}
-      end)
+    :meck.expect(Ecto.Adapters.SQL, :query, fn _repo, _query, _params ->
+      {:error, :connection_lost}
+    end)
 
-      fun.()
-    after
-      :meck.unload(Ecto.Adapters.SQL)
-    end
+    fun.()
+  after
+    :meck.unload(Ecto.Adapters.SQL)
   end
 
   defp with_mock_database_failure do
@@ -588,11 +582,9 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
 
   defp with_mock_verification_exception(fun) do
     # This would mock internal verification functions to raise exceptions
-    try do
-      fun.()
-    rescue
-      _ -> :corrupted
-    end
+    fun.()
+  rescue
+    _ -> :corrupted
   end
 
   defp with_mock_verification_exception do
@@ -601,13 +593,11 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
 
   defp with_mock_validation_warnings(fun) do
     # Mock validation to return warnings
-    try do
-      fun.()
-    catch
-      :warning -> {:warning, %{mock: :warning}}
-    else
-      _ -> {:warning, %{simulated: :warning}}
-    end
+    fun.()
+  catch
+    :warning -> {:warning, %{mock: :warning}}
+  else
+    _ -> {:warning, %{simulated: :warning}}
   end
 
   defp with_mock_validation_warnings do
@@ -616,13 +606,11 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
 
   defp with_mock_validation_compromise(fun) do
     # Mock validation to return compromise
-    try do
-      fun.()
-    catch
-      :compromise -> {:error, {:integrity_compromised, %{mock: :compromise}}}
-    else
-      _ -> {:error, {:integrity_compromised, %{simulated: :compromise}}}
-    end
+    fun.()
+  catch
+    :compromise -> {:error, {:integrity_compromised, %{mock: :compromise}}}
+  else
+    _ -> {:error, {:integrity_compromised, %{simulated: :compromise}}}
   end
 
   defp with_mock_validation_compromise do
@@ -630,11 +618,9 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
   end
 
   defp with_mock_validation_exception(fun) do
-    try do
-      fun.()
-    rescue
-      _ -> {:error, {:validation_failed, %RuntimeError{message: "mock exception"}}}
-    end
+    fun.()
+  rescue
+    _ -> {:error, {:validation_failed, %RuntimeError{message: "mock exception"}}}
   end
 
   defp with_mock_validation_exception do
@@ -643,13 +629,11 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
 
   defp with_mock_partial_repair(fun) do
     # Mock repair to partially succeed
-    try do
-      fun.()
-    catch
-      :partial -> {:error, {:partial_repair, %{data: :repaired, process: :failed}}}
-    else
-      _ -> {:error, {:partial_repair, %{simulated: :partial}}}
-    end
+    fun.()
+  catch
+    :partial -> {:error, {:partial_repair, %{data: :repaired, process: :failed}}}
+  else
+    _ -> {:error, {:partial_repair, %{simulated: :partial}}}
   end
 
   defp with_mock_partial_repair do
@@ -657,11 +641,9 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
   end
 
   defp with_mock_repair_exception(fun) do
-    try do
-      fun.()
-    rescue
-      _ -> {:error, {:repair_exception, %RuntimeError{message: "repair failed"}}}
-    end
+    fun.()
+  rescue
+    _ -> {:error, {:repair_exception, %RuntimeError{message: "repair failed"}}}
   end
 
   defp with_mock_repair_exception do
@@ -669,11 +651,9 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
   end
 
   defp with_mock_setup_failure(fun) do
-    try do
-      fun.()
-    rescue
-      _ -> {:error, {:setup_failed, %RuntimeError{message: "setup failed"}}}
-    end
+    fun.()
+  rescue
+    _ -> {:error, {:setup_failed, %RuntimeError{message: "setup failed"}}}
   end
 
   defp with_mock_setup_failure do
@@ -681,23 +661,21 @@ defmodule Prismatic.Transcendence.IntegrityPreservationTest do
   end
 
   defp with_mock_missing_tables(fun) do
-    try do
-      :meck.new(Ecto.Adapters.SQL, [:passthrough])
+    :meck.new(Ecto.Adapters.SQL, [:passthrough])
 
-      :meck.expect(Ecto.Adapters.SQL, :query, fn _repo, query, _params ->
-        if String.contains?(query, "information_schema.tables") do
-          # Simulate missing table
-          {:ok, %{num_rows: 0}}
-        else
-          # Other queries succeed
-          {:ok, %{rows: [[1]]}}
-        end
-      end)
+    :meck.expect(Ecto.Adapters.SQL, :query, fn _repo, query, _params ->
+      if String.contains?(query, "information_schema.tables") do
+        # Simulate missing table
+        {:ok, %{num_rows: 0}}
+      else
+        # Other queries succeed
+        {:ok, %{rows: [[1]]}}
+      end
+    end)
 
-      fun.()
-    after
-      :meck.unload(Ecto.Adapters.SQL)
-    end
+    fun.()
+  after
+    :meck.unload(Ecto.Adapters.SQL)
   end
 
   defp with_mock_missing_tables do

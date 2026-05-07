@@ -475,11 +475,9 @@ defmodule Prismatic.Transcendence.Application do
   end
 
   defp get_scheduler_usage do
-    try do
-      :scheduler.utilization(1000)
-    rescue
-      _ -> :unavailable
-    end
+    :scheduler.utilization(1000)
+  rescue
+    _ -> :unavailable
   end
 
   # Validation functions

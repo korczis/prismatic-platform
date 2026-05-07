@@ -216,38 +216,34 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
 
   @impl true
   def handle_call({:get_execution_trail, execution_id}, _from, state) do
-    try do
-      case get_trail_from_database(execution_id) do
-        {:ok, records} ->
-          {:reply, {:ok, records}, state}
+    case get_trail_from_database(execution_id) do
+      {:ok, records} ->
+        {:reply, {:ok, records}, state}
 
-        {:error, _} ->
-          records = get_trail_from_ets(execution_id, state.table)
-          {:reply, {:ok, records}, state}
-      end
-    rescue
-      error ->
-        Logger.error("[UCEAT] Get trail error: #{inspect(error)}")
-        {:reply, {:error, :get_trail_failed}, state}
+      {:error, _} ->
+        records = get_trail_from_ets(execution_id, state.table)
+        {:reply, {:ok, records}, state}
     end
+  rescue
+    error ->
+      Logger.error("[UCEAT] Get trail error: #{inspect(error)}")
+      {:reply, {:error, :get_trail_failed}, state}
   end
 
   @impl true
   def handle_call(:get_active_executions, _from, state) do
-    try do
-      case get_active_from_database() do
-        {:ok, records} ->
-          {:reply, {:ok, records}, state}
+    case get_active_from_database() do
+      {:ok, records} ->
+        {:reply, {:ok, records}, state}
 
-        {:error, _} ->
-          records = get_active_from_ets(state.table)
-          {:reply, {:ok, records}, state}
-      end
-    rescue
-      error ->
-        Logger.error("[UCEAT] Get active error: #{inspect(error)}")
-        {:reply, {:error, :get_active_failed}, state}
+      {:error, _} ->
+        records = get_active_from_ets(state.table)
+        {:reply, {:ok, records}, state}
     end
+  rescue
+    error ->
+      Logger.error("[UCEAT] Get active error: #{inspect(error)}")
+      {:reply, {:error, :get_active_failed}, state}
   end
 
   @impl true
@@ -284,43 +280,39 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
   end
 
   defp store_in_database(record) do
-    try do
-      changeset = CommandExecutionRecord.changeset(%CommandExecutionRecord{}, record)
+    changeset = CommandExecutionRecord.changeset(%CommandExecutionRecord{}, record)
 
-      case Repo.insert(changeset) do
-        {:ok, _} ->
-          :ok
+    case Repo.insert(changeset) do
+      {:ok, _} ->
+        :ok
 
-        {:error, error} ->
-          Logger.warning("[UCEAT] Database storage failed: #{inspect(error)}")
-          :error
-      end
-    rescue
-      error ->
-        Logger.warning("[UCEAT] Database storage error: #{inspect(error)}")
+      {:error, error} ->
+        Logger.warning("[UCEAT] Database storage failed: #{inspect(error)}")
         :error
     end
+  rescue
+    error ->
+      Logger.warning("[UCEAT] Database storage error: #{inspect(error)}")
+      :error
   end
 
   defp query_from_database(filters, query_limit, query_offset, order_by, order) do
-    try do
-      query = CommandExecutionRecord.build_query(filters)
+    query = CommandExecutionRecord.build_query(filters)
 
-      ordered_query = apply_db_ordering(query, order_by, order)
+    ordered_query = apply_db_ordering(query, order_by, order)
 
-      paginated_query =
-        Ecto.Query.from(r in ordered_query,
-          limit: ^query_limit,
-          offset: ^query_offset
-        )
+    paginated_query =
+      Ecto.Query.from(r in ordered_query,
+        limit: ^query_limit,
+        offset: ^query_offset
+      )
 
-      records = Repo.all(paginated_query)
-      {:ok, records}
-    rescue
-      error ->
-        Logger.error("[UCEAT] Database query failed: #{inspect(error)}")
-        {:error, :database_error}
-    end
+    records = Repo.all(paginated_query)
+    {:ok, records}
+  rescue
+    error ->
+      Logger.error("[UCEAT] Database query failed: #{inspect(error)}")
+      {:error, :database_error}
   end
 
   defp apply_db_ordering(query, :timestamp, :desc) do
@@ -359,21 +351,19 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
   end
 
   defp get_trail_from_database(execution_id) do
-    try do
-      # Use CommandExecutionRecord's execution trail query
-      records =
-        CommandExecutionRecord.execution_trail_query(execution_id)
-        |> Repo.all()
+    # Use CommandExecutionRecord's execution trail query
+    records =
+      CommandExecutionRecord.execution_trail_query(execution_id)
+      |> Repo.all()
 
-      {:ok, records}
-    rescue
-      error ->
-        Logger.error(
-          "[UCEAT] Database trail query failed for execution_id #{execution_id}: #{inspect(error)}"
-        )
+    {:ok, records}
+  rescue
+    error ->
+      Logger.error(
+        "[UCEAT] Database trail query failed for execution_id #{execution_id}: #{inspect(error)}"
+      )
 
-        {:error, :database_error}
-    end
+      {:error, :database_error}
   end
 
   defp get_trail_from_ets(execution_id, table) do
@@ -384,18 +374,16 @@ defmodule Prismatic.Audit.UnifiedCommandExecutionAuditTrail do
   end
 
   defp get_active_from_database do
-    try do
-      # Use CommandExecutionRecord's active executions query
-      records =
-        CommandExecutionRecord.active_executions_query()
-        |> Repo.all()
+    # Use CommandExecutionRecord's active executions query
+    records =
+      CommandExecutionRecord.active_executions_query()
+      |> Repo.all()
 
-      {:ok, records}
-    rescue
-      error ->
-        Logger.error("[UCEAT] Database active executions query failed: #{inspect(error)}")
-        {:error, :database_error}
-    end
+    {:ok, records}
+  rescue
+    error ->
+      Logger.error("[UCEAT] Database active executions query failed: #{inspect(error)}")
+      {:error, :database_error}
   end
 
   defp get_active_from_ets(table) do

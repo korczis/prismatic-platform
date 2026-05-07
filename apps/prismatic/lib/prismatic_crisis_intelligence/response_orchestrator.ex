@@ -163,31 +163,29 @@ defmodule PrismaticCrisisIntelligence.ResponseOrchestrator do
 
   @impl true
   def handle_call({:initiate_manual_response, crisis_type, opts}, _from, state) do
-    try do
-      response_id = generate_response_id()
+    response_id = generate_response_id()
 
-      # Create mock prediction for manual response
-      mock_prediction = create_mock_prediction(crisis_type, opts)
+    # Create mock prediction for manual response
+    mock_prediction = create_mock_prediction(crisis_type, opts)
 
-      # Create response plan
-      response_plan = create_response_plan(response_id, crisis_type, mock_prediction, :manual)
+    # Create response plan
+    response_plan = create_response_plan(response_id, crisis_type, mock_prediction, :manual)
 
-      # Store response
-      updated_state = store_response(state, response_plan)
+    # Store response
+    updated_state = store_response(state, response_plan)
 
-      # Initiate response actions
-      Task.start(fn ->
-        execute_response_plan(response_plan)
-      end)
+    # Initiate response actions
+    Task.start(fn ->
+      execute_response_plan(response_plan)
+    end)
 
-      Logger.info("Initiated manual crisis response: #{response_id} (#{crisis_type})")
+    Logger.info("Initiated manual crisis response: #{response_id} (#{crisis_type})")
 
-      {:reply, {:ok, response_id}, updated_state}
-    rescue
-      error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
-        Logger.error("Manual response initiation failed: #{inspect(error)}")
-        {:reply, {:error, :initiation_failed}, state}
-    end
+    {:reply, {:ok, response_id}, updated_state}
+  rescue
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
+      Logger.error("Manual response initiation failed: #{inspect(error)}")
+      {:reply, {:error, :initiation_failed}, state}
   end
 
   @impl true

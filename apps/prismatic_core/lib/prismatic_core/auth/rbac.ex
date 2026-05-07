@@ -680,14 +680,12 @@ defmodule PrismaticCore.Auth.RBAC do
   @doc false
   @spec init_rbac_tables() :: term()
   def init_rbac_tables do
-    try do
-      :ets.new(:rbac_data, [:named_table, :set, :public, read_concurrency: true])
-      :ets.new(:rbac_data_user_roles, [:named_table, :bag, :public, read_concurrency: true])
-      :ets.new(:rbac_data_user_permissions, [:named_table, :bag, :public, read_concurrency: true])
-    rescue
-      ArgumentError ->
-        # Tables already exist
-        :rbac_data
-    end
+    :ets.new(:rbac_data, [:named_table, :set, :public, read_concurrency: true])
+    :ets.new(:rbac_data_user_roles, [:named_table, :bag, :public, read_concurrency: true])
+    :ets.new(:rbac_data_user_permissions, [:named_table, :bag, :public, read_concurrency: true])
+  rescue
+    ArgumentError ->
+      # Tables already exist
+      :rbac_data
   end
 end

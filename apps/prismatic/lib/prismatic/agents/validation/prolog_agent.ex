@@ -454,28 +454,26 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
   end
 
   defp register_with_blackboard(agent_id, consciousness_level) do
-    try do
-      frame = %{
-        id: "prolog_agent_#{agent_id}_registration",
-        type: :agent_registration,
-        level: :meta,
-        content: %{
-          type: "agent_registration",
-          agent_id: agent_id,
-          agent_type: "prolog_validation",
-          capabilities: @agent_capabilities,
-          consciousness_level: consciousness_level,
-          registered_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        },
-        metadata: %{agent_id: agent_id, consciousness_level: consciousness_level}
-      }
+    frame = %{
+      id: "prolog_agent_#{agent_id}_registration",
+      type: :agent_registration,
+      level: :meta,
+      content: %{
+        type: "agent_registration",
+        agent_id: agent_id,
+        agent_type: "prolog_validation",
+        capabilities: @agent_capabilities,
+        consciousness_level: consciousness_level,
+        registered_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      },
+      metadata: %{agent_id: agent_id, consciousness_level: consciousness_level}
+    }
 
-      Blackboard.post_frame(frame)
-    rescue
-      error ->
-        Logger.warning("Failed to register with blackboard: #{inspect(error)}")
-        :ok
-    end
+    Blackboard.post_frame(frame)
+  rescue
+    error ->
+      Logger.warning("Failed to register with blackboard: #{inspect(error)}")
+      :ok
   end
 
   defp convert_findings_to_facts(findings) do
@@ -593,52 +591,48 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
   end
 
   defp store_validation_result(investigation_id, validation_result) do
-    try do
-      # Store in database using the validation schema
-      validation_data = %{
-        investigation_id: investigation_id,
-        validation_type: "prolog_logical_inference",
-        result: validation_result,
-        confidence: validation_result.confidence,
-        validated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    # Store in database using the validation schema
+    validation_data = %{
+      investigation_id: investigation_id,
+      validation_type: "prolog_logical_inference",
+      result: validation_result,
+      confidence: validation_result.confidence,
+      validated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      # This would integrate with the actual database schema
-      Logger.info("Stored validation result for investigation #{investigation_id}")
-      {:ok, validation_data}
-    rescue
-      error ->
-        Logger.error("Failed to store validation result: #{inspect(error)}")
-        {:error, {:storage_failed, error}}
-    end
+    # This would integrate with the actual database schema
+    Logger.info("Stored validation result for investigation #{investigation_id}")
+    {:ok, validation_data}
+  rescue
+    error ->
+      Logger.error("Failed to store validation result: #{inspect(error)}")
+      {:error, {:storage_failed, error}}
   end
 
   defp publish_to_blackboard(investigation_id, validation_result) do
-    try do
-      frame = %{
-        id: "prolog_validation_#{investigation_id}_#{System.unique_integer()}",
-        type: :validation_result,
-        level: :analysis,
-        content: %{
-          investigation_id: investigation_id,
-          validation_type: "prolog_logical_inference",
-          status: validation_result.status,
-          confidence: validation_result.confidence,
-          contradictions: validation_result.contradictions
-        },
-        metadata: %{
-          agent_type: "prolog_validation",
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
+    frame = %{
+      id: "prolog_validation_#{investigation_id}_#{System.unique_integer()}",
+      type: :validation_result,
+      level: :analysis,
+      content: %{
+        investigation_id: investigation_id,
+        validation_type: "prolog_logical_inference",
+        status: validation_result.status,
+        confidence: validation_result.confidence,
+        contradictions: validation_result.contradictions
+      },
+      metadata: %{
+        agent_type: "prolog_validation",
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
+    }
 
-      Blackboard.post_frame(frame)
-      {:ok, frame}
-    rescue
-      error ->
-        Logger.warning("Failed to publish to blackboard: #{inspect(error)}")
-        {:ok, :blackboard_unavailable}
-    end
+    Blackboard.post_frame(frame)
+    {:ok, frame}
+  rescue
+    error ->
+      Logger.warning("Failed to publish to blackboard: #{inspect(error)}")
+      {:ok, :blackboard_unavailable}
   end
 
   defp load_rules_to_engine(engine_pid, rules) do

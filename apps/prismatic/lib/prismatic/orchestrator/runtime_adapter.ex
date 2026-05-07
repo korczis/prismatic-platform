@@ -88,15 +88,13 @@ defmodule Prismatic.Orchestrator.RuntimeAdapter do
   """
   @spec delete_ets_table(:ets.table()) :: :ok | {:error, term()}
   def delete_ets_table(table) do
-    try do
-      :ets.delete(table)
-      Logger.info("Deleted ETS table: #{inspect(table)}")
-      :ok
-    catch
-      :error, :badarg ->
-        Logger.warning("Attempted to delete non-existent ETS table: #{inspect(table)}")
-        {:error, :badarg}
-    end
+    :ets.delete(table)
+    Logger.info("Deleted ETS table: #{inspect(table)}")
+    :ok
+  catch
+    :error, :badarg ->
+      Logger.warning("Attempted to delete non-existent ETS table: #{inspect(table)}")
+      {:error, :badarg}
   end
 
   @doc """
@@ -121,12 +119,10 @@ defmodule Prismatic.Orchestrator.RuntimeAdapter do
   """
   @spec ets_table_exists?(:ets.table()) :: boolean()
   def ets_table_exists?(table) do
-    try do
-      :ets.info(table, :name)
-      true
-    catch
-      :error, :badarg -> false
-    end
+    :ets.info(table, :name)
+    true
+  catch
+    :error, :badarg -> false
   end
 
   @doc """

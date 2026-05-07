@@ -104,90 +104,84 @@ defmodule Prismatic.Formal.Acceleration.TrinityQueryLanguage do
 
   @spec compile_tql(map()) :: {:ok, compilation_result()} | {:error, term()}
   def compile_tql(tql_ast) do
-    try do
-      # Parse TQL AST into structured query
-      parsed_query = parse_tql_ast(tql_ast)
+    # Parse TQL AST into structured query
+    parsed_query = parse_tql_ast(tql_ast)
 
-      # Compile each component
-      compilation_results = %{
-        kuzu: compile_graph_component(parsed_query.components.graph),
-        prolog: compile_logic_component(parsed_query.components.logic),
-        lean4: compile_proof_component(parsed_query.components.proof)
-      }
+    # Compile each component
+    compilation_results = %{
+      kuzu: compile_graph_component(parsed_query.components.graph),
+      prolog: compile_logic_component(parsed_query.components.logic),
+      lean4: compile_proof_component(parsed_query.components.proof)
+    }
 
-      # Analyze cross-references and dependencies
-      execution_plan = analyze_execution_plan(parsed_query, compilation_results)
+    # Analyze cross-references and dependencies
+    execution_plan = analyze_execution_plan(parsed_query, compilation_results)
 
-      # Optimize execution order
-      optimized_plan = optimize_execution_plan(execution_plan, parsed_query.optimization_hints)
+    # Optimize execution order
+    optimized_plan = optimize_execution_plan(execution_plan, parsed_query.optimization_hints)
 
-      result = %{
-        kuzu_query: compilation_results.kuzu,
-        prolog_goals: compilation_results.prolog,
-        lean4_statement: compilation_results.lean4,
-        execution_plan: optimized_plan,
-        estimated_complexity: estimate_complexity(optimized_plan)
-      }
+    result = %{
+      kuzu_query: compilation_results.kuzu,
+      prolog_goals: compilation_results.prolog,
+      lean4_statement: compilation_results.lean4,
+      execution_plan: optimized_plan,
+      estimated_complexity: estimate_complexity(optimized_plan)
+    }
 
-      {:ok, result}
-    rescue
-      error ->
-        {:error, {:compilation_error, error}}
-    end
+    {:ok, result}
+  rescue
+    error ->
+      {:error, {:compilation_error, error}}
   end
 
   @spec execute_tql(compilation_result(), map()) :: {:ok, map()} | {:error, term()}
   def execute_tql(compiled_query, context \\ %{}) do
-    try do
-      # Execute according to plan
-      execution_context =
-        Map.merge(context, %{
-          stage_results: %{},
-          cross_references: %{}
-        })
+    # Execute according to plan
+    execution_context =
+      Map.merge(context, %{
+        stage_results: %{},
+        cross_references: %{}
+      })
 
-      final_context =
-        Enum.reduce(compiled_query.execution_plan.stages, execution_context, fn stage, ctx ->
-          execute_stage(stage, compiled_query, ctx)
-        end)
+    final_context =
+      Enum.reduce(compiled_query.execution_plan.stages, execution_context, fn stage, ctx ->
+        execute_stage(stage, compiled_query, ctx)
+      end)
 
-      # Aggregate results
-      results = %{
-        kuzu_results: Map.get(final_context.stage_results, :kuzu),
-        prolog_results: Map.get(final_context.stage_results, :prolog),
-        lean4_results: Map.get(final_context.stage_results, :lean4),
-        cross_references: final_context.cross_references,
-        verification_status: determine_verification_status(final_context)
-      }
+    # Aggregate results
+    results = %{
+      kuzu_results: Map.get(final_context.stage_results, :kuzu),
+      prolog_results: Map.get(final_context.stage_results, :prolog),
+      lean4_results: Map.get(final_context.stage_results, :lean4),
+      cross_references: final_context.cross_references,
+      verification_status: determine_verification_status(final_context)
+    }
 
-      {:ok, results}
-    rescue
-      error ->
-        {:error, {:execution_error, error}}
-    end
+    {:ok, results}
+  rescue
+    error ->
+      {:error, {:execution_error, error}}
   end
 
   @spec parse_tql(String.t()) :: {:ok, tql_query()} | {:error, term()}
   def parse_tql(tql_string) do
-    try do
-      # Parse TQL string into AST
-      # This would normally use a proper parser like yecc or a PEG parser
-      # For now, implement a simplified pattern matcher
+    # Parse TQL string into AST
+    # This would normally use a proper parser like yecc or a PEG parser
+    # For now, implement a simplified pattern matcher
 
-      query = %{
-        id: generate_query_id(),
-        description: extract_description(tql_string),
-        components: parse_components(tql_string),
-        parameters: parse_parameters(tql_string),
-        cross_references: analyze_cross_references(tql_string),
-        optimization_hints: parse_optimization_hints(tql_string)
-      }
+    query = %{
+      id: generate_query_id(),
+      description: extract_description(tql_string),
+      components: parse_components(tql_string),
+      parameters: parse_parameters(tql_string),
+      cross_references: analyze_cross_references(tql_string),
+      optimization_hints: parse_optimization_hints(tql_string)
+    }
 
-      {:ok, query}
-    rescue
-      error ->
-        {:error, {:parse_error, error}}
-    end
+    {:ok, query}
+  rescue
+    error ->
+      {:error, {:parse_error, error}}
   end
 
   ## Component Compilation

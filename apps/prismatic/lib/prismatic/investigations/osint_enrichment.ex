@@ -176,13 +176,11 @@ defmodule Prismatic.Investigations.OsintEnrichment do
   defp get_case_by_investigation(investigation_id) do
     # In M1, investigations might be represented as Case entities
     # This adapter handles the mapping using get_case!/1
-    try do
-      case_record = Investigations.get_case!(investigation_id)
-      {:ok, case_record}
-    rescue
-      Ecto.NoResultsError -> {:error, :investigation_not_found}
-      e -> {:error, {:database_error, e}}
-    end
+    case_record = Investigations.get_case!(investigation_id)
+    {:ok, case_record}
+  rescue
+    Ecto.NoResultsError -> {:error, :investigation_not_found}
+    e -> {:error, {:database_error, e}}
   end
 
   defp fetch_ares_data(ico) do

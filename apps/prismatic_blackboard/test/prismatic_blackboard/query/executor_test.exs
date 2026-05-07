@@ -84,15 +84,13 @@ defmodule PrismaticBlackboard.Query.ExecutorTest do
   end
 
   defp cleanup_test_ets do
-    try do
-      :ets.delete(:blackboard_hot)
-      :ets.delete(:blackboard_warm)
-      :ets.delete(:blackboard_cold)
-      :ets.delete(:blackboard_pattern)
-      :ets.delete(:blackboard_stats)
-    rescue
-      ArgumentError -> :ok
-    end
+    :ets.delete(:blackboard_hot)
+    :ets.delete(:blackboard_warm)
+    :ets.delete(:blackboard_cold)
+    :ets.delete(:blackboard_pattern)
+    :ets.delete(:blackboard_stats)
+  rescue
+    ArgumentError -> :ok
   end
 
   setup do

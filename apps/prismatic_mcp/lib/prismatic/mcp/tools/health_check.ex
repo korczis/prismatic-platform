@@ -212,49 +212,41 @@ defmodule Prismatic.MCP.Tools.HealthCheck do
   end
 
   defp execute_health_services(_args) do
-    try do
-      services_health = check_services_health()
-      {:ok, services_health}
-    rescue
-      e ->
-        Logger.error("Services health check failed: #{inspect(e)}")
+    services_health = check_services_health()
+    {:ok, services_health}
+  rescue
+    e ->
+      Logger.error("Services health check failed: #{inspect(e)}")
 
-        {:error,
-         error_response("SERVICES_CHECK_FAILED", "Failed to check services: #{inspect(e)}")}
-    end
+      {:error,
+       error_response("SERVICES_CHECK_FAILED", "Failed to check services: #{inspect(e)}")}
   end
 
   defp execute_health_mcp(_args) do
-    try do
-      mcp_health = check_mcp_health()
-      {:ok, mcp_health}
-    rescue
-      e ->
-        Logger.error("MCP health check failed: #{inspect(e)}")
-        {:error, error_response("MCP_CHECK_FAILED", "Failed to check MCP: #{inspect(e)}")}
-    end
+    mcp_health = check_mcp_health()
+    {:ok, mcp_health}
+  rescue
+    e ->
+      Logger.error("MCP health check failed: #{inspect(e)}")
+      {:error, error_response("MCP_CHECK_FAILED", "Failed to check MCP: #{inspect(e)}")}
   end
 
   defp execute_health_aiad(_args) do
-    try do
-      aiad_health = check_aiad_health()
-      {:ok, aiad_health}
-    rescue
-      e ->
-        Logger.error("AIAD health check failed: #{inspect(e)}")
-        {:error, error_response("AIAD_CHECK_FAILED", "Failed to check AIAD: #{inspect(e)}")}
-    end
+    aiad_health = check_aiad_health()
+    {:ok, aiad_health}
+  rescue
+    e ->
+      Logger.error("AIAD health check failed: #{inspect(e)}")
+      {:error, error_response("AIAD_CHECK_FAILED", "Failed to check AIAD: #{inspect(e)}")}
   end
 
   defp execute_health_quality(_args) do
-    try do
-      quality_health = check_quality_health()
-      {:ok, quality_health}
-    rescue
-      e ->
-        Logger.error("Quality health check failed: #{inspect(e)}")
-        {:error, error_response("QUALITY_CHECK_FAILED", "Failed to check quality: #{inspect(e)}")}
-    end
+    quality_health = check_quality_health()
+    {:ok, quality_health}
+  rescue
+    e ->
+      Logger.error("Quality health check failed: #{inspect(e)}")
+      {:error, error_response("QUALITY_CHECK_FAILED", "Failed to check quality: #{inspect(e)}")}
   end
 
   defp execute_validate_integration(args) do

@@ -132,78 +132,62 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
   @spec get_event_data(String.t()) :: {:ok, list()} | {:error, term()}
   defp get_event_data(visitor_id) do
     # Query events from database with cache fallback
-    try do
-      alias Prismatic.Repo
-      import Ecto.Query
+    alias Prismatic.Repo
+    import Ecto.Query
 
-      events_query =
-        from(e in "visitor_events",
-          where: e.visitor_id == ^visitor_id,
-          order_by: [desc: e.timestamp],
-          select: %{
-            event_type: e.event_type,
-            timestamp: e.timestamp,
-            page_url: e.page_url,
-            metadata: e.metadata
-          }
-        )
+    events_query =
+      from(e in "visitor_events",
+        where: e.visitor_id == ^visitor_id,
+        order_by: [desc: e.timestamp],
+        select: %{
+          event_type: e.event_type,
+          timestamp: e.timestamp,
+          page_url: e.page_url,
+          metadata: e.metadata
+        }
+      )
 
-      case Repo.all(from q in events_query, limit: 10_000) do
-        [] ->
-          # Fallback to cache
-          case Cache.get(:visitor_events, visitor_id) do
-            {:ok, events} when is_list(events) -> {:ok, events}
-            _ -> {:ok, []}
-          end
-        events ->
-          {:ok, events}
-      end
-    rescue
-      _ ->
-        # Database not available, use cache fallback
+    case Repo.all(from q in events_query, limit: 10_000) do
+      [] ->
+        # Fallback to cache
         case Cache.get(:visitor_events, visitor_id) do
           {:ok, events} when is_list(events) -> {:ok, events}
           _ -> {:ok, []}
         end
+      events ->
+        {:ok, events}
     end
+  rescue
+    _ ->
+      # Database not available, use cache fallback
+      case Cache.get(:visitor_events, visitor_id) do
+        {:ok, events} when is_list(events) -> {:ok, events}
+        _ -> {:ok, []}
+      end
   end
 
   @spec get_inference_data(String.t()) :: {:ok, list()} | {:error, term()}
   defp get_inference_data(visitor_id) do
     # Query inferences from database with enrichment cache fallback
-    try do
-      alias Prismatic.Repo
-      import Ecto.Query
+    alias Prismatic.Repo
+    import Ecto.Query
 
-      inferences_query =
-        from(i in "visitor_inferences",
-          where: i.visitor_id == ^visitor_id,
-          order_by: [desc: i.created_at],
-          select: %{
-            type: i.inference_type,
-            value: i.value,
-            confidence: i.confidence,
-            source: i.source,
-            created_at: i.created_at
-          }
-        )
+    inferences_query =
+      from(i in "visitor_inferences",
+        where: i.visitor_id == ^visitor_id,
+        order_by: [desc: i.created_at],
+        select: %{
+          type: i.inference_type,
+          value: i.value,
+          confidence: i.confidence,
+          source: i.source,
+          created_at: i.created_at
+        }
+      )
 
-      case Repo.all(from q in inferences_query, limit: 10_000) do
-        [] ->
-          # Fallback: extract inferences from enrichment cache
-          case Cache.get(:visitor_enrichment_cache, visitor_id) do
-            {:ok, enrichment} ->
-              inferences = extract_inferences_from_enrichment(enrichment)
-              {:ok, inferences}
-            _ ->
-              {:ok, []}
-          end
-        inferences ->
-          {:ok, inferences}
-      end
-    rescue
-      _ ->
-        # Database not available, use enrichment cache fallback
+    case Repo.all(from q in inferences_query, limit: 10_000) do
+      [] ->
+        # Fallback: extract inferences from enrichment cache
         case Cache.get(:visitor_enrichment_cache, visitor_id) do
           {:ok, enrichment} ->
             inferences = extract_inferences_from_enrichment(enrichment)
@@ -211,7 +195,19 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
           _ ->
             {:ok, []}
         end
+      inferences ->
+        {:ok, inferences}
     end
+  rescue
+    _ ->
+      # Database not available, use enrichment cache fallback
+      case Cache.get(:visitor_enrichment_cache, visitor_id) do
+        {:ok, enrichment} ->
+          inferences = extract_inferences_from_enrichment(enrichment)
+          {:ok, inferences}
+        _ ->
+          {:ok, []}
+      end
   end
 
   @spec get_consent_history(String.t()) :: {:ok, list()} | {:error, term()}
@@ -248,27 +244,25 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
 
   # Query historical consent records from database
   defp query_consent_history_from_database(visitor_id) do
-    try do
-      alias Prismatic.Repo
-      import Ecto.Query
+    alias Prismatic.Repo
+    import Ecto.Query
 
-      consent_query =
-        from(c in "visitor_consents",
-          where: c.visitor_id == ^visitor_id,
-          order_by: [desc: c.consent_timestamp],
-          select: %{
-            granted_at: c.consent_timestamp,
-            categories: c.categories,
-            version: c.consent_version,
-            status: c.status,
-            source: "database"
-          }
-        )
+    consent_query =
+      from(c in "visitor_consents",
+        where: c.visitor_id == ^visitor_id,
+        order_by: [desc: c.consent_timestamp],
+        select: %{
+          granted_at: c.consent_timestamp,
+          categories: c.categories,
+          version: c.consent_version,
+          status: c.status,
+          source: "database"
+        }
+      )
 
-      Repo.all(from q in consent_query, limit: 10_000)
-    rescue
-      _ -> []
-    end
+    Repo.all(from q in consent_query, limit: 10_000)
+  rescue
+    _ -> []
   end
 
   # Merge consent histories from different sources

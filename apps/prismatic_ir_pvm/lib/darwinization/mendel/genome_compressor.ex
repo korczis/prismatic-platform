@@ -353,22 +353,20 @@ defmodule Darwinization.Mendel.GenomeCompressor do
   end
 
   def decompress_delta(delta, parent, _opts) do
-    try do
-      # Strip magic bytes
-      <<@magic_delta, delta_binary::binary>> = delta.payload
+    # Strip magic bytes
+    <<@magic_delta, delta_binary::binary>> = delta.payload
 
-      # Decompress and deserialize
-      delta_data = :erlang.binary_to_term(delta_binary, [:safe])
+    # Decompress and deserialize
+    delta_data = :erlang.binary_to_term(delta_binary, [:safe])
 
-      # Apply delta to parent
-      genome = apply_delta(parent, delta_data)
+    # Apply delta to parent
+    genome = apply_delta(parent, delta_data)
 
-      {:ok, genome}
-    rescue
-      error ->
-        Logger.error("[GenomeCompressor] Delta decompression failed: #{inspect(error)}")
-        {:error, {:delta_decompression_failed, error}}
-    end
+    {:ok, genome}
+  rescue
+    error ->
+      Logger.error("[GenomeCompressor] Delta decompression failed: #{inspect(error)}")
+      {:error, {:delta_decompression_failed, error}}
   end
 
   @doc """
@@ -529,22 +527,20 @@ defmodule Darwinization.Mendel.GenomeCompressor do
   end
 
   defp decompress_full(compressed, _opts) do
-    try do
-      # Strip magic bytes
-      <<@magic_full, payload::binary>> = compressed.payload
+    # Strip magic bytes
+    <<@magic_full, payload::binary>> = compressed.payload
 
-      # Deserialize
-      normalized = :erlang.binary_to_term(payload, [:safe])
+    # Deserialize
+    normalized = :erlang.binary_to_term(payload, [:safe])
 
-      # Denormalize
-      genome = denormalize_schema(normalized)
+    # Denormalize
+    genome = denormalize_schema(normalized)
 
-      {:ok, genome}
-    rescue
-      error ->
-        Logger.error("[GenomeCompressor] Full decompression failed: #{inspect(error)}")
-        {:error, {:decompression_failed, error}}
-    end
+    {:ok, genome}
+  rescue
+    error ->
+      Logger.error("[GenomeCompressor] Full decompression failed: #{inspect(error)}")
+      {:error, {:decompression_failed, error}}
   end
 
   # ============================================================================
@@ -595,15 +591,13 @@ defmodule Darwinization.Mendel.GenomeCompressor do
   end
 
   defp decompress_reference(compressed, _opts) do
-    try do
-      <<@magic_reference, payload::binary>> = compressed.payload
-      {reference_table, encoded} = :erlang.binary_to_term(payload, [:safe])
-      genome = decode_with_references(encoded, reference_table)
-      {:ok, genome}
-    rescue
-      error ->
-        {:error, {:reference_decompression_failed, error}}
-    end
+    <<@magic_reference, payload::binary>> = compressed.payload
+    {reference_table, encoded} = :erlang.binary_to_term(payload, [:safe])
+    genome = decode_with_references(encoded, reference_table)
+    {:ok, genome}
+  rescue
+    error ->
+      {:error, {:reference_decompression_failed, error}}
   end
 
   # ============================================================================
@@ -647,14 +641,12 @@ defmodule Darwinization.Mendel.GenomeCompressor do
   end
 
   defp decompress_streaming(compressed, _opts) do
-    try do
-      <<@magic_streaming, payload::binary>> = compressed.payload
-      genome = :erlang.binary_to_term(payload, [:safe])
-      {:ok, genome}
-    rescue
-      error ->
-        {:error, {:streaming_decompression_failed, error}}
-    end
+    <<@magic_streaming, payload::binary>> = compressed.payload
+    genome = :erlang.binary_to_term(payload, [:safe])
+    {:ok, genome}
+  rescue
+    error ->
+      {:error, {:streaming_decompression_failed, error}}
   end
 
   # ============================================================================

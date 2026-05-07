@@ -476,14 +476,12 @@ defmodule PrismaticCer.TaxAuthority do
     #   </platce>
     # </seznam>
 
-    try do
-      entries = extract_unreliable_entries(xml_body)
-      {:ok, entries}
-    rescue
-      e ->
-        Logger.error("Failed to parse unreliable payer XML: #{inspect(e)}")
-        {:ok, []}
-    end
+    entries = extract_unreliable_entries(xml_body)
+    {:ok, entries}
+  rescue
+    e ->
+      Logger.error("Failed to parse unreliable payer XML: #{inspect(e)}")
+      {:ok, []}
   end
 
   defp extract_unreliable_entries(xml_body) do
@@ -633,20 +631,18 @@ defmodule PrismaticCer.TaxAuthority do
   defp parse_ownership_registry_response(body) do
     # Parse XML or JSON response from ownership registry
     # Format depends on actual API implementation
-    try do
-      # Attempt JSON parsing first (modern APIs)
-      case Jason.decode(body) do
-        {:ok, json} ->
-          {:ok, extract_ownership_from_json(json)}
+    # Attempt JSON parsing first (modern APIs)
+    case Jason.decode(body) do
+      {:ok, json} ->
+        {:ok, extract_ownership_from_json(json)}
 
-        {:error, _} ->
-          # Fall back to XML parsing
-          {:ok, extract_ownership_from_xml(body)}
-      end
-    rescue
-      _ ->
-        {:ok, %{}}
+      {:error, _} ->
+        # Fall back to XML parsing
+        {:ok, extract_ownership_from_xml(body)}
     end
+  rescue
+    _ ->
+      {:ok, %{}}
   end
 
   defp extract_ownership_from_json(json) do

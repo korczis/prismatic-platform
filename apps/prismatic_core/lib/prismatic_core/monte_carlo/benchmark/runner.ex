@@ -349,12 +349,10 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Runner do
 
   defp run_file_benchmark(path, _opts) do
     # Execute benchmark file
-    try do
-      Code.eval_file(path) # SEAL:CODE_EVAL_OK — executing benchmark file from trusted path
-      {:ok, %{file: path, status: :executed}}
-    rescue
-      e -> {:error, {:file_error, Exception.message(e)}}
-    end
+    Code.eval_file(path) # SEAL:CODE_EVAL_OK — executing benchmark file from trusted path
+    {:ok, %{file: path, status: :executed}}
+  rescue
+    e -> {:error, {:file_error, Exception.message(e)}}
   end
 
   defp extract_benchee_result(suite) do

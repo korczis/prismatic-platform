@@ -494,20 +494,18 @@ defmodule PrismaticApi.Monitoring.AlertManager do
 
   defp fetch_current_metrics do
     # Get metrics from DashboardData
-    try do
-      data = PrismaticApi.Monitoring.DashboardData.get_all()
+    data = PrismaticApi.Monitoring.DashboardData.get_all()
 
-      %{
-        error_rate: get_in(data, [:health, :components, :error_rate]) || 0,
-        p95_latency: get_in(data, [:requests, :duration, :p95]) || 0,
-        p99_latency: get_in(data, [:requests, :duration, :p99]) || 0,
-        registry_health: if(PrismaticApi.Discovery.Registry.health() == :ok, do: 1, else: 0),
-        request_rate: get_in(data, [:requests, :rate_per_second]) || 0,
-        active_endpoints: PrismaticApi.Discovery.Registry.count()
-      }
-    rescue
-      _ -> %{}
-    end
+    %{
+      error_rate: get_in(data, [:health, :components, :error_rate]) || 0,
+      p95_latency: get_in(data, [:requests, :duration, :p95]) || 0,
+      p99_latency: get_in(data, [:requests, :duration, :p99]) || 0,
+      registry_health: if(PrismaticApi.Discovery.Registry.health() == :ok, do: 1, else: 0),
+      request_rate: get_in(data, [:requests, :rate_per_second]) || 0,
+      active_endpoints: PrismaticApi.Discovery.Registry.count()
+    }
+  rescue
+    _ -> %{}
   end
 
   defp generate_alert_id do

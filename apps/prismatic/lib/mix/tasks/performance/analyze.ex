@@ -307,11 +307,9 @@ defmodule Mix.Tasks.Performance.Analyze do
   end
 
   defp collect_config_metrics do
-    try do
-      Prismatic.Performance.Config.all()
-    rescue
-      _ -> %{error: "Performance.Config not available"}
-    end
+    Prismatic.Performance.Config.all()
+  rescue
+    _ -> %{error: "Performance.Config not available"}
   end
 
   defp run_benchmarks do

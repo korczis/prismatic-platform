@@ -1060,54 +1060,48 @@ defmodule Prismatic.Autonomous.SwarmEvolutionCoordinator do
     # Try to propagate through existing swarm infrastructure
     # Note: SwarmCoordinator.add_agent/1 is not yet implemented
     # This is a placeholder for future swarm integration
-    try do
-      swarm_module = Prismatic.Collective.SwarmCoordinator
+    swarm_module = Prismatic.Collective.SwarmCoordinator
 
-      if Code.ensure_loaded?(swarm_module) and
-           function_exported?(swarm_module, :add_agent, 1) do
-        apply(swarm_module, :add_agent, [
-          %{
-            ir_case: pattern,
-            lineage_id: "pattern-#{generate_id()}",
-            fitness: Map.get(pattern, :effectiveness, 0.8),
-            generation: 0,
-            parents: [],
-            mutations: [],
-            metadata: %{source: :swarm_evolution}
-          }
-        ])
-      else
-        # Function not yet implemented, silently succeed
-        :ok
-      end
-    rescue
-      _ -> :ok
+    if Code.ensure_loaded?(swarm_module) and
+         function_exported?(swarm_module, :add_agent, 1) do
+      apply(swarm_module, :add_agent, [
+        %{
+          ir_case: pattern,
+          lineage_id: "pattern-#{generate_id()}",
+          fitness: Map.get(pattern, :effectiveness, 0.8),
+          generation: 0,
+          parents: [],
+          mutations: [],
+          metadata: %{source: :swarm_evolution}
+        }
+      ])
+    else
+      # Function not yet implemented, silently succeed
+      :ok
     end
+  rescue
+    _ -> :ok
   end
 
   defp sync_with_mycelium(_state) do
     # Sync with Mycelium Coordinator if available
-    try do
-      if Code.ensure_loaded?(Prismatic.Mycelium.Coordinator) do
-        Prismatic.Mycelium.Coordinator.emit_signal(:growth_opportunity, :moderate, %{
-          source: :swarm_evolution,
-          type: :knowledge_sync
-        })
-      end
-    rescue
-      _ -> :ok
+    if Code.ensure_loaded?(Prismatic.Mycelium.Coordinator) do
+      Prismatic.Mycelium.Coordinator.emit_signal(:growth_opportunity, :moderate, %{
+        source: :swarm_evolution,
+        type: :knowledge_sync
+      })
     end
+  rescue
+    _ -> :ok
   end
 
   defp sync_with_evolution_coordinator(_state) do
     # Sync with MENDEL Evolution Coordinator if available
-    try do
-      if Code.ensure_loaded?(EvolutionCoordinator) do
-        EvolutionCoordinator.get_stats()
-      end
-    rescue
-      _ -> :ok
+    if Code.ensure_loaded?(EvolutionCoordinator) do
+      EvolutionCoordinator.get_stats()
     end
+  rescue
+    _ -> :ok
   end
 
   # =============================================================================

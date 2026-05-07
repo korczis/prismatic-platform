@@ -647,14 +647,12 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
   end
 
   defp extract_public_functions(module) do
-    try do
-      module.__info__(:functions)
-      |> Enum.filter(fn {name, _arity} ->
-        not String.starts_with?(Atom.to_string(name), "_")
-      end)
-    rescue
-      _ -> []
-    end
+    module.__info__(:functions)
+    |> Enum.filter(fn {name, _arity} ->
+      not String.starts_with?(Atom.to_string(name), "_")
+    end)
+  rescue
+    _ -> []
   end
 
   defp extract_controller_endpoints(controller_module) do

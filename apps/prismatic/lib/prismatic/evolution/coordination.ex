@@ -258,21 +258,19 @@ defmodule Prismatic.Evolution.Coordination do
   # ===========================================================================
 
   defp start_coordinated_evolution(opts) do
-    try do
-      # Execute evolution with coordination
-      case Prismatic.Evolution.evolve(opts) do
-        {:ok, result} ->
-          session_id = get_session_id_from_result(result)
-          {:ok, session_id}
+    # Execute evolution with coordination
+    case Prismatic.Evolution.evolve(opts) do
+      {:ok, result} ->
+        session_id = get_session_id_from_result(result)
+        {:ok, session_id}
 
-        error ->
-          error
-      end
-    rescue
-      e ->
-        Logger.error("🔗 Coordinated evolution failed: #{inspect(e)}")
-        {:error, :evolution_failed}
+      error ->
+        error
     end
+  rescue
+    e ->
+      Logger.error("🔗 Coordinated evolution failed: #{inspect(e)}")
+      {:error, :evolution_failed}
   end
 
   defp get_session_id_from_result(_result) do

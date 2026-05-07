@@ -135,71 +135,63 @@ defmodule Prismatic3NL.L2Learning.Core.Behaviour do
       # Default parameter initialization using Axon.build
       @impl true
       def init_params(model, opts) do
-        try do
-          key = Keyword.get(opts, :key, Nx.Random.key(42))
-          input_shape = Keyword.fetch!(opts, :input_shape)
+        key = Keyword.get(opts, :key, Nx.Random.key(42))
+        input_shape = Keyword.fetch!(opts, :input_shape)
 
-          template = Nx.template(input_shape, :f32)
-          # Use Axon.build/2 instead of deprecated Axon.init/4
-          {init_fn, _predict_fn} = Axon.build(model, compiler: EXLA)
-          params = init_fn.(template, %{})
+        template = Nx.template(input_shape, :f32)
+        # Use Axon.build/2 instead of deprecated Axon.init/4
+        {init_fn, _predict_fn} = Axon.build(model, compiler: EXLA)
+        params = init_fn.(template, %{})
 
-          {:ok, params}
-        rescue
-          e -> {:error, {:init_failed, e}}
-        end
+        {:ok, params}
+      rescue
+        e -> {:error, {:init_failed, e}}
       end
 
       # Default evaluation
       @impl true
       def evaluate(model, params, test_data, test_labels) do
-        try do
-          predictions = Axon.predict(model, params, test_data)
+        predictions = Axon.predict(model, params, test_data)
 
-          metrics = calculate_evaluation_metrics(predictions, test_labels)
-          {:ok, metrics}
-        rescue
-          e -> {:error, {:evaluation_failed, e}}
-        end
+        metrics = calculate_evaluation_metrics(predictions, test_labels)
+        {:ok, metrics}
+      rescue
+        e -> {:error, {:evaluation_failed, e}}
       end
 
       # Default export using Nx.serialize
       @impl true
       def export(model, params, opts) do
-        try do
-          format = Keyword.get(opts, :format, :nx)
+        format = Keyword.get(opts, :format, :nx)
 
-          case format do
-            :nx ->
-              serialized = Nx.serialize(params)
-              {:ok, serialized}
+        case format do
+          :nx ->
+            serialized = Nx.serialize(params)
+            {:ok, serialized}
 
-            :onnx ->
-              {:error, :onnx_export_not_implemented}
+          :onnx ->
+            {:error, :onnx_export_not_implemented}
 
-            _ ->
-              {:error, {:unsupported_format, format}}
-          end
-        rescue
-          e -> {:error, {:export_failed, e}}
+          _ ->
+            {:error, {:unsupported_format, format}}
         end
+      rescue
+        e -> {:error, {:export_failed, e}}
       end
 
       # Default import using Nx.deserialize
       @impl true
       def import(binary, opts) do
-        try do
-          params = Nx.deserialize(binary)
-          model = Keyword.get(opts, :model)
+        params = Nx.deserialize(binary)
+        model = Keyword.get(opts, :model)
 
-          if model do
-            {:ok, {model, params}}
-          else
-            {:error, :model_required_for_import}
-          end
-        rescue
-          e -> {:error, {:import_failed, e}}
+        if model do
+          {:ok, {model, params}}
+        else
+          {:error, :model_required_for_import}
         end
+      rescue
+        e -> {:error, {:import_failed, e}}
       end
 
       # Helper function for evaluation metrics

@@ -582,25 +582,21 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
 
   @spec evaluate_condition(validation_fn(), state_variant()) :: boolean()
   defp evaluate_condition(condition, variant) do
-    try do
-      case condition.(variant) do
-        true -> true
-        {:ok, _} -> true
-        _ -> false
-      end
-    rescue
+    case condition.(variant) do
+      true -> true
+      {:ok, _} -> true
       _ -> false
     end
+  rescue
+    _ -> false
   end
 
   @spec safe_fitness(fitness_fn(), state_variant()) :: float()
   defp safe_fitness(fitness_fn, variant) do
-    try do
-      result = fitness_fn.(variant)
-      if is_number(result), do: result * 1.0, else: 0.0
-    rescue
-      _ -> 0.0
-    end
+    result = fitness_fn.(variant)
+    if is_number(result), do: result * 1.0, else: 0.0
+  rescue
+    _ -> 0.0
   end
 
   @spec maybe_cleanup_old_superpositions(map()) :: map()

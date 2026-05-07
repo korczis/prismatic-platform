@@ -71,30 +71,28 @@ defmodule Prismatic.Mycelium.Supervisor do
   @doc "Get status of all mycelial processes"
   @spec get_network_status() :: {:ok, map()} | {:error, term()}
   def get_network_status do
-    try do
-      children = Supervisor.which_children(__MODULE__)
+    children = Supervisor.which_children(__MODULE__)
 
-      status = %{
-        total_processes: length(children),
-        processes:
-          Enum.map(children, fn {id, pid, type, _modules} ->
-            %{
-              name: id,
-              pid: pid,
-              type: type,
-              status: if(Process.alive?(pid), do: :running, else: :stopped)
-            }
-          end),
-        coordinator_status: get_coordinator_status(),
-        signals_status: get_signals_status(),
-        emergence_status: get_emergence_status(),
-        integration_health: assess_integration_health()
-      }
+    status = %{
+      total_processes: length(children),
+      processes:
+        Enum.map(children, fn {id, pid, type, _modules} ->
+          %{
+            name: id,
+            pid: pid,
+            type: type,
+            status: if(Process.alive?(pid), do: :running, else: :stopped)
+          }
+        end),
+      coordinator_status: get_coordinator_status(),
+      signals_status: get_signals_status(),
+      emergence_status: get_emergence_status(),
+      integration_health: assess_integration_health()
+    }
 
-      {:ok, status}
-    rescue
-      error -> {:error, error}
-    end
+    {:ok, status}
+  rescue
+    error -> {:error, error}
   end
 
   @doc "Restart a specific mycelial component"
@@ -463,36 +461,30 @@ defmodule Prismatic.Mycelium.Supervisor do
   ## Status Functions
 
   defp get_coordinator_status do
-    try do
-      case Prismatic.Mycelium.Coordinator.get_network_state() do
-        {:ok, state} -> %{status: :healthy, details: state}
-        {:error, reason} -> %{status: :error, reason: reason}
-      end
-    rescue
-      _ -> %{status: :unavailable}
+    case Prismatic.Mycelium.Coordinator.get_network_state() do
+      {:ok, state} -> %{status: :healthy, details: state}
+      {:error, reason} -> %{status: :error, reason: reason}
     end
+  rescue
+    _ -> %{status: :unavailable}
   end
 
   defp get_signals_status do
-    try do
-      case Prismatic.Mycelium.Signals.get_active_signals() do
-        {:ok, signals} -> %{status: :healthy, active_signals: length(signals)}
-        {:error, reason} -> %{status: :error, reason: reason}
-      end
-    rescue
-      _ -> %{status: :unavailable}
+    case Prismatic.Mycelium.Signals.get_active_signals() do
+      {:ok, signals} -> %{status: :healthy, active_signals: length(signals)}
+      {:error, reason} -> %{status: :error, reason: reason}
     end
+  rescue
+    _ -> %{status: :unavailable}
   end
 
   defp get_emergence_status do
-    try do
-      case Prismatic.Mycelium.Emergence.get_active_patterns() do
-        {:ok, patterns} -> %{status: :healthy, active_patterns: length(patterns)}
-        {:error, reason} -> %{status: :error, reason: reason}
-      end
-    rescue
-      _ -> %{status: :unavailable}
+    case Prismatic.Mycelium.Emergence.get_active_patterns() do
+      {:ok, patterns} -> %{status: :healthy, active_patterns: length(patterns)}
+      {:error, reason} -> %{status: :error, reason: reason}
     end
+  rescue
+    _ -> %{status: :unavailable}
   end
 
   defp assess_integration_health do

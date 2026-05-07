@@ -376,27 +376,25 @@ defmodule Prismatic.Mycelium.MCPCoordinator do
   end
 
   defp broadcast_to_mcp(topic, message) do
-    try do
-      :httpc.request(
-        :post,
-        {~c"http://localhost:4000/api/mcp/exec", [{~c"Content-Type", ~c"application/json"}],
-         ~c"application/json",
-         Jason.encode!(%{
-           tool: "blackboard.broadcast",
-           args: %{
-             topic: topic,
-             message: message
-           }
-         })},
-        [{:timeout, 5000}],
-        []
-      )
+    :httpc.request(
+      :post,
+      {~c"http://localhost:4000/api/mcp/exec", [{~c"Content-Type", ~c"application/json"}],
+       ~c"application/json",
+       Jason.encode!(%{
+         tool: "blackboard.broadcast",
+         args: %{
+           topic: topic,
+           message: message
+         }
+       })},
+      [{:timeout, 5000}],
+      []
+    )
 
-      Logger.debug("[MCPCoordinator] Broadcast to MCP: #{topic}")
-    rescue
-      e ->
-        Logger.warning("[MCPCoordinator] Failed to broadcast to MCP: #{inspect(e)}")
-    end
+    Logger.debug("[MCPCoordinator] Broadcast to MCP: #{topic}")
+  rescue
+    e ->
+      Logger.warning("[MCPCoordinator] Failed to broadcast to MCP: #{inspect(e)}")
   end
 
   defp schedule_health_check do

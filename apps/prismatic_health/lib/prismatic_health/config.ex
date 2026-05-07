@@ -201,16 +201,14 @@ defmodule PrismaticHealth.Config do
   """
   @spec validate(config()) :: {:ok, config()} | {:error, term()}
   def validate(config) do
-    try do
-      validated_config = validate_config(config)
-      {:ok, validated_config}
-    rescue
-      error ->
-        {:error, Exception.message(error)}
-    catch
-      kind, error ->
-        {:error, {kind, error}}
-    end
+    validated_config = validate_config(config)
+    {:ok, validated_config}
+  rescue
+    error ->
+      {:error, Exception.message(error)}
+  catch
+    kind, error ->
+      {:error, {kind, error}}
   end
 
   @doc """
@@ -416,36 +414,34 @@ defmodule PrismaticHealth.Config do
   end
 
   defp parse_env_value(value, type) do
-    try do
-      parsed = case type do
-        :integer ->
-          String.to_integer(value)
+    parsed = case type do
+      :integer ->
+        String.to_integer(value)
 
-        :float ->
-          String.to_float(value)
+      :float ->
+        String.to_float(value)
 
-        :boolean ->
-          case String.downcase(value) do
-            v when v in ["true", "1", "yes", "on"] -> true
-            v when v in ["false", "0", "no", "off"] -> false
-            _ -> raise ArgumentError, "Invalid boolean value: #{value}"
-          end
+      :boolean ->
+        case String.downcase(value) do
+          v when v in ["true", "1", "yes", "on"] -> true
+          v when v in ["false", "0", "no", "off"] -> false
+          _ -> raise ArgumentError, "Invalid boolean value: #{value}"
+        end
 
-        :atom ->
-          String.to_existing_atom(value)
+      :atom ->
+        String.to_existing_atom(value)
 
-        :string ->
-          value
+      :string ->
+        value
 
-        _ ->
-          value
-      end
-
-      {:ok, parsed}
-    rescue
-      _error ->
-        {:error, :parse_failed}
+      _ ->
+        value
     end
+
+    {:ok, parsed}
+  rescue
+    _error ->
+      {:error, :parse_failed}
   end
 
   defp deep_merge(left, right) when is_map(left) and is_map(right) do

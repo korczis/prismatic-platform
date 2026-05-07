@@ -402,27 +402,25 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
   defp perform_http_request(request_config) do
     # This is a simplified HTTP client implementation
     # In a real implementation, you'd use HTTPoison, Finch, or similar
-    try do
-      # Parse URL
-      uri = URI.parse(request_config.url)
+    # Parse URL
+    uri = URI.parse(request_config.url)
 
-      unless uri.host do
-        raise ArgumentError, "Invalid URL: #{request_config.url}"
-      end
-
-      # Simulate HTTP request
-      response = simulate_http_request(request_config, uri)
-
-      {:ok, response}
-
-    rescue
-      error ->
-        {:error, Exception.message(error)}
-
-    catch
-      kind, error ->
-        {:error, inspect({kind, error})}
+    unless uri.host do
+      raise ArgumentError, "Invalid URL: #{request_config.url}"
     end
+
+    # Simulate HTTP request
+    response = simulate_http_request(request_config, uri)
+
+    {:ok, response}
+
+  rescue
+    error ->
+      {:error, Exception.message(error)}
+
+  catch
+    kind, error ->
+      {:error, inspect({kind, error})}
   end
 
   defp simulate_http_request(request_config, uri) do # REAL:DEMO_OK - demo/simulation data generator
@@ -552,25 +550,23 @@ defmodule PrismaticHealth.Checkers.ExternalAPIs do
   defp get_ssl_info(url) do
     # Simulate SSL certificate information
     # In real implementation, you'd extract this from the TLS connection
-    try do
-      uri = URI.parse(url)
+    uri = URI.parse(url)
 
-      # Simulate SSL certificate validation
-      %{
-        valid: true,
-        expires_in_days: :rand.uniform(365) + 30,
-        issuer: "Let's Encrypt Authority X3",
-        subject: "CN=#{uri.host}",
-        fingerprint: :crypto.strong_rand_bytes(20) |> Base.encode16(case: :lower),
-        protocol_version: "TLSv1.3"
-      }
-    rescue
-      _ ->
-        %{valid: false, error: "ssl_info_unavailable"}
-    catch
-      _, _ ->
-        %{valid: false, error: "ssl_info_exception"}
-    end
+    # Simulate SSL certificate validation
+    %{
+      valid: true,
+      expires_in_days: :rand.uniform(365) + 30,
+      issuer: "Let's Encrypt Authority X3",
+      subject: "CN=#{uri.host}",
+      fingerprint: :crypto.strong_rand_bytes(20) |> Base.encode16(case: :lower),
+      protocol_version: "TLSv1.3"
+    }
+  rescue
+    _ ->
+      %{valid: false, error: "ssl_info_unavailable"}
+  catch
+    _, _ ->
+      %{valid: false, error: "ssl_info_exception"}
   end
 
   defp calculate_overall_status(endpoint_results) do

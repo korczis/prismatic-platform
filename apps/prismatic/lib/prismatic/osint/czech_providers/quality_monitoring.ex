@@ -619,65 +619,63 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
   end
 
   defp validate_storage_backend(backend) do
-    try do
-      # Test basic operations
-      test_key = "quality_validation_#{System.system_time()}"
+    # Test basic operations
+    test_key = "quality_validation_#{System.system_time()}"
 
-      test_data = %{
-        test: true,
-        timestamp: DateTime.utc_now(),
-        backend: backend
-      }
+    test_data = %{
+      test: true,
+      timestamp: DateTime.utc_now(),
+      backend: backend
+    }
 
-      # Measure write performance
-      write_start = System.monotonic_time(:microsecond)
-      write_result = PrismaticStorage.put(backend, test_key, test_data)
-      write_time = System.monotonic_time(:microsecond) - write_start
+    # Measure write performance
+    write_start = System.monotonic_time(:microsecond)
+    write_result = PrismaticStorage.put(backend, test_key, test_data)
+    write_time = System.monotonic_time(:microsecond) - write_start
 
-      # Measure read performance
-      read_start = System.monotonic_time(:microsecond)
-      read_result = PrismaticStorage.get(backend, test_key)
-      read_time = System.monotonic_time(:microsecond) - read_start
+    # Measure read performance
+    read_start = System.monotonic_time(:microsecond)
+    read_result = PrismaticStorage.get(backend, test_key)
+    read_time = System.monotonic_time(:microsecond) - read_start
 
-      # Cleanup test data
-      PrismaticStorage.delete(backend, test_key)
+    # Cleanup test data
+    PrismaticStorage.delete(backend, test_key)
 
-      # Calculate metrics
-      write_success = match?({:ok, _}, write_result)
-      read_success = match?({:ok, _}, read_result)
+    # Calculate metrics
+    write_success = match?({:ok, _}, write_result)
+    read_success = match?({:ok, _}, read_result)
 
-      status =
-        cond do
-          write_success and read_success and
-            write_time < 50_000 and read_time < 50_000 ->
-            :healthy
+    status =
+      cond do
+        write_success and read_success and
+          write_time < 50_000 and read_time < 50_000 ->
+          :healthy
 
-          write_success and read_success ->
-            :degraded
+        write_success and read_success ->
+          :degraded
 
-          true ->
-            :unhealthy
-        end
+        true ->
+          :unhealthy
+      end
 
+    %{
+      status: status,
+      write_latency_us: write_time,
+      read_latency_us: read_time,
+      write_success: write_success,
+      read_success: read_success,
+      throughput_score: calculate_throughput_score(write_time, read_time),
+      last_tested: DateTime.utc_now()
+    }
+  rescue
+    error ->
       %{
-        status: status,
-        write_latency_us: write_time,
-        read_latency_us: read_time,
-        write_success: write_success,
-        read_success: read_success,
-        throughput_score: calculate_throughput_score(write_time, read_time),
+        status: :error,
+        error: error,
+        write_success: false,
+        read_success: false,
         last_tested: DateTime.utc_now()
       }
-    rescue
-      error ->
-        %{
-          status: :error,
-          error: error,
-          write_success: false,
-          read_success: false,
-          last_tested: DateTime.utc_now()
-        }
-    end
   end
 
   defp perform_cross_backend_consistency_checks do

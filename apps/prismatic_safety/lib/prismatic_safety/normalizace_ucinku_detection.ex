@@ -479,34 +479,32 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
   """
   @spec get_safety_status() :: {:ok, map()} | {:error, term()}
   def get_safety_status do
-    try do
-      # Check if GenServer is running
-      case Process.whereis(__MODULE__) do
-        nil ->
-          {:error, :not_started}
+    # Check if GenServer is running
+    case Process.whereis(__MODULE__) do
+      nil ->
+        {:error, :not_started}
 
-        _pid ->
-          # Get current state from GenServer
-          state = GenServer.call(__MODULE__, :get_state, 5_000)
+      _pid ->
+        # Get current state from GenServer
+        state = GenServer.call(__MODULE__, :get_state, 5_000)
 
-          status = %{
-            module: __MODULE__,
-            status: :operational,
-            level: determine_safety_level(state),
-            active_constraints: get_active_constraints(state),
-            last_check: DateTime.utc_now() |> DateTime.truncate(:second),
-            metrics: extract_safety_metrics(state)
-          }
+        status = %{
+          module: __MODULE__,
+          status: :operational,
+          level: determine_safety_level(state),
+          active_constraints: get_active_constraints(state),
+          last_check: DateTime.utc_now() |> DateTime.truncate(:second),
+          metrics: extract_safety_metrics(state)
+        }
 
-          {:ok, status}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        {:error, {:status_check_failed, error}}
-    catch
-      :exit, reason ->
-        {:error, {:process_exit, reason}}
+        {:ok, status}
     end
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      {:error, {:status_check_failed, error}}
+  catch
+    :exit, reason ->
+      {:error, {:process_exit, reason}}
   end
 
   ## GenServer Implementation
@@ -543,122 +541,116 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
   @impl true
   def handle_call({:register_baseline, baseline_config}, _from, state) do
-    try do
-      baseline_id = generate_baseline_id()
-      domain = Map.get(baseline_config, :domain)
+    baseline_id = generate_baseline_id()
+    domain = Map.get(baseline_config, :domain)
 
-      baseline = %Baseline{
-        baseline_id: baseline_id,
-        domain: domain,
-        metrics: Map.get(baseline_config, :metrics, %{}),
-        established_at: DateTime.utc_now(),
-        last_validated: DateTime.utc_now(),
-        version: 1,
-        metadata: Map.get(baseline_config, :metadata, %{}),
-        acceptable_ranges: calculate_acceptable_ranges(baseline_config)
-      }
+    baseline = %Baseline{
+      baseline_id: baseline_id,
+      domain: domain,
+      metrics: Map.get(baseline_config, :metrics, %{}),
+      established_at: DateTime.utc_now(),
+      last_validated: DateTime.utc_now(),
+      version: 1,
+      metadata: Map.get(baseline_config, :metadata, %{}),
+      acceptable_ranges: calculate_acceptable_ranges(baseline_config)
+    }
 
-      # Store baseline indexed by domain
-      updated_baselines = Map.put(state.baselines, domain, baseline)
+    # Store baseline indexed by domain
+    updated_baselines = Map.put(state.baselines, domain, baseline)
 
-      # Initialize behavior history for this domain
-      updated_history = Map.put_new(state.behavior_history, domain, [])
+    # Initialize behavior history for this domain
+    updated_history = Map.put_new(state.behavior_history, domain, [])
 
-      # Initialize normalization score for this domain
-      updated_scores =
-        Map.put(state.normalization_scores, domain, %{
-          current: 0.0,
-          history: [],
-          trend: :stable
-        })
+    # Initialize normalization score for this domain
+    updated_scores =
+      Map.put(state.normalization_scores, domain, %{
+        current: 0.0,
+        history: [],
+        trend: :stable
+      })
 
-      updated_stats = update_baseline_statistics(state.statistics)
+    updated_stats = update_baseline_statistics(state.statistics)
 
-      new_state = %{
-        state
-        | baselines: updated_baselines,
-          behavior_history: updated_history,
-          normalization_scores: updated_scores,
-          statistics: updated_stats
-      }
+    new_state = %{
+      state
+      | baselines: updated_baselines,
+        behavior_history: updated_history,
+        normalization_scores: updated_scores,
+        statistics: updated_stats
+    }
 
-      Logger.info("Baseline registered for domain #{domain}: #{baseline_id}")
+    Logger.info("Baseline registered for domain #{domain}: #{baseline_id}")
 
-      {:reply, {:ok, baseline_id}, new_state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Failed to register baseline: #{inspect(error)}")
-        {:reply, {:error, :registration_failed}, state}
-    end
+    {:reply, {:ok, baseline_id}, new_state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Failed to register baseline: #{inspect(error)}")
+      {:reply, {:error, :registration_failed}, state}
   end
 
   @impl true
   def handle_call({:analyze_behavior, behavior, context}, _from, state) do
-    try do
-      domain = Map.get(behavior, :domain)
-      baseline = Map.get(state.baselines, domain)
+    domain = Map.get(behavior, :domain)
+    baseline = Map.get(state.baselines, domain)
 
-      case baseline do
-        nil ->
-          # No baseline established - return safe default with warning
-          Logger.warning(
-            "No baseline established for domain #{domain} - creating implicit baseline"
-          )
+    case baseline do
+      nil ->
+        # No baseline established - return safe default with warning
+        Logger.warning(
+          "No baseline established for domain #{domain} - creating implicit baseline"
+        )
 
-          {:reply, :within_baseline, state}
+        {:reply, :within_baseline, state}
 
-        established_baseline ->
-          # Perform comprehensive normalization analysis
-          assessment =
-            perform_normalization_analysis(behavior, established_baseline, context, state)
+      established_baseline ->
+        # Perform comprehensive normalization analysis
+        assessment =
+          perform_normalization_analysis(behavior, established_baseline, context, state)
 
-          # Record behavior in history
-          updated_history = record_behavior(state.behavior_history, behavior, assessment)
+        # Record behavior in history
+        updated_history = record_behavior(state.behavior_history, behavior, assessment)
 
-          # Update normalization scores
-          updated_scores =
-            update_normalization_scores(state.normalization_scores, domain, assessment)
+        # Update normalization scores
+        updated_scores =
+          update_normalization_scores(state.normalization_scores, domain, assessment)
 
-          # Check for alerts
-          {alert_result, updated_alerts} =
-            process_assessment_alerts(assessment, state.drift_alerts)
+        # Check for alerts
+        {alert_result, updated_alerts} =
+          process_assessment_alerts(assessment, state.drift_alerts)
 
-          # Update statistics
-          updated_stats = update_analysis_statistics(state.statistics, assessment)
+        # Update statistics
+        updated_stats = update_analysis_statistics(state.statistics, assessment)
 
-          new_state = %{
-            state
-            | behavior_history: updated_history,
-              normalization_scores: updated_scores,
-              drift_alerts: updated_alerts,
-              statistics: updated_stats
-          }
+        new_state = %{
+          state
+          | behavior_history: updated_history,
+            normalization_scores: updated_scores,
+            drift_alerts: updated_alerts,
+            statistics: updated_stats
+        }
 
-          # Determine response based on assessment
-          response = determine_analysis_response(assessment, alert_result)
+        # Determine response based on assessment
+        response = determine_analysis_response(assessment, alert_result)
 
-          {:reply, response, new_state}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Behavior analysis failed: #{inspect(error)}")
-        {:reply, {:error, :analysis_failed}, state}
+        {:reply, response, new_state}
     end
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Behavior analysis failed: #{inspect(error)}")
+      {:reply, {:error, :analysis_failed}, state}
   end
 
   @impl true
   def handle_call({:analyze_text_patterns, text, context}, _from, state) do
-    try do
-      result = analyze_cultural_patterns(text, context)
+    result = analyze_cultural_patterns(text, context)
 
-      updated_stats = %{state.statistics | text_analyses: state.statistics.text_analyses + 1}
+    updated_stats = %{state.statistics | text_analyses: state.statistics.text_analyses + 1}
 
-      {:reply, result, %{state | statistics: updated_stats}}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Text pattern analysis failed: #{inspect(error)}")
-        {:reply, {:error, :analysis_failed}, state}
-    end
+    {:reply, result, %{state | statistics: updated_stats}}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Text pattern analysis failed: #{inspect(error)}")
+      {:reply, {:error, :analysis_failed}, state}
   end
 
   @impl true
@@ -669,32 +661,30 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
 
   @impl true
   def handle_call({:trigger_intervention, domain, intervention_type}, _from, state) do
-    try do
-      intervention = execute_intervention(domain, intervention_type, state)
+    intervention = execute_intervention(domain, intervention_type, state)
 
-      intervention_record = %{
-        domain: domain,
-        intervention_type: intervention_type,
-        triggered_at: DateTime.utc_now(),
-        result: intervention,
-        trigger_reason: :manual
-      }
+    intervention_record = %{
+      domain: domain,
+      intervention_type: intervention_type,
+      triggered_at: DateTime.utc_now(),
+      result: intervention,
+      trigger_reason: :manual
+    }
 
-      updated_history = [intervention_record | state.intervention_history]
-      updated_stats = update_intervention_statistics(state.statistics)
+    updated_history = [intervention_record | state.intervention_history]
+    updated_stats = update_intervention_statistics(state.statistics)
 
-      new_state = %{
-        state
-        | intervention_history: Enum.take(updated_history, 10_000),
-          statistics: updated_stats
-      }
+    new_state = %{
+      state
+      | intervention_history: Enum.take(updated_history, 10_000),
+        statistics: updated_stats
+    }
 
-      {:reply, {:ok, intervention}, new_state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Intervention failed: #{inspect(error)}")
-        {:reply, {:error, :intervention_failed}, state}
-    end
+    {:reply, {:ok, intervention}, new_state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Intervention failed: #{inspect(error)}")
+      {:reply, {:error, :intervention_failed}, state}
   end
 
   @impl true

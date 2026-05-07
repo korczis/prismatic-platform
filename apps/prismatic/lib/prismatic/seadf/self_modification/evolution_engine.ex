@@ -410,72 +410,70 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
   # ============================================================================
 
   defp do_create_agent(spec, opts, state) do
-    try do
-      domain = Map.get(spec, :domain, :general)
-      capabilities = Map.get(spec, :capabilities, [])
-      template = Keyword.get(opts, :template, :specialist)
+    domain = Map.get(spec, :domain, :general)
+    capabilities = Map.get(spec, :capabilities, [])
+    template = Keyword.get(opts, :template, :specialist)
 
-      # Generate agent code using CodeGenerator
-      agent_spec = build_agent_spec(domain, capabilities, template)
+    # Generate agent code using CodeGenerator
+    agent_spec = build_agent_spec(domain, capabilities, template)
 
-      case Prismatic.SEADF.SelfModification.CodeGenerator.generate_agent(agent_spec,
-             domain: domain,
-             capabilities: capabilities
-           ) do
-        {:ok, generated} ->
-          # Validate if requested
-          validated =
-            if Keyword.get(opts, :validate, true) do
-              validate_agent(generated)
-            else
-              {:ok, generated}
-            end
-
-          case validated do
-            {:ok, validated_code} ->
-              # Calculate initial fitness
-              fitness = calculate_initial_fitness(validated_code, domain)
-
-              agent = %{
-                id: generate_agent_id(),
-                domain: domain,
-                capabilities: capabilities,
-                code: validated_code.source_code,
-                fitness: fitness,
-                generation: 0,
-                lineage: [],
-                metadata: %{
-                  template: template,
-                  created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-                  validation_status: :validated
-                }
-              }
-
-              # Store in population
-              new_population = Map.put(state.population, agent.id, agent)
-              :ets.insert(@ets_table, {agent.id, agent})
-
-              # Update metrics
-              new_metrics = %{
-                state.metrics
-                | agents_created: state.metrics.agents_created + 1,
-                  best_fitness: max(state.metrics.best_fitness, fitness)
-              }
-
-              {:ok, agent, %{state | population: new_population, metrics: new_metrics}}
-
-            {:error, reason} ->
-              {:error, {:validation_failed, reason}}
+    case Prismatic.SEADF.SelfModification.CodeGenerator.generate_agent(agent_spec,
+           domain: domain,
+           capabilities: capabilities
+         ) do
+      {:ok, generated} ->
+        # Validate if requested
+        validated =
+          if Keyword.get(opts, :validate, true) do
+            validate_agent(generated)
+          else
+            {:ok, generated}
           end
 
-        {:error, reason} ->
-          {:error, {:generation_failed, reason}}
-      end
-    rescue
-      e ->
-        Logger.error("[EvolutionEngine] Agent creation failed: #{inspect(e)}")
-        {:error, {:creation_failed, e}}
+        case validated do
+          {:ok, validated_code} ->
+            # Calculate initial fitness
+            fitness = calculate_initial_fitness(validated_code, domain)
+
+            agent = %{
+              id: generate_agent_id(),
+              domain: domain,
+              capabilities: capabilities,
+              code: validated_code.source_code,
+              fitness: fitness,
+              generation: 0,
+              lineage: [],
+              metadata: %{
+                template: template,
+                created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+                validation_status: :validated
+              }
+            }
+
+            # Store in population
+            new_population = Map.put(state.population, agent.id, agent)
+            :ets.insert(@ets_table, {agent.id, agent})
+
+            # Update metrics
+            new_metrics = %{
+              state.metrics
+              | agents_created: state.metrics.agents_created + 1,
+                best_fitness: max(state.metrics.best_fitness, fitness)
+            }
+
+            {:ok, agent, %{state | population: new_population, metrics: new_metrics}}
+
+          {:error, reason} ->
+            {:error, {:validation_failed, reason}}
+        end
+
+      {:error, reason} ->
+        {:error, {:generation_failed, reason}}
     end
+  rescue
+    e ->
+      Logger.error("[EvolutionEngine] Agent creation failed: #{inspect(e)}")
+      {:error, {:creation_failed, e}}
   end
 
   defp build_agent_spec(domain, capabilities, template) do

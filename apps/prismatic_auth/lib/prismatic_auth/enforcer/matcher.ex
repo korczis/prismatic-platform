@@ -89,12 +89,10 @@ defmodule PrismaticAuth.Enforcer.Matcher do
   end
 
   defp parse_expression(tokens, bindings) do
-    try do
-      result = parse_or(tokens, bindings)
-      {:ok, result}
-    rescue
-      e -> {:error, e}
-    end
+    result = parse_or(tokens, bindings)
+    {:ok, result}
+  rescue
+    e -> {:error, e}
   end
 
   defp parse_or(tokens, bindings) do

@@ -340,20 +340,18 @@ defmodule PrismaticAgents.Capability.SelfRegistration do
 
   defp safe_string_to_atom(str) when is_binary(str) do
     # Capability domains and actions are pre-defined in system
-    try do
-      String.to_existing_atom(str)
-    rescue
-      ArgumentError ->
-        # Memory Safety: Only allow known AIAD atoms, return :unknown for others
-        normalized = str |> String.downcase() |> String.replace(~r/[^a-z0-9_]/, "_")
+    String.to_existing_atom(str)
+  rescue
+    ArgumentError ->
+      # Memory Safety: Only allow known AIAD atoms, return :unknown for others
+      normalized = str |> String.downcase() |> String.replace(~r/[^a-z0-9_]/, "_")
 
-        try do
-          atom = String.to_existing_atom(normalized)
-          if atom in @known_aiad_atoms, do: atom, else: :unknown
-        rescue
-          ArgumentError -> :unknown
-        end
-    end
+      try do
+        atom = String.to_existing_atom(normalized)
+        if atom in @known_aiad_atoms, do: atom, else: :unknown
+      rescue
+        ArgumentError -> :unknown
+      end
   end
 
   defp safe_complexity_to_atom(str) when is_binary(str) do

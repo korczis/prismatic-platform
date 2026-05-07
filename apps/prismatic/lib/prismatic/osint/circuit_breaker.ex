@@ -276,28 +276,26 @@ defmodule Prismatic.OSINT.CircuitBreaker do
   ## Private Functions
 
   defp execute_with_tracking(source_name, fun) do
-    try do
-      result = fun.()
+    result = fun.()
 
-      # Success - reset failure counter
-      on_success(source_name)
+    # Success - reset failure counter
+    on_success(source_name)
 
-      result
-    rescue
-      error ->
-        # Failure - increment counter and potentially open circuit
-        on_failure(source_name, error)
+    result
+  rescue
+    error ->
+      # Failure - increment counter and potentially open circuit
+      on_failure(source_name, error)
 
-        {:error, error}
-    catch
-      :exit, reason ->
-        on_failure(source_name, {:exit, reason})
-        {:error, {:exit, reason}}
+      {:error, error}
+  catch
+    :exit, reason ->
+      on_failure(source_name, {:exit, reason})
+      {:error, {:exit, reason}}
 
-      kind, reason ->
-        on_failure(source_name, {kind, reason})
-        {:error, {kind, reason}}
-    end
+    kind, reason ->
+      on_failure(source_name, {kind, reason})
+      {:error, {kind, reason}}
   end
 
   defp on_success(source_name) do

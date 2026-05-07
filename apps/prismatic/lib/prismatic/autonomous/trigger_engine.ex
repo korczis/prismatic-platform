@@ -543,11 +543,9 @@ defmodule Prismatic.Autonomous.TriggerEngine do
   end
 
   defp should_fire?(trigger, system_state) when is_function(trigger.condition, 1) do
-    try do
-      trigger.condition.(system_state)
-    rescue
-      _ -> false
-    end
+    trigger.condition.(system_state)
+  rescue
+    _ -> false
   end
 
   defp should_fire?(_trigger, _system_state), do: false

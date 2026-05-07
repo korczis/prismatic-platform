@@ -635,34 +635,32 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   """
   @spec get_safety_status() :: {:ok, map()} | {:error, term()}
   def get_safety_status do
-    try do
-      # Check if GenServer is running
-      case Process.whereis(__MODULE__) do
-        nil ->
-          {:error, :not_started}
+    # Check if GenServer is running
+    case Process.whereis(__MODULE__) do
+      nil ->
+        {:error, :not_started}
 
-        _pid ->
-          # Get current state from GenServer
-          state = GenServer.call(__MODULE__, :get_state, 5_000)
+      _pid ->
+        # Get current state from GenServer
+        state = GenServer.call(__MODULE__, :get_state, 5_000)
 
-          status = %{
-            module: __MODULE__,
-            status: :operational,
-            level: determine_safety_level(state),
-            active_constraints: get_active_constraints(state),
-            last_check: DateTime.utc_now() |> DateTime.truncate(:second),
-            metrics: extract_safety_metrics(state)
-          }
+        status = %{
+          module: __MODULE__,
+          status: :operational,
+          level: determine_safety_level(state),
+          active_constraints: get_active_constraints(state),
+          last_check: DateTime.utc_now() |> DateTime.truncate(:second),
+          metrics: extract_safety_metrics(state)
+        }
 
-          {:ok, status}
-      end
-    rescue
-      error ->
-        {:error, {:status_check_failed, error}}
-    catch
-      :exit, reason ->
-        {:error, {:process_exit, reason}}
+        {:ok, status}
     end
+  rescue
+    error ->
+      {:error, {:status_check_failed, error}}
+  catch
+    :exit, reason ->
+      {:error, {:process_exit, reason}}
   end
 
   ## GenServer Implementation
@@ -1596,13 +1594,11 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   end
 
   defp notify_safety_brake(event, details) do
-    try do
-      if Code.ensure_loaded?(MycelialSafetyBrake) do
-        MycelialSafetyBrake.notify_event(event, details)
-      end
-    rescue
-      _ -> :ok
+    if Code.ensure_loaded?(MycelialSafetyBrake) do
+      MycelialSafetyBrake.notify_event(event, details)
     end
+  rescue
+    _ -> :ok
   end
 
   defp notify_human_in_the_loop(incident, escalation_record) do

@@ -265,24 +265,22 @@ defmodule Mix.Tasks.Performance.Optimize do
 
   defp clean_application_caches do
     # Clean various application caches
-    try do
-      # Clean Phoenix view cache if present
-      if Code.ensure_loaded?(Phoenix.Template) do
-        # Note: Phoenix.Template.clear_cache/0 may not be available in all versions
-        # Phoenix.Template.clear_cache()
-      end
-
-      # Clean ETS caches for our applications
-      cleanup_application_ets_caches()
-
-      # Clean process dictionary entries
-      Process.put(:cleanup_marker, true)
-
-      Mix.Shell.IO.info("    ✓ Application caches cleaned")
-    rescue
-      error ->
-        Mix.Shell.IO.info("    ⚠ Cache cleanup error: #{inspect(error)}")
+    # Clean Phoenix view cache if present
+    if Code.ensure_loaded?(Phoenix.Template) do
+      # Note: Phoenix.Template.clear_cache/0 may not be available in all versions
+      # Phoenix.Template.clear_cache()
     end
+
+    # Clean ETS caches for our applications
+    cleanup_application_ets_caches()
+
+    # Clean process dictionary entries
+    Process.put(:cleanup_marker, true)
+
+    Mix.Shell.IO.info("    ✓ Application caches cleaned")
+  rescue
+    error ->
+      Mix.Shell.IO.info("    ⚠ Cache cleanup error: #{inspect(error)}")
   end
 
   defp cleanup_application_ets_caches do
@@ -426,20 +424,18 @@ defmodule Mix.Tasks.Performance.Optimize do
 
   defp purge_unused_code do
     # Purge soft-purged modules
-    try do
-      # Note: :code.purge_many/1 and :code.soft_purge_many/1 may not be available in all OTP versions
-      # For now, use individual purge operations
-      all_modules = :code.all_available()
-      # Placeholder since purge_many is not available
-      _purged_count = 0
+    # Note: :code.purge_many/1 and :code.soft_purge_many/1 may not be available in all OTP versions
+    # For now, use individual purge operations
+    all_modules = :code.all_available()
+    # Placeholder since purge_many is not available
+    _purged_count = 0
 
-      Mix.Shell.IO.info(
-        "    ✓ Attempted to purge #{length(all_modules)} modules (purge_many not available)"
-      )
-    rescue
-      error ->
-        Mix.Shell.IO.info("    ⚠ Code purge error: #{inspect(error)}")
-    end
+    Mix.Shell.IO.info(
+      "    ✓ Attempted to purge #{length(all_modules)} modules (purge_many not available)"
+    )
+  rescue
+    error ->
+      Mix.Shell.IO.info("    ⚠ Code purge error: #{inspect(error)}")
   end
 
   defp compact_system_memory do

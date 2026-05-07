@@ -71,27 +71,25 @@ defmodule Prismatic.LLM.MemoryManager do
   @spec get_relevant_memories(String.t() | integer(), atom()) ::
           {:ok, list(map())} | {:error, term()}
   def get_relevant_memories(entity_id, mode) when is_atom(mode) do
-    try do
-      memories =
-        Memory
-        |> where([m], m.agent_id == ^entity_id)
-        |> where(
-          [m],
-          is_nil(m.expires_at) or
-            m.expires_at > ^(DateTime.utc_now() |> DateTime.truncate(:second))
-        )
-        |> filter_by_mode(mode)
-        |> order_by([m], desc: m.score, desc: m.updated_at)
-        |> limit(@max_memories)
-        |> Repo.all()
-        |> Enum.map(&format_memory/1)
+    memories =
+      Memory
+      |> where([m], m.agent_id == ^entity_id)
+      |> where(
+        [m],
+        is_nil(m.expires_at) or
+          m.expires_at > ^(DateTime.utc_now() |> DateTime.truncate(:second))
+      )
+      |> filter_by_mode(mode)
+      |> order_by([m], desc: m.score, desc: m.updated_at)
+      |> limit(@max_memories)
+      |> Repo.all()
+      |> Enum.map(&format_memory/1)
 
-      {:ok, memories}
-    rescue
-      e ->
-        Logger.error("Failed to retrieve memories for #{entity_id}: #{inspect(e)}")
-        {:error, :database_error}
-    end
+    {:ok, memories}
+  rescue
+    e ->
+      Logger.error("Failed to retrieve memories for #{entity_id}: #{inspect(e)}")
+      {:error, :database_error}
   end
 
   @doc """

@@ -194,20 +194,18 @@ defmodule Prismatic.Investigations.PDFExporter do
 
   defp chromic_pdf_healthy? do
     # Check if ChromicPDF session pool is running
-    try do
-      if Code.ensure_loaded?(ChromicPDF) do
-        # Check if the application is started
-        case Application.ensure_started(:chromic_pdf) do
-          :ok -> true
-          {:error, {:already_started, _}} -> true
-          _ -> false
-        end
-      else
-        false
+    if Code.ensure_loaded?(ChromicPDF) do
+      # Check if the application is started
+      case Application.ensure_started(:chromic_pdf) do
+        :ok -> true
+        {:error, {:already_started, _}} -> true
+        _ -> false
       end
-    rescue
-      _e in [RuntimeError, ArgumentError, UndefinedFunctionError] -> false
+    else
+      false
     end
+  rescue
+    _e in [RuntimeError, ArgumentError, UndefinedFunctionError] -> false
   end
 
   defp build_chromic_options(opts) do

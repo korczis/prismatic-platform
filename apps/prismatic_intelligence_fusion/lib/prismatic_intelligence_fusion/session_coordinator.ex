@@ -115,14 +115,12 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinator do
   """
   @spec get_state(pid()) :: {:ok, map()} | {:error, any()}
   def get_state(pid) do
-    try do
-      state = GenServer.call(pid, :get_state, @timeout)
-      {:ok, state}
-    catch
-      :exit, reason ->
-        Logger.error("Error getting session state: #{inspect(reason)}")
-        {:error, reason}
-    end
+    state = GenServer.call(pid, :get_state, @timeout)
+    {:ok, state}
+  catch
+    :exit, reason ->
+      Logger.error("Error getting session state: #{inspect(reason)}")
+      {:error, reason}
   end
 
   @doc """
@@ -137,13 +135,11 @@ defmodule PrismaticIntelligenceFusion.SessionCoordinator do
   """
   @spec trigger_next_phase(pid()) :: {:ok, map()} | {:error, any()}
   def trigger_next_phase(pid) do
-    try do
-      GenServer.call(pid, :trigger_next_phase, @timeout)
-    catch
-      :exit, reason ->
-        Logger.error("Error triggering next phase: #{inspect(reason)}")
-        {:error, reason}
-    end
+    GenServer.call(pid, :trigger_next_phase, @timeout)
+  catch
+    :exit, reason ->
+      Logger.error("Error triggering next phase: #{inspect(reason)}")
+      {:error, reason}
   end
 
   @doc """

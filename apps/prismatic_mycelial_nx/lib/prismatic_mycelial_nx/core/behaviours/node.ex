@@ -29,11 +29,9 @@ defmodule PrismaticMycelialNx.Core.Behaviours.Node do
 
         @impl true
         def compute(%__MODULE__{function: func}, inputs) do
-          try do
-            {:ok, func.(inputs)}
-          rescue
-            e -> {:error, Exception.message(e)}
-          end
+          {:ok, func.(inputs)}
+        rescue
+          e -> {:error, Exception.message(e)}
         end
 
         @impl true

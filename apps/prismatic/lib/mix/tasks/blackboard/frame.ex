@@ -159,17 +159,15 @@ defmodule Mix.Tasks.Blackboard.Frame.Create do
   end
 
   defp create_single_frame(opts) do
-    try do
-      frame_params = build_frame_params(opts)
+    frame_params = build_frame_params(opts)
 
-      # create_frame always returns {:ok, frame} in current mock implementation
-      {:ok, frame} = create_frame(frame_params)
-      Mix.shell().info("✅ Frame created successfully: #{frame.id}")
-      display_frame_summary(frame)
-    rescue
-      error ->
-        Mix.shell().error("❌ Error creating frame: #{inspect(error)}")
-    end
+    # create_frame always returns {:ok, frame} in current mock implementation
+    {:ok, frame} = create_frame(frame_params)
+    Mix.shell().info("✅ Frame created successfully: #{frame.id}")
+    display_frame_summary(frame)
+  rescue
+    error ->
+      Mix.shell().error("❌ Error creating frame: #{inspect(error)}")
   end
 
   defp create_batch_frames(batch_file) do

@@ -642,64 +642,62 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
   end
 
   defp perform_crossover(parent1, parent2, crossover_points, _strategies) do
-    try do
-      # Generate offspring ID
-      offspring_id = generate_component_id(parent1.type)
+    # Generate offspring ID
+    offspring_id = generate_component_id(parent1.type)
 
-      # Crossover traits
-      offspring_traits =
-        crossover_traits(
-          parent1.genome.traits,
-          parent2.genome.traits,
-          crossover_points
-        )
+    # Crossover traits
+    offspring_traits =
+      crossover_traits(
+        parent1.genome.traits,
+        parent2.genome.traits,
+        crossover_points
+      )
 
-      # Combine phenotype characteristics
-      offspring_phenotype = %{
-        performance_metrics: merge_performance_metrics(parent1.phenotype, parent2.phenotype),
-        success_rate: (parent1.phenotype.success_rate + parent2.phenotype.success_rate) / 2,
-        efficiency_rating:
-          (parent1.phenotype.efficiency_rating + parent2.phenotype.efficiency_rating) / 2,
-        adaptability_score:
-          (parent1.phenotype.adaptability_score + parent2.phenotype.adaptability_score) / 2
-      }
+    # Combine phenotype characteristics
+    offspring_phenotype = %{
+      performance_metrics: merge_performance_metrics(parent1.phenotype, parent2.phenotype),
+      success_rate: (parent1.phenotype.success_rate + parent2.phenotype.success_rate) / 2,
+      efficiency_rating:
+        (parent1.phenotype.efficiency_rating + parent2.phenotype.efficiency_rating) / 2,
+      adaptability_score:
+        (parent1.phenotype.adaptability_score + parent2.phenotype.adaptability_score) / 2
+    }
 
-      # Create offspring genome
-      offspring_genome = %{
-        traits: offspring_traits,
-        # Will be evaluated later
-        fitness_score: 0.0,
-        generation: max(parent1.genome.generation, parent2.genome.generation) + 1,
-        lineage: [parent1.id, parent2.id],
-        mutations: [],
-        crossover_history: [
-          %{
-            parent1_id: parent1.id,
-            parent2_id: parent2.id,
-            crossover_points: crossover_points,
-            timestamp: DateTime.utc_now()
-          }
-        ]
-      }
-
-      offspring = %{
-        id: offspring_id,
-        type: parent1.type,
-        genome: offspring_genome,
-        phenotype: offspring_phenotype,
-        metadata: %{
-          created_at: DateTime.utc_now(),
-          component_type: parent1.type,
-          breeding_method: :crossover
+    # Create offspring genome
+    offspring_genome = %{
+      traits: offspring_traits,
+      # Will be evaluated later
+      fitness_score: 0.0,
+      generation: max(parent1.genome.generation, parent2.genome.generation) + 1,
+      lineage: [parent1.id, parent2.id],
+      mutations: [],
+      crossover_history: [
+        %{
+          parent1_id: parent1.id,
+          parent2_id: parent2.id,
+          crossover_points: crossover_points,
+          timestamp: DateTime.utc_now()
         }
-      }
+      ]
+    }
 
-      {:ok, offspring}
-    rescue
-      error ->
-        Logger.error("Crossover failed: #{inspect(error)}")
-        {:error, error}
-    end
+    offspring = %{
+      id: offspring_id,
+      type: parent1.type,
+      genome: offspring_genome,
+      phenotype: offspring_phenotype,
+      metadata: %{
+        created_at: DateTime.utc_now(),
+        component_type: parent1.type,
+        breeding_method: :crossover
+      }
+    }
+
+    {:ok, offspring}
+  rescue
+    error ->
+      Logger.error("Crossover failed: #{inspect(error)}")
+      {:error, error}
   end
 
   defp crossover_traits(traits1, traits2, [:traits]) do
@@ -763,27 +761,25 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
   end
 
   defp apply_mutation(component, :standard, mutation_rate, _strategies) do
-    try do
-      mutated_traits = mutate_traits(component.genome.traits, component.type, mutation_rate)
+    mutated_traits = mutate_traits(component.genome.traits, component.type, mutation_rate)
 
-      mutation_record = %{
-        type: :standard,
-        rate: mutation_rate,
-        timestamp: DateTime.utc_now(),
-        affected_traits: Map.keys(mutated_traits)
-      }
+    mutation_record = %{
+      type: :standard,
+      rate: mutation_rate,
+      timestamp: DateTime.utc_now(),
+      affected_traits: Map.keys(mutated_traits)
+    }
 
-      updated_mutations = [mutation_record | component.genome.mutations]
-      updated_genome = %{component.genome | traits: mutated_traits, mutations: updated_mutations}
+    updated_mutations = [mutation_record | component.genome.mutations]
+    updated_genome = %{component.genome | traits: mutated_traits, mutations: updated_mutations}
 
-      mutated_component = %{component | genome: updated_genome}
+    mutated_component = %{component | genome: updated_genome}
 
-      {:ok, mutated_component}
-    rescue
-      error ->
-        Logger.error("Mutation failed: #{inspect(error)}")
-        {:error, error}
-    end
+    {:ok, mutated_component}
+  rescue
+    error ->
+      Logger.error("Mutation failed: #{inspect(error)}")
+      {:error, error}
   end
 
   defp apply_mutation(component, :adaptive, mutation_rate, _strategies) do
@@ -869,21 +865,19 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
   end
 
   defp calculate_component_fitness(component, criteria, weights) do
-    try do
-      fitness_components =
-        Enum.zip(criteria, weights)
-        |> Enum.map(fn {criterion, weight} ->
-          criterion_score = calculate_criterion_score(component, criterion)
-          criterion_score * weight
-        end)
+    fitness_components =
+      Enum.zip(criteria, weights)
+      |> Enum.map(fn {criterion, weight} ->
+        criterion_score = calculate_criterion_score(component, criterion)
+        criterion_score * weight
+      end)
 
-      total_fitness = Enum.sum(fitness_components)
-      {:ok, total_fitness}
-    rescue
-      error ->
-        Logger.error("Fitness calculation failed: #{inspect(error)}")
-        {:error, error}
-    end
+    total_fitness = Enum.sum(fitness_components)
+    {:ok, total_fitness}
+  rescue
+    error ->
+      Logger.error("Fitness calculation failed: #{inspect(error)}")
+      {:error, error}
   end
 
   defp calculate_criterion_score(component, :performance) do

@@ -260,12 +260,10 @@ defmodule PrismaticVisitorIntelligence.Compliance.ConsentManagerTest do
   # Helper functions
 
   defp cleanup_test_data(fingerprint) do
-    try do
-      Cache.delete(:visitor_consent, fingerprint)
-      Cache.delete(:visitor_consent_revocations, fingerprint)
-      Cache.delete(:visitor_consent_history, fingerprint)
-    rescue
-      _ -> :ok
-    end
+    Cache.delete(:visitor_consent, fingerprint)
+    Cache.delete(:visitor_consent_revocations, fingerprint)
+    Cache.delete(:visitor_consent_history, fingerprint)
+  rescue
+    _ -> :ok
   end
 end

@@ -247,119 +247,113 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
 
   defp save_to_ecto(turn, agent_state) do
     # Persist turn to database via Ecto
-    try do
-      # This would require a ConversationTurn schema
-      # For now, log the data that would be saved
-      turn_data = %{
-        agent_id: Map.get(agent_state, :agent_id) || agent_state.agent_id,
-        conversation_id: Map.get(turn, :conversation_id),
-        turn_id: Map.get(turn, :turn_id),
-        user_message: Map.get(turn, :user_message),
-        assistant_message: Map.get(turn, :assistant_message),
-        tokens_used: Map.get(turn, :tokens_used),
-        duration_ms: Map.get(turn, :duration_ms),
-        metadata: Map.get(turn, :metadata),
-        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    # This would require a ConversationTurn schema
+    # For now, log the data that would be saved
+    turn_data = %{
+      agent_id: Map.get(agent_state, :agent_id) || agent_state.agent_id,
+      conversation_id: Map.get(turn, :conversation_id),
+      turn_id: Map.get(turn, :turn_id),
+      user_message: Map.get(turn, :user_message),
+      assistant_message: Map.get(turn, :assistant_message),
+      tokens_used: Map.get(turn, :tokens_used),
+      duration_ms: Map.get(turn, :duration_ms),
+      metadata: Map.get(turn, :metadata),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      Logger.debug(
-        "[Archive] Saving to Ecto: agent=#{turn_data.agent_id}, turn=#{turn_data.turn_id}"
-      )
+    Logger.debug(
+      "[Archive] Saving to Ecto: agent=#{turn_data.agent_id}, turn=#{turn_data.turn_id}"
+    )
 
-      # In production, this would be:
-      # Repo.insert(%ConversationTurn{...turn_data})
-      # For now, just verify the data is valid
-      if is_nil(turn_data.turn_id) do
-        {:error, :missing_turn_id}
-      else
-        :ok
-      end
-    rescue
-      error ->
-        Logger.error("[Archive] Ecto save failed: #{inspect(error)}")
-        {:error, error}
+    # In production, this would be:
+    # Repo.insert(%ConversationTurn{...turn_data})
+    # For now, just verify the data is valid
+    if is_nil(turn_data.turn_id) do
+      {:error, :missing_turn_id}
+    else
+      :ok
     end
+  rescue
+    error ->
+      Logger.error("[Archive] Ecto save failed: #{inspect(error)}")
+      {:error, error}
   end
 
   defp save_to_blackboard(turn, agent_state) do
     # Persist turn to Blackboard for cross-agent access
-    try do
-      agent_id = Map.get(agent_state, :agent_id) || agent_state.agent_id
+    agent_id = Map.get(agent_state, :agent_id) || agent_state.agent_id
 
-      # Check if PrismaticClaude.Blackboard module is available
-      if Code.ensure_loaded?(PrismaticClaude.Blackboard) do
-        # Write turn to blackboard frame for conversation history
-        frame_key = "conversation:#{Map.get(turn, :conversation_id)}:turns"
+    # Check if PrismaticClaude.Blackboard module is available
+    if Code.ensure_loaded?(PrismaticClaude.Blackboard) do
+      # Write turn to blackboard frame for conversation history
+      frame_key = "conversation:#{Map.get(turn, :conversation_id)}:turns"
 
-        turn_entry = %{
-          turn_id: Map.get(turn, :turn_id),
-          agent_id: agent_id,
-          user_message: Map.get(turn, :user_message),
-          assistant_message: Map.get(turn, :assistant_message),
-          tokens_used: Map.get(turn, :tokens_used),
-          duration_ms: Map.get(turn, :duration_ms),
-          metadata: Map.get(turn, :metadata),
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
-
-        # In production, this would write to blackboard:
-        # PrismaticClaude.Blackboard.append(frame_key, turn_entry)
-        Logger.debug(
-          "[Archive] Saving to Blackboard frame '#{frame_key}': turn=#{turn_entry.turn_id}"
-        )
-
-        :ok
-      else
-        Logger.warning("[Archive] Blackboard module not loaded, skipping persistence")
-        {:error, :blackboard_not_available}
-      end
-    rescue
-      error ->
-        Logger.error("[Archive] Blackboard save failed: #{inspect(error)}")
-        {:error, error}
-    end
-  end
-
-  defp save_to_file(turn, agent_state) do
-    # Persist turn to file system (JSON format)
-    try do
-      agent_id = Map.get(agent_state, :agent_id) || agent_state.agent_id
-      conversation_id = Map.get(turn, :conversation_id)
-      turn_id = Map.get(turn, :turn_id)
-
-      # Base directory for conversation archives
-      base_path = System.get_env("CONVERSATION_ARCHIVE_PATH") || "priv/conversations"
-
-      # Organize by agent -> conversation
-      file_path = Path.join([base_path, agent_id, "#{conversation_id}.jsonl"])
-
-      # Ensure directory exists
-      File.mkdir_p!(Path.dirname(file_path))
-
-      # Prepare turn data for JSON
-      turn_data = %{
-        turn_id: turn_id,
+      turn_entry = %{
+        turn_id: Map.get(turn, :turn_id),
         agent_id: agent_id,
-        conversation_id: conversation_id,
         user_message: Map.get(turn, :user_message),
         assistant_message: Map.get(turn, :assistant_message),
         tokens_used: Map.get(turn, :tokens_used),
         duration_ms: Map.get(turn, :duration_ms),
         metadata: Map.get(turn, :metadata),
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
-      # Append to JSONL file (one JSON object per line)
-      json_line = Jason.encode!(turn_data) <> "\n"
-      File.write!(file_path, json_line, [:append])
+      # In production, this would write to blackboard:
+      # PrismaticClaude.Blackboard.append(frame_key, turn_entry)
+      Logger.debug(
+        "[Archive] Saving to Blackboard frame '#{frame_key}': turn=#{turn_entry.turn_id}"
+      )
 
-      Logger.debug("[Archive] Saved to file: #{file_path}")
       :ok
-    rescue
-      error ->
-        Logger.error("[Archive] File save failed: #{inspect(error)}")
-        {:error, error}
+    else
+      Logger.warning("[Archive] Blackboard module not loaded, skipping persistence")
+      {:error, :blackboard_not_available}
     end
+  rescue
+    error ->
+      Logger.error("[Archive] Blackboard save failed: #{inspect(error)}")
+      {:error, error}
+  end
+
+  defp save_to_file(turn, agent_state) do
+    # Persist turn to file system (JSON format)
+    agent_id = Map.get(agent_state, :agent_id) || agent_state.agent_id
+    conversation_id = Map.get(turn, :conversation_id)
+    turn_id = Map.get(turn, :turn_id)
+
+    # Base directory for conversation archives
+    base_path = System.get_env("CONVERSATION_ARCHIVE_PATH") || "priv/conversations"
+
+    # Organize by agent -> conversation
+    file_path = Path.join([base_path, agent_id, "#{conversation_id}.jsonl"])
+
+    # Ensure directory exists
+    File.mkdir_p!(Path.dirname(file_path))
+
+    # Prepare turn data for JSON
+    turn_data = %{
+      turn_id: turn_id,
+      agent_id: agent_id,
+      conversation_id: conversation_id,
+      user_message: Map.get(turn, :user_message),
+      assistant_message: Map.get(turn, :assistant_message),
+      tokens_used: Map.get(turn, :tokens_used),
+      duration_ms: Map.get(turn, :duration_ms),
+      metadata: Map.get(turn, :metadata),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+    }
+
+    # Append to JSONL file (one JSON object per line)
+    json_line = Jason.encode!(turn_data) <> "\n"
+    File.write!(file_path, json_line, [:append])
+
+    Logger.debug("[Archive] Saved to file: #{file_path}")
+    :ok
+  rescue
+    error ->
+      Logger.error("[Archive] File save failed: #{inspect(error)}")
+      {:error, error}
   end
 
   defp flush_pending_turns(agent_state, decorator_state) do

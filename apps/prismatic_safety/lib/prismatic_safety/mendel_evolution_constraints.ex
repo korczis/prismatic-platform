@@ -451,41 +451,39 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   """
   @spec get_safety_status() :: map()
   def get_safety_status do
-    try do
-      GenServer.call(__MODULE__, :get_nmnd_safety_status, 15_000)
-    catch
-      :exit, {:noproc, _} ->
-        # NMND DOCTRINE: Provide working status instead of crashing
-        %{
-          status: :offline,
-          subsystem: :mendel_evolution_constraints,
-          last_check: DateTime.utc_now(),
-          message: "GenServer not started - providing safe fallback status",
-          fallback_active: true,
-          safety_assessment: %{
-            module_loaded: true,
-            basic_safety: :presumed_safe,
-            evolution_constraints: :not_enforcing,
-            risk_level: :moderate
-          }
+    GenServer.call(__MODULE__, :get_nmnd_safety_status, 15_000)
+  catch
+    :exit, {:noproc, _} ->
+      # NMND DOCTRINE: Provide working status instead of crashing
+      %{
+        status: :offline,
+        subsystem: :mendel_evolution_constraints,
+        last_check: DateTime.utc_now(),
+        message: "GenServer not started - providing safe fallback status",
+        fallback_active: true,
+        safety_assessment: %{
+          module_loaded: true,
+          basic_safety: :presumed_safe,
+          evolution_constraints: :not_enforcing,
+          risk_level: :moderate
         }
+      }
 
-      :exit, {:timeout, _} ->
-        # NMND DOCTRINE: Handle timeout gracefully
-        %{
-          status: :timeout,
-          subsystem: :mendel_evolution_constraints,
-          last_check: DateTime.utc_now(),
-          message: "GenServer call timeout - providing safe fallback status",
-          fallback_active: true,
-          safety_assessment: %{
-            module_loaded: true,
-            basic_safety: :unknown,
-            evolution_constraints: :uncertain,
-            risk_level: :elevated
-          }
+    :exit, {:timeout, _} ->
+      # NMND DOCTRINE: Handle timeout gracefully
+      %{
+        status: :timeout,
+        subsystem: :mendel_evolution_constraints,
+        last_check: DateTime.utc_now(),
+        message: "GenServer call timeout - providing safe fallback status",
+        fallback_active: true,
+        safety_assessment: %{
+          module_loaded: true,
+          basic_safety: :unknown,
+          evolution_constraints: :uncertain,
+          risk_level: :elevated
         }
-    end
+      }
   end
 
   @doc """
@@ -495,38 +493,36 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   """
   @spec validate_safety() :: {:ok, map()} | {:error, term()}
   def validate_safety do
-    try do
-      GenServer.call(__MODULE__, :validate_nmnd_safety, 15_000)
-    catch
-      :exit, {:noproc, _} ->
-        # NMND DOCTRINE: Provide working validation instead of crashing
-        {:ok,
-         %{
-           status: :validated_fallback,
-           subsystem: :mendel_evolution_constraints,
-           timestamp: DateTime.utc_now(),
-           message: "GenServer not started - providing safe fallback validation",
-           fallback_validation: true,
-           validation_results: %{
-             evolution_constraints: :not_enforcing,
-             mutation_boundaries: :not_active,
-             crossover_restrictions: :not_active,
-             forbidden_traits: :not_monitored,
-             overall_safety: :moderate,
-             risk_assessment: :elevated_due_to_offline_status
-           }
-         }}
+    GenServer.call(__MODULE__, :validate_nmnd_safety, 15_000)
+  catch
+    :exit, {:noproc, _} ->
+      # NMND DOCTRINE: Provide working validation instead of crashing
+      {:ok,
+       %{
+         status: :validated_fallback,
+         subsystem: :mendel_evolution_constraints,
+         timestamp: DateTime.utc_now(),
+         message: "GenServer not started - providing safe fallback validation",
+         fallback_validation: true,
+         validation_results: %{
+           evolution_constraints: :not_enforcing,
+           mutation_boundaries: :not_active,
+           crossover_restrictions: :not_active,
+           forbidden_traits: :not_monitored,
+           overall_safety: :moderate,
+           risk_assessment: :elevated_due_to_offline_status
+         }
+       }}
 
-      :exit, {:timeout, _} ->
-        # NMND DOCTRINE: Handle timeout gracefully
-        {:error,
-         %{
-           status: :validation_timeout,
-           subsystem: :mendel_evolution_constraints,
-           timestamp: DateTime.utc_now(),
-           message: "GenServer validation timeout - safety uncertain"
-         }}
-    end
+    :exit, {:timeout, _} ->
+      # NMND DOCTRINE: Handle timeout gracefully
+      {:error,
+       %{
+         status: :validation_timeout,
+         subsystem: :mendel_evolution_constraints,
+         timestamp: DateTime.utc_now(),
+         message: "GenServer validation timeout - safety uncertain"
+       }}
   end
 
   @doc """
@@ -556,44 +552,42 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   """
   @spec validate_action(term()) :: {:ok, :safe | :unsafe} | {:error, term()}
   def validate_action(action) do
-    try do
-      GenServer.call(__MODULE__, {:validate_action, action}, 15_000)
-    catch
-      :exit, {:noproc, _} ->
-        # NMND DOCTRINE: Provide working validation instead of crashing
-        # Conservative fallback: assess action safety without active constraints
-        action_type =
-          cond do
-            is_binary(action) -> action
-            is_map(action) -> Map.get(action, :type, "unknown")
-            true -> "unknown"
-          end
+    GenServer.call(__MODULE__, {:validate_action, action}, 15_000)
+  catch
+    :exit, {:noproc, _} ->
+      # NMND DOCTRINE: Provide working validation instead of crashing
+      # Conservative fallback: assess action safety without active constraints
+      action_type =
+        cond do
+          is_binary(action) -> action
+          is_map(action) -> Map.get(action, :type, "unknown")
+          true -> "unknown"
+        end
 
-        {:ok,
-         %{
-           status: :validated_fallback,
-           action: action_type,
-           result: :safe_with_monitoring,
-           subsystem: :mendel_evolution_constraints,
-           timestamp: DateTime.utc_now(),
-           message: "Evolution constraints offline - conservative safety assessment",
-           fallback_assessment: true,
-           risk_level: :moderate,
-           evolution_safety: :not_enforced,
-           recommendation: "Monitor evolution closely due to offline constraint system"
-         }}
+      {:ok,
+       %{
+         status: :validated_fallback,
+         action: action_type,
+         result: :safe_with_monitoring,
+         subsystem: :mendel_evolution_constraints,
+         timestamp: DateTime.utc_now(),
+         message: "Evolution constraints offline - conservative safety assessment",
+         fallback_assessment: true,
+         risk_level: :moderate,
+         evolution_safety: :not_enforced,
+         recommendation: "Monitor evolution closely due to offline constraint system"
+       }}
 
-      :exit, {:timeout, _} ->
-        # NMND DOCTRINE: Handle timeout gracefully
-        {:error,
-         %{
-           status: :validation_timeout,
-           action: action,
-           subsystem: :mendel_evolution_constraints,
-           timestamp: DateTime.utc_now(),
-           message: "Evolution constraint validation timeout - safety uncertain"
-         }}
-    end
+    :exit, {:timeout, _} ->
+      # NMND DOCTRINE: Handle timeout gracefully
+      {:error,
+       %{
+         status: :validation_timeout,
+         action: action,
+         subsystem: :mendel_evolution_constraints,
+         timestamp: DateTime.utc_now(),
+         message: "Evolution constraint validation timeout - safety uncertain"
+       }}
   end
 
   @doc """
@@ -669,52 +663,50 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
 
   @impl true
   def handle_call({:start_safe_evolution, population, config, session_id}, _from, state) do
-    try do
-      # Generate session ID if not provided
-      actual_session_id = session_id || generate_session_id()
+    # Generate session ID if not provided
+    actual_session_id = session_id || generate_session_id()
 
-      # Validate population safety
-      case validate_population_safety(population, config) do
-        {:ok, validated_population} ->
-          # Create evolution session
-          session = %{
-            session_id: actual_session_id,
-            population: validated_population,
-            config: config,
-            started_at: DateTime.utc_now(),
-            status: :active,
-            generation: 0,
-            mutations_evaluated: 0,
-            violations: []
-          }
+    # Validate population safety
+    case validate_population_safety(population, config) do
+      {:ok, validated_population} ->
+        # Create evolution session
+        session = %{
+          session_id: actual_session_id,
+          population: validated_population,
+          config: config,
+          started_at: DateTime.utc_now(),
+          status: :active,
+          generation: 0,
+          mutations_evaluated: 0,
+          violations: []
+        }
 
-          # Add to active sessions
-          updated_sessions = Map.put(state.evolution_sessions, actual_session_id, session)
+        # Add to active sessions
+        updated_sessions = Map.put(state.evolution_sessions, actual_session_id, session)
 
-          # Initialize audit trail for session
-          updated_audit_trail = Map.put(state.audit_trail, actual_session_id, [])
+        # Initialize audit trail for session
+        updated_audit_trail = Map.put(state.audit_trail, actual_session_id, [])
 
-          # Create initial checkpoint
-          checkpoint = create_initial_checkpoint(session)
-          updated_checkpoints = Map.put(state.checkpoint_history, actual_session_id, [checkpoint])
+        # Create initial checkpoint
+        checkpoint = create_initial_checkpoint(session)
+        updated_checkpoints = Map.put(state.checkpoint_history, actual_session_id, [checkpoint])
 
-          updated_state = %{
-            state
-            | evolution_sessions: updated_sessions,
-              audit_trail: updated_audit_trail,
-              checkpoint_history: updated_checkpoints
-          }
+        updated_state = %{
+          state
+          | evolution_sessions: updated_sessions,
+            audit_trail: updated_audit_trail,
+            checkpoint_history: updated_checkpoints
+        }
 
-          {:reply, {:ok, actual_session_id}, updated_state}
+        {:reply, {:ok, actual_session_id}, updated_state}
 
-        {:error, reason} ->
-          {:reply, {:error, reason}, state}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Failed to start safe evolution: #{inspect(error)}")
-        {:reply, {:error, :session_creation_failed}, state}
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
     end
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Failed to start safe evolution: #{inspect(error)}")
+      {:reply, {:error, :session_creation_failed}, state}
   end
 
   @impl true
@@ -742,23 +734,21 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
 
   @impl true
   def handle_call({:constrained_fitness, individual, base_fitness, session_id}, _from, state) do
-    try do
-      # Calculate base fitness if not provided
-      actual_base_fitness = base_fitness || calculate_base_fitness(individual)
+    # Calculate base fitness if not provided
+    actual_base_fitness = base_fitness || calculate_base_fitness(individual)
 
-      # Apply safety constraints
-      constrained_fitness = apply_fitness_constraints(individual, actual_base_fitness, state)
+    # Apply safety constraints
+    constrained_fitness = apply_fitness_constraints(individual, actual_base_fitness, state)
 
-      # Record fitness calculation in audit trail
-      updated_state =
-        record_fitness_calculation(state, session_id, individual, constrained_fitness)
+    # Record fitness calculation in audit trail
+    updated_state =
+      record_fitness_calculation(state, session_id, individual, constrained_fitness)
 
-      {:reply, {:ok, constrained_fitness}, updated_state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Fitness calculation failed: #{inspect(error)}")
-        {:reply, {:error, :fitness_calculation_failed}, state}
-    end
+    {:reply, {:ok, constrained_fitness}, updated_state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Fitness calculation failed: #{inspect(error)}")
+      {:reply, {:error, :fitness_calculation_failed}, state}
   end
 
   @impl true
@@ -809,32 +799,30 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
 
   @impl true
   def handle_call({:rollback_to_checkpoint, checkpoint_id, session_id}, _from, state) do
-    try do
-      # Find checkpoint
-      checkpoint = find_checkpoint(state, checkpoint_id, session_id)
+    # Find checkpoint
+    checkpoint = find_checkpoint(state, checkpoint_id, session_id)
 
-      case checkpoint do
-        nil ->
-          {:reply, {:error, :checkpoint_not_found}, state}
+    case checkpoint do
+      nil ->
+        {:reply, {:error, :checkpoint_not_found}, state}
 
-        found_checkpoint ->
-          # Restore session state from checkpoint
-          updated_state = restore_from_checkpoint(state, found_checkpoint)
+      found_checkpoint ->
+        # Restore session state from checkpoint
+        updated_state = restore_from_checkpoint(state, found_checkpoint)
 
-          rollback_details = %{
-            checkpoint_id: checkpoint_id,
-            restored_at: DateTime.utc_now(),
-            generation: found_checkpoint.generation,
-            population_size: length(found_checkpoint.population_snapshot)
-          }
+        rollback_details = %{
+          checkpoint_id: checkpoint_id,
+          restored_at: DateTime.utc_now(),
+          generation: found_checkpoint.generation,
+          population_size: length(found_checkpoint.population_snapshot)
+        }
 
-          {:reply, {:ok, rollback_details}, updated_state}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Rollback failed: #{inspect(error)}")
-        {:reply, {:error, :rollback_failed}, state}
+        {:reply, {:ok, rollback_details}, updated_state}
     end
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Rollback failed: #{inspect(error)}")
+      {:reply, {:error, :rollback_failed}, state}
   end
 
   @impl true

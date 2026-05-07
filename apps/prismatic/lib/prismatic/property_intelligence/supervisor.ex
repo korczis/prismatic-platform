@@ -221,53 +221,51 @@ defmodule Prismatic.PropertyIntelligence.Supervisor do
   def crawler_status do
     # PropertyCrawler instances are not supervised here - they're started on-demand via Registry
     # Query PrismaticPropertyIntelligence.CrawlerRegistry for active crawlers
-    try do
-      # Check if Registry exists
-      case Process.whereis(PrismaticPropertyIntelligence.CrawlerRegistry) do
-        nil ->
-          # No registry means no crawlers running
-          %{
-            status: :idle,
-            active_crawlers: 0,
-            crawler_jobs: []
-          }
+    # Check if Registry exists
+    case Process.whereis(PrismaticPropertyIntelligence.CrawlerRegistry) do
+      nil ->
+        # No registry means no crawlers running
+        %{
+          status: :idle,
+          active_crawlers: 0,
+          crawler_jobs: []
+        }
 
-        registry_pid when is_pid(registry_pid) ->
-          # Get all registered crawler PIDs
-          crawler_pids =
-            Registry.select(PrismaticPropertyIntelligence.CrawlerRegistry, [
-              {{:"$1", :"$2", :"$3"}, [], [{{:"$1", :"$2", :"$3"}}]}
-            ])
+      registry_pid when is_pid(registry_pid) ->
+        # Get all registered crawler PIDs
+        crawler_pids =
+          Registry.select(PrismaticPropertyIntelligence.CrawlerRegistry, [
+            {{:"$1", :"$2", :"$3"}, [], [{{:"$1", :"$2", :"$3"}}]}
+          ])
 
-          case crawler_pids do
-            [] ->
-              %{
-                status: :idle,
-                active_crawlers: 0,
-                crawler_jobs: []
-              }
+        case crawler_pids do
+          [] ->
+            %{
+              status: :idle,
+              active_crawlers: 0,
+              crawler_jobs: []
+            }
 
-            crawlers ->
-              # Get status from each crawler
-              crawler_statuses =
-                Enum.map(crawlers, fn {job_id, pid, _metadata} ->
-                  try do
-                    GenServer.call(pid, :get_status, 30_000)
-                  rescue
-                    _ -> %{job_id: job_id, status: :error, message: "Failed to get status"}
-                  end
-                end)
+          crawlers ->
+            # Get status from each crawler
+            crawler_statuses =
+              Enum.map(crawlers, fn {job_id, pid, _metadata} ->
+                try do
+                  GenServer.call(pid, :get_status, 30_000)
+                rescue
+                  _ -> %{job_id: job_id, status: :error, message: "Failed to get status"}
+                end
+              end)
 
-              %{
-                status: :running,
-                active_crawlers: length(crawlers),
-                crawler_jobs: crawler_statuses
-              }
-          end
-      end
-    rescue
-      error -> {:error, error}
+            %{
+              status: :running,
+              active_crawlers: length(crawlers),
+              crawler_jobs: crawler_statuses
+            }
+        end
     end
+  rescue
+    error -> {:error, error}
   end
 
   @doc """

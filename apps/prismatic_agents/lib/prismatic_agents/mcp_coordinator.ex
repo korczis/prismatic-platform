@@ -360,41 +360,39 @@ defmodule PrismaticAgents.McpCoordinator do
   end
 
   defp execute_mcp_coordination(coordination_id, opts, _state) do
-    try do
-      # Update coordination status to running
-      update_coordination_status(coordination_id, :running)
+    # Update coordination status to running
+    update_coordination_status(coordination_id, :running)
 
-      # Get the actual coordination logic from the orchestrator
-      task = Keyword.get(opts, :task)
-      agents = Keyword.get(opts, :agents, [])
+    # Get the actual coordination logic from the orchestrator
+    task = Keyword.get(opts, :task)
+    agents = Keyword.get(opts, :agents, [])
 
-      # Use existing orchestrator for actual coordination
-      result = if Code.ensure_loaded?(PrismaticAgents.Coordination.Orchestrator) do
-        try do
-          PrismaticAgents.Coordination.Orchestrator.coordinate(agents, %{task: task})
-        rescue
-          _ -> {:error, :orchestrator_call_failed}
-        end
-      else
-        {:error, :orchestrator_not_available}
+    # Use existing orchestrator for actual coordination
+    result = if Code.ensure_loaded?(PrismaticAgents.Coordination.Orchestrator) do
+      try do
+        PrismaticAgents.Coordination.Orchestrator.coordinate(agents, %{task: task})
+      rescue
+        _ -> {:error, :orchestrator_call_failed}
       end
-
-      # Update coordination with result
-      case result do
-        {:ok, coordination_result} ->
-          update_coordination_status(coordination_id, :completed, coordination_result)
-          {:ok, %{coordination_id: coordination_id, result: coordination_result}}
-
-        {:error, reason} ->
-          update_coordination_status(coordination_id, :failed, %{error: reason})
-          {:error, {:coordination_failed, reason}}
-      end
-
-    rescue
-      error ->
-        update_coordination_status(coordination_id, :error, %{error: error})
-        {:error, {:coordination_exception, error}}
+    else
+      {:error, :orchestrator_not_available}
     end
+
+    # Update coordination with result
+    case result do
+      {:ok, coordination_result} ->
+        update_coordination_status(coordination_id, :completed, coordination_result)
+        {:ok, %{coordination_id: coordination_id, result: coordination_result}}
+
+      {:error, reason} ->
+        update_coordination_status(coordination_id, :failed, %{error: reason})
+        {:error, {:coordination_failed, reason}}
+    end
+
+  rescue
+    error ->
+      update_coordination_status(coordination_id, :error, %{error: error})
+      {:error, {:coordination_exception, error}}
   end
 
   defp update_coordination_status(coordination_id, status, result \\ nil) do

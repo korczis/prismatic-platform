@@ -445,12 +445,10 @@ defmodule Prismatic.MCP.DeploymentCoordinator do
   # Private Functions - Pre-flight Checks
 
   defp check_ets_available do
-    try do
-      :ets.info(:mcp_test_table)
-      :ok
-    rescue
-      _ -> :ok
-    end
+    :ets.info(:mcp_test_table)
+    :ok
+  rescue
+    _ -> :ok
   end
 
   defp check_pubsub_available do

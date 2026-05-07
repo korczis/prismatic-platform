@@ -175,39 +175,37 @@ defmodule Mix.Tasks.NoMercy do
 
   # Check coverage percentage from ExCoveralls
   defp check_coverage_percentage(options) do
-    try do
-      # Generate coverage JSON report
-      case Mix.Task.run(
-             "coveralls.json",
-             if(Map.get(options, :verbose), do: [], else: ["--quiet"])
-           ) do
-        :ok ->
-          # Read coverage from JSON file
-          case File.read("cover/excoveralls.json") do
-            {:ok, content} ->
-              case Jason.decode(content) do
-                {:ok, data} when is_map(data) ->
-                  coverage = Map.get(data, "coverage", 0.0)
-                  {:ok, coverage}
+    # Generate coverage JSON report
+    case Mix.Task.run(
+           "coveralls.json",
+           if(Map.get(options, :verbose), do: [], else: ["--quiet"])
+         ) do
+      :ok ->
+        # Read coverage from JSON file
+        case File.read("cover/excoveralls.json") do
+          {:ok, content} ->
+            case Jason.decode(content) do
+              {:ok, data} when is_map(data) ->
+                coverage = Map.get(data, "coverage", 0.0)
+                {:ok, coverage}
 
-                {:ok, _} ->
-                  {:error, "Invalid coverage JSON format"}
+              {:ok, _} ->
+                {:error, "Invalid coverage JSON format"}
 
-                {:error, reason} ->
-                  {:error, "JSON decode error: #{reason}"}
-              end
+              {:error, reason} ->
+                {:error, "JSON decode error: #{reason}"}
+            end
 
-            {:error, reason} ->
-              {:error, "Cannot read coverage file: #{reason}"}
-          end
+          {:error, reason} ->
+            {:error, "Cannot read coverage file: #{reason}"}
+        end
 
-        _error ->
-          {:error, "Coverage report generation failed"}
-      end
-    catch
-      _type, error ->
-        {:error, "Coverage check exception: #{inspect(error)}"}
+      _error ->
+        {:error, "Coverage report generation failed"}
     end
+  catch
+    _type, error ->
+      {:error, "Coverage check exception: #{inspect(error)}"}
   end
 
   # Run memory safety check
@@ -229,36 +227,34 @@ defmodule Mix.Tasks.NoMercy do
 
   # Count unsafe String.to_atom usage
   defp count_unsafe_string_to_atom do
-    try do
-      {output, _exit_code} =
-        System.cmd(
-          "grep",
-          [
-            "-r",
-            "String\\.to_atom",
-            "--include=*.ex",
-            "--include=*.exs",
-            "apps/"
-          ],
-          stderr_to_stdout: true
-        )
+    {output, _exit_code} =
+      System.cmd(
+        "grep",
+        [
+          "-r",
+          "String\\.to_atom",
+          "--include=*.ex",
+          "--include=*.exs",
+          "apps/"
+        ],
+        stderr_to_stdout: true
+      )
 
-      # Filter out safe usages
-      unsafe_lines =
-        output
-        |> String.split("\n")
-        |> Enum.filter(fn line ->
-          line != "" and
-            not String.contains?(line, "# Safe:") and
-            not String.contains?(line, "String.to_existing_atom")
-        end)
+    # Filter out safe usages
+    unsafe_lines =
+      output
+      |> String.split("\n")
+      |> Enum.filter(fn line ->
+        line != "" and
+          not String.contains?(line, "# Safe:") and
+          not String.contains?(line, "String.to_existing_atom")
+      end)
 
-      length(unsafe_lines)
-    catch
-      _type, _error ->
-        # If grep fails, assume no unsafe usage
-        0
-    end
+    length(unsafe_lines)
+  catch
+    _type, _error ->
+      # If grep fails, assume no unsafe usage
+      0
   end
 
   # Run performance benchmarks

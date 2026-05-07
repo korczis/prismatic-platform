@@ -486,12 +486,10 @@ defmodule AiDrift.Production.IntegrationManager do
 
   defp check_pubsub_integration do
     # Check PubSub health
-    try do
-      PubSub.broadcast(PrismaticWeb.PubSub, @pubsub_topic, :health_check)
-      %{status: :up, health: :healthy}
-    rescue
-      _ -> %{status: :down, reason: "PubSub broadcast failed"}
-    end
+    PubSub.broadcast(PrismaticWeb.PubSub, @pubsub_topic, :health_check)
+    %{status: :up, health: :healthy}
+  rescue
+    _ -> %{status: :down, reason: "PubSub broadcast failed"}
   end
 
   defp check_telemetry_integration do

@@ -514,40 +514,36 @@ defmodule PrismaticCore.Memory.EtsManager do
   end
 
   defp create_table_with_management(table_name, ets_opts, config, defaults) do
-    try do
-      table = :ets.new(table_name, ets_opts)
-      full_config = build_table_config(config, defaults)
-      register_table_internal(table_name, full_config)
+    table = :ets.new(table_name, ets_opts)
+    full_config = build_table_config(config, defaults)
+    register_table_internal(table_name, full_config)
 
-      {:ok, table}
-    rescue
-      e ->
-        {:error, e}
-    end
+    {:ok, table}
+  rescue
+    e ->
+      {:error, e}
   end
 
   defp insert_with_management(table_name, object_or_objects, config) do
-    try do
-      # Check size limit before insert
-      current_size = :ets.info(table_name, :size)
-      objects = if is_list(object_or_objects), do: object_or_objects, else: [object_or_objects]
+    # Check size limit before insert
+    current_size = :ets.info(table_name, :size)
+    objects = if is_list(object_or_objects), do: object_or_objects, else: [object_or_objects]
 
-      if current_size + length(objects) > config.max_size do
-        # Trigger LRU eviction
-        case enforce_table_size_limit(table_name) do
-          {:ok, _evicted_count} ->
-            perform_insert_with_lru(table_name, object_or_objects, config)
+    if current_size + length(objects) > config.max_size do
+      # Trigger LRU eviction
+      case enforce_table_size_limit(table_name) do
+        {:ok, _evicted_count} ->
+          perform_insert_with_lru(table_name, object_or_objects, config)
 
-          error ->
-            error
-        end
-      else
-        perform_insert_with_lru(table_name, object_or_objects, config)
+        error ->
+          error
       end
-    rescue
-      e ->
-        {:error, e}
+    else
+      perform_insert_with_lru(table_name, object_or_objects, config)
     end
+  rescue
+    e ->
+      {:error, e}
   end
 
   defp perform_insert_with_lru(table_name, object_or_objects, config) do
@@ -589,30 +585,28 @@ defmodule PrismaticCore.Memory.EtsManager do
   end
 
   defp perform_ttl_cleanup(table_name, config) do
-    try do
-      cutoff_time = System.monotonic_time(:microsecond) - (config.ttl_seconds * 1_000_000)
+    cutoff_time = System.monotonic_time(:microsecond) - (config.ttl_seconds * 1_000_000)
 
-      # Find expired LRU entries
-      expired_keys =
-        :ets.select(@lru_table, [
-          {{{table_name, :"$1"}, :"$2"}, [{:<, :"$2", cutoff_time}], [:"$1"]}
-        ])
+    # Find expired LRU entries
+    expired_keys =
+      :ets.select(@lru_table, [
+        {{{table_name, :"$1"}, :"$2"}, [{:<, :"$2", cutoff_time}], [:"$1"]}
+      ])
 
-      # Delete expired entries
-      Enum.each(expired_keys, fn key ->
-        :ets.delete(table_name, key)
-        :ets.delete(@lru_table, {table_name, key})
-      end)
+    # Delete expired entries
+    Enum.each(expired_keys, fn key ->
+      :ets.delete(table_name, key)
+      :ets.delete(@lru_table, {table_name, key})
+    end)
 
-      # Update last cleanup time
-      update_table_config(table_name, %{last_cleanup: DateTime.utc_now()})
+    # Update last cleanup time
+    update_table_config(table_name, %{last_cleanup: DateTime.utc_now()})
 
-      {:ok, length(expired_keys)}
-    rescue
-      e ->
-        Logger.error("[EtsManager] TTL cleanup failed for #{table_name}: #{inspect(e)}")
-        {:error, e}
-    end
+    {:ok, length(expired_keys)}
+  rescue
+    e ->
+      Logger.error("[EtsManager] TTL cleanup failed for #{table_name}: #{inspect(e)}")
+      {:error, e}
   end
 
   defp enforce_table_size_limit(table_name) do
@@ -633,27 +627,25 @@ defmodule PrismaticCore.Memory.EtsManager do
   end
 
   defp perform_lru_eviction(table_name, evict_count) do
-    try do
-      # Get oldest entries for this table
-      oldest_entries =
-        :ets.select(@lru_table, [
-          {{{table_name, :"$1"}, :"$2"}, [], [{{:"$1", :"$2"}}]}
-        ])
-        |> Enum.sort_by(fn {_key, timestamp} -> timestamp end)
-        |> Enum.take(evict_count)
+    # Get oldest entries for this table
+    oldest_entries =
+      :ets.select(@lru_table, [
+        {{{table_name, :"$1"}, :"$2"}, [], [{{:"$1", :"$2"}}]}
+      ])
+      |> Enum.sort_by(fn {_key, timestamp} -> timestamp end)
+      |> Enum.take(evict_count)
 
-      # Evict the oldest entries
-      Enum.each(oldest_entries, fn {key, _timestamp} ->
-        :ets.delete(table_name, key)
-        :ets.delete(@lru_table, {table_name, key})
-      end)
+    # Evict the oldest entries
+    Enum.each(oldest_entries, fn {key, _timestamp} ->
+      :ets.delete(table_name, key)
+      :ets.delete(@lru_table, {table_name, key})
+    end)
 
-      {:ok, length(oldest_entries)}
-    rescue
-      e ->
-        Logger.error("[EtsManager] LRU eviction failed for #{table_name}: #{inspect(e)}")
-        {:error, e}
-    end
+    {:ok, length(oldest_entries)}
+  rescue
+    e ->
+      Logger.error("[EtsManager] LRU eviction failed for #{table_name}: #{inspect(e)}")
+      {:error, e}
   end
 
   defp calculate_memory_stats(state) do

@@ -336,20 +336,18 @@ defmodule PrismaticBifurcation.Types do
     result
   """
   def classify(%{eigenvalues: eigenvals} = context) when is_list(eigenvals) do
-    try do
-      # Analyze eigenvalue patterns
-      eigenvalue_classification = classify_by_eigenvalues(eigenvals)
+    # Analyze eigenvalue patterns
+    eigenvalue_classification = classify_by_eigenvalues(eigenvals)
 
-      # Consider system dimension
-      dimension_factor = dimension_factor(context)
+    # Consider system dimension
+    dimension_factor = dimension_factor(context)
 
-      # Combine evidence
-      {type, confidence} = combine_evidence(eigenvalue_classification, dimension_factor, context)
+    # Combine evidence
+    {type, confidence} = combine_evidence(eigenvalue_classification, dimension_factor, context)
 
-      {:ok, type, confidence}
-    rescue
-      error -> {:error, {:classification_failed, error}}
-    end
+    {:ok, type, confidence}
+  rescue
+    error -> {:error, {:classification_failed, error}}
   end
 
   def classify(_context), do: {:error, :invalid_classification_context}

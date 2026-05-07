@@ -175,35 +175,31 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer do
 
   @impl true
   def handle_call({:predict_performance, strategy}, _from, state) do
-    try do
-      prediction = predict_strategy_performance(strategy, state)
-      {:reply, {:ok, prediction}, state}
-    rescue
-      error ->
-        Logger.error("[StrategyOptimizer] Performance prediction failed: #{inspect(error)}")
-        {:reply, {:error, {:prediction_failed, error}}, state}
-    end
+    prediction = predict_strategy_performance(strategy, state)
+    {:reply, {:ok, prediction}, state}
+  rescue
+    error ->
+      Logger.error("[StrategyOptimizer] Performance prediction failed: #{inspect(error)}")
+      {:reply, {:error, {:prediction_failed, error}}, state}
   end
 
   @impl true
   def handle_call({:detect_anomalies, current_stats}, _from, state) do
-    try do
-      anomalies = detect_performance_anomalies(current_stats, state)
+    anomalies = detect_performance_anomalies(current_stats, state)
 
-      updated_state = %{
-        state
-        | stats: %{
-            state.stats
-            | anomalies_detected: state.stats.anomalies_detected + length(anomalies)
-          }
-      }
+    updated_state = %{
+      state
+      | stats: %{
+          state.stats
+          | anomalies_detected: state.stats.anomalies_detected + length(anomalies)
+        }
+    }
 
-      {:reply, {:ok, anomalies}, updated_state}
-    rescue
-      error ->
-        Logger.error("[StrategyOptimizer] Anomaly detection failed: #{inspect(error)}")
-        {:reply, {:error, {:anomaly_detection_failed, error}}, state}
-    end
+    {:reply, {:ok, anomalies}, updated_state}
+  rescue
+    error ->
+      Logger.error("[StrategyOptimizer] Anomaly detection failed: #{inspect(error)}")
+      {:reply, {:error, {:anomaly_detection_failed, error}}, state}
   end
 
   @impl true

@@ -417,30 +417,28 @@ defmodule Prismatic.MemoryTranscendence.HibernationEnforcer do
   end
 
   defp hibernate_process(pid, policy \\ %{force_gc: @gc_before_hibernation}) do
-    try do
-      # Force garbage collection before hibernation if configured
-      if policy[:force_gc] do
-        :erlang.garbage_collect(pid)
-      end
-
-      # Hibernate using :sys module
-      :sys.suspend(pid)
-      result = :sys.replace_state(pid, fn state -> state end)
-      :sys.resume(pid)
-
-      # Send hibernate message to process (if it supports it)
-      send(pid, :hibernate)
-
-      :ok
-    catch
-      kind, reason ->
-        Logger.warning("Failed to hibernate process #{inspect(pid)}: #{kind} - #{inspect(reason)}")
-        {:error, {kind, reason}}
-    rescue
-      e ->
-        Logger.warning("Failed to hibernate process #{inspect(pid)}: #{inspect(e)}")
-        {:error, e}
+    # Force garbage collection before hibernation if configured
+    if policy[:force_gc] do
+      :erlang.garbage_collect(pid)
     end
+
+    # Hibernate using :sys module
+    :sys.suspend(pid)
+    result = :sys.replace_state(pid, fn state -> state end)
+    :sys.resume(pid)
+
+    # Send hibernate message to process (if it supports it)
+    send(pid, :hibernate)
+
+    :ok
+  catch
+    kind, reason ->
+      Logger.warning("Failed to hibernate process #{inspect(pid)}: #{kind} - #{inspect(reason)}")
+      {:error, {kind, reason}}
+  rescue
+    e ->
+      Logger.warning("Failed to hibernate process #{inspect(pid)}: #{inspect(e)}")
+      {:error, e}
   end
 
   defp emergency_hibernate_all_processes do

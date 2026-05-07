@@ -538,22 +538,20 @@ defmodule PrismaticIrPvm.MyceliumIntegrationPropertyTest do
   defp with_mock_integration(test_function) do
     # Mock the GenServer behavior to avoid dependencies
     # In a real implementation, this would mock the PubSub and GenServer calls
-    try do
-      case :rand.uniform(10) do
-        n when n <= 7 ->
-          # 70% success rate
-          test_function.()
-          {:ok, "mock_agent_#{:rand.uniform(1000)}"}
-        8 ->
-          # 10% no agents available
-          {:ok, nil}
-        _ ->
-          # 20% various errors
-          {:error, Enum.random([:timeout, :service_unavailable, :invalid_request])}
-      end
-    catch
-      _ -> {:error, :mock_error}
+    case :rand.uniform(10) do
+      n when n <= 7 ->
+        # 70% success rate
+        test_function.()
+        {:ok, "mock_agent_#{:rand.uniform(1000)}"}
+      8 ->
+        # 10% no agents available
+        {:ok, nil}
+      _ ->
+        # 20% various errors
+        {:error, Enum.random([:timeout, :service_unavailable, :invalid_request])}
     end
+  catch
+    _ -> {:error, :mock_error}
   end
 
   defp deep_copy(term) do

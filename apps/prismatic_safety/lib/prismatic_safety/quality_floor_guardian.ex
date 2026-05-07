@@ -1165,19 +1165,17 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
 
   @spec audit_log(atom(), atom(), String.t(), map()) :: :ok
   defp audit_log(severity, category, message, metadata) do
-    try do
-      Prismatic.Safety.SafetyAuditLog.log(
-        severity,
-        category,
-        __MODULE__,
-        message,
-        metadata
-      )
-    rescue
-      _ -> :ok
-    catch
-      :exit, _ -> :ok
-    end
+    Prismatic.Safety.SafetyAuditLog.log(
+      severity,
+      category,
+      __MODULE__,
+      message,
+      metadata
+    )
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 
   @doc """
@@ -1190,31 +1188,29 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   """
   @spec detect_discrepancies() :: {:ok, [map()]} | {:error, term()}
   def detect_discrepancies do
-    try do
-      discrepancies = []
+    discrepancies = []
 
-      # Check file count accuracy
-      discrepancies = check_file_count_accuracy(discrepancies)
+    # Check file count accuracy
+    discrepancies = check_file_count_accuracy(discrepancies)
 
-      # Check quality score consistency
-      discrepancies = check_quality_consistency(discrepancies)
+    # Check quality score consistency
+    discrepancies = check_quality_consistency(discrepancies)
 
-      # Check agent/command counts
-      discrepancies = check_entity_counts(discrepancies)
+    # Check agent/command counts
+    discrepancies = check_entity_counts(discrepancies)
 
-      if discrepancies != [] do
-        audit_log(
-          :warning,
-          :discrepancy_detected,
-          "Platform discrepancies detected: #{length(discrepancies)}",
-          %{discrepancies: discrepancies}
-        )
-      end
-
-      {:ok, discrepancies}
-    rescue
-      e in [RuntimeError, ArgumentError, ErlangError] -> {:error, e}
+    if discrepancies != [] do
+      audit_log(
+        :warning,
+        :discrepancy_detected,
+        "Platform discrepancies detected: #{length(discrepancies)}",
+        %{discrepancies: discrepancies}
+      )
     end
+
+    {:ok, discrepancies}
+  rescue
+    e in [RuntimeError, ArgumentError, ErlangError] -> {:error, e}
   end
 
   defp check_file_count_accuracy(discrepancies) do
@@ -1315,12 +1311,10 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   end
 
   defp load_quality_dna_state do
-    try do
-      ".claude/quality-dna/current-state.json"
-      |> File.read!()
-      |> Jason.decode!()
-    rescue
-      _ -> %{}
-    end
+    ".claude/quality-dna/current-state.json"
+    |> File.read!()
+    |> Jason.decode!()
+  rescue
+    _ -> %{}
   end
 end

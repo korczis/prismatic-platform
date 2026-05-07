@@ -201,70 +201,64 @@ defmodule PrismaticApi.Controllers.DdController do
   ## Private Implementation
 
   defp get_live_entity_graph(limit, entity_types) do
-    try do
-      # Try to access DD modules
-      if Code.ensure_loaded?(PrismaticDd.SourceRegistry) do
-        # Get registered sources
-        sources = get_dd_sources()
+    # Try to access DD modules
+    if Code.ensure_loaded?(PrismaticDd.SourceRegistry) do
+      # Get registered sources
+      sources = get_dd_sources()
 
-        # Get entity relationships from KuzuDB or fallback to ETS
-        entities = get_entities_from_storage(limit, entity_types)
-        relationships = get_relationships_from_storage(limit)
+      # Get entity relationships from KuzuDB or fallback to ETS
+      entities = get_entities_from_storage(limit, entity_types)
+      relationships = get_relationships_from_storage(limit)
 
-        graph_data = %{
-          nodes: transform_entities_to_nodes(entities),
-          edges: transform_relationships_to_edges(relationships),
-          statistics: %{
-            total_entities: length(entities),
-            total_relationships: length(relationships),
-            sources_active: length(sources),
-            entity_types: count_entity_types(entities)
-          }
+      graph_data = %{
+        nodes: transform_entities_to_nodes(entities),
+        edges: transform_relationships_to_edges(relationships),
+        statistics: %{
+          total_entities: length(entities),
+          total_relationships: length(relationships),
+          sources_active: length(sources),
+          entity_types: count_entity_types(entities)
         }
+      }
 
-        {:ok, graph_data}
-      else
-        {:error, "DD modules not available"}
-      end
-    rescue
-      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
-        Logger.error("Exception in get_live_entity_graph: #{Exception.message(e)}")
-        {:error, "Failed to fetch entity graph: #{Exception.message(e)}"}
+      {:ok, graph_data}
+    else
+      {:error, "DD modules not available"}
     end
+  rescue
+    e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
+      Logger.error("Exception in get_live_entity_graph: #{Exception.message(e)}")
+      {:error, "Failed to fetch entity graph: #{Exception.message(e)}"}
   end
 
   defp get_dd_sources do
-    try do
-      if function_exported?(PrismaticDd.SourceRegistry, :list_sources, 0) do
-        apply(PrismaticDd.SourceRegistry, :list_sources, [])
-      else
-        # Fallback: known source types
-        [
-          %{slug: "forbes_cz", name: "Forbes Czech Republic", active: true},
-          %{slug: "parliament", name: "Czech Parliament", active: true},
-          %{slug: "senate", name: "Czech Senate", active: true},
-          %{slug: "local_gov", name: "Local Government", active: true}
-        ]
-      end
-    rescue
-      _ ->
-        []
+    if function_exported?(PrismaticDd.SourceRegistry, :list_sources, 0) do
+      apply(PrismaticDd.SourceRegistry, :list_sources, [])
+    else
+      # Fallback: known source types
+      [
+        %{slug: "forbes_cz", name: "Forbes Czech Republic", active: true},
+        %{slug: "parliament", name: "Czech Parliament", active: true},
+        %{slug: "senate", name: "Czech Senate", active: true},
+        %{slug: "local_gov", name: "Local Government", active: true}
+      ]
     end
+  rescue
+    _ ->
+      []
   end
 
   defp get_entities_from_storage(limit, entity_types) do
-    try do
-      # Try KuzuDB first
-      if Code.ensure_loaded?(PrismaticStorageKuzudb) do
-        query_kuzu_entities(limit, entity_types)
-      else
-        # Fallback to ETS or generate sample data
-        generate_sample_entities(limit, entity_types)
-      end
-    rescue
-      _ ->
-        generate_sample_entities(limit, entity_types)
+    # Try KuzuDB first
+    if Code.ensure_loaded?(PrismaticStorageKuzudb) do
+      query_kuzu_entities(limit, entity_types)
+    else
+      # Fallback to ETS or generate sample data
+      generate_sample_entities(limit, entity_types)
     end
+  rescue
+    _ ->
+      generate_sample_entities(limit, entity_types)
   end
 
   defp query_kuzu_entities(limit, entity_types) do
@@ -286,13 +280,11 @@ defmodule PrismaticApi.Controllers.DdController do
   end
 
   defp execute_kuzu_query(_query) do
-    try do
-      # This would be the actual KuzuDB query execution
-      # For development, return empty results to avoid unreachable clauses
-      {:ok, []}
-    rescue
-      _ -> {:error, "KuzuDB query failed"}
-    end
+    # This would be the actual KuzuDB query execution
+    # For development, return empty results to avoid unreachable clauses
+    {:ok, []}
+  rescue
+    _ -> {:error, "KuzuDB query failed"}
   end
 
   defp parse_kuzu_entities(results) when is_list(results) do
@@ -361,17 +353,15 @@ defmodule PrismaticApi.Controllers.DdController do
   end
 
   defp get_relationships_from_storage(limit) do
-    try do
-      # Try KuzuDB relationship query
-      if Code.ensure_loaded?(PrismaticStorageKuzudb) do
-        query_kuzu_relationships(limit)
-      else
-        generate_sample_relationships(limit)
-      end
-    rescue
-      _ ->
-        generate_sample_relationships(limit)
+    # Try KuzuDB relationship query
+    if Code.ensure_loaded?(PrismaticStorageKuzudb) do
+      query_kuzu_relationships(limit)
+    else
+      generate_sample_relationships(limit)
     end
+  rescue
+    _ ->
+      generate_sample_relationships(limit)
   end
 
   defp query_kuzu_relationships(limit) do
@@ -495,28 +485,26 @@ defmodule PrismaticApi.Controllers.DdController do
   end
 
   defp get_pipeline_status do
-    try do
-      # Try to get real DD pipeline status
-      if Code.ensure_loaded?(PrismaticDd.SourceRegistry) do
-        sources = get_dd_sources()
+    # Try to get real DD pipeline status
+    if Code.ensure_loaded?(PrismaticDd.SourceRegistry) do
+      sources = get_dd_sources()
 
-        pipeline_data = %{
-          sources: transform_sources_status(sources),
-          scheduler: get_scheduler_status(),
-          entity_counts: get_entity_counts(),
-          last_run: get_last_pipeline_run(),
-          active_runs: get_active_pipeline_runs()
-        }
+      pipeline_data = %{
+        sources: transform_sources_status(sources),
+        scheduler: get_scheduler_status(),
+        entity_counts: get_entity_counts(),
+        last_run: get_last_pipeline_run(),
+        active_runs: get_active_pipeline_runs()
+      }
 
-        {:ok, pipeline_data}
-      else
-        {:ok, generate_fallback_pipeline_status()}
-      end
-    rescue
-      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
-        Logger.error("Exception in get_pipeline_status: #{Exception.message(e)}")
-        {:error, "Failed to get pipeline status: #{Exception.message(e)}"}
+      {:ok, pipeline_data}
+    else
+      {:ok, generate_fallback_pipeline_status()}
     end
+  rescue
+    e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
+      Logger.error("Exception in get_pipeline_status: #{Exception.message(e)}")
+      {:error, "Failed to get pipeline status: #{Exception.message(e)}"}
   end
 
   defp transform_sources_status(sources) when is_list(sources) do
@@ -583,16 +571,14 @@ defmodule PrismaticApi.Controllers.DdController do
   end
 
   defp search_entities_by_query(query, limit) do
-    try do
-      # This would normally query the search index
-      # For now, generate realistic search results
-      search_results = generate_search_results(query, limit)
-      {:ok, search_results}
-    rescue
-      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
-        Logger.error("Exception in search_entities_by_query: #{Exception.message(e)}")
-        {:error, "Failed to search entities: #{Exception.message(e)}"}
-    end
+    # This would normally query the search index
+    # For now, generate realistic search results
+    search_results = generate_search_results(query, limit)
+    {:ok, search_results}
+  rescue
+    e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
+      Logger.error("Exception in search_entities_by_query: #{Exception.message(e)}")
+      {:error, "Failed to search entities: #{Exception.message(e)}"}
   end
 
   defp generate_search_results(query, limit) do

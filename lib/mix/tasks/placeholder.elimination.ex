@@ -435,30 +435,28 @@ defmodule Mix.Tasks.Placeholder.Elimination do
   end
 
   defp fix_file_violations(file_path, violations, opts) do
-    try do
-      content = File.read!(file_path)
-      lines = String.split(content, "\n")
+    content = File.read!(file_path)
+    lines = String.split(content, "\n")
 
-      # Apply transformations to fix violations
-      {fixed_lines, fixed_count} = apply_violation_fixes(lines, violations, file_path)
+    # Apply transformations to fix violations
+    {fixed_lines, fixed_count} = apply_violation_fixes(lines, violations, file_path)
 
-      if fixed_count > 0 do
-        # Write the fixed content back to file
-        File.write!(file_path, Enum.join(fixed_lines, "\n"))
+    if fixed_count > 0 do
+      # Write the fixed content back to file
+      File.write!(file_path, Enum.join(fixed_lines, "\n"))
 
-        if opts[:verbose] do
-          Mix.shell().info("   ✅ Fixed #{fixed_count} violations in #{Path.relative_to(file_path, File.cwd!())}")
-        end
+      if opts[:verbose] do
+        Mix.shell().info("   ✅ Fixed #{fixed_count} violations in #{Path.relative_to(file_path, File.cwd!())}")
       end
-
-      fixed_count
-    rescue
-      error ->
-        if opts[:verbose] do
-          Mix.shell().error("   ❌ Failed to fix #{file_path}: #{inspect(error)}")
-        end
-        0
     end
+
+    fixed_count
+  rescue
+    error ->
+      if opts[:verbose] do
+        Mix.shell().error("   ❌ Failed to fix #{file_path}: #{inspect(error)}")
+      end
+      0
   end
 
   defp apply_violation_fixes(lines, violations, file_path) do

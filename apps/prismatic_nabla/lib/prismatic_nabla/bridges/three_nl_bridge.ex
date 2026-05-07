@@ -662,16 +662,14 @@ defmodule PrismaticNabla.Bridges.ThreeNLBridge do
   end
 
   defp emit_telemetry(event, measurements, metadata) do
-    try do
-      :telemetry.execute(
-        [:prismatic_nabla, :three_nl_bridge, event],
-        measurements,
-        metadata
-      )
-    rescue
-      _ -> :ok
-    catch
-      :exit, _ -> :ok
-    end
+    :telemetry.execute(
+      [:prismatic_nabla, :three_nl_bridge, event],
+      measurements,
+      metadata
+    )
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 end

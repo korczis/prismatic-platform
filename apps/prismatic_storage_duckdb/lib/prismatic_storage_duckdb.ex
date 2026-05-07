@@ -214,18 +214,16 @@ defmodule PrismaticStorageDuckdb do
   Stream data into storage (simplified implementation).
   """
   def stream_into(adapter, stream_data, _opts \\ []) do
-    try do
-      stream_data
-      |> Enum.each(fn {key, value} ->
-        case put(adapter, key, value) do
-          :ok -> :ok
-          {:error, reason} -> throw({:stream_error, reason})
-        end
-      end)
-      {:ok, adapter}
-    catch
-      {:stream_error, reason} -> {:error, reason}
-    end
+    stream_data
+    |> Enum.each(fn {key, value} ->
+      case put(adapter, key, value) do
+        :ok -> :ok
+        {:error, reason} -> throw({:stream_error, reason})
+      end
+    end)
+    {:ok, adapter}
+  catch
+    {:stream_error, reason} -> {:error, reason}
   end
 
   # Unwrap the facade struct to get the inner adapter

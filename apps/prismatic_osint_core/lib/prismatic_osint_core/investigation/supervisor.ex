@@ -430,54 +430,52 @@ defmodule PrismaticOsintCore.Investigation.Supervisor do
   """
   @spec health() :: health_status()
   def health do
-    try do
-      children = Supervisor.which_children(__MODULE__)
+    children = Supervisor.which_children(__MODULE__)
 
-      children_status =
-        Enum.map(children, fn {name, pid, _type, _modules} ->
-          status =
-            cond do
-              pid == :restarting -> :restarting
-              is_pid(pid) and Process.alive?(pid) -> :running
-              true -> :dead
-            end
+    children_status =
+      Enum.map(children, fn {name, pid, _type, _modules} ->
+        status =
+          cond do
+            pid == :restarting -> :restarting
+            is_pid(pid) and Process.alive?(pid) -> :running
+            true -> :dead
+          end
 
-          %{name: name, status: status, pid: pid}
-        end)
+        %{name: name, status: status, pid: pid}
+      end)
 
-      # Check if all critical children are running
-      all_running = Enum.all?(children_status, &(&1.status == :running))
+    # Check if all critical children are running
+    all_running = Enum.all?(children_status, &(&1.status == :running))
 
-      status =
-        cond do
-          all_running -> :healthy
-          Enum.any?(children_status, &(&1.status == :dead)) -> :unhealthy
-          true -> :degraded
-        end
+    status =
+      cond do
+        all_running -> :healthy
+        Enum.any?(children_status, &(&1.status == :dead)) -> :unhealthy
+        true -> :degraded
+      end
 
-      active_investigations = investigation_count()
+    active_investigations = investigation_count()
 
-      # Emit health check telemetry
-      emit_health_check(status, active_investigations)
+    # Emit health check telemetry
+    emit_health_check(status, active_investigations)
+
+    %{
+      status: status,
+      supervisor: :running,
+      children: children_status,
+      active_investigations: active_investigations
+    }
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError, KeyError, ErlangError] ->
+      Logger.error("Health check failed: #{inspect(e)}")
 
       %{
-        status: status,
-        supervisor: :running,
-        children: children_status,
-        active_investigations: active_investigations
+        status: :unhealthy,
+        supervisor: :error,
+        children: [],
+        active_investigations: 0,
+        error: inspect(e)
       }
-    rescue
-      e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError, KeyError, ErlangError] ->
-        Logger.error("Health check failed: #{inspect(e)}")
-
-        %{
-          status: :unhealthy,
-          supervisor: :error,
-          children: [],
-          active_investigations: 0,
-          error: inspect(e)
-        }
-    end
   end
 
   @doc """

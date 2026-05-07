@@ -97,12 +97,10 @@ defmodule Prismatic.SEADF.FileWatcherTest do
   end
 
   defp safe_stop(name) do
-    try do
-      GenServer.stop(name)
-    rescue
-      _ -> :ok
-    catch
-      :exit, _ -> :ok
-    end
+    GenServer.stop(name)
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 end

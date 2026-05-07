@@ -691,21 +691,17 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
   end
 
   defp get_swarm_status(_opts) do
-    try do
-      AgentSwarm.get_stats()
-    rescue
-      e ->
-        %{status: :error, reason: Exception.message(e)}
-    end
+    AgentSwarm.get_stats()
+  rescue
+    e ->
+      %{status: :error, reason: Exception.message(e)}
   end
 
   defp get_formal_status(_opts) do
-    try do
-      FormalLayer.get_stats()
-    rescue
-      e ->
-        %{status: :error, reason: Exception.message(e)}
-    end
+    FormalLayer.get_stats()
+  rescue
+    e ->
+      %{status: :error, reason: Exception.message(e)}
   end
 
   defp trigger_self_evolution(opts, _state) do
@@ -778,13 +774,11 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
   end
 
   defp coordinate_swarm_analysis(opts, state) do
-    try do
-      task = %{type: :analysis, target: :consciousness_assessment}
-      coordinate_agent_swarm(task, opts, state)
-    rescue
-      e ->
-        %{status: :error, reason: Exception.message(e)}
-    end
+    task = %{type: :analysis, target: :consciousness_assessment}
+    coordinate_agent_swarm(task, opts, state)
+  rescue
+    e ->
+      %{status: :error, reason: Exception.message(e)}
   end
 
   defp perform_ast_transformation(opts, _state) do
@@ -810,123 +804,113 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
   end
 
   defp verify_evolution(evolution_result, opts) do
-    try do
-      before_state = %{generation: 0, fitness: 0.5}
+    before_state = %{generation: 0, fitness: 0.5}
 
-      after_state = %{
-        generation: Map.get(evolution_result, :generation, 1),
-        fitness: Map.get(evolution_result, :fitness_after, %{})
-      }
+    after_state = %{
+      generation: Map.get(evolution_result, :generation, 1),
+      fitness: Map.get(evolution_result, :fitness_after, %{})
+    }
 
-      transformation = %{type: :evolution_step}
+    transformation = %{type: :evolution_step}
 
-      if Keyword.get(opts, :lean4, :proofs) != :disabled do
-        case FormalLayer.lean4_verify(before_state, after_state, transformation) do
-          {:ok, proof} -> proof
-          {:error, reason} -> %{status: :error, reason: reason}
-        end
-      else
-        %{status: :skipped}
+    if Keyword.get(opts, :lean4, :proofs) != :disabled do
+      case FormalLayer.lean4_verify(before_state, after_state, transformation) do
+        {:ok, proof} -> proof
+        {:error, reason} -> %{status: :error, reason: reason}
       end
-    rescue
-      e ->
-        %{status: :error, reason: Exception.message(e)}
+    else
+      %{status: :skipped}
     end
+  rescue
+    e ->
+      %{status: :error, reason: Exception.message(e)}
   end
 
   defp verify_transformation(ast_result, opts) do
-    try do
-      if Keyword.get(opts, :lean4, :proofs) != :disabled do
-        before_ast = %{}
-        after_ast = Map.get(ast_result, :ast, %{})
-        transformation = %{type: :ast_transformation}
+    if Keyword.get(opts, :lean4, :proofs) != :disabled do
+      before_ast = %{}
+      after_ast = Map.get(ast_result, :ast, %{})
+      transformation = %{type: :ast_transformation}
 
-        case FormalLayer.lean4_verify(before_ast, after_ast, transformation) do
-          {:ok, proof} -> proof
-          {:error, reason} -> %{status: :error, reason: reason}
-        end
-      else
-        %{status: :skipped}
+      case FormalLayer.lean4_verify(before_ast, after_ast, transformation) do
+        {:ok, proof} -> proof
+        {:error, reason} -> %{status: :error, reason: reason}
       end
-    rescue
-      e ->
-        %{status: :error, reason: Exception.message(e)}
+    else
+      %{status: :skipped}
     end
+  rescue
+    e ->
+      %{status: :error, reason: Exception.message(e)}
   end
 
   defp perform_prolog_reasoning(swarm_result, opts) do
-    try do
-      if Keyword.get(opts, :prolog, :logic) != :disabled do
-        query = %{predicate: :swarm_success, variables: [:confidence]}
+    if Keyword.get(opts, :prolog, :logic) != :disabled do
+      query = %{predicate: :swarm_success, variables: [:confidence]}
 
-        knowledge_base = %{
-          facts: [:swarm_active, :consensus_possible],
-          rules: [],
-          data: swarm_result
-        }
+      knowledge_base = %{
+        facts: [:swarm_active, :consensus_possible],
+        rules: [],
+        data: swarm_result
+      }
 
-        case FormalLayer.prolog_reason(query, knowledge_base) do
-          {:ok, result} -> result
-          {:error, reason} -> %{status: :error, reason: reason}
-        end
-      else
-        %{status: :disabled}
+      case FormalLayer.prolog_reason(query, knowledge_base) do
+        {:ok, result} -> result
+        {:error, reason} -> %{status: :error, reason: reason}
       end
-    rescue
-      e ->
-        %{status: :error, reason: Exception.message(e)}
+    else
+      %{status: :disabled}
     end
+  rescue
+    e ->
+      %{status: :error, reason: Exception.message(e)}
   end
 
   defp perform_lean4_verification(opts, state) do
-    try do
-      subject = %{
-        consciousness_level: state.consciousness_level,
-        fitness_score: state.fitness_score,
-        generation: state.evolution_generation
-      }
+    subject = %{
+      consciousness_level: state.consciousness_level,
+      fitness_score: state.fitness_score,
+      generation: state.evolution_generation
+    }
 
-      if Keyword.get(opts, :lean4, :proofs) != :disabled do
-        case FormalLayer.formal_analysis(subject) do
-          {:ok, analysis} -> analysis
-          {:error, reason} -> %{status: :error, reason: reason}
-        end
-      else
-        %{status: :disabled}
+    if Keyword.get(opts, :lean4, :proofs) != :disabled do
+      case FormalLayer.formal_analysis(subject) do
+        {:ok, analysis} -> analysis
+        {:error, reason} -> %{status: :error, reason: reason}
       end
-    rescue
-      e ->
-        %{status: :error, reason: Exception.message(e)}
+    else
+      %{status: :disabled}
     end
+  rescue
+    e ->
+      %{status: :error, reason: Exception.message(e)}
   end
 
   defp perform_prolog_verification(opts, state) do
-    try do
-      if Keyword.get(opts, :prolog, :logic) != :disabled do
-        query = %{
-          predicate: :valid_consciousness,
-          variables: [:level, :fitness]
-        }
+    if Keyword.get(opts, :prolog, :logic) != :disabled do
+      query = %{
+        predicate: :valid_consciousness,
+        variables: [:level, :fitness]
+      }
 
-        knowledge_base = %{
-          facts: [:consciousness_exists, :evolution_active],
-          data: %{
-            level: state.consciousness_level,
-            fitness: state.fitness_score
-          }
+      knowledge_base = %{
+        facts: [:consciousness_exists, :evolution_active],
+        data: %{
+          level: state.consciousness_level,
+          fitness: state.fitness_score
         }
+      }
 
-        case FormalLayer.prolog_reason(query, knowledge_base) do
-          {:ok, result} -> result
-          {:error, reason} -> %{status: :error, reason: reason}
-        end
-      else
-        %{status: :disabled}
+      case FormalLayer.prolog_reason(query, knowledge_base) do
+        {:ok, result} -> result
+        {:error, reason} -> %{status: :error, reason: reason}
       end
-    rescue
-      e ->
-        %{status: :error, reason: Exception.message(e)}
+    else
+      %{status: :disabled}
     end
+  rescue
+    e ->
+      %{status: :error, reason: Exception.message(e)}
   end
 
   defp perform_comprehensive_verification(opts, state) do

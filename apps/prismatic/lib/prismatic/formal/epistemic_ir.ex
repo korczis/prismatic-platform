@@ -158,69 +158,67 @@ defmodule Prismatic.Formal.EpistemicIR do
   """
   @spec from_trinity_result(map()) :: {:ok, [t()]} | {:error, term()}
   def from_trinity_result(result) when is_map(result) do
-    try do
-      ir_nodes = []
+    ir_nodes = []
 
-      # Convert KuzuDB validation to IR
-      ir_nodes =
-        if Map.has_key?(result, :kuzu_validation) do
-          {:ok, kuzu_ir} =
-            new_evidence(result.kuzu_validation, :kuzu,
-              confidence: calculate_kuzu_confidence(result.kuzu_validation)
-            )
+    # Convert KuzuDB validation to IR
+    ir_nodes =
+      if Map.has_key?(result, :kuzu_validation) do
+        {:ok, kuzu_ir} =
+          new_evidence(result.kuzu_validation, :kuzu,
+            confidence: calculate_kuzu_confidence(result.kuzu_validation)
+          )
 
-          [kuzu_ir | ir_nodes]
-        else
-          ir_nodes
-        end
+        [kuzu_ir | ir_nodes]
+      else
+        ir_nodes
+      end
 
-      # Convert Prolog inference to IR
-      ir_nodes =
-        if Map.has_key?(result, :prolog_inference) do
-          {:ok, prolog_ir} =
-            new_evidence(result.prolog_inference, :prolog,
-              confidence: calculate_prolog_confidence(result.prolog_inference)
-            )
+    # Convert Prolog inference to IR
+    ir_nodes =
+      if Map.has_key?(result, :prolog_inference) do
+        {:ok, prolog_ir} =
+          new_evidence(result.prolog_inference, :prolog,
+            confidence: calculate_prolog_confidence(result.prolog_inference)
+          )
 
-          [prolog_ir | ir_nodes]
-        else
-          ir_nodes
-        end
+        [prolog_ir | ir_nodes]
+      else
+        ir_nodes
+      end
 
-      # Convert Lean4 proofs to IR
-      ir_nodes =
-        if Map.has_key?(result, :lean4_proofs) do
-          {:ok, lean4_ir} =
-            new_proof(result.lean4_proofs, :lean4,
-              confidence: calculate_lean4_confidence(result.lean4_proofs)
-            )
+    # Convert Lean4 proofs to IR
+    ir_nodes =
+      if Map.has_key?(result, :lean4_proofs) do
+        {:ok, lean4_ir} =
+          new_proof(result.lean4_proofs, :lean4,
+            confidence: calculate_lean4_confidence(result.lean4_proofs)
+          )
 
-          [lean4_ir | ir_nodes]
-        else
-          ir_nodes
-        end
+        [lean4_ir | ir_nodes]
+      else
+        ir_nodes
+      end
 
-      # Create verdict IR from all evidence
-      dependencies = Enum.map(ir_nodes, & &1.id)
+    # Create verdict IR from all evidence
+    dependencies = Enum.map(ir_nodes, & &1.id)
 
-      {:ok, verdict_ir} =
-        new_verdict(
-          %{
-            overall_status: result.status,
-            confidence_score: Map.get(result, :confidence_score, 0.0),
-            synthesis: %{
-              evidence_count: length(ir_nodes),
-              verification_systems: [:kuzu, :prolog, :lean4]
-            }
-          },
-          dependencies,
-          confidence: Map.get(result, :confidence_score, 0.0)
-        )
+    {:ok, verdict_ir} =
+      new_verdict(
+        %{
+          overall_status: result.status,
+          confidence_score: Map.get(result, :confidence_score, 0.0),
+          synthesis: %{
+            evidence_count: length(ir_nodes),
+            verification_systems: [:kuzu, :prolog, :lean4]
+          }
+        },
+        dependencies,
+        confidence: Map.get(result, :confidence_score, 0.0)
+      )
 
-      {:ok, [verdict_ir | ir_nodes]}
-    rescue
-      error -> {:error, "Trinity result conversion failed: #{Exception.message(error)}"}
-    end
+    {:ok, [verdict_ir | ir_nodes]}
+  rescue
+    error -> {:error, "Trinity result conversion failed: #{Exception.message(error)}"}
   end
 
   @doc """

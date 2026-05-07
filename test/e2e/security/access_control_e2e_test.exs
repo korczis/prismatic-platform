@@ -306,10 +306,8 @@ defmodule PrismaticPlatform.E2E.Security.AccessControlTest do
   end
 
   defp execute_script(session, script) do
-    try do
-      Wallaby.Browser.execute_script(session, script)
-    rescue
-      _ -> session
-    end
+    Wallaby.Browser.execute_script(session, script)
+  rescue
+    _ -> session
   end
 end

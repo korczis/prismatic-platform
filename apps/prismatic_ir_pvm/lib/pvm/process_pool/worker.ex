@@ -324,136 +324,126 @@ defmodule PVM.ProcessPool.Worker do
   # These are optimized versions for worker execution
 
   defp execute_read_data(runtime, instruction) do
-    try do
-      # Instruction validation expects :source in args
-      # For read_data, we treat :source as data source and store in first output register
-      source = Map.get(instruction.args, :source) || Map.get(instruction.args, "source")
+    # Instruction validation expects :source in args
+    # For read_data, we treat :source as data source and store in first output register
+    source = Map.get(instruction.args, :source) || Map.get(instruction.args, "source")
 
-      if source && instruction.outputs != [] do
-        # Simulate reading from source
-        data = %{
-          source: source,
-          fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          data: "simulated_data_#{instruction.id}"
-        }
+    if source && instruction.outputs != [] do
+      # Simulate reading from source
+      data = %{
+        source: source,
+        fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        data: "simulated_data_#{instruction.id}"
+      }
 
-        output_register = hd(instruction.outputs)
-        updated_runtime = Runtime.set_register(runtime, output_register, data)
-        {:ok, updated_runtime}
-      else
-        {:error, "Invalid read_data arguments"}
-      end
-    rescue
-      error ->
-        {:error, "Read data execution failed: #{inspect(error)}"}
+      output_register = hd(instruction.outputs)
+      updated_runtime = Runtime.set_register(runtime, output_register, data)
+      {:ok, updated_runtime}
+    else
+      {:error, "Invalid read_data arguments"}
     end
+  rescue
+    error ->
+      {:error, "Read data execution failed: #{inspect(error)}"}
   end
 
   defp execute_transform(runtime, instruction) do
-    try do
-      # Instruction validation expects :operation in args
-      # Use inputs/outputs from instruction struct
-      operation = Map.get(instruction.args, :operation) || Map.get(instruction.args, "operation")
+    # Instruction validation expects :operation in args
+    # Use inputs/outputs from instruction struct
+    operation = Map.get(instruction.args, :operation) || Map.get(instruction.args, "operation")
 
-      if operation && instruction.inputs != [] && instruction.outputs != [] do
-        input_reg = hd(instruction.inputs)
-        output_reg = hd(instruction.outputs)
+    if operation && instruction.inputs != [] && instruction.outputs != [] do
+      input_reg = hd(instruction.inputs)
+      output_reg = hd(instruction.outputs)
 
-        case Runtime.get_register(runtime, input_reg) do
-          {:ok, input_value} ->
-            # Apply transformation
-            transformed_value = apply_transformation(input_value, operation)
-            updated_runtime = Runtime.set_register(runtime, output_reg, transformed_value)
-            {:ok, updated_runtime}
+      case Runtime.get_register(runtime, input_reg) do
+        {:ok, input_value} ->
+          # Apply transformation
+          transformed_value = apply_transformation(input_value, operation)
+          updated_runtime = Runtime.set_register(runtime, output_reg, transformed_value)
+          {:ok, updated_runtime}
 
-          {:error, reason} ->
-            {:error, "Input register #{input_reg} not found: #{reason}"}
-        end
-      else
-        {:error, "Invalid transform arguments"}
+        {:error, reason} ->
+          {:error, "Input register #{input_reg} not found: #{reason}"}
       end
-    rescue
-      error ->
-        {:error, "Transform execution failed: #{inspect(error)}"}
+    else
+      {:error, "Invalid transform arguments"}
     end
+  rescue
+    error ->
+      {:error, "Transform execution failed: #{inspect(error)}"}
   end
 
   defp execute_write_data(runtime, instruction) do
-    try do
-      # Instruction validation expects :destination in args
-      # Use inputs from instruction struct
-      destination = Map.get(instruction.args, :destination) || Map.get(instruction.args, "destination")
+    # Instruction validation expects :destination in args
+    # Use inputs from instruction struct
+    destination = Map.get(instruction.args, :destination) || Map.get(instruction.args, "destination")
 
-      if destination && instruction.inputs != [] do
-        source_reg = hd(instruction.inputs)
+    if destination && instruction.inputs != [] do
+      source_reg = hd(instruction.inputs)
 
-        case Runtime.get_register(runtime, source_reg) do
-          {:ok, value} ->
-            # Write to external target (simulated)
-            Logger.debug("Writing #{inspect(value)} to #{destination}")
-            {:ok, runtime}
+      case Runtime.get_register(runtime, source_reg) do
+        {:ok, value} ->
+          # Write to external target (simulated)
+          Logger.debug("Writing #{inspect(value)} to #{destination}")
+          {:ok, runtime}
 
-          {:error, reason} ->
-            {:error, "Source register #{source_reg} not found: #{reason}"}
-        end
-      else
-        {:error, "Invalid write_data arguments"}
+        {:error, reason} ->
+          {:error, "Source register #{source_reg} not found: #{reason}"}
       end
-    rescue
-      error ->
-        {:error, "Write data execution failed: #{inspect(error)}"}
+    else
+      {:error, "Invalid write_data arguments"}
     end
+  rescue
+    error ->
+      {:error, "Write data execution failed: #{inspect(error)}"}
   end
 
   defp execute_compute(runtime, instruction) do
-    try do
-      # Instruction doesn't have specific validation for compute, but we expect :operation
-      # Use inputs/outputs from instruction struct
-      operation = Map.get(instruction.args, :operation) || Map.get(instruction.args, "operation")
+    # Instruction doesn't have specific validation for compute, but we expect :operation
+    # Use inputs/outputs from instruction struct
+    operation = Map.get(instruction.args, :operation) || Map.get(instruction.args, "operation")
 
-      if operation && instruction.inputs != [] && instruction.outputs != [] do
-        # Get input values
-        input_values = Enum.map(instruction.inputs, fn input_reg ->
-          case Runtime.get_register(runtime, input_reg) do
-            {:ok, value} -> value
-            {:error, _reason} -> nil
-          end
-        end)
+    if operation && instruction.inputs != [] && instruction.outputs != [] do
+      # Get input values
+      input_values = Enum.map(instruction.inputs, fn input_reg ->
+        case Runtime.get_register(runtime, input_reg) do
+          {:ok, value} -> value
+          {:error, _reason} -> nil
+        end
+      end)
 
-        output_reg = hd(instruction.outputs)
+      output_reg = hd(instruction.outputs)
 
-        # Perform computation
-        result = apply_computation(input_values, operation)
-        updated_runtime = Runtime.set_register(runtime, output_reg, result)
-        {:ok, updated_runtime}
-      else
-        {:error, "Invalid compute arguments"}
-      end
-    rescue
-      error ->
-        {:error, "Compute execution failed: #{inspect(error)}"}
+      # Perform computation
+      result = apply_computation(input_values, operation)
+      updated_runtime = Runtime.set_register(runtime, output_reg, result)
+      {:ok, updated_runtime}
+    else
+      {:error, "Invalid compute arguments"}
     end
+  rescue
+    error ->
+      {:error, "Compute execution failed: #{inspect(error)}"}
   end
 
   defp execute_control_flow(runtime, instruction) do
-    try do
-      # Use atom keys matching Instruction validation
-      condition = Map.get(instruction.args, :condition) || Map.get(instruction.args, "condition")
-      true_branch = Map.get(instruction.args, :on_true) || Map.get(instruction.args, "on_true")
-      false_branch = Map.get(instruction.args, :on_false) || Map.get(instruction.args, "on_false")
+    # Use atom keys matching Instruction validation
+    condition = Map.get(instruction.args, :condition) || Map.get(instruction.args, "condition")
+    true_branch = Map.get(instruction.args, :on_true) || Map.get(instruction.args, "on_true")
+    false_branch = Map.get(instruction.args, :on_false) || Map.get(instruction.args, "on_false")
 
-      if condition && true_branch && false_branch do
-        # For now, condition is a string, not a register lookup
-        # In real implementation would evaluate condition
-        Logger.debug("Control flow: condition=#{condition}, true=#{true_branch}, false=#{false_branch}")
-        {:ok, runtime}
-      else
-        {:error, "Invalid control_flow arguments"}
-      end
-    rescue
-      error ->
-        {:error, "Control flow execution failed: #{inspect(error)}"}
+    if condition && true_branch && false_branch do
+      # For now, condition is a string, not a register lookup
+      # In real implementation would evaluate condition
+      Logger.debug("Control flow: condition=#{condition}, true=#{true_branch}, false=#{false_branch}")
+      {:ok, runtime}
+    else
+      {:error, "Invalid control_flow arguments"}
     end
+  rescue
+    error ->
+      {:error, "Control flow execution failed: #{inspect(error)}"}
   end
 
   defp apply_transformation(value, "uppercase") when is_binary(value) do

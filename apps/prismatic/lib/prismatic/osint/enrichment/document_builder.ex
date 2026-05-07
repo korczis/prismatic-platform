@@ -26,33 +26,31 @@ defmodule Prismatic.OSINT.Enrichment.DocumentBuilder do
   """
   @spec build(map(), map(), map(), map(), map(), map()) :: {:ok, String.t()} | {:error, term()}
   def build(metadata, coordinator, researcher, technical, legal, usecase) do
-    try do
-      sections = [
-        build_frontmatter(metadata),
-        build_title(metadata),
-        build_overview(researcher),
-        build_access_information(researcher),
-        build_data_structure(researcher),
-        build_integration_guide(technical),
-        build_use_cases(usecase),
-        build_legal_compliance(legal),
-        build_technical_notes(technical),
-        build_examples(technical, usecase),
-        build_references(researcher),
-        build_metadata_footer(metadata, coordinator)
-      ]
+    sections = [
+      build_frontmatter(metadata),
+      build_title(metadata),
+      build_overview(researcher),
+      build_access_information(researcher),
+      build_data_structure(researcher),
+      build_integration_guide(technical),
+      build_use_cases(usecase),
+      build_legal_compliance(legal),
+      build_technical_notes(technical),
+      build_examples(technical, usecase),
+      build_references(researcher),
+      build_metadata_footer(metadata, coordinator)
+    ]
 
-      document =
-        sections
-        |> Enum.reject(&is_nil/1)
-        |> Enum.join("\n\n")
+    document =
+      sections
+      |> Enum.reject(&is_nil/1)
+      |> Enum.join("\n\n")
 
-      {:ok, document}
-    rescue
-      e ->
-        Logger.error("Failed to build document: #{inspect(e)}")
-        {:error, {:build_error, e}}
-    end
+    {:ok, document}
+  rescue
+    e ->
+      Logger.error("Failed to build document: #{inspect(e)}")
+      {:error, {:build_error, e}}
   end
 
   # Private Functions - Section Builders

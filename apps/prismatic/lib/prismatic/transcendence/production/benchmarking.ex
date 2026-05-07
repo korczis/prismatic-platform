@@ -176,29 +176,27 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   """
   @spec initialize() :: :ok | {:error, term()}
   def initialize do
-    try do
-      # Create ETS table for benchmark storage
-      case :ets.whereis(@benchmark_storage_table) do
-        :undefined ->
-          :ets.new(@benchmark_storage_table, [
-            :set,
-            :named_table,
-            :public,
-            read_concurrency: true,
-            write_concurrency: true
-          ])
+    # Create ETS table for benchmark storage
+    case :ets.whereis(@benchmark_storage_table) do
+      :undefined ->
+        :ets.new(@benchmark_storage_table, [
+          :set,
+          :named_table,
+          :public,
+          read_concurrency: true,
+          write_concurrency: true
+        ])
 
-        _table ->
-          :ok
-      end
-
-      Logger.info("[Benchmarking] Benchmarking system initialized")
-      :ok
-    rescue
-      e ->
-        Logger.error("[Benchmarking] Failed to initialize: #{inspect(e)}")
-        {:error, {:initialization_failed, e}}
+      _table ->
+        :ok
     end
+
+    Logger.info("[Benchmarking] Benchmarking system initialized")
+    :ok
+  rescue
+    e ->
+      Logger.error("[Benchmarking] Failed to initialize: #{inspect(e)}")
+      {:error, {:initialization_failed, e}}
   end
 
   @doc """
@@ -314,29 +312,27 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   """
   @spec list_benchmark_results(keyword()) :: {:ok, [benchmark_result()]} | {:error, term()}
   def list_benchmark_results(filters \\ []) do
-    try do
-      results =
-        :ets.foldl(
-          fn {_key, result}, acc ->
-            if benchmark_matches_filters?(result, filters) do
-              [result | acc]
-            else
-              acc
-            end
-          end,
-          [],
-          @benchmark_storage_table
-        )
+    results =
+      :ets.foldl(
+        fn {_key, result}, acc ->
+          if benchmark_matches_filters?(result, filters) do
+            [result | acc]
+          else
+            acc
+          end
+        end,
+        [],
+        @benchmark_storage_table
+      )
 
-      # Sort by completion time (newest first)
-      sorted_results = Enum.sort_by(results, & &1.completed_at, {:desc, DateTime})
+    # Sort by completion time (newest first)
+    sorted_results = Enum.sort_by(results, & &1.completed_at, {:desc, DateTime})
 
-      {:ok, sorted_results}
-    rescue
-      e ->
-        Logger.error("[Benchmarking] Failed to list results: #{inspect(e)}")
-        {:error, {:list_failed, e}}
-    end
+    {:ok, sorted_results}
+  rescue
+    e ->
+      Logger.error("[Benchmarking] Failed to list results: #{inspect(e)}")
+      {:error, {:list_failed, e}}
   end
 
   @doc """
@@ -344,23 +340,21 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   """
   @spec generate_performance_report([benchmark_result()]) :: {:ok, map()} | {:error, term()}
   def generate_performance_report(benchmark_results) do
-    try do
-      report = %{
-        summary: generate_performance_summary(benchmark_results),
-        component_analysis: analyze_component_performance(benchmark_results),
-        integration_analysis: analyze_integration_performance(benchmark_results),
-        trends: analyze_performance_trends(benchmark_results),
-        bottlenecks: identify_performance_bottlenecks(benchmark_results),
-        recommendations: generate_optimization_recommendations(benchmark_results),
-        generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    report = %{
+      summary: generate_performance_summary(benchmark_results),
+      component_analysis: analyze_component_performance(benchmark_results),
+      integration_analysis: analyze_integration_performance(benchmark_results),
+      trends: analyze_performance_trends(benchmark_results),
+      bottlenecks: identify_performance_bottlenecks(benchmark_results),
+      recommendations: generate_optimization_recommendations(benchmark_results),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, report}
-    rescue
-      e ->
-        Logger.error("[Benchmarking] Failed to generate report: #{inspect(e)}")
-        {:error, {:report_generation_failed, e}}
-    end
+    {:ok, report}
+  rescue
+    e ->
+      Logger.error("[Benchmarking] Failed to generate report: #{inspect(e)}")
+      {:error, {:report_generation_failed, e}}
   end
 
   @doc """

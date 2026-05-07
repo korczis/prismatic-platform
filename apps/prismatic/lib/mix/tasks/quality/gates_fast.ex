@@ -144,98 +144,90 @@ defmodule Mix.Tasks.Quality.GatesFast do
   end
 
   defp execute_check(:memory_safety, timeout) do
-    try do
-      task =
-        Task.async(fn ->
-          case Mix.Task.run("quality.memory_safety", ["--count-only"]) do
-            :ok -> {:ok, 0}
-            {:error, count} -> {:ok, count}
-            other -> {:error, "Unexpected result: #{inspect(other)}"}
-          end
-        end)
+    task =
+      Task.async(fn ->
+        case Mix.Task.run("quality.memory_safety", ["--count-only"]) do
+          :ok -> {:ok, 0}
+          {:error, count} -> {:ok, count}
+          other -> {:error, "Unexpected result: #{inspect(other)}"}
+        end
+      end)
 
-      case Task.yield(task, timeout) || Task.shutdown(task) do
-        {:ok, result} -> result
-        nil -> {:error, "timeout"}
-      end
-    rescue
-      e -> {:error, "exception: #{Exception.message(e)}"}
+    case Task.yield(task, timeout) || Task.shutdown(task) do
+      {:ok, result} -> result
+      nil -> {:error, "timeout"}
     end
+  rescue
+    e -> {:error, "exception: #{Exception.message(e)}"}
   end
 
   defp execute_check(:compilation, timeout) do
-    try do
-      task =
-        Task.async(fn ->
-          {output, status} =
-            System.cmd(
-              "mix",
-              ["compile", "--warnings-as-errors", "--force"],
-              stderr_to_stdout: true,
-              env: [{"MIX_ENV", Mix.env() |> to_string()}]
-            )
+    task =
+      Task.async(fn ->
+        {output, status} =
+          System.cmd(
+            "mix",
+            ["compile", "--warnings-as-errors", "--force"],
+            stderr_to_stdout: true,
+            env: [{"MIX_ENV", Mix.env() |> to_string()}]
+          )
 
-          warnings =
-            output
-            |> String.split("\n")
-            |> Enum.count(fn line ->
-              String.contains?(line, "warning:") and not String.contains?(line, "KuzuNif")
-            end)
+        warnings =
+          output
+          |> String.split("\n")
+          |> Enum.count(fn line ->
+            String.contains?(line, "warning:") and not String.contains?(line, "KuzuNif")
+          end)
 
-          if status == 0 and warnings == 0 do
-            {:ok, 0}
-          else
-            {:ok, warnings}
-          end
-        end)
+        if status == 0 and warnings == 0 do
+          {:ok, 0}
+        else
+          {:ok, warnings}
+        end
+      end)
 
-      case Task.yield(task, timeout) || Task.shutdown(task) do
-        {:ok, result} -> result
-        nil -> {:error, "timeout"}
-      end
-    rescue
-      e -> {:error, "exception: #{Exception.message(e)}"}
+    case Task.yield(task, timeout) || Task.shutdown(task) do
+      {:ok, result} -> result
+      nil -> {:error, "timeout"}
     end
+  rescue
+    e -> {:error, "exception: #{Exception.message(e)}"}
   end
 
   defp execute_check(:regression_prevention, timeout) do
-    try do
-      task =
-        Task.async(fn ->
-          case Mix.Task.run("quality.regression_prevention", ["--mode", "critical_only"]) do
-            :ok -> {:ok, 0}
-            {:error, count} -> {:ok, count}
-            other -> {:error, "Unexpected result: #{inspect(other)}"}
-          end
-        end)
+    task =
+      Task.async(fn ->
+        case Mix.Task.run("quality.regression_prevention", ["--mode", "critical_only"]) do
+          :ok -> {:ok, 0}
+          {:error, count} -> {:ok, count}
+          other -> {:error, "Unexpected result: #{inspect(other)}"}
+        end
+      end)
 
-      case Task.yield(task, timeout) || Task.shutdown(task) do
-        {:ok, result} -> result
-        nil -> {:error, "timeout"}
-      end
-    rescue
-      e -> {:error, "exception: #{Exception.message(e)}"}
+    case Task.yield(task, timeout) || Task.shutdown(task) do
+      {:ok, result} -> result
+      nil -> {:error, "timeout"}
     end
+  rescue
+    e -> {:error, "exception: #{Exception.message(e)}"}
   end
 
   defp execute_check(:forbidden_patterns, timeout) do
-    try do
-      task =
-        Task.async(fn ->
-          case Mix.Task.run("quality.forbidden_patterns", ["--count-only"]) do
-            :ok -> {:ok, 0}
-            {:error, count} -> {:ok, count}
-            other -> {:error, "Unexpected result: #{inspect(other)}"}
-          end
-        end)
+    task =
+      Task.async(fn ->
+        case Mix.Task.run("quality.forbidden_patterns", ["--count-only"]) do
+          :ok -> {:ok, 0}
+          {:error, count} -> {:ok, count}
+          other -> {:error, "Unexpected result: #{inspect(other)}"}
+        end
+      end)
 
-      case Task.yield(task, timeout) || Task.shutdown(task) do
-        {:ok, result} -> result
-        nil -> {:error, "timeout"}
-      end
-    rescue
-      e -> {:error, "exception: #{Exception.message(e)}"}
+    case Task.yield(task, timeout) || Task.shutdown(task) do
+      {:ok, result} -> result
+      nil -> {:error, "timeout"}
     end
+  rescue
+    e -> {:error, "exception: #{Exception.message(e)}"}
   end
 
   # ============================================================================

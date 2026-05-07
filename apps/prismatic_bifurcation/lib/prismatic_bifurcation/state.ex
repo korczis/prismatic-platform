@@ -172,26 +172,24 @@ defmodule PrismaticBifurcation.State do
   end
 
   def analyze_stability(%__MODULE__{variables: vars} = state) do
-    try do
-      jacobian = compute_jacobian(vars)
-      eigenvals = compute_eigenvalues(jacobian)
-      lyapunov = estimate_lyapunov_exponents(state)
-      dominant = find_dominant_eigenvalue(eigenvals)
+    jacobian = compute_jacobian(vars)
+    eigenvals = compute_eigenvalues(jacobian)
+    lyapunov = estimate_lyapunov_exponents(state)
+    dominant = find_dominant_eigenvalue(eigenvals)
 
-      stability = %{
-        eigenvalues: eigenvals,
-        lyapunov_exponents: lyapunov,
-        dominant_eigenvalue: dominant,
-        is_stable: is_stable?(eigenvals),
-        stability_margin: compute_stability_margin(eigenvals)
-      }
+    stability = %{
+      eigenvalues: eigenvals,
+      lyapunov_exponents: lyapunov,
+      dominant_eigenvalue: dominant,
+      is_stable: is_stable?(eigenvals),
+      stability_margin: compute_stability_margin(eigenvals)
+    }
 
-      # Cache the result
-      _updated_state = %{state | stability_cache: stability}
-      {:ok, stability}
-    rescue
-      error -> {:error, {:stability_analysis_failed, error}}
-    end
+    # Cache the result
+    _updated_state = %{state | stability_cache: stability}
+    {:ok, stability}
+  rescue
+    error -> {:error, {:stability_analysis_failed, error}}
   end
 
   @doc """
@@ -224,23 +222,21 @@ defmodule PrismaticBifurcation.State do
   """
   @spec compute_gradients(t(), t()) :: {:ok, gradient()} | {:error, term()}
   def compute_gradients(%__MODULE__{} = current, %__MODULE__{} = previous) do
-    try do
-      dt = DateTime.diff(current.timestamp, previous.timestamp, :microsecond) / 1_000_000
+    dt = DateTime.diff(current.timestamp, previous.timestamp, :microsecond) / 1_000_000
 
-      variable_grads = compute_variable_gradients(current.variables, previous.variables, dt)
-      parameter_grads = compute_parameter_gradients(current.parameters, previous.parameters, dt)
-      total_var = compute_total_variation(variable_grads, parameter_grads)
+    variable_grads = compute_variable_gradients(current.variables, previous.variables, dt)
+    parameter_grads = compute_parameter_gradients(current.parameters, previous.parameters, dt)
+    total_var = compute_total_variation(variable_grads, parameter_grads)
 
-      gradient = %{
-        variable_gradients: variable_grads,
-        parameter_gradients: parameter_grads,
-        total_variation: total_var
-      }
+    gradient = %{
+      variable_gradients: variable_grads,
+      parameter_gradients: parameter_grads,
+      total_variation: total_var
+    }
 
-      {:ok, gradient}
-    rescue
-      error -> {:error, {:gradient_computation_failed, error}}
-    end
+    {:ok, gradient}
+  rescue
+    error -> {:error, {:gradient_computation_failed, error}}
   end
 
   @doc """

@@ -416,123 +416,119 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   # ============================================================================
 
   defp do_generate_module(spec, opts, state) do
-    try do
-      # Step 1: Validate specification
-      case validate_spec(spec, :module) do
-        :ok -> :ok
-        {:error, reason} -> throw({:validation_error, reason})
+    # Step 1: Validate specification
+    case validate_spec(spec, :module) do
+      :ok -> :ok
+      {:error, reason} -> throw({:validation_error, reason})
+    end
+
+    # Step 2: Select and apply template
+    template = select_template(spec, state.templates)
+    ast = build_module_ast(spec, template)
+
+    # Step 3: Generate source code from AST
+    source_code = Macro.to_string(ast)
+
+    # Step 4: Calculate quality score
+    quality_score = calculate_quality_score(source_code, spec)
+
+    # Step 5: Create generated code record
+    generated = %{
+      id: generate_code_id(),
+      type: :module,
+      name: spec.name,
+      ast: ast,
+      source_code: source_code,
+      validation_status: :pending,
+      quality_score: quality_score,
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      metadata: Map.get(spec, :metadata, %{})
+    }
+
+    # Step 6: Optionally validate
+    validated =
+      if Keyword.get(opts, :validate, true) do
+        validate_generated_code(generated)
+      else
+        generated
       end
 
-      # Step 2: Select and apply template
-      template = select_template(spec, state.templates)
-      ast = build_module_ast(spec, template)
+    # Step 7: Cache and update metrics
+    :ets.insert(@ets_table, {generated.id, validated})
 
-      # Step 3: Generate source code from AST
-      source_code = Macro.to_string(ast)
+    new_metrics = %{
+      state.metrics
+      | modules_generated: state.metrics.modules_generated + 1,
+        avg_quality_score:
+          update_avg_quality(
+            state.metrics.avg_quality_score,
+            quality_score,
+            state.metrics.modules_generated
+          )
+    }
 
-      # Step 4: Calculate quality score
-      quality_score = calculate_quality_score(source_code, spec)
+    new_history = [
+      %{id: generated.id, type: :module, timestamp: DateTime.utc_now()}
+      | Enum.take(state.generation_history, 99)
+    ]
 
-      # Step 5: Create generated code record
-      generated = %{
-        id: generate_code_id(),
-        type: :module,
-        name: spec.name,
-        ast: ast,
-        source_code: source_code,
-        validation_status: :pending,
-        quality_score: quality_score,
-        generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        metadata: Map.get(spec, :metadata, %{})
-      }
+    {:ok, validated, %{state | metrics: new_metrics, generation_history: new_history}}
+  catch
+    {:validation_error, reason} ->
+      {:error, {:validation_failed, reason}}
 
-      # Step 6: Optionally validate
-      validated =
-        if Keyword.get(opts, :validate, true) do
-          validate_generated_code(generated)
-        else
-          generated
-        end
-
-      # Step 7: Cache and update metrics
-      :ets.insert(@ets_table, {generated.id, validated})
-
-      new_metrics = %{
-        state.metrics
-        | modules_generated: state.metrics.modules_generated + 1,
-          avg_quality_score:
-            update_avg_quality(
-              state.metrics.avg_quality_score,
-              quality_score,
-              state.metrics.modules_generated
-            )
-      }
-
-      new_history = [
-        %{id: generated.id, type: :module, timestamp: DateTime.utc_now()}
-        | Enum.take(state.generation_history, 99)
-      ]
-
-      {:ok, validated, %{state | metrics: new_metrics, generation_history: new_history}}
-    catch
-      {:validation_error, reason} ->
-        {:error, {:validation_failed, reason}}
-
-      e ->
-        Logger.error("[CodeGenerator] Module generation failed: #{inspect(e)}")
-        {:error, {:generation_failed, e}}
-    end
+    e ->
+      Logger.error("[CodeGenerator] Module generation failed: #{inspect(e)}")
+      {:error, {:generation_failed, e}}
   end
 
   defp do_generate_function(spec, opts, state) do
-    try do
-      # Step 1: Validate function spec
-      case validate_spec(spec, :function) do
-        :ok -> :ok
-        {:error, reason} -> throw({:validation_error, reason})
+    # Step 1: Validate function spec
+    case validate_spec(spec, :function) do
+      :ok -> :ok
+      {:error, reason} -> throw({:validation_error, reason})
+    end
+
+    # Step 2: Build function AST
+    ast = build_function_ast(spec)
+
+    # Step 3: Generate source code
+    source_code = Macro.to_string(ast)
+
+    # Step 4: Calculate quality score
+    quality_score = calculate_function_quality(source_code, spec)
+
+    # Step 5: Create generated code record
+    generated = %{
+      id: generate_code_id(),
+      type: :function,
+      name: spec.name,
+      ast: ast,
+      source_code: source_code,
+      validation_status: :pending,
+      quality_score: quality_score,
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      metadata: Map.get(spec, :metadata, %{})
+    }
+
+    # Step 6: Optionally add spec annotation
+    generated =
+      if Keyword.get(opts, :add_spec, true) and Map.get(spec, :spec) do
+        add_typespec_to_generated(generated, spec)
+      else
+        generated
       end
 
-      # Step 2: Build function AST
-      ast = build_function_ast(spec)
+    # Step 7: Update metrics
+    new_metrics = %{state.metrics | functions_generated: state.metrics.functions_generated + 1}
 
-      # Step 3: Generate source code
-      source_code = Macro.to_string(ast)
+    {:ok, generated, %{state | metrics: new_metrics}}
+  catch
+    {:validation_error, reason} ->
+      {:error, {:validation_failed, reason}}
 
-      # Step 4: Calculate quality score
-      quality_score = calculate_function_quality(source_code, spec)
-
-      # Step 5: Create generated code record
-      generated = %{
-        id: generate_code_id(),
-        type: :function,
-        name: spec.name,
-        ast: ast,
-        source_code: source_code,
-        validation_status: :pending,
-        quality_score: quality_score,
-        generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        metadata: Map.get(spec, :metadata, %{})
-      }
-
-      # Step 6: Optionally add spec annotation
-      generated =
-        if Keyword.get(opts, :add_spec, true) and Map.get(spec, :spec) do
-          add_typespec_to_generated(generated, spec)
-        else
-          generated
-        end
-
-      # Step 7: Update metrics
-      new_metrics = %{state.metrics | functions_generated: state.metrics.functions_generated + 1}
-
-      {:ok, generated, %{state | metrics: new_metrics}}
-    catch
-      {:validation_error, reason} ->
-        {:error, {:validation_failed, reason}}
-
-      e ->
-        {:error, {:generation_failed, e}}
-    end
+    e ->
+      {:error, {:generation_failed, e}}
   end
 
   # ============================================================================
@@ -991,44 +987,42 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   end
 
   defp do_validate_and_compile(generated_code, opts, state) do
-    try do
-      # Step 1: Syntax validation
-      case Code.string_to_quoted(generated_code.source_code) do
-        {:ok, ast} ->
-          # Step 2: Optional formal verification
-          if Keyword.get(opts, :verify_formal, false) and state.config.enable_formal_verification do
-            verify_formal_properties(generated_code)
+    # Step 1: Syntax validation
+    case Code.string_to_quoted(generated_code.source_code) do
+      {:ok, ast} ->
+        # Step 2: Optional formal verification
+        if Keyword.get(opts, :verify_formal, false) and state.config.enable_formal_verification do
+          verify_formal_properties(generated_code)
+        end
+
+        # Step 3: Compile in sandbox if requested
+        module =
+          if Keyword.get(opts, :sandbox, true) do
+            compile_in_sandbox(ast, generated_code.name)
+          else
+            compile_directly(ast)
           end
 
-          # Step 3: Compile in sandbox if requested
-          module =
-            if Keyword.get(opts, :sandbox, true) do
-              compile_in_sandbox(ast, generated_code.name)
-            else
-              compile_directly(ast)
-            end
+        new_metrics = %{
+          state.metrics
+          | compilations_successful: state.metrics.compilations_successful + 1,
+            validations_passed: state.metrics.validations_passed + 1
+        }
 
-          new_metrics = %{
-            state.metrics
-            | compilations_successful: state.metrics.compilations_successful + 1,
-              validations_passed: state.metrics.validations_passed + 1
-          }
+        {:ok, module, %{state | metrics: new_metrics}}
 
-          {:ok, module, %{state | metrics: new_metrics}}
+      {:error, {line, message, token}} ->
+        new_metrics = %{
+          state.metrics
+          | validations_failed: state.metrics.validations_failed + 1
+        }
 
-        {:error, {line, message, token}} ->
-          new_metrics = %{
-            state.metrics
-            | validations_failed: state.metrics.validations_failed + 1
-          }
-
-          {:error, {:syntax_error, line, message, token}, %{state | metrics: new_metrics}}
-      end
-    rescue
-      e ->
-        Logger.error("[CodeGenerator] Compilation failed: #{inspect(e)}")
-        {:error, {:compilation_failed, e}}
+        {:error, {:syntax_error, line, message, token}, %{state | metrics: new_metrics}}
     end
+  rescue
+    e ->
+      Logger.error("[CodeGenerator] Compilation failed: #{inspect(e)}")
+      {:error, {:compilation_failed, e}}
   end
 
   defp compile_in_sandbox(ast, _name) do
@@ -1119,19 +1113,17 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
   # Module parts like "Elixir", "Prismatic", "Module" typically already exist
   # For new ones, we validate they're valid Elixir identifiers before creation
   defp safe_module_part_to_atom(part) when is_binary(part) do
-    try do
-      String.to_existing_atom(part)
-    rescue
-      _e in ArgumentError ->
-        # For new module parts, validate format (must be valid Elixir module identifier)
-        if Regex.match?(~r/^[A-Z][A-Za-z0-9_]*$/, part) do
-          # Safe: bounded character set, valid module name format
-          # Use Module.concat for safe atom creation
-          Module.concat([part])
-        else
-          reraise ArgumentError, "Invalid module name part: #{part}", __STACKTRACE__
-        end
-    end
+    String.to_existing_atom(part)
+  rescue
+    _e in ArgumentError ->
+      # For new module parts, validate format (must be valid Elixir module identifier)
+      if Regex.match?(~r/^[A-Z][A-Za-z0-9_]*$/, part) do
+        # Safe: bounded character set, valid module name format
+        # Use Module.concat for safe atom creation
+        Module.concat([part])
+      else
+        reraise ArgumentError, "Invalid module name part: #{part}", __STACKTRACE__
+      end
   end
 
   defp calculate_quality_score(source_code, _spec) do

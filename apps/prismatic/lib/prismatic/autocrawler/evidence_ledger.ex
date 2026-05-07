@@ -280,18 +280,16 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
 
   @impl GenServer
   def handle_call({:record_evidence, evidence_type, evidence_data, opts}, _from, state) do
-    try do
-      evidence_object = create_evidence_object(evidence_type, evidence_data, opts, state.config)
-      updated_state = store_evidence_object(evidence_object, state)
+    evidence_object = create_evidence_object(evidence_type, evidence_data, opts, state.config)
+    updated_state = store_evidence_object(evidence_object, state)
 
-      Logger.debug("Evidence recorded: #{evidence_object.evidence_id} (type: #{evidence_type})")
+    Logger.debug("Evidence recorded: #{evidence_object.evidence_id} (type: #{evidence_type})")
 
-      {:reply, {:ok, evidence_object.evidence_id}, updated_state}
-    rescue
-      e ->
-        Logger.error("Failed to record evidence: #{inspect(e)}")
-        {:reply, {:error, :recording_failed}, state}
-    end
+    {:reply, {:ok, evidence_object.evidence_id}, updated_state}
+  rescue
+    e ->
+      Logger.error("Failed to record evidence: #{inspect(e)}")
+      {:reply, {:error, :recording_failed}, state}
   end
 
   @impl GenServer
@@ -320,46 +318,40 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
 
   @impl GenServer
   def handle_call({:get_evidence_chain, evidence_id}, _from, state) do
-    try do
-      chain = build_evidence_chain(evidence_id, state)
-      {:reply, {:ok, chain}, state}
-    rescue
-      e ->
-        Logger.error("Failed to build evidence chain: #{inspect(e)}")
-        {:reply, {:error, :chain_build_failed}, state}
-    end
+    chain = build_evidence_chain(evidence_id, state)
+    {:reply, {:ok, chain}, state}
+  rescue
+    e ->
+      Logger.error("Failed to build evidence chain: #{inspect(e)}")
+      {:reply, {:error, :chain_build_failed}, state}
   end
 
   @impl GenServer
   def handle_call({:verify_integrity, evidence_id}, _from, state) do
-    try do
-      verification = perform_integrity_verification(evidence_id, state)
+    verification = perform_integrity_verification(evidence_id, state)
 
-      updated_stats = %{
-        state.stats
-        | verification_requests: state.stats.verification_requests + 1
-      }
+    updated_stats = %{
+      state.stats
+      | verification_requests: state.stats.verification_requests + 1
+    }
 
-      new_state = %{state | stats: updated_stats}
+    new_state = %{state | stats: updated_stats}
 
-      {:reply, {:ok, verification}, new_state}
-    rescue
-      e ->
-        Logger.error("Integrity verification failed: #{inspect(e)}")
-        {:reply, {:error, :verification_failed}, state}
-    end
+    {:reply, {:ok, verification}, new_state}
+  rescue
+    e ->
+      Logger.error("Integrity verification failed: #{inspect(e)}")
+      {:reply, {:error, :verification_failed}, state}
   end
 
   @impl GenServer
   def handle_call({:search_evidence, criteria}, _from, state) do
-    try do
-      results = search_evidence_store(criteria, state)
-      {:reply, {:ok, results}, state}
-    rescue
-      e ->
-        Logger.error("Evidence search failed: #{inspect(e)}")
-        {:reply, {:ok, []}, state}
-    end
+    results = search_evidence_store(criteria, state)
+    {:reply, {:ok, results}, state}
+  rescue
+    e ->
+      Logger.error("Evidence search failed: #{inspect(e)}")
+      {:reply, {:ok, []}, state}
   end
 
   @impl GenServer
@@ -378,26 +370,22 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
 
   @impl GenServer
   def handle_call({:export_evidence_chain, evidence_id, opts}, _from, state) do
-    try do
-      export_data = export_chain_for_audit(evidence_id, opts, state)
-      {:reply, {:ok, export_data}, state}
-    rescue
-      e ->
-        Logger.error("Evidence export failed: #{inspect(e)}")
-        {:reply, {:error, :export_failed}, state}
-    end
+    export_data = export_chain_for_audit(evidence_id, opts, state)
+    {:reply, {:ok, export_data}, state}
+  rescue
+    e ->
+      Logger.error("Evidence export failed: #{inspect(e)}")
+      {:reply, {:error, :export_failed}, state}
   end
 
   @impl GenServer
   def handle_call({:detect_contradictions, evidence_id}, _from, state) do
-    try do
-      contradictions = analyze_evidence_contradictions(evidence_id, state)
-      {:reply, {:ok, contradictions}, state}
-    rescue
-      e ->
-        Logger.error("Contradiction detection failed: #{inspect(e)}")
-        {:reply, {:error, :detection_failed}, state}
-    end
+    contradictions = analyze_evidence_contradictions(evidence_id, state)
+    {:reply, {:ok, contradictions}, state}
+  rescue
+    e ->
+      Logger.error("Contradiction detection failed: #{inspect(e)}")
+      {:reply, {:error, :detection_failed}, state}
   end
 
   ## Private Functions - Evidence Object Creation

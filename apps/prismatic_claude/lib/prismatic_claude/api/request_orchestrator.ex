@@ -238,153 +238,145 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
   end
 
   defp safely_has_function?(module, function, arity) do
-    try do
-      Code.ensure_loaded?(module) and
-      function_exported?(module, function, arity)
-    rescue
-      _ -> false
-    end
+    Code.ensure_loaded?(module) and
+    function_exported?(module, function, arity)
+  rescue
+    _ -> false
   end
 
   defp safe_delegate(module, function, args) do
-    try do
-      case function do
-        :run ->
-          # Handle legacy RuntimeAdapter.run interface
-          adapt_legacy_run_interface(module, args)
+    case function do
+      :run ->
+        # Handle legacy RuntimeAdapter.run interface
+        adapt_legacy_run_interface(module, args)
 
-        :chat_completion ->
-          # Handle new chat_completion interface
-          apply(module, function, args)
+      :chat_completion ->
+        # Handle new chat_completion interface
+        apply(module, function, args)
 
-        :embeddings ->
-          # Handle embeddings interface
-          apply(module, function, args)
+      :embeddings ->
+        # Handle embeddings interface
+        apply(module, function, args)
 
-        :list_models ->
-          # Handle list_models interface
-          apply(module, function, args)
+      :list_models ->
+        # Handle list_models interface
+        apply(module, function, args)
 
-        _ ->
-          apply(module, function, args)
-      end
-    rescue
-      error ->
-        Logger.error("RuntimeAdapter delegation failed: #{inspect(error)}")
-        {:error, {:delegation_failed, error}}
-    catch
-      :exit, reason ->
-        Logger.error("RuntimeAdapter exited: #{inspect(reason)}")
-        {:error, {:delegation_exit, reason}}
+      _ ->
+        apply(module, function, args)
     end
+  rescue
+    error ->
+      Logger.error("RuntimeAdapter delegation failed: #{inspect(error)}")
+      {:error, {:delegation_failed, error}}
+  catch
+    :exit, reason ->
+      Logger.error("RuntimeAdapter exited: #{inspect(reason)}")
+      {:error, {:delegation_exit, reason}}
   end
 
   defp adapt_legacy_run_interface(module, [_tenant, model_id, messages, _opts]) do
     # Convert new interface to legacy RuntimeAdapter.run interface
-    try do
-      # Create agent spec from model_id
-      agent_spec = create_agent_spec_from_model(model_id, messages)
+    # Create agent spec from model_id
+    agent_spec = create_agent_spec_from_model(model_id, messages)
 
-      # Convert opts to legacy format
-      legacy_opts = %{vars: %{}, messages: messages}
+    # Convert opts to legacy format
+    legacy_opts = %{vars: %{}, messages: messages}
 
-      case apply(module, :run, [agent_spec, legacy_opts]) do
-        {_plan, _req, result} ->
-          # Convert legacy result to new format
-          content = extract_content_from_legacy_result(result)
+    case apply(module, :run, [agent_spec, legacy_opts]) do
+      {_plan, _req, result} ->
+        # Convert legacy result to new format
+        content = extract_content_from_legacy_result(result)
 
-          response_stream = [
-            %{
-              choices: [
-                %{
-                  delta: %{content: content},
-                  index: 0,
-                  finish_reason: "stop"
-                }
-              ]
-            }
-          ]
-
-          meta = %{
-            usage: %{
-              prompt_tokens: estimate_tokens(messages),
-              completion_tokens: estimate_tokens(content),
-              total_tokens: estimate_tokens(messages) + estimate_tokens(content)
-            },
-            mcp_switches: []
+        response_stream = [
+          %{
+            choices: [
+              %{
+                delta: %{content: content},
+                index: 0,
+                finish_reason: "stop"
+              }
+            ]
           }
+        ]
 
-          {:ok, response_stream, meta}
+        meta = %{
+          usage: %{
+            prompt_tokens: estimate_tokens(messages),
+            completion_tokens: estimate_tokens(content),
+            total_tokens: estimate_tokens(messages) + estimate_tokens(content)
+          },
+          mcp_switches: []
+        }
 
-        error ->
-          {:error, error}
-      end
-    rescue
+        {:ok, response_stream, meta}
+
       error ->
-        {:error, {:legacy_adaptation_failed, error}}
+        {:error, error}
     end
+  rescue
+    error ->
+      {:error, {:legacy_adaptation_failed, error}}
   end
 
   @spec route_via_mcp(list()) :: {:ok, term()} | {:error, term()}
   def route_via_mcp([tenant, model_id, messages, opts]) do
     # Route through MCP system
-    try do
-      # Create TaskContext from request
-      task_context = %TaskContext{
-        uuid: Map.get(opts, :request_id) || PrismaticClaude.UuidV4.uuid4(),
-        content: %{
-          messages: messages,
-          model: model_id,
-          tenant: tenant
-        },
-        origin: "orchestrator",
-        purpose: "chat",
-        temperature: Map.get(opts, :temperature, 0.7),
-        metadata: opts,
-        traces: [],
-        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    # Create TaskContext from request
+    task_context = %TaskContext{
+      uuid: Map.get(opts, :request_id) || PrismaticClaude.UuidV4.uuid4(),
+      content: %{
+        messages: messages,
+        model: model_id,
+        tenant: tenant
+      },
+      origin: "orchestrator",
+      purpose: "chat",
+      temperature: Map.get(opts, :temperature, 0.7),
+      metadata: opts,
+      traces: [],
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      case PrismaticClaude.MCP.route_energy(task_context) do
-        {:ok, response} ->
-          # Convert MCP response to streaming format
-          response_stream = [
-            %{
-              choices: [
-                %{
-                  delta: %{content: response.content},
-                  index: 0,
-                  finish_reason: "stop"
-                }
-              ]
-            }
-          ]
-
-          meta = %{
-            usage: %{
-              prompt_tokens: response.input_tokens || 0,
-              completion_tokens: response.output_tokens || 0,
-              total_tokens: (response.input_tokens || 0) + (response.output_tokens || 0)
-            },
-            mcp_switches: [
+    case PrismaticClaude.MCP.route_energy(task_context) do
+      {:ok, response} ->
+        # Convert MCP response to streaming format
+        response_stream = [
+          %{
+            choices: [
               %{
-                from: "orchestrator",
-                to: response.agent,
-                reason: "mcp_routing",
-                timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+                delta: %{content: response.content},
+                index: 0,
+                finish_reason: "stop"
               }
             ]
           }
+        ]
 
-          {:ok, response_stream, meta}
+        meta = %{
+          usage: %{
+            prompt_tokens: response.input_tokens || 0,
+            completion_tokens: response.output_tokens || 0,
+            total_tokens: (response.input_tokens || 0) + (response.output_tokens || 0)
+          },
+          mcp_switches: [
+            %{
+              from: "orchestrator",
+              to: response.agent,
+              reason: "mcp_routing",
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+            }
+          ]
+        }
 
-        {:error, reason} ->
-          {:error, {:mcp_routing_failed, reason}}
-      end
-    rescue
-      error ->
-        {:error, {:mcp_routing_error, error}}
+        {:ok, response_stream, meta}
+
+      {:error, reason} ->
+        {:error, {:mcp_routing_failed, reason}}
     end
+  rescue
+    error ->
+      {:error, {:mcp_routing_error, error}}
   end
 
   # ===== Stream and Response Handling =====

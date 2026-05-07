@@ -764,13 +764,11 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridge do
   # ===== Private: Utilities =====
 
   defp subscribe_to_domain_events do
-    try do
-      Phoenix.PubSub.subscribe(@pubsub, "osint:signals")
-      Phoenix.PubSub.subscribe(@pubsub, "power_graph:events")
-      Phoenix.PubSub.subscribe(@pubsub, "agents:coordination")
-    rescue
-      _ -> :ok
-    end
+    Phoenix.PubSub.subscribe(@pubsub, "osint:signals")
+    Phoenix.PubSub.subscribe(@pubsub, "power_graph:events")
+    Phoenix.PubSub.subscribe(@pubsub, "agents:coordination")
+  rescue
+    _ -> :ok
   end
 
   defp generate_propagation_id do
@@ -817,14 +815,12 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridge do
   end
 
   defp broadcast_event(event, data) do
-    try do
-      Phoenix.PubSub.broadcast(
-        @pubsub,
-        "crisis_intelligence:events",
-        {:crisis_intelligence, event, data}
-      )
-    rescue
-      _ -> :ok
-    end
+    Phoenix.PubSub.broadcast(
+      @pubsub,
+      "crisis_intelligence:events",
+      {:crisis_intelligence, event, data}
+    )
+  rescue
+    _ -> :ok
   end
 end

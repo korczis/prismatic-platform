@@ -282,12 +282,10 @@ defmodule Prismatic.Healing.FixStrategies.CompileWarningFixer do
   end
 
   defp compile_file(file_path) do
-    try do
-      # Use Code.compile_file for validation
-      Code.compile_file(file_path)
-      {:ok, :compiled}
-    rescue
-      e -> {:error, e}
-    end
+    # Use Code.compile_file for validation
+    Code.compile_file(file_path)
+    {:ok, :compiled}
+  rescue
+    e -> {:error, e}
   end
 end

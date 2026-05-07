@@ -202,32 +202,30 @@ defmodule Prismatic.MCP.Context do
 
   # SECURITY: Memory-safe namespace to atom conversion with validation
   defp safe_namespace_to_atom(namespace) when is_binary(namespace) do
-    try do
-      String.to_existing_atom(namespace)
-    rescue
-      ArgumentError ->
-        # Namespace atom doesn't exist yet - only allow known namespaces
-        case namespace do
-          "session" ->
-            :session
+    String.to_existing_atom(namespace)
+  rescue
+    ArgumentError ->
+      # Namespace atom doesn't exist yet - only allow known namespaces
+      case namespace do
+        "session" ->
+          :session
 
-          "task" ->
-            :task
+        "task" ->
+          :task
 
-          "cache" ->
-            :cache
+        "cache" ->
+          :cache
 
-          "config" ->
-            :config
+        "config" ->
+          :config
 
-          _ ->
-            Logger.warning(
-              "[MCP Context] Unknown namespace: #{namespace}, falling back to :cache"
-            )
+        _ ->
+          Logger.warning(
+            "[MCP Context] Unknown namespace: #{namespace}, falling back to :cache"
+          )
 
-            :cache
-        end
-    end
+          :cache
+      end
   end
 
   defp safe_namespace_to_atom(namespace) when is_atom(namespace), do: namespace

@@ -107,13 +107,11 @@ defmodule PrismaticPatterns.CircuitBreaker do
   # Private implementation
 
   defp execute_call(fun, state) do
-    try do
-      result = fun.()
-      handle_success(result, state)
-    rescue
-      error ->
-        handle_failure(error, state)
-    end
+    result = fun.()
+    handle_success(result, state)
+  rescue
+    error ->
+      handle_failure(error, state)
   end
 
   defp handle_success(result, state) do

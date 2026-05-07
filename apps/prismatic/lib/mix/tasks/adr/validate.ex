@@ -215,12 +215,10 @@ defmodule Mix.Tasks.Adr.Validate do
 
   @spec module_exists?(String.t()) :: boolean()
   defp module_exists?(module_name) do
-    try do
-      _ = String.to_existing_atom("Elixir.#{module_name}")
-      true
-    rescue
-      ArgumentError -> false
-    end
+    _ = String.to_existing_atom("Elixir.#{module_name}")
+    true
+  rescue
+    ArgumentError -> false
   end
 
   @spec print_result(map(), [String.t()], [String.t()], [String.t()]) :: :ok

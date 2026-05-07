@@ -561,17 +561,15 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   defp validate_type(nil), do: {:error, :missing_type}
 
   defp validate_type(type_str) when is_binary(type_str) do
-    try do
-      atom_type = String.to_existing_atom(type_str)
+    atom_type = String.to_existing_atom(type_str)
 
-      if atom_type in @valid_types do
-        {:ok, atom_type}
-      else
-        {:error, {:invalid_type, type_str}}
-      end
-    rescue
-      ArgumentError -> {:error, {:unknown_type, type_str}}
+    if atom_type in @valid_types do
+      {:ok, atom_type}
+    else
+      {:error, {:invalid_type, type_str}}
     end
+  rescue
+    ArgumentError -> {:error, {:unknown_type, type_str}}
   end
 
   defp validate_type(type), do: {:error, {:invalid_type_format, type}}
@@ -580,17 +578,15 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   defp validate_decision(nil), do: {:error, :missing_decision}
 
   defp validate_decision(decision_str) when is_binary(decision_str) do
-    try do
-      atom_decision = String.to_existing_atom(decision_str)
+    atom_decision = String.to_existing_atom(decision_str)
 
-      if atom_decision in @valid_decisions do
-        {:ok, atom_decision}
-      else
-        {:error, {:invalid_decision, decision_str}}
-      end
-    rescue
-      ArgumentError -> {:error, {:unknown_decision, decision_str}}
+    if atom_decision in @valid_decisions do
+      {:ok, atom_decision}
+    else
+      {:error, {:invalid_decision, decision_str}}
     end
+  rescue
+    ArgumentError -> {:error, {:unknown_decision, decision_str}}
   end
 
   defp validate_decision(decision), do: {:error, {:invalid_decision_format, decision}}

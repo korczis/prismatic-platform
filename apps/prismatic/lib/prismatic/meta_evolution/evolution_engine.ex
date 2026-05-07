@@ -586,104 +586,96 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
   # === Private Functions - Platform Analysis ===
 
   defp execute_platform_analysis do
-    try do
-      # Analyze current platform state
-      quality_analysis = analyze_code_quality()
-      technical_debt = analyze_technical_debt()
-      dependency_health = analyze_dependency_health()
-      architecture_analysis = analyze_architecture_integrity()
-      security_analysis = analyze_security_posture()
-      performance_analysis = analyze_performance_baseline()
+    # Analyze current platform state
+    quality_analysis = analyze_code_quality()
+    technical_debt = analyze_technical_debt()
+    dependency_health = analyze_dependency_health()
+    architecture_analysis = analyze_architecture_integrity()
+    security_analysis = analyze_security_posture()
+    performance_analysis = analyze_performance_baseline()
 
-      analysis = %{
-        current_quality: quality_analysis.overall_score,
-        technical_debt_score: technical_debt.debt_score,
-        dependency_health: dependency_health.health_score,
-        architecture_integrity: architecture_analysis.integrity_score,
-        security_posture: security_analysis.security_score,
-        performance_baseline: performance_analysis.baseline_score,
-        evolution_potential: calculate_evolution_potential(quality_analysis, technical_debt),
-        recommendations:
-          generate_recommendations(quality_analysis, technical_debt, dependency_health),
-        risk_assessment: assess_evolution_risks(technical_debt, architecture_analysis)
-      }
+    analysis = %{
+      current_quality: quality_analysis.overall_score,
+      technical_debt_score: technical_debt.debt_score,
+      dependency_health: dependency_health.health_score,
+      architecture_integrity: architecture_analysis.integrity_score,
+      security_posture: security_analysis.security_score,
+      performance_baseline: performance_analysis.baseline_score,
+      evolution_potential: calculate_evolution_potential(quality_analysis, technical_debt),
+      recommendations:
+        generate_recommendations(quality_analysis, technical_debt, dependency_health),
+      risk_assessment: assess_evolution_risks(technical_debt, architecture_analysis)
+    }
 
-      {:ok, analysis}
-    rescue
-      error ->
-        {:error, {:analysis_failed, error}}
-    end
+    {:ok, analysis}
+  rescue
+    error ->
+      {:error, {:analysis_failed, error}}
   end
 
   defp analyze_code_quality do
     # Integrate with existing quality systems
-    try do
-      # Get quality DNA scores
-      quality_scores = Prismatic.Quality.QualityDNA.get_overall_scores()
+    # Get quality DNA scores
+    quality_scores = Prismatic.Quality.QualityDNA.get_overall_scores()
 
-      # Calculate overall quality
-      overall_score = calculate_weighted_quality_score(quality_scores)
+    # Calculate overall quality
+    overall_score = calculate_weighted_quality_score(quality_scores)
 
+    %{
+      overall_score: overall_score,
+      component_scores: quality_scores,
+      improvement_areas: identify_improvement_areas(quality_scores),
+      trends: analyze_quality_trends(quality_scores)
+    }
+  rescue
+    _ ->
       %{
-        overall_score: overall_score,
-        component_scores: quality_scores,
-        improvement_areas: identify_improvement_areas(quality_scores),
-        trends: analyze_quality_trends(quality_scores)
+        overall_score: 0.95,
+        component_scores: %{},
+        improvement_areas: [],
+        trends: :stable
       }
-    rescue
-      _ ->
-        %{
-          overall_score: 0.95,
-          component_scores: %{},
-          improvement_areas: [],
-          trends: :stable
-        }
-    end
   end
 
   defp analyze_technical_debt do
     # Analyze technical debt across platform
-    try do
-      debt_analysis = TechnicalDebtEliminator.analyze_platform_debt()
+    debt_analysis = TechnicalDebtEliminator.analyze_platform_debt()
 
+    %{
+      debt_score: debt_analysis.total_score,
+      debt_areas: debt_analysis.areas,
+      priority_items: debt_analysis.priority_fixes,
+      estimated_reduction_time: debt_analysis.estimated_time
+    }
+  rescue
+    _ ->
       %{
-        debt_score: debt_analysis.total_score,
-        debt_areas: debt_analysis.areas,
-        priority_items: debt_analysis.priority_fixes,
-        estimated_reduction_time: debt_analysis.estimated_time
+        # Low debt is good
+        debt_score: 0.15,
+        debt_areas: [],
+        priority_items: [],
+        estimated_reduction_time: :timer.hours(2)
       }
-    rescue
-      _ ->
-        %{
-          # Low debt is good
-          debt_score: 0.15,
-          debt_areas: [],
-          priority_items: [],
-          estimated_reduction_time: :timer.hours(2)
-        }
-    end
   end
 
   defp analyze_dependency_health do
     # Analyze dependency status and security
-    try do
-      dependency_analysis = DependencyOptimizer.analyze_dependencies()
+    dependency_analysis = DependencyOptimizer.analyze_dependencies()
 
+    %{
+      health_score: dependency_analysis.health_score,
+      outdated_count: dependency_analysis.outdated_count,
+      security_vulnerabilities: dependency_analysis.vulnerabilities,
+      update_recommendations: dependency_analysis.recommended_updates
+    }
+  rescue
+    _ ->
       %{
-        health_score: dependency_analysis.health_score,
-        outdated_count: dependency_analysis.outdated_count,
-        security_vulnerabilities: dependency_analysis.vulnerabilities,
-        update_recommendations: dependency_analysis.recommended_updates
+        health_score: 0.92,
+        outdated_count: 3,
+        security_vulnerabilities: 0,
+        update_recommendations: []
       }
-    rescue
-      _ ->
-        %{
-          health_score: 0.92,
-          outdated_count: 3,
-          security_vulnerabilities: 0,
-          update_recommendations: []
-        }
-    end
   end
 
   defp analyze_architecture_integrity do
@@ -907,28 +899,26 @@ defmodule Prismatic.MetaEvolution.EvolutionEngine do
   end
 
   defp execute_single_improvement(improvement) do
-    try do
-      case improvement.type do
-        :code_refactor ->
-          AutonomousRefactor.execute_refactor(improvement)
+    case improvement.type do
+      :code_refactor ->
+        AutonomousRefactor.execute_refactor(improvement)
 
-        :dependency_update ->
-          DependencyOptimizer.execute_update(improvement)
+      :dependency_update ->
+        DependencyOptimizer.execute_update(improvement)
 
-        :performance_optimization ->
-          execute_performance_optimization(improvement)
+      :performance_optimization ->
+        execute_performance_optimization(improvement)
 
-        :technical_debt_fix ->
-          TechnicalDebtEliminator.execute_fix(improvement)
+      :technical_debt_fix ->
+        TechnicalDebtEliminator.execute_fix(improvement)
 
-        _ ->
-          Logger.warning("Unknown improvement type: #{improvement.type}")
-          {:ok, %{quality_delta: 0.0, performance_delta: 0.0, debt_reduction: 0.0}}
-      end
-    rescue
-      error ->
-        {:error, error}
+      _ ->
+        Logger.warning("Unknown improvement type: #{improvement.type}")
+        {:ok, %{quality_delta: 0.0, performance_delta: 0.0, debt_reduction: 0.0}}
     end
+  rescue
+    error ->
+      {:error, error}
   end
 
   # === Private Functions - Helper & Utility ===

@@ -469,86 +469,84 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
   @spec perform_classification(content_data(), integer(), binary(), state()) ::
           {:reply, {:ok, classification_result()}, state()}
   defp perform_classification(content, start_time, cache_key, state) do
-    try do
-      # Extract features
-      features = extract_content_features(content, state.czech_patterns, state.config)
+    # Extract features
+    features = extract_content_features(content, state.czech_patterns, state.config)
 
-      # Prepare input tensor
-      feature_tensor = features_to_tensor(features)
+    # Prepare input tensor
+    feature_tensor = features_to_tensor(features)
 
-      # Run all three models
-      input = %{"features" => feature_tensor}
+    # Run all three models
+    input = %{"features" => feature_tensor}
 
-      # Page type classification
-      {_, page_type_predict} = Axon.build(state.page_type_model, mode: :inference)
-      page_type_probs = page_type_predict.(state.page_type_params, input)
+    # Page type classification
+    {_, page_type_predict} = Axon.build(state.page_type_model, mode: :inference)
+    page_type_probs = page_type_predict.(state.page_type_params, input)
 
-      # Domain classification
-      {_, domain_predict} = Axon.build(state.domain_model, mode: :inference)
-      domain_probs = domain_predict.(state.domain_params, input)
+    # Domain classification
+    {_, domain_predict} = Axon.build(state.domain_model, mode: :inference)
+    domain_probs = domain_predict.(state.domain_params, input)
 
-      # Value/Quality assessment
-      {_, value_predict} = Axon.build(state.value_model, mode: :inference)
-      value_output = value_predict.(state.value_params, input)
+    # Value/Quality assessment
+    {_, value_predict} = Axon.build(state.value_model, mode: :inference)
+    value_output = value_predict.(state.value_params, input)
 
-      # Process results
-      page_type_idx = Nx.argmax(page_type_probs) |> Nx.to_number()
-      page_type = Enum.at(@page_types, page_type_idx)
-      page_type_conf = Nx.reduce_max(page_type_probs) |> Nx.to_number()
+    # Process results
+    page_type_idx = Nx.argmax(page_type_probs) |> Nx.to_number()
+    page_type = Enum.at(@page_types, page_type_idx)
+    page_type_conf = Nx.reduce_max(page_type_probs) |> Nx.to_number()
 
-      domain_idx = Nx.argmax(domain_probs) |> Nx.to_number()
-      domain = Enum.at(@content_domains, domain_idx)
-      domain_conf = Nx.reduce_max(domain_probs) |> Nx.to_number()
+    domain_idx = Nx.argmax(domain_probs) |> Nx.to_number()
+    domain = Enum.at(@content_domains, domain_idx)
+    domain_conf = Nx.reduce_max(domain_probs) |> Nx.to_number()
 
-      value_list = Nx.to_flat_list(value_output)
-      value_score = Enum.at(value_list, 0) || 0.5
-      quality_score = Enum.at(value_list, 1) || 0.5
+    value_list = Nx.to_flat_list(value_output)
+    value_score = Enum.at(value_list, 0) || 0.5
+    quality_score = Enum.at(value_list, 1) || 0.5
 
-      # Detect Czech content
-      is_czech = features.text.czech_confidence > 0.5
+    # Detect Czech content
+    is_czech = features.text.czech_confidence > 0.5
 
-      # Generate labels based on features
-      labels = generate_content_labels(features, page_type, domain)
+    # Generate labels based on features
+    labels = generate_content_labels(features, page_type, domain)
 
-      end_time = System.monotonic_time(:millisecond)
+    end_time = System.monotonic_time(:millisecond)
 
-      result = %{
-        page_type: page_type,
-        page_type_confidence: page_type_conf,
-        domain: domain,
-        domain_confidence: domain_conf,
-        value_score: value_score,
-        quality_score: quality_score,
-        overall_confidence: (page_type_conf + domain_conf) / 2.0,
-        labels: labels,
-        features_summary: summarize_features(features),
-        czech_content_detected: is_czech,
-        inference_time_ms: end_time - start_time,
-        model_version: state.config.model_version
-      }
+    result = %{
+      page_type: page_type,
+      page_type_confidence: page_type_conf,
+      domain: domain,
+      domain_confidence: domain_conf,
+      value_score: value_score,
+      quality_score: quality_score,
+      overall_confidence: (page_type_conf + domain_conf) / 2.0,
+      labels: labels,
+      features_summary: summarize_features(features),
+      czech_content_detected: is_czech,
+      inference_time_ms: end_time - start_time,
+      model_version: state.config.model_version
+    }
 
-      # Cache result
-      :ets.insert(state.cache, {cache_key, result, System.system_time(:millisecond)})
+    # Cache result
+    :ets.insert(state.cache, {cache_key, result, System.system_time(:millisecond)})
 
-      # Update statistics
-      updated_stats = %{
-        state.stats
-        | classifications: state.stats.classifications + 1,
-          czech_pages: state.stats.czech_pages + if(is_czech, do: 1, else: 0),
-          avg_value_score:
-            update_running_avg(
-              state.stats.avg_value_score,
-              state.stats.classifications,
-              value_score
-            )
-      }
+    # Update statistics
+    updated_stats = %{
+      state.stats
+      | classifications: state.stats.classifications + 1,
+        czech_pages: state.stats.czech_pages + if(is_czech, do: 1, else: 0),
+        avg_value_score:
+          update_running_avg(
+            state.stats.avg_value_score,
+            state.stats.classifications,
+            value_score
+          )
+    }
 
-      {:reply, {:ok, result}, %{state | stats: updated_stats}}
-    rescue
-      e ->
-        Logger.error("[ContentClassifier] Classification failed: #{inspect(e)}")
-        {:reply, {:error, :classification_failed}, state}
-    end
+    {:reply, {:ok, result}, %{state | stats: updated_stats}}
+  rescue
+    e ->
+      Logger.error("[ContentClassifier] Classification failed: #{inspect(e)}")
+      {:reply, {:error, :classification_failed}, state}
   end
 
   @spec process_classification_batch([content_data()], state()) :: [classification_result()]

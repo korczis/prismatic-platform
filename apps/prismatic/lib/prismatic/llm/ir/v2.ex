@@ -407,30 +407,28 @@ defmodule Prismatic.LLM.IR.V2 do
   """
   @spec from_json(map()) :: {:ok, t()} | {:error, term()}
   def from_json(json) when is_map(json) do
-    try do
-      ir = %__MODULE__{
-        version: json["version"],
-        society_id: json["society_id"],
-        case_id: json["case_id"],
-        title: json["title"],
-        description: json["description"] || "",
-        steps: Enum.map(json["steps"] || [], &step_from_json/1),
-        connections: Enum.map(json["connections"] || [], &connection_from_json/1),
-        roles: roles_from_json(json["roles"] || %{}),
-        progress: progress_from_json(json["progress"] || %{}),
-        policy: policy_from_json(json["policy"] || %{}),
-        metadata: json["metadata"] || %{},
-        created_at: parse_datetime(json["created_at"]),
-        updated_at: parse_datetime(json["updated_at"])
-      }
+    ir = %__MODULE__{
+      version: json["version"],
+      society_id: json["society_id"],
+      case_id: json["case_id"],
+      title: json["title"],
+      description: json["description"] || "",
+      steps: Enum.map(json["steps"] || [], &step_from_json/1),
+      connections: Enum.map(json["connections"] || [], &connection_from_json/1),
+      roles: roles_from_json(json["roles"] || %{}),
+      progress: progress_from_json(json["progress"] || %{}),
+      policy: policy_from_json(json["policy"] || %{}),
+      metadata: json["metadata"] || %{},
+      created_at: parse_datetime(json["created_at"]),
+      updated_at: parse_datetime(json["updated_at"])
+    }
 
-      case validate(ir) do
-        :ok -> {:ok, ir}
-        error -> error
-      end
-    rescue
-      e -> {:error, {:json_parse_error, Exception.message(e)}}
+    case validate(ir) do
+      :ok -> {:ok, ir}
+      error -> error
     end
+  rescue
+    e -> {:error, {:json_parse_error, Exception.message(e)}}
   end
 
   ## Private Functions

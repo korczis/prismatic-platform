@@ -687,15 +687,13 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
   @spec capture_target_state(module()) :: map()
   defp capture_target_state(target) do
     # Attempt to get state from GenServer if it's a process
-    try do
-      if Process.whereis(target) do
-        :sys.get_state(target)
-      else
-        %{module: target, type: :not_running}
-      end
-    rescue
-      _ -> %{module: target, type: :error}
+    if Process.whereis(target) do
+      :sys.get_state(target)
+    else
+      %{module: target, type: :not_running}
     end
+  rescue
+    _ -> %{module: target, type: :error}
   end
 
   @spec simulate_evolution(map(), evolution_plan()) :: map()
@@ -833,24 +831,22 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
   @spec check_system_safety() :: boolean()
   defp check_system_safety do
     # Check various safety conditions
-    try do
-      # Verify QuantumRollback is running
-      rollback_running = Process.whereis(QuantumRollback) != nil
+    # Verify QuantumRollback is running
+    rollback_running = Process.whereis(QuantumRollback) != nil
 
-      # Verify SuperpositionTesting is running
-      testing_running = Process.whereis(SuperpositionTesting) != nil
+    # Verify SuperpositionTesting is running
+    testing_running = Process.whereis(SuperpositionTesting) != nil
 
-      # Check quality preservation
-      quality_ok =
-        case QualityPreservation.validate_runtime(%{quality_score: 100.0}) do
-          {:ok, :valid} -> true
-          _ -> false
-        end
+    # Check quality preservation
+    quality_ok =
+      case QualityPreservation.validate_runtime(%{quality_score: 100.0}) do
+        {:ok, :valid} -> true
+        _ -> false
+      end
 
-      rollback_running and testing_running and quality_ok
-    rescue
-      _ -> false
-    end
+    rollback_running and testing_running and quality_ok
+  rescue
+    _ -> false
   end
 
   @spec generate_evolution_id() :: evolution_id()

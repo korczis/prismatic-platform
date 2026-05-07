@@ -790,63 +790,61 @@ defmodule Prismatic.LLM.ConversationMemory do
 
   defp load_active_sessions(state) do
     # Load recent conversations from database into ETS
-    try do
-      # Get conversations from last 24 hours
-      cutoff =
-        DateTime.utc_now()
-        |> DateTime.truncate(:second)
-        |> DateTime.add(-24, :hour)
+    # Get conversations from last 24 hours
+    cutoff =
+      DateTime.utc_now()
+      |> DateTime.truncate(:second)
+      |> DateTime.add(-24, :hour)
 
-      query =
-        from(t in "llm_turns",
-          join: th in "llm_threads",
-          on: th.id == t.thread_id,
-          where: t.inserted_at > ^cutoff,
-          select: %{
-            thread_id: t.thread_id,
-            role: t.role,
-            content: t.content,
-            timestamp: t.inserted_at,
-            metadata: t.metadata
-          },
-          order_by: [asc: t.inserted_at],
-          limit: 1000
-        )
+    query =
+      from(t in "llm_turns",
+        join: th in "llm_threads",
+        on: th.id == t.thread_id,
+        where: t.inserted_at > ^cutoff,
+        select: %{
+          thread_id: t.thread_id,
+          role: t.role,
+          content: t.content,
+          timestamp: t.inserted_at,
+          metadata: t.metadata
+        },
+        order_by: [asc: t.inserted_at],
+        limit: 1000
+      )
 
-      turns = Repo.all(query)
+    turns = Repo.all(query)
 
-      # Group by thread_id (session)
-      sessions =
-        Enum.group_by(turns, &Map.get(&1, :thread_id))
-        |> Enum.map(fn {thread_id, turns} ->
-          messages =
-            Enum.map(turns, fn turn ->
-              %{
-                role: Map.get(turn, :role),
-                content: Map.get(turn, :content),
-                timestamp: Map.get(turn, :timestamp),
-                metadata: Map.get(turn, :metadata) || %{},
-                relevance: 1.0
-              }
-            end)
-            |> Enum.reverse()
+    # Group by thread_id (session)
+    sessions =
+      Enum.group_by(turns, &Map.get(&1, :thread_id))
+      |> Enum.map(fn {thread_id, turns} ->
+        messages =
+          Enum.map(turns, fn turn ->
+            %{
+              role: Map.get(turn, :role),
+              content: Map.get(turn, :content),
+              timestamp: Map.get(turn, :timestamp),
+              metadata: Map.get(turn, :metadata) || %{},
+              relevance: 1.0
+            }
+          end)
+          |> Enum.reverse()
 
-          {thread_id, messages}
-        end)
-
-      # Insert into ETS
-      Enum.each(sessions, fn {session_id, messages} ->
-        :ets.insert(state.ets_table, {session_id, messages})
+        {thread_id, messages}
       end)
 
-      Logger.info("[ConversationMemory] Loaded #{length(sessions)} active sessions from database")
+    # Insert into ETS
+    Enum.each(sessions, fn {session_id, messages} ->
+      :ets.insert(state.ets_table, {session_id, messages})
+    end)
 
+    Logger.info("[ConversationMemory] Loaded #{length(sessions)} active sessions from database")
+
+    state
+  rescue
+    e ->
+      Logger.warning("[ConversationMemory] Failed to load sessions: #{inspect(e)}")
       state
-    rescue
-      e ->
-        Logger.warning("[ConversationMemory] Failed to load sessions: #{inspect(e)}")
-        state
-    end
   end
 
   defp sync_dirty_sessions(state) do
@@ -872,42 +870,38 @@ defmodule Prismatic.LLM.ConversationMemory do
   defp sync_session_to_database(session_id, messages) do
     # Insert messages into llm_turns table
     # This is a simplified implementation - production would use proper thread management
-    try do
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-      Enum.each(Enum.with_index(messages), fn {message, _index} ->
-        turn_data = %{
-          id: Ecto.UUID.generate(),
-          thread_id: session_id,
-          role: Map.get(message, :role, "user"),
-          content: Map.get(message, :content, ""),
-          token_count: estimate_message_tokens(message),
-          metadata: Map.get(message, :metadata, %{}),
-          inserted_at: now,
-          updated_at: now
-        }
+    Enum.each(Enum.with_index(messages), fn {message, _index} ->
+      turn_data = %{
+        id: Ecto.UUID.generate(),
+        thread_id: session_id,
+        role: Map.get(message, :role, "user"),
+        content: Map.get(message, :content, ""),
+        token_count: estimate_message_tokens(message),
+        metadata: Map.get(message, :metadata, %{}),
+        inserted_at: now,
+        updated_at: now
+      }
 
-        # Upsert based on thread_id + timestamp
-        Repo.insert_all("llm_turns", [turn_data],
-          on_conflict: :nothing,
-          conflict_target: [:id]
-        )
-      end)
+      # Upsert based on thread_id + timestamp
+      Repo.insert_all("llm_turns", [turn_data],
+        on_conflict: :nothing,
+        conflict_target: [:id]
+      )
+    end)
 
-      Logger.debug("[ConversationMemory] Synced session #{session_id}")
-    rescue
-      e ->
-        Logger.error("[ConversationMemory] Failed to sync session #{session_id}: #{inspect(e)}")
-    end
+    Logger.debug("[ConversationMemory] Synced session #{session_id}")
+  rescue
+    e ->
+      Logger.error("[ConversationMemory] Failed to sync session #{session_id}: #{inspect(e)}")
   end
 
   defp delete_session_from_database(session_id) do
-    try do
-      Repo.delete_all(from(t in "llm_turns", where: t.thread_id == ^session_id))
-    rescue
-      e ->
-        Logger.error("[ConversationMemory] Failed to delete session #{session_id}: #{inspect(e)}")
-    end
+    Repo.delete_all(from(t in "llm_turns", where: t.thread_id == ^session_id))
+  rescue
+    e ->
+      Logger.error("[ConversationMemory] Failed to delete session #{session_id}: #{inspect(e)}")
   end
 
   defp prune_messages(messages, max_messages) do
@@ -1014,82 +1008,78 @@ defmodule Prismatic.LLM.ConversationMemory do
   end
 
   defp load_session_from_database(session_id, state) do
-    try do
-      query =
-        from(t in "llm_turns",
-          where: t.thread_id == ^session_id,
-          select: %{
-            role: t.role,
-            content: t.content,
-            timestamp: t.inserted_at,
-            metadata: t.metadata
-          },
-          order_by: [asc: t.inserted_at],
-          limit: 1000
-        )
+    query =
+      from(t in "llm_turns",
+        where: t.thread_id == ^session_id,
+        select: %{
+          role: t.role,
+          content: t.content,
+          timestamp: t.inserted_at,
+          metadata: t.metadata
+        },
+        order_by: [asc: t.inserted_at],
+        limit: 1000
+      )
 
-      case Repo.all(query) do
-        [] ->
-          {:error, :not_found}
+    case Repo.all(query) do
+      [] ->
+        {:error, :not_found}
 
-        turns ->
-          messages =
-            Enum.map(turns, fn turn ->
-              %{
-                role: Map.get(turn, :role) || "user",
-                content: Map.get(turn, :content) || "",
-                timestamp: Map.get(turn, :timestamp),
-                metadata: Map.get(turn, :metadata) || %{},
-                relevance: 1.0
-              }
-            end)
+      turns ->
+        messages =
+          Enum.map(turns, fn turn ->
+            %{
+              role: Map.get(turn, :role) || "user",
+              content: Map.get(turn, :content) || "",
+              timestamp: Map.get(turn, :timestamp),
+              metadata: Map.get(turn, :metadata) || %{},
+              relevance: 1.0
+            }
+          end)
 
-          cache_session_in_ets(session_id, messages, state)
-          {:ok, messages}
-      end
-    rescue
-      e ->
-        Logger.error("[ConversationMemory] Failed to load session from DB: #{inspect(e)}")
-        {:error, :database_error}
+        cache_session_in_ets(session_id, messages, state)
+        {:ok, messages}
     end
+  rescue
+    e ->
+      Logger.error("[ConversationMemory] Failed to load session from DB: #{inspect(e)}")
+      {:error, :database_error}
   end
 
   defp restore_from_archive(session_id, state) do
-    try do
-      query =
-        from(a in "llm_archived_conversations",
-          where: a.session_id == ^session_id,
-          select: %{
-            compressed_data: a.compressed_data,
-            compression_type: a.compression_type
-          }
-        )
+    query =
+      from(a in "llm_archived_conversations",
+        where: a.session_id == ^session_id,
+        select: %{
+          compressed_data: a.compressed_data,
+          compression_type: a.compression_type
+        }
+      )
 
-      case Repo.one(query) do
-        nil ->
-          {:error, :not_found}
+    case Repo.one(query) do
+      nil ->
+        {:error, :not_found}
 
-        archive ->
-          messages =
-            decompress_messages(
-              Map.get(archive, :compressed_data),
-              Map.get(archive, :compression_type)
-            )
+      archive ->
+        messages =
+          decompress_messages(
+            Map.get(archive, :compressed_data),
+            Map.get(archive, :compression_type)
+          )
 
-          cache_session_in_ets(session_id, messages, state)
+        cache_session_in_ets(session_id, messages, state)
 
-          emit_telemetry(:session_restored, %{message_count: length(messages)}, %{
-            session_id: session_id,
-            source: :archive
-          })
+        emit_telemetry(:session_restored, %{message_count: length(messages)}, %{
+          session_id: session_id,
+          source: :archive
+        })
 
-          {:ok, messages}
-      end
-    rescue
-      e ->
-        Logger.error("[ConversationMemory] Failed to restore from archive: #{inspect(e)}")
-        {:error, :archive_error}
+        {:ok, messages}
     end
+  rescue
+    e ->
+      Logger.error("[ConversationMemory] Failed to restore from archive: #{inspect(e)}")
+      {:error, :archive_error}
   end
 
   # ============================================================================
@@ -1146,47 +1136,45 @@ defmodule Prismatic.LLM.ConversationMemory do
   end
 
   defp compress_and_store_archive(session_id, messages, _state) do
-    try do
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-      # Compress messages
-      {compressed_data, compression_type} = compress_messages(messages)
+    # Compress messages
+    {compressed_data, compression_type} = compress_messages(messages)
 
-      # Calculate metadata
-      first_msg = List.first(messages)
-      last_msg = List.last(messages)
-      total_tokens = estimate_tokens(messages)
+    # Calculate metadata
+    first_msg = List.first(messages)
+    last_msg = List.last(messages)
+    total_tokens = estimate_tokens(messages)
 
-      archive_data = %{
-        id: Ecto.UUID.generate(),
-        session_id: session_id,
-        compressed_data: compressed_data,
-        compression_type: compression_type,
-        message_count: length(messages),
-        total_tokens: total_tokens,
-        first_message_at: Map.get(first_msg, :timestamp),
-        last_message_at: Map.get(last_msg, :timestamp),
-        archived_at: now,
-        metadata: %{},
-        inserted_at: now,
-        updated_at: now
-      }
+    archive_data = %{
+      id: Ecto.UUID.generate(),
+      session_id: session_id,
+      compressed_data: compressed_data,
+      compression_type: compression_type,
+      message_count: length(messages),
+      total_tokens: total_tokens,
+      first_message_at: Map.get(first_msg, :timestamp),
+      last_message_at: Map.get(last_msg, :timestamp),
+      archived_at: now,
+      metadata: %{},
+      inserted_at: now,
+      updated_at: now
+    }
 
-      Repo.insert_all("llm_archived_conversations", [archive_data],
-        on_conflict: {:replace_all_except, [:id, :inserted_at]},
-        conflict_target: [:session_id]
-      )
+    Repo.insert_all("llm_archived_conversations", [archive_data],
+      on_conflict: {:replace_all_except, [:id, :inserted_at]},
+      conflict_target: [:session_id]
+    )
 
-      Logger.info(
-        "[ConversationMemory] Archived session #{session_id} (#{length(messages)} messages)"
-      )
+    Logger.info(
+      "[ConversationMemory] Archived session #{session_id} (#{length(messages)} messages)"
+    )
 
-      :ok
-    rescue
-      e ->
-        Logger.error("[ConversationMemory] Failed to archive session: #{inspect(e)}")
-        {:error, :archive_failed}
-    end
+    :ok
+  rescue
+    e ->
+      Logger.error("[ConversationMemory] Failed to archive session: #{inspect(e)}")
+      {:error, :archive_failed}
   end
 
   defp compress_messages(messages) do
@@ -1294,43 +1282,41 @@ defmodule Prismatic.LLM.ConversationMemory do
   end
 
   defp get_sessions_from_database(user_id, storage_type, is_active) do
-    try do
-      # Get from session index table
-      base_query =
-        from(s in "llm_session_index",
-          select: %{
-            session_id: s.session_id,
-            storage_type: s.storage_type,
-            is_active: s.is_active,
-            message_count: s.message_count,
-            total_tokens: s.total_tokens,
-            last_accessed_at: s.last_accessed_at,
-            user_id: s.user_id
-          }
-        )
-
-      query =
-        base_query
-        |> maybe_add_user_filter(user_id)
-        |> maybe_add_storage_filter(storage_type)
-        |> maybe_add_active_filter(is_active)
-        |> limit(1000)
-
-      Repo.all(query)
-      |> Enum.map(fn s ->
-        %{
-          session_id: Map.get(s, :session_id),
-          storage_type: safe_to_storage_type(Map.get(s, :storage_type) || "database"),
-          is_active: Map.get(s, :is_active),
-          message_count: Map.get(s, :message_count) || 0,
-          total_tokens: Map.get(s, :total_tokens) || 0,
-          last_accessed_at: Map.get(s, :last_accessed_at),
-          user_id: Map.get(s, :user_id)
+    # Get from session index table
+    base_query =
+      from(s in "llm_session_index",
+        select: %{
+          session_id: s.session_id,
+          storage_type: s.storage_type,
+          is_active: s.is_active,
+          message_count: s.message_count,
+          total_tokens: s.total_tokens,
+          last_accessed_at: s.last_accessed_at,
+          user_id: s.user_id
         }
-      end)
-    rescue
-      _ -> []
-    end
+      )
+
+    query =
+      base_query
+      |> maybe_add_user_filter(user_id)
+      |> maybe_add_storage_filter(storage_type)
+      |> maybe_add_active_filter(is_active)
+      |> limit(1000)
+
+    Repo.all(query)
+    |> Enum.map(fn s ->
+      %{
+        session_id: Map.get(s, :session_id),
+        storage_type: safe_to_storage_type(Map.get(s, :storage_type) || "database"),
+        is_active: Map.get(s, :is_active),
+        message_count: Map.get(s, :message_count) || 0,
+        total_tokens: Map.get(s, :total_tokens) || 0,
+        last_accessed_at: Map.get(s, :last_accessed_at),
+        user_id: Map.get(s, :user_id)
+      }
+    end)
+  rescue
+    _ -> []
   end
 
   defp maybe_add_user_filter(query, nil), do: query
@@ -1353,40 +1339,38 @@ defmodule Prismatic.LLM.ConversationMemory do
   end
 
   defp get_session_from_database(session_id) do
-    try do
-      query =
-        from(s in "llm_session_index",
-          where: s.session_id == ^session_id,
-          select: %{
-            session_id: s.session_id,
-            storage_type: s.storage_type,
-            is_active: s.is_active,
-            message_count: s.message_count,
-            total_tokens: s.total_tokens,
-            last_accessed_at: s.last_accessed_at,
-            user_id: s.user_id
-          }
-        )
+    query =
+      from(s in "llm_session_index",
+        where: s.session_id == ^session_id,
+        select: %{
+          session_id: s.session_id,
+          storage_type: s.storage_type,
+          is_active: s.is_active,
+          message_count: s.message_count,
+          total_tokens: s.total_tokens,
+          last_accessed_at: s.last_accessed_at,
+          user_id: s.user_id
+        }
+      )
 
-      case Repo.one(query) do
-        nil ->
-          {:error, :not_found}
+    case Repo.one(query) do
+      nil ->
+        {:error, :not_found}
 
-        info ->
-          {:ok,
-           %{
-             session_id: Map.get(info, :session_id),
-             storage_type: safe_to_storage_type(Map.get(info, :storage_type) || "database"),
-             is_active: Map.get(info, :is_active),
-             message_count: Map.get(info, :message_count) || 0,
-             total_tokens: Map.get(info, :total_tokens) || 0,
-             last_accessed_at: Map.get(info, :last_accessed_at),
-             user_id: Map.get(info, :user_id)
-           }}
-      end
-    rescue
-      _ -> {:error, :database_error}
+      info ->
+        {:ok,
+         %{
+           session_id: Map.get(info, :session_id),
+           storage_type: safe_to_storage_type(Map.get(info, :storage_type) || "database"),
+           is_active: Map.get(info, :is_active),
+           message_count: Map.get(info, :message_count) || 0,
+           total_tokens: Map.get(info, :total_tokens) || 0,
+           last_accessed_at: Map.get(info, :last_accessed_at),
+           user_id: Map.get(info, :user_id)
+         }}
     end
+  rescue
+    _ -> {:error, :database_error}
   end
 
   defp safe_to_storage_type(type_str) when is_binary(type_str) do

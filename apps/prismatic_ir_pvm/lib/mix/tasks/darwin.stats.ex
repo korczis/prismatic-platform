@@ -148,32 +148,28 @@ defmodule Mix.Tasks.Darwin.Stats do
   end
 
   defp get_engine_stats do
-    try do
-      DarwinEngine.stats()
-    rescue
-      _ ->
-        %{
-          error: "Darwin Engine not running",
-          total_lineages: 0,
-          active_lineages: 0,
-          experimental_lineages: 0,
-          total_outcomes_recorded: 0,
-          avg_fitness_score: 0.0
-        }
-    end
+    DarwinEngine.stats()
+  rescue
+    _ ->
+      %{
+        error: "Darwin Engine not running",
+        total_lineages: 0,
+        active_lineages: 0,
+        experimental_lineages: 0,
+        total_outcomes_recorded: 0,
+        avg_fitness_score: 0.0
+      }
   end
 
   defp get_storage_info do
-    try do
-      Storage.info()
-    rescue
-      _ ->
-        %{
-          error: "Storage not accessible",
-          mode: :unknown,
-          lineage_count: 0
-        }
-    end
+    Storage.info()
+  rescue
+    _ ->
+      %{
+        error: "Storage not accessible",
+        mode: :unknown,
+        lineage_count: 0
+      }
   end
 
   defp get_health_status do

@@ -250,69 +250,57 @@ defmodule Mix.Tasks.MetaSelfEvolve do
   # ============================================================================
 
   defp get_bridge_status do
-    try do
-      alias Prismatic.Evolution.MetaSelfEvolveBridge
-      MetaSelfEvolveBridge.status()
-    rescue
-      e -> {:error, Exception.message(e)}
-    catch
-      :exit, reason -> {:error, reason}
-    end
+    alias Prismatic.Evolution.MetaSelfEvolveBridge
+    MetaSelfEvolveBridge.status()
+  rescue
+    e -> {:error, Exception.message(e)}
+  catch
+    :exit, reason -> {:error, reason}
   end
 
   defp get_coordinator_meta_status do
-    try do
-      alias Prismatic.AIAD.SelfEvolutionCoordinator
-      {:ok, SelfEvolutionCoordinator.get_meta_evolution_status()}
-    rescue
-      e -> {:error, Exception.message(e)}
-    catch
-      :exit, reason -> {:error, reason}
-    end
+    alias Prismatic.AIAD.SelfEvolutionCoordinator
+    {:ok, SelfEvolutionCoordinator.get_meta_evolution_status()}
+  rescue
+    e -> {:error, Exception.message(e)}
+  catch
+    :exit, reason -> {:error, reason}
   end
 
   defp do_sync(opts) do
-    try do
-      alias Prismatic.Evolution.MetaSelfEvolveBridge
-      MetaSelfEvolveBridge.sync_genetic_library(opts)
-    rescue
-      e -> {:error, Exception.message(e)}
-    catch
-      :exit, reason -> {:error, reason}
-    end
+    alias Prismatic.Evolution.MetaSelfEvolveBridge
+    MetaSelfEvolveBridge.sync_genetic_library(opts)
+  rescue
+    e -> {:error, Exception.message(e)}
+  catch
+    :exit, reason -> {:error, reason}
   end
 
   defp do_bidirectional_cycle do
-    try do
-      alias Prismatic.Evolution.MetaSelfEvolveBridge
-      MetaSelfEvolveBridge.bidirectional_cycle()
-    rescue
-      e -> {:error, Exception.message(e)}
-    catch
-      :exit, reason -> {:error, reason}
-    end
+    alias Prismatic.Evolution.MetaSelfEvolveBridge
+    MetaSelfEvolveBridge.bidirectional_cycle()
+  rescue
+    e -> {:error, Exception.message(e)}
+  catch
+    :exit, reason -> {:error, reason}
   end
 
   defp do_export_fitness do
-    try do
-      alias Prismatic.Evolution.MetaSelfEvolveBridge
-      MetaSelfEvolveBridge.import_self_evolve_fitness()
-    rescue
-      e -> {:error, Exception.message(e)}
-    catch
-      :exit, reason -> {:error, reason}
-    end
+    alias Prismatic.Evolution.MetaSelfEvolveBridge
+    MetaSelfEvolveBridge.import_self_evolve_fitness()
+  rescue
+    e -> {:error, Exception.message(e)}
+  catch
+    :exit, reason -> {:error, reason}
   end
 
   defp do_import_traits(opts) do
-    try do
-      alias Prismatic.Evolution.MetaSelfEvolveBridge
-      MetaSelfEvolveBridge.sync_genetic_library(opts)
-    rescue
-      e -> {:error, Exception.message(e)}
-    catch
-      :exit, reason -> {:error, reason}
-    end
+    alias Prismatic.Evolution.MetaSelfEvolveBridge
+    MetaSelfEvolveBridge.sync_genetic_library(opts)
+  rescue
+    e -> {:error, Exception.message(e)}
+  catch
+    :exit, reason -> {:error, reason}
   end
 
   # ============================================================================

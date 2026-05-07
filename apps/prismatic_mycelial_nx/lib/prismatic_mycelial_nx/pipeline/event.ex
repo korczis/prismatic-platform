@@ -371,30 +371,28 @@ defmodule PrismaticMycelialNx.Pipeline.Event do
   """
   @spec from_map(map()) :: {:ok, t()} | {:error, term()}
   def from_map(map) when is_map(map) do
-    try do
-      timestamp =
-        case Map.get(map, "timestamp") || Map.get(map, :timestamp) do
-          nil -> DateTime.utc_now() |> DateTime.truncate(:second)
-          ts when is_binary(ts) -> DateTime.from_iso8601(ts) |> elem(1)
-          %DateTime{} = dt -> dt
-        end
+    timestamp =
+      case Map.get(map, "timestamp") || Map.get(map, :timestamp) do
+        nil -> DateTime.utc_now() |> DateTime.truncate(:second)
+        ts when is_binary(ts) -> DateTime.from_iso8601(ts) |> elem(1)
+        %DateTime{} = dt -> dt
+      end
 
-      event = %__MODULE__{
-        id: Map.get(map, "id") || Map.get(map, :id) || generate_id(),
-        type: parse_type(Map.get(map, "type") || Map.get(map, :type)),
-        data: Map.get(map, "data") || Map.get(map, :data),
-        metadata: Map.get(map, "metadata") || Map.get(map, :metadata, %{}),
-        timestamp: timestamp,
-        trace_id: Map.get(map, "trace_id") || Map.get(map, :trace_id),
-        correlation_id: Map.get(map, "correlation_id") || Map.get(map, :correlation_id),
-        priority: parse_priority(Map.get(map, "priority") || Map.get(map, :priority)),
-        version: Map.get(map, "version") || Map.get(map, :version, 1)
-      }
+    event = %__MODULE__{
+      id: Map.get(map, "id") || Map.get(map, :id) || generate_id(),
+      type: parse_type(Map.get(map, "type") || Map.get(map, :type)),
+      data: Map.get(map, "data") || Map.get(map, :data),
+      metadata: Map.get(map, "metadata") || Map.get(map, :metadata, %{}),
+      timestamp: timestamp,
+      trace_id: Map.get(map, "trace_id") || Map.get(map, :trace_id),
+      correlation_id: Map.get(map, "correlation_id") || Map.get(map, :correlation_id),
+      priority: parse_priority(Map.get(map, "priority") || Map.get(map, :priority)),
+      version: Map.get(map, "version") || Map.get(map, :version, 1)
+    }
 
-      {:ok, event}
-    rescue
-      e -> {:error, Exception.message(e)}
-    end
+    {:ok, event}
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   # ============================================================================

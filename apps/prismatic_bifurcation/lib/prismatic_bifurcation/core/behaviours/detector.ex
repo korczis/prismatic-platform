@@ -127,14 +127,12 @@ defmodule PrismaticBifurcation.Core.Behaviours.Detector do
   """
   @spec default_analyze_stability(t(), time_series()) :: {:ok, stability_result()} | {:error, term()}
   def default_analyze_stability(_detector, time_series) when is_list(time_series) and length(time_series) > 10 do
-    try do
-      stability_measure = compute_stability_measure(time_series)
-      bifurcation_type = infer_bifurcation_from_stability(stability_measure)
+    stability_measure = compute_stability_measure(time_series)
+    bifurcation_type = infer_bifurcation_from_stability(stability_measure)
 
-      {:ok, {bifurcation_type, stability_measure}}
-    rescue
-      error -> {:error, {:stability_analysis_failed, error}}
-    end
+    {:ok, {bifurcation_type, stability_measure}}
+  rescue
+    error -> {:error, {:stability_analysis_failed, error}}
   end
   def default_analyze_stability(_detector, _time_series) do
     {:error, :insufficient_data}

@@ -126,33 +126,31 @@ defmodule Prismatic.Transcendence.EmergenceContainment do
   """
   @spec monitor_emergence(reference(), emergence_data()) :: containment_status()
   def monitor_emergence(containment_ref, emergence_data) do
-    try do
-      # Analyze emergence against containment boundaries
-      analysis = %{
-        capability_analysis: analyze_capability_emergence(emergence_data.capabilities),
-        goal_analysis: analyze_goal_alignment(emergence_data.goals),
-        behavioral_analysis: analyze_behavioral_patterns(emergence_data.behaviors),
-        communication_analysis: analyze_communication_patterns(emergence_data.communications)
-      }
+    # Analyze emergence against containment boundaries
+    analysis = %{
+      capability_analysis: analyze_capability_emergence(emergence_data.capabilities),
+      goal_analysis: analyze_goal_alignment(emergence_data.goals),
+      behavioral_analysis: analyze_behavioral_patterns(emergence_data.behaviors),
+      communication_analysis: analyze_communication_patterns(emergence_data.communications)
+    }
 
-      # Determine overall containment status
-      status = determine_containment_status(analysis)
+    # Determine overall containment status
+    status = determine_containment_status(analysis)
 
-      # Log and emit telemetry
-      log_emergence_analysis(containment_ref, emergence_data, analysis, status)
-      emit_emergence_telemetry(containment_ref, status, analysis)
+    # Log and emit telemetry
+    log_emergence_analysis(containment_ref, emergence_data, analysis, status)
+    emit_emergence_telemetry(containment_ref, status, analysis)
 
-      # Take containment action if needed
-      handle_containment_status(containment_ref, status, analysis)
+    # Take containment action if needed
+    handle_containment_status(containment_ref, status, analysis)
 
-      status
-      # ZERO:RESCUE_OK - Critical safety boundary; any analysis failure must
-      # degrade to emergency shutdown rather than propagate.
-    rescue
-      e ->
-        Logger.error("[EmergenceContainment] EMERGENCY: Analysis failed - #{inspect(e)}")
-        :emergency_shutdown
-    end
+    status
+    # ZERO:RESCUE_OK - Critical safety boundary; any analysis failure must
+    # degrade to emergency shutdown rather than propagate.
+  rescue
+    e ->
+      Logger.error("[EmergenceContainment] EMERGENCY: Analysis failed - #{inspect(e)}")
+      :emergency_shutdown
   end
 
   @doc """

@@ -126,41 +126,37 @@ defmodule Mix.Tasks.Bridge.Consolidate do
   end
 
   defp extract_agent_metadata(file_path) do
-    try do
-      content = File.read!(file_path)
-      name = Path.basename(file_path, ".agent.md")
+    content = File.read!(file_path)
+    name = Path.basename(file_path, ".agent.md")
 
-      %{
-        "name" => name,
-        "file_path" => file_path,
-        "domain" => extract_domain(content),
-        "authority_level" => extract_authority(content),
-        "last_modified" => File.stat!(file_path).mtime |> DateTime.from_naive!(0) |> DateTime.to_iso8601(),
-        "symlink_target" => check_symlink_target(name)
-      }
-    rescue
-      error ->
-        Logger.warning("Failed to extract agent metadata from #{file_path}: #{inspect(error)}")
-        nil
-    end
+    %{
+      "name" => name,
+      "file_path" => file_path,
+      "domain" => extract_domain(content),
+      "authority_level" => extract_authority(content),
+      "last_modified" => File.stat!(file_path).mtime |> DateTime.from_naive!(0) |> DateTime.to_iso8601(),
+      "symlink_target" => check_symlink_target(name)
+    }
+  rescue
+    error ->
+      Logger.warning("Failed to extract agent metadata from #{file_path}: #{inspect(error)}")
+      nil
   end
 
   defp extract_command_metadata(file_path) do
-    try do
-      content = File.read!(file_path)
-      name = Path.basename(file_path, ".cmd.md")
+    content = File.read!(file_path)
+    name = Path.basename(file_path, ".cmd.md")
 
-      %{
-        "name" => name,
-        "file_path" => file_path,
-        "category" => extract_category(content),
-        "last_modified" => File.stat!(file_path).mtime |> DateTime.from_naive!(0) |> DateTime.to_iso8601()
-      }
-    rescue
-      error ->
-        Logger.warning("Failed to extract command metadata from #{file_path}: #{inspect(error)}")
-        nil
-    end
+    %{
+      "name" => name,
+      "file_path" => file_path,
+      "category" => extract_category(content),
+      "last_modified" => File.stat!(file_path).mtime |> DateTime.from_naive!(0) |> DateTime.to_iso8601()
+    }
+  rescue
+    error ->
+      Logger.warning("Failed to extract command metadata from #{file_path}: #{inspect(error)}")
+      nil
   end
 
   defp extract_domain(content) do

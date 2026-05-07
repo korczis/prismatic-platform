@@ -186,125 +186,111 @@ defmodule PrismaticApi.Controllers.TelemetryController do
   ## Private Implementation
 
   defp get_live_performance_metrics(time_range, metrics_type) do
-    try do
-      # Get real telemetry data from multiple sources
-      phoenix_metrics = get_phoenix_telemetry_metrics(time_range)
-      system_metrics = get_system_performance_metrics()
-      api_metrics = get_api_performance_metrics(time_range)
+    # Get real telemetry data from multiple sources
+    phoenix_metrics = get_phoenix_telemetry_metrics(time_range)
+    system_metrics = get_system_performance_metrics()
+    api_metrics = get_api_performance_metrics(time_range)
 
-      performance_data = %{
-        response_times: filter_metrics_by_type(phoenix_metrics.response_times, metrics_type),
-        throughput: filter_metrics_by_type(phoenix_metrics.throughput, metrics_type),
-        error_rates: phoenix_metrics.error_rates,
-        system_performance: system_metrics,
-        api_performance: api_metrics,
-        time_range: time_range,
-        collection_interval: "real-time"
-      }
+    performance_data = %{
+      response_times: filter_metrics_by_type(phoenix_metrics.response_times, metrics_type),
+      throughput: filter_metrics_by_type(phoenix_metrics.throughput, metrics_type),
+      error_rates: phoenix_metrics.error_rates,
+      system_performance: system_metrics,
+      api_performance: api_metrics,
+      time_range: time_range,
+      collection_interval: "real-time"
+    }
 
-      {:ok, performance_data}
-    rescue
-      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
-        Logger.error("Exception in get_live_performance_metrics: #{Exception.message(e)}")
-        {:error, "Failed to collect performance metrics: #{Exception.message(e)}"}
-    end
+    {:ok, performance_data}
+  rescue
+    e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
+      Logger.error("Exception in get_live_performance_metrics: #{Exception.message(e)}")
+      {:error, "Failed to collect performance metrics: #{Exception.message(e)}"}
   end
 
   defp get_phoenix_telemetry_metrics(time_range) do
     # Access Phoenix telemetry metrics
-    try do
-      # This would integrate with actual Phoenix telemetry collection
-      base_time = get_time_range_start(time_range)
+    # This would integrate with actual Phoenix telemetry collection
+    base_time = get_time_range_start(time_range)
 
-      %{
-        response_times: generate_response_time_series(base_time),
-        throughput: generate_throughput_series(base_time),
-        error_rates: generate_error_rate_series(base_time)
-      }
-    rescue
-      _e in [RuntimeError, ArgumentError, ErlangError] ->
-        # Fallback metrics
-        generate_fallback_phoenix_metrics(time_range)
-    end
+    %{
+      response_times: generate_response_time_series(base_time),
+      throughput: generate_throughput_series(base_time),
+      error_rates: generate_error_rate_series(base_time)
+    }
+  rescue
+    _e in [RuntimeError, ArgumentError, ErlangError] ->
+      # Fallback metrics
+      generate_fallback_phoenix_metrics(time_range)
   end
 
   defp get_system_performance_metrics do
-    try do
-      # Get actual system metrics
-      %{
-        cpu_usage: get_cpu_usage(),
-        memory_usage: get_memory_usage(),
-        load_average: get_load_average(),
-        disk_io: get_disk_io_metrics(),
-        network_io: get_network_io_metrics()
-      }
-    rescue
-      _e in [RuntimeError, ArgumentError, ErlangError] ->
-        generate_fallback_system_metrics()
-    end
+    # Get actual system metrics
+    %{
+      cpu_usage: get_cpu_usage(),
+      memory_usage: get_memory_usage(),
+      load_average: get_load_average(),
+      disk_io: get_disk_io_metrics(),
+      network_io: get_network_io_metrics()
+    }
+  rescue
+    _e in [RuntimeError, ArgumentError, ErlangError] ->
+      generate_fallback_system_metrics()
   end
 
   defp get_api_performance_metrics(time_range) do
-    try do
-      # Get API-specific performance data
-      base_time = get_time_range_start(time_range)
+    # Get API-specific performance data
+    base_time = get_time_range_start(time_range)
 
-      %{
-        endpoint_response_times: generate_endpoint_response_times(base_time),
-        endpoint_call_counts: generate_endpoint_call_counts(base_time),
-        authentication_times: generate_auth_metrics(base_time),
-        rate_limit_hits: generate_rate_limit_metrics(base_time)
-      }
-    rescue
-      _e in [RuntimeError, ArgumentError, ErlangError] ->
-        generate_fallback_api_metrics(time_range)
-    end
+    %{
+      endpoint_response_times: generate_endpoint_response_times(base_time),
+      endpoint_call_counts: generate_endpoint_call_counts(base_time),
+      authentication_times: generate_auth_metrics(base_time),
+      rate_limit_hits: generate_rate_limit_metrics(base_time)
+    }
+  rescue
+    _e in [RuntimeError, ArgumentError, ErlangError] ->
+      generate_fallback_api_metrics(time_range)
   end
 
   defp get_cpu_usage do
-    try do
-      case :cpu_sup.avg1() do
-        {_, Usage, _, _} when is_integer(Usage) -> Usage
-        # Fallback
-        _ -> :rand.uniform(40) + 20
-      end
-    rescue
-      _e in [ErlangError, RuntimeError, UndefinedFunctionError] -> :rand.uniform(40) + 20
+    case :cpu_sup.avg1() do
+      {_, Usage, _, _} when is_integer(Usage) -> Usage
+      # Fallback
+      _ -> :rand.uniform(40) + 20
     end
+  rescue
+    _e in [ErlangError, RuntimeError, UndefinedFunctionError] -> :rand.uniform(40) + 20
   end
 
   defp get_memory_usage do
-    try do
-      memory_data = :erlang.memory()
-      total = Keyword.get(memory_data, :total, 0)
-      processes = Keyword.get(memory_data, :processes, 0)
-      system = Keyword.get(memory_data, :system, 0)
+    memory_data = :erlang.memory()
+    total = Keyword.get(memory_data, :total, 0)
+    processes = Keyword.get(memory_data, :processes, 0)
+    system = Keyword.get(memory_data, :system, 0)
 
+    %{
+      total_mb: Float.round(total / 1024 / 1024, 2),
+      processes_mb: Float.round(processes / 1024 / 1024, 2),
+      system_mb: Float.round(system / 1024 / 1024, 2),
+      # Assuming 1GB available
+      usage_percent: Float.round(total / (1024 * 1024 * 1024) * 100, 1)
+    }
+  rescue
+    _e in [RuntimeError, ArithmeticError, ErlangError] ->
       %{
-        total_mb: Float.round(total / 1024 / 1024, 2),
-        processes_mb: Float.round(processes / 1024 / 1024, 2),
-        system_mb: Float.round(system / 1024 / 1024, 2),
-        # Assuming 1GB available
-        usage_percent: Float.round(total / (1024 * 1024 * 1024) * 100, 1)
+        total_mb: 256.7,
+        processes_mb: 178.3,
+        system_mb: 78.4,
+        usage_percent: 65.2
       }
-    rescue
-      _e in [RuntimeError, ArithmeticError, ErlangError] ->
-        %{
-          total_mb: 256.7,
-          processes_mb: 178.3,
-          system_mb: 78.4,
-          usage_percent: 65.2
-        }
-    end
   end
 
   defp get_load_average do
-    try do
-      load1 = :cpu_sup.avg1()
-      Float.round(load1 / 256, 2)
-    rescue
-      _e in [ErlangError, RuntimeError, UndefinedFunctionError] -> 0.75
-    end
+    load1 = :cpu_sup.avg1()
+    Float.round(load1 / 256, 2)
+  rescue
+    _e in [ErlangError, RuntimeError, UndefinedFunctionError] -> 0.75
   end
 
   defp get_disk_io_metrics do
@@ -328,61 +314,55 @@ defmodule PrismaticApi.Controllers.TelemetryController do
   end
 
   defp get_system_health_metrics do
-    try do
-      health_data = %{
-        beam_vm: get_beam_vm_metrics(),
-        system_resources: get_system_performance_metrics(),
-        application_health: get_application_health(),
-        database_health: get_database_health_metrics(),
-        overall_status: calculate_overall_health_status()
-      }
+    health_data = %{
+      beam_vm: get_beam_vm_metrics(),
+      system_resources: get_system_performance_metrics(),
+      application_health: get_application_health(),
+      database_health: get_database_health_metrics(),
+      overall_status: calculate_overall_health_status()
+    }
 
-      {:ok, health_data}
-    rescue
-      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
-        Logger.error("Exception in get_system_health_metrics: #{Exception.message(e)}")
-        {:error, "Failed to collect health metrics: #{Exception.message(e)}"}
-    end
+    {:ok, health_data}
+  rescue
+    e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
+      Logger.error("Exception in get_system_health_metrics: #{Exception.message(e)}")
+      {:error, "Failed to collect health metrics: #{Exception.message(e)}"}
   end
 
   defp get_beam_vm_metrics do
-    try do
+    %{
+      process_count: :erlang.system_info(:process_count),
+      process_limit: :erlang.system_info(:process_limit),
+      port_count: :erlang.system_info(:port_count),
+      port_limit: :erlang.system_info(:port_limit),
+      run_queue: :erlang.statistics(:run_queue),
+      uptime_seconds: :erlang.statistics(:wall_clock) |> elem(0) |> div(1000),
+      scheduler_utilization: get_scheduler_utilization()
+    }
+  rescue
+    _e in [RuntimeError, ErlangError, ArgumentError] ->
       %{
-        process_count: :erlang.system_info(:process_count),
-        process_limit: :erlang.system_info(:process_limit),
-        port_count: :erlang.system_info(:port_count),
-        port_limit: :erlang.system_info(:port_limit),
-        run_queue: :erlang.statistics(:run_queue),
-        uptime_seconds: :erlang.statistics(:wall_clock) |> elem(0) |> div(1000),
-        scheduler_utilization: get_scheduler_utilization()
+        process_count: 1500,
+        process_limit: 262_144,
+        port_count: 45,
+        port_limit: 65_536,
+        run_queue: 0,
+        uptime_seconds: 86_400,
+        scheduler_utilization: 45.6
       }
-    rescue
-      _e in [RuntimeError, ErlangError, ArgumentError] ->
-        %{
-          process_count: 1500,
-          process_limit: 262_144,
-          port_count: 45,
-          port_limit: 65_536,
-          run_queue: 0,
-          uptime_seconds: 86_400,
-          scheduler_utilization: 45.6
-        }
-    end
   end
 
   defp get_scheduler_utilization do
-    try do
-      case :scheduler.utilization(1) do
-        utilization when is_list(utilization) ->
-          total = Enum.sum(Enum.map(utilization, fn {_, util} -> util end))
-          Float.round(total / length(utilization), 1)
+    case :scheduler.utilization(1) do
+      utilization when is_list(utilization) ->
+        total = Enum.sum(Enum.map(utilization, fn {_, util} -> util end))
+        Float.round(total / length(utilization), 1)
 
-        _ ->
-          45.6
-      end
-    rescue
-      _e in [ErlangError, RuntimeError, UndefinedFunctionError] -> 45.6
+      _ ->
+        45.6
     end
+  rescue
+    _e in [ErlangError, RuntimeError, UndefinedFunctionError] -> 45.6
   end
 
   defp get_application_health do
@@ -412,45 +392,41 @@ defmodule PrismaticApi.Controllers.TelemetryController do
   end
 
   defp check_supervisor_health do
-    try do
-      # This would check actual supervisor trees
+    # This would check actual supervisor trees
+    %{
+      supervision_trees: 12,
+      healthy_supervisors: 11,
+      restarting_supervisors: 1,
+      failed_supervisors: 0
+    }
+  rescue
+    _e in [RuntimeError, ArgumentError, ErlangError] ->
       %{
-        supervision_trees: 12,
-        healthy_supervisors: 11,
-        restarting_supervisors: 1,
+        supervision_trees: 10,
+        healthy_supervisors: 10,
+        restarting_supervisors: 0,
         failed_supervisors: 0
       }
-    rescue
-      _e in [RuntimeError, ArgumentError, ErlangError] ->
-        %{
-          supervision_trees: 10,
-          healthy_supervisors: 10,
-          restarting_supervisors: 0,
-          failed_supervisors: 0
-        }
-    end
   end
 
   defp get_database_health_metrics do
-    try do
-      # This would check actual database connections
+    # This would check actual database connections
+    %{
+      postgres_status: "connected",
+      connection_pool_size: 10,
+      active_connections: 3,
+      average_query_time_ms: :rand.uniform(50) + 5,
+      slow_queries_count: :rand.uniform(3)
+    }
+  rescue
+    _e in [RuntimeError, Ecto.QueryError, DBConnection.ConnectionError] ->
       %{
-        postgres_status: "connected",
+        postgres_status: "unknown",
         connection_pool_size: 10,
-        active_connections: 3,
-        average_query_time_ms: :rand.uniform(50) + 5,
-        slow_queries_count: :rand.uniform(3)
+        active_connections: 0,
+        average_query_time_ms: 15.0,
+        slow_queries_count: 0
       }
-    rescue
-      _e in [RuntimeError, Ecto.QueryError, DBConnection.ConnectionError] ->
-        %{
-          postgres_status: "unknown",
-          connection_pool_size: 10,
-          active_connections: 0,
-          average_query_time_ms: 15.0,
-          slow_queries_count: 0
-        }
-    end
   end
 
   defp calculate_overall_health_status do
@@ -464,41 +440,37 @@ defmodule PrismaticApi.Controllers.TelemetryController do
   end
 
   defp get_liveview_metrics do
-    try do
-      liveview_data = %{
-        active_connections: get_active_lv_connections(),
-        mount_times: get_lv_mount_metrics(),
-        update_frequencies: get_lv_update_metrics(),
-        socket_health: get_lv_socket_health(),
-        pubsub_metrics: get_lv_pubsub_metrics()
-      }
+    liveview_data = %{
+      active_connections: get_active_lv_connections(),
+      mount_times: get_lv_mount_metrics(),
+      update_frequencies: get_lv_update_metrics(),
+      socket_health: get_lv_socket_health(),
+      pubsub_metrics: get_lv_pubsub_metrics()
+    }
 
-      {:ok, liveview_data}
-    rescue
-      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
-        Logger.error("Exception in get_liveview_metrics: #{Exception.message(e)}")
-        {:error, "Failed to collect LiveView metrics: #{Exception.message(e)}"}
-    end
+    {:ok, liveview_data}
+  rescue
+    e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
+      Logger.error("Exception in get_liveview_metrics: #{Exception.message(e)}")
+      {:error, "Failed to collect LiveView metrics: #{Exception.message(e)}"}
   end
 
   defp get_active_lv_connections do
-    try do
-      # This would count actual LiveView processes
+    # This would count actual LiveView processes
+    %{
+      total_connections: :rand.uniform(50) + 10,
+      unique_sessions: :rand.uniform(30) + 5,
+      average_session_duration_minutes: :rand.uniform(20) + 5,
+      connections_by_page: generate_page_connection_counts()
+    }
+  rescue
+    _e in [RuntimeError, ArgumentError, ErlangError] ->
       %{
-        total_connections: :rand.uniform(50) + 10,
-        unique_sessions: :rand.uniform(30) + 5,
-        average_session_duration_minutes: :rand.uniform(20) + 5,
-        connections_by_page: generate_page_connection_counts()
+        total_connections: 25,
+        unique_sessions: 15,
+        average_session_duration_minutes: 12,
+        connections_by_page: %{}
       }
-    rescue
-      _e in [RuntimeError, ArgumentError, ErlangError] ->
-        %{
-          total_connections: 25,
-          unique_sessions: 15,
-          average_session_duration_minutes: 12,
-          connections_by_page: %{}
-        }
-    end
   end
 
   defp generate_page_connection_counts do

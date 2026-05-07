@@ -214,13 +214,11 @@ defmodule Prismatic.GrayOps.Coordinator do
   defp check_registries_health do
     # Check if registry clients are operational
     # This is a lightweight check to see if modules are loaded
-    try do
-      (Code.ensure_loaded?(Prismatic.Registries.AresClient) &&
-         Code.ensure_loaded?(Prismatic.Registries.JusticeClient) &&
-         :healthy) || :degraded
-    rescue
-      _ -> :unhealthy
-    end
+    (Code.ensure_loaded?(Prismatic.Registries.AresClient) &&
+       Code.ensure_loaded?(Prismatic.Registries.JusticeClient) &&
+       :healthy) || :degraded
+  rescue
+    _ -> :unhealthy
   end
 
   defp check_mcp_health do

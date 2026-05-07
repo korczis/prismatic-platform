@@ -851,15 +851,13 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridge do
   end
 
   defp broadcast_event(event, data) do
-    try do
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "mycelial_network:events",
-        {:mycelial_network, event, data}
-      )
-    rescue
-      _ -> :ok
-    end
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "mycelial_network:events",
+      {:mycelial_network, event, data}
+    )
+  rescue
+    _ -> :ok
   end
 
   defp schedule_heartbeat do

@@ -140,37 +140,35 @@ defmodule PrismaticBlackboard.HealthCheck do
   end
 
   defp check_ets_tables(_pid) do
-    try do
-      # Get all ETS tables and filter for blackboard-related ones
-      blackboard_tables =
-        :ets.all()
-        |> Enum.filter(fn table ->
-          table_name = :ets.info(table, :name)
-          is_atom(table_name) and String.contains?(Atom.to_string(table_name), "blackboard")
-        end)
+    # Get all ETS tables and filter for blackboard-related ones
+    blackboard_tables =
+      :ets.all()
+      |> Enum.filter(fn table ->
+        table_name = :ets.info(table, :name)
+        is_atom(table_name) and String.contains?(Atom.to_string(table_name), "blackboard")
+      end)
 
-      table_count = length(blackboard_tables)
+    table_count = length(blackboard_tables)
 
-      total_memory =
-        blackboard_tables
-        |> Enum.map(fn table -> :ets.info(table, :memory) * :erlang.system_info(:wordsize) end)
-        |> Enum.sum()
+    total_memory =
+      blackboard_tables
+      |> Enum.map(fn table -> :ets.info(table, :memory) * :erlang.system_info(:wordsize) end)
+      |> Enum.sum()
 
-      status = if table_count > 0, do: :pass, else: :warn
+    status = if table_count > 0, do: :pass, else: :warn
 
-      %{
-        name: :ets_tables,
-        status: status,
-        details: %{
-          table_count: table_count,
-          total_memory_bytes: total_memory,
-          tables: Enum.map(blackboard_tables, fn t -> :ets.info(t, :name) end)
-        }
+    %{
+      name: :ets_tables,
+      status: status,
+      details: %{
+        table_count: table_count,
+        total_memory_bytes: total_memory,
+        tables: Enum.map(blackboard_tables, fn t -> :ets.info(t, :name) end)
       }
-    rescue
-      _ ->
-        %{name: :ets_tables, status: :fail, details: %{reason: :ets_error}}
-    end
+    }
+  rescue
+    _ ->
+      %{name: :ets_tables, status: :fail, details: %{reason: :ets_error}}
   end
 
   defp check_memory_usage do
@@ -204,70 +202,64 @@ defmodule PrismaticBlackboard.HealthCheck do
   end
 
   defp check_query_system(pid) do
-    try do
-      # Check if query supervisor is running
-      query_supervisor_name = :"#{inspect(pid)}_query_supervisor"
+    # Check if query supervisor is running
+    query_supervisor_name = :"#{inspect(pid)}_query_supervisor"
 
-      supervisor_status =
-        case Process.whereis(query_supervisor_name) do
-          nil -> :not_running
-          sup_pid when is_pid(sup_pid) -> if Process.alive?(sup_pid), do: :running, else: :dead
-        end
+    supervisor_status =
+      case Process.whereis(query_supervisor_name) do
+        nil -> :not_running
+        sup_pid when is_pid(sup_pid) -> if Process.alive?(sup_pid), do: :running, else: :dead
+      end
 
-      status =
-        case supervisor_status do
-          :running -> :pass
-          # Query system not running is a warning, not failure
-          _ -> :warn
-        end
+    status =
+      case supervisor_status do
+        :running -> :pass
+        # Query system not running is a warning, not failure
+        _ -> :warn
+      end
 
-      %{
-        name: :query_system,
-        status: status,
-        details: %{
-          supervisor_status: supervisor_status
-        }
+    %{
+      name: :query_system,
+      status: status,
+      details: %{
+        supervisor_status: supervisor_status
       }
-    rescue
-      _ ->
-        %{name: :query_system, status: :warn, details: %{reason: :check_error}}
-    end
+    }
+  rescue
+    _ ->
+      %{name: :query_system, status: :warn, details: %{reason: :check_error}}
   end
 
   defp check_circuit_breaker(_pid) do
     # Check if circuit breaker module is available and functional
-    try do
-      # Simple check - verify the module exists
-      if Code.ensure_loaded?(PrismaticBlackboard.ProductionErrorHandling) do
-        %{
-          name: :circuit_breaker,
-          status: :pass,
-          details: %{module_loaded: true}
-        }
-      else
-        %{
-          name: :circuit_breaker,
-          status: :warn,
-          details: %{module_loaded: false}
-        }
-      end
-    rescue
-      _ ->
-        %{name: :circuit_breaker, status: :warn, details: %{reason: :check_error}}
+    # Simple check - verify the module exists
+    if Code.ensure_loaded?(PrismaticBlackboard.ProductionErrorHandling) do
+      %{
+        name: :circuit_breaker,
+        status: :pass,
+        details: %{module_loaded: true}
+      }
+    else
+      %{
+        name: :circuit_breaker,
+        status: :warn,
+        details: %{module_loaded: false}
+      }
     end
+  rescue
+    _ ->
+      %{name: :circuit_breaker, status: :warn, details: %{reason: :check_error}}
   end
 
   # Startup check helpers
 
   defp check_ets_available do
-    try do
-      # Try to create and delete a temporary ETS table
-      table = :ets.new(:health_check_test, [:set, :private])
-      :ets.delete(table)
-      :ok
-    rescue
-      _ -> {:error, :ets_unavailable}
-    end
+    # Try to create and delete a temporary ETS table
+    table = :ets.new(:health_check_test, [:set, :private])
+    :ets.delete(table)
+    :ok
+  rescue
+    _ -> {:error, :ets_unavailable}
   end
 
   defp check_memory_available do

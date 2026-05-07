@@ -303,25 +303,23 @@ defmodule Prismatic.ReferenceData.Loaders.NgaGeonamesLoader do
   """
   @spec validate_file(Path.t()) :: {:ok, [map()]} | {:error, any()}
   def validate_file(file_path) do
-    try do
-      sample =
-        file_path
-        |> File.stream!()
-        |> Stream.take(10)
-        |> Stream.with_index(1)
-        |> Stream.map(&parse_line/1)
-        |> Enum.to_list()
+    sample =
+      file_path
+      |> File.stream!()
+      |> Stream.take(10)
+      |> Stream.with_index(1)
+      |> Stream.map(&parse_line/1)
+      |> Enum.to_list()
 
-      if Enum.all?(sample, &match?({:ok, _}, &1)) do
-        records = Enum.map(sample, fn {:ok, record} -> record end)
-        {:ok, records}
-      else
-        errors = Enum.filter(sample, &match?({:error, _}, &1))
-        {:error, {:validation_failed, errors}}
-      end
-    rescue
-      error -> {:error, error}
+    if Enum.all?(sample, &match?({:ok, _}, &1)) do
+      records = Enum.map(sample, fn {:ok, record} -> record end)
+      {:ok, records}
+    else
+      errors = Enum.filter(sample, &match?({:error, _}, &1))
+      {:error, {:validation_failed, errors}}
     end
+  rescue
+    error -> {:error, error}
   end
 
   # =========================================================================
@@ -336,36 +334,34 @@ defmodule Prismatic.ReferenceData.Loaders.NgaGeonamesLoader do
   end
 
   defp parse_columns(columns, line_number) when is_list(columns) and columns != [] do
-    try do
-      record = %{
-        feature_id: parse_integer(columns, :feature_id),
-        name: get_column(columns, :name),
-        ascii_name: get_column(columns, :ascii_name),
-        alternate_names: get_column(columns, :alternate_names),
-        latitude: parse_decimal(columns, :latitude),
-        longitude: parse_decimal(columns, :longitude),
-        elevation_meters: parse_integer(columns, :elevation),
-        country_code: get_column(columns, :country_code),
-        admin1_code: get_column(columns, :admin1_code),
-        admin2_code: get_column(columns, :admin2_code),
-        admin3_code: get_column(columns, :admin3_code),
-        admin4_code: get_column(columns, :admin4_code),
-        feature_class: parse_feature_class(get_column(columns, :feature_class)),
-        feature_code: get_column(columns, :feature_code),
-        population: parse_integer(columns, :population),
-        timezone: get_column(columns, :timezone),
-        modification_date: parse_date(columns, :modification_date),
-        data_source: :nga_geonames,
-        verification_status: "imported",
-        inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    record = %{
+      feature_id: parse_integer(columns, :feature_id),
+      name: get_column(columns, :name),
+      ascii_name: get_column(columns, :ascii_name),
+      alternate_names: get_column(columns, :alternate_names),
+      latitude: parse_decimal(columns, :latitude),
+      longitude: parse_decimal(columns, :longitude),
+      elevation_meters: parse_integer(columns, :elevation),
+      country_code: get_column(columns, :country_code),
+      admin1_code: get_column(columns, :admin1_code),
+      admin2_code: get_column(columns, :admin2_code),
+      admin3_code: get_column(columns, :admin3_code),
+      admin4_code: get_column(columns, :admin4_code),
+      feature_class: parse_feature_class(get_column(columns, :feature_class)),
+      feature_code: get_column(columns, :feature_code),
+      population: parse_integer(columns, :population),
+      timezone: get_column(columns, :timezone),
+      modification_date: parse_date(columns, :modification_date),
+      data_source: :nga_geonames,
+      verification_status: "imported",
+      inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, record}
-    rescue
-      error ->
-        {:error, {line_number, error}}
-    end
+    {:ok, record}
+  rescue
+    error ->
+      {:error, {line_number, error}}
   end
 
   defp parse_columns(_columns, line_number) do

@@ -394,11 +394,9 @@ defmodule PrismaticCore.MonteCarlo.Distribution do
       end
 
       defp maybe_add(stats, key, params) do
-        try do
-          Map.put(stats, key, apply(__MODULE__, key, [params]))
-        rescue
-          _ -> Map.put(stats, key, nil)
-        end
+        Map.put(stats, key, apply(__MODULE__, key, [params]))
+      rescue
+        _ -> Map.put(stats, key, nil)
       end
 
       # Allow overriding

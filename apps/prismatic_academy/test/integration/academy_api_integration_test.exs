@@ -808,19 +808,17 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
   # ================================================================================================
 
   defp api_server_running? do
-    try do
-      response =
-        HTTPoison.get("http://localhost:4004/api/v1/health", [],
-          timeout: 1000,
-          recv_timeout: 1000
-        )
+    response =
+      HTTPoison.get("http://localhost:4004/api/v1/health", [],
+        timeout: 1000,
+        recv_timeout: 1000
+      )
 
-      case response do
-        {:ok, %HTTPoison.Response{status_code: 200}} -> true
-        _ -> false
-      end
-    rescue
+    case response do
+      {:ok, %HTTPoison.Response{status_code: 200}} -> true
       _ -> false
     end
+  rescue
+    _ -> false
   end
 end

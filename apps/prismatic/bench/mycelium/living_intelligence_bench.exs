@@ -163,17 +163,15 @@ defmodule Prismatic.Mycelium.Living.Benchmark do
   # ==========================================================================
 
   defp safe_call(module, function, args \\ []) do
-    try do
-      apply(module, function, args)
-    rescue
-      e ->
-        Logger.warning("Benchmark call failed: #{inspect(e)}")
-        {:error, :benchmark_failed}
-    catch
-      :exit, reason ->
-        Logger.warning("Benchmark call exited: #{inspect(reason)}")
-        {:error, :benchmark_exited}
-    end
+    apply(module, function, args)
+  rescue
+    e ->
+      Logger.warning("Benchmark call failed: #{inspect(e)}")
+      {:error, :benchmark_failed}
+  catch
+    :exit, reason ->
+      Logger.warning("Benchmark call exited: #{inspect(reason)}")
+      {:error, :benchmark_exited}
   end
 
   defp living_intelligence_available? do

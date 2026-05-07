@@ -706,69 +706,65 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
 
   defp scale_up_pool(agent_type, count, pool_info) do
     # NMND DOCTRINE: Functional implementation for scaling up agent pool
-    try do
-      new_agents =
-        for i <- 1..count do
-          agent_id = "#{agent_type}_#{:rand.uniform(100000)}"
+    new_agents =
+      for i <- 1..count do
+        agent_id = "#{agent_type}_#{:rand.uniform(100000)}"
 
-          spec = %{
-            id: agent_id,
-            type: agent_type,
-            capabilities: pool_info.capabilities || ["general"],
-            config: pool_info.config || %{},
-            metadata: %{
-              pool_type: agent_type,
-              spawned_at: DateTime.utc_now(),
-              spawn_generation: i
-            }
+        spec = %{
+          id: agent_id,
+          type: agent_type,
+          capabilities: pool_info.capabilities || ["general"],
+          config: pool_info.config || %{},
+          metadata: %{
+            pool_type: agent_type,
+            spawned_at: DateTime.utc_now(),
+            spawn_generation: i
           }
+        }
 
-          case PrismaticAgents.start_agent(spec) do
-            {:ok, pid} ->
-              {:ok, %{agent_id: agent_id, pid: pid, type: agent_type, spec: spec}}
-            {:error, reason} ->
-              {:error, {agent_id, reason}}
-          end
+        case PrismaticAgents.start_agent(spec) do
+          {:ok, pid} ->
+            {:ok, %{agent_id: agent_id, pid: pid, type: agent_type, spec: spec}}
+          {:error, reason} ->
+            {:error, {agent_id, reason}}
         end
+      end
 
-      successful_spawns = Enum.filter(new_agents, &match?({:ok, _}, &1))
+    successful_spawns = Enum.filter(new_agents, &match?({:ok, _}, &1))
 
-      {:ok, successful_spawns}
-    rescue
-      error ->
-        {:error, {:scale_up_failed, error}}
-    end
+    {:ok, successful_spawns}
+  rescue
+    error ->
+      {:error, {:scale_up_failed, error}}
   end
 
   defp scale_down_pool(agent_type, count, _pool_info) do
     # NMND DOCTRINE: Functional implementation for scaling down agent pool
-    try do
-      # Get agents of this type from registry
-      {:ok, agents} = PrismaticAgents.list_agents()
+    # Get agents of this type from registry
+    {:ok, agents} = PrismaticAgents.list_agents()
 
-      target_agents =
-        agents
-        |> Enum.filter(&(&1.type == agent_type))
-        |> Enum.filter(&(&1.status == :idle))  # Only terminate idle agents
-        |> Enum.take(count)
+    target_agents =
+      agents
+      |> Enum.filter(&(&1.type == agent_type))
+      |> Enum.filter(&(&1.status == :idle))  # Only terminate idle agents
+      |> Enum.take(count)
 
-      terminated_results =
-        Enum.map(target_agents, fn agent ->
-          case PrismaticAgents.stop_agent(agent.id) do
-            :ok ->
-              {:ok, %{agent_id: agent.id, type: agent_type, terminated_at: DateTime.utc_now()}}
-            {:error, reason} ->
-              {:error, {agent.id, reason}}
-          end
-        end)
+    terminated_results =
+      Enum.map(target_agents, fn agent ->
+        case PrismaticAgents.stop_agent(agent.id) do
+          :ok ->
+            {:ok, %{agent_id: agent.id, type: agent_type, terminated_at: DateTime.utc_now()}}
+          {:error, reason} ->
+            {:error, {agent.id, reason}}
+        end
+      end)
 
-      successful_terminations = Enum.filter(terminated_results, &match?({:ok, _}, &1))
+    successful_terminations = Enum.filter(terminated_results, &match?({:ok, _}, &1))
 
-      {:ok, successful_terminations}
-    rescue
-      error ->
-        {:error, {:scale_down_failed, error}}
-    end
+    {:ok, successful_terminations}
+  rescue
+    error ->
+      {:error, {:scale_down_failed, error}}
   end
 
   defp update_pool_after_scale_up(pool_info, new_agents) do
@@ -781,35 +777,33 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
 
   defp hot_update_agent_config(agent_info, config) do
     # NMND DOCTRINE: Functional implementation for hot configuration update
-    try do
-      # Update agent's configuration in registry
-      case PrismaticAgents.Registry.lookup_agent(agent_info.id) do
-        {:ok, pid} ->
-          # Send configuration update message to agent
-          new_config = Map.merge(agent_info.config || %{}, config)
+    # Update agent's configuration in registry
+    case PrismaticAgents.Registry.lookup_agent(agent_info.id) do
+      {:ok, pid} ->
+        # Send configuration update message to agent
+        new_config = Map.merge(agent_info.config || %{}, config)
 
-          case GenServer.call(pid, {:update_config, new_config}, 5000) do
-            :ok ->
-              updated_agent_info = %{
-                agent_info
-                | config: new_config,
-                  last_config_update: DateTime.utc_now(),
-                  configuration_version: (agent_info.configuration_version || 0) + 1
-              }
+        case GenServer.call(pid, {:update_config, new_config}, 5000) do
+          :ok ->
+            updated_agent_info = %{
+              agent_info
+              | config: new_config,
+                last_config_update: DateTime.utc_now(),
+                configuration_version: (agent_info.configuration_version || 0) + 1
+            }
 
-              {:ok, updated_agent_info}
+            {:ok, updated_agent_info}
 
-            {:error, reason} ->
-              {:error, {:config_update_failed, reason}}
-          end
+          {:error, reason} ->
+            {:error, {:config_update_failed, reason}}
+        end
 
-        {:error, :not_found} ->
-          {:error, :agent_not_found}
-      end
-    rescue
-      error ->
-        {:error, {:hot_update_failed, error}}
+      {:error, :not_found} ->
+        {:error, :agent_not_found}
     end
+  rescue
+    error ->
+      {:error, {:hot_update_failed, error}}
   end
 
   defp get_pools_summary(agent_pools) do
@@ -840,39 +834,37 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
 
   defp get_performance_summary(performance_tracker) do
     # NMND DOCTRINE: Functional implementation for performance summary
-    try do
-      # Calculate real performance metrics from tracker data
-      cpu_samples = performance_tracker.cpu_samples || []
-      memory_samples = performance_tracker.memory_samples || []
-      throughput_samples = performance_tracker.throughput_samples || []
+    # Calculate real performance metrics from tracker data
+    cpu_samples = performance_tracker.cpu_samples || []
+    memory_samples = performance_tracker.memory_samples || []
+    throughput_samples = performance_tracker.throughput_samples || []
+
+    %{
+      average_cpu_usage: calculate_average(cpu_samples),
+      peak_cpu_usage: Enum.max(cpu_samples ++ [0.0]),
+      average_memory_usage: calculate_average(memory_samples),
+      peak_memory_usage: Enum.max(memory_samples ++ [0.0]),
+      total_throughput: Enum.sum(throughput_samples),
+      average_throughput: calculate_average(throughput_samples),
+      sample_count: length(cpu_samples),
+      last_updated: performance_tracker.last_updated || DateTime.utc_now()
+    }
+  rescue
+    error ->
+      # Graceful degradation with minimal valid data
+      Logger.warning("[LifecycleManager] Performance summary error: #{inspect(error)}")
 
       %{
-        average_cpu_usage: calculate_average(cpu_samples),
-        peak_cpu_usage: Enum.max(cpu_samples ++ [0.0]),
-        average_memory_usage: calculate_average(memory_samples),
-        peak_memory_usage: Enum.max(memory_samples ++ [0.0]),
-        total_throughput: Enum.sum(throughput_samples),
-        average_throughput: calculate_average(throughput_samples),
-        sample_count: length(cpu_samples),
-        last_updated: performance_tracker.last_updated || DateTime.utc_now()
+        average_cpu_usage: 0.0,
+        peak_cpu_usage: 0.0,
+        average_memory_usage: 0.0,
+        peak_memory_usage: 0.0,
+        total_throughput: 0.0,
+        average_throughput: 0.0,
+        sample_count: 0,
+        last_updated: DateTime.utc_now(),
+        error: "performance_calculation_failed"
       }
-    rescue
-      error ->
-        # Graceful degradation with minimal valid data
-        Logger.warning("[LifecycleManager] Performance summary error: #{inspect(error)}")
-
-        %{
-          average_cpu_usage: 0.0,
-          peak_cpu_usage: 0.0,
-          average_memory_usage: 0.0,
-          peak_memory_usage: 0.0,
-          total_throughput: 0.0,
-          average_throughput: 0.0,
-          sample_count: 0,
-          last_updated: DateTime.utc_now(),
-          error: "performance_calculation_failed"
-        }
-    end
   end
 
   defp calculate_average([]), do: 0.0

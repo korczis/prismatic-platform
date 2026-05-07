@@ -1077,15 +1077,13 @@ defmodule Prismatic.Mycelium.PatternPropagator do
   end
 
   defp broadcast_event(event, data) do
-    try do
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "mycelial_propagation:events",
-        {:mycelial_propagation, event, data}
-      )
-    rescue
-      _ -> :ok
-    end
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "mycelial_propagation:events",
+      {:mycelial_propagation, event, data}
+    )
+  rescue
+    _ -> :ok
   end
 
   defp generate_propagation_id do

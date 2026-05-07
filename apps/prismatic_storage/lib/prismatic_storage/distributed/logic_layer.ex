@@ -338,18 +338,16 @@ defmodule PrismaticStorage.Distributed.LogicLayer do
 
   defp check_logical_consistency(facts) do
     # Check for logical contradictions in facts
-    try do
-      # Simple consistency checks
-      node_consistency = check_node_consistency(facts)
-      state_consistency = check_state_consistency(facts)
+    # Simple consistency checks
+    node_consistency = check_node_consistency(facts)
+    state_consistency = check_state_consistency(facts)
 
-      case {node_consistency, state_consistency} do
-        {:consistent, :consistent} -> :consistent
-        _ -> :inconsistent
-      end
-    rescue
-      _ -> :unknown
+    case {node_consistency, state_consistency} do
+      {:consistent, :consistent} -> :consistent
+      _ -> :inconsistent
     end
+  rescue
+    _ -> :unknown
   end
 
   defp evaluate_consensus_strength(consensus_state) do

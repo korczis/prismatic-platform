@@ -416,52 +416,50 @@ defmodule Prismatic.Investigations.Storage.EpistemicReportStorage do
   # Try wkhtmltopdf command line tool
   @spec try_wkhtmltopdf(String.t()) :: {:ok, binary()} | {:error, term()}
   defp try_wkhtmltopdf(html) do
+    # Create temporary file for HTML
+    temp_html = System.tmp_dir!() |> Path.join("report_#{:rand.uniform(999_999)}.html")
+    temp_pdf = System.tmp_dir!() |> Path.join("report_#{:rand.uniform(999_999)}.pdf")
+
     try do
-      # Create temporary file for HTML
-      temp_html = System.tmp_dir!() |> Path.join("report_#{:rand.uniform(999_999)}.html")
-      temp_pdf = System.tmp_dir!() |> Path.join("report_#{:rand.uniform(999_999)}.pdf")
+      # Write HTML to temp file
+      File.write!(temp_html, html)
 
-      try do
-        # Write HTML to temp file
-        File.write!(temp_html, html)
+      # Execute wkhtmltopdf
+      case System.cmd(
+             "wkhtmltopdf",
+             [
+               "--page-size",
+               "A4",
+               "--margin-top",
+               "20mm",
+               "--margin-bottom",
+               "20mm",
+               "--margin-left",
+               "20mm",
+               "--margin-right",
+               "20mm",
+               "--print-media-type",
+               temp_html,
+               temp_pdf
+             ],
+             stderr_to_stdout: true
+           ) do
+        {_output, 0} ->
+          # Read generated PDF
+          pdf_data = File.read!(temp_pdf)
+          {:ok, pdf_data}
 
-        # Execute wkhtmltopdf
-        case System.cmd(
-               "wkhtmltopdf",
-               [
-                 "--page-size",
-                 "A4",
-                 "--margin-top",
-                 "20mm",
-                 "--margin-bottom",
-                 "20mm",
-                 "--margin-left",
-                 "20mm",
-                 "--margin-right",
-                 "20mm",
-                 "--print-media-type",
-                 temp_html,
-                 temp_pdf
-               ],
-               stderr_to_stdout: true
-             ) do
-          {_output, 0} ->
-            # Read generated PDF
-            pdf_data = File.read!(temp_pdf)
-            {:ok, pdf_data}
-
-          {error_output, _code} ->
-            {:error, "wkhtmltopdf failed: #{error_output}"}
-        end
-      after
-        # Cleanup temp files
-        File.rm(temp_html)
-        File.rm(temp_pdf)
+        {error_output, _code} ->
+          {:error, "wkhtmltopdf failed: #{error_output}"}
       end
-    rescue
-      e in [RuntimeError, ArgumentError, ErlangError, File.Error] ->
-        Logger.warning("wkhtmltopdf exception: #{inspect(e)}")
-        {:error, "wkhtmltopdf exception: #{inspect(e)}"}
+    after
+      # Cleanup temp files
+      File.rm(temp_html)
+      File.rm(temp_pdf)
     end
+  rescue
+    e in [RuntimeError, ArgumentError, ErlangError, File.Error] ->
+      Logger.warning("wkhtmltopdf exception: #{inspect(e)}")
+      {:error, "wkhtmltopdf exception: #{inspect(e)}"}
   end
 end

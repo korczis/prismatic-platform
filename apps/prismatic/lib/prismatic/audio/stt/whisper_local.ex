@@ -258,18 +258,16 @@ defmodule Prismatic.Audio.STT.WhisperLocal do
 
   @spec prepare_audio(Prismatic.Audio.audio_binary()) :: {:ok, [float()]} | {:error, term()}
   defp prepare_audio(%{data: data, format: format, sample_rate: sample_rate}) do
-    try do
-      float32 =
-        data
-        |> convert_to_float32(format)
-        |> maybe_resample(sample_rate)
+    float32 =
+      data
+      |> convert_to_float32(format)
+      |> maybe_resample(sample_rate)
 
-      {:ok, float32}
-    rescue
-      e ->
-        Logger.error("[WhisperLocal] Audio preparation failed: #{inspect(e)}")
-        {:error, {:audio_error, e}}
-    end
+    {:ok, float32}
+  rescue
+    e ->
+      Logger.error("[WhisperLocal] Audio preparation failed: #{inspect(e)}")
+      {:error, {:audio_error, e}}
   end
 
   defp prepare_audio(data) when is_binary(data) do

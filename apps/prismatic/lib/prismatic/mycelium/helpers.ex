@@ -137,19 +137,17 @@ defmodule Prismatic.Mycelium.Helpers do
   """
   @spec commander_status() :: map()
   def commander_status do
-    try do
-      case Commander.status() do
-        {:ok, status} ->
-          status
+    case Commander.status() do
+      {:ok, status} ->
+        status
 
-        {:error, _} ->
-          default_commander_status()
-      end
-    catch
-      :exit, _ ->
-        Logger.debug("[Helpers] Commander not running, returning default status")
+      {:error, _} ->
         default_commander_status()
     end
+  catch
+    :exit, _ ->
+      Logger.debug("[Helpers] Commander not running, returning default status")
+      default_commander_status()
   end
 
   defp default_commander_status do
@@ -169,14 +167,12 @@ defmodule Prismatic.Mycelium.Helpers do
   """
   @spec commander_active?() :: boolean()
   def commander_active? do
-    try do
-      case Commander.status() do
-        {:ok, %{status: :active}} -> true
-        _ -> false
-      end
-    catch
-      :exit, _ -> false
+    case Commander.status() do
+      {:ok, %{status: :active}} -> true
+      _ -> false
     end
+  catch
+    :exit, _ -> false
   end
 
   @doc """

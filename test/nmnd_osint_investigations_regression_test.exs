@@ -262,29 +262,27 @@ defmodule NMNDOSINTInvestigationsRegressionTest do
   # Helper Functions
 
   defp assert_no_database_error(func) when is_function(func, 0) do
-    try do
-      result = func.()
-      # If we get here without exception, the function succeeded
-      assert true, "Function executed without database errors"
-      result
-    rescue
-      error ->
-        error_message = Exception.message(error)
+    result = func.()
+    # If we get here without exception, the function succeeded
+    assert true, "Function executed without database errors"
+    result
+  rescue
+    error ->
+      error_message = Exception.message(error)
 
-        # Check for the specific deleted_at column error
-        if String.contains?(error_message, "deleted_at") and
-           String.contains?(error_message, "does not exist") do
-          flunk("Critical database error detected: #{error_message}")
-        end
+      # Check for the specific deleted_at column error
+      if String.contains?(error_message, "deleted_at") and
+         String.contains?(error_message, "does not exist") do
+        flunk("Critical database error detected: #{error_message}")
+      end
 
-        # Check for other database schema errors
-        if String.contains?(error_message, "column") and
-           String.contains?(error_message, "does not exist") do
-          flunk("Database schema error detected: #{error_message}")
-        end
+      # Check for other database schema errors
+      if String.contains?(error_message, "column") and
+         String.contains?(error_message, "does not exist") do
+        flunk("Database schema error detected: #{error_message}")
+      end
 
-        # If it's some other error, re-raise it for investigation
-        reraise error, __STACKTRACE__
-    end
+      # If it's some other error, re-raise it for investigation
+      reraise error, __STACKTRACE__
   end
 end

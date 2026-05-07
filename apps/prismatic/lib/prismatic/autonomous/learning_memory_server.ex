@@ -253,21 +253,19 @@ defmodule Prismatic.Autonomous.LearningMemoryServer do
 
   @impl true
   def handle_call({:import_patterns, data}, _from, state) do
-    try do
-      new_state = %{
-        state
-        | long_term_memory:
-            Map.merge(state.long_term_memory, Map.get(data, :long_term_memory, %{})),
-          semantic_rules: Map.get(data, :semantic_rules, []) ++ state.semantic_rules
-      }
+    new_state = %{
+      state
+      | long_term_memory:
+          Map.merge(state.long_term_memory, Map.get(data, :long_term_memory, %{})),
+        semantic_rules: Map.get(data, :semantic_rules, []) ++ state.semantic_rules
+    }
 
-      # Rebuild ETS cache
-      rebuild_ets_cache(new_state)
+    # Rebuild ETS cache
+    rebuild_ets_cache(new_state)
 
-      {:reply, :ok, new_state}
-    rescue
-      e -> {:reply, {:error, e}, state}
-    end
+    {:reply, :ok, new_state}
+  rescue
+    e -> {:reply, {:error, e}, state}
   end
 
   @impl true

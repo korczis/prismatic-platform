@@ -351,101 +351,93 @@ defmodule Prismatic.NCLB.PlatformMetrics do
 
   defp count_compilation_warnings do
     # Real-time compilation warning detection
-    try do
-      {output, _status} = System.cmd("mix", ["compile", "--warnings-as-errors", "--all-warnings"],
-        stderr_to_stdout: true, cd: File.cwd!)
+    {output, _status} = System.cmd("mix", ["compile", "--warnings-as-errors", "--all-warnings"],
+      stderr_to_stdout: true, cd: File.cwd!)
 
-      warning_patterns = ["warning:", "Warning:", "deprecated"]
-      warning_count = output
-        |> String.split("\n")
-        |> Enum.count(fn line ->
-          Enum.any?(warning_patterns, &String.contains?(line, &1))
-        end)
+    warning_patterns = ["warning:", "Warning:", "deprecated"]
+    warning_count = output
+      |> String.split("\n")
+      |> Enum.count(fn line ->
+        Enum.any?(warning_patterns, &String.contains?(line, &1))
+      end)
 
-      warning_count
-    rescue
-      _ in [ErlangError, RuntimeError, File.Error] -> 0
-    end
+    warning_count
+  rescue
+    _ in [ErlangError, RuntimeError, File.Error] -> 0
   end
 
   defp calculate_test_coverage do
     # Extract test coverage from ExCoveralls if available
-    try do
-      case File.read("cover/excoveralls.json") do
-        {:ok, content} ->
-          content
-          |> Jason.decode!()
-          |> get_in(["coverage"])
-          |> case do
-            coverage when is_number(coverage) -> round(coverage)
-            _ -> nil
-          end
+    case File.read("cover/excoveralls.json") do
+      {:ok, content} ->
+        content
+        |> Jason.decode!()
+        |> get_in(["coverage"])
+        |> case do
+          coverage when is_number(coverage) -> round(coverage)
+          _ -> nil
+        end
 
-        {:error, _} -> nil
-      end
-    rescue
-      _ in [Jason.DecodeError, File.Error, RuntimeError] -> nil
+      {:error, _} -> nil
     end
+  rescue
+    _ in [Jason.DecodeError, File.Error, RuntimeError] -> nil
   end
 
   defp calculate_code_quality_score do
     # Calculate from Credo analysis
-    try do
-      {output, status} =
-        System.cmd("mix", ["credo", "--strict", "--format", "json"],
-          stderr_to_stdout: true,
-          cd: File.cwd!()
-        )
+    {output, status} =
+      System.cmd("mix", ["credo", "--strict", "--format", "json"],
+        stderr_to_stdout: true,
+        cd: File.cwd!()
+      )
 
-      if status == 0 do
-        case Jason.decode(output) do
-          {:ok, %{"summary" => %{"total" => total, "issues" => issues}}} when total > 0 ->
-            quality_percentage = (total - length(issues)) / total * 100
-            round(quality_percentage)
+    if status == 0 do
+      case Jason.decode(output) do
+        {:ok, %{"summary" => %{"total" => total, "issues" => issues}}} when total > 0 ->
+          quality_percentage = (total - length(issues)) / total * 100
+          round(quality_percentage)
 
-          {:ok, _} ->
-            100
+        {:ok, _} ->
+          100
 
-          {:error, _} ->
-            nil
-        end
-      else
-        nil
+        {:error, _} ->
+          nil
       end
-    rescue
-      _ in [ErlangError, RuntimeError] -> nil
+    else
+      nil
     end
+  rescue
+    _ in [ErlangError, RuntimeError] -> nil
   end
 
   defp calculate_documentation_coverage do
     # Calculate documentation coverage from actual @doc presence
-    try do
-      doc_files = Path.wildcard("lib/**/*.ex")
+    doc_files = Path.wildcard("lib/**/*.ex")
 
-      {total_modules, documented_modules} =
-        Enum.reduce(doc_files, {0, 0}, fn file, {total, documented} ->
-          case File.read(file) do
-            {:ok, content} ->
-              module_count =
-                content |> String.split("\n") |> Enum.count(&String.contains?(&1, "defmodule"))
+    {total_modules, documented_modules} =
+      Enum.reduce(doc_files, {0, 0}, fn file, {total, documented} ->
+        case File.read(file) do
+          {:ok, content} ->
+            module_count =
+              content |> String.split("\n") |> Enum.count(&String.contains?(&1, "defmodule"))
 
-              doc_count =
-                content |> String.split("\n") |> Enum.count(&String.contains?(&1, "@moduledoc"))
+            doc_count =
+              content |> String.split("\n") |> Enum.count(&String.contains?(&1, "@moduledoc"))
 
-              {total + module_count, documented + doc_count}
+            {total + module_count, documented + doc_count}
 
-            {:error, _} ->
-              {total, documented}
-          end
-        end)
+          {:error, _} ->
+            {total, documented}
+        end
+      end)
 
-      if total_modules > 0 do
-        round(documented_modules / total_modules * 100)
-      else
-        nil
-      end
-    rescue
-      _ in [File.Error, RuntimeError] -> nil
+    if total_modules > 0 do
+      round(documented_modules / total_modules * 100)
+    else
+      nil
     end
+  rescue
+    _ in [File.Error, RuntimeError] -> nil
   end
 end

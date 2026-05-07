@@ -219,14 +219,12 @@ defmodule PrismaticStorage.Telemetry do
   """
   @spec get_vm_stats() :: {:ok, term()} | {:error, term()}
   def get_vm_stats do
-    try do
-      build_vm_stats()
-    rescue
-      error ->
-        require Logger
-        Logger.warning("Failed to get VM stats, returning safe defaults: #{inspect(error)}")
-        get_default_vm_stats()
-    end
+    build_vm_stats()
+  rescue
+    error ->
+      require Logger
+      Logger.warning("Failed to get VM stats, returning safe defaults: #{inspect(error)}")
+      get_default_vm_stats()
   end
 
   defp build_vm_stats do

@@ -732,37 +732,35 @@ defmodule IRPipeline.NextGen do
   end
 
   defp dispatch_single_agent(agent, ir_case, _timeout, fallback_enabled) do
-    try do
-      # Simulate agent dispatch - in production this would call actual agent
-      agent_task = %{
-        agent_id: agent,
-        case_id: ir_case.case_id,
-        operation: :execute,
-        payload: %{
-          nodes: length(ir_case.nodes),
-          edges: length(ir_case.edges)
-        }
+    # Simulate agent dispatch - in production this would call actual agent
+    agent_task = %{
+      agent_id: agent,
+      case_id: ir_case.case_id,
+      operation: :execute,
+      payload: %{
+        nodes: length(ir_case.nodes),
+        edges: length(ir_case.edges)
       }
+    }
 
-      # Record dispatch
-      Logger.debug("[NextGen] Dispatching to agent: #{agent}")
+    # Record dispatch
+    Logger.debug("[NextGen] Dispatching to agent: #{agent}")
 
-      {:ok,
-       %{
-         agent_id: agent,
-         status: :dispatched,
-         task: agent_task,
-         timestamp: DateTime.utc_now()
-       }}
-    rescue
-      error ->
-        if fallback_enabled do
-          Logger.warning("[NextGen] Agent dispatch failed, using fallback: #{inspect(error)}")
-          {:ok, %{agent_id: agent, status: :fallback_used, error: inspect(error)}}
-        else
-          {:error, {:agent_dispatch_failed, agent, error}}
-        end
-    end
+    {:ok,
+     %{
+       agent_id: agent,
+       status: :dispatched,
+       task: agent_task,
+       timestamp: DateTime.utc_now()
+     }}
+  rescue
+    error ->
+      if fallback_enabled do
+        Logger.warning("[NextGen] Agent dispatch failed, using fallback: #{inspect(error)}")
+        {:ok, %{agent_id: agent, status: :fallback_used, error: inspect(error)}}
+      else
+        {:error, {:agent_dispatch_failed, agent, error}}
+      end
   end
 
   defp execute_agent_coordination(task, opts, aiad_config) do
@@ -864,14 +862,12 @@ defmodule IRPipeline.NextGen do
   defp ensure_dependencies_started do
     # Ensure GeneticIREngine is available (it's a module, not GenServer)
     # Ensure IRPropagator is started
-    try do
-      IRPropagator.start_link([])
-    rescue
-      _ -> :ok
-    catch
-      :exit, {:already_started, _} -> :ok
-      _, _ -> :ok
-    end
+    IRPropagator.start_link([])
+  rescue
+    _ -> :ok
+  catch
+    :exit, {:already_started, _} -> :ok
+    _, _ -> :ok
   end
 
   defp emit_telemetry(event, measurements) do
@@ -935,21 +931,19 @@ defmodule IRPipeline.NextGen do
   end
 
   defp record_execution_outcome(genome, status, results) do
-    try do
-      sample = %FitnessSample{
-        lineage_id: genome.lineage_id,
-        task_type: "execution",
-        success?: status == :success,
-        timestamp: DateTime.utc_now(),
-        metadata: %{
-          fitness_adjustment: if(status == :success, do: 0.1, else: -0.1),
-          execution_results: results
-        }
+    sample = %FitnessSample{
+      lineage_id: genome.lineage_id,
+      task_type: "execution",
+      success?: status == :success,
+      timestamp: DateTime.utc_now(),
+      metadata: %{
+        fitness_adjustment: if(status == :success, do: 0.1, else: -0.1),
+        execution_results: results
       }
-      DarwinEngine.record_outcome(sample)
-    rescue
-      _ -> :ok
-    end
+    }
+    DarwinEngine.record_outcome(sample)
+  rescue
+    _ -> :ok
   end
 
   defp operation_to_domain(operation) do

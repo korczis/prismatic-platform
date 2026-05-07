@@ -207,44 +207,38 @@ defmodule Prismatic.Performance.PerformanceSupervisor do
   end
 
   defp get_pattern_cache_status do
-    try do
-      if Process.whereis(PatternCache) do
-        stats = PatternCache.stats()
-        %{status: :running, stats: stats}
-      else
-        %{status: :not_running}
-      end
-    rescue
-      _ -> %{status: :error}
+    if Process.whereis(PatternCache) do
+      stats = PatternCache.stats()
+      %{status: :running, stats: stats}
+    else
+      %{status: :not_running}
     end
+  rescue
+    _ -> %{status: :error}
   end
 
   defp get_config_status do
-    try do
-      if Process.whereis(Config) do
-        config = Config.all()
-        %{status: :running, config_count: map_size(config)}
-      else
-        %{status: :not_running}
-      end
-    rescue
-      _ -> %{status: :error}
+    if Process.whereis(Config) do
+      config = Config.all()
+      %{status: :running, config_count: map_size(config)}
+    else
+      %{status: :not_running}
     end
+  rescue
+    _ -> %{status: :error}
   end
 
   defp get_adaptive_concurrency_status do
-    try do
-      registry_pid = Process.whereis(Prismatic.Performance.AdaptiveConcurrencyRegistry)
+    registry_pid = Process.whereis(Prismatic.Performance.AdaptiveConcurrencyRegistry)
 
-      if registry_pid do
-        manager_count = Registry.count(Prismatic.Performance.AdaptiveConcurrencyRegistry)
-        %{status: :running, active_managers: manager_count}
-      else
-        %{status: :not_running}
-      end
-    rescue
-      _ -> %{status: :error}
+    if registry_pid do
+      manager_count = Registry.count(Prismatic.Performance.AdaptiveConcurrencyRegistry)
+      %{status: :running, active_managers: manager_count}
+    else
+      %{status: :not_running}
     end
+  rescue
+    _ -> %{status: :error}
   end
 
   defp get_telemetry_status do

@@ -475,23 +475,21 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
   end
 
   defp collect_cluster_metrics(_state) do
-    try do
-      # Collect real-time cluster metrics
-      metrics = %{
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-        node_count: length(Node.list() ++ [node()]),
-        nodes: Node.list() ++ [node()],
-        connectivity: check_node_connectivity(),
-        health_status: aggregate_health_status(),
-        resource_utilization: collect_resource_metrics(),
-        network_latency: measure_inter_node_latency()
-      }
+    # Collect real-time cluster metrics
+    metrics = %{
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      node_count: length(Node.list() ++ [node()]),
+      nodes: Node.list() ++ [node()],
+      connectivity: check_node_connectivity(),
+      health_status: aggregate_health_status(),
+      resource_utilization: collect_resource_metrics(),
+      network_latency: measure_inter_node_latency()
+    }
 
-      {:ok, metrics}
-    rescue
-      error ->
-        {:error, {:metrics_collection_failed, error}}
-    end
+    {:ok, metrics}
+  rescue
+    error ->
+      {:error, {:metrics_collection_failed, error}}
   end
 
   defp significant_change_detected?(old_metrics, new_metrics) do
@@ -556,33 +554,31 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinator do
 
   defp aggregate_health_status do
     # Aggregate health from various subsystems
-    try do
-      storage_health =
-        case PrismaticStorage.health_check(:default) do
-          {:ok, %{overall_status: status}} -> status
-          _ -> :unknown
-        end
+    storage_health =
+      case PrismaticStorage.health_check(:default) do
+        {:ok, %{overall_status: status}} -> status
+        _ -> :unknown
+      end
 
-      # Actual cluster health check using Erlang distribution
-      cluster_health = check_cluster_health()
+    # Actual cluster health check using Erlang distribution
+    cluster_health = check_cluster_health()
 
-      overall = determine_overall_health(storage_health, cluster_health)
+    overall = determine_overall_health(storage_health, cluster_health)
 
+    %{
+      overall: overall,
+      storage: storage_health,
+      cluster: cluster_health,
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+  rescue
+    _ ->
       %{
-        overall: overall,
-        storage: storage_health,
-        cluster: cluster_health,
+        overall: :degraded,
+        storage: :unknown,
+        cluster: :unknown,
         last_check: DateTime.utc_now() |> DateTime.truncate(:second)
       }
-    rescue
-      _ ->
-        %{
-          overall: :degraded,
-          storage: :unknown,
-          cluster: :unknown,
-          last_check: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
-    end
   end
 
   defp collect_resource_metrics do

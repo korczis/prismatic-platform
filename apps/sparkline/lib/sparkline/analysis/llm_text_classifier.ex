@@ -196,25 +196,23 @@ defmodule Sparkline.Analysis.LLMTextClassifier do
   end
 
   defp parse_classification_response(response) do
-    try do
-      # Extract the assistant's message content
-      content = get_in(response, ["content", Access.at(0), "text"]) || ""
+    # Extract the assistant's message content
+    content = get_in(response, ["content", Access.at(0), "text"]) || ""
 
-      # Try to parse JSON from the response
-      case extract_json(content) do
-        {:ok, parsed} ->
-          {:ok, normalize_classification(parsed)}
+    # Try to parse JSON from the response
+    case extract_json(content) do
+      {:ok, parsed} ->
+        {:ok, normalize_classification(parsed)}
 
-        {:error, _} ->
-          # If JSON parsing fails, use conservative default
-          Logger.warning("Failed to parse Claude classification response as JSON")
-          {:ok, invalid_response("unclear_intent", "Unable to classify with confidence", 0.3)}
-      end
-    rescue
-      error ->
-        Logger.error("Failed to parse Claude classification response: #{inspect(error)}")
-        {:ok, invalid_response("unclear_intent", "Classification error occurred", 0.2)}
+      {:error, _} ->
+        # If JSON parsing fails, use conservative default
+        Logger.warning("Failed to parse Claude classification response as JSON")
+        {:ok, invalid_response("unclear_intent", "Unable to classify with confidence", 0.3)}
     end
+  rescue
+    error ->
+      Logger.error("Failed to parse Claude classification response: #{inspect(error)}")
+      {:ok, invalid_response("unclear_intent", "Classification error occurred", 0.2)}
   end
 
   defp extract_json(text) do

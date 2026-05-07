@@ -277,13 +277,11 @@ defmodule PrismaticPerimeterWeb.AttackSurface.CertificateDiscovery do
   end
 
   defp parse_certificate(raw_cert, log_id) do
-    try do
-      CertificateAnalyzer.parse_certificate(raw_cert, log_id)
-    rescue
-      error ->
-        Logger.debug("[CertificateDiscovery] Failed to parse certificate: #{inspect(error)}")
-        nil
-    end
+    CertificateAnalyzer.parse_certificate(raw_cert, log_id)
+  rescue
+    error ->
+      Logger.debug("[CertificateDiscovery] Failed to parse certificate: #{inspect(error)}")
+      nil
   end
 
   defp deduplicate_certificates(certificates) do

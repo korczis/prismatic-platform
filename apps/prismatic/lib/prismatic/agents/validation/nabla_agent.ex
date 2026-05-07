@@ -953,125 +953,113 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   end
 
   defp register_with_blackboard(agent_id, consciousness_level) do
-    try do
-      frame = %{
-        id: "nabla_agent_#{agent_id}_registration",
-        type: :agent_registration,
-        level: :meta,
-        content: %{
-          type: "agent_registration",
-          agent_id: agent_id,
-          agent_type: "nabla_confidence_scoring",
-          capabilities: @agent_capabilities,
-          consciousness_level: consciousness_level,
-          registered_at:
-            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        },
-        metadata: %{agent_id: agent_id, consciousness_level: consciousness_level}
-      }
+    frame = %{
+      id: "nabla_agent_#{agent_id}_registration",
+      type: :agent_registration,
+      level: :meta,
+      content: %{
+        type: "agent_registration",
+        agent_id: agent_id,
+        agent_type: "nabla_confidence_scoring",
+        capabilities: @agent_capabilities,
+        consciousness_level: consciousness_level,
+        registered_at:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      },
+      metadata: %{agent_id: agent_id, consciousness_level: consciousness_level}
+    }
 
-      Blackboard.post_frame(frame)
-    rescue
-      error ->
-        Logger.warning("Failed to register with blackboard: #{inspect(error)}")
-        :ok
-    end
+    Blackboard.post_frame(frame)
+  rescue
+    error ->
+      Logger.warning("Failed to register with blackboard: #{inspect(error)}")
+      :ok
   end
 
   defp store_confidence_result(task, confidence_result) do
-    try do
-      # Store in database using the validation schema
-      validation_data = %{
-        task_id: Map.get(task, :id),
-        validation_type: "nabla_confidence_scoring",
-        result: confidence_result,
-        confidence: confidence_result.overall_confidence,
-        validated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-      }
+    # Store in database using the validation schema
+    validation_data = %{
+      task_id: Map.get(task, :id),
+      validation_type: "nabla_confidence_scoring",
+      result: confidence_result,
+      confidence: confidence_result.overall_confidence,
+      validated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    }
 
-      Logger.info("Stored Nabla confidence scoring result")
-      {:ok, validation_data}
-    rescue
-      error ->
-        Logger.error("Failed to store confidence result: #{inspect(error)}")
-        {:error, {:storage_failed, error}}
-    end
+    Logger.info("Stored Nabla confidence scoring result")
+    {:ok, validation_data}
+  rescue
+    error ->
+      Logger.error("Failed to store confidence result: #{inspect(error)}")
+      {:error, {:storage_failed, error}}
   end
 
   defp store_uncertainty_result(task, uncertainty_result) do
-    try do
-      uncertainty_data = %{
-        task_id: Map.get(task, :id),
-        validation_type: "nabla_uncertainty_quantification",
-        result: uncertainty_result,
-        total_uncertainty: uncertainty_result.total_uncertainty,
-        validated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-      }
+    uncertainty_data = %{
+      task_id: Map.get(task, :id),
+      validation_type: "nabla_uncertainty_quantification",
+      result: uncertainty_result,
+      total_uncertainty: uncertainty_result.total_uncertainty,
+      validated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    }
 
-      Logger.info("Stored Nabla uncertainty quantification result")
-      {:ok, uncertainty_data}
-    rescue
-      error ->
-        Logger.error("Failed to store uncertainty result: #{inspect(error)}")
-        {:error, {:storage_failed, error}}
-    end
+    Logger.info("Stored Nabla uncertainty quantification result")
+    {:ok, uncertainty_data}
+  rescue
+    error ->
+      Logger.error("Failed to store uncertainty result: #{inspect(error)}")
+      {:error, {:storage_failed, error}}
   end
 
   defp store_bayesian_update_result(task, update_result) do
-    try do
-      update_data = %{
-        task_id: Map.get(task, :id),
-        validation_type: "nabla_bayesian_update",
-        result: update_result,
-        target_finding_id: update_result.target_finding_id,
-        updated_at: update_result.updated_at
-      }
+    update_data = %{
+      task_id: Map.get(task, :id),
+      validation_type: "nabla_bayesian_update",
+      result: update_result,
+      target_finding_id: update_result.target_finding_id,
+      updated_at: update_result.updated_at
+    }
 
-      Logger.info("Stored Nabla Bayesian update result")
-      {:ok, update_data}
-    rescue
-      error ->
-        Logger.error("Failed to store Bayesian update result: #{inspect(error)}")
-        {:error, {:storage_failed, error}}
-    end
+    Logger.info("Stored Nabla Bayesian update result")
+    {:ok, update_data}
+  rescue
+    error ->
+      Logger.error("Failed to store Bayesian update result: #{inspect(error)}")
+      {:error, {:storage_failed, error}}
   end
 
   defp store_meta_analysis_result(task, analysis_result) do
-    try do
-      meta_data = %{
-        task_id: Map.get(task, :id),
-        validation_type: "nabla_meta_epistemic_analysis",
-        result: analysis_result,
-        reliability_index: Map.get(analysis_result, :reliability_index),
-        analyzed_at: analysis_result.computed_at
-      }
+    meta_data = %{
+      task_id: Map.get(task, :id),
+      validation_type: "nabla_meta_epistemic_analysis",
+      result: analysis_result,
+      reliability_index: Map.get(analysis_result, :reliability_index),
+      analyzed_at: analysis_result.computed_at
+    }
 
-      Logger.info("Stored Nabla meta-epistemic analysis result")
-      {:ok, meta_data}
-    rescue
-      error ->
-        Logger.error("Failed to store meta-analysis result: #{inspect(error)}")
-        {:error, {:storage_failed, error}}
-    end
+    Logger.info("Stored Nabla meta-epistemic analysis result")
+    {:ok, meta_data}
+  rescue
+    error ->
+      Logger.error("Failed to store meta-analysis result: #{inspect(error)}")
+      {:error, {:storage_failed, error}}
   end
 
   defp store_aggregation_result(task, aggregation_result) do
-    try do
-      aggregation_data = %{
-        task_id: Map.get(task, :id),
-        validation_type: "nabla_confidence_aggregation",
-        result: aggregation_result,
-        aggregated_confidence: aggregation_result.aggregated_confidence,
-        aggregated_at: aggregation_result.computed_at
-      }
+    aggregation_data = %{
+      task_id: Map.get(task, :id),
+      validation_type: "nabla_confidence_aggregation",
+      result: aggregation_result,
+      aggregated_confidence: aggregation_result.aggregated_confidence,
+      aggregated_at: aggregation_result.computed_at
+    }
 
-      Logger.info("Stored Nabla confidence aggregation result")
-      {:ok, aggregation_data}
-    rescue
-      error ->
-        Logger.error("Failed to store aggregation result: #{inspect(error)}")
-        {:error, {:storage_failed, error}}
-    end
+    Logger.info("Stored Nabla confidence aggregation result")
+    {:ok, aggregation_data}
+  rescue
+    error ->
+      Logger.error("Failed to store aggregation result: #{inspect(error)}")
+      {:error, {:storage_failed, error}}
   end
 
   defp store_investigation_confidence_validation(
@@ -1103,173 +1091,161 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   end
 
   defp store_calibration_result(task, calibration_result) do
-    try do
-      calibration_data = %{
-        task_id: Map.get(task, :id),
-        validation_type: "nabla_confidence_calibration",
-        result: calibration_result,
-        calibration_score: calibration_result.calibration_score,
-        calibrated_at:
-          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-      }
+    calibration_data = %{
+      task_id: Map.get(task, :id),
+      validation_type: "nabla_confidence_calibration",
+      result: calibration_result,
+      calibration_score: calibration_result.calibration_score,
+      calibrated_at:
+        DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    }
 
-      Logger.info("Stored Nabla confidence calibration result")
-      {:ok, calibration_data}
-    rescue
-      error ->
-        Logger.error("Failed to store calibration result: #{inspect(error)}")
-        {:error, {:storage_failed, error}}
-    end
+    Logger.info("Stored Nabla confidence calibration result")
+    {:ok, calibration_data}
+  rescue
+    error ->
+      Logger.error("Failed to store calibration result: #{inspect(error)}")
+      {:error, {:storage_failed, error}}
   end
 
   defp publish_confidence_to_blackboard(task, confidence_result) do
-    try do
-      frame = %{
-        id: "nabla_confidence_#{Map.get(task, :id, System.unique_integer())}",
-        type: :confidence_scoring_result,
-        level: :analysis,
-        content: %{
-          task_id: Map.get(task, :id),
-          validation_type: "nabla_confidence_scoring",
-          overall_confidence: confidence_result.overall_confidence,
-          method: confidence_result.method,
-          meta_confidence: Map.get(confidence_result, :meta_confidence),
-          individual_scores: confidence_result.individual_scores
-        },
-        metadata: %{
-          agent_type: "nabla_confidence_scoring",
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        }
+    frame = %{
+      id: "nabla_confidence_#{Map.get(task, :id, System.unique_integer())}",
+      type: :confidence_scoring_result,
+      level: :analysis,
+      content: %{
+        task_id: Map.get(task, :id),
+        validation_type: "nabla_confidence_scoring",
+        overall_confidence: confidence_result.overall_confidence,
+        method: confidence_result.method,
+        meta_confidence: Map.get(confidence_result, :meta_confidence),
+        individual_scores: confidence_result.individual_scores
+      },
+      metadata: %{
+        agent_type: "nabla_confidence_scoring",
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
+    }
 
-      Blackboard.post_frame(frame)
-      {:ok, frame}
-    rescue
-      error ->
-        Logger.warning("Failed to publish confidence to blackboard: #{inspect(error)}")
-        {:ok, :blackboard_unavailable}
-    end
+    Blackboard.post_frame(frame)
+    {:ok, frame}
+  rescue
+    error ->
+      Logger.warning("Failed to publish confidence to blackboard: #{inspect(error)}")
+      {:ok, :blackboard_unavailable}
   end
 
   defp publish_uncertainty_to_blackboard(task, uncertainty_result) do
-    try do
-      frame = %{
-        id: "nabla_uncertainty_#{Map.get(task, :id, System.unique_integer())}",
-        type: :uncertainty_quantification_result,
-        level: :analysis,
-        content: %{
-          task_id: Map.get(task, :id),
-          validation_type: "nabla_uncertainty_quantification",
-          total_uncertainty: uncertainty_result.total_uncertainty,
-          uncertainty_breakdown: %{
-            aleatory: uncertainty_result.aleatory_uncertainty,
-            epistemic: uncertainty_result.epistemic_uncertainty,
-            model: uncertainty_result.model_uncertainty,
-            measurement: uncertainty_result.measurement_uncertainty
-          },
-          confidence_intervals: uncertainty_result.confidence_intervals
+    frame = %{
+      id: "nabla_uncertainty_#{Map.get(task, :id, System.unique_integer())}",
+      type: :uncertainty_quantification_result,
+      level: :analysis,
+      content: %{
+        task_id: Map.get(task, :id),
+        validation_type: "nabla_uncertainty_quantification",
+        total_uncertainty: uncertainty_result.total_uncertainty,
+        uncertainty_breakdown: %{
+          aleatory: uncertainty_result.aleatory_uncertainty,
+          epistemic: uncertainty_result.epistemic_uncertainty,
+          model: uncertainty_result.model_uncertainty,
+          measurement: uncertainty_result.measurement_uncertainty
         },
-        metadata: %{
-          agent_type: "nabla_uncertainty_quantification",
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        }
+        confidence_intervals: uncertainty_result.confidence_intervals
+      },
+      metadata: %{
+        agent_type: "nabla_uncertainty_quantification",
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
+    }
 
-      Blackboard.post_frame(frame)
-      {:ok, frame}
-    rescue
-      error ->
-        Logger.warning("Failed to publish uncertainty to blackboard: #{inspect(error)}")
-        {:ok, :blackboard_unavailable}
-    end
+    Blackboard.post_frame(frame)
+    {:ok, frame}
+  rescue
+    error ->
+      Logger.warning("Failed to publish uncertainty to blackboard: #{inspect(error)}")
+      {:ok, :blackboard_unavailable}
   end
 
   defp publish_bayesian_update_to_blackboard(task, update_result) do
-    try do
-      frame = %{
-        id: "nabla_bayesian_update_#{Map.get(task, :id, System.unique_integer())}",
-        type: :bayesian_update_result,
-        level: :analysis,
-        content: %{
-          task_id: Map.get(task, :id),
-          validation_type: "nabla_bayesian_update",
-          target_finding_id: update_result.target_finding_id,
-          update_method: update_result.update_method,
-          evidence_weight: update_result.evidence_weight,
-          temporal_factor: update_result.temporal_factor
-        },
-        metadata: %{
-          agent_type: "nabla_bayesian_update",
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        }
+    frame = %{
+      id: "nabla_bayesian_update_#{Map.get(task, :id, System.unique_integer())}",
+      type: :bayesian_update_result,
+      level: :analysis,
+      content: %{
+        task_id: Map.get(task, :id),
+        validation_type: "nabla_bayesian_update",
+        target_finding_id: update_result.target_finding_id,
+        update_method: update_result.update_method,
+        evidence_weight: update_result.evidence_weight,
+        temporal_factor: update_result.temporal_factor
+      },
+      metadata: %{
+        agent_type: "nabla_bayesian_update",
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
+    }
 
-      Blackboard.post_frame(frame)
-      {:ok, frame}
-    rescue
-      error ->
-        Logger.warning("Failed to publish Bayesian update to blackboard: #{inspect(error)}")
-        {:ok, :blackboard_unavailable}
-    end
+    Blackboard.post_frame(frame)
+    {:ok, frame}
+  rescue
+    error ->
+      Logger.warning("Failed to publish Bayesian update to blackboard: #{inspect(error)}")
+      {:ok, :blackboard_unavailable}
   end
 
   defp publish_meta_analysis_to_blackboard(task, analysis_result) do
-    try do
-      frame = %{
-        id: "nabla_meta_analysis_#{Map.get(task, :id, System.unique_integer())}",
-        type: :meta_epistemic_analysis_result,
-        level: :analysis,
-        content: %{
-          task_id: Map.get(task, :id),
-          validation_type: "nabla_meta_epistemic_analysis",
-          calibration_score: Map.get(analysis_result, :calibration_score),
-          reliability_index: Map.get(analysis_result, :reliability_index),
-          brier_score: analysis_result.brier_score,
-          overconfidence_bias: Map.get(analysis_result, :overconfidence_bias),
-          underconfidence_bias: Map.get(analysis_result, :underconfidence_bias)
-        },
-        metadata: %{
-          agent_type: "nabla_meta_epistemic_analysis",
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        }
+    frame = %{
+      id: "nabla_meta_analysis_#{Map.get(task, :id, System.unique_integer())}",
+      type: :meta_epistemic_analysis_result,
+      level: :analysis,
+      content: %{
+        task_id: Map.get(task, :id),
+        validation_type: "nabla_meta_epistemic_analysis",
+        calibration_score: Map.get(analysis_result, :calibration_score),
+        reliability_index: Map.get(analysis_result, :reliability_index),
+        brier_score: analysis_result.brier_score,
+        overconfidence_bias: Map.get(analysis_result, :overconfidence_bias),
+        underconfidence_bias: Map.get(analysis_result, :underconfidence_bias)
+      },
+      metadata: %{
+        agent_type: "nabla_meta_epistemic_analysis",
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
+    }
 
-      Blackboard.post_frame(frame)
-      {:ok, frame}
-    rescue
-      error ->
-        Logger.warning("Failed to publish meta-analysis to blackboard: #{inspect(error)}")
-        {:ok, :blackboard_unavailable}
-    end
+    Blackboard.post_frame(frame)
+    {:ok, frame}
+  rescue
+    error ->
+      Logger.warning("Failed to publish meta-analysis to blackboard: #{inspect(error)}")
+      {:ok, :blackboard_unavailable}
   end
 
   defp publish_aggregation_to_blackboard(task, aggregation_result) do
-    try do
-      frame = %{
-        id: "nabla_aggregation_#{Map.get(task, :id, System.unique_integer())}",
-        type: :confidence_aggregation_result,
-        level: :analysis,
-        content: %{
-          task_id: Map.get(task, :id),
-          validation_type: "nabla_confidence_aggregation",
-          aggregated_confidence: aggregation_result.aggregated_confidence,
-          aggregation_method: aggregation_result.aggregation_method,
-          source_count: aggregation_result.source_count,
-          conflicts_detected: aggregation_result.conflicts_detected
-        },
-        metadata: %{
-          agent_type: "nabla_confidence_aggregation",
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        }
+    frame = %{
+      id: "nabla_aggregation_#{Map.get(task, :id, System.unique_integer())}",
+      type: :confidence_aggregation_result,
+      level: :analysis,
+      content: %{
+        task_id: Map.get(task, :id),
+        validation_type: "nabla_confidence_aggregation",
+        aggregated_confidence: aggregation_result.aggregated_confidence,
+        aggregation_method: aggregation_result.aggregation_method,
+        source_count: aggregation_result.source_count,
+        conflicts_detected: aggregation_result.conflicts_detected
+      },
+      metadata: %{
+        agent_type: "nabla_confidence_aggregation",
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
+    }
 
-      Blackboard.post_frame(frame)
-      {:ok, frame}
-    rescue
-      error ->
-        Logger.warning("Failed to publish aggregation to blackboard: #{inspect(error)}")
-        {:ok, :blackboard_unavailable}
-    end
+    Blackboard.post_frame(frame)
+    {:ok, frame}
+  rescue
+    error ->
+      Logger.warning("Failed to publish aggregation to blackboard: #{inspect(error)}")
+      {:ok, :blackboard_unavailable}
   end
 
   defp publish_investigation_confidence_to_blackboard(
@@ -1316,31 +1292,29 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   end
 
   defp publish_calibration_to_blackboard(task, calibration_result) do
-    try do
-      frame = %{
-        id: "nabla_calibration_#{Map.get(task, :id, System.unique_integer())}",
-        type: :confidence_calibration_result,
-        level: :analysis,
-        content: %{
-          task_id: Map.get(task, :id),
-          validation_type: "nabla_confidence_calibration",
-          calibration_score: calibration_result.calibration_score,
-          reliability_index: calibration_result.reliability_index,
-          brier_score: calibration_result.brier_score
-        },
-        metadata: %{
-          agent_type: "nabla_confidence_calibration",
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        }
+    frame = %{
+      id: "nabla_calibration_#{Map.get(task, :id, System.unique_integer())}",
+      type: :confidence_calibration_result,
+      level: :analysis,
+      content: %{
+        task_id: Map.get(task, :id),
+        validation_type: "nabla_confidence_calibration",
+        calibration_score: calibration_result.calibration_score,
+        reliability_index: calibration_result.reliability_index,
+        brier_score: calibration_result.brier_score
+      },
+      metadata: %{
+        agent_type: "nabla_confidence_calibration",
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
+    }
 
-      Blackboard.post_frame(frame)
-      {:ok, frame}
-    rescue
-      error ->
-        Logger.warning("Failed to publish calibration to blackboard: #{inspect(error)}")
-        {:ok, :blackboard_unavailable}
-    end
+    Blackboard.post_frame(frame)
+    {:ok, frame}
+  rescue
+    error ->
+      Logger.warning("Failed to publish calibration to blackboard: #{inspect(error)}")
+      {:ok, :blackboard_unavailable}
   end
 
   defp initialize_performance_metrics do

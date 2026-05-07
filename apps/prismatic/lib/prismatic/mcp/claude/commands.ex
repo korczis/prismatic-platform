@@ -89,23 +89,21 @@ defmodule Prismatic.MCP.Claude.Commands do
   """
   @spec list(map()) :: {:ok, map()} | {:error, term()}
   def list(params \\ %{}) do
-    try do
-      commands =
-        get_all_commands()
-        |> filter_by_category(Map.get(params, :category))
-        |> filter_by_search(Map.get(params, :search))
-        |> limit_results(Map.get(params, :limit, 100))
+    commands =
+      get_all_commands()
+      |> filter_by_category(Map.get(params, :category))
+      |> filter_by_search(Map.get(params, :search))
+      |> limit_results(Map.get(params, :limit, 100))
 
-      {:ok,
-       %{
-         commands: commands,
-         total: length(commands)
-       }}
-    rescue
-      error ->
-        Logger.error("Failed to list commands: #{inspect(error)}")
-        {:error, :list_failed}
-    end
+    {:ok,
+     %{
+       commands: commands,
+       total: length(commands)
+     }}
+  rescue
+    error ->
+      Logger.error("Failed to list commands: #{inspect(error)}")
+      {:error, :list_failed}
   end
 
   @doc """
@@ -169,40 +167,38 @@ defmodule Prismatic.MCP.Claude.Commands do
 
   # Execute command via MCP exec.run tool
   defp execute_via_mcp(command, args, timeout_ms) do
-    try do
-      Logger.info("Executing command via MCP", command: command, args: args)
+    Logger.info("Executing command via MCP", command: command, args: args)
 
-      # Execute via MCP Exec.Server
-      case Prismatic.MCP.Exec.Server.execute(
-             "exec.run",
-             %{
-               command: command,
-               args: args,
-               timeout_ms: timeout_ms
-             },
-             timeout: timeout_ms + 5_000
-           ) do
-        {:ok, result} ->
-          Logger.info("Command executed successfully", command: command, result: result)
-          {:ok, result}
+    # Execute via MCP Exec.Server
+    case Prismatic.MCP.Exec.Server.execute(
+           "exec.run",
+           %{
+             command: command,
+             args: args,
+             timeout_ms: timeout_ms
+           },
+           timeout: timeout_ms + 5_000
+         ) do
+      {:ok, result} ->
+        Logger.info("Command executed successfully", command: command, result: result)
+        {:ok, result}
 
-        {:error, reason} = error ->
-          Logger.error("Command execution failed", command: command, reason: reason)
-          error
-      end
-    rescue
-      e in [RuntimeError, FunctionClauseError, ArgumentError] ->
-        Logger.error("Command execution exception",
-          command: command,
-          exception: Exception.message(e)
-        )
-
-        {:error, {:execution_exception, Exception.message(e)}}
-    catch
-      :exit, reason ->
-        Logger.error("Command execution exit", command: command, reason: reason)
-        {:error, {:execution_exit, reason}}
+      {:error, reason} = error ->
+        Logger.error("Command execution failed", command: command, reason: reason)
+        error
     end
+  rescue
+    e in [RuntimeError, FunctionClauseError, ArgumentError] ->
+      Logger.error("Command execution exception",
+        command: command,
+        exception: Exception.message(e)
+      )
+
+      {:error, {:execution_exception, Exception.message(e)}}
+  catch
+    :exit, reason ->
+      Logger.error("Command execution exit", command: command, reason: reason)
+      {:error, {:execution_exit, reason}}
   end
 
   @doc """
@@ -351,37 +347,35 @@ defmodule Prismatic.MCP.Claude.Commands do
   end
 
   defp extract_command_metadata(file_path) do
-    try do
-      content = File.read!(file_path)
-      filename = Path.basename(file_path, ".md")
-      command_name = "/" <> filename
+    content = File.read!(file_path)
+    filename = Path.basename(file_path, ".md")
+    command_name = "/" <> filename
 
-      # Extract title from first H1
-      title =
-        case Regex.run(~r/^#\s+(.+)$/m, content) do
-          [_, title] -> String.trim(title)
-          _ -> filename
-        end
+    # Extract title from first H1
+    title =
+      case Regex.run(~r/^#\s+(.+)$/m, content) do
+        [_, title] -> String.trim(title)
+        _ -> filename
+      end
 
-      # Extract description from markdown
-      description = extract_description(content)
+    # Extract description from markdown
+    description = extract_description(content)
 
-      # Determine category
-      category = determine_category(filename)
+    # Determine category
+    category = determine_category(filename)
 
-      %{
-        name: command_name,
-        filename: filename,
-        title: title,
-        description: description,
-        category: category,
-        file_path: file_path
-      }
-    rescue
-      error ->
-        Logger.warning("Failed to parse command file #{file_path}: #{inspect(error)}")
-        nil
-    end
+    %{
+      name: command_name,
+      filename: filename,
+      title: title,
+      description: description,
+      category: category,
+      file_path: file_path
+    }
+  rescue
+    error ->
+      Logger.warning("Failed to parse command file #{file_path}: #{inspect(error)}")
+      nil
   end
 
   defp extract_description(content) do
@@ -440,33 +434,31 @@ defmodule Prismatic.MCP.Claude.Commands do
   end
 
   defp parse_command_file(file_path) do
-    try do
-      content = File.read!(file_path)
-      filename = Path.basename(file_path, ".md")
-      command_name = "/" <> filename
+    content = File.read!(file_path)
+    filename = Path.basename(file_path, ".md")
+    command_name = "/" <> filename
 
-      # Extract sections
-      sections = extract_sections(content)
+    # Extract sections
+    sections = extract_sections(content)
 
-      {:ok,
-       %{
-         name: command_name,
-         filename: filename,
-         title: extract_title(content),
-         description: extract_description(content),
-         category: determine_category(filename),
-         usage: sections["usage"] || sections["Usage"] || "",
-         examples: extract_examples(content),
-         features: extract_features(content),
-         parameters: extract_parameters(content),
-         file_path: file_path,
-         raw_content: content
-       }}
-    rescue
-      error ->
-        Logger.error("Failed to parse command file #{file_path}: #{inspect(error)}")
-        {:error, :parse_failed}
-    end
+    {:ok,
+     %{
+       name: command_name,
+       filename: filename,
+       title: extract_title(content),
+       description: extract_description(content),
+       category: determine_category(filename),
+       usage: sections["usage"] || sections["Usage"] || "",
+       examples: extract_examples(content),
+       features: extract_features(content),
+       parameters: extract_parameters(content),
+       file_path: file_path,
+       raw_content: content
+     }}
+  rescue
+    error ->
+      Logger.error("Failed to parse command file #{file_path}: #{inspect(error)}")
+      {:error, :parse_failed}
   end
 
   defp extract_title(content) do

@@ -65,14 +65,12 @@ defmodule PrismaticOsintCore.Benchmark.Core do
   """
   @spec safe_execute((-> any())) :: {:ok, any()} | {:error, term()}
   def safe_execute(fun) do
-    try do
-      {:ok, fun.()}
-    rescue
-      e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError, KeyError, ErlangError] ->
-        {:error, {:execution_failed, e}}
-    catch
-      :exit, reason -> {:error, {:process_exit, reason}}
-    end
+    {:ok, fun.()}
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError, KeyError, ErlangError] ->
+      {:error, {:execution_failed, e}}
+  catch
+    :exit, reason -> {:error, {:process_exit, reason}}
   end
 
   @doc """

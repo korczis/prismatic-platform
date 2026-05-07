@@ -88,12 +88,10 @@ defmodule PrismaticPatterns do
   end
 
   defp check_dependencies do
-    try do
-      # Test basic functionality
-      :crypto.strong_rand_bytes(1)
-      :ok
-    rescue
-      _ -> :error
-    end
+    # Test basic functionality
+    :crypto.strong_rand_bytes(1)
+    :ok
+  rescue
+    _ -> :error
   end
 end

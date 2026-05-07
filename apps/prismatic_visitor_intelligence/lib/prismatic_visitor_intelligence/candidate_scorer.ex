@@ -395,67 +395,65 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
   end
 
   defp persist_scores(scored_candidates) do
-    try do
-      alias Prismatic.Repo
+    alias Prismatic.Repo
 
-      # Persist each scored candidate to the database
-      Enum.each(scored_candidates, fn scored ->
-        candidate = scored.candidate
-        session_id = Map.get(candidate, :session_id) || Map.get(candidate, "session_id")
+    # Persist each scored candidate to the database
+    Enum.each(scored_candidates, fn scored ->
+      candidate = scored.candidate
+      session_id = Map.get(candidate, :session_id) || Map.get(candidate, "session_id")
 
-        # Build CandidateScore record
-        score_attrs = %{
-          session_id: session_id,
-          candidate_id: Map.get(candidate, :id) || generate_candidate_id(candidate),
-          candidate_name: Map.get(candidate, :name),
-          candidate_title: Map.get(candidate, :title),
-          candidate_email: Map.get(candidate, :email),
-          candidate_linkedin_url: Map.get(candidate, :linkedin_url),
-          company_name: Map.get(candidate, :company_name),
-          company_domain: Map.get(candidate, :company_domain),
-          company_profile_id: Map.get(candidate, :company_profile_id),
-          visitor_id: Map.get(candidate, :visitor_id),
-          # Scoring components
-          match_score: scored.match_score,
-          role_match_score: scored.score_components.role_match,
-          role_match_type: determine_match_type(scored.score_components.role_match),
-          seniority_score: scored.score_components.seniority,
-          seniority_level: determine_seniority_level(scored.score_components.seniority),
-          current_role_bonus: scored.score_components.current_role,
-          is_currently_employed: scored.score_components.current_role == 1.0,
-          # Role context
-          inferred_roles: extract_inferred_role_names(scored),
-          matched_role: extract_matched_role(scored),
-          matched_role_confidence: scored.match_score,
-          # Prioritization
-          is_shortlisted: scored.match_score >= 0.7,
-          shortlist_reason: if(scored.match_score >= 0.7, do: Enum.join(scored.reasoning, "; "), else: nil),
-          # Metadata
-          scoring_version: "2.3",
-          metadata: %{
-            "score_reasoning" => scored.reasoning,
-            "scored_at" => DateTime.utc_now() |> DateTime.to_iso8601()
-          }
+      # Build CandidateScore record
+      score_attrs = %{
+        session_id: session_id,
+        candidate_id: Map.get(candidate, :id) || generate_candidate_id(candidate),
+        candidate_name: Map.get(candidate, :name),
+        candidate_title: Map.get(candidate, :title),
+        candidate_email: Map.get(candidate, :email),
+        candidate_linkedin_url: Map.get(candidate, :linkedin_url),
+        company_name: Map.get(candidate, :company_name),
+        company_domain: Map.get(candidate, :company_domain),
+        company_profile_id: Map.get(candidate, :company_profile_id),
+        visitor_id: Map.get(candidate, :visitor_id),
+        # Scoring components
+        match_score: scored.match_score,
+        role_match_score: scored.score_components.role_match,
+        role_match_type: determine_match_type(scored.score_components.role_match),
+        seniority_score: scored.score_components.seniority,
+        seniority_level: determine_seniority_level(scored.score_components.seniority),
+        current_role_bonus: scored.score_components.current_role,
+        is_currently_employed: scored.score_components.current_role == 1.0,
+        # Role context
+        inferred_roles: extract_inferred_role_names(scored),
+        matched_role: extract_matched_role(scored),
+        matched_role_confidence: scored.match_score,
+        # Prioritization
+        is_shortlisted: scored.match_score >= 0.7,
+        shortlist_reason: if(scored.match_score >= 0.7, do: Enum.join(scored.reasoning, "; "), else: nil),
+        # Metadata
+        scoring_version: "2.3",
+        metadata: %{
+          "score_reasoning" => scored.reasoning,
+          "scored_at" => DateTime.utc_now() |> DateTime.to_iso8601()
         }
+      }
 
-        # Insert or update the score
-        changeset = CandidateScore.changeset(%CandidateScore{}, score_attrs)
+      # Insert or update the score
+      changeset = CandidateScore.changeset(%CandidateScore{}, score_attrs)
 
-        case Repo.insert(changeset, on_conflict: :replace_all, conflict_target: [:session_id, :candidate_id]) do
-          {:ok, _stored_score} ->
-            Logger.debug("[CandidateScorer] Score persisted for candidate #{score_attrs.candidate_id}")
+      case Repo.insert(changeset, on_conflict: :replace_all, conflict_target: [:session_id, :candidate_id]) do
+        {:ok, _stored_score} ->
+          Logger.debug("[CandidateScorer] Score persisted for candidate #{score_attrs.candidate_id}")
 
-          {:error, changeset_error} ->
-            Logger.warning("[CandidateScorer] Database insert failed: #{inspect(changeset_error.errors)}")
-        end
-      end)
+        {:error, changeset_error} ->
+          Logger.warning("[CandidateScorer] Database insert failed: #{inspect(changeset_error.errors)}")
+      end
+    end)
 
+    {:ok, scored_candidates}
+  rescue
+    error ->
+      Logger.warning("[CandidateScorer] Database persistence failed: #{inspect(error)}, continuing with in-memory data")
       {:ok, scored_candidates}
-    rescue
-      error ->
-        Logger.warning("[CandidateScorer] Database persistence failed: #{inspect(error)}, continuing with in-memory data")
-        {:ok, scored_candidates}
-    end
   end
 
   # Determine match type based on score

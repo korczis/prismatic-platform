@@ -177,27 +177,25 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
 
   @impl true
   def handle_call({:evolve, opts}, _from, state) do
-    try do
-      # Check cooldown
-      if cooldown_active?(state) do
-        {:reply, {:error, :cooldown_active}, state}
-      else
-        # Run evolution cycle
-        case run_evolution_cycle(state, opts) do
-          {:ok, new_state} ->
-            updated_state = %{new_state | last_evolution: DateTime.utc_now()}
-            {:reply, {:ok, evolution_summary(updated_state)}, updated_state}
+    # Check cooldown
+    if cooldown_active?(state) do
+      {:reply, {:error, :cooldown_active}, state}
+    else
+      # Run evolution cycle
+      case run_evolution_cycle(state, opts) do
+        {:ok, new_state} ->
+          updated_state = %{new_state | last_evolution: DateTime.utc_now()}
+          {:reply, {:ok, evolution_summary(updated_state)}, updated_state}
 
-          {:error, reason} ->
-            Logger.warning("Level 1 evolution failed: #{inspect(reason)}")
-            {:reply, {:error, reason}, state}
-        end
+        {:error, reason} ->
+          Logger.warning("Level 1 evolution failed: #{inspect(reason)}")
+          {:reply, {:error, reason}, state}
       end
-    rescue
-      error ->
-        Logger.error("Level 1 evolution crashed: #{inspect(error)}")
-        {:reply, {:error, {:crashed, error}}, state}
     end
+  rescue
+    error ->
+      Logger.error("Level 1 evolution crashed: #{inspect(error)}")
+      {:reply, {:error, {:crashed, error}}, state}
   end
 
   @impl true
@@ -219,21 +217,19 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
 
   @impl true
   def handle_call({:evaluate_components, component_types}, _from, state) do
-    try do
-      evaluations =
-        Enum.reduce(component_types, %{}, fn component_type, acc ->
-          case evaluate_component_type(component_type, state.config) do
-            {:ok, evaluation} -> Map.put(acc, component_type, evaluation)
-            {:error, reason} -> Map.put(acc, component_type, {:error, reason})
-          end
-        end)
+    evaluations =
+      Enum.reduce(component_types, %{}, fn component_type, acc ->
+        case evaluate_component_type(component_type, state.config) do
+          {:ok, evaluation} -> Map.put(acc, component_type, evaluation)
+          {:error, reason} -> Map.put(acc, component_type, {:error, reason})
+        end
+      end)
 
-      {:reply, {:ok, evaluations}, state}
-    rescue
-      error ->
-        Logger.error("Component evaluation failed: #{inspect(error)}")
-        {:reply, {:error, {:evaluation_failed, error}}, state}
-    end
+    {:reply, {:ok, evaluations}, state}
+  rescue
+    error ->
+      Logger.error("Component evaluation failed: #{inspect(error)}")
+      {:reply, {:error, {:evaluation_failed, error}}, state}
   end
 
   @impl true

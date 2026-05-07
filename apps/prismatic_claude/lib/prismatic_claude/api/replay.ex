@@ -307,11 +307,9 @@ defmodule PrismaticClaude.API.Replay do
   end
 
   defp estimate_size(data) do
-    try do
-      data |> Jason.encode!() |> byte_size()
-    rescue
-      _ -> 0
-    end
+    data |> Jason.encode!() |> byte_size()
+  rescue
+    _ -> 0
   end
 
   defp feed_to_organism_memory(replay) do

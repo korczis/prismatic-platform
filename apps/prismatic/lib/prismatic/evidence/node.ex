@@ -412,27 +412,25 @@ defmodule Prismatic.Evidence.Node do
   """
   @spec from_map(map()) :: {:ok, t()} | {:error, term()}
   def from_map(map) when is_map(map) do
-    try do
-      node = %__MODULE__{
-        id: get_string_field(map, :id) || raise(KeyError, key: :id, term: map),
-        tenant_id: get_string_field(map, :tenant_id),
-        investigation_id: get_string_field(map, :investigation_id),
-        type: get_atom_field(map, :type),
-        source: get_atom_field(map, :source),
-        attributes: get_map_field(map, :attributes),
-        relations: parse_relations(map),
-        confidence: get_float_field(map, :confidence),
-        status: get_atom_field(map, :status) || :active,
-        version: get_integer_field(map, :version) || 1,
-        inserted_at: parse_datetime(map, :inserted_at),
-        updated_at: parse_datetime(map, :updated_at),
-        metadata: get_map_field(map, :metadata) || %{}
-      }
+    node = %__MODULE__{
+      id: get_string_field(map, :id) || raise(KeyError, key: :id, term: map),
+      tenant_id: get_string_field(map, :tenant_id),
+      investigation_id: get_string_field(map, :investigation_id),
+      type: get_atom_field(map, :type),
+      source: get_atom_field(map, :source),
+      attributes: get_map_field(map, :attributes),
+      relations: parse_relations(map),
+      confidence: get_float_field(map, :confidence),
+      status: get_atom_field(map, :status) || :active,
+      version: get_integer_field(map, :version) || 1,
+      inserted_at: parse_datetime(map, :inserted_at),
+      updated_at: parse_datetime(map, :updated_at),
+      metadata: get_map_field(map, :metadata) || %{}
+    }
 
-      {:ok, node}
-    rescue
-      e -> {:error, {:deserialization_failed, e}}
-    end
+    {:ok, node}
+  rescue
+    e -> {:error, {:deserialization_failed, e}}
   end
 
   @doc """

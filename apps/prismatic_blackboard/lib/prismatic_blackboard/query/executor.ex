@@ -231,22 +231,20 @@ defmodule PrismaticBlackboard.Query.Executor do
 
   defp scan_memory_tier(blackboard_pid, tier) do
     # Get actual ETS table names from Memory instance
-    try do
-      tables = PrismaticBlackboard.Memory.get_tables(blackboard_pid)
-      table_name = Map.get(tables, tier)
+    tables = PrismaticBlackboard.Memory.get_tables(blackboard_pid)
+    table_name = Map.get(tables, tier)
 
-      if table_name && :ets.whereis(table_name) != :undefined do
-        # Scan entire table (in real implementation, would use indexes)
-        :ets.tab2list(table_name)
-        |> Enum.map(fn {_key, frame} -> frame end)
-      else
-        []
-      end
-    rescue
-      error ->
-        Logger.debug("Memory tier table scan failed", tier: tier, error: inspect(error))
-        []
+    if table_name && :ets.whereis(table_name) != :undefined do
+      # Scan entire table (in real implementation, would use indexes)
+      :ets.tab2list(table_name)
+      |> Enum.map(fn {_key, frame} -> frame end)
+    else
+      []
     end
+  rescue
+    error ->
+      Logger.debug("Memory tier table scan failed", tier: tier, error: inspect(error))
+      []
   end
 
   # Condition Filtering

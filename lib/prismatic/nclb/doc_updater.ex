@@ -383,13 +383,11 @@ defmodule Prismatic.NCLB.DocUpdater do
 
   defp render_template(template_content, metrics) do
     # Use EEx to render template with metrics
-    try do
-      EEx.eval_string(template_content, [metrics: metrics])
-    rescue
-      e ->
-        Logger.error("Template rendering failed: #{inspect(e)}")
-        template_content  # Return original template on error
-    end
+    EEx.eval_string(template_content, [metrics: metrics])
+  rescue
+    e ->
+      Logger.error("Template rendering failed: #{inspect(e)}")
+      template_content  # Return original template on error
   end
 
   defp analyze_changes(original_content, new_content) do
@@ -552,19 +550,17 @@ defmodule Prismatic.NCLB.DocUpdater do
   end
 
   defp create_template_file(document_path, template_content) do
-    try do
-      # Derive template filename from document path
-      template_filename = Path.basename(document_path) <> ".eex"
-      template_path = get_template_path(template_filename)
+    # Derive template filename from document path
+    template_filename = Path.basename(document_path) <> ".eex"
+    template_path = get_template_path(template_filename)
 
-      File.write!(template_path, template_content)
-      Logger.info("Created template: #{template_path}")
+    File.write!(template_path, template_content)
+    Logger.info("Created template: #{template_path}")
 
-      :ok
-    rescue
-      e ->
-        {:error, inspect(e)}
-    end
+    :ok
+  rescue
+    e ->
+      {:error, inspect(e)}
   end
 
   defp list_available_templates do

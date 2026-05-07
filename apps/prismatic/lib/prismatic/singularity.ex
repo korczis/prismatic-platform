@@ -237,97 +237,81 @@ defmodule Prismatic.Singularity do
   defp calculate_data_consistency do
     # Check consistency between different data stores
     # This is a simplified implementation
-    try do
-      # Check if Societies data is consistent with Blackboard
-      _societies_count = length(Societies.list_societies())
+    # Check if Societies data is consistent with Blackboard
+    _societies_count = length(Societies.list_societies())
 
-      # Check if Cognition data is accessible - system_health/0 not yet implemented
-      # _cognition_health = Cognition.system_health()
+    # Check if Cognition data is accessible - system_health/0 not yet implemented
+    # _cognition_health = Cognition.system_health()
 
-      # Return high consistency for now (would be more complex in production)
-      0.95
-    rescue
-      _ -> 0.5
-    end
+    # Return high consistency for now (would be more complex in production)
+    0.95
+  rescue
+    _ -> 0.5
   end
 
   defp calculate_process_stability do
     # Check if all OTP processes are stable (no recent crashes)
-    try do
-      # Get supervisor children status
-      children = Supervisor.which_children(Prismatic.Application)
+    # Get supervisor children status
+    children = Supervisor.which_children(Prismatic.Application)
 
-      running_count =
-        Enum.count(children, fn {_id, pid, _type, _modules} ->
-          is_pid(pid) and Process.alive?(pid)
-        end)
+    running_count =
+      Enum.count(children, fn {_id, pid, _type, _modules} ->
+        is_pid(pid) and Process.alive?(pid)
+      end)
 
-      running_count / length(children)
-    rescue
-      _ -> 0.7
-    end
+    running_count / length(children)
+  rescue
+    _ -> 0.7
   end
 
   defp calculate_communication_flow do
     # Check PubSub message flow and responsiveness
-    try do
-      # Simple health check - Phoenix.PubSub doesn't expose subscriber lists
-      # Instead check if PubSub process is alive
-      case Process.whereis(Prismatic.PubSub) do
-        nil -> 0.6
-        _pid -> 0.9
-      end
-    rescue
-      _ -> 0.6
+    # Simple health check - Phoenix.PubSub doesn't expose subscriber lists
+    # Instead check if PubSub process is alive
+    case Process.whereis(Prismatic.PubSub) do
+      nil -> 0.6
+      _pid -> 0.9
     end
+  rescue
+    _ -> 0.6
   end
 
   defp calculate_cognitive_alignment do
     # Check if cognitive models are aligned and producing consistent results
-    try do
-      # This would check trait/modality consistency across agents
-      # For now, return a baseline value
-      0.85
-    rescue
-      _ -> 0.5
-    end
+    # This would check trait/modality consistency across agents
+    # For now, return a baseline value
+    0.85
+  rescue
+    _ -> 0.5
   end
 
   defp check_subsystem_health(:societies) do
-    try do
-      _societies = Societies.list_societies()
-      :healthy
-    rescue
-      _ -> :unhealthy
-    end
+    _societies = Societies.list_societies()
+    :healthy
+  rescue
+    _ -> :unhealthy
   end
 
   defp check_subsystem_health(:blackboard) do
-    try do
-      # Check if Blackboard is responsive
-      # This would be replaced with actual Blackboard health check
-      :healthy
-    rescue
-      _ -> :unhealthy
-    end
+    # Check if Blackboard is responsive
+    # This would be replaced with actual Blackboard health check
+    :healthy
+  rescue
+    _ -> :unhealthy
   end
 
   defp check_subsystem_health(:cognition) do
-    try do
-      _health = Cognition.system_health()
-      :healthy
-    rescue
-      _ -> :unhealthy
-    end
+    _health = Cognition.system_health()
+    :healthy
+  rescue
+    _ -> :unhealthy
   end
 
   defp check_subsystem_health(:analytics) do
-    try do
-      # _health = Analytics.get_system_health_summary()  # Function not yet implemented
-      :healthy
-    rescue
-      _ -> :unhealthy
-    end
+    # _health = Analytics.get_system_health_summary()  # Function not yet implemented
+    :healthy
+  rescue
+    _ -> :unhealthy
   end
 
   defp check_subsystem_health(:telemetry) do
@@ -487,24 +471,20 @@ defmodule Prismatic.Singularity do
   end
 
   defp get_cognitive_state do
-    try do
-      # Cognition.system_metrics()  # Function not yet implemented
-      %{}
-    rescue
-      _ -> %{error: "Cognition system not available"}
-    end
+    # Cognition.system_metrics()  # Function not yet implemented
+    %{}
+  rescue
+    _ -> %{error: "Cognition system not available"}
   end
 
   defp get_blackboard_metrics do
-    try do
-      # This would get actual Blackboard metrics
-      %{
-        total_entries: 0,
-        active_subscriptions: 0,
-        message_throughput: 0
-      }
-    rescue
-      _ -> %{error: "Blackboard metrics not available"}
-    end
+    # This would get actual Blackboard metrics
+    %{
+      total_entries: 0,
+      active_subscriptions: 0,
+      message_throughput: 0
+    }
+  rescue
+    _ -> %{error: "Blackboard metrics not available"}
   end
 end

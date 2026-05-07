@@ -587,13 +587,11 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
 
   defp cleanup_ets_table(adapter) do
     # Clean up ETS table resources (handle case where table may already be deleted)
-    try do
-      clear_ets_data(adapter)
-    rescue
-      ArgumentError -> :ok
-    catch
-      :error, :badarg -> :ok
-    end
+    clear_ets_data(adapter)
+  rescue
+    ArgumentError -> :ok
+  catch
+    :error, :badarg -> :ok
   end
 
   defp clear_ets_data(adapter) do

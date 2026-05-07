@@ -45,38 +45,36 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumState do
   """
   @spec from_problem(map()) :: {:ok, t()} | {:error, term()}
   def from_problem(%{variables: variables, search_space: search_space} = _problem) do
-    try do
-      # Generate all possible basis states within search space constraints
-      basis_states = generate_basis_states(variables, search_space)
+    # Generate all possible basis states within search space constraints
+    basis_states = generate_basis_states(variables, search_space)
 
-      # Initialize uniform superposition
-      amplitude = 1.0 / :math.sqrt(length(basis_states))
-      initial_amplitudes = basis_states
-        |> Enum.into(%{}, fn state -> {state, {amplitude, 0.0}} end)
+    # Initialize uniform superposition
+    amplitude = 1.0 / :math.sqrt(length(basis_states))
+    initial_amplitudes = basis_states
+      |> Enum.into(%{}, fn state -> {state, {amplitude, 0.0}} end)
 
-      # Zero initial phases
-      initial_phases = basis_states
-        |> Enum.into(%{}, fn state -> {state, 0.0} end)
+    # Zero initial phases
+    initial_phases = basis_states
+      |> Enum.into(%{}, fn state -> {state, 0.0} end)
 
-      state = %__MODULE__{
-        amplitudes: initial_amplitudes,
-        phases: initial_phases,
-        entanglements: %{},
-        coherence_time: 10_000, # 10 second default coherence
-        measurement_count: 0,
-        creation_time: System.system_time(:millisecond),
-        dimension: length(basis_states),
-        normalization: 1.0
-      }
+    state = %__MODULE__{
+      amplitudes: initial_amplitudes,
+      phases: initial_phases,
+      entanglements: %{},
+      coherence_time: 10_000, # 10 second default coherence
+      measurement_count: 0,
+      creation_time: System.system_time(:millisecond),
+      dimension: length(basis_states),
+      normalization: 1.0
+    }
 
-      Logger.debug("Created quantum state with #{state.dimension} dimensions")
-      {:ok, state}
+    Logger.debug("Created quantum state with #{state.dimension} dimensions")
+    {:ok, state}
 
-    rescue
-      error ->
-        Logger.error("Failed to create quantum state: #{inspect(error)}")
-        {:error, {:state_creation_failed, error}}
-    end
+  rescue
+    error ->
+      Logger.error("Failed to create quantum state: #{inspect(error)}")
+      {:error, {:state_creation_failed, error}}
   end
 
   @doc """
@@ -87,21 +85,19 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumState do
   """
   @spec evolve(t(), hamiltonian(), float()) :: {:ok, t()} | {:error, term()}
   def evolve(%__MODULE__{} = state, hamiltonian, time_step) do
-    try do
-      # Check if state is still coherent
-      if coherent?(state) do
-        evolved_state = apply_time_evolution(state, hamiltonian, time_step)
-        {:ok, evolved_state}
-      else
-        Logger.warning("Quantum state has decoherent, evolution may be unreliable")
-        {:error, :decoherent_state}
-      end
-
-    rescue
-      error ->
-        Logger.error("Quantum evolution failed: #{inspect(error)}")
-        {:error, {:evolution_failed, error}}
+    # Check if state is still coherent
+    if coherent?(state) do
+      evolved_state = apply_time_evolution(state, hamiltonian, time_step)
+      {:ok, evolved_state}
+    else
+      Logger.warning("Quantum state has decoherent, evolution may be unreliable")
+      {:error, :decoherent_state}
     end
+
+  rescue
+    error ->
+      Logger.error("Quantum evolution failed: #{inspect(error)}")
+      {:error, {:evolution_failed, error}}
   end
 
   @doc """
@@ -112,28 +108,26 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumState do
   """
   @spec measure(t(), atom()) :: {:ok, {basis_state(), float()}} | {:error, term()}
   def measure(%__MODULE__{} = state, observable) do
-    try do
-      # Calculate measurement probabilities
-      probabilities = calculate_measurement_probabilities(state, observable)
+    # Calculate measurement probabilities
+    probabilities = calculate_measurement_probabilities(state, observable)
 
-      # Select outcome based on quantum probabilities
-      {measured_state, probability} = quantum_sample(probabilities)
+    # Select outcome based on quantum probabilities
+    {measured_state, probability} = quantum_sample(probabilities)
 
-      # Collapse state to measured outcome
-      collapsed_state = collapse_to_state(state, measured_state)
+    # Collapse state to measured outcome
+    collapsed_state = collapse_to_state(state, measured_state)
 
-      # Update measurement count
-      _updated_state = %{collapsed_state | measurement_count: state.measurement_count + 1}
+    # Update measurement count
+    _updated_state = %{collapsed_state | measurement_count: state.measurement_count + 1}
 
-      Logger.debug("Quantum measurement: #{inspect(measured_state)} with probability #{probability}")
+    Logger.debug("Quantum measurement: #{inspect(measured_state)} with probability #{probability}")
 
-      {:ok, {measured_state, probability}}
+    {:ok, {measured_state, probability}}
 
-    rescue
-      error ->
-        Logger.error("Quantum measurement failed: #{inspect(error)}")
-        {:error, {:measurement_failed, error}}
-    end
+  rescue
+    error ->
+      Logger.error("Quantum measurement failed: #{inspect(error)}")
+      {:error, {:measurement_failed, error}}
   end
 
   @doc """
@@ -144,33 +138,31 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumState do
   """
   @spec collapse_to_solution(t()) :: {:ok, map()} | {:error, term()}
   def collapse_to_solution(%__MODULE__{amplitudes: amplitudes} = state) do
-    try do
-      # Find state with highest probability amplitude
-      {best_state, best_amplitude} = amplitudes
-        |> Enum.max_by(fn {_state, {real, imag}} ->
-          real * real + imag * imag  # |amplitude|²
-        end)
+    # Find state with highest probability amplitude
+    {best_state, best_amplitude} = amplitudes
+      |> Enum.max_by(fn {_state, {real, imag}} ->
+        real * real + imag * imag  # |amplitude|²
+      end)
 
-      probability = calculate_probability(best_amplitude)
-      confidence = calculate_confidence(state, best_state)
+    probability = calculate_probability(best_amplitude)
+    confidence = calculate_confidence(state, best_state)
 
-      solution = %{
-        solution: best_state,
-        probability: probability,
-        confidence: confidence,
-        measurement_count: state.measurement_count,
-        coherence_remaining: calculate_coherence_remaining(state),
-        quantum_advantage: calculate_quantum_advantage(state)
-      }
+    solution = %{
+      solution: best_state,
+      probability: probability,
+      confidence: confidence,
+      measurement_count: state.measurement_count,
+      coherence_remaining: calculate_coherence_remaining(state),
+      quantum_advantage: calculate_quantum_advantage(state)
+    }
 
-      Logger.info("Collapsed to solution with #{Float.round(probability * 100, 2)}% probability")
-      {:ok, solution}
+    Logger.info("Collapsed to solution with #{Float.round(probability * 100, 2)}% probability")
+    {:ok, solution}
 
-    rescue
-      error ->
-        Logger.error("State collapse failed: #{inspect(error)}")
-        {:error, {:collapse_failed, error}}
-    end
+  rescue
+    error ->
+      Logger.error("State collapse failed: #{inspect(error)}")
+      {:error, {:collapse_failed, error}}
   end
 
   @doc """

@@ -438,15 +438,13 @@ defmodule Prismatic.Kernel.AiPlatform do
   # Private Functions
 
   defp start_subsystem(module) do
-    try do
-      case module.start_link() do
-        {:ok, _pid} -> :ok
-        {:error, {:already_started, _pid}} -> :ok
-        {:error, reason} -> {:error, reason}
-      end
-    rescue
-      error -> {:error, error}
+    case module.start_link() do
+      {:ok, _pid} -> :ok
+      {:error, {:already_started, _pid}} -> :ok
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    error -> {:error, error}
   end
 
   defp calculate_overall_status(subsystems) do
@@ -500,17 +498,15 @@ defmodule Prismatic.Kernel.AiPlatform do
   end
 
   defp check_module_health(module) do
-    try do
-      case module.health_check() do
-        :ok -> :healthy
-        {:ok, :healthy} -> :healthy
-        {:ok, :warning} -> :warning
-        {:error, _} -> :critical
-        _ -> :unknown
-      end
-    rescue
-      _ -> :critical
+    case module.health_check() do
+      :ok -> :healthy
+      {:ok, :healthy} -> :healthy
+      {:ok, :warning} -> :warning
+      {:error, _} -> :critical
+      _ -> :unknown
     end
+  rescue
+    _ -> :critical
   end
 
   defp collect_comprehensive_metrics do
@@ -547,11 +543,9 @@ defmodule Prismatic.Kernel.AiPlatform do
   end
 
   defp safe_get_metrics(module) do
-    try do
-      module.get_metrics()
-    rescue
-      _ -> %{status: :unavailable}
-    end
+    module.get_metrics()
+  rescue
+    _ -> %{status: :unavailable}
   end
 
   defp notify_subsystems(message) do
@@ -593,26 +587,24 @@ defmodule Prismatic.Kernel.AiPlatform do
   end
 
   defp execute_workflow(workflow_id, workflow) do
-    try do
-      # Update workflow status to running
-      send(__MODULE__, {:workflow_status_update, workflow_id, :running})
+    # Update workflow status to running
+    send(__MODULE__, {:workflow_status_update, workflow_id, :running})
 
-      # Execute the workflow based on type
-      result = case workflow.type do
-        :prompt_optimization -> execute_prompt_optimization(workflow.params)
-        :agent_deployment -> execute_agent_deployment(workflow.params)
-        :system_sync -> execute_system_sync(workflow.params)
-        :performance_optimization -> execute_performance_optimization(workflow.params)
-        _ -> {:error, :unknown_workflow_type}
-      end
-
-      # Send completion message
-      send(__MODULE__, {:workflow_complete, workflow_id, result})
-    rescue
-      error ->
-        Logger.error("AI Platform: Workflow #{workflow_id} failed: #{inspect(error)}")
-        send(__MODULE__, {:workflow_complete, workflow_id, {:error, error}})
+    # Execute the workflow based on type
+    result = case workflow.type do
+      :prompt_optimization -> execute_prompt_optimization(workflow.params)
+      :agent_deployment -> execute_agent_deployment(workflow.params)
+      :system_sync -> execute_system_sync(workflow.params)
+      :performance_optimization -> execute_performance_optimization(workflow.params)
+      _ -> {:error, :unknown_workflow_type}
     end
+
+    # Send completion message
+    send(__MODULE__, {:workflow_complete, workflow_id, result})
+  rescue
+    error ->
+      Logger.error("AI Platform: Workflow #{workflow_id} failed: #{inspect(error)}")
+      send(__MODULE__, {:workflow_complete, workflow_id, {:error, error}})
   end
 
   defp execute_prompt_optimization(_params) do

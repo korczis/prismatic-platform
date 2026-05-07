@@ -299,34 +299,32 @@ defmodule Prismatic.Evidence.TenantGuard do
   # Query tenant status from the database
   defp query_tenant_status_from_db(tenant_id) do
     # Attempt to query using Ecto if available
-    try do
-      repo = Application.get_env(:prismatic, :repo, Prismatic.Repo)
+    repo = Application.get_env(:prismatic, :repo, Prismatic.Repo)
 
-      query =
-        """
-        SELECT lifecycle_state FROM tenants WHERE id = $1 OR slug = $1 LIMIT 1
-        """
+    query =
+      """
+      SELECT lifecycle_state FROM tenants WHERE id = $1 OR slug = $1 LIMIT 1
+      """
 
-      case repo.query(query, [tenant_id]) do
-        {:ok, %{rows: [[lifecycle_state]]}} when is_binary(lifecycle_state) ->
-          String.to_existing_atom(lifecycle_state)
+    case repo.query(query, [tenant_id]) do
+      {:ok, %{rows: [[lifecycle_state]]}} when is_binary(lifecycle_state) ->
+        String.to_existing_atom(lifecycle_state)
 
-        {:ok, %{rows: [[lifecycle_state]]}} when is_atom(lifecycle_state) ->
-          lifecycle_state
+      {:ok, %{rows: [[lifecycle_state]]}} when is_atom(lifecycle_state) ->
+        lifecycle_state
 
-        {:ok, %{rows: []}} ->
-          :not_found
+      {:ok, %{rows: []}} ->
+        :not_found
 
-        {:error, _reason} ->
-          # Fallback to active for resilience (log the error)
-          Logger.debug("Could not query tenant status for #{tenant_id}, defaulting to active")
-          :active
-      end
-    rescue
-      _ ->
-        # If database is unavailable, default to active for resilience
+      {:error, _reason} ->
+        # Fallback to active for resilience (log the error)
+        Logger.debug("Could not query tenant status for #{tenant_id}, defaulting to active")
         :active
     end
+  rescue
+    _ ->
+      # If database is unavailable, default to active for resilience
+      :active
   end
 
   # Get tenant external service permissions from database
@@ -348,31 +346,29 @@ defmodule Prismatic.Evidence.TenantGuard do
 
   # Query tenant permissions from the database
   defp query_tenant_permissions_from_db(tenant_id) do
-    try do
-      repo = Application.get_env(:prismatic, :repo, Prismatic.Repo)
+    repo = Application.get_env(:prismatic, :repo, Prismatic.Repo)
 
-      query =
-        """
-        SELECT features, settings FROM tenants WHERE id = $1 OR slug = $1 LIMIT 1
-        """
+    query =
+      """
+      SELECT features, settings FROM tenants WHERE id = $1 OR slug = $1 LIMIT 1
+      """
 
-      case repo.query(query, [tenant_id]) do
-        {:ok, %{rows: [[features, settings]]}} ->
-          extract_external_permissions(features, settings)
+    case repo.query(query, [tenant_id]) do
+      {:ok, %{rows: [[features, settings]]}} ->
+        extract_external_permissions(features, settings)
 
-        {:ok, %{rows: []}} ->
-          # Tenant not found, return default permissions
-          default_external_permissions()
+      {:ok, %{rows: []}} ->
+        # Tenant not found, return default permissions
+        default_external_permissions()
 
-        {:error, _reason} ->
-          Logger.debug("Could not query tenant permissions for #{tenant_id}, using defaults")
-          default_external_permissions()
-      end
-    rescue
-      _ ->
-        # If database unavailable, return default permissions
+      {:error, _reason} ->
+        Logger.debug("Could not query tenant permissions for #{tenant_id}, using defaults")
         default_external_permissions()
     end
+  rescue
+    _ ->
+      # If database unavailable, return default permissions
+      default_external_permissions()
   end
 
   # Extract external service permissions from tenant features

@@ -243,19 +243,17 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
 
   @spec safe_start_kb() :: {:ok, pid()} | {:error, term()}
   defp safe_start_kb do
-    try do
-      case Code.ensure_loaded(PrismaticLogicProlog) do
-        {:module, PrismaticLogicProlog} ->
-          PrismaticLogicProlog.start_link()
+    case Code.ensure_loaded(PrismaticLogicProlog) do
+      {:module, PrismaticLogicProlog} ->
+        PrismaticLogicProlog.start_link()
 
-        _ ->
-          {:error, :module_not_loaded}
-      end
-    rescue
-      error -> {:error, {:start_failed, error}}
-    catch
-      :exit, reason -> {:error, {:exit, reason}}
+      _ ->
+        {:error, :module_not_loaded}
     end
+  rescue
+    error -> {:error, {:start_failed, error}}
+  catch
+    :exit, reason -> {:error, {:exit, reason}}
   end
 
   # Memory Safety: Maximum atom length for Prolog terms to prevent unbounded atom creation
@@ -289,13 +287,11 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
   # Memory Safety: Convert Prolog identifier to atom using try/rescue pattern
   # This is safe because: 1) Length is bounded by @max_prolog_atom_length 2) Content is validated by \w+ regex
   defp safe_prolog_atom(identifier) when is_binary(identifier) do
-    try do
-      String.to_existing_atom(identifier)
-    rescue
-      ArgumentError ->
-        # INTENTIONAL: Safe to create for validated Prolog identifier (max 128 chars, alphanumeric only)
-        :erlang.binary_to_atom(identifier, :utf8)
-    end
+    String.to_existing_atom(identifier)
+  rescue
+    ArgumentError ->
+      # INTENTIONAL: Safe to create for validated Prolog identifier (max 128 chars, alphanumeric only)
+      :erlang.binary_to_atom(identifier, :utf8)
   end
 
   @spec parse_term(String.t()) :: PrismaticLogicProlog.term()

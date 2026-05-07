@@ -495,27 +495,23 @@ defmodule Prismatic.GitLab.Orchestrator do
   end
 
   defp get_session_from_blackboard(session_id) do
-    try do
-      case Blackboard.get(@sessions_frame, session_id) do
-        {:ok, %{value: session_entry}} -> {:ok, session_entry}
-        _ -> {:error, :not_found}
-      end
-    rescue
-      _ -> {:error, :blackboard_error}
+    case Blackboard.get(@sessions_frame, session_id) do
+      {:ok, %{value: session_entry}} -> {:ok, session_entry}
+      _ -> {:error, :not_found}
     end
+  rescue
+    _ -> {:error, :blackboard_error}
   end
 
   defp broadcast_operation_event(event_type, data) do
-    try do
-      MCPBridge.emit_signal_to_mcp(:gitlab_operation, :moderate, %{
-        event: event_type,
-        data: sanitize_broadcast_data(data),
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      })
-    rescue
-      error ->
-        Logger.debug("[Orchestrator] Could not broadcast event: #{inspect(error)}")
-    end
+    MCPBridge.emit_signal_to_mcp(:gitlab_operation, :moderate, %{
+      event: event_type,
+      data: sanitize_broadcast_data(data),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    })
+  rescue
+    error ->
+      Logger.debug("[Orchestrator] Could not broadcast event: #{inspect(error)}")
   end
 
   defp build_session_issue_params(operation_context) do

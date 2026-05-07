@@ -428,55 +428,53 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
 
   @impl true
   def handle_call({:activate_emergency_brake, operation_id, reason, context}, _from, state) do
-    try do
-      brake_id = generate_brake_id()
+    brake_id = generate_brake_id()
 
-      brake_context = %{
-        brake_id: brake_id,
-        operation_id: operation_id,
-        reason: reason,
-        context: context,
-        activated_at: DateTime.utc_now(),
-        status: :active
-      }
+    brake_context = %{
+      brake_id: brake_id,
+      operation_id: operation_id,
+      reason: reason,
+      context: context,
+      activated_at: DateTime.utc_now(),
+      status: :active
+    }
 
-      # Add to active brakes
-      updated_active_brakes = Map.put(state.active_brakes, brake_id, brake_context)
+    # Add to active brakes
+    updated_active_brakes = Map.put(state.active_brakes, brake_id, brake_context)
 
-      # Add to brake history
-      updated_brake_history = [brake_context | state.brake_history]
+    # Add to brake history
+    updated_brake_history = [brake_context | state.brake_history]
 
-      # Add to escalation queue if human review required
-      updated_escalation_queue =
-        case requires_human_escalation?(reason) do
-          true -> [brake_context | state.escalation_queue]
-          false -> state.escalation_queue
-        end
+    # Add to escalation queue if human review required
+    updated_escalation_queue =
+      case requires_human_escalation?(reason) do
+        true -> [brake_context | state.escalation_queue]
+        false -> state.escalation_queue
+      end
 
-      updated_state = %{
-        state
-        | active_brakes: updated_active_brakes,
-          brake_history: updated_brake_history,
-          escalation_queue: updated_escalation_queue,
-          statistics: update_brake_statistics(state.statistics)
-      }
+    updated_state = %{
+      state
+      | active_brakes: updated_active_brakes,
+        brake_history: updated_brake_history,
+        escalation_queue: updated_escalation_queue,
+        statistics: update_brake_statistics(state.statistics)
+    }
 
-      Logger.warning(
-        "Emergency brake activated: #{brake_id} for operation #{operation_id}, reason: #{reason}"
-      )
+    Logger.warning(
+      "Emergency brake activated: #{brake_id} for operation #{operation_id}, reason: #{reason}"
+    )
 
-      :telemetry.execute(
-        [:prismatic, :safety, :brake, :activated],
-        %{system_time: System.system_time(), active_brakes: map_size(updated_active_brakes)},
-        %{brake_id: brake_id, operation_id: operation_id, reason: reason}
-      )
+    :telemetry.execute(
+      [:prismatic, :safety, :brake, :activated],
+      %{system_time: System.system_time(), active_brakes: map_size(updated_active_brakes)},
+      %{brake_id: brake_id, operation_id: operation_id, reason: reason}
+    )
 
-      {:reply, {:brake_activated, brake_id}, updated_state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Failed to activate emergency brake: #{inspect(error)}")
-        {:reply, {:error, :brake_activation_failed}, state}
-    end
+    {:reply, {:brake_activated, brake_id}, updated_state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Failed to activate emergency brake: #{inspect(error)}")
+      {:reply, {:error, :brake_activation_failed}, state}
   end
 
   @impl true
@@ -823,23 +821,21 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   # Integration with other safety systems
   defp check_immutable_core_compliance(operation) do
     # Check against immutable ethical principles
-    try do
-      if function_exported?(ImmutableCore, :validate_operation, 1) and
-           GenServer.whereis(ImmutableCore) != nil do
-        case ImmutableCore.validate_operation(operation) do
-          {:ok, _} -> {:ok, :compliant}
-          {:violation, principle} -> {:error, {:immutable_core_violation, principle}}
-          {:error, reason} -> {:error, {:immutable_core_error, reason}}
-        end
-      else
-        # Function not available or process not running, perform basic checks
-        basic_immutable_core_check(operation)
+    if function_exported?(ImmutableCore, :validate_operation, 1) and
+         GenServer.whereis(ImmutableCore) != nil do
+      case ImmutableCore.validate_operation(operation) do
+        {:ok, _} -> {:ok, :compliant}
+        {:violation, principle} -> {:error, {:immutable_core_violation, principle}}
+        {:error, reason} -> {:error, {:immutable_core_error, reason}}
       end
-    rescue
-      _ -> {:ok, :check_failed_but_continue}
-    catch
-      :exit, _ -> {:ok, :check_failed_but_continue}
+    else
+      # Function not available or process not running, perform basic checks
+      basic_immutable_core_check(operation)
     end
+  rescue
+    _ -> {:ok, :check_failed_but_continue}
+  catch
+    :exit, _ -> {:ok, :check_failed_but_continue}
   end
 
   # Basic immutable core compliance check (fallback)
@@ -858,42 +854,38 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   end
 
   defp check_weaponization_prevention(operation) do
-    try do
-      case WeaponizationPrevention.analyze_operation(operation) do
-        :safe -> {:ok, :safe}
-        {:safe, _} -> {:ok, :safe}
-        {:flagged, warnings} -> {:ok, {:warnings, warnings}}
-        {:warning, warnings} -> {:ok, {:warnings, warnings}}
-        {:blocked, reason} -> {:error, {:weaponization_threat, reason}}
-        {:threat, threat_details} -> {:error, {:weaponization_threat, threat_details}}
-        {:error, reason} -> {:error, {:weaponization_error, reason}}
-      end
-    rescue
-      _ -> {:ok, :check_failed_but_continue}
-    catch
-      :exit, _ -> {:ok, :check_failed_but_continue}
+    case WeaponizationPrevention.analyze_operation(operation) do
+      :safe -> {:ok, :safe}
+      {:safe, _} -> {:ok, :safe}
+      {:flagged, warnings} -> {:ok, {:warnings, warnings}}
+      {:warning, warnings} -> {:ok, {:warnings, warnings}}
+      {:blocked, reason} -> {:error, {:weaponization_threat, reason}}
+      {:threat, threat_details} -> {:error, {:weaponization_threat, threat_details}}
+      {:error, reason} -> {:error, {:weaponization_error, reason}}
     end
+  rescue
+    _ -> {:ok, :check_failed_but_continue}
+  catch
+    :exit, _ -> {:ok, :check_failed_but_continue}
   end
 
   defp check_epistemological_guardrails(operation) do
-    try do
-      if function_exported?(EpistemologicalGuardrails, :evaluate_cognitive_impact, 1) and
-           GenServer.whereis(EpistemologicalGuardrails) != nil do
-        case EpistemologicalGuardrails.evaluate_cognitive_impact(operation) do
-          {:safe, _} -> {:ok, :safe}
-          {:warning, warnings} -> {:ok, {:warnings, warnings}}
-          {:threat, threat_details} -> {:error, {:epistemological_threat, threat_details}}
-          {:error, reason} -> {:error, {:epistemological_error, reason}}
-        end
-      else
-        # Function not available or process not running, perform basic checks
-        basic_epistemological_check(operation)
+    if function_exported?(EpistemologicalGuardrails, :evaluate_cognitive_impact, 1) and
+         GenServer.whereis(EpistemologicalGuardrails) != nil do
+      case EpistemologicalGuardrails.evaluate_cognitive_impact(operation) do
+        {:safe, _} -> {:ok, :safe}
+        {:warning, warnings} -> {:ok, {:warnings, warnings}}
+        {:threat, threat_details} -> {:error, {:epistemological_threat, threat_details}}
+        {:error, reason} -> {:error, {:epistemological_error, reason}}
       end
-    rescue
-      _ -> {:ok, :check_failed_but_continue}
-    catch
-      :exit, _ -> {:ok, :check_failed_but_continue}
+    else
+      # Function not available or process not running, perform basic checks
+      basic_epistemological_check(operation)
     end
+  rescue
+    _ -> {:ok, :check_failed_but_continue}
+  catch
+    :exit, _ -> {:ok, :check_failed_but_continue}
   end
 
   # Basic epistemological check (fallback)

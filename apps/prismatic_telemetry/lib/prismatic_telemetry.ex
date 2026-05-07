@@ -222,13 +222,11 @@ defmodule PrismaticTelemetry do
   """
   @spec health() :: :healthy | :degraded | :unhealthy
   def health do
-    try do
-      # Check if telemetry is functioning
-      emit_event([:health, :check], %{timestamp: System.system_time()}, %{source: :health_check})
-      :healthy
-    catch
-      _, _ -> :unhealthy
-    end
+    # Check if telemetry is functioning
+    emit_event([:health, :check], %{timestamp: System.system_time()}, %{source: :health_check})
+    :healthy
+  catch
+    _, _ -> :unhealthy
   end
 
   @doc """

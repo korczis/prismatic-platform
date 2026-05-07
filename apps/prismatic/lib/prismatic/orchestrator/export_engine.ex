@@ -69,241 +69,231 @@ defmodule Prismatic.Orchestrator.ExportEngine do
   def export(artifact, format, options \\ %{})
 
   def export(artifact, :json, options) do
-    try do
-      pretty = Map.get(options, :pretty, true)
-      include_metadata = Map.get(options, :include_metadata, true)
+    pretty = Map.get(options, :pretty, true)
+    include_metadata = Map.get(options, :include_metadata, true)
 
-      data =
-        if include_metadata do
-          artifact
-          |> Map.from_struct()
-          |> Map.take([
-            :id,
-            :job_id,
-            :seq,
-            :type,
-            :data,
-            :metadata,
-            :version,
-            :parent_id,
-            :tags,
-            :created_at
-          ])
-        else
-          %{
-            id: artifact.id,
-            type: artifact.type,
-            data: artifact.data
-          }
-        end
+    data =
+      if include_metadata do
+        artifact
+        |> Map.from_struct()
+        |> Map.take([
+          :id,
+          :job_id,
+          :seq,
+          :type,
+          :data,
+          :metadata,
+          :version,
+          :parent_id,
+          :tags,
+          :created_at
+        ])
+      else
+        %{
+          id: artifact.id,
+          type: artifact.type,
+          data: artifact.data
+        }
+      end
 
-      json =
-        if pretty do
-          Jason.encode!(data, pretty: true)
-        else
-          Jason.encode!(data)
-        end
+    json =
+      if pretty do
+        Jason.encode!(data, pretty: true)
+      else
+        Jason.encode!(data)
+      end
 
-      {:ok, json}
-    rescue
-      error ->
-        Logger.error("JSON export failed", artifact_id: artifact.id, error: inspect(error))
-        {:error, {:export_failed, :json, error}}
-    end
+    {:ok, json}
+  rescue
+    error ->
+      Logger.error("JSON export failed", artifact_id: artifact.id, error: inspect(error))
+      {:error, {:export_failed, :json, error}}
   end
 
   def export(artifact, :markdown, options) do
-    try do
-      include_metadata = Map.get(options, :include_metadata, true)
+    include_metadata = Map.get(options, :include_metadata, true)
 
-      markdown = """
-      # Artifact: #{artifact.id}
+    markdown = """
+    # Artifact: #{artifact.id}
 
-      **Type**: `#{artifact.type}`
-      **Job ID**: `#{artifact.job_id}`
-      **Sequence**: #{artifact.seq}
-      **Version**: #{artifact.version}
-      **Created**: #{format_datetime(artifact.created_at)}
+    **Type**: `#{artifact.type}`
+    **Job ID**: `#{artifact.job_id}`
+    **Sequence**: #{artifact.seq}
+    **Version**: #{artifact.version}
+    **Created**: #{format_datetime(artifact.created_at)}
 
-      #{if artifact.parent_id, do: "**Parent**: `#{artifact.parent_id}`\n", else: ""}
-      #{if Enum.any?(artifact.tags), do: "**Tags**: #{Enum.join(artifact.tags, ", ")}\n", else: ""}
+    #{if artifact.parent_id, do: "**Parent**: `#{artifact.parent_id}`\n", else: ""}
+    #{if Enum.any?(artifact.tags), do: "**Tags**: #{Enum.join(artifact.tags, ", ")}\n", else: ""}
 
-      ## Data
+    ## Data
 
-      ```json
-      #{Jason.encode!(artifact.data, pretty: true)}
-      ```
+    ```json
+    #{Jason.encode!(artifact.data, pretty: true)}
+    ```
 
-      #{if include_metadata, do: render_metadata_section(artifact.metadata), else: ""}
-      #{if Enum.any?(artifact.relationships), do: render_relationships_section(artifact.relationships), else: ""}
-      """
+    #{if include_metadata, do: render_metadata_section(artifact.metadata), else: ""}
+    #{if Enum.any?(artifact.relationships), do: render_relationships_section(artifact.relationships), else: ""}
+    """
 
-      {:ok, markdown}
-    rescue
-      error ->
-        Logger.error("Markdown export failed", artifact_id: artifact.id, error: inspect(error))
-        {:error, {:export_failed, :markdown, error}}
-    end
+    {:ok, markdown}
+  rescue
+    error ->
+      Logger.error("Markdown export failed", artifact_id: artifact.id, error: inspect(error))
+      {:error, {:export_failed, :markdown, error}}
   end
 
   def export(artifact, :html, options) do
-    try do
-      _template = Map.get(options, :template, "default")
-      include_metadata = Map.get(options, :include_metadata, true)
+    _template = Map.get(options, :template, "default")
+    include_metadata = Map.get(options, :include_metadata, true)
 
-      html = """
-      <!DOCTYPE html>
-      <html lang="en">
-      <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>Artifact #{artifact.id}</title>
-          <style>
-              body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
-              .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 8px; }
-              .header { border-bottom: 2px solid #333; padding-bottom: 15px; margin-bottom: 20px; }
-              h1 { margin: 0; color: #333; }
-              .meta { color: #666; margin-top: 10px; }
-              .meta span { display: inline-block; margin-right: 20px; }
-              .section { margin: 20px 0; }
-              .section h2 { color: #555; border-left: 4px solid #007bff; padding-left: 10px; }
-              pre { background: #f8f9fa; padding: 15px; border-radius: 4px; overflow-x: auto; }
-              code { font-family: 'Courier New', monospace; }
-              .tag { background: #007bff; color: white; padding: 3px 8px; border-radius: 3px; margin-right: 5px; font-size: 0.85em; }
-              .relationship { background: #f8f9fa; padding: 10px; margin: 5px 0; border-left: 3px solid #28a745; }
-          </style>
-      </head>
-      <body>
-          <div class="container">
-              <div class="header">
-                  <h1>Artifact #{artifact.id}</h1>
-                  <div class="meta">
-                      <span><strong>Type:</strong> #{artifact.type}</span>
-                      <span><strong>Job:</strong> #{artifact.job_id}</span>
-                      <span><strong>Sequence:</strong> #{artifact.seq}</span>
-                      <span><strong>Version:</strong> #{artifact.version}</span>
-                      <span><strong>Created:</strong> #{format_datetime(artifact.created_at)}</span>
-                  </div>
-                  #{if Enum.any?(artifact.tags), do: "<div class=\"meta\"><strong>Tags:</strong> #{Enum.map(artifact.tags, &"<span class=\"tag\">#{&1}</span>") |> Enum.join("")}</div>", else: ""}
-              </div>
+    html = """
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Artifact #{artifact.id}</title>
+        <style>
+            body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+            .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 8px; }
+            .header { border-bottom: 2px solid #333; padding-bottom: 15px; margin-bottom: 20px; }
+            h1 { margin: 0; color: #333; }
+            .meta { color: #666; margin-top: 10px; }
+            .meta span { display: inline-block; margin-right: 20px; }
+            .section { margin: 20px 0; }
+            .section h2 { color: #555; border-left: 4px solid #007bff; padding-left: 10px; }
+            pre { background: #f8f9fa; padding: 15px; border-radius: 4px; overflow-x: auto; }
+            code { font-family: 'Courier New', monospace; }
+            .tag { background: #007bff; color: white; padding: 3px 8px; border-radius: 3px; margin-right: 5px; font-size: 0.85em; }
+            .relationship { background: #f8f9fa; padding: 10px; margin: 5px 0; border-left: 3px solid #28a745; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>Artifact #{artifact.id}</h1>
+                <div class="meta">
+                    <span><strong>Type:</strong> #{artifact.type}</span>
+                    <span><strong>Job:</strong> #{artifact.job_id}</span>
+                    <span><strong>Sequence:</strong> #{artifact.seq}</span>
+                    <span><strong>Version:</strong> #{artifact.version}</span>
+                    <span><strong>Created:</strong> #{format_datetime(artifact.created_at)}</span>
+                </div>
+                #{if Enum.any?(artifact.tags), do: "<div class=\"meta\"><strong>Tags:</strong> #{Enum.map(artifact.tags, &"<span class=\"tag\">#{&1}</span>") |> Enum.join("")}</div>", else: ""}
+            </div>
 
-              <div class="section">
-                  <h2>Data</h2>
-                  <pre><code>#{Jason.encode!(artifact.data, pretty: true)}</code></pre>
-              </div>
+            <div class="section">
+                <h2>Data</h2>
+                <pre><code>#{Jason.encode!(artifact.data, pretty: true)}</code></pre>
+            </div>
 
-              #{if include_metadata, do: render_html_metadata_section(artifact.metadata), else: ""}
-              #{if Enum.any?(artifact.relationships), do: render_html_relationships_section(artifact.relationships), else: ""}
-          </div>
-      </body>
-      </html>
-      """
+            #{if include_metadata, do: render_html_metadata_section(artifact.metadata), else: ""}
+            #{if Enum.any?(artifact.relationships), do: render_html_relationships_section(artifact.relationships), else: ""}
+        </div>
+    </body>
+    </html>
+    """
 
-      {:ok, html}
-    rescue
-      error ->
-        Logger.error("HTML export failed", artifact_id: artifact.id, error: inspect(error))
-        {:error, {:export_failed, :html, error}}
-    end
+    {:ok, html}
+  rescue
+    error ->
+      Logger.error("HTML export failed", artifact_id: artifact.id, error: inspect(error))
+      {:error, {:export_failed, :html, error}}
   end
 
   def export(artifact, :csv, options) do
-    try do
-      # CSV export works best for tabular data
-      # Flatten artifact data to CSV rows
-      include_metadata = Map.get(options, :include_metadata, false)
+    # CSV export works best for tabular data
+    # Flatten artifact data to CSV rows
+    include_metadata = Map.get(options, :include_metadata, false)
 
-      headers = ["id", "job_id", "seq", "type", "version", "created_at"]
+    headers = ["id", "job_id", "seq", "type", "version", "created_at"]
 
-      headers =
-        if include_metadata do
-          headers ++ ["metadata"]
-        else
-          headers
-        end
+    headers =
+      if include_metadata do
+        headers ++ ["metadata"]
+      else
+        headers
+      end
 
-      # Add data fields dynamically
-      data_headers =
-        if is_map(artifact.data) do
-          Map.keys(artifact.data) |> Enum.map(&"data.#{&1}")
-        else
-          ["data"]
-        end
+    # Add data fields dynamically
+    data_headers =
+      if is_map(artifact.data) do
+        Map.keys(artifact.data) |> Enum.map(&"data.#{&1}")
+      else
+        ["data"]
+      end
 
-      all_headers = headers ++ data_headers
+    all_headers = headers ++ data_headers
 
-      # Build row
-      base_row = [
-        artifact.id,
-        artifact.job_id,
-        "#{artifact.seq}",
-        "#{artifact.type}",
-        artifact.version,
-        format_datetime(artifact.created_at)
-      ]
+    # Build row
+    base_row = [
+      artifact.id,
+      artifact.job_id,
+      "#{artifact.seq}",
+      "#{artifact.type}",
+      artifact.version,
+      format_datetime(artifact.created_at)
+    ]
 
-      base_row =
-        if include_metadata do
-          base_row ++ [Jason.encode!(artifact.metadata)]
-        else
-          base_row
-        end
+    base_row =
+      if include_metadata do
+        base_row ++ [Jason.encode!(artifact.metadata)]
+      else
+        base_row
+      end
 
-      data_values =
-        if is_map(artifact.data) do
-          data_headers
-          |> Enum.map(fn "data." <> key ->
-            key_atom = String.to_existing_atom(key)
-            Map.get(artifact.data, key_atom, "") |> to_csv_value()
-          end)
-        else
-          [to_csv_value(artifact.data)]
-        end
+    data_values =
+      if is_map(artifact.data) do
+        data_headers
+        |> Enum.map(fn "data." <> key ->
+          key_atom = String.to_existing_atom(key)
+          Map.get(artifact.data, key_atom, "") |> to_csv_value()
+        end)
+      else
+        [to_csv_value(artifact.data)]
+      end
 
-      row = base_row ++ data_values
+    row = base_row ++ data_values
 
-      csv =
-        [all_headers, row]
-        |> Enum.map(&Enum.join(&1, ","))
-        |> Enum.join("\n")
+    csv =
+      [all_headers, row]
+      |> Enum.map(&Enum.join(&1, ","))
+      |> Enum.join("\n")
 
-      {:ok, csv}
-    rescue
-      error ->
-        Logger.error("CSV export failed", artifact_id: artifact.id, error: inspect(error))
-        {:error, {:export_failed, :csv, error}}
-    end
+    {:ok, csv}
+  rescue
+    error ->
+      Logger.error("CSV export failed", artifact_id: artifact.id, error: inspect(error))
+      {:error, {:export_failed, :csv, error}}
   end
 
   def export(artifact, :xml, _options) do
-    try do
-      xml = """
-      <?xml version="1.0" encoding="UTF-8"?>
-      <artifact>
-          <id>#{artifact.id}</id>
-          <job_id>#{artifact.job_id}</job_id>
-          <seq>#{artifact.seq}</seq>
-          <type>#{artifact.type}</type>
-          <version>#{artifact.version}</version>
-          <created_at>#{format_datetime(artifact.created_at)}</created_at>
-          #{if artifact.parent_id, do: "<parent_id>#{artifact.parent_id}</parent_id>", else: ""}
-          #{render_xml_tags(artifact.tags)}
-          <data>
-              #{render_xml_data(artifact.data)}
-          </data>
-          <metadata>
-              #{render_xml_data(artifact.metadata)}
-          </metadata>
-          #{render_xml_relationships(artifact.relationships)}
-      </artifact>
-      """
+    xml = """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <artifact>
+        <id>#{artifact.id}</id>
+        <job_id>#{artifact.job_id}</job_id>
+        <seq>#{artifact.seq}</seq>
+        <type>#{artifact.type}</type>
+        <version>#{artifact.version}</version>
+        <created_at>#{format_datetime(artifact.created_at)}</created_at>
+        #{if artifact.parent_id, do: "<parent_id>#{artifact.parent_id}</parent_id>", else: ""}
+        #{render_xml_tags(artifact.tags)}
+        <data>
+            #{render_xml_data(artifact.data)}
+        </data>
+        <metadata>
+            #{render_xml_data(artifact.metadata)}
+        </metadata>
+        #{render_xml_relationships(artifact.relationships)}
+    </artifact>
+    """
 
-      {:ok, xml}
-    rescue
-      error ->
-        Logger.error("XML export failed", artifact_id: artifact.id, error: inspect(error))
-        {:error, {:export_failed, :xml, error}}
-    end
+    {:ok, xml}
+  rescue
+    error ->
+      Logger.error("XML export failed", artifact_id: artifact.id, error: inspect(error))
+      {:error, {:export_failed, :xml, error}}
   end
 
   def export(_artifact, :pdf, _options) do

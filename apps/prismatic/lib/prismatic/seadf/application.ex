@@ -237,18 +237,16 @@ defmodule Prismatic.SEADF.Application do
   end
 
   defp check_mycelial_network do
-    try do
-      case Prismatic.Mycelium.Commander.status() do
-        {:ok, %{health: health}} when health > 90.0 -> :ok
-        {:ok, %{health: health}} -> {:error, "Mycelial network health too low: #{health}%"}
-        {:error, reason} -> {:error, "Mycelial network unavailable: #{inspect(reason)}"}
-      end
-    rescue
-      e in [UndefinedFunctionError, ArgumentError] ->
-        {:error, "Mycelial network module not available: #{inspect(e)}"}
-    catch
-      :exit, _ -> {:error, "Mycelial network module not available"}
+    case Prismatic.Mycelium.Commander.status() do
+      {:ok, %{health: health}} when health > 90.0 -> :ok
+      {:ok, %{health: health}} -> {:error, "Mycelial network health too low: #{health}%"}
+      {:error, reason} -> {:error, "Mycelial network unavailable: #{inspect(reason)}"}
     end
+  rescue
+    e in [UndefinedFunctionError, ArgumentError] ->
+      {:error, "Mycelial network module not available: #{inspect(e)}"}
+  catch
+    :exit, _ -> {:error, "Mycelial network module not available"}
   end
 
   defp check_required_modules do

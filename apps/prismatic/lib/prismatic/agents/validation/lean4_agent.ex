@@ -756,176 +756,162 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
   end
 
   defp register_with_blackboard(agent_id, consciousness_level) do
-    try do
-      frame = %{
-        id: "lean4_agent_#{agent_id}_registration",
-        type: :agent_registration,
-        level: :meta,
-        content: %{
-          type: "agent_registration",
-          agent_id: agent_id,
-          agent_type: "lean4_formal_verification",
-          capabilities: @agent_capabilities,
-          consciousness_level: consciousness_level,
-          registered_at:
-            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        },
-        metadata: %{agent_id: agent_id, consciousness_level: consciousness_level}
-      }
+    frame = %{
+      id: "lean4_agent_#{agent_id}_registration",
+      type: :agent_registration,
+      level: :meta,
+      content: %{
+        type: "agent_registration",
+        agent_id: agent_id,
+        agent_type: "lean4_formal_verification",
+        capabilities: @agent_capabilities,
+        consciousness_level: consciousness_level,
+        registered_at:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      },
+      metadata: %{agent_id: agent_id, consciousness_level: consciousness_level}
+    }
 
-      Blackboard.post_frame(frame)
-    rescue
-      error ->
-        Logger.warning("Failed to register with blackboard: #{inspect(error)}")
-        :ok
-    end
+    Blackboard.post_frame(frame)
+  rescue
+    error ->
+      Logger.warning("Failed to register with blackboard: #{inspect(error)}")
+      :ok
   end
 
   defp store_verification_result(task, verification_result) do
-    try do
-      # Store in database using the validation schema
-      validation_data = %{
-        task_id: Map.get(task, :id),
-        validation_type: "lean4_formal_verification",
-        result: verification_result,
-        # Lean 4 proofs are either valid or invalid
-        confidence: 1.0,
-        validated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-      }
+    # Store in database using the validation schema
+    validation_data = %{
+      task_id: Map.get(task, :id),
+      validation_type: "lean4_formal_verification",
+      result: verification_result,
+      # Lean 4 proofs are either valid or invalid
+      confidence: 1.0,
+      validated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    }
 
-      Logger.info("Stored Lean 4 verification result")
-      {:ok, validation_data}
-    rescue
-      error ->
-        Logger.error("Failed to store verification result: #{inspect(error)}")
-        {:error, {:storage_failed, error}}
-    end
+    Logger.info("Stored Lean 4 verification result")
+    {:ok, validation_data}
+  rescue
+    error ->
+      Logger.error("Failed to store verification result: #{inspect(error)}")
+      {:error, {:storage_failed, error}}
   end
 
   defp store_compliance_result(task, result) do
-    try do
-      compliance_data = %{
+    compliance_data = %{
+      task_id: Map.get(task, :id),
+      domain: result.domain,
+      compliance_status: result.compliance_status,
+      confidence: result.confidence,
+      violations: result.violations,
+      validated_at: result.validated_at
+    }
+
+    Logger.info("Stored compliance validation result for domain: #{result.domain}")
+    {:ok, compliance_data}
+  rescue
+    error ->
+      Logger.error("Failed to store compliance result: #{inspect(error)}")
+      {:error, {:storage_failed, error}}
+  end
+
+  defp store_investigation_verification(investigation_id, verification_results) do
+    investigation_data = %{
+      investigation_id: investigation_id,
+      verification_type: "lean4_formal_investigation",
+      overall_status: verification_results.overall_status,
+      confidence: verification_results.confidence,
+      verified_count: verification_results.verified_count,
+      failed_count: verification_results.failed_count,
+      verified_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    }
+
+    Logger.info("Stored investigation verification for #{investigation_id}")
+    {:ok, investigation_data}
+  rescue
+    error ->
+      Logger.error("Failed to store investigation verification: #{inspect(error)}")
+      {:error, {:storage_failed, error}}
+  end
+
+  defp publish_to_blackboard(task, verification_result) do
+    frame = %{
+      id: "lean4_verification_#{Map.get(task, :id, System.unique_integer())}",
+      type: :verification_result,
+      level: :analysis,
+      content: %{
+        task_id: Map.get(task, :id),
+        verification_type: "lean4_formal_verification",
+        theorem_name: verification_result.theorem_name,
+        status: verification_result.status,
+        type_signature: verification_result.type_signature,
+        domain: Map.get(task, :domain, "general")
+      },
+      metadata: %{
+        agent_type: "lean4_formal_verification",
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      }
+    }
+
+    Blackboard.post_frame(frame)
+    {:ok, frame}
+  rescue
+    error ->
+      Logger.warning("Failed to publish to blackboard: #{inspect(error)}")
+      {:ok, :blackboard_unavailable}
+  end
+
+  defp publish_compliance_to_blackboard(task, result) do
+    frame = %{
+      id: "lean4_compliance_#{Map.get(task, :id, System.unique_integer())}",
+      type: :compliance_verification,
+      level: :analysis,
+      content: %{
         task_id: Map.get(task, :id),
         domain: result.domain,
         compliance_status: result.compliance_status,
         confidence: result.confidence,
-        violations: result.violations,
-        validated_at: result.validated_at
+        violations: result.violations
+      },
+      metadata: %{
+        agent_type: "lean4_compliance_verification",
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
+    }
 
-      Logger.info("Stored compliance validation result for domain: #{result.domain}")
-      {:ok, compliance_data}
-    rescue
-      error ->
-        Logger.error("Failed to store compliance result: #{inspect(error)}")
-        {:error, {:storage_failed, error}}
-    end
+    Blackboard.post_frame(frame)
+    {:ok, frame}
+  rescue
+    error ->
+      Logger.warning("Failed to publish compliance to blackboard: #{inspect(error)}")
+      {:ok, :blackboard_unavailable}
   end
 
-  defp store_investigation_verification(investigation_id, verification_results) do
-    try do
-      investigation_data = %{
+  defp publish_investigation_to_blackboard(investigation_id, verification_results) do
+    frame = %{
+      id: "lean4_investigation_#{investigation_id}_#{System.unique_integer()}",
+      type: :investigation_verification,
+      level: :analysis,
+      content: %{
         investigation_id: investigation_id,
         verification_type: "lean4_formal_investigation",
         overall_status: verification_results.overall_status,
         confidence: verification_results.confidence,
         verified_count: verification_results.verified_count,
-        failed_count: verification_results.failed_count,
-        verified_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        failed_count: verification_results.failed_count
+      },
+      metadata: %{
+        agent_type: "lean4_investigation_verification",
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
+    }
 
-      Logger.info("Stored investigation verification for #{investigation_id}")
-      {:ok, investigation_data}
-    rescue
-      error ->
-        Logger.error("Failed to store investigation verification: #{inspect(error)}")
-        {:error, {:storage_failed, error}}
-    end
-  end
-
-  defp publish_to_blackboard(task, verification_result) do
-    try do
-      frame = %{
-        id: "lean4_verification_#{Map.get(task, :id, System.unique_integer())}",
-        type: :verification_result,
-        level: :analysis,
-        content: %{
-          task_id: Map.get(task, :id),
-          verification_type: "lean4_formal_verification",
-          theorem_name: verification_result.theorem_name,
-          status: verification_result.status,
-          type_signature: verification_result.type_signature,
-          domain: Map.get(task, :domain, "general")
-        },
-        metadata: %{
-          agent_type: "lean4_formal_verification",
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        }
-      }
-
-      Blackboard.post_frame(frame)
-      {:ok, frame}
-    rescue
-      error ->
-        Logger.warning("Failed to publish to blackboard: #{inspect(error)}")
-        {:ok, :blackboard_unavailable}
-    end
-  end
-
-  defp publish_compliance_to_blackboard(task, result) do
-    try do
-      frame = %{
-        id: "lean4_compliance_#{Map.get(task, :id, System.unique_integer())}",
-        type: :compliance_verification,
-        level: :analysis,
-        content: %{
-          task_id: Map.get(task, :id),
-          domain: result.domain,
-          compliance_status: result.compliance_status,
-          confidence: result.confidence,
-          violations: result.violations
-        },
-        metadata: %{
-          agent_type: "lean4_compliance_verification",
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        }
-      }
-
-      Blackboard.post_frame(frame)
-      {:ok, frame}
-    rescue
-      error ->
-        Logger.warning("Failed to publish compliance to blackboard: #{inspect(error)}")
-        {:ok, :blackboard_unavailable}
-    end
-  end
-
-  defp publish_investigation_to_blackboard(investigation_id, verification_results) do
-    try do
-      frame = %{
-        id: "lean4_investigation_#{investigation_id}_#{System.unique_integer()}",
-        type: :investigation_verification,
-        level: :analysis,
-        content: %{
-          investigation_id: investigation_id,
-          verification_type: "lean4_formal_investigation",
-          overall_status: verification_results.overall_status,
-          confidence: verification_results.confidence,
-          verified_count: verification_results.verified_count,
-          failed_count: verification_results.failed_count
-        },
-        metadata: %{
-          agent_type: "lean4_investigation_verification",
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        }
-      }
-
-      Blackboard.post_frame(frame)
-      {:ok, frame}
-    rescue
-      error ->
-        Logger.warning("Failed to publish investigation to blackboard: #{inspect(error)}")
-        {:ok, :blackboard_unavailable}
-    end
+    Blackboard.post_frame(frame)
+    {:ok, frame}
+  rescue
+    error ->
+      Logger.warning("Failed to publish investigation to blackboard: #{inspect(error)}")
+      {:ok, :blackboard_unavailable}
   end
 end

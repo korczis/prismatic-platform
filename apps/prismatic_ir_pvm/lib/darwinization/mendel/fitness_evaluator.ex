@@ -313,20 +313,18 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   """
   @spec evaluate_objectives(IRCase.t(), atom()) :: {:ok, objective_vector()} | {:error, any()}
   def evaluate_objectives(%IRCase{} = ir_case, task_type) do
-    try do
-      objectives = %{
-        execution_time: estimate_execution_time(ir_case),
-        resource_usage: estimate_resource_usage(ir_case),
-        quality_score: evaluate_quality(ir_case),
-        cost_efficiency: evaluate_cost_efficiency(ir_case),
-        complexity: calculate_complexity(ir_case, task_type)
-      }
+    objectives = %{
+      execution_time: estimate_execution_time(ir_case),
+      resource_usage: estimate_resource_usage(ir_case),
+      quality_score: evaluate_quality(ir_case),
+      cost_efficiency: evaluate_cost_efficiency(ir_case),
+      complexity: calculate_complexity(ir_case, task_type)
+    }
 
-      {:ok, objectives}
-    rescue
-      error ->
-        {:error, {:objective_evaluation_failed, error}}
-    end
+    {:ok, objectives}
+  rescue
+    error ->
+      {:error, {:objective_evaluation_failed, error}}
   end
 
   @doc """

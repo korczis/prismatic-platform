@@ -116,17 +116,15 @@ defmodule PrismaticBrowserOrchestrator.Planner do
   # Parsing helpers
 
   defp parse_action_type(%{"action" => type}) when is_binary(type) do
-    try do
-      atom = String.to_existing_atom(type)
+    atom = String.to_existing_atom(type)
 
-      if atom in Action.valid_types() do
-        {:ok, atom}
-      else
-        {:error, "unknown action type: #{type}"}
-      end
-    rescue
-      ArgumentError -> {:error, "unknown action type atom: #{type}"}
+    if atom in Action.valid_types() do
+      {:ok, atom}
+    else
+      {:error, "unknown action type: #{type}"}
     end
+  rescue
+    ArgumentError -> {:error, "unknown action type atom: #{type}"}
   end
 
   defp parse_action_type(_), do: {:error, "missing or invalid 'action' field"}

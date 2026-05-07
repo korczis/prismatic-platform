@@ -1004,29 +1004,25 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
 
   defp apply_source_selection_model(model, features) do
     # Apply source selection model
-    try do
-      # Convert features to tensor
-      input_tensor = Nx.tensor([features])
-      prediction = Axon.predict(model, %{}, input_tensor)
-      {:ok, prediction}
-    rescue
-      error ->
-        Logger.error("Source selection model failed: #{inspect(error)}")
-        {:error, :model_prediction_failed}
-    end
+    # Convert features to tensor
+    input_tensor = Nx.tensor([features])
+    prediction = Axon.predict(model, %{}, input_tensor)
+    {:ok, prediction}
+  rescue
+    error ->
+      Logger.error("Source selection model failed: #{inspect(error)}")
+      {:error, :model_prediction_failed}
   end
 
   defp apply_quality_model(model, features) do
     # Apply quality assessment model
-    try do
-      input_tensor = Nx.tensor([features])
-      prediction = Axon.predict(model, %{}, input_tensor)
-      {:ok, prediction}
-    rescue
-      error ->
-        Logger.error("Quality model failed: #{inspect(error)}")
-        {:error, :model_prediction_failed}
-    end
+    input_tensor = Nx.tensor([features])
+    prediction = Axon.predict(model, %{}, input_tensor)
+    {:ok, prediction}
+  rescue
+    error ->
+      Logger.error("Quality model failed: #{inspect(error)}")
+      {:error, :model_prediction_failed}
   end
 
   defp decode_source_prediction(prediction) do

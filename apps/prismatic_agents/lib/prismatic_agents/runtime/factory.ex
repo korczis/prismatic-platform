@@ -543,44 +543,42 @@ defmodule PrismaticAgents.Runtime.Factory do
 
   defp spawn_agents_by_type(agent_type, count) do
     # NMND DOCTRINE: Functional implementation for spawning agents by type
-    try do
-      spawned_agents =
-        for i <- 1..count, reduce: [] do
-          acc ->
-            agent_id = "#{agent_type}_#{System.unique_integer([:positive])}"
+    spawned_agents =
+      for i <- 1..count, reduce: [] do
+        acc ->
+          agent_id = "#{agent_type}_#{System.unique_integer([:positive])}"
 
-            spec = %{
-              id: agent_id,
-              type: to_string(agent_type),
-              capabilities: [to_string(agent_type)],
-              config: %{},
-              metadata: %{
-                spawned_by: :factory,
-                spawn_index: i,
-                spawned_at: DateTime.utc_now()
-              }
+          spec = %{
+            id: agent_id,
+            type: to_string(agent_type),
+            capabilities: [to_string(agent_type)],
+            config: %{},
+            metadata: %{
+              spawned_by: :factory,
+              spawn_index: i,
+              spawned_at: DateTime.utc_now()
             }
+          }
 
-            case DynamicSupervisor.start_child(
-                   PrismaticAgents.DynamicSupervisor,
-                   {PrismaticAgents.Runtime.Agent, spec}
-                 ) do
-              {:ok, pid} ->
-                [{:ok, %{id: agent_id, pid: pid, type: agent_type}} | acc]
+          case DynamicSupervisor.start_child(
+                 PrismaticAgents.DynamicSupervisor,
+                 {PrismaticAgents.Runtime.Agent, spec}
+               ) do
+            {:ok, pid} ->
+              [{:ok, %{id: agent_id, pid: pid, type: agent_type}} | acc]
 
-              {:error, reason} ->
-                Logger.warning("[Factory] Failed to spawn agent #{agent_id}: #{inspect(reason)}")
-                [{:error, {agent_id, reason}} | acc]
-            end
-        end
+            {:error, reason} ->
+              Logger.warning("[Factory] Failed to spawn agent #{agent_id}: #{inspect(reason)}")
+              [{:error, {agent_id, reason}} | acc]
+          end
+      end
 
-      successful = Enum.filter(spawned_agents, &match?({:ok, _}, &1))
-      {:ok, Enum.map(successful, fn {:ok, info} -> info end)}
-    rescue
-      error ->
-        Logger.error("[Factory] spawn_agents_by_type failed: #{inspect(error)}")
-        {:error, {:spawn_failed, error}}
-    end
+    successful = Enum.filter(spawned_agents, &match?({:ok, _}, &1))
+    {:ok, Enum.map(successful, fn {:ok, info} -> info end)}
+  rescue
+    error ->
+      Logger.error("[Factory] spawn_agents_by_type failed: #{inspect(error)}")
+      {:error, {:spawn_failed, error}}
   end
 
   defp terminate_agents(agents) do

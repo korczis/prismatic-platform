@@ -364,43 +364,41 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecay do
   end
 
   defp process_batch_decay(state) do
-    try do
-      new_state = %{state | running: true}
+    new_state = %{state | running: true}
 
-      # Get all nodes from memory store
-      case MemoryStore.list_nodes() do
-        {:ok, nodes} ->
-          {processed_count, decayed_count} =
-            nodes
-            |> Enum.reduce({0, 0}, fn node, {processed, decayed} ->
-              case apply_decay_to_node(node, new_state.decay_configs) do
-                {:ok, updated_node} ->
-                  decay_applied = updated_node.confidence != node.confidence
-                  {processed + 1, decayed + if(decay_applied, do: 1, else: 0)}
+    # Get all nodes from memory store
+    case MemoryStore.list_nodes() do
+      {:ok, nodes} ->
+        {processed_count, decayed_count} =
+          nodes
+          |> Enum.reduce({0, 0}, fn node, {processed, decayed} ->
+            case apply_decay_to_node(node, new_state.decay_configs) do
+              {:ok, updated_node} ->
+                decay_applied = updated_node.confidence != node.confidence
+                {processed + 1, decayed + if(decay_applied, do: 1, else: 0)}
 
-                {:error, reason} ->
-                  Logger.warning(
-                    "[TemporalDecay] Failed to decay node #{node.id}: #{inspect(reason)}"
-                  )
+              {:error, reason} ->
+                Logger.warning(
+                  "[TemporalDecay] Failed to decay node #{node.id}: #{inspect(reason)}"
+                )
 
-                  {processed + 1, decayed}
-              end
-            end)
+                {processed + 1, decayed}
+            end
+          end)
 
-          {:ok, processed_count, decayed_count}
+        {:ok, processed_count, decayed_count}
 
-        error ->
-          Logger.error("[TemporalDecay] Failed to get nodes: #{inspect(error)}")
-          error
-      end
-    catch
-      kind, reason ->
-        Logger.error("[TemporalDecay] Batch decay failed: #{kind} #{inspect(reason)}")
-        {:error, {kind, reason}}
-    after
-      # Always reset running state
-      %{state | running: false}
+      error ->
+        Logger.error("[TemporalDecay] Failed to get nodes: #{inspect(error)}")
+        error
     end
+  catch
+    kind, reason ->
+      Logger.error("[TemporalDecay] Batch decay failed: #{kind} #{inspect(reason)}")
+      {:error, {kind, reason}}
+  after
+    # Always reset running state
+    %{state | running: false}
   end
 
   defp calculate_hours_elapsed(timestamp) do

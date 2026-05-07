@@ -843,35 +843,33 @@ defmodule AppIdeWeb.AIADLive do
   # ---------------------------------------------------------------------------
 
   defp safe_quality_state do
-    try do
-      QualityDNA.current_state()
-    rescue
-      _ ->
-        %{
-          quality_score: 0,
-          enforcement_level: "unknown",
-          emergency_blocks_active: false,
-          check_count: 0,
-          auto_evolution_count: 0,
-          last_check: nil,
-          generated_at: nil,
-          guardian_version: nil,
-          platform_state: %{}
-        }
-    catch
-      :exit, _ ->
-        %{
-          quality_score: 0,
-          enforcement_level: "unknown",
-          emergency_blocks_active: false,
-          check_count: 0,
-          auto_evolution_count: 0,
-          last_check: nil,
-          generated_at: nil,
-          guardian_version: nil,
-          platform_state: %{}
-        }
-    end
+    QualityDNA.current_state()
+  rescue
+    _ ->
+      %{
+        quality_score: 0,
+        enforcement_level: "unknown",
+        emergency_blocks_active: false,
+        check_count: 0,
+        auto_evolution_count: 0,
+        last_check: nil,
+        generated_at: nil,
+        guardian_version: nil,
+        platform_state: %{}
+      }
+  catch
+    :exit, _ ->
+      %{
+        quality_score: 0,
+        enforcement_level: "unknown",
+        emergency_blocks_active: false,
+        check_count: 0,
+        auto_evolution_count: 0,
+        last_check: nil,
+        generated_at: nil,
+        guardian_version: nil,
+        platform_state: %{}
+      }
   end
 
   defp safe_to_atom(str) when is_binary(str) do

@@ -532,17 +532,15 @@ defmodule Sparkline.Vision.PropertiesTest do
   end
 
   defp edge_case_simulation(opts) do
-    try do
-      confidence = if opts[:zero_confidence], do: 0.0, else: 0.5
+    confidence = if opts[:zero_confidence], do: 0.0, else: 0.5
 
-      %{
-        status: :ok,
-        final_confidence: confidence,
-        handled_empty_text: opts[:empty_text],
-        handled_max_cost: opts[:max_cost]
-      }
-    rescue
-      _ -> %{status: :failed}
-    end
+    %{
+      status: :ok,
+      final_confidence: confidence,
+      handled_empty_text: opts[:empty_text],
+      handled_max_cost: opts[:max_cost]
+    }
+  rescue
+    _ -> %{status: :failed}
   end
 end

@@ -224,43 +224,41 @@ defmodule Prismatic.Mycelium.Living.SwarmTenantCoordinator do
   end
 
   defp deploy_secure_swarm(config, _state) do
-    try do
-      # Create swarm within tenant context
-      TenantGuard.with_tenant_context(config.tenant_id, fn ->
-        # Validate agent availability
-        available_agents = validate_agent_availability(config.agent_types)
+    # Create swarm within tenant context
+    TenantGuard.with_tenant_context(config.tenant_id, fn ->
+      # Validate agent availability
+      available_agents = validate_agent_availability(config.agent_types)
 
-        if length(available_agents) == length(config.agent_types) do
-          # Deploy agents
-          deployed =
-            Enum.map(available_agents, fn agent_type ->
-              deploy_agent_with_tenant_context(agent_type, config)
-            end)
+      if length(available_agents) == length(config.agent_types) do
+        # Deploy agents
+        deployed =
+          Enum.map(available_agents, fn agent_type ->
+            deploy_agent_with_tenant_context(agent_type, config)
+          end)
 
-          # Coordinate execution
-          results =
-            case config.coordination_mode do
-              :sequential -> execute_sequential(deployed, config)
-              :parallel -> execute_parallel(deployed, config)
-              :emergent -> execute_emergent(deployed, config)
-            end
+        # Coordinate execution
+        results =
+          case config.coordination_mode do
+            :sequential -> execute_sequential(deployed, config)
+            :parallel -> execute_parallel(deployed, config)
+            :emergent -> execute_emergent(deployed, config)
+          end
 
-          {:ok,
-           %{
-             swarm_id: generate_swarm_id(),
-             agents_deployed: length(deployed),
-             results: results,
-             tenant_id: config.tenant_id
-           }}
-        else
-          {:error, :agents_unavailable}
-        end
-      end)
-    rescue
-      e ->
-        Logger.error("Swarm deployment failed: #{inspect(e)}")
-        {:error, :deployment_failed}
-    end
+        {:ok,
+         %{
+           swarm_id: generate_swarm_id(),
+           agents_deployed: length(deployed),
+           results: results,
+           tenant_id: config.tenant_id
+         }}
+      else
+        {:error, :agents_unavailable}
+      end
+    end)
+  rescue
+    e ->
+      Logger.error("Swarm deployment failed: #{inspect(e)}")
+      {:error, :deployment_failed}
   end
 
   defp validate_swarm_deployment(config, state) do

@@ -149,102 +149,96 @@ defmodule Mix.Tasks.Quality.Gates do
   end
 
   defp check_compilation do
-    try do
-      {output, status} =
-        System.cmd("mix", ["compile", "--warnings-as-errors", "--force"], stderr_to_stdout: true)
+    {output, status} =
+      System.cmd("mix", ["compile", "--warnings-as-errors", "--force"], stderr_to_stdout: true)
 
-      # Count warnings excluding known optional NIF dependencies (KuzuNif is optional)
-      warnings =
-        output
-        |> String.split("\n")
-        |> Enum.count(fn line ->
-          String.contains?(line, "warning:") and not String.contains?(line, "KuzuNif") and
-            not String.contains?(line, "redefining module") and
-            not String.contains?(line, "the :gettext compiler")
-        end)
+    # Count warnings excluding known optional NIF dependencies (KuzuNif is optional)
+    warnings =
+      output
+      |> String.split("\n")
+      |> Enum.count(fn line ->
+        String.contains?(line, "warning:") and not String.contains?(line, "KuzuNif") and
+          not String.contains?(line, "redefining module") and
+          not String.contains?(line, "the :gettext compiler")
+      end)
 
-      if status == 0 and warnings == 0 do
-        {:ok, 0}
-      else
-        {:ok, warnings}
-      end
-    rescue
-      _ -> {:error, "Compilation check failed"}
+    if status == 0 and warnings == 0 do
+      {:ok, 0}
+    else
+      {:ok, warnings}
     end
+  rescue
+    _ -> {:error, "Compilation check failed"}
   end
 
   defp check_credo do
-    try do
-      {output, status} =
-        System.cmd("mix", ["credo", "--strict", "--format", "oneline"], stderr_to_stdout: true)
+    {output, status} =
+      System.cmd("mix", ["credo", "--strict", "--format", "oneline"], stderr_to_stdout: true)
 
-      if status == 0 do
-        {:ok, 0}
-      else
-        # Count critical issues excluding merge conflict markers and test file issues
-        # [C] = Consistency issues (including merge markers - often in test/documentation)
-        # Focus on actual code quality issues
-        lines = String.split(output, "\n")
+    if status == 0 do
+      {:ok, 0}
+    else
+      # Count critical issues excluding merge conflict markers and test file issues
+      # [C] = Consistency issues (including merge markers - often in test/documentation)
+      # Focus on actual code quality issues
+      lines = String.split(output, "\n")
 
-        # Count only merge conflict markers as critical for now
-        # Exclude test files and Credo check examples (they intentionally contain markers)
-        merge_conflicts =
-          Enum.count(lines, fn line ->
-            String.starts_with?(line, "[C]") and
-              String.contains?(line, "merge conflict marker") and
-              not String.contains?(line, "test/") and
-              not String.contains?(line, "_test.ex") and
-              not String.contains?(line, "credo/check/") and
-              not String.contains?(line, "prismatic_credo/")
-          end)
+      # Count only merge conflict markers as critical for now
+      # Exclude test files and Credo check examples (they intentionally contain markers)
+      merge_conflicts =
+        Enum.count(lines, fn line ->
+          String.starts_with?(line, "[C]") and
+            String.contains?(line, "merge conflict marker") and
+            not String.contains?(line, "test/") and
+            not String.contains?(line, "_test.ex") and
+            not String.contains?(line, "credo/check/") and
+            not String.contains?(line, "prismatic_credo/")
+        end)
 
-        {:ok, merge_conflicts}
-      end
-    rescue
-      _ -> {:ok, 0}
+      {:ok, merge_conflicts}
     end
+  rescue
+    _ -> {:ok, 0}
   end
 
   defp check_dialyzer do
-    try do
-      {output, _status} =
-        System.cmd("sh", ["-c", "mix dialyzer --ignore-exit-status 2>&1"], stderr_to_stdout: true)
+    {output, _status} =
+      System.cmd("sh", ["-c", "mix dialyzer --ignore-exit-status 2>&1"], stderr_to_stdout: true)
 
-      # Parse "Total errors: X, Skipped: Y" to get remaining violations after ignore filter
-      remaining = parse_dialyzer_remaining(output)
+    # Parse "Total errors: X, Skipped: Y" to get remaining violations after ignore filter
+    remaining = parse_dialyzer_remaining(output)
 
-      case remaining do
-        0 ->
-          {:ok, 0}
+    case remaining do
+      0 ->
+        {:ok, 0}
 
-        count when count > 0 ->
-          {:ok, count}
+      count when count > 0 ->
+        {:ok, count}
 
-        _ ->
-          # Fallback: count ONLY actual Dialyzer warnings from our code
-          # Dialyzer warnings have format: "lib/path/file.ex:line: warning_type"
-          # or "apps/app_name/lib/path/file.ex:line: warning_type"
-          # Exclude dependency compilation warnings (don't have line numbers after .ex)
-          warnings =
-            output
-            |> String.split("\n")
-            |> Enum.count(fn line ->
-              # Only count lines that are actual Dialyzer warnings from our apps
-              # Exclude dependency paths (deps/, _build/)
-              String.contains?(line, "warning:") and
-                (String.match?(line, ~r/apps\/[^\/]+\/lib\/.*\.ex:\d+:/) or
-                   String.match?(line, ~r/lib\/[^\/]+\/.*\.ex:\d+:/)) and
-                not String.contains?(line, "deps/") and
-                not String.contains?(line, "_build/")
-            end)
+      _ ->
+        # Fallback: count ONLY actual Dialyzer warnings from our code
+        # Dialyzer warnings have format: "lib/path/file.ex:line: warning_type"
+        # or "apps/app_name/lib/path/file.ex:line: warning_type"
+        # Exclude dependency compilation warnings (don't have line numbers after .ex)
+        warnings =
+          output
+          |> String.split("\n")
+          |> Enum.count(fn line ->
+            # Only count lines that are actual Dialyzer warnings from our apps
+            # Exclude dependency paths (deps/, _build/)
+            String.contains?(line, "warning:") and
+              (String.match?(line, ~r/apps\/[^\/]+\/lib\/.*\.ex:\d+:/) or
+                 String.match?(line, ~r/lib\/[^\/]+\/.*\.ex:\d+:/)) and
+              not String.contains?(line, "deps/") and
+              not String.contains?(line, "_build/")
+          end)
 
-          {:ok, warnings}
-      end
-    rescue
-      e ->
-        IO.puts("DEBUG: Dialyzer exception: #{inspect(e)}")
-        {:error, "Dialyzer check failed"}
+        {:ok, warnings}
     end
+  rescue
+    e ->
+      IO.puts("DEBUG: Dialyzer exception: #{inspect(e)}")
+      {:error, "Dialyzer check failed"}
   end
 
   # Parse "Total errors: X, Skipped: Y" line from Dialyzer output
@@ -301,60 +295,58 @@ defmodule Mix.Tasks.Quality.Gates do
   end
 
   defp check_typespec_coverage do
-    try do
-      # Count total public functions requiring @spec
-      # OPTIMIZED: Exclude functions that have @impl (behaviour callbacks inherit types)
-      def_files = Path.wildcard("apps/*/lib/**/*.ex")
+    # Count total public functions requiring @spec
+    # OPTIMIZED: Exclude functions that have @impl (behaviour callbacks inherit types)
+    def_files = Path.wildcard("apps/*/lib/**/*.ex")
 
-      # Analyze each file to count functions that need specs
-      {def_count, spec_count, impl_count} =
-        def_files
-        |> Enum.reduce({0, 0, 0}, fn file, {def_acc, spec_acc, impl_acc} ->
-          content = File.read!(file)
-          lines = String.split(content, "\n")
+    # Analyze each file to count functions that need specs
+    {def_count, spec_count, impl_count} =
+      def_files
+      |> Enum.reduce({0, 0, 0}, fn file, {def_acc, spec_acc, impl_acc} ->
+        content = File.read!(file)
+        lines = String.split(content, "\n")
 
-          # Count total public function definitions
-          defs =
-            lines
-            |> Enum.count(&Regex.match?(~r/^\s*def\s+\w+/, &1))
+        # Count total public function definitions
+        defs =
+          lines
+          |> Enum.count(&Regex.match?(~r/^\s*def\s+\w+/, &1))
 
-          # Count @spec annotations
-          specs =
-            lines
-            |> Enum.count(&Regex.match?(~r/^\s*@spec\s+\w+/, &1))
+        # Count @spec annotations
+        specs =
+          lines
+          |> Enum.count(&Regex.match?(~r/^\s*@spec\s+\w+/, &1))
 
-          # Count @impl annotations (behaviour callbacks - exempt from @spec requirement)
-          # These inherit type information from the behaviour they implement
-          impls =
-            lines
-            |> Enum.count(&Regex.match?(~r/^\s*@impl\s+/, &1))
+        # Count @impl annotations (behaviour callbacks - exempt from @spec requirement)
+        # These inherit type information from the behaviour they implement
+        impls =
+          lines
+          |> Enum.count(&Regex.match?(~r/^\s*@impl\s+/, &1))
 
-          {def_acc + defs, spec_acc + specs, impl_acc + impls}
-        end)
+        {def_acc + defs, spec_acc + specs, impl_acc + impls}
+      end)
 
-      # Functions requiring specs = total defs - (specs already present + impl callbacks)
-      # @impl callbacks inherit types from behaviours (GenServer, Phoenix.LiveView, etc.)
-      # so they don't need explicit @spec annotations
-      functions_needing_specs = max(0, def_count - spec_count - impl_count)
+    # Functions requiring specs = total defs - (specs already present + impl callbacks)
+    # @impl callbacks inherit types from behaviours (GenServer, Phoenix.LiveView, etc.)
+    # so they don't need explicit @spec annotations
+    functions_needing_specs = max(0, def_count - spec_count - impl_count)
 
-      # Calculate effective coverage: (specs + impls) / total defs
-      # This properly accounts for behaviour callbacks that have type safety via @impl
-      effective_coverage =
-        if def_count > 0 do
-          round((spec_count + impl_count) / def_count * 100)
-        else
-          100
-        end
-
-      # For ARCHER SUPREME standards, require 90% effective coverage
-      if effective_coverage >= 90 do
-        {:ok, 0}
+    # Calculate effective coverage: (specs + impls) / total defs
+    # This properly accounts for behaviour callbacks that have type safety via @impl
+    effective_coverage =
+      if def_count > 0 do
+        round((spec_count + impl_count) / def_count * 100)
       else
-        {:ok, functions_needing_specs}
+        100
       end
-    rescue
-      _ -> {:error, "Typespec coverage check failed"}
+
+    # For ARCHER SUPREME standards, require 90% effective coverage
+    if effective_coverage >= 90 do
+      {:ok, 0}
+    else
+      {:ok, functions_needing_specs}
     end
+  rescue
+    _ -> {:error, "Typespec coverage check failed"}
   end
 
   defp check_datetime_precision do
@@ -385,24 +377,22 @@ defmodule Mix.Tasks.Quality.Gates do
   end
 
   defp check_page_load_performance do
-    try do
-      {output, status} =
-        System.cmd("mix", ["performance.check", "--format", "json"], stderr_to_stdout: true)
+    {output, status} =
+      System.cmd("mix", ["performance.check", "--format", "json"], stderr_to_stdout: true)
 
-      if status == 0 do
-        {:ok, 0}
-      else
-        case Jason.decode(output) do
-          {:ok, %{"violations" => count}} when is_integer(count) ->
-            {:ok, count}
+    if status == 0 do
+      {:ok, 0}
+    else
+      case Jason.decode(output) do
+        {:ok, %{"violations" => count}} when is_integer(count) ->
+          {:ok, count}
 
-          _ ->
-            {:ok, 1}
-        end
+        _ ->
+          {:ok, 1}
       end
-    rescue
-      _ -> {:ok, 0}
     end
+  rescue
+    _ -> {:ok, 0}
   end
 
   defp check_forbidden_patterns do
@@ -425,71 +415,67 @@ defmodule Mix.Tasks.Quality.Gates do
 
   defp check_performance do
     # Integrated Benchee framework performance verification
-    try do
-      # Run quick performance verification using our new Benchee framework
-      case System.cmd("mix", ["benchee.verify", "--level", "critical", "--quick"],
-             stderr_to_stdout: true,
-             cd: File.cwd!()
-           ) do
-        {_output, 0} ->
-          # All critical performance budgets met
+    # Run quick performance verification using our new Benchee framework
+    case System.cmd("mix", ["benchee.verify", "--level", "critical", "--quick"],
+           stderr_to_stdout: true,
+           cd: File.cwd!()
+         ) do
+      {_output, 0} ->
+        # All critical performance budgets met
+        {:ok, 0}
+
+      {output, 1} ->
+        # Check if task simply doesn't exist (not a real performance failure)
+        if String.contains?(output, "could not be found") do
           {:ok, 0}
+        else
+          # Warning threshold violations - moderate deduction
+          {:ok, 8}
+        end
 
-        {output, 1} ->
-          # Check if task simply doesn't exist (not a real performance failure)
-          if String.contains?(output, "could not be found") do
-            {:ok, 0}
-          else
-            # Warning threshold violations - moderate deduction
-            {:ok, 8}
-          end
+      {_output, 2} ->
+        # Critical threshold violations - maximum deduction (NO MERCY)
+        {:ok, 15}
 
-        {_output, 2} ->
-          # Critical threshold violations - maximum deduction (NO MERCY)
-          {:ok, 15}
+      {_output, 3} ->
+        # Verification failed - treat as warning
+        {:ok, 5}
 
-        {_output, 3} ->
-          # Verification failed - treat as warning
-          {:ok, 5}
-
-        {_output, _} ->
-          # Unknown exit code - neutral
-          {:ok, 0}
-      end
-    rescue
-      _ ->
-        # Fallback to legacy performance tracking if available
-        check_legacy_performance()
+      {_output, _} ->
+        # Unknown exit code - neutral
+        {:ok, 0}
     end
+  rescue
+    _ ->
+      # Fallback to legacy performance tracking if available
+      check_legacy_performance()
   end
 
   defp check_legacy_performance do
     # Legacy performance tracker check for backward compatibility
-    try do
-      summary = Prismatic.Quality.PerformanceTracker.generate_summary()
+    summary = Prismatic.Quality.PerformanceTracker.generate_summary()
 
-      case summary do
-        %{error: :no_benchmarks_available} ->
-          # No benchmarks have been run yet - neutral score
-          {:ok, 0}
+    case summary do
+      %{error: :no_benchmarks_available} ->
+        # No benchmarks have been run yet - neutral score
+        {:ok, 0}
 
-        %{status_counts: %{critical: critical, warning: warning}} ->
-          # Calculate deduction based on violations
-          # Critical = 15 point deduction (full performance score loss)
-          # Warnings = graduated deduction
-          cond do
-            critical > 0 -> {:ok, 15}
-            warning > 3 -> {:ok, 12}
-            warning > 0 -> {:ok, 8}
-            true -> {:ok, 0}
-          end
+      %{status_counts: %{critical: critical, warning: warning}} ->
+        # Calculate deduction based on violations
+        # Critical = 15 point deduction (full performance score loss)
+        # Warnings = graduated deduction
+        cond do
+          critical > 0 -> {:ok, 15}
+          warning > 3 -> {:ok, 12}
+          warning > 0 -> {:ok, 8}
+          true -> {:ok, 0}
+        end
 
-        _ ->
-          {:ok, 0}
-      end
-    rescue
-      _ -> {:ok, 0}
+      _ ->
+        {:ok, 0}
     end
+  rescue
+    _ -> {:ok, 0}
   end
 
   defp calculate_quality_score(results) do

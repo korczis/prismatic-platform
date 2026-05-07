@@ -58,12 +58,10 @@ defmodule PrismaticAgents.McpCoordinatorTest do
 
     defp safe_frame_atom(frame) when is_binary(frame) do
       # Convert to existing atom if in whitelist, otherwise use string
-      try do
-        atom = String.to_existing_atom(frame)
-        if atom in @frame_atoms, do: atom, else: frame
-      rescue
-        ArgumentError -> frame
-      end
+      atom = String.to_existing_atom(frame)
+      if atom in @frame_atoms, do: atom, else: frame
+    rescue
+      ArgumentError -> frame
     end
 
     defp safe_frame_atom(frame), do: frame

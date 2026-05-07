@@ -162,39 +162,37 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
 
   @impl true
   def handle_call({:secure_export, request}, _from, state) do
-    try do
-      case authorize_export(request) do
-        {:ok, authorization} ->
-          with {:ok, export_data} <- extract_audit_data(request),
-               {:ok, export_result} <- create_secure_export(export_data, request, authorization, state),
-               {:ok, custody_entry} <- create_custody_entry(export_result, request, state),
-               {:ok, new_state} <- update_state(export_result, custody_entry, state) do
+    case authorize_export(request) do
+      {:ok, authorization} ->
+        with {:ok, export_data} <- extract_audit_data(request),
+             {:ok, export_result} <- create_secure_export(export_data, request, authorization, state),
+             {:ok, custody_entry} <- create_custody_entry(export_result, request, state),
+             {:ok, new_state} <- update_state(export_result, custody_entry, state) do
 
-            log_security_event(:secure_export_completed, %{
-              export_id: export_result.export_id,
-              user_id: request.user_id,
-              export_type: request.export_type,
-              data_size: byte_size(export_result.encrypted_data)
-            })
-
-            {:reply, {:ok, export_result}, new_state}
-          else
-            error -> {:reply, error, state}
-          end
-
-        error ->
-          log_security_event(:export_authorization_failed, %{
-            user_id: Map.get(request, :user_id, "unknown"),
-            export_type: Map.get(request, :export_type, :unknown),
-            reason: error
+          log_security_event(:secure_export_completed, %{
+            export_id: export_result.export_id,
+            user_id: request.user_id,
+            export_type: request.export_type,
+            data_size: byte_size(export_result.encrypted_data)
           })
-          {:reply, error, state}
-      end
-    rescue
-      e in FunctionClauseError ->
-        Logger.error("Invalid export request: #{inspect(e)}")
-        {:reply, {:error, :invalid_request}, state}
+
+          {:reply, {:ok, export_result}, new_state}
+        else
+          error -> {:reply, error, state}
+        end
+
+      error ->
+        log_security_event(:export_authorization_failed, %{
+          user_id: Map.get(request, :user_id, "unknown"),
+          export_type: Map.get(request, :export_type, :unknown),
+          reason: error
+        })
+        {:reply, error, state}
     end
+  rescue
+    e in FunctionClauseError ->
+      Logger.error("Invalid export request: #{inspect(e)}")
+      {:reply, {:error, :invalid_request}, state}
   end
 
   @impl true
@@ -414,60 +412,54 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
   end
 
   defp encrypt_export_data(data) do
-    try do
-      # Generate unique nonce
-      nonce = :crypto.strong_rand_bytes(16)
+    # Generate unique nonce
+    nonce = :crypto.strong_rand_bytes(16)
 
-      # Encrypt with AES-256-GCM
-      {encrypted_data, auth_tag} = :crypto.crypto_one_time_aead(
-        @encryption_algorithm,
-        get_export_encryption_key(),
-        nonce,
-        data,
-        "",
-        true
-      )
+    # Encrypt with AES-256-GCM
+    {encrypted_data, auth_tag} = :crypto.crypto_one_time_aead(
+      @encryption_algorithm,
+      get_export_encryption_key(),
+      nonce,
+      data,
+      "",
+      true
+    )
 
-      # Combine nonce + auth_tag + encrypted_data
-      combined = nonce <> auth_tag <> encrypted_data
+    # Combine nonce + auth_tag + encrypted_data
+    combined = nonce <> auth_tag <> encrypted_data
 
-      metadata = %{
-        algorithm: @encryption_algorithm,
-        nonce_size: 16,
-        auth_tag_size: 16,
-        encrypted_at: DateTime.utc_now()
-      }
+    metadata = %{
+      algorithm: @encryption_algorithm,
+      nonce_size: 16,
+      auth_tag_size: 16,
+      encrypted_at: DateTime.utc_now()
+    }
 
-      {:ok, combined, metadata}
-    rescue
-      error ->
-        Logger.error("Export encryption failed: #{inspect(error)}")
-        {:error, :encryption_failed}
-    end
+    {:ok, combined, metadata}
+  rescue
+    error ->
+      Logger.error("Export encryption failed: #{inspect(error)}")
+      {:error, :encryption_failed}
   end
 
   defp sign_export(payload, signing_keys) do
-    try do
-      serialized = Jason.encode!(payload)
-      signature = :public_key.sign(serialized, @signing_algorithm, signing_keys.private)
-      {:ok, Base.encode64(signature)}
-    rescue
-      error ->
-        Logger.error("Export signing failed: #{inspect(error)}")
-        {:error, :signing_failed}
-    end
+    serialized = Jason.encode!(payload)
+    signature = :public_key.sign(serialized, @signing_algorithm, signing_keys.private)
+    {:ok, Base.encode64(signature)}
+  rescue
+    error ->
+      Logger.error("Export signing failed: #{inspect(error)}")
+      {:error, :signing_failed}
   end
 
   defp sign_custody_entry(payload, signing_keys) do
-    try do
-      serialized = :erlang.term_to_binary(payload)
-      signature = :public_key.sign(serialized, @signing_algorithm, signing_keys.private)
-      {:ok, Base.encode64(signature)}
-    rescue
-      error ->
-        Logger.error("Custody entry signing failed: #{inspect(error)}")
-        {:error, :signing_failed}
-    end
+    serialized = :erlang.term_to_binary(payload)
+    signature = :public_key.sign(serialized, @signing_algorithm, signing_keys.private)
+    {:ok, Base.encode64(signature)}
+  rescue
+    error ->
+      Logger.error("Custody entry signing failed: #{inspect(error)}")
+      {:error, :signing_failed}
   end
 
   defp verify_export_signature(encrypted_data, export_metadata, signing_keys) do
@@ -510,34 +502,32 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
   end
 
   defp verify_data_integrity(encrypted_data, _export_metadata) do
-    try do
-      key = get_export_encryption_key()
+    key = get_export_encryption_key()
 
-      <<nonce::binary-size(16), auth_tag::binary-size(16), ciphertext::binary>> = encrypted_data
+    <<nonce::binary-size(16), auth_tag::binary-size(16), ciphertext::binary>> = encrypted_data
 
-      case :crypto.crypto_one_time_aead(
-             @encryption_algorithm, key, nonce, ciphertext, "", auth_tag, false
-           ) do
-        decrypted when is_binary(decrypted) ->
-          computed_hash = :crypto.hash(@hash_algorithm, decrypted) |> Base.encode64()
-          {:ok, %{
-            valid: true,
-            algorithm: @hash_algorithm,
-            computed_hash: computed_hash,
-            verified_at: DateTime.utc_now()
-          }}
+    case :crypto.crypto_one_time_aead(
+           @encryption_algorithm, key, nonce, ciphertext, "", auth_tag, false
+         ) do
+      decrypted when is_binary(decrypted) ->
+        computed_hash = :crypto.hash(@hash_algorithm, decrypted) |> Base.encode64()
+        {:ok, %{
+          valid: true,
+          algorithm: @hash_algorithm,
+          computed_hash: computed_hash,
+          verified_at: DateTime.utc_now()
+        }}
 
-        :error ->
-          {:error, :decryption_failed}
-      end
-    rescue
-      MatchError ->
-        {:error, :invalid_encrypted_data_format}
-
-      error ->
-        Logger.error("Data integrity verification failed: #{inspect(error)}")
-        {:error, :verification_failed}
+      :error ->
+        {:error, :decryption_failed}
     end
+  rescue
+    MatchError ->
+      {:error, :invalid_encrypted_data_format}
+
+    error ->
+      Logger.error("Data integrity verification failed: #{inspect(error)}")
+      {:error, :verification_failed}
   end
 
   defp validate_replay_integrity(export_id, state) do

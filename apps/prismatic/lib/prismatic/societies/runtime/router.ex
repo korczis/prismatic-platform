@@ -535,54 +535,50 @@ defmodule Prismatic.Societies.Runtime.Router do
   defp execute_agent_command(%{action: :list}, _event) do
     # Fetch agents from Agent Registry (conditional on module availability)
     # Using apply/3 to avoid compile-time dependency
-    try do
-      agents = apply(PrismaticWeb.Contexts.AgentRegistry, :list_agents, [])
+    agents = apply(PrismaticWeb.Contexts.AgentRegistry, :list_agents, [])
 
-      agent_list =
-        Enum.map(agents, fn agent ->
-          %{
-            id: agent.id,
-            name: agent.name,
-            classification: agent.classification,
-            tier: agent.tier,
-            status: :active
-          }
-        end)
+    agent_list =
+      Enum.map(agents, fn agent ->
+        %{
+          id: agent.id,
+          name: agent.name,
+          classification: agent.classification,
+          tier: agent.tier,
+          status: :active
+        }
+      end)
 
-      {:ok, agent_list}
-    rescue
-      UndefinedFunctionError ->
-        Logger.warning("PrismaticWeb.Contexts.AgentRegistry not available, returning empty list")
-        {:ok, []}
-    end
+    {:ok, agent_list}
+  rescue
+    UndefinedFunctionError ->
+      Logger.warning("PrismaticWeb.Contexts.AgentRegistry not available, returning empty list")
+      {:ok, []}
   end
 
   defp execute_agent_command(%{action: :status, agent_id: agent_id}, _event) do
     # Fetch agent status from Agent Registry (conditional on module availability)
     # Using apply/3 to avoid compile-time dependency
-    try do
-      case apply(PrismaticWeb.Contexts.AgentRegistry, :get_agent, [agent_id]) do
-        nil ->
-          Logger.warning("Agent not found in registry: #{agent_id}")
-          {:error, :agent_not_found}
+    case apply(PrismaticWeb.Contexts.AgentRegistry, :get_agent, [agent_id]) do
+      nil ->
+        Logger.warning("Agent not found in registry: #{agent_id}")
+        {:error, :agent_not_found}
 
-        agent ->
-          status = %{
-            id: agent.id,
-            name: agent.name,
-            classification: agent.classification,
-            tier: agent.tier,
-            status: :active,
-            capabilities: agent.primary_domains || [],
-            last_active: DateTime.utc_now() |> DateTime.truncate(:second)
-          }
+      agent ->
+        status = %{
+          id: agent.id,
+          name: agent.name,
+          classification: agent.classification,
+          tier: agent.tier,
+          status: :active,
+          capabilities: agent.primary_domains || [],
+          last_active: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
 
-          {:ok, status}
-      end
-    rescue
-      UndefinedFunctionError ->
-        Logger.warning("PrismaticWeb.Contexts.AgentRegistry not available")
-        {:error, :registry_unavailable}
+        {:ok, status}
     end
+  rescue
+    UndefinedFunctionError ->
+      Logger.warning("PrismaticWeb.Contexts.AgentRegistry not available")
+      {:error, :registry_unavailable}
   end
 end

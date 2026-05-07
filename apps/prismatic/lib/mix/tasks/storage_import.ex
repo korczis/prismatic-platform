@@ -253,25 +253,23 @@ defmodule Mix.Tasks.Storage.Import do
   # Safe string to atom conversion with allowlist to prevent atom table exhaustion
   defp safe_string_to_atom(string, allowed_atoms) when is_binary(string) do
     # First try existing atom to prevent atom table growth
-    try do
-      atom = String.to_existing_atom(string)
+    atom = String.to_existing_atom(string)
 
-      if atom in allowed_atoms do
-        atom
-      else
-        raise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}"
-      end
-    rescue
-      ArgumentError ->
-        # Atom doesn't exist, find matching atom from allowed list
-        case Enum.find(allowed_atoms, fn a -> Atom.to_string(a) == string end) do
-          nil ->
-            raise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}"
-
-          atom ->
-            atom
-        end
+    if atom in allowed_atoms do
+      atom
+    else
+      raise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}"
     end
+  rescue
+    ArgumentError ->
+      # Atom doesn't exist, find matching atom from allowed list
+      case Enum.find(allowed_atoms, fn a -> Atom.to_string(a) == string end) do
+        nil ->
+          raise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}"
+
+        atom ->
+          atom
+      end
   end
 
   defp safe_string_to_atom(atom, allowed_atoms) when is_atom(atom) do

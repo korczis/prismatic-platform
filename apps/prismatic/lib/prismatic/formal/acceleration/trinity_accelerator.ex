@@ -648,27 +648,25 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
   end
 
   defp check_subsystem_health(subsystem) do
-    try do
-      case subsystem do
-        :parallel_executor ->
-          stats = TrinityParallelExecutor.get_pool_status()
-          if Map.get(stats, :error), do: :unhealthy, else: :healthy
+    case subsystem do
+      :parallel_executor ->
+        stats = TrinityParallelExecutor.get_pool_status()
+        if Map.get(stats, :error), do: :unhealthy, else: :healthy
 
-        :cache ->
-          stats = TrinityCache.get_stats()
-          if Map.get(stats, :error), do: :unhealthy, else: :healthy
+      :cache ->
+        stats = TrinityCache.get_stats()
+        if Map.get(stats, :error), do: :unhealthy, else: :healthy
 
-        :predictor ->
-          stats = TrinityPredictor.get_model_stats()
-          if Map.get(stats, :error), do: :unhealthy, else: :healthy
+      :predictor ->
+        stats = TrinityPredictor.get_model_stats()
+        if Map.get(stats, :error), do: :unhealthy, else: :healthy
 
-        :tql ->
-          # TQL is stateless, always healthy if module loads
-          :healthy
-      end
-    rescue
-      _ -> :unhealthy
+      :tql ->
+        # TQL is stateless, always healthy if module loads
+        :healthy
     end
+  rescue
+    _ -> :unhealthy
   end
 
   # Simplified helper implementations

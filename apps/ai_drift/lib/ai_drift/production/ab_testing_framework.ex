@@ -509,16 +509,14 @@ defmodule AiDrift.Production.ABTestingFramework do
   @spec collect_health_metrics(String.t()) :: {:ok, map()} | {:error, String.t()}
   defp collect_health_metrics(_deployment_id) do
     # Mock health metrics collection
-    try do
-      {:ok, %{
-        error_rate: :rand.uniform() * 0.02,
-        latency_p95: 50 + :rand.uniform() * 50,
-        success_rate: 0.95 + :rand.uniform() * 0.05,
-        throughput: 800 + :rand.uniform() * 400
-      }}
-    rescue
-      e -> {:error, Exception.message(e)}
-    end
+    {:ok, %{
+      error_rate: :rand.uniform() * 0.02,
+      latency_p95: 50 + :rand.uniform() * 50,
+      success_rate: 0.95 + :rand.uniform() * 0.05,
+      throughput: 800 + :rand.uniform() * 400
+    }}
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   defp deployment_completed?(deployment) do

@@ -554,65 +554,63 @@ defmodule PrismaticPerimeterCore.EvidenceManager do
 
   @spec validate_chain_integrity(evidence_chain(), map()) :: {:ok, :valid} | {:error, :invalid | :corrupted}
   defp validate_chain_integrity(chain, crypto_engine) do
-    try do
-      # Validate genesis hash
-      genesis_data = %{
-        workspace_id: chain.workspace_id,
-        metadata: chain.metadata,
-        timestamp: chain.created_at
-      }
+    # Validate genesis hash
+    genesis_data = %{
+      workspace_id: chain.workspace_id,
+      metadata: chain.metadata,
+      timestamp: chain.created_at
+    }
 
-      expected_genesis_hash = compute_hash(genesis_data, crypto_engine)
+    expected_genesis_hash = compute_hash(genesis_data, crypto_engine)
 
-      if chain.genesis_hash != expected_genesis_hash do
-        {:error, :invalid}
-      else
-        # Validate all entries in reverse order (oldest to newest)
-        sorted_entries = Enum.sort_by(chain.entries, & &1.entry_number)
+    if chain.genesis_hash != expected_genesis_hash do
+      {:error, :invalid}
+    else
+      # Validate all entries in reverse order (oldest to newest)
+      sorted_entries = Enum.sort_by(chain.entries, & &1.entry_number)
 
-        validation_result =
-          sorted_entries
-          |> Enum.with_index()
-          |> Enum.reduce_while({:ok, chain.genesis_hash}, fn {entry, _index}, {:ok, previous_hash} ->
-            # Validate previous hash link
-            if entry.previous_hash != previous_hash do
+      validation_result =
+        sorted_entries
+        |> Enum.with_index()
+        |> Enum.reduce_while({:ok, chain.genesis_hash}, fn {entry, _index}, {:ok, previous_hash} ->
+          # Validate previous hash link
+          if entry.previous_hash != previous_hash do
+            {:halt, {:error, :invalid}}
+          else
+            # Validate entry hash
+            entry_without_hash = %{entry | hash: "", signature: ""}
+            expected_hash = compute_hash(entry_without_hash, crypto_engine)
+
+            if entry.hash != expected_hash do
               {:halt, {:error, :invalid}}
             else
-              # Validate entry hash
-              entry_without_hash = %{entry | hash: "", signature: ""}
-              expected_hash = compute_hash(entry_without_hash, crypto_engine)
+              # Validate signature
+              expected_signature = compute_signature(entry_without_hash, crypto_engine)
 
-              if entry.hash != expected_hash do
+              if entry.signature != expected_signature do
                 {:halt, {:error, :invalid}}
               else
-                # Validate signature
-                expected_signature = compute_signature(entry_without_hash, crypto_engine)
-
-                if entry.signature != expected_signature do
-                  {:halt, {:error, :invalid}}
-                else
-                  {:cont, {:ok, entry.hash}}
-                end
+                {:cont, {:ok, entry.hash}}
               end
             end
-          end)
+          end
+        end)
 
-        case validation_result do
-          {:ok, final_hash} ->
-            if final_hash == chain.current_hash do
-              {:ok, :valid}
-            else
-              {:error, :invalid}
-            end
+      case validation_result do
+        {:ok, final_hash} ->
+          if final_hash == chain.current_hash do
+            {:ok, :valid}
+          else
+            {:error, :invalid}
+          end
 
-          error ->
-            error
-        end
+        error ->
+          error
       end
-    rescue
-      _error ->
-        {:error, :corrupted}
     end
+  rescue
+    _error ->
+      {:error, :corrupted}
   end
 
   @spec compute_hash(any(), map()) :: String.t()

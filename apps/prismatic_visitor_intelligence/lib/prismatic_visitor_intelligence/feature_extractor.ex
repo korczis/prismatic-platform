@@ -485,64 +485,62 @@ defmodule PrismaticVisitorIntelligence.FeatureExtractor do
   """
   @spec store_features(String.t(), map()) :: {:ok, map()} | {:error, any()}
   def store_features(session_id, features) when is_binary(session_id) and is_map(features) do
-    try do
-      alias Prismatic.Repo
+    alias Prismatic.Repo
 
-      # Build changeset for validation and insertion
-      changeset = VisitorFeature.changeset(%VisitorFeature{}, %{
-        session_id: session_id,
-        visitor_id: Map.get(features, :visitor_id),
-        # Page Intent features
-        viewed_pricing: Map.get(features, :viewed_pricing, false),
-        viewed_demo: Map.get(features, :viewed_demo, false),
-        viewed_enterprise: Map.get(features, :viewed_enterprise, false),
-        viewed_security: Map.get(features, :viewed_security, false),
-        viewed_api_docs: Map.get(features, :viewed_api_docs, false),
-        viewed_case_studies: Map.get(features, :viewed_case_studies, false),
-        viewed_integrations: Map.get(features, :viewed_integrations, false),
-        viewed_about: Map.get(features, :viewed_about, false),
-        viewed_careers: Map.get(features, :viewed_careers, false),
-        viewed_blog: Map.get(features, :viewed_blog, false),
-        viewed_support: Map.get(features, :viewed_support, false),
-        viewed_contact: Map.get(features, :viewed_contact, false),
-        # Intensity features
-        pages_viewed: Map.get(features, :pages_viewed, 0),
-        time_on_site_seconds: Map.get(features, :time_on_site_seconds, 0),
-        depth_score: Map.get(features, :depth_score, 0.0),
-        return_visitor: Map.get(features, :return_visitor, false),
-        scroll_depth_avg: Map.get(features, :scroll_depth_avg, 0.0),
-        # Timing features
-        business_hours_visit: Map.get(features, :business_hours_visit, false),
-        weekday_visit: Map.get(features, :weekday_visit, false),
-        time_of_day: normalize_time_of_day(Map.get(features, :time_of_day, "unknown")),
-        # Company features
-        company_size: normalize_company_size(Map.get(features, :company_size)),
-        company_industry: Map.get(features, :company_industry),
-        company_revenue: Map.get(features, :company_revenue),
-        company_location: Map.get(features, :company_location),
-        company_is_tech: Map.get(features, :company_is_tech, false),
-        # Metadata
-        extraction_version: "2.1",
-        confidence_score: calculate_feature_confidence(features),
-        metadata: Map.get(features, :metadata, %{})
-      })
+    # Build changeset for validation and insertion
+    changeset = VisitorFeature.changeset(%VisitorFeature{}, %{
+      session_id: session_id,
+      visitor_id: Map.get(features, :visitor_id),
+      # Page Intent features
+      viewed_pricing: Map.get(features, :viewed_pricing, false),
+      viewed_demo: Map.get(features, :viewed_demo, false),
+      viewed_enterprise: Map.get(features, :viewed_enterprise, false),
+      viewed_security: Map.get(features, :viewed_security, false),
+      viewed_api_docs: Map.get(features, :viewed_api_docs, false),
+      viewed_case_studies: Map.get(features, :viewed_case_studies, false),
+      viewed_integrations: Map.get(features, :viewed_integrations, false),
+      viewed_about: Map.get(features, :viewed_about, false),
+      viewed_careers: Map.get(features, :viewed_careers, false),
+      viewed_blog: Map.get(features, :viewed_blog, false),
+      viewed_support: Map.get(features, :viewed_support, false),
+      viewed_contact: Map.get(features, :viewed_contact, false),
+      # Intensity features
+      pages_viewed: Map.get(features, :pages_viewed, 0),
+      time_on_site_seconds: Map.get(features, :time_on_site_seconds, 0),
+      depth_score: Map.get(features, :depth_score, 0.0),
+      return_visitor: Map.get(features, :return_visitor, false),
+      scroll_depth_avg: Map.get(features, :scroll_depth_avg, 0.0),
+      # Timing features
+      business_hours_visit: Map.get(features, :business_hours_visit, false),
+      weekday_visit: Map.get(features, :weekday_visit, false),
+      time_of_day: normalize_time_of_day(Map.get(features, :time_of_day, "unknown")),
+      # Company features
+      company_size: normalize_company_size(Map.get(features, :company_size)),
+      company_industry: Map.get(features, :company_industry),
+      company_revenue: Map.get(features, :company_revenue),
+      company_location: Map.get(features, :company_location),
+      company_is_tech: Map.get(features, :company_is_tech, false),
+      # Metadata
+      extraction_version: "2.1",
+      confidence_score: calculate_feature_confidence(features),
+      metadata: Map.get(features, :metadata, %{})
+    })
 
-      # Upsert - update if exists, insert if not
-      case Repo.insert(changeset, on_conflict: :replace_all, conflict_target: [:session_id]) do
-        {:ok, stored_feature} ->
-          Logger.debug("[FeatureExtractor] Features stored in database for session #{session_id}")
-          {:ok, stored_feature}
+    # Upsert - update if exists, insert if not
+    case Repo.insert(changeset, on_conflict: :replace_all, conflict_target: [:session_id]) do
+      {:ok, stored_feature} ->
+        Logger.debug("[FeatureExtractor] Features stored in database for session #{session_id}")
+        {:ok, stored_feature}
 
-        {:error, changeset} ->
-          Logger.warning("[FeatureExtractor] Database insert failed: #{inspect(changeset.errors)}")
-          # Fallback to in-memory storage
-          {:ok, %{session_id: session_id, features: features, stored_at: DateTime.utc_now(), storage: :memory}}
-      end
-    rescue
-      error ->
-        Logger.warning("[FeatureExtractor] Database operation failed: #{inspect(error)}, using in-memory fallback")
+      {:error, changeset} ->
+        Logger.warning("[FeatureExtractor] Database insert failed: #{inspect(changeset.errors)}")
+        # Fallback to in-memory storage
         {:ok, %{session_id: session_id, features: features, stored_at: DateTime.utc_now(), storage: :memory}}
     end
+  rescue
+    error ->
+      Logger.warning("[FeatureExtractor] Database operation failed: #{inspect(error)}, using in-memory fallback")
+      {:ok, %{session_id: session_id, features: features, stored_at: DateTime.utc_now(), storage: :memory}}
   end
 
   # Normalize time_of_day to valid enum values

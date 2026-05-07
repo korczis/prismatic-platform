@@ -433,42 +433,40 @@ defmodule AIAD.Doctor do
   end
 
   defp test_bridge_integration do
-    try do
-      # Try to parse AGENTS.md if it exists
-      agents_count =
-        case File.exists?("AGENTS.md") do
-          true ->
-            case AIAD.Bridge.Parser.parse_agents_md("AGENTS.md") do
-              {:ok, data} -> length(Map.get(data, "guidelines", []))
-              _ -> 0
-            end
+    # Try to parse AGENTS.md if it exists
+    agents_count =
+      case File.exists?("AGENTS.md") do
+        true ->
+          case AIAD.Bridge.Parser.parse_agents_md("AGENTS.md") do
+            {:ok, data} -> length(Map.get(data, "guidelines", []))
+            _ -> 0
+          end
 
-          false ->
-            0
-        end
+        false ->
+          0
+      end
 
-      # Try to parse AGENT_REGISTRY.md if it exists
-      registry_count =
-        case File.exists?(".claude/AGENT_REGISTRY.md") do
-          true ->
-            case AIAD.Bridge.Parser.parse_agent_registry(".claude/AGENT_REGISTRY.md") do
-              {:ok, agents} -> length(agents)
-              _ -> 0
-            end
+    # Try to parse AGENT_REGISTRY.md if it exists
+    registry_count =
+      case File.exists?(".claude/AGENT_REGISTRY.md") do
+        true ->
+          case AIAD.Bridge.Parser.parse_agent_registry(".claude/AGENT_REGISTRY.md") do
+            {:ok, agents} -> length(agents)
+            _ -> 0
+          end
 
-          false ->
-            0
-        end
+        false ->
+          0
+      end
 
-      {:ok,
-       %{
-         agents_md_guidelines: agents_count,
-         registry_agents: registry_count,
-         bridge_operational: true
-       }}
-    rescue
-      e in [RuntimeError, ArgumentError, File.Error] -> {:error, Exception.message(e)}
-    end
+    {:ok,
+     %{
+       agents_md_guidelines: agents_count,
+       registry_agents: registry_count,
+       bridge_operational: true
+     }}
+  rescue
+    e in [RuntimeError, ArgumentError, File.Error] -> {:error, Exception.message(e)}
   end
 
   defp build_report(checks, duration, verbose) do

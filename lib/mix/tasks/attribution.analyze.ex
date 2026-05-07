@@ -446,75 +446,67 @@ defmodule Mix.Tasks.Attribution.Analyze do
   end
 
   defp run_attribution_method("academic", case_data, evidence_data, technical_data, _timeline_data, _opts) do
-    try do
-      academic_indicators = analyze_academic_indicators(case_data, evidence_data, technical_data)
+    academic_indicators = analyze_academic_indicators(case_data, evidence_data, technical_data)
 
-      results = %{
-        method: "academic",
-        indicators: academic_indicators,
-        confidence: calculate_academic_confidence(academic_indicators),
-        findings: academic_indicators.findings,
-        correlations: academic_indicators.correlations
-      }
+    results = %{
+      method: "academic",
+      indicators: academic_indicators,
+      confidence: calculate_academic_confidence(academic_indicators),
+      findings: academic_indicators.findings,
+      correlations: academic_indicators.correlations
+    }
 
-      {:ok, results}
-    rescue
-      error -> {:error, inspect(error)}
-    end
+    {:ok, results}
+  rescue
+    error -> {:error, inspect(error)}
   end
 
   defp run_attribution_method("technical", case_data, evidence_data, technical_data, _timeline_data, _opts) do
-    try do
-      technical_indicators = analyze_technical_indicators(case_data, evidence_data, technical_data)
+    technical_indicators = analyze_technical_indicators(case_data, evidence_data, technical_data)
 
-      results = %{
-        method: "technical",
-        indicators: technical_indicators,
-        confidence: calculate_technical_confidence(technical_indicators),
-        findings: technical_indicators.findings,
-        infrastructure: technical_indicators.infrastructure
-      }
+    results = %{
+      method: "technical",
+      indicators: technical_indicators,
+      confidence: calculate_technical_confidence(technical_indicators),
+      findings: technical_indicators.findings,
+      infrastructure: technical_indicators.infrastructure
+    }
 
-      {:ok, results}
-    rescue
-      error -> {:error, inspect(error)}
-    end
+    {:ok, results}
+  rescue
+    error -> {:error, inspect(error)}
   end
 
   defp run_attribution_method("behavioral", case_data, evidence_data, _technical_data, timeline_data, _opts) do
-    try do
-      behavioral_indicators = analyze_behavioral_indicators(case_data, evidence_data, timeline_data)
+    behavioral_indicators = analyze_behavioral_indicators(case_data, evidence_data, timeline_data)
 
-      results = %{
-        method: "behavioral",
-        indicators: behavioral_indicators,
-        confidence: calculate_behavioral_confidence(behavioral_indicators),
-        patterns: behavioral_indicators.patterns,
-        timing: behavioral_indicators.timing
-      }
+    results = %{
+      method: "behavioral",
+      indicators: behavioral_indicators,
+      confidence: calculate_behavioral_confidence(behavioral_indicators),
+      patterns: behavioral_indicators.patterns,
+      timing: behavioral_indicators.timing
+    }
 
-      {:ok, results}
-    rescue
-      error -> {:error, inspect(error)}
-    end
+    {:ok, results}
+  rescue
+    error -> {:error, inspect(error)}
   end
 
   defp run_attribution_method("linguistic", case_data, evidence_data, _technical_data, _timeline_data, _opts) do
-    try do
-      linguistic_indicators = analyze_linguistic_indicators(case_data, evidence_data)
+    linguistic_indicators = analyze_linguistic_indicators(case_data, evidence_data)
 
-      results = %{
-        method: "linguistic",
-        indicators: linguistic_indicators,
-        confidence: calculate_linguistic_confidence(linguistic_indicators),
-        language_markers: linguistic_indicators.language_markers,
-        cultural_indicators: linguistic_indicators.cultural_indicators
-      }
+    results = %{
+      method: "linguistic",
+      indicators: linguistic_indicators,
+      confidence: calculate_linguistic_confidence(linguistic_indicators),
+      language_markers: linguistic_indicators.language_markers,
+      cultural_indicators: linguistic_indicators.cultural_indicators
+    }
 
-      {:ok, results}
-    rescue
-      error -> {:error, inspect(error)}
-    end
+    {:ok, results}
+  rescue
+    error -> {:error, inspect(error)}
   end
 
   defp run_attribution_method(method, _case_data, _evidence_data, _technical_data, _timeline_data, _opts) do

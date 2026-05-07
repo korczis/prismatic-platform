@@ -2611,13 +2611,11 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
   defp charge_credit_after_preflight(workspace_id, request_id) do
     # Charge credit after successful preflight
-    try do
-      LedgerIntegration.consume_credits!(workspace_id, request_id)
-      :ok
-    rescue
-      Sparkline.Billing.InsufficientCreditsError ->
-        {:error, :insufficient_credits}
-    end
+    LedgerIntegration.consume_credits!(workspace_id, request_id)
+    :ok
+  rescue
+    Sparkline.Billing.InsufficientCreditsError ->
+      {:error, :insufficient_credits}
   end
 
   defp handle_technical_rejection(conn, workspace_id, reason, input, response_body \\ nil) do

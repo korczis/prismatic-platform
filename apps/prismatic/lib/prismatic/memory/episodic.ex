@@ -532,23 +532,21 @@ defmodule Prismatic.Memory.Episodic do
   end
 
   defp generate_session_embedding(session_data, _embedding_model) do
-    try do
-      # Extract textual content from session data
-      content = extract_textual_content(session_data)
+    # Extract textual content from session data
+    content = extract_textual_content(session_data)
 
-      if content != "" do
-        # In production, would call actual embedding API
-        # For now, generate mock embedding
-        embedding = generate_mock_embedding(content, get_config().embedding_dimensions)
-        {:ok, embedding}
-      else
-        # Empty content - use zero vector
-        embedding = List.duplicate(0.0, get_config().embedding_dimensions)
-        {:ok, embedding}
-      end
-    rescue
-      error -> {:error, {:embedding_generation_failed, error}}
+    if content != "" do
+      # In production, would call actual embedding API
+      # For now, generate mock embedding
+      embedding = generate_mock_embedding(content, get_config().embedding_dimensions)
+      {:ok, embedding}
+    else
+      # Empty content - use zero vector
+      embedding = List.duplicate(0.0, get_config().embedding_dimensions)
+      {:ok, embedding}
     end
+  rescue
+    error -> {:error, {:embedding_generation_failed, error}}
   end
 
   defp extract_textual_content(session_data) do
@@ -606,12 +604,10 @@ defmodule Prismatic.Memory.Episodic do
   end
 
   defp maybe_compress_session_data(session_data, true) do
-    try do
-      compressed = :erlang.term_to_binary(session_data, [:compressed])
-      {:ok, %{data: compressed, compressed: true}}
-    rescue
-      error -> {:error, {:compression_failed, error}}
-    end
+    compressed = :erlang.term_to_binary(session_data, [:compressed])
+    {:ok, %{data: compressed, compressed: true}}
+  rescue
+    error -> {:error, {:compression_failed, error}}
   end
 
   defp maybe_compress_session_data(session_data, false) do

@@ -499,22 +499,20 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
 
   @impl GenServer
   def handle_call(:execute_crawl, _from, state) do
-    try do
-      # Phase 1: Crawl starting page
-      {:ok, updated_state} = crawl_primary_page(state)
+    # Phase 1: Crawl starting page
+    {:ok, updated_state} = crawl_primary_page(state)
 
-      # Phase 2: Discover and crawl links (1-hop)
-      {:ok, final_state} = crawl_discovered_links(updated_state)
+    # Phase 2: Discover and crawl links (1-hop)
+    {:ok, final_state} = crawl_discovered_links(updated_state)
 
-      # Generate final result
-      result = generate_crawl_result(final_state)
+    # Generate final result
+    result = generate_crawl_result(final_state)
 
-      {:reply, {:ok, result}, final_state}
-    rescue
-      error in [RuntimeError, ArgumentError, FunctionClauseError] ->
-        Logger.error("Crawl execution failed: #{inspect(error)}")
-        {:reply, {:error, {:crawl_failed, error}}, state}
-    end
+    {:reply, {:ok, result}, final_state}
+  rescue
+    error in [RuntimeError, ArgumentError, FunctionClauseError] ->
+      Logger.error("Crawl execution failed: #{inspect(error)}")
+      {:reply, {:error, {:crawl_failed, error}}, state}
   end
 
   ## Private Functions
@@ -533,18 +531,16 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
 
   @spec execute_crawl(pid()) :: {:ok, crawl_result()} | {:error, term()}
   defp execute_crawl(crawler_pid) do
-    try do
-      result = GenServer.call(crawler_pid, :execute_crawl, 600_000)
-      GenServer.stop(crawler_pid, :normal)
-      result
-    catch
-      :exit, {:timeout, _} ->
-        GenServer.stop(crawler_pid, :kill)
-        {:error, :crawl_timeout}
+    result = GenServer.call(crawler_pid, :execute_crawl, 600_000)
+    GenServer.stop(crawler_pid, :normal)
+    result
+  catch
+    :exit, {:timeout, _} ->
+      GenServer.stop(crawler_pid, :kill)
+      {:error, :crawl_timeout}
 
-      :exit, reason ->
-        {:error, {:crawler_exit, reason}}
-    end
+    :exit, reason ->
+      {:error, {:crawler_exit, reason}}
   end
 
   @spec validate_and_canonicalize_url(String.t()) :: {:ok, String.t()} | {:error, term()}

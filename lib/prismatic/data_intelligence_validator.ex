@@ -393,14 +393,12 @@ defmodule Prismatic.DataIntelligenceValidator do
   end
 
   defp get_actual_module_status do
-    try do
-      case PrismaticTranscendence.get_data_intelligence_status() do
-        {:ok, status} -> status
-        {:error, _} -> %{error: "Module not responding"}
-      end
-    rescue
-      _ -> %{error: "Module not available"}
+    case PrismaticTranscendence.get_data_intelligence_status() do
+      {:ok, status} -> status
+      {:error, _} -> %{error: "Module not responding"}
     end
+  rescue
+    _ -> %{error: "Module not available"}
   end
 
   defp identify_hardcoded_values do

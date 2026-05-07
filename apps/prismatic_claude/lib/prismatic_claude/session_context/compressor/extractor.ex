@@ -47,32 +47,30 @@ defmodule PrismaticClaude.SessionContext.Compressor.Extractor do
   """
   @spec extract_critical(map()) :: {:ok, critical_facts()} | {:error, term()}
   def extract_critical(sections) when is_map(sections) do
-    try do
-      critical = %{
-        decisions: extract_and_dedupe(sections.decisions),
-        files: extract_and_dedupe(sections.files),
-        tickets: extract_and_dedupe(sections.tickets),
-        metrics: sections.metrics || %{},
-        deliverables: extract_and_dedupe(sections.deliverables)
-      }
+    critical = %{
+      decisions: extract_and_dedupe(sections.decisions),
+      files: extract_and_dedupe(sections.files),
+      tickets: extract_and_dedupe(sections.tickets),
+      metrics: sections.metrics || %{},
+      deliverables: extract_and_dedupe(sections.deliverables)
+    }
 
-      # Validate critical facts
-      case validate_critical(critical) do
-        :ok ->
-          Logger.debug("Extracted #{length(critical.decisions)} decisions, " <>
-                       "#{length(critical.files)} files, " <>
-                       "#{length(critical.tickets)} tickets")
-          {:ok, critical}
+    # Validate critical facts
+    case validate_critical(critical) do
+      :ok ->
+        Logger.debug("Extracted #{length(critical.decisions)} decisions, " <>
+                     "#{length(critical.files)} files, " <>
+                     "#{length(critical.tickets)} tickets")
+        {:ok, critical}
 
-        {:error, reason} = error ->
-          Logger.error("Critical fact validation failed: #{inspect(reason)}")
-          error
-      end
-    rescue
-      error ->
-        Logger.error("Critical fact extraction failed: #{inspect(error)}")
-        {:error, {:extraction_error, error}}
+      {:error, reason} = error ->
+        Logger.error("Critical fact validation failed: #{inspect(reason)}")
+        error
     end
+  rescue
+    error ->
+      Logger.error("Critical fact extraction failed: #{inspect(error)}")
+      {:error, {:extraction_error, error}}
   end
 
   @doc """

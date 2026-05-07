@@ -136,12 +136,10 @@ defmodule PrismaticStorage.DistributedSupervisor do
   """
   @spec start_child(term()) :: {:ok, pid()} | {:error, term()}
   def start_child(child_spec) do
-    try do
-      Horde.DynamicSupervisor.start_child(@supervisor_name, child_spec)
-    rescue
-      ArgumentError -> {:error, :invalid_child_spec}
-      error -> {:error, error}
-    end
+    Horde.DynamicSupervisor.start_child(@supervisor_name, child_spec)
+  rescue
+    ArgumentError -> {:error, :invalid_child_spec}
+    error -> {:error, error}
   end
 
   @doc """

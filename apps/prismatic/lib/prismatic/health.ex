@@ -153,44 +153,40 @@ defmodule Prismatic.Health do
 
   # Database health check
   defp check_database(timeout) do
-    try do
-      case Ecto.Adapters.SQL.query(Prismatic.Repo, "SELECT 1", [], timeout: timeout) do
-        {:ok, _} -> :ok
-        {:error, reason} -> {:error, reason}
-      end
-    rescue
-      e in [DBConnection.ConnectionError, Postgrex.Error, RuntimeError, ArgumentError] ->
-        {:error, e}
+    case Ecto.Adapters.SQL.query(Prismatic.Repo, "SELECT 1", [], timeout: timeout) do
+      {:ok, _} -> :ok
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    e in [DBConnection.ConnectionError, Postgrex.Error, RuntimeError, ArgumentError] ->
+      {:error, e}
   end
 
   # PubSub health check
   defp check_pubsub(timeout) do
-    try do
-      topic = "health_check_#{System.unique_integer([:positive])}"
-      test_message = {:health_check, self(), make_ref()}
+    topic = "health_check_#{System.unique_integer([:positive])}"
+    test_message = {:health_check, self(), make_ref()}
 
-      # Subscribe to test topic
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
+    # Subscribe to test topic
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
 
-      # Publish test message
-      Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, test_message)
+    # Publish test message
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, test_message)
 
-      # Wait for echo
-      receive do
-        ^test_message -> :ok
-      after
-        timeout -> {:error, :timeout}
-      end
-    rescue
-      e in [ArgumentError, RuntimeError] -> {:error, e}
+    # Wait for echo
+    receive do
+      ^test_message -> :ok
     after
-      # Cleanup - unsubscribe if still subscribed
-      try do
-        Phoenix.PubSub.unsubscribe(Prismatic.PubSub, "health_check_*")
-      rescue
-        _e in [ArgumentError] -> :ok
-      end
+      timeout -> {:error, :timeout}
+    end
+  rescue
+    e in [ArgumentError, RuntimeError] -> {:error, e}
+  after
+    # Cleanup - unsubscribe if still subscribed
+    try do
+      Phoenix.PubSub.unsubscribe(Prismatic.PubSub, "health_check_*")
+    rescue
+      _e in [ArgumentError] -> :ok
     end
   end
 

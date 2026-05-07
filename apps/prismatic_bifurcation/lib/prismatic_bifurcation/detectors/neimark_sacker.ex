@@ -327,24 +327,22 @@ defmodule PrismaticBifurcation.Detectors.NeimarkSacker do
 
   @spec preprocess_for_neimark_sacker([number()], t()) :: {:ok, [number()]} | {:error, term()}
   defp preprocess_for_neimark_sacker(time_series, _detector) do
-    try do
-      max_val = Enum.max(time_series)
-      min_val = Enum.min(time_series)
+    max_val = Enum.max(time_series)
+    min_val = Enum.min(time_series)
 
-      if abs(max_val - min_val) < 1.0e-10 do
-        {:error, :constant_time_series}
-      else
-        # Remove DC component and normalize
-        processed =
-          time_series
-          |> remove_dc_component()
-          |> normalize_amplitude()
+    if abs(max_val - min_val) < 1.0e-10 do
+      {:error, :constant_time_series}
+    else
+      # Remove DC component and normalize
+      processed =
+        time_series
+        |> remove_dc_component()
+        |> normalize_amplitude()
 
-        {:ok, processed}
-      end
-    rescue
-      error -> {:error, {:preprocessing_failed, error}}
+      {:ok, processed}
     end
+  rescue
+    error -> {:error, {:preprocessing_failed, error}}
   end
 
   @spec remove_dc_component([number()]) :: [number()]
@@ -371,42 +369,40 @@ defmodule PrismaticBifurcation.Detectors.NeimarkSacker do
 
   @spec analyze_floquet_multipliers([number()], t()) :: {:ok, map()} | {:error, term()}
   defp analyze_floquet_multipliers(time_series, detector) do
-    try do
-      # Compute return map for Floquet multiplier estimation
-      return_map = compute_return_map(time_series, detector)
+    # Compute return map for Floquet multiplier estimation
+    return_map = compute_return_map(time_series, detector)
 
-      # Estimate eigenvalues from return map linearization
-      {eigenvalues, monodromy_estimate} = estimate_eigenvalues_from_return_map(return_map)
+    # Estimate eigenvalues from return map linearization
+    {eigenvalues, monodromy_estimate} = estimate_eigenvalues_from_return_map(return_map)
 
-      # Check for complex conjugate pair on unit circle
-      {magnitude, argument} = analyze_eigenvalue_characteristics(eigenvalues)
+    # Check for complex conjugate pair on unit circle
+    {magnitude, argument} = analyze_eigenvalue_characteristics(eigenvalues)
 
-      # Check if on unit circle (|mu| ≈ 1)
-      on_unit_circle = abs(magnitude - 1.0) < detector.multiplier_threshold
+    # Check if on unit circle (|mu| ≈ 1)
+    on_unit_circle = abs(magnitude - 1.0) < detector.multiplier_threshold
 
-      # Check if argument is not 0 or pi (which would be saddle-node or period-doubling)
-      argument_valid = abs(argument) > detector.frequency_tolerance and
-                       abs(argument - :math.pi()) > detector.frequency_tolerance
+    # Check if argument is not 0 or pi (which would be saddle-node or period-doubling)
+    argument_valid = abs(argument) > detector.frequency_tolerance and
+                     abs(argument - :math.pi()) > detector.frequency_tolerance
 
-      # Complex conjugate pair detection
-      complex_conjugate = detect_complex_conjugate_pair(eigenvalues, detector)
+    # Complex conjugate pair detection
+    complex_conjugate = detect_complex_conjugate_pair(eigenvalues, detector)
 
-      analysis = %{
-        estimated_magnitude: magnitude,
-        estimated_argument: argument,
-        on_unit_circle: on_unit_circle,
-        argument_valid: argument_valid,
-        complex_conjugate_pair: complex_conjugate,
-        eigenvalues: eigenvalues,
-        monodromy_estimate: monodromy_estimate,
-        return_map_points: length(return_map),
-        neimark_sacker_condition: on_unit_circle and argument_valid and complex_conjugate
-      }
+    analysis = %{
+      estimated_magnitude: magnitude,
+      estimated_argument: argument,
+      on_unit_circle: on_unit_circle,
+      argument_valid: argument_valid,
+      complex_conjugate_pair: complex_conjugate,
+      eigenvalues: eigenvalues,
+      monodromy_estimate: monodromy_estimate,
+      return_map_points: length(return_map),
+      neimark_sacker_condition: on_unit_circle and argument_valid and complex_conjugate
+    }
 
-      {:ok, analysis}
-    rescue
-      error -> {:error, {:floquet_analysis_failed, error}}
-    end
+    {:ok, analysis}
+  rescue
+    error -> {:error, {:floquet_analysis_failed, error}}
   end
 
   @spec compute_return_map([number()], t()) :: [{number(), number()}]
@@ -576,34 +572,32 @@ defmodule PrismaticBifurcation.Detectors.NeimarkSacker do
 
   @spec analyze_frequency_spectrum([number()], t()) :: {:ok, map()} | {:error, term()}
   defp analyze_frequency_spectrum(time_series, detector) do
-    try do
-      # Compute power spectrum
-      power_spectrum = compute_power_spectrum(time_series, detector)
+    # Compute power spectrum
+    power_spectrum = compute_power_spectrum(time_series, detector)
 
-      # Find dominant frequencies
-      dominant_frequencies = find_dominant_frequencies(power_spectrum, detector)
+    # Find dominant frequencies
+    dominant_frequencies = find_dominant_frequencies(power_spectrum, detector)
 
-      # Identify primary and secondary frequencies
-      {primary_frequencies, harmonic_analysis} =
-        identify_primary_frequencies(dominant_frequencies, detector)
+    # Identify primary and secondary frequencies
+    {primary_frequencies, harmonic_analysis} =
+      identify_primary_frequencies(dominant_frequencies, detector)
 
-      # Check for incommensurate frequencies
-      incommensurability = analyze_incommensurability(primary_frequencies, detector)
+    # Check for incommensurate frequencies
+    incommensurability = analyze_incommensurability(primary_frequencies, detector)
 
-      analysis = %{
-        power_spectrum: power_spectrum,
-        dominant_frequencies: dominant_frequencies,
-        primary_frequencies: primary_frequencies,
-        harmonic_analysis: harmonic_analysis,
-        incommensurability: incommensurability,
-        spectral_entropy: compute_spectral_entropy(power_spectrum),
-        two_frequency_detected: length(primary_frequencies) >= 2
-      }
+    analysis = %{
+      power_spectrum: power_spectrum,
+      dominant_frequencies: dominant_frequencies,
+      primary_frequencies: primary_frequencies,
+      harmonic_analysis: harmonic_analysis,
+      incommensurability: incommensurability,
+      spectral_entropy: compute_spectral_entropy(power_spectrum),
+      two_frequency_detected: length(primary_frequencies) >= 2
+    }
 
-      {:ok, analysis}
-    rescue
-      error -> {:error, {:frequency_analysis_failed, error}}
-    end
+    {:ok, analysis}
+  rescue
+    error -> {:error, {:frequency_analysis_failed, error}}
   end
 
   @spec compute_power_spectrum([number()], t()) :: [float()]
@@ -827,31 +821,29 @@ defmodule PrismaticBifurcation.Detectors.NeimarkSacker do
 
   @spec analyze_quasi_periodicity([number()], t()) :: {:ok, map()} | {:error, term()}
   defp analyze_quasi_periodicity(time_series, detector) do
-    try do
-      # Compute autocorrelation
-      autocorr = compute_autocorrelation(time_series, detector.window_size)
+    # Compute autocorrelation
+    autocorr = compute_autocorrelation(time_series, detector.window_size)
 
-      # Find peaks in autocorrelation
-      autocorr_peaks = find_autocorr_peaks(autocorr)
+    # Find peaks in autocorrelation
+    autocorr_peaks = find_autocorr_peaks(autocorr)
 
-      # Analyze peak pattern for quasi-periodicity
-      quasi_periodic_pattern = analyze_peak_pattern(autocorr_peaks, detector)
+    # Analyze peak pattern for quasi-periodicity
+    quasi_periodic_pattern = analyze_peak_pattern(autocorr_peaks, detector)
 
-      # Compute recurrence quantification
-      recurrence_analysis = compute_recurrence_indicators(time_series, detector)
+    # Compute recurrence quantification
+    recurrence_analysis = compute_recurrence_indicators(time_series, detector)
 
-      analysis = %{
-        autocorrelation: autocorr,
-        autocorr_peaks: autocorr_peaks,
-        quasi_periodic_pattern: quasi_periodic_pattern,
-        recurrence_analysis: recurrence_analysis,
-        quasi_periodic_detected: quasi_periodic_pattern.is_quasi_periodic
-      }
+    analysis = %{
+      autocorrelation: autocorr,
+      autocorr_peaks: autocorr_peaks,
+      quasi_periodic_pattern: quasi_periodic_pattern,
+      recurrence_analysis: recurrence_analysis,
+      quasi_periodic_detected: quasi_periodic_pattern.is_quasi_periodic
+    }
 
-      {:ok, analysis}
-    rescue
-      error -> {:error, {:quasi_periodic_analysis_failed, error}}
-    end
+    {:ok, analysis}
+  rescue
+    error -> {:error, {:quasi_periodic_analysis_failed, error}}
   end
 
   @spec compute_autocorrelation([number()], pos_integer()) :: [float()]
@@ -984,31 +976,29 @@ defmodule PrismaticBifurcation.Detectors.NeimarkSacker do
 
   @spec estimate_rotation_number([number()], t()) :: {:ok, map()} | {:error, term()}
   defp estimate_rotation_number(time_series, detector) do
-    try do
-      # Compute phase using analytic signal approach
-      phases = compute_phase_sequence(time_series)
+    # Compute phase using analytic signal approach
+    phases = compute_phase_sequence(time_series)
 
-      # Estimate rotation number from phase increments
-      {rotation_number, rotation_sequence} = compute_rotation_from_phases(phases, detector)
+    # Estimate rotation number from phase increments
+    {rotation_number, rotation_sequence} = compute_rotation_from_phases(phases, detector)
 
-      # Check if rotation number is irrational
-      is_irrational = check_rotation_irrationality(rotation_number, detector)
+    # Check if rotation number is irrational
+    is_irrational = check_rotation_irrationality(rotation_number, detector)
 
-      # Compute rotation stability
-      rotation_stability = compute_rotation_stability(rotation_sequence)
+    # Compute rotation stability
+    rotation_stability = compute_rotation_stability(rotation_sequence)
 
-      analysis = %{
-        estimated_rotation_number: rotation_number,
-        rotation_sequence: rotation_sequence,
-        is_irrational: is_irrational,
-        rotation_stability: rotation_stability,
-        golden_mean_proximity: abs(rotation_number - (1 + :math.sqrt(5)) / 2)
-      }
+    analysis = %{
+      estimated_rotation_number: rotation_number,
+      rotation_sequence: rotation_sequence,
+      is_irrational: is_irrational,
+      rotation_stability: rotation_stability,
+      golden_mean_proximity: abs(rotation_number - (1 + :math.sqrt(5)) / 2)
+    }
 
-      {:ok, analysis}
-    rescue
-      error -> {:error, {:rotation_estimation_failed, error}}
-    end
+    {:ok, analysis}
+  rescue
+    error -> {:error, {:rotation_estimation_failed, error}}
   end
 
   @spec compute_phase_sequence([number()]) :: [float()]
@@ -1093,31 +1083,29 @@ defmodule PrismaticBifurcation.Detectors.NeimarkSacker do
 
   @spec detect_torus_structure([number()], t()) :: {:ok, map()} | {:error, term()}
   defp detect_torus_structure(time_series, detector) do
-    try do
-      # Phase space reconstruction using delay embedding
-      embedding = create_delay_embedding(time_series, detector.phase_space_dimension)
+    # Phase space reconstruction using delay embedding
+    embedding = create_delay_embedding(time_series, detector.phase_space_dimension)
 
-      # Analyze embedding for torus structure
-      circularity = analyze_embedding_circularity(embedding)
+    # Analyze embedding for torus structure
+    circularity = analyze_embedding_circularity(embedding)
 
-      # Compute fractal dimension estimate (should be ~2 for torus)
-      dimension_estimate = estimate_embedding_dimension(embedding)
+    # Compute fractal dimension estimate (should be ~2 for torus)
+    dimension_estimate = estimate_embedding_dimension(embedding)
 
-      # Check for closed curve structure in Poincare section
-      poincare_analysis = analyze_poincare_section(embedding, detector)
+    # Check for closed curve structure in Poincare section
+    poincare_analysis = analyze_poincare_section(embedding, detector)
 
-      analysis = %{
-        embedding_size: length(embedding),
-        circularity: circularity,
-        dimension_estimate: dimension_estimate,
-        poincare_analysis: poincare_analysis,
-        torus_like: circularity > 0.5 and abs(dimension_estimate - 2.0) < 1.0
-      }
+    analysis = %{
+      embedding_size: length(embedding),
+      circularity: circularity,
+      dimension_estimate: dimension_estimate,
+      poincare_analysis: poincare_analysis,
+      torus_like: circularity > 0.5 and abs(dimension_estimate - 2.0) < 1.0
+    }
 
-      {:ok, analysis}
-    rescue
-      error -> {:error, {:torus_detection_failed, error}}
-    end
+    {:ok, analysis}
+  rescue
+    error -> {:error, {:torus_detection_failed, error}}
   end
 
   @spec create_delay_embedding([number()], pos_integer()) :: [[number()]]

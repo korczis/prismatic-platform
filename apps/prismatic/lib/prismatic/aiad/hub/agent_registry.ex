@@ -419,48 +419,46 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
   # ============================================================================
 
   defp do_register(spec, opts, state) do
-    try do
-      # Validate spec
-      case validate_spec(spec, state.config.validation_level) do
-        :ok -> :ok
-        {:error, reason} -> throw({:validation_error, reason})
-      end
-
-      # Generate ID if not provided
-      agent_id = Map.get(spec, :id) || generate_agent_id(spec)
-
-      # Check for duplicates
-      if Map.has_key?(state.agents, agent_id) and not Keyword.get(opts, :force, false) do
-        throw({:duplicate, agent_id})
-      end
-
-      # Build full agent spec
-      agent = build_agent_spec(spec, agent_id)
-
-      # Store in agents map and ETS
-      new_agents = Map.put(state.agents, agent_id, agent)
-      :ets.insert(@ets_table, {agent_id, agent})
-
-      # Update version history
-      new_history =
-        Map.put(state.version_history, agent_id, [
-          %{version: agent.version, timestamp: DateTime.utc_now(), action: :created}
-        ])
-
-      # Update metrics
-      new_metrics = %{state.metrics | agents_registered: state.metrics.agents_registered + 1}
-
-      Logger.info("[AgentRegistry] Registered agent: #{agent_id}")
-
-      {:ok, agent,
-       %{state | agents: new_agents, version_history: new_history, metrics: new_metrics}}
-    catch
-      {:validation_error, reason} ->
-        {:error, {:validation_failed, reason}}
-
-      {:duplicate, id} ->
-        {:error, {:duplicate_agent, id}}
+    # Validate spec
+    case validate_spec(spec, state.config.validation_level) do
+      :ok -> :ok
+      {:error, reason} -> throw({:validation_error, reason})
     end
+
+    # Generate ID if not provided
+    agent_id = Map.get(spec, :id) || generate_agent_id(spec)
+
+    # Check for duplicates
+    if Map.has_key?(state.agents, agent_id) and not Keyword.get(opts, :force, false) do
+      throw({:duplicate, agent_id})
+    end
+
+    # Build full agent spec
+    agent = build_agent_spec(spec, agent_id)
+
+    # Store in agents map and ETS
+    new_agents = Map.put(state.agents, agent_id, agent)
+    :ets.insert(@ets_table, {agent_id, agent})
+
+    # Update version history
+    new_history =
+      Map.put(state.version_history, agent_id, [
+        %{version: agent.version, timestamp: DateTime.utc_now(), action: :created}
+      ])
+
+    # Update metrics
+    new_metrics = %{state.metrics | agents_registered: state.metrics.agents_registered + 1}
+
+    Logger.info("[AgentRegistry] Registered agent: #{agent_id}")
+
+    {:ok, agent,
+     %{state | agents: new_agents, version_history: new_history, metrics: new_metrics}}
+  catch
+    {:validation_error, reason} ->
+      {:error, {:validation_failed, reason}}
+
+    {:duplicate, id} ->
+      {:error, {:duplicate_agent, id}}
   end
 
   defp validate_spec(spec, :strict) do

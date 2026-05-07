@@ -184,26 +184,24 @@ defmodule Mix.Tasks.Healing.Status do
   end
 
   defp display_recent_warnings do
-    try do
-      warnings = WarningAggregator.get_warnings(limit: 10)
+    warnings = WarningAggregator.get_warnings(limit: 10)
 
-      if warnings != [] do
-        IO.puts("🔍 Recent Warnings (last 10):")
+    if warnings != [] do
+      IO.puts("🔍 Recent Warnings (last 10):")
 
-        Enum.each(warnings, fn warning ->
-          timestamp = format_timestamp(warning.timestamp)
-          category = format_category(warning.category)
-          message = String.slice(to_string(warning.message), 0, 80)
-          IO.puts("  [#{timestamp}] #{category}: #{message}")
-        end)
+      Enum.each(warnings, fn warning ->
+        timestamp = format_timestamp(warning.timestamp)
+        category = format_category(warning.category)
+        message = String.slice(to_string(warning.message), 0, 80)
+        IO.puts("  [#{timestamp}] #{category}: #{message}")
+      end)
 
-        IO.puts("")
-      end
-    rescue
-      _ ->
-        IO.puts("🔍 Recent Warnings: Unable to fetch")
-        IO.puts("")
+      IO.puts("")
     end
+  rescue
+    _ ->
+      IO.puts("🔍 Recent Warnings: Unable to fetch")
+      IO.puts("")
   end
 
   defp display_health_history(history) do

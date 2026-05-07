@@ -90,27 +90,23 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
   """
   @spec get_snapshot() :: platform_snapshot()
   def get_snapshot do
-    try do
-      case :ets.lookup(@ets_table, :current_snapshot) do
-        [{:current_snapshot, snapshot}] -> snapshot
-        [] -> build_empty_snapshot()
-      end
-    rescue
-      ArgumentError -> build_empty_snapshot()
+    case :ets.lookup(@ets_table, :current_snapshot) do
+      [{:current_snapshot, snapshot}] -> snapshot
+      [] -> build_empty_snapshot()
     end
+  rescue
+    ArgumentError -> build_empty_snapshot()
   end
 
   @doc "Get historical time-series data for a domain."
   @spec get_history(atom(), non_neg_integer()) :: [map()]
   def get_history(domain, limit \\ 60) do
-    try do
-      case :ets.lookup(@history_ets, domain) do
-        [{^domain, history}] -> Enum.take(history, limit)
-        [] -> []
-      end
-    rescue
-      ArgumentError -> []
+    case :ets.lookup(@history_ets, domain) do
+      [{^domain, history}] -> Enum.take(history, limit)
+      [] -> []
     end
+  rescue
+    ArgumentError -> []
   end
 
   @doc "Get active alerts filtered by severity."
@@ -139,14 +135,12 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
   @doc "Get degradation predictions for the next N intervals."
   @spec get_predictions() :: [map()]
   def get_predictions do
-    try do
-      case :ets.lookup(@ets_table, :predictions) do
-        [{:predictions, preds}] -> preds
-        [] -> []
-      end
-    rescue
-      ArgumentError -> []
+    case :ets.lookup(@ets_table, :predictions) do
+      [{:predictions, preds}] -> preds
+      [] -> []
     end
+  rescue
+    ArgumentError -> []
   end
 
   @doc "Trigger immediate health recalculation."
@@ -874,78 +868,64 @@ defmodule PrismaticTelemetry.PlatformHealthAggregator do
   end
 
   defp collect_supervisor_health do
-    try do
-      apply(:"Elixir.PrismaticSupervisor", :health, [])
-    rescue
-      _ -> %{status: :unknown, domains: [], app_count: 0}
-    catch
-      :exit, _ -> %{status: :unknown, domains: [], app_count: 0}
-    end
+    apply(:"Elixir.PrismaticSupervisor", :health, [])
+  rescue
+    _ -> %{status: :unknown, domains: [], app_count: 0}
+  catch
+    :exit, _ -> %{status: :unknown, domains: [], app_count: 0}
   end
 
   defp check_database_health do
-    try do
-      start = System.monotonic_time(:millisecond)
-      apply(:"Elixir.Prismatic.Repo", :query!, ["SELECT 1", [], [timeout: 2_000]])
-      latency = System.monotonic_time(:millisecond) - start
-      %{connected: true, latency_ms: latency}
-    rescue
-      _ -> %{connected: false, latency_ms: 9999}
-    catch
-      :exit, _ -> %{connected: false, latency_ms: 9999}
-    end
+    start = System.monotonic_time(:millisecond)
+    apply(:"Elixir.Prismatic.Repo", :query!, ["SELECT 1", [], [timeout: 2_000]])
+    latency = System.monotonic_time(:millisecond) - start
+    %{connected: true, latency_ms: latency}
+  rescue
+    _ -> %{connected: false, latency_ms: 9999}
+  catch
+    :exit, _ -> %{connected: false, latency_ms: 9999}
   end
 
   defp check_pubsub_health do
-    try do
-      # Use :sys.get_state to check if PubSub is alive without calling private functions
-      pid = Process.whereis(@pubsub)
-      connected = is_pid(pid) and Process.alive?(pid)
-      %{connected: connected, topic_count: 0}
-    rescue
-      _ -> %{connected: true, topic_count: 0}
-    end
+    # Use :sys.get_state to check if PubSub is alive without calling private functions
+    pid = Process.whereis(@pubsub)
+    connected = is_pid(pid) and Process.alive?(pid)
+    %{connected: connected, topic_count: 0}
+  rescue
+    _ -> %{connected: true, topic_count: 0}
   end
 
   defp get_process_memory_mb do
-    try do
-      case :erlang.memory(:total) do
-        mem when is_integer(mem) -> Float.round(mem / 1_048_576, 1)
-        _ -> 0.0
-      end
-    rescue
+    case :erlang.memory(:total) do
+      mem when is_integer(mem) -> Float.round(mem / 1_048_576, 1)
       _ -> 0.0
     end
+  rescue
+    _ -> 0.0
   end
 
   defp get_scheduler_utilization do
-    try do
-      case :erlang.statistics(:scheduler_wall_time) do
-        {_, _} = _ -> 0.0
-        _ -> 0.0
-      end
-    rescue
+    case :erlang.statistics(:scheduler_wall_time) do
+      {_, _} = _ -> 0.0
       _ -> 0.0
     end
+  rescue
+    _ -> 0.0
   end
 
   defp get_ets_ops do
-    try do
-      case :erlang.statistics(:io) do
-        {{:input, _in}, {:output, _out}} -> 0
-        _ -> 0
-      end
-    rescue
+    case :erlang.statistics(:io) do
+      {{:input, _in}, {:output, _out}} -> 0
       _ -> 0
     end
+  rescue
+    _ -> 0
   end
 
   defp count_liveview_sessions do
-    try do
-      :ets.info(:phoenix_live_view_sessions, :size) || 0
-    rescue
-      _ -> 0
-    end
+    :ets.info(:phoenix_live_view_sessions, :size) || 0
+  rescue
+    _ -> 0
   end
 
   defp all_apps do

@@ -942,10 +942,8 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
   end
 
   defp broadcast_safe(fun) do
-    try do
-      fun.()
-    rescue
-      _ in [ArgumentError, RuntimeError] -> :ok
-    end
+    fun.()
+  rescue
+    _ in [ArgumentError, RuntimeError] -> :ok
   end
 end

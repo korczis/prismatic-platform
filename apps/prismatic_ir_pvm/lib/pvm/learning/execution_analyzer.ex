@@ -304,15 +304,13 @@ defmodule PVM.Learning.ExecutionAnalyzer do
 
   @impl GenServer
   def handle_call({:analyze_performance, session_or_scope, opts}, _from, state) do
-    try do
-      metrics = calculate_performance_metrics(session_or_scope, opts, state)
-      new_stats = %{state.analysis_stats | total_analysis_runs: state.analysis_stats.total_analysis_runs + 1}
-      {:reply, {:ok, metrics}, %{state | analysis_stats: new_stats}}
-    rescue
-      error ->
-        Logger.error("[ExecutionAnalyzer] Performance analysis failed: #{inspect(error)}")
-        {:reply, {:error, {:analysis_failed, error}}, state}
-    end
+    metrics = calculate_performance_metrics(session_or_scope, opts, state)
+    new_stats = %{state.analysis_stats | total_analysis_runs: state.analysis_stats.total_analysis_runs + 1}
+    {:reply, {:ok, metrics}, %{state | analysis_stats: new_stats}}
+  rescue
+    error ->
+      Logger.error("[ExecutionAnalyzer] Performance analysis failed: #{inspect(error)}")
+      {:reply, {:error, {:analysis_failed, error}}, state}
   end
 
   @impl GenServer
@@ -375,26 +373,24 @@ defmodule PVM.Learning.ExecutionAnalyzer do
 
   @impl GenServer
   def handle_call({:import_data, data}, _from, state) do
-    try do
-      # Import execution history
-      Enum.each(data.execution_history || [], fn record ->
-        :ets.insert(state.execution_history, record)
-      end)
+    # Import execution history
+    Enum.each(data.execution_history || [], fn record ->
+      :ets.insert(state.execution_history, record)
+    end)
 
-      # Import pattern cache
-      Enum.each(data.pattern_cache || [], fn record ->
-        :ets.insert(state.pattern_cache, record)
-      end)
+    # Import pattern cache
+    Enum.each(data.pattern_cache || [], fn record ->
+      :ets.insert(state.pattern_cache, record)
+    end)
 
-      # Update stats
-      new_stats = Map.merge(state.analysis_stats, data.analysis_stats || %{})
+    # Update stats
+    new_stats = Map.merge(state.analysis_stats, data.analysis_stats || %{})
 
-      Logger.info("[PVM.Learning.ExecutionAnalyzer] Data imported successfully")
-      {:reply, :ok, %{state | analysis_stats: new_stats}}
-    rescue
-      error ->
-        {:reply, {:error, {:import_failed, error}}, state}
-    end
+    Logger.info("[PVM.Learning.ExecutionAnalyzer] Data imported successfully")
+    {:reply, :ok, %{state | analysis_stats: new_stats}}
+  rescue
+    error ->
+      {:reply, {:error, {:import_failed, error}}, state}
   end
 
   @impl GenServer
@@ -943,15 +939,13 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   # ============================================================================
 
   defp perform_pattern_analysis(state) do
-    try do
-      patterns = detect_execution_patterns([], state)
-      new_stats = %{state.analysis_stats | patterns_detected: state.analysis_stats.patterns_detected + length(patterns)}
-      %{state | analysis_stats: new_stats}
-    rescue
-      error ->
-        Logger.error("[ExecutionAnalyzer] Pattern analysis failed: #{inspect(error)}")
-        state
-    end
+    patterns = detect_execution_patterns([], state)
+    new_stats = %{state.analysis_stats | patterns_detected: state.analysis_stats.patterns_detected + length(patterns)}
+    %{state | analysis_stats: new_stats}
+  rescue
+    error ->
+      Logger.error("[ExecutionAnalyzer] Pattern analysis failed: #{inspect(error)}")
+      state
   end
 
   defp cache_patterns(patterns, state) do

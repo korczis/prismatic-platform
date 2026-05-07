@@ -773,21 +773,19 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
   end
 
   defp execute_function_fix(fun, violation) do
-    try do
-      case fun do
-        f when is_function(f, 2) ->
-          f.(violation.file, violation.line)
+    case fun do
+      f when is_function(f, 2) ->
+        f.(violation.file, violation.line)
 
-        f when is_function(f, 3) ->
-          matches = Map.get(violation.details, :matches, [])
-          f.(violation.file, violation.line, matches)
+      f when is_function(f, 3) ->
+        matches = Map.get(violation.details, :matches, [])
+        f.(violation.file, violation.line, matches)
 
-        _ ->
-          {:error, :invalid_fix_function}
-      end
-    rescue
-      e -> {:error, Exception.message(e)}
+      _ ->
+        {:error, :invalid_fix_function}
     end
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   defp rollback_fix(fix_result) do

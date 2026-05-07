@@ -521,11 +521,9 @@ defmodule PrismaticAgents.Schema.Frontmatter do
   defp to_atom_safe(value) when is_atom(value), do: value
 
   defp to_atom_safe(value) when is_binary(value) do
-    try do
-      String.to_existing_atom(value)
-    rescue
-      ArgumentError -> value
-    end
+    String.to_existing_atom(value)
+  rescue
+    ArgumentError -> value
   end
 
   defp to_atom_safe(value), do: value

@@ -381,70 +381,68 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   @spec perform_scoring(map(), query_context(), integer(), state()) ::
           {:reply, {:ok, relevance_result()}, state()}
   defp perform_scoring(feature_vector, query_context, start_time, state) do
-    try do
-      # Preprocess features with query context
-      {:ok, processed_features} =
-        preprocess_features_with_query(
-          feature_vector,
-          query_context,
-          state.feature_stats,
-          state.query_embeddings
-        )
+    # Preprocess features with query context
+    {:ok, processed_features} =
+      preprocess_features_with_query(
+        feature_vector,
+        query_context,
+        state.feature_stats,
+        state.query_embeddings
+      )
 
-      # Run inference
-      input = %{"features" => processed_features}
-      {_init_fn, predict_fn} = Axon.build(state.model, mode: :inference)
+    # Run inference
+    input = %{"features" => processed_features}
+    {_init_fn, predict_fn} = Axon.build(state.model, mode: :inference)
 
-      relevance_tensor = predict_fn.(state.params, input)
-      relevance_score = Nx.to_number(relevance_tensor)
+    relevance_tensor = predict_fn.(state.params, input)
+    relevance_score = Nx.to_number(relevance_tensor)
 
-      # Calculate individual factor scores
-      factors = calculate_relevance_factors(feature_vector, query_context, state.config)
+    # Calculate individual factor scores
+    factors = calculate_relevance_factors(feature_vector, query_context, state.config)
 
-      # Calculate feature contributions (simplified attribution)
-      feature_contributions = calculate_feature_contributions(processed_features)
+    # Calculate feature contributions (simplified attribution)
+    feature_contributions = calculate_feature_contributions(processed_features)
 
-      end_time = System.monotonic_time(:millisecond)
-      inference_time = end_time - start_time
+    end_time = System.monotonic_time(:millisecond)
+    inference_time = end_time - start_time
 
-      # Determine confidence based on score consistency
-      confidence = calculate_confidence(relevance_score, factors)
+    # Determine confidence based on score consistency
+    confidence = calculate_confidence(relevance_score, factors)
 
-      result = %{
-        relevance_score: relevance_score,
-        confidence: confidence,
-        factors: factors,
-        feature_contributions: feature_contributions,
-        model_version: state.config.model_version,
-        inference_time_ms: inference_time
-      }
+    result = %{
+      relevance_score: relevance_score,
+      confidence: confidence,
+      factors: factors,
+      feature_contributions: feature_contributions,
+      model_version: state.config.model_version,
+      inference_time_ms: inference_time
+    }
 
-      # Cache result
-      cache_key = compute_cache_key(feature_vector, query_context)
-      :ets.insert(state.cache, {cache_key, result, System.system_time(:millisecond)})
+    # Cache result
+    cache_key = compute_cache_key(feature_vector, query_context)
+    :ets.insert(state.cache, {cache_key, result, System.system_time(:millisecond)})
 
-      # Update statistics
-      updated_stats = %{
-        state.stats
-        | scores_computed: state.stats.scores_computed + 1,
-          avg_score:
-            update_avg_score(state.stats.avg_score, state.stats.scores_computed, relevance_score),
-          avg_inference_time_ms:
-            update_avg_inference_time(
-              state.stats.avg_inference_time_ms,
-              state.stats.scores_computed,
-              inference_time
-            )
-      }
+    # Update statistics
+    updated_stats = %{
+      state.stats
+      | scores_computed: state.stats.scores_computed + 1,
+        avg_score:
+          update_avg_score(state.stats.avg_score, state.stats.scores_computed, relevance_score),
+        avg_inference_time_ms:
+          update_avg_inference_time(
+            state.stats.avg_inference_time_ms,
+            state.stats.scores_computed,
+            inference_time
+          )
+    }
 
-      new_state = %{state | stats: updated_stats}
+    new_state = %{state | stats: updated_stats}
 
-      {:reply, {:ok, result}, new_state}
-    rescue
-      e ->
-        Logger.error("Relevance scoring failed: #{inspect(e)}")
-        {:reply, {:error, :scoring_failed}, state}
-    end
+    {:reply, {:ok, result}, new_state}
+  rescue
+    e ->
+      Logger.error("Relevance scoring failed: #{inspect(e)}")
+      {:reply, {:error, :scoring_failed}, state}
   end
 
   @spec process_scoring_batch([{map(), String.t()}], query_context(), state()) :: [

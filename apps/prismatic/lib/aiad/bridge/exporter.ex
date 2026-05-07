@@ -45,26 +45,24 @@ defmodule AIAD.Bridge.Exporter do
   @spec export_to_registry(context :: map(), opts :: keyword()) ::
           {:ok, String.t()} | {:error, term()}
   def export_to_registry(context, opts \\ []) do
-    try do
-      agents = extract_agents(context)
-      sort_by = Keyword.get(opts, :sort_by, :id)
-      format = Keyword.get(opts, :format, :registry_standard)
+    agents = extract_agents(context)
+    sort_by = Keyword.get(opts, :sort_by, :id)
+    format = Keyword.get(opts, :format, :registry_standard)
 
-      # Sort agents
-      sorted_agents = sort_agents(agents, sort_by)
+    # Sort agents
+    sorted_agents = sort_agents(agents, sort_by)
 
-      # Generate content
-      content =
-        case format do
-          :registry_standard -> generate_registry_standard(sorted_agents, context, opts)
-          :compact -> generate_registry_compact(sorted_agents, context, opts)
-          _ -> generate_registry_standard(sorted_agents, context, opts)
-        end
+    # Generate content
+    content =
+      case format do
+        :registry_standard -> generate_registry_standard(sorted_agents, context, opts)
+        :compact -> generate_registry_compact(sorted_agents, context, opts)
+        _ -> generate_registry_standard(sorted_agents, context, opts)
+      end
 
-      {:ok, content}
-    rescue
-      e -> {:error, Exception.message(e)}
-    end
+    {:ok, content}
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   @doc """

@@ -210,15 +210,13 @@ defmodule Prismatic.RegisteredApplication do
 
       @spec health_check() :: term()
       def health_check do
-        try do
-          # Check critical dependencies
-          :ok = Database.ping()
-          :ok = Cache.ping()
+        # Check critical dependencies
+        :ok = Database.ping()
+        :ok = Cache.ping()
 
-          {:ok, %{status: :healthy, latency_ms: 10}}
-        rescue
-          e -> {:error, Exception.message(e)}
-        end
+        {:ok, %{status: :healthy, latency_ms: 10}}
+      rescue
+        e -> {:error, Exception.message(e)}
       end
 
   ## Testing

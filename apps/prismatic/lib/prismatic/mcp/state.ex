@@ -295,29 +295,27 @@ defmodule Prismatic.MCP.State do
   defp get_cpu_utilization do
     # Get CPU utilization using scheduler wall time
     # This is a cross-platform way to get CPU usage in BEAM
-    try do
-      case :erlang.statistics(:scheduler_wall_time_all) do
-        :undefined ->
-          # Scheduler wall time tracking not enabled
-          # Enable it and return 0 for first call
-          :erlang.system_flag(:scheduler_wall_time, true)
-          0.0
+    case :erlang.statistics(:scheduler_wall_time_all) do
+      :undefined ->
+        # Scheduler wall time tracking not enabled
+        # Enable it and return 0 for first call
+        :erlang.system_flag(:scheduler_wall_time, true)
+        0.0
 
-        scheduler_times ->
-          # Calculate CPU utilization from scheduler times
-          total_time =
-            Enum.reduce(scheduler_times, 0, fn {_, active, total}, acc ->
-              acc + active / max(total, 1)
-            end)
+      scheduler_times ->
+        # Calculate CPU utilization from scheduler times
+        total_time =
+          Enum.reduce(scheduler_times, 0, fn {_, active, total}, acc ->
+            acc + active / max(total, 1)
+          end)
 
-          # Average across all schedulers and convert to percentage
-          scheduler_count = length(scheduler_times)
-          utilization = total_time / max(scheduler_count, 1) * 100
-          Float.round(utilization, 2)
-      end
-    rescue
-      _ -> 0.0
+        # Average across all schedulers and convert to percentage
+        scheduler_count = length(scheduler_times)
+        utilization = total_time / max(scheduler_count, 1) * 100
+        Float.round(utilization, 2)
     end
+  rescue
+    _ -> 0.0
   end
 
   defp count_blackboard_topics do

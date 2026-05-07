@@ -146,29 +146,27 @@ defmodule Prismatic.IR.SignalConstructor do
   """
   @spec construct_from_signal(Signal.t()) :: {:ok, ir_graph()} | {:error, term()}
   def construct_from_signal(%Signal{} = signal) do
-    try do
-      nodes = generate_nodes_from_signal(signal)
-      edges = generate_edges_from_nodes(nodes)
+    nodes = generate_nodes_from_signal(signal)
+    edges = generate_edges_from_nodes(nodes)
 
-      graph = %{
-        "nodes" => nodes,
-        "edges" => edges,
-        "metadata" => %{
-          "signal_count" => 1,
-          "signal_id" => signal.id,
-          "construction_strategy" => "single_signal",
-          "optimization_applied" => false,
-          "created_at" =>
-            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-        }
+    graph = %{
+      "nodes" => nodes,
+      "edges" => edges,
+      "metadata" => %{
+        "signal_count" => 1,
+        "signal_id" => signal.id,
+        "construction_strategy" => "single_signal",
+        "optimization_applied" => false,
+        "created_at" =>
+          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
+    }
 
-      {:ok, graph}
-    rescue
-      error ->
-        Logger.error("Failed to construct IR from signal: #{inspect(error)}")
-        {:error, "IR construction failed: #{Exception.message(error)}"}
-    end
+    {:ok, graph}
+  rescue
+    error ->
+      Logger.error("Failed to construct IR from signal: #{inspect(error)}")
+      {:error, "IR construction failed: #{Exception.message(error)}"}
   end
 
   @doc """
@@ -196,35 +194,33 @@ defmodule Prismatic.IR.SignalConstructor do
   """
   @spec construct_from_signals([Signal.t()]) :: {:ok, ir_graph()} | {:error, term()}
   def construct_from_signals(signals) when is_list(signals) do
-    try do
-      # Generate nodes from all signals
-      all_nodes =
-        signals
-        |> Enum.flat_map(&generate_nodes_from_signal/1)
-        |> deduplicate_nodes()
+    # Generate nodes from all signals
+    all_nodes =
+      signals
+      |> Enum.flat_map(&generate_nodes_from_signal/1)
+      |> deduplicate_nodes()
 
-      # Generate edges
-      edges = generate_edges_from_nodes(all_nodes)
+    # Generate edges
+    edges = generate_edges_from_nodes(all_nodes)
 
-      # Optimize graph
-      optimized_graph = optimize_graph(%{"nodes" => all_nodes, "edges" => edges})
+    # Optimize graph
+    optimized_graph = optimize_graph(%{"nodes" => all_nodes, "edges" => edges})
 
-      graph =
-        Map.put(optimized_graph, "metadata", %{
-          "signal_count" => length(signals),
-          "signal_ids" => Enum.map(signals, & &1.id),
-          "construction_strategy" => "multi_signal_optimized",
-          "optimization_applied" => true,
-          "created_at" =>
-            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-        })
+    graph =
+      Map.put(optimized_graph, "metadata", %{
+        "signal_count" => length(signals),
+        "signal_ids" => Enum.map(signals, & &1.id),
+        "construction_strategy" => "multi_signal_optimized",
+        "optimization_applied" => true,
+        "created_at" =>
+          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+      })
 
-      {:ok, graph}
-    rescue
-      error ->
-        Logger.error("Failed to construct IR from signals: #{inspect(error)}")
-        {:error, "IR construction failed: #{Exception.message(error)}"}
-    end
+    {:ok, graph}
+  rescue
+    error ->
+      Logger.error("Failed to construct IR from signals: #{inspect(error)}")
+      {:error, "IR construction failed: #{Exception.message(error)}"}
   end
 
   @doc """

@@ -309,22 +309,20 @@ defmodule PrismaticSystem.CrashIntelligence do
   end
 
   defp match_rule_pattern(event, rule) do
-    try do
-      case apply_pattern_match(event, rule.pattern) do
-        {:match, matched_fields} ->
-          # Calculate confidence based on match quality
-          base_confidence = rule.confidence
-          match_confidence = calculate_match_confidence(matched_fields, event)
-          final_confidence = base_confidence * match_confidence
+    case apply_pattern_match(event, rule.pattern) do
+      {:match, matched_fields} ->
+        # Calculate confidence based on match quality
+        base_confidence = rule.confidence
+        match_confidence = calculate_match_confidence(matched_fields, event)
+        final_confidence = base_confidence * match_confidence
 
-          {:match, final_confidence, matched_fields}
+        {:match, final_confidence, matched_fields}
 
-        :no_match ->
-          :no_match
-      end
-    rescue
-      _ -> :no_match
+      :no_match ->
+        :no_match
     end
+  rescue
+    _ -> :no_match
   end
 
   defp apply_pattern_match(event, pattern) do

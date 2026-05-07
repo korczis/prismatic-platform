@@ -297,32 +297,30 @@ defmodule Mix.Tasks.Heal do
   end
 
   defp try_enhanced_healing(params) do
-    try do
-      case Process.whereis(Prismatic.SEADF.EnhancedHealingCoordinator) do
-        nil ->
-          {:error, :not_running}
-
-        _pid ->
-          case Prismatic.SEADF.EnhancedHealingCoordinator.execute_enhanced_healing(%{
-                 issue_type: :manual_trigger,
-                 severity: params.priority,
-                 scope: params.component,
-                 context: %{
-                   level: params.level,
-                   verbose: params.verbose,
-                   triggered_by: "mix heal"
-                 }
-               }) do
-            {:ok, result} -> {:ok, result}
-            {:error, reason} -> {:error, reason}
-            other -> {:ok, other}
-          end
-      end
-    rescue
-      error ->
-        Mix.shell().info("  Note: EnhancedHealingCoordinator not available: #{inspect(error)}")
+    case Process.whereis(Prismatic.SEADF.EnhancedHealingCoordinator) do
+      nil ->
         {:error, :not_running}
+
+      _pid ->
+        case Prismatic.SEADF.EnhancedHealingCoordinator.execute_enhanced_healing(%{
+               issue_type: :manual_trigger,
+               severity: params.priority,
+               scope: params.component,
+               context: %{
+                 level: params.level,
+                 verbose: params.verbose,
+                 triggered_by: "mix heal"
+               }
+             }) do
+          {:ok, result} -> {:ok, result}
+          {:error, reason} -> {:error, reason}
+          other -> {:ok, other}
+        end
     end
+  rescue
+    error ->
+      Mix.shell().info("  Note: EnhancedHealingCoordinator not available: #{inspect(error)}")
+      {:error, :not_running}
   end
 
   defp execute_direct_healing(params) do

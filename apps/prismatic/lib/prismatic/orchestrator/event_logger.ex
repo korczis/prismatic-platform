@@ -272,14 +272,12 @@ defmodule Prismatic.Orchestrator.EventLogger do
 
   @impl true
   def handle_call({:replay_session, session_id, events}, _from, state) do
-    try do
-      reconstructed_state = replay_events(events)
-      {:reply, {:ok, reconstructed_state}, state}
-    rescue
-      error ->
-        Logger.error("Replay failed for session #{session_id}: #{inspect(error)}")
-        {:reply, {:error, error}, state}
-    end
+    reconstructed_state = replay_events(events)
+    {:reply, {:ok, reconstructed_state}, state}
+  rescue
+    error ->
+      Logger.error("Replay failed for session #{session_id}: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl true

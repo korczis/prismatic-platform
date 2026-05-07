@@ -227,61 +227,59 @@ defmodule Prismatic.CzechCrawler.Pipeline do
   end
 
   defp get_queue_stats(queue_name) do
-    try do
-      # Get Oban queue stats using SQL queries
-      queue_stats_query = """
-      SELECT
-        state,
-        COUNT(*) as count
-      FROM oban_jobs
-      WHERE queue = $1
-      GROUP BY state
-      """
+    # Get Oban queue stats using SQL queries
+    queue_stats_query = """
+    SELECT
+      state,
+      COUNT(*) as count
+    FROM oban_jobs
+    WHERE queue = $1
+    GROUP BY state
+    """
 
-      case Prismatic.Repo.query(queue_stats_query, [to_string(queue_name)]) do
-        {:ok, %{rows: rows}} ->
-          stats =
-            Enum.reduce(rows, %{}, fn [state, count], acc ->
-              # SECURITY: Map Oban job states to whitelisted atoms to prevent atom table exhaustion
-              state_atom =
-                case state do
-                  "available" -> :available
-                  "scheduled" -> :scheduled
-                  "executing" -> :executing
-                  "retryable" -> :retryable
-                  "completed" -> :completed
-                  "discarded" -> :discarded
-                  # Safe fallback for unexpected states
-                  _ -> :unknown
-                end
+    case Prismatic.Repo.query(queue_stats_query, [to_string(queue_name)]) do
+      {:ok, %{rows: rows}} ->
+        stats =
+          Enum.reduce(rows, %{}, fn [state, count], acc ->
+            # SECURITY: Map Oban job states to whitelisted atoms to prevent atom table exhaustion
+            state_atom =
+              case state do
+                "available" -> :available
+                "scheduled" -> :scheduled
+                "executing" -> :executing
+                "retryable" -> :retryable
+                "completed" -> :completed
+                "discarded" -> :discarded
+                # Safe fallback for unexpected states
+                _ -> :unknown
+              end
 
-              Map.put(acc, state_atom, count)
-            end)
+            Map.put(acc, state_atom, count)
+          end)
 
-          # Add default values for missing states
-          complete_stats =
-            Map.merge(
-              %{
-                available: 0,
-                scheduled: 0,
-                executing: 0,
-                retryable: 0,
-                completed: 0,
-                discarded: 0
-              },
-              stats
-            )
+        # Add default values for missing states
+        complete_stats =
+          Map.merge(
+            %{
+              available: 0,
+              scheduled: 0,
+              executing: 0,
+              retryable: 0,
+              completed: 0,
+              discarded: 0
+            },
+            stats
+          )
 
-          {:ok, complete_stats}
+        {:ok, complete_stats}
 
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      e ->
-        Logger.error("Error getting queue stats for #{queue_name}: #{inspect(e)}")
-        {:error, :stats_unavailable}
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    e ->
+      Logger.error("Error getting queue stats for #{queue_name}: #{inspect(e)}")
+      {:error, :stats_unavailable}
   end
 
   defp get_storage_stats do
@@ -297,15 +295,13 @@ defmodule Prismatic.CzechCrawler.Pipeline do
   end
 
   defp get_adapter_stats(adapter) do
-    try do
-      case PrismaticStorage.health_check(adapter) do
-        {:ok, :healthy} -> %{status: :healthy, available: true}
-        {:ok, :degraded} -> %{status: :degraded, available: true}
-        {:error, _reason} -> %{status: :unhealthy, available: false}
-      end
-    rescue
-      _ -> %{status: :unknown, available: false}
+    case PrismaticStorage.health_check(adapter) do
+      {:ok, :healthy} -> %{status: :healthy, available: true}
+      {:ok, :degraded} -> %{status: :degraded, available: true}
+      {:error, _reason} -> %{status: :unhealthy, available: false}
     end
+  rescue
+    _ -> %{status: :unknown, available: false}
   end
 
   defp calculate_pipeline_health(discovery_stats, extraction_stats, processing_stats) do

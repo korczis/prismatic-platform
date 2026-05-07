@@ -257,13 +257,11 @@ defmodule Mix.Tasks.Benchmark.Startup do
   end
 
   defp ensure_all_started do
-    try do
-      Mix.Task.run("app.start", ["--no-compile"])
-    rescue
-      _e in [RuntimeError, ArgumentError] -> :ok
-    catch
-      _, _ -> :ok
-    end
+    Mix.Task.run("app.start", ["--no-compile"])
+  rescue
+    _e in [RuntimeError, ArgumentError] -> :ok
+  catch
+    _, _ -> :ok
   end
 
   # ---------------------------------------------------------------------------

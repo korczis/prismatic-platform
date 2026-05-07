@@ -806,28 +806,26 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
   end
 
   defp deliver_to_channel(alert, channel) do
-    try do
-      case channel do
-        :ui_notification ->
-          safe_call(PrismaticWeb.AlertsLive, :deliver_alert, [alert.user_id, alert])
+    case channel do
+      :ui_notification ->
+        safe_call(PrismaticWeb.AlertsLive, :deliver_alert, [alert.user_id, alert])
 
-        :email ->
-          safe_call(Prismatic.Notifications, :send_email_alert, [alert.user_id, alert])
+      :email ->
+        safe_call(Prismatic.Notifications, :send_email_alert, [alert.user_id, alert])
 
-        :browser_notification ->
-          safe_call(Prismatic.Notifications, :send_browser_notification, [alert.user_id, alert])
+      :browser_notification ->
+        safe_call(Prismatic.Notifications, :send_browser_notification, [alert.user_id, alert])
 
-        :session_interruption ->
-          safe_call(PrismaticWeb.AlertsLive, :interrupt_session, [alert.user_id, alert])
+      :session_interruption ->
+        safe_call(PrismaticWeb.AlertsLive, :interrupt_session, [alert.user_id, alert])
 
-        _ ->
-          {:error, :unknown_channel}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError, ErlangError] ->
-        Logger.warning("Alert delivery failed for channel #{channel}: #{inspect(error)}")
-        {:error, :delivery_exception}
+      _ ->
+        {:error, :unknown_channel}
     end
+  rescue
+    error in [RuntimeError, ArgumentError, ErlangError] ->
+      Logger.warning("Alert delivery failed for channel #{channel}: #{inspect(error)}")
+      {:error, :delivery_exception}
   end
 
   # Safe dynamic function call that checks if module exists before calling

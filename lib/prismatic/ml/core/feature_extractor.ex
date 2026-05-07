@@ -57,21 +57,19 @@ defmodule Prismatic.ML.Core.FeatureExtractor do
 
   @impl true
   def handle_call({:extract_features, input_data, opts}, _from, state) do
-    try do
-      # Basic feature extraction - stub implementation
-      features = extract_basic_features(input_data, opts)
+    # Basic feature extraction - stub implementation
+    features = extract_basic_features(input_data, opts)
 
-      new_state = %{state |
-        extracted_count: state.extracted_count + 1,
-        last_extraction: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    new_state = %{state |
+      extracted_count: state.extracted_count + 1,
+      last_extraction: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:reply, {:ok, features}, new_state}
-    rescue
-      error ->
-        Logger.error("Feature extraction failed: #{inspect(error)}")
-        {:reply, {:error, error}, state}
-    end
+    {:reply, {:ok, features}, new_state}
+  rescue
+    error ->
+      Logger.error("Feature extraction failed: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl true

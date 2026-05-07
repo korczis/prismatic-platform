@@ -515,24 +515,20 @@ defmodule PrismaticCore.Auth.JWT do
 
   # Decodes PEM-encoded RSA private key
   defp decode_private_key(key_pem) do
-    try do
-      [entry] = :public_key.pem_decode(key_pem)
-      private_key = :public_key.pem_entry_decode(entry)
-      {:ok, private_key}
-    rescue
-      _ -> {:error, :invalid_private_key}
-    end
+    [entry] = :public_key.pem_decode(key_pem)
+    private_key = :public_key.pem_entry_decode(entry)
+    {:ok, private_key}
+  rescue
+    _ -> {:error, :invalid_private_key}
   end
 
   # Decodes PEM-encoded RSA public key
   defp decode_public_key(key_pem) do
-    try do
-      [entry] = :public_key.pem_decode(key_pem)
-      public_key = :public_key.pem_entry_decode(entry)
-      {:ok, public_key}
-    rescue
-      _ -> {:error, :invalid_public_key}
-    end
+    [entry] = :public_key.pem_decode(key_pem)
+    public_key = :public_key.pem_entry_decode(entry)
+    {:ok, public_key}
+  rescue
+    _ -> {:error, :invalid_public_key}
   end
 
   # Encodes data as JSON then Base64URL
@@ -596,12 +592,10 @@ defmodule PrismaticCore.Auth.JWT do
   @doc false
   @spec init_blacklist_table() :: term()
   def init_blacklist_table do
-    try do
-      :ets.new(:jwt_blacklist, [:named_table, :set, :public, read_concurrency: true])
-    rescue
-      ArgumentError ->
-        # Table already exists
-        :jwt_blacklist
-    end
+    :ets.new(:jwt_blacklist, [:named_table, :set, :public, read_concurrency: true])
+  rescue
+    ArgumentError ->
+      # Table already exists
+      :jwt_blacklist
   end
 end

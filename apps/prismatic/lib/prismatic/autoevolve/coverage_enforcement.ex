@@ -368,21 +368,19 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
   ## Private Implementation
 
   defp setup_ets_tables do
-    try do
-      :ets.new(@ets_table, [
-        :set,
-        :named_table,
-        :public,
-        read_concurrency: true,
-        write_concurrency: true
-      ])
+    :ets.new(@ets_table, [
+      :set,
+      :named_table,
+      :public,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
 
+    :ok
+  rescue
+    ArgumentError ->
+      # Table already exists
       :ok
-    rescue
-      ArgumentError ->
-        # Table already exists
-        :ok
-    end
   end
 
   defp execute_coverage_command do

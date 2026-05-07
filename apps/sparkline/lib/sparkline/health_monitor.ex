@@ -454,11 +454,9 @@ defmodule Sparkline.HealthMonitor do
   end
 
   defp safe_execute(fun) do
-    try do
-      {:ok, fun.()}
-    rescue
-      error -> {:error, error}
-    end
+    {:ok, fun.()}
+  rescue
+    error -> {:error, error}
   end
 
   defp notify_status_change(old_status, new_status) do

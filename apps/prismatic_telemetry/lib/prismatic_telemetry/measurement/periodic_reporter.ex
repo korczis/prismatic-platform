@@ -83,36 +83,34 @@ defmodule PrismaticTelemetry.Measurement.PeriodicReporter do
 
   @spec perform_measurement(state()) :: :ok
   defp perform_measurement(%{event_name: event_name, measurement_fun: fun}) do
-    try do
-      measurement = fun.()
+    measurement = fun.()
 
-      measurements = case measurement do
-        value when is_number(value) -> %{value: value}
-        measurements when is_map(measurements) -> measurements
-        _ -> %{value: 1}
-      end
+    measurements = case measurement do
+      value when is_number(value) -> %{value: value}
+      measurements when is_map(measurements) -> measurements
+      _ -> %{value: 1}
+    end
+
+    :telemetry.execute(
+      [:prismatic | event_name],
+      measurements,
+      %{source: :periodic_reporter, timestamp: System.system_time()}
+    )
+  rescue
+    exception ->
+      Logger.warning("Periodic measurement failed",
+        event: event_name,
+        error: Exception.message(exception)
+      )
 
       :telemetry.execute(
-        [:prismatic | event_name],
-        measurements,
-        %{source: :periodic_reporter, timestamp: System.system_time()}
+        [:prismatic | event_name] ++ [:error],
+        %{count: 1},
+        %{
+          error: Exception.message(exception),
+          error_type: exception.__struct__
+        }
       )
-    rescue
-      exception ->
-        Logger.warning("Periodic measurement failed",
-          event: event_name,
-          error: Exception.message(exception)
-        )
-
-        :telemetry.execute(
-          [:prismatic | event_name] ++ [:error],
-          %{count: 1},
-          %{
-            error: Exception.message(exception),
-            error_type: exception.__struct__
-          }
-        )
-    end
   end
 
   @spec schedule_next_measurement(state()) :: state()

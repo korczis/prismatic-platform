@@ -166,25 +166,23 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor do
   @spec process_text(String.t(), language_config()) ::
           {:ok, processing_result()} | {:error, term()}
   def process_text(text, config) when is_binary(text) and is_map(config) do
-    try do
-      result = %{
-        language: detect_language(text),
-        confidence: calculate_language_confidence(text),
-        entities: if(config.extract_entities, do: extract_entities(text), else: []),
-        normalized: if(config.normalize_diacritics, do: normalize_diacritics(text), else: text),
-        has_diacritics: has_diacritics?(text),
-        encoding: detect_encoding(text),
-        quality_score: assess_text_quality(text),
-        word_count: count_words(text),
-        char_count: String.length(text),
-        features: extract_language_features(text)
-      }
+    result = %{
+      language: detect_language(text),
+      confidence: calculate_language_confidence(text),
+      entities: if(config.extract_entities, do: extract_entities(text), else: []),
+      normalized: if(config.normalize_diacritics, do: normalize_diacritics(text), else: text),
+      has_diacritics: has_diacritics?(text),
+      encoding: detect_encoding(text),
+      quality_score: assess_text_quality(text),
+      word_count: count_words(text),
+      char_count: String.length(text),
+      features: extract_language_features(text)
+    }
 
-      {:ok, result}
-    rescue
-      error ->
-        {:error, {:text_processing_failed, error}}
-    end
+    {:ok, result}
+  rescue
+    error ->
+      {:error, {:text_processing_failed, error}}
   end
 
   def process_text(_, _), do: {:error, :invalid_input}

@@ -336,13 +336,11 @@ defmodule PrismaticAcademy.TopicRegistry do
   end
 
   defp implements_topic_behaviour?(module) do
-    try do
-      module.module_info(:attributes)
-      |> Keyword.get(:behaviour, [])
-      |> Enum.member?(PrismaticAcademy.Topic)
-    rescue
-      _ -> false
-    end
+    module.module_info(:attributes)
+    |> Keyword.get(:behaviour, [])
+    |> Enum.member?(PrismaticAcademy.Topic)
+  rescue
+    _ -> false
   end
 
   defp register_topic_internal(module, config) do

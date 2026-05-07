@@ -251,42 +251,38 @@ defmodule PrismaticPerimeterWeb.Monitoring.HealthCheck do
   end
 
   defp check_database do
-    try do
-      # Delegate to domain layer for database health check
-      start_time = System.monotonic_time(:millisecond)
+    # Delegate to domain layer for database health check
+    start_time = System.monotonic_time(:millisecond)
 
-      # Call domain service instead of directly checking Ecto.Repo
-      case Prismatic.Perimeter.HealthService.check_database_health() do
-        {:ok, :healthy} ->
-          duration = System.monotonic_time(:millisecond) - start_time
-          %{healthy: true, response_time_ms: duration}
-        {:error, reason} ->
-          %{healthy: false, message: reason}
-      end
-    rescue
-      error ->
-        %{healthy: false, error: inspect(error)}
+    # Call domain service instead of directly checking Ecto.Repo
+    case Prismatic.Perimeter.HealthService.check_database_health() do
+      {:ok, :healthy} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+        %{healthy: true, response_time_ms: duration}
+      {:error, reason} ->
+        %{healthy: false, message: reason}
     end
+  rescue
+    error ->
+      %{healthy: false, error: inspect(error)}
   end
 
   defp check_cache do
-    try do
-      # Check ETS tables or Redis connection
-      tables = [:rate_limiter_buckets, :api_keys, :metrics]
+    # Check ETS tables or Redis connection
+    tables = [:rate_limiter_buckets, :api_keys, :metrics]
 
-      missing_tables = Enum.reject(tables, fn table ->
-        :ets.info(table) != :undefined
-      end)
+    missing_tables = Enum.reject(tables, fn table ->
+      :ets.info(table) != :undefined
+    end)
 
-      if Enum.empty?(missing_tables) do
-        %{healthy: true, tables: length(tables)}
-      else
-        %{healthy: false, missing_tables: missing_tables}
-      end
-    rescue
-      error ->
-        %{healthy: false, error: inspect(error)}
+    if Enum.empty?(missing_tables) do
+      %{healthy: true, tables: length(tables)}
+    else
+      %{healthy: false, missing_tables: missing_tables}
     end
+  rescue
+    error ->
+      %{healthy: false, error: inspect(error)}
   end
 
   defp check_external_apis do
@@ -302,39 +298,35 @@ defmodule PrismaticPerimeterWeb.Monitoring.HealthCheck do
 
   defp check_storage do
     # Check disk space and write permissions
-    try do
-      # Check available disk space
-      {output, 0} = System.cmd("df", ["-h", "/"])
+    # Check available disk space
+    {output, 0} = System.cmd("df", ["-h", "/"])
 
-      # Parse disk usage (simplified)
-      lines = String.split(output, "\n")
-      usage_line = Enum.at(lines, 1, "")
+    # Parse disk usage (simplified)
+    lines = String.split(output, "\n")
+    usage_line = Enum.at(lines, 1, "")
 
-      if String.contains?(usage_line, "%") do
-        %{healthy: true, disk_info: "Available"}
-      else
-        %{healthy: false, message: "Could not determine disk usage"}
-      end
-    rescue
-      _ ->
-        %{healthy: true, message: "Disk check skipped"}
+    if String.contains?(usage_line, "%") do
+      %{healthy: true, disk_info: "Available"}
+    else
+      %{healthy: false, message: "Could not determine disk usage"}
     end
+  rescue
+    _ ->
+      %{healthy: true, message: "Disk check skipped"}
   end
 
   defp safe_execute_check(check_fn) do
-    try do
-      case check_fn.() do
-        {:ok, result} -> Map.put(result, :healthy, true)
-        {:error, reason} -> %{healthy: false, error: reason}
-        true -> %{healthy: true}
-        false -> %{healthy: false}
-        result when is_map(result) -> result
-        _ -> %{healthy: true}
-      end
-    rescue
-      error ->
-        %{healthy: false, error: inspect(error)}
+    case check_fn.() do
+      {:ok, result} -> Map.put(result, :healthy, true)
+      {:error, reason} -> %{healthy: false, error: reason}
+      true -> %{healthy: true}
+      false -> %{healthy: false}
+      result when is_map(result) -> result
+      _ -> %{healthy: true}
     end
+  rescue
+    error ->
+      %{healthy: false, error: inspect(error)}
   end
 
   defp perform_readiness_check(state) do

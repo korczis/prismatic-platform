@@ -386,32 +386,30 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
 
   defp retrieve_relevant_messages(all_turns, current_query, decorator_state) do
     # Retrieve semantically similar messages using embeddings
-    try do
-      embedding_model = Map.get(decorator_state, :embedding_model) || "text-embedding-ada-002"
-      max_results = Map.get(decorator_state, :rag_max_results, 5)
+    embedding_model = Map.get(decorator_state, :embedding_model) || "text-embedding-ada-002"
+    max_results = Map.get(decorator_state, :rag_max_results, 5)
 
-      # Generate embedding for current query
-      # generate_embedding always returns {:ok, query_embedding}
-      {:ok, _query_embedding} = generate_embedding(current_query, embedding_model)
+    # Generate embedding for current query
+    # generate_embedding always returns {:ok, query_embedding}
+    {:ok, _query_embedding} = generate_embedding(current_query, embedding_model)
 
-      # Calculate similarity scores for all previous turns
-      scored_turns =
-        all_turns
-        |> Enum.with_index()
-        |> Enum.map(fn {turn, index} ->
-          # Use simple TF-IDF approximation as fallback to actual embeddings
-          similarity = calculate_text_similarity(current_query, turn.user_message.content)
+    # Calculate similarity scores for all previous turns
+    scored_turns =
+      all_turns
+      |> Enum.with_index()
+      |> Enum.map(fn {turn, index} ->
+        # Use simple TF-IDF approximation as fallback to actual embeddings
+        similarity = calculate_text_similarity(current_query, turn.user_message.content)
 
-          {turn, index, similarity}
-        end)
-        |> Enum.sort_by(fn {_turn, _index, similarity} -> similarity end, :desc)
-        |> Enum.take(max_results)
-        |> Enum.map(fn {turn, _index, _similarity} -> turn end)
+        {turn, index, similarity}
+      end)
+      |> Enum.sort_by(fn {_turn, _index, similarity} -> similarity end, :desc)
+      |> Enum.take(max_results)
+      |> Enum.map(fn {turn, _index, _similarity} -> turn end)
 
-      {:ok, scored_turns}
-    rescue
-      error -> {:error, {:exception, error}}
-    end
+    {:ok, scored_turns}
+  rescue
+    error -> {:error, {:exception, error}}
   end
 
   defp generate_embedding(_text, _model) do

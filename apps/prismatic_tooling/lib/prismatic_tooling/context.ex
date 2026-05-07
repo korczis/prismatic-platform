@@ -101,28 +101,26 @@ defmodule PrismaticTooling.Context do
   """
   @spec validate_session(String.t()) :: {:ok, validation_result()} | {:error, term()}
   def validate_session(session_id) when is_binary(session_id) do
-    try do
-      case load_session_context(session_id) do
-        {:ok, context} ->
-          validate_context(context)
+    case load_session_context(session_id) do
+      {:ok, context} ->
+        validate_context(context)
 
-        {:error, :not_found} ->
-          {:ok,
-           %{
-             valid: false,
-             state: :corrupted,
-             issues: ["Session not found: #{session_id}"],
-             metadata: %{session_id: session_id},
-             timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-           }}
+      {:error, :not_found} ->
+        {:ok,
+         %{
+           valid: false,
+           state: :corrupted,
+           issues: ["Session not found: #{session_id}"],
+           metadata: %{session_id: session_id},
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
 
-        error ->
-          error
-      end
-    rescue
       error ->
-        {:error, {:validation_failed, error}}
+        error
     end
+  rescue
+    error ->
+      {:error, {:validation_failed, error}}
   end
 
   @doc """
@@ -194,26 +192,24 @@ defmodule PrismaticTooling.Context do
   """
   @spec create_snapshot(map()) :: {:ok, context_snapshot()} | {:error, term()}
   def create_snapshot(session_data) when is_map(session_data) do
-    try do
-      case validate_session_data(session_data) do
-        {:ok, validated_data} ->
-          snapshot = %{
-            session_id: Map.get(validated_data, :id) || Map.get(validated_data, :session_id),
-            context_data: validated_data,
-            dependencies: extract_dependencies(validated_data),
-            created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-            metadata: build_snapshot_metadata(validated_data)
-          }
+    case validate_session_data(session_data) do
+      {:ok, validated_data} ->
+        snapshot = %{
+          session_id: Map.get(validated_data, :id) || Map.get(validated_data, :session_id),
+          context_data: validated_data,
+          dependencies: extract_dependencies(validated_data),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          metadata: build_snapshot_metadata(validated_data)
+        }
 
-          {:ok, snapshot}
+        {:ok, snapshot}
 
-        error ->
-          error
-      end
-    rescue
       error ->
-        {:error, {:snapshot_failed, error}}
+        error
     end
+  rescue
+    error ->
+      {:error, {:snapshot_failed, error}}
   end
 
   @doc """
@@ -239,36 +235,34 @@ defmodule PrismaticTooling.Context do
   """
   @spec restore_from_snapshot(context_snapshot()) :: {:ok, map()} | {:error, term()}
   def restore_from_snapshot(snapshot) when is_map(snapshot) do
-    try do
-      case validate_snapshot(snapshot) do
-        :ok ->
-          # Restore context data
-          context = Map.get(snapshot, :context_data, %{})
+    case validate_snapshot(snapshot) do
+      :ok ->
+        # Restore context data
+        context = Map.get(snapshot, :context_data, %{})
 
-          # Validate dependencies are available
-          case resolve_dependencies(snapshot.dependencies) do
-            :ok ->
-              # Add restoration metadata
-              restored_context =
-                Map.merge(context, %{
-                  restored_from_snapshot: true,
-                  restored_at: DateTime.utc_now() |> DateTime.truncate(:second),
-                  original_snapshot_created: snapshot.created_at
-                })
+        # Validate dependencies are available
+        case resolve_dependencies(snapshot.dependencies) do
+          :ok ->
+            # Add restoration metadata
+            restored_context =
+              Map.merge(context, %{
+                restored_from_snapshot: true,
+                restored_at: DateTime.utc_now() |> DateTime.truncate(:second),
+                original_snapshot_created: snapshot.created_at
+              })
 
-              {:ok, restored_context}
+            {:ok, restored_context}
 
-            {:error, missing_deps} ->
-              {:error, {:missing_dependencies, missing_deps}}
-          end
+          {:error, missing_deps} ->
+            {:error, {:missing_dependencies, missing_deps}}
+        end
 
-        error ->
-          error
-      end
-    rescue
       error ->
-        {:error, {:restoration_failed, error}}
+        error
     end
+  rescue
+    error ->
+      {:error, {:restoration_failed, error}}
   end
 
   @doc """
@@ -292,31 +286,29 @@ defmodule PrismaticTooling.Context do
   """
   @spec health() :: {:ok, map()} | {:error, term()}
   def health do
-    try do
-      sessions = list_active_sessions()
+    sessions = list_active_sessions()
 
-      staleness_distribution =
-        Enum.reduce(sessions, %{fresh: 0, stale: 0, expired: 0, corrupted: 0}, fn session, acc ->
-          staleness = check_staleness(session)
-          Map.update!(acc, staleness, &(&1 + 1))
-        end)
+    staleness_distribution =
+      Enum.reduce(sessions, %{fresh: 0, stale: 0, expired: 0, corrupted: 0}, fn session, acc ->
+        staleness = check_staleness(session)
+        Map.update!(acc, staleness, &(&1 + 1))
+      end)
 
-      health_status = %{
-        active_sessions: length(sessions),
-        fresh_sessions: staleness_distribution.fresh,
-        stale_sessions: staleness_distribution.stale,
-        expired_sessions: staleness_distribution.expired,
-        corrupted_sessions: staleness_distribution.corrupted,
-        overall_health: calculate_overall_health(staleness_distribution),
-        last_cleanup: get_last_cleanup_timestamp(),
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    health_status = %{
+      active_sessions: length(sessions),
+      fresh_sessions: staleness_distribution.fresh,
+      stale_sessions: staleness_distribution.stale,
+      expired_sessions: staleness_distribution.expired,
+      corrupted_sessions: staleness_distribution.corrupted,
+      overall_health: calculate_overall_health(staleness_distribution),
+      last_cleanup: get_last_cleanup_timestamp(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, health_status}
-    rescue
-      error ->
-        {:error, {:health_check_failed, error}}
-    end
+    {:ok, health_status}
+  rescue
+    error ->
+      {:error, {:health_check_failed, error}}
   end
 
   # ============================================================================
@@ -503,15 +495,13 @@ defmodule PrismaticTooling.Context do
   defp list_active_sessions do
     # Simulate session enumeration
     # In real implementation, this would query the session store
-    try do
-      if Code.ensure_loaded?(Prismatic.SessionContext) do
-        apply(Prismatic.SessionContext, :list, [])
-      else
-        []
-      end
-    rescue
-      _ -> []
+    if Code.ensure_loaded?(Prismatic.SessionContext) do
+      apply(Prismatic.SessionContext, :list, [])
+    else
+      []
     end
+  rescue
+    _ -> []
   end
 
   defp check_data_consistency(context) do

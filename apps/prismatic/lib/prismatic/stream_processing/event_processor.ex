@@ -238,26 +238,24 @@ defmodule Prismatic.StreamProcessing.EventProcessor do
   end
 
   defp process_events_through_flow(events, state) do
-    try do
-      events
-      |> Flow.from_enumerable(
-        stages: state.flow_config.stages,
-        max_demand: state.flow_config.max_demand
-      )
-      |> Flow.partition(stages: state.flow_config.partitions, key: &partition_key/1)
-      |> Flow.map(&enrich_event/1)
-      |> Flow.filter(&validate_event/1)
-      |> Flow.map(&process_event/1)
-      |> Flow.partition(window: Flow.Window.count(state.flow_config.window_size))
-      |> Flow.reduce(fn -> [] end, fn event, acc -> [event | acc] end)
-      |> Flow.emit(:state)
-      |> Enum.flat_map(&Enum.reverse/1)
-    rescue
-      error ->
-        Logger.error("[EventProcessor] Flow processing error: #{inspect(error)}")
-        handle_flow_error(error, events, state)
-        []
-    end
+    events
+    |> Flow.from_enumerable(
+      stages: state.flow_config.stages,
+      max_demand: state.flow_config.max_demand
+    )
+    |> Flow.partition(stages: state.flow_config.partitions, key: &partition_key/1)
+    |> Flow.map(&enrich_event/1)
+    |> Flow.filter(&validate_event/1)
+    |> Flow.map(&process_event/1)
+    |> Flow.partition(window: Flow.Window.count(state.flow_config.window_size))
+    |> Flow.reduce(fn -> [] end, fn event, acc -> [event | acc] end)
+    |> Flow.emit(:state)
+    |> Enum.flat_map(&Enum.reverse/1)
+  rescue
+    error ->
+      Logger.error("[EventProcessor] Flow processing error: #{inspect(error)}")
+      handle_flow_error(error, events, state)
+      []
   end
 
   defp partition_key(%StreamEvent{type: type, priority: priority}) do

@@ -689,46 +689,21 @@ defmodule PrismaticOsintCore.Investigation.Orchestrator do
   end
 
   defp execute_source_search(source_module, investigation, start_time) do
-    try do
-      case source_module.search(investigation.target, target_type: investigation.target_type) do
-        {:ok, results} ->
-          findings = convert_to_findings(results, source_module)
+    case source_module.search(investigation.target, target_type: investigation.target_type) do
+      {:ok, results} ->
+        findings = convert_to_findings(results, source_module)
 
-          %{
-            source: source_module,
-            status: :ok,
-            findings: findings,
-            duration_ms: System.monotonic_time(:millisecond) - start_time,
-            error: nil
-          }
+        %{
+          source: source_module,
+          status: :ok,
+          findings: findings,
+          duration_ms: System.monotonic_time(:millisecond) - start_time,
+          error: nil
+        }
 
-        {:error, reason} ->
-          Logger.warning(
-            "Source #{inspect(source_module)} search failed: #{inspect(reason)}",
-            source: source_module,
-            investigation_id: investigation.id
-          )
-
-          %{
-            source: source_module,
-            status: :error,
-            findings: [],
-            duration_ms: System.monotonic_time(:millisecond) - start_time,
-            error: reason
-          }
-      end
-    rescue
-      error in [
-        UndefinedFunctionError,
-        FunctionClauseError,
-        ArgumentError,
-        RuntimeError,
-        MatchError,
-        KeyError,
-        ErlangError
-      ] ->
-        Logger.error(
-          "Source #{inspect(source_module)} raised exception: #{inspect(error)}",
+      {:error, reason} ->
+        Logger.warning(
+          "Source #{inspect(source_module)} search failed: #{inspect(reason)}",
           source: source_module,
           investigation_id: investigation.id
         )
@@ -738,9 +713,32 @@ defmodule PrismaticOsintCore.Investigation.Orchestrator do
           status: :error,
           findings: [],
           duration_ms: System.monotonic_time(:millisecond) - start_time,
-          error: error
+          error: reason
         }
     end
+  rescue
+    error in [
+      UndefinedFunctionError,
+      FunctionClauseError,
+      ArgumentError,
+      RuntimeError,
+      MatchError,
+      KeyError,
+      ErlangError
+    ] ->
+      Logger.error(
+        "Source #{inspect(source_module)} raised exception: #{inspect(error)}",
+        source: source_module,
+        investigation_id: investigation.id
+      )
+
+      %{
+        source: source_module,
+        status: :error,
+        findings: [],
+        duration_ms: System.monotonic_time(:millisecond) - start_time,
+        error: error
+      }
   end
 
   defp check_rate_limit(_source_name, :none), do: :ok

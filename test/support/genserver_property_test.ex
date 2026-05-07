@@ -267,11 +267,9 @@ defmodule Support.GenServerPropertyTest do
       # Helper functions for property tests
 
       defp apply_operation(pid, {:call, message}) do
-        try do
-          GenServer.call(pid, message, 5000)
-        catch
-          :exit, _ -> :error
-        end
+        GenServer.call(pid, message, 5000)
+      catch
+        :exit, _ -> :error
       end
 
       defp apply_operation(pid, {:cast, message}) do

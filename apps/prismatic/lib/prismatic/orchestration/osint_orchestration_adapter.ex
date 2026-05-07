@@ -1224,20 +1224,18 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   end
 
   defp check_ssl_certificate(domain) do
-    try do
-      # Attempt SSL connection to get certificate info
-      case :ssl.connect(String.to_charlist(domain), 443, [verify: :verify_none], 5000) do
-        {:ok, socket} ->
-          cert_info = extract_ssl_cert_info(socket)
-          :ssl.close(socket)
-          Map.put(cert_info, :connected, true)
+    # Attempt SSL connection to get certificate info
+    case :ssl.connect(String.to_charlist(domain), 443, [verify: :verify_none], 5000) do
+      {:ok, socket} ->
+        cert_info = extract_ssl_cert_info(socket)
+        :ssl.close(socket)
+        Map.put(cert_info, :connected, true)
 
-        {:error, _reason} ->
-          %{connected: false, note: "SSL connection failed"}
-      end
-    rescue
-      _ -> %{connected: false, note: "SSL check error"}
+      {:error, _reason} ->
+        %{connected: false, note: "SSL connection failed"}
     end
+  rescue
+    _ -> %{connected: false, note: "SSL check error"}
   end
 
   defp extract_ssl_cert_info(socket) do

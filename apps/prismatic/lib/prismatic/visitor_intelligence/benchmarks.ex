@@ -692,27 +692,25 @@ defmodule Prismatic.VisitorIntelligence.Benchmarks do
   end
 
   defp run_worker_operations(worker_id, operation_count) do
-    try do
-      operations =
-        for i <- 1..operation_count do
-          # Mix of different operations to simulate realistic load
-          operation_type =
-            case rem(i, 4) do
-              0 -> :safe_candidate
-              1 -> :intent_extractor
-              2 -> :feature_control
-              3 -> :telemetry
-            end
+    operations =
+      for i <- 1..operation_count do
+        # Mix of different operations to simulate realistic load
+        operation_type =
+          case rem(i, 4) do
+            0 -> :safe_candidate
+            1 -> :intent_extractor
+            2 -> :feature_control
+            3 -> :telemetry
+          end
 
-          execute_worker_operation(worker_id, operation_type, i)
-        end
+        execute_worker_operation(worker_id, operation_type, i)
+      end
 
-      success_count = Enum.count(operations, &match?({:ok, _}, &1))
-      {:ok, %{operations: operation_count, successes: success_count}}
-    rescue
-      e ->
-        {:error, %{worker_id: worker_id, error: Exception.message(e)}}
-    end
+    success_count = Enum.count(operations, &match?({:ok, _}, &1))
+    {:ok, %{operations: operation_count, successes: success_count}}
+  rescue
+    e ->
+      {:error, %{worker_id: worker_id, error: Exception.message(e)}}
   end
 
   defp execute_worker_operation(worker_id, :safe_candidate, sequence) do

@@ -224,20 +224,18 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
 
   defp get_case_investigation(case_id) do
     # Use get_case! and handle the exception
-    try do
-      case_record = Investigations.get_case!(case_id)
-      {:ok, %{
-        id: case_record.id,
-        status: case_record.status,
-        type: case_record.identifier_type,
-        target: case_record.identifier,
-        created_at: case_record.inserted_at,
-        updated_at: case_record.updated_at,
-        metadata: case_record.metadata || %{}
-      }}
-    rescue
-      _e in [RuntimeError, ArgumentError] -> {:error, :not_found}
-    end
+    case_record = Investigations.get_case!(case_id)
+    {:ok, %{
+      id: case_record.id,
+      status: case_record.status,
+      type: case_record.identifier_type,
+      target: case_record.identifier,
+      created_at: case_record.inserted_at,
+      updated_at: case_record.updated_at,
+      metadata: case_record.metadata || %{}
+    }}
+  rescue
+    _e in [RuntimeError, ArgumentError] -> {:error, :not_found}
   end
 
   defp build_investigation_query(criteria) do

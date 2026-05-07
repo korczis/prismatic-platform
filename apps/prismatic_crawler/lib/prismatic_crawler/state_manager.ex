@@ -399,25 +399,23 @@ defmodule PrismaticCrawler.StateManager do
   end
 
   defp save_backup(session_id) do
-    try do
-      data = if session_id == :all do
-        :ets.tab2list(@table_name)
-      else
-        case :ets.lookup(@table_name, session_id) do
-          [{^session_id, session_state}] -> [{session_id, session_state}]
-          [] -> []
-        end
+    data = if session_id == :all do
+      :ets.tab2list(@table_name)
+    else
+      case :ets.lookup(@table_name, session_id) do
+        [{^session_id, session_state}] -> [{session_id, session_state}]
+        [] -> []
       end
-
-      backup_content = :erlang.term_to_binary(data)
-      File.write(@backup_file, backup_content)
-      Logger.info("State backup saved to #{@backup_file}")
-      :ok
-    rescue
-      error ->
-        Logger.error("Failed to save state backup: #{inspect(error)}")
-        {:error, error}
     end
+
+    backup_content = :erlang.term_to_binary(data)
+    File.write(@backup_file, backup_content)
+    Logger.info("State backup saved to #{@backup_file}")
+    :ok
+  rescue
+    error ->
+      Logger.error("Failed to save state backup: #{inspect(error)}")
+      {:error, error}
   end
 
   defp load_backup do

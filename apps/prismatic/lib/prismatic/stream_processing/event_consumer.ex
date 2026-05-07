@@ -177,33 +177,31 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
   # Private helper functions
 
   defp execute_event_with_retry(event, retry_config, attempt \\ 1) do
-    try do
-      result = execute_event(event)
-      Logger.debug("[EventConsumer] Successfully executed event #{event.id}")
-      {:ok, result}
-    rescue
-      error ->
-        if attempt <= retry_config.max_retries do
-          delay = calculate_retry_delay(retry_config, attempt)
+    result = execute_event(event)
+    Logger.debug("[EventConsumer] Successfully executed event #{event.id}")
+    {:ok, result}
+  rescue
+    error ->
+      if attempt <= retry_config.max_retries do
+        delay = calculate_retry_delay(retry_config, attempt)
 
-          Logger.warning(
-            "[EventConsumer] Event #{event.id} failed (attempt #{attempt}), retrying in #{delay}ms: #{inspect(error)}"
-          )
+        Logger.warning(
+          "[EventConsumer] Event #{event.id} failed (attempt #{attempt}), retrying in #{delay}ms: #{inspect(error)}"
+        )
 
-          # Non-blocking async delay with cancellation support
-          receive do
-            {:cancel_retry} -> {:error, {:retry_cancelled, error}}
-          after
-            delay -> execute_event_with_retry(event, retry_config, attempt + 1)
-          end
-        else
-          Logger.error(
-            "[EventConsumer] Event #{event.id} failed after #{retry_config.max_retries} attempts: #{inspect(error)}"
-          )
-
-          {:error, {:max_retries_exceeded, error}}
+        # Non-blocking async delay with cancellation support
+        receive do
+          {:cancel_retry} -> {:error, {:retry_cancelled, error}}
+        after
+          delay -> execute_event_with_retry(event, retry_config, attempt + 1)
         end
-    end
+      else
+        Logger.error(
+          "[EventConsumer] Event #{event.id} failed after #{retry_config.max_retries} attempts: #{inspect(error)}"
+        )
+
+        {:error, {:max_retries_exceeded, error}}
+      end
   end
 
   defp execute_event(%StreamEvent{type: type} = event) do

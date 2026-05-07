@@ -290,121 +290,109 @@ defmodule Prismatic.NCLB.EvidenceCollector do
   # Evidence Collection Methods
 
   defp collect_live_metrics_evidence(claim) do
-    try do
-      case claim.category do
-        :capacity when claim.type == :agent_count ->
-          AgentCollector.validate_claim(claim)
+    case claim.category do
+      :capacity when claim.type == :agent_count ->
+        AgentCollector.validate_claim(claim)
 
-        :capacity when claim.type == :command_count ->
-          CommandCollector.validate_claim(claim)
+      :capacity when claim.type == :command_count ->
+        CommandCollector.validate_claim(claim)
 
-        :capacity when claim.type in [:apps, :loc, :packages] ->
-          PlatformCollector.validate_claim(claim)
+      :capacity when claim.type in [:apps, :loc, :packages] ->
+        PlatformCollector.validate_claim(claim)
 
-        :performance ->
-          PerformanceCollector.validate_claim(claim)
+      :performance ->
+        PerformanceCollector.validate_claim(claim)
 
-        :infrastructure ->
-          InfrastructureCollector.validate_claim(claim)
+      :infrastructure ->
+        InfrastructureCollector.validate_claim(claim)
 
-        _ ->
-          {:error, "No live metrics collector for claim type: #{claim.category}.#{claim.type}"}
-      end
-    rescue
-      e ->
-        {:error, "Live metrics collection failed: #{inspect(e)}"}
+      _ ->
+        {:error, "No live metrics collector for claim type: #{claim.category}.#{claim.type}"}
     end
+  rescue
+    e ->
+      {:error, "Live metrics collection failed: #{inspect(e)}"}
   end
 
   defp collect_static_analysis_evidence(claim) do
-    try do
-      # Static analysis based on claim location and type
-      case claim.location do
-        location when is_binary(location) ->
-          analyze_static_evidence_from_location(claim, location)
+    # Static analysis based on claim location and type
+    case claim.location do
+      location when is_binary(location) ->
+        analyze_static_evidence_from_location(claim, location)
 
-        _ ->
-          {:ok, %{
-            source: :static_analysis,
-            result: :no_location_specified,
-            confidence: 0.1
-          }}
-      end
-    rescue
-      e ->
-        {:error, "Static analysis failed: #{inspect(e)}"}
+      _ ->
+        {:ok, %{
+          source: :static_analysis,
+          result: :no_location_specified,
+          confidence: 0.1
+        }}
     end
+  rescue
+    e ->
+      {:error, "Static analysis failed: #{inspect(e)}"}
   end
 
   defp collect_runtime_evidence(claim) do
-    try do
-      # Runtime introspection evidence
-      case claim.type do
-        :agent_count ->
-          collect_runtime_agent_evidence()
+    # Runtime introspection evidence
+    case claim.type do
+      :agent_count ->
+        collect_runtime_agent_evidence()
 
-        :command_count ->
-          collect_runtime_command_evidence()
+      :command_count ->
+        collect_runtime_command_evidence()
 
-        :response_time ->
-          collect_runtime_performance_evidence()
+      :response_time ->
+        collect_runtime_performance_evidence()
 
-        _ ->
-          {:ok, %{
-            source: :runtime_introspection,
-            result: :not_applicable,
-            confidence: 0.0
-          }}
-      end
-    rescue
-      e ->
-        {:error, "Runtime introspection failed: #{inspect(e)}"}
+      _ ->
+        {:ok, %{
+          source: :runtime_introspection,
+          result: :not_applicable,
+          confidence: 0.0
+        }}
     end
+  rescue
+    e ->
+      {:error, "Runtime introspection failed: #{inspect(e)}"}
   end
 
   defp collect_external_evidence(claim) do
-    try do
-      # External validation through APIs, health checks, etc.
-      case claim.category do
-        :performance ->
-          validate_performance_externally(claim)
+    # External validation through APIs, health checks, etc.
+    case claim.category do
+      :performance ->
+        validate_performance_externally(claim)
 
-        :infrastructure ->
-          validate_infrastructure_externally(claim)
+      :infrastructure ->
+        validate_infrastructure_externally(claim)
 
-        _ ->
-          {:ok, %{
-            source: :external_validation,
-            result: :not_applicable,
-            confidence: 0.0
-          }}
-      end
-    rescue
-      e ->
-        {:error, "External validation failed: #{inspect(e)}"}
+      _ ->
+        {:ok, %{
+          source: :external_validation,
+          result: :not_applicable,
+          confidence: 0.0
+        }}
     end
+  rescue
+    e ->
+      {:error, "External validation failed: #{inspect(e)}"}
   end
 
   defp collect_historical_evidence(claim) do
-    try do
-      # Analyze historical trends and patterns
-      historical_data = get_historical_data_for_claim(claim)
-      analyze_historical_trends(claim, historical_data)
-    rescue
-      e ->
-        {:error, "Historical analysis failed: #{inspect(e)}"}
-    end
+    # Analyze historical trends and patterns
+    historical_data = get_historical_data_for_claim(claim)
+    analyze_historical_trends(claim, historical_data)
+  rescue
+    e ->
+      {:error, "Historical analysis failed: #{inspect(e)}"}
   end
 
   defp collect_cross_reference_evidence(claim) do
-    try do
-      # Cross-reference with related claims and dependencies
-      related_claims = find_related_claims(claim)
-      analyze_cross_references(claim, related_claims)
-    rescue
-      e ->
-        {:error, "Cross-reference analysis failed: #{inspect(e)}"}
-    end
+    # Cross-reference with related claims and dependencies
+    related_claims = find_related_claims(claim)
+    analyze_cross_references(claim, related_claims)
+  rescue
+    e ->
+      {:error, "Cross-reference analysis failed: #{inspect(e)}"}
   end
 
   # Evidence Analysis
@@ -634,22 +622,20 @@ defmodule Prismatic.NCLB.EvidenceCollector do
   # Runtime Evidence Collection
 
   defp collect_runtime_agent_evidence do
-    try do
-      process_count = :erlang.system_info(:process_count)
-      registered_processes = length(:erlang.registered())
+    process_count = :erlang.system_info(:process_count)
+    registered_processes = length(:erlang.registered())
 
-      {:ok, %{
-        source: :runtime_introspection,
-        result: :process_analysis_complete,
-        total_processes: process_count,
-        registered_processes: registered_processes,
-        confidence: 0.8,
-        supports_claim: true
-      }}
-    rescue
-      e ->
-        {:error, "Runtime agent evidence failed: #{inspect(e)}"}
-    end
+    {:ok, %{
+      source: :runtime_introspection,
+      result: :process_analysis_complete,
+      total_processes: process_count,
+      registered_processes: registered_processes,
+      confidence: 0.8,
+      supports_claim: true
+    }}
+  rescue
+    e ->
+      {:error, "Runtime agent evidence failed: #{inspect(e)}"}
   end
 
   defp collect_runtime_command_evidence do
@@ -662,23 +648,21 @@ defmodule Prismatic.NCLB.EvidenceCollector do
   end
 
   defp collect_runtime_performance_evidence do
-    try do
-      {_, scheduler_wall_time} = :erlang.statistics(:scheduler_wall_time)
-      total_wall_time = Enum.reduce(scheduler_wall_time, 0, fn {_, active, total}, acc ->
-        acc + total
-      end)
+    {_, scheduler_wall_time} = :erlang.statistics(:scheduler_wall_time)
+    total_wall_time = Enum.reduce(scheduler_wall_time, 0, fn {_, active, total}, acc ->
+      acc + total
+    end)
 
-      {:ok, %{
-        source: :runtime_introspection,
-        result: :performance_analysis_complete,
-        scheduler_wall_time: total_wall_time,
-        confidence: 0.7,
-        supports_claim: true
-      }}
-    rescue
-      e ->
-        {:error, "Runtime performance evidence failed: #{inspect(e)}"}
-    end
+    {:ok, %{
+      source: :runtime_introspection,
+      result: :performance_analysis_complete,
+      scheduler_wall_time: total_wall_time,
+      confidence: 0.7,
+      supports_claim: true
+    }}
+  rescue
+    e ->
+      {:error, "Runtime performance evidence failed: #{inspect(e)}"}
   end
 
   # External Validation

@@ -90,43 +90,41 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
   """
   @spec generate_report(map(), keyword()) :: {:ok, map()} | {:error, any()}
   def generate_report(test_results, options \\ []) do
-    try do
-      report_config = build_report_config(options)
-      Logger.info("Generating integration test report with config: #{inspect(report_config)}")
+    report_config = build_report_config(options)
+    Logger.info("Generating integration test report with config: #{inspect(report_config)}")
 
-      # Generate comprehensive report sections
-      report = %{
-        metadata: generate_report_metadata(test_results, report_config),
-        executive_summary: generate_executive_summary(test_results),
-        system_integration_matrix: generate_integration_matrix(test_results),
-        performance_analysis: generate_performance_analysis(test_results),
-        quality_metrics: generate_quality_metrics(test_results),
-        error_analysis: generate_error_analysis(test_results),
-        recommendations: generate_recommendations(test_results),
-        appendices: generate_appendices(test_results, report_config)
-      }
+    # Generate comprehensive report sections
+    report = %{
+      metadata: generate_report_metadata(test_results, report_config),
+      executive_summary: generate_executive_summary(test_results),
+      system_integration_matrix: generate_integration_matrix(test_results),
+      performance_analysis: generate_performance_analysis(test_results),
+      quality_metrics: generate_quality_metrics(test_results),
+      error_analysis: generate_error_analysis(test_results),
+      recommendations: generate_recommendations(test_results),
+      appendices: generate_appendices(test_results, report_config)
+    }
 
-      # Save report if output file specified
-      case Keyword.get(options, :output_file) do
-        nil ->
-          {:ok, report}
+    # Save report if output file specified
+    case Keyword.get(options, :output_file) do
+      nil ->
+        {:ok, report}
 
-        output_file ->
-          case save_report(report, output_file, report_config.format) do
-            :ok ->
-              Logger.info("Integration test report saved to: #{output_file}")
-              {:ok, report}
+      output_file ->
+        case save_report(report, output_file, report_config.format) do
+          :ok ->
+            Logger.info("Integration test report saved to: #{output_file}")
+            {:ok, report}
 
-            error ->
-              Logger.error("Failed to save report: #{inspect(error)}")
-              error
-          end
-      end
-    rescue
-      error ->
-        Logger.error("Failed to generate integration test report: #{inspect(error)}")
-        {:error, error}
+          error ->
+            Logger.error("Failed to save report: #{inspect(error)}")
+            error
+        end
     end
+  rescue
+    error ->
+      Logger.error("Failed to generate integration test report: #{inspect(error)}")
+      {:error, error}
   end
 
   @doc """

@@ -488,10 +488,8 @@ defmodule PrismaticCore.Behaviour.Agent do
 
   # Private helper to call get_capabilities
   defp get_capabilities(agent) do
-    try do
-      apply(agent.__struct__, :get_capabilities, [agent])
-    rescue
-      _ -> {:error, :not_available}
-    end
+    apply(agent.__struct__, :get_capabilities, [agent])
+  rescue
+    _ -> {:error, :not_available}
   end
 end

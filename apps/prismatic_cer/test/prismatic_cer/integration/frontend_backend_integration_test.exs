@@ -498,33 +498,29 @@ defmodule PrismaticCer.Integration.FrontendBackendIntegrationTest do
 
   defp ensure_cache_tables do
     # Try to ensure cache tables exist (may already be started)
-    try do
-      # Check if tables exist
-      unless :ets.whereis(:cer_cache) != :undefined do
-        :ets.new(:cer_cache, [:named_table, :set, :public, read_concurrency: true])
-      end
-
-      unless :ets.whereis(:cer_screening) != :undefined do
-        :ets.new(:cer_screening, [:named_table, :set, :public, read_concurrency: true])
-      end
-
-      unless :ets.whereis(:cer_vetting) != :undefined do
-        :ets.new(:cer_vetting, [:named_table, :set, :public, read_concurrency: true])
-      end
-    rescue
-      ArgumentError ->
-        # Tables may already exist, that's fine
-        :ok
+    # Check if tables exist
+    unless :ets.whereis(:cer_cache) != :undefined do
+      :ets.new(:cer_cache, [:named_table, :set, :public, read_concurrency: true])
     end
+
+    unless :ets.whereis(:cer_screening) != :undefined do
+      :ets.new(:cer_screening, [:named_table, :set, :public, read_concurrency: true])
+    end
+
+    unless :ets.whereis(:cer_vetting) != :undefined do
+      :ets.new(:cer_vetting, [:named_table, :set, :public, read_concurrency: true])
+    end
+  rescue
+    ArgumentError ->
+      # Tables may already exist, that's fine
+      :ok
   end
 
   defp clean_cache do
-    try do
-      if :ets.whereis(:cer_cache) != :undefined, do: :ets.delete_all_objects(:cer_cache)
-      if :ets.whereis(:cer_screening) != :undefined, do: :ets.delete_all_objects(:cer_screening)
-      if :ets.whereis(:cer_vetting) != :undefined, do: :ets.delete_all_objects(:cer_vetting)
-    rescue
-      ArgumentError -> :ok
-    end
+    if :ets.whereis(:cer_cache) != :undefined, do: :ets.delete_all_objects(:cer_cache)
+    if :ets.whereis(:cer_screening) != :undefined, do: :ets.delete_all_objects(:cer_screening)
+    if :ets.whereis(:cer_vetting) != :undefined, do: :ets.delete_all_objects(:cer_vetting)
+  rescue
+    ArgumentError -> :ok
   end
 end

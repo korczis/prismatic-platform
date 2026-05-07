@@ -216,12 +216,10 @@ defmodule PrismaticPowerGraph.OsintIngestion do
   ## Private Implementation
 
   defp subscribe_to_osint_pubsub do
-    try do
-      :ok = Phoenix.PubSub.subscribe(@osint_pubsub, @global_execution_topic)
-      :ok
-    rescue
-      e -> {:error, e}
-    end
+    :ok = Phoenix.PubSub.subscribe(@osint_pubsub, @global_execution_topic)
+    :ok
+  rescue
+    e -> {:error, e}
   end
 
   defp do_ingest(osint_result, state) do

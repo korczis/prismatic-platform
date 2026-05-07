@@ -766,14 +766,12 @@ defmodule Prismatic.Agents.Mendel do
   end
 
   defp safe_apply(mod, fun, args) do
-    try do
-      apply(mod, fun, args)
-    rescue
-      e ->
-        Logger.warning("Blackboard error in Mendel: #{inspect(e)}")
-        {:error, e}
-    catch
-      _, _ -> {:error, :unknown}
-    end
+    apply(mod, fun, args)
+  rescue
+    e ->
+      Logger.warning("Blackboard error in Mendel: #{inspect(e)}")
+      {:error, e}
+  catch
+    _, _ -> {:error, :unknown}
   end
 end

@@ -48,14 +48,12 @@ defmodule Prismatic.OSINT.Enrichment.PromptBuilder do
   """
   @spec render_string(String.t(), map()) :: {:ok, String.t()} | {:error, term()}
   def render_string(template_string, assigns) do
-    try do
-      content = EEx.eval_string(template_string, assigns: assigns)
-      {:ok, content}
-    rescue
-      e ->
-        Logger.error("Failed to render template string: #{inspect(e)}")
-        {:error, {:template_error, e}}
-    end
+    content = EEx.eval_string(template_string, assigns: assigns)
+    {:ok, content}
+  rescue
+    e ->
+      Logger.error("Failed to render template string: #{inspect(e)}")
+      {:error, {:template_error, e}}
   end
 
   @doc """

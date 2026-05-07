@@ -463,27 +463,25 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
   end
 
   defp do_retry_with_backoff(fun, config, attempt, _last_error) when attempt < config.max_retries do
-    try do
-      result = fun.()
-      {:ok, result}
-    rescue
-      e ->
-        # Calculate delay with exponential backoff and jitter
-        delay = calculate_backoff_delay(config, attempt)
+    result = fun.()
+    {:ok, result}
+  rescue
+    e ->
+      # Calculate delay with exponential backoff and jitter
+      delay = calculate_backoff_delay(config, attempt)
 
-        Logger.debug("Retry attempt failed, backing off",
-          attempt: attempt + 1,
-          max_retries: config.max_retries,
-          delay_ms: delay,
-          error: inspect(e)
-        )
+      Logger.debug("Retry attempt failed, backing off",
+        attempt: attempt + 1,
+        max_retries: config.max_retries,
+        delay_ms: delay,
+        error: inspect(e)
+      )
 
-        receive do
-          {:cancel_retry} -> {:error, :retry_cancelled}
-        after
-          delay -> do_retry_with_backoff(fun, config, attempt + 1, e)
-        end
-    end
+      receive do
+        {:cancel_retry} -> {:error, :retry_cancelled}
+      after
+        delay -> do_retry_with_backoff(fun, config, attempt + 1, e)
+      end
   end
 
   defp do_retry_with_backoff(_fun, config, attempt, last_error) when attempt >= config.max_retries do
@@ -551,23 +549,21 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
 
   # Health check implementations
   defp check_memory_store_health(_timeout) do
-    try do
-      # Quick ETS health check
-      case :ets.info(:blackboard_frames) do
-        :undefined -> :unhealthy
-        info when is_list(info) ->
-          size = Keyword.get(info, :size, 0)
-          memory = Keyword.get(info, :memory, 0)
+    # Quick ETS health check
+    case :ets.info(:blackboard_frames) do
+      :undefined -> :unhealthy
+      info when is_list(info) ->
+        size = Keyword.get(info, :size, 0)
+        memory = Keyword.get(info, :memory, 0)
 
-          cond do
-            size > 100_000 -> :degraded  # Large dataset
-            memory > 500_000_000 -> :degraded  # >500MB
-            true -> :healthy
-          end
-      end
-    rescue
-      _ -> :unhealthy
+        cond do
+          size > 100_000 -> :degraded  # Large dataset
+          memory > 500_000_000 -> :degraded  # >500MB
+          true -> :healthy
+        end
     end
+  rescue
+    _ -> :unhealthy
   end
 
   defp check_query_engine_health(_timeout) do

@@ -123,40 +123,38 @@ defmodule PrismaticIntelligenceFusion.SessionSupervisor do
   """
   @spec list_supervised_sessions() :: {:ok, [map()]} | {:error, any()}
   def list_supervised_sessions do
-    try do
-      children = DynamicSupervisor.which_children(__MODULE__)
+    children = DynamicSupervisor.which_children(__MODULE__)
 
-      sessions =
-        for {session_id, pid, :worker, [SessionCoordinator]} <- children do
-          status =
-            case pid do
-              pid when is_pid(pid) ->
-                case SessionCoordinator.get_state(pid) do
-                  {:ok, state} -> Map.get(state, :status, :undefined)
-                  {:error, _reason} -> :undefined
-                end
+    sessions =
+      for {session_id, pid, :worker, [SessionCoordinator]} <- children do
+        status =
+          case pid do
+            pid when is_pid(pid) ->
+              case SessionCoordinator.get_state(pid) do
+                {:ok, state} -> Map.get(state, :status, :undefined)
+                {:error, _reason} -> :undefined
+              end
 
-              :restarting ->
-                :restarting
+            :restarting ->
+              :restarting
 
-              :undefined ->
-                :undefined
-            end
+            :undefined ->
+              :undefined
+          end
 
-          %{
-            session_id: session_id,
-            pid: pid,
-            status: status,
-            started_at: get_process_start_time(pid)
-          }
-        end
+        %{
+          session_id: session_id,
+          pid: pid,
+          status: status,
+          started_at: get_process_start_time(pid)
+        }
+      end
 
-      {:ok, sessions}
-    rescue
-      error ->
-        Logger.error("Error listing supervised sessions: #{inspect(error)}")
-        {:error, error}
-    end
+    {:ok, sessions}
+  rescue
+    error ->
+      Logger.error("Error listing supervised sessions: #{inspect(error)}")
+      {:error, error}
   end
 
   @doc """
@@ -175,30 +173,28 @@ defmodule PrismaticIntelligenceFusion.SessionSupervisor do
   """
   @spec get_supervisor_stats() :: {:ok, map()} | {:error, any()}
   def get_supervisor_stats do
-    try do
-      count_info = DynamicSupervisor.count_children(__MODULE__)
+    count_info = DynamicSupervisor.count_children(__MODULE__)
 
-      stats = %{
-        active_children: Map.get(count_info, :active, 0),
-        supervisors: Map.get(count_info, :supervisors, 0),
-        workers: Map.get(count_info, :workers, 0),
-        specs: Map.get(count_info, :specs, 0),
-        restart_intensity: %{
-          max_restarts: @max_restarts,
-          max_seconds: @max_seconds
-        },
-        limits: %{
-          max_children: @max_children,
-          shutdown_timeout: @shutdown_timeout
-        }
+    stats = %{
+      active_children: Map.get(count_info, :active, 0),
+      supervisors: Map.get(count_info, :supervisors, 0),
+      workers: Map.get(count_info, :workers, 0),
+      specs: Map.get(count_info, :specs, 0),
+      restart_intensity: %{
+        max_restarts: @max_restarts,
+        max_seconds: @max_seconds
+      },
+      limits: %{
+        max_children: @max_children,
+        shutdown_timeout: @shutdown_timeout
       }
+    }
 
-      {:ok, stats}
-    rescue
-      error ->
-        Logger.error("Error getting supervisor stats: #{inspect(error)}")
-        {:error, error}
-    end
+    {:ok, stats}
+  rescue
+    error ->
+      Logger.error("Error getting supervisor stats: #{inspect(error)}")
+      {:error, error}
   end
 
   # DynamicSupervisor Implementation

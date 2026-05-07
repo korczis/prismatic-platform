@@ -26,12 +26,10 @@ defmodule Prismatic.GDPRComplianceRegressionTest do
   # Mock modules for testing transaction behavior
   defmodule MockRepo do
     def transaction(fun) when is_function(fun, 1) do
-      try do
-        result = fun.(self())
-        {:ok, result}
-      rescue
-        e -> {:error, e}
-      end
+      result = fun.(self())
+      {:ok, result}
+    rescue
+      e -> {:error, e}
     end
 
     def delete_all(_query), do: {3, []}

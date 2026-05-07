@@ -445,29 +445,27 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   end
 
   defp check_database_component do
-    try do
-      started_at = System.monotonic_time(:microsecond)
+    started_at = System.monotonic_time(:microsecond)
 
-      case Prismatic.Repo.query("SELECT 1", [], timeout: 5_000) do
-        {:error, reason} ->
-          {:error, {:database_query_failed, reason}}
+    case Prismatic.Repo.query("SELECT 1", [], timeout: 5_000) do
+      {:error, reason} ->
+        {:error, {:database_query_failed, reason}}
 
-        _result ->
-          response_time_ms = (System.monotonic_time(:microsecond) - started_at) / 1_000
+      _result ->
+        response_time_ms = (System.monotonic_time(:microsecond) - started_at) / 1_000
 
-          {:ok, %{
-            status: :healthy,
-            response_time_ms: response_time_ms |> Float.round(2),
-            metrics: %{
-              connectivity: :ok,
-              latency: response_time_ms
-            }
-          }}
-      end
-    rescue
-      _error ->
-        {:error, :database_unreachable}
+        {:ok, %{
+          status: :healthy,
+          response_time_ms: response_time_ms |> Float.round(2),
+          metrics: %{
+            connectivity: :ok,
+            latency: response_time_ms
+          }
+        }}
     end
+  rescue
+    _error ->
+      {:error, :database_unreachable}
   end
 
   defp check_redis_component do
@@ -481,60 +479,56 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   end
 
   defp check_mcp_server_component do
-    try do
-      case Process.whereis(Prismatic.MCP.Exec.Server) do
-        nil ->
-          {:error, :process_not_running}
+    case Process.whereis(Prismatic.MCP.Exec.Server) do
+      nil ->
+        {:error, :process_not_running}
 
-        pid when is_pid(pid) ->
+      pid when is_pid(pid) ->
+        {:ok, %{
+          status: :healthy,
+          metrics: %{
+            process_alive: true,
+            pid: inspect(pid)
+          }
+        }}
+    end
+  rescue
+    _error ->
+      {:error, :mcp_server_check_failed}
+  end
+
+  defp check_blackboard_component do
+    case Process.whereis(PrismaticClaude.Blackboard) do
+      nil ->
+        {:error, :process_not_running}
+
+      pid when is_pid(pid) ->
+        # Verify ETS tables exist
+        tables = [:blackboard_hot_memory, :blackboard_warm_memory, :blackboard_cold_memory]
+
+        tables_ok = Enum.all?(tables, fn table ->
+          case :ets.info(table) do
+            :undefined -> false
+            _ -> true
+          end
+        end)
+
+        if tables_ok do
           {:ok, %{
             status: :healthy,
             metrics: %{
               process_alive: true,
+              ets_tables_ok: true,
               pid: inspect(pid)
             }
           }}
-      end
-    rescue
-      _error ->
-        {:error, :mcp_server_check_failed}
+        else
+          {:error, :ets_tables_missing}
+        end
     end
-  end
-
-  defp check_blackboard_component do
-    try do
-      case Process.whereis(PrismaticClaude.Blackboard) do
-        nil ->
-          {:error, :process_not_running}
-
-        pid when is_pid(pid) ->
-          # Verify ETS tables exist
-          tables = [:blackboard_hot_memory, :blackboard_warm_memory, :blackboard_cold_memory]
-
-          tables_ok = Enum.all?(tables, fn table ->
-            case :ets.info(table) do
-              :undefined -> false
-              _ -> true
-            end
-          end)
-
-          if tables_ok do
-            {:ok, %{
-              status: :healthy,
-              metrics: %{
-                process_alive: true,
-                ets_tables_ok: true,
-                pid: inspect(pid)
-              }
-            }}
-          else
-            {:error, :ets_tables_missing}
-          end
-      end
-    rescue
-      _error ->
-        {:error, :blackboard_check_failed}
-    end
+  rescue
+    _error ->
+      {:error, :blackboard_check_failed}
   end
 
   defp check_oban_component do
@@ -543,65 +537,59 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   end
 
   defp check_pubsub_component do
-    try do
-      case Process.whereis(PrismaticClaude.PubSub) do
-        nil ->
-          {:error, :process_not_running}
+    case Process.whereis(PrismaticClaude.PubSub) do
+      nil ->
+        {:error, :process_not_running}
 
-        pid when is_pid(pid) ->
-          {:ok, %{
-            status: :healthy,
-            metrics: %{
-              process_alive: true,
-              pid: inspect(pid)
-            }
-          }}
-      end
-    rescue
-      _error ->
-        {:error, :pubsub_check_failed}
+      pid when is_pid(pid) ->
+        {:ok, %{
+          status: :healthy,
+          metrics: %{
+            process_alive: true,
+            pid: inspect(pid)
+          }
+        }}
     end
+  rescue
+    _error ->
+      {:error, :pubsub_check_failed}
   end
 
   defp check_phoenix_endpoint_component do
-    try do
-      case Process.whereis(PrismaticWeb.Endpoint) do
-        nil ->
-          {:error, :process_not_running}
+    case Process.whereis(PrismaticWeb.Endpoint) do
+      nil ->
+        {:error, :process_not_running}
 
-        pid when is_pid(pid) ->
-          {:ok, %{
-            status: :healthy,
-            metrics: %{
-              process_alive: true,
-              pid: inspect(pid)
-            }
-          }}
-      end
-    rescue
-      _error ->
-        {:error, :endpoint_check_failed}
+      pid when is_pid(pid) ->
+        {:ok, %{
+          status: :healthy,
+          metrics: %{
+            process_alive: true,
+            pid: inspect(pid)
+          }
+        }}
     end
+  rescue
+    _error ->
+      {:error, :endpoint_check_failed}
   end
 
   defp perform_anomaly_detection(state) do
     # PLAT-STEROID6-022: Implement ML-based anomaly detection [priority:high]
     # Statistical anomaly detection using Z-score and moving averages
 
-    try do
-      # Collect current metrics from diagnostics
-      components_to_check = [:database, :memory, :cpu, :processes]
+    # Collect current metrics from diagnostics
+    components_to_check = [:database, :memory, :cpu, :processes]
 
-      anomalies = Enum.flat_map(components_to_check, fn component ->
-        detect_component_anomalies(component, state)
-      end)
+    anomalies = Enum.flat_map(components_to_check, fn component ->
+      detect_component_anomalies(component, state)
+    end)
 
-      {:ok, anomalies}
-    rescue
-      error ->
-        Logger.error("[FailureDetector] Anomaly detection failed: #{inspect(error)}")
-        {:error, :anomaly_detection_failed}
-    end
+    {:ok, anomalies}
+  rescue
+    error ->
+      Logger.error("[FailureDetector] Anomaly detection failed: #{inspect(error)}")
+      {:error, :anomaly_detection_failed}
   end
 
   defp detect_component_anomalies(component, state) do
@@ -626,188 +614,178 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   end
 
   defp detect_database_anomalies(_z_threshold) do
-    try do
-      # Query recent database performance
-      query = """
-      SELECT
-        AVG(EXTRACT(EPOCH FROM (now() - query_start)) * 1000) as avg_query_time_ms,
-        COUNT(*) as active_queries
-      FROM pg_stat_activity
-      WHERE state != 'idle'
-      AND datname = current_database()
-      """
+    # Query recent database performance
+    query = """
+    SELECT
+      AVG(EXTRACT(EPOCH FROM (now() - query_start)) * 1000) as avg_query_time_ms,
+      COUNT(*) as active_queries
+    FROM pg_stat_activity
+    WHERE state != 'idle'
+    AND datname = current_database()
+    """
 
-      case Prismatic.Repo.query(query, [], timeout: 5_000) do
-        _result ->
-          # Database query completed but result format not as expected
-          # Return empty anomalies list (no pattern detection possible)
-          []
-      end
-    rescue
-      _error ->
+    case Prismatic.Repo.query(query, [], timeout: 5_000) do
+      _result ->
+        # Database query completed but result format not as expected
+        # Return empty anomalies list (no pattern detection possible)
         []
     end
+  rescue
+    _error ->
+      []
   end
 
   defp detect_memory_anomalies(z_threshold) do
-    try do
-      memory_data = :erlang.memory()
-      total_bytes = Keyword.get(memory_data, :total, 0)
-      processes_bytes = Keyword.get(memory_data, :processes, 0)
+    memory_data = :erlang.memory()
+    total_bytes = Keyword.get(memory_data, :total, 0)
+    processes_bytes = Keyword.get(memory_data, :processes, 0)
 
-      _total_mb = total_bytes / (1024 * 1024)
-      processes_mb = processes_bytes / (1024 * 1024)
+    _total_mb = total_bytes / (1024 * 1024)
+    processes_mb = processes_bytes / (1024 * 1024)
 
-      # Simple baseline: processes should use <1GB normally
-      baseline_processes_mb = 512.0
-      baseline_stddev = 200.0
+    # Simple baseline: processes should use <1GB normally
+    baseline_processes_mb = 512.0
+    baseline_stddev = 200.0
 
-      z_score = (processes_mb - baseline_processes_mb) / baseline_stddev
+    z_score = (processes_mb - baseline_processes_mb) / baseline_stddev
 
-      if abs(z_score) > z_threshold do
-        [%{
-          type: :statistical,
-          component: :memory,
-          metric: "processes_memory_mb",
-          value: processes_mb |> Float.round(2),
-          expected: baseline_processes_mb,
-          deviation: z_score |> Float.round(2),
-          confidence: 0.90,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-          severity: if(z_score > z_threshold * 2, do: :critical, else: :high),
-          message: "Memory usage anomaly detected (#{z_score}σ deviation)"
-        }]
-      else
-        []
-      end
-    rescue
-      _error ->
-        []
+    if abs(z_score) > z_threshold do
+      [%{
+        type: :statistical,
+        component: :memory,
+        metric: "processes_memory_mb",
+        value: processes_mb |> Float.round(2),
+        expected: baseline_processes_mb,
+        deviation: z_score |> Float.round(2),
+        confidence: 0.90,
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        severity: if(z_score > z_threshold * 2, do: :critical, else: :high),
+        message: "Memory usage anomaly detected (#{z_score}σ deviation)"
+      }]
+    else
+      []
     end
+  rescue
+    _error ->
+      []
   end
 
   defp detect_cpu_anomalies(z_threshold) do
-    try do
-      # Get scheduler utilization
-      scheduler_count = :erlang.system_info(:schedulers_online)
+    # Get scheduler utilization
+    scheduler_count = :erlang.system_info(:schedulers_online)
 
-      scheduler_util =
-        for i <- 1..scheduler_count do
-          case :erlang.statistics({:scheduler_wall_time, i}) do
-            {active, total} when total > 0 ->
-              (active / total * 100) |> Float.round(2)
+    scheduler_util =
+      for i <- 1..scheduler_count do
+        case :erlang.statistics({:scheduler_wall_time, i}) do
+          {active, total} when total > 0 ->
+            (active / total * 100) |> Float.round(2)
 
-            _ ->
-              0.0
-          end
+          _ ->
+            0.0
         end
-
-      avg_util = Enum.sum(scheduler_util) / scheduler_count
-
-      # Baseline: CPU should be <60% normally
-      baseline_cpu = 50.0
-      baseline_stddev = 20.0
-
-      z_score = (avg_util - baseline_cpu) / baseline_stddev
-
-      if abs(z_score) > z_threshold do
-        [%{
-          type: :statistical,
-          component: :cpu,
-          metric: "avg_scheduler_utilization",
-          value: avg_util |> Float.round(2),
-          expected: baseline_cpu,
-          deviation: z_score |> Float.round(2),
-          confidence: 0.85,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-          severity: if(z_score > z_threshold * 2, do: :critical, else: :medium),
-          message: "CPU utilization anomaly detected (#{z_score}σ deviation)"
-        }]
-      else
-        []
       end
-    rescue
-      _error ->
-        []
+
+    avg_util = Enum.sum(scheduler_util) / scheduler_count
+
+    # Baseline: CPU should be <60% normally
+    baseline_cpu = 50.0
+    baseline_stddev = 20.0
+
+    z_score = (avg_util - baseline_cpu) / baseline_stddev
+
+    if abs(z_score) > z_threshold do
+      [%{
+        type: :statistical,
+        component: :cpu,
+        metric: "avg_scheduler_utilization",
+        value: avg_util |> Float.round(2),
+        expected: baseline_cpu,
+        deviation: z_score |> Float.round(2),
+        confidence: 0.85,
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        severity: if(z_score > z_threshold * 2, do: :critical, else: :medium),
+        message: "CPU utilization anomaly detected (#{z_score}σ deviation)"
+      }]
+    else
+      []
     end
+  rescue
+    _error ->
+      []
   end
 
   defp detect_process_anomalies(z_threshold) do
-    try do
-      process_count = length(Process.list())
+    process_count = length(Process.list())
 
-      # Baseline: normally <10,000 processes
-      baseline_count = 5_000
-      baseline_stddev = 2_000.0
+    # Baseline: normally <10,000 processes
+    baseline_count = 5_000
+    baseline_stddev = 2_000.0
 
-      z_score = (process_count - baseline_count) / baseline_stddev
+    z_score = (process_count - baseline_count) / baseline_stddev
 
-      if abs(z_score) > z_threshold do
-        [%{
-          type: :statistical,
-          component: :processes,
-          metric: "process_count",
-          value: process_count,
-          expected: baseline_count,
-          deviation: z_score |> Float.round(2),
-          confidence: 0.90,
-          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-          severity: if(z_score > z_threshold * 2, do: :critical, else: :high),
-          message: "Process count anomaly detected (#{z_score}σ deviation)"
-        }]
-      else
-        []
-      end
-    rescue
-      _error ->
-        []
+    if abs(z_score) > z_threshold do
+      [%{
+        type: :statistical,
+        component: :processes,
+        metric: "process_count",
+        value: process_count,
+        expected: baseline_count,
+        deviation: z_score |> Float.round(2),
+        confidence: 0.90,
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        severity: if(z_score > z_threshold * 2, do: :critical, else: :high),
+        message: "Process count anomaly detected (#{z_score}σ deviation)"
+      }]
+    else
+      []
     end
+  rescue
+    _error ->
+      []
   end
 
   defp detect_patterns(state) do
     # PLAT-STEROID6-023: Implement pattern detection [priority:medium]
     # Analyze failure history for recurring patterns with frequency analysis and prediction
 
-    try do
-      # Only analyze if we have enough history
-      min_history_size = state.min_pattern_count || 3
+    # Only analyze if we have enough history
+    min_history_size = state.min_pattern_count || 3
 
-      if length(state.failure_history) < min_history_size do
-        {:ok, []}
-      else
-        # Get time window for pattern analysis (default: 60 minutes)
-        window_minutes = state.pattern_window || 60
-        window_start = DateTime.add(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), -window_minutes * 60, :second)
+    if length(state.failure_history) < min_history_size do
+      {:ok, []}
+    else
+      # Get time window for pattern analysis (default: 60 minutes)
+      window_minutes = state.pattern_window || 60
+      window_start = DateTime.add(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), -window_minutes * 60, :second)
 
-        # Filter to recent failures only
-        recent_failures = Enum.filter(state.failure_history, fn f ->
-          DateTime.compare(f.detected_at, window_start) in [:gt, :eq]
-        end)
+      # Filter to recent failures only
+      recent_failures = Enum.filter(state.failure_history, fn f ->
+        DateTime.compare(f.detected_at, window_start) in [:gt, :eq]
+      end)
 
-        # Group failures by component and message (pattern signature)
-        pattern_groups = Enum.group_by(recent_failures, fn failure ->
-          {failure.component, normalize_failure_message(failure.message)}
-        end)
+      # Group failures by component and message (pattern signature)
+      pattern_groups = Enum.group_by(recent_failures, fn failure ->
+        {failure.component, normalize_failure_message(failure.message)}
+      end)
 
-        # Analyze each pattern group
-        patterns = Enum.flat_map(pattern_groups, fn {{component, message_pattern}, failures} ->
-          analyze_pattern_group(component, message_pattern, failures, state)
-        end)
+      # Analyze each pattern group
+      patterns = Enum.flat_map(pattern_groups, fn {{component, message_pattern}, failures} ->
+        analyze_pattern_group(component, message_pattern, failures, state)
+      end)
 
-        # Also detect multi-component cascade patterns
-        cascade_patterns = detect_cascade_patterns(recent_failures, state)
+      # Also detect multi-component cascade patterns
+      cascade_patterns = detect_cascade_patterns(recent_failures, state)
 
-        # Combine and sort patterns by frequency
-        all_patterns = (patterns ++ cascade_patterns)
-        |> Enum.sort_by(fn p -> -p.frequency end)
+      # Combine and sort patterns by frequency
+      all_patterns = (patterns ++ cascade_patterns)
+      |> Enum.sort_by(fn p -> -p.frequency end)
 
-        {:ok, all_patterns}
-      end
-    rescue
-      error ->
-        Logger.error("[FailureDetector] Pattern detection failed: #{inspect(error)}")
-        {:error, :pattern_detection_failed}
+      {:ok, all_patterns}
     end
+  rescue
+    error ->
+      Logger.error("[FailureDetector] Pattern detection failed: #{inspect(error)}")
+      {:error, :pattern_detection_failed}
   end
 
   defp normalize_failure_message(message) do
@@ -1025,48 +1003,46 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
     # PLAT-STEROID6-024: Implement cascade detection enhancement [priority:medium]
     # Sophisticated cascading failure analysis with root cause identification
 
-    try do
-      # Find the target failure
-      target_failure = Enum.find(state.failure_history, fn f -> f.id == failure_id end)
+    # Find the target failure
+    target_failure = Enum.find(state.failure_history, fn f -> f.id == failure_id end)
 
-      if is_nil(target_failure) do
+    if is_nil(target_failure) do
+      false
+    else
+      # Define cascade analysis window (60 seconds)
+      cascade_window_seconds = 60
+      window_start = DateTime.add(target_failure.detected_at, -cascade_window_seconds, :second)
+      window_end = DateTime.add(target_failure.detected_at, cascade_window_seconds, :second)
+
+      # Find related failures in time window
+      related_failures = Enum.filter(state.failure_history, fn f ->
+        f.id != failure_id and
+        DateTime.compare(f.detected_at, window_start) in [:gt, :eq] and
+        DateTime.compare(f.detected_at, window_end) in [:lt, :eq]
+      end)
+
+      if length(related_failures) < 2 do
+        # Not enough failures for cascade (need at least 2 other failures)
         false
       else
-        # Define cascade analysis window (60 seconds)
-        cascade_window_seconds = 60
-        window_start = DateTime.add(target_failure.detected_at, -cascade_window_seconds, :second)
-        window_end = DateTime.add(target_failure.detected_at, cascade_window_seconds, :second)
+        # Analyze cascade characteristics
+        cascade_info = analyze_cascade_characteristics(target_failure, related_failures, state)
 
-        # Find related failures in time window
-        related_failures = Enum.filter(state.failure_history, fn f ->
-          f.id != failure_id and
-          DateTime.compare(f.detected_at, window_start) in [:gt, :eq] and
-          DateTime.compare(f.detected_at, window_end) in [:lt, :eq]
-        end)
+        # Cascade detected if:
+        # 1. Multiple components affected (>= 2)
+        # 2. Failures follow dependency chain
+        # 3. OR high-frequency failures (>= 3 in window)
+        is_cascade = cascade_info.affected_components >= 2 or
+                    cascade_info.follows_dependency_chain or
+                    length(related_failures) >= 3
 
-        if length(related_failures) < 2 do
-          # Not enough failures for cascade (need at least 2 other failures)
-          false
-        else
-          # Analyze cascade characteristics
-          cascade_info = analyze_cascade_characteristics(target_failure, related_failures, state)
-
-          # Cascade detected if:
-          # 1. Multiple components affected (>= 2)
-          # 2. Failures follow dependency chain
-          # 3. OR high-frequency failures (>= 3 in window)
-          is_cascade = cascade_info.affected_components >= 2 or
-                      cascade_info.follows_dependency_chain or
-                      length(related_failures) >= 3
-
-          is_cascade
-        end
+        is_cascade
       end
-    rescue
-      _error ->
-        # Graceful degradation - assume not cascading on error
-        false
     end
+  rescue
+    _error ->
+      # Graceful degradation - assume not cascading on error
+      false
   end
 
   defp analyze_cascade_characteristics(target_failure, related_failures, _state) do
@@ -1378,60 +1354,58 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
 
   defp compute_component_baseline(component) do
     # Compute baseline metrics for specific component
-    try do
-      baseline_metrics = case component do
-        :database ->
-          compute_database_baseline()
+    baseline_metrics = case component do
+      :database ->
+        compute_database_baseline()
 
-        :memory ->
-          compute_memory_baseline()
+      :memory ->
+        compute_memory_baseline()
 
-        :cpu ->
-          compute_cpu_baseline()
+      :cpu ->
+        compute_cpu_baseline()
 
-        :processes ->
-          compute_processes_baseline()
+      :processes ->
+        compute_processes_baseline()
 
-        :redis ->
-          {:ok, %{status: :optional, baseline_type: :optional}}
+      :redis ->
+        {:ok, %{status: :optional, baseline_type: :optional}}
 
-        :meilisearch ->
-          {:ok, %{status: :optional, baseline_type: :optional}}
+      :meilisearch ->
+        {:ok, %{status: :optional, baseline_type: :optional}}
 
-        :mcp_server ->
-          compute_mcp_server_baseline()
+      :mcp_server ->
+        compute_mcp_server_baseline()
 
-        :blackboard ->
-          compute_blackboard_baseline()
+      :blackboard ->
+        compute_blackboard_baseline()
 
-        :oban ->
-          {:ok, %{status: :optional, baseline_type: :optional}}
+      :oban ->
+        {:ok, %{status: :optional, baseline_type: :optional}}
 
-        :pubsub ->
-          compute_pubsub_baseline()
+      :pubsub ->
+        compute_pubsub_baseline()
 
-        :phoenix_endpoint ->
-          compute_phoenix_endpoint_baseline()
+      :phoenix_endpoint ->
+        compute_phoenix_endpoint_baseline()
 
-        _ ->
-          {:error, :unknown_component}
-      end
-
-      case baseline_metrics do
-        {:ok, metrics} ->
-          {:ok, Map.merge(metrics, %{
-            component: component,
-            computed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-            baseline_type: :snapshot
-          })}
-
-        {:error, _reason} = error ->
-          error
-      end
-    rescue
-      error ->
-        {:error, {:baseline_computation_failed, inspect(error)}}
+      _ ->
+        {:error, :unknown_component}
     end
+
+    case baseline_metrics do
+      {:ok, metrics} ->
+        {:ok, Map.merge(metrics, %{
+          component: component,
+          computed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+          baseline_type: :snapshot
+        })}
+
+      {:error, _reason} = error ->
+        error
+    end
+  rescue
+    error ->
+      {:error, {:baseline_computation_failed, inspect(error)}}
   end
 
   defp compute_database_baseline do

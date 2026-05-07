@@ -76,11 +76,9 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
   def score(nil, _opts), do: default_virality_result()
 
   def score(modality_expressions, opts) when is_list(modality_expressions) do
-    try do
-      score(Map.new(modality_expressions), opts)
-    rescue
-      ArgumentError -> default_virality_result()
-    end
+    score(Map.new(modality_expressions), opts)
+  rescue
+    ArgumentError -> default_virality_result()
   end
 
   def score(modality_expressions, opts) when is_map(modality_expressions) do

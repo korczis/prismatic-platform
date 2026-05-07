@@ -102,15 +102,13 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoClient do
   """
   @spec clear_cache() :: :ok
   def clear_cache do
-    try do
-      :ets.delete_all_objects(@cache_table)
-      Logger.info("[IPInfoClient] Cache cleared")
+    :ets.delete_all_objects(@cache_table)
+    Logger.info("[IPInfoClient] Cache cleared")
+    :ok
+  rescue
+    ArgumentError ->
+      Logger.warning("[IPInfoClient] Cache table not initialized")
       :ok
-    rescue
-      ArgumentError ->
-        Logger.warning("[IPInfoClient] Cache table not initialized")
-        :ok
-    end
   end
 
   @doc """
@@ -118,55 +116,49 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoClient do
   """
   @spec cache_stats() :: map()
   def cache_stats do
-    try do
-      size = :ets.info(@cache_table, :size)
-      memory = :ets.info(@cache_table, :memory)
+    size = :ets.info(@cache_table, :size)
+    memory = :ets.info(@cache_table, :memory)
 
-      %{
-        entries: size,
-        memory_bytes: memory * :erlang.system_info(:wordsize)
-      }
-    rescue
-      ArgumentError ->
-        %{entries: 0, memory_bytes: 0, status: :not_initialized}
-    end
+    %{
+      entries: size,
+      memory_bytes: memory * :erlang.system_info(:wordsize)
+    }
+  rescue
+    ArgumentError ->
+      %{entries: 0, memory_bytes: 0, status: :not_initialized}
   end
 
   # Private functions
 
   defp get_from_cache(key) do
-    try do
-      case :ets.lookup(@cache_table, key) do
-        [{^key, data, expiry}] ->
-          if DateTime.compare(DateTime.utc_now(), expiry) == :lt do
-            {:ok, data}
-          else
-            :ets.delete(@cache_table, key)
-            :miss
-          end
-
-        [] ->
+    case :ets.lookup(@cache_table, key) do
+      [{^key, data, expiry}] ->
+        if DateTime.compare(DateTime.utc_now(), expiry) == :lt do
+          {:ok, data}
+        else
+          :ets.delete(@cache_table, key)
           :miss
-      end
-    rescue
-      ArgumentError ->
-        # Table doesn't exist
-        init_cache()
+        end
+
+      [] ->
         :miss
     end
+  rescue
+    ArgumentError ->
+      # Table doesn't exist
+      init_cache()
+      :miss
   end
 
   defp put_to_cache(key, data) do
-    try do
-      expiry = DateTime.add(DateTime.utc_now(), @cache_ttl, :millisecond)
-      :ets.insert(@cache_table, {key, data, expiry})
-      :ok
-    rescue
-      ArgumentError ->
-        # Table doesn't exist
-        init_cache()
-        put_to_cache(key, data)
-    end
+    expiry = DateTime.add(DateTime.utc_now(), @cache_ttl, :millisecond)
+    :ets.insert(@cache_table, {key, data, expiry})
+    :ok
+  rescue
+    ArgumentError ->
+      # Table doesn't exist
+      init_cache()
+      put_to_cache(key, data)
   end
 
   defp fetch_company_data(domain) do

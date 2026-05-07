@@ -225,23 +225,21 @@ defmodule PrismaticPatterns.ETSPreInit do
   # Private implementation
 
   defp create_table(name, options) do
-    try do
-      _table_ref = :ets.new(name, options)
-      Logger.debug("Created ETS table #{name} with options #{inspect(options)}")
+    _table_ref = :ets.new(name, options)
+    Logger.debug("Created ETS table #{name} with options #{inspect(options)}")
 
-      # Verify table was created correctly
-      case :ets.info(name) do
-        :undefined ->
-          {:error, :creation_failed}
+    # Verify table was created correctly
+    case :ets.info(name) do
+      :undefined ->
+        {:error, :creation_failed}
 
-        _info ->
-          :ok
-      end
-    rescue
-      error ->
-        Logger.error("Failed to create ETS table #{name}: #{inspect(error)}")
-        {:error, error}
+      _info ->
+        :ok
     end
+  rescue
+    error ->
+      Logger.error("Failed to create ETS table #{name}: #{inspect(error)}")
+      {:error, error}
   end
 
   defp validate_table_options(name, expected_options, actual_info) do

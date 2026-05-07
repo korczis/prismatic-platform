@@ -1083,15 +1083,13 @@ defmodule PrismaticMonteCarlo.Mycelial do
   end
 
   defp sample_on_node(target_node, distribution, count, opts) do
-    try do
-      case :rpc.call(target_node, MonteCarlo, :sample_n, [distribution, count, opts], 30_000) do
-        {:badrpc, reason} -> {:error, reason}
-        samples when is_list(samples) -> {:ok, samples, target_node}
-        other -> {:error, other}
-      end
-    rescue
-      e -> {:error, Exception.message(e)}
+    case :rpc.call(target_node, MonteCarlo, :sample_n, [distribution, count, opts], 30_000) do
+      {:badrpc, reason} -> {:error, reason}
+      samples when is_list(samples) -> {:ok, samples, target_node}
+      other -> {:error, other}
     end
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   defp compute_metric_on_node(target_node, samples, metric, confidence, opts)
@@ -1101,21 +1099,19 @@ defmodule PrismaticMonteCarlo.Mycelial do
   end
 
   defp compute_metric_on_node(target_node, samples, metric, confidence, opts) do
-    try do
-      case :rpc.call(
-             target_node,
-             __MODULE__,
-             :compute_local_metric,
-             [samples, metric, confidence, opts],
-             30_000
-           ) do
-        {:badrpc, reason} -> {:error, reason}
-        value when is_number(value) -> {:ok, value, target_node}
-        other -> {:error, other}
-      end
-    rescue
-      e -> {:error, Exception.message(e)}
+    case :rpc.call(
+           target_node,
+           __MODULE__,
+           :compute_local_metric,
+           [samples, metric, confidence, opts],
+           30_000
+         ) do
+      {:badrpc, reason} -> {:error, reason}
+      value when is_number(value) -> {:ok, value, target_node}
+      other -> {:error, other}
     end
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   @doc false

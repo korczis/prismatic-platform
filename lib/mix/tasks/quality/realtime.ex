@@ -121,17 +121,15 @@ defmodule Mix.Tasks.Quality.Realtime do
 
   defp get_current_quality_score do
     # Run quality gates and parse score
-    try do
-      {result, 0} = System.cmd("mix", ["quality.gates"], stderr_to_stdout: true)
+    {result, 0} = System.cmd("mix", ["quality.gates"], stderr_to_stdout: true)
 
-      # Parse score from output
-      case Regex.run(~r/QUALITY SCORE: (\d+)\/100/, result) do
-        [_, score_str] -> String.to_integer(score_str)
-        nil -> 0  # Failed to parse
-      end
-    rescue
-      _ -> 0  # Error running quality gates
+    # Parse score from output
+    case Regex.run(~r/QUALITY SCORE: (\d+)\/100/, result) do
+      [_, score_str] -> String.to_integer(score_str)
+      nil -> 0  # Failed to parse
     end
+  rescue
+    _ -> 0  # Error running quality gates
   end
 
   defp get_quality_status(score, threshold) do
@@ -206,28 +204,26 @@ defmodule Mix.Tasks.Quality.Realtime do
 
   defp display_detailed_metrics do
     # Get detailed quality metrics
-    try do
-      {result, 0} = System.cmd("mix", ["quality.gates"], stderr_to_stdout: true)
+    {result, 0} = System.cmd("mix", ["quality.gates"], stderr_to_stdout: true)
 
-      # Parse and display key metrics
-      lines = String.split(result, "\n")
+    # Parse and display key metrics
+    lines = String.split(result, "\n")
 
-      Enum.each(lines, fn line ->
-        cond do
-          String.contains?(line, "✅") ->
-            Mix.shell().info("  #{line}")
-          String.contains?(line, "❌") ->
-            Mix.shell().info("  #{line}")
-          String.contains?(line, "violations") ->
-            Mix.shell().info("  #{line}")
-          true ->
-            nil
-        end
-      end)
-    rescue
-      _ ->
-        Mix.shell().info("  Unable to retrieve detailed metrics")
-    end
+    Enum.each(lines, fn line ->
+      cond do
+        String.contains?(line, "✅") ->
+          Mix.shell().info("  #{line}")
+        String.contains?(line, "❌") ->
+          Mix.shell().info("  #{line}")
+        String.contains?(line, "violations") ->
+          Mix.shell().info("  #{line}")
+        true ->
+          nil
+      end
+    end)
+  rescue
+    _ ->
+      Mix.shell().info("  Unable to retrieve detailed metrics")
   end
 
   defp should_alert?(score, threshold, last_score) do

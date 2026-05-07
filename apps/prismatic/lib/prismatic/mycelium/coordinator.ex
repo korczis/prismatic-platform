@@ -422,37 +422,35 @@ defmodule Prismatic.Mycelium.Coordinator do
   end
 
   defp initialize_mycelial_substrate(mycelium_id) do
-    try do
-      # Store mycelial coordinator metadata in blackboard
-      coordinator_metadata = %{
-        type: "mycelial_coordinator",
-        mycelium_id: mycelium_id,
-        capabilities: [
-          "chemical_signaling",
-          "growth_adaptation",
-          "resource_optimization",
-          "emergent_behavior_detection",
-          "network_healing"
-        ],
-        network_topology: %{
-          mcp_channels: discover_mcp_servers(),
-          agent_nodes: length(discover_agents()),
-          substrate_frames: Map.keys(@mycelium_frames)
-        },
-        initialized_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    # Store mycelial coordinator metadata in blackboard
+    coordinator_metadata = %{
+      type: "mycelial_coordinator",
+      mycelium_id: mycelium_id,
+      capabilities: [
+        "chemical_signaling",
+        "growth_adaptation",
+        "resource_optimization",
+        "emergent_behavior_detection",
+        "network_healing"
+      ],
+      network_topology: %{
+        mcp_channels: discover_mcp_servers(),
+        agent_nodes: length(discover_agents()),
+        substrate_frames: Map.keys(@mycelium_frames)
+      },
+      initialized_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      case store_in_blackboard(
-             @mycelium_frames.growth_state,
-             "coordinator_#{mycelium_id}",
-             coordinator_metadata
-           ) do
-        :ok -> :ok
-        {:error, reason} -> {:error, reason}
-      end
-    rescue
-      error -> {:error, error}
+    case store_in_blackboard(
+           @mycelium_frames.growth_state,
+           "coordinator_#{mycelium_id}",
+           coordinator_metadata
+         ) do
+      :ok -> :ok
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    error -> {:error, error}
   end
 
   defp initialize_growth_state do
@@ -619,80 +617,33 @@ defmodule Prismatic.Mycelium.Coordinator do
 
   # Detect collective decision making patterns
   defp detect_collective_decision_making(state) do
-    try do
-      node_activities = Map.get(state, :node_activities, %{})
+    node_activities = Map.get(state, :node_activities, %{})
 
-      if map_size(node_activities) > 2 do
-        # Look for synchronized decision patterns
-        decision_events =
-          Enum.filter(Map.values(node_activities), fn activity ->
-            Map.get(activity, :type) == :decision
-          end)
+    if map_size(node_activities) > 2 do
+      # Look for synchronized decision patterns
+      decision_events =
+        Enum.filter(Map.values(node_activities), fn activity ->
+          Map.get(activity, :type) == :decision
+        end)
 
-        decision_events_count = Enum.count(decision_events)
+      decision_events_count = Enum.count(decision_events)
 
-        if decision_events_count > 1 do
-          # Calculate decision synchronization
-          decision_times = Enum.map(decision_events, &Map.get(&1, :timestamp, 0))
-          time_variance = calculate_time_variance(decision_times)
+      if decision_events_count > 1 do
+        # Calculate decision synchronization
+        decision_times = Enum.map(decision_events, &Map.get(&1, :timestamp, 0))
+        time_variance = calculate_time_variance(decision_times)
 
-          # If decisions are happening in close temporal proximity, it might be collective
-          # Within 1 second
-          if time_variance < 1000 do
-            [
-              %{
-                type: :collective_decision_making,
-                confidence: min(1.0, decision_events_count / 5.0),
-                participants: decision_events_count,
-                synchronization: 1.0 / (1.0 + time_variance / 100),
-                description:
-                  "Collective decision making detected (#{decision_events_count} participants)"
-              }
-            ]
-          else
-            []
-          end
-        else
-          []
-        end
-      else
-        []
-      end
-    rescue
-      _e -> []
-    end
-  end
-
-  # Detect swarm coordination behaviors
-  defp detect_swarm_coordination(state) do
-    try do
-      network_topology = Map.get(state, :network_topology, %{})
-      coordination_events = Map.get(state, :coordination_events, [])
-
-      coordination_events_count = Enum.count(coordination_events)
-
-      if coordination_events_count > 3 do
-        # Look for distributed coordination patterns
-        coordination_density = coordination_events_count / max(1, map_size(network_topology))
-
-        # Calculate coordination effectiveness
-        successful_coords =
-          Enum.count(coordination_events, fn event ->
-            Map.get(event, :success, false)
-          end)
-
-        success_rate = successful_coords / coordination_events_count
-
-        if coordination_density > 0.3 and success_rate > 0.7 do
+        # If decisions are happening in close temporal proximity, it might be collective
+        # Within 1 second
+        if time_variance < 1000 do
           [
             %{
-              type: :swarm_coordination,
-              confidence: min(1.0, coordination_density * success_rate),
-              density: coordination_density,
-              success_rate: success_rate,
-              total_events: coordination_events_count,
+              type: :collective_decision_making,
+              confidence: min(1.0, decision_events_count / 5.0),
+              participants: decision_events_count,
+              synchronization: 1.0 / (1.0 + time_variance / 100),
               description:
-                "Swarm coordination behavior detected (#{Float.round(success_rate * 100, 1)}% success rate)"
+                "Collective decision making detected (#{decision_events_count} participants)"
             }
           ]
         else
@@ -701,65 +652,106 @@ defmodule Prismatic.Mycelium.Coordinator do
       else
         []
       end
-    rescue
-      _e -> []
+    else
+      []
     end
+  rescue
+    _e -> []
+  end
+
+  # Detect swarm coordination behaviors
+  defp detect_swarm_coordination(state) do
+    network_topology = Map.get(state, :network_topology, %{})
+    coordination_events = Map.get(state, :coordination_events, [])
+
+    coordination_events_count = Enum.count(coordination_events)
+
+    if coordination_events_count > 3 do
+      # Look for distributed coordination patterns
+      coordination_density = coordination_events_count / max(1, map_size(network_topology))
+
+      # Calculate coordination effectiveness
+      successful_coords =
+        Enum.count(coordination_events, fn event ->
+          Map.get(event, :success, false)
+        end)
+
+      success_rate = successful_coords / coordination_events_count
+
+      if coordination_density > 0.3 and success_rate > 0.7 do
+        [
+          %{
+            type: :swarm_coordination,
+            confidence: min(1.0, coordination_density * success_rate),
+            density: coordination_density,
+            success_rate: success_rate,
+            total_events: coordination_events_count,
+            description:
+              "Swarm coordination behavior detected (#{Float.round(success_rate * 100, 1)}% success rate)"
+          }
+        ]
+      else
+        []
+      end
+    else
+      []
+    end
+  rescue
+    _e -> []
   end
 
   # Detect self-organization phenomena
   defp detect_self_organization(state) do
-    try do
-      structural_changes = Map.get(state, :structural_changes, [])
-      emergent_properties = Map.get(state, :emergent_properties, [])
+    structural_changes = Map.get(state, :structural_changes, [])
+    emergent_properties = Map.get(state, :emergent_properties, [])
 
-      structural_changes_count = Enum.count(structural_changes)
+    structural_changes_count = Enum.count(structural_changes)
 
-      if structural_changes_count > 2 do
-        # Look for spontaneous organization patterns
-        organization_events =
-          Enum.filter(structural_changes, fn change ->
-            Map.get(change, :spontaneous, false)
+    if structural_changes_count > 2 do
+      # Look for spontaneous organization patterns
+      organization_events =
+        Enum.filter(structural_changes, fn change ->
+          Map.get(change, :spontaneous, false)
+        end)
+
+      if organization_events != [] do
+        # Calculate organization coherence
+        coherence_scores =
+          Enum.map(organization_events, fn event ->
+            Map.get(event, :coherence_score, 0.5)
           end)
 
-        if organization_events != [] do
-          # Calculate organization coherence
-          coherence_scores =
-            Enum.map(organization_events, fn event ->
-              Map.get(event, :coherence_score, 0.5)
-            end)
+        coherence_scores_count = Enum.count(coherence_scores)
+        avg_coherence = Enum.sum(coherence_scores) / coherence_scores_count
 
-          coherence_scores_count = Enum.count(coherence_scores)
-          avg_coherence = Enum.sum(coherence_scores) / coherence_scores_count
+        # Check for emergent properties
+        properties_count = Enum.count(emergent_properties)
 
-          # Check for emergent properties
-          properties_count = Enum.count(emergent_properties)
+        if avg_coherence > 0.6 and properties_count > 0 do
+          organization_events_count = Enum.count(organization_events)
 
-          if avg_coherence > 0.6 and properties_count > 0 do
-            organization_events_count = Enum.count(organization_events)
-
-            [
-              %{
-                type: :self_organization,
-                confidence: min(1.0, avg_coherence + properties_count / 10.0),
-                coherence: avg_coherence,
-                emergent_properties: properties_count,
-                organization_events: organization_events_count,
-                description:
-                  "Self-organization phenomena detected (#{Float.round(avg_coherence * 100, 1)}% coherence)"
-              }
-            ]
-          else
-            []
-          end
+          [
+            %{
+              type: :self_organization,
+              confidence: min(1.0, avg_coherence + properties_count / 10.0),
+              coherence: avg_coherence,
+              emergent_properties: properties_count,
+              organization_events: organization_events_count,
+              description:
+                "Self-organization phenomena detected (#{Float.round(avg_coherence * 100, 1)}% coherence)"
+            }
+          ]
         else
           []
         end
       else
         []
       end
-    rescue
-      _e -> []
+    else
+      []
     end
+  rescue
+    _e -> []
   end
 
   # Helper function to calculate time variance

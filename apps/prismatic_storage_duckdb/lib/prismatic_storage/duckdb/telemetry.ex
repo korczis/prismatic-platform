@@ -387,46 +387,44 @@ defmodule PrismaticStorage.DuckDB.Telemetry do
   """
   @spec collect_performance_metrics() :: {:ok, map()} | {:error, term()}
   def collect_performance_metrics do
-    try do
-      # Get connection pool stats
-      pool_stats = PrismaticStorage.DuckDB.ConnectionPool.stats()
+    # Get connection pool stats
+    pool_stats = PrismaticStorage.DuckDB.ConnectionPool.stats()
 
-      # Get analytics (record counts)
-      {:ok, analytics} = PrismaticStorage.DuckDB.Adapter.analytics()
+    # Get analytics (record counts)
+    {:ok, analytics} = PrismaticStorage.DuckDB.Adapter.analytics()
 
-      # Calculate derived metrics
-      uptime_seconds = pool_stats.uptime_ms / 1000.0
+    # Calculate derived metrics
+    uptime_seconds = pool_stats.uptime_ms / 1000.0
 
-      queries_per_second =
-        if uptime_seconds > 0, do: pool_stats.query_count / uptime_seconds, else: 0.0
+    queries_per_second =
+      if uptime_seconds > 0, do: pool_stats.query_count / uptime_seconds, else: 0.0
 
-      metrics = %{
-        # Connection pool metrics
-        query_count: pool_stats.query_count,
-        uptime_ms: pool_stats.uptime_ms,
-        uptime_seconds: Float.round(uptime_seconds, 2),
-        queries_per_second: Float.round(queries_per_second, 2),
+    metrics = %{
+      # Connection pool metrics
+      query_count: pool_stats.query_count,
+      uptime_ms: pool_stats.uptime_ms,
+      uptime_seconds: Float.round(uptime_seconds, 2),
+      queries_per_second: Float.round(queries_per_second, 2),
 
-        # Database metrics
-        total_records: analytics.total,
-        agents: analytics.agents,
-        commands: analytics.commands,
-        workflows: analytics.workflows,
-        documentation: analytics.documentation,
-        sessions: analytics.sessions,
+      # Database metrics
+      total_records: analytics.total,
+      agents: analytics.agents,
+      commands: analytics.commands,
+      workflows: analytics.workflows,
+      documentation: analytics.documentation,
+      sessions: analytics.sessions,
 
-        # System metrics
-        db_path: pool_stats.db_path,
-        healthy: true,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+      # System metrics
+      db_path: pool_stats.db_path,
+      healthy: true,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, metrics}
-    rescue
-      error ->
-        Logger.error("Failed to collect performance metrics: #{inspect(error)}")
-        {:error, error}
-    end
+    {:ok, metrics}
+  rescue
+    error ->
+      Logger.error("Failed to collect performance metrics: #{inspect(error)}")
+      {:error, error}
   end
 
   ## Alert System

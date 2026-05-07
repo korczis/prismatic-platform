@@ -261,32 +261,28 @@ defmodule Prismatic.Evolution.Mechanisms.Mycelial do
   # ============================================================================
 
   defp get_network_health do
-    try do
-      case Commander.get_network_health() do
-        {:ok, health} -> Map.get(health, :overall_health, 1.0)
-        {:error, _} -> 1.0
-      end
-    catch
-      :exit, _ -> 1.0
+    case Commander.get_network_health() do
+      {:ok, health} -> Map.get(health, :overall_health, 1.0)
+      {:error, _} -> 1.0
     end
+  catch
+    :exit, _ -> 1.0
   end
 
   defp heal_network(_state) do
-    try do
-      case Commander.heal_network() do
-        {:ok, result} ->
-          Logger.info("[Mycelial] Network healed: #{inspect(result)}")
-          :ok
-
-        {:error, reason} ->
-          Logger.warning("[Mycelial] Healing failed: #{inspect(reason)}")
-          :error
-      end
-    catch
-      :exit, _ ->
-        Logger.debug("[Mycelial] Commander not available for healing")
+    case Commander.heal_network() do
+      {:ok, result} ->
+        Logger.info("[Mycelial] Network healed: #{inspect(result)}")
         :ok
+
+      {:error, reason} ->
+        Logger.warning("[Mycelial] Healing failed: #{inspect(reason)}")
+        :error
     end
+  catch
+    :exit, _ ->
+      Logger.debug("[Mycelial] Commander not available for healing")
+      :ok
   end
 
   defp identify_propagation_candidates(population, state) do

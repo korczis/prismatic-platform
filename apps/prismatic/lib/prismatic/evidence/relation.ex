@@ -257,22 +257,20 @@ defmodule Prismatic.Evidence.Relation do
   """
   @spec from_map(map()) :: {:ok, t()} | {:error, term()}
   def from_map(map) when is_map(map) do
-    try do
-      relation = %__MODULE__{
-        id: get_string_field(map, :id) || generate_relation_id(),
-        edge_type: get_atom_field(map, :edge_type),
-        source_node_id: get_string_field(map, :source_node_id),
-        target_node_id: get_string_field(map, :target_node_id),
-        confidence: get_float_field(map, :confidence),
-        evidence_ref: get_string_field(map, :evidence_ref),
-        metadata: get_map_field(map, :metadata),
-        inserted_at: parse_datetime(map, :inserted_at)
-      }
+    relation = %__MODULE__{
+      id: get_string_field(map, :id) || generate_relation_id(),
+      edge_type: get_atom_field(map, :edge_type),
+      source_node_id: get_string_field(map, :source_node_id),
+      target_node_id: get_string_field(map, :target_node_id),
+      confidence: get_float_field(map, :confidence),
+      evidence_ref: get_string_field(map, :evidence_ref),
+      metadata: get_map_field(map, :metadata),
+      inserted_at: parse_datetime(map, :inserted_at)
+    }
 
-      {:ok, relation}
-    rescue
-      e -> {:error, {:deserialization_failed, e}}
-    end
+    {:ok, relation}
+  rescue
+    e -> {:error, {:deserialization_failed, e}}
   end
 
   @doc """

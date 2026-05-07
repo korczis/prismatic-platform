@@ -559,11 +559,9 @@ defmodule AiDrift.Production.PerformanceOptimizer do
   defp gpu_available? do
     # Check for GPU availability via Nx/EXLA backend presence.
     # Returns false when Nx or EXLA are not installed.
-    try do
-      Code.ensure_loaded?(Nx) and Code.ensure_loaded?(EXLA)
-    rescue
-      _ -> false
-    end
+    Code.ensure_loaded?(Nx) and Code.ensure_loaded?(EXLA)
+  rescue
+    _ -> false
   end
 
   defp should_enable_caching(input_profile, policy) do
@@ -662,18 +660,16 @@ defmodule AiDrift.Production.PerformanceOptimizer do
     {:ok, :improved} | {:ok, :no_improvement} | {:error, String.t()}
   defp validate_performance_improvement(original_policy, optimized_policy) do
     # Validate by comparing policy complexity scores as a proxy for performance
-    try do
-      original_complexity = calculate_policy_complexity(original_policy)
-      optimized_complexity = calculate_policy_complexity(optimized_policy)
+    original_complexity = calculate_policy_complexity(original_policy)
+    optimized_complexity = calculate_policy_complexity(optimized_policy)
 
-      if optimized_complexity < original_complexity do
-        {:ok, :improved}
-      else
-        {:ok, :no_improvement}
-      end
-    rescue
-      e -> {:error, Exception.message(e)}
+    if optimized_complexity < original_complexity do
+      {:ok, :improved}
+    else
+      {:ok, :no_improvement}
     end
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   # Statistics Functions

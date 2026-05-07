@@ -347,56 +347,52 @@ defmodule PVM.Dashboard.CostProfiler do
 
   @impl GenServer
   def handle_cast({:record_cost, cost_data}, state) do
-    try do
-      record = convert_to_cost_record(cost_data)
-      store_cost_record(record, state)
+    record = convert_to_cost_record(cost_data)
+    store_cost_record(record, state)
 
-      new_state = update_cost_aggregates(state, record)
-      new_state = check_budget_alerts(new_state, record)
-      new_state = maybe_cleanup_records(new_state)
+    new_state = update_cost_aggregates(state, record)
+    new_state = check_budget_alerts(new_state, record)
+    new_state = maybe_cleanup_records(new_state)
 
-      # Forward to timeline visualizer for visualization integration
-      forward_to_timeline_visualizer(new_state.integrations.timeline_visualizer, cost_data)
+    # Forward to timeline visualizer for visualization integration
+    forward_to_timeline_visualizer(new_state.integrations.timeline_visualizer, cost_data)
 
-      {:noreply, new_state}
-    rescue
-      error ->
-        Logger.error("[CostProfiler] Failed to record cost: #{inspect(error)}")
-        {:noreply, state}
-    end
+    {:noreply, new_state}
+  rescue
+    error ->
+      Logger.error("[CostProfiler] Failed to record cost: #{inspect(error)}")
+      {:noreply, state}
   end
 
   @impl GenServer
   def handle_cast({:record_costs, cost_data_list}, state) do
-    try do
-      records = Enum.map(cost_data_list, &convert_to_cost_record/1)
+    records = Enum.map(cost_data_list, &convert_to_cost_record/1)
 
-      Enum.each(records, fn record ->
-        store_cost_record(record, state)
-      end)
+    Enum.each(records, fn record ->
+      store_cost_record(record, state)
+    end)
 
-      new_state = Enum.reduce(records, state, fn record, acc_state ->
-        acc_state
-        |> update_cost_aggregates(record)
-        |> check_budget_alerts(record)
-      end)
+    new_state = Enum.reduce(records, state, fn record, acc_state ->
+      acc_state
+      |> update_cost_aggregates(record)
+      |> check_budget_alerts(record)
+    end)
 
-      new_state = maybe_cleanup_records(new_state)
+    new_state = maybe_cleanup_records(new_state)
 
-      # Forward to timeline visualizer
-      if new_state.integrations.timeline_visualizer do
-        TimelineVisualizer.add_executions(
-          new_state.integrations.timeline_visualizer,
-          cost_data_list
-        )
-      end
-
-      {:noreply, new_state}
-    rescue
-      error ->
-        Logger.error("[CostProfiler] Failed to record costs batch: #{inspect(error)}")
-        {:noreply, state}
+    # Forward to timeline visualizer
+    if new_state.integrations.timeline_visualizer do
+      TimelineVisualizer.add_executions(
+        new_state.integrations.timeline_visualizer,
+        cost_data_list
+      )
     end
+
+    {:noreply, new_state}
+  rescue
+    error ->
+      Logger.error("[CostProfiler] Failed to record costs batch: #{inspect(error)}")
+      {:noreply, state}
   end
 
   @impl GenServer
@@ -417,79 +413,67 @@ defmodule PVM.Dashboard.CostProfiler do
 
   @impl GenServer
   def handle_call({:get_cost_summary, opts}, _from, state) do
-    try do
-      summary = calculate_cost_summary(state, opts)
-      {:reply, {:ok, summary}, state}
-    rescue
-      error ->
-        Logger.error("[CostProfiler] Failed to get cost summary: #{inspect(error)}")
-        {:reply, {:error, error}, state}
-    end
+    summary = calculate_cost_summary(state, opts)
+    {:reply, {:ok, summary}, state}
+  rescue
+    error ->
+      Logger.error("[CostProfiler] Failed to get cost summary: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer
   def handle_call({:get_cost_breakdown, dimension, opts}, _from, state) do
-    try do
-      breakdown = calculate_cost_breakdown(dimension, state, opts)
-      {:reply, {:ok, breakdown}, state}
-    rescue
-      error ->
-        Logger.error("[CostProfiler] Failed to get cost breakdown: #{inspect(error)}")
-        {:reply, {:error, error}, state}
-    end
+    breakdown = calculate_cost_breakdown(dimension, state, opts)
+    {:reply, {:ok, breakdown}, state}
+  rescue
+    error ->
+      Logger.error("[CostProfiler] Failed to get cost breakdown: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer
   def handle_call({:get_optimization_recommendations, opts}, _from, state) do
-    try do
-      recommendations = generate_optimization_recommendations(state, opts)
-      new_stats = %{state.stats |
-        optimization_recommendations_generated: state.stats.optimization_recommendations_generated + length(recommendations)
-      }
-      {:reply, {:ok, recommendations}, %{state | stats: new_stats}}
-    rescue
-      error ->
-        Logger.error("[CostProfiler] Failed to get recommendations: #{inspect(error)}")
-        {:reply, {:error, error}, state}
-    end
+    recommendations = generate_optimization_recommendations(state, opts)
+    new_stats = %{state.stats |
+      optimization_recommendations_generated: state.stats.optimization_recommendations_generated + length(recommendations)
+    }
+    {:reply, {:ok, recommendations}, %{state | stats: new_stats}}
+  rescue
+    error ->
+      Logger.error("[CostProfiler] Failed to get recommendations: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer
   def handle_call({:get_dashboard_data, opts}, _from, state) do
-    try do
-      dashboard = build_dashboard_data(state, opts)
-      new_stats = %{state.stats | last_analysis: DateTime.utc_now()}
-      {:reply, {:ok, dashboard}, %{state | stats: new_stats}}
-    rescue
-      error ->
-        Logger.error("[CostProfiler] Failed to get dashboard data: #{inspect(error)}")
-        {:reply, {:error, error}, state}
-    end
+    dashboard = build_dashboard_data(state, opts)
+    new_stats = %{state.stats | last_analysis: DateTime.utc_now()}
+    {:reply, {:ok, dashboard}, %{state | stats: new_stats}}
+  rescue
+    error ->
+      Logger.error("[CostProfiler] Failed to get dashboard data: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
   def handle_call(:get_budget_status, _from, state) do
-    try do
-      status = calculate_budget_status(state)
-      {:reply, {:ok, status}, state}
-    rescue
-      error ->
-        Logger.error("[CostProfiler] Failed to get budget status: #{inspect(error)}")
-        {:reply, {:error, error}, state}
-    end
+    status = calculate_budget_status(state)
+    {:reply, {:ok, status}, state}
+  rescue
+    error ->
+      Logger.error("[CostProfiler] Failed to get budget status: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer
   def handle_call({:get_cost_forecast, opts}, _from, state) do
-    try do
-      forecast = generate_cost_forecast(state, opts)
-      {:reply, {:ok, forecast}, state}
-    rescue
-      error ->
-        Logger.error("[CostProfiler] Failed to get forecast: #{inspect(error)}")
-        {:reply, {:error, error}, state}
-    end
+    forecast = generate_cost_forecast(state, opts)
+    {:reply, {:ok, forecast}, state}
+  rescue
+    error ->
+      Logger.error("[CostProfiler] Failed to get forecast: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer
@@ -534,18 +518,16 @@ defmodule PVM.Dashboard.CostProfiler do
 
   @impl GenServer
   def handle_call({:export_data, format}, _from, state) do
-    try do
-      export_result = case format do
-        :json -> export_to_json(state)
-        :csv -> export_to_csv(state)
-        _ -> {:error, :unsupported_format}
-      end
-      {:reply, export_result, state}
-    rescue
-      error ->
-        Logger.error("[CostProfiler] Export failed: #{inspect(error)}")
-        {:reply, {:error, error}, state}
+    export_result = case format do
+      :json -> export_to_json(state)
+      :csv -> export_to_csv(state)
+      _ -> {:error, :unsupported_format}
     end
+    {:reply, export_result, state}
+  rescue
+    error ->
+      Logger.error("[CostProfiler] Export failed: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer

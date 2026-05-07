@@ -183,73 +183,69 @@ defmodule PrismaticApi.Controllers.QualityController do
   ## Private Implementation
 
   defp get_real_mutation_scores do
-    try do
-      # Execute actual mix quality.gates command for real data
-      platform_root = get_platform_root()
+    # Execute actual mix quality.gates command for real data
+    platform_root = get_platform_root()
 
-      # NMSC:SUBPROCESS_OK - on-demand HTTP handler (GET /api/v1/quality/mutations_real)
-      case System.cmd("mix", ["quality.gates", "--json"],
-             cd: platform_root,
-             stderr_to_stdout: true
-           ) do
-        {output, 0} ->
-          case Jason.decode(output) do
-            {:ok, raw_data} ->
-              {:ok, transform_mutation_data(raw_data)}
+    # NMSC:SUBPROCESS_OK - on-demand HTTP handler (GET /api/v1/quality/mutations_real)
+    case System.cmd("mix", ["quality.gates", "--json"],
+           cd: platform_root,
+           stderr_to_stdout: true
+         ) do
+      {output, 0} ->
+        case Jason.decode(output) do
+          {:ok, raw_data} ->
+            {:ok, transform_mutation_data(raw_data)}
 
-            {:error, _} ->
-              {:error, "Failed to parse quality gates output"}
-          end
+          {:error, _} ->
+            {:error, "Failed to parse quality gates output"}
+        end
 
-        {error_output, exit_code} ->
-          Logger.warning("Quality gates command failed (exit #{exit_code}): #{error_output}")
-          {:error, "Quality gates command failed: #{error_output}"}
-      end
-    rescue
-      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
-        Logger.error("Exception in get_real_mutation_scores: #{Exception.message(e)}")
-        {:error, "Failed to execute quality gates command: #{Exception.message(e)}"}
+      {error_output, exit_code} ->
+        Logger.warning("Quality gates command failed (exit #{exit_code}): #{error_output}")
+        {:error, "Quality gates command failed: #{error_output}"}
     end
+  rescue
+    e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
+      Logger.error("Exception in get_real_mutation_scores: #{Exception.message(e)}")
+      {:error, "Failed to execute quality gates command: #{Exception.message(e)}"}
   end
 
   defp get_real_test_coverage do
-    try do
-      platform_root = get_platform_root()
+    platform_root = get_platform_root()
 
-      # Use mix test with coverage JSON export
-      # NMSC:SUBPROCESS_OK - on-demand HTTP handler (GET /api/v1/quality/coverage_real)
-      case System.cmd("mix", ["test", "--cover", "--export-coverage", "default"],
-             cd: platform_root,
-             stderr_to_stdout: true
-           ) do
-        {_output, 0} ->
-          # Try to read coverage data from standard location
-          coverage_file = Path.join([platform_root, "cover", "excoveralls.json"])
+    # Use mix test with coverage JSON export
+    # NMSC:SUBPROCESS_OK - on-demand HTTP handler (GET /api/v1/quality/coverage_real)
+    case System.cmd("mix", ["test", "--cover", "--export-coverage", "default"],
+           cd: platform_root,
+           stderr_to_stdout: true
+         ) do
+      {_output, 0} ->
+        # Try to read coverage data from standard location
+        coverage_file = Path.join([platform_root, "cover", "excoveralls.json"])
 
-          case File.read(coverage_file) do
-            {:ok, content} ->
-              case Jason.decode(content) do
-                {:ok, raw_data} ->
-                  {:ok, transform_coverage_data(raw_data)}
+        case File.read(coverage_file) do
+          {:ok, content} ->
+            case Jason.decode(content) do
+              {:ok, raw_data} ->
+                {:ok, transform_coverage_data(raw_data)}
 
-                {:error, _} ->
-                  {:error, "Failed to parse coverage output"}
-              end
+              {:error, _} ->
+                {:error, "Failed to parse coverage output"}
+            end
 
-            {:error, _} ->
-              # Fallback: analyze apps directly
-              analyze_app_coverage(platform_root)
-          end
+          {:error, _} ->
+            # Fallback: analyze apps directly
+            analyze_app_coverage(platform_root)
+        end
 
-        {error_output, exit_code} ->
-          Logger.warning("Coverage command failed (exit #{exit_code}): #{error_output}")
-          analyze_app_coverage(platform_root)
-      end
-    rescue
-      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
-        Logger.error("Exception in get_real_test_coverage: #{Exception.message(e)}")
-        {:error, "Failed to execute coverage analysis: #{Exception.message(e)}"}
+      {error_output, exit_code} ->
+        Logger.warning("Coverage command failed (exit #{exit_code}): #{error_output}")
+        analyze_app_coverage(platform_root)
     end
+  rescue
+    e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
+      Logger.error("Exception in get_real_test_coverage: #{Exception.message(e)}")
+      {:error, "Failed to execute coverage analysis: #{Exception.message(e)}"}
   end
 
   defp analyze_app_coverage(platform_root) do
@@ -344,33 +340,31 @@ defmodule PrismaticApi.Controllers.QualityController do
   end
 
   defp get_quality_dna_evolution do
-    try do
-      platform_root = get_platform_root()
+    platform_root = get_platform_root()
 
-      # Look for SEADF evolution data
-      seadf_status = get_seadf_status(platform_root)
-      quality_dna_files = scan_quality_dna_files(platform_root)
+    # Look for SEADF evolution data
+    seadf_status = get_seadf_status(platform_root)
+    quality_dna_files = scan_quality_dna_files(platform_root)
 
-      evolution_data = %{
-        current_generation: seadf_status.generation,
-        current_score: seadf_status.fitness_score,
-        evolution_trend: seadf_status.trend,
-        generations: generate_generation_history(seadf_status),
-        components: calculate_dna_components(quality_dna_files),
-        timestamp: DateTime.utc_now(),
-        platform_stats: %{
-          total_apps: length(quality_dna_files),
-          average_quality: calculate_average_quality(quality_dna_files),
-          seadf_active: seadf_status.active
-        }
+    evolution_data = %{
+      current_generation: seadf_status.generation,
+      current_score: seadf_status.fitness_score,
+      evolution_trend: seadf_status.trend,
+      generations: generate_generation_history(seadf_status),
+      components: calculate_dna_components(quality_dna_files),
+      timestamp: DateTime.utc_now(),
+      platform_stats: %{
+        total_apps: length(quality_dna_files),
+        average_quality: calculate_average_quality(quality_dna_files),
+        seadf_active: seadf_status.active
       }
+    }
 
-      {:ok, evolution_data}
-    rescue
-      e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
-        Logger.error("Exception in get_quality_dna_evolution: #{Exception.message(e)}")
-        {:error, "Failed to analyze quality DNA evolution: #{Exception.message(e)}"}
-    end
+    {:ok, evolution_data}
+  rescue
+    e in [RuntimeError, Ecto.QueryError, ArgumentError] ->
+      Logger.error("Exception in get_quality_dna_evolution: #{Exception.message(e)}")
+      {:error, "Failed to analyze quality DNA evolution: #{Exception.message(e)}"}
   end
 
   defp get_seadf_status(platform_root) do

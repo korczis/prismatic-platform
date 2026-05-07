@@ -215,35 +215,33 @@ defmodule Prismatic.GlossaryEngine do
   end
 
   defp discover_promo_site_terms do
-    try do
-      # Scan promo site content for glossary terms
-      promo_path = "sites/promo/content/glossary/"
+    # Scan promo site content for glossary terms
+    promo_path = "sites/promo/content/glossary/"
 
-      case File.ls(promo_path) do
-        {:ok, files} ->
-          files
-          |> Enum.filter(&String.ends_with?(&1, ".md"))
-          |> Enum.map(fn file ->
-            term_name = Path.basename(file, ".md")
-            file_path = Path.join(promo_path, file)
+    case File.ls(promo_path) do
+      {:ok, files} ->
+        files
+        |> Enum.filter(&String.ends_with?(&1, ".md"))
+        |> Enum.map(fn file ->
+          term_name = Path.basename(file, ".md")
+          file_path = Path.join(promo_path, file)
 
-            term_data = parse_glossary_file(file_path)
+          term_data = parse_glossary_file(file_path)
 
-            %{
-              name: term_name,
-              source: :promo_site,
-              file_path: file_path,
-              title: term_data.title,
-              description: term_data.description,
-              last_modified: term_data.last_modified
-            }
-          end)
+          %{
+            name: term_name,
+            source: :promo_site,
+            file_path: file_path,
+            title: term_data.title,
+            description: term_data.description,
+            last_modified: term_data.last_modified
+          }
+        end)
 
-        {:error, _} -> []
-      end
-    rescue
-      _ -> []
+      {:error, _} -> []
     end
+  rescue
+    _ -> []
   end
 
   defp discover_documentation_terms do
@@ -266,37 +264,33 @@ defmodule Prismatic.GlossaryEngine do
 
   defp discover_code_comment_terms do
     # Discover technical terms in code comments
-    try do
-      code_files = Path.wildcard("**/*.{ex,exs}", glob_opts: [])
+    code_files = Path.wildcard("**/*.{ex,exs}", glob_opts: [])
 
-      Enum.flat_map(code_files, fn file ->
-        case File.read(file) do
-          {:ok, content} ->
-            extract_technical_terms(content, file)
+    Enum.flat_map(code_files, fn file ->
+      case File.read(file) do
+        {:ok, content} ->
+          extract_technical_terms(content, file)
 
-          {:error, _} -> []
-        end
-      end)
-    rescue
-      _ -> []
-    end
+        {:error, _} -> []
+      end
+    end)
+  rescue
+    _ -> []
   end
 
   defp discover_livebook_terms do
-    try do
-      livebook_files = Path.wildcard("livebooks/**/*.livemd")
+    livebook_files = Path.wildcard("livebooks/**/*.livemd")
 
-      Enum.flat_map(livebook_files, fn file ->
-        case File.read(file) do
-          {:ok, content} ->
-            extract_livebook_terms(content, file)
+    Enum.flat_map(livebook_files, fn file ->
+      case File.read(file) do
+        {:ok, content} ->
+          extract_livebook_terms(content, file)
 
-          {:error, _} -> []
-        end
-      end)
-    rescue
-      _ -> []
-    end
+        {:error, _} -> []
+      end
+    end)
+  rescue
+    _ -> []
   end
 
   defp parse_glossary_file(file_path) do

@@ -684,23 +684,21 @@ defmodule PrismaticPerimeter do
   """
   @spec dashboard_metrics(String.t() | integer()) :: {:ok, map()} | {:error, term()}
   def dashboard_metrics(tenant_id) do
-    try do
-      metrics = %{
-        summary: build_summary_metrics(tenant_id),
-        security_ratings: build_security_ratings_distribution(tenant_id),
-        risk_metrics: build_risk_metrics(tenant_id),
-        monitoring: build_monitoring_metrics(tenant_id),
-        compliance: build_compliance_metrics(tenant_id),
-        threat_intel: build_threat_intel_metrics(tenant_id),
-        timestamp: DateTime.utc_now()
-      }
+    metrics = %{
+      summary: build_summary_metrics(tenant_id),
+      security_ratings: build_security_ratings_distribution(tenant_id),
+      risk_metrics: build_risk_metrics(tenant_id),
+      monitoring: build_monitoring_metrics(tenant_id),
+      compliance: build_compliance_metrics(tenant_id),
+      threat_intel: build_threat_intel_metrics(tenant_id),
+      timestamp: DateTime.utc_now()
+    }
 
-      {:ok, metrics}
-    rescue
-      error ->
-        Logger.error("[Perimeter.Dashboard] Failed to build metrics for tenant #{tenant_id}: #{inspect(error)}")
-        {:error, {:metrics_error, error}}
-    end
+    {:ok, metrics}
+  rescue
+    error ->
+      Logger.error("[Perimeter.Dashboard] Failed to build metrics for tenant #{tenant_id}: #{inspect(error)}")
+      {:error, {:metrics_error, error}}
   end
 
   # Private dashboard metric builders

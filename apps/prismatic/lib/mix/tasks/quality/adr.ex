@@ -295,12 +295,10 @@ defmodule Mix.Tasks.Quality.Adr do
 
   # Helper: Check if module exists
   defp module_exists?(module_name) do
-    try do
-      _ = String.to_existing_atom("Elixir.#{module_name}")
-      true
-    rescue
-      ArgumentError -> false
-    end
+    _ = String.to_existing_atom("Elixir.#{module_name}")
+    true
+  rescue
+    ArgumentError -> false
   end
 
   # Helper: Check if ADR has impact baseline

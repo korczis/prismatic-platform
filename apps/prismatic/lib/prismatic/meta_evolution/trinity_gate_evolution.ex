@@ -290,218 +290,206 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
   # === Private Functions - Core Validation ===
 
   defp execute_full_validation(plan, state) do
-    try do
-      # Phase 1: Structural Validation
-      Logger.debug("Trinity Gate: Phase 1 - Structural Validation")
-      {:ok, structural_result} = validate_structural_changes(plan)
+    # Phase 1: Structural Validation
+    Logger.debug("Trinity Gate: Phase 1 - Structural Validation")
+    {:ok, structural_result} = validate_structural_changes(plan)
 
-      # Phase 2: Logical Validation
-      Logger.debug("Trinity Gate: Phase 2 - Logical Validation")
-      {:ok, logical_result} = validate_logical_consistency(plan)
+    # Phase 2: Logical Validation
+    Logger.debug("Trinity Gate: Phase 2 - Logical Validation")
+    {:ok, logical_result} = validate_logical_consistency(plan)
 
-      # Phase 3: Formal Validation (if enabled)
-      formal_result =
-        if state.config.enable_formal_proofs do
-          Logger.debug("Trinity Gate: Phase 3 - Formal Validation")
+    # Phase 3: Formal Validation (if enabled)
+    formal_result =
+      if state.config.enable_formal_proofs do
+        Logger.debug("Trinity Gate: Phase 3 - Formal Validation")
 
-          case validate_formal_properties(plan) do
-            {:ok, result} -> result
-            {:error, _} -> %{status: :warning, formal_proofs: [], confidence: 0.5}
-          end
-        else
-          %{status: :skipped, formal_proofs: [], confidence: 1.0}
+        case validate_formal_properties(plan) do
+          {:ok, result} -> result
+          {:error, _} -> %{status: :warning, formal_proofs: [], confidence: 0.5}
         end
+      else
+        %{status: :skipped, formal_proofs: [], confidence: 1.0}
+      end
 
-      # Phase 4: Evolution-Specific Validation
-      Logger.debug("Trinity Gate: Phase 4 - Evolution Validation")
-      {:ok, evolution_result} = validate_evolution_safety(plan)
+    # Phase 4: Evolution-Specific Validation
+    Logger.debug("Trinity Gate: Phase 4 - Evolution Validation")
+    {:ok, evolution_result} = validate_evolution_safety(plan)
 
-      # Phase 5: Performance Validation (if enabled)
-      performance_result =
-        if state.config.enable_performance_validation do
-          Logger.debug("Trinity Gate: Phase 5 - Performance Validation")
-          validate_performance_impact(plan)
-        else
-          %{status: :skipped, performance_score: 1.0}
-        end
+    # Phase 5: Performance Validation (if enabled)
+    performance_result =
+      if state.config.enable_performance_validation do
+        Logger.debug("Trinity Gate: Phase 5 - Performance Validation")
+        validate_performance_impact(plan)
+      else
+        %{status: :skipped, performance_score: 1.0}
+      end
 
-      # Calculate overall validation result
-      validation =
-        compile_validation_results(
-          structural_result,
-          logical_result,
-          formal_result,
-          evolution_result,
-          performance_result,
-          state
-        )
+    # Calculate overall validation result
+    validation =
+      compile_validation_results(
+        structural_result,
+        logical_result,
+        formal_result,
+        evolution_result,
+        performance_result,
+        state
+      )
 
-      {:ok, validation}
-    rescue
-      error ->
-        {:error, {:validation_error, error}}
-    end
+    {:ok, validation}
+  rescue
+    error ->
+      {:error, {:validation_error, error}}
   end
 
   defp validate_structural_changes(plan) do
     # Validate structural integrity of evolution changes
-    try do
-      structural_checks = [
-        check_module_structure(plan),
-        check_dependency_structure(plan),
-        check_interface_consistency(plan),
-        check_architectural_patterns(plan)
-      ]
+    structural_checks = [
+      check_module_structure(plan),
+      check_dependency_structure(plan),
+      check_interface_consistency(plan),
+      check_architectural_patterns(plan)
+    ]
 
-      structural_score = calculate_structural_score(structural_checks)
+    structural_score = calculate_structural_score(structural_checks)
 
-      result = %{
-        status:
-          if structural_score >= @evolution_thresholds.structural_minimum do
-            :passed
-          else
-            :failed
-          end,
-        score: structural_score,
-        checks: structural_checks,
-        violations: extract_violations(structural_checks)
-      }
+    result = %{
+      status:
+        if structural_score >= @evolution_thresholds.structural_minimum do
+          :passed
+        else
+          :failed
+        end,
+      score: structural_score,
+      checks: structural_checks,
+      violations: extract_violations(structural_checks)
+    }
 
-      {:ok, result}
-    rescue
-      error ->
-        {:error, {:structural_validation_failed, error}}
-    end
+    {:ok, result}
+  rescue
+    error ->
+      {:error, {:structural_validation_failed, error}}
   end
 
   defp validate_logical_consistency(plan) do
     # Validate logical consistency of changes
-    try do
-      logical_checks = [
-        check_dependency_consistency(plan),
-        check_interface_contracts(plan),
-        check_behavior_preservation(plan),
-        check_invariant_maintenance(plan)
-      ]
+    logical_checks = [
+      check_dependency_consistency(plan),
+      check_interface_contracts(plan),
+      check_behavior_preservation(plan),
+      check_invariant_maintenance(plan)
+    ]
 
-      logical_score = calculate_logical_score(logical_checks)
+    logical_score = calculate_logical_score(logical_checks)
 
-      result = %{
-        status:
-          if logical_score >= @evolution_thresholds.logical_minimum do
-            :passed
-          else
-            :failed
-          end,
-        score: logical_score,
-        checks: logical_checks,
-        violations: extract_violations(logical_checks)
-      }
+    result = %{
+      status:
+        if logical_score >= @evolution_thresholds.logical_minimum do
+          :passed
+        else
+          :failed
+        end,
+      score: logical_score,
+      checks: logical_checks,
+      violations: extract_violations(logical_checks)
+    }
 
-      {:ok, result}
-    rescue
-      error ->
-        {:error, {:logical_validation_failed, error}}
-    end
+    {:ok, result}
+  rescue
+    error ->
+      {:error, {:logical_validation_failed, error}}
   end
 
   defp validate_formal_properties(plan) do
     # Validate formal properties and mathematical correctness
-    try do
-      formal_checks = [
-        verify_correctness_proofs(plan),
-        verify_safety_properties(plan),
-        verify_liveness_properties(plan),
-        verify_termination_properties(plan)
-      ]
+    formal_checks = [
+      verify_correctness_proofs(plan),
+      verify_safety_properties(plan),
+      verify_liveness_properties(plan),
+      verify_termination_properties(plan)
+    ]
 
-      formal_score = calculate_formal_score(formal_checks)
+    formal_score = calculate_formal_score(formal_checks)
 
-      result = %{
-        status:
-          if formal_score >= @evolution_thresholds.formal_minimum do
-            :passed
-          else
-            # Formal validation failures are warnings, not hard failures
-            :warning
-          end,
-        score: formal_score,
-        checks: formal_checks,
-        formal_proofs: extract_proofs(formal_checks),
-        confidence: formal_score
-      }
+    result = %{
+      status:
+        if formal_score >= @evolution_thresholds.formal_minimum do
+          :passed
+        else
+          # Formal validation failures are warnings, not hard failures
+          :warning
+        end,
+      score: formal_score,
+      checks: formal_checks,
+      formal_proofs: extract_proofs(formal_checks),
+      confidence: formal_score
+    }
 
-      {:ok, result}
-    rescue
-      error ->
-        {:error, {:formal_validation_failed, error}}
-    end
+    {:ok, result}
+  rescue
+    error ->
+      {:error, {:formal_validation_failed, error}}
   end
 
   defp validate_evolution_safety(plan) do
     # Validate evolution-specific safety properties
-    try do
-      evolution_checks = [
-        check_rollback_safety(plan),
-        check_state_preservation(plan),
-        check_concurrent_safety(plan),
-        check_resource_safety(plan)
-      ]
+    evolution_checks = [
+      check_rollback_safety(plan),
+      check_state_preservation(plan),
+      check_concurrent_safety(plan),
+      check_resource_safety(plan)
+    ]
 
-      evolution_score = calculate_evolution_score(evolution_checks)
+    evolution_score = calculate_evolution_score(evolution_checks)
 
-      result = %{
-        status:
-          if evolution_score >= @evolution_thresholds.evolution_minimum do
-            :passed
-          else
-            :failed
-          end,
-        score: evolution_score,
-        checks: evolution_checks,
-        rollback_plan: generate_rollback_plan(plan, evolution_checks),
-        safety_guarantees: extract_safety_guarantees(evolution_checks)
-      }
+    result = %{
+      status:
+        if evolution_score >= @evolution_thresholds.evolution_minimum do
+          :passed
+        else
+          :failed
+        end,
+      score: evolution_score,
+      checks: evolution_checks,
+      rollback_plan: generate_rollback_plan(plan, evolution_checks),
+      safety_guarantees: extract_safety_guarantees(evolution_checks)
+    }
 
-      {:ok, result}
-    rescue
-      error ->
-        {:error, {:evolution_validation_failed, error}}
-    end
+    {:ok, result}
+  rescue
+    error ->
+      {:error, {:evolution_validation_failed, error}}
   end
 
   defp validate_performance_impact(plan) do
     # Validate performance impact of evolution changes
-    try do
-      performance_checks = [
-        check_memory_impact(plan),
-        check_cpu_impact(plan),
-        check_latency_impact(plan),
-        check_throughput_impact(plan)
-      ]
+    performance_checks = [
+      check_memory_impact(plan),
+      check_cpu_impact(plan),
+      check_latency_impact(plan),
+      check_throughput_impact(plan)
+    ]
 
-      performance_score = calculate_performance_score(performance_checks)
+    performance_score = calculate_performance_score(performance_checks)
 
+    %{
+      status:
+        if performance_score >= 0.90 do
+          :passed
+        else
+          :warning
+        end,
+      performance_score: performance_score,
+      checks: performance_checks,
+      impact_assessment: extract_performance_impact(performance_checks)
+    }
+  rescue
+    _error ->
       %{
-        status:
-          if performance_score >= 0.90 do
-            :passed
-          else
-            :warning
-          end,
-        performance_score: performance_score,
-        checks: performance_checks,
-        impact_assessment: extract_performance_impact(performance_checks)
+        status: :warning,
+        performance_score: 0.5,
+        checks: [],
+        impact_assessment: %{}
       }
-    rescue
-      _error ->
-        %{
-          status: :warning,
-          performance_score: 0.5,
-          checks: [],
-          impact_assessment: %{}
-        }
-    end
   end
 
   # === Private Functions - Validation Compilation ===
@@ -919,54 +907,50 @@ defmodule Prismatic.MetaEvolution.TrinityGateEvolution do
 
   defp execute_pre_validation(plan, _state) do
     # Execute validation that can be done without full execution
-    try do
-      pre_checks = [
-        validate_plan_structure(plan),
-        validate_dependencies(plan),
-        validate_resource_requirements(plan),
-        estimate_evolution_impact(plan)
-      ]
+    pre_checks = [
+      validate_plan_structure(plan),
+      validate_dependencies(plan),
+      validate_resource_requirements(plan),
+      estimate_evolution_impact(plan)
+    ]
 
-      validation = %{
-        pre_validation_status: :passed,
-        structure_valid: true,
-        dependencies_valid: true,
-        resource_requirements_met: true,
-        estimated_impact: %{
-          risk_level: :low,
-          estimated_duration: :timer.hours(1),
-          rollback_complexity: :simple
-        },
-        checks: pre_checks,
-        recommendations: []
-      }
+    validation = %{
+      pre_validation_status: :passed,
+      structure_valid: true,
+      dependencies_valid: true,
+      resource_requirements_met: true,
+      estimated_impact: %{
+        risk_level: :low,
+        estimated_duration: :timer.hours(1),
+        rollback_complexity: :simple
+      },
+      checks: pre_checks,
+      recommendations: []
+    }
 
-      {:ok, validation}
-    rescue
-      error ->
-        {:error, {:pre_validation_failed, error}}
-    end
+    {:ok, validation}
+  rescue
+    error ->
+      {:error, {:pre_validation_failed, error}}
   end
 
   defp validate_single_change(change, _state) do
     # Validate a single change quickly
-    try do
-      validation = %{
-        change_id: Map.get(change, :id, "unknown"),
-        structural_validation: %{status: :passed, score: 0.96},
-        logical_validation: %{status: :passed, score: 0.97},
-        evolution_validation: %{status: :passed, score: 0.95},
-        overall_status: :passed,
-        safety_score: 0.96,
-        rollback_required: false,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    validation = %{
+      change_id: Map.get(change, :id, "unknown"),
+      structural_validation: %{status: :passed, score: 0.96},
+      logical_validation: %{status: :passed, score: 0.97},
+      evolution_validation: %{status: :passed, score: 0.95},
+      overall_status: :passed,
+      safety_score: 0.96,
+      rollback_required: false,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, validation}
-    rescue
-      error ->
-        {:error, {:change_validation_failed, error}}
-    end
+    {:ok, validation}
+  rescue
+    error ->
+      {:error, {:change_validation_failed, error}}
   end
 
   defp validate_plan_structure(_plan), do: %{check: :plan_structure, status: :passed}

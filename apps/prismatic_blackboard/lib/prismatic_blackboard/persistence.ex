@@ -513,13 +513,11 @@ defmodule PrismaticBlackboard.Persistence do
   # Private Implementation
 
   defp decode_snapshot(<<@snapshot_magic_bytes::binary, @snapshot_version::8, rest::binary>>) do
-    try do
-      snapshot = :erlang.binary_to_term(rest, [:safe])
-      {:ok, snapshot}
-    rescue
-      e ->
-        {:error, {:decode_failed, Exception.message(e)}}
-    end
+    snapshot = :erlang.binary_to_term(rest, [:safe])
+    {:ok, snapshot}
+  rescue
+    e ->
+      {:error, {:decode_failed, Exception.message(e)}}
   end
 
   defp decode_snapshot(<<@snapshot_magic_bytes::binary, version::8, _rest::binary>>) do
@@ -533,14 +531,12 @@ defmodule PrismaticBlackboard.Persistence do
   defp decode_log_entries(<<>>, acc), do: acc
 
   defp decode_log_entries(<<size::32, entry_binary::binary-size(size), rest::binary>>, acc) do
-    try do
-      entry = :erlang.binary_to_term(entry_binary, [:safe])
-      decode_log_entries(rest, [entry | acc])
-    rescue
-      _ ->
-        Logger.warning("Blackboard log: Skipping corrupted entry")
-        decode_log_entries(rest, acc)
-    end
+    entry = :erlang.binary_to_term(entry_binary, [:safe])
+    decode_log_entries(rest, [entry | acc])
+  rescue
+    _ ->
+      Logger.warning("Blackboard log: Skipping corrupted entry")
+      decode_log_entries(rest, acc)
   end
 
   defp decode_log_entries(_corrupted, acc) do

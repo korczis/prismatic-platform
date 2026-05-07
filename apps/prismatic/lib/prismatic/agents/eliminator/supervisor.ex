@@ -337,14 +337,12 @@ defmodule Prismatic.Agents.Eliminator.Supervisor do
   end
 
   defp get_agent_status(pid) when is_pid(pid) do
-    try do
-      case Eliminator.get_status(pid) do
-        {:ok, status} -> status
-        {:error, _} -> :error
-      end
-    catch
-      :exit, _ -> :dead
+    case Eliminator.get_status(pid) do
+      {:ok, status} -> status
+      {:error, _} -> :error
     end
+  catch
+    :exit, _ -> :dead
   end
 
   defp update_agent_status(agent_id, status) do
@@ -375,18 +373,16 @@ defmodule Prismatic.Agents.Eliminator.Supervisor do
   end
 
   defp get_total_eliminator_count do
-    try do
-      import Ecto.Query
+    import Ecto.Query
 
-      query =
-        from(a in AgentRegistry,
-          where: a.agent_key == "eliminator",
-          select: count(a.id)
-        )
+    query =
+      from(a in AgentRegistry,
+        where: a.agent_key == "eliminator",
+        select: count(a.id)
+      )
 
-      Prismatic.Repo.one(query) || 0
-    rescue
-      _ -> 0
-    end
+    Prismatic.Repo.one(query) || 0
+  rescue
+    _ -> 0
   end
 end

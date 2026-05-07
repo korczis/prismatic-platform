@@ -198,24 +198,20 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
 
   @impl GenServer
   def handle_call({:get_optimal_provider, task_type, requirements}, _from, state) do
-    try do
-      optimal_provider = select_optimal_provider(task_type, requirements, state)
-      {:reply, {:ok, optimal_provider}, state}
-    rescue
-      error ->
-        {:reply, {:error, error}, state}
-    end
+    optimal_provider = select_optimal_provider(task_type, requirements, state)
+    {:reply, {:ok, optimal_provider}, state}
+  rescue
+    error ->
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer
   def handle_call(:get_provider_recommendations, _from, state) do
-    try do
-      recommendations = generate_provider_recommendations(state)
-      {:reply, {:ok, recommendations}, state}
-    rescue
-      error ->
-        {:reply, {:error, error}, state}
-    end
+    recommendations = generate_provider_recommendations(state)
+    {:reply, {:ok, recommendations}, state}
+  rescue
+    error ->
+      {:reply, {:error, error}, state}
   end
 
   @impl true
@@ -434,27 +430,25 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   end
 
   defp sync_single_provider_config(provider_id, config) do
-    try do
-      # Check provider availability and update configuration
-      case check_provider_availability(provider_id) do
-        {:ok, status_data} ->
-          %{config |
-            status: :active,
-            last_checked: DateTime.utc_now() |> DateTime.truncate(:second),
-            availability: status_data.availability,
-            current_load: status_data.load
-          }
+    # Check provider availability and update configuration
+    case check_provider_availability(provider_id) do
+      {:ok, status_data} ->
+        %{config |
+          status: :active,
+          last_checked: DateTime.utc_now() |> DateTime.truncate(:second),
+          availability: status_data.availability,
+          current_load: status_data.load
+        }
 
-        {:error, _reason} ->
-          %{config |
-            status: :unavailable,
-            last_checked: DateTime.utc_now() |> DateTime.truncate(:second)
-          }
-      end
-    rescue
-      _ ->
-        %{config | status: :unknown, last_checked: DateTime.utc_now() |> DateTime.truncate(:second)}
+      {:error, _reason} ->
+        %{config |
+          status: :unavailable,
+          last_checked: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
     end
+  rescue
+    _ ->
+      %{config | status: :unknown, last_checked: DateTime.utc_now() |> DateTime.truncate(:second)}
   end
 
   defp check_provider_availability(provider_id) do

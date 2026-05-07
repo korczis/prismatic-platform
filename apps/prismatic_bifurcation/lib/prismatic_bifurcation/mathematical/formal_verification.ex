@@ -457,25 +457,23 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerification do
   @spec compute_conley_index([[float()]], map(), keyword()) ::
           {:ok, map()} | {:error, term()}
   def compute_conley_index(jacobian, isolating_neighborhood, _opts \\ []) do
-    try do
-      # Compute exit set
-      exit_set = compute_exit_set(jacobian, isolating_neighborhood)
+    # Compute exit set
+    exit_set = compute_exit_set(jacobian, isolating_neighborhood)
 
-      # Compute homology of index pair
-      homology = compute_relative_homology(isolating_neighborhood, exit_set)
+    # Compute homology of index pair
+    homology = compute_relative_homology(isolating_neighborhood, exit_set)
 
-      # Compute Conley index
-      index = %{
-        betti_numbers: homology.betti_numbers,
-        euler_characteristic: compute_euler_characteristic(homology),
-        connection_matrix: compute_connection_matrix(jacobian, isolating_neighborhood),
-        stability_type: infer_stability_from_index(homology)
-      }
+    # Compute Conley index
+    index = %{
+      betti_numbers: homology.betti_numbers,
+      euler_characteristic: compute_euler_characteristic(homology),
+      connection_matrix: compute_connection_matrix(jacobian, isolating_neighborhood),
+      stability_type: infer_stability_from_index(homology)
+    }
 
-      {:ok, index}
-    rescue
-      error -> {:error, {:conley_index_failed, error}}
-    end
+    {:ok, index}
+  rescue
+    error -> {:error, {:conley_index_failed, error}}
   end
 
   # ============================================================================
@@ -949,36 +947,34 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerification do
   # ============================================================================
 
   defp verify_bifurcation_nx(jacobian, bifurcation_type, _opts) do
-    try do
-      # Convert to Nx tensor
-      tensor = Nx.tensor(jacobian, type: :f64)
+    # Convert to Nx tensor
+    tensor = Nx.tensor(jacobian, type: :f64)
 
-      # Compute eigenvalues using Nx
-      {eigenvalues, _eigenvectors} = Nx.LinAlg.eigh(tensor)
+    # Compute eigenvalues using Nx
+    {eigenvalues, _eigenvectors} = Nx.LinAlg.eigh(tensor)
 
-      # Convert back to list for verification
-      eigenvalue_list =
-        eigenvalues
-        |> Nx.to_flat_list()
-        |> Enum.map(&%{real: &1, imaginary: 0.0})
+    # Convert back to list for verification
+    eigenvalue_list =
+      eigenvalues
+      |> Nx.to_flat_list()
+      |> Enum.map(&%{real: &1, imaginary: 0.0})
 
-      # Use standard verification with Nx-computed eigenvalues
-      case bifurcation_type do
-        :hopf ->
-          verify_hopf_bifurcation(eigenvalue_list, jacobian, %{})
+    # Use standard verification with Nx-computed eigenvalues
+    case bifurcation_type do
+      :hopf ->
+        verify_hopf_bifurcation(eigenvalue_list, jacobian, %{})
 
-        :saddle_node ->
-          verify_saddle_node_bifurcation(eigenvalue_list, jacobian, %{})
+      :saddle_node ->
+        verify_saddle_node_bifurcation(eigenvalue_list, jacobian, %{})
 
-        :pitchfork ->
-          verify_pitchfork_bifurcation(eigenvalue_list, jacobian, %{})
+      :pitchfork ->
+        verify_pitchfork_bifurcation(eigenvalue_list, jacobian, %{})
 
-        _ ->
-          {:error, :unsupported_bifurcation_type}
-      end
-    rescue
-      error -> {:error, {:nx_computation_failed, error}}
+      _ ->
+        {:error, :unsupported_bifurcation_type}
     end
+  rescue
+    error -> {:error, {:nx_computation_failed, error}}
   end
 
   # ============================================================================

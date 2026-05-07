@@ -29,27 +29,25 @@ defmodule AIAD.Bridge.ChangeDetector do
   @spec detect_changes(current :: map(), previous :: map()) ::
           {:ok, map()} | {:error, term()}
   def detect_changes(current, previous) do
-    try do
-      current_agents = extract_agents(current)
-      previous_agents = extract_agents(previous)
+    current_agents = extract_agents(current)
+    previous_agents = extract_agents(previous)
 
-      added = find_added_agents(current_agents, previous_agents)
-      removed = find_removed_agents(current_agents, previous_agents)
-      modified = find_modified_agents(current_agents, previous_agents)
+    added = find_added_agents(current_agents, previous_agents)
+    removed = find_removed_agents(current_agents, previous_agents)
+    modified = find_modified_agents(current_agents, previous_agents)
 
-      changes = %{
-        added: added,
-        removed: removed,
-        modified: modified,
-        unchanged: count_unchanged(current_agents, previous_agents, modified),
-        total_changes: length(added) + length(removed) + length(modified),
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    changes = %{
+      added: added,
+      removed: removed,
+      modified: modified,
+      unchanged: count_unchanged(current_agents, previous_agents, modified),
+      total_changes: length(added) + length(removed) + length(modified),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, changes}
-    rescue
-      e in [RuntimeError, ArgumentError, KeyError] -> {:error, Exception.message(e)}
-    end
+    {:ok, changes}
+  rescue
+    e in [RuntimeError, ArgumentError, KeyError] -> {:error, Exception.message(e)}
   end
 
   @doc """
@@ -162,23 +160,21 @@ defmodule AIAD.Bridge.ChangeDetector do
   @spec load_history(filepath :: String.t()) ::
           {:ok, map()} | {:error, term()}
   def load_history(filepath) do
-    try do
-      content = File.read!(filepath)
+    content = File.read!(filepath)
 
-      changes =
-        if String.ends_with?(filepath, ".json") do
-          JSON.decode(content)
-        else
-          {:error, "Only JSON format supported for loading"}
-        end
-
-      case changes do
-        {:ok, data} -> {:ok, data}
-        {:error, reason} -> {:error, reason}
+    changes =
+      if String.ends_with?(filepath, ".json") do
+        JSON.decode(content)
+      else
+        {:error, "Only JSON format supported for loading"}
       end
-    rescue
-      e in [File.Error, Jason.DecodeError, RuntimeError] -> {:error, Exception.message(e)}
+
+    case changes do
+      {:ok, data} -> {:ok, data}
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    e in [File.Error, Jason.DecodeError, RuntimeError] -> {:error, Exception.message(e)}
   end
 
   # Private functions

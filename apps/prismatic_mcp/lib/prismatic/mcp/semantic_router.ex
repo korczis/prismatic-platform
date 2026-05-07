@@ -559,50 +559,48 @@ defmodule Prismatic.MCP.SemanticRouter do
   defp initialize_embeddings(state) do
     # Initialize embeddings for all known agents
     # In production, this would load from a pre-trained model
-    try do
-      case Discovery.list_instances() do
-        {:ok, instances} when is_list(instances) and instances != [] ->
-          embeddings =
-            instances
-            |> Enum.map(fn instance ->
-              embedding = generate_agent_embedding(instance)
-              {instance.id, embedding}
-            end)
-            |> Map.new()
+    case Discovery.list_instances() do
+      {:ok, instances} when is_list(instances) and instances != [] ->
+        embeddings =
+          instances
+          |> Enum.map(fn instance ->
+            embedding = generate_agent_embedding(instance)
+            {instance.id, embedding}
+          end)
+          |> Map.new()
 
-          Logger.debug("Initialized embeddings for #{map_size(embeddings)} agents")
-          {:ok, %{state | agent_embeddings: embeddings}}
+        Logger.debug("Initialized embeddings for #{map_size(embeddings)} agents")
+        {:ok, %{state | agent_embeddings: embeddings}}
 
-        {:ok, []} ->
-          # No instances available yet - this is normal during startup
-          Logger.debug(
-            "No agent instances available for embedding initialization, using fallback routing"
-          )
+      {:ok, []} ->
+        # No instances available yet - this is normal during startup
+        Logger.debug(
+          "No agent instances available for embedding initialization, using fallback routing"
+        )
 
-          {:ok, %{state | agent_embeddings: %{}, strategy: :load_balanced}}
+        {:ok, %{state | agent_embeddings: %{}, strategy: :load_balanced}}
 
-        {:error, reason} ->
-          Logger.warning(
-            "Discovery service not ready for embeddings, falling back to simple routing: #{inspect(reason)}"
-          )
-
-          {:ok, %{state | agent_embeddings: %{}, strategy: :load_balanced}}
-
-        other ->
-          Logger.warning(
-            "Unexpected discovery response during embeddings initialization: #{inspect(other)}, using simple routing"
-          )
-
-          {:ok, %{state | agent_embeddings: %{}, strategy: :load_balanced}}
-      end
-    rescue
-      error ->
+      {:error, reason} ->
         Logger.warning(
-          "Embeddings initialization failed, falling back to simple routing: #{inspect(error)}"
+          "Discovery service not ready for embeddings, falling back to simple routing: #{inspect(reason)}"
+        )
+
+        {:ok, %{state | agent_embeddings: %{}, strategy: :load_balanced}}
+
+      other ->
+        Logger.warning(
+          "Unexpected discovery response during embeddings initialization: #{inspect(other)}, using simple routing"
         )
 
         {:ok, %{state | agent_embeddings: %{}, strategy: :load_balanced}}
     end
+  rescue
+    error ->
+      Logger.warning(
+        "Embeddings initialization failed, falling back to simple routing: #{inspect(error)}"
+      )
+
+      {:ok, %{state | agent_embeddings: %{}, strategy: :load_balanced}}
   end
 
   defp refresh_embeddings(state) do

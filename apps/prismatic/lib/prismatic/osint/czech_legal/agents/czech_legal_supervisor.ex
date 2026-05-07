@@ -389,14 +389,12 @@ defmodule Prismatic.OSINT.CzechLegal.Supervisor do
   # Private Functions
 
   defp safe_health_check(agent_module) do
-    try do
-      agent_module.health_check()
-    catch
-      :exit, reason ->
-        {:error, {:agent_not_responding, reason}}
+    agent_module.health_check()
+  catch
+    :exit, reason ->
+      {:error, {:agent_not_responding, reason}}
 
-      kind, reason ->
-        {:error, {kind, reason}}
-    end
+    kind, reason ->
+      {:error, {kind, reason}}
   end
 end

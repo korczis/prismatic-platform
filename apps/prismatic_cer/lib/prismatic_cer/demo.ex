@@ -356,14 +356,12 @@ defmodule PrismaticCer.Demo do
   end
 
   defp demo_data_loaded? do
-    try do
-      case :ets.lookup(:cer_cache, {:demo_company, "05207321"}) do
-        [_] -> true
-        [] -> false
-      end
-    rescue
-      _ -> false
+    case :ets.lookup(:cer_cache, {:demo_company, "05207321"}) do
+      [_] -> true
+      [] -> false
     end
+  rescue
+    _ -> false
   end
 
   defp get_cache_status do

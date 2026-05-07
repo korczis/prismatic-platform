@@ -769,40 +769,38 @@ defmodule PrismaticTranscendence.AnticipationEngine do
   def handle_cast(:background_prediction, state) do
     # NOTE: Cannot call predict_issues() here because it does GenServer.call(__MODULE__)
     # which would deadlock (process calling itself). Instead, run prediction logic inline.
-    try do
-      predictions = []
+    predictions = []
 
-      git_predictions = predict_git_velocity_risks(state)
-      predictions = predictions ++ git_predictions
+    git_predictions = predict_git_velocity_risks(state)
+    predictions = predictions ++ git_predictions
 
-      ast_predictions = predict_ast_change_impacts(state)
-      predictions = predictions ++ ast_predictions
+    ast_predictions = predict_ast_change_impacts(state)
+    predictions = predictions ++ ast_predictions
 
-      quality_predictions = predict_quality_metric_degradation(state)
-      predictions = predictions ++ quality_predictions
+    quality_predictions = predict_quality_metric_degradation(state)
+    predictions = predictions ++ quality_predictions
 
-      high_confidence =
-        predictions
-        |> Enum.filter(&(&1.confidence >= @prediction_confidence_threshold))
-        |> Enum.filter(&(&1.estimated_time_to_occurrence_minutes <= @temporal_window_minutes))
+    high_confidence =
+      predictions
+      |> Enum.filter(&(&1.confidence >= @prediction_confidence_threshold))
+      |> Enum.filter(&(&1.estimated_time_to_occurrence_minutes <= @temporal_window_minutes))
 
-      if high_confidence != [] do
-        Logger.info("Background prediction found #{length(high_confidence)} potential issues")
+    if high_confidence != [] do
+      Logger.info("Background prediction found #{length(high_confidence)} potential issues")
 
-        for prediction <- high_confidence do
-          if prediction.impact_severity == :high and
-               prediction.confidence > @intervention_threshold do
-            spawn(fn -> execute_intervention(prediction) end)
-          end
+      for prediction <- high_confidence do
+        if prediction.impact_severity == :high and
+             prediction.confidence > @intervention_threshold do
+          spawn(fn -> execute_intervention(prediction) end)
         end
       end
-
-      {:noreply, %{state | predictions_cache: high_confidence}}
-    rescue
-      e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
-        Logger.debug("Background prediction failed: #{inspect(e)}")
-        {:noreply, state}
     end
+
+    {:noreply, %{state | predictions_cache: high_confidence}}
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
+      Logger.debug("Background prediction failed: #{inspect(e)}")
+      {:noreply, state}
   end
 
   @impl true
@@ -848,19 +846,17 @@ defmodule PrismaticTranscendence.AnticipationEngine do
   end
 
   defp calculate_current_git_velocity do
-    try do
-      case System.cmd("git", ["rev-list", "--count", "HEAD", "--since=1.hour.ago"],
-             stderr_to_stdout: true
-           ) do
-        {output, 0} ->
-          output |> String.trim() |> String.to_integer()
+    case System.cmd("git", ["rev-list", "--count", "HEAD", "--since=1.hour.ago"],
+           stderr_to_stdout: true
+         ) do
+      {output, 0} ->
+        output |> String.trim() |> String.to_integer()
 
-        _ ->
-          0
-      end
-    rescue
-      ErlangError -> 0
+      _ ->
+        0
     end
+  rescue
+    ErlangError -> 0
   end
 
   defp calculate_historical_velocity(history) do

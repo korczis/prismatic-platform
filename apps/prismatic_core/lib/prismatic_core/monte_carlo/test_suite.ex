@@ -447,47 +447,41 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   end
 
   defp run_bounded_test(distribution, _iterations) do
-    try do
-      # Run bounded test
-      samples = for _ <- 1..100, do: MonteCarlo.sample(distribution)
-      {min_bound, max_bound} = get_distribution_bounds(distribution)
+    # Run bounded test
+    samples = for _ <- 1..100, do: MonteCarlo.sample(distribution)
+    {min_bound, max_bound} = get_distribution_bounds(distribution)
 
-      passed = Enum.all?(samples, &(&1 >= min_bound and &1 <= max_bound))
+    passed = Enum.all?(samples, &(&1 >= min_bound and &1 <= max_bound))
 
-      %{name: "#{distribution}_bounded", passed: passed, distribution: distribution}
-    rescue
-      _ -> %{name: "#{distribution}_bounded", passed: false, distribution: distribution}
-    end
+    %{name: "#{distribution}_bounded", passed: passed, distribution: distribution}
+  rescue
+    _ -> %{name: "#{distribution}_bounded", passed: false, distribution: distribution}
   end
 
   defp run_mean_convergence_test(distribution, _iterations) do
-    try do
-      samples = MonteCarlo.sample_n(distribution, 1000)
-      empirical_mean = Enum.sum(samples) / length(samples)
-      theoretical_mean = get_theoretical_mean(distribution)
+    samples = MonteCarlo.sample_n(distribution, 1000)
+    empirical_mean = Enum.sum(samples) / length(samples)
+    theoretical_mean = get_theoretical_mean(distribution)
 
-      tolerance = get_mean_tolerance(distribution)
-      passed = abs(empirical_mean - theoretical_mean) < tolerance
+    tolerance = get_mean_tolerance(distribution)
+    passed = abs(empirical_mean - theoretical_mean) < tolerance
 
-      %{name: "#{distribution}_mean_convergence", passed: passed, distribution: distribution}
-    rescue
-      _ -> %{name: "#{distribution}_mean_convergence", passed: false, distribution: distribution}
-    end
+    %{name: "#{distribution}_mean_convergence", passed: passed, distribution: distribution}
+  rescue
+    _ -> %{name: "#{distribution}_mean_convergence", passed: false, distribution: distribution}
   end
 
   defp run_variance_test(distribution, _iterations) do
-    try do
-      samples = MonteCarlo.sample_n(distribution, 1000)
-      n = length(samples)
-      mean = Enum.sum(samples) / n
-      variance = Enum.reduce(samples, 0, fn x, acc -> acc + (x - mean) * (x - mean) end) / (n - 1)
+    samples = MonteCarlo.sample_n(distribution, 1000)
+    n = length(samples)
+    mean = Enum.sum(samples) / n
+    variance = Enum.reduce(samples, 0, fn x, acc -> acc + (x - mean) * (x - mean) end) / (n - 1)
 
-      passed = variance >= 0
+    passed = variance >= 0
 
-      %{name: "#{distribution}_variance", passed: passed, distribution: distribution}
-    rescue
-      _ -> %{name: "#{distribution}_variance", passed: false, distribution: distribution}
-    end
+    %{name: "#{distribution}_variance", passed: passed, distribution: distribution}
+  rescue
+    _ -> %{name: "#{distribution}_variance", passed: false, distribution: distribution}
   end
 
   defp run_flow_property_tests(_iterations) do

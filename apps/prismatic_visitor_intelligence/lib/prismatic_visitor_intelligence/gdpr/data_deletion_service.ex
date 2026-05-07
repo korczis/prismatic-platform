@@ -161,46 +161,44 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
 
   # Delete session data from all database tables
   defp delete_session_data_from_database(fingerprint) do
-    try do
-      alias Prismatic.Repo
-      import Ecto.Query
+    alias Prismatic.Repo
+    import Ecto.Query
 
-      # Delete from visitor_sessions
-      {sessions_deleted, _} =
-        from(vs in "visitor_sessions",
-          where: vs.session_id == ^fingerprint or vs.visitor_id == ^fingerprint
-        )
-        |> Repo.delete_all()
+    # Delete from visitor_sessions
+    {sessions_deleted, _} =
+      from(vs in "visitor_sessions",
+        where: vs.session_id == ^fingerprint or vs.visitor_id == ^fingerprint
+      )
+      |> Repo.delete_all()
 
-      # Delete from visitor_events
-      {events_deleted, _} =
-        from(ve in "visitor_events",
-          where: ve.session_id == ^fingerprint or ve.visitor_id == ^fingerprint
-        )
-        |> Repo.delete_all()
+    # Delete from visitor_events
+    {events_deleted, _} =
+      from(ve in "visitor_events",
+        where: ve.session_id == ^fingerprint or ve.visitor_id == ^fingerprint
+      )
+      |> Repo.delete_all()
 
-      # Delete from visitor_features
-      {features_deleted, _} =
-        from(vf in "visitor_features",
-          where: vf.session_id == ^fingerprint or vf.visitor_id == ^fingerprint
-        )
-        |> Repo.delete_all()
+    # Delete from visitor_features
+    {features_deleted, _} =
+      from(vf in "visitor_features",
+        where: vf.session_id == ^fingerprint or vf.visitor_id == ^fingerprint
+      )
+      |> Repo.delete_all()
 
-      # Delete from candidate_scores
-      {scores_deleted, _} =
-        from(cs in "candidate_scores",
-          where: cs.session_id == ^fingerprint or cs.visitor_id == ^fingerprint
-        )
-        |> Repo.delete_all()
+    # Delete from candidate_scores
+    {scores_deleted, _} =
+      from(cs in "candidate_scores",
+        where: cs.session_id == ^fingerprint or cs.visitor_id == ^fingerprint
+      )
+      |> Repo.delete_all()
 
-      Logger.info("[DataDeletionService] Deleted #{sessions_deleted + events_deleted + features_deleted + scores_deleted} session records for #{fingerprint}")
+    Logger.info("[DataDeletionService] Deleted #{sessions_deleted + events_deleted + features_deleted + scores_deleted} session records for #{fingerprint}")
 
-      sessions_deleted + events_deleted + features_deleted + scores_deleted
-    rescue
-      error ->
-        Logger.warning("[DataDeletionService] Database deletion failed: #{inspect(error)}")
-        0
-    end
+    sessions_deleted + events_deleted + features_deleted + scores_deleted
+  rescue
+    error ->
+      Logger.warning("[DataDeletionService] Database deletion failed: #{inspect(error)}")
+      0
   end
 
   @spec delete_enrichment_data(String.t()) :: {:ok, non_neg_integer()}
@@ -223,39 +221,37 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
 
   # Delete enrichment data from database tables
   defp delete_enrichment_data_from_database(fingerprint) do
-    try do
-      alias Prismatic.Repo
-      import Ecto.Query
+    alias Prismatic.Repo
+    import Ecto.Query
 
-      # Delete from visitor_enrichments
-      {enrichments_deleted, _} =
-        from(ve in "visitor_enrichments",
-          where: ve.session_id == ^fingerprint or ve.visitor_id == ^fingerprint
-        )
-        |> Repo.delete_all()
+    # Delete from visitor_enrichments
+    {enrichments_deleted, _} =
+      from(ve in "visitor_enrichments",
+        where: ve.session_id == ^fingerprint or ve.visitor_id == ^fingerprint
+      )
+      |> Repo.delete_all()
 
-      # Delete from visitor_consents
-      {consents_deleted, _} =
-        from(vc in "visitor_consents",
-          where: vc.visitor_id == ^fingerprint
-        )
-        |> Repo.delete_all()
+    # Delete from visitor_consents
+    {consents_deleted, _} =
+      from(vc in "visitor_consents",
+        where: vc.visitor_id == ^fingerprint
+      )
+      |> Repo.delete_all()
 
-      # Delete from visitor_inferences
-      {inferences_deleted, _} =
-        from(vi in "visitor_inferences",
-          where: vi.visitor_id == ^fingerprint
-        )
-        |> Repo.delete_all()
+    # Delete from visitor_inferences
+    {inferences_deleted, _} =
+      from(vi in "visitor_inferences",
+        where: vi.visitor_id == ^fingerprint
+      )
+      |> Repo.delete_all()
 
-      Logger.info("[DataDeletionService] Deleted #{enrichments_deleted + consents_deleted + inferences_deleted} enrichment records for #{fingerprint}")
+    Logger.info("[DataDeletionService] Deleted #{enrichments_deleted + consents_deleted + inferences_deleted} enrichment records for #{fingerprint}")
 
-      enrichments_deleted + consents_deleted + inferences_deleted
-    rescue
-      error ->
-        Logger.warning("[DataDeletionService] Database enrichment deletion failed: #{inspect(error)}")
-        0
-    end
+    enrichments_deleted + consents_deleted + inferences_deleted
+  rescue
+    error ->
+      Logger.warning("[DataDeletionService] Database enrichment deletion failed: #{inspect(error)}")
+      0
   end
 
   @spec generate_confirmation_token(String.t(), DateTime.t()) :: {:ok, String.t()}

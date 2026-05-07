@@ -412,32 +412,30 @@ defmodule PrismaticPerimeter.Security.ComplianceAccessControl do
 
   defp encrypt_compliance_report(report) do
     # Use AES-256-GCM encryption for compliance reports
-    try do
-      serialized = :erlang.term_to_binary(report)
+    serialized = :erlang.term_to_binary(report)
 
-      nonce = :crypto.strong_rand_bytes(16)
-      key = get_compliance_encryption_key()
+    nonce = :crypto.strong_rand_bytes(16)
+    key = get_compliance_encryption_key()
 
-      {encrypted, auth_tag} = :crypto.crypto_one_time_aead(
-        :aes_256_gcm, key, nonce, serialized, "", true
-      )
+    {encrypted, auth_tag} = :crypto.crypto_one_time_aead(
+      :aes_256_gcm, key, nonce, serialized, "", true
+    )
 
-      encrypted_report = %{
-        report_id: report.report_id,
-        encrypted: true,
-        encryption_algorithm: "AES-256-GCM",
-        nonce: Base.encode64(nonce),
-        auth_tag: Base.encode64(auth_tag),
-        data: Base.encode64(encrypted),
-        encrypted_at: DateTime.utc_now()
-      }
+    encrypted_report = %{
+      report_id: report.report_id,
+      encrypted: true,
+      encryption_algorithm: "AES-256-GCM",
+      nonce: Base.encode64(nonce),
+      auth_tag: Base.encode64(auth_tag),
+      data: Base.encode64(encrypted),
+      encrypted_at: DateTime.utc_now()
+    }
 
-      {:ok, encrypted_report}
-    rescue
-      error ->
-        Logger.error("Compliance report encryption failed", error: inspect(error))
-        {:error, :encryption_failed}
-    end
+    {:ok, encrypted_report}
+  rescue
+    error ->
+      Logger.error("Compliance report encryption failed", error: inspect(error))
+      {:error, :encryption_failed}
   end
 
   defp get_report_classification(_report_id) do

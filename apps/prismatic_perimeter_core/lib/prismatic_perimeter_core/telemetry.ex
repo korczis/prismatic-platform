@@ -448,14 +448,12 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   @impl GenServer
   def handle_call({:register_metric, metric_config}, _from, state) do
-    try do
-      updated_metrics = register_new_metric(state.metrics, metric_config)
-      {:reply, :ok, %{state | metrics: updated_metrics}}
-    rescue
-      e ->
-        Logger.error("[Telemetry] Failed to register metric: #{Exception.message(e)}")
-        {:reply, {:error, Exception.message(e)}, state}
-    end
+    updated_metrics = register_new_metric(state.metrics, metric_config)
+    {:reply, :ok, %{state | metrics: updated_metrics}}
+  rescue
+    e ->
+      Logger.error("[Telemetry] Failed to register metric: #{Exception.message(e)}")
+      {:reply, {:error, Exception.message(e)}, state}
   end
 
   @impl GenServer
@@ -484,33 +482,29 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   @impl GenServer
   def handle_call(:export_prometheus, _from, state) do
-    try do
-      prometheus_data = export_metrics_prometheus(state.metrics)
-      {:reply, {:ok, prometheus_data}, state}
-    rescue
-      e ->
-        Logger.error("[Telemetry] Failed to export Prometheus data: #{Exception.message(e)}")
-        {:reply, {:error, Exception.message(e)}, state}
-    end
+    prometheus_data = export_metrics_prometheus(state.metrics)
+    {:reply, {:ok, prometheus_data}, state}
+  rescue
+    e ->
+      Logger.error("[Telemetry] Failed to export Prometheus data: #{Exception.message(e)}")
+      {:reply, {:error, Exception.message(e)}, state}
   end
 
   @impl GenServer
   def handle_call({:register_handler, handler_id, event_pattern, handler_function}, _from, state) do
-    try do
-      updated_handlers = Map.put(state.handlers, handler_id, %{
-        pattern: event_pattern,
-        function: handler_function,
-        registered_at: DateTime.utc_now()
-      })
+    updated_handlers = Map.put(state.handlers, handler_id, %{
+      pattern: event_pattern,
+      function: handler_function,
+      registered_at: DateTime.utc_now()
+    })
 
-      Logger.debug("[Telemetry] Handler registered: #{handler_id}")
+    Logger.debug("[Telemetry] Handler registered: #{handler_id}")
 
-      {:reply, :ok, %{state | handlers: updated_handlers}}
-    rescue
-      e ->
-        Logger.error("[Telemetry] Failed to register handler #{handler_id}: #{Exception.message(e)}")
-        {:reply, {:error, Exception.message(e)}, state}
-    end
+    {:reply, :ok, %{state | handlers: updated_handlers}}
+  rescue
+    e ->
+      Logger.error("[Telemetry] Failed to register handler #{handler_id}: #{Exception.message(e)}")
+      {:reply, {:error, Exception.message(e)}, state}
   end
 
   @impl GenServer

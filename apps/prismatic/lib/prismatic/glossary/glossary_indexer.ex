@@ -784,50 +784,44 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   end
 
   defp check_meilisearch_connection do
-    try do
-      with {:ok, adapter} <- get_adapter(),
-           {:ok, _count} <- PrismaticStorageMeilisearch.count(adapter, :all) do
-        :ok
-      else
-        {:error, reason} -> {:error, reason}
-      end
-    rescue
-      e -> {:error, {:connection_error, Exception.message(e)}}
+    with {:ok, adapter} <- get_adapter(),
+         {:ok, _count} <- PrismaticStorageMeilisearch.count(adapter, :all) do
+      :ok
+    else
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    e -> {:error, {:connection_error, Exception.message(e)}}
   end
 
   defp check_index_exists do
-    try do
-      case get_adapter() do
-        {:ok, _adapter} -> :ok
-      end
-    rescue
-      e -> {:error, {:index_error, Exception.message(e)}}
+    case get_adapter() do
+      {:ok, _adapter} -> :ok
     end
+  rescue
+    e -> {:error, {:index_error, Exception.message(e)}}
   end
 
   defp check_data_integrity do
-    try do
-      with {:ok, adapter} <- get_adapter(),
-           {:ok, count} <- PrismaticStorageMeilisearch.count(adapter, :all),
-           {:ok, sample} <- PrismaticStorageMeilisearch.query(adapter, :all, limit: 5) do
-        cond do
-          count == 0 ->
-            {:error, :no_data}
+    with {:ok, adapter} <- get_adapter(),
+         {:ok, count} <- PrismaticStorageMeilisearch.count(adapter, :all),
+         {:ok, sample} <- PrismaticStorageMeilisearch.query(adapter, :all, limit: 5) do
+      cond do
+        count == 0 ->
+          {:error, :no_data}
 
-          sample == [] ->
-            {:error, :empty_results}
+        sample == [] ->
+          {:error, :empty_results}
 
-          not Enum.all?(sample, &validate_term_structure/1) ->
-            {:error, :invalid_data_structure}
+        not Enum.all?(sample, &validate_term_structure/1) ->
+          {:error, :invalid_data_structure}
 
-          true ->
-            :ok
-        end
+        true ->
+          :ok
       end
-    rescue
-      e -> {:error, {:integrity_check_failed, Exception.message(e)}}
     end
+  rescue
+    e -> {:error, {:integrity_check_failed, Exception.message(e)}}
   end
 
   defp validate_term_structure(term) when is_map(term) do
@@ -1099,20 +1093,18 @@ defmodule Prismatic.Glossary.GlossaryIndexer do
   defp parse_toml(""), do: {:ok, %{}}
 
   defp parse_toml(toml_str) do
-    try do
-      result =
-        toml_str
-        |> String.split("\n")
-        |> Enum.reduce({%{}, nil}, fn line, {acc, current_section} ->
-          line = String.trim(line)
-          parse_toml_line(line, acc, current_section)
-        end)
-        |> elem(0)
+    result =
+      toml_str
+      |> String.split("\n")
+      |> Enum.reduce({%{}, nil}, fn line, {acc, current_section} ->
+        line = String.trim(line)
+        parse_toml_line(line, acc, current_section)
+      end)
+      |> elem(0)
 
-      {:ok, result}
-    rescue
-      e -> {:error, {:toml_parse_error, Exception.message(e)}}
-    end
+    {:ok, result}
+  rescue
+    e -> {:error, {:toml_parse_error, Exception.message(e)}}
   end
 
   defp parse_toml_line("", acc, section), do: {acc, section}

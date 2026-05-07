@@ -418,17 +418,15 @@ defmodule PrismaticPropertyIntelligence.CUZKClient do
 
   defp extract_properties_from_html(html_body) do
     # Production-grade HTML parsing with Floki
-    try do
-      html_body
-      |> Floki.parse_document!()
-      |> extract_property_rows()
-      |> Enum.map(&parse_property_row/1)
-      |> Enum.reject(&is_nil/1)
-    rescue
-      error ->
-        Logger.warning("Failed to parse HTML properties: #{inspect(error)}")
-        []
-    end
+    html_body
+    |> Floki.parse_document!()
+    |> extract_property_rows()
+    |> Enum.map(&parse_property_row/1)
+    |> Enum.reject(&is_nil/1)
+  rescue
+    error ->
+      Logger.warning("Failed to parse HTML properties: #{inspect(error)}")
+      []
   end
 
   defp extract_lv_number(html_body) do
@@ -572,13 +570,11 @@ defmodule PrismaticPropertyIntelligence.CUZKClient do
 
   # HTML parsing helper functions for PLAT-331
   defp parse_html_safely(html_body) do
-    try do
-      {:ok, Floki.parse_document!(html_body)}
-    rescue
-      error ->
-        Logger.warning("HTML parsing failed: #{inspect(error)}")
-        {:error, error}
-    end
+    {:ok, Floki.parse_document!(html_body)}
+  rescue
+    error ->
+      Logger.warning("HTML parsing failed: #{inspect(error)}")
+      {:error, error}
   end
 
   defp extract_property_rows(document) do
@@ -604,23 +600,21 @@ defmodule PrismaticPropertyIntelligence.CUZKClient do
   end
 
   defp parse_property_row(row) do
-    try do
-      # Extract common property fields from the row
-      %{
-        ownership_share: extract_text_from_row(row, [".share", ".podil", ".vlastnicky-podil"]),
-        owner_name: extract_text_from_row(row, [".owner", ".vlastnik", ".jmeno"]),
-        owner_id: extract_text_from_row(row, [".id", ".ico", ".rc"]),
-        address: extract_text_from_row(row, [".address", ".adresa", ".bydliste"]),
-        ownership_type: extract_text_from_row(row, [".type", ".typ", ".druh-vlastnictvi"]),
-        registration_date: extract_text_from_row(row, [".date", ".datum", ".datum-zapisu"]),
-        notes: extract_text_from_row(row, [".notes", ".poznamka", ".poznamky"])
-      }
-      |> clean_property_data()
-    rescue
-      error ->
-        Logger.warning("Failed to parse property row: #{inspect(error)}")
-        nil
-    end
+    # Extract common property fields from the row
+    %{
+      ownership_share: extract_text_from_row(row, [".share", ".podil", ".vlastnicky-podil"]),
+      owner_name: extract_text_from_row(row, [".owner", ".vlastnik", ".jmeno"]),
+      owner_id: extract_text_from_row(row, [".id", ".ico", ".rc"]),
+      address: extract_text_from_row(row, [".address", ".adresa", ".bydliste"]),
+      ownership_type: extract_text_from_row(row, [".type", ".typ", ".druh-vlastnictvi"]),
+      registration_date: extract_text_from_row(row, [".date", ".datum", ".datum-zapisu"]),
+      notes: extract_text_from_row(row, [".notes", ".poznamka", ".poznamky"])
+    }
+    |> clean_property_data()
+  rescue
+    error ->
+      Logger.warning("Failed to parse property row: #{inspect(error)}")
+      nil
   end
 
   defp extract_text_from_row(row, selectors) do

@@ -639,31 +639,29 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
     # fake %Task{} structs. Task.shutdown/2 requires the exact %Task{} returned
     # by Task.async/1. When we only have a pid or a monitor ref, we use the
     # appropriate lower-level primitives instead.
-    try do
-      task_struct = Map.get(execution_info, :task)
-      task_pid = Map.get(execution_info, :task_pid)
+    task_struct = Map.get(execution_info, :task)
+    task_pid = Map.get(execution_info, :task_pid)
 
-      cond do
-        # Preferred path: a real %Task{} struct was stored at dispatch time
-        is_struct(task_struct, Task) ->
-          Task.shutdown(task_struct, :brutal_kill)
-          Logger.info("[ExecutionEngine] Cancelled task for agent #{execution_info.agent_id}")
-          :ok
+    cond do
+      # Preferred path: a real %Task{} struct was stored at dispatch time
+      is_struct(task_struct, Task) ->
+        Task.shutdown(task_struct, :brutal_kill)
+        Logger.info("[ExecutionEngine] Cancelled task for agent #{execution_info.agent_id}")
+        :ok
 
-        is_pid(task_pid) and Process.alive?(task_pid) ->
-          Process.exit(task_pid, :kill)
-          Logger.info("[ExecutionEngine] Force-killed task for agent #{execution_info.agent_id}")
-          :ok
+      is_pid(task_pid) and Process.alive?(task_pid) ->
+        Process.exit(task_pid, :kill)
+        Logger.info("[ExecutionEngine] Force-killed task for agent #{execution_info.agent_id}")
+        :ok
 
-        true ->
-          # Task already completed or no process to cancel
-          :ok
-      end
-    rescue
-      error ->
-        Logger.warning("[ExecutionEngine] Error cancelling task: #{inspect(error)}")
-        :ok  # Best effort cancellation
+      true ->
+        # Task already completed or no process to cancel
+        :ok
     end
+  rescue
+    error ->
+      Logger.warning("[ExecutionEngine] Error cancelling task: #{inspect(error)}")
+      :ok  # Best effort cancellation
   end
 
   defp queue_depth(task_queue) do

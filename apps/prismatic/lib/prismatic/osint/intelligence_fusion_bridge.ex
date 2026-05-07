@@ -774,23 +774,19 @@ defmodule Prismatic.OSINT.IntelligenceFusionBridge do
   defp calculate_correlation_score(_), do: 0.0
 
   defp safe_get_run(run_id) do
-    try do
-      run = Investigations.get_run!(run_id)
-      {:ok, run}
-    rescue
-      Ecto.NoResultsError ->
-        {:error, :run_not_found}
-    end
+    run = Investigations.get_run!(run_id)
+    {:ok, run}
+  rescue
+    Ecto.NoResultsError ->
+      {:error, :run_not_found}
   end
 
   defp safe_list_ir_results(run_id) do
-    try do
-      results = Investigations.list_ir_results(run_id)
-      {:ok, results}
-    rescue
-      _error ->
-        {:ok, []}
-    end
+    results = Investigations.list_ir_results(run_id)
+    {:ok, results}
+  rescue
+    _error ->
+      {:ok, []}
   end
 
   defp track_investigation(state, enriched_run) do

@@ -212,20 +212,18 @@ defmodule Prismatic.IR.BEAM.Capability do
   """
   @spec from_map(map()) :: {:ok, t()} | {:error, term()}
   def from_map(map) when is_map(map) do
-    try do
-      capability = struct!(__MODULE__, map
-        |> atomize_keys()
-        |> parse_timestamps()
-      )
+    capability = struct!(__MODULE__, map
+      |> atomize_keys()
+      |> parse_timestamps()
+    )
 
-      if valid?(capability) do
-        {:ok, capability}
-      else
-        {:error, :invalid_capability}
-      end
-    rescue
-      e -> {:error, e}
+    if valid?(capability) do
+      {:ok, capability}
+    else
+      {:error, :invalid_capability}
     end
+  rescue
+    e -> {:error, e}
   end
 
   # Private helpers

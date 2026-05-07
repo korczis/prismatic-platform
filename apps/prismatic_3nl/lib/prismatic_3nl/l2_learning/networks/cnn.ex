@@ -98,29 +98,27 @@ defmodule Prismatic3NL.L2Learning.Networks.CNN do
 
   @impl true
   def predict(model, params, input, _opts) do
-    try do
-      input_tensor = ensure_tensor(input)
-      start_time = System.monotonic_time(:microsecond)
+    input_tensor = ensure_tensor(input)
+    start_time = System.monotonic_time(:microsecond)
 
-      output = Axon.predict(model, params, input_tensor)
+    output = Axon.predict(model, params, input_tensor)
 
-      latency = (System.monotonic_time(:microsecond) - start_time) / 1000
+    latency = (System.monotonic_time(:microsecond) - start_time) / 1000
 
-      prediction = %{
-        output: output,
-        confidence: compute_confidence(output),
-        class: compute_class(output),
-        probabilities: compute_probabilities(output),
-        attention_weights: nil,
-        latency_ms: latency
-      }
+    prediction = %{
+      output: output,
+      confidence: compute_confidence(output),
+      class: compute_class(output),
+      probabilities: compute_probabilities(output),
+      attention_weights: nil,
+      latency_ms: latency
+    }
 
-      {:ok, prediction}
-    rescue
-      e ->
-        Logger.error("[CNN] Prediction failed: #{inspect(e)}")
-        {:error, {:prediction_failed, e}}
-    end
+    {:ok, prediction}
+  rescue
+    e ->
+      Logger.error("[CNN] Prediction failed: #{inspect(e)}")
+      {:error, {:prediction_failed, e}}
   end
 
   @impl true

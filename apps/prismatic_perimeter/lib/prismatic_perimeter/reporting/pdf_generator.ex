@@ -487,11 +487,9 @@ defmodule PrismaticPerimeter.Reporting.PDFGenerator do
     end)
   end
   defp format_simple_value(value) do
-    try do
-      to_string(value)
-    rescue
-      Protocol.UndefinedError -> inspect(value)
-    end
+    to_string(value)
+  rescue
+    Protocol.UndefinedError -> inspect(value)
   end
 
   defp format_key(key) when is_atom(key) do
@@ -547,22 +545,20 @@ defmodule PrismaticPerimeter.Reporting.PDFGenerator do
   # text-based PDF format.
   @spec generate_native_pdf(String.t(), atom(), keyword()) :: {:ok, binary()} | {:error, term()}
   defp generate_native_pdf(html, _format, opts) do
-    try do
-      classification = Keyword.get(opts, :classification, :public)
-      watermark = Keyword.get(opts, :watermark)
+    classification = Keyword.get(opts, :classification, :public)
+    watermark = Keyword.get(opts, :watermark)
 
-      # Extract content from HTML
-      content = extract_text_from_html(html)
+    # Extract content from HTML
+    content = extract_text_from_html(html)
 
-      # Build PDF document
-      pdf_binary = build_pdf_document(content, classification, watermark)
+    # Build PDF document
+    pdf_binary = build_pdf_document(content, classification, watermark)
 
-      {:ok, pdf_binary}
-    rescue
-      error ->
-        Logger.error("[PDFGenerator] Native PDF generation failed: #{inspect(error)}")
-        {:error, {:native_pdf_failed, error}}
-    end
+    {:ok, pdf_binary}
+  rescue
+    error ->
+      Logger.error("[PDFGenerator] Native PDF generation failed: #{inspect(error)}")
+      {:error, {:native_pdf_failed, error}}
   end
 
   defp extract_text_from_html(html) do

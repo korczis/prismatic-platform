@@ -172,66 +172,64 @@ defmodule Sparkline.Email.StagingWrapper do
   - Never returns error to prevent 500 errors
   """
   def send_email(to, subject, text, html \\ nil) do
-    try do
-      cond do
-        production_environment?() ->
-          # Production: real delivery
-          Logger.info("[Email] Production delivery to #{sanitize_email_log(to)}")
+    cond do
+      production_environment?() ->
+        # Production: real delivery
+        Logger.info("[Email] Production delivery to #{sanitize_email_log(to)}")
+        deliver_via_mailgun(to, subject, text, html)
+
+      staging_enabled?() ->
+        # Staging with email enabled: check allowlist
+        if email_allowed?(to) do
+          Logger.info("[Email] Staging delivery (allowed) to #{sanitize_email_log(to)}")
           deliver_via_mailgun(to, subject, text, html)
-
-        staging_enabled?() ->
-          # Staging with email enabled: check allowlist
-          if email_allowed?(to) do
-            Logger.info("[Email] Staging delivery (allowed) to #{sanitize_email_log(to)}")
-            deliver_via_mailgun(to, subject, text, html)
-          else
-            Logger.info("[Email] Staging blocked (not in allowlist): #{sanitize_email_log(to)}")
-
-            {:ok,
-             %{
-               "id" => "staging-blocked-#{System.unique_integer([:positive])}",
-               "message" => "Blocked by allowlist"
-             }}
-          end
-
-        staging_environment?() ->
-          # Staging but email disabled
-          Logger.info("[Email] Staging disabled: #{sanitize_email_log(to)}")
+        else
+          Logger.info("[Email] Staging blocked (not in allowlist): #{sanitize_email_log(to)}")
 
           {:ok,
            %{
-             "id" => "staging-disabled-#{System.unique_integer([:positive])}",
-             "message" => "Staging email disabled"
+             "id" => "staging-blocked-#{System.unique_integer([:positive])}",
+             "message" => "Blocked by allowlist"
            }}
+        end
 
-        true ->
-          # Development/test environment
-          Logger.info("[Email] Dev/test mode - not sending to #{sanitize_email_log(to)}")
+      staging_environment?() ->
+        # Staging but email disabled
+        Logger.info("[Email] Staging disabled: #{sanitize_email_log(to)}")
 
-          {:ok,
-           %{"id" => "dev-#{System.unique_integer([:positive])}", "message" => "Development mode"}}
-      end
-    rescue
-      error ->
-        # Log error details but never crash
-        Logger.error("""
-        [Email] Exception in send_email
-        Error type: #{error.__struct__}
-        Message: #{Exception.message(error)}
-        Recipient: #{sanitize_email_log(to)}
-        Subject: #{String.slice(subject || "", 0..50)}
-        Environment: MIX_ENV=#{System.get_env("MIX_ENV")}, ENVIRONMENT=#{System.get_env("ENVIRONMENT")}
-        Stack: #{Exception.format_stacktrace(__STACKTRACE__)}
-        Returning success to prevent 500 error
-        """)
-
-        # Return fake success to prevent 500 errors
         {:ok,
          %{
-           "id" => "error-suppressed-#{System.unique_integer([:positive])}",
-           "message" => "Error suppressed for safety"
+           "id" => "staging-disabled-#{System.unique_integer([:positive])}",
+           "message" => "Staging email disabled"
          }}
+
+      true ->
+        # Development/test environment
+        Logger.info("[Email] Dev/test mode - not sending to #{sanitize_email_log(to)}")
+
+        {:ok,
+         %{"id" => "dev-#{System.unique_integer([:positive])}", "message" => "Development mode"}}
     end
+  rescue
+    error ->
+      # Log error details but never crash
+      Logger.error("""
+      [Email] Exception in send_email
+      Error type: #{error.__struct__}
+      Message: #{Exception.message(error)}
+      Recipient: #{sanitize_email_log(to)}
+      Subject: #{String.slice(subject || "", 0..50)}
+      Environment: MIX_ENV=#{System.get_env("MIX_ENV")}, ENVIRONMENT=#{System.get_env("ENVIRONMENT")}
+      Stack: #{Exception.format_stacktrace(__STACKTRACE__)}
+      Returning success to prevent 500 error
+      """)
+
+      # Return fake success to prevent 500 errors
+      {:ok,
+       %{
+         "id" => "error-suppressed-#{System.unique_integer([:positive])}",
+         "message" => "Error suppressed for safety"
+       }}
   end
 
   # Check if production environment without any whitelist enabled

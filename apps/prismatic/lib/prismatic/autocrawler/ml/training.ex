@@ -275,15 +275,13 @@ defmodule Prismatic.AutoCrawler.ML.Training do
   """
   @spec evaluate(model_id(), map(), {Nx.t(), Nx.t()}) :: {:ok, metrics()} | {:error, term()}
   def evaluate(model_id, params, {features, labels}) do
-    try do
-      model = build_model(model_id)
-      metrics = calculate_metrics(model, params, features, labels, model_id)
-      {:ok, metrics}
-    rescue
-      e ->
-        Logger.error("[Training] Evaluation failed: #{inspect(e)}")
-        {:error, {:evaluation_failed, e}}
-    end
+    model = build_model(model_id)
+    metrics = calculate_metrics(model, params, features, labels, model_id)
+    {:ok, metrics}
+  rescue
+    e ->
+      Logger.error("[Training] Evaluation failed: #{inspect(e)}")
+      {:error, {:evaluation_failed, e}}
   end
 
   @doc """
@@ -292,63 +290,61 @@ defmodule Prismatic.AutoCrawler.ML.Training do
   @spec cross_validate(model_id(), [sample()], non_neg_integer(), keyword()) ::
           {:ok, [metrics()], metrics()} | {:error, term()}
   def cross_validate(model_id, samples, k_folds \\ 5, opts \\ []) do
-    try do
-      # Shuffle samples
-      shuffled = Enum.shuffle(samples)
-      fold_size = div(length(shuffled), k_folds)
+    # Shuffle samples
+    shuffled = Enum.shuffle(samples)
+    fold_size = div(length(shuffled), k_folds)
 
-      fold_metrics =
-        Enum.map(0..(k_folds - 1), fn fold_idx ->
-          # Split data for this fold
-          start_idx = fold_idx * fold_size
-          end_idx = start_idx + fold_size
+    fold_metrics =
+      Enum.map(0..(k_folds - 1), fn fold_idx ->
+        # Split data for this fold
+        start_idx = fold_idx * fold_size
+        end_idx = start_idx + fold_size
 
-          {val_samples, train_samples} =
-            shuffled
-            |> Enum.with_index()
-            |> Enum.split_with(fn {_sample, idx} ->
-              idx >= start_idx and idx < end_idx
-            end)
+        {val_samples, train_samples} =
+          shuffled
+          |> Enum.with_index()
+          |> Enum.split_with(fn {_sample, idx} ->
+            idx >= start_idx and idx < end_idx
+          end)
 
-          val_samples = Enum.map(val_samples, fn {sample, _} -> sample end)
-          train_samples = Enum.map(train_samples, fn {sample, _} -> sample end)
+        val_samples = Enum.map(val_samples, fn {sample, _} -> sample end)
+        train_samples = Enum.map(train_samples, fn {sample, _} -> sample end)
 
-          # Convert to tensors
-          {train_x, train_y} = samples_to_tensors(train_samples, model_id)
-          {val_x, val_y} = samples_to_tensors(val_samples, model_id)
+        # Convert to tensors
+        {train_x, train_y} = samples_to_tensors(train_samples, model_id)
+        {val_x, val_y} = samples_to_tensors(val_samples, model_id)
 
-          # Create mini dataset
-          fold_dataset = %{
-            train: {train_x, train_y},
-            validation: {val_x, val_y},
-            test: nil,
-            metadata: %{fold: fold_idx}
-          }
+        # Create mini dataset
+        fold_dataset = %{
+          train: {train_x, train_y},
+          validation: {val_x, val_y},
+          test: nil,
+          metadata: %{fold: fold_idx}
+        }
 
-          # Train and evaluate
-          {:ok, params, _} = train(model_id, fold_dataset, opts)
-          {:ok, metrics} = evaluate(model_id, params, {val_x, val_y})
+        # Train and evaluate
+        {:ok, params, _} = train(model_id, fold_dataset, opts)
+        {:ok, metrics} = evaluate(model_id, params, {val_x, val_y})
 
-          Logger.info(
-            "[Training] Fold #{fold_idx + 1}/#{k_folds} - accuracy: #{Float.round(metrics.accuracy, 4)}"
-          )
+        Logger.info(
+          "[Training] Fold #{fold_idx + 1}/#{k_folds} - accuracy: #{Float.round(metrics.accuracy, 4)}"
+        )
 
-          metrics
-        end)
+        metrics
+      end)
 
-      # Calculate mean metrics
-      mean_metrics = aggregate_metrics(fold_metrics)
+    # Calculate mean metrics
+    mean_metrics = aggregate_metrics(fold_metrics)
 
-      Logger.info(
-        "[Training] Cross-validation complete - mean accuracy: #{Float.round(mean_metrics.accuracy, 4)}"
-      )
+    Logger.info(
+      "[Training] Cross-validation complete - mean accuracy: #{Float.round(mean_metrics.accuracy, 4)}"
+    )
 
-      {:ok, fold_metrics, mean_metrics}
-    rescue
-      e ->
-        Logger.error("[Training] Cross-validation failed: #{inspect(e)}")
-        {:error, {:cross_validation_failed, e}}
-    end
+    {:ok, fold_metrics, mean_metrics}
+  rescue
+    e ->
+      Logger.error("[Training] Cross-validation failed: #{inspect(e)}")
+      {:error, {:cross_validation_failed, e}}
   end
 
   ## Public API - Model Persistence
@@ -358,31 +354,29 @@ defmodule Prismatic.AutoCrawler.ML.Training do
   """
   @spec save_model(model_id(), map(), String.t()) :: :ok | {:error, term()}
   def save_model(model_id, params, path) do
-    try do
-      # Ensure directory exists
-      dir = Path.dirname(path)
-      File.mkdir_p!(dir)
+    # Ensure directory exists
+    dir = Path.dirname(path)
+    File.mkdir_p!(dir)
 
-      # Serialize model data
-      model_data = %{
-        model_id: model_id,
-        params: serialize_params(params),
-        version: "2.0.0",
-        saved_at: DateTime.utc_now() |> DateTime.to_iso8601(),
-        feature_dim: get_feature_dim(model_id)
-      }
+    # Serialize model data
+    model_data = %{
+      model_id: model_id,
+      params: serialize_params(params),
+      version: "2.0.0",
+      saved_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      feature_dim: get_feature_dim(model_id)
+    }
 
-      # Write to file
-      binary = :erlang.term_to_binary(model_data, [:compressed])
-      File.write!(path, binary)
+    # Write to file
+    binary = :erlang.term_to_binary(model_data, [:compressed])
+    File.write!(path, binary)
 
-      Logger.info("[Training] Saved #{model_id} model to #{path}")
-      :ok
-    rescue
-      e ->
-        Logger.error("[Training] Model save failed: #{inspect(e)}")
-        {:error, {:save_failed, e}}
-    end
+    Logger.info("[Training] Saved #{model_id} model to #{path}")
+    :ok
+  rescue
+    e ->
+      Logger.error("[Training] Model save failed: #{inspect(e)}")
+      {:error, {:save_failed, e}}
   end
 
   @doc """
@@ -390,22 +384,20 @@ defmodule Prismatic.AutoCrawler.ML.Training do
   """
   @spec load_model(String.t()) :: {:ok, map()} | {:error, term()}
   def load_model(path) do
-    try do
-      binary = File.read!(path)
-      model_data = :erlang.binary_to_term(binary, [:safe])
+    binary = File.read!(path)
+    model_data = :erlang.binary_to_term(binary, [:safe])
 
-      params = deserialize_params(model_data.params)
+    params = deserialize_params(model_data.params)
 
-      Logger.info(
-        "[Training] Loaded #{model_data.model_id} model (v#{model_data.version}) from #{path}"
-      )
+    Logger.info(
+      "[Training] Loaded #{model_data.model_id} model (v#{model_data.version}) from #{path}"
+    )
 
-      {:ok, %{params: params, metadata: Map.drop(model_data, [:params])}}
-    rescue
-      e ->
-        Logger.error("[Training] Model load failed: #{inspect(e)}")
-        {:error, {:load_failed, e}}
-    end
+    {:ok, %{params: params, metadata: Map.drop(model_data, [:params])}}
+  rescue
+    e ->
+      Logger.error("[Training] Model load failed: #{inspect(e)}")
+      {:error, {:load_failed, e}}
   end
 
   ## Private Functions - Model Building

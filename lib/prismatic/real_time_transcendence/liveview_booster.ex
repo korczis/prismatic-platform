@@ -533,13 +533,11 @@ defmodule Prismatic.RealTimeTranscendence.LiveViewBooster do
 
   @spec prerender_component(module()) :: {:ok, String.t()} | {:error, term()}
   defp prerender_component(module) do
-    try do
-      # This is a simplified prerendering - actual implementation would be more complex
-      html = "<div class='prerendered' data-module='#{module}'>Loading #{module}...</div>"
-      {:ok, html}
-    rescue
-      e -> {:error, e}
-    end
+    # This is a simplified prerendering - actual implementation would be more complex
+    html = "<div class='prerendered' data-module='#{module}'>Loading #{module}...</div>"
+    {:ok, html}
+  rescue
+    e -> {:error, e}
   end
 
   @spec generate_prerender_key(module()) :: String.t()

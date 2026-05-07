@@ -250,22 +250,20 @@ defmodule Prismatic.MCP.ServiceBridge do
   end
 
   defp execute_module_call(module, function, args) do
-    try do
-      if Code.ensure_loaded?(module) and function_exported?(module, function, length(args)) do
-        result = apply(module, function, args)
-        {:ok, result}
-      else
-        {:error,
-         %{
-           code: "FUNCTION_NOT_AVAILABLE",
-           message: "#{module}.#{function}/#{length(args)} not available"
-         }}
-      end
-    rescue
-      e ->
-        Logger.error("Service call failed: #{inspect(e)}")
-        {:error, %{code: "EXECUTION_ERROR", message: inspect(e)}}
+    if Code.ensure_loaded?(module) and function_exported?(module, function, length(args)) do
+      result = apply(module, function, args)
+      {:ok, result}
+    else
+      {:error,
+       %{
+         code: "FUNCTION_NOT_AVAILABLE",
+         message: "#{module}.#{function}/#{length(args)} not available"
+       }}
     end
+  rescue
+    e ->
+      Logger.error("Service call failed: #{inspect(e)}")
+      {:error, %{code: "EXECUTION_ERROR", message: inspect(e)}}
   end
 
   defp execute_file_based_service(:quality_dna, :get_state, _args) do

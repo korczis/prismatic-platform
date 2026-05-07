@@ -167,30 +167,28 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocal do
 
   """
   def health_check do
-    try do
-      # Check NIF availability - may return true when NIF is loaded
-      nif_available = Native.whisper_available()
+    # Check NIF availability - may return true when NIF is loaded
+    nif_available = Native.whisper_available()
 
-      if nif_available do
-        # Check if model is available
-        case get_default_model_path() do
-          {:ok, path} ->
-            if File.exists?(path) do
-              {:ok, :healthy}
-            else
-              {:ok, :degraded}
-            end
-
-          {:error, _} ->
+    if nif_available do
+      # Check if model is available
+      case get_default_model_path() do
+        {:ok, path} ->
+          if File.exists?(path) do
+            {:ok, :healthy}
+          else
             {:ok, :degraded}
-        end
-      else
-        {:ok, :unhealthy}
+          end
+
+        {:error, _} ->
+          {:ok, :degraded}
       end
-    rescue
-      _error ->
-        {:ok, :unhealthy}
+    else
+      {:ok, :unhealthy}
     end
+  rescue
+    _error ->
+      {:ok, :unhealthy}
   end
 
   @doc """
@@ -450,14 +448,12 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocal do
   # In NIF mode (when compiled with whisper.cpp), it returns true
   @spec check_nif_available() :: boolean()
   defp check_nif_available do
-    try do
-      # Call the function and use truthy check to avoid type warning
-      # The stub always returns false, but the NIF can return true
-      result = Native.whisper_available()
-      !!result and result
-    rescue
-      _ -> false
-    end
+    # Call the function and use truthy check to avoid type warning
+    # The stub always returns false, but the NIF can return true
+    result = Native.whisper_available()
+    !!result and result
+  rescue
+    _ -> false
   end
 
   @spec installation_instructions() :: String.t()

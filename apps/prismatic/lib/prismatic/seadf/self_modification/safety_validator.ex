@@ -714,29 +714,27 @@ defmodule Prismatic.SEADF.SelfModification.SafetyValidator do
 
   defp perform_formal_verification(source, _state) do
     # Generate Lean4 proof via ProofGenerator
-    try do
-      # Extract module name if present
-      module_name = extract_module_name(source) || "GeneratedModule"
+    # Extract module name if present
+    module_name = extract_module_name(source) || "GeneratedModule"
 
-      # Generate safety proof
-      case Prismatic.Formal.ProofGenerator.generate_agent_safety(module_name,
-             properties: [:no_deadlock, :memory_safety]
-           ) do
-        {:ok, proof} ->
-          {:ok, proof}
+    # Generate safety proof
+    case Prismatic.Formal.ProofGenerator.generate_agent_safety(module_name,
+           properties: [:no_deadlock, :memory_safety]
+         ) do
+      {:ok, proof} ->
+        {:ok, proof}
 
-        {:error, reason} ->
-          Logger.warning("[SafetyValidator] Formal verification skipped: #{inspect(reason)}")
-          {:ok, :skipped}
-      end
-    rescue
-      e in [UndefinedFunctionError, RuntimeError] ->
-        Logger.debug("[SafetyValidator] Formal verification unavailable: #{inspect(e)}")
-        {:ok, :skipped}
-    catch
-      :exit, _ ->
+      {:error, reason} ->
+        Logger.warning("[SafetyValidator] Formal verification skipped: #{inspect(reason)}")
         {:ok, :skipped}
     end
+  rescue
+    e in [UndefinedFunctionError, RuntimeError] ->
+      Logger.debug("[SafetyValidator] Formal verification unavailable: #{inspect(e)}")
+      {:ok, :skipped}
+  catch
+    :exit, _ ->
+      {:ok, :skipped}
   end
 
   defp verify_integration(_source, _state) do

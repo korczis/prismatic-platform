@@ -645,15 +645,13 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
 
   @spec capture_subsystem_state(module()) :: map()
   defp capture_subsystem_state(module) do
-    try do
-      if Process.whereis(module) do
-        :sys.get_state(module)
-      else
-        %{module: module, state: :not_running}
-      end
-    rescue
-      _ -> %{module: module, state: :error}
+    if Process.whereis(module) do
+      :sys.get_state(module)
+    else
+      %{module: module, state: :not_running}
     end
+  rescue
+    _ -> %{module: module, state: :error}
   end
 
   @spec start_coordination_task(coordination_id(), map()) :: :ok
@@ -833,26 +831,24 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
 
   @spec check_subsystem_health(subsystem_id(), module()) :: health_status()
   defp check_subsystem_health(_subsystem_id, module) do
-    try do
-      cond do
-        Process.whereis(module) == nil ->
-          :unhealthy
+    cond do
+      Process.whereis(module) == nil ->
+        :unhealthy
 
-        function_exported?(module, :health_check, 0) ->
-          case apply(module, :health_check, []) do
-            :ok -> :healthy
-            {:ok, _} -> :healthy
-            {:error, _} -> :degraded
-            _ -> :unknown
-          end
+      function_exported?(module, :health_check, 0) ->
+        case apply(module, :health_check, []) do
+          :ok -> :healthy
+          {:ok, _} -> :healthy
+          {:error, _} -> :degraded
+          _ -> :unknown
+        end
 
-        true ->
-          # Process exists but no health check
-          :healthy
-      end
-    rescue
-      _ -> :unknown
+      true ->
+        # Process exists but no health check
+        :healthy
     end
+  rescue
+    _ -> :unknown
   end
 
   @spec default_evolution_plan(subsystem_id()) :: map()

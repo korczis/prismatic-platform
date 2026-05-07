@@ -391,14 +391,12 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   end
 
   defp parse_sanctions_xml(xml_body) do
-    try do
-      entries = extract_sanctions_entries(xml_body)
-      {:ok, entries}
-    rescue
-      e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
-        Logger.warning("EU Sanctions XML parsing failed: #{Exception.message(e)}")
-        {:ok, []}
-    end
+    entries = extract_sanctions_entries(xml_body)
+    {:ok, entries}
+  rescue
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("EU Sanctions XML parsing failed: #{Exception.message(e)}")
+      {:ok, []}
   end
 
   defp extract_sanctions_entries(xml_body) do

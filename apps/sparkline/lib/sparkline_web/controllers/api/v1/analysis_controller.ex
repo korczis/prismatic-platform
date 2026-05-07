@@ -1895,11 +1895,9 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
   defp serialize_value(value) when is_tuple(value) do
     # Other tuples - try to convert to list
-    try do
-      Tuple.to_list(value) |> Enum.map(&serialize_value/1)
-    rescue
-      _ -> nil
-    end
+    Tuple.to_list(value) |> Enum.map(&serialize_value/1)
+  rescue
+    _ -> nil
   end
 
   # Catch-all for primitive values

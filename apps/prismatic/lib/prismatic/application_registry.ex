@@ -741,91 +741,89 @@ defmodule Prismatic.ApplicationRegistry do
   # Private Functions
 
   defp register_application(application_module, state) do
-    try do
-      # Get registration metadata
-      metadata = application_module.registration_metadata()
+    # Get registration metadata
+    metadata = application_module.registration_metadata()
 
-      # Validate metadata
-      case RegisteredApplication.validate_registration_metadata(metadata) do
-        :ok ->
-          app_name = metadata.name
+    # Validate metadata
+    case RegisteredApplication.validate_registration_metadata(metadata) do
+      :ok ->
+        app_name = metadata.name
 
-          # Check if already registered
-          if registered?(app_name) do
-            Logger.warning(
-              "[ApplicationRegistry] Application #{app_name} already registered, updating..."
-            )
-          end
+        # Check if already registered
+        if registered?(app_name) do
+          Logger.warning(
+            "[ApplicationRegistry] Application #{app_name} already registered, updating..."
+          )
+        end
 
-          # Build application data
-          app_data = %{
-            name: app_name,
+        # Build application data
+        app_data = %{
+          name: app_name,
+          module: application_module,
+          metadata: metadata,
+          health_status: %{
+            status: :unknown,
+            last_check: nil,
+            failure_count: 0,
+            metadata: %{}
+          },
+          dependencies: Map.get(metadata, :dependencies, []),
+          registered_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          runtime_metadata: %{},
+          telemetry_refs: []
+        }
+
+        # Store in ETS
+        :ets.insert(@ets_table, {{:app, app_name}, app_data})
+
+        # Attach telemetry if application provides events
+        if function_exported?(application_module, :telemetry_events, 0) do
+          attach_telemetry(app_name, application_module)
+        end
+
+        # Notify registration
+        if state.enable_pubsub do
+          broadcast_event({:application_registered, app_name, metadata})
+        end
+
+        if state.enable_telemetry do
+          emit_telemetry(:registered, %{system_time: System.system_time()}, %{
+            app: app_name,
             module: application_module,
-            metadata: metadata,
-            health_status: %{
-              status: :unknown,
-              last_check: nil,
-              failure_count: 0,
-              metadata: %{}
-            },
-            dependencies: Map.get(metadata, :dependencies, []),
-            registered_at: DateTime.utc_now() |> DateTime.truncate(:second),
-            runtime_metadata: %{},
-            telemetry_refs: []
-          }
+            metadata: metadata
+          })
+        end
 
-          # Store in ETS
-          :ets.insert(@ets_table, {{:app, app_name}, app_data})
+        # Sync to MCP
+        if state.enable_mcp_sync do
+          sync_to_mcp(app_name, app_data)
+        end
 
-          # Attach telemetry if application provides events
-          if function_exported?(application_module, :telemetry_events, 0) do
-            attach_telemetry(app_name, application_module)
-          end
+        # Post to Blackboard
+        if state.enable_blackboard do
+          post_to_blackboard(:application_registered, app_name, app_data)
+        end
 
-          # Notify registration
-          if state.enable_pubsub do
-            broadcast_event({:application_registered, app_name, metadata})
-          end
-
-          if state.enable_telemetry do
-            emit_telemetry(:registered, %{system_time: System.system_time()}, %{
-              app: app_name,
-              module: application_module,
-              metadata: metadata
-            })
-          end
-
-          # Sync to MCP
-          if state.enable_mcp_sync do
-            sync_to_mcp(app_name, app_data)
-          end
-
-          # Post to Blackboard
-          if state.enable_blackboard do
-            post_to_blackboard(:application_registered, app_name, app_data)
-          end
-
-          Logger.info(
-            "[ApplicationRegistry] Registered #{app_name} (#{application_module}) v#{metadata.version}"
-          )
-
-          {:ok, app_name}
-
-        {:error, reason} ->
-          Logger.error(
-            "[ApplicationRegistry] Invalid registration metadata from #{application_module}: #{reason}"
-          )
-
-          {:error, {:invalid_metadata, reason}}
-      end
-    rescue
-      e ->
-        Logger.error(
-          "[ApplicationRegistry] Registration failed for #{application_module}: #{Exception.message(e)}"
+        Logger.info(
+          "[ApplicationRegistry] Registered #{app_name} (#{application_module}) v#{metadata.version}"
         )
 
-        {:error, {:registration_failed, Exception.message(e)}}
+        {:ok, app_name}
+
+      {:error, reason} ->
+        Logger.error(
+          "[ApplicationRegistry] Invalid registration metadata from #{application_module}: #{reason}"
+        )
+
+        {:error, {:invalid_metadata, reason}}
     end
+  rescue
+    e ->
+      Logger.error(
+        "[ApplicationRegistry] Registration failed for #{application_module}: #{Exception.message(e)}"
+      )
+
+      {:error, {:registration_failed, Exception.message(e)}}
   end
 
   defp unregister_application(app_name, state) do
@@ -916,109 +914,101 @@ defmodule Prismatic.ApplicationRegistry do
   end
 
   defp attach_telemetry(app_name, application_module) do
-    try do
-      events = application_module.telemetry_events()
+    events = application_module.telemetry_events()
 
-      # Attach handler for each event
-      # Note: This is a simplified version - production would need more sophisticated handling
-      Logger.debug(
-        "[ApplicationRegistry] Would attach telemetry for #{app_name}: #{length(events)} events"
+    # Attach handler for each event
+    # Note: This is a simplified version - production would need more sophisticated handling
+    Logger.debug(
+      "[ApplicationRegistry] Would attach telemetry for #{app_name}: #{length(events)} events"
+    )
+
+    # In production, we would:
+    # 1. Create unique handler IDs
+    # 2. Attach with :telemetry.attach_many/4
+    # 3. Store references for cleanup
+    # 4. Forward events to aggregation system
+  rescue
+    e ->
+      Logger.warning(
+        "[ApplicationRegistry] Failed to attach telemetry for #{app_name}: #{Exception.message(e)}"
       )
-
-      # In production, we would:
-      # 1. Create unique handler IDs
-      # 2. Attach with :telemetry.attach_many/4
-      # 3. Store references for cleanup
-      # 4. Forward events to aggregation system
-    rescue
-      e ->
-        Logger.warning(
-          "[ApplicationRegistry] Failed to attach telemetry for #{app_name}: #{Exception.message(e)}"
-        )
-    end
   end
 
   defp sync_to_mcp(app_name, app_data) do
-    try do
-      # Sync application state to MCP Blackboard
-      serialized_data = %{
-        name: app_data.name,
-        status: get_in(app_data, [:health_status, :status]),
-        health: app_data.health_status,
-        metadata: app_data.metadata,
-        dependencies: app_data.dependencies,
-        runtime: app_data.runtime_metadata,
-        registered_at: DateTime.to_iso8601(app_data.registered_at)
-      }
+    # Sync application state to MCP Blackboard
+    serialized_data = %{
+      name: app_data.name,
+      status: get_in(app_data, [:health_status, :status]),
+      health: app_data.health_status,
+      metadata: app_data.metadata,
+      dependencies: app_data.dependencies,
+      runtime: app_data.runtime_metadata,
+      registered_at: DateTime.to_iso8601(app_data.registered_at)
+    }
 
-      KernelBlackboard.put("applications", to_string(app_name), serialized_data)
+    KernelBlackboard.put("applications", to_string(app_name), serialized_data)
 
-      Logger.debug("[ApplicationRegistry] Synced #{app_name} to MCP")
-    rescue
-      e ->
-        Logger.error(
-          "[ApplicationRegistry] MCP sync failed for #{app_name}: #{Exception.message(e)}"
-        )
-    end
+    Logger.debug("[ApplicationRegistry] Synced #{app_name} to MCP")
+  rescue
+    e ->
+      Logger.error(
+        "[ApplicationRegistry] MCP sync failed for #{app_name}: #{Exception.message(e)}"
+      )
   end
 
   defp remove_from_mcp(app_name) do
-    try do
-      KernelBlackboard.delete("applications", to_string(app_name))
+    KernelBlackboard.delete("applications", to_string(app_name))
 
-      Logger.debug("[ApplicationRegistry] Removed #{app_name} from MCP")
-    rescue
-      e ->
-        Logger.error(
-          "[ApplicationRegistry] MCP removal failed for #{app_name}: #{Exception.message(e)}"
-        )
-    end
+    Logger.debug("[ApplicationRegistry] Removed #{app_name} from MCP")
+  rescue
+    e ->
+      Logger.error(
+        "[ApplicationRegistry] MCP removal failed for #{app_name}: #{Exception.message(e)}"
+      )
   end
 
   defp post_to_blackboard(event_type, app_name, app_data) do
-    try do
-      # Post event to Blackboard for agent awareness
-      frame_id = "#{event_type}_#{app_name}_#{System.system_time()}"
+    # Post event to Blackboard for agent awareness
+    frame_id = "#{event_type}_#{app_name}_#{System.system_time()}"
 
-      content = %{
-        event_type: event_type,
-        app_name: app_name,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    content = %{
+      event_type: event_type,
+      app_name: app_name,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      content =
-        case event_type do
-          :application_registered ->
-            Map.merge(content, %{metadata: app_data.metadata})
+    content =
+      case event_type do
+        :application_registered ->
+          Map.merge(content, %{metadata: app_data.metadata})
 
-          :health_changed ->
-            Map.merge(content, %{
-              status: get_in(app_data, [:health_status, :status]),
-              health_metadata: get_in(app_data, [:health_status, :metadata])
-            })
+        :health_changed ->
+          Map.merge(content, %{
+            status: get_in(app_data, [:health_status, :status]),
+            health_metadata: get_in(app_data, [:health_status, :metadata])
+          })
 
-          :application_unregistered ->
-            content
+        :application_unregistered ->
+          content
 
-          _ ->
-            content
-        end
+        _ ->
+          content
+      end
 
-      Prismatic.Blackboard.post_frame(%{
-        id: frame_id,
-        type: :event,
-        content: content,
-        source: "application_registry",
-        priority: 5
-      })
+    Prismatic.Blackboard.post_frame(%{
+      id: frame_id,
+      type: :event,
+      content: content,
+      source: "application_registry",
+      priority: 5
+    })
 
-      Logger.debug("[ApplicationRegistry] Posted #{event_type} to Blackboard for #{app_name}")
-    rescue
-      e ->
-        Logger.error(
-          "[ApplicationRegistry] Blackboard post failed for #{app_name}: #{Exception.message(e)}"
-        )
-    end
+    Logger.debug("[ApplicationRegistry] Posted #{event_type} to Blackboard for #{app_name}")
+  rescue
+    e ->
+      Logger.error(
+        "[ApplicationRegistry] Blackboard post failed for #{app_name}: #{Exception.message(e)}"
+      )
   end
 
   defp broadcast_event(event) do

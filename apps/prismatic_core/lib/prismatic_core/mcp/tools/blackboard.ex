@@ -448,16 +448,14 @@ defmodule PrismaticCore.MCP.Tools.Blackboard do
   """
   @spec reload_production_module() :: :ok | {:error, term()}
   def reload_production_module do
-    try do
-      :code.purge(@production_module)
-      :code.delete(@production_module)
-      Code.ensure_loaded(@production_module)
-      Logger.info("MCP Tools Blackboard: Reloaded production module #{@production_module}")
-      :ok
-    rescue
-      error ->
-        Logger.error("MCP Tools Blackboard: Failed to reload production module: #{inspect(error)}")
-        {:error, error}
-    end
+    :code.purge(@production_module)
+    :code.delete(@production_module)
+    Code.ensure_loaded(@production_module)
+    Logger.info("MCP Tools Blackboard: Reloaded production module #{@production_module}")
+    :ok
+  rescue
+    error ->
+      Logger.error("MCP Tools Blackboard: Failed to reload production module: #{inspect(error)}")
+      {:error, error}
   end
 end

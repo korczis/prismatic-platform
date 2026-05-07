@@ -181,42 +181,38 @@ defmodule Mix.Tasks.Quality.GatesCi do
   end
 
   defp check_compilation do
-    try do
-      {output, status} =
-        System.cmd("mix", ["compile", "--warnings-as-errors", "--force"],
-          stderr_to_stdout: true,
-          env: [{"MIX_ENV", "test"}]
-        )
+    {output, status} =
+      System.cmd("mix", ["compile", "--warnings-as-errors", "--force"],
+        stderr_to_stdout: true,
+        env: [{"MIX_ENV", "test"}]
+      )
 
-      warnings =
-        output
-        |> String.split("\n")
-        |> Enum.count(&String.contains?(&1, "warning:"))
+    warnings =
+      output
+      |> String.split("\n")
+      |> Enum.count(&String.contains?(&1, "warning:"))
 
-      if status == 0 and warnings == 0 do
-        {:ok, 0}
-      else
-        {:ok, warnings}
-      end
-    rescue
-      _ -> {:error, "Compilation check failed"}
+    if status == 0 and warnings == 0 do
+      {:ok, 0}
+    else
+      {:ok, warnings}
     end
+  rescue
+    _ -> {:error, "Compilation check failed"}
   end
 
   defp check_credo do
-    try do
-      {_output, status} =
-        System.cmd("mix", ["credo", "--strict", "--format", "oneline"], stderr_to_stdout: true)
+    {_output, status} =
+      System.cmd("mix", ["credo", "--strict", "--format", "oneline"], stderr_to_stdout: true)
 
-      if status == 0 do
-        {:ok, 0}
-      else
-        # Count violations from exit code
-        {:ok, div(status, 10)}
-      end
-    rescue
-      _ -> {:ok, 0}
+    if status == 0 do
+      {:ok, 0}
+    else
+      # Count violations from exit code
+      {:ok, div(status, 10)}
     end
+  rescue
+    _ -> {:ok, 0}
   end
 
   defp calculate_quality_score(results) do

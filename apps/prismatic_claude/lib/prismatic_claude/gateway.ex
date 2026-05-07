@@ -514,37 +514,35 @@ defmodule PrismaticClaude.Gateway do
 
   defp stream_openai_response_chunks(conn, response) do
     # OpenAI streaming format: data: {json}\n\ndata: [DONE]\n\n
-    try do
-      # Convert response to streaming chunks
-      chunks = create_openai_streaming_chunks(response)
+    # Convert response to streaming chunks
+    chunks = create_openai_streaming_chunks(response)
 
-      # Stream each chunk
-      Enum.each(chunks, fn chunk ->
-        chunk_data = "data: #{Jason.encode!(chunk)}\n\n"
-        case chunk(conn, chunk_data) do
-          {:ok, conn} -> conn
-          {:error, :closed} -> throw(:connection_closed)
-        end
-      end)
-
-      # Send completion marker
-      case chunk(conn, "data: [DONE]\n\n") do
+    # Stream each chunk
+    Enum.each(chunks, fn chunk ->
+      chunk_data = "data: #{Jason.encode!(chunk)}\n\n"
+      case chunk(conn, chunk_data) do
         {:ok, conn} -> conn
         {:error, :closed} -> throw(:connection_closed)
       end
+    end)
 
-      conn
-    rescue
-      e ->
-        # Log error but don't crash the connection
-        require Logger
-        Logger.warning("OpenAI streaming error: #{inspect(e)}")
-        conn
-    catch
-      :connection_closed ->
-        # Client disconnected, clean termination
-        conn
+    # Send completion marker
+    case chunk(conn, "data: [DONE]\n\n") do
+      {:ok, conn} -> conn
+      {:error, :closed} -> throw(:connection_closed)
     end
+
+    conn
+  rescue
+    e ->
+      # Log error but don't crash the connection
+      require Logger
+      Logger.warning("OpenAI streaming error: #{inspect(e)}")
+      conn
+  catch
+    :connection_closed ->
+      # Client disconnected, clean termination
+      conn
   end
 
   defp create_openai_streaming_chunks(response) do

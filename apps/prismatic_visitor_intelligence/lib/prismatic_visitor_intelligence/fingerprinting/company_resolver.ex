@@ -291,38 +291,36 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
 
   defp await_resolution_results(tasks, timeout) do
     # Wait for all tasks with timeout
-    try do
-      results =
-        tasks
-        |> Task.await_many(timeout)
-        |> Enum.filter(&match?({:ok, _}, &1))
-        |> Enum.map(&elem(&1, 1))
+    results =
+      tasks
+      |> Task.await_many(timeout)
+      |> Enum.filter(&match?({:ok, _}, &1))
+      |> Enum.map(&elem(&1, 1))
 
-      if Enum.empty?(results) do
-        {:error, :no_successful_resolutions}
-      else
-        {:ok, results}
-      end
-    rescue
-      exit_reason ->
-        Logger.warning("Some resolution tasks timed out", %{reason: exit_reason})
-        # Get partial results from completed tasks
-        partial_results =
-          tasks
-          |> Enum.map(fn task ->
-            case Task.yield(task, 0) do
-              {:ok, {:ok, result}} -> result
-              _ -> nil
-            end
-          end)
-          |> Enum.filter(&(!is_nil(&1)))
-
-        if Enum.empty?(partial_results) do
-          {:error, :all_tasks_timeout}
-        else
-          {:ok, partial_results}
-        end
+    if Enum.empty?(results) do
+      {:error, :no_successful_resolutions}
+    else
+      {:ok, results}
     end
+  rescue
+    exit_reason ->
+      Logger.warning("Some resolution tasks timed out", %{reason: exit_reason})
+      # Get partial results from completed tasks
+      partial_results =
+        tasks
+        |> Enum.map(fn task ->
+          case Task.yield(task, 0) do
+            {:ok, {:ok, result}} -> result
+            _ -> nil
+          end
+        end)
+        |> Enum.filter(&(!is_nil(&1)))
+
+      if Enum.empty?(partial_results) do
+        {:error, :all_tasks_timeout}
+      else
+        {:ok, partial_results}
+      end
   end
 
   defp resolve_from_source(domain, source, _timeout) do

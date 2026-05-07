@@ -126,32 +126,30 @@ defmodule Prismatic.IR.BEAM.Scanner do
   """
   @spec scan_module(module(), boolean(), boolean()) :: {:ok, [Capability.t()]} | {:error, term()}
   def scan_module(module, include_private \\ false, telemetry_enabled \\ true) do
-    try do
-      # Get module information
-      functions = get_module_functions(module, include_private)
-      docs = get_module_docs(module)
-      specs = get_module_specs(module)
-      attributes = get_module_attributes(module)
+    # Get module information
+    functions = get_module_functions(module, include_private)
+    docs = get_module_docs(module)
+    specs = get_module_specs(module)
+    attributes = get_module_attributes(module)
 
-      # Extract capabilities for each function
-      capabilities = functions
-        |> Enum.map(fn {function, arity} ->
-          extract_capability(module, function, arity, docs, specs, attributes)
-        end)
-        |> Enum.filter(&(&1 != nil))
+    # Extract capabilities for each function
+    capabilities = functions
+      |> Enum.map(fn {function, arity} ->
+        extract_capability(module, function, arity, docs, specs, attributes)
+      end)
+      |> Enum.filter(&(&1 != nil))
 
-      if telemetry_enabled and not Enum.empty?(capabilities) do
-        :telemetry.execute(
-          [:prismatic, :ir, :beam, :module, :scanned],
-          %{capabilities_count: length(capabilities)},
-          %{module: module}
-        )
-      end
-
-      {:ok, capabilities}
-    rescue
-      e -> {:error, e}
+    if telemetry_enabled and not Enum.empty?(capabilities) do
+      :telemetry.execute(
+        [:prismatic, :ir, :beam, :module, :scanned],
+        %{capabilities_count: length(capabilities)},
+        %{module: module}
+      )
     end
+
+    {:ok, capabilities}
+  rescue
+    e -> {:error, e}
   end
 
   # Private helper functions
@@ -235,11 +233,9 @@ defmodule Prismatic.IR.BEAM.Scanner do
   end
 
   defp get_module_attributes(module) do
-    try do
-      module.__info__(:attributes)
-    rescue
-      _ -> []
-    end
+    module.__info__(:attributes)
+  rescue
+    _ -> []
   end
 
   defp extract_capability(module, function, arity, docs, specs, attributes) do

@@ -311,13 +311,11 @@ defmodule Prismatic.Agents.Health do
   defp check_responsive(nil), do: false
 
   defp check_responsive(pid) do
-    try do
-      # Try to send simple message with timeout
-      GenServer.call(pid, :get_status, 1000)
-      true
-    catch
-      :exit, _ -> false
-    end
+    # Try to send simple message with timeout
+    GenServer.call(pid, :get_status, 1000)
+    true
+  catch
+    :exit, _ -> false
   end
 
   defp check_memory(%{memory_mb: mb}) when mb > 500, do: false

@@ -11,11 +11,9 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       code = """
       defmodule MyModule do
         def risky_operation do
-          try do
-            dangerous_call()
-          rescue
-            _ -> nil
-          end
+          dangerous_call()
+        rescue
+          _ -> nil
         end
       end
       """
@@ -29,11 +27,9 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       code = """
       defmodule MyModule do
         def operation do
-          try do
-            risky_call()
-          rescue
-            error -> :silent_handling
-          end
+          risky_call()
+        rescue
+          error -> :silent_handling
         end
       end
       """
@@ -47,20 +43,16 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       code = """
       defmodule MyModule do
         def operation1 do
-          try do
-            risky_call()
-          rescue
-            ArgumentError -> :default
-            RuntimeError -> :other_default
-          end
+          risky_call()
+        rescue
+          ArgumentError -> :default
+          RuntimeError -> :other_default
         end
 
         def operation2 do
-          try do
-            other_risky_call()
-          rescue
-            _ -> nil
-          end
+          other_risky_call()
+        rescue
+          _ -> nil
         end
       end
       """
@@ -76,13 +68,11 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       code = """
       defmodule MyModule do
         def operation do
-          try do
-            risky_call()
-          rescue
-            error ->
-              Logger.error("Operation failed: \#{inspect(error)}")
-              {:error, :operation_failed}
-          end
+          risky_call()
+        rescue
+          error ->
+            Logger.error("Operation failed: \#{inspect(error)}")
+            {:error, :operation_failed}
         end
       end
       """
@@ -96,13 +86,11 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       code = """
       defmodule MyModule do
         def operation do
-          try do
-            risky_call()
-          rescue
-            error ->
-              cleanup_resources()
-              reraise error, __STACKTRACE__
-          end
+          risky_call()
+        rescue
+          error ->
+            cleanup_resources()
+            reraise error, __STACKTRACE__
         end
       end
       """
@@ -124,13 +112,11 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
         code = """
         defmodule MyModule do
           def operation do
-            try do
-              risky_call()
-            rescue
-              error ->
-                #{pattern}
-                :handled
-            end
+            risky_call()
+          rescue
+            error ->
+              #{pattern}
+              :handled
           end
         end
         """
@@ -147,21 +133,17 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       code = """
       defmodule MyModule do
         def good_operation do
-          try do
-            risky_call()
-          rescue
-            error ->
-              Logger.error("Handled: \#{inspect(error)}")
-              :handled
-          end
+          risky_call()
+        rescue
+          error ->
+            Logger.error("Handled: \#{inspect(error)}")
+            :handled
         end
 
         def bad_operation do
-          try do
-            other_risky_call()
-          rescue
-            _ -> :silent_bad
-          end
+          other_risky_call()
+        rescue
+          _ -> :silent_bad
         end
       end
       """
@@ -176,16 +158,14 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       defmodule MyModule do
         def operation do
           try do
-            try do
-              inner_risky_call()
-            rescue
-              _ -> :silent_inner
-            end
+            inner_risky_call()
           rescue
-            error ->
-              Logger.error("Outer error: \#{inspect(error)}")
-              :handled_outer
+            _ -> :silent_inner
           end
+        rescue
+          error ->
+            Logger.error("Outer error: \#{inspect(error)}")
+            :handled_outer
         end
       end
       """
@@ -201,11 +181,9 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       code = """
       defmodule MyModule do
         def operation do
-          try do
-            risky_call()
-          after
-            cleanup()
-          end
+          risky_call()
+        after
+          cleanup()
         end
       end
       """
@@ -233,15 +211,13 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       code = """
       defmodule MyModule do
         def operation do
-          try do
-            risky_call()
-          rescue
-            error ->
-              Logger.error("Error: \#{inspect(error)}")
-              :error
-          after
-            cleanup()
-          end
+          risky_call()
+        rescue
+          error ->
+            Logger.error("Error: \#{inspect(error)}")
+            :error
+        after
+          cleanup()
         end
       end
       """
@@ -257,19 +233,15 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       code = """
       defmodule MyModule do
         def terrible_error_handling do
-          try do
-            very_risky_call()
-          rescue
-            _ -> :completely_silent
-          end
+          very_risky_call()
+        rescue
+          _ -> :completely_silent
         end
 
         def another_bad_one do
-          try do
-            another_risky_call()
-          rescue
-            error -> :also_silent
-          end
+          another_risky_call()
+        rescue
+          error -> :also_silent
         end
       end
       """
@@ -284,11 +256,9 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       code_with_issue = """
       defmodule MyModule do
         def operation do
-          try do
-            risky_call()
-          rescue
-            _ -> nil
-          end
+          risky_call()
+        rescue
+          _ -> nil
         end
       end
       """
@@ -297,13 +267,11 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       code_without_issue = """
       defmodule MyModule do
         def operation do
-          try do
-            risky_call()
-          rescue
-            error ->
-              Logger.error("Error: \#{inspect(error)}")
-              {:error, :failed}
-          end
+          risky_call()
+        rescue
+          error ->
+            Logger.error("Error: \#{inspect(error)}")
+            {:error, :failed}
         end
       end
       """
@@ -322,11 +290,9 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       code = """
       defmodule MyModule do
         def operation do
-          try do
-            risky_call()
-          rescue
-            _ -> :silent
-          end
+          risky_call()
+        rescue
+          _ -> :silent
         end
       end
       """

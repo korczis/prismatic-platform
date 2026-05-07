@@ -332,28 +332,26 @@ defmodule Prismatic.Enforcement.HotReloadCoordinator do
   end
 
   defp create_snapshot(reload_id, modules) do
-    try do
-      module_states =
-        Enum.reduce(modules, %{}, fn module, acc ->
-          beam_file = :code.which(module)
-          md5 = if beam_file != :non_existing, do: module.module_info(:md5), else: nil
+    module_states =
+      Enum.reduce(modules, %{}, fn module, acc ->
+        beam_file = :code.which(module)
+        md5 = if beam_file != :non_existing, do: module.module_info(:md5), else: nil
 
-          Map.put(acc, module, %{
-            beam_file: beam_file,
-            md5: md5,
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-          })
-        end)
+        Map.put(acc, module, %{
+          beam_file: beam_file,
+          md5: md5,
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        })
+      end)
 
-      {:ok,
-       %{
-         id: reload_id,
-         modules: module_states,
-         created_at: DateTime.utc_now() |> DateTime.truncate(:second)
-       }}
-    rescue
-      e -> {:error, e}
-    end
+    {:ok,
+     %{
+       id: reload_id,
+       modules: module_states,
+       created_at: DateTime.utc_now() |> DateTime.truncate(:second)
+     }}
+  rescue
+    e -> {:error, e}
   end
 
   defp compile_and_load(modules) do
@@ -478,16 +476,14 @@ defmodule Prismatic.Enforcement.HotReloadCoordinator do
   end
 
   defp compile_code_string(code) do
-    try do
-      Code.compile_string(code)
-      |> List.first()
-      |> case do
-        {module, binary} -> {:ok, module, binary}
-        nil -> {:error, :no_module_defined}
-      end
-    rescue
-      e -> {:error, e}
+    Code.compile_string(code)
+    |> List.first()
+    |> case do
+      {module, binary} -> {:ok, module, binary}
+      nil -> {:error, :no_module_defined}
     end
+  rescue
+    e -> {:error, e}
   end
 
   defp generate_reload_id do

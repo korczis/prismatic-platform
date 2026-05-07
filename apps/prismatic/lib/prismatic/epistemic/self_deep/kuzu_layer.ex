@@ -320,60 +320,58 @@ defmodule Prismatic.Epistemic.SelfDeep.KuzuLayer do
   """
   @spec build_evidence_graph([artifact_id()]) :: {:ok, map()} | {:error, term()}
   def build_evidence_graph(seed_artifact_ids) do
-    try do
-      # Collect all artifacts (seeds + related)
-      all_artifact_ids = expand_artifact_set(seed_artifact_ids, MapSet.new(seed_artifact_ids), 2)
+    # Collect all artifacts (seeds + related)
+    all_artifact_ids = expand_artifact_set(seed_artifact_ids, MapSet.new(seed_artifact_ids), 2)
 
-      # Fetch all artifacts
-      artifacts =
-        Enum.map(all_artifact_ids, fn id ->
-          case get_graph_impl().get_node(id) do
-            {:ok, node} -> node_to_artifact(node)
-            _ -> nil
-          end
-        end)
-        |> Enum.reject(&is_nil/1)
+    # Fetch all artifacts
+    artifacts =
+      Enum.map(all_artifact_ids, fn id ->
+        case get_graph_impl().get_node(id) do
+          {:ok, node} -> node_to_artifact(node)
+          _ -> nil
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
 
-      # Fetch metadata for all artifacts
-      metadata =
-        Enum.flat_map(all_artifact_ids, fn id ->
-          case get_metadata_for_artifact(id) do
-            {:ok, md} -> md
-            _ -> []
-          end
-        end)
+    # Fetch metadata for all artifacts
+    metadata =
+      Enum.flat_map(all_artifact_ids, fn id ->
+        case get_metadata_for_artifact(id) do
+          {:ok, md} -> md
+          _ -> []
+        end
+      end)
 
-      # Fetch signals for all artifacts
-      signals =
-        Enum.flat_map(all_artifact_ids, fn id ->
-          case get_signals_for_artifact(id) do
-            {:ok, sigs} -> sigs
-            _ -> []
-          end
-        end)
-        |> Enum.uniq_by(&Map.get(&1, :id))
+    # Fetch signals for all artifacts
+    signals =
+      Enum.flat_map(all_artifact_ids, fn id ->
+        case get_signals_for_artifact(id) do
+          {:ok, sigs} -> sigs
+          _ -> []
+        end
+      end)
+      |> Enum.uniq_by(&Map.get(&1, :id))
 
-      # Collect edges
-      edges = collect_all_edges(all_artifact_ids)
+    # Collect edges
+    edges = collect_all_edges(all_artifact_ids)
 
-      {:ok,
-       %{
-         artifacts: artifacts,
-         metadata: metadata,
-         signals: signals,
-         edges: edges,
-         stats: %{
-           artifact_count: length(artifacts),
-           metadata_count: length(metadata),
-           signal_count: length(signals),
-           edge_count: length(edges)
-         }
-       }}
-    rescue
-      error ->
-        Logger.error("Failed to build evidence graph: #{Exception.message(error)}")
-        {:error, {:graph_build_failed, Exception.message(error)}}
-    end
+    {:ok,
+     %{
+       artifacts: artifacts,
+       metadata: metadata,
+       signals: signals,
+       edges: edges,
+       stats: %{
+         artifact_count: length(artifacts),
+         metadata_count: length(metadata),
+         signal_count: length(signals),
+         edge_count: length(edges)
+       }
+     }}
+  rescue
+    error ->
+      Logger.error("Failed to build evidence graph: #{Exception.message(error)}")
+      {:error, {:graph_build_failed, Exception.message(error)}}
   end
 
   # ===========================================================================

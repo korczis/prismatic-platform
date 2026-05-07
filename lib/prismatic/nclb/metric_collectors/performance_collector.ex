@@ -180,70 +180,62 @@ defmodule Prismatic.NCLB.MetricCollectors.PerformanceCollector do
 
   defp get_telemetry_aggregates do
     # Try to get metrics from telemetry aggregates
-    try do
-      case :ets.whereis(:telemetry_metrics_aggregates) do
-        :undefined ->
-          Logger.debug("Telemetry aggregates not available, using defaults")
-          %{}
+    case :ets.whereis(:telemetry_metrics_aggregates) do
+      :undefined ->
+        Logger.debug("Telemetry aggregates not available, using defaults")
+        %{}
 
-        _table ->
-          :ets.tab2list(:telemetry_metrics_aggregates)
-          |> Map.new()
-      end
-    rescue
-      _ -> %{}
+      _table ->
+        :ets.tab2list(:telemetry_metrics_aggregates)
+        |> Map.new()
     end
+  rescue
+    _ -> %{}
   end
 
   defp get_decision_telemetry do
     # Look for autonomous decision metrics
-    try do
-      case GenServer.whereis(Prismatic.AutonomousDecisionMonitor) do
-        nil ->
-          Logger.debug("AutonomousDecisionMonitor not available")
-          %{}
+    case GenServer.whereis(Prismatic.AutonomousDecisionMonitor) do
+      nil ->
+        Logger.debug("AutonomousDecisionMonitor not available")
+        %{}
 
-        pid ->
-          GenServer.call(pid, :get_metrics, 1000)
-      end
-    rescue
-      _ -> %{}
-    catch
-      :exit, _ -> %{}
+      pid ->
+        GenServer.call(pid, :get_metrics, 1000)
     end
+  rescue
+    _ -> %{}
+  catch
+    :exit, _ -> %{}
   end
 
   defp get_page_load_telemetry do
     # Look for page load metrics
-    try do
-      case GenServer.whereis(Prismatic.PageLoadMonitor) do
-        nil ->
-          Logger.debug("PageLoadMonitor not available")
-          %{}
+    case GenServer.whereis(Prismatic.PageLoadMonitor) do
+      nil ->
+        Logger.debug("PageLoadMonitor not available")
+        %{}
 
-        pid ->
-          GenServer.call(pid, :get_metrics, 1000)
-      end
-    rescue
-      _ -> %{}
-    catch
-      :exit, _ -> %{}
+      pid ->
+        GenServer.call(pid, :get_metrics, 1000)
     end
+  rescue
+    _ -> %{}
+  catch
+    :exit, _ -> %{}
   end
 
   defp get_database_telemetry do
     # Database performance metrics
-    try do
-      repo_modules = get_repo_modules()
-      Enum.reduce(repo_modules, %{}, fn repo, acc ->
-        case get_repo_metrics(repo) do
-          {:ok, metrics} -> Map.merge(acc, metrics)
-          {:error, _} -> acc
-        end
-      end)
-    rescue
-      _ -> %{}
-    end
+    repo_modules = get_repo_modules()
+    Enum.reduce(repo_modules, %{}, fn repo, acc ->
+      case get_repo_metrics(repo) do
+        {:ok, metrics} -> Map.merge(acc, metrics)
+        {:error, _} -> acc
+      end
+    end)
+  rescue
+    _ -> %{}
   end
 
   defp get_repo_modules do
@@ -259,38 +251,32 @@ defmodule Prismatic.NCLB.MetricCollectors.PerformanceCollector do
   end
 
   defp get_app_repos(app_name) do
-    try do
-      app_name
-      |> Application.spec()
-      |> Keyword.get(:modules, [])
-      |> Enum.filter(fn module ->
-        String.ends_with?(to_string(module), "Repo")
-      end)
-    rescue
-      _ -> []
-    end
+    app_name
+    |> Application.spec()
+    |> Keyword.get(:modules, [])
+    |> Enum.filter(fn module ->
+      String.ends_with?(to_string(module), "Repo")
+    end)
+  rescue
+    _ -> []
   end
 
   defp repo_module?(module) do
-    try do
-      Code.ensure_loaded?(module) and
-        function_exported?(module, :__adapter__, 0)
-    rescue
-      _ -> false
-    end
+    Code.ensure_loaded?(module) and
+      function_exported?(module, :__adapter__, 0)
+  rescue
+    _ -> false
   end
 
   defp get_repo_metrics(repo) do
-    try do
-      {:ok, %{
-        query_avg_ms: get_repo_avg_query_time(repo),
-        pool_usage_percent: get_repo_pool_usage(repo)
-      }}
-    rescue
-      e ->
-        Logger.debug("Failed to get repo metrics for #{repo}: #{inspect(e)}")
-        {:error, e}
-    end
+    {:ok, %{
+      query_avg_ms: get_repo_avg_query_time(repo),
+      pool_usage_percent: get_repo_pool_usage(repo)
+    }}
+  rescue
+    e ->
+      Logger.debug("Failed to get repo metrics for #{repo}: #{inspect(e)}")
+      {:error, e}
   end
 
   defp get_repo_avg_query_time(_repo) do
@@ -308,27 +294,23 @@ defmodule Prismatic.NCLB.MetricCollectors.PerformanceCollector do
   # System Metrics
 
   defp get_system_memory_usage do
-    try do
-      case :recon.memory(:usage) do
-        {usage, _total} -> round(usage / 1024 / 1024)
-        _ -> 0
-      end
-    rescue
-      _ ->
-        # Fallback to BEAM memory if recon not available
-        :erlang.memory(:total) |> div(1024 * 1024)
+    case :recon.memory(:usage) do
+      {usage, _total} -> round(usage / 1024 / 1024)
+      _ -> 0
     end
+  rescue
+    _ ->
+      # Fallback to BEAM memory if recon not available
+      :erlang.memory(:total) |> div(1024 * 1024)
   end
 
   defp get_system_cpu_usage do
-    try do
-      case :cpu_sup.avg1() do
-        cpu when is_number(cpu) -> round(cpu)
-        _ -> 0
-      end
-    rescue
+    case :cpu_sup.avg1() do
+      cpu when is_number(cpu) -> round(cpu)
       _ -> 0
     end
+  rescue
+    _ -> 0
   end
 
   defp get_system_uptime_hours do

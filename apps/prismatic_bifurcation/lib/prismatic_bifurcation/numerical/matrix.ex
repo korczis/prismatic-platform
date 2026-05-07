@@ -393,16 +393,14 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
 
   @spec qr_algorithm(matrix()) :: {:ok, [complex()]} | {:error, term()}
   defp qr_algorithm(matrix) do
-    try do
-      # First, reduce to upper Hessenberg form for efficiency
-      h = hessenberg(matrix)
+    # First, reduce to upper Hessenberg form for efficiency
+    h = hessenberg(matrix)
 
-      # Apply QR iteration
-      eigenvals = qr_iterate(h, @max_iterations)
-      {:ok, eigenvals}
-    rescue
-      error -> {:error, {:qr_algorithm_failed, error}}
-    end
+    # Apply QR iteration
+    eigenvals = qr_iterate(h, @max_iterations)
+    {:ok, eigenvals}
+  rescue
+    error -> {:error, {:qr_algorithm_failed, error}}
   end
 
   @spec hessenberg(matrix()) :: matrix()

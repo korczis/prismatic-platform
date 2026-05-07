@@ -101,13 +101,11 @@ defmodule AiDrift.Schemas.Calibration do
   """
   @spec to_calibrator_params(t()) :: {:ok, AiDrift.Calibrator.Params.t()} | {:error, String.t()}
   def to_calibrator_params(%__MODULE__{} = calibration) do
-    try do
-      params = deserialize_parameters(calibration.method, calibration.parameters)
-      {:ok, params}
-    rescue
-      e ->
-        {:error, "Failed to deserialize calibration parameters: #{Exception.message(e)}"}
-    end
+    params = deserialize_parameters(calibration.method, calibration.parameters)
+    {:ok, params}
+  rescue
+    e ->
+      {:error, "Failed to deserialize calibration parameters: #{Exception.message(e)}"}
   end
 
   @doc """

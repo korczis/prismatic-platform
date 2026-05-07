@@ -123,34 +123,32 @@ defmodule Prismatic.Mendel.Assignment do
           {:ok, assignment()} | {:error, term()}
   @spec assign_task(term(), term()) :: term()
   def assign_task(task, options \\ [], learning_engine \\ %{}) do
-    try do
-      # Step 1: Extract task requirements
-      requirements = extract_task_requirements(task)
+    # Step 1: Extract task requirements
+    requirements = extract_task_requirements(task)
 
-      # Step 2: Discover available executors
-      available_executors = discover_executors(requirements, options)
+    # Step 2: Discover available executors
+    available_executors = discover_executors(requirements, options)
 
-      # Step 3: Score and rank executors
-      scored_executors = score_executors(available_executors, requirements, learning_engine)
+    # Step 3: Score and rank executors
+    scored_executors = score_executors(available_executors, requirements, learning_engine)
 
-      # Step 4: Select optimal assignment
-      case select_optimal_assignment(scored_executors, requirements, options) do
-        {:ok, assignment} ->
-          Logger.debug(
-            "🧬 Assignment: Task #{Map.get(task, :id)} → #{assignment.executor_type}:#{assignment.executor_id}"
-          )
+    # Step 4: Select optimal assignment
+    case select_optimal_assignment(scored_executors, requirements, options) do
+      {:ok, assignment} ->
+        Logger.debug(
+          "🧬 Assignment: Task #{Map.get(task, :id)} → #{assignment.executor_type}:#{assignment.executor_id}"
+        )
 
-          {:ok, assignment}
+        {:ok, assignment}
 
-        {:error, reason} ->
-          Logger.warning("🧬 Assignment failed for task #{Map.get(task, :id)}: #{inspect(reason)}")
-          {:error, reason}
-      end
-    rescue
-      e ->
-        Logger.error("🧬 Assignment engine error: #{inspect(e)}")
-        {:error, {:assignment_failed, e}}
+      {:error, reason} ->
+        Logger.warning("🧬 Assignment failed for task #{Map.get(task, :id)}: #{inspect(reason)}")
+        {:error, reason}
     end
+  rescue
+    e ->
+      Logger.error("🧬 Assignment engine error: #{inspect(e)}")
+      {:error, {:assignment_failed, e}}
   end
 
   @doc """

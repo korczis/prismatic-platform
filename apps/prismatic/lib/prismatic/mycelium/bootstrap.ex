@@ -132,11 +132,9 @@ defmodule Prismatic.Mycelium.Bootstrap do
   """
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
-    try do
-      {:ok, status()}
-    rescue
-      e -> {:error, e}
-    end
+    {:ok, status()}
+  rescue
+    e -> {:error, e}
   end
 
   @doc """

@@ -561,16 +561,14 @@ defmodule Prismatic.Intelligence.Fusion.WorkflowState do
   """
   @spec from_map(map()) :: {:ok, t()} | {:error, term()}
   def from_map(state_map) when is_map(state_map) do
-    try do
-      workflow_state = struct(__MODULE__, state_map)
+    workflow_state = struct(__MODULE__, state_map)
 
-      case validate_workflow_state(workflow_state) do
-        :ok -> {:ok, workflow_state}
-        {:error, reason} -> {:error, reason}
-      end
-    rescue
-      error -> {:error, {:deserialization_error, error}}
+    case validate_workflow_state(workflow_state) do
+      :ok -> {:ok, workflow_state}
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    error -> {:error, {:deserialization_error, error}}
   end
 
   # ============================================================================

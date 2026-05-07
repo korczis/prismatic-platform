@@ -85,87 +85,85 @@ defmodule Sparkline.Analysis do
   Safely executes the analysis pipeline with comprehensive error handling.
   """
   def execute_analysis_safe(%Analysis{} = analysis) do
-    try do
-      # Update to processing with started_at timestamp
-      analysis =
-        case update_analysis(analysis, %{
-               status: "processing",
-               started_at: DateTime.utc_now()
-             }) do
-          {:ok, updated_analysis} -> updated_analysis
-          # Continue with original if update fails
-          {:error, _} -> analysis
-        end
-
-      # Execute analysis with timeout for lite mode
-      result =
-        case analysis.analysis_type do
-          "lite" ->
-            # 2 second timeout for lite mode (user requirement)
-            task = Task.async(fn -> Analyzer.analyze(analysis) end)
-
-            try do
-              Task.await(task, 2000)
-            catch
-              :exit, {:timeout, _} -> {:error, "timeout"}
-            end
-
-          _ ->
-            # No timeout for pro/auto modes
-            Analyzer.analyze(analysis)
-        end
-
-      # Handle result
-      case result do
-        {:ok, analysis_result} ->
-          processing_time =
-            case analysis.started_at do
-              nil -> nil
-              started -> DateTime.diff(DateTime.utc_now(), started, :millisecond)
-            end
-
-          # Normalize the result data to ensure it's JSON-safe
-          normalized_result = normalize_json_term(analysis_result)
-
-          update_analysis(analysis, %{
-            status: "completed",
-            result_data: normalized_result,
-            processing_time_ms: processing_time,
-            completed_at: DateTime.utc_now()
-          })
-
-        {:error, "timeout"} ->
-          update_analysis(analysis, %{
-            status: "failed",
-            error_message: "Analysis timeout (#{analysis.analysis_type} mode)",
-            failed_at: DateTime.utc_now()
-          })
-
-        {:error, reason} ->
-          update_analysis(analysis, %{
-            status: "failed",
-            error_message: to_string(reason),
-            failed_at: DateTime.utc_now()
-          })
+    # Update to processing with started_at timestamp
+    analysis =
+      case update_analysis(analysis, %{
+             status: "processing",
+             started_at: DateTime.utc_now()
+           }) do
+        {:ok, updated_analysis} -> updated_analysis
+        # Continue with original if update fails
+        {:error, _} -> analysis
       end
-    rescue
-      e ->
+
+    # Execute analysis with timeout for lite mode
+    result =
+      case analysis.analysis_type do
+        "lite" ->
+          # 2 second timeout for lite mode (user requirement)
+          task = Task.async(fn -> Analyzer.analyze(analysis) end)
+
+          try do
+            Task.await(task, 2000)
+          catch
+            :exit, {:timeout, _} -> {:error, "timeout"}
+          end
+
+        _ ->
+          # No timeout for pro/auto modes
+          Analyzer.analyze(analysis)
+      end
+
+    # Handle result
+    case result do
+      {:ok, analysis_result} ->
+        processing_time =
+          case analysis.started_at do
+            nil -> nil
+            started -> DateTime.diff(DateTime.utc_now(), started, :millisecond)
+          end
+
+        # Normalize the result data to ensure it's JSON-safe
+        normalized_result = normalize_json_term(analysis_result)
+
+        update_analysis(analysis, %{
+          status: "completed",
+          result_data: normalized_result,
+          processing_time_ms: processing_time,
+          completed_at: DateTime.utc_now()
+        })
+
+      {:error, "timeout"} ->
         update_analysis(analysis, %{
           status: "failed",
-          error_message: "Analysis error: #{Exception.message(e)}",
-          error_details: %{
-            exception: Exception.format(:error, e, __STACKTRACE__)
-          },
+          error_message: "Analysis timeout (#{analysis.analysis_type} mode)",
           failed_at: DateTime.utc_now()
         })
-    catch
-      :exit, reason ->
+
+      {:error, reason} ->
         update_analysis(analysis, %{
           status: "failed",
-          error_message: "Analysis process exited: #{inspect(reason)}",
+          error_message: to_string(reason),
           failed_at: DateTime.utc_now()
         })
     end
+  rescue
+    e ->
+      update_analysis(analysis, %{
+        status: "failed",
+        error_message: "Analysis error: #{Exception.message(e)}",
+        error_details: %{
+          exception: Exception.format(:error, e, __STACKTRACE__)
+        },
+        failed_at: DateTime.utc_now()
+      })
+  catch
+    :exit, reason ->
+      update_analysis(analysis, %{
+        status: "failed",
+        error_message: "Analysis process exited: #{inspect(reason)}",
+        failed_at: DateTime.utc_now()
+      })
   end
 
   @doc """

@@ -484,14 +484,12 @@ defmodule Darwinization.RuntimeIntegration do
   end
 
   defp check_darwin_engine do
-    try do
-      case DarwinEngine.stats() do
-        %{} -> :ok
-        _ -> {:error, :invalid_darwin_engine_response}
-      end
-    rescue
-      _ -> {:error, :darwin_engine_not_responding}
+    case DarwinEngine.stats() do
+      %{} -> :ok
+      _ -> {:error, :invalid_darwin_engine_response}
     end
+  rescue
+    _ -> {:error, :darwin_engine_not_responding}
   end
 
   defp check_blackboard_access do

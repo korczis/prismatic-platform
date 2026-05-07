@@ -482,19 +482,17 @@ defmodule Prismatic.Orchestrator.Invariants do
 
   # Determinism verification
   defp validate_determinism_verification(data, opts) do
-    try do
-      # Generate hash and verify it's consistent
-      hash1 = generate_determinism_hash(:complete_pipeline, data, opts)
-      hash2 = generate_determinism_hash(:complete_pipeline, data, opts)
+    # Generate hash and verify it's consistent
+    hash1 = generate_determinism_hash(:complete_pipeline, data, opts)
+    hash2 = generate_determinism_hash(:complete_pipeline, data, opts)
 
-      if hash1 == hash2 do
-        :ok
-      else
-        {:error, :non_deterministic_validation}
-      end
-    rescue
-      _ -> {:error, :determinism_check_failed}
+    if hash1 == hash2 do
+      :ok
+    else
+      {:error, :non_deterministic_validation}
     end
+  rescue
+    _ -> {:error, :determinism_check_failed}
   end
 
   # Audit trail completeness validation

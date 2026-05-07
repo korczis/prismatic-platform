@@ -761,27 +761,23 @@ defmodule Darwinization.Mycelial.IRPropagator do
   end
 
   defp broadcast_propagation_event(event_type, data) do
-    try do
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "ir_propagation:events",
-        {:ir_propagation, event_type, data}
-      )
-    rescue
-      _ -> :ok
-    end
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "ir_propagation:events",
+      {:ir_propagation, event_type, data}
+    )
+  rescue
+    _ -> :ok
   end
 
   defp broadcast_signal(signal_type, strength, metadata) do
-    try do
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "ir_propagation:signals",
-        {:ir_signal, signal_type, strength, metadata}
-      )
-    rescue
-      _ -> :ok
-    end
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "ir_propagation:signals",
+      {:ir_signal, signal_type, strength, metadata}
+    )
+  rescue
+    _ -> :ok
   end
 
   defp store_blackboard_frame(key, frame) do

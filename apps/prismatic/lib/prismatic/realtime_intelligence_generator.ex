@@ -185,18 +185,16 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     # cycle. Even if individual broadcast_*_intelligence functions have their
     # own rescues, this catches anything that bubbles up so the GenServer
     # never crash-loops on transient infra issues (DB, PubSub, telemetry).
-    try do
-      broadcast_system_health_intelligence()
-      broadcast_application_intelligence()
-      broadcast_telemetry_intelligence()
-      broadcast_blackboard_intelligence()
-      broadcast_mcp_intelligence()
-      broadcast_agent_intelligence()
-    rescue
-      e ->
-        Logger.warning("[Intelligence] Broadcast cycle failed: #{inspect(e)}")
-        :ok
-    end
+    broadcast_system_health_intelligence()
+    broadcast_application_intelligence()
+    broadcast_telemetry_intelligence()
+    broadcast_blackboard_intelligence()
+    broadcast_mcp_intelligence()
+    broadcast_agent_intelligence()
+  rescue
+    e ->
+      Logger.warning("[Intelligence] Broadcast cycle failed: #{inspect(e)}")
+      :ok
   end
 
   # === System Health Intelligence ===
@@ -332,47 +330,45 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     # unavailable), Blackboard.get_stats() raises Postgrex.Error which would
     # crash the GenServer in a 3-second loop. We log + skip this broadcast
     # cycle instead of cascading to RealtimeIntelligenceGenerator restart.
-    try do
-      stats = Blackboard.get_stats()
+    stats = Blackboard.get_stats()
 
-      blackboard_summary = %{
-        total_frames: stats.total_frames,
-        frame_types: stats.frame_types,
-        knowledge_sources: stats.knowledge_sources_count,
-        activation_counts: stats.activation_counts
-      }
+    blackboard_summary = %{
+      total_frames: stats.total_frames,
+      frame_types: stats.frame_types,
+      knowledge_sources: stats.knowledge_sources_count,
+      activation_counts: stats.activation_counts
+    }
 
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "blackboard:frames",
-        {:frame_created,
-         %{
-           id: "bb-activity-#{:os.system_time(:millisecond)}",
-           type: "activity_summary",
-           level: :abstract,
-           data: blackboard_summary,
-           meta: %{
-             created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-             real_intelligence: true
-           }
-         }}
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "blackboard:frames",
+      {:frame_created,
+       %{
+         id: "bb-activity-#{:os.system_time(:millisecond)}",
+         type: "activity_summary",
+         level: :abstract,
+         data: blackboard_summary,
+         meta: %{
+           created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+           real_intelligence: true
+         }
+       }}
+    )
+  rescue
+    e in Postgrex.Error ->
+      Logger.warning(
+        "[Intelligence] Blackboard query failed (run mix ecto.migrate?): #{Exception.message(e)}"
       )
-    rescue
-      e in Postgrex.Error ->
-        Logger.warning(
-          "[Intelligence] Blackboard query failed (run mix ecto.migrate?): #{Exception.message(e)}"
-        )
 
-        :ok
+      :ok
 
-      e in DBConnection.ConnectionError ->
-        Logger.warning("[Intelligence] Blackboard DB connection lost: #{Exception.message(e)}")
-        :ok
+    e in DBConnection.ConnectionError ->
+      Logger.warning("[Intelligence] Blackboard DB connection lost: #{Exception.message(e)}")
+      :ok
 
-      e ->
-        Logger.error("[Intelligence] Blackboard intelligence failed: #{inspect(e)}")
-        :ok
-    end
+    e ->
+      Logger.error("[Intelligence] Blackboard intelligence failed: #{inspect(e)}")
+      :ok
   end
 
   # === MCP Intelligence ===
@@ -527,64 +523,60 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
   # === Helper Functions ===
 
   defp get_system_load do
-    try do
-      # Get system load from Erlang statistics
-      # :erlang.statistics(:io) returns {{:input, InBytes}, {:output, OutBytes}}
-      {{:input, input_bytes}, {:output, output_bytes}} = :erlang.statistics(:io)
+    # Get system load from Erlang statistics
+    # :erlang.statistics(:io) returns {{:input, InBytes}, {:output, OutBytes}}
+    {{:input, input_bytes}, {:output, output_bytes}} = :erlang.statistics(:io)
 
-      # Calculate rough load based on I/O and process count
+    # Calculate rough load based on I/O and process count
+    process_count = :erlang.system_info(:process_count)
+    max_processes = :erlang.system_info(:process_limit)
+
+    # Combine I/O rate and process utilization for load estimate
+    io_rate = input_bytes + output_bytes
+    process_utilization = process_count / max_processes * 100
+
+    # Simple heuristic: weight I/O rate and process utilization
+    load = min(100, Float.round((io_rate / 10_000 + process_utilization) / 2, 1))
+    max(0, load)
+  rescue
+    e in ArithmeticError ->
+      Logger.warning(
+        "[Intelligence] Failed to calculate system load (ArithmeticError): #{inspect(e)}"
+      )
+
+      # Fallback to process-based load only
       process_count = :erlang.system_info(:process_count)
       max_processes = :erlang.system_info(:process_limit)
+      Float.round(process_count / max_processes * 100, 1)
 
-      # Combine I/O rate and process utilization for load estimate
-      io_rate = input_bytes + output_bytes
-      process_utilization = process_count / max_processes * 100
-
-      # Simple heuristic: weight I/O rate and process utilization
-      load = min(100, Float.round((io_rate / 10_000 + process_utilization) / 2, 1))
-      max(0, load)
-    rescue
-      e in ArithmeticError ->
-        Logger.warning(
-          "[Intelligence] Failed to calculate system load (ArithmeticError): #{inspect(e)}"
-        )
-
-        # Fallback to process-based load only
-        process_count = :erlang.system_info(:process_count)
-        max_processes = :erlang.system_info(:process_limit)
-        Float.round(process_count / max_processes * 100, 1)
-
-      e in [RuntimeError, ArgumentError, ErlangError] ->
-        Logger.warning("[Intelligence] Unexpected error calculating system load: #{inspect(e)}")
-        0.0
-    end
+    e in [RuntimeError, ArgumentError, ErlangError] ->
+      Logger.warning("[Intelligence] Unexpected error calculating system load: #{inspect(e)}")
+      0.0
   end
 
   defp get_registry_count(pid) do
     # Get real agent registry count using GenServer call
-    try do
-      # Call the registry to get actual agent count
-      GenServer.call(pid, :get_agent_count, 1000)
-    rescue
-      _e in [RuntimeError, ArgumentError] ->
-        # Fallback to process count if specific call fails
-        case :erlang.process_info(pid, :dictionary) do
-          {:dictionary, dict} ->
-            # Try to get count from process dictionary
-            case Keyword.get(dict, :agent_count) do
-              count when is_integer(count) -> count
-              _ -> 0
-            end
+    # Call the registry to get actual agent count
+    GenServer.call(pid, :get_agent_count, 1000)
+  rescue
+    _e in [RuntimeError, ArgumentError] ->
+      # Fallback to process count if specific call fails
+      case :erlang.process_info(pid, :dictionary) do
+        {:dictionary, dict} ->
+          # Try to get count from process dictionary
+          case Keyword.get(dict, :agent_count) do
+            count when is_integer(count) -> count
+            _ -> 0
+          end
 
-          _ ->
-            0
-        end
-    catch
-      # Handle timeout or other issues
-      :exit, {:timeout, _} -> 0
-      :exit, {:noproc, _} -> 0
-      _ -> 0
-    end
+        _ ->
+          0
+      end
+  catch
+    # Handle timeout or other issues
+    :exit, {:timeout, _} -> 0
+    :exit, {:noproc, _} -> 0
+    _ -> 0
   end
 
   defp calculate_severity(:healthy, :degraded), do: :medium
@@ -598,36 +590,32 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
 
   defp get_registered_agent_count do
     # Get count from agent registry if available
-    try do
-      case Process.whereis(Prismatic.Agents.Registry) do
-        nil -> 0
-        pid -> get_registry_count(pid)
-      end
-    rescue
-      _e in [RuntimeError, ArgumentError] -> 0
+    case Process.whereis(Prismatic.Agents.Registry) do
+      nil -> 0
+      pid -> get_registry_count(pid)
     end
+  rescue
+    _e in [RuntimeError, ArgumentError] -> 0
   end
 
   defp get_active_session_count do
     # Get count from session registry if available
-    try do
-      # Check if registry exists first to avoid ArgumentError
-      case Process.whereis(PrismaticWeb.LLM.ChatRegistry) do
-        nil ->
-          0
+    # Check if registry exists first to avoid ArgumentError
+    case Process.whereis(PrismaticWeb.LLM.ChatRegistry) do
+      nil ->
+        0
 
-        _pid ->
-          case Registry.count(PrismaticWeb.LLM.ChatRegistry) do
-            count when is_integer(count) -> count
-            _ -> 0
-          end
-      end
-    rescue
-      # Catch any error including ArgumentError for unknown registry
-      _e in [RuntimeError, ArgumentError] -> 0
-    catch
-      # Handle exit signals from registry calls
-      :exit, _ -> 0
+      _pid ->
+        case Registry.count(PrismaticWeb.LLM.ChatRegistry) do
+          count when is_integer(count) -> count
+          _ -> 0
+        end
     end
+  rescue
+    # Catch any error including ArgumentError for unknown registry
+    _e in [RuntimeError, ArgumentError] -> 0
+  catch
+    # Handle exit signals from registry calls
+    :exit, _ -> 0
   end
 end

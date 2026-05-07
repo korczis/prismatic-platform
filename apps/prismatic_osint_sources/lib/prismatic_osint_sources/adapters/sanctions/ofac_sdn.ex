@@ -412,14 +412,12 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   defp parse_sdn_xml(xml_body) do
     # Parse SDN XML format
     # Format: <sdnList><sdnEntry><uid>...</uid><lastName>...</lastName>...</sdnEntry></sdnList>
-    try do
-      entries = extract_sdn_entries(xml_body)
-      {:ok, entries}
-    rescue
-      e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
-        Logger.warning("OFAC SDN XML parsing failed: #{Exception.message(e)}")
-        {:ok, []}
-    end
+    entries = extract_sdn_entries(xml_body)
+    {:ok, entries}
+  rescue
+    e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
+      Logger.warning("OFAC SDN XML parsing failed: #{Exception.message(e)}")
+      {:ok, []}
   end
 
   defp extract_sdn_entries(xml_body) do

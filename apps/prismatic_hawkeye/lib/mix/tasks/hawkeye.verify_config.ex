@@ -113,67 +113,63 @@ defmodule Mix.Tasks.Hawkeye.VerifyConfig do
   end
 
   defp check_database_config(_env) do
-    try do
-      config = Application.get_env(:prismatic_hawkeye, PrismaticHawkeye.Repo)
+    config = Application.get_env(:prismatic_hawkeye, PrismaticHawkeye.Repo)
 
-      if config do
-        %{
-          status: :ok,
-          message: "Database configuration found",
-          details: "Host: #{Map.get(config, :hostname, "default")}"
-        }
-      else
-        %{
-          status: :warning,
-          message: "Database configuration missing",
-          details: "PrismaticHawkeye.Repo configuration not found"
-        }
-      end
-    rescue
-      _e ->
-        %{
-          status: :warning,
-          message: "Database configuration check skipped",
-          details: "Unable to verify database configuration"
-        }
+    if config do
+      %{
+        status: :ok,
+        message: "Database configuration found",
+        details: "Host: #{Map.get(config, :hostname, "default")}"
+      }
+    else
+      %{
+        status: :warning,
+        message: "Database configuration missing",
+        details: "PrismaticHawkeye.Repo configuration not found"
+      }
     end
+  rescue
+    _e ->
+      %{
+        status: :warning,
+        message: "Database configuration check skipped",
+        details: "Unable to verify database configuration"
+      }
   end
 
   defp check_session_config(env) do
-    try do
-      endpoint_config = Application.get_env(:prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint)
-      secret_key_base = Map.get(endpoint_config || %{}, :secret_key_base)
+    endpoint_config = Application.get_env(:prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint)
+    secret_key_base = Map.get(endpoint_config || %{}, :secret_key_base)
 
-      cond do
-        is_nil(secret_key_base) ->
-          %{
-            status: :error,
-            message: "secret_key_base missing",
-            details: "Endpoint configuration requires secret_key_base"
-          }
-
-        String.length(secret_key_base) < 64 and env == "prod" ->
-          %{
-            status: :error,
-            message: "secret_key_base too short for production",
-            details: "Production secret_key_base should be at least 64 characters"
-          }
-
-        true ->
-          %{
-            status: :ok,
-            message: "Session security configured",
-            details: "secret_key_base present (#{String.length(secret_key_base)} chars)"
-          }
-      end
-    rescue
-      _e ->
+    cond do
+      is_nil(secret_key_base) ->
         %{
-          status: :warning,
-          message: "Session configuration check skipped",
-          details: "Unable to verify session configuration"
+          status: :error,
+          message: "secret_key_base missing",
+          details: "Endpoint configuration requires secret_key_base"
+        }
+
+      String.length(secret_key_base) < 64 and env == "prod" ->
+        %{
+          status: :error,
+          message: "secret_key_base too short for production",
+          details: "Production secret_key_base should be at least 64 characters"
+        }
+
+      true ->
+        %{
+          status: :ok,
+          message: "Session security configured",
+          details: "secret_key_base present (#{String.length(secret_key_base)} chars)"
         }
     end
+  rescue
+    _e ->
+      %{
+        status: :warning,
+        message: "Session configuration check skipped",
+        details: "Unable to verify session configuration"
+      }
   end
 
   defp print_check_result(name, %{status: status, message: message, details: details}) do

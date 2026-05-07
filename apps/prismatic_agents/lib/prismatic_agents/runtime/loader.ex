@@ -416,28 +416,26 @@ defmodule PrismaticAgents.Runtime.Loader do
     # In production, would use a proper YAML library like :yamerl or :yaml_elixir
     # For now, use simple key: value parsing
 
-    try do
-      metadata =
-        yaml_content
-        |> String.split("\n")
-        |> Enum.reduce(%{}, fn line, acc ->
-          case String.split(line, ":", parts: 2) do
-            [key, value] ->
-              # SAFETY: Keep frontmatter keys as strings to prevent atom exhaustion
-              # from arbitrary agent spec files
-              key = String.trim(key)  # Keep as string - SAFE
-              value = String.trim(value)
-              Map.put(acc, key, parse_yaml_value(value))
+    metadata =
+      yaml_content
+      |> String.split("\n")
+      |> Enum.reduce(%{}, fn line, acc ->
+        case String.split(line, ":", parts: 2) do
+          [key, value] ->
+            # SAFETY: Keep frontmatter keys as strings to prevent atom exhaustion
+            # from arbitrary agent spec files
+            key = String.trim(key)  # Keep as string - SAFE
+            value = String.trim(value)
+            Map.put(acc, key, parse_yaml_value(value))
 
-            _ ->
-              acc
-          end
-        end)
+          _ ->
+            acc
+        end
+      end)
 
-      {:ok, metadata}
-    rescue
-      error -> {:error, {:yaml_parse_error, error}}
-    end
+    {:ok, metadata}
+  rescue
+    error -> {:error, {:yaml_parse_error, error}}
   end
 
   defp parse_yaml_value(value) do

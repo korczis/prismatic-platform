@@ -91,37 +91,35 @@ defmodule Prismatic.SessionContext.Cache do
   """
   @spec start_link() :: :ok | {:error, term()}
   def start_link do
-    try do
-      # Create primary cache table
-      :ets.new(@table_name, [
-        :set,
-        :named_table,
-        :public,
-        read_concurrency: true,
-        write_concurrency: true
-      ])
+    # Create primary cache table
+    :ets.new(@table_name, [
+      :set,
+      :named_table,
+      :public,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
 
-      # Create status index
-      :ets.new(@status_index_table, [
-        :bag,
-        :named_table,
-        :public,
-        read_concurrency: true
-      ])
+    # Create status index
+    :ets.new(@status_index_table, [
+      :bag,
+      :named_table,
+      :public,
+      read_concurrency: true
+    ])
 
-      # Create type index
-      :ets.new(@type_index_table, [
-        :bag,
-        :named_table,
-        :public,
-        read_concurrency: true
-      ])
+    # Create type index
+    :ets.new(@type_index_table, [
+      :bag,
+      :named_table,
+      :public,
+      read_concurrency: true
+    ])
 
-      Logger.info("SessionContext.Cache initialized successfully")
-      :ok
-    rescue
-      ArgumentError -> {:error, :already_initialized}
-    end
+    Logger.info("SessionContext.Cache initialized successfully")
+    :ok
+  rescue
+    ArgumentError -> {:error, :already_initialized}
   end
 
   @doc """

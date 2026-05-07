@@ -144,13 +144,11 @@ defmodule Mix.Tasks.GenerateTests do
 
   # Safe wrapper for module generation
   defp generate_for_module_safe(module, opts) do
-    try do
-      generate_for_module(Atom.to_string(module), opts)
-      {:ok, module}
-    catch
-      kind, reason ->
-        {:error, module, {kind, reason}}
-    end
+    generate_for_module(Atom.to_string(module), opts)
+    {:ok, module}
+  catch
+    kind, reason ->
+      {:error, module, {kind, reason}}
   end
 
   # Resolve module name string to actual module
@@ -364,11 +362,9 @@ defmodule Mix.Tasks.GenerateTests do
       end
 
       defp apply_operation(pid, {:call, message}) do
-        try do
-          GenServer.call(pid, message, 5000)
-        catch
-          :exit, _ -> :ok
-        end
+        GenServer.call(pid, message, 5000)
+      catch
+        :exit, _ -> :ok
       end
 
       defp state_valid?(_state) do

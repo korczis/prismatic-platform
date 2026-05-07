@@ -381,21 +381,19 @@ defmodule PrismaticPerimeterCore.Application do
 
   defp get_scheduler_utilization do
     # Get scheduler utilization - requires scheduler statistics to be enabled
-    try do
-      case :scheduler.sample_all() do
-        :undefined ->
-          %{enabled: false}
+    case :scheduler.sample_all() do
+      :undefined ->
+        %{enabled: false}
 
-        sample ->
-          %{
-            enabled: true,
-            sample: sample,
-            timestamp: System.monotonic_time(:millisecond)
-          }
-      end
-    rescue
-      _ ->
-        %{enabled: false, error: :not_available}
+      sample ->
+        %{
+          enabled: true,
+          sample: sample,
+          timestamp: System.monotonic_time(:millisecond)
+        }
     end
+  rescue
+    _ ->
+      %{enabled: false, error: :not_available}
   end
 end

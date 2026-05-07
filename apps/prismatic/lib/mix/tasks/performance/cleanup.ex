@@ -240,60 +240,58 @@ defmodule Mix.Tasks.Performance.Cleanup do
   end
 
   defp execute_operation(operation) do
-    try do
-      case operation do
-        :clean_build ->
-          File.rm_rf("_build")
-          :ok
+    case operation do
+      :clean_build ->
+        File.rm_rf("_build")
+        :ok
 
-        :clean_deps ->
-          File.rm_rf("deps")
-          :ok
+      :clean_deps ->
+        File.rm_rf("deps")
+        :ok
 
-        :clean_deps_cache ->
-          File.rm_rf(".mix")
-          :ok
+      :clean_deps_cache ->
+        File.rm_rf(".mix")
+        :ok
 
-        :clean_npm_deps ->
-          File.rm_rf("sites/promo/node_modules")
-          :ok
+      :clean_npm_deps ->
+        File.rm_rf("sites/promo/node_modules")
+        :ok
 
-        :clean_npm_cache ->
-          System.cmd("npm", ["cache", "clean", "--force"], stderr_to_stdout: true)
-          :ok
+      :clean_npm_cache ->
+        System.cmd("npm", ["cache", "clean", "--force"], stderr_to_stdout: true)
+        :ok
 
-        :clean_hex_cache ->
-          System.cmd("mix", ["hex.clean"], stderr_to_stdout: true)
-          :ok
+      :clean_hex_cache ->
+        System.cmd("mix", ["hex.clean"], stderr_to_stdout: true)
+        :ok
 
-        :clean_promo_build ->
-          File.rm_rf("sites/promo/public")
-          :ok
+      :clean_promo_build ->
+        File.rm_rf("sites/promo/public")
+        :ok
 
-        :clean_logs ->
-          File.rm_rf("_build/dev/log")
-          File.rm_rf("_build/test/log")
-          :ok
+      :clean_logs ->
+        File.rm_rf("_build/dev/log")
+        File.rm_rf("_build/test/log")
+        :ok
 
-        :clean_dialyzer ->
-          File.rm_rf("priv/plts")
-          :ok
+      :clean_dialyzer ->
+        File.rm_rf("priv/plts")
+        :ok
 
-        :clean_temp ->
-          File.rm_rf("tmp")
-          File.rm_rf(".tmp")
-          :ok
+      :clean_temp ->
+        File.rm_rf("tmp")
+        File.rm_rf(".tmp")
+        :ok
 
-        :clean_git_cache ->
-          System.cmd("git", ["gc", "--aggressive", "--prune=now"], stderr_to_stdout: true)
-          :ok
+      :clean_git_cache ->
+        System.cmd("git", ["gc", "--aggressive", "--prune=now"], stderr_to_stdout: true)
+        :ok
 
-        _ ->
-          {:error, "Unknown operation"}
-      end
-    rescue
-      error -> {:error, inspect(error)}
+      _ ->
+        {:error, "Unknown operation"}
     end
+  rescue
+    error -> {:error, inspect(error)}
   end
 
   defp show_cleanup_results(initial_usage, final_usage) do

@@ -371,31 +371,29 @@ defmodule Prismatic.MCP.Tools.ClaudeServices do
   # ===========================================================================
 
   defp execute_agents_list(args) do
-    try do
-      agents_path = Path.join(@aiad_base_path, "agents")
+    agents_path = Path.join(@aiad_base_path, "agents")
 
-      agents =
-        agents_path
-        |> list_markdown_files("*.agent.md")
-        |> Enum.map(&parse_agent_file/1)
-        |> Enum.filter(&(&1 != nil))
-        |> maybe_filter_by_domain(Map.get(args, "domain"))
-        |> maybe_filter_by_tier(Map.get(args, "tier"))
-        |> maybe_filter_by_capability(Map.get(args, "capability"))
-        |> Enum.take(Map.get(args, "limit", 50))
+    agents =
+      agents_path
+      |> list_markdown_files("*.agent.md")
+      |> Enum.map(&parse_agent_file/1)
+      |> Enum.filter(&(&1 != nil))
+      |> maybe_filter_by_domain(Map.get(args, "domain"))
+      |> maybe_filter_by_tier(Map.get(args, "tier"))
+      |> maybe_filter_by_capability(Map.get(args, "capability"))
+      |> Enum.take(Map.get(args, "limit", 50))
 
-      {:ok,
-       %{
-         "agents" => agents,
-         "count" => length(agents),
-         "total_available" => count_files(agents_path, "*.agent.md"),
-         "filters" => Map.take(args, ["domain", "tier", "capability", "limit"])
-       }}
-    rescue
-      e ->
-        Logger.error("Failed to list agents: #{inspect(e)}")
-        {:error, error_response("AGENTS_LIST_FAILED", "Failed to list agents: #{inspect(e)}")}
-    end
+    {:ok,
+     %{
+       "agents" => agents,
+       "count" => length(agents),
+       "total_available" => count_files(agents_path, "*.agent.md"),
+       "filters" => Map.take(args, ["domain", "tier", "capability", "limit"])
+     }}
+  rescue
+    e ->
+      Logger.error("Failed to list agents: #{inspect(e)}")
+      {:error, error_response("AGENTS_LIST_FAILED", "Failed to list agents: #{inspect(e)}")}
   end
 
   defp execute_agents_discover(args) do
@@ -482,29 +480,27 @@ defmodule Prismatic.MCP.Tools.ClaudeServices do
   # ===========================================================================
 
   defp execute_commands_list(args) do
-    try do
-      commands_path = Path.join(@aiad_base_path, "commands")
+    commands_path = Path.join(@aiad_base_path, "commands")
 
-      commands =
-        commands_path
-        |> list_markdown_files("*.cmd.md")
-        |> Enum.map(&parse_command_file/1)
-        |> Enum.filter(&(&1 != nil))
-        |> maybe_filter_commands_by_category(Map.get(args, "category"))
-        |> Enum.take(Map.get(args, "limit", 50))
+    commands =
+      commands_path
+      |> list_markdown_files("*.cmd.md")
+      |> Enum.map(&parse_command_file/1)
+      |> Enum.filter(&(&1 != nil))
+      |> maybe_filter_commands_by_category(Map.get(args, "category"))
+      |> Enum.take(Map.get(args, "limit", 50))
 
-      {:ok,
-       %{
-         "commands" => commands,
-         "count" => length(commands),
-         "total_available" => count_files(commands_path, "*.cmd.md"),
-         "filters" => Map.take(args, ["category", "limit"])
-       }}
-    rescue
-      e ->
-        Logger.error("Failed to list commands: #{inspect(e)}")
-        {:error, error_response("COMMANDS_LIST_FAILED", "Failed to list commands: #{inspect(e)}")}
-    end
+    {:ok,
+     %{
+       "commands" => commands,
+       "count" => length(commands),
+       "total_available" => count_files(commands_path, "*.cmd.md"),
+       "filters" => Map.take(args, ["category", "limit"])
+     }}
+  rescue
+    e ->
+      Logger.error("Failed to list commands: #{inspect(e)}")
+      {:error, error_response("COMMANDS_LIST_FAILED", "Failed to list commands: #{inspect(e)}")}
   end
 
   defp execute_commands_get(args) do
@@ -617,36 +613,34 @@ defmodule Prismatic.MCP.Tools.ClaudeServices do
   end
 
   defp execute_knowledge_index(_args) do
-    try do
-      # Count documents in various locations
-      counts = %{
-        "architecture_docs" => count_files("docs/architecture", "*.md"),
-        "guides" => count_files("docs/guides", "*.md") + count_files(".aiad/guides", "*.md"),
-        "patterns" => count_files(".aiad/patterns", "*.md"),
-        "protocols" => count_files(".claude/protocols", "*.md"),
-        "session_context" => count_files(".claude/session-context", "*.md"),
-        "agents" => count_files(".aiad/agents", "*.agent.md"),
-        "commands" => count_files(".aiad/commands", "*.cmd.md"),
-        "workflows" =>
-          count_files(".aiad/workflows", "*.workflow.md") +
-            count_files(".claude/workflows", "*.md")
-      }
+    # Count documents in various locations
+    counts = %{
+      "architecture_docs" => count_files("docs/architecture", "*.md"),
+      "guides" => count_files("docs/guides", "*.md") + count_files(".aiad/guides", "*.md"),
+      "patterns" => count_files(".aiad/patterns", "*.md"),
+      "protocols" => count_files(".claude/protocols", "*.md"),
+      "session_context" => count_files(".claude/session-context", "*.md"),
+      "agents" => count_files(".aiad/agents", "*.agent.md"),
+      "commands" => count_files(".aiad/commands", "*.cmd.md"),
+      "workflows" =>
+        count_files(".aiad/workflows", "*.workflow.md") +
+          count_files(".claude/workflows", "*.md")
+    }
 
-      total = Enum.sum(Map.values(counts))
+    total = Enum.sum(Map.values(counts))
 
-      {:ok,
-       %{
-         "counts" => counts,
-         "total_documents" => total,
-         "index_date" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-       }}
-    rescue
-      e ->
-        Logger.error("Failed to get knowledge index: #{inspect(e)}")
+    {:ok,
+     %{
+       "counts" => counts,
+       "total_documents" => total,
+       "index_date" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+     }}
+  rescue
+    e ->
+      Logger.error("Failed to get knowledge index: #{inspect(e)}")
 
-        {:error,
-         error_response("KNOWLEDGE_INDEX_FAILED", "Failed to get knowledge index: #{inspect(e)}")}
-    end
+      {:error,
+       error_response("KNOWLEDGE_INDEX_FAILED", "Failed to get knowledge index: #{inspect(e)}")}
   end
 
   # ===========================================================================
@@ -682,45 +676,43 @@ defmodule Prismatic.MCP.Tools.ClaudeServices do
   end
 
   defp execute_osint_capabilities(_args) do
-    try do
-      capabilities = %{
-        "total_sources" => 27_000,
-        "countries_covered" => ["CZ", "SK", "PL", "DE", "AT", "HU", "EU"],
-        "categories" => [
-          "business_registry",
-          "financial_records",
-          "legal_documents",
-          "public_records",
-          "social_media",
-          "domain_whois",
-          "ip_intelligence"
-        ],
-        "features" => [
-          "multi_engine_search",
-          "entity_resolution",
-          "graph_analysis",
-          "mesh_expansion",
-          "real_time_monitoring"
-        ],
-        "agents" => [
-          "intel-osint-specialist",
-          "multi-engine-osint-specialist",
-          "czech-registry-person-investigator",
-          "osint-legal-economic-risk-specialist"
-        ]
-      }
+    capabilities = %{
+      "total_sources" => 27_000,
+      "countries_covered" => ["CZ", "SK", "PL", "DE", "AT", "HU", "EU"],
+      "categories" => [
+        "business_registry",
+        "financial_records",
+        "legal_documents",
+        "public_records",
+        "social_media",
+        "domain_whois",
+        "ip_intelligence"
+      ],
+      "features" => [
+        "multi_engine_search",
+        "entity_resolution",
+        "graph_analysis",
+        "mesh_expansion",
+        "real_time_monitoring"
+      ],
+      "agents" => [
+        "intel-osint-specialist",
+        "multi-engine-osint-specialist",
+        "czech-registry-person-investigator",
+        "osint-legal-economic-risk-specialist"
+      ]
+    }
 
-      {:ok, capabilities}
-    rescue
-      e ->
-        Logger.error("Failed to get OSINT capabilities: #{inspect(e)}")
+    {:ok, capabilities}
+  rescue
+    e ->
+      Logger.error("Failed to get OSINT capabilities: #{inspect(e)}")
 
-        {:error,
-         error_response(
-           "OSINT_CAPABILITIES_FAILED",
-           "Failed to get OSINT capabilities: #{inspect(e)}"
-         )}
-    end
+      {:error,
+       error_response(
+         "OSINT_CAPABILITIES_FAILED",
+         "Failed to get OSINT capabilities: #{inspect(e)}"
+       )}
   end
 
   # ===========================================================================
@@ -768,27 +760,25 @@ defmodule Prismatic.MCP.Tools.ClaudeServices do
   end
 
   defp execute_platform_health(_args) do
-    try do
-      health = %{
-        "status" => "healthy",
-        "checks" => %{
-          "compilation" => check_compilation_health(),
-          "quality_gates" => "passing",
-          "mcp_server" => "running",
-          "agents" => "available",
-          "storage" => "connected"
-        },
-        "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-      }
+    health = %{
+      "status" => "healthy",
+      "checks" => %{
+        "compilation" => check_compilation_health(),
+        "quality_gates" => "passing",
+        "mcp_server" => "running",
+        "agents" => "available",
+        "storage" => "connected"
+      },
+      "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+    }
 
-      {:ok, health}
-    rescue
-      e ->
-        Logger.error("Failed to get platform health: #{inspect(e)}")
+    {:ok, health}
+  rescue
+    e ->
+      Logger.error("Failed to get platform health: #{inspect(e)}")
 
-        {:error,
-         error_response("PLATFORM_HEALTH_FAILED", "Failed to get platform health: #{inspect(e)}")}
-    end
+      {:error,
+       error_response("PLATFORM_HEALTH_FAILED", "Failed to get platform health: #{inspect(e)}")}
   end
 
   defp execute_platform_apps(args) do
@@ -856,84 +846,76 @@ defmodule Prismatic.MCP.Tools.ClaudeServices do
   end
 
   defp parse_agent_file(file_path) do
-    try do
-      content = File.read!(file_path)
-      name = Path.basename(file_path, ".agent.md")
+    content = File.read!(file_path)
+    name = Path.basename(file_path, ".agent.md")
 
-      # Extract basic metadata from content
-      description = extract_first_description(content)
-      domain = extract_domain(content)
-      tier = extract_tier(content)
+    # Extract basic metadata from content
+    description = extract_first_description(content)
+    domain = extract_domain(content)
+    tier = extract_tier(content)
 
-      %{
-        "id" => name,
-        "name" => name,
-        "description" => description,
-        "domain" => domain,
-        "tier" => tier,
-        "file" => file_path
-      }
-    rescue
-      _ -> nil
-    end
+    %{
+      "id" => name,
+      "name" => name,
+      "description" => description,
+      "domain" => domain,
+      "tier" => tier,
+      "file" => file_path
+    }
+  rescue
+    _ -> nil
   end
 
   defp parse_agent_file_detailed(file_path) do
-    try do
-      content = File.read!(file_path)
-      name = Path.basename(file_path, ".agent.md")
+    content = File.read!(file_path)
+    name = Path.basename(file_path, ".agent.md")
 
-      %{
-        "id" => name,
-        "name" => name,
-        "description" => extract_first_description(content),
-        "domain" => extract_domain(content),
-        "tier" => extract_tier(content),
-        "capabilities" => extract_capabilities(content),
-        "file" => file_path,
-        "content_preview" => String.slice(content, 0, 500)
-      }
-    rescue
-      e ->
-        Logger.error("Failed to parse agent file: #{inspect(e)}")
-        nil
-    end
+    %{
+      "id" => name,
+      "name" => name,
+      "description" => extract_first_description(content),
+      "domain" => extract_domain(content),
+      "tier" => extract_tier(content),
+      "capabilities" => extract_capabilities(content),
+      "file" => file_path,
+      "content_preview" => String.slice(content, 0, 500)
+    }
+  rescue
+    e ->
+      Logger.error("Failed to parse agent file: #{inspect(e)}")
+      nil
   end
 
   defp parse_command_file(file_path) do
-    try do
-      content = File.read!(file_path)
-      name = Path.basename(file_path, ".cmd.md")
+    content = File.read!(file_path)
+    name = Path.basename(file_path, ".cmd.md")
 
-      %{
-        "name" => name,
-        "description" => extract_first_description(content),
-        "category" => extract_category(content),
-        "file" => file_path
-      }
-    rescue
-      _ -> nil
-    end
+    %{
+      "name" => name,
+      "description" => extract_first_description(content),
+      "category" => extract_category(content),
+      "file" => file_path
+    }
+  rescue
+    _ -> nil
   end
 
   defp parse_command_file_detailed(file_path) do
-    try do
-      content = File.read!(file_path)
-      name = Path.basename(file_path, ".cmd.md")
+    content = File.read!(file_path)
+    name = Path.basename(file_path, ".cmd.md")
 
-      %{
-        "name" => name,
-        "description" => extract_first_description(content),
-        "category" => extract_category(content),
-        "usage" => extract_usage(content),
-        "file" => file_path,
-        "content_preview" => String.slice(content, 0, 1000)
-      }
-    rescue
-      e ->
-        Logger.error("Failed to parse command file: #{inspect(e)}")
-        nil
-    end
+    %{
+      "name" => name,
+      "description" => extract_first_description(content),
+      "category" => extract_category(content),
+      "usage" => extract_usage(content),
+      "file" => file_path,
+      "content_preview" => String.slice(content, 0, 1000)
+    }
+  rescue
+    e ->
+      Logger.error("Failed to parse command file: #{inspect(e)}")
+      nil
   end
 
   defp extract_first_description(content) do

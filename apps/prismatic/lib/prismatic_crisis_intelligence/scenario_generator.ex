@@ -178,58 +178,54 @@ defmodule PrismaticCrisisIntelligence.ScenarioGenerator do
 
   @impl true
   def handle_call({:generate_scenario, prediction, intelligence_data}, _from, state) do
-    try do
-      # Determine primary crisis type from prediction
-      primary_crisis = determine_primary_crisis(prediction.predictions)
+    # Determine primary crisis type from prediction
+    primary_crisis = determine_primary_crisis(prediction.predictions)
 
-      # Generate scenario configuration
-      scenario_config =
-        build_scenario_config(primary_crisis, prediction, intelligence_data, state)
+    # Generate scenario configuration
+    scenario_config =
+      build_scenario_config(primary_crisis, prediction, intelligence_data, state)
 
-      # Store scenario
-      updated_state = store_scenario(state, scenario_config)
+    # Store scenario
+    updated_state = store_scenario(state, scenario_config)
 
-      # Broadcast scenario generation
-      broadcast_scenario_generated(scenario_config)
+    # Broadcast scenario generation
+    broadcast_scenario_generated(scenario_config)
 
-      Logger.info("Generated intelligence scenario: #{scenario_config.id} (#{primary_crisis})")
+    Logger.info("Generated intelligence scenario: #{scenario_config.id} (#{primary_crisis})")
 
-      {:reply, {:ok, scenario_config}, updated_state}
-    rescue
-      error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
-        Logger.error("Scenario generation failed: #{inspect(error)}")
-        {:reply, {:error, :generation_failed}, state}
-    end
+    {:reply, {:ok, scenario_config}, updated_state}
+  rescue
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
+      Logger.error("Scenario generation failed: #{inspect(error)}")
+      {:reply, {:error, :generation_failed}, state}
   end
 
   @impl true
   def handle_call({:generate_manual_scenario, crisis_type, opts}, _from, state) do
-    try do
-      # Create mock prediction for manual generation
-      mock_prediction = create_mock_prediction(crisis_type, opts)
-      mock_intelligence = create_mock_intelligence(crisis_type, opts)
+    # Create mock prediction for manual generation
+    mock_prediction = create_mock_prediction(crisis_type, opts)
+    mock_intelligence = create_mock_intelligence(crisis_type, opts)
 
-      # Generate scenario
-      scenario_config =
-        build_scenario_config(crisis_type, mock_prediction, mock_intelligence, state)
+    # Generate scenario
+    scenario_config =
+      build_scenario_config(crisis_type, mock_prediction, mock_intelligence, state)
 
-      # Mark as manually generated
-      enhanced_config = %{
-        scenario_config
-        | metadata: Map.put(scenario_config.metadata, :generation_type, :manual)
-      }
+    # Mark as manually generated
+    enhanced_config = %{
+      scenario_config
+      | metadata: Map.put(scenario_config.metadata, :generation_type, :manual)
+    }
 
-      # Store scenario
-      updated_state = store_scenario(state, enhanced_config)
+    # Store scenario
+    updated_state = store_scenario(state, enhanced_config)
 
-      Logger.info("Generated manual scenario: #{enhanced_config.id} (#{crisis_type})")
+    Logger.info("Generated manual scenario: #{enhanced_config.id} (#{crisis_type})")
 
-      {:reply, {:ok, enhanced_config}, updated_state}
-    rescue
-      error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
-        Logger.error("Manual scenario generation failed: #{inspect(error)}")
-        {:reply, {:error, :generation_failed}, state}
-    end
+    {:reply, {:ok, enhanced_config}, updated_state}
+  rescue
+    error in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
+      Logger.error("Manual scenario generation failed: #{inspect(error)}")
+      {:reply, {:error, :generation_failed}, state}
   end
 
   @impl true

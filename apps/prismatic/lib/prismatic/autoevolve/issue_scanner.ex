@@ -174,16 +174,14 @@ defmodule Prismatic.Autoevolve.IssueScanner do
   """
   @spec get_issue_details(map(), integer()) :: {:ok, issue()} | {:error, term()}
   def get_issue_details(gitlab_config, issue_id) when is_integer(issue_id) do
-    try do
-      {:ok, raw_issue} = GitLabClient.get_issue(gitlab_config, issue_id)
-      enriched_issue = enrich_single_issue(raw_issue, gitlab_config)
+    {:ok, raw_issue} = GitLabClient.get_issue(gitlab_config, issue_id)
+    enriched_issue = enrich_single_issue(raw_issue, gitlab_config)
 
-      {:ok, enriched_issue}
-    rescue
-      error ->
-        Logger.error("Failed to get issue #{issue_id}: #{inspect(error)}")
-        {:error, "Failed to get issue: #{Exception.message(error)}"}
-    end
+    {:ok, enriched_issue}
+  rescue
+    error ->
+      Logger.error("Failed to get issue #{issue_id}: #{inspect(error)}")
+      {:error, "Failed to get issue: #{Exception.message(error)}"}
   end
 
   @doc """
@@ -191,26 +189,24 @@ defmodule Prismatic.Autoevolve.IssueScanner do
   """
   @spec update_issue_status(map(), integer(), map()) :: {:ok, map()} | {:error, term()}
   def update_issue_status(gitlab_config, issue_id, update_data) do
-    try do
-      comment = create_status_comment(update_data)
-      {:ok, comment_result} = GitLabClient.add_issue_comment(gitlab_config, issue_id, comment)
+    comment = create_status_comment(update_data)
+    {:ok, comment_result} = GitLabClient.add_issue_comment(gitlab_config, issue_id, comment)
 
-      # Add autonomous processing label if successful
-      if update_data.status == :success do
-        {:ok, _label_result} =
-          GitLabClient.add_issue_labels(
-            gitlab_config,
-            issue_id,
-            ["autoevolve-processed", "resolved-autonomously"]
-          )
-      end
-
-      {:ok, comment_result}
-    rescue
-      error ->
-        Logger.error("Failed to update issue #{issue_id}: #{inspect(error)}")
-        {:error, "Failed to update issue: #{Exception.message(error)}"}
+    # Add autonomous processing label if successful
+    if update_data.status == :success do
+      {:ok, _label_result} =
+        GitLabClient.add_issue_labels(
+          gitlab_config,
+          issue_id,
+          ["autoevolve-processed", "resolved-autonomously"]
+        )
     end
+
+    {:ok, comment_result}
+  rescue
+    error ->
+      Logger.error("Failed to update issue #{issue_id}: #{inspect(error)}")
+      {:error, "Failed to update issue: #{Exception.message(error)}"}
   end
 
   # ============================================================================
@@ -504,57 +500,51 @@ defmodule Prismatic.Autoevolve.IssueScanner do
   # ============================================================================
 
   defp fetch_related_merge_requests(gitlab_config, issue_id) do
-    try do
-      case GitLabClient.get_issue_related_merge_requests(gitlab_config, issue_id) do
-        {:ok, mrs} -> mrs
-        {:error, _reason} -> []
-      end
-    rescue
-      # Gracefully handle API failures
-      _error -> []
+    case GitLabClient.get_issue_related_merge_requests(gitlab_config, issue_id) do
+      {:ok, mrs} -> mrs
+      {:error, _reason} -> []
     end
+  rescue
+    # Gracefully handle API failures
+    _error -> []
   end
 
   defp get_comment_count(gitlab_config, issue_id) do
-    try do
-      case GitLabClient.get_issue_notes(gitlab_config, issue_id) do
-        {:ok, notes} -> Enum.count(notes)
-        {:error, _reason} -> 0
-      end
-    rescue
-      # Gracefully handle API failures
-      _error -> 0
+    case GitLabClient.get_issue_notes(gitlab_config, issue_id) do
+      {:ok, notes} -> Enum.count(notes)
+      {:error, _reason} -> 0
     end
+  rescue
+    # Gracefully handle API failures
+    _error -> 0
   end
 
   defp count_similar_resolved_issues(gitlab_config, issue) do
-    try do
-      # Search for resolved issues with similar titles
-      title_words =
-        issue["title"]
-        |> String.downcase()
-        |> String.split()
-        # Skip short words
-        |> Enum.filter(&(String.length(&1) > 3))
+    # Search for resolved issues with similar titles
+    title_words =
+      issue["title"]
+      |> String.downcase()
+      |> String.split()
+      # Skip short words
+      |> Enum.filter(&(String.length(&1) > 3))
 
-      if Enum.any?(title_words) do
-        search_query = Enum.join(title_words, " ")
+    if Enum.any?(title_words) do
+      search_query = Enum.join(title_words, " ")
 
-        case GitLabClient.search_issues(gitlab_config, %{
-               search: search_query,
-               state: "closed",
-               per_page: 10
-             }) do
-          {:ok, similar_issues} -> Enum.count(similar_issues)
-          {:error, _reason} -> 0
-        end
-      else
-        0
+      case GitLabClient.search_issues(gitlab_config, %{
+             search: search_query,
+             state: "closed",
+             per_page: 10
+           }) do
+        {:ok, similar_issues} -> Enum.count(similar_issues)
+        {:error, _reason} -> 0
       end
-    rescue
-      # Gracefully handle API failures
-      _error -> 0
+    else
+      0
     end
+  rescue
+    # Gracefully handle API failures
+    _error -> 0
   end
 
   # ============================================================================

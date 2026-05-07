@@ -355,20 +355,18 @@ defmodule Prismatic.Investigations.MycelialIntegration do
   defp query_similar_investigations(criteria) do
     # Query blackboard for matching patterns
     # Note: MCPClient.query may not exist - graceful fallback
-    try do
-      case MCPClient.query(@blackboard_namespace, criteria) do
-        {:ok, results} ->
-          {:ok, results}
+    case MCPClient.query(@blackboard_namespace, criteria) do
+      {:ok, results} ->
+        {:ok, results}
 
-        {:error, _reason} ->
-          # Fallback: return empty list
-          {:ok, []}
-      end
-    rescue
-      UndefinedFunctionError ->
-        # MCPClient.query doesn't exist yet - return empty
+      {:error, _reason} ->
+        # Fallback: return empty list
         {:ok, []}
     end
+  rescue
+    UndefinedFunctionError ->
+      # MCPClient.query doesn't exist yet - return empty
+      {:ok, []}
   end
 
   defp generate_pattern_id(pattern) do

@@ -152,24 +152,22 @@ defmodule OSINTInvestigationsFixTest do
   # Helper functions
 
   defp assert_no_database_error(func) do
-    try do
-      func.()
-      # If we get here, no database error occurred - success!
-      assert true
-    rescue
-      error ->
-        # Check if it's the specific deleted_at column error
-        error_message = Exception.message(error)
+    func.()
+    # If we get here, no database error occurred - success!
+    assert true
+  rescue
+    error ->
+      # Check if it's the specific deleted_at column error
+      error_message = Exception.message(error)
 
-        refute String.contains?(error_message, "column i0.deleted_at does not exist"),
-               "Database error about missing deleted_at column: #{error_message}"
+      refute String.contains?(error_message, "column i0.deleted_at does not exist"),
+             "Database error about missing deleted_at column: #{error_message}"
 
-        refute String.contains?(error_message, "deleted_at") and String.contains?(error_message, "does not exist"),
-               "Database error related to deleted_at column: #{error_message}"
+      refute String.contains?(error_message, "deleted_at") and String.contains?(error_message, "does not exist"),
+             "Database error related to deleted_at column: #{error_message}"
 
-        # If it's some other error, re-raise it
-        reraise error, __STACKTRACE__
-    end
+      # If it's some other error, re-raise it
+      reraise error, __STACKTRACE__
   end
 end
 

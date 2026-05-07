@@ -300,29 +300,27 @@ defmodule Prismatic.Evolution.AutonomousEngine do
   end
 
   defp perform_health_check(state) do
-    try do
-      current_health = Health.check()
-      # Check if evolution is needed based on health degradation
-      case analyze_health_degradation(state.current_health_baseline, current_health, state) do
-        {:evolution_needed, reason, recommendations} when state.autonomous_mode ->
-          Logger.warning("[AutonomousEngine] Health degradation detected: #{reason}")
-          trigger_autonomous_evolution(reason, recommendations, state)
+    current_health = Health.check()
+    # Check if evolution is needed based on health degradation
+    case analyze_health_degradation(state.current_health_baseline, current_health, state) do
+      {:evolution_needed, reason, recommendations} when state.autonomous_mode ->
+        Logger.warning("[AutonomousEngine] Health degradation detected: #{reason}")
+        trigger_autonomous_evolution(reason, recommendations, state)
 
-        {:evolution_needed, reason, _recommendations} ->
-          Logger.warning(
-            "[AutonomousEngine] Health degradation detected but autonomous mode disabled: #{reason}"
-          )
+      {:evolution_needed, reason, _recommendations} ->
+        Logger.warning(
+          "[AutonomousEngine] Health degradation detected but autonomous mode disabled: #{reason}"
+        )
 
-          state
-
-        {:evolution_not_needed, _reason} ->
-          %{state | current_health_baseline: current_health}
-      end
-    rescue
-      e ->
-        Logger.error("[AutonomousEngine] Health check failed: #{inspect(e)}")
         state
+
+      {:evolution_not_needed, _reason} ->
+        %{state | current_health_baseline: current_health}
     end
+  rescue
+    e ->
+      Logger.error("[AutonomousEngine] Health check failed: #{inspect(e)}")
+      state
   end
 
   defp perform_prediction_analysis(state) do

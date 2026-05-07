@@ -1588,11 +1588,9 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   # Note: Using simple retry logic for now. Full circuit breaker integration
   # will be added when PrismaticStorage.RetryHelper becomes available.
   defp with_resilience(_backend, fun) do
-    try do
-      fun.()
-    rescue
-      error ->
-        {:error, error}
-    end
+    fun.()
+  rescue
+    error ->
+      {:error, error}
   end
 end

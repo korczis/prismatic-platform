@@ -171,24 +171,22 @@ defmodule Prismatic.Investigations.Events.CaseEvent do
   )a
 
   defp safe_string_to_atom(string, default) when is_binary(string) do
-    try do
-      # Try to convert to existing atom first
-      String.to_existing_atom(string)
-    rescue
-      ArgumentError ->
-        # SECURITY: Validate string against whitelist BEFORE creating atom to prevent atom table exhaustion
-        valid_atoms = @valid_event_types ++ @valid_agent_types
-        string_atoms = Enum.map(valid_atoms, &to_string/1)
+    # Try to convert to existing atom first
+    String.to_existing_atom(string)
+  rescue
+    ArgumentError ->
+      # SECURITY: Validate string against whitelist BEFORE creating atom to prevent atom table exhaustion
+      valid_atoms = @valid_event_types ++ @valid_agent_types
+      string_atoms = Enum.map(valid_atoms, &to_string/1)
 
-        if string in string_atoms do
-          # Safe: string is in whitelist, find corresponding atom
-          Enum.find(valid_atoms, fn atom -> to_string(atom) == string end)
-        else
-          # Log warning about unknown atom for security audit
-          Logger.warning("[CaseEvent] Unknown atom attempted: #{string}")
-          default
-        end
-    end
+      if string in string_atoms do
+        # Safe: string is in whitelist, find corresponding atom
+        Enum.find(valid_atoms, fn atom -> to_string(atom) == string end)
+      else
+        # Log warning about unknown atom for security audit
+        Logger.warning("[CaseEvent] Unknown atom attempted: #{string}")
+        default
+      end
   end
 
   defp safe_string_to_atom(_, default), do: default

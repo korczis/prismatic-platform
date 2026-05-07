@@ -175,18 +175,16 @@ defmodule Sparkline.Billing.PaymentIntentParameterTest do
 
   defp assert_no_postgres_error(fun) do
     # Execute the function and ensure no Postgrex.Error is raised
-    try do
-      fun.()
-      :ok
-    rescue
-      error in Postgrex.Error ->
-        # Specifically check for the parameter type inference error
-        if error.postgres.code == :indeterminate_datatype do
-          flunk("PostgreSQL parameter type inference error occurred: #{inspect(error)}")
-        else
-          # Re-raise other PostgreSQL errors
-          reraise error, __STACKTRACE__
-        end
-    end
+    fun.()
+    :ok
+  rescue
+    error in Postgrex.Error ->
+      # Specifically check for the parameter type inference error
+      if error.postgres.code == :indeterminate_datatype do
+        flunk("PostgreSQL parameter type inference error occurred: #{inspect(error)}")
+      else
+        # Re-raise other PostgreSQL errors
+        reraise error, __STACKTRACE__
+      end
   end
 end

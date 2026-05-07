@@ -113,44 +113,40 @@ defmodule BenchmarkRunner do
   end
 
   defp run_aiad_benchmarks(options) do
-    try do
-      # Load AIAD benchmark module
-      Code.require_file("benchmarks/aiad/adapters_benchmark.ex")
+    # Load AIAD benchmark module
+    Code.require_file("benchmarks/aiad/adapters_benchmark.ex")
 
-      # Configure Benchee for NO MERCY mode
-      config = benchmark_config(options)
+    # Configure Benchee for NO MERCY mode
+    config = benchmark_config(options)
 
-      stats = Benchee.run(
-        aiad_benchmark_jobs(),
-        config
-      )
+    stats = Benchee.run(
+      aiad_benchmark_jobs(),
+      config
+    )
 
-      {:ok, extract_stats(stats)}
-    rescue
-      error ->
-        IO.puts("Error in AIAD benchmarks: #{inspect(error)}")
-        {:error, :benchmark_failed}
-    end
+    {:ok, extract_stats(stats)}
+  rescue
+    error ->
+      IO.puts("Error in AIAD benchmarks: #{inspect(error)}")
+      {:error, :benchmark_failed}
   end
 
   defp run_core_benchmarks(options) do
-    try do
-      # Load core benchmark module
-      Code.require_file("benchmarks/core/critical_functions_benchmark.ex")
+    # Load core benchmark module
+    Code.require_file("benchmarks/core/critical_functions_benchmark.ex")
 
-      config = benchmark_config(options)
+    config = benchmark_config(options)
 
-      stats = Benchee.run(
-        core_benchmark_jobs(),
-        config
-      )
+    stats = Benchee.run(
+      core_benchmark_jobs(),
+      config
+    )
 
-      {:ok, extract_stats(stats)}
-    rescue
-      error ->
-        IO.puts("Error in Core benchmarks: #{inspect(error)}")
-        {:error, :benchmark_failed}
-    end
+    {:ok, extract_stats(stats)}
+  rescue
+    error ->
+      IO.puts("Error in Core benchmarks: #{inspect(error)}")
+      {:error, :benchmark_failed}
   end
 
   defp run_storage_benchmarks(options) do
@@ -158,20 +154,18 @@ defmodule BenchmarkRunner do
     # L1 (Logic): Define benchmark categories - ETS, memory, key-value operations
     # L2 (Neural): Pattern recognition for storage access patterns
     # L3 (Linguistic): Generate human-readable performance reports
-    try do
-      config = benchmark_config(options)
+    config = benchmark_config(options)
 
-      stats = Benchee.run(
-        storage_benchmark_jobs(),
-        config
-      )
+    stats = Benchee.run(
+      storage_benchmark_jobs(),
+      config
+    )
 
-      {:ok, extract_stats(stats)}
-    rescue
-      error ->
-        IO.puts("Error in Storage benchmarks: #{inspect(error)}")
-        {:error, :benchmark_failed}
-    end
+    {:ok, extract_stats(stats)}
+  rescue
+    error ->
+      IO.puts("Error in Storage benchmarks: #{inspect(error)}")
+      {:error, :benchmark_failed}
   end
 
   defp run_agents_benchmarks(options) do
@@ -179,20 +173,18 @@ defmodule BenchmarkRunner do
     # L1 (Logic): Define agent operation categories - registry, messaging, coordination
     # L2 (Neural): Pattern recognition for agent communication patterns
     # L3 (Linguistic): Generate human-readable agent performance reports
-    try do
-      config = benchmark_config(options)
+    config = benchmark_config(options)
 
-      stats = Benchee.run(
-        agents_benchmark_jobs(),
-        config
-      )
+    stats = Benchee.run(
+      agents_benchmark_jobs(),
+      config
+    )
 
-      {:ok, extract_stats(stats)}
-    rescue
-      error ->
-        IO.puts("Error in Agents benchmarks: #{inspect(error)}")
-        {:error, :benchmark_failed}
-    end
+    {:ok, extract_stats(stats)}
+  rescue
+    error ->
+      IO.puts("Error in Agents benchmarks: #{inspect(error)}")
+      {:error, :benchmark_failed}
   end
 
   defp benchmark_config(options) do

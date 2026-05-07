@@ -334,22 +334,20 @@ defmodule Prismatic.Rollback.DrillRunner do
   """
   @spec cleanup_scenario(term()) :: term()
   def cleanup_scenario(scenario) do
-    try do
-      if scenario.cleanup_fn do
-        scenario.cleanup_fn.()
-      end
-
-      Logger.info("[DrillRunner] Scenario cleanup completed", scenario: scenario.name)
-      :ok
-    rescue
-      error ->
-        Logger.error("[DrillRunner] Scenario cleanup failed",
-          scenario: scenario.name,
-          error: Exception.message(error)
-        )
-
-        {:error, error}
+    if scenario.cleanup_fn do
+      scenario.cleanup_fn.()
     end
+
+    Logger.info("[DrillRunner] Scenario cleanup completed", scenario: scenario.name)
+    :ok
+  rescue
+    error ->
+      Logger.error("[DrillRunner] Scenario cleanup failed",
+        scenario: scenario.name,
+        error: Exception.message(error)
+      )
+
+      {:error, error}
   end
 
   # Private Functions

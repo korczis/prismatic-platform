@@ -161,24 +161,22 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
   end
 
   defp get_disk_space_via_disksup(path) do
-    try do
-      # Try to use :disksup for more accurate information
-      case :disksup.get_disk_data() do
-        disk_data when is_list(disk_data) ->
-          # Find the mount point that contains our path
-          mount_info = find_mount_for_path(disk_data, path)
-          case mount_info do
-            nil -> {:error, :mount_not_found}
-            info -> {:ok, parse_disksup_info(info)}
-          end
+    # Try to use :disksup for more accurate information
+    case :disksup.get_disk_data() do
+      disk_data when is_list(disk_data) ->
+        # Find the mount point that contains our path
+        mount_info = find_mount_for_path(disk_data, path)
+        case mount_info do
+          nil -> {:error, :mount_not_found}
+          info -> {:ok, parse_disksup_info(info)}
+        end
 
-        _error ->
-          {:error, :disksup_unavailable}
-      end
-    rescue
-      _ ->
-        {:error, :disksup_failed}
+      _error ->
+        {:error, :disksup_unavailable}
     end
+  rescue
+    _ ->
+      {:error, :disksup_failed}
   end
 
   defp find_mount_for_path(disk_data, path) do
@@ -224,22 +222,20 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
   end
 
   defp get_disk_space_unix(path) do
-    try do
-      # Use the 'df' command for Unix systems
-      {output, 0} = System.cmd("df", ["-B1", path], stderr_to_stdout: true)
+    # Use the 'df' command for Unix systems
+    {output, 0} = System.cmd("df", ["-B1", path], stderr_to_stdout: true)
 
-      lines = String.split(output, "\n", trim: true)
-      case lines do
-        [_header | [data_line | _]] ->
-          parse_df_output(data_line)
+    lines = String.split(output, "\n", trim: true)
+    case lines do
+      [_header | [data_line | _]] ->
+        parse_df_output(data_line)
 
-        _ ->
-          get_disk_space_fallback(path)
-      end
-    rescue
       _ ->
         get_disk_space_fallback(path)
     end
+  rescue
+    _ ->
+      get_disk_space_fallback(path)
   end
 
   defp parse_df_output(line) do
@@ -269,16 +265,14 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
   end
 
   defp get_disk_space_windows(path) do
-    try do
-      # Use PowerShell for Windows
-      script = "Get-WmiObject -Class Win32_LogicalDisk | Where-Object {$_.DeviceID -eq '#{String.slice(path, 0, 2)}'} | Select-Object Size,FreeSpace"
-      {output, 0} = System.cmd("powershell", ["-Command", script], stderr_to_stdout: true)
+    # Use PowerShell for Windows
+    script = "Get-WmiObject -Class Win32_LogicalDisk | Where-Object {$_.DeviceID -eq '#{String.slice(path, 0, 2)}'} | Select-Object Size,FreeSpace"
+    {output, 0} = System.cmd("powershell", ["-Command", script], stderr_to_stdout: true)
 
-      parse_windows_output(output)
-    rescue
-      _ ->
-        get_disk_space_fallback(path)
-    end
+    parse_windows_output(output)
+  rescue
+    _ ->
+      get_disk_space_fallback(path)
   end
 
   defp parse_windows_output(_output) do
@@ -312,19 +306,17 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
   defp maybe_add_inode_info(info, _path, _config), do: info
 
   defp get_inode_info(path) do
-    try do
-      case :os.type() do
-        {:unix, _} ->
-          {output, 0} = System.cmd("df", ["-i", path], stderr_to_stdout: true)
-          parse_inode_output(output)
+    case :os.type() do
+      {:unix, _} ->
+        {output, 0} = System.cmd("df", ["-i", path], stderr_to_stdout: true)
+        parse_inode_output(output)
 
-        _ ->
-          %{error: "inodes_not_supported_on_platform"}
-      end
-    rescue
       _ ->
-        %{error: "inode_info_unavailable"}
+        %{error: "inodes_not_supported_on_platform"}
     end
+  rescue
+    _ ->
+      %{error: "inode_info_unavailable"}
   end
 
   defp parse_inode_output(output) do
@@ -373,20 +365,18 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
   defp maybe_add_fs_info(info, _path, _config), do: info
 
   defp get_filesystem_info(path) do
-    try do
-      case :os.type() do
-        {:unix, _} ->
-          # Get filesystem type and mount options
-          {output, 0} = System.cmd("df", ["-T", path], stderr_to_stdout: true)
-          parse_filesystem_output(output)
+    case :os.type() do
+      {:unix, _} ->
+        # Get filesystem type and mount options
+        {output, 0} = System.cmd("df", ["-T", path], stderr_to_stdout: true)
+        parse_filesystem_output(output)
 
-        _ ->
-          %{filesystem_type: "unknown", mount_options: []}
-      end
-    rescue
       _ ->
-        %{error: "filesystem_info_unavailable"}
+        %{filesystem_type: "unknown", mount_options: []}
     end
+  rescue
+    _ ->
+      %{error: "filesystem_info_unavailable"}
   end
 
   defp parse_filesystem_output(output) do
@@ -430,22 +420,20 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
   defp maybe_add_mount_info(info, _path, _config), do: info
 
   defp get_mount_info(path) do
-    try do
-      case :os.type() do
-        {:unix, _} ->
-          # Read mount information
-          case File.read("/proc/mounts") do
-            {:ok, content} -> parse_proc_mounts(content, path)
-            _ -> get_mount_info_fallback(path)
-          end
+    case :os.type() do
+      {:unix, _} ->
+        # Read mount information
+        case File.read("/proc/mounts") do
+          {:ok, content} -> parse_proc_mounts(content, path)
+          _ -> get_mount_info_fallback(path)
+        end
 
-        _ ->
-          %{error: "mount_info_not_supported"}
-      end
-    rescue
       _ ->
-        %{error: "mount_info_unavailable"}
+        %{error: "mount_info_not_supported"}
     end
+  rescue
+    _ ->
+      %{error: "mount_info_unavailable"}
   end
 
   defp parse_proc_mounts(content, path) do
@@ -511,21 +499,17 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
   end
 
   defp check_disksup_availability do
-    try do
-      :disksup.get_disk_data()
-      true
-    rescue
-      _ -> false
-    end
+    :disksup.get_disk_data()
+    true
+  rescue
+    _ -> false
   end
 
   defp check_df_availability do
-    try do
-      {_output, 0} = System.cmd("df", ["--version"], stderr_to_stdout: true)
-      true
-    rescue
-      _ -> false
-    end
+    {_output, 0} = System.cmd("df", ["--version"], stderr_to_stdout: true)
+    true
+  rescue
+    _ -> false
   end
 
   defp check_system_commands_availability do
@@ -552,12 +536,10 @@ defmodule PrismaticHealth.Checkers.DiskSpace do
   end
 
   defp command_available?(command) do
-    try do
-      {_output, _code} = System.cmd("which", [command], stderr_to_stdout: true)
-      true
-    rescue
-      _ -> false
-    end
+    {_output, _code} = System.cmd("which", [command], stderr_to_stdout: true)
+    true
+  rescue
+    _ -> false
   end
 
   defp add_growth_analysis(info, paths_info) do

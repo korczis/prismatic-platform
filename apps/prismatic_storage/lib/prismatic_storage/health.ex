@@ -186,57 +186,55 @@ defmodule PrismaticStorage.Health do
   """
   @spec check_all_adapters(health_options()) :: health_check_result()
   def check_all_adapters(opts \\ []) do
-    try do
-      # Get all registered adapters
-      adapters = PrismaticStorage.Registry.list_adapters()
+    # Get all registered adapters
+    adapters = PrismaticStorage.Registry.list_adapters()
 
-      # Perform health checks on all adapters
-      adapter_results =
-        Enum.reduce(adapters, %{}, fn adapter_name, acc ->
-          case PrismaticStorage.Registry.get_adapter(adapter_name) do
-            {:ok, adapter} ->
-              case check_adapter(adapter, opts) do
-                {:ok, health_info} ->
-                  Map.put(acc, adapter_name, health_info)
+    # Perform health checks on all adapters
+    adapter_results =
+      Enum.reduce(adapters, %{}, fn adapter_name, acc ->
+        case PrismaticStorage.Registry.get_adapter(adapter_name) do
+          {:ok, adapter} ->
+            case check_adapter(adapter, opts) do
+              {:ok, health_info} ->
+                Map.put(acc, adapter_name, health_info)
 
-                {:error, reason} ->
-                  Map.put(acc, adapter_name, %{
-                    status: :unhealthy,
-                    error: reason,
-                    last_check:
-                      DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-                  })
-              end
+              {:error, reason} ->
+                Map.put(acc, adapter_name, %{
+                  status: :unhealthy,
+                  error: reason,
+                  last_check:
+                    DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+                })
+            end
 
-            {:error, _reason} ->
-              Map.put(acc, adapter_name, %{
-                status: :unhealthy,
-                error: :adapter_not_found,
-                last_check:
-                  DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-              })
-          end
-        end)
+          {:error, _reason} ->
+            Map.put(acc, adapter_name, %{
+              status: :unhealthy,
+              error: :adapter_not_found,
+              last_check:
+                DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+            })
+        end
+      end)
 
-      # Calculate overall system health
-      {healthy_count, degraded_count, unhealthy_count} = count_adapter_statuses(adapter_results)
-      overall_status = determine_overall_status(healthy_count, degraded_count, unhealthy_count)
+    # Calculate overall system health
+    {healthy_count, degraded_count, unhealthy_count} = count_adapter_statuses(adapter_results)
+    overall_status = determine_overall_status(healthy_count, degraded_count, unhealthy_count)
 
-      {:ok,
-       %{
-         overall_status: overall_status,
-         adapter_count: map_size(adapter_results),
-         healthy_adapters: healthy_count,
-         degraded_adapters: degraded_count,
-         unhealthy_adapters: unhealthy_count,
-         adapters: adapter_results,
-         last_check: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-       }}
-    rescue
-      exception ->
-        Logger.error("Error checking all adapters: #{inspect(exception)}")
-        {:error, {:system_health_check_exception, exception}}
-    end
+    {:ok,
+     %{
+       overall_status: overall_status,
+       adapter_count: map_size(adapter_results),
+       healthy_adapters: healthy_count,
+       degraded_adapters: degraded_count,
+       unhealthy_adapters: unhealthy_count,
+       adapters: adapter_results,
+       last_check: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+     }}
+  rescue
+    exception ->
+      Logger.error("Error checking all adapters: #{inspect(exception)}")
+      {:error, {:system_health_check_exception, exception}}
   end
 
   @doc """

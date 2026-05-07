@@ -192,36 +192,34 @@ defmodule PrismaticPowerGraph.GraphAnalytics do
   # --- Private: Graph Loading ---
 
   defp load_graph_data do
-    try do
-      {:ok, discovery} = PrismaticPowerGraph.discover_entities()
-      entity_ids = collect_all_entity_ids(discovery)
+    {:ok, discovery} = PrismaticPowerGraph.discover_entities()
+    entity_ids = collect_all_entity_ids(discovery)
 
-      nodes =
-        entity_ids
-        |> Task.async_stream(
-          fn id ->
-            case PrismaticPowerGraph.get_entity(id) do
-              {:ok, entity} -> entity
-              {:error, _} -> nil
-            end
-          end,
-          max_concurrency: 20,
-          timeout: 10_000
-        )
-        |> Enum.flat_map(fn
-          {:ok, nil} -> []
-          {:ok, entity} -> [entity]
-          _ -> []
-        end)
+    nodes =
+      entity_ids
+      |> Task.async_stream(
+        fn id ->
+          case PrismaticPowerGraph.get_entity(id) do
+            {:ok, entity} -> entity
+            {:error, _} -> nil
+          end
+        end,
+        max_concurrency: 20,
+        timeout: 10_000
+      )
+      |> Enum.flat_map(fn
+        {:ok, nil} -> []
+        {:ok, entity} -> [entity]
+        _ -> []
+      end)
 
-      # For now, build synthetic edges from entity metadata
-      # In full implementation, load from relationship store
-      edges = infer_edges_from_entities(nodes)
+    # For now, build synthetic edges from entity metadata
+    # In full implementation, load from relationship store
+    edges = infer_edges_from_entities(nodes)
 
-      {:ok, {nodes, edges}}
-    rescue
-      e -> {:error, {:graph_load_failed, e}}
-    end
+    {:ok, {nodes, edges}}
+  rescue
+    e -> {:error, {:graph_load_failed, e}}
   end
 
   defp collect_all_entity_ids(%{by_type: by_type}) do
@@ -643,30 +641,28 @@ defmodule PrismaticPowerGraph.GraphAnalytics do
   # --- Private: Temporal Analysis ---
 
   defp load_all_entities_with_timestamps do
-    try do
-      {:ok, discovery} = PrismaticPowerGraph.discover_entities()
-      entity_ids = collect_all_entity_ids(discovery)
+    {:ok, discovery} = PrismaticPowerGraph.discover_entities()
+    entity_ids = collect_all_entity_ids(discovery)
 
-      entity_ids
-      |> Enum.take(1000)
-      |> Task.async_stream(
-        fn id ->
-          case PrismaticPowerGraph.get_entity(id) do
-            {:ok, entity} -> {entity.id, entity.updated_at}
-            _ -> nil
-          end
-        end,
-        max_concurrency: 20,
-        timeout: 5_000
-      )
-      |> Enum.flat_map(fn
-        {:ok, nil} -> []
-        {:ok, entry} -> [entry]
-        _ -> []
-      end)
-    rescue
+    entity_ids
+    |> Enum.take(1000)
+    |> Task.async_stream(
+      fn id ->
+        case PrismaticPowerGraph.get_entity(id) do
+          {:ok, entity} -> {entity.id, entity.updated_at}
+          _ -> nil
+        end
+      end,
+      max_concurrency: 20,
+      timeout: 5_000
+    )
+    |> Enum.flat_map(fn
+      {:ok, nil} -> []
+      {:ok, entry} -> [entry]
       _ -> []
-    end
+    end)
+  rescue
+    _ -> []
   end
 
   defp detect_temporal_clusters(entities, window_hours) do

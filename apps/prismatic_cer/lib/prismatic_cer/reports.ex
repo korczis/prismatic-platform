@@ -129,42 +129,40 @@ defmodule PrismaticCer.Reports do
 
   # Get report from database using Ecto
   defp get_from_database(id) do
-    try do
-      repo = Application.get_env(:prismatic_cer, :repo, Prismatic.Repo)
+    repo = Application.get_env(:prismatic_cer, :repo, Prismatic.Repo)
 
-      query = """
-      SELECT
-        case_id, ico, audit_type, depth, inserted_at, metadata
-      FROM cer_reports
-      WHERE case_id = $1
-      LIMIT 1
-      """
+    query = """
+    SELECT
+      case_id, ico, audit_type, depth, inserted_at, metadata
+    FROM cer_reports
+    WHERE case_id = $1
+    LIMIT 1
+    """
 
-      case repo.query(query, [id]) do
-        {:ok, %{rows: [[case_id, ico, audit_type, depth, inserted_at, metadata]]}} ->
-          report = %Report{
-            case_id: case_id,
-            ico: ico,
-            audit_type: String.to_existing_atom(audit_type),
-            depth: String.to_existing_atom(depth),
-            inserted_at: inserted_at,
-            metadata: metadata || %{}
-          }
+    case repo.query(query, [id]) do
+      {:ok, %{rows: [[case_id, ico, audit_type, depth, inserted_at, metadata]]}} ->
+        report = %Report{
+          case_id: case_id,
+          ico: ico,
+          audit_type: String.to_existing_atom(audit_type),
+          depth: String.to_existing_atom(depth),
+          inserted_at: inserted_at,
+          metadata: metadata || %{}
+        }
 
-          {:ok, report}
+        {:ok, report}
 
-        {:ok, %{rows: []}} ->
-          {:error, :not_found}
+      {:ok, %{rows: []}} ->
+        {:error, :not_found}
 
-        {:error, _reason} ->
-          # Database not available or table doesn't exist
-          {:error, :not_found}
-      end
-    rescue
-      # Database not configured or unavailable
-      _error ->
+      {:error, _reason} ->
+        # Database not available or table doesn't exist
         {:error, :not_found}
     end
+  rescue
+    # Database not configured or unavailable
+    _error ->
+      {:error, :not_found}
   end
 
   # Build a sample report for development/testing

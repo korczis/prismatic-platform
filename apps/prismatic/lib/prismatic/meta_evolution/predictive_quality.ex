@@ -410,305 +410,289 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
   # === Private Functions - Core Prediction ===
 
   defp execute_evolution_impact_prediction(plan, state) do
-    try do
-      # Analyze evolution plan components
-      quality_impact = predict_quality_impact(plan, state)
-      performance_impact = predict_performance_impact(plan, state)
-      security_impact = predict_security_impact(plan, state)
-      architecture_impact = predict_architecture_impact(plan, state)
+    # Analyze evolution plan components
+    quality_impact = predict_quality_impact(plan, state)
+    performance_impact = predict_performance_impact(plan, state)
+    security_impact = predict_security_impact(plan, state)
+    architecture_impact = predict_architecture_impact(plan, state)
 
-      # Calculate overall expected improvement
-      expected_improvement =
-        calculate_expected_improvement(
-          quality_impact,
-          performance_impact,
-          security_impact,
-          architecture_impact
-        )
+    # Calculate overall expected improvement
+    expected_improvement =
+      calculate_expected_improvement(
+        quality_impact,
+        performance_impact,
+        security_impact,
+        architecture_impact
+      )
 
-      # Calculate prediction confidence
-      confidence =
-        calculate_prediction_confidence([
-          quality_impact,
-          performance_impact,
-          security_impact,
-          architecture_impact
-        ])
+    # Calculate prediction confidence
+    confidence =
+      calculate_prediction_confidence([
+        quality_impact,
+        performance_impact,
+        security_impact,
+        architecture_impact
+      ])
 
-      # Identify risk factors
-      risk_factors =
-        identify_risk_factors(plan, [
-          quality_impact,
-          performance_impact,
-          security_impact,
-          architecture_impact
-        ])
+    # Identify risk factors
+    risk_factors =
+      identify_risk_factors(plan, [
+        quality_impact,
+        performance_impact,
+        security_impact,
+        architecture_impact
+      ])
 
-      # Generate mitigation strategies
-      mitigation_strategies = generate_mitigation_strategies(risk_factors)
+    # Generate mitigation strategies
+    mitigation_strategies = generate_mitigation_strategies(risk_factors)
 
-      # Estimate timeline
-      timeline_estimate = estimate_evolution_timeline(plan, state)
+    # Estimate timeline
+    timeline_estimate = estimate_evolution_timeline(plan, state)
 
-      impact = %{
-        expected_improvement: expected_improvement,
-        confidence: confidence,
-        risk_factors: risk_factors,
-        mitigation_strategies: mitigation_strategies,
-        timeline_estimate: timeline_estimate,
-        detailed_predictions: %{
-          quality: quality_impact,
-          performance: performance_impact,
-          security: security_impact,
-          architecture: architecture_impact
-        },
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    impact = %{
+      expected_improvement: expected_improvement,
+      confidence: confidence,
+      risk_factors: risk_factors,
+      mitigation_strategies: mitigation_strategies,
+      timeline_estimate: timeline_estimate,
+      detailed_predictions: %{
+        quality: quality_impact,
+        performance: performance_impact,
+        security: security_impact,
+        architecture: architecture_impact
+      },
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, impact}
-    rescue
-      error ->
-        {:error, {:prediction_failed, error}}
-    end
+    {:ok, impact}
+  rescue
+    error ->
+      {:error, {:prediction_failed, error}}
   end
 
   defp execute_quality_prediction(model, context, state) do
-    try do
-      # Get historical data for model
-      historical_data = get_historical_data(model, state)
+    # Get historical data for model
+    historical_data = get_historical_data(model, state)
 
-      # Execute prediction based on model type
-      prediction_result =
-        case model do
-          :code_quality ->
-            predict_code_quality_degradation(historical_data, context, state)
+    # Execute prediction based on model type
+    prediction_result =
+      case model do
+        :code_quality ->
+          predict_code_quality_degradation(historical_data, context, state)
 
-          :performance ->
-            predict_performance_regression(historical_data, context, state)
+        :performance ->
+          predict_performance_regression(historical_data, context, state)
 
-          :security ->
-            predict_security_vulnerabilities(historical_data, context, state)
+        :security ->
+          predict_security_vulnerabilities(historical_data, context, state)
 
-          :architecture ->
-            predict_architecture_debt(historical_data, context, state)
+        :architecture ->
+          predict_architecture_debt(historical_data, context, state)
 
-          :evolution ->
-            predict_evolution_success(historical_data, context, state)
+        :evolution ->
+          predict_evolution_success(historical_data, context, state)
 
-          _ ->
-            {:error, {:unsupported_model, model}}
-        end
-
-      case prediction_result do
-        {:ok, prediction} ->
-          # Generate recommendations based on prediction
-          recommendations = generate_model_recommendations(model, prediction)
-
-          # Calculate timeline
-          timeline = calculate_prediction_timeline(model, prediction)
-
-          result = %{
-            model: model,
-            prediction: prediction,
-            confidence: prediction.confidence,
-            risk_level: classify_risk_level(prediction),
-            recommendations: recommendations,
-            timeline: timeline,
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-          }
-
-          {:ok, result}
-
-        error ->
-          error
+        _ ->
+          {:error, {:unsupported_model, model}}
       end
-    rescue
+
+    case prediction_result do
+      {:ok, prediction} ->
+        # Generate recommendations based on prediction
+        recommendations = generate_model_recommendations(model, prediction)
+
+        # Calculate timeline
+        timeline = calculate_prediction_timeline(model, prediction)
+
+        result = %{
+          model: model,
+          prediction: prediction,
+          confidence: prediction.confidence,
+          risk_level: classify_risk_level(prediction),
+          recommendations: recommendations,
+          timeline: timeline,
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
+        {:ok, result}
+
       error ->
-        {:error, {:prediction_execution_failed, error}}
+        error
     end
+  rescue
+    error ->
+      {:error, {:prediction_execution_failed, error}}
   end
 
   # === Private Functions - Model Implementations ===
 
   defp predict_code_quality_degradation(historical_data, context, _state) do
     # Predict code quality degradation using historical trends
-    try do
-      current_quality = get_current_quality_score()
-      quality_trend = analyze_quality_trend(historical_data)
-      degradation_factors = identify_degradation_factors(context)
+    current_quality = get_current_quality_score()
+    quality_trend = analyze_quality_trend(historical_data)
+    degradation_factors = identify_degradation_factors(context)
 
-      # Simple prediction model (in production, this would use ML algorithms)
-      # 30-day projection
-      predicted_quality = current_quality + quality_trend.slope * 30
+    # Simple prediction model (in production, this would use ML algorithms)
+    # 30-day projection
+    predicted_quality = current_quality + quality_trend.slope * 30
 
-      # Adjust for degradation factors
-      adjusted_quality = apply_degradation_factors(predicted_quality, degradation_factors)
+    # Adjust for degradation factors
+    adjusted_quality = apply_degradation_factors(predicted_quality, degradation_factors)
 
-      prediction = %{
-        current_quality: current_quality,
-        predicted_quality: max(0.0, adjusted_quality),
-        degradation_risk: calculate_degradation_risk(current_quality, adjusted_quality),
-        confidence: calculate_trend_confidence(quality_trend),
-        factors: degradation_factors,
-        trend: quality_trend
-      }
+    prediction = %{
+      current_quality: current_quality,
+      predicted_quality: max(0.0, adjusted_quality),
+      degradation_risk: calculate_degradation_risk(current_quality, adjusted_quality),
+      confidence: calculate_trend_confidence(quality_trend),
+      factors: degradation_factors,
+      trend: quality_trend
+    }
 
-      {:ok, prediction}
-    rescue
-      error ->
-        {:error, {:code_quality_prediction_failed, error}}
-    end
+    {:ok, prediction}
+  rescue
+    error ->
+      {:error, {:code_quality_prediction_failed, error}}
   end
 
   defp predict_performance_regression(historical_data, context, _state) do
     # Predict performance regression
-    try do
-      current_performance = get_current_performance_metrics()
-      performance_trend = analyze_performance_trend(historical_data)
-      regression_factors = identify_regression_factors(context)
+    current_performance = get_current_performance_metrics()
+    performance_trend = analyze_performance_trend(historical_data)
+    regression_factors = identify_regression_factors(context)
 
-      # Performance prediction
-      predicted_latency =
-        current_performance.average_latency * (1 + performance_trend.regression_rate)
+    # Performance prediction
+    predicted_latency =
+      current_performance.average_latency * (1 + performance_trend.regression_rate)
 
-      predicted_throughput =
-        current_performance.throughput * (1 - performance_trend.degradation_rate)
+    predicted_throughput =
+      current_performance.throughput * (1 - performance_trend.degradation_rate)
 
-      prediction = %{
-        current_performance: current_performance,
-        predicted_latency: predicted_latency,
-        predicted_throughput: predicted_throughput,
-        regression_risk:
-          calculate_regression_risk(current_performance, predicted_latency, predicted_throughput),
-        confidence: calculate_trend_confidence(performance_trend),
-        factors: regression_factors,
-        trend: performance_trend
-      }
+    prediction = %{
+      current_performance: current_performance,
+      predicted_latency: predicted_latency,
+      predicted_throughput: predicted_throughput,
+      regression_risk:
+        calculate_regression_risk(current_performance, predicted_latency, predicted_throughput),
+      confidence: calculate_trend_confidence(performance_trend),
+      factors: regression_factors,
+      trend: performance_trend
+    }
 
-      {:ok, prediction}
-    rescue
-      error ->
-        {:error, {:performance_prediction_failed, error}}
-    end
+    {:ok, prediction}
+  rescue
+    error ->
+      {:error, {:performance_prediction_failed, error}}
   end
 
   defp predict_security_vulnerabilities(historical_data, context, _state) do
     # Predict security vulnerability emergence
-    try do
-      current_security = get_current_security_posture()
-      vulnerability_trend = analyze_vulnerability_trend(historical_data)
-      risk_factors = identify_security_risk_factors(context)
+    current_security = get_current_security_posture()
+    vulnerability_trend = analyze_vulnerability_trend(historical_data)
+    risk_factors = identify_security_risk_factors(context)
 
-      # Security prediction
-      vulnerability_probability =
-        calculate_vulnerability_probability(vulnerability_trend, risk_factors)
+    # Security prediction
+    vulnerability_probability =
+      calculate_vulnerability_probability(vulnerability_trend, risk_factors)
 
-      severity_prediction = predict_vulnerability_severity(risk_factors)
+    severity_prediction = predict_vulnerability_severity(risk_factors)
 
-      prediction = %{
-        current_security: current_security,
-        vulnerability_probability: vulnerability_probability,
-        predicted_severity: severity_prediction,
-        confidence: calculate_trend_confidence(vulnerability_trend),
-        risk_factors: risk_factors,
-        trend: vulnerability_trend
-      }
+    prediction = %{
+      current_security: current_security,
+      vulnerability_probability: vulnerability_probability,
+      predicted_severity: severity_prediction,
+      confidence: calculate_trend_confidence(vulnerability_trend),
+      risk_factors: risk_factors,
+      trend: vulnerability_trend
+    }
 
-      {:ok, prediction}
-    rescue
-      error ->
-        {:error, {:security_prediction_failed, error}}
-    end
+    {:ok, prediction}
+  rescue
+    error ->
+      {:error, {:security_prediction_failed, error}}
   end
 
   defp predict_architecture_debt(historical_data, context, _state) do
     # Predict architecture debt accumulation
-    try do
-      current_debt = get_current_architecture_debt()
-      debt_trend = analyze_debt_trend(historical_data)
-      accumulation_factors = identify_debt_factors(context)
+    current_debt = get_current_architecture_debt()
+    debt_trend = analyze_debt_trend(historical_data)
+    accumulation_factors = identify_debt_factors(context)
 
-      # Architecture debt prediction
-      predicted_debt = current_debt.total_debt + debt_trend.accumulation_rate * 30
-      debt_hotspots = predict_debt_hotspots(accumulation_factors)
+    # Architecture debt prediction
+    predicted_debt = current_debt.total_debt + debt_trend.accumulation_rate * 30
+    debt_hotspots = predict_debt_hotspots(accumulation_factors)
 
-      prediction = %{
-        current_debt: current_debt,
-        predicted_debt: predicted_debt,
-        debt_hotspots: debt_hotspots,
-        confidence: calculate_trend_confidence(debt_trend),
-        accumulation_factors: accumulation_factors,
-        trend: debt_trend
-      }
+    prediction = %{
+      current_debt: current_debt,
+      predicted_debt: predicted_debt,
+      debt_hotspots: debt_hotspots,
+      confidence: calculate_trend_confidence(debt_trend),
+      accumulation_factors: accumulation_factors,
+      trend: debt_trend
+    }
 
-      {:ok, prediction}
-    rescue
-      error ->
-        {:error, {:architecture_prediction_failed, error}}
-    end
+    {:ok, prediction}
+  rescue
+    error ->
+      {:error, {:architecture_prediction_failed, error}}
   end
 
   defp predict_evolution_success(_historical_data, context, _state) do
     # Predict evolution success probability
-    try do
-      evolution_history = get_evolution_history()
-      success_patterns = analyze_success_patterns(evolution_history)
-      current_conditions = assess_current_conditions(context)
+    evolution_history = get_evolution_history()
+    success_patterns = analyze_success_patterns(evolution_history)
+    current_conditions = assess_current_conditions(context)
 
-      # Evolution success prediction
-      success_probability = calculate_success_probability(success_patterns, current_conditions)
-      failure_risks = identify_failure_risks(current_conditions)
+    # Evolution success prediction
+    success_probability = calculate_success_probability(success_patterns, current_conditions)
+    failure_risks = identify_failure_risks(current_conditions)
 
-      prediction = %{
-        success_probability: success_probability,
-        failure_risks: failure_risks,
-        confidence: calculate_pattern_confidence(success_patterns),
-        current_conditions: current_conditions,
-        historical_patterns: success_patterns
-      }
+    prediction = %{
+      success_probability: success_probability,
+      failure_risks: failure_risks,
+      confidence: calculate_pattern_confidence(success_patterns),
+      current_conditions: current_conditions,
+      historical_patterns: success_patterns
+    }
 
-      {:ok, prediction}
-    rescue
-      error ->
-        {:error, {:evolution_prediction_failed, error}}
-    end
+    {:ok, prediction}
+  rescue
+    error ->
+      {:error, {:evolution_prediction_failed, error}}
   end
 
   # === Private Functions - Trend Analysis ===
 
   defp execute_trend_analysis(opts, state) do
-    try do
-      timeframe = Keyword.get(opts, :timeframe, :last_90_days)
-      models = Keyword.get(opts, :models, [:code_quality, :performance, :security, :architecture])
+    timeframe = Keyword.get(opts, :timeframe, :last_90_days)
+    models = Keyword.get(opts, :models, [:code_quality, :performance, :security, :architecture])
 
-      trends = %{}
+    trends = %{}
 
-      # Analyze trends for each model
-      trends =
-        Enum.reduce(models, trends, fn model, acc ->
-          {:ok, trend} = analyze_model_trend(model, timeframe, state)
-          Map.put(acc, model, trend)
-        end)
+    # Analyze trends for each model
+    trends =
+      Enum.reduce(models, trends, fn model, acc ->
+        {:ok, trend} = analyze_model_trend(model, timeframe, state)
+        Map.put(acc, model, trend)
+      end)
 
-      # Calculate overall trend
-      overall_trend = calculate_overall_trend(trends)
+    # Calculate overall trend
+    overall_trend = calculate_overall_trend(trends)
 
-      # Generate trend predictions
-      future_projections = generate_trend_projections(trends, timeframe)
+    # Generate trend predictions
+    future_projections = generate_trend_projections(trends, timeframe)
 
-      result = %{
-        timeframe: timeframe,
-        model_trends: trends,
-        overall_trend: overall_trend,
-        future_projections: future_projections,
-        analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    result = %{
+      timeframe: timeframe,
+      model_trends: trends,
+      overall_trend: overall_trend,
+      future_projections: future_projections,
+      analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, result}
-    rescue
-      error ->
-        {:error, {:trend_analysis_failed, error}}
-    end
+    {:ok, result}
+  rescue
+    error ->
+      {:error, {:trend_analysis_failed, error}}
   end
 
   defp analyze_model_trend(model, timeframe, state) do
@@ -736,37 +720,35 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
   # === Private Functions - Monitoring ===
 
   defp execute_monitoring_cycle(state) do
-    try do
-      # Check for quality degradation indicators
-      degradation_alerts = check_quality_degradation(state)
+    # Check for quality degradation indicators
+    degradation_alerts = check_quality_degradation(state)
 
-      # Check for performance regression indicators
-      performance_alerts = check_performance_regression(state)
+    # Check for performance regression indicators
+    performance_alerts = check_performance_regression(state)
 
-      # Check for emerging security risks
-      security_alerts = check_security_risks(state)
+    # Check for emerging security risks
+    security_alerts = check_security_risks(state)
 
-      # Check for architecture debt accumulation
-      architecture_alerts = check_architecture_debt(state)
+    # Check for architecture debt accumulation
+    architecture_alerts = check_architecture_debt(state)
 
-      # Combine all alerts
-      new_alerts =
-        degradation_alerts ++ performance_alerts ++ security_alerts ++ architecture_alerts
+    # Combine all alerts
+    new_alerts =
+      degradation_alerts ++ performance_alerts ++ security_alerts ++ architecture_alerts
 
-      # Process alerts and generate recommendations
-      processed_alerts = process_alerts(new_alerts, state)
+    # Process alerts and generate recommendations
+    processed_alerts = process_alerts(new_alerts, state)
 
-      # Update state with new alerts and recommendations
-      %{
-        state
-        | alerts: Enum.take(processed_alerts ++ state.alerts, 100),
-          recommendations_cache: generate_alert_recommendations(processed_alerts)
-      }
-    rescue
-      error ->
-        Logger.error("Monitoring cycle failed: #{inspect(error)}")
-        state
-    end
+    # Update state with new alerts and recommendations
+    %{
+      state
+      | alerts: Enum.take(processed_alerts ++ state.alerts, 100),
+        recommendations_cache: generate_alert_recommendations(processed_alerts)
+    }
+  rescue
+    error ->
+      Logger.error("Monitoring cycle failed: #{inspect(error)}")
+      state
   end
 
   defp check_quality_degradation(state) do
@@ -887,69 +869,63 @@ defmodule Prismatic.MetaEvolution.PredictiveQuality do
 
   defp execute_model_training(state) do
     # Train all prediction models
-    try do
-      training_results = %{}
+    training_results = %{}
 
-      models = [:code_quality, :performance, :security, :architecture, :evolution]
+    models = [:code_quality, :performance, :security, :architecture, :evolution]
 
-      training_results =
-        Enum.reduce(models, training_results, fn model, acc ->
-          case train_single_model(model, state) do
-            {:ok, result} -> Map.put(acc, model, result)
-            {:error, reason} -> Map.put(acc, model, %{status: :failed, reason: reason})
-          end
-        end)
+    training_results =
+      Enum.reduce(models, training_results, fn model, acc ->
+        case train_single_model(model, state) do
+          {:ok, result} -> Map.put(acc, model, result)
+          {:error, reason} -> Map.put(acc, model, %{status: :failed, reason: reason})
+        end
+      end)
 
-      overall_result = %{
-        models_trained: map_size(training_results),
-        successful: Enum.count(training_results, fn {_, result} -> result.status == :success end),
-        failed: Enum.count(training_results, fn {_, result} -> result.status == :failed end),
-        results: training_results,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    overall_result = %{
+      models_trained: map_size(training_results),
+      successful: Enum.count(training_results, fn {_, result} -> result.status == :success end),
+      failed: Enum.count(training_results, fn {_, result} -> result.status == :failed end),
+      results: training_results,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, overall_result}
-    rescue
-      error ->
-        {:error, {:model_training_failed, error}}
-    end
+    {:ok, overall_result}
+  rescue
+    error ->
+      {:error, {:model_training_failed, error}}
   end
 
   defp train_single_model(model, state) do
     # Train individual prediction model
-    try do
-      # Get training data
-      training_data = get_training_data(model, state)
+    # Get training data
+    training_data = get_training_data(model, state)
 
-      # Execute training (simplified)
-      # Simulate 70-100% accuracy
-      accuracy = :rand.uniform() * 0.3 + 0.7
+    # Execute training (simplified)
+    # Simulate 70-100% accuracy
+    accuracy = :rand.uniform() * 0.3 + 0.7
 
-      result = %{
-        status: :success,
-        model: model,
-        accuracy: accuracy,
-        training_samples: length(training_data),
-        training_time_ms: :rand.uniform(5000) + 1000
-      }
+    result = %{
+      status: :success,
+      model: model,
+      accuracy: accuracy,
+      training_samples: length(training_data),
+      training_time_ms: :rand.uniform(5000) + 1000
+    }
 
-      {:ok, result}
-    rescue
-      error ->
-        {:error, {:single_model_training_failed, model, error}}
-    end
+    {:ok, result}
+  rescue
+    error ->
+      {:error, {:single_model_training_failed, model, error}}
   end
 
   # === Private Functions - Data Access ===
 
   defp get_current_quality_score do
     # Get current platform quality score
-    try do
-      QualityDNA.get_overall_scores() |> Map.get(:total_score, 0.95)
-    rescue
-      # Default fallback
-      _ -> 0.95
-    end
+    QualityDNA.get_overall_scores() |> Map.get(:total_score, 0.95)
+  rescue
+    # Default fallback
+    _ -> 0.95
   end
 
   defp get_current_performance_metrics do

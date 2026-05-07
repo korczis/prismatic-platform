@@ -147,20 +147,18 @@ defmodule Prismatic.Validation.Adapters.ReferenceNablaAdapter do
   @spec health() :: term()
   def health do
     # Simple health check
-    try do
-      _parsed = Parser.parse_claim("Alice knows that P")
-      latency_ms = :rand.uniform(5) + 2
+    _parsed = Parser.parse_claim("Alice knows that P")
+    latency_ms = :rand.uniform(5) + 2
 
-      {:ok,
-       %{
-         status: :healthy,
-         latency_ms: latency_ms,
-         last_check: DateTime.utc_now() |> DateTime.truncate(:second)
-       }}
-    rescue
-      _ ->
-        {:ok, %{status: :unhealthy, last_check: DateTime.utc_now() |> DateTime.truncate(:second)}}
-    end
+    {:ok,
+     %{
+       status: :healthy,
+       latency_ms: latency_ms,
+       last_check: DateTime.utc_now() |> DateTime.truncate(:second)
+     }}
+  rescue
+    _ ->
+      {:ok, %{status: :unhealthy, last_check: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   @impl true

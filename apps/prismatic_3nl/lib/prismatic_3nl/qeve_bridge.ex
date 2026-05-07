@@ -618,14 +618,12 @@ defmodule Prismatic3NL.QeveBridge do
 
   defp process_nlp(input, context) do
     # Try GenServer first, fall back to standalone processing
-    try do
-      case NLPEngine.process(input, context) do
-        {:ok, result} -> result
-        {:error, _} -> standalone_nlp(input)
-      end
-    catch
-      :exit, _ -> standalone_nlp(input)
+    case NLPEngine.process(input, context) do
+      {:ok, result} -> result
+      {:error, _} -> standalone_nlp(input)
     end
+  catch
+    :exit, _ -> standalone_nlp(input)
   end
 
   defp standalone_nlp(input) do
@@ -680,19 +678,15 @@ defmodule Prismatic3NL.QeveBridge do
 
   defp try_context_manager_create(session_id, opts) do
     # Try GenServer, silently ignore failures for standalone operation
-    try do
-      ContextManager.create(session_id, opts)
-    catch
-      :exit, _ -> :ok
-    end
+    ContextManager.create(session_id, opts)
+  catch
+    :exit, _ -> :ok
   end
 
   defp try_context_manager_add_turn(session_id, role, content) do
     # Try GenServer, silently ignore failures for standalone operation
-    try do
-      ContextManager.add_turn(session_id, role, content)
-    catch
-      :exit, _ -> :ok
-    end
+    ContextManager.add_turn(session_id, role, content)
+  catch
+    :exit, _ -> :ok
   end
 end

@@ -450,31 +450,27 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
   end
 
   defp collect_cache_stats(gauges) do
-    try do
-      cache_stats = PrismaticApi.Cache.CacheManager.stats()
+    cache_stats = PrismaticApi.Cache.CacheManager.stats()
 
-      gauges
-      |> Map.put({:cache_size, [cache: :cache_manager]}, Map.get(cache_stats, :l2_size, 0))
-      |> Map.put(
-        {:cache_memory_bytes, [cache: :cache_manager]},
-        Map.get(cache_stats, :l2_memory_bytes, 0)
-      )
-    rescue
-      _ -> gauges
-    end
+    gauges
+    |> Map.put({:cache_size, [cache: :cache_manager]}, Map.get(cache_stats, :l2_size, 0))
+    |> Map.put(
+      {:cache_memory_bytes, [cache: :cache_manager]},
+      Map.get(cache_stats, :l2_memory_bytes, 0)
+    )
+  rescue
+    _ -> gauges
   end
 
   defp collect_worker_pool_stats(gauges) do
-    try do
-      pool_stats = PrismaticApi.Pools.WorkerPool.stats()
+    pool_stats = PrismaticApi.Pools.WorkerPool.stats()
 
-      gauges
-      |> Map.put({:worker_pool_active, []}, Map.get(pool_stats, :current_active, 0))
-      |> Map.put({:worker_pool_queue_size, []}, Map.get(pool_stats, :current_queue_size, 0))
-      |> Map.put({:worker_pool_available, []}, Map.get(pool_stats, :available, 0))
-    rescue
-      _ -> gauges
-    end
+    gauges
+    |> Map.put({:worker_pool_active, []}, Map.get(pool_stats, :current_active, 0))
+    |> Map.put({:worker_pool_queue_size, []}, Map.get(pool_stats, :current_queue_size, 0))
+    |> Map.put({:worker_pool_available, []}, Map.get(pool_stats, :available, 0))
+  rescue
+    _ -> gauges
   end
 
   defp format_prometheus_output(state) do

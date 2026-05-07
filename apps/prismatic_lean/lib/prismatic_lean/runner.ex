@@ -118,16 +118,14 @@ defmodule PrismaticLean.Runner do
   end
 
   defp lean_version_is_4?(path) do
-    try do
-      case System.cmd(path, ["--version"]) do
-        {output, 0} ->
-          String.contains?(output, "Lean (version 4")
+    case System.cmd(path, ["--version"]) do
+      {output, 0} ->
+        String.contains?(output, "Lean (version 4")
 
-        _ ->
-          false
-      end
-    rescue
-      _ -> false
+      _ ->
+        false
     end
+  rescue
+    _ -> false
   end
 end

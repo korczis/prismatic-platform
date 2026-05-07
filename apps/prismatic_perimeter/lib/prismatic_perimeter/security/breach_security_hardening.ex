@@ -146,37 +146,35 @@ defmodule PrismaticPerimeter.Security.BreachSecurityHardening do
   """
   @spec encrypt_breach_data(map()) :: {:ok, binary()} | {:error, atom()}
   def encrypt_breach_data(data) when is_map(data) do
-    try do
-      # Generate unique encryption nonce
-      nonce = :crypto.strong_rand_bytes(16)
+    # Generate unique encryption nonce
+    nonce = :crypto.strong_rand_bytes(16)
 
-      # Serialize data
-      serialized = :erlang.term_to_binary(data)
+    # Serialize data
+    serialized = :erlang.term_to_binary(data)
 
-      # Encrypt with AES-256-GCM
-      {encrypted_data, auth_tag} = :crypto.crypto_one_time_aead(
-        :aes_256_gcm,
-        get_encryption_key(),
-        nonce,
-        serialized,
-        "",
-        true
-      )
+    # Encrypt with AES-256-GCM
+    {encrypted_data, auth_tag} = :crypto.crypto_one_time_aead(
+      :aes_256_gcm,
+      get_encryption_key(),
+      nonce,
+      serialized,
+      "",
+      true
+    )
 
-      # Combine nonce + auth_tag + encrypted_data
-      combined = nonce <> auth_tag <> encrypted_data
+    # Combine nonce + auth_tag + encrypted_data
+    combined = nonce <> auth_tag <> encrypted_data
 
-      log_security_event(:data_encryption_applied, %{
-        data_size: byte_size(serialized),
-        encrypted_size: byte_size(combined)
-      })
+    log_security_event(:data_encryption_applied, %{
+      data_size: byte_size(serialized),
+      encrypted_size: byte_size(combined)
+    })
 
-      {:ok, combined}
-    rescue
-      error ->
-        log_security_event(:encryption_failed, %{error: inspect(error)})
-        {:error, :encryption_failed}
-    end
+    {:ok, combined}
+  rescue
+    error ->
+      log_security_event(:encryption_failed, %{error: inspect(error)})
+      {:error, :encryption_failed}
   end
 
   @doc """
@@ -184,34 +182,32 @@ defmodule PrismaticPerimeter.Security.BreachSecurityHardening do
   """
   @spec decrypt_breach_data(binary()) :: {:ok, map()} | {:error, atom()}
   def decrypt_breach_data(encrypted_data) when is_binary(encrypted_data) do
-    try do
-      # Extract components
-      <<nonce::binary-16, auth_tag::binary-16, ciphertext::binary>> = encrypted_data
+    # Extract components
+    <<nonce::binary-16, auth_tag::binary-16, ciphertext::binary>> = encrypted_data
 
-      # Decrypt with integrity verification
-      case :crypto.crypto_one_time_aead(
-        :aes_256_gcm,
-        get_encryption_key(),
-        nonce,
-        ciphertext,
-        "",
-        auth_tag,
-        false
-      ) do
-        decrypted when is_binary(decrypted) ->
-          data = :erlang.binary_to_term(decrypted, [:safe])
-          log_security_event(:data_decryption_success, %{data_size: byte_size(decrypted)})
-          {:ok, data}
+    # Decrypt with integrity verification
+    case :crypto.crypto_one_time_aead(
+      :aes_256_gcm,
+      get_encryption_key(),
+      nonce,
+      ciphertext,
+      "",
+      auth_tag,
+      false
+    ) do
+      decrypted when is_binary(decrypted) ->
+        data = :erlang.binary_to_term(decrypted, [:safe])
+        log_security_event(:data_decryption_success, %{data_size: byte_size(decrypted)})
+        {:ok, data}
 
-        :error ->
-          log_security_event(:decryption_integrity_failed, %{})
-          {:error, :decryption_failed}
-      end
-    rescue
-      error ->
-        log_security_event(:decryption_failed, %{error: inspect(error)})
+      :error ->
+        log_security_event(:decryption_integrity_failed, %{})
         {:error, :decryption_failed}
     end
+  rescue
+    error ->
+      log_security_event(:decryption_failed, %{error: inspect(error)})
+      {:error, :decryption_failed}
   end
 
   @doc """

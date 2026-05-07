@@ -132,16 +132,14 @@ defmodule PrismaticCzechCourts.Extraction.LocalNERExtractor do
   """
   @spec extract(term(), String.t()) :: {:ok, map()} | {:error, term()}
   def extract(serving, text) when is_binary(text) do
-    try do
-      # Use dynamic call to avoid compile-time dependency on Nx.Serving
-      result = apply(Nx.Serving, :run, [serving, text])
-      entities = aggregate_entities(result.entities)
-      {:ok, entities}
-    rescue
-      e ->
-        Logger.warning("NER extraction failed: #{Exception.message(e)}")
-        {:error, {:extraction_failed, Exception.message(e)}}
-    end
+    # Use dynamic call to avoid compile-time dependency on Nx.Serving
+    result = apply(Nx.Serving, :run, [serving, text])
+    entities = aggregate_entities(result.entities)
+    {:ok, entities}
+  rescue
+    e ->
+      Logger.warning("NER extraction failed: #{Exception.message(e)}")
+      {:error, {:extraction_failed, Exception.message(e)}}
   end
 
   @doc """

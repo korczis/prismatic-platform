@@ -400,23 +400,21 @@ defmodule Prismatic.Societies.InteractionLayer do
   defp get_society_members(society_id) do
     # Retrieve society member agent IDs from Registry or Database
     # This is a placeholder - actual implementation depends on society structure
-    try do
-      # Try to get from Registry first (fast path)
-      case Registry.lookup(:agent_registry, :"society_#{society_id}_members") do
-        [{_pid, member_ids}] when is_list(member_ids) ->
-          {:ok, member_ids}
+    # Try to get from Registry first (fast path)
+    case Registry.lookup(:agent_registry, :"society_#{society_id}_members") do
+      [{_pid, member_ids}] when is_list(member_ids) ->
+        {:ok, member_ids}
 
-        [] ->
-          # Fallback: Query from database
-          # This would need actual Schema.Society and Schema.SocietyMember queries
-          Logger.debug("Society #{society_id} members not in registry, using empty list")
-          {:ok, []}
-      end
-    rescue
-      error ->
-        Logger.error("Error retrieving society members: #{inspect(error)}")
-        {:error, :lookup_failed}
+      [] ->
+        # Fallback: Query from database
+        # This would need actual Schema.Society and Schema.SocietyMember queries
+        Logger.debug("Society #{society_id} members not in registry, using empty list")
+        {:ok, []}
     end
+  rescue
+    error ->
+      Logger.error("Error retrieving society members: #{inspect(error)}")
+      {:error, :lookup_failed}
   end
 
   defp build_message(opts) do

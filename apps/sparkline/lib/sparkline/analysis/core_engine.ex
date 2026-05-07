@@ -564,77 +564,75 @@ defmodule Sparkline.Analysis.CoreEngine do
   Returns nil gracefully if PrismaticModalities is not available.
   """
   def run_trait_analysis(features, weak_signals, metadata \\ %{}) do
-    try do
-      # Check for vision traits from metadata
-      vision_traits = Map.get(metadata, "vision_traits", %{})
+    # Check for vision traits from metadata
+    vision_traits = Map.get(metadata, "vision_traits", %{})
 
-      # Normalize text content for trait analysis
-      text_content = normalize_text_for_traits(metadata)
+    # Normalize text content for trait analysis
+    text_content = normalize_text_for_traits(metadata)
 
-      # Add normalized content to features for trait analysis
-      normalized_features = Map.put(features, :content, text_content)
+    # Add normalized content to features for trait analysis
+    normalized_features = Map.put(features, :content, text_content)
 
-      # Ensure weak_signals is a list before passing to TraitProfileBuilder
-      normalized_weak_signals = normalize_weak_signals_list(weak_signals)
+    # Ensure weak_signals is a list before passing to TraitProfileBuilder
+    normalized_weak_signals = normalize_weak_signals_list(weak_signals)
 
-      # Build trait profile from content features
-      base_trait_profile = TraitProfileBuilder.build(normalized_features, normalized_weak_signals)
+    # Build trait profile from content features
+    base_trait_profile = TraitProfileBuilder.build(normalized_features, normalized_weak_signals)
 
-      # Merge vision traits if available
-      trait_profile =
-        if map_size(vision_traits) > 0 do
-          merge_vision_traits(base_trait_profile, vision_traits, features)
-        else
-          base_trait_profile
-        end
-
-      # Check if PrismaticModalities.Manager is available (using apply to avoid compile warning)
-      if Code.ensure_loaded?(PrismaticModalities.Manager) do
-        # Get modality expressions from trait profile (dynamic call to avoid undefined module warning)
-        modality_expressions = apply(PrismaticModalities.Manager, :from_traits, [trait_profile])
-
-        # Score viral potential
-        virality_scores = ViralityScorer.score(modality_expressions)
-
-        # Generate insights
-        insights = ViralityScorer.generate_insights(virality_scores)
-
-        %{
-          trait_profile: trait_profile,
-          virality_scores: virality_scores,
-          insights: insights,
-          status: :complete
-        }
+    # Merge vision traits if available
+    trait_profile =
+      if map_size(vision_traits) > 0 do
+        merge_vision_traits(base_trait_profile, vision_traits, features)
       else
-        # PrismaticModalities not available - use direct trait-to-virality scoring
-        Logger.debug("PrismaticModalities not available, using direct trait-to-virality scoring")
-
-        # Score viral potential directly from trait profile
-        virality_scores = ViralityScorer.score_from_traits(trait_profile)
-
-        # Generate insights
-        insights = ViralityScorer.generate_insights(virality_scores)
-
-        %{
-          trait_profile: trait_profile,
-          virality_scores: virality_scores,
-          insights: insights,
-          status: :complete,
-          method: :direct_trait_scoring
-        }
+        base_trait_profile
       end
-    rescue
-      error ->
-        Logger.warning("Trait analysis failed: #{inspect(error)}")
 
-        %{
-          trait_profile: %{},
-          virality_scores: nil,
-          insights: ["Trait analysis temporarily unavailable"],
-          status: :failed,
-          error: Exception.message(error)
-        }
+    # Check if PrismaticModalities.Manager is available (using apply to avoid compile warning)
+    if Code.ensure_loaded?(PrismaticModalities.Manager) do
+      # Get modality expressions from trait profile (dynamic call to avoid undefined module warning)
+      modality_expressions = apply(PrismaticModalities.Manager, :from_traits, [trait_profile])
+
+      # Score viral potential
+      virality_scores = ViralityScorer.score(modality_expressions)
+
+      # Generate insights
+      insights = ViralityScorer.generate_insights(virality_scores)
+
+      %{
+        trait_profile: trait_profile,
+        virality_scores: virality_scores,
+        insights: insights,
+        status: :complete
+      }
+    else
+      # PrismaticModalities not available - use direct trait-to-virality scoring
+      Logger.debug("PrismaticModalities not available, using direct trait-to-virality scoring")
+
+      # Score viral potential directly from trait profile
+      virality_scores = ViralityScorer.score_from_traits(trait_profile)
+
+      # Generate insights
+      insights = ViralityScorer.generate_insights(virality_scores)
+
+      %{
+        trait_profile: trait_profile,
+        virality_scores: virality_scores,
+        insights: insights,
+        status: :complete,
+        method: :direct_trait_scoring
+      }
     end
+  rescue
+    error ->
+      Logger.warning("Trait analysis failed: #{inspect(error)}")
+
+      %{
+        trait_profile: %{},
+        virality_scores: nil,
+        insights: ["Trait analysis temporarily unavailable"],
+        status: :failed,
+        error: Exception.message(error)
+      }
   end
 
   # Private helper functions
@@ -657,11 +655,9 @@ defmodule Sparkline.Analysis.CoreEngine do
 
   defp normalize_text_for_traits(iodata) when is_list(iodata) do
     # Handle iodata (list of binaries or integers)
-    try do
-      IO.iodata_to_binary(iodata)
-    rescue
-      _ -> ""
-    end
+    IO.iodata_to_binary(iodata)
+  rescue
+    _ -> ""
   end
 
   defp normalize_text_for_traits(_), do: ""
@@ -1625,13 +1621,11 @@ defmodule Sparkline.Analysis.CoreEngine do
 
   # Decimal (if using Decimal library)
   defp normalize_numeric(%Decimal{} = decimal, _default) do
-    try do
-      decimal
-      |> Decimal.to_float()
-      |> Float.round(3)
-    rescue
-      _ -> 0.0
-    end
+    decimal
+    |> Decimal.to_float()
+    |> Float.round(3)
+  rescue
+    _ -> 0.0
   end
 
   # Atom case (shouldn't happen but be safe)

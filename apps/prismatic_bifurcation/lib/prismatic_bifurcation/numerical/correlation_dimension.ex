@@ -890,11 +890,9 @@ defmodule PrismaticBifurcation.Numerical.CorrelationDimension do
   @spec estimate_embedding_dimension(signal()) :: pos_integer()
   defp estimate_embedding_dimension(signal) do
     # Use Lyapunov module's implementation if available, otherwise default
-    try do
-      Lyapunov.estimate_embedding_dimension(signal)
-    rescue
-      _ -> 3
-    end
+    Lyapunov.estimate_embedding_dimension(signal)
+  rescue
+    _ -> 3
   end
 
   @spec linear_regression([{float(), float()}]) :: {float(), float(), float()}

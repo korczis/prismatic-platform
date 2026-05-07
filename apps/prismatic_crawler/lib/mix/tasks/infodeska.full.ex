@@ -235,22 +235,18 @@ defmodule Mix.Tasks.Infodeska.Full do
   end
 
   defp check_storage(path) do
-    try do
-      File.mkdir_p!(path)
-      :ok
-    rescue
-      error -> {:error, "Cannot create directory: #{inspect(error)}"}
-    end
+    File.mkdir_p!(path)
+    :ok
+  rescue
+    error -> {:error, "Cannot create directory: #{inspect(error)}"}
   end
 
   defp check_disk_space(path) do
-    try do
-      _stat = File.stat!(path)
-      # Simplified check - in production you'd check actual disk space
-      :ok
-    rescue
-      _ -> {:error, "Cannot access storage path"}
-    end
+    _stat = File.stat!(path)
+    # Simplified check - in production you'd check actual disk space
+    :ok
+  rescue
+    _ -> {:error, "Cannot access storage path"}
   end
 
   defp check_infodeska_connectivity do

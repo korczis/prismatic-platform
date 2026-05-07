@@ -90,26 +90,24 @@ defmodule Prismatic.ReferenceData.Loaders.CountryDataLoader do
   end
 
   defp parse_country_info_row(row) do
-    try do
-      %{
-        iso2: Map.get(row, "iso alpha2", ""),
-        iso3: Map.get(row, "iso alpha3", ""),
-        numeric: Map.get(row, "iso numeric", ""),
-        fips: Map.get(row, "fips code", ""),
-        name: Map.get(row, "name", ""),
-        capital: Map.get(row, "capital", ""),
-        area_sq_km: parse_float(Map.get(row, "areaInSqKm")),
-        population: parse_integer(Map.get(row, "population")),
-        continent: Map.get(row, "continent", ""),
-        languages: parse_languages(Map.get(row, "languages", "")),
-        currencies: parse_currencies(Map.get(row, "currency", "")),
-        geoname_id: parse_integer(Map.get(row, "geonameId"))
-      }
-    rescue
-      e ->
-        Logger.warning("Failed to parse country row: #{inspect(row)}, error: #{inspect(e)}")
-        nil
-    end
+    %{
+      iso2: Map.get(row, "iso alpha2", ""),
+      iso3: Map.get(row, "iso alpha3", ""),
+      numeric: Map.get(row, "iso numeric", ""),
+      fips: Map.get(row, "fips code", ""),
+      name: Map.get(row, "name", ""),
+      capital: Map.get(row, "capital", ""),
+      area_sq_km: parse_float(Map.get(row, "areaInSqKm")),
+      population: parse_integer(Map.get(row, "population")),
+      continent: Map.get(row, "continent", ""),
+      languages: parse_languages(Map.get(row, "languages", "")),
+      currencies: parse_currencies(Map.get(row, "currency", "")),
+      geoname_id: parse_integer(Map.get(row, "geonameId"))
+    }
+  rescue
+    e ->
+      Logger.warning("Failed to parse country row: #{inspect(row)}, error: #{inspect(e)}")
+      nil
   end
 
   defp merge_additional_sources(country_data) do

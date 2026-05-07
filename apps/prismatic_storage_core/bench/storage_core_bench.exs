@@ -223,12 +223,10 @@ defmodule BenchmarkAdapter.InMemory do
   # Transactional trait implementation
   @impl PrismaticStorageCore.Traits.Transactional
   def transaction(%__MODULE__{} = adapter, fun, _opts \\ []) do
-    try do
-      result = fun.(adapter)
-      {:ok, result}
-    rescue
-      e -> {:error, e}
-    end
+    result = fun.(adapter)
+    {:ok, result}
+  rescue
+    e -> {:error, e}
   end
 
   @impl PrismaticStorageCore.Traits.Transactional

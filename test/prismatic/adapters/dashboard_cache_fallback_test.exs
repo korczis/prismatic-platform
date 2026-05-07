@@ -148,20 +148,16 @@ defmodule Prismatic.Adapters.DashboardCacheFallbackTest do
 
   # Helper functions to safely test the fallback behavior
   defp safe_get_stats do
-    try do
-      stats = Adapters.get_dashboard_stats()
-      {:ok, stats}
-    rescue
-      e -> {:error, e}
-    end
+    stats = Adapters.get_dashboard_stats()
+    {:ok, stats}
+  rescue
+    e -> {:error, e}
   end
 
   defp safe_get_adapters do
-    try do
-      adapters = Adapters.list_adapters_for_dashboard()
-      {:ok, adapters}
-    rescue
-      e -> {:error, e}
-    end
+    adapters = Adapters.list_adapters_for_dashboard()
+    {:ok, adapters}
+  rescue
+    e -> {:error, e}
   end
 end

@@ -97,12 +97,10 @@ defmodule Prismatic.DataSources.Connectors.CzechJustice do
   @known_search_fields ~w(company_name ico address)a
 
   defp safe_get_atom_field(target, field) when is_binary(field) do
-    try do
-      field_atom = String.to_existing_atom(field)
-      if field_atom in @known_search_fields, do: target[field_atom], else: nil
-    rescue
-      ArgumentError -> nil
-    end
+    field_atom = String.to_existing_atom(field)
+    if field_atom in @known_search_fields, do: target[field_atom], else: nil
+  rescue
+    ArgumentError -> nil
   end
 
   defp safe_get_atom_field(_target, _field), do: nil

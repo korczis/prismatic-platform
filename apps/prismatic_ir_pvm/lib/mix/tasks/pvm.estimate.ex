@@ -188,40 +188,36 @@ defmodule Mix.Tasks.Pvm.Estimate do
   end
 
   defp load_ir_case_script(file_path) do
-    try do
-      [{module, _}] = Code.compile_file(file_path)
+    [{module, _}] = Code.compile_file(file_path)
 
-      if function_exported?(module, :build, 0) do
-        case module.build() do
-          {:ok, ir_case} -> Compiler.compile(ir_case)
-          error -> error
-        end
-      else
-        {:error, "Script must define build/0 function returning {:ok, IR.Case.t()}"}
+    if function_exported?(module, :build, 0) do
+      case module.build() do
+        {:ok, ir_case} -> Compiler.compile(ir_case)
+        error -> error
       end
-    rescue
-      e -> {:error, "Script error: #{Exception.message(e)}"}
+    else
+      {:error, "Script must define build/0 function returning {:ok, IR.Case.t()}"}
     end
+  rescue
+    e -> {:error, "Script error: #{Exception.message(e)}"}
   end
 
   defp build_ir_case_from_json(data) do
     # Build IR.Case from JSON data
     # This is a simplified version - full implementation would use IR.Case.from_map/1
-    try do
-      ir_case = %IR.Case{
-        case_id: data["case_id"] || "case-#{:rand.uniform(10000)}",
-        version: data["version"] || "1.0.0",
-        pilot_scenario: String.to_existing_atom(data["pilot_scenario"] || "osint"),
-        nodes: build_nodes(data["nodes"] || []),
-        edges: build_edges(data["edges"] || []),
-        outputs: build_outputs(data["outputs"] || []),
-        metadata: data["metadata"] || %{}
-      }
+    ir_case = %IR.Case{
+      case_id: data["case_id"] || "case-#{:rand.uniform(10000)}",
+      version: data["version"] || "1.0.0",
+      pilot_scenario: String.to_existing_atom(data["pilot_scenario"] || "osint"),
+      nodes: build_nodes(data["nodes"] || []),
+      edges: build_edges(data["edges"] || []),
+      outputs: build_outputs(data["outputs"] || []),
+      metadata: data["metadata"] || %{}
+    }
 
-      {:ok, ir_case}
-    rescue
-      e -> {:error, "Failed to build IR.Case: #{Exception.message(e)}"}
-    end
+    {:ok, ir_case}
+  rescue
+    e -> {:error, "Failed to build IR.Case: #{Exception.message(e)}"}
   end
 
   defp build_outputs(outputs_data) do

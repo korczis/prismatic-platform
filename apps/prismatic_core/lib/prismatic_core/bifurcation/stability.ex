@@ -36,16 +36,14 @@ defmodule PrismaticCore.Bifurcation.Stability do
 
   @spec margin(list(list(float()))) :: {:ok, float()} | {:error, term()}
   def margin(jacobian) do
-    try do
-      eigenvalues = compute_eigenvalues(jacobian)
-      real_parts = Enum.map(eigenvalues, fn
-        {re, _im} -> re
-        re when is_number(re) -> re
-      end)
-      {:ok, -Enum.max(real_parts)}
-    rescue
-      e -> {:error, e}
-    end
+    eigenvalues = compute_eigenvalues(jacobian)
+    real_parts = Enum.map(eigenvalues, fn
+      {re, _im} -> re
+      re when is_number(re) -> re
+    end)
+    {:ok, -Enum.max(real_parts)}
+  rescue
+    e -> {:error, e}
   end
 
   @spec detect_bifurcation(list(eigenvalue()), float()) :: {:ok, :none | :static | :hopf, map()}

@@ -329,15 +329,13 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreaker do
 
   @spec safe_call(module(), atom(), list()) :: map()
   defp safe_call(module, function, args) do
-    try do
-      case GenServer.whereis(module) do
-        nil -> %{status: :unavailable, error: :process_not_found}
-        _pid -> apply(module, function, args)
-      end
-    catch
-      :exit, reason -> %{status: :error, error: reason}
-      error -> %{status: :error, error: error}
+    case GenServer.whereis(module) do
+      nil -> %{status: :unavailable, error: :process_not_found}
+      _pid -> apply(module, function, args)
     end
+  catch
+    :exit, reason -> %{status: :error, error: reason}
+    error -> %{status: :error, error: error}
   end
 
   @spec perform_cross_layer_analysis(map()) :: map()

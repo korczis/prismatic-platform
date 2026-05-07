@@ -563,12 +563,10 @@ defmodule Mix.Tasks.Mycelialize do
   # Safe domain atom conversion - uses String.to_existing_atom with whitelist validation
   @spec safe_domain_atom(String.t()) :: atom() | nil
   defp safe_domain_atom(domain_str) when is_binary(domain_str) do
-    try do
-      atom = String.to_existing_atom(domain_str)
-      if atom in @valid_domains, do: atom, else: nil
-    rescue
-      ArgumentError -> nil
-    end
+    atom = String.to_existing_atom(domain_str)
+    if atom in @valid_domains, do: atom, else: nil
+  rescue
+    ArgumentError -> nil
   end
 
   @spec ensure_commander_running() :: {:ok, pid()} | {:error, term()}

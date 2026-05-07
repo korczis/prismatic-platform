@@ -124,26 +124,24 @@ defmodule Prismatic.MCP.Exec.ExecutorWorker do
   end
 
   defp execute_item(item, state) do
-    try do
-      do_execute_item(item, state)
-    rescue
-      exception ->
-        Logger.error(
-          "ExecutorWorker #{state.worker_id}: crashed #{item.uuid} - #{inspect(exception)}"
-        )
+    do_execute_item(item, state)
+  rescue
+    exception ->
+      Logger.error(
+        "ExecutorWorker #{state.worker_id}: crashed #{item.uuid} - #{inspect(exception)}"
+      )
 
-        error_map = %{
-          reason: "exception",
-          exception: Exception.message(exception),
-          stacktrace: Exception.format_stacktrace(__STACKTRACE__),
-          worker_id: state.worker_id
-        }
+      error_map = %{
+        reason: "exception",
+        exception: Exception.message(exception),
+        stacktrace: Exception.format_stacktrace(__STACKTRACE__),
+        worker_id: state.worker_id
+      }
 
-        PromptQueue.mark_failed(item.uuid, error_map, %{crashed: true})
-    after
-      # Reset running state after execution
-      GenServer.cast(self(), :reset_running)
-    end
+      PromptQueue.mark_failed(item.uuid, error_map, %{crashed: true})
+  after
+    # Reset running state after execution
+    GenServer.cast(self(), :reset_running)
   end
 
   @impl GenServer

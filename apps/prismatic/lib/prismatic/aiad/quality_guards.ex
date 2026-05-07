@@ -121,11 +121,9 @@ defmodule Prismatic.AIAD.QualityGuards do
   """
   @spec run_all_gates(run_mode(), keyword()) :: {:ok, map()} | {:error, term()}
   def run_all_gates(mode \\ :ci, opts \\ []) do
-    try do
-      do_run_all_gates(mode, opts)
-    rescue
-      e -> {:error, {:execution_failed, Exception.message(e)}}
-    end
+    do_run_all_gates(mode, opts)
+  rescue
+    e -> {:error, {:execution_failed, Exception.message(e)}}
   end
 
   defp do_run_all_gates(mode, opts) do

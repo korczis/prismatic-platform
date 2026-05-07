@@ -35,13 +35,11 @@ defmodule PrismaticStorage.AdapterHealth do
   """
   @spec report(atom(), :healthy | :degraded | :unavailable) :: :ok
   def report(adapter, status) when adapter in [:ets, :ecto, :meilisearch, :kuzudb, :redis] do
-    try do
-      PrismaticStorage.FallbackCoordinator.report_health(adapter, status)
-    rescue
-      _ -> :ok
-    catch
-      :exit, _ -> :ok
-    end
+    PrismaticStorage.FallbackCoordinator.report_health(adapter, status)
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 
   def report(_adapter, _status), do: :ok

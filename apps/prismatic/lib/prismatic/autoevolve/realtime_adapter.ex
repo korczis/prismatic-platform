@@ -545,15 +545,13 @@ defmodule Prismatic.Autoevolve.RealtimeAdapter do
   end
 
   defp apply_config_updates(app, updates) do
-    try do
-      for {key, value} <- updates do
-        Application.put_env(app, key, value)
-      end
-
-      :ok
-    rescue
-      e -> {:error, Exception.message(e)}
+    for {key, value} <- updates do
+      Application.put_env(app, key, value)
     end
+
+    :ok
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   # ============================================================================
@@ -754,20 +752,18 @@ defmodule Prismatic.Autoevolve.RealtimeAdapter do
 
   defp execute_hot_reload(module) do
     # Execute the actual hot reload
-    try do
-      case :code.soft_purge(module) do
-        true ->
-          case :code.load_file(module) do
-            {:module, ^module} -> :ok
-            {:error, reason} -> {:error, reason}
-          end
+    case :code.soft_purge(module) do
+      true ->
+        case :code.load_file(module) do
+          {:module, ^module} -> :ok
+          {:error, reason} -> {:error, reason}
+        end
 
-        false ->
-          {:error, :purge_failed}
-      end
-    rescue
-      e -> {:error, Exception.message(e)}
+      false ->
+        {:error, :purge_failed}
     end
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   # ============================================================================
@@ -802,25 +798,23 @@ defmodule Prismatic.Autoevolve.RealtimeAdapter do
   end
 
   defp apply_ets_optimization(table, params) do
-    try do
-      # Get current settings
-      info = :ets.info(table)
+    # Get current settings
+    info = :ets.info(table)
 
-      if info do
-        new_settings = Map.merge(%{read_concurrency: true, write_concurrency: true}, params)
+    if info do
+      new_settings = Map.merge(%{read_concurrency: true, write_concurrency: true}, params)
 
-        # ETS tables can't be modified directly, but we can log recommendations
-        Logger.info(
-          "[RealtimeAdapter] ETS optimization recommended for #{table}: #{inspect(new_settings)}"
-        )
+      # ETS tables can't be modified directly, but we can log recommendations
+      Logger.info(
+        "[RealtimeAdapter] ETS optimization recommended for #{table}: #{inspect(new_settings)}"
+      )
 
-        {:ok, %{table: table, recommendations: new_settings}}
-      else
-        {:error, :table_not_found}
-      end
-    rescue
-      _ -> {:error, :optimization_failed}
+      {:ok, %{table: table, recommendations: new_settings}}
+    else
+      {:error, :table_not_found}
     end
+  rescue
+    _ -> {:error, :optimization_failed}
   end
 
   defp apply_process_priority_optimization(process, params) do

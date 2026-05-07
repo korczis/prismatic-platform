@@ -348,22 +348,20 @@ defmodule Prismatic.Safety.BuildIntelligence do
 
   @spec discover_umbrella_applications() :: [String.t()]
   defp discover_umbrella_applications do
-    try do
-      case File.ls("apps") do
-        {:ok, apps} ->
-          apps
-          |> Enum.filter(fn app ->
-            File.exists?(Path.join(["apps", app, "mix.exs"]))
-          end)
-          |> Enum.sort()
+    case File.ls("apps") do
+      {:ok, apps} ->
+        apps
+        |> Enum.filter(fn app ->
+          File.exists?(Path.join(["apps", app, "mix.exs"]))
+        end)
+        |> Enum.sort()
 
-        {:error, _} ->
-          Logger.warning("Unable to discover umbrella applications")
-          []
-      end
-    rescue
-      _ -> []
+      {:error, _} ->
+        Logger.warning("Unable to discover umbrella applications")
+        []
     end
+  rescue
+    _ -> []
   end
 
   @spec build_dependency_graph([String.t()], :digraph.graph()) :: :digraph.graph()
@@ -393,24 +391,22 @@ defmodule Prismatic.Safety.BuildIntelligence do
 
   @spec get_app_dependencies(String.t()) :: [String.t()]
   defp get_app_dependencies(app) do
-    try do
-      mix_file = Path.join(["apps", app, "mix.exs"])
+    mix_file = Path.join(["apps", app, "mix.exs"])
 
-      if File.exists?(mix_file) do
-        content = File.read!(mix_file)
+    if File.exists?(mix_file) do
+      content = File.read!(mix_file)
 
-        # Extract in_umbrella dependencies (simplified parsing)
-        content
-        |> String.split("\n")
-        |> Enum.filter(&String.contains?(&1, "in_umbrella: true"))
-        |> Enum.map(&extract_dependency_name/1)
-        |> Enum.reject(&is_nil/1)
-      else
-        []
-      end
-    rescue
-      _ -> []
+      # Extract in_umbrella dependencies (simplified parsing)
+      content
+      |> String.split("\n")
+      |> Enum.filter(&String.contains?(&1, "in_umbrella: true"))
+      |> Enum.map(&extract_dependency_name/1)
+      |> Enum.reject(&is_nil/1)
+    else
+      []
     end
+  rescue
+    _ -> []
   end
 
   @spec extract_dependency_name(String.t()) :: String.t() | nil
@@ -443,32 +439,30 @@ defmodule Prismatic.Safety.BuildIntelligence do
 
   @spec calculate_app_fingerprint(String.t()) :: String.t()
   defp calculate_app_fingerprint(app) do
-    try do
-      # Get mix.exs content
-      mix_file = Path.join(["apps", app, "mix.exs"])
-      mix_content = if File.exists?(mix_file), do: File.read!(mix_file), else: ""
+    # Get mix.exs content
+    mix_file = Path.join(["apps", app, "mix.exs"])
+    mix_content = if File.exists?(mix_file), do: File.read!(mix_file), else: ""
 
-      # Get lib directory structure
-      lib_dir = Path.join(["apps", app, "lib"])
+    # Get lib directory structure
+    lib_dir = Path.join(["apps", app, "lib"])
 
-      lib_files =
-        if File.exists?(lib_dir) do
-          Path.wildcard(Path.join([lib_dir, "**", "*.ex"]))
-          |> Enum.sort()
-          |> Enum.map(&File.stat!/1)
-          |> Enum.map(& &1.mtime)
-          |> Enum.map(&:erlang.term_to_binary/1)
-          |> Enum.join()
-        else
-          ""
-        end
+    lib_files =
+      if File.exists?(lib_dir) do
+        Path.wildcard(Path.join([lib_dir, "**", "*.ex"]))
+        |> Enum.sort()
+        |> Enum.map(&File.stat!/1)
+        |> Enum.map(& &1.mtime)
+        |> Enum.map(&:erlang.term_to_binary/1)
+        |> Enum.join()
+      else
+        ""
+      end
 
-      # Generate fingerprint
-      content = mix_content <> lib_files
-      :crypto.hash(:sha256, content) |> Base.encode16(case: :lower) |> String.slice(0, 16)
-    rescue
-      _ -> "unknown"
-    end
+    # Generate fingerprint
+    content = mix_content <> lib_files
+    :crypto.hash(:sha256, content) |> Base.encode16(case: :lower) |> String.slice(0, 16)
+  rescue
+    _ -> "unknown"
   end
 
   @spec perform_dependency_analysis(t()) :: t()
@@ -633,26 +627,24 @@ defmodule Prismatic.Safety.BuildIntelligence do
 
   @spec compile_single_application(String.t()) :: :ok | {:error, term()}
   defp compile_single_application(app) do
-    try do
-      # Change to app directory and compile
-      app_dir = Path.join("apps", app)
+    # Change to app directory and compile
+    app_dir = Path.join("apps", app)
 
-      {output, exit_code} =
-        System.cmd(
-          "mix",
-          ["compile", "--force"],
-          cd: app_dir,
-          stderr_to_stdout: true
-        )
+    {output, exit_code} =
+      System.cmd(
+        "mix",
+        ["compile", "--force"],
+        cd: app_dir,
+        stderr_to_stdout: true
+      )
 
-      if exit_code == 0 do
-        :ok
-      else
-        {:error, "Compilation failed: #{output}"}
-      end
-    rescue
-      e -> {:error, e}
+    if exit_code == 0 do
+      :ok
+    else
+      {:error, "Compilation failed: #{output}"}
     end
+  rescue
+    e -> {:error, e}
   end
 
   @spec calculate_cache_hit_rate([String.t()], [String.t()]) :: float()
@@ -701,65 +693,57 @@ defmodule Prismatic.Safety.BuildIntelligence do
 
   @spec get_cache_directory_size(String.t()) :: non_neg_integer()
   defp get_cache_directory_size(cache_dir) do
-    try do
-      {result, 0} = System.cmd("du", ["-s", cache_dir])
-      result |> String.trim() |> String.split() |> List.first() |> String.to_integer()
-    rescue
-      _ -> 0
-    end
+    {result, 0} = System.cmd("du", ["-s", cache_dir])
+    result |> String.trim() |> String.split() |> List.first() |> String.to_integer()
+  rescue
+    _ -> 0
   end
 
   @spec count_beam_files_in_cache() :: non_neg_integer()
   defp count_beam_files_in_cache do
-    try do
-      {result, 0} = System.cmd("find", ["_build", "-name", "*.beam", "-type", "f"])
-      result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
-    rescue
-      _ -> 0
-    end
+    {result, 0} = System.cmd("find", ["_build", "-name", "*.beam", "-type", "f"])
+    result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
+  rescue
+    _ -> 0
   end
 
   @spec get_cache_age() :: non_neg_integer()
   defp get_cache_age do
-    try do
-      case File.stat("_build") do
-        {:ok, %File.Stat{mtime: mtime}} ->
-          cache_time = mtime |> NaiveDateTime.from_erl!() |> DateTime.from_naive!("Etc/UTC")
-          DateTime.diff(DateTime.utc_now(), cache_time, :second)
+    case File.stat("_build") do
+      {:ok, %File.Stat{mtime: mtime}} ->
+        cache_time = mtime |> NaiveDateTime.from_erl!() |> DateTime.from_naive!("Etc/UTC")
+        DateTime.diff(DateTime.utc_now(), cache_time, :second)
 
-        _ ->
-          0
-      end
-    rescue
-      _ -> 0
+      _ ->
+        0
     end
+  rescue
+    _ -> 0
   end
 
   @spec analyze_dependency_cache() :: map()
   defp analyze_dependency_cache do
-    try do
-      deps_dir = "_build/dev/lib"
+    deps_dir = "_build/dev/lib"
 
-      if File.exists?(deps_dir) do
-        {:ok, deps} = File.ls(deps_dir)
+    if File.exists?(deps_dir) do
+      {:ok, deps} = File.ls(deps_dir)
 
-        %{
-          dependency_count: length(deps),
-          external_deps: count_external_dependencies(deps),
-          umbrella_deps: count_umbrella_dependencies(deps),
-          status: :healthy
-        }
-      else
-        %{
-          dependency_count: 0,
-          external_deps: 0,
-          umbrella_deps: 0,
-          status: :missing
-        }
-      end
-    rescue
-      _ -> %{status: :error}
+      %{
+        dependency_count: length(deps),
+        external_deps: count_external_dependencies(deps),
+        umbrella_deps: count_umbrella_dependencies(deps),
+        status: :healthy
+      }
+    else
+      %{
+        dependency_count: 0,
+        external_deps: 0,
+        umbrella_deps: 0,
+        status: :missing
+      }
     end
+  rescue
+    _ -> %{status: :error}
   end
 
   @spec count_external_dependencies([String.t()]) :: non_neg_integer()
@@ -1005,56 +989,50 @@ defmodule Prismatic.Safety.BuildIntelligence do
 
   @spec analyze_resource_utilization() :: map()
   defp analyze_resource_utilization do
-    try do
-      # Get system resource information
-      cpu_info = get_cpu_utilization()
-      memory_info = get_memory_utilization()
-      disk_io = get_disk_io_stats()
+    # Get system resource information
+    cpu_info = get_cpu_utilization()
+    memory_info = get_memory_utilization()
+    disk_io = get_disk_io_stats()
 
+    %{
+      cpu_utilization: cpu_info,
+      memory_utilization: memory_info,
+      disk_io: disk_io,
+      available_cores: System.schedulers_online(),
+      analyzed_at: DateTime.utc_now()
+    }
+  rescue
+    _ ->
       %{
-        cpu_utilization: cpu_info,
-        memory_utilization: memory_info,
-        disk_io: disk_io,
+        cpu_utilization: 0.0,
+        memory_utilization: 0.0,
+        disk_io: 0.0,
         available_cores: System.schedulers_online(),
         analyzed_at: DateTime.utc_now()
       }
-    rescue
-      _ ->
-        %{
-          cpu_utilization: 0.0,
-          memory_utilization: 0.0,
-          disk_io: 0.0,
-          available_cores: System.schedulers_online(),
-          analyzed_at: DateTime.utc_now()
-        }
-    end
   end
 
   @spec get_cpu_utilization() :: float()
   defp get_cpu_utilization do
     # Simplified CPU utilization calculation
     # In production, this would use proper system monitoring
-    try do
-      {output, 0} = System.cmd("top", ["-l", "1", "-n", "0"])
+    {output, 0} = System.cmd("top", ["-l", "1", "-n", "0"])
 
-      case Regex.run(~r/CPU usage: (\d+\.\d+)%/, output) do
-        [_, cpu_str] -> String.to_float(cpu_str) / 100.0
-        _ -> 0.0
-      end
-    rescue
+    case Regex.run(~r/CPU usage: (\d+\.\d+)%/, output) do
+      [_, cpu_str] -> String.to_float(cpu_str) / 100.0
       _ -> 0.0
     end
+  rescue
+    _ -> 0.0
   end
 
   @spec get_memory_utilization() :: float()
   defp get_memory_utilization do
     # Simplified memory utilization
-    try do
-      # Convert to GB
-      :erlang.memory(:total) / (1024 * 1024 * 1024)
-    rescue
-      _ -> 0.0
-    end
+    # Convert to GB
+    :erlang.memory(:total) / (1024 * 1024 * 1024)
+  rescue
+    _ -> 0.0
   end
 
   @spec get_disk_io_stats() :: float()

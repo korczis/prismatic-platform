@@ -157,12 +157,10 @@ defmodule Prismatic.Supervisors.RuntimeSupervisor do
   """
   @spec agent_count() :: {:ok, non_neg_integer()} | {:error, term()}
   def agent_count do
-    try do
-      count = Prismatic.Agents.Supervisor.count_agents()
-      {:ok, count}
-    rescue
-      e -> {:error, e}
-    end
+    count = Prismatic.Agents.Supervisor.count_agents()
+    {:ok, count}
+  rescue
+    e -> {:error, e}
   end
 
   # Private Functions

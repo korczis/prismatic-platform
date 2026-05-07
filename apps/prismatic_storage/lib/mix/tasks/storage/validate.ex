@@ -394,33 +394,31 @@ defmodule Mix.Tasks.Storage.Validate do
     # For now, return a mock implementation
 
     # This would be a more sophisticated analysis in real implementation
-    try do
-      case adapter_module do
-        PrismaticStorageEts ->
-          [:storable, :identifiable, :queryable, :streamable, :observable]
+    case adapter_module do
+      PrismaticStorageEts ->
+        [:storable, :identifiable, :queryable, :streamable, :observable]
 
-        PrismaticStorageEcto ->
-          [:storable, :identifiable, :queryable, :streamable, :transactional]
+      PrismaticStorageEcto ->
+        [:storable, :identifiable, :queryable, :streamable, :transactional]
 
-        PrismaticStorageRedis ->
-          [:storable, :identifiable, :queryable, :streamable, :observable]
+      PrismaticStorageRedis ->
+        [:storable, :identifiable, :queryable, :streamable, :observable]
 
-        PrismaticStorageMeilisearch ->
-          [:storable, :identifiable, :queryable, :streamable]
+      PrismaticStorageMeilisearch ->
+        [:storable, :identifiable, :queryable, :streamable]
 
-        PrismaticStorageDuckdb ->
-          [:storable, :identifiable, :queryable, :streamable, :transactional]
+      PrismaticStorageDuckdb ->
+        [:storable, :identifiable, :queryable, :streamable, :transactional]
 
-        PrismaticStorageKuzudb ->
-          [:storable, :identifiable, :queryable, :streamable]
+      PrismaticStorageKuzudb ->
+        [:storable, :identifiable, :queryable, :streamable]
 
-        _ ->
-          []
-      end
-    rescue
-      # Module might not be loaded
-      _ -> []
+      _ ->
+        []
     end
+  rescue
+    # Module might not be loaded
+    _ -> []
   end
 
   defp analyze_integration_test_quality(test_file_path) do

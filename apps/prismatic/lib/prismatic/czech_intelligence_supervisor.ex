@@ -179,30 +179,28 @@ defmodule Prismatic.CzechIntelligenceSupervisor do
   Get comprehensive status of the entire ecosystem.
   """
   def get_status do
-    try do
-      children = Supervisor.which_children(@supervisor_name)
+    children = Supervisor.which_children(@supervisor_name)
 
-      status = %{
-        supervisor: %{
-          pid: self(),
-          children_count: length(children),
-          restart_strategy: :one_for_one,
-          max_restarts: @restart_intensity,
-          max_seconds: @restart_period
-        },
-        components: get_component_status(children),
-        performance: get_performance_metrics(),
-        evolution: get_evolution_status(),
-        learning: get_learning_status(),
-        health: get_detailed_health_status()
-      }
+    status = %{
+      supervisor: %{
+        pid: self(),
+        children_count: length(children),
+        restart_strategy: :one_for_one,
+        max_restarts: @restart_intensity,
+        max_seconds: @restart_period
+      },
+      components: get_component_status(children),
+      performance: get_performance_metrics(),
+      evolution: get_evolution_status(),
+      learning: get_learning_status(),
+      health: get_detailed_health_status()
+    }
 
-      {:ok, status}
-    rescue
-      error ->
-        Logger.error("Failed to get Czech Intelligence status: #{inspect(error)}")
-        {:error, :status_collection_failed}
-    end
+    {:ok, status}
+  rescue
+    error ->
+      Logger.error("Failed to get Czech Intelligence status: #{inspect(error)}")
+      {:error, :status_collection_failed}
   end
 
   @doc """
@@ -344,22 +342,20 @@ defmodule Prismatic.CzechIntelligenceSupervisor do
   Get real-time performance insights for the entire ecosystem.
   """
   def get_performance_insights do
-    try do
-      insights = %{
-        throughput: calculate_throughput_metrics(),
-        latency: calculate_latency_metrics(),
-        quality: calculate_quality_metrics(),
-        learning: calculate_learning_metrics(),
-        resource_usage: calculate_resource_usage(),
-        recommendations: generate_performance_recommendations()
-      }
+    insights = %{
+      throughput: calculate_throughput_metrics(),
+      latency: calculate_latency_metrics(),
+      quality: calculate_quality_metrics(),
+      learning: calculate_learning_metrics(),
+      resource_usage: calculate_resource_usage(),
+      recommendations: generate_performance_recommendations()
+    }
 
-      {:ok, insights}
-    rescue
-      error ->
-        Logger.error("Failed to collect performance insights: #{inspect(error)}")
-        {:error, :insights_collection_failed}
-    end
+    {:ok, insights}
+  rescue
+    error ->
+      Logger.error("Failed to collect performance insights: #{inspect(error)}")
+      {:error, :insights_collection_failed}
   end
 
   ## Supervisor Implementation
@@ -532,19 +528,17 @@ defmodule Prismatic.CzechIntelligenceSupervisor do
   end
 
   defp check_child_health({child_id, pid, :worker, modules}) when is_pid(pid) do
-    try do
-      # Check if process is alive
-      if Process.alive?(pid) do
-        # Try to call health_check if module supports it
-        health_result = call_health_check(modules, pid)
-        {child_id, health_result}
-      else
-        {child_id, {:error, :process_dead}}
-      end
-    rescue
-      _error ->
-        {child_id, {:error, :health_check_failed}}
+    # Check if process is alive
+    if Process.alive?(pid) do
+      # Try to call health_check if module supports it
+      health_result = call_health_check(modules, pid)
+      {child_id, health_result}
+    else
+      {child_id, {:error, :process_dead}}
     end
+  rescue
+    _error ->
+      {child_id, {:error, :health_check_failed}}
   end
 
   defp check_child_health({child_id, :undefined, :worker, _modules}) do
@@ -638,13 +632,11 @@ defmodule Prismatic.CzechIntelligenceSupervisor do
   end
 
   defp trigger_component_evolution(module, function) do
-    try do
-      apply(module, function, [])
-    rescue
-      error ->
-        Logger.warning("Evolution failed for #{module}.#{function}: #{inspect(error)}")
-        {:error, :evolution_failed}
-    end
+    apply(module, function, [])
+  rescue
+    error ->
+      Logger.warning("Evolution failed for #{module}.#{function}: #{inspect(error)}")
+      {:error, :evolution_failed}
   end
 
   defp broadcast_learning_status(enabled) do

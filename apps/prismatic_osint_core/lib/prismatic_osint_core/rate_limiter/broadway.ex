@@ -281,57 +281,53 @@ defmodule PrismaticOsintCore.RateLimiter.Broadway do
   defp process_message(data, context) do
     # This is where the actual OSINT processing happens
     # Can be customized per pipeline
-    try do
-      # Emit telemetry
-      :telemetry.execute(
-        [:prismatic_osint, :broadway, :message_processed],
-        %{},
-        %{source: context.source}
-      )
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic_osint, :broadway, :message_processed],
+      %{},
+      %{source: context.source}
+    )
 
-      {:ok, data}
-    rescue
-      error in [
-        RuntimeError,
-        ArgumentError,
-        FunctionClauseError,
-        MatchError,
-        KeyError,
-        ErlangError
-      ] ->
-        Logger.error("Message processing error: #{inspect(error)}")
-        {:error, error}
-    end
+    {:ok, data}
+  rescue
+    error in [
+      RuntimeError,
+      ArgumentError,
+      FunctionClauseError,
+      MatchError,
+      KeyError,
+      ErlangError
+    ] ->
+      Logger.error("Message processing error: #{inspect(error)}")
+      {:error, error}
   end
 
   defp process_batch(messages, context) do
     # Batch processing logic
-    try do
-      data = Enum.map(messages, & &1.data)
+    data = Enum.map(messages, & &1.data)
 
-      # Process batch (can be customized)
-      results = Enum.map(data, fn item -> item end)
+    # Process batch (can be customized)
+    results = Enum.map(data, fn item -> item end)
 
-      # Emit telemetry
-      :telemetry.execute(
-        [:prismatic_osint, :broadway, :batch_processed],
-        %{batch_size: length(messages)},
-        %{source: context.source}
-      )
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic_osint, :broadway, :batch_processed],
+      %{batch_size: length(messages)},
+      %{source: context.source}
+    )
 
-      {:ok, results}
-    rescue
-      error in [
-        RuntimeError,
-        ArgumentError,
-        FunctionClauseError,
-        MatchError,
-        KeyError,
-        ErlangError
-      ] ->
-        Logger.error("Batch processing error: #{inspect(error)}")
-        {:error, error}
-    end
+    {:ok, results}
+  rescue
+    error in [
+      RuntimeError,
+      ArgumentError,
+      FunctionClauseError,
+      MatchError,
+      KeyError,
+      ErlangError
+    ] ->
+      Logger.error("Batch processing error: #{inspect(error)}")
+      {:error, error}
   end
 
   # =============================================================================

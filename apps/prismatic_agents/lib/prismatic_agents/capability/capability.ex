@@ -245,24 +245,22 @@ defmodule PrismaticAgents.Capability do
   )a
 
   defp normalize_atom(string) when is_binary(string) do
-    try do
-      String.to_existing_atom(string)
-    rescue
-      ArgumentError ->
-        # Memory Safety: Sanitize and validate against known capabilities
-        normalized =
-          string
-          |> String.downcase()
-          |> String.replace(~r/[^a-z0-9_]/, "_")
+    String.to_existing_atom(string)
+  rescue
+    ArgumentError ->
+      # Memory Safety: Sanitize and validate against known capabilities
+      normalized =
+        string
+        |> String.downcase()
+        |> String.replace(~r/[^a-z0-9_]/, "_")
 
-        # Try to match against known capability atoms
-        try do
-          atom = String.to_existing_atom(normalized)
-          if atom in @known_capability_atoms, do: atom, else: :unknown
-        rescue
-          ArgumentError -> :unknown
-        end
-    end
+      # Try to match against known capability atoms
+      try do
+        atom = String.to_existing_atom(normalized)
+        if atom in @known_capability_atoms, do: atom, else: :unknown
+      rescue
+        ArgumentError -> :unknown
+      end
   end
 
   defp domain_matches?(%__MODULE__{domain: domain}, task) do

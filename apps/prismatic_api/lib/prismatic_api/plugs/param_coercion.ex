@@ -274,16 +274,14 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
   defp to_atom_safe(key) when is_atom(key), do: key
 
   defp to_atom_safe(key) when is_binary(key) do
-    try do
-      String.to_existing_atom(key)
-    rescue
-      ArgumentError ->
-        # CRITICAL SECURITY FIX: NEVER create atoms from user input
-        # User input CAN reach this code path through malicious API requests
-        # Return safe default to prevent atom table exhaustion attacks
-        Logger.warning("Rejected unknown parameter atom creation (security): #{inspect(key)}")
-        :invalid_parameter
-    end
+    String.to_existing_atom(key)
+  rescue
+    ArgumentError ->
+      # CRITICAL SECURITY FIX: NEVER create atoms from user input
+      # User input CAN reach this code path through malicious API requests
+      # Return safe default to prevent atom table exhaustion attacks
+      Logger.warning("Rejected unknown parameter atom creation (security): #{inspect(key)}")
+      :invalid_parameter
   end
 
   # Fallback for arity-based argument building when param_specs is empty

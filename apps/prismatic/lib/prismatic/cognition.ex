@@ -712,11 +712,9 @@ defmodule Prismatic.Cognition do
 
   # Safely get system state with error handling
   defp safe_get_system_state do
-    try do
-      {:ok, get_system_state()}
-    rescue
-      e in [RuntimeError, ArgumentError, ErlangError] -> {:error, {:system_state_error, e}}
-    end
+    {:ok, get_system_state()}
+  rescue
+    e in [RuntimeError, ArgumentError, ErlangError] -> {:error, {:system_state_error, e}}
   end
 
   @doc """
@@ -1324,33 +1322,31 @@ defmodule Prismatic.Cognition do
   defp get_blackboard_events(entity_type, entity_id, from_time, to_time) do
     # Query blackboard interaction events
     # Blackboard uses ETS tables, attempt to query if available
-    try do
-      case :ets.whereis(:blackboard_history) do
-        :undefined ->
-          []
+    case :ets.whereis(:blackboard_history) do
+      :undefined ->
+        []
 
-        _table ->
-          # Query frames related to this entity within time range
-          :ets.foldl(
-            fn {_key, frame}, acc ->
-              frame_timestamp = Map.get(frame, :timestamp)
+      _table ->
+        # Query frames related to this entity within time range
+        :ets.foldl(
+          fn {_key, frame}, acc ->
+            frame_timestamp = Map.get(frame, :timestamp)
 
-              with true <- not is_nil(frame_timestamp),
-                   true <- DateTime.compare(frame_timestamp, from_time) != :lt,
-                   true <- DateTime.compare(frame_timestamp, to_time) != :gt,
-                   true <- frame_relates_to_entity?(frame, entity_type, entity_id) do
-                [frame_to_event(frame, entity_type, entity_id) | acc]
-              else
-                _ -> acc
-              end
-            end,
-            [],
-            :blackboard_history
-          )
-      end
-    rescue
-      _e in [RuntimeError, ArgumentError, ErlangError] -> []
+            with true <- not is_nil(frame_timestamp),
+                 true <- DateTime.compare(frame_timestamp, from_time) != :lt,
+                 true <- DateTime.compare(frame_timestamp, to_time) != :gt,
+                 true <- frame_relates_to_entity?(frame, entity_type, entity_id) do
+              [frame_to_event(frame, entity_type, entity_id) | acc]
+            else
+              _ -> acc
+            end
+          end,
+          [],
+          :blackboard_history
+        )
     end
+  rescue
+    _e in [RuntimeError, ArgumentError, ErlangError] -> []
   end
 
   defp frame_relates_to_entity?(frame, entity_type, entity_id) do
@@ -1672,70 +1668,66 @@ defmodule Prismatic.Cognition do
 
   defp capture_all_agents(include_history) do
     # Get all registered agents from agent_registry table
-    try do
-      from(a in Prismatic.Agents.Schema.AgentRegistry,
-        where: a.status == :active,
-        limit: 1000
-      )
-      |> Repo.all()
-      |> Enum.map(fn agent ->
-        snapshot = %{
-          id: agent.id,
-          agent_key: agent.agent_key,
-          type: agent.type,
-          status: agent.status,
-          capabilities: agent.capabilities,
-          health_score: agent.health_score,
-          last_execution_at: agent.last_execution_at
-        }
+    from(a in Prismatic.Agents.Schema.AgentRegistry,
+      where: a.status == :active,
+      limit: 1000
+    )
+    |> Repo.all()
+    |> Enum.map(fn agent ->
+      snapshot = %{
+        id: agent.id,
+        agent_key: agent.agent_key,
+        type: agent.type,
+        status: agent.status,
+        capabilities: agent.capabilities,
+        health_score: agent.health_score,
+        last_execution_at: agent.last_execution_at
+      }
 
-        if include_history do
-          case observe(:agent, agent.id) do
-            {:ok, full_snapshot} -> full_snapshot
-            _ -> snapshot
-          end
-        else
-          snapshot
+      if include_history do
+        case observe(:agent, agent.id) do
+          {:ok, full_snapshot} -> full_snapshot
+          _ -> snapshot
         end
-      end)
-    rescue
-      _ -> []
-    end
+      else
+        snapshot
+      end
+    end)
+  rescue
+    _ -> []
   end
 
   defp capture_blackboard_state(_include_history) do
     # Capture state from blackboard frames if available
-    try do
-      # Check if blackboard module is available (from prismatic_claude)
-      if Code.ensure_loaded?(PrismaticClaude.Blackboard) do
-        # Get all frame data (using apply/3 for cross-app safety)
-        frames = apply(PrismaticClaude.Blackboard, :list_frames, [])
+    # Check if blackboard module is available (from prismatic_claude)
+    if Code.ensure_loaded?(PrismaticClaude.Blackboard) do
+      # Get all frame data (using apply/3 for cross-app safety)
+      frames = apply(PrismaticClaude.Blackboard, :list_frames, [])
 
-        %{
-          frames: frames,
-          frame_count: length(frames),
-          captured_at:
-            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        }
-      else
-        %{
-          frames: [],
-          frame_count: 0,
-          captured_at:
-            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-          note: "Blackboard module not loaded"
-        }
-      end
-    rescue
-      _ ->
-        %{
-          frames: [],
-          frame_count: 0,
-          captured_at:
-            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-          note: "Blackboard integration pending"
-        }
+      %{
+        frames: frames,
+        frame_count: length(frames),
+        captured_at:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      }
+    else
+      %{
+        frames: [],
+        frame_count: 0,
+        captured_at:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        note: "Blackboard module not loaded"
+      }
     end
+  rescue
+    _ ->
+      %{
+        frames: [],
+        frame_count: 0,
+        captured_at:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        note: "Blackboard integration pending"
+      }
   end
 
   defp analyze_snapshot_restoration(snapshot) do
@@ -1795,56 +1787,50 @@ defmodule Prismatic.Cognition do
   defp restore_society(society_snapshot) do
     # Restore society state from snapshot
     # For now, this is a placeholder that would integrate with Societies context
-    try do
-      society_id = Map.get(society_snapshot, :id)
+    society_id = Map.get(society_snapshot, :id)
 
-      # Check if society exists
-      case Societies.get_society(society_id) do
-        {:ok, _existing} ->
-          # Update existing society
-          {:ok, :updated}
+    # Check if society exists
+    case Societies.get_society(society_id) do
+      {:ok, _existing} ->
+        # Update existing society
+        {:ok, :updated}
 
-        {:error, :not_found} ->
-          # Would create new society here
-          {:ok, :created}
-      end
-    rescue
-      _ -> {:error, :restoration_failed}
+      {:error, :not_found} ->
+        # Would create new society here
+        {:ok, :created}
     end
+  rescue
+    _ -> {:error, :restoration_failed}
   end
 
   defp restore_agent(agent_snapshot) do
     # Restore agent state from snapshot
-    try do
-      agent_id = Map.get(agent_snapshot, :id)
+    agent_id = Map.get(agent_snapshot, :id)
 
-      # Update agent registry entry if it exists
-      case Repo.get(Prismatic.Agents.Schema.AgentRegistry, agent_id) do
-        nil ->
-          # Would create new agent entry here
-          {:ok, :created}
+    # Update agent registry entry if it exists
+    case Repo.get(Prismatic.Agents.Schema.AgentRegistry, agent_id) do
+      nil ->
+        # Would create new agent entry here
+        {:ok, :created}
 
-        _existing ->
-          # Agent already exists
-          {:ok, :skipped}
-      end
-    rescue
-      _ -> {:error, :restoration_failed}
+      _existing ->
+        # Agent already exists
+        {:ok, :skipped}
     end
+  rescue
+    _ -> {:error, :restoration_failed}
   end
 
   defp restore_blackboard_frames(frames) when is_map(frames) do
     # Attempt to restore blackboard frames if module is available
-    try do
-      if Code.ensure_loaded?(PrismaticClaude.Blackboard) do
-        # Would restore frames to blackboard here
-        map_size(frames)
-      else
-        0
-      end
-    rescue
-      _ -> 0
+    if Code.ensure_loaded?(PrismaticClaude.Blackboard) do
+      # Would restore frames to blackboard here
+      map_size(frames)
+    else
+      0
     end
+  rescue
+    _ -> 0
   end
 
   defp count_entities_in_snapshot(snapshot) do
@@ -1955,29 +1941,27 @@ defmodule Prismatic.Cognition do
 
   defp detect_blackboard_conflicts(blackboard_frames) when is_map(blackboard_frames) do
     # Check if blackboard module is loaded and has conflicting state
-    try do
-      if Code.ensure_loaded?(PrismaticClaude.Blackboard) do
-        frame_count = map_size(blackboard_frames)
+    if Code.ensure_loaded?(PrismaticClaude.Blackboard) do
+      frame_count = map_size(blackboard_frames)
 
-        if frame_count > 100 do
-          [
-            %{
-              type: :volume_conflict,
-              entity_type: :blackboard,
-              entity_id: nil,
-              message: "Snapshot contains #{frame_count} frames (>100), may impact performance",
-              severity: :warning
-            }
-          ]
-        else
-          []
-        end
+      if frame_count > 100 do
+        [
+          %{
+            type: :volume_conflict,
+            entity_type: :blackboard,
+            entity_id: nil,
+            message: "Snapshot contains #{frame_count} frames (>100), may impact performance",
+            severity: :warning
+          }
+        ]
       else
         []
       end
-    rescue
-      _ -> []
+    else
+      []
     end
+  rescue
+    _ -> []
   end
 
   defp detect_blackboard_conflicts(_), do: []

@@ -540,29 +540,27 @@ defmodule PrismaticMycelialNx.Meta.StageBuilder do
         end
 
         defp execute_process(event, state) do
-          try do
-            case process(event, state.context) do
-              {:ok, result, new_context} ->
-                cache_result(event, result, state)
-                state = %{state | context: new_context}
-                state = update_in(state, [:stats, :processed], &(&1 + 1))
-                {{:emit, result}, state}
+          case process(event, state.context) do
+            {:ok, result, new_context} ->
+              cache_result(event, result, state)
+              state = %{state | context: new_context}
+              state = update_in(state, [:stats, :processed], &(&1 + 1))
+              {{:emit, result}, state}
 
-              {:skip, new_context} ->
-                state = %{state | context: new_context}
-                {:skip, state}
+            {:skip, new_context} ->
+              state = %{state | context: new_context}
+              {:skip, state}
 
-              {:error, _reason, new_context} ->
-                state = %{state | context: new_context}
-                state = update_in(state, [:stats, :errors], &(&1 + 1))
-                {:skip, state}
-            end
-          rescue
-            e ->
-              Logger.error("[#{__MODULE__}] Process error: #{Exception.message(e)}")
+            {:error, _reason, new_context} ->
+              state = %{state | context: new_context}
               state = update_in(state, [:stats, :errors], &(&1 + 1))
               {:skip, state}
           end
+        rescue
+          e ->
+            Logger.error("[#{__MODULE__}] Process error: #{Exception.message(e)}")
+            state = update_in(state, [:stats, :errors], &(&1 + 1))
+            {:skip, state}
         end
 
         defp check_cache(_event, %{cache: nil}), do: :miss

@@ -222,44 +222,42 @@ defmodule Prismatic.Orchestrator.SessionManager do
 
   @impl true
   def handle_call({:create_session, request_data}, _from, state) do
-    try do
-      timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
-      session_id = DeterministicUUID.session_uuid(request_data, timestamp)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
+    session_id = DeterministicUUID.session_uuid(request_data, timestamp)
 
-      session = %__MODULE__{
-        id: session_id,
-        created_at: timestamp,
-        metadata: %{
-          type: request_data.type,
-          created_at: DateTime.to_iso8601(timestamp)
-        },
-        context: request_data.context || %{},
-        status: :pending,
-        jobs: [],
-        artifacts: []
+    session = %__MODULE__{
+      id: session_id,
+      created_at: timestamp,
+      metadata: %{
+        type: request_data.type,
+        created_at: DateTime.to_iso8601(timestamp)
+      },
+      context: request_data.context || %{},
+      status: :pending,
+      jobs: [],
+      artifacts: []
+    }
+
+    # Store in ETS
+    RuntimeAdapter.ets_insert(@ets_table, {session_id, session})
+
+    # Log session creation
+    EventLogger.log_event(
+      session_id,
+      :session_started,
+      "session",
+      session_id,
+      %{
+        metadata: session.metadata,
+        context: session.context
       }
+    )
 
-      # Store in ETS
-      RuntimeAdapter.ets_insert(@ets_table, {session_id, session})
-
-      # Log session creation
-      EventLogger.log_event(
-        session_id,
-        :session_started,
-        "session",
-        session_id,
-        %{
-          metadata: session.metadata,
-          context: session.context
-        }
-      )
-
-      {:reply, {:ok, session}, state}
-    rescue
-      error ->
-        Logger.error("Failed to create session: #{classify_session_error(error)}")
-        {:reply, {:error, error}, state}
-    end
+    {:reply, {:ok, session}, state}
+  rescue
+    error ->
+      Logger.error("Failed to create session: #{classify_session_error(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl true

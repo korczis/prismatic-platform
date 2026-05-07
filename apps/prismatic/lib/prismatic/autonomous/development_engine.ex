@@ -494,17 +494,15 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
   # ============================================================================
 
   defp assess_quality_risks(requirement, _state) do
-    try do
-      case QualityProphet.assess_risk(%{
-             module: "Generated.#{Macro.camelize(to_string(requirement.module_type))}",
-             changes: requirement.capabilities
-           }) do
-        {:ok, assessment} -> assessment
-        _ -> %{overall_risk: 0.3, recommendations: []}
-      end
-    rescue
+    case QualityProphet.assess_risk(%{
+           module: "Generated.#{Macro.camelize(to_string(requirement.module_type))}",
+           changes: requirement.capabilities
+         }) do
+      {:ok, assessment} -> assessment
       _ -> %{overall_risk: 0.3, recommendations: []}
     end
+  rescue
+    _ -> %{overall_risk: 0.3, recommendations: []}
   end
 
   defp generate_code(requirement, quality_assessment, _state) do
@@ -766,23 +764,21 @@ defmodule Prismatic.Autonomous.DevelopmentEngine do
   # ============================================================================
 
   defp generate_tests(generated_code, requirement, _state) do
-    try do
-      case TestGenerator.generate_tests(
-             %{
-               name: generated_code.name,
-               functions: get_public_functions(generated_code),
-               behaviours: get_behaviours_for_type(requirement.module_type)
-             },
-             categories: [:unit, :property]
-           ) do
-        {:ok, tests} -> {:ok, tests}
-        {:error, reason} -> {:error, {:test_generation_failed, reason}}
-      end
-    rescue
-      _ ->
-        # Fallback to simple test generation
-        {:ok, generate_fallback_tests(generated_code, requirement)}
+    case TestGenerator.generate_tests(
+           %{
+             name: generated_code.name,
+             functions: get_public_functions(generated_code),
+             behaviours: get_behaviours_for_type(requirement.module_type)
+           },
+           categories: [:unit, :property]
+         ) do
+      {:ok, tests} -> {:ok, tests}
+      {:error, reason} -> {:error, {:test_generation_failed, reason}}
     end
+  rescue
+    _ ->
+      # Fallback to simple test generation
+      {:ok, generate_fallback_tests(generated_code, requirement)}
   end
 
   defp get_public_functions(generated_code) do

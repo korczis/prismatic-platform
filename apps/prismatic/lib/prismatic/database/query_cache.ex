@@ -376,14 +376,12 @@ defmodule Prismatic.Database.QueryCache do
   end
 
   defp execute_query(query_fun) do
-    try do
-      result = query_fun.()
-      {:ok, result}
-    rescue
-      e in [RuntimeError, ArgumentError, Ecto.QueryError, DBConnection.ConnectionError] ->
-        Logger.error("[QueryCache] Query execution failed: #{inspect(e)}")
-        {:error, e}
-    end
+    result = query_fun.()
+    {:ok, result}
+  rescue
+    e in [RuntimeError, ArgumentError, Ecto.QueryError, DBConnection.ConnectionError] ->
+      Logger.error("[QueryCache] Query execution failed: #{inspect(e)}")
+      {:error, e}
   end
 
   defp record_hit(cache_key) do

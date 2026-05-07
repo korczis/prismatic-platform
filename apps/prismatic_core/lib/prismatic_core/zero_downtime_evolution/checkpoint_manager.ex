@@ -537,52 +537,46 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.CheckpointManager do
 
   @spec process_checkpoint_data(map(), map()) :: {:ok, binary()} | {:error, term()}
   defp process_checkpoint_data(data, state) do
-    try do
-      # Serialize data
-      serialized = :erlang.term_to_binary(data, [compressed: state.compression_enabled])
+    # Serialize data
+    serialized = :erlang.term_to_binary(data, [compressed: state.compression_enabled])
 
-      # Encrypt if enabled
-      final_data = if state.encryption_enabled do
-        encrypt_checkpoint_data(serialized, state.storage_config)
-      else
-        serialized
-      end
-
-      {:ok, final_data}
-
-    rescue
-      error -> {:error, {:serialization_failed, error}}
+    # Encrypt if enabled
+    final_data = if state.encryption_enabled do
+      encrypt_checkpoint_data(serialized, state.storage_config)
+    else
+      serialized
     end
+
+    {:ok, final_data}
+
+  rescue
+    error -> {:error, {:serialization_failed, error}}
   end
 
   @spec unprocess_checkpoint_data(binary(), checkpoint_metadata(), map()) :: {:ok, map()} | {:error, term()}
   defp unprocess_checkpoint_data(data, metadata, state) do
-    try do
-      # Decrypt if needed
-      decrypted_data = if metadata.encrypted do
-        decrypt_checkpoint_data(data, state.storage_config)
-      else
-        data
-      end
-
-      # Deserialize
-      deserialized = :erlang.binary_to_term(decrypted_data, [:safe])
-      {:ok, deserialized}
-
-    rescue
-      error -> {:error, {:deserialization_failed, error}}
+    # Decrypt if needed
+    decrypted_data = if metadata.encrypted do
+      decrypt_checkpoint_data(data, state.storage_config)
+    else
+      data
     end
+
+    # Deserialize
+    deserialized = :erlang.binary_to_term(decrypted_data, [:safe])
+    {:ok, deserialized}
+
+  rescue
+    error -> {:error, {:deserialization_failed, error}}
   end
 
   @spec calculate_checksum(binary()) :: {:ok, String.t()} | {:error, term()}
   defp calculate_checksum(data) do
-    try do
-      hash = :crypto.hash(:sha256, data)
-      checksum = "sha256:" <> Base.encode16(hash, case: :lower)
-      {:ok, checksum}
-    rescue
-      error -> {:error, {:checksum_failed, error}}
-    end
+    hash = :crypto.hash(:sha256, data)
+    checksum = "sha256:" <> Base.encode16(hash, case: :lower)
+    {:ok, checksum}
+  rescue
+    error -> {:error, {:checksum_failed, error}}
   end
 
   ## Storage Backends

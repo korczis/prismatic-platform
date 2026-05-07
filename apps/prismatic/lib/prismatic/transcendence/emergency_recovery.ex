@@ -570,50 +570,48 @@ defmodule Prismatic.Transcendence.EmergencyRecovery do
   end
 
   defp execute_emergency_restoration(checkpoint, start_time) do
-    try do
-      # Phase 1: Immediate process state restoration (<20ms)
-      if System.monotonic_time(:millisecond) - start_time > @detection_time_limit do
-        throw(:detection_timeout)
-      end
-
-      restore_process_states(checkpoint.process_states)
-
-      # Phase 2: Database transaction recovery (<30ms)
-      if System.monotonic_time(:millisecond) - start_time >
-           @detection_time_limit + @decision_time_limit do
-        throw(:decision_timeout)
-      end
-
-      restore_database_state(checkpoint.database_transaction_id)
-
-      # Phase 3: System state restoration (<25ms)
-      if System.monotonic_time(:millisecond) - start_time > 60 do
-        throw(:restoration_timeout)
-      end
-
-      restore_system_state(checkpoint.system_state)
-
-      # Phase 4: Quick validation (<5ms)
-      if System.monotonic_time(:millisecond) - start_time > 95 do
-        Logger.warning("[EmergencyRecovery] Skipping validation - time critical")
-      else
-        validate_restoration(checkpoint)
-      end
-
-      {:ok, :restored}
-    catch
-      :detection_timeout ->
-        {:error, :detection_timeout}
-
-      :decision_timeout ->
-        {:error, :decision_timeout}
-
-      :restoration_timeout ->
-        {:error, :restoration_timeout}
-
-      error ->
-        {:error, error}
+    # Phase 1: Immediate process state restoration (<20ms)
+    if System.monotonic_time(:millisecond) - start_time > @detection_time_limit do
+      throw(:detection_timeout)
     end
+
+    restore_process_states(checkpoint.process_states)
+
+    # Phase 2: Database transaction recovery (<30ms)
+    if System.monotonic_time(:millisecond) - start_time >
+         @detection_time_limit + @decision_time_limit do
+      throw(:decision_timeout)
+    end
+
+    restore_database_state(checkpoint.database_transaction_id)
+
+    # Phase 3: System state restoration (<25ms)
+    if System.monotonic_time(:millisecond) - start_time > 60 do
+      throw(:restoration_timeout)
+    end
+
+    restore_system_state(checkpoint.system_state)
+
+    # Phase 4: Quick validation (<5ms)
+    if System.monotonic_time(:millisecond) - start_time > 95 do
+      Logger.warning("[EmergencyRecovery] Skipping validation - time critical")
+    else
+      validate_restoration(checkpoint)
+    end
+
+    {:ok, :restored}
+  catch
+    :detection_timeout ->
+      {:error, :detection_timeout}
+
+    :decision_timeout ->
+      {:error, :decision_timeout}
+
+    :restoration_timeout ->
+      {:error, :restoration_timeout}
+
+    error ->
+      {:error, error}
   end
 
   defp restore_process_states(process_states) do

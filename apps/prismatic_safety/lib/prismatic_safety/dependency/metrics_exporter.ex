@@ -602,19 +602,17 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
 
   defp initialize_prometheus_exporter(_config) do
     # Initialize Prometheus metrics
-    try do
-      @prometheus_metrics
-      |> Enum.each(fn metric_name ->
-        # Create Prometheus metrics based on type
-        # This would integrate with :prometheus_ex or similar library
-        Logger.debug("Initialized Prometheus metric: #{metric_name}")
-      end)
+    @prometheus_metrics
+    |> Enum.each(fn metric_name ->
+      # Create Prometheus metrics based on type
+      # This would integrate with :prometheus_ex or similar library
+      Logger.debug("Initialized Prometheus metric: #{metric_name}")
+    end)
 
-      {:ok, %{status: :active, last_export: nil}}
-    rescue
-      error in [RuntimeError, ArgumentError, ErlangError] ->
-        {:error, {:prometheus_init_failed, error}}
-    end
+    {:ok, %{status: :active, last_export: nil}}
+  rescue
+    error in [RuntimeError, ArgumentError, ErlangError] ->
+      {:error, {:prometheus_init_failed, error}}
   end
 
   defp initialize_statsd_exporter(_config) do
@@ -855,15 +853,13 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
 
   defp export_to_prometheus(data, _exporter_state) do
     # Export metrics to Prometheus
-    try do
-      # This would use actual Prometheus client library
-      Logger.debug("Exported #{get_sample_size(data)} samples to Prometheus")
-      :ok
-    rescue
-      error in [RuntimeError, ErlangError] ->
-        Logger.warning("Prometheus export failed: #{inspect(error)}")
-        {:error, :prometheus_export_failed}
-    end
+    # This would use actual Prometheus client library
+    Logger.debug("Exported #{get_sample_size(data)} samples to Prometheus")
+    :ok
+  rescue
+    error in [RuntimeError, ErlangError] ->
+      Logger.warning("Prometheus export failed: #{inspect(error)}")
+      {:error, :prometheus_export_failed}
   end
 
   defp export_to_statsd(_data, _exporter_state) do

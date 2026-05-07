@@ -242,17 +242,15 @@ defmodule PrismaticCrawler.HttpClient do
 
   # Ensure ExRated is properly initialized
   defp ensure_ex_rated_initialized do
-    try do
-      # Try a dummy call to see if ExRated is working
-      ExRated.check_rate(:test_bucket, 1000, 1)
-    rescue
-      ArgumentError ->
-        # ExRated not properly initialized, start it
-        Logger.debug("Initializing ExRated...")
-        Application.ensure_all_started(:ex_rated)
-        # Use backoff strategy with process message instead of blocking sleep
-        wait_for_ex_rated_ready(50, 5)
-    end
+    # Try a dummy call to see if ExRated is working
+    ExRated.check_rate(:test_bucket, 1000, 1)
+  rescue
+    ArgumentError ->
+      # ExRated not properly initialized, start it
+      Logger.debug("Initializing ExRated...")
+      Application.ensure_all_started(:ex_rated)
+      # Use backoff strategy with process message instead of blocking sleep
+      wait_for_ex_rated_ready(50, 5)
   end
 
   # Non-blocking wait for ExRated to be ready
@@ -277,12 +275,10 @@ defmodule PrismaticCrawler.HttpClient do
   end
 
   defp try_ex_rated do
-    try do
-      ExRated.check_rate(:test_bucket, 1000, 1)
-      :ok
-    rescue
-      ArgumentError ->
-        :not_ready
-    end
+    ExRated.check_rate(:test_bucket, 1000, 1)
+    :ok
+  rescue
+    ArgumentError ->
+      :not_ready
   end
 end

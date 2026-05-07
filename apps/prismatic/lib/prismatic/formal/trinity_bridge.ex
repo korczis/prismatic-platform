@@ -489,122 +489,116 @@ defmodule Prismatic.Formal.TrinityBridge do
   end
 
   defp execute_kuzu_validation(data, state) do
-    try do
-      # Create nodes and edges in KuzuDB
-      # Validate nodes
-      nodes = Map.get(data, :nodes, Map.get(data, "nodes", []))
-      node_results = validate_kuzu_nodes(nodes, state.kuzu_adapter)
+    # Create nodes and edges in KuzuDB
+    # Validate nodes
+    nodes = Map.get(data, :nodes, Map.get(data, "nodes", []))
+    node_results = validate_kuzu_nodes(nodes, state.kuzu_adapter)
 
-      # Validate edges
-      edges = Map.get(data, :edges, Map.get(data, "edges", []))
-      edge_results = validate_kuzu_edges(edges, state.kuzu_adapter)
+    # Validate edges
+    edges = Map.get(data, :edges, Map.get(data, "edges", []))
+    edge_results = validate_kuzu_edges(edges, state.kuzu_adapter)
 
-      # Validate constraints
-      constraints = Map.get(data, :constraints, Map.get(data, "constraints", []))
-      constraint_results = validate_kuzu_constraints(constraints, state.kuzu_adapter)
+    # Validate constraints
+    constraints = Map.get(data, :constraints, Map.get(data, "constraints", []))
+    constraint_results = validate_kuzu_constraints(constraints, state.kuzu_adapter)
 
-      # Check graph invariants
-      invariant_results = validate_graph_invariants(data, state.kuzu_adapter)
+    # Check graph invariants
+    invariant_results = validate_graph_invariants(data, state.kuzu_adapter)
 
-      {:ok,
-       %{
-         nodes_valid: node_results.valid,
-         edges_valid: edge_results.valid,
-         constraints_satisfied: constraint_results.satisfied,
-         invariants_hold: invariant_results.valid,
-         validation_details: %{
-           node_count: Enum.count(nodes),
-           edge_count: Enum.count(edges),
-           constraint_count: Enum.count(constraints)
-         },
-         performance: %{
-           validation_time: node_results.time + edge_results.time + constraint_results.time
-         }
-       }}
-    rescue
-      error ->
-        Logger.error("KuzuDB validation failed: #{inspect(error)}")
-        {:error, "KuzuDB validation error: #{Exception.message(error)}"}
-    end
+    {:ok,
+     %{
+       nodes_valid: node_results.valid,
+       edges_valid: edge_results.valid,
+       constraints_satisfied: constraint_results.satisfied,
+       invariants_hold: invariant_results.valid,
+       validation_details: %{
+         node_count: Enum.count(nodes),
+         edge_count: Enum.count(edges),
+         constraint_count: Enum.count(constraints)
+       },
+       performance: %{
+         validation_time: node_results.time + edge_results.time + constraint_results.time
+       }
+     }}
+  rescue
+    error ->
+      Logger.error("KuzuDB validation failed: #{inspect(error)}")
+      {:error, "KuzuDB validation error: #{Exception.message(error)}"}
   end
 
   defp execute_prolog_inference(rules, query, state) do
-    try do
-      # Clear knowledge base and load rules
-      :ok = PrismaticLogicProlog.clear(state.prolog_kb)
+    # Clear knowledge base and load rules
+    :ok = PrismaticLogicProlog.clear(state.prolog_kb)
 
-      # Parse and assert rules
-      parsed_rules = parse_prolog_rules(rules)
+    # Parse and assert rules
+    parsed_rules = parse_prolog_rules(rules)
 
-      for rule <- parsed_rules do
-        case rule do
-          {:fact, term} ->
-            :ok = PrismaticLogicProlog.assert(state.prolog_kb, term)
+    for rule <- parsed_rules do
+      case rule do
+        {:fact, term} ->
+          :ok = PrismaticLogicProlog.assert(state.prolog_kb, term)
 
-          {:rule, head, body} ->
-            :ok = PrismaticLogicProlog.assert_rule(state.prolog_kb, head, body)
-        end
+        {:rule, head, body} ->
+          :ok = PrismaticLogicProlog.assert_rule(state.prolog_kb, head, body)
       end
-
-      # Execute query
-      parsed_query = parse_prolog_query(query)
-      solutions = PrismaticLogicProlog.find_all(state.prolog_kb, parsed_query, max_depth: 100)
-
-      {:ok,
-       %{
-         inference_successful: !Enum.empty?(solutions),
-         solution_count: Enum.count(solutions),
-         solutions: solutions,
-         query_executed: query,
-         rules_loaded: Enum.count(rules),
-         performance: %{
-           # Simplified for now
-           rule_parsing_time: 0,
-           query_execution_time: 0
-         }
-       }}
-    rescue
-      error ->
-        Logger.error("Prolog inference failed: #{inspect(error)}")
-        {:error, "Prolog inference error: #{Exception.message(error)}"}
     end
+
+    # Execute query
+    parsed_query = parse_prolog_query(query)
+    solutions = PrismaticLogicProlog.find_all(state.prolog_kb, parsed_query, max_depth: 100)
+
+    {:ok,
+     %{
+       inference_successful: !Enum.empty?(solutions),
+       solution_count: Enum.count(solutions),
+       solutions: solutions,
+       query_executed: query,
+       rules_loaded: Enum.count(rules),
+       performance: %{
+         # Simplified for now
+         rule_parsing_time: 0,
+         query_execution_time: 0
+       }
+     }}
+  rescue
+    error ->
+      Logger.error("Prolog inference failed: #{inspect(error)}")
+      {:error, "Prolog inference error: #{Exception.message(error)}"}
   end
 
   defp execute_lean4_proving(theorem_names, context, state) do
-    try do
-      proof_results =
-        Enum.map(theorem_names, fn theorem_name ->
-          case generate_lean4_proof(theorem_name, context, state.lean4_context) do
-            {:ok, proof} ->
-              {theorem_name, %{status: :proved, proof: proof}}
+    proof_results =
+      Enum.map(theorem_names, fn theorem_name ->
+        case generate_lean4_proof(theorem_name, context, state.lean4_context) do
+          {:ok, proof} ->
+            {theorem_name, %{status: :proved, proof: proof}}
 
-            {:error, reason} ->
-              {theorem_name, %{status: :failed, reason: reason}}
-          end
-        end)
+          {:error, reason} ->
+            {theorem_name, %{status: :failed, reason: reason}}
+        end
+      end)
 
-      successful_proofs =
-        Enum.count(proof_results, fn {_, result} -> result.status == :proved end)
+    successful_proofs =
+      Enum.count(proof_results, fn {_, result} -> result.status == :proved end)
 
-      total_proofs = Enum.count(proof_results)
+    total_proofs = Enum.count(proof_results)
 
-      {:ok,
-       %{
-         proofs_generated: successful_proofs > 0,
-         all_theorems_verified: successful_proofs == total_proofs,
-         success_rate: if(total_proofs > 0, do: successful_proofs / total_proofs, else: 0.0),
-         theorem_results: Map.new(proof_results),
-         performance: %{
-           # Simplified for now
-           proof_generation_time: 0,
-           verification_time: 0
-         }
-       }}
-    rescue
-      error ->
-        Logger.error("Lean4 proving failed: #{inspect(error)}")
-        {:error, "Lean4 proving error: #{Exception.message(error)}"}
-    end
+    {:ok,
+     %{
+       proofs_generated: successful_proofs > 0,
+       all_theorems_verified: successful_proofs == total_proofs,
+       success_rate: if(total_proofs > 0, do: successful_proofs / total_proofs, else: 0.0),
+       theorem_results: Map.new(proof_results),
+       performance: %{
+         # Simplified for now
+         proof_generation_time: 0,
+         verification_time: 0
+       }
+     }}
+  rescue
+    error ->
+      Logger.error("Lean4 proving failed: #{inspect(error)}")
+      {:error, "Lean4 proving error: #{Exception.message(error)}"}
   end
 
   defp synthesize_trinity_results(kuzu_result, prolog_result, lean4_result, confidence_threshold) do
@@ -1176,14 +1170,12 @@ defmodule Prismatic.Formal.TrinityBridge do
 
   # Memory-safe atom conversion - uses existing atoms only to prevent atom table exhaustion
   defp safe_to_existing_atom(string) when is_binary(string) do
-    try do
-      String.to_existing_atom(string)
-    rescue
-      ArgumentError ->
-        # If atom doesn't exist, use the string representation as a fallback
-        # This prevents memory exhaustion from arbitrary user input
-        Logger.debug("Unknown atom requested: #{string}, using fallback")
-        :unknown_prolog_term
-    end
+    String.to_existing_atom(string)
+  rescue
+    ArgumentError ->
+      # If atom doesn't exist, use the string representation as a fallback
+      # This prevents memory exhaustion from arbitrary user input
+      Logger.debug("Unknown atom requested: #{string}, using fallback")
+      :unknown_prolog_term
   end
 end

@@ -434,47 +434,43 @@ defmodule PrismaticAgents.Mycelium do
 
   # Attempt to start an agent that's registered but not running
   defp attempt_agent_startup(agent_id) do
-    try do
-      if Code.ensure_loaded?(PrismaticAgents) and
-         function_exported?(PrismaticAgents, :start_agent, 1) do
-        # Get agent spec from registry
-        case PrismaticAgents.Registry.get_agent(agent_id) do
-          {:ok, agent_spec} ->
-            case PrismaticAgents.start_agent(agent_spec) do
-              {:ok, _pid} -> :ok
-              {:error, reason} -> {:error, reason}
-            end
-          {:error, reason} ->
-            {:error, reason}
-        end
-      else
-        {:error, :agents_runtime_not_available}
+    if Code.ensure_loaded?(PrismaticAgents) and
+       function_exported?(PrismaticAgents, :start_agent, 1) do
+      # Get agent spec from registry
+      case PrismaticAgents.Registry.get_agent(agent_id) do
+        {:ok, agent_spec} ->
+          case PrismaticAgents.start_agent(agent_spec) do
+            {:ok, _pid} -> :ok
+            {:error, reason} -> {:error, reason}
+          end
+        {:error, reason} ->
+          {:error, reason}
       end
-    rescue
-      error -> {:error, {:startup_exception, error}}
+    else
+      {:error, :agents_runtime_not_available}
     end
+  rescue
+    error -> {:error, {:startup_exception, error}}
   end
 
   # Safely execute task, handling cases where runtime isn't fully started
   @spec safe_execute_task(String.t(), map()) :: {:ok, term()} | {:error, term()}
   defp safe_execute_task(agent_id, task) do
-    try do
-      case Code.ensure_loaded(PrismaticAgents) do
-        {:module, PrismaticAgents} ->
-          if function_exported?(PrismaticAgents, :execute_task, 2) do
-            PrismaticAgents.execute_task(agent_id, task)
-          else
-            {:error, :agent_not_running}
-          end
-
-        _ ->
+    case Code.ensure_loaded(PrismaticAgents) do
+      {:module, PrismaticAgents} ->
+        if function_exported?(PrismaticAgents, :execute_task, 2) do
+          PrismaticAgents.execute_task(agent_id, task)
+        else
           {:error, :agent_not_running}
-      end
-    rescue
-      _ -> {:error, :agent_not_running}
-    catch
-      :exit, _ -> {:error, :agent_not_running}
+        end
+
+      _ ->
+        {:error, :agent_not_running}
     end
+  rescue
+    _ -> {:error, :agent_not_running}
+  catch
+    :exit, _ -> {:error, :agent_not_running}
   end
 
   # Find agent by capability and execute

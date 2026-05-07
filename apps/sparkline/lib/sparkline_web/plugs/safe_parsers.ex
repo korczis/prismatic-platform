@@ -15,24 +15,22 @@ defmodule SparklineWeb.Plugs.SafeParsers do
 
   @impl Plug
   def call(conn, opts) do
-    try do
-      # Call the actual Plug.Parsers
-      Plug.Parsers.call(conn, opts)
-    rescue
-      _e in Plug.Parsers.ParseError ->
-        # Handle parse errors by returning a JSON error response
-        conn
-        |> put_resp_content_type("application/json")
-        |> send_resp(
-          400,
-          Jason.encode!(%{
-            error: %{
-              code: "invalid_json",
-              message: "Malformed JSON request body"
-            }
-          })
-        )
-        |> halt()
-    end
+    # Call the actual Plug.Parsers
+    Plug.Parsers.call(conn, opts)
+  rescue
+    _e in Plug.Parsers.ParseError ->
+      # Handle parse errors by returning a JSON error response
+      conn
+      |> put_resp_content_type("application/json")
+      |> send_resp(
+        400,
+        Jason.encode!(%{
+          error: %{
+            code: "invalid_json",
+            message: "Malformed JSON request body"
+          }
+        })
+      )
+      |> halt()
   end
 end

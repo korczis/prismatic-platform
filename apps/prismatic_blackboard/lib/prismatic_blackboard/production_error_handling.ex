@@ -241,42 +241,40 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
   defp maybe_half_open(state), do: state
 
   defp do_retry(fun, attempt, max_retries, base_delay, max_delay, jitter) do
-    try do
-      result = fun.()
-      {:ok, result}
-    rescue
-      e ->
-        if attempt < max_retries do
-          delay = calculate_delay(attempt, base_delay, max_delay, jitter)
+    result = fun.()
+    {:ok, result}
+  rescue
+    e ->
+      if attempt < max_retries do
+        delay = calculate_delay(attempt, base_delay, max_delay, jitter)
 
-          Logger.debug("Retry attempt",
-            attempt: attempt + 1,
-            max_retries: max_retries,
-            delay_ms: delay
-          )
+        Logger.debug("Retry attempt",
+          attempt: attempt + 1,
+          max_retries: max_retries,
+          delay_ms: delay
+        )
 
-          Telemetry.execute(
-            [:blackboard, :error, :retry],
-            %{attempt: attempt + 1, delay_ms: delay},
-            %{error: inspect(e)}
-          )
+        Telemetry.execute(
+          [:blackboard, :error, :retry],
+          %{attempt: attempt + 1, delay_ms: delay},
+          %{error: inspect(e)}
+        )
 
-          # Non-blocking retry delay with receive/after
-          receive do
-            :cancel -> {:error, :retry_cancelled}
-          after
-            delay ->
-              do_retry(fun, attempt + 1, max_retries, base_delay, max_delay, jitter)
-          end
-        else
-          Logger.error("Retry exhausted",
-            attempts: max_retries,
-            error: inspect(e)
-          )
-
-          {:error, {:max_retries_exceeded, e}}
+        # Non-blocking retry delay with receive/after
+        receive do
+          :cancel -> {:error, :retry_cancelled}
+        after
+          delay ->
+            do_retry(fun, attempt + 1, max_retries, base_delay, max_delay, jitter)
         end
-    end
+      else
+        Logger.error("Retry exhausted",
+          attempts: max_retries,
+          error: inspect(e)
+        )
+
+        {:error, {:max_retries_exceeded, e}}
+      end
   end
 
   defp calculate_delay(attempt, base_delay, max_delay, jitter) do

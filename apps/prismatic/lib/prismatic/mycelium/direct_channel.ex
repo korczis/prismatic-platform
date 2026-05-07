@@ -232,11 +232,9 @@ defmodule Prismatic.Mycelium.DirectChannel do
 
   defp lookup_agent(agent_id) when is_binary(agent_id) do
     # Try to convert string to existing atom
-    try do
-      lookup_agent(String.to_existing_atom(agent_id))
-    rescue
-      ArgumentError -> {:error, {:invalid_agent_id, agent_id}}
-    end
+    lookup_agent(String.to_existing_atom(agent_id))
+  rescue
+    ArgumentError -> {:error, {:invalid_agent_id, agent_id}}
   end
 
   defp validate_delivery_mode(mode) when mode in [:async, :sync, :confirmed], do: :ok

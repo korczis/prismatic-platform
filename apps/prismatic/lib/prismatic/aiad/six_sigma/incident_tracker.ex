@@ -106,11 +106,9 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
   """
   @spec create_incident(incident_type(), map()) :: {:ok, incident()} | {:error, term()}
   def create_incident(type, details) when type in @incident_types do
-    try do
-      do_create_incident(type, details)
-    rescue
-      e -> {:error, {:creation_failed, Exception.message(e)}}
-    end
+    do_create_incident(type, details)
+  rescue
+    e -> {:error, {:creation_failed, Exception.message(e)}}
   end
 
   def create_incident(type, _details) do
@@ -173,11 +171,9 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
   """
   @spec list_incidents(keyword()) :: {:ok, list(incident())} | {:error, term()}
   def list_incidents(opts \\ []) do
-    try do
-      do_list_incidents(opts)
-    rescue
-      e -> {:error, {:list_failed, Exception.message(e)}}
-    end
+    do_list_incidents(opts)
+  rescue
+    e -> {:error, {:list_failed, Exception.message(e)}}
   end
 
   @doc """

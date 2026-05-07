@@ -654,26 +654,22 @@ defmodule PrismaticStorage.Adapters.Redis do
   # Private functions
 
   defp check_connection(%__MODULE__{config: config} = adapter) do
-    try do
-      case execute_redis(adapter, ["PING"], config.timeout) do
-        {:ok, "PONG"} -> :ok
-        {:ok, _other} -> {:error, {:connection_failed, :unexpected_response}}
-        {:error, reason} -> {:error, {:connection_failed, reason}}
-      end
-    rescue
-      exception -> {:error, {:connection_exception, Exception.message(exception)}}
+    case execute_redis(adapter, ["PING"], config.timeout) do
+      {:ok, "PONG"} -> :ok
+      {:ok, _other} -> {:error, {:connection_failed, :unexpected_response}}
+      {:error, reason} -> {:error, {:connection_failed, reason}}
     end
+  rescue
+    exception -> {:error, {:connection_exception, Exception.message(exception)}}
   end
 
   defp check_command_execution(%__MODULE__{config: config} = adapter) do
-    try do
-      case execute_redis(adapter, ["INFO", "server"], config.timeout) do
-        {:ok, _info} -> :ok
-        {:error, reason} -> {:error, {:query_failed, reason}}
-      end
-    rescue
-      exception -> {:error, {:query_exception, Exception.message(exception)}}
+    case execute_redis(adapter, ["INFO", "server"], config.timeout) do
+      {:ok, _info} -> :ok
+      {:error, reason} -> {:error, {:query_failed, reason}}
     end
+  rescue
+    exception -> {:error, {:query_exception, Exception.message(exception)}}
   end
 
   defp check_write_read_operations(adapter) do
@@ -702,14 +698,12 @@ defmodule PrismaticStorage.Adapters.Redis do
 
   defp execute_redis(%__MODULE__{connection: conn}, command, timeout) when is_pid(conn) do
     # Use real Redix connection if available
-    try do
-      case Redix.command(conn, command, timeout: timeout) do
-        {:ok, result} -> {:ok, result}
-        {:error, reason} -> {:error, reason}
-      end
-    rescue
-      error -> {:error, error}
+    case Redix.command(conn, command, timeout: timeout) do
+      {:ok, result} -> {:ok, result}
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    error -> {:error, error}
   end
 
   defp execute_redis(%__MODULE__{config: config}, command, timeout) do

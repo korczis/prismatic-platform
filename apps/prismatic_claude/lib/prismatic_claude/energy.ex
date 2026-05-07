@@ -592,26 +592,24 @@ defmodule PrismaticClaude.Energy do
 
   defp calculate_energy_per_task(state) do
     # Try to get completed flows from NutrientFlow
-    try do
-      if Process.whereis(PrismaticClaude.NutrientFlow) do
-        stats = PrismaticClaude.NutrientFlow.get_stats()
-        if stats.completed_flows > 0 do
-          stats.total_energy_consumed / stats.completed_flows
-        else
-          0.0
-        end
+    if Process.whereis(PrismaticClaude.NutrientFlow) do
+      stats = PrismaticClaude.NutrientFlow.get_stats()
+      if stats.completed_flows > 0 do
+        stats.total_energy_consumed / stats.completed_flows
       else
-        # Fallback calculation
-        total_consumed = total_consumed(state.component_allocation)
-        if state.consumption_history != [] do
-          total_consumed / length(state.consumption_history)
-        else
-          0.0
-        end
+        0.0
       end
-    rescue
-      _ -> 0.0
+    else
+      # Fallback calculation
+      total_consumed = total_consumed(state.component_allocation)
+      if state.consumption_history != [] do
+        total_consumed / length(state.consumption_history)
+      else
+        0.0
+      end
     end
+  rescue
+    _ -> 0.0
   end
 
   defp determine_energy_state(state) do

@@ -333,100 +333,92 @@ defmodule Prismatic.MCP.AIADDiscovery do
   # File Parsing
 
   defp parse_agent_file(file_path) do
-    try do
-      content = File.read!(file_path)
-      name = Path.basename(file_path, ".agent.md")
+    content = File.read!(file_path)
+    name = Path.basename(file_path, ".agent.md")
 
-      %{
-        "id" => name,
-        "name" => name,
-        "type" => "agent",
-        "description" => extract_description(content),
-        "domain" => extract_field(content, "domain", "general"),
-        "tier" => extract_field(content, "tier", "tactical"),
-        "generation" => extract_field(content, "generation", "18"),
-        "capabilities" => extract_list_field(content, "capabilities"),
-        "coordination" => extract_field(content, "coordination", "none"),
-        "file_path" => file_path,
-        "last_modified" => get_file_mtime(file_path)
-      }
-    rescue
-      e in File.Error ->
-        # Broken symlink → :enoent. Optional agent missing, skip silently.
-        if e.reason == :enoent do
-          nil
-        else
-          Logger.warning("Failed to parse agent file #{file_path}: #{inspect(e)}")
-          nil
-        end
-
-      e ->
+    %{
+      "id" => name,
+      "name" => name,
+      "type" => "agent",
+      "description" => extract_description(content),
+      "domain" => extract_field(content, "domain", "general"),
+      "tier" => extract_field(content, "tier", "tactical"),
+      "generation" => extract_field(content, "generation", "18"),
+      "capabilities" => extract_list_field(content, "capabilities"),
+      "coordination" => extract_field(content, "coordination", "none"),
+      "file_path" => file_path,
+      "last_modified" => get_file_mtime(file_path)
+    }
+  rescue
+    e in File.Error ->
+      # Broken symlink → :enoent. Optional agent missing, skip silently.
+      if e.reason == :enoent do
+        nil
+      else
         Logger.warning("Failed to parse agent file #{file_path}: #{inspect(e)}")
         nil
-    end
+      end
+
+    e ->
+      Logger.warning("Failed to parse agent file #{file_path}: #{inspect(e)}")
+      nil
   end
 
   defp parse_command_file(file_path) do
-    try do
-      content = File.read!(file_path)
-      name = Path.basename(file_path, ".cmd.md")
+    content = File.read!(file_path)
+    name = Path.basename(file_path, ".cmd.md")
 
-      %{
-        "name" => name,
-        "type" => "command",
-        "description" => extract_description(content),
-        "category" => extract_field(content, "category", "general"),
-        "authority" => extract_field(content, "authority", "standard"),
-        "usage" => extract_code_block(content),
-        "file_path" => file_path,
-        "last_modified" => get_file_mtime(file_path)
-      }
-    rescue
-      e ->
-        Logger.warning("Failed to parse command file #{file_path}: #{inspect(e)}")
-        nil
-    end
+    %{
+      "name" => name,
+      "type" => "command",
+      "description" => extract_description(content),
+      "category" => extract_field(content, "category", "general"),
+      "authority" => extract_field(content, "authority", "standard"),
+      "usage" => extract_code_block(content),
+      "file_path" => file_path,
+      "last_modified" => get_file_mtime(file_path)
+    }
+  rescue
+    e ->
+      Logger.warning("Failed to parse command file #{file_path}: #{inspect(e)}")
+      nil
   end
 
   defp parse_workflow_file(file_path) do
-    try do
-      content = File.read!(file_path)
-      name = Path.basename(file_path) |> String.replace(~r/\.(workflow\.md|md)$/, "")
+    content = File.read!(file_path)
+    name = Path.basename(file_path) |> String.replace(~r/\.(workflow\.md|md)$/, "")
 
-      %{
-        "name" => name,
-        "type" => "workflow",
-        "description" => extract_description(content),
-        "steps" => extract_steps(content),
-        "file_path" => file_path,
-        "last_modified" => get_file_mtime(file_path)
-      }
-    rescue
-      e ->
-        Logger.warning("Failed to parse workflow file #{file_path}: #{inspect(e)}")
-        nil
-    end
+    %{
+      "name" => name,
+      "type" => "workflow",
+      "description" => extract_description(content),
+      "steps" => extract_steps(content),
+      "file_path" => file_path,
+      "last_modified" => get_file_mtime(file_path)
+    }
+  rescue
+    e ->
+      Logger.warning("Failed to parse workflow file #{file_path}: #{inspect(e)}")
+      nil
   end
 
   defp parse_pattern_file(file_path) do
-    try do
-      content = File.read!(file_path)
-      name = Path.basename(file_path, ".pattern.md")
+    content = File.read!(file_path)
+    name = Path.basename(file_path, ".pattern.md")
 
-      %{
-        "name" => name,
-        "type" => "pattern",
-        "description" => extract_description(content),
-        "category" => extract_field(content, "category", "general"),
-        "applicability" => extract_field(content, "applicability", "any"),
-        "file_path" => file_path,
-        "last_modified" => get_file_mtime(file_path)
-      }
-    rescue
-      e ->
-        Logger.warning("Failed to parse pattern file #{file_path}: #{inspect(e)}")
-        nil
-    end
+    %{
+      "name" => name,
+      "type" => "pattern",
+      "description" => extract_description(content),
+      "category" => extract_field(content, "category", "general"),
+      "applicability" => extract_field(content, "applicability", "any"),
+      "file_path" => file_path,
+      "last_modified" => get_file_mtime(file_path)
+    }
+  rescue
+    e ->
+      Logger.warning("Failed to parse pattern file #{file_path}: #{inspect(e)}")
+      nil
   end
 
   # Field Extraction Helpers

@@ -249,18 +249,16 @@ defmodule PrismaticCrawlerCore.RevolutionaryPatterns do
 
   @doc false
   def init_checkpoint_table do
-    try do
-      :ets.new(:crawler_checkpoints, [
-        :named_table,
-        :public,
-        :set,
-        {:read_concurrency, true},
-        {:write_concurrency, true}
-      ])
-    rescue
-      ArgumentError ->
-        # Table already exists
-        :ok
-    end
+    :ets.new(:crawler_checkpoints, [
+      :named_table,
+      :public,
+      :set,
+      {:read_concurrency, true},
+      {:write_concurrency, true}
+    ])
+  rescue
+    ArgumentError ->
+      # Table already exists
+      :ok
   end
 end

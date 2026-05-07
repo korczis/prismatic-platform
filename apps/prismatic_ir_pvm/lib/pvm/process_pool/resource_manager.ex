@@ -399,22 +399,20 @@ defmodule PVM.ProcessPool.ResourceManager do
   end
 
   defp acquire_from_pool(pool_pid, resource_type) do
-    try do
-      case ConnectionPool.checkout(pool_pid) do
-        {:ok, resource} ->
-          {:ok, resource}
+    case ConnectionPool.checkout(pool_pid) do
+      {:ok, resource} ->
+        {:ok, resource}
 
-        {:error, :timeout} ->
-          {:error, :pool_timeout}
+      {:error, :timeout} ->
+        {:error, :pool_timeout}
 
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      error ->
-        Logger.error("Failed to acquire #{resource_type} resource: #{inspect(error)}")
-        {:error, error}
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    error ->
+      Logger.error("Failed to acquire #{resource_type} resource: #{inspect(error)}")
+      {:error, error}
   end
 
   defp update_acquire_stats(state, resource_type, duration, result) do

@@ -109,41 +109,39 @@ defmodule PrismaticBifurcation.Decision do
   @spec analyze_trajectory(decision_trajectory(), State.t(), keyword()) ::
     {:ok, trajectory_analysis()} | {:error, term()}
   def analyze_trajectory(trajectory, current_state, opts \\ []) do
-    try do
-      window_size = Keyword.get(opts, :window_size, 50)
-      confidence_threshold = Keyword.get(opts, :confidence_threshold, 0.3)
+    window_size = Keyword.get(opts, :window_size, 50)
+    confidence_threshold = Keyword.get(opts, :confidence_threshold, 0.3)
 
-      # Analyze trajectory coherence
-      coherence = compute_trajectory_coherence(trajectory)
+    # Analyze trajectory coherence
+    coherence = compute_trajectory_coherence(trajectory)
 
-      # Analyze confidence trend
-      confidence_trend = analyze_confidence_trend(trajectory)
+    # Analyze confidence trend
+    confidence_trend = analyze_confidence_trend(trajectory)
 
-      # Compute branching intensity
-      branching_intensity = compute_branching_intensity(trajectory, window_size)
+    # Compute branching intensity
+    branching_intensity = compute_branching_intensity(trajectory, window_size)
 
-      # Identify critical decisions
-      critical_decisions = identify_critical_decisions(trajectory, confidence_threshold)
+    # Identify critical decisions
+    critical_decisions = identify_critical_decisions(trajectory, confidence_threshold)
 
-      # Find trajectory bifurcation points
-      bifurcation_points = find_trajectory_bifurcations(trajectory, current_state)
+    # Find trajectory bifurcation points
+    bifurcation_points = find_trajectory_bifurcations(trajectory, current_state)
 
-      # Estimate future uncertainty
-      future_uncertainty = estimate_future_uncertainty(trajectory, current_state)
+    # Estimate future uncertainty
+    future_uncertainty = estimate_future_uncertainty(trajectory, current_state)
 
-      analysis = %{
-        trajectory_coherence: coherence,
-        decision_confidence_trend: confidence_trend,
-        branching_intensity: branching_intensity,
-        critical_decisions: critical_decisions,
-        trajectory_bifurcation_points: bifurcation_points,
-        future_uncertainty: future_uncertainty
-      }
+    analysis = %{
+      trajectory_coherence: coherence,
+      decision_confidence_trend: confidence_trend,
+      branching_intensity: branching_intensity,
+      critical_decisions: critical_decisions,
+      trajectory_bifurcation_points: bifurcation_points,
+      future_uncertainty: future_uncertainty
+    }
 
-      {:ok, analysis}
-    rescue
-      error -> {:error, {:trajectory_analysis_failed, error}}
-    end
+    {:ok, analysis}
+  rescue
+    error -> {:error, {:trajectory_analysis_failed, error}}
   end
 
   @doc """
@@ -681,45 +679,43 @@ defmodule PrismaticBifurcation.Decision do
   @spec try_monte_carlo_analysis(decision_state(), map()) :: {:ok, map()} | {:error, term()}
   defp try_monte_carlo_analysis(decision_state, simulation_params) do
     # Full Monte Carlo analysis integration with PrismaticMonteCarlo
-    try do
-      # Prepare simulation configuration
-      config = %{
-        initial_state: decision_state.current_options || %{},
-        decision_trajectory: decision_state.trajectory || [],
-        parameters: Map.merge(
-          %{
-            samples: 10_000,
-            time_horizon: 50,
-            convergence_threshold: 0.01,
-            max_iterations: 1000
-          },
-          simulation_params
-        ),
-        analysis_type: :decision_bifurcation
-      }
+    # Prepare simulation configuration
+    config = %{
+      initial_state: decision_state.current_options || %{},
+      decision_trajectory: decision_state.trajectory || [],
+      parameters: Map.merge(
+        %{
+          samples: 10_000,
+          time_horizon: 50,
+          convergence_threshold: 0.01,
+          max_iterations: 1000
+        },
+        simulation_params
+      ),
+      analysis_type: :decision_bifurcation
+    }
 
-      # Call PrismaticMonteCarlo
-      case apply(PrismaticMonteCarlo, :comprehensive_analysis, [config]) do
-        {:ok, results} ->
-          # Process and enhance results
-          processed_results = process_monte_carlo_results(results, decision_state)
-          {:ok, processed_results}
+    # Call PrismaticMonteCarlo
+    case apply(PrismaticMonteCarlo, :comprehensive_analysis, [config]) do
+      {:ok, results} ->
+        # Process and enhance results
+        processed_results = process_monte_carlo_results(results, decision_state)
+        {:ok, processed_results}
 
-        {:error, reason} ->
-          {:error, {:monte_carlo_failed, reason}}
+      {:error, reason} ->
+        {:error, {:monte_carlo_failed, reason}}
 
-        other ->
-          {:error, {:unexpected_result, other}}
-      end
-    rescue
-      error ->
-        {:error, {:monte_carlo_exception, error}}
-    catch
-      :exit, reason ->
-        {:error, {:monte_carlo_exit, reason}}
-      error ->
-        {:error, {:monte_carlo_catch, error}}
+      other ->
+        {:error, {:unexpected_result, other}}
     end
+  rescue
+    error ->
+      {:error, {:monte_carlo_exception, error}}
+  catch
+    :exit, reason ->
+      {:error, {:monte_carlo_exit, reason}}
+    error ->
+      {:error, {:monte_carlo_catch, error}}
   end
 
   @spec process_monte_carlo_results(map(), decision_state()) :: map()

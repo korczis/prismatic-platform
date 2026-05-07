@@ -291,51 +291,49 @@ defmodule Prismatic.Orchestrator.ArtifactStore do
 
   @impl true
   def handle_call({:store, artifact}, _from, state) do
-    try do
-      # Validate artifact
-      :ok = Artifact.validate(artifact)
+    # Validate artifact
+    :ok = Artifact.validate(artifact)
 
-      # Set created_at if not present
-      artifact = ensure_created_at(artifact)
+    # Set created_at if not present
+    artifact = ensure_created_at(artifact)
 
-      # Write to ETS cache
-      :ets.insert(state.ets_table, {artifact.id, artifact})
+    # Write to ETS cache
+    :ets.insert(state.ets_table, {artifact.id, artifact})
 
-      # Write to persistent storage (async via EventWriter)
-      # Note: EventWriter.write_event/3 expects (event_type, session_id, data)
-      # We'll use job_id as pseudo-session for now
-      EventStreamingAdapter.write_event(
-        :artifact_created,
-        artifact.job_id,
-        %{
-          artifact_id: artifact.id,
-          type: artifact.type,
-          job_id: artifact.job_id,
-          seq: artifact.seq,
-          metadata: artifact.metadata
-        }
+    # Write to persistent storage (async via EventWriter)
+    # Note: EventWriter.write_event/3 expects (event_type, session_id, data)
+    # We'll use job_id as pseudo-session for now
+    EventStreamingAdapter.write_event(
+      :artifact_created,
+      artifact.job_id,
+      %{
+        artifact_id: artifact.id,
+        type: artifact.type,
+        job_id: artifact.job_id,
+        seq: artifact.seq,
+        metadata: artifact.metadata
+      }
+    )
+
+    # Update metrics
+    updated_state = update_metrics(state, :write, 1)
+
+    # Emit telemetry
+    :telemetry.execute(
+      [:orchestrator, :artifact_store, :store],
+      %{count: 1},
+      %{artifact_id: artifact.id, type: artifact.type}
+    )
+
+    {:reply, {:ok, artifact}, updated_state}
+  rescue
+    error ->
+      Logger.error("Failed to store artifact",
+        artifact_id: artifact.id,
+        error: inspect(error)
       )
 
-      # Update metrics
-      updated_state = update_metrics(state, :write, 1)
-
-      # Emit telemetry
-      :telemetry.execute(
-        [:orchestrator, :artifact_store, :store],
-        %{count: 1},
-        %{artifact_id: artifact.id, type: artifact.type}
-      )
-
-      {:reply, {:ok, artifact}, updated_state}
-    rescue
-      error ->
-        Logger.error("Failed to store artifact",
-          artifact_id: artifact.id,
-          error: inspect(error)
-        )
-
-        {:reply, {:error, {:store_failed, error}}, state}
-    end
+      {:reply, {:error, {:store_failed, error}}, state}
   end
 
   @impl true

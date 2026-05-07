@@ -137,29 +137,27 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
 
   @spec subscribe_to_event_producer(map()) :: {:noreply, [], map()}
   defp subscribe_to_event_producer(state) do
-    try do
-      Logger.info(
-        "[BroadwayGenStageProducer] Subscribing to EventProducer: #{state.event_producer}"
+    Logger.info(
+      "[BroadwayGenStageProducer] Subscribing to EventProducer: #{state.event_producer}"
+    )
+
+    subscription_ref =
+      GenStage.async_subscribe(self(),
+        to: state.event_producer,
+        max_demand: state.max_demand,
+        min_demand: state.min_demand
       )
 
-      subscription_ref =
-        GenStage.async_subscribe(self(),
-          to: state.event_producer,
-          max_demand: state.max_demand,
-          min_demand: state.min_demand
-        )
+    updated_state = %{state | subscription_ref: subscription_ref}
+    {:noreply, [], updated_state}
+  rescue
+    error ->
+      Logger.error(
+        "[BroadwayGenStageProducer] Failed to subscribe to EventProducer: #{inspect(error)}"
+      )
 
-      updated_state = %{state | subscription_ref: subscription_ref}
-      {:noreply, [], updated_state}
-    rescue
-      error ->
-        Logger.error(
-          "[BroadwayGenStageProducer] Failed to subscribe to EventProducer: #{inspect(error)}"
-        )
-
-        # Keep state unchanged and retry on next demand
-        {:noreply, [], state}
-    end
+      # Keep state unchanged and retry on next demand
+      {:noreply, [], state}
   end
 
   @spec is_pattern_event?(StreamEvent.t()) :: boolean()
@@ -240,14 +238,12 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
   """
   @spec get_stats(pid()) :: map()
   def get_stats(producer_pid) when is_pid(producer_pid) do
-    try do
-      case GenStage.call(producer_pid, :get_stats, 5000) do
-        {:ok, stats} -> stats
-        {:error, reason} -> %{error: reason}
-      end
-    catch
-      :exit, _ -> %{error: "Producer not responding"}
+    case GenStage.call(producer_pid, :get_stats, 5000) do
+      {:ok, stats} -> stats
+      {:error, reason} -> %{error: reason}
     end
+  catch
+    :exit, _ -> %{error: "Producer not responding"}
   end
 
   @impl true

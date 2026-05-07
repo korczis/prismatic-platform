@@ -1046,19 +1046,17 @@ defmodule PrismaticStorage.Adapters.Ets do
   end
 
   defp parse_export_data(data, :erlang_term) do
-    try do
-      term = :erlang.binary_to_term(data, [:safe])
+    term = :erlang.binary_to_term(data, [:safe])
 
-      records =
-        case term do
-          list when is_list(list) -> list
-          _ -> [term]
-        end
+    records =
+      case term do
+        list when is_list(list) -> list
+        _ -> [term]
+      end
 
-      {:ok, records}
-    rescue
-      _ -> {:error, :invalid_erlang_term}
-    end
+    {:ok, records}
+  rescue
+    _ -> {:error, :invalid_erlang_term}
   end
 
   defp parse_export_data(data, :csv) do
@@ -1096,11 +1094,9 @@ defmodule PrismaticStorage.Adapters.Ets do
   end
 
   defp parse_single_record(data, :erlang_term) when is_binary(data) do
-    try do
-      {:ok, :erlang.binary_to_term(data, [:safe])}
-    rescue
-      _ -> {:error, :invalid_erlang_term}
-    end
+    {:ok, :erlang.binary_to_term(data, [:safe])}
+  rescue
+    _ -> {:error, :invalid_erlang_term}
   end
 
   defp parse_single_record(line, :csv) do

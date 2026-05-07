@@ -457,16 +457,14 @@ defmodule Prismatic.QueryPagination do
   """
   @spec estimated_count(Ecto.Query.t()) :: {:ok, non_neg_integer()} | {:error, term()}
   def estimated_count(query) do
-    try do
-      # For smaller tables, use exact count
-      # For larger tables, could use EXPLAIN estimate
-      count = Repo.aggregate(query, :count)
-      {:ok, count}
-    rescue
-      e in [Ecto.QueryError, DBConnection.ConnectionError, ArgumentError, RuntimeError] ->
-        Logger.error("Count estimation error: #{inspect(e)}")
-        {:error, :count_failed}
-    end
+    # For smaller tables, use exact count
+    # For larger tables, could use EXPLAIN estimate
+    count = Repo.aggregate(query, :count)
+    {:ok, count}
+  rescue
+    e in [Ecto.QueryError, DBConnection.ConnectionError, ArgumentError, RuntimeError] ->
+      Logger.error("Count estimation error: #{inspect(e)}")
+      {:error, :count_failed}
   end
 
   @doc """

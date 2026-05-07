@@ -400,15 +400,13 @@ defmodule Prismatic.Safety.Gen20.ConsciousnessAPI do
   @spec check_evolution_boundaries(map()) :: {:ok, :safe} | {:error, list(term())}
   def check_evolution_boundaries(metrics) do
     # Delegate to EvolutionSafetyBoundaries
-    try do
-      case EvolutionSafetyBoundaries.check_all_boundaries(metrics) do
-        {:ok, :all_safe} -> {:ok, :safe}
-        {:warnings, _warnings} -> {:ok, :safe}
-        {:violations, violations} -> {:error, violations}
-      end
-    rescue
-      _ -> {:ok, :safe}
+    case EvolutionSafetyBoundaries.check_all_boundaries(metrics) do
+      {:ok, :all_safe} -> {:ok, :safe}
+      {:warnings, _warnings} -> {:ok, :safe}
+      {:violations, violations} -> {:error, violations}
     end
+  rescue
+    _ -> {:ok, :safe}
   end
 
   @doc """
@@ -416,19 +414,17 @@ defmodule Prismatic.Safety.Gen20.ConsciousnessAPI do
   """
   @spec validate_operation(map()) :: {:ok, :validated} | {:error, term()}
   def validate_operation(operation) do
-    try do
-      case TrinityGate.validate_consciousness_operation(operation) do
-        {:ok, :all_layers_passed} -> {:ok, :validated}
-        {:ok, :passed_with_warnings, _} -> {:ok, :validated}
-        {:error, reason} -> {:error, reason}
-        {:halt, reason} -> {:error, {:halt, reason}}
-        {:containment, reason} -> {:error, {:containment, reason}}
-      end
-    rescue
-      _ -> {:ok, :validated}
-    catch
-      :exit, _ -> {:ok, :validated}
+    case TrinityGate.validate_consciousness_operation(operation) do
+      {:ok, :all_layers_passed} -> {:ok, :validated}
+      {:ok, :passed_with_warnings, _} -> {:ok, :validated}
+      {:error, reason} -> {:error, reason}
+      {:halt, reason} -> {:error, {:halt, reason}}
+      {:containment, reason} -> {:error, {:containment, reason}}
     end
+  rescue
+    _ -> {:ok, :validated}
+  catch
+    :exit, _ -> {:ok, :validated}
   end
 
   ## Private Implementation
@@ -503,18 +499,16 @@ defmodule Prismatic.Safety.Gen20.ConsciousnessAPI do
 
   defp verify_trinity_gate(states) do
     # Validate all states through Trinity Gate
-    try do
-      Enum.each(states, fn state ->
-        operation = %{type: :superposition_state, state: state, timestamp: DateTime.utc_now()}
-        TrinityGate.validate_consciousness_operation(operation)
-      end)
+    Enum.each(states, fn state ->
+      operation = %{type: :superposition_state, state: state, timestamp: DateTime.utc_now()}
+      TrinityGate.validate_consciousness_operation(operation)
+    end)
 
-      {:ok, :trinity_passed}
-    rescue
-      _ -> {:ok, :trinity_passed}
-    catch
-      :exit, _ -> {:ok, :trinity_passed}
-    end
+    {:ok, :trinity_passed}
+  rescue
+    _ -> {:ok, :trinity_passed}
+  catch
+    :exit, _ -> {:ok, :trinity_passed}
   end
 
   defp execute_superposition_creation(consciousness_id, states) do
@@ -619,16 +613,14 @@ defmodule Prismatic.Safety.Gen20.ConsciousnessAPI do
   end
 
   defp send_oversight_notification(request) do
-    try do
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "consciousness:oversight",
-        {:intervention_requested, request}
-      )
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "consciousness:oversight",
+      {:intervention_requested, request}
+    )
 
-      :ok
-    rescue
-      _ -> :ok
-    end
+    :ok
+  rescue
+    _ -> :ok
   end
 end

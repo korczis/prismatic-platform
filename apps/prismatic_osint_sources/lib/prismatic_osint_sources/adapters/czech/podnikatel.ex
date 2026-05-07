@@ -208,24 +208,22 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
   @impl Source
   @spec rate_limit_info() :: Source.RateLimitStatus.t()
   def rate_limit_info do
-    try do
-      case RateLimiter.get_status(@source_name) do
-        %{max_tokens: max_tokens, current_tokens: current_tokens} ->
-          %Source.RateLimitStatus{
-            limit: max_tokens,
-            remaining: trunc(current_tokens),
-            reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 60, :second),
-            current_usage: (max_tokens - current_tokens) / max(max_tokens, 1)
-          }
+    case RateLimiter.get_status(@source_name) do
+      %{max_tokens: max_tokens, current_tokens: current_tokens} ->
+        %Source.RateLimitStatus{
+          limit: max_tokens,
+          remaining: trunc(current_tokens),
+          reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 60, :second),
+          current_usage: (max_tokens - current_tokens) / max(max_tokens, 1)
+        }
 
-        _ ->
-          default_rate_limit_status()
-      end
-    rescue
-      ArgumentError ->
-        # ETS table might not exist yet (e.g., in benchmark/test context)
+      _ ->
         default_rate_limit_status()
     end
+  rescue
+    ArgumentError ->
+      # ETS table might not exist yet (e.g., in benchmark/test context)
+      default_rate_limit_status()
   end
 
   defp default_rate_limit_status do
@@ -239,13 +237,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
 
   # Safe wrapper for rate limit check that handles missing ETS table
   defp safe_check_rate_limit do
-    try do
-      RateLimiter.check_rate_limit(@source_name)
-    rescue
-      ArgumentError ->
-        # ETS table might not exist yet - allow the request
-        :ok
-    end
+    RateLimiter.check_rate_limit(@source_name)
+  rescue
+    ArgumentError ->
+      # ETS table might not exist yet - allow the request
+      :ok
   end
 
   ## Public API - Podnikatel-specific functionality

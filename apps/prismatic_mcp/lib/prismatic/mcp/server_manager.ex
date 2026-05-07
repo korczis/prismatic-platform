@@ -420,14 +420,12 @@ defmodule Prismatic.MCP.ServerManager do
   end
 
   defp stop_server_process(pid) when is_port(pid) do
-    try do
-      Port.close(pid)
-      :ok
-    rescue
-      e ->
-        Logger.error("Failed to stop server process: #{inspect(e)}")
-        {:error, e}
-    end
+    Port.close(pid)
+    :ok
+  rescue
+    e ->
+      Logger.error("Failed to stop server process: #{inspect(e)}")
+      {:error, e}
   end
 
   defp stop_server_process(:external) do

@@ -379,19 +379,17 @@ defmodule PrismaticBifurcation.Detection do
 
   @spec preprocess_time_series([number()], detection_config()) :: {:ok, [number()]} | {:error, term()}
   defp preprocess_time_series(time_series, config) do
-    try do
-      # Apply sensitivity-based preprocessing
-      processed = case config.sensitivity do
-        :ultra -> apply_ultra_sensitive_preprocessing(time_series)
-        :high -> apply_high_sensitivity_preprocessing(time_series)
-        :medium -> apply_standard_preprocessing(time_series)
-        :low -> apply_low_sensitivity_preprocessing(time_series)
-      end
-
-      {:ok, processed}
-    rescue
-      error -> {:error, {:preprocessing_failed, error}}
+    # Apply sensitivity-based preprocessing
+    processed = case config.sensitivity do
+      :ultra -> apply_ultra_sensitive_preprocessing(time_series)
+      :high -> apply_high_sensitivity_preprocessing(time_series)
+      :medium -> apply_standard_preprocessing(time_series)
+      :low -> apply_low_sensitivity_preprocessing(time_series)
     end
+
+    {:ok, processed}
+  rescue
+    error -> {:error, {:preprocessing_failed, error}}
   end
 
   @spec apply_standard_preprocessing([number()]) :: [number()]

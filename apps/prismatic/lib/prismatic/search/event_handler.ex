@@ -449,18 +449,16 @@ defmodule Prismatic.Search.EventHandler do
   end
 
   defp transform_to_document(index_module, payload, embedding) do
-    try do
-      document = index_module.to_document(payload, embedding)
-      {:ok, document}
-    rescue
-      e ->
-        Logger.error("[Search.EventHandler] Document transformation failed",
-          module: index_module,
-          error: inspect(e)
-        )
+    document = index_module.to_document(payload, embedding)
+    {:ok, document}
+  rescue
+    e ->
+      Logger.error("[Search.EventHandler] Document transformation failed",
+        module: index_module,
+        error: inspect(e)
+      )
 
-        {:error, {:transformation_failed, e}}
-    end
+      {:error, {:transformation_failed, e}}
   end
 
   defp flush_batch do

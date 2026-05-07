@@ -440,39 +440,37 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
   end
 
   defp execute_orchestration_workflow(mission, from) do
-    try do
-      # Phase 1: Mission Analysis
-      {:ok, analysis} = analyze_mission(mission)
-      notify_phase_update(mission.mission_id, :analysis, analysis)
+    # Phase 1: Mission Analysis
+    {:ok, analysis} = analyze_mission(mission)
+    notify_phase_update(mission.mission_id, :analysis, analysis)
 
-      # Phase 2: Strategic Planning
-      {:ok, strategic_plan} = create_strategic_plan(mission, analysis)
-      notify_phase_update(mission.mission_id, :strategic_planning, strategic_plan)
+    # Phase 2: Strategic Planning
+    {:ok, strategic_plan} = create_strategic_plan(mission, analysis)
+    notify_phase_update(mission.mission_id, :strategic_planning, strategic_plan)
 
-      # Phase 3: Tactical Planning
-      {:ok, tactical_plan} = create_tactical_plan(mission, analysis, strategic_plan)
-      notify_phase_update(mission.mission_id, :tactical_planning, tactical_plan)
+    # Phase 3: Tactical Planning
+    {:ok, tactical_plan} = create_tactical_plan(mission, analysis, strategic_plan)
+    notify_phase_update(mission.mission_id, :tactical_planning, tactical_plan)
 
-      # Phase 4: Interactive Validation (if enabled)
-      # For now, auto-approve
-      notify_phase_update(mission.mission_id, :validation, %{approved: true})
+    # Phase 4: Interactive Validation (if enabled)
+    # For now, auto-approve
+    notify_phase_update(mission.mission_id, :validation, %{approved: true})
 
-      # Phase 5: Unified Execution
-      {:ok, execution_result} = execute_mission(mission, strategic_plan, tactical_plan)
-      notify_phase_update(mission.mission_id, :execution, execution_result)
+    # Phase 5: Unified Execution
+    {:ok, execution_result} = execute_mission(mission, strategic_plan, tactical_plan)
+    notify_phase_update(mission.mission_id, :execution, execution_result)
 
-      # Phase 6: Mission Completion
-      result = compile_mission_result(mission, execution_result)
-      send(__MODULE__, {:mission_complete, mission.mission_id, result})
+    # Phase 6: Mission Completion
+    result = compile_mission_result(mission, execution_result)
+    send(__MODULE__, {:mission_complete, mission.mission_id, result})
 
-      # Reply to original caller
-      GenServer.reply(from, {:ok, mission.mission_id})
-    rescue
-      error ->
-        Logger.error("Orchestration workflow failed: #{inspect(error)}")
-        send(__MODULE__, {:mission_failed, mission.mission_id, error})
-        GenServer.reply(from, {:error, error})
-    end
+    # Reply to original caller
+    GenServer.reply(from, {:ok, mission.mission_id})
+  rescue
+    error ->
+      Logger.error("Orchestration workflow failed: #{inspect(error)}")
+      send(__MODULE__, {:mission_failed, mission.mission_id, error})
+      GenServer.reply(from, {:error, error})
   end
 
   defp analyze_mission(mission) do

@@ -381,236 +381,226 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
   # ============================================================================
 
   defp do_generate_tests(module_spec, opts, state) do
-    try do
-      module_name = extract_module_name(module_spec)
-      test_module_name = "#{module_name}Test"
-      categories = Keyword.get(opts, :categories, [:unit, :property])
+    module_name = extract_module_name(module_spec)
+    test_module_name = "#{module_name}Test"
+    categories = Keyword.get(opts, :categories, [:unit, :property])
 
-      # Generate tests for each function
-      functions = Map.get(module_spec, :functions, [])
+    # Generate tests for each function
+    functions = Map.get(module_spec, :functions, [])
 
-      unit_tests =
-        if :unit in categories do
-          Enum.flat_map(functions, &generate_unit_tests_for_function/1)
-        else
-          []
-        end
+    unit_tests =
+      if :unit in categories do
+        Enum.flat_map(functions, &generate_unit_tests_for_function/1)
+      else
+        []
+      end
 
-      property_tests =
-        if :property in categories do
-          Enum.flat_map(functions, &generate_property_tests_for_function/1)
-        else
-          []
-        end
+    property_tests =
+      if :property in categories do
+        Enum.flat_map(functions, &generate_property_tests_for_function/1)
+      else
+        []
+      end
 
-      # Add setup/teardown if GenServer
-      setup_code = generate_setup_code(module_spec)
+    # Add setup/teardown if GenServer
+    setup_code = generate_setup_code(module_spec)
 
-      # Combine all tests
-      all_tests = unit_tests ++ property_tests
+    # Combine all tests
+    all_tests = unit_tests ++ property_tests
 
-      # Generate source code
-      source_code =
-        generate_test_module_source(
-          test_module_name,
-          module_name,
-          all_tests,
-          setup_code
-        )
+    # Generate source code
+    source_code =
+      generate_test_module_source(
+        test_module_name,
+        module_name,
+        all_tests,
+        setup_code
+      )
 
-      # Estimate coverage
-      coverage_estimate = estimate_coverage_percentage(all_tests, functions)
+    # Estimate coverage
+    coverage_estimate = estimate_coverage_percentage(all_tests, functions)
 
-      test_spec = %{
-        id: generate_test_id(),
-        category: :unit,
-        module_name: module_name,
-        test_module_name: test_module_name,
-        tests: all_tests,
-        source_code: source_code,
-        coverage_estimate: coverage_estimate,
-        generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    test_spec = %{
+      id: generate_test_id(),
+      category: :unit,
+      module_name: module_name,
+      test_module_name: test_module_name,
+      tests: all_tests,
+      source_code: source_code,
+      coverage_estimate: coverage_estimate,
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+
+    # Cache result
+    :ets.insert(@ets_table, {test_spec.id, test_spec})
+
+    # Update metrics
+    new_metrics = %{
+      state.metrics
+      | tests_generated: state.metrics.tests_generated + length(all_tests),
+        test_suites_generated: state.metrics.test_suites_generated + 1,
+        avg_coverage_estimate:
+          update_avg_coverage(
+            state.metrics.avg_coverage_estimate,
+            coverage_estimate,
+            state.metrics.test_suites_generated
+          )
+    }
+
+    new_history = [
+      %{
+        id: test_spec.id,
+        type: :unit,
+        timestamp: DateTime.utc_now()
       }
+      | Enum.take(state.generation_history, 99)
+    ]
 
-      # Cache result
-      :ets.insert(@ets_table, {test_spec.id, test_spec})
-
-      # Update metrics
-      new_metrics = %{
-        state.metrics
-        | tests_generated: state.metrics.tests_generated + length(all_tests),
-          test_suites_generated: state.metrics.test_suites_generated + 1,
-          avg_coverage_estimate:
-            update_avg_coverage(
-              state.metrics.avg_coverage_estimate,
-              coverage_estimate,
-              state.metrics.test_suites_generated
-            )
-      }
-
-      new_history = [
-        %{
-          id: test_spec.id,
-          type: :unit,
-          timestamp: DateTime.utc_now()
-        }
-        | Enum.take(state.generation_history, 99)
-      ]
-
-      {:ok, test_spec, %{state | metrics: new_metrics, generation_history: new_history}}
-    rescue
-      e ->
-        Logger.error("[TestGenerator] Test generation failed: #{inspect(e)}")
-        {:error, {:generation_failed, e}}
-    end
+    {:ok, test_spec, %{state | metrics: new_metrics, generation_history: new_history}}
+  rescue
+    e ->
+      Logger.error("[TestGenerator] Test generation failed: #{inspect(e)}")
+      {:error, {:generation_failed, e}}
   end
 
   defp do_generate_property_tests(function_spec, opts, state) do
-    try do
-      function_name = function_spec.name
-      iterations = Keyword.get(opts, :iterations, state.config.property_test_iterations)
+    function_name = function_spec.name
+    iterations = Keyword.get(opts, :iterations, state.config.property_test_iterations)
 
-      # Analyze function signature for generators
-      params = Map.get(function_spec, :params, [])
-      generators = generate_data_generators(params)
+    # Analyze function signature for generators
+    params = Map.get(function_spec, :params, [])
+    generators = generate_data_generators(params)
 
-      # Generate property tests
-      property_tests =
-        [
-          generate_roundtrip_property(function_spec, generators),
-          generate_idempotence_property(function_spec, generators),
-          generate_invariant_property(function_spec, generators),
-          generate_edge_case_property(function_spec)
-        ]
-        |> Enum.reject(&is_nil/1)
+    # Generate property tests
+    property_tests =
+      [
+        generate_roundtrip_property(function_spec, generators),
+        generate_idempotence_property(function_spec, generators),
+        generate_invariant_property(function_spec, generators),
+        generate_edge_case_property(function_spec)
+      ]
+      |> Enum.reject(&is_nil/1)
 
-      source_code = generate_property_test_source(function_name, property_tests, iterations)
+    source_code = generate_property_test_source(function_name, property_tests, iterations)
 
-      test_spec = %{
-        id: generate_test_id(),
-        category: :property,
-        module_name: "#{Map.get(function_spec, :module, "Generated")}",
-        test_module_name: "#{function_name}_property_test",
-        tests: property_tests,
-        source_code: source_code,
-        # Property tests typically achieve high coverage
-        coverage_estimate: 85.0,
-        generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    test_spec = %{
+      id: generate_test_id(),
+      category: :property,
+      module_name: "#{Map.get(function_spec, :module, "Generated")}",
+      test_module_name: "#{function_name}_property_test",
+      tests: property_tests,
+      source_code: source_code,
+      # Property tests typically achieve high coverage
+      coverage_estimate: 85.0,
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      :ets.insert(@ets_table, {test_spec.id, test_spec})
+    :ets.insert(@ets_table, {test_spec.id, test_spec})
 
-      new_metrics = %{
-        state.metrics
-        | property_tests_generated:
-            state.metrics.property_tests_generated + length(property_tests)
-      }
+    new_metrics = %{
+      state.metrics
+      | property_tests_generated:
+          state.metrics.property_tests_generated + length(property_tests)
+    }
 
-      {:ok, test_spec, %{state | metrics: new_metrics}}
-    rescue
-      e ->
-        {:error, {:property_test_generation_failed, e}}
-    end
+    {:ok, test_spec, %{state | metrics: new_metrics}}
+  rescue
+    e ->
+      {:error, {:property_test_generation_failed, e}}
   end
 
   defp do_generate_integration_tests(modules, opts, state) do
-    try do
-      scenarios = Keyword.get(opts, :scenarios, [:basic_flow, :error_handling, :concurrent])
+    scenarios = Keyword.get(opts, :scenarios, [:basic_flow, :error_handling, :concurrent])
 
-      integration_tests =
-        Enum.flat_map(scenarios, fn scenario ->
-          generate_integration_scenario(modules, scenario)
-        end)
+    integration_tests =
+      Enum.flat_map(scenarios, fn scenario ->
+        generate_integration_scenario(modules, scenario)
+      end)
 
-      module_names = Enum.map(modules, &extract_module_name/1) |> Enum.join("_")
-      test_module_name = "#{module_names}IntegrationTest"
+    module_names = Enum.map(modules, &extract_module_name/1) |> Enum.join("_")
+    test_module_name = "#{module_names}IntegrationTest"
 
-      source_code = generate_integration_test_source(test_module_name, integration_tests)
+    source_code = generate_integration_test_source(test_module_name, integration_tests)
 
-      test_spec = %{
-        id: generate_test_id(),
-        category: :integration,
-        module_name: module_names,
-        test_module_name: test_module_name,
-        tests: integration_tests,
-        source_code: source_code,
-        coverage_estimate: 70.0,
-        generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    test_spec = %{
+      id: generate_test_id(),
+      category: :integration,
+      module_name: module_names,
+      test_module_name: test_module_name,
+      tests: integration_tests,
+      source_code: source_code,
+      coverage_estimate: 70.0,
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, test_spec, state}
-    rescue
-      e ->
-        {:error, {:integration_test_generation_failed, e}}
-    end
+    {:ok, test_spec, state}
+  rescue
+    e ->
+      {:error, {:integration_test_generation_failed, e}}
   end
 
   defp do_generate_contract_tests(module_spec, opts, state) do
-    try do
-      behaviours = Map.get(module_spec, :behaviours, [])
-      behaviours = behaviours ++ Keyword.get(opts, :behaviours, [])
+    behaviours = Map.get(module_spec, :behaviours, [])
+    behaviours = behaviours ++ Keyword.get(opts, :behaviours, [])
 
-      contract_tests =
-        Enum.flat_map(behaviours, fn behaviour ->
-          generate_behaviour_contract_tests(module_spec, behaviour)
-        end)
+    contract_tests =
+      Enum.flat_map(behaviours, fn behaviour ->
+        generate_behaviour_contract_tests(module_spec, behaviour)
+      end)
 
-      module_name = extract_module_name(module_spec)
-      test_module_name = "#{module_name}ContractTest"
+    module_name = extract_module_name(module_spec)
+    test_module_name = "#{module_name}ContractTest"
 
-      source_code = generate_contract_test_source(test_module_name, module_name, contract_tests)
+    source_code = generate_contract_test_source(test_module_name, module_name, contract_tests)
 
-      test_spec = %{
-        id: generate_test_id(),
-        category: :contract,
-        module_name: module_name,
-        test_module_name: test_module_name,
-        tests: contract_tests,
-        source_code: source_code,
-        coverage_estimate: 90.0,
-        generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    test_spec = %{
+      id: generate_test_id(),
+      category: :contract,
+      module_name: module_name,
+      test_module_name: test_module_name,
+      tests: contract_tests,
+      source_code: source_code,
+      coverage_estimate: 90.0,
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, test_spec, state}
-    rescue
-      e ->
-        {:error, {:contract_test_generation_failed, e}}
-    end
+    {:ok, test_spec, state}
+  rescue
+    e ->
+      {:error, {:contract_test_generation_failed, e}}
   end
 
   defp do_generate_regression_tests(bug_spec, opts, state) do
-    try do
-      bug_id = Map.get(bug_spec, :id, "unknown")
-      _reproduction_steps = Map.get(bug_spec, :reproduction_steps, [])
-      _expected_behavior = Map.get(bug_spec, :expected_behavior, "correct behavior")
-      variants = Keyword.get(opts, :variants, [:exact, :boundary, :stress])
+    bug_id = Map.get(bug_spec, :id, "unknown")
+    _reproduction_steps = Map.get(bug_spec, :reproduction_steps, [])
+    _expected_behavior = Map.get(bug_spec, :expected_behavior, "correct behavior")
+    variants = Keyword.get(opts, :variants, [:exact, :boundary, :stress])
 
-      regression_tests =
-        Enum.flat_map(variants, fn variant ->
-          generate_regression_variant(bug_spec, variant)
-        end)
+    regression_tests =
+      Enum.flat_map(variants, fn variant ->
+        generate_regression_variant(bug_spec, variant)
+      end)
 
-      test_module_name = "Regression#{String.replace(bug_id, "-", "_")}Test"
+    test_module_name = "Regression#{String.replace(bug_id, "-", "_")}Test"
 
-      source_code = generate_regression_test_source(test_module_name, bug_id, regression_tests)
+    source_code = generate_regression_test_source(test_module_name, bug_id, regression_tests)
 
-      test_spec = %{
-        id: generate_test_id(),
-        category: :regression,
-        module_name: bug_id,
-        test_module_name: test_module_name,
-        tests: regression_tests,
-        source_code: source_code,
-        # Regression tests should cover the bug
-        coverage_estimate: 100.0,
-        generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    test_spec = %{
+      id: generate_test_id(),
+      category: :regression,
+      module_name: bug_id,
+      test_module_name: test_module_name,
+      tests: regression_tests,
+      source_code: source_code,
+      # Regression tests should cover the bug
+      coverage_estimate: 100.0,
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, test_spec, state}
-    rescue
-      e ->
-        {:error, {:regression_test_generation_failed, e}}
-    end
+    {:ok, test_spec, state}
+  rescue
+    e ->
+      {:error, {:regression_test_generation_failed, e}}
   end
 
   # ============================================================================

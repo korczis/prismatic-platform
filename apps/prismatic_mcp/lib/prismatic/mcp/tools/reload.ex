@@ -300,27 +300,25 @@ defmodule Prismatic.MCP.Tools.Reload do
   """
   @spec register_with_mcp_server() :: :ok | {:error, term()}
   def register_with_mcp_server do
-    try do
-      # Register this module as a tool provider using dynamic call
-      # to avoid compilation warnings when function is not yet defined
-      if Code.ensure_loaded?(Prismatic.MCP.ToolRegistry) and
-           function_exported?(Prismatic.MCP.ToolRegistry, :register_tool_provider, 1) do
-        apply(Prismatic.MCP.ToolRegistry, :register_tool_provider, [__MODULE__])
-        Logger.info("Reload tools registered with MCP server")
-        :ok
-      else
-        # Fallback: register tools directly if tool provider not available
-        Logger.debug(
-          "ToolRegistry.register_tool_provider not available, skipping auto-registration"
-        )
+    # Register this module as a tool provider using dynamic call
+    # to avoid compilation warnings when function is not yet defined
+    if Code.ensure_loaded?(Prismatic.MCP.ToolRegistry) and
+         function_exported?(Prismatic.MCP.ToolRegistry, :register_tool_provider, 1) do
+      apply(Prismatic.MCP.ToolRegistry, :register_tool_provider, [__MODULE__])
+      Logger.info("Reload tools registered with MCP server")
+      :ok
+    else
+      # Fallback: register tools directly if tool provider not available
+      Logger.debug(
+        "ToolRegistry.register_tool_provider not available, skipping auto-registration"
+      )
 
-        :ok
-      end
-    rescue
-      error ->
-        Logger.error("Failed to register reload tools with MCP server", error: error)
-        {:error, error}
+      :ok
     end
+  rescue
+    error ->
+      Logger.error("Failed to register reload tools with MCP server", error: error)
+      {:error, error}
   end
 
   @doc """

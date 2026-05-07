@@ -378,26 +378,24 @@ defmodule Prismatic.StreamProcessing.StreamEvent do
   """
   @spec from_map(map()) :: {:ok, t()} | {:error, term()}
   def from_map(map) when is_map(map) do
-    try do
-      event = %__MODULE__{
-        id: Map.fetch!(map, :id),
-        type: Map.fetch!(map, :type),
-        source_topic: Map.fetch!(map, :source_topic),
-        payload: Map.fetch!(map, :payload),
-        timestamp: Map.fetch!(map, :timestamp),
-        priority: Map.get(map, :priority, :normal),
-        metadata: Map.get(map, :metadata, %{})
-      }
+    event = %__MODULE__{
+      id: Map.fetch!(map, :id),
+      type: Map.fetch!(map, :type),
+      source_topic: Map.fetch!(map, :source_topic),
+      payload: Map.fetch!(map, :payload),
+      timestamp: Map.fetch!(map, :timestamp),
+      priority: Map.get(map, :priority, :normal),
+      metadata: Map.get(map, :metadata, %{})
+    }
 
-      if valid?(event) do
-        {:ok, event}
-      else
-        {:error, :invalid_event}
-      end
-    rescue
-      KeyError -> {:error, :missing_required_fields}
-      _ -> {:error, :invalid_format}
+    if valid?(event) do
+      {:ok, event}
+    else
+      {:error, :invalid_event}
     end
+  rescue
+    KeyError -> {:error, :missing_required_fields}
+    _ -> {:error, :invalid_format}
   end
 
   # Private helper functions

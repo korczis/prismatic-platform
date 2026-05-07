@@ -842,15 +842,13 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
   end
 
   defp extract_domain_from_url(url) do
-    try do
-      uri = URI.parse(url)
-      case uri.host do
-        nil -> {:error, :no_host}
-        host -> {:ok, host}
-      end
-    rescue
-      _ -> {:error, :invalid_url}
+    uri = URI.parse(url)
+    case uri.host do
+      nil -> {:error, :no_host}
+      host -> {:ok, host}
     end
+  rescue
+    _ -> {:error, :invalid_url}
   end
 
   # Gather intelligence from OSINT sources based on extracted fingerprints

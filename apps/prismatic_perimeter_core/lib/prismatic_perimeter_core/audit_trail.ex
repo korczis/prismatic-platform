@@ -863,21 +863,19 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   end
 
   defp verify_chain_integrity(event_chain, entries, crypto_state) do
-    try do
-      # Check chain continuity
-      chain_valid = verify_chain_continuity(event_chain, entries)
+    # Check chain continuity
+    chain_valid = verify_chain_continuity(event_chain, entries)
 
-      # Check hash integrity
-      hash_valid = verify_hash_integrity(event_chain, entries, crypto_state)
+    # Check hash integrity
+    hash_valid = verify_hash_integrity(event_chain, entries, crypto_state)
 
-      case {chain_valid, hash_valid} do
-        {true, true} -> {:ok, :valid}
-        {false, _} -> {:error, :chain_broken}
-        {_, false} -> {:error, :hash_mismatch}
-      end
-    rescue
-      _ -> {:error, :verification_failed}
+    case {chain_valid, hash_valid} do
+      {true, true} -> {:ok, :valid}
+      {false, _} -> {:error, :chain_broken}
+      {_, false} -> {:error, :hash_mismatch}
     end
+  rescue
+    _ -> {:error, :verification_failed}
   end
 
   defp verify_chain_continuity(event_chain, entries) do

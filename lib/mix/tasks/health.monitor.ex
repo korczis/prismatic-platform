@@ -372,17 +372,15 @@ defmodule Mix.Tasks.Health.Monitor do
   end
 
   defp check_storage_health do
-    try do
-      # Test basic storage operations
-      test_key = "health_check_#{System.unique_integer()}"
-      test_value = %{timestamp: DateTime.utc_now(), test: true}
+    # Test basic storage operations
+    test_key = "health_check_#{System.unique_integer()}"
+    test_value = %{timestamp: DateTime.utc_now(), test: true}
 
-      # This would use actual storage adapters in production
-      %{status: :healthy, details: "Storage adapters operational"}
-    rescue
-      _error ->
-        %{status: :critical, details: "Storage health check failed"}
-    end
+    # This would use actual storage adapters in production
+    %{status: :healthy, details: "Storage adapters operational"}
+  rescue
+    _error ->
+      %{status: :critical, details: "Storage health check failed"}
   end
 
   defp check_api_health do
@@ -407,22 +405,18 @@ defmodule Mix.Tasks.Health.Monitor do
 
   defp check_agents_health do
     # Check agent coordination system
-    try do
-      %{status: :healthy, details: "Agent system operational"}
-    rescue
-      _error ->
-        %{status: :degraded, details: "Agent system health check failed"}
-    end
+    %{status: :healthy, details: "Agent system operational"}
+  rescue
+    _error ->
+      %{status: :degraded, details: "Agent system health check failed"}
   end
 
   defp check_osint_health do
     # Check OSINT tools and adapters
-    try do
-      %{status: :healthy, details: "OSINT tools operational"}
-    rescue
-      _error ->
-        %{status: :degraded, details: "OSINT health check failed"}
-    end
+    %{status: :healthy, details: "OSINT tools operational"}
+  rescue
+    _error ->
+      %{status: :degraded, details: "OSINT health check failed"}
   end
 
   defp check_security_health do
@@ -437,35 +431,29 @@ defmodule Mix.Tasks.Health.Monitor do
 
   defp check_telemetry_health do
     # Check telemetry system
-    try do
-      # Test telemetry event emission
-      :telemetry.execute([:health, :telemetry, :test], %{}, %{})
-      %{status: :healthy, details: "Telemetry system operational"}
-    rescue
-      _error ->
-        %{status: :degraded, details: "Telemetry system health check failed"}
-    end
+    # Test telemetry event emission
+    :telemetry.execute([:health, :telemetry, :test], %{}, %{})
+    %{status: :healthy, details: "Telemetry system operational"}
+  rescue
+    _error ->
+      %{status: :degraded, details: "Telemetry system health check failed"}
   end
 
   defp check_database_health do
     # Check database connectivity
-    try do
-      # This would check actual database connection in production
-      %{status: :healthy, details: "Database connectivity verified"}
-    rescue
-      _error ->
-        %{status: :critical, details: "Database connectivity failed"}
-    end
+    # This would check actual database connection in production
+    %{status: :healthy, details: "Database connectivity verified"}
+  rescue
+    _error ->
+      %{status: :critical, details: "Database connectivity failed"}
   end
 
   defp check_external_apis_health do
     # Check external API availability
-    try do
-      %{status: :healthy, details: "External APIs accessible"}
-    rescue
-      _error ->
-        %{status: :degraded, details: "Some external APIs unavailable"}
-    end
+    %{status: :healthy, details: "External APIs accessible"}
+  rescue
+    _error ->
+      %{status: :degraded, details: "Some external APIs unavailable"}
   end
 
   ## Alert Processing

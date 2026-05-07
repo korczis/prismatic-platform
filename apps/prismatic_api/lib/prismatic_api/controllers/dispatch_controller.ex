@@ -506,14 +506,12 @@ defmodule PrismaticApi.Controllers.DispatchController do
   defp to_atom_safe(key) when is_binary(key) do
     # CRITICAL SECURITY FIX: NEVER create new atoms from user input
     # This prevents atom table exhaustion attacks that can crash the BEAM VM
-    try do
-      String.to_existing_atom(key)
-    rescue
-      ArgumentError ->
-        Logger.warning("Rejected unknown API parameter (security): #{inspect(key)}")
-        # Return safe default - never create atoms from user input
-        :invalid_parameter
-    end
+    String.to_existing_atom(key)
+  rescue
+    ArgumentError ->
+      Logger.warning("Rejected unknown API parameter (security): #{inspect(key)}")
+      # Return safe default - never create atoms from user input
+      :invalid_parameter
   end
 
   defp format_error(reason) when is_binary(reason), do: reason

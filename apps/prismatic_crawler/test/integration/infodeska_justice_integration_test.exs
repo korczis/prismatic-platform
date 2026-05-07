@@ -726,11 +726,9 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     # Simple mock implementation - in production use proper mocking library
     # Note: original_functions tracking removed as it requires proper mocking library
     # Apply mocks (simplified - in production use proper mocking)
-    try do
-      fun.()
-    after
-      # Restore original functions (simplified)
-      :ok
-    end
+    fun.()
+  after
+    # Restore original functions (simplified)
+    :ok
   end
 end

@@ -344,20 +344,18 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   end
 
   defp load_policy_from_file(file_path) do
-    try do
-      case File.read(file_path) do
-        {:ok, content} ->
-          case YamlElixir.read_from_string(content) do
-            {:ok, policy} when is_map(policy) -> {:ok, policy}
-            {:error, reason} -> {:error, {:yaml_parse_error, reason}}
-            _ -> {:error, :invalid_format}
-          end
-        {:error, :enoent} -> {:error, :not_found}
-        {:error, reason} -> {:error, reason}
-      end
-    rescue
-      e -> {:error, {:exception, e}}
+    case File.read(file_path) do
+      {:ok, content} ->
+        case YamlElixir.read_from_string(content) do
+          {:ok, policy} when is_map(policy) -> {:ok, policy}
+          {:error, reason} -> {:error, {:yaml_parse_error, reason}}
+          _ -> {:error, :invalid_format}
+        end
+      {:error, :enoent} -> {:error, :not_found}
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    e -> {:error, {:exception, e}}
   end
 
   defp merge_with_policy_defaults(policy) do
@@ -604,23 +602,21 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp establish_tool_connection(_tool_name) do
     # Mock connection for now - in production this would connect to actual MCP tools
-    try do
-      # Simulate connection process
-      receive do
-        {:cancel} -> {:error, :cancelled}
-      after
-        10 -> :ok  # Simulate connection time
-      end
-      client_pid = spawn(fn ->
-        receive do
-          {:stop} -> :ok
-        end
-      end)
-      {:ok, client_pid}
-    catch
-      :exit, reason -> {:error, reason}
-      :error, reason -> {:error, reason}
+    # Simulate connection process
+    receive do
+      {:cancel} -> {:error, :cancelled}
+    after
+      10 -> :ok  # Simulate connection time
     end
+    client_pid = spawn(fn ->
+      receive do
+        {:stop} -> :ok
+      end
+    end)
+    {:ok, client_pid}
+  catch
+    :exit, reason -> {:error, reason}
+    :error, reason -> {:error, reason}
   end
 
   defp health_check_tool(client_pid, tool_name) do
@@ -765,28 +761,26 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp execute_mcp_query_pipeline(mcp_request, connection) do
     # Use Flow for streamlined concurrent processing
-    try do
-      # Try direct MCP connector first
-      case PrismaticClaude.Bridges.McpConnector.exec_tool(
-        mcp_request.tool,
-        mcp_request.params.arguments
-      ) do
-        {:ok, result} ->
-          {:ok, result}
+    # Try direct MCP connector first
+    case PrismaticClaude.Bridges.McpConnector.exec_tool(
+      mcp_request.tool,
+      mcp_request.params.arguments
+    ) do
+      {:ok, result} ->
+        {:ok, result}
 
-        {:error, {:feature_disabled, _feature, _message}} ->
-          # Fallback to HTTP-based MCP call
-          execute_http_mcp_query(mcp_request, connection)
+      {:error, {:feature_disabled, _feature, _message}} ->
+        # Fallback to HTTP-based MCP call
+        execute_http_mcp_query(mcp_request, connection)
 
-        {:error, reason} ->
-          Logger.debug("MCP connector failed, trying HTTP: #{inspect(reason)}")
-          execute_http_mcp_query(mcp_request, connection)
-      end
-    rescue
-      e ->
-        Logger.warning("MCP connector error: #{inspect(e)}")
+      {:error, reason} ->
+        Logger.debug("MCP connector failed, trying HTTP: #{inspect(reason)}")
         execute_http_mcp_query(mcp_request, connection)
     end
+  rescue
+    e ->
+      Logger.warning("MCP connector error: #{inspect(e)}")
+      execute_http_mcp_query(mcp_request, connection)
   end
 
   defp execute_http_mcp_query(mcp_request, connection) do
@@ -964,47 +958,45 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp store_evidence_item(item) do
     # Real persistent storage using PrismaticStorage with proper error handling
-    try do
-      # Generate unique storage key
-      storage_key = generate_evidence_storage_key(item)
+    # Generate unique storage key
+    storage_key = generate_evidence_storage_key(item)
 
-      # Prepare evidence data for storage
-      evidence_data = prepare_evidence_for_storage(item)
+    # Prepare evidence data for storage
+    evidence_data = prepare_evidence_for_storage(item)
 
-      # Store in multiple backends for redundancy
-      storage_results = [
-        # Primary storage: Database for queryable storage
-        PrismaticStorage.put(:database, storage_key, evidence_data),
-        # Secondary storage: Search index for full-text search
-        PrismaticStorage.put(:search_index, storage_key, evidence_data),
-        # Cache for fast access
-        PrismaticStorage.put(:cache, storage_key, evidence_data)
-      ]
+    # Store in multiple backends for redundancy
+    storage_results = [
+      # Primary storage: Database for queryable storage
+      PrismaticStorage.put(:database, storage_key, evidence_data),
+      # Secondary storage: Search index for full-text search
+      PrismaticStorage.put(:search_index, storage_key, evidence_data),
+      # Cache for fast access
+      PrismaticStorage.put(:cache, storage_key, evidence_data)
+    ]
 
-      # Check results
-      case Enum.all?(storage_results, fn result -> result == :ok end) do
-        true ->
-          Logger.debug("MCP Bridge: Successfully stored evidence item #{item.id || storage_key} to all backends")
-          # Update storage metrics
-          update_storage_metrics(item, :stored)
-          {:ok, storage_key}
+    # Check results
+    case Enum.all?(storage_results, fn result -> result == :ok end) do
+      true ->
+        Logger.debug("MCP Bridge: Successfully stored evidence item #{item.id || storage_key} to all backends")
+        # Update storage metrics
+        update_storage_metrics(item, :stored)
+        {:ok, storage_key}
 
-        false ->
-          failed_stores = Enum.zip([:database, :search_index, :cache], storage_results)
-                         |> Enum.filter(fn {_backend, result} -> result != :ok end)
+      false ->
+        failed_stores = Enum.zip([:database, :search_index, :cache], storage_results)
+                       |> Enum.filter(fn {_backend, result} -> result != :ok end)
 
-          Logger.warning("MCP Bridge: Partial storage failure for #{storage_key}: #{inspect(failed_stores)}")
-          # Still return success if primary storage succeeded
-          case List.first(storage_results) do
-            :ok -> {:ok, storage_key}
-            error -> {:error, {:storage_failed, error}}
-          end
-      end
-    rescue
-      e ->
-        Logger.error("MCP Bridge: Storage failed for evidence item: #{inspect(e)}")
-        {:error, {:storage_exception, e}}
+        Logger.warning("MCP Bridge: Partial storage failure for #{storage_key}: #{inspect(failed_stores)}")
+        # Still return success if primary storage succeeded
+        case List.first(storage_results) do
+          :ok -> {:ok, storage_key}
+          error -> {:error, {:storage_failed, error}}
+        end
     end
+  rescue
+    e ->
+      Logger.error("MCP Bridge: Storage failed for evidence item: #{inspect(e)}")
+      {:error, {:storage_exception, e}}
   end
 
   defp generate_evidence_storage_key(item) do
@@ -1079,31 +1071,29 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp update_storage_metrics(item, operation) do
     # Update storage metrics for monitoring
-    try do
-      metrics = %{
-        operation: operation,
-        tool: item.tool,
-        size: item.size || 0,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-      }
+    metrics = %{
+      operation: operation,
+      tool: item.tool,
+      size: item.size || 0,
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    }
 
-      # Emit telemetry event
-      :telemetry.execute(
-        [:mcp_bridge, :evidence, :storage],
-        %{count: 1, size: metrics.size},
-        metrics
-      )
+    # Emit telemetry event
+    :telemetry.execute(
+      [:mcp_bridge, :evidence, :storage],
+      %{count: 1, size: metrics.size},
+      metrics
+    )
 
-      # Update via PubSub for real-time monitoring
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "mcp:storage_metrics",
-        {:evidence_stored, metrics}
-      )
-    rescue
-      e ->
-        Logger.warning("Failed to update storage metrics: #{inspect(e)}")
-    end
+    # Update via PubSub for real-time monitoring
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "mcp:storage_metrics",
+      {:evidence_stored, metrics}
+    )
+  rescue
+    e ->
+      Logger.warning("Failed to update storage metrics: #{inspect(e)}")
   end
 
   defp calculate_evidence_size(evidence_list) do
@@ -1198,93 +1188,83 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp verify_evidence_integrity(_stats, session_id) do
     # Verify evidence items haven't been tampered with
-    try do
-      # Get evidence items for session
-      evidence_items = get_session_evidence_items(session_id)
+    # Get evidence items for session
+    evidence_items = get_session_evidence_items(session_id)
 
-      integrity_checks = evidence_items
-      |> Stream.chunk_every(10)  # Process in chunks
-      |> Flow.from_enumerable(max_demand: 5, stages: 3)
-      |> Flow.flat_map(fn chunk ->
-        Enum.map(chunk, &verify_item_integrity/1)
-      end)
-      |> Enum.to_list()
+    integrity_checks = evidence_items
+    |> Stream.chunk_every(10)  # Process in chunks
+    |> Flow.from_enumerable(max_demand: 5, stages: 3)
+    |> Flow.flat_map(fn chunk ->
+      Enum.map(chunk, &verify_item_integrity/1)
+    end)
+    |> Enum.to_list()
 
-      failed_checks = Enum.count(integrity_checks, fn result -> result != :ok end)
-      total_checks = length(integrity_checks)
+    failed_checks = Enum.count(integrity_checks, fn result -> result != :ok end)
+    total_checks = length(integrity_checks)
 
-      case failed_checks do
-        0 -> {:integrity, :passed}
-        n when n < total_checks * 0.1 -> {:integrity, :warning}  # Less than 10% failed
-        _ -> {:integrity, :failed}
-      end
-    rescue
-      _ -> {:integrity, :error}
+    case failed_checks do
+      0 -> {:integrity, :passed}
+      n when n < total_checks * 0.1 -> {:integrity, :warning}  # Less than 10% failed
+      _ -> {:integrity, :failed}
     end
+  rescue
+    _ -> {:integrity, :error}
   end
 
   defp verify_tool_authenticity(stats) do
     # Verify tools used are authentic and authorized
-    try do
-      authorized_tools = get_authorized_tool_list()
-      used_tools = MapSet.to_list(stats.tools_used || MapSet.new())
+    authorized_tools = get_authorized_tool_list()
+    used_tools = MapSet.to_list(stats.tools_used || MapSet.new())
 
-      unauthorized_tools = used_tools
-      |> Enum.reject(fn tool -> tool in authorized_tools end)
+    unauthorized_tools = used_tools
+    |> Enum.reject(fn tool -> tool in authorized_tools end)
 
-      case unauthorized_tools do
-        [] -> {:authenticity, :passed}
-        small_list when length(small_list) < 3 -> {:authenticity, :warning}
-        _ -> {:authenticity, :failed}
-      end
-    rescue
-      _ -> {:authenticity, :error}
+    case unauthorized_tools do
+      [] -> {:authenticity, :passed}
+      small_list when length(small_list) < 3 -> {:authenticity, :warning}
+      _ -> {:authenticity, :failed}
     end
+  rescue
+    _ -> {:authenticity, :error}
   end
 
   defp verify_content_consistency(stats) do
     # Verify content is consistent and hasn't been corrupted
-    try do
-      # Check for content anomalies
-      anomalies = detect_content_anomalies(stats)
+    # Check for content anomalies
+    anomalies = detect_content_anomalies(stats)
 
-      case anomalies do
-        [] -> {:consistency, :passed}
-        small_list when length(small_list) < 5 -> {:consistency, :warning}
-        _ -> {:consistency, :failed}
-      end
-    rescue
-      _ -> {:consistency, :error}
+    case anomalies do
+      [] -> {:consistency, :passed}
+      small_list when length(small_list) < 5 -> {:consistency, :warning}
+      _ -> {:consistency, :failed}
     end
+  rescue
+    _ -> {:consistency, :error}
   end
 
   defp verify_temporal_coherence(stats) do
     # Verify timestamps and temporal ordering make sense
-    try do
-      case stats.last_collection do
-        nil -> {:temporal, :warning}  # No collection timestamp
-        timestamp ->
-          time_diff = DateTime.diff(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), timestamp, :second)
-          cond do
-            time_diff < 0 -> {:temporal, :failed}  # Future timestamp
-            time_diff > 86_400 -> {:temporal, :warning}  # Very old
-            true -> {:temporal, :passed}
-          end
-      end
-    rescue
-      _ -> {:temporal, :error}
+    case stats.last_collection do
+      nil -> {:temporal, :warning}  # No collection timestamp
+      timestamp ->
+        time_diff = DateTime.diff(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), timestamp, :second)
+        cond do
+          time_diff < 0 -> {:temporal, :failed}  # Future timestamp
+          time_diff > 86_400 -> {:temporal, :warning}  # Very old
+          true -> {:temporal, :passed}
+        end
     end
+  rescue
+    _ -> {:temporal, :error}
   end
 
   defp verify_storage_integrity(session_id) do
     # Verify evidence is properly stored and retrievable
-    try do
-      # Test storage retrieval - stub always returns :failed
-      :failed = test_storage_retrieval(session_id)
-      {:storage, :failed}
-    rescue
-      _ -> {:storage, :error}
-    end
+    # Test storage retrieval - stub always returns :failed
+    :failed = test_storage_retrieval(session_id)
+    {:storage, :failed}
+  rescue
+    _ -> {:storage, :error}
   end
 
   defp aggregate_verification_results(results) do
@@ -1308,31 +1288,27 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp get_session_evidence_items(session_id) do
     # Get evidence items from storage for verification
-    try do
-      pattern = "mcp_evidence:*:#{session_id}:*"
-      # Use query instead of scan for broader compatibility
-      case PrismaticStorage.query(:database, %{pattern: pattern, limit: 100}) do
-        {:ok, items} -> items
-        _ -> []
-      end
-    rescue
+    pattern = "mcp_evidence:*:#{session_id}:*"
+    # Use query instead of scan for broader compatibility
+    case PrismaticStorage.query(:database, %{pattern: pattern, limit: 100}) do
+      {:ok, items} -> items
       _ -> []
     end
+  rescue
+    _ -> []
   end
 
   defp verify_item_integrity(item) do
     # Verify individual evidence item integrity
-    try do
-      expected_hash = calculate_content_hash(item.content || "")
-      stored_hash = get_in(item, [:metadata, :content_hash])
+    expected_hash = calculate_content_hash(item.content || "")
+    stored_hash = get_in(item, [:metadata, :content_hash])
 
-      case stored_hash == expected_hash do
-        true -> :ok
-        false -> :hash_mismatch
-      end
-    rescue
-      _ -> :verification_error
+    case stored_hash == expected_hash do
+      true -> :ok
+      false -> :hash_mismatch
     end
+  rescue
+    _ -> :verification_error
   end
 
   defp get_authorized_tool_list do
@@ -1369,27 +1345,25 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp log_verification_metrics(session_id, status, duration_microseconds, detailed_results) do
     # Log verification metrics for monitoring
-    try do
-      metrics = %{
-        session_id: session_id,
-        verification_status: status,
-        duration_ms: duration_microseconds / 1000,
-        detailed_results: detailed_results,
-        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-      }
+    metrics = %{
+      session_id: session_id,
+      verification_status: status,
+      duration_ms: duration_microseconds / 1000,
+      detailed_results: detailed_results,
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    }
 
-      # Emit telemetry
-      :telemetry.execute(
-        [:mcp_bridge, :evidence, :verification],
-        %{duration: duration_microseconds, items_verified: 1},
-        metrics
-      )
+    # Emit telemetry
+    :telemetry.execute(
+      [:mcp_bridge, :evidence, :verification],
+      %{duration: duration_microseconds, items_verified: 1},
+      metrics
+    )
 
-      Logger.info("Evidence verification completed for session #{session_id}: #{status} (#{Float.round(metrics.duration_ms, 2)}ms)")
-    rescue
-      e ->
-        Logger.warning("Failed to log verification metrics: #{inspect(e)}")
-    end
+    Logger.info("Evidence verification completed for session #{session_id}: #{status} (#{Float.round(metrics.duration_ms, 2)}ms)")
+  rescue
+    e ->
+      Logger.warning("Failed to log verification metrics: #{inspect(e)}")
   end
 
   defp get_collection_window(session_id) do
@@ -1505,50 +1479,48 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp discover_single_tool(tool_name, connection) do
     # Query single MCP tool for detailed information
-    try do
-      # Extract connection metadata
-      status = Map.get(connection, :status, :unknown)
-      capabilities = Map.get(connection, :capabilities, [])
-      connected_at = Map.get(connection, :connected_at)
-      last_health_check = Map.get(connection, :last_health_check)
+    # Extract connection metadata
+    status = Map.get(connection, :status, :unknown)
+    capabilities = Map.get(connection, :capabilities, [])
+    connected_at = Map.get(connection, :connected_at)
+    last_health_check = Map.get(connection, :last_health_check)
 
-      # Calculate uptime if connected
-      uptime_seconds = if connected_at do
-        DateTime.diff(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), connected_at, :second)
-      else
-        0
-      end
-
-      # Query tool for additional metadata (version, description, etc.)
-      metadata = query_tool_metadata(tool_name, connection)
-
-      # Build comprehensive tool information
-      tool_info = %{
-        name: tool_name,
-        description: metadata.description || "MCP tool: #{tool_name}",
-        capabilities: capabilities,
-        status: status,
-        version: metadata.version || "1.0.0",
-        connected_at: connected_at,
-        last_health_check: last_health_check,
-        uptime_seconds: uptime_seconds,
-        metadata: %{
-          supports_streaming: Enum.member?(capabilities, "stream"),
-          supports_batch: Enum.member?(capabilities, "batch"),
-          max_concurrent_requests: metadata.max_concurrent || 10,
-          rate_limit_per_minute: metadata.rate_limit || 60
-        }
-      }
-
-      {:ok, tool_info}
-    rescue
-      error ->
-        Logger.error("MCP Bridge: Failed to discover tool #{tool_name}",
-          error: inspect(error),
-          stacktrace: __STACKTRACE__
-        )
-        {:error, {:discovery_failed, tool_name, error}}
+    # Calculate uptime if connected
+    uptime_seconds = if connected_at do
+      DateTime.diff(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), connected_at, :second)
+    else
+      0
     end
+
+    # Query tool for additional metadata (version, description, etc.)
+    metadata = query_tool_metadata(tool_name, connection)
+
+    # Build comprehensive tool information
+    tool_info = %{
+      name: tool_name,
+      description: metadata.description || "MCP tool: #{tool_name}",
+      capabilities: capabilities,
+      status: status,
+      version: metadata.version || "1.0.0",
+      connected_at: connected_at,
+      last_health_check: last_health_check,
+      uptime_seconds: uptime_seconds,
+      metadata: %{
+        supports_streaming: Enum.member?(capabilities, "stream"),
+        supports_batch: Enum.member?(capabilities, "batch"),
+        max_concurrent_requests: metadata.max_concurrent || 10,
+        rate_limit_per_minute: metadata.rate_limit || 60
+      }
+    }
+
+    {:ok, tool_info}
+  rescue
+    error ->
+      Logger.error("MCP Bridge: Failed to discover tool #{tool_name}",
+        error: inspect(error),
+        stacktrace: __STACKTRACE__
+      )
+      {:error, {:discovery_failed, tool_name, error}}
   end
 
   defp query_tool_metadata(tool_name, _connection) do
@@ -1673,40 +1645,38 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   defp find_old_evidence(cutoff_date) do
     # Query storage for evidence IDs older than cutoff_date
     # Pattern: "mcp_evidence:*"
-    try do
-      # Query database for old evidence
-      # Note: PrismaticStorage.query supports filtering by timestamp
-      case PrismaticStorage.query(:database, %{
-        pattern: "mcp_evidence:*",
-        filter: fn {_key, value} ->
-          stored_at = get_in(value, [:provenance, :collection_timestamp])
-          if stored_at do
-            DateTime.compare(stored_at, cutoff_date) == :lt
-          else
-            false
-          end
-        end,
-        limit: 1000  # Process in batches to avoid overwhelming system
-      }) do
-        {:ok, results} when is_list(results) ->
-          evidence_ids = Enum.map(results, fn {key, _value} ->
-            # Extract evidence ID from storage key "mcp_evidence:ID"
-            String.replace_prefix(key, "mcp_evidence:", "")
-          end)
-          {:ok, evidence_ids}
+    # Query database for old evidence
+    # Note: PrismaticStorage.query supports filtering by timestamp
+    case PrismaticStorage.query(:database, %{
+      pattern: "mcp_evidence:*",
+      filter: fn {_key, value} ->
+        stored_at = get_in(value, [:provenance, :collection_timestamp])
+        if stored_at do
+          DateTime.compare(stored_at, cutoff_date) == :lt
+        else
+          false
+        end
+      end,
+      limit: 1000  # Process in batches to avoid overwhelming system
+    }) do
+      {:ok, results} when is_list(results) ->
+        evidence_ids = Enum.map(results, fn {key, _value} ->
+          # Extract evidence ID from storage key "mcp_evidence:ID"
+          String.replace_prefix(key, "mcp_evidence:", "")
+        end)
+        {:ok, evidence_ids}
 
-        {:ok, _} ->
-          {:ok, []}
+      {:ok, _} ->
+        {:ok, []}
 
-        {:error, reason} ->
-          Logger.warning("Failed to query old evidence", reason: inspect(reason))
-          {:ok, []}  # Graceful degradation
-      end
-    rescue
-      error ->
-        Logger.error("Error finding old evidence", error: inspect(error), stacktrace: __STACKTRACE__)
-        {:error, {:query_failed, error}}
+      {:error, reason} ->
+        Logger.warning("Failed to query old evidence", reason: inspect(reason))
+        {:ok, []}  # Graceful degradation
     end
+  rescue
+    error ->
+      Logger.error("Error finding old evidence", error: inspect(error), stacktrace: __STACKTRACE__)
+      {:error, {:query_failed, error}}
   end
 
   defp delete_evidence_from_all_backends(evidence_id) do

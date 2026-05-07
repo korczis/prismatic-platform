@@ -86,28 +86,26 @@ defmodule PrismaticStorageKuzudb.QueryOptimizer do
   @spec analyze_query(struct(), query(), opts()) ::
           {:ok, execution_plan()} | {:error, term()}
   def analyze_query(_adapter, query, opts \\ []) do
-    try do
-      # Parse query complexity
-      complexity = estimate_query_complexity(query)
-      strategy = determine_strategy(query)
-      indexes = identify_potential_indexes(query)
-      recommendations = generate_recommendations(query, complexity, opts)
+    # Parse query complexity
+    complexity = estimate_query_complexity(query)
+    strategy = determine_strategy(query)
+    indexes = identify_potential_indexes(query)
+    recommendations = generate_recommendations(query, complexity, opts)
 
-      plan = %{
-        estimated_cost: complexity,
-        strategy: strategy,
-        indexes_used: indexes,
-        recommendations: recommendations,
-        query_hash: :erlang.phash2(query),
-        analyzed_at: DateTime.utc_now()
-      }
+    plan = %{
+      estimated_cost: complexity,
+      strategy: strategy,
+      indexes_used: indexes,
+      recommendations: recommendations,
+      query_hash: :erlang.phash2(query),
+      analyzed_at: DateTime.utc_now()
+    }
 
-      {:ok, plan}
-    rescue
-      e ->
-        Logger.warning("Query analysis failed: #{inspect(e)}")
-        {:error, {:analysis_failed, e}}
-    end
+    {:ok, plan}
+  rescue
+    e ->
+      Logger.warning("Query analysis failed: #{inspect(e)}")
+      {:error, {:analysis_failed, e}}
   end
 
   @doc """

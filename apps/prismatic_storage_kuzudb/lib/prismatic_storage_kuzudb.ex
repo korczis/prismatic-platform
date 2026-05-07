@@ -239,32 +239,30 @@ defmodule PrismaticStorageKuzudb do
   defp initialize_schema(%__MODULE__{connection: conn, schema_initialized: false} = adapter) do
     # Create Node table for storing key-value pairs
     # Using STRING for key, STRING for serialized JSON value
-    try do
-      # Create the KVStore node table if it doesn't exist
-      # Note: KuzuDB may not support IF NOT EXISTS, so we handle errors gracefully
-      result = KuzuNif.query(conn, """
-      CREATE NODE TABLE KVStore(
-        key STRING,
-        value STRING,
-        created_at STRING,
-        updated_at STRING,
-        PRIMARY KEY (key)
-      )
-      """)
+    # Create the KVStore node table if it doesn't exist
+    # Note: KuzuDB may not support IF NOT EXISTS, so we handle errors gracefully
+    result = KuzuNif.query(conn, """
+    CREATE NODE TABLE KVStore(
+      key STRING,
+      value STRING,
+      created_at STRING,
+      updated_at STRING,
+      PRIMARY KEY (key)
+    )
+    """)
 
-      case extract_query_result(result) do
-        {:error, _reason} ->
-          # Table might already exist, which is fine
-          %{adapter | schema_initialized: true}
+    case extract_query_result(result) do
+      {:error, _reason} ->
+        # Table might already exist, which is fine
+        %{adapter | schema_initialized: true}
 
-        _ ->
-          %{adapter | schema_initialized: true}
-      end
-    rescue
-      _error ->
-        # Schema might already exist, continue
+      _ ->
         %{adapter | schema_initialized: true}
     end
+  rescue
+    _error ->
+      # Schema might already exist, continue
+      %{adapter | schema_initialized: true}
   end
 
   defp initialize_schema(adapter), do: adapter
@@ -764,27 +762,23 @@ defmodule PrismaticStorageKuzudb do
   # Private functions
 
   defp check_connection(%__MODULE__{connection: conn}) do
-    try do
-      result = KuzuNif.query(conn, "RETURN 1")
-      case extract_query_result(result) do
-        {:error, reason} -> {:error, {:connection_failed, reason}}
-        _ -> :ok
-      end
-    rescue
-      exception -> {:error, {:connection_exception, Exception.message(exception)}}
+    result = KuzuNif.query(conn, "RETURN 1")
+    case extract_query_result(result) do
+      {:error, reason} -> {:error, {:connection_failed, reason}}
+      _ -> :ok
     end
+  rescue
+    exception -> {:error, {:connection_exception, Exception.message(exception)}}
   end
 
   defp check_query_execution(%__MODULE__{connection: conn}) do
-    try do
-      result = KuzuNif.query(conn, "MATCH (n:KVStore) RETURN COUNT(n) LIMIT 1")
-      case extract_query_result(result) do
-        {:error, reason} -> {:error, {:query_failed, reason}}
-        _ -> :ok
-      end
-    rescue
-      exception -> {:error, {:query_exception, Exception.message(exception)}}
+    result = KuzuNif.query(conn, "MATCH (n:KVStore) RETURN COUNT(n) LIMIT 1")
+    case extract_query_result(result) do
+      {:error, reason} -> {:error, {:query_failed, reason}}
+      _ -> :ok
     end
+  rescue
+    exception -> {:error, {:query_exception, Exception.message(exception)}}
   end
 
   defp check_write_read_operations(adapter) do

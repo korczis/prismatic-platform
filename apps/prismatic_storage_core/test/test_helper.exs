@@ -24,13 +24,11 @@ defmodule PrismaticStorageCoreTestHelper do
   Creates a test module with the given code for trait testing.
   """
   def create_test_module(code, module_name \\ "TestModule") do
-    try do
-      Code.eval_string(code, [], file: "#{module_name}.ex")
-    rescue
-      e -> {:error, e}
-    else
-      {_result, _bindings} -> {:ok, module_name}
-    end
+    Code.eval_string(code, [], file: "#{module_name}.ex")
+  rescue
+    e -> {:error, e}
+  else
+    {_result, _bindings} -> {:ok, module_name}
   end
 
   @doc """

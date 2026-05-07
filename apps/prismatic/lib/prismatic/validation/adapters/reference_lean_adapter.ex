@@ -172,28 +172,26 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
   @spec health() :: term()
   def health do
     # Simple health check - verify parser works
-    try do
-      _parsed = Parser.parse_theorem("theorem test (x : Nat) : x = x")
-      latency_ms = :rand.uniform(5) + 3
+    _parsed = Parser.parse_theorem("theorem test (x : Nat) : x = x")
+    latency_ms = :rand.uniform(5) + 3
 
-      health_status = %{
-        status: :healthy,
-        latency_ms: latency_ms,
-        last_check: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    health_status = %{
+      status: :healthy,
+      latency_ms: latency_ms,
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      # Optional: Report health to Mycelium network
-      config = MyceliumIntegration.get_config()
+    # Optional: Report health to Mycelium network
+    config = MyceliumIntegration.get_config()
 
-      if config.enabled do
-        MyceliumIntegration.report_health(health_status)
-      end
-
-      {:ok, health_status}
-    rescue
-      _ ->
-        {:ok, %{status: :unhealthy, last_check: DateTime.utc_now() |> DateTime.truncate(:second)}}
+    if config.enabled do
+      MyceliumIntegration.report_health(health_status)
     end
+
+    {:ok, health_status}
+  rescue
+    _ ->
+      {:ok, %{status: :unhealthy, last_check: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   @spec capabilities() :: {:ok, map()}

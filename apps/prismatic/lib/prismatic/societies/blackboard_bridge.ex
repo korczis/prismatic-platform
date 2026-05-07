@@ -297,36 +297,34 @@ defmodule Prismatic.Societies.BlackboardBridge do
   """
   @spec health_check() :: {:ok, map()} | {:error, term()}
   def health_check do
-    try do
-      # Test Blackboard connectivity (if available)
-      blackboard_status =
-        if blackboard_available?() do
-          apply(PrismaticClaude.Blackboard, :health_check, [])
-        else
-          %{status: :not_available, message: "Blackboard module not loaded"}
-        end
+    # Test Blackboard connectivity (if available)
+    blackboard_status =
+      if blackboard_available?() do
+        apply(PrismaticClaude.Blackboard, :health_check, [])
+      else
+        %{status: :not_available, message: "Blackboard module not loaded"}
+      end
 
-      # Test PubSub connectivity
-      pubsub_test = test_pubsub_connectivity()
+    # Test PubSub connectivity
+    pubsub_test = test_pubsub_connectivity()
 
-      # Get integration metrics
-      metrics = get_integration_metrics()
+    # Get integration metrics
+    metrics = get_integration_metrics()
 
-      status = %{
-        blackboard: blackboard_status,
-        blackboard_available: blackboard_available?(),
-        pubsub: pubsub_test,
-        metrics: metrics,
-        status: :healthy,
-        checked_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    status = %{
+      blackboard: blackboard_status,
+      blackboard_available: blackboard_available?(),
+      pubsub: pubsub_test,
+      metrics: metrics,
+      status: :healthy,
+      checked_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, status}
-    rescue
-      error ->
-        Logger.error("Society-Blackboard bridge health check failed: #{inspect(error)}")
-        {:error, :bridge_unhealthy}
-    end
+    {:ok, status}
+  rescue
+    error ->
+      Logger.error("Society-Blackboard bridge health check failed: #{inspect(error)}")
+      {:error, :bridge_unhealthy}
   end
 
   # Private Helper Functions
@@ -518,22 +516,20 @@ defmodule Prismatic.Societies.BlackboardBridge do
   end
 
   defp test_pubsub_connectivity do
-    try do
-      # Test basic PubSub functionality
-      test_topic = "blackboard_bridge_health_test_#{:rand.uniform(1000)}"
+    # Test basic PubSub functionality
+    test_topic = "blackboard_bridge_health_test_#{:rand.uniform(1000)}"
 
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, test_topic)
-      Phoenix.PubSub.broadcast(Prismatic.PubSub, test_topic, {:test_message, :ok})
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, test_topic)
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, test_topic, {:test_message, :ok})
 
-      # Wait briefly for the message
-      receive do
-        {:test_message, :ok} -> :ok
-      after
-        100 -> :timeout
-      end
-    rescue
-      _ -> :error
+    # Wait briefly for the message
+    receive do
+      {:test_message, :ok} -> :ok
+    after
+      100 -> :timeout
     end
+  rescue
+    _ -> :error
   end
 
   defp get_integration_metrics do
@@ -547,13 +543,11 @@ defmodule Prismatic.Societies.BlackboardBridge do
   end
 
   defp get_stat_value(key, default) do
-    try do
-      :telemetry.execute([:prismatic, :societies, :blackboard, :stat_request], %{}, %{stat: key})
-      # In a real implementation, this would fetch from a metrics store
-      default
-    rescue
-      _ -> default
-    end
+    :telemetry.execute([:prismatic, :societies, :blackboard, :stat_request], %{}, %{stat: key})
+    # In a real implementation, this would fetch from a metrics store
+    default
+  rescue
+    _ -> default
   end
 
   defp calculate_avg_task_duration do

@@ -75,11 +75,9 @@ defmodule PrismaticApi.Monitoring.HealthChecker do
   """
   @spec liveness() :: boolean()
   def liveness do
-    try do
-      GenServer.call(__MODULE__, :liveness, 1_000)
-    catch
-      :exit, _ -> false
-    end
+    GenServer.call(__MODULE__, :liveness, 1_000)
+  catch
+    :exit, _ -> false
   end
 
   @doc """
@@ -89,11 +87,9 @@ defmodule PrismaticApi.Monitoring.HealthChecker do
   """
   @spec readiness() :: boolean()
   def readiness do
-    try do
-      GenServer.call(__MODULE__, :readiness, 5_000)
-    catch
-      :exit, _ -> false
-    end
+    GenServer.call(__MODULE__, :readiness, 5_000)
+  catch
+    :exit, _ -> false
   end
 
   @doc """

@@ -334,42 +334,38 @@ defmodule Prismatic.MCP.HealthAggregator do
   end
 
   defp get_cpu_usage do
-    try do
-      if function_exported?(:cpu_sup, :avg1, 0) do
-        case apply(:cpu_sup, :avg1, []) do
-          load when is_number(load) ->
-            # Convert load average to percentage (approximate)
-            min(load * 100 / System.schedulers_online(), 100.0)
+    if function_exported?(:cpu_sup, :avg1, 0) do
+      case apply(:cpu_sup, :avg1, []) do
+        load when is_number(load) ->
+          # Convert load average to percentage (approximate)
+          min(load * 100 / System.schedulers_online(), 100.0)
 
-          _ ->
-            0.0
-        end
-      else
-        0.0
+        _ ->
+          0.0
       end
-    rescue
-      e in [RuntimeError, ArgumentError, ErlangError, UndefinedFunctionError] ->
-        Logger.debug("CPU usage unavailable: #{Exception.message(e)}")
-        {:error, :cpu_unavailable}
+    else
+      0.0
     end
+  rescue
+    e in [RuntimeError, ArgumentError, ErlangError, UndefinedFunctionError] ->
+      Logger.debug("CPU usage unavailable: #{Exception.message(e)}")
+      {:error, :cpu_unavailable}
   end
 
   defp get_memory_usage do
-    try do
-      if function_exported?(:memsup, :get_system_memory_data, 0) do
-        memory_info = apply(:memsup, :get_system_memory_data, [])
-        total = Keyword.get(memory_info, :total_memory, 1)
-        free = Keyword.get(memory_info, :free_memory, 0)
-        used = total - free
-        used / total * 100
-      else
-        get_fallback_memory_usage()
-      end
-    rescue
-      e in [RuntimeError, ArgumentError, ErlangError, UndefinedFunctionError] ->
-        Logger.debug("Memory usage via memsup unavailable: #{Exception.message(e)}")
-        get_fallback_memory_usage()
+    if function_exported?(:memsup, :get_system_memory_data, 0) do
+      memory_info = apply(:memsup, :get_system_memory_data, [])
+      total = Keyword.get(memory_info, :total_memory, 1)
+      free = Keyword.get(memory_info, :free_memory, 0)
+      used = total - free
+      used / total * 100
+    else
+      get_fallback_memory_usage()
     end
+  rescue
+    e in [RuntimeError, ArgumentError, ErlangError, UndefinedFunctionError] ->
+      Logger.debug("Memory usage via memsup unavailable: #{Exception.message(e)}")
+      get_fallback_memory_usage()
   end
 
   defp get_fallback_memory_usage do

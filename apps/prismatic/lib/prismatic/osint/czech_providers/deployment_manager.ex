@@ -358,56 +358,54 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
   end
 
   defp deploy_to_staging_environment(config) do
-    try do
-      # Step 1: Initialize staging provider registry
-      staging_registry_config = %{
+    # Step 1: Initialize staging provider registry
+    staging_registry_config = %{
+      environment: :staging,
+      provider_specs: config.provider_specs,
+      # Use ETS for staging
+      storage_backend: :ets
+    }
+
+    {:ok, staging_pid} = start_staging_provider_registry(staging_registry_config)
+
+    # Step 2: Configure staging autocrawler
+    staging_worker_config =
+      Map.merge(config.worker_config, %{
         environment: :staging,
-        provider_specs: config.provider_specs,
-        # Use ETS for staging
-        storage_backend: :ets
-      }
+        # Limit staging workers
+        max_workers: min(config.worker_config.max_workers, 10),
+        registry_pid: staging_pid
+      })
 
-      {:ok, staging_pid} = start_staging_provider_registry(staging_registry_config)
+    {:ok, staging_crawler_pid} = start_staging_autocrawler(staging_worker_config)
 
-      # Step 2: Configure staging autocrawler
-      staging_worker_config =
-        Map.merge(config.worker_config, %{
-          environment: :staging,
-          # Limit staging workers
-          max_workers: min(config.worker_config.max_workers, 10),
-          registry_pid: staging_pid
-        })
+    # Step 3: Run validation tests
+    case run_staging_validation(staging_crawler_pid) do
+      {:ok, validation_results} ->
+        version = generate_version_id()
 
-      {:ok, staging_crawler_pid} = start_staging_autocrawler(staging_worker_config)
+        # Store staging deployment info
+        staging_info = %{
+          version: version,
+          registry_pid: staging_pid,
+          crawler_pid: staging_crawler_pid,
+          validation_results: validation_results,
+          deployed_at: DateTime.utc_now()
+        }
 
-      # Step 3: Run validation tests
-      case run_staging_validation(staging_crawler_pid) do
-        {:ok, validation_results} ->
-          version = generate_version_id()
+        store_deployment_info(:staging, staging_info)
 
-          # Store staging deployment info
-          staging_info = %{
-            version: version,
-            registry_pid: staging_pid,
-            crawler_pid: staging_crawler_pid,
-            validation_results: validation_results,
-            deployed_at: DateTime.utc_now()
-          }
+        {:ok, version}
 
-          store_deployment_info(:staging, staging_info)
-
-          {:ok, version}
-
-        {:error, reason} ->
-          # Cleanup on failure
-          cleanup_staging_environment(staging_pid, staging_crawler_pid)
-          {:error, reason}
-      end
-    rescue
-      error ->
-        Logger.error("Staging deployment exception: #{inspect(error)}")
-        {:error, {:deployment_exception, error}}
+      {:error, reason} ->
+        # Cleanup on failure
+        cleanup_staging_environment(staging_pid, staging_crawler_pid)
+        {:error, reason}
     end
+  rescue
+    error ->
+      Logger.error("Staging deployment exception: #{inspect(error)}")
+      {:error, {:deployment_exception, error}}
   end
 
   defp run_pre_production_validation(staging_version) do
@@ -445,54 +443,52 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
   end
 
   defp blue_green_deployment(state) do
-    try do
-      # Step 1: Create production deployment alongside current active
-      production_config = prepare_production_config(state.deployment_config)
+    # Step 1: Create production deployment alongside current active
+    production_config = prepare_production_config(state.deployment_config)
 
-      # Step 2: Deploy to blue environment (new)
-      {:ok, blue_version} = deploy_to_blue_environment(production_config)
+    # Step 2: Deploy to blue environment (new)
+    {:ok, blue_version} = deploy_to_blue_environment(production_config)
 
-      # Step 3: Run smoke tests on blue environment
-      case run_smoke_tests(blue_version) do
-        {:ok, _smoke_results} ->
-          # Step 4: Switch traffic to blue environment
-          case switch_traffic_to_blue(blue_version) do
-            {:ok, _switch_result} ->
-              # Step 5: Monitor for immediate issues
-              # 10 second monitoring window - non-blocking delay
-              receive do
-              after
-                10_000 -> :ok
-              end
+    # Step 3: Run smoke tests on blue environment
+    case run_smoke_tests(blue_version) do
+      {:ok, _smoke_results} ->
+        # Step 4: Switch traffic to blue environment
+        case switch_traffic_to_blue(blue_version) do
+          {:ok, _switch_result} ->
+            # Step 5: Monitor for immediate issues
+            # 10 second monitoring window - non-blocking delay
+            receive do
+            after
+              10_000 -> :ok
+            end
 
-              case check_immediate_health(blue_version) do
-                {:ok, _health} ->
-                  # Step 6: Decommission green environment (old)
-                  cleanup_green_environment(state.active_version)
-                  {:ok, blue_version}
+            case check_immediate_health(blue_version) do
+              {:ok, _health} ->
+                # Step 6: Decommission green environment (old)
+                cleanup_green_environment(state.active_version)
+                {:ok, blue_version}
 
-                {:error, health_issue} ->
-                  # Immediate rollback
-                  Logger.error("Immediate health check failed: #{inspect(health_issue)}")
-                  switch_traffic_to_green(state.active_version)
-                  cleanup_blue_environment(blue_version)
-                  {:error, {:immediate_health_failure, health_issue}}
-              end
+              {:error, health_issue} ->
+                # Immediate rollback
+                Logger.error("Immediate health check failed: #{inspect(health_issue)}")
+                switch_traffic_to_green(state.active_version)
+                cleanup_blue_environment(blue_version)
+                {:error, {:immediate_health_failure, health_issue}}
+            end
 
-            {:error, switch_error} ->
-              cleanup_blue_environment(blue_version)
-              {:error, {:traffic_switch_failed, switch_error}}
-          end
+          {:error, switch_error} ->
+            cleanup_blue_environment(blue_version)
+            {:error, {:traffic_switch_failed, switch_error}}
+        end
 
-        {:error, smoke_error} ->
-          cleanup_blue_environment(blue_version)
-          {:error, {:smoke_tests_failed, smoke_error}}
-      end
-    rescue
-      error ->
-        Logger.error("Blue-green deployment exception: #{inspect(error)}")
-        {:error, {:deployment_exception, error}}
+      {:error, smoke_error} ->
+        cleanup_blue_environment(blue_version)
+        {:error, {:smoke_tests_failed, smoke_error}}
     end
+  rescue
+    error ->
+      Logger.error("Blue-green deployment exception: #{inspect(error)}")
+      {:error, {:deployment_exception, error}}
   end
 
   defp perform_comprehensive_health_check do
@@ -517,69 +513,65 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
   end
 
   defp check_provider_registry_health do
-    try do
-      # Test provider registry responsiveness
-      test_start = System.monotonic_time(:microsecond)
+    # Test provider registry responsiveness
+    test_start = System.monotonic_time(:microsecond)
 
-      case ProviderRegistry.get_provider("ares_api") do
-        {:ok, _provider} ->
-          response_time = System.monotonic_time(:microsecond) - test_start
+    case ProviderRegistry.get_provider("ares_api") do
+      {:ok, _provider} ->
+        response_time = System.monotonic_time(:microsecond) - test_start
 
-          %{
-            status: :healthy,
-            response_time_us: response_time,
-            provider_count: ProviderRegistry.get_provider_count(),
-            last_check: DateTime.utc_now()
-          }
-
-        {:error, reason} ->
-          %{
-            status: :unhealthy,
-            error: reason,
-            last_check: DateTime.utc_now()
-          }
-      end
-    rescue
-      error ->
         %{
-          status: :critical,
-          error: error,
+          status: :healthy,
+          response_time_us: response_time,
+          provider_count: ProviderRegistry.get_provider_count(),
+          last_check: DateTime.utc_now()
+        }
+
+      {:error, reason} ->
+        %{
+          status: :unhealthy,
+          error: reason,
           last_check: DateTime.utc_now()
         }
     end
+  rescue
+    error ->
+      %{
+        status: :critical,
+        error: error,
+        last_check: DateTime.utc_now()
+      }
   end
 
   defp check_autocrawler_health do
-    try do
-      worker_stats = Autocrawler.get_worker_statistics()
+    worker_stats = Autocrawler.get_worker_statistics()
 
-      health_status =
-        cond do
-          worker_stats.active_workers == 0 ->
-            :critical
+    health_status =
+      cond do
+        worker_stats.active_workers == 0 ->
+          :critical
 
-          worker_stats.error_rate > 0.5 ->
-            :unhealthy
+        worker_stats.error_rate > 0.5 ->
+          :unhealthy
 
-          worker_stats.average_response_time > 30_000 ->
-            :degraded
+        worker_stats.average_response_time > 30_000 ->
+          :degraded
 
-          true ->
-            :healthy
-        end
+        true ->
+          :healthy
+      end
 
-      Map.merge(worker_stats, %{
-        status: health_status,
+    Map.merge(worker_stats, %{
+      status: health_status,
+      last_check: DateTime.utc_now()
+    })
+  rescue
+    error ->
+      %{
+        status: :critical,
+        error: error,
         last_check: DateTime.utc_now()
-      })
-    rescue
-      error ->
-        %{
-          status: :critical,
-          error: error,
-          last_check: DateTime.utc_now()
-        }
-    end
+      }
   end
 
   defp check_storage_health do
@@ -704,36 +696,34 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
 
   defp check_data_quality_metrics do
     # Check recent data quality scores
-    try do
-      # Last 24 hours
-      recent_quality_scores = QualityScorer.get_recent_quality_metrics(24 * 60)
+    # Last 24 hours
+    recent_quality_scores = QualityScorer.get_recent_quality_metrics(24 * 60)
 
-      if Enum.empty?(recent_quality_scores) do
-        %{status: :unknown, reason: :no_recent_data}
-      else
-        scores_count = Enum.count(recent_quality_scores)
-        avg_quality = Enum.sum(recent_quality_scores) / scores_count
+    if Enum.empty?(recent_quality_scores) do
+      %{status: :unknown, reason: :no_recent_data}
+    else
+      scores_count = Enum.count(recent_quality_scores)
+      avg_quality = Enum.sum(recent_quality_scores) / scores_count
 
-        status =
-          cond do
-            avg_quality < 0.6 -> :critical
-            avg_quality < 0.7 -> :unhealthy
-            avg_quality < 0.8 -> :degraded
-            true -> :healthy
-          end
+      status =
+        cond do
+          avg_quality < 0.6 -> :critical
+          avg_quality < 0.7 -> :unhealthy
+          avg_quality < 0.8 -> :degraded
+          true -> :healthy
+        end
 
-        %{
-          status: status,
-          average_quality: avg_quality,
-          sample_count: scores_count,
-          min_quality: Enum.min(recent_quality_scores),
-          max_quality: Enum.max(recent_quality_scores)
-        }
-      end
-    rescue
-      _error ->
-        %{status: :unknown, reason: :check_failed}
+      %{
+        status: status,
+        average_quality: avg_quality,
+        sample_count: scores_count,
+        min_quality: Enum.min(recent_quality_scores),
+        max_quality: Enum.max(recent_quality_scores)
+      }
     end
+  rescue
+    _error ->
+      %{status: :unknown, reason: :check_failed}
   end
 
   defp collect_performance_metrics do

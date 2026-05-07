@@ -295,20 +295,18 @@ defmodule Prismatic.Social.Search do
   """
   @spec trait_stats() :: {:ok, map()} | {:error, term()}
   def trait_stats do
-    try do
-      total = Repo.aggregate(Trait, :count, :id)
+    total = Repo.aggregate(Trait, :count, :id)
 
-      by_category =
-        Trait
-        |> group_by([t], t.category)
-        |> select([t], {t.category, count(t.id)})
-        |> Repo.all()
-        |> Map.new()
+    by_category =
+      Trait
+      |> group_by([t], t.category)
+      |> select([t], {t.category, count(t.id)})
+      |> Repo.all()
+      |> Map.new()
 
-      {:ok, %{total: total, by_category: by_category}}
-    rescue
-      e -> {:error, e}
-    end
+    {:ok, %{total: total, by_category: by_category}}
+  rescue
+    e -> {:error, e}
   end
 
   @doc """
@@ -331,20 +329,18 @@ defmodule Prismatic.Social.Search do
   """
   @spec modality_stats() :: {:ok, map()} | {:error, term()}
   def modality_stats do
-    try do
-      total = Repo.aggregate(Modality, :count, :id)
+    total = Repo.aggregate(Modality, :count, :id)
 
-      by_dimension =
-        Modality
-        |> group_by([m], m.dimension)
-        |> select([m], {m.dimension, count(m.id)})
-        |> Repo.all()
-        |> Map.new()
+    by_dimension =
+      Modality
+      |> group_by([m], m.dimension)
+      |> select([m], {m.dimension, count(m.id)})
+      |> Repo.all()
+      |> Map.new()
 
-      {:ok, %{total: total, by_dimension: by_dimension}}
-    rescue
-      e -> {:error, e}
-    end
+    {:ok, %{total: total, by_dimension: by_dimension}}
+  rescue
+    e -> {:error, e}
   end
 
   # =============================================================================

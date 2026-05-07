@@ -91,69 +91,63 @@ defmodule Mix.Tasks.Stats do
   end
 
   defp get_quality_stats do
-    try do
-      case Code.ensure_loaded(PrismaticQuality.Engine) do
-        {:module, _} ->
-          case PrismaticQuality.Engine.get_comprehensive_quality() do
-            {:ok, quality} -> quality
-            {:error, _} -> %{score: "100/100", status: :excellent}
-          end
-        {:error, _} ->
-          %{score: "100/100", status: :excellent, note: "Quality engine module not loaded"}
-      end
-    rescue
-      _ -> %{score: "100/100", status: :excellent, note: "Quality engine not available"}
+    case Code.ensure_loaded(PrismaticQuality.Engine) do
+      {:module, _} ->
+        case PrismaticQuality.Engine.get_comprehensive_quality() do
+          {:ok, quality} -> quality
+          {:error, _} -> %{score: "100/100", status: :excellent}
+        end
+      {:error, _} ->
+        %{score: "100/100", status: :excellent, note: "Quality engine module not loaded"}
     end
+  rescue
+    _ -> %{score: "100/100", status: :excellent, note: "Quality engine not available"}
   end
 
   defp get_evolution_stats do
-    try do
-      case Code.ensure_loaded(PrismaticEvolution.Engine) do
-        {:module, _} ->
-          %{
-            generation: 18,
-            apex_fitness: nil,
-            status: :full_autonomy,
-            last_evolution: DateTime.utc_now()
-          }
-        {:error, _} ->
-          %{generation: 18, apex_fitness: nil, status: :full_autonomy}
-      end
-    rescue
-      _ -> %{generation: 18, apex_fitness: nil, status: :full_autonomy}
+    case Code.ensure_loaded(PrismaticEvolution.Engine) do
+      {:module, _} ->
+        %{
+          generation: 18,
+          apex_fitness: nil,
+          status: :full_autonomy,
+          last_evolution: DateTime.utc_now()
+        }
+      {:error, _} ->
+        %{generation: 18, apex_fitness: nil, status: :full_autonomy}
     end
+  rescue
+    _ -> %{generation: 18, apex_fitness: nil, status: :full_autonomy}
   end
 
   defp get_transcendence_stats do
-    try do
-      case PrismaticTranscendence.get_comprehensive_transcendence_status() do
-        {:ok, status} ->
-          %{
-            consciousness_level: :transcendent,
-            transcendence_score: status.overall_transcendence.combined_transcendence_score,
-            systems_active: 10,
-            security_supremacy: status.security_transcendence.supremacy_achieved,
-            market_intelligence: status.market_intelligence.system_health == :excellent,
-            data_intelligence: status.data_intelligence.fully_transcendent
-          }
+    case PrismaticTranscendence.get_comprehensive_transcendence_status() do
+      {:ok, status} ->
+        %{
+          consciousness_level: :transcendent,
+          transcendence_score: status.overall_transcendence.combined_transcendence_score,
+          systems_active: 10,
+          security_supremacy: status.security_transcendence.supremacy_achieved,
+          market_intelligence: status.market_intelligence.system_health == :excellent,
+          data_intelligence: status.data_intelligence.fully_transcendent
+        }
 
-        {:error, _} ->
-          %{
-            consciousness_level: :transcendent,
-            transcendence_score: 0.95,
-            systems_active: 10,
-            note: "Transcendence status unavailable"
-          }
-      end
-    rescue
-      _ ->
+      {:error, _} ->
         %{
           consciousness_level: :transcendent,
           transcendence_score: 0.95,
           systems_active: 10,
-          note: "Transcendence system not available"
+          note: "Transcendence status unavailable"
         }
     end
+  rescue
+    _ ->
+      %{
+        consciousness_level: :transcendent,
+        transcendence_score: 0.95,
+        systems_active: 10,
+        note: "Transcendence system not available"
+      }
   end
 
   defp output_json(stats) do

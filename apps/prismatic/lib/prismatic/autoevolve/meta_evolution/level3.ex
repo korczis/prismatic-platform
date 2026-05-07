@@ -80,34 +80,32 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level3 do
 
   @impl true
   def handle_call({:evolve, _opts}, _from, state) do
-    try do
-      if cooldown_active?(state) do
-        {:reply, {:error, :cooldown_active}, state}
-      else
-        # Simulate Level 3 meta-evolution cycle
-        Logger.info("Running Level 3 meta-evolution cycle #{state.iteration_count + 1}")
+    if cooldown_active?(state) do
+      {:reply, {:error, :cooldown_active}, state}
+    else
+      # Simulate Level 3 meta-evolution cycle
+      Logger.info("Running Level 3 meta-evolution cycle #{state.iteration_count + 1}")
 
-        # Placeholder implementation - simulate successful meta-evolution
-        updated_state = %{
-          state
-          | iteration_count: state.iteration_count + 1,
-            last_evolution: DateTime.utc_now()
-        }
+      # Placeholder implementation - simulate successful meta-evolution
+      updated_state = %{
+        state
+        | iteration_count: state.iteration_count + 1,
+          last_evolution: DateTime.utc_now()
+      }
 
-        result = %{
-          level: 3,
-          iteration: updated_state.iteration_count,
-          meta_improvements: :simulated,
-          timestamp: DateTime.utc_now()
-        }
+      result = %{
+        level: 3,
+        iteration: updated_state.iteration_count,
+        meta_improvements: :simulated,
+        timestamp: DateTime.utc_now()
+      }
 
-        {:reply, {:ok, result}, updated_state}
-      end
-    rescue
-      error ->
-        Logger.error("Level 3 meta-evolution crashed: #{inspect(error)}")
-        {:reply, {:error, {:crashed, error}}, state}
+      {:reply, {:ok, result}, updated_state}
     end
+  rescue
+    error ->
+      Logger.error("Level 3 meta-evolution crashed: #{inspect(error)}")
+      {:reply, {:error, {:crashed, error}}, state}
   end
 
   @impl true

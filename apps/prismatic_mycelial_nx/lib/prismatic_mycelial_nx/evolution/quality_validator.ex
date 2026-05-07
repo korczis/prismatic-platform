@@ -305,37 +305,35 @@ defmodule PrismaticMycelialNx.Evolution.QualityValidator do
   # ============================================================================
 
   defp assess_current_quality do
-    try do
-      # Quick quality assessment
-      {output, exit_code} =
-        System.cmd("mix", ["compile"],
-          stderr_to_stdout: true,
-          cd: File.cwd!()
-        )
+    # Quick quality assessment
+    {output, exit_code} =
+      System.cmd("mix", ["compile"],
+        stderr_to_stdout: true,
+        cd: File.cwd!()
+      )
 
-      warnings = count_warnings(output)
+    warnings = count_warnings(output)
 
-      score =
-        cond do
-          exit_code != 0 -> 0
-          warnings > 50 -> 50
-          warnings > 20 -> 70
-          warnings > 5 -> 85
-          warnings > 0 -> 95
-          true -> 100
-        end
+    score =
+      cond do
+        exit_code != 0 -> 0
+        warnings > 50 -> 50
+        warnings > 20 -> 70
+        warnings > 5 -> 85
+        warnings > 0 -> 95
+        true -> 100
+      end
 
-      {:ok,
-       %{
-         score: score,
-         warnings: warnings,
-         compilation_status: if(exit_code == 0, do: :passed, else: :failed),
-         assessed_at: DateTime.utc_now()
-       }}
-    rescue
-      e ->
-        {:error, {:assessment_failed, Exception.message(e)}}
-    end
+    {:ok,
+     %{
+       score: score,
+       warnings: warnings,
+       compilation_status: if(exit_code == 0, do: :passed, else: :failed),
+       assessed_at: DateTime.utc_now()
+     }}
+  rescue
+    e ->
+      {:error, {:assessment_failed, Exception.message(e)}}
   end
 
   defp run_check(:compilation), do: {:compilation, check_compilation()}

@@ -770,39 +770,37 @@ defmodule PrismaticStorage do
   """
   @spec list_adapters(opts()) :: {:ok, [map()]} | {:error, error()}
   def list_adapters(opts \\ []) do
-    try do
-      adapter_names = PrismaticStorage.Registry.list_adapters()
+    adapter_names = PrismaticStorage.Registry.list_adapters()
 
-      adapters =
-        Enum.map(adapter_names, fn name ->
-          with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(name),
-               {:ok, health} <- PrismaticStorage.Health.check_adapter(adapter) do
+    adapters =
+      Enum.map(adapter_names, fn name ->
+        with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(name),
+             {:ok, health} <- PrismaticStorage.Health.check_adapter(adapter) do
+          %{
+            id: name,
+            name: format_adapter_name(name),
+            type: detect_adapter_type(adapter),
+            status: :active,
+            health: health.status,
+            module: adapter.__struct__,
+            metadata: extract_adapter_metadata(adapter, health)
+          }
+        else
+          _ ->
             %{
               id: name,
               name: format_adapter_name(name),
-              type: detect_adapter_type(adapter),
-              status: :active,
-              health: health.status,
-              module: adapter.__struct__,
-              metadata: extract_adapter_metadata(adapter, health)
+              type: :unknown,
+              status: :inactive,
+              health: :unknown
             }
-          else
-            _ ->
-              %{
-                id: name,
-                name: format_adapter_name(name),
-                type: :unknown,
-                status: :inactive,
-                health: :unknown
-              }
-          end
-        end)
+        end
+      end)
 
-      filtered_adapters = apply_filters(adapters, opts)
-      {:ok, filtered_adapters}
-    rescue
-      error -> {:error, {:list_adapters_failed, error}}
-    end
+    filtered_adapters = apply_filters(adapters, opts)
+    {:ok, filtered_adapters}
+  rescue
+    error -> {:error, {:list_adapters_failed, error}}
   end
 
   @doc """
@@ -1314,12 +1312,10 @@ defmodule PrismaticStorage do
   end
 
   defp initialize_adapter(module, config) when is_atom(module) do
-    try do
-      adapter = apply(module, :new, [config])
-      {:ok, adapter}
-    rescue
-      error -> {:error, {:initialization_failed, error}}
-    end
+    adapter = apply(module, :new, [config])
+    {:ok, adapter}
+  rescue
+    error -> {:error, {:initialization_failed, error}}
   end
 
   defp initialize_adapter(_module, _config), do: {:error, :invalid_module}

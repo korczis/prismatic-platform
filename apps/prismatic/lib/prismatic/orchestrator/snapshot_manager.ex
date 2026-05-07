@@ -257,20 +257,18 @@ defmodule Prismatic.Orchestrator.SnapshotManager do
 
   @impl true
   def handle_call({:create_snapshot, session_id, orchestrator_state, sequence}, _from, state) do
-    try do
-      snapshot = create_snapshot_struct(session_id, orchestrator_state, sequence)
-      snapshot_id = save_snapshot(state.snapshot_dir, snapshot)
+    snapshot = create_snapshot_struct(session_id, orchestrator_state, sequence)
+    snapshot_id = save_snapshot(state.snapshot_dir, snapshot)
 
-      Logger.info(
-        "Created snapshot #{snapshot_id} for session #{session_id} at sequence #{sequence}"
-      )
+    Logger.info(
+      "Created snapshot #{snapshot_id} for session #{session_id} at sequence #{sequence}"
+    )
 
-      {:reply, {:ok, snapshot_id}, state}
-    rescue
-      error ->
-        Logger.error("Failed to create snapshot for session #{session_id}: #{inspect(error)}")
-        {:reply, {:error, error}, state}
-    end
+    {:reply, {:ok, snapshot_id}, state}
+  rescue
+    error ->
+      Logger.error("Failed to create snapshot for session #{session_id}: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl true
@@ -337,40 +335,38 @@ defmodule Prismatic.Orchestrator.SnapshotManager do
 
   @impl true
   def handle_call({:replay_from_snapshot, session_id}, _from, state) do
-    try do
-      # Load latest snapshot
-      {:ok, snapshot} = load_latest_snapshot(session_id)
+    # Load latest snapshot
+    {:ok, snapshot} = load_latest_snapshot(session_id)
 
-      # Load events after snapshot
-      {:ok, all_events} = EventLogger.load_events(session_id)
+    # Load events after snapshot
+    {:ok, all_events} = EventLogger.load_events(session_id)
 
-      events_after_snapshot =
-        Enum.filter(all_events, fn event ->
-          event["sequence"] > snapshot.sequence
-        end)
+    events_after_snapshot =
+      Enum.filter(all_events, fn event ->
+        event["sequence"] > snapshot.sequence
+      end)
 
-      # Start with snapshot state
-      base_state = %{
-        session: snapshot.session,
-        jobs: snapshot.jobs,
-        artifacts: snapshot.artifacts
-      }
+    # Start with snapshot state
+    base_state = %{
+      session: snapshot.session,
+      jobs: snapshot.jobs,
+      artifacts: snapshot.artifacts
+    }
 
-      # Apply subsequent events
-      final_state =
-        if events_after_snapshot != [] do
-          {:ok, replayed_state} = EventLogger.replay_session(session_id, events_after_snapshot)
-          merge_states(base_state, replayed_state)
-        else
-          base_state
-        end
+    # Apply subsequent events
+    final_state =
+      if events_after_snapshot != [] do
+        {:ok, replayed_state} = EventLogger.replay_session(session_id, events_after_snapshot)
+        merge_states(base_state, replayed_state)
+      else
+        base_state
+      end
 
-      {:reply, {:ok, final_state}, state}
-    rescue
-      error ->
-        Logger.error("Replay failed for session #{session_id}: #{inspect(error)}")
-        {:reply, {:error, error}, state}
-    end
+    {:reply, {:ok, final_state}, state}
+  rescue
+    error ->
+      Logger.error("Replay failed for session #{session_id}: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   # Private functions
@@ -418,44 +414,42 @@ defmodule Prismatic.Orchestrator.SnapshotManager do
   end
 
   defp load_snapshot_from_file(file_path) do
-    try do
-      snapshot_data =
-        file_path
-        |> File.read!()
-        |> Jason.decode!()
+    snapshot_data =
+      file_path
+      |> File.read!()
+      |> Jason.decode!()
 
-      # Convert timestamp back to DateTime
-      {:ok, timestamp, _offset} = DateTime.from_iso8601(snapshot_data["timestamp"])
+    # Convert timestamp back to DateTime
+    {:ok, timestamp, _offset} = DateTime.from_iso8601(snapshot_data["timestamp"])
 
-      snapshot = %__MODULE__{
-        session_id: snapshot_data["session_id"],
-        sequence: snapshot_data["sequence"],
-        timestamp: timestamp,
-        session: snapshot_data["session"],
-        jobs: snapshot_data["jobs"] || %{},
-        artifacts: snapshot_data["artifacts"] || %{},
-        metadata: snapshot_data["metadata"] || %{},
-        checksum: snapshot_data["checksum"]
-      }
+    snapshot = %__MODULE__{
+      session_id: snapshot_data["session_id"],
+      sequence: snapshot_data["sequence"],
+      timestamp: timestamp,
+      session: snapshot_data["session"],
+      jobs: snapshot_data["jobs"] || %{},
+      artifacts: snapshot_data["artifacts"] || %{},
+      metadata: snapshot_data["metadata"] || %{},
+      checksum: snapshot_data["checksum"]
+    }
 
-      # Verify checksum
-      expected_checksum =
-        create_checksum(%{
-          session: snapshot.session,
-          jobs: snapshot.jobs,
-          artifacts: snapshot.artifacts,
-          metadata: snapshot.metadata
-        })
+    # Verify checksum
+    expected_checksum =
+      create_checksum(%{
+        session: snapshot.session,
+        jobs: snapshot.jobs,
+        artifacts: snapshot.artifacts,
+        metadata: snapshot.metadata
+      })
 
-      if snapshot.checksum == expected_checksum do
-        {:ok, snapshot}
-      else
-        {:error, :checksum_mismatch}
-      end
-    rescue
-      error ->
-        {:error, error}
+    if snapshot.checksum == expected_checksum do
+      {:ok, snapshot}
+    else
+      {:error, :checksum_mismatch}
     end
+  rescue
+    error ->
+      {:error, error}
   end
 
   defp find_latest_snapshot_file(snapshot_dir, session_id) do

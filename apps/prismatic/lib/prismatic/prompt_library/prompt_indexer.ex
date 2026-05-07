@@ -325,20 +325,18 @@ defmodule Prismatic.PromptLibrary.PromptIndexer do
   defp parse_toml(""), do: {:ok, %{}}
 
   defp parse_toml(toml_str) do
-    try do
-      result =
-        toml_str
-        |> String.split("\n")
-        |> Enum.reduce({%{}, nil}, fn line, {acc, current_section} ->
-          line = String.trim(line)
-          parse_toml_line(line, acc, current_section)
-        end)
-        |> elem(0)
+    result =
+      toml_str
+      |> String.split("\n")
+      |> Enum.reduce({%{}, nil}, fn line, {acc, current_section} ->
+        line = String.trim(line)
+        parse_toml_line(line, acc, current_section)
+      end)
+      |> elem(0)
 
-      {:ok, result}
-    rescue
-      e -> {:error, {:toml_parse_error, Exception.message(e)}}
-    end
+    {:ok, result}
+  rescue
+    e -> {:error, {:toml_parse_error, Exception.message(e)}}
   end
 
   defp parse_toml_line("", acc, section), do: {acc, section}

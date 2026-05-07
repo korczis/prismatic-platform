@@ -97,59 +97,53 @@ defmodule PVM.Learning.PatternClassifier do
 
   @impl GenServer
   def handle_call({:classify_patterns, executions}, _from, state) do
-    try do
-      patterns = if length(executions) >= 3 do
-        classify_execution_patterns(executions, state)
-      else
-        []
-      end
-
-      new_stats = %{state.stats |
-        total_classifications: state.stats.total_classifications + length(patterns),
-        successful_predictions: state.stats.successful_predictions + count_successful(patterns)
-      }
-
-      {:reply, {:ok, patterns}, %{state | stats: new_stats}}
-    rescue
-      error ->
-        Logger.error("[PatternClassifier] Classification failed: #{inspect(error)}")
-        {:reply, {:error, error}, state}
+    patterns = if length(executions) >= 3 do
+      classify_execution_patterns(executions, state)
+    else
+      []
     end
+
+    new_stats = %{state.stats |
+      total_classifications: state.stats.total_classifications + length(patterns),
+      successful_predictions: state.stats.successful_predictions + count_successful(patterns)
+    }
+
+    {:reply, {:ok, patterns}, %{state | stats: new_stats}}
+  rescue
+    error ->
+      Logger.error("[PatternClassifier] Classification failed: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer
   def handle_call({:predict_performance, execution_context}, _from, state) do
-    try do
-      prediction = generate_performance_prediction(execution_context, state)
-      {:reply, {:ok, prediction}, state}
-    rescue
-      error ->
-        Logger.error("[PatternClassifier] Prediction failed: #{inspect(error)}")
-        {:reply, {:error, error}, state}
-    end
+    prediction = generate_performance_prediction(execution_context, state)
+    {:reply, {:ok, prediction}, state}
+  rescue
+    error ->
+      Logger.error("[PatternClassifier] Prediction failed: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer
   def handle_call({:train_models, training_data}, _from, state) do
-    try do
-      if length(training_data) >= @min_training_samples do
-        updated_models = train_classification_models(training_data, state.models)
-        accuracy_scores = calculate_accuracy(updated_models, training_data)
+    if length(training_data) >= @min_training_samples do
+      updated_models = train_classification_models(training_data, state.models)
+      accuracy_scores = calculate_accuracy(updated_models, training_data)
 
-        new_stats = Map.merge(state.stats, %{
-          model_accuracy: accuracy_scores,
-          last_training: DateTime.utc_now()
-        })
+      new_stats = Map.merge(state.stats, %{
+        model_accuracy: accuracy_scores,
+        last_training: DateTime.utc_now()
+      })
 
-        {:reply, {:ok, accuracy_scores}, %{state | models: updated_models, stats: new_stats}}
-      else
-        {:reply, {:ok, %{}}, state}
-      end
-    rescue
-      error ->
-        Logger.error("[PatternClassifier] Training failed: #{inspect(error)}")
-        {:reply, {:error, error}, state}
+      {:reply, {:ok, accuracy_scores}, %{state | models: updated_models, stats: new_stats}}
+    else
+      {:reply, {:ok, %{}}, state}
     end
+  rescue
+    error ->
+      Logger.error("[PatternClassifier] Training failed: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer

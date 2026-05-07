@@ -20,55 +20,51 @@ defmodule Mix.Tasks.Health.Check.SupervisionChecker do
   end
 
   def check_main_supervisor(_opts) do
-    try do
-      supervisor_name = Prismatic.Supervisor
+    supervisor_name = Prismatic.Supervisor
 
-      case Supervisor.which_children(supervisor_name) do
-        children when is_list(children) ->
-          analyze_supervisor_health(supervisor_name, children, "Main Application")
+    case Supervisor.which_children(supervisor_name) do
+      children when is_list(children) ->
+        analyze_supervisor_health(supervisor_name, children, "Main Application")
 
-        :undefined ->
-          %{
-            name: "Main Supervisor",
-            status: :critical,
-            message: "Main application supervisor not found"
-          }
-      end
-    rescue
-      error ->
+      :undefined ->
         %{
           name: "Main Supervisor",
           status: :critical,
-          message: "Main supervisor check failed",
-          details: inspect(error)
+          message: "Main application supervisor not found"
         }
     end
+  rescue
+    error ->
+      %{
+        name: "Main Supervisor",
+        status: :critical,
+        message: "Main supervisor check failed",
+        details: inspect(error)
+      }
   end
 
   def check_web_supervisor(_opts) do
-    try do
-      supervisor_name = PrismaticWeb.Supervisor
+    supervisor_name = PrismaticWeb.Supervisor
 
-      case Supervisor.which_children(supervisor_name) do
-        children when is_list(children) ->
-          analyze_supervisor_health(supervisor_name, children, "Web Application")
+    case Supervisor.which_children(supervisor_name) do
+      children when is_list(children) ->
+        analyze_supervisor_health(supervisor_name, children, "Web Application")
 
-        :undefined ->
-          %{
-            name: "Web Supervisor",
-            status: :critical,
-            message: "Web application supervisor not found"
-          }
-      end
-    rescue
-      error ->
+      :undefined ->
         %{
           name: "Web Supervisor",
           status: :critical,
-          message: "Web supervisor check failed",
-          details: inspect(error)
+          message: "Web application supervisor not found"
         }
     end
+  rescue
+    error ->
+      %{
+        name: "Web Supervisor",
+        status: :critical,
+        message: "Web supervisor check failed",
+        details: inspect(error)
+      }
   end
 
   defp analyze_supervisor_health(supervisor_name, children, type) do
@@ -106,23 +102,21 @@ defmodule Mix.Tasks.Health.Check.SupervisionChecker do
   end
 
   defp get_restart_info(supervisor_name) do
-    try do
-      # Get supervisor statistics if available
-      case :supervisor.count_children(supervisor_name) do
-        counts when is_list(counts) ->
-          %{
-            restarts: Keyword.get(counts, :restarting, 0),
-            active: Keyword.get(counts, :active, 0),
-            specs: Keyword.get(counts, :specs, 0)
-          }
+    # Get supervisor statistics if available
+    case :supervisor.count_children(supervisor_name) do
+      counts when is_list(counts) ->
+        %{
+          restarts: Keyword.get(counts, :restarting, 0),
+          active: Keyword.get(counts, :active, 0),
+          specs: Keyword.get(counts, :specs, 0)
+        }
 
-        _ ->
-          %{restarts: 0}
-      end
-    rescue
       _ ->
         %{restarts: 0}
     end
+  rescue
+    _ ->
+      %{restarts: 0}
   end
 
   def check_critical_processes(_opts) do
@@ -140,152 +134,144 @@ defmodule Mix.Tasks.Health.Check.SupervisionChecker do
   end
 
   defp check_critical_process(process_name, display_name) do
-    try do
-      case Process.whereis(process_name) do
-        nil ->
-          %{
-            name: "Critical Process: #{display_name}",
-            status: :critical,
-            message: "Process not running"
-          }
-
-        pid when is_pid(pid) ->
-          if Process.alive?(pid) do
-            # Check process memory usage
-            process_info = Process.info(pid, [:memory, :message_queue_len, :reductions])
-            memory_mb = process_info[:memory] / (1024 * 1024)
-            message_queue = process_info[:message_queue_len]
-
-            status = cond do
-              memory_mb > 500 -> :warning  # High memory usage
-              message_queue > 1000 -> :warning  # High message queue
-              true -> :ok
-            end
-
-            memory_info = :erlang.float_to_binary(memory_mb, decimals: 1)
-
-            message = case status do
-              :ok -> "Process healthy (#{memory_info} MB)"
-              :warning -> "Process under load (#{memory_info} MB, #{message_queue} messages)"
-            end
-
-            %{
-              name: "Critical Process: #{display_name}",
-              status: status,
-              message: message
-            }
-          else
-            %{
-              name: "Critical Process: #{display_name}",
-              status: :error,
-              message: "Process exists but not alive"
-            }
-          end
-      end
-    rescue
-      error ->
+    case Process.whereis(process_name) do
+      nil ->
         %{
           name: "Critical Process: #{display_name}",
           status: :critical,
-          message: "Process check failed",
-          details: inspect(error)
+          message: "Process not running"
         }
+
+      pid when is_pid(pid) ->
+        if Process.alive?(pid) do
+          # Check process memory usage
+          process_info = Process.info(pid, [:memory, :message_queue_len, :reductions])
+          memory_mb = process_info[:memory] / (1024 * 1024)
+          message_queue = process_info[:message_queue_len]
+
+          status = cond do
+            memory_mb > 500 -> :warning  # High memory usage
+            message_queue > 1000 -> :warning  # High message queue
+            true -> :ok
+          end
+
+          memory_info = :erlang.float_to_binary(memory_mb, decimals: 1)
+
+          message = case status do
+            :ok -> "Process healthy (#{memory_info} MB)"
+            :warning -> "Process under load (#{memory_info} MB, #{message_queue} messages)"
+          end
+
+          %{
+            name: "Critical Process: #{display_name}",
+            status: status,
+            message: message
+          }
+        else
+          %{
+            name: "Critical Process: #{display_name}",
+            status: :error,
+            message: "Process exists but not alive"
+          }
+        end
     end
+  rescue
+    error ->
+      %{
+        name: "Critical Process: #{display_name}",
+        status: :critical,
+        message: "Process check failed",
+        details: inspect(error)
+      }
   end
 
   def check_supervision_strategy(_opts) do
-    try do
-      strategy_checks = [
-        check_supervisor_strategy(Prismatic.Supervisor, "Main"),
-        check_supervisor_strategy(PrismaticWeb.Supervisor, "Web"),
-        check_restart_frequency()
-      ]
+    strategy_checks = [
+      check_supervisor_strategy(Prismatic.Supervisor, "Main"),
+      check_supervisor_strategy(PrismaticWeb.Supervisor, "Web"),
+      check_restart_frequency()
+    ]
 
-      strategy_checks
-    rescue
-      error ->
-        [
-          %{
-            name: "Supervision Strategy",
-            status: :critical,
-            message: "Supervision strategy check failed",
-            details: inspect(error)
-          }
-        ]
-    end
+    strategy_checks
+  rescue
+    error ->
+      [
+        %{
+          name: "Supervision Strategy",
+          status: :critical,
+          message: "Supervision strategy check failed",
+          details: inspect(error)
+        }
+      ]
   end
 
   defp check_supervisor_strategy(supervisor_name, type) do
-    try do
-      # Try to get supervisor specification
-      case :supervisor.get_childspec(supervisor_name, supervisor_name) do
-        {:ok, childspec} ->
-          restart = childspec[:restart] || :permanent
-          intensity = childspec[:intensity] || 1
-          period = childspec[:period] || 5
+    # Try to get supervisor specification
+    case :supervisor.get_childspec(supervisor_name, supervisor_name) do
+      {:ok, childspec} ->
+        restart = childspec[:restart] || :permanent
+        intensity = childspec[:intensity] || 1
+        period = childspec[:period] || 5
 
-          %{
-            name: "#{type} Supervision Strategy",
-            status: :ok,
-            message: "Strategy: #{restart}, Intensity: #{intensity}/#{period}s"
-          }
-
-        _ ->
-          # Fallback check - supervisor exists but can't get spec
-          %{
-            name: "#{type} Supervision Strategy",
-            status: :ok,
-            message: "Supervisor operational"
-          }
-      end
-    rescue
-      error ->
         %{
           name: "#{type} Supervision Strategy",
-          status: :warning,
-          message: "Could not verify supervision strategy",
-          details: inspect(error)
+          status: :ok,
+          message: "Strategy: #{restart}, Intensity: #{intensity}/#{period}s"
+        }
+
+      _ ->
+        # Fallback check - supervisor exists but can't get spec
+        %{
+          name: "#{type} Supervision Strategy",
+          status: :ok,
+          message: "Supervisor operational"
         }
     end
+  rescue
+    error ->
+      %{
+        name: "#{type} Supervision Strategy",
+        status: :warning,
+        message: "Could not verify supervision strategy",
+        details: inspect(error)
+      }
   end
 
   defp check_restart_frequency do
-    try do
-      # Check system-wide process restarts
-      # This is an approximation using process creation time
-      current_time = System.system_time(:second)
-      recent_processes = Enum.count(Process.list(), fn pid ->
-        case Process.info(pid, :registered_name) do
-          {:registered_name, name} when is_atom(name) ->
-            # Check if this is a supervised process that was started recently
-            creation_time = get_process_creation_time(pid)
-            creation_time > current_time - 300  # Last 5 minutes
+    # Check system-wide process restarts
+    # This is an approximation using process creation time
+    current_time = System.system_time(:second)
+    recent_processes = Enum.count(Process.list(), fn pid ->
+      case Process.info(pid, :registered_name) do
+        {:registered_name, name} when is_atom(name) ->
+          # Check if this is a supervised process that was started recently
+          creation_time = get_process_creation_time(pid)
+          creation_time > current_time - 300  # Last 5 minutes
 
-          _ ->
-            false
-        end
-      end)
-
-      status = cond do
-        recent_processes > 20 -> :warning  # Many recent restarts
-        recent_processes > 50 -> :error    # Excessive restarts
-        true -> :ok
+        _ ->
+          false
       end
+    end)
 
+    status = cond do
+      recent_processes > 20 -> :warning  # Many recent restarts
+      recent_processes > 50 -> :error    # Excessive restarts
+      true -> :ok
+    end
+
+    %{
+      name: "Restart Frequency",
+      status: status,
+      message: "#{recent_processes} processes started in last 5 minutes"
+    }
+  rescue
+    error ->
       %{
         name: "Restart Frequency",
-        status: status,
-        message: "#{recent_processes} processes started in last 5 minutes"
+        status: :warning,
+        message: "Could not check restart frequency",
+        details: inspect(error)
       }
-    rescue
-      error ->
-        %{
-          name: "Restart Frequency",
-          status: :warning,
-          message: "Could not check restart frequency",
-          details: inspect(error)
-        }
-    end
   end
 
   defp get_process_creation_time(pid) do

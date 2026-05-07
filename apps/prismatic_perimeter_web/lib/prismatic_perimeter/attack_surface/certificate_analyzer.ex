@@ -37,21 +37,19 @@ defmodule PrismaticPerimeterWeb.AttackSurface.CertificateAnalyzer do
   """
   @spec parse_certificate(map(), String.t()) :: parsed_certificate() | nil
   def parse_certificate(raw_cert, log_id) when is_map(raw_cert) do
-    try do
-      cert = decode_certificate(raw_cert)
+    cert = decode_certificate(raw_cert)
 
-      if cert do
-        extract_certificate_info(cert, log_id, raw_cert)
-      else
-        # Fallback to basic parsing from JSON data
-        parse_from_json_data(raw_cert, log_id)
-      end
-    rescue
-      error ->
-        Logger.debug("[CertificateAnalyzer] Parse error: #{inspect(error)}")
-        # Try fallback parsing
-        parse_from_json_data(raw_cert, log_id)
+    if cert do
+      extract_certificate_info(cert, log_id, raw_cert)
+    else
+      # Fallback to basic parsing from JSON data
+      parse_from_json_data(raw_cert, log_id)
     end
+  rescue
+    error ->
+      Logger.debug("[CertificateAnalyzer] Parse error: #{inspect(error)}")
+      # Try fallback parsing
+      parse_from_json_data(raw_cert, log_id)
   end
 
   # Decode certificate from various formats

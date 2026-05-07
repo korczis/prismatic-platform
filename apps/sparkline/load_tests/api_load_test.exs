@@ -164,16 +164,14 @@ defmodule Sparkline.LoadTests.ApiLoadTest do
   end
 
   defp execute_request(request_fn) do
-    try do
-      case request_fn.() do
-        {:ok, _response} -> :ok
-        {:error, _reason} -> :error
-      end
-    rescue
-      _ -> :error
-    catch
-      _, _ -> :error
+    case request_fn.() do
+      {:ok, _response} -> :ok
+      {:error, _reason} -> :error
     end
+  rescue
+    _ -> :error
+  catch
+    _, _ -> :error
   end
 
   defp collect_metrics(metrics, end_time) do

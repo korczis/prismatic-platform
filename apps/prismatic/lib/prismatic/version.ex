@@ -50,11 +50,9 @@ defmodule Prismatic.Version do
 
   @spec safe_version_match(String.t()) :: boolean()
   defp safe_version_match(requirement) do
-    try do
-      Version.match?(@version, requirement)
-    rescue
-      _ -> false
-    end
+    Version.match?(@version, requirement)
+  rescue
+    _ -> false
   end
 
   @spec build_info_map() :: map()
@@ -106,12 +104,10 @@ defmodule Prismatic.Version do
 
   @spec get_git_commit() :: String.t()
   defp get_git_commit do
-    try do
-      {result, exit_code} = System.cmd("git", ["rev-parse", "HEAD"], stderr_to_stdout: true)
-      if exit_code == 0, do: String.trim(result), else: "unknown"
-    rescue
-      _ -> "unknown"
-    end
+    {result, exit_code} = System.cmd("git", ["rev-parse", "HEAD"], stderr_to_stdout: true)
+    if exit_code == 0, do: String.trim(result), else: "unknown"
+  rescue
+    _ -> "unknown"
   end
 
   @spec get_deployment_info() :: map()
@@ -158,13 +154,11 @@ defmodule Prismatic.Version do
 
   @spec get_git_commit_short() :: String.t() | nil
   defp get_git_commit_short do
-    try do
-      {result, exit_code} =
-        System.cmd("git", ["rev-parse", "--short", "HEAD"], stderr_to_stdout: true)
+    {result, exit_code} =
+      System.cmd("git", ["rev-parse", "--short", "HEAD"], stderr_to_stdout: true)
 
-      if exit_code == 0, do: String.trim(result), else: nil
-    rescue
-      _ -> nil
-    end
+    if exit_code == 0, do: String.trim(result), else: nil
+  rescue
+    _ -> nil
   end
 end

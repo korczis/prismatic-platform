@@ -478,12 +478,10 @@ defmodule Prismatic.Blackboard.Store.MnesiaTest do
   ## Helper Functions
 
   defp clean_all_tables do
-    try do
-      :mnesia.clear_table(:frames)
-      :mnesia.clear_table(:activations)
-      :mnesia.clear_table(:transcripts)
-    rescue
-      _ -> :ok  # Tables might not exist yet
-    end
+    :mnesia.clear_table(:frames)
+    :mnesia.clear_table(:activations)
+    :mnesia.clear_table(:transcripts)
+  rescue
+    _ -> :ok  # Tables might not exist yet
   end
 end

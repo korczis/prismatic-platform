@@ -167,34 +167,32 @@ defmodule IR.ArtifactBinding do
   defp safe_operation_atom(op) when is_atom(op), do: op
 
   defp safe_operation_atom(op) when is_binary(op) do
-    try do
-      # Tier 1: Try to use existing atom from whitelist
-      atom = String.to_existing_atom(op)
-      if atom in @valid_operations, do: atom, else: :unknown_operation
-    rescue
-      ArgumentError ->
-        # Tier 2: Validate format before controlled creation
-        # Only create atom if: valid name format AND within length limit
-        if String.length(op) <= 64 and Regex.match?(~r/^[a-z][a-z0-9_]*$/, op) do
-          # Log controlled atom creation for monitoring
-          require Logger
-          Logger.debug("[IR.ArtifactBinding] Creating operation atom: #{op}")
+    # Tier 1: Try to use existing atom from whitelist
+    atom = String.to_existing_atom(op)
+    if atom in @valid_operations, do: atom, else: :unknown_operation
+  rescue
+    ArgumentError ->
+      # Tier 2: Validate format before controlled creation
+      # Only create atom if: valid name format AND within length limit
+      if String.length(op) <= 64 and Regex.match?(~r/^[a-z][a-z0-9_]*$/, op) do
+        # Log controlled atom creation for monitoring
+        require Logger
+        Logger.debug("[IR.ArtifactBinding] Creating operation atom: #{op}")
 
-          # Memory Safety CASCADE: Controlled creation with strict validation
-          # Validated against whitelist and bounded length (max 64 chars)
-          try do
-            Module.concat([String.capitalize(op)])
-            |> Module.split()
-            |> List.first()
-            |> String.downcase()
-            |> String.to_existing_atom()
-          rescue
-            _ -> :unknown_operation
-          end
-        else
-          :unknown_operation
+        # Memory Safety CASCADE: Controlled creation with strict validation
+        # Validated against whitelist and bounded length (max 64 chars)
+        try do
+          Module.concat([String.capitalize(op)])
+          |> Module.split()
+          |> List.first()
+          |> String.downcase()
+          |> String.to_existing_atom()
+        rescue
+          _ -> :unknown_operation
         end
-    end
+      else
+        :unknown_operation
+      end
   end
 
   defp safe_operation_atom(_), do: :unknown_operation

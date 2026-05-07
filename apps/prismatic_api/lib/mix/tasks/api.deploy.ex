@@ -365,15 +365,13 @@ defmodule Mix.Tasks.Api.Deploy do
   end
 
   defp test_database_connection do
-    try do
-      # Test basic database connectivity
-      case Ecto.Adapters.SQL.query(Prismatic.Repo, "SELECT 1", []) do
-        {:ok, _} -> :ok
-        {:error, reason} -> {:error, inspect(reason)}
-      end
-    catch
-      kind, reason -> {:error, "#{kind}: #{inspect(reason)}"}
+    # Test basic database connectivity
+    case Ecto.Adapters.SQL.query(Prismatic.Repo, "SELECT 1", []) do
+      {:ok, _} -> :ok
+      {:error, reason} -> {:error, inspect(reason)}
     end
+  catch
+    kind, reason -> {:error, "#{kind}: #{inspect(reason)}"}
   end
 
   defp validate_ssl_certificate(host) do

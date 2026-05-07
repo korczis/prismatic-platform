@@ -738,63 +738,61 @@ defmodule PrismaticBifurcation.Wavelet.DWT do
   """
   @spec energy_analysis(decomposition()) :: {:ok, map()} | {:error, term()}
   def energy_analysis(decomposition) do
-    try do
-      # Compute energy at each level
-      level_energies =
-        decomposition.levels
-        |> Enum.map(fn level ->
-          %{
-            level: level.level,
-            detail_energy: compute_energy(level.detail),
-            approximation_energy: compute_energy(level.approximation)
-          }
-        end)
+    # Compute energy at each level
+    level_energies =
+      decomposition.levels
+      |> Enum.map(fn level ->
+        %{
+          level: level.level,
+          detail_energy: compute_energy(level.detail),
+          approximation_energy: compute_energy(level.approximation)
+        }
+      end)
 
-      # Final approximation energy
-      final_energy = compute_energy(decomposition.final_approximation)
+    # Final approximation energy
+    final_energy = compute_energy(decomposition.final_approximation)
 
-      # Total energy
-      total_detail_energy = level_energies |> Enum.map(& &1.detail_energy) |> Enum.sum()
-      total_energy = total_detail_energy + final_energy
+    # Total energy
+    total_detail_energy = level_energies |> Enum.map(& &1.detail_energy) |> Enum.sum()
+    total_energy = total_detail_energy + final_energy
 
-      # Normalized distribution
-      energy_distribution =
-        level_energies
-        |> Enum.map(fn le ->
-          %{
-            level: le.level,
-            relative_energy: le.detail_energy / (total_energy + 1.0e-10)
-          }
-        end)
+    # Normalized distribution
+    energy_distribution =
+      level_energies
+      |> Enum.map(fn le ->
+        %{
+          level: le.level,
+          relative_energy: le.detail_energy / (total_energy + 1.0e-10)
+        }
+      end)
 
-      # Wavelet entropy
-      probs =
-        energy_distribution
-        |> Enum.map(& &1.relative_energy)
-        |> Enum.filter(&(&1 > 0))
+    # Wavelet entropy
+    probs =
+      energy_distribution
+      |> Enum.map(& &1.relative_energy)
+      |> Enum.filter(&(&1 > 0))
 
-      entropy =
-        probs
-        |> Enum.map(fn p -> -p * :math.log2(p + 1.0e-10) end)
-        |> Enum.sum()
+    entropy =
+      probs
+      |> Enum.map(fn p -> -p * :math.log2(p + 1.0e-10) end)
+      |> Enum.sum()
 
-      # Dominant scale
-      dominant =
-        energy_distribution
-        |> Enum.max_by(& &1.relative_energy)
+    # Dominant scale
+    dominant =
+      energy_distribution
+      |> Enum.max_by(& &1.relative_energy)
 
-      {:ok,
-       %{
-         level_energies: level_energies,
-         total_energy: total_energy,
-         energy_distribution: energy_distribution,
-         entropy: entropy,
-         dominant_scale: dominant.level,
-         approximation_energy: final_energy
-       }}
-    rescue
-      error -> {:error, {:energy_analysis_failed, error}}
-    end
+    {:ok,
+     %{
+       level_energies: level_energies,
+       total_energy: total_energy,
+       energy_distribution: energy_distribution,
+       entropy: entropy,
+       dominant_scale: dominant.level,
+       approximation_energy: final_energy
+     }}
+  rescue
+    error -> {:error, {:energy_analysis_failed, error}}
   end
 
   @doc """

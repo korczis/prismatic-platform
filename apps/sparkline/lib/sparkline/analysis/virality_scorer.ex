@@ -95,11 +95,9 @@ defmodule Sparkline.Analysis.ViralityScorer do
     # Handle legacy list format by converting to map
     # Map.new/1 requires a list of key-value tuples
     # Use try/rescue to handle invalid list formats safely
-    try do
-      score(Map.new(modality_expressions))
-    rescue
-      ArgumentError -> default_virality_result()
-    end
+    score(Map.new(modality_expressions))
+  rescue
+    ArgumentError -> default_virality_result()
   end
 
   def score(modality_expressions) when is_map(modality_expressions) do

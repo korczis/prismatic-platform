@@ -27,11 +27,9 @@ defmodule Mix.Tasks.Check.Doctrines.OtelTest do
         write_lib_file("""
         defmodule Foo do
           def bar do
-            try do
-              risky()
-            rescue
-              _ -> :error
-            end
+            risky()
+          rescue
+            _ -> :error
           end
         end
         """)
@@ -46,13 +44,11 @@ defmodule Mix.Tasks.Check.Doctrines.OtelTest do
         defmodule Foo do
           require Logger
           def bar do
-            try do
-              risky()
-            rescue
-              e ->
-                Logger.warning("failed: \#{inspect(e)}")
-                :error
-            end
+            risky()
+          rescue
+            e ->
+              Logger.warning("failed: \#{inspect(e)}")
+              :error
           end
         end
         """)
@@ -68,11 +64,9 @@ defmodule Mix.Tasks.Check.Doctrines.OtelTest do
         # OTEL:NO_LOGGING_OK
         defmodule Foo do
           def bar do
-            try do
-              risky()
-            rescue
-              _ -> :error
-            end
+            risky()
+          rescue
+            _ -> :error
           end
         end
         """)
@@ -93,12 +87,10 @@ defmodule Mix.Tasks.Check.Doctrines.OtelTest do
         write_lib_file("""
         defmodule Foo do
           def bar do
-            try do
-              risky()
-            # OTEL:NO_LOGGING_OK - intentional best-effort cleanup
-            rescue
-              _ -> :error
-            end
+            risky()
+          # OTEL:NO_LOGGING_OK - intentional best-effort cleanup
+          rescue
+            _ -> :error
           end
         end
         """)

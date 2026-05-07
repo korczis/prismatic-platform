@@ -966,56 +966,50 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
 
   defp collect_signals_from_layer(:l1_logic, _state) do
     # Collect signals from L1 Logic Layer
-    try do
-      # This would integrate with AuthorityDriftDetector
-      signals = [
-        %{signal_type: :authority_boundary_test, strength: 0.3, timestamp: DateTime.utc_now()},
-        %{signal_type: :rule_compliance_check, strength: 0.9, timestamp: DateTime.utc_now()}
-      ]
+    # This would integrate with AuthorityDriftDetector
+    signals = [
+      %{signal_type: :authority_boundary_test, strength: 0.3, timestamp: DateTime.utc_now()},
+      %{signal_type: :rule_compliance_check, strength: 0.9, timestamp: DateTime.utc_now()}
+    ]
 
-      {:ok, signals}
-    rescue
-      error -> {:error, error}
-    end
+    {:ok, signals}
+  rescue
+    error -> {:error, error}
   end
 
   defp collect_signals_from_layer(:l2_neural, _state) do
     # Collect signals from L2 Neural Layer
-    try do
-      # This would integrate with all L2 components
-      signals = [
-        %{
-          signal_type: :dependency_pattern_detected,
-          strength: 0.6,
-          timestamp: DateTime.utc_now()
-        },
-        %{signal_type: :behavioral_anomaly, strength: 0.4, timestamp: DateTime.utc_now()},
-        %{signal_type: :interaction_intensity_spike, strength: 0.7, timestamp: DateTime.utc_now()}
-      ]
+    # This would integrate with all L2 components
+    signals = [
+      %{
+        signal_type: :dependency_pattern_detected,
+        strength: 0.6,
+        timestamp: DateTime.utc_now()
+      },
+      %{signal_type: :behavioral_anomaly, strength: 0.4, timestamp: DateTime.utc_now()},
+      %{signal_type: :interaction_intensity_spike, strength: 0.7, timestamp: DateTime.utc_now()}
+    ]
 
-      {:ok, signals}
-    rescue
-      error -> {:error, error}
-    end
+    {:ok, signals}
+  rescue
+    error -> {:error, error}
   end
 
   defp collect_signals_from_layer(:l3_linguistic, _state) do
     # Collect signals from L3 Linguistic Layer
-    try do
-      # This would integrate with all L3 components
-      signals = [
-        %{
-          signal_type: :normative_language_detected,
-          strength: 0.2,
-          timestamp: DateTime.utc_now()
-        },
-        %{signal_type: :certainty_inflation, strength: 0.5, timestamp: DateTime.utc_now()}
-      ]
+    # This would integrate with all L3 components
+    signals = [
+      %{
+        signal_type: :normative_language_detected,
+        strength: 0.2,
+        timestamp: DateTime.utc_now()
+      },
+      %{signal_type: :certainty_inflation, strength: 0.5, timestamp: DateTime.utc_now()}
+    ]
 
-      {:ok, signals}
-    rescue
-      error -> {:error, error}
-    end
+    {:ok, signals}
+  rescue
+    error -> {:error, error}
   end
 
   defp analyze_cross_layer_correlations(layer_signals, threat_correlator) do
@@ -1647,15 +1641,13 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
 
   defp send_user_notification(notification) do
     # Send notification to user via appropriate channels
-    try do
-      # This would integrate with PrismaticWeb.AlertsLive
-      Logger.info("Sending epistemic security notification: #{Map.get(notification, :type)}")
-      :ok
-    rescue
-      error ->
-        Logger.error("Failed to send user notification: #{inspect(error)}")
-        {:error, :notification_failed}
-    end
+    # This would integrate with PrismaticWeb.AlertsLive
+    Logger.info("Sending epistemic security notification: #{Map.get(notification, :type)}")
+    :ok
+  rescue
+    error ->
+      Logger.error("Failed to send user notification: #{inspect(error)}")
+      {:error, :notification_failed}
   end
 
   defp send_intervention_notification(_threat) do

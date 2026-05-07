@@ -87,22 +87,20 @@ defmodule IR.Serializer do
   """
   @spec to_json(Case.t()) :: {:ok, String.t()} | {:error, String.t()}
   def to_json(%Case{} = ir_case) do
-    try do
-      # Convert IR.Case struct to serializable map
-      map = case_to_map(ir_case)
+    # Convert IR.Case struct to serializable map
+    map = case_to_map(ir_case)
 
-      # Encode to JSON
-      case Jason.encode(map, pretty: false) do
-        {:ok, json} ->
-          {:ok, json}
+    # Encode to JSON
+    case Jason.encode(map, pretty: false) do
+      {:ok, json} ->
+        {:ok, json}
 
-        {:error, error} ->
-          {:error, "JSON encoding failed: #{inspect(error)}"}
-      end
-    rescue
-      error ->
-        {:error, "Serialization failed: #{Exception.message(error)}"}
+      {:error, error} ->
+        {:error, "JSON encoding failed: #{inspect(error)}"}
     end
+  rescue
+    error ->
+      {:error, "Serialization failed: #{Exception.message(error)}"}
   end
 
   def to_json(_), do: {:error, "Invalid IR.Case struct"}
@@ -137,20 +135,18 @@ defmodule IR.Serializer do
   """
   @spec from_json(String.t()) :: {:ok, Case.t()} | {:error, String.t()}
   def from_json(json_string) when is_binary(json_string) do
-    try do
-      # Parse JSON
-      case Jason.decode(json_string, keys: :atoms) do
-        {:ok, map} ->
-          # Convert map to IR.Case struct
-          map_to_case(map)
+    # Parse JSON
+    case Jason.decode(json_string, keys: :atoms) do
+      {:ok, map} ->
+        # Convert map to IR.Case struct
+        map_to_case(map)
 
-        {:error, error} ->
-          {:error, "JSON parsing failed: #{inspect(error)}"}
-      end
-    rescue
-      error ->
-        {:error, "Deserialization failed: #{Exception.message(error)}"}
+      {:error, error} ->
+        {:error, "JSON parsing failed: #{inspect(error)}"}
     end
+  rescue
+    error ->
+      {:error, "Deserialization failed: #{Exception.message(error)}"}
   end
 
   def from_json(_), do: {:error, "Input must be a JSON string"}
@@ -265,16 +261,14 @@ defmodule IR.Serializer do
   """
   @spec to_json_pretty(Case.t()) :: {:ok, String.t()} | {:error, String.t()}
   def to_json_pretty(%Case{} = ir_case) do
-    try do
-      map = case_to_map(ir_case)
+    map = case_to_map(ir_case)
 
-      case Jason.encode(map, pretty: true) do
-        {:ok, json} -> {:ok, json}
-        {:error, error} -> {:error, "JSON encoding failed: #{inspect(error)}"}
-      end
-    rescue
-      error -> {:error, "Pretty print failed: #{Exception.message(error)}"}
+    case Jason.encode(map, pretty: true) do
+      {:ok, json} -> {:ok, json}
+      {:error, error} -> {:error, "JSON encoding failed: #{inspect(error)}"}
     end
+  rescue
+    error -> {:error, "Pretty print failed: #{Exception.message(error)}"}
   end
 
   # === Private Functions ===
@@ -388,27 +382,25 @@ defmodule IR.Serializer do
 
   # Build IR.Case from validated components
   defp build_case(map, nodes, edges) do
-    try do
-      ir_case = %Case{
-        case_id: map.case_id,
-        version: map.version,
-        pilot_scenario: map.pilot_scenario,
-        created_at: parse_datetime(Map.get(map, :created_at)),
-        metadata: Map.get(map, :metadata),
-        nodes: nodes,
-        edges: edges,
-        outputs: map.outputs
-      }
+    ir_case = %Case{
+      case_id: map.case_id,
+      version: map.version,
+      pilot_scenario: map.pilot_scenario,
+      created_at: parse_datetime(Map.get(map, :created_at)),
+      metadata: Map.get(map, :metadata),
+      nodes: nodes,
+      edges: edges,
+      outputs: map.outputs
+    }
 
-      # Validate constructed case
-      if TypeGuards.valid_case?(ir_case) do
-        {:ok, ir_case}
-      else
-        {:error, "IR.Case validation failed"}
-      end
-    rescue
-      error -> {:error, "Failed to construct IR.Case: #{Exception.message(error)}"}
+    # Validate constructed case
+    if TypeGuards.valid_case?(ir_case) do
+      {:ok, ir_case}
+    else
+      {:error, "IR.Case validation failed"}
     end
+  rescue
+    error -> {:error, "Failed to construct IR.Case: #{Exception.message(error)}"}
   end
 
   # Parse list of node maps to IR.Node structs
@@ -431,38 +423,36 @@ defmodule IR.Serializer do
 
   # Parse single node map to IR.Node struct
   defp parse_node(map) when is_map(map) do
-    try do
-      # Parse required fields
-      node = %Node{
-        id: map.id,
-        kind:
-          parse_atom(map.kind, [
-            :input,
-            :transform,
-            :side_effect,
-            :decision,
-            :aggregate,
-            :mcp_call
-          ]),
-        name: map.name,
-        op: map.op,
-        inputs: map.inputs || [],
-        outputs: parse_output_specs(map.outputs),
-        constraints: parse_constraints(map.constraints),
-        description: Map.get(map, :description),
-        params: Map.get(map, :params),
-        guards: Map.get(map, :guards),
-        tags: Map.get(map, :tags) || []
-      }
+    # Parse required fields
+    node = %Node{
+      id: map.id,
+      kind:
+        parse_atom(map.kind, [
+          :input,
+          :transform,
+          :side_effect,
+          :decision,
+          :aggregate,
+          :mcp_call
+        ]),
+      name: map.name,
+      op: map.op,
+      inputs: map.inputs || [],
+      outputs: parse_output_specs(map.outputs),
+      constraints: parse_constraints(map.constraints),
+      description: Map.get(map, :description),
+      params: Map.get(map, :params),
+      guards: Map.get(map, :guards),
+      tags: Map.get(map, :tags) || []
+    }
 
-      if TypeGuards.valid_node?(node) do
-        {:ok, node}
-      else
-        {:error, "Node validation failed"}
-      end
-    rescue
-      error -> {:error, Exception.message(error)}
+    if TypeGuards.valid_node?(node) do
+      {:ok, node}
+    else
+      {:error, "Node validation failed"}
     end
+  rescue
+    error -> {:error, Exception.message(error)}
   end
 
   defp parse_node(_), do: {:error, "Node must be a map"}
@@ -487,23 +477,21 @@ defmodule IR.Serializer do
 
   # Parse single edge map to IR.Edge struct
   defp parse_edge(map) when is_map(map) do
-    try do
-      edge = %Edge{
-        from: map.from,
-        to: map.to,
-        artifacts: map.artifacts || [],
-        kind: parse_atom(map.kind, [:data, :control]),
-        conditions: Map.get(map, :conditions)
-      }
+    edge = %Edge{
+      from: map.from,
+      to: map.to,
+      artifacts: map.artifacts || [],
+      kind: parse_atom(map.kind, [:data, :control]),
+      conditions: Map.get(map, :conditions)
+    }
 
-      if TypeGuards.valid_edge?(edge) do
-        {:ok, edge}
-      else
-        {:error, "Edge validation failed"}
-      end
-    rescue
-      error -> {:error, Exception.message(error)}
+    if TypeGuards.valid_edge?(edge) do
+      {:ok, edge}
+    else
+      {:error, "Edge validation failed"}
     end
+  rescue
+    error -> {:error, Exception.message(error)}
   end
 
   defp parse_edge(_), do: {:error, "Edge must be a map"}

@@ -312,36 +312,34 @@ defmodule Prismatic.AIAD.TamperGuard do
   """
   @spec record_evidence(map()) :: :ok | {:error, term()}
   def record_evidence(event) do
-    try do
-      evidence = load_evidence()
+    evidence = load_evidence()
 
-      new_entry = %{
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-        event: event,
-        user: System.get_env("USER", "unknown"),
-        git_branch: get_git_branch(),
-        ci_job: System.get_env("CI_JOB_ID")
-      }
+    new_entry = %{
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+      event: event,
+      user: System.get_env("USER", "unknown"),
+      git_branch: get_git_branch(),
+      ci_job: System.get_env("CI_JOB_ID")
+    }
 
-      updated_evidence = %{
-        evidence
-        | entries: [new_entry | evidence.entries] |> Enum.take(1000),
-          last_updated: new_entry.timestamp
-      }
+    updated_evidence = %{
+      evidence
+      | entries: [new_entry | evidence.entries] |> Enum.take(1000),
+        last_updated: new_entry.timestamp
+    }
 
-      # Recompute integrity hash
-      integrity_hash = compute_evidence_integrity(updated_evidence.entries)
-      updated_evidence = Map.put(updated_evidence, :integrity_hash, integrity_hash)
+    # Recompute integrity hash
+    integrity_hash = compute_evidence_integrity(updated_evidence.entries)
+    updated_evidence = Map.put(updated_evidence, :integrity_hash, integrity_hash)
 
-      File.mkdir_p!(Path.dirname(@evidence_file))
-      File.write!(@evidence_file, Jason.encode!(updated_evidence, pretty: true))
+    File.mkdir_p!(Path.dirname(@evidence_file))
+    File.write!(@evidence_file, Jason.encode!(updated_evidence, pretty: true))
 
-      :ok
-    rescue
-      e ->
-        Logger.error("Failed to record evidence: #{Exception.message(e)}")
-        {:error, {:evidence_failed, Exception.message(e)}}
-    end
+    :ok
+  rescue
+    e ->
+      Logger.error("Failed to record evidence: #{Exception.message(e)}")
+      {:error, {:evidence_failed, Exception.message(e)}}
   end
 
   @doc """

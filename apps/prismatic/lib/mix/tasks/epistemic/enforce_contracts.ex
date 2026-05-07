@@ -145,35 +145,31 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
   defp parse_enforcement_level(nil), do: {:ok, :standard}
 
   defp parse_enforcement_level(level_str) do
-    try do
-      case String.to_existing_atom(level_str) do
-        level when level in @enforcement_levels ->
-          {:ok, level}
+    case String.to_existing_atom(level_str) do
+      level when level in @enforcement_levels ->
+        {:ok, level}
 
-        _ ->
-          {:error,
-           "Invalid enforcement level: #{level_str}. Must be one of: #{inspect(@enforcement_levels)}"}
-      end
-    rescue
-      ArgumentError -> {:error, "Unknown enforcement level: #{level_str}"}
+      _ ->
+        {:error,
+         "Invalid enforcement level: #{level_str}. Must be one of: #{inspect(@enforcement_levels)}"}
     end
+  rescue
+    ArgumentError -> {:error, "Unknown enforcement level: #{level_str}"}
   end
 
   defp parse_output_format(nil), do: {:ok, :human}
 
   defp parse_output_format(format_str) do
-    try do
-      case String.to_existing_atom(format_str) do
-        format when format in @output_formats ->
-          {:ok, format}
+    case String.to_existing_atom(format_str) do
+      format when format in @output_formats ->
+        {:ok, format}
 
-        _ ->
-          {:error,
-           "Invalid output format: #{format_str}. Must be one of: #{inspect(@output_formats)}"}
-      end
-    rescue
-      ArgumentError -> {:error, "Unknown output format: #{format_str}"}
+      _ ->
+        {:error,
+         "Invalid output format: #{format_str}. Must be one of: #{inspect(@output_formats)}"}
     end
+  rescue
+    ArgumentError -> {:error, "Unknown output format: #{format_str}"}
   end
 
   defp parse_scope(options) do
@@ -303,21 +299,19 @@ defmodule Mix.Tasks.Epistemic.EnforceContracts do
   end
 
   defp enforce_single_verdict(verdict, level) do
-    try do
-      # Load artifacts and assertions for this verdict
-      artifacts = load_verdict_artifacts(verdict.id)
-      assertions = load_verdict_assertions(verdict.id)
+    # Load artifacts and assertions for this verdict
+    artifacts = load_verdict_artifacts(verdict.id)
+    assertions = load_verdict_assertions(verdict.id)
 
-      # Run enforcement
-      VerdictArtifactEnforcer.enforce(verdict,
-        artifacts: artifacts,
-        assertions: assertions,
-        level: level
-      )
-    rescue
-      error ->
-        {:error, {:enforcement_exception, error}}
-    end
+    # Run enforcement
+    VerdictArtifactEnforcer.enforce(verdict,
+      artifacts: artifacts,
+      assertions: assertions,
+      level: level
+    )
+  rescue
+    error ->
+      {:error, {:enforcement_exception, error}}
   end
 
   defp load_verdict_artifacts(_verdict_id) do

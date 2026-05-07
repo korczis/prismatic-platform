@@ -179,13 +179,11 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Parser do
   # SECURITY NOTE: This function MUST only be called after validate_prolog_identifier!/1
   # has verified the identifier is: 1) <= 64 chars, 2) matches [a-zA-Z_][a-zA-Z0-9_]*
   defp safe_validated_prolog_atom(identifier) do
-    try do
-      String.to_existing_atom(identifier)
-    rescue
-      ArgumentError ->
-        # INTENTIONAL: Safe to create new atom for validated Prolog identifier
-        # Bounded by @max_identifier_length (64) and regex validation
-        :erlang.binary_to_atom(identifier, :utf8)
-    end
+    String.to_existing_atom(identifier)
+  rescue
+    ArgumentError ->
+      # INTENTIONAL: Safe to create new atom for validated Prolog identifier
+      # Bounded by @max_identifier_length (64) and regex validation
+      :erlang.binary_to_atom(identifier, :utf8)
   end
 end

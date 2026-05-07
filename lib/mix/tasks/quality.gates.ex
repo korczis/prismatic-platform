@@ -815,20 +815,18 @@ defmodule Mix.Tasks.Quality.Gates do
   end
 
   defp parse_ir_lint_json(output) do
-    try do
-      # Find JSON in output (skip any leading text)
-      json_start = String.index(output, "{")
+    # Find JSON in output (skip any leading text)
+    json_start = String.index(output, "{")
 
-      if json_start do
-        json_str = String.slice(output, json_start..-1//1)
-        result = Jason.decode!(json_str)
-        {:ok, result["summary"]}
-      else
-        {:error, :no_json}
-      end
-    rescue
-      _ -> {:error, :invalid_json}
+    if json_start do
+      json_str = String.slice(output, json_start..-1//1)
+      result = Jason.decode!(json_str)
+      {:ok, result["summary"]}
+    else
+      {:error, :no_json}
     end
+  rescue
+    _ -> {:error, :invalid_json}
   end
 
   defp check_session_hygiene do
@@ -1061,41 +1059,39 @@ defmodule Mix.Tasks.Quality.Gates do
   control and better error handling.
   """
   defp run_custom_credo_check(check_module_string) do
-    try do
-      # Convert string to module atom
-      module = String.to_existing_atom("Elixir.#{check_module_string}")
+    # Convert string to module atom
+    module = String.to_existing_atom("Elixir.#{check_module_string}")
 
-      # Verify the module exists and has the required function
-      if Code.ensure_loaded?(module) && function_exported?(module, :run, 2) do
-        # Get all .ex and .exs files
-        source_files = get_source_files()
+    # Verify the module exists and has the required function
+    if Code.ensure_loaded?(module) && function_exported?(module, :run, 2) do
+      # Get all .ex and .exs files
+      source_files = get_source_files()
 
-        # Run the check against all source files
-        issues =
-          Enum.flat_map(source_files, fn source_file ->
-            try do
-              module.run(source_file, [])
-            rescue
-              e ->
-                # Log error but continue with other files
-                Mix.shell().error("Error running #{check_module_string} on #{source_file.filename}: #{inspect(e)}")
-                []
-            end
-          end)
+      # Run the check against all source files
+      issues =
+        Enum.flat_map(source_files, fn source_file ->
+          try do
+            module.run(source_file, [])
+          rescue
+            e ->
+              # Log error but continue with other files
+              Mix.shell().error("Error running #{check_module_string} on #{source_file.filename}: #{inspect(e)}")
+              []
+          end
+        end)
 
-        {:ok, issues}
-      else
-        {:error, :check_not_available}
-      end
-    rescue
-      ArgumentError ->
-        # Module doesn't exist
-        {:error, :check_not_available}
-      e ->
-        # Other errors
-        Mix.shell().error("Error running custom credo check #{check_module_string}: #{inspect(e)}")
-        {:error, :check_not_available}
+      {:ok, issues}
+    else
+      {:error, :check_not_available}
     end
+  rescue
+    ArgumentError ->
+      # Module doesn't exist
+      {:error, :check_not_available}
+    e ->
+      # Other errors
+      Mix.shell().error("Error running custom credo check #{check_module_string}: #{inspect(e)}")
+      {:error, :check_not_available}
   end
 
   @doc """

@@ -313,52 +313,48 @@ defmodule Mix.Tasks.DriftDetection do
 
   # Parse agent count from registry
   defp parse_agent_registry_count do
-    try do
-      case File.read(".claude/AGENT_REGISTRY.md") do
-        {:ok, content} ->
-          # Look for pattern like "**Total**: 350 agents"
-          case Regex.run(~r/\*\*Total\*\*:?\s*(\d+)\s*agents?/i, content) do
-            [_full_match, count_str] ->
-              String.to_integer(count_str)
+    case File.read(".claude/AGENT_REGISTRY.md") do
+      {:ok, content} ->
+        # Look for pattern like "**Total**: 350 agents"
+        case Regex.run(~r/\*\*Total\*\*:?\s*(\d+)\s*agents?/i, content) do
+          [_full_match, count_str] ->
+            String.to_integer(count_str)
 
-            nil ->
-              # Fallback: count entries manually
-              content
-              |> String.split("\n")
-              |> Enum.count(fn line -> String.starts_with?(String.trim(line), "- **") end)
-          end
+          nil ->
+            # Fallback: count entries manually
+            content
+            |> String.split("\n")
+            |> Enum.count(fn line -> String.starts_with?(String.trim(line), "- **") end)
+        end
 
-        {:error, _} ->
-          0
-      end
-    catch
-      _type, _error -> 0
+      {:error, _} ->
+        0
     end
+  catch
+    _type, _error -> 0
   end
 
   # Parse command count from registry
   defp parse_command_registry_count do
-    try do
-      case File.read(".claude/COMMAND_REGISTRY.md") do
-        {:ok, content} ->
-          # Look for pattern like "**Total**: 173 commands"
-          case Regex.run(~r/\*\*Total\*\*:?\s*(\d+)\s*commands?/i, content) do
-            [_full_match, count_str] ->
-              String.to_integer(count_str)
+    case File.read(".claude/COMMAND_REGISTRY.md") do
+      {:ok, content} ->
+        # Look for pattern like "**Total**: 173 commands"
+        case Regex.run(~r/\*\*Total\*\*:?\s*(\d+)\s*commands?/i, content) do
+          [_full_match, count_str] ->
+            String.to_integer(count_str)
 
-            nil ->
-              # Fallback: count entries manually
-              content
-              |> String.split("\n")
-              |> Enum.count(fn line -> String.contains?(line, "**`/") end)
-          end
+          nil ->
+            # Fallback: count entries manually
+            content
+            |> String.split("\n")
+            |> Enum.count(fn line -> String.contains?(line, "**`/") end)
+        end
 
-        {:error, _} ->
-          0
-      end
-    catch
-      _type, _error -> 0
+      {:error, _} ->
+        0
     end
+  catch
+    _type, _error -> 0
   end
 
   # Check Trinity Bridge consistency
@@ -387,28 +383,26 @@ defmodule Mix.Tasks.DriftDetection do
 
   # Check AIAD index status
   defp check_aiad_index_status do
-    try do
-      case System.cmd("./.aiad/bin/aiad", ["status"], stderr_to_stdout: true) do
-        {output, 0} ->
-          # Parse output for last sync time
-          case Regex.run(~r/Last sync: (.+)/, output) do
-            [_full_match, timestamp_str] ->
-              case DateTime.from_iso8601(timestamp_str) do
-                {:ok, datetime, _} -> {:ok, datetime}
-                {:error, _} -> {:error, "Invalid timestamp format"}
-              end
+    case System.cmd("./.aiad/bin/aiad", ["status"], stderr_to_stdout: true) do
+      {output, 0} ->
+        # Parse output for last sync time
+        case Regex.run(~r/Last sync: (.+)/, output) do
+          [_full_match, timestamp_str] ->
+            case DateTime.from_iso8601(timestamp_str) do
+              {:ok, datetime, _} -> {:ok, datetime}
+              {:error, _} -> {:error, "Invalid timestamp format"}
+            end
 
-            nil ->
-              {:error, "No sync timestamp found"}
-          end
+          nil ->
+            {:error, "No sync timestamp found"}
+        end
 
-        {output, _exit_code} ->
-          {:error, "AIAD command failed: #{output}"}
-      end
-    catch
-      _type, error ->
-        {:error, "AIAD status check failed: #{inspect(error)}"}
+      {output, _exit_code} ->
+        {:error, "AIAD command failed: #{output}"}
     end
+  catch
+    _type, error ->
+      {:error, "AIAD status check failed: #{inspect(error)}"}
   end
 
   # Repair functions

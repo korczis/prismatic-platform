@@ -705,28 +705,26 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapter do
   @spec stream_statistics(Enumerable.t(), keyword()) ::
           {:ok, map()} | {:error, term()}
   def stream_statistics(stream, _opts \\ []) do
-    try do
-      result = Enum.reduce(stream, %{count: 0, mean: 0.0, m2: 0.0, min: nil, max: nil}, fn value, acc ->
-        update_running_stats(acc, value)
-      end)
+    result = Enum.reduce(stream, %{count: 0, mean: 0.0, m2: 0.0, min: nil, max: nil}, fn value, acc ->
+      update_running_stats(acc, value)
+    end)
 
-      variance = if result.count > 1 do
-        result.m2 / (result.count - 1)
-      else
-        0.0
-      end
-
-      {:ok, %{
-        count: result.count,
-        mean: result.mean,
-        variance: variance,
-        std: :math.sqrt(variance),
-        min: result.min,
-        max: result.max
-      }}
-    rescue
-      e -> {:error, {:statistics_failed, Exception.message(e)}}
+    variance = if result.count > 1 do
+      result.m2 / (result.count - 1)
+    else
+      0.0
     end
+
+    {:ok, %{
+      count: result.count,
+      mean: result.mean,
+      variance: variance,
+      std: :math.sqrt(variance),
+      min: result.min,
+      max: result.max
+    }}
+  rescue
+    e -> {:error, {:statistics_failed, Exception.message(e)}}
   end
 
   # ============================================================================

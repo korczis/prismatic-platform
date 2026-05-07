@@ -201,29 +201,27 @@ defmodule PrismaticStorage.Registry do
 
   # Instantiate adapter from configuration tuple {module, opts}
   defp instantiate_adapter(_name, {module, opts}) when is_atom(module) do
-    try do
-      # Call adapter's new/1 or new/0 function
-      adapter =
-        if function_exported?(module, :new, 1) do
-          apply(module, :new, [opts])
-        else
-          apply(module, :new, [])
-        end
+    # Call adapter's new/1 or new/0 function
+    adapter =
+      if function_exported?(module, :new, 1) do
+        apply(module, :new, [opts])
+      else
+        apply(module, :new, [])
+      end
 
-      {:ok, adapter}
-    rescue
-      error in [KeyError] ->
-        # Handle repo not being available yet during startup
-        # This is expected during early application startup
-        if error.key == :repo do
-          {:error, {:repo_not_available, error}}
-        else
-          {:error, {:instantiation_failed, error}}
-        end
-
-      error ->
+    {:ok, adapter}
+  rescue
+    error in [KeyError] ->
+      # Handle repo not being available yet during startup
+      # This is expected during early application startup
+      if error.key == :repo do
+        {:error, {:repo_not_available, error}}
+      else
         {:error, {:instantiation_failed, error}}
-    end
+      end
+
+    error ->
+      {:error, {:instantiation_failed, error}}
   end
 
   defp instantiate_adapter(_name, invalid_config) do

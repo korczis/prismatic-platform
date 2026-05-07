@@ -397,187 +397,179 @@ defmodule Prismatic.Transcendence.Production.Monitoring do
   end
 
   defp assess_safety_system_health do
-    try do
-      # Check Safety Coordinator
-      safety_coordinator_status =
-        check_component_health(Prismatic.Transcendence.SafetyCoordinator)
+    # Check Safety Coordinator
+    safety_coordinator_status =
+      check_component_health(Prismatic.Transcendence.SafetyCoordinator)
 
-      # Check Quality Floor
-      quality_floor_status = check_quality_floor_health()
+    # Check Quality Floor
+    quality_floor_status = check_quality_floor_health()
 
-      # Check Emergency Rollback
-      emergency_rollback_status = check_emergency_rollback_health()
+    # Check Emergency Rollback
+    emergency_rollback_status = check_emergency_rollback_health()
 
-      # Check Emergence Containment
-      emergence_containment_status = check_emergence_containment_health()
+    # Check Emergence Containment
+    emergence_containment_status = check_emergence_containment_health()
 
-      # Check Integrity Preservation
-      integrity_preservation_status = check_integrity_preservation_health()
+    # Check Integrity Preservation
+    integrity_preservation_status = check_integrity_preservation_health()
 
-      # Compile safety system status
-      all_statuses = [
-        safety_coordinator_status,
-        quality_floor_status,
-        emergency_rollback_status,
-        emergence_containment_status,
-        integrity_preservation_status
-      ]
+    # Compile safety system status
+    all_statuses = [
+      safety_coordinator_status,
+      quality_floor_status,
+      emergency_rollback_status,
+      emergence_containment_status,
+      integrity_preservation_status
+    ]
 
-      overall_safety_status = determine_component_group_health(all_statuses)
+    overall_safety_status = determine_component_group_health(all_statuses)
+
+    %{
+      status: overall_safety_status,
+      components: %{
+        safety_coordinator: safety_coordinator_status,
+        quality_floor: quality_floor_status,
+        emergency_rollback: emergency_rollback_status,
+        emergence_containment: emergence_containment_status,
+        integrity_preservation: integrity_preservation_status
+      },
+      metrics: %{
+        quality_score: get_current_quality_score(),
+        emergency_response_capability: get_emergency_response_capability(),
+        safety_compliance: calculate_safety_compliance()
+      }
+    }
+  rescue
+    e ->
+      Logger.error("[Production.Monitoring] Safety health assessment failed: #{inspect(e)}")
 
       %{
-        status: overall_safety_status,
-        components: %{
-          safety_coordinator: safety_coordinator_status,
-          quality_floor: quality_floor_status,
-          emergency_rollback: emergency_rollback_status,
-          emergence_containment: emergence_containment_status,
-          integrity_preservation: integrity_preservation_status
-        },
-        metrics: %{
-          quality_score: get_current_quality_score(),
-          emergency_response_capability: get_emergency_response_capability(),
-          safety_compliance: calculate_safety_compliance()
-        }
+        status: :critical,
+        error: e,
+        components: %{},
+        metrics: %{}
       }
-    rescue
-      e ->
-        Logger.error("[Production.Monitoring] Safety health assessment failed: #{inspect(e)}")
-
-        %{
-          status: :critical,
-          error: e,
-          components: %{},
-          metrics: %{}
-        }
-    end
   end
 
   defp assess_evolution_system_health do
-    try do
-      # Check MetaEvolutionEngine
-      evolution_engine_status = check_component_health(Prismatic.Evolution.MetaEvolutionEngine)
+    # Check MetaEvolutionEngine
+    evolution_engine_status = check_component_health(Prismatic.Evolution.MetaEvolutionEngine)
 
-      # Check MetaEvolutionSafetyBridge
-      safety_bridge_status =
-        check_component_health(Prismatic.Transcendence.MetaEvolutionSafetyBridge)
+    # Check MetaEvolutionSafetyBridge
+    safety_bridge_status =
+      check_component_health(Prismatic.Transcendence.MetaEvolutionSafetyBridge)
 
-      # Check evolution performance metrics
-      evolution_metrics = get_evolution_performance_metrics()
+    # Check evolution performance metrics
+    evolution_metrics = get_evolution_performance_metrics()
 
-      overall_evolution_status =
-        determine_component_group_health([
-          evolution_engine_status,
-          safety_bridge_status
-        ])
+    overall_evolution_status =
+      determine_component_group_health([
+        evolution_engine_status,
+        safety_bridge_status
+      ])
+
+    %{
+      status: overall_evolution_status,
+      components: %{
+        meta_evolution_engine: evolution_engine_status,
+        safety_bridge: safety_bridge_status
+      },
+      metrics: evolution_metrics
+    }
+  rescue
+    e ->
+      Logger.error("[Production.Monitoring] Evolution health assessment failed: #{inspect(e)}")
 
       %{
-        status: overall_evolution_status,
-        components: %{
-          meta_evolution_engine: evolution_engine_status,
-          safety_bridge: safety_bridge_status
-        },
-        metrics: evolution_metrics
+        status: :critical,
+        error: e,
+        components: %{},
+        metrics: %{}
       }
-    rescue
-      e ->
-        Logger.error("[Production.Monitoring] Evolution health assessment failed: #{inspect(e)}")
-
-        %{
-          status: :critical,
-          error: e,
-          components: %{},
-          metrics: %{}
-        }
-    end
   end
 
   defp assess_orchestration_health do
-    try do
-      # Check Transcendence Orchestrator
-      orchestrator_status = check_component_health(Prismatic.Transcendence.Orchestrator)
+    # Check Transcendence Orchestrator
+    orchestrator_status = check_component_health(Prismatic.Transcendence.Orchestrator)
 
-      # Check Transcendence Application
-      application_status = check_transcendence_application_health()
+    # Check Transcendence Application
+    application_status = check_transcendence_application_health()
 
-      # Get orchestration metrics
-      orchestration_metrics = get_orchestration_metrics()
+    # Get orchestration metrics
+    orchestration_metrics = get_orchestration_metrics()
 
-      overall_orchestration_status =
-        determine_component_group_health([
-          orchestrator_status,
-          application_status
-        ])
+    overall_orchestration_status =
+      determine_component_group_health([
+        orchestrator_status,
+        application_status
+      ])
+
+    %{
+      status: overall_orchestration_status,
+      components: %{
+        orchestrator: orchestrator_status,
+        application: application_status
+      },
+      metrics: orchestration_metrics
+    }
+  rescue
+    e ->
+      Logger.error(
+        "[Production.Monitoring] Orchestration health assessment failed: #{inspect(e)}"
+      )
 
       %{
-        status: overall_orchestration_status,
-        components: %{
-          orchestrator: orchestrator_status,
-          application: application_status
-        },
-        metrics: orchestration_metrics
+        status: :critical,
+        error: e,
+        components: %{},
+        metrics: %{}
       }
-    rescue
-      e ->
-        Logger.error(
-          "[Production.Monitoring] Orchestration health assessment failed: #{inspect(e)}"
-        )
-
-        %{
-          status: :critical,
-          error: e,
-          components: %{},
-          metrics: %{}
-        }
-    end
   end
 
   defp assess_infrastructure_health do
-    try do
-      # Check system resources
-      system_health = check_system_resource_health()
+    # Check system resources
+    system_health = check_system_resource_health()
 
-      # Check database connectivity
-      database_health = check_database_health()
+    # Check database connectivity
+    database_health = check_database_health()
 
-      # Check external services
-      external_services_health = check_external_services_health()
+    # Check external services
+    external_services_health = check_external_services_health()
 
-      overall_infrastructure_status =
-        determine_component_group_health([
-          system_health.status,
-          database_health.status,
-          external_services_health.status
-        ])
+    overall_infrastructure_status =
+      determine_component_group_health([
+        system_health.status,
+        database_health.status,
+        external_services_health.status
+      ])
+
+    %{
+      status: overall_infrastructure_status,
+      components: %{
+        system_resources: system_health,
+        database: database_health,
+        external_services: external_services_health
+      },
+      metrics: %{
+        cpu_usage: system_health.cpu_usage,
+        memory_usage: system_health.memory_usage,
+        disk_usage: system_health.disk_usage,
+        database_response_time: database_health.response_time,
+        external_service_availability: external_services_health.availability
+      }
+    }
+  rescue
+    e ->
+      Logger.error(
+        "[Production.Monitoring] Infrastructure health assessment failed: #{inspect(e)}"
+      )
 
       %{
-        status: overall_infrastructure_status,
-        components: %{
-          system_resources: system_health,
-          database: database_health,
-          external_services: external_services_health
-        },
-        metrics: %{
-          cpu_usage: system_health.cpu_usage,
-          memory_usage: system_health.memory_usage,
-          disk_usage: system_health.disk_usage,
-          database_response_time: database_health.response_time,
-          external_service_availability: external_services_health.availability
-        }
+        status: :critical,
+        error: e,
+        components: %{},
+        metrics: %{}
       }
-    rescue
-      e ->
-        Logger.error(
-          "[Production.Monitoring] Infrastructure health assessment failed: #{inspect(e)}"
-        )
-
-        %{
-          status: :critical,
-          error: e,
-          components: %{},
-          metrics: %{}
-        }
-    end
   end
 
   # ============================================================================

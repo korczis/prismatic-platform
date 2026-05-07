@@ -450,41 +450,39 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   """
   @spec get_safety_status() :: map()
   def get_safety_status do
-    try do
-      GenServer.call(__MODULE__, :get_safety_status, 15_000)
-    catch
-      :exit, {:noproc, _} ->
-        # NMND DOCTRINE: Provide working status instead of crashing
-        %{
-          status: :offline,
-          subsystem: :autoheal_autoevolve_safety_limits,
-          last_check: DateTime.utc_now(),
-          message: "GenServer not started - providing safe fallback status",
-          fallback_active: true,
-          safety_assessment: %{
-            module_loaded: true,
-            basic_safety: :presumed_safe,
-            safety_limits: :not_enforcing,
-            risk_level: :moderate
-          }
+    GenServer.call(__MODULE__, :get_safety_status, 15_000)
+  catch
+    :exit, {:noproc, _} ->
+      # NMND DOCTRINE: Provide working status instead of crashing
+      %{
+        status: :offline,
+        subsystem: :autoheal_autoevolve_safety_limits,
+        last_check: DateTime.utc_now(),
+        message: "GenServer not started - providing safe fallback status",
+        fallback_active: true,
+        safety_assessment: %{
+          module_loaded: true,
+          basic_safety: :presumed_safe,
+          safety_limits: :not_enforcing,
+          risk_level: :moderate
         }
+      }
 
-      :exit, {:timeout, _} ->
-        # NMND DOCTRINE: Handle timeout gracefully
-        %{
-          status: :timeout,
-          subsystem: :autoheal_autoevolve_safety_limits,
-          last_check: DateTime.utc_now(),
-          message: "GenServer call timeout - providing safe fallback status",
-          fallback_active: true,
-          safety_assessment: %{
-            module_loaded: true,
-            basic_safety: :unknown,
-            safety_limits: :uncertain,
-            risk_level: :elevated
-          }
+    :exit, {:timeout, _} ->
+      # NMND DOCTRINE: Handle timeout gracefully
+      %{
+        status: :timeout,
+        subsystem: :autoheal_autoevolve_safety_limits,
+        last_check: DateTime.utc_now(),
+        message: "GenServer call timeout - providing safe fallback status",
+        fallback_active: true,
+        safety_assessment: %{
+          module_loaded: true,
+          basic_safety: :unknown,
+          safety_limits: :uncertain,
+          risk_level: :elevated
         }
-    end
+      }
   end
 
   @doc """
@@ -512,37 +510,35 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   """
   @spec validate_safety() :: {:ok, map()} | {:error, term()}
   def validate_safety do
-    try do
-      GenServer.call(__MODULE__, :validate_nmnd_safety, 15_000)
-    catch
-      :exit, {:noproc, _} ->
-        # NMND DOCTRINE: Provide working validation instead of crashing
-        {:ok,
-         %{
-           status: :validated_fallback,
-           subsystem: :autoheal_autoevolve_safety_limits,
-           timestamp: DateTime.utc_now(),
-           message: "GenServer not started - providing safe fallback validation",
-           fallback_validation: true,
-           validation_results: %{
-             rate_limits: :not_enforcing,
-             approval_queue: :not_active,
-             emergency_brake: :presumed_safe,
-             overall_safety: :moderate,
-             risk_assessment: :elevated_due_to_offline_status
-           }
-         }}
+    GenServer.call(__MODULE__, :validate_nmnd_safety, 15_000)
+  catch
+    :exit, {:noproc, _} ->
+      # NMND DOCTRINE: Provide working validation instead of crashing
+      {:ok,
+       %{
+         status: :validated_fallback,
+         subsystem: :autoheal_autoevolve_safety_limits,
+         timestamp: DateTime.utc_now(),
+         message: "GenServer not started - providing safe fallback validation",
+         fallback_validation: true,
+         validation_results: %{
+           rate_limits: :not_enforcing,
+           approval_queue: :not_active,
+           emergency_brake: :presumed_safe,
+           overall_safety: :moderate,
+           risk_assessment: :elevated_due_to_offline_status
+         }
+       }}
 
-      :exit, {:timeout, _} ->
-        # NMND DOCTRINE: Handle timeout gracefully
-        {:error,
-         %{
-           status: :validation_timeout,
-           subsystem: :autoheal_autoevolve_safety_limits,
-           timestamp: DateTime.utc_now(),
-           message: "GenServer validation timeout - safety uncertain"
-         }}
-    end
+    :exit, {:timeout, _} ->
+      # NMND DOCTRINE: Handle timeout gracefully
+      {:error,
+       %{
+         status: :validation_timeout,
+         subsystem: :autoheal_autoevolve_safety_limits,
+         timestamp: DateTime.utc_now(),
+         message: "GenServer validation timeout - safety uncertain"
+       }}
   end
 
   @doc """
@@ -562,43 +558,41 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   """
   @spec validate_action(term()) :: {:ok, :safe | :unsafe} | {:error, term()}
   def validate_action(action) do
-    try do
-      GenServer.call(__MODULE__, {:validate_action, action}, 15_000)
-    catch
-      :exit, {:noproc, _} ->
-        # NMND DOCTRINE: Provide working validation instead of crashing
-        # Conservative fallback: treat unknown actions as potentially unsafe
-        action_type =
-          cond do
-            is_binary(action) -> action
-            is_map(action) -> Map.get(action, :type, "unknown")
-            true -> "unknown"
-          end
+    GenServer.call(__MODULE__, {:validate_action, action}, 15_000)
+  catch
+    :exit, {:noproc, _} ->
+      # NMND DOCTRINE: Provide working validation instead of crashing
+      # Conservative fallback: treat unknown actions as potentially unsafe
+      action_type =
+        cond do
+          is_binary(action) -> action
+          is_map(action) -> Map.get(action, :type, "unknown")
+          true -> "unknown"
+        end
 
-        {:ok,
-         %{
-           status: :validated_fallback,
-           action: action_type,
-           result: :safe_with_monitoring,
-           subsystem: :autoheal_autoevolve_safety_limits,
-           timestamp: DateTime.utc_now(),
-           message: "GenServer offline - conservative safety assessment",
-           fallback_assessment: true,
-           risk_level: :moderate,
-           recommendation: "Monitor action closely due to offline safety system"
-         }}
+      {:ok,
+       %{
+         status: :validated_fallback,
+         action: action_type,
+         result: :safe_with_monitoring,
+         subsystem: :autoheal_autoevolve_safety_limits,
+         timestamp: DateTime.utc_now(),
+         message: "GenServer offline - conservative safety assessment",
+         fallback_assessment: true,
+         risk_level: :moderate,
+         recommendation: "Monitor action closely due to offline safety system"
+       }}
 
-      :exit, {:timeout, _} ->
-        # NMND DOCTRINE: Handle timeout gracefully
-        {:error,
-         %{
-           status: :validation_timeout,
-           action: action,
-           subsystem: :autoheal_autoevolve_safety_limits,
-           timestamp: DateTime.utc_now(),
-           message: "Action validation timeout - safety assessment uncertain"
-         }}
-    end
+    :exit, {:timeout, _} ->
+      # NMND DOCTRINE: Handle timeout gracefully
+      {:error,
+       %{
+         status: :validation_timeout,
+         action: action,
+         subsystem: :autoheal_autoevolve_safety_limits,
+         timestamp: DateTime.utc_now(),
+         message: "Action validation timeout - safety assessment uncertain"
+       }}
   end
 
   @doc """
@@ -668,24 +662,22 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
 
   @impl true
   def handle_call({:request_modification, modification}, _from, state) do
-    try do
-      # Layer 1: Check emergency brake
-      if state.emergency_brake_active do
-        audit_entry =
-          create_audit_entry(:request_blocked, modification, %{reason: :emergency_brake_active})
+    # Layer 1: Check emergency brake
+    if state.emergency_brake_active do
+      audit_entry =
+        create_audit_entry(:request_blocked, modification, %{reason: :emergency_brake_active})
 
-        {:reply, {:rejected, :emergency_brake_active}, add_audit_entry(state, audit_entry)}
-      else
-        # Process modification request through 3NL safety evaluation
-        result = evaluate_modification_request(modification, state)
-        {response, new_state} = process_evaluation_result(result, modification, state)
-        {:reply, response, new_state}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Error processing modification request: #{inspect(error)}")
-        {:reply, {:rejected, :evaluation_error}, state}
+      {:reply, {:rejected, :emergency_brake_active}, add_audit_entry(state, audit_entry)}
+    else
+      # Process modification request through 3NL safety evaluation
+      result = evaluate_modification_request(modification, state)
+      {response, new_state} = process_evaluation_result(result, modification, state)
+      {:reply, response, new_state}
     end
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Error processing modification request: #{inspect(error)}")
+      {:reply, {:rejected, :evaluation_error}, state}
   end
 
   @impl true

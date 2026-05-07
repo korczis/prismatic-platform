@@ -245,22 +245,20 @@ defmodule Mix.Tasks.Evidence.Add do
   end
 
   defp download_evidence_from_url(url) do
-    try do
-      case HTTPoison.get(url, [], follow_redirect: true, timeout: 30_000) do
-        {:ok, %{status_code: 200, body: body, headers: headers}} ->
-          filename = extract_filename_from_url_or_headers(url, headers)
-          {:ok, body, filename}
+    case HTTPoison.get(url, [], follow_redirect: true, timeout: 30_000) do
+      {:ok, %{status_code: 200, body: body, headers: headers}} ->
+        filename = extract_filename_from_url_or_headers(url, headers)
+        {:ok, body, filename}
 
-        {:ok, %{status_code: status_code}} ->
-          {:error, "HTTP #{status_code}"}
+      {:ok, %{status_code: status_code}} ->
+        {:error, "HTTP #{status_code}"}
 
-        {:error, %{reason: reason}} ->
-          {:error, reason}
-      end
-    rescue
-      error ->
-        {:error, inspect(error)}
+      {:error, %{reason: reason}} ->
+        {:error, reason}
     end
+  rescue
+    error ->
+      {:error, inspect(error)}
   end
 
   defp extract_filename_from_url_or_headers(url, headers) do

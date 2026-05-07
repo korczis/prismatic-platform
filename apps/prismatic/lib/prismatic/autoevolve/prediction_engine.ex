@@ -395,61 +395,55 @@ defmodule Prismatic.Autoevolve.PredictionEngine do
   end
 
   defp collect_performance_signal do
-    try do
-      # Collect memory and process metrics
-      memory_mb = :erlang.memory(:total) / 1_000_000
-      process_count = :erlang.system_info(:process_count)
+    # Collect memory and process metrics
+    memory_mb = :erlang.memory(:total) / 1_000_000
+    process_count = :erlang.system_info(:process_count)
 
-      # Normalize to 0-100 scale (higher is better)
-      # Assume 4GB max and 10000 processes max for normalization
-      memory_score = max(0, 100 - memory_mb / 40)
-      process_score = max(0, 100 - process_count / 100)
+    # Normalize to 0-100 scale (higher is better)
+    # Assume 4GB max and 10000 processes max for normalization
+    memory_score = max(0, 100 - memory_mb / 40)
+    process_score = max(0, 100 - process_count / 100)
 
-      %{
-        type: :performance,
-        value: (memory_score + process_score) / 2,
-        timestamp: DateTime.utc_now(),
-        metadata: %{
-          memory_mb: memory_mb,
-          process_count: process_count
-        }
+    %{
+      type: :performance,
+      value: (memory_score + process_score) / 2,
+      timestamp: DateTime.utc_now(),
+      metadata: %{
+        memory_mb: memory_mb,
+        process_count: process_count
       }
-    rescue
-      _ -> nil
-    end
+    }
+  rescue
+    _ -> nil
   end
 
   defp collect_warning_signal do
-    try do
-      # Check for compilation warnings (simplified)
-      warning_count = 0
+    # Check for compilation warnings (simplified)
+    warning_count = 0
 
-      # Normalize: 0 warnings = 100, 100 warnings = 0
-      score = max(0, 100 - warning_count)
+    # Normalize: 0 warnings = 100, 100 warnings = 0
+    score = max(0, 100 - warning_count)
 
-      %{
-        type: :warning,
-        value: score,
-        timestamp: DateTime.utc_now(),
-        metadata: %{warning_count: warning_count}
-      }
-    rescue
-      _ -> nil
-    end
+    %{
+      type: :warning,
+      value: score,
+      timestamp: DateTime.utc_now(),
+      metadata: %{warning_count: warning_count}
+    }
+  rescue
+    _ -> nil
   end
 
   defp collect_dependency_signal do
-    try do
-      # Check dependency health (simplified)
-      %{
-        type: :dependency,
-        value: 95.0,
-        timestamp: DateTime.utc_now(),
-        metadata: %{deps_checked: :all}
-      }
-    rescue
-      _ -> nil
-    end
+    # Check dependency health (simplified)
+    %{
+      type: :dependency,
+      value: 95.0,
+      timestamp: DateTime.utc_now(),
+      metadata: %{deps_checked: :all}
+    }
+  rescue
+    _ -> nil
   end
 
   # ============================================================================

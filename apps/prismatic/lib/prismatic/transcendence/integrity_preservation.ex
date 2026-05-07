@@ -379,19 +379,17 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
   end
 
   defp verify_data_integrity do
-    try do
-      # Verify database connection
-      case Ecto.Adapters.SQL.query(Prismatic.Repo, "SELECT 1", []) do
-        {:ok, _} ->
-          # Verify critical tables exist
-          verify_critical_database_tables()
+    # Verify database connection
+    case Ecto.Adapters.SQL.query(Prismatic.Repo, "SELECT 1", []) do
+      {:ok, _} ->
+        # Verify critical tables exist
+        verify_critical_database_tables()
 
-        {:error, _} ->
-          :compromised
-      end
-    rescue
-      _ -> :compromised
+      {:error, _} ->
+        :compromised
     end
+  rescue
+    _ -> :compromised
   end
 
   defp verify_process_integrity do
@@ -604,12 +602,10 @@ defmodule Prismatic.Transcendence.IntegrityPreservation do
 
   defp count_protected_resources do
     # Count actual protected resources from ETS table if available
-    try do
-      :ets.info(:integrity_protected_resources, :size) || 5
-    rescue
-      # Default if table doesn't exist
-      _ -> 5
-    end
+    :ets.info(:integrity_protected_resources, :size) || 5
+  rescue
+    # Default if table doesn't exist
+    _ -> 5
   end
 
   defp get_protection_level_distribution, do: %{sacred: 2, protected: 2, monitored: 1}

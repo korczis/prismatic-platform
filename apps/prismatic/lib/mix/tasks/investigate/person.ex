@@ -488,95 +488,93 @@ defmodule Mix.Tasks.Investigate.Person do
 
   # PDF generation implementation
   defp generate_pdf_report(report, opts) do
-    try do
-      # Generate HTML content for PDF conversion
-      html_content = generate_html_report(report)
-      timestamp = System.system_time(:second)
+    # Generate HTML content for PDF conversion
+    html_content = generate_html_report(report)
+    timestamp = System.system_time(:second)
 
-      output_path =
-        case Keyword.get(opts, :output) do
-          nil -> "/tmp/investigation_#{timestamp}.pdf"
-          path -> Path.rootname(path) <> ".pdf"
+    output_path =
+      case Keyword.get(opts, :output) do
+        nil -> "/tmp/investigation_#{timestamp}.pdf"
+        path -> Path.rootname(path) <> ".pdf"
+      end
+
+    # Basic HTML to PDF conversion (simplified implementation)
+    temp_html_file = "/tmp/investigation_#{timestamp}.html"
+
+    case File.write(temp_html_file, html_content) do
+      :ok ->
+        # For now, create a placeholder PDF with basic content
+        pdf_content = """
+        %PDF-1.4
+        1 0 obj
+        <<
+        /Type /Catalog
+        /Pages 2 0 R
+        >>
+        endobj
+
+        2 0 obj
+        <<
+        /Type /Pages
+        /Kids [3 0 R]
+        /Count 1
+        >>
+        endobj
+
+        3 0 obj
+        <<
+        /Type /Page
+        /Parent 2 0 R
+        /MediaBox [0 0 612 792]
+        /Contents 4 0 R
+        >>
+        endobj
+
+        4 0 obj
+        <<
+        /Length 50
+        >>
+        stream
+        BT
+        /F1 12 Tf
+        72 720 Td
+        (Investigation Report: #{report.person.name}) Tj
+        ET
+        endstream
+        endobj
+
+        xref
+        0 5
+        0000000000 65535 f
+        0000000009 00000 n
+        0000000058 00000 n
+        0000000115 00000 n
+        0000000204 00000 n
+        trailer
+        <<
+        /Size 5
+        /Root 1 0 R
+        >>
+        startxref
+        306
+        %%EOF
+        """
+
+        case File.write(output_path, pdf_content) do
+          :ok ->
+            # Clean up temp file
+            File.rm(temp_html_file)
+            {:ok, output_path}
+
+          {:error, reason} ->
+            {:error, reason}
         end
 
-      # Basic HTML to PDF conversion (simplified implementation)
-      temp_html_file = "/tmp/investigation_#{timestamp}.html"
-
-      case File.write(temp_html_file, html_content) do
-        :ok ->
-          # For now, create a placeholder PDF with basic content
-          pdf_content = """
-          %PDF-1.4
-          1 0 obj
-          <<
-          /Type /Catalog
-          /Pages 2 0 R
-          >>
-          endobj
-
-          2 0 obj
-          <<
-          /Type /Pages
-          /Kids [3 0 R]
-          /Count 1
-          >>
-          endobj
-
-          3 0 obj
-          <<
-          /Type /Page
-          /Parent 2 0 R
-          /MediaBox [0 0 612 792]
-          /Contents 4 0 R
-          >>
-          endobj
-
-          4 0 obj
-          <<
-          /Length 50
-          >>
-          stream
-          BT
-          /F1 12 Tf
-          72 720 Td
-          (Investigation Report: #{report.person.name}) Tj
-          ET
-          endstream
-          endobj
-
-          xref
-          0 5
-          0000000000 65535 f
-          0000000009 00000 n
-          0000000058 00000 n
-          0000000115 00000 n
-          0000000204 00000 n
-          trailer
-          <<
-          /Size 5
-          /Root 1 0 R
-          >>
-          startxref
-          306
-          %%EOF
-          """
-
-          case File.write(output_path, pdf_content) do
-            :ok ->
-              # Clean up temp file
-              File.rm(temp_html_file)
-              {:ok, output_path}
-
-            {:error, reason} ->
-              {:error, reason}
-          end
-
-        {:error, reason} ->
-          {:error, "Failed to write HTML temp file: #{reason}"}
-      end
-    rescue
-      error -> {:error, "PDF generation error: #{inspect(error)}"}
+      {:error, reason} ->
+        {:error, "Failed to write HTML temp file: #{reason}"}
     end
+  rescue
+    error -> {:error, "PDF generation error: #{inspect(error)}"}
   end
 
   defp generate_html_report(report) do
@@ -619,38 +617,36 @@ defmodule Mix.Tasks.Investigate.Person do
 
   # Database persistence implementation
   defp persist_investigation_report(report) do
-    try do
-      # Basic implementation using PrismaticStorage
-      investigation_data = %{
-        id: report.investigation_metadata.investigation_id,
-        type: :person_investigation,
-        target_name: report.person.name,
-        target_birth_year: report.person.birth_year,
-        decision: report.decision,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-        companies: report.companies,
-        metadata: %{
-          investigation_type: report.investigation_metadata.investigation_type,
-          depth: report.investigation_metadata.depth,
-          generated_at: report.investigation_metadata.generated_at
-        }
+    # Basic implementation using PrismaticStorage
+    investigation_data = %{
+      id: report.investigation_metadata.investigation_id,
+      type: :person_investigation,
+      target_name: report.person.name,
+      target_birth_year: report.person.birth_year,
+      decision: report.decision,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      companies: report.companies,
+      metadata: %{
+        investigation_type: report.investigation_metadata.investigation_type,
+        depth: report.investigation_metadata.depth,
+        generated_at: report.investigation_metadata.generated_at
       }
+    }
 
-      # Store in database using existing storage infrastructure
-      case PrismaticStorage.put(
-             :database,
-             "investigation:#{investigation_data.id}",
-             investigation_data
-           ) do
-        :ok ->
-          {:ok, investigation_data}
+    # Store in database using existing storage infrastructure
+    case PrismaticStorage.put(
+           :database,
+           "investigation:#{investigation_data.id}",
+           investigation_data
+         ) do
+      :ok ->
+        {:ok, investigation_data}
 
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      error ->
-        {:error, "Database error: #{inspect(error)}"}
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    error ->
+      {:error, "Database error: #{inspect(error)}"}
   end
 end

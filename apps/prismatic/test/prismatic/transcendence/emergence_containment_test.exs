@@ -540,17 +540,15 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
   end
 
   defp with_mock_genserver_failure(fun) do
-    try do
-      :meck.new(GenServer, [:passthrough])
+    :meck.new(GenServer, [:passthrough])
 
-      :meck.expect(GenServer, :start_link, fn _module, _init_args, _opts ->
-        {:error, :mock_genserver_failure}
-      end)
+    :meck.expect(GenServer, :start_link, fn _module, _init_args, _opts ->
+      {:error, :mock_genserver_failure}
+    end)
 
-      fun.()
-    after
-      :meck.unload(GenServer)
-    end
+    fun.()
+  after
+    :meck.unload(GenServer)
   end
 
   defp with_mock_genserver_failure do
@@ -560,11 +558,9 @@ defmodule Prismatic.Transcendence.EmergenceContainmentTest do
   defp with_mock_shutdown_failure(fun) do
     # This would mock internal shutdown operations to fail
     # For now, just execute the function - in real implementation we'd mock specific functions
-    try do
-      fun.()
-    rescue
-      _ -> {:error, :mock_shutdown_failure}
-    end
+    fun.()
+  rescue
+    _ -> {:error, :mock_shutdown_failure}
   end
 
   defp with_mock_shutdown_failure do

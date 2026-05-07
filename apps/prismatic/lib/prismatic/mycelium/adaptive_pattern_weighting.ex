@@ -99,41 +99,39 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
   """
   @spec apply_learned_weights(map(), map(), keyword()) :: {:ok, map()} | {:error, term()}
   def apply_learned_weights(raw_pattern_data, encoded_pattern, opts \\ []) do
-    try do
-      use_cache = Keyword.get(opts, :use_cache, true)
-      fallback_weight = Keyword.get(opts, :fallback_weight, 0.5)
-      weight_influence = Keyword.get(opts, :weight_influence, 0.8)
+    use_cache = Keyword.get(opts, :use_cache, true)
+    fallback_weight = Keyword.get(opts, :fallback_weight, 0.5)
+    weight_influence = Keyword.get(opts, :weight_influence, 0.8)
 
-      # Extract pattern identification
-      domain = Map.get(raw_pattern_data, :domain)
-      agent_id = Map.get(raw_pattern_data, :agent_id)
-      pattern_fingerprint = Map.get(encoded_pattern, :fingerprint)
+    # Extract pattern identification
+    domain = Map.get(raw_pattern_data, :domain)
+    agent_id = Map.get(raw_pattern_data, :agent_id)
+    pattern_fingerprint = Map.get(encoded_pattern, :fingerprint)
 
-      # Get learned weight for this pattern
-      learned_weight =
-        get_pattern_learned_weight(
-          pattern_fingerprint,
-          domain,
-          agent_id,
-          use_cache,
-          fallback_weight
-        )
+    # Get learned weight for this pattern
+    learned_weight =
+      get_pattern_learned_weight(
+        pattern_fingerprint,
+        domain,
+        agent_id,
+        use_cache,
+        fallback_weight
+      )
 
-      # Apply weight to the encoded pattern
-      enhanced_pattern =
-        enhance_pattern_with_weight(
-          encoded_pattern,
-          raw_pattern_data,
-          learned_weight,
-          weight_influence
-        )
+    # Apply weight to the encoded pattern
+    enhanced_pattern =
+      enhance_pattern_with_weight(
+        encoded_pattern,
+        raw_pattern_data,
+        learned_weight,
+        weight_influence
+      )
 
-      {:ok, enhanced_pattern}
-    rescue
-      error ->
-        Logger.error("[AdaptivePatternWeighting] Weight application failed: #{inspect(error)}")
-        {:error, {:weight_application_failed, error}}
-    end
+    {:ok, enhanced_pattern}
+  rescue
+    error ->
+      Logger.error("[AdaptivePatternWeighting] Weight application failed: #{inspect(error)}")
+      {:error, {:weight_application_failed, error}}
   end
 
   @doc """
@@ -175,26 +173,24 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
   """
   @spec apply_bulk_weights([{map(), map()}], keyword()) :: {:ok, [map()]} | {:error, term()}
   def apply_bulk_weights(pattern_pairs, opts \\ []) do
-    try do
-      # Pre-fetch weights for all patterns to minimize GenServer calls
-      weight_requests = extract_weight_requests(pattern_pairs)
-      weight_cache = prefetch_weights(weight_requests, opts)
+    # Pre-fetch weights for all patterns to minimize GenServer calls
+    weight_requests = extract_weight_requests(pattern_pairs)
+    weight_cache = prefetch_weights(weight_requests, opts)
 
-      # Apply weights using cached data
-      enhanced_patterns =
-        Enum.map(pattern_pairs, fn {raw_data, encoded_pattern} ->
-          apply_cached_weight(raw_data, encoded_pattern, weight_cache, opts)
-        end)
+    # Apply weights using cached data
+    enhanced_patterns =
+      Enum.map(pattern_pairs, fn {raw_data, encoded_pattern} ->
+        apply_cached_weight(raw_data, encoded_pattern, weight_cache, opts)
+      end)
 
-      {:ok, enhanced_patterns}
-    rescue
-      error ->
-        Logger.error(
-          "[AdaptivePatternWeighting] Bulk weight application failed: #{inspect(error)}"
-        )
+    {:ok, enhanced_patterns}
+  rescue
+    error ->
+      Logger.error(
+        "[AdaptivePatternWeighting] Bulk weight application failed: #{inspect(error)}"
+      )
 
-        {:error, {:bulk_weight_application_failed, error}}
-    end
+      {:error, {:bulk_weight_application_failed, error}}
   end
 
   @doc """
@@ -341,48 +337,46 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
 
   @spec fetch_weight_from_learning_engine(String.t(), atom(), float()) :: float()
   defp fetch_weight_from_learning_engine(pattern_fingerprint, domain, fallback_weight) do
-    try do
-      # Get weights for the domain from PatternLearningEngine
-      domain_weights = PatternLearningEngine.get_pattern_weights(domain)
+    # Get weights for the domain from PatternLearningEngine
+    domain_weights = PatternLearningEngine.get_pattern_weights(domain)
 
-      # Look up specific pattern weight
-      case Map.get(domain_weights, pattern_fingerprint) do
-        nil ->
-          Logger.debug(
-            "[AdaptivePatternWeighting] No weight found for #{pattern_fingerprint}, using fallback: #{fallback_weight}"
-          )
-
-          fallback_weight
-
-        weight when is_number(weight) ->
-          Logger.debug(
-            "[AdaptivePatternWeighting] Retrieved weight for #{pattern_fingerprint}: #{weight}"
-          )
-
-          weight
-
-        _ ->
-          Logger.warning(
-            "[AdaptivePatternWeighting] Invalid weight for #{pattern_fingerprint}, using fallback"
-          )
-
-          fallback_weight
-      end
-    rescue
-      error ->
-        Logger.error(
-          "[AdaptivePatternWeighting] Failed to fetch weight from learning engine: #{inspect(error)}"
+    # Look up specific pattern weight
+    case Map.get(domain_weights, pattern_fingerprint) do
+      nil ->
+        Logger.debug(
+          "[AdaptivePatternWeighting] No weight found for #{pattern_fingerprint}, using fallback: #{fallback_weight}"
         )
 
         fallback_weight
-    catch
-      :exit, _ ->
+
+      weight when is_number(weight) ->
+        Logger.debug(
+          "[AdaptivePatternWeighting] Retrieved weight for #{pattern_fingerprint}: #{weight}"
+        )
+
+        weight
+
+      _ ->
         Logger.warning(
-          "[AdaptivePatternWeighting] Learning engine not available, using fallback weight"
+          "[AdaptivePatternWeighting] Invalid weight for #{pattern_fingerprint}, using fallback"
         )
 
         fallback_weight
     end
+  rescue
+    error ->
+      Logger.error(
+        "[AdaptivePatternWeighting] Failed to fetch weight from learning engine: #{inspect(error)}"
+      )
+
+      fallback_weight
+  catch
+    :exit, _ ->
+      Logger.warning(
+        "[AdaptivePatternWeighting] Learning engine not available, using fallback weight"
+      )
+
+      fallback_weight
   end
 
   @spec enhance_pattern_with_weight(map(), map(), float(), float()) :: map()

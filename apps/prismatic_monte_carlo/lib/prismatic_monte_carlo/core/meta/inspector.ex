@@ -683,13 +683,11 @@ defmodule PrismaticMonteCarlo.Core.Meta.Inspector do
   end
 
   defp detect_callbacks(module) do
-    try do
-      module.__info__(:attributes)
-      |> Keyword.get_values(:callback)
-      |> List.flatten()
-    rescue
-      _ -> []
-    end
+    module.__info__(:attributes)
+    |> Keyword.get_values(:callback)
+    |> List.flatten()
+  rescue
+    _ -> []
   end
 
   defp has_moduledoc?(module) do

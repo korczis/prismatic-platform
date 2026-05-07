@@ -282,49 +282,47 @@ defmodule Prismatic.LLM.Clients.Claude do
   defp format_error(reason), do: "Claude API error: #{inspect(reason)}"
 
   defp stream_chat_response(client, request_params, stream_fun) do
-    try do
-      # Add streaming to request
-      stream_params = Keyword.put(request_params, :stream, true)
+    # Add streaming to request
+    stream_params = Keyword.put(request_params, :stream, true)
 
-      case Anthropix.chat(client, stream_params) do
-        {:ok, stream} ->
-          accumulated_text = ""
-          final_usage = %{}
+    case Anthropix.chat(client, stream_params) do
+      {:ok, stream} ->
+        accumulated_text = ""
+        final_usage = %{}
 
-          result =
-            stream
-            |> Enum.reduce_while({accumulated_text, final_usage}, fn chunk,
-                                                                     {acc_text, acc_usage} ->
-              case chunk do
-                %{"type" => "content_block_delta", "delta" => %{"text" => text}} ->
-                  # Send chunk to stream function
-                  stream_fun.(text)
-                  {:cont, {acc_text <> text, acc_usage}}
+        result =
+          stream
+          |> Enum.reduce_while({accumulated_text, final_usage}, fn chunk,
+                                                                   {acc_text, acc_usage} ->
+            case chunk do
+              %{"type" => "content_block_delta", "delta" => %{"text" => text}} ->
+                # Send chunk to stream function
+                stream_fun.(text)
+                {:cont, {acc_text <> text, acc_usage}}
 
-                %{"type" => "message_stop", "usage" => usage} ->
-                  {:halt, {acc_text, usage}}
+              %{"type" => "message_stop", "usage" => usage} ->
+                {:halt, {acc_text, usage}}
 
-                %{"usage" => usage} ->
-                  {:cont, {acc_text, usage}}
+              %{"usage" => usage} ->
+                {:cont, {acc_text, usage}}
 
-                _ ->
-                  {:cont, {acc_text, acc_usage}}
-              end
-            end)
+              _ ->
+                {:cont, {acc_text, acc_usage}}
+            end
+          end)
 
-          case result do
-            {full_text, usage} ->
-              formatted_usage = format_usage_for_run(usage)
-              {:ok, full_text, formatted_usage}
-          end
+        case result do
+          {full_text, usage} ->
+            formatted_usage = format_usage_for_run(usage)
+            {:ok, full_text, formatted_usage}
+        end
 
-        {:error, reason} ->
-          {:error, format_error(reason)}
-      end
-    rescue
-      e ->
-        Logger.error("Stream error: #{inspect(e)}")
-        {:error, "Streaming failed: #{inspect(e)}"}
+      {:error, reason} ->
+        {:error, format_error(reason)}
     end
+  rescue
+    e ->
+      Logger.error("Stream error: #{inspect(e)}")
+      {:error, "Streaming failed: #{inspect(e)}"}
   end
 end

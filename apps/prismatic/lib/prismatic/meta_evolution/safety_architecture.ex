@@ -496,172 +496,164 @@ defmodule Prismatic.MetaEvolution.SafetyArchitecture do
   # === Private Functions - Core Safety Operations ===
 
   defp execute_safety_validation(plan, constraints, _state) do
-    try do
-      # Perform comprehensive safety checks
-      safety_checks = [
-        validate_resource_safety(plan, constraints),
-        validate_operation_safety(plan, constraints),
-        validate_concurrency_safety(plan, constraints),
-        validate_rollback_safety(plan, constraints),
-        validate_performance_safety(plan, constraints)
-      ]
+    # Perform comprehensive safety checks
+    safety_checks = [
+      validate_resource_safety(plan, constraints),
+      validate_operation_safety(plan, constraints),
+      validate_concurrency_safety(plan, constraints),
+      validate_rollback_safety(plan, constraints),
+      validate_performance_safety(plan, constraints)
+    ]
 
-      # Calculate overall safety score
-      safety_score = calculate_safety_score(safety_checks)
+    # Calculate overall safety score
+    safety_score = calculate_safety_score(safety_checks)
 
-      # Determine safety level
-      safety_level = determine_safety_level(safety_score)
+    # Determine safety level
+    safety_level = determine_safety_level(safety_score)
 
-      # Identify violations
-      violations = extract_safety_violations(safety_checks)
+    # Identify violations
+    violations = extract_safety_violations(safety_checks)
 
-      # Determine if containment is required
-      containment_required = requires_containment(safety_level, violations)
+    # Determine if containment is required
+    containment_required = requires_containment(safety_level, violations)
 
-      # Generate rollback plan
-      rollback_plan =
-        if containment_required do
-          generate_emergency_rollback_plan(plan)
-        else
-          generate_standard_rollback_plan(plan)
-        end
+    # Generate rollback plan
+    rollback_plan =
+      if containment_required do
+        generate_emergency_rollback_plan(plan)
+      else
+        generate_standard_rollback_plan(plan)
+      end
 
-      result = %{
-        safety_score: safety_score,
-        safety_level: safety_level,
-        violations: violations,
-        containment_required: containment_required,
-        rollback_plan: rollback_plan,
-        safety_checks: safety_checks,
-        validation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    result = %{
+      safety_score: safety_score,
+      safety_level: safety_level,
+      violations: violations,
+      containment_required: containment_required,
+      rollback_plan: rollback_plan,
+      safety_checks: safety_checks,
+      validation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, result}
-    rescue
-      error ->
-        {:error, {:safety_validation_failed, error}}
-    end
+    {:ok, result}
+  rescue
+    error ->
+      {:error, {:safety_validation_failed, error}}
   end
 
   defp execute_risk_assessment(plan, state) do
-    try do
-      # Assess various risk categories
-      risk_assessment = %{
-        operational_risks: assess_operational_risks(plan),
-        performance_risks: assess_performance_risks(plan),
-        security_risks: assess_security_risks(plan),
-        data_integrity_risks: assess_data_integrity_risks(plan),
-        rollback_risks: assess_rollback_risks(plan),
-        # Will be calculated
-        overall_risk_level: :low
-      }
+    # Assess various risk categories
+    risk_assessment = %{
+      operational_risks: assess_operational_risks(plan),
+      performance_risks: assess_performance_risks(plan),
+      security_risks: assess_security_risks(plan),
+      data_integrity_risks: assess_data_integrity_risks(plan),
+      rollback_risks: assess_rollback_risks(plan),
+      # Will be calculated
+      overall_risk_level: :low
+    }
 
-      # Calculate overall risk level
-      overall_risk = calculate_overall_risk_level(risk_assessment)
-      risk_assessment = Map.put(risk_assessment, :overall_risk_level, overall_risk)
+    # Calculate overall risk level
+    overall_risk = calculate_overall_risk_level(risk_assessment)
+    risk_assessment = Map.put(risk_assessment, :overall_risk_level, overall_risk)
 
-      # Generate risk mitigation strategies
-      mitigation_strategies = generate_risk_mitigation_strategies(risk_assessment)
+    # Generate risk mitigation strategies
+    mitigation_strategies = generate_risk_mitigation_strategies(risk_assessment)
 
-      # Generate safety recommendations
-      safety_recommendations = generate_safety_recommendations(risk_assessment, state)
+    # Generate safety recommendations
+    safety_recommendations = generate_safety_recommendations(risk_assessment, state)
 
-      final_assessment =
-        Map.merge(risk_assessment, %{
-          mitigation_strategies: mitigation_strategies,
-          safety_recommendations: safety_recommendations,
-          assessment_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        })
+    final_assessment =
+      Map.merge(risk_assessment, %{
+        mitigation_strategies: mitigation_strategies,
+        safety_recommendations: safety_recommendations,
+        assessment_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
 
-      {:ok, final_assessment}
-    rescue
-      error ->
-        {:error, {:risk_assessment_failed, error}}
-    end
+    {:ok, final_assessment}
+  rescue
+    error ->
+      {:error, {:risk_assessment_failed, error}}
   end
 
   defp generate_comprehensive_rollback_plan(plan, _state) do
-    try do
-      # Generate multiple rollback strategies
-      rollback_plan = %{
-        immediate_rollback: generate_immediate_rollback_plan(plan),
-        staged_rollback: generate_staged_rollback_plan(plan),
-        emergency_rollback: generate_emergency_rollback_plan(plan),
-        validation_rollback: generate_validation_rollback_plan(plan),
+    # Generate multiple rollback strategies
+    rollback_plan = %{
+      immediate_rollback: generate_immediate_rollback_plan(plan),
+      staged_rollback: generate_staged_rollback_plan(plan),
+      emergency_rollback: generate_emergency_rollback_plan(plan),
+      validation_rollback: generate_validation_rollback_plan(plan),
 
-        # Rollback configuration
-        rollback_strategy: determine_optimal_rollback_strategy(plan),
-        estimated_rollback_time: estimate_rollback_time(plan),
-        rollback_dependencies: analyze_rollback_dependencies(plan),
-        rollback_verification: generate_rollback_verification_plan(plan),
+      # Rollback configuration
+      rollback_strategy: determine_optimal_rollback_strategy(plan),
+      estimated_rollback_time: estimate_rollback_time(plan),
+      rollback_dependencies: analyze_rollback_dependencies(plan),
+      rollback_verification: generate_rollback_verification_plan(plan),
 
-        # Safety guarantees
-        safety_checkpoints: generate_safety_checkpoints(plan),
-        failure_recovery: generate_failure_recovery_plan(plan),
-        data_preservation: generate_data_preservation_plan(plan),
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+      # Safety guarantees
+      safety_checkpoints: generate_safety_checkpoints(plan),
+      failure_recovery: generate_failure_recovery_plan(plan),
+      data_preservation: generate_data_preservation_plan(plan),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      {:ok, rollback_plan}
-    rescue
-      error ->
-        {:error, {:rollback_plan_generation_failed, error}}
-    end
+    {:ok, rollback_plan}
+  rescue
+    error ->
+      {:error, {:rollback_plan_generation_failed, error}}
   end
 
   # === Private Functions - Safety Monitoring ===
 
   defp execute_safety_monitoring_cycle(state) do
-    try do
-      # Monitor system safety indicators
-      safety_indicators = collect_safety_indicators()
+    # Monitor system safety indicators
+    safety_indicators = collect_safety_indicators()
 
-      # Check for safety violations
-      new_violations = detect_safety_violations(safety_indicators, state)
+    # Check for safety violations
+    new_violations = detect_safety_violations(safety_indicators, state)
 
-      # Update safety score
-      current_safety_score = calculate_current_safety_score(safety_indicators)
+    # Update safety score
+    current_safety_score = calculate_current_safety_score(safety_indicators)
 
-      # Determine new safety level
-      new_safety_level = determine_safety_level(current_safety_score)
+    # Determine new safety level
+    new_safety_level = determine_safety_level(current_safety_score)
 
-      # Check if automatic containment is needed
-      if state.config.auto_containment and
-           requires_auto_containment(new_safety_level, new_violations) do
-        containment_level = determine_containment_level(new_safety_level, new_violations)
-        execute_containment_protocols(containment_level)
+    # Check if automatic containment is needed
+    if state.config.auto_containment and
+         requires_auto_containment(new_safety_level, new_violations) do
+      containment_level = determine_containment_level(new_safety_level, new_violations)
+      execute_containment_protocols(containment_level)
 
-        Logger.warning(
-          "Safety Architecture: Auto-containment activated - Level #{containment_level}"
-        )
-      end
-
-      # Update state with monitoring results
-      updated_state = %{
-        state
-        | safety_level: new_safety_level,
-          violations: Enum.take(new_violations ++ state.violations, 50),
-          violation_history:
-            Enum.take([{DateTime.utc_now(), new_violations} | state.violation_history], 100),
-          safety_scores: Enum.take([current_safety_score | state.safety_scores], 100),
-          metrics: update_monitoring_metrics(state.metrics, safety_indicators, new_violations)
-      }
-
-      # Broadcast safety updates if significant changes
-      if new_safety_level != state.safety_level or new_violations != [] do
-        Phoenix.PubSub.broadcast(
-          PrismaticWeb.PubSub,
-          "safety:updates",
-          {:safety_level_changed, new_safety_level, new_violations, DateTime.utc_now()}
-        )
-      end
-
-      updated_state
-    rescue
-      error ->
-        Logger.error("Safety monitoring cycle failed: #{inspect(error)}")
-        state
+      Logger.warning(
+        "Safety Architecture: Auto-containment activated - Level #{containment_level}"
+      )
     end
+
+    # Update state with monitoring results
+    updated_state = %{
+      state
+      | safety_level: new_safety_level,
+        violations: Enum.take(new_violations ++ state.violations, 50),
+        violation_history:
+          Enum.take([{DateTime.utc_now(), new_violations} | state.violation_history], 100),
+        safety_scores: Enum.take([current_safety_score | state.safety_scores], 100),
+        metrics: update_monitoring_metrics(state.metrics, safety_indicators, new_violations)
+    }
+
+    # Broadcast safety updates if significant changes
+    if new_safety_level != state.safety_level or new_violations != [] do
+      Phoenix.PubSub.broadcast(
+        PrismaticWeb.PubSub,
+        "safety:updates",
+        {:safety_level_changed, new_safety_level, new_violations, DateTime.utc_now()}
+      )
+    end
+
+    updated_state
+  rescue
+    error ->
+      Logger.error("Safety monitoring cycle failed: #{inspect(error)}")
+      state
   end
 
   defp collect_safety_indicators do

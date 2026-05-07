@@ -168,36 +168,34 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
   """
   @spec last_result() :: Layer14Report.t() | nil
   def last_result do
-    try do
-      # Try to call the main registered GenServer
-      case GenServer.whereis(__MODULE__) do
-        # No main process running
-        nil ->
-          nil
+    # Try to call the main registered GenServer
+    case GenServer.whereis(__MODULE__) do
+      # No main process running
+      nil ->
+        nil
 
-        pid ->
-          # Get the table reference from the GenServer state
-          case Process.info(pid, :dictionary) do
-            {:dictionary, dict} ->
-              case Keyword.get(dict, :layer14_table) do
-                nil ->
-                  nil
+      pid ->
+        # Get the table reference from the GenServer state
+        case Process.info(pid, :dictionary) do
+          {:dictionary, dict} ->
+            case Keyword.get(dict, :layer14_table) do
+              nil ->
+                nil
 
-                table ->
-                  case :ets.lookup(table, :latest_result) do
-                    [{:latest_result, report}] -> report
-                    [] -> nil
-                  end
-              end
+              table ->
+                case :ets.lookup(table, :latest_result) do
+                  [{:latest_result, report}] -> report
+                  [] -> nil
+                end
+            end
 
-            _ ->
-              nil
-          end
-      end
-    rescue
-      # Any error, return nil
-      _ -> nil
+          _ ->
+            nil
+        end
     end
+  rescue
+    # Any error, return nil
+    _ -> nil
   end
 
   @doc """
@@ -416,41 +414,39 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
   end
 
   defp get_all_algorithms do
-    try do
-      algorithms = AlgorithmRegistry.list_algorithms()
+    algorithms = AlgorithmRegistry.list_algorithms()
 
-      case algorithms do
-        [] ->
-          Logger.debug("[TrinityGate.Layer14] No algorithms registered in AlgorithmRegistry")
-          {:error, :no_algorithms_registered}
+    case algorithms do
+      [] ->
+        Logger.debug("[TrinityGate.Layer14] No algorithms registered in AlgorithmRegistry")
+        {:error, :no_algorithms_registered}
 
-        list when is_list(list) ->
-          Logger.debug("[TrinityGate.Layer14] Found #{length(list)} algorithms for validation")
-          {:ok, list}
+      list when is_list(list) ->
+        Logger.debug("[TrinityGate.Layer14] Found #{length(list)} algorithms for validation")
+        {:ok, list}
 
-        {:ok, []} ->
-          Logger.debug("[TrinityGate.Layer14] No algorithms registered in AlgorithmRegistry")
-          {:error, :no_algorithms_registered}
+      {:ok, []} ->
+        Logger.debug("[TrinityGate.Layer14] No algorithms registered in AlgorithmRegistry")
+        {:error, :no_algorithms_registered}
 
-        {:ok, list} when is_list(list) ->
-          Logger.debug("[TrinityGate.Layer14] Found #{length(list)} algorithms for validation")
-          {:ok, list}
+      {:ok, list} when is_list(list) ->
+        Logger.debug("[TrinityGate.Layer14] Found #{length(list)} algorithms for validation")
+        {:ok, list}
 
-        {:error, reason} ->
-          {:error, {:algorithm_registry_error, reason}}
+      {:error, reason} ->
+        {:error, {:algorithm_registry_error, reason}}
 
-        other ->
-          Logger.warning(
-            "[TrinityGate.Layer14] Unexpected result from AlgorithmRegistry: #{inspect(other)}"
-          )
+      other ->
+        Logger.warning(
+          "[TrinityGate.Layer14] Unexpected result from AlgorithmRegistry: #{inspect(other)}"
+        )
 
-          {:error, {:unexpected_registry_response, other}}
-      end
-    rescue
-      error ->
-        Logger.error("[TrinityGate.Layer14] Error calling AlgorithmRegistry: #{inspect(error)}")
-        {:error, {:algorithm_registry_call_failed, error}}
+        {:error, {:unexpected_registry_response, other}}
     end
+  rescue
+    error ->
+      Logger.error("[TrinityGate.Layer14] Error calling AlgorithmRegistry: #{inspect(error)}")
+      {:error, {:algorithm_registry_call_failed, error}}
   end
 
   defp get_algorithm_config(algorithm_slug) do

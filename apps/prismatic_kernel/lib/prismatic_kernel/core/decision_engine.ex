@@ -288,51 +288,49 @@ defmodule PrismaticKernel.Core.DecisionEngine do
   ## Private Functions
 
   defp perform_analysis(operation_id, diagnostic_results, confidence_threshold) do
-    try do
-      Logger.debug("Performing analysis for operation #{operation_id}")
+    Logger.debug("Performing analysis for operation #{operation_id}")
 
-      # Step 1: Analyze issues and categorize them
-      issue_analysis = analyze_diagnostic_results(diagnostic_results)
+    # Step 1: Analyze issues and categorize them
+    issue_analysis = analyze_diagnostic_results(diagnostic_results)
 
-      # Step 2: Identify root causes
-      root_causes = identify_root_causes(issue_analysis)
+    # Step 2: Identify root causes
+    root_causes = identify_root_causes(issue_analysis)
 
-      # Step 3: Generate potential solutions
-      solutions = generate_solutions(issue_analysis, root_causes)
+    # Step 3: Generate potential solutions
+    solutions = generate_solutions(issue_analysis, root_causes)
 
-      # Step 4: Evaluate and select best solution
-      best_solution = select_best_solution(solutions, confidence_threshold)
+    # Step 4: Evaluate and select best solution
+    best_solution = select_best_solution(solutions, confidence_threshold)
 
-      # Step 5: Create implementation plan
-      implementation_steps = create_implementation_plan(best_solution, issue_analysis)
+    # Step 5: Create implementation plan
+    implementation_steps = create_implementation_plan(best_solution, issue_analysis)
 
-      # Step 6: Assess risks and create rollback strategy
-      {risk_level, rollback_strategy} = assess_risks_and_rollback(best_solution, implementation_steps)
+    # Step 6: Assess risks and create rollback strategy
+    {risk_level, rollback_strategy} = assess_risks_and_rollback(best_solution, implementation_steps)
 
-      # Step 7: Calculate confidence and success probability
-      confidence = calculate_confidence(best_solution, issue_analysis)
-      success_probability = estimate_success_probability(best_solution, issue_analysis)
+    # Step 7: Calculate confidence and success probability
+    confidence = calculate_confidence(best_solution, issue_analysis)
+    success_probability = estimate_success_probability(best_solution, issue_analysis)
 
-      decision = %{
-        operation_id: operation_id,
-        issue_analysis: issue_analysis,
-        root_causes: root_causes,
-        solution: best_solution,
-        steps: implementation_steps,
-        confidence: confidence,
-        risk_level: risk_level,
-        estimated_duration: estimate_duration(implementation_steps),
-        success_probability: success_probability,
-        rollback_strategy: rollback_strategy
-      }
+    decision = %{
+      operation_id: operation_id,
+      issue_analysis: issue_analysis,
+      root_causes: root_causes,
+      solution: best_solution,
+      steps: implementation_steps,
+      confidence: confidence,
+      risk_level: risk_level,
+      estimated_duration: estimate_duration(implementation_steps),
+      success_probability: success_probability,
+      rollback_strategy: rollback_strategy
+    }
 
-      send(self(), {:analysis_completed, operation_id, decision})
+    send(self(), {:analysis_completed, operation_id, decision})
 
-    rescue
-      error ->
-        Logger.error("Analysis failed for operation #{operation_id}: #{inspect(error)}")
-        send(self(), {:analysis_failed, operation_id, error})
-    end
+  rescue
+    error ->
+      Logger.error("Analysis failed for operation #{operation_id}: #{inspect(error)}")
+      send(self(), {:analysis_failed, operation_id, error})
   end
 
   defp analyze_diagnostic_results(diagnostic_results) do

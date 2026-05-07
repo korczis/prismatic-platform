@@ -373,20 +373,18 @@ defmodule Prismatic.MycelialHub.Events do
 
   defp parse_system(system) when is_binary(system) do
     # Try to convert to existing atom, or create new one for valid systems
-    try do
-      atom = String.to_existing_atom(system)
-      {:ok, atom}
-    rescue
-      ArgumentError ->
-        # Memory Safety: Check if it's a valid system name using existing atoms only
-        # The atoms mcp, aiad, claude, mycelium, all are already defined as module attributes
-        # or used elsewhere in the codebase, so String.to_existing_atom will find them
-        if system in ["mcp", "aiad", "claude", "mycelium", "all"] do
-          {:ok, String.to_existing_atom(system)}
-        else
-          {:error, {:invalid_system, system}}
-        end
-    end
+    atom = String.to_existing_atom(system)
+    {:ok, atom}
+  rescue
+    ArgumentError ->
+      # Memory Safety: Check if it's a valid system name using existing atoms only
+      # The atoms mcp, aiad, claude, mycelium, all are already defined as module attributes
+      # or used elsewhere in the codebase, so String.to_existing_atom will find them
+      if system in ["mcp", "aiad", "claude", "mycelium", "all"] do
+        {:ok, String.to_existing_atom(system)}
+      else
+        {:error, {:invalid_system, system}}
+      end
   end
 
   defp parse_system(system) when is_atom(system), do: {:ok, system}

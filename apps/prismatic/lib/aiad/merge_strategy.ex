@@ -99,23 +99,21 @@ defmodule AIAD.MergeStrategy do
   """
   @spec merge_sections(content(), content()) :: {:ok, content()} | {:error, term()}
   def merge_sections(existing, incoming) do
-    try do
-      existing_sections = parse_markdown_sections(existing)
-      incoming_sections = parse_markdown_sections(incoming)
+    existing_sections = parse_markdown_sections(existing)
+    incoming_sections = parse_markdown_sections(incoming)
 
-      merged = merge_section_maps(existing_sections, incoming_sections)
-      merged_content = sections_to_markdown(merged)
+    merged = merge_section_maps(existing_sections, incoming_sections)
+    merged_content = sections_to_markdown(merged)
 
-      Logger.info(
-        "Merged #{length(merged)} sections (#{length(existing_sections)} existing, #{length(incoming_sections)} incoming)"
-      )
+    Logger.info(
+      "Merged #{length(merged)} sections (#{length(existing_sections)} existing, #{length(incoming_sections)} incoming)"
+    )
 
-      {:ok, merged_content}
-    rescue
-      e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
-        Logger.error("Section merge failed: #{inspect(e)}")
-        {:error, {:merge_failed, e}}
-    end
+    {:ok, merged_content}
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError, MatchError] ->
+      Logger.error("Section merge failed: #{inspect(e)}")
+      {:error, {:merge_failed, e}}
   end
 
   @doc """

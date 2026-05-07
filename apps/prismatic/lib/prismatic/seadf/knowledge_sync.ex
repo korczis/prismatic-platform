@@ -612,14 +612,12 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   end
 
   defp get_mycelial_health do
-    try do
-      case Prismatic.Mycelium.Commander.status() do
-        {:ok, %{health: health}} -> health
-        _ -> 0.0
-      end
-    catch
-      :exit, _ -> 0.0
+    case Prismatic.Mycelium.Commander.status() do
+      {:ok, %{health: health}} -> health
+      _ -> 0.0
     end
+  catch
+    :exit, _ -> 0.0
   end
 
   defp get_seadf_status do
@@ -978,17 +976,15 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   end
 
   defp compress_session_file(file_path) do
-    try do
-      # Use existing session compressor if available
-      case System.cmd("mix", ["session.compress", file_path], stderr_to_stdout: true) do
-        {_output, 0} -> {:ok, file_path}
-        {output, _} -> {:error, output}
-      end
-    rescue
-      e in [ErlangError, RuntimeError] ->
-        Logger.debug("[SEADF.KnowledgeSync] Compression failed: #{inspect(e)}")
-        {:error, :compression_failed}
+    # Use existing session compressor if available
+    case System.cmd("mix", ["session.compress", file_path], stderr_to_stdout: true) do
+      {_output, 0} -> {:ok, file_path}
+      {output, _} -> {:error, output}
     end
+  rescue
+    e in [ErlangError, RuntimeError] ->
+      Logger.debug("[SEADF.KnowledgeSync] Compression failed: #{inspect(e)}")
+      {:error, :compression_failed}
   end
 
   ## Specific Document Sync

@@ -312,11 +312,9 @@ defmodule Prismatic.ErrorLedger.Event do
   defp parse_app(nil), do: nil
 
   defp parse_app(app) when is_binary(app) do
-    try do
-      String.to_existing_atom(app)
-    rescue
-      ArgumentError -> nil
-    end
+    String.to_existing_atom(app)
+  rescue
+    ArgumentError -> nil
   end
 
   defp parse_app(app) when is_atom(app), do: app
@@ -419,22 +417,20 @@ defmodule Prismatic.ErrorLedger.Event do
   defp parse_node(node) when is_binary(node) do
     # Memory Safety: Try existing atom first (Erlang node names should exist)
     # Fall back to creating atom only for valid node name format
-    try do
-      {:ok, String.to_existing_atom(node)}
-    rescue
-      ArgumentError ->
-        # Validate node name format before creating atom
-        if valid_node_name?(node) do
-          # Memory Safety: Use String.to_existing_atom to prevent unbounded atom creation
-          # Only create atoms for known Erlang node names (current node or cluster nodes)
-          case get_known_node_atom(node) do
-            {:ok, atom} -> {:ok, atom}
-            {:error, :unknown_node} -> {:error, {:unknown_node, node}}
-          end
-        else
-          {:error, {:invalid_node, node}}
+    {:ok, String.to_existing_atom(node)}
+  rescue
+    ArgumentError ->
+      # Validate node name format before creating atom
+      if valid_node_name?(node) do
+        # Memory Safety: Use String.to_existing_atom to prevent unbounded atom creation
+        # Only create atoms for known Erlang node names (current node or cluster nodes)
+        case get_known_node_atom(node) do
+          {:ok, atom} -> {:ok, atom}
+          {:error, :unknown_node} -> {:error, {:unknown_node, node}}
         end
-    end
+      else
+        {:error, {:invalid_node, node}}
+      end
   end
 
   # Memory Safety: Get atom for known node names only

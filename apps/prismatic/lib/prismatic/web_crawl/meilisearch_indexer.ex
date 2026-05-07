@@ -589,55 +589,53 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
   @spec do_call_with_retry(atom(), list(), timeout(), non_neg_integer(), non_neg_integer()) ::
           {:ok, term()} | {:error, term()}
   defp do_call_with_retry(function, args, timeout, max_attempts, attempt) do
-    try do
-      # Call Meilisearch adapter directly
-      result = apply(Prismatic.Storage.Meilisearch.Adapter, function, args)
+    # Call Meilisearch adapter directly
+    result = apply(Prismatic.Storage.Meilisearch.Adapter, function, args)
 
-      case result do
-        {:ok, _response} = success ->
-          success
+    case result do
+      {:ok, _response} = success ->
+        success
 
-        {:error, _reason} when attempt < max_attempts ->
-          backoff = calculate_backoff(attempt)
+      {:error, _reason} when attempt < max_attempts ->
+        backoff = calculate_backoff(attempt)
 
-          Logger.warning(
-            "Meilisearch call failed, retrying in #{backoff}ms (attempt #{attempt + 1}/#{max_attempts})"
-          )
+        Logger.warning(
+          "Meilisearch call failed, retrying in #{backoff}ms (attempt #{attempt + 1}/#{max_attempts})"
+        )
 
-          # ARCHER SUPREME BRAVO SQUAD FIX: Non-blocking retry with receive/after
-          # Enables cancellable retry delays without blocking process
-          receive do
-            {:cancel_retry, reason} ->
-              Logger.info("Meilisearch retry cancelled: #{inspect(reason)}")
-              {:error, :retry_cancelled}
-          after
-            backoff ->
-              do_call_with_retry(function, args, timeout, max_attempts, attempt + 1)
-          end
-
-        {:error, _reason} = error ->
-          error
-      end
-    rescue
-      e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
-        if attempt < max_attempts do
-          backoff = calculate_backoff(attempt)
-          Logger.warning("Meilisearch exception, retrying in #{backoff}ms: #{inspect(e)}")
-
-          # ARCHER SUPREME BRAVO SQUAD FIX: Non-blocking exception recovery
-          # Use receive/after for cancellable backoff
-          receive do
-            {:cancel_retry, reason} ->
-              Logger.info("Meilisearch exception retry cancelled: #{inspect(reason)}")
-              {:error, :retry_cancelled}
-          after
-            backoff ->
-              do_call_with_retry(function, args, timeout, max_attempts, attempt + 1)
-          end
-        else
-          {:error, e}
+        # ARCHER SUPREME BRAVO SQUAD FIX: Non-blocking retry with receive/after
+        # Enables cancellable retry delays without blocking process
+        receive do
+          {:cancel_retry, reason} ->
+            Logger.info("Meilisearch retry cancelled: #{inspect(reason)}")
+            {:error, :retry_cancelled}
+        after
+          backoff ->
+            do_call_with_retry(function, args, timeout, max_attempts, attempt + 1)
         end
+
+      {:error, _reason} = error ->
+        error
     end
+  rescue
+    e in [RuntimeError, ArgumentError, UndefinedFunctionError] ->
+      if attempt < max_attempts do
+        backoff = calculate_backoff(attempt)
+        Logger.warning("Meilisearch exception, retrying in #{backoff}ms: #{inspect(e)}")
+
+        # ARCHER SUPREME BRAVO SQUAD FIX: Non-blocking exception recovery
+        # Use receive/after for cancellable backoff
+        receive do
+          {:cancel_retry, reason} ->
+            Logger.info("Meilisearch exception retry cancelled: #{inspect(reason)}")
+            {:error, :retry_cancelled}
+        after
+          backoff ->
+            do_call_with_retry(function, args, timeout, max_attempts, attempt + 1)
+        end
+      else
+        {:error, e}
+      end
   end
 
   @spec calculate_backoff(non_neg_integer()) :: non_neg_integer()

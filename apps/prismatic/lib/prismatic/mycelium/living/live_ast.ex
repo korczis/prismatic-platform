@@ -284,27 +284,25 @@ defmodule Prismatic.Mycelium.Living.LiveAST do
   # === Private Functions - Module Analysis ===
 
   defp perform_module_analysis(module) do
-    try do
-      # Get module source if available
-      case get_module_source(module) do
-        {:ok, source} ->
-          case Code.string_to_quoted(source) do
-            {:ok, ast} ->
-              analysis = analyze_module_ast(ast, module)
-              {:ok, analysis}
+    # Get module source if available
+    case get_module_source(module) do
+      {:ok, source} ->
+        case Code.string_to_quoted(source) do
+          {:ok, ast} ->
+            analysis = analyze_module_ast(ast, module)
+            {:ok, analysis}
 
-            {:error, reason} ->
-              {:error, {:parse_error, reason}}
-          end
+          {:error, reason} ->
+            {:error, {:parse_error, reason}}
+        end
 
-        {:error, reason} ->
-          # Fallback to beam analysis
-          {:ok, analyze_module_from_beam(module, reason)}
-      end
-    rescue
-      e ->
-        {:error, {:analysis_failed, Exception.message(e)}}
+      {:error, reason} ->
+        # Fallback to beam analysis
+        {:ok, analyze_module_from_beam(module, reason)}
     end
+  rescue
+    e ->
+      {:error, {:analysis_failed, Exception.message(e)}}
   end
 
   defp get_module_source(module) do
@@ -571,30 +569,28 @@ defmodule Prismatic.Mycelium.Living.LiveAST do
   # === Private Functions - Code Generation ===
 
   defp perform_code_generation(pattern, context) do
-    try do
-      ast = pattern_to_ast(pattern, context)
+    ast = pattern_to_ast(pattern, context)
 
-      case Macro.to_string(ast) do
-        code when is_binary(code) ->
-          # Verify the generated code is valid
-          case Code.string_to_quoted(code) do
-            {:ok, verified_ast} ->
-              {:ok,
-               %{
-                 code: code,
-                 ast: verified_ast,
-                 pattern: pattern,
-                 context: context
-               }}
+    case Macro.to_string(ast) do
+      code when is_binary(code) ->
+        # Verify the generated code is valid
+        case Code.string_to_quoted(code) do
+          {:ok, verified_ast} ->
+            {:ok,
+             %{
+               code: code,
+               ast: verified_ast,
+               pattern: pattern,
+               context: context
+             }}
 
-            {:error, reason} ->
-              {:error, {:invalid_generated_code, reason}}
-          end
-      end
-    rescue
-      e ->
-        {:error, {:generation_failed, Exception.message(e)}}
+          {:error, reason} ->
+            {:error, {:invalid_generated_code, reason}}
+        end
     end
+  rescue
+    e ->
+      {:error, {:generation_failed, Exception.message(e)}}
   end
 
   defp pattern_to_ast(pattern, context) do
@@ -668,21 +664,19 @@ defmodule Prismatic.Mycelium.Living.LiveAST do
   # === Private Functions - Transformation Analysis ===
 
   defp perform_transformation_analysis(ast, old_pattern, new_pattern) do
-    try do
-      transformed =
-        Macro.prewalk(ast, fn node ->
-          if matches_pattern?(node, old_pattern) do
-            apply_transformation(node, new_pattern)
-          else
-            node
-          end
-        end)
+    transformed =
+      Macro.prewalk(ast, fn node ->
+        if matches_pattern?(node, old_pattern) do
+          apply_transformation(node, new_pattern)
+        else
+          node
+        end
+      end)
 
-      {:ok, transformed}
-    rescue
-      e ->
-        {:error, {:transformation_failed, Exception.message(e)}}
-    end
+    {:ok, transformed}
+  rescue
+    e ->
+      {:error, {:transformation_failed, Exception.message(e)}}
   end
 
   defp matches_pattern?(node, pattern) when is_map(pattern) do

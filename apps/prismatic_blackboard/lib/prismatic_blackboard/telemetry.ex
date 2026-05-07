@@ -163,27 +163,8 @@ defmodule PrismaticBlackboard.Telemetry do
   """
   @spec get_stats() :: map()
   def get_stats do
-    try do
-      case :ets.whereis(@stats_table) do
-        :undefined ->
-          %{
-            query_count: 0,
-            query_duration_total: 0,
-            query_duration_avg: 0,
-            error_count: 0,
-            memory_ops_count: 0,
-            circuit_breaker_opens: 0,
-            cache_hit_rate: 0.0,
-            tier_access_distribution: %{}
-          }
-
-        _table ->
-          :ets.tab2list(@stats_table)
-          |> Enum.into(%{})
-          |> calculate_derived_stats()
-      end
-    rescue
-      ArgumentError ->
+    case :ets.whereis(@stats_table) do
+      :undefined ->
         %{
           query_count: 0,
           query_duration_total: 0,
@@ -194,7 +175,24 @@ defmodule PrismaticBlackboard.Telemetry do
           cache_hit_rate: 0.0,
           tier_access_distribution: %{}
         }
+
+      _table ->
+        :ets.tab2list(@stats_table)
+        |> Enum.into(%{})
+        |> calculate_derived_stats()
     end
+  rescue
+    ArgumentError ->
+      %{
+        query_count: 0,
+        query_duration_total: 0,
+        query_duration_avg: 0,
+        error_count: 0,
+        memory_ops_count: 0,
+        circuit_breaker_opens: 0,
+        cache_hit_rate: 0.0,
+        tier_access_distribution: %{}
+      }
   end
 
   @doc """
@@ -206,12 +204,10 @@ defmodule PrismaticBlackboard.Telemetry do
   """
   @spec reset_stats() :: :ok
   def reset_stats do
-    try do
-      :ets.delete_all_objects(@stats_table)
-      :ok
-    rescue
-      ArgumentError -> :ok
-    end
+    :ets.delete_all_objects(@stats_table)
+    :ok
+  rescue
+    ArgumentError -> :ok
   end
 
   @doc """
@@ -378,46 +374,42 @@ defmodule PrismaticBlackboard.Telemetry do
   # Private Functions
 
   defp should_sample? do
-    try do
-      case GenServer.whereis(__MODULE__) do
-        nil ->
-          true
+    case GenServer.whereis(__MODULE__) do
+      nil ->
+        true
 
-        pid ->
-          sampling_rate = GenServer.call(pid, :get_sampling_rate, 100)
-          :rand.uniform() <= sampling_rate
-      end
-    rescue
-      _ -> true
+      pid ->
+        sampling_rate = GenServer.call(pid, :get_sampling_rate, 100)
+        :rand.uniform() <= sampling_rate
     end
+  rescue
+    _ -> true
   end
 
   defp update_stats(event, measurements, metadata) do
-    try do
-      case event do
-        [:blackboard, :query | _] ->
-          increment_counter(:query_count)
+    case event do
+      [:blackboard, :query | _] ->
+        increment_counter(:query_count)
 
-          if duration = Map.get(measurements, :duration) do
-            add_to_counter(:query_duration_total, duration)
-          end
+        if duration = Map.get(measurements, :duration) do
+          add_to_counter(:query_duration_total, duration)
+        end
 
-        [:blackboard, :error | _] ->
-          increment_counter(:error_count)
+      [:blackboard, :error | _] ->
+        increment_counter(:error_count)
 
-          if Map.get(metadata, :event) == :opened do
-            increment_counter(:circuit_breaker_opens)
-          end
+        if Map.get(metadata, :event) == :opened do
+          increment_counter(:circuit_breaker_opens)
+        end
 
-        [:blackboard, :memory | _] ->
-          increment_counter(:memory_ops_count)
+      [:blackboard, :memory | _] ->
+        increment_counter(:memory_ops_count)
 
-        _ ->
-          :ok
-      end
-    rescue
-      ArgumentError -> :ok
+      _ ->
+        :ok
     end
+  rescue
+    ArgumentError -> :ok
   end
 
   defp increment_counter(key) do

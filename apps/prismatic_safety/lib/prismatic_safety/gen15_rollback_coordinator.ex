@@ -703,13 +703,11 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
   end
 
   defp get_singularity_proximity do
-    try do
-      SingularityMonitor.get_proximity()
-    rescue
-      _ -> 0.85
-    catch
-      :exit, _ -> 0.85
-    end
+    SingularityMonitor.get_proximity()
+  rescue
+    _ -> 0.85
+  catch
+    :exit, _ -> 0.85
   end
 
   ## Private Implementation - Rollback Execution
@@ -1009,12 +1007,10 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
   end
 
   defp subscribe_to_emergency_events do
-    try do
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "singularity:alerts")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "transcendence:emergency")
-    rescue
-      _ -> :ok
-    end
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "singularity:alerts")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "transcendence:emergency")
+  rescue
+    _ -> :ok
   end
 
   defp notify_emergency_rollback(reason, context) do

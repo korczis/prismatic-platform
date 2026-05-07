@@ -264,28 +264,26 @@ defmodule PrismaticCore.Mycelial.Signal do
   """
   @spec encode(t()) :: {:ok, binary()} | {:error, term()}
   def encode(%__MODULE__{} = signal) do
-    try do
-      data = %{
-        id: signal.id,
-        type: signal.type,
-        source_domain: signal.source_domain,
-        target_domains: signal.target_domains,
-        payload: signal.payload,
-        priority: signal.priority,
-        propagation: signal.propagation,
-        correlation_id: signal.correlation_id,
-        timestamp: DateTime.to_iso8601(signal.timestamp),
-        ttl: signal.ttl,
-        hop_count: signal.hop_count,
-        max_hops: signal.max_hops,
-        version: signal.version,
-        metadata: signal.metadata
-      }
+    data = %{
+      id: signal.id,
+      type: signal.type,
+      source_domain: signal.source_domain,
+      target_domains: signal.target_domains,
+      payload: signal.payload,
+      priority: signal.priority,
+      propagation: signal.propagation,
+      correlation_id: signal.correlation_id,
+      timestamp: DateTime.to_iso8601(signal.timestamp),
+      ttl: signal.ttl,
+      hop_count: signal.hop_count,
+      max_hops: signal.max_hops,
+      version: signal.version,
+      metadata: signal.metadata
+    }
 
-      {:ok, :erlang.term_to_binary(data)}
-    rescue
-      e -> {:error, {:encoding_failed, Exception.message(e)}}
-    end
+    {:ok, :erlang.term_to_binary(data)}
+  rescue
+    e -> {:error, {:encoding_failed, Exception.message(e)}}
   end
 
   @doc """
@@ -306,30 +304,28 @@ defmodule PrismaticCore.Mycelial.Signal do
   """
   @spec decode(binary()) :: {:ok, t()} | {:error, term()}
   def decode(binary) when is_binary(binary) do
-    try do
-      data = :erlang.binary_to_term(binary, [:safe])
+    data = :erlang.binary_to_term(binary, [:safe])
 
-      signal = %__MODULE__{
-        id: data.id,
-        type: data.type,
-        source_domain: data.source_domain,
-        target_domains: data.target_domains,
-        payload: data.payload,
-        priority: data.priority,
-        propagation: data.propagation,
-        correlation_id: data.correlation_id,
-        timestamp: parse_timestamp(data.timestamp),
-        ttl: data.ttl,
-        hop_count: data.hop_count,
-        max_hops: data.max_hops,
-        version: data.version,
-        metadata: data.metadata
-      }
+    signal = %__MODULE__{
+      id: data.id,
+      type: data.type,
+      source_domain: data.source_domain,
+      target_domains: data.target_domains,
+      payload: data.payload,
+      priority: data.priority,
+      propagation: data.propagation,
+      correlation_id: data.correlation_id,
+      timestamp: parse_timestamp(data.timestamp),
+      ttl: data.ttl,
+      hop_count: data.hop_count,
+      max_hops: data.max_hops,
+      version: data.version,
+      metadata: data.metadata
+    }
 
-      {:ok, signal}
-    rescue
-      e -> {:error, {:decoding_failed, Exception.message(e)}}
-    end
+    {:ok, signal}
+  rescue
+    e -> {:error, {:decoding_failed, Exception.message(e)}}
   end
 
   @doc """

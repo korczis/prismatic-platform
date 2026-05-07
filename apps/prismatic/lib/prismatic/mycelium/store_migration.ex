@@ -75,21 +75,19 @@ defmodule Prismatic.Mycelium.StoreMigration do
   """
   @spec kuzu_available?() :: boolean()
   def kuzu_available? do
-    try do
-      adapter = Application.get_env(:prismatic, Prismatic.Mycelium.KuzuStore)[:adapter]
+    adapter = Application.get_env(:prismatic, Prismatic.Mycelium.KuzuStore)[:adapter]
 
-      if adapter do
-        # Try a simple query to verify connectivity
-        case PrismaticStorageKuzudb.query(adapter, {:cypher, "RETURN 1 as result"}) do
-          {:ok, _} -> true
-          {:error, _} -> false
-        end
-      else
-        false
+    if adapter do
+      # Try a simple query to verify connectivity
+      case PrismaticStorageKuzudb.query(adapter, {:cypher, "RETURN 1 as result"}) do
+        {:ok, _} -> true
+        {:error, _} -> false
       end
-    rescue
-      _ -> false
+    else
+      false
     end
+  rescue
+    _ -> false
   end
 
   @doc """

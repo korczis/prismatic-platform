@@ -140,23 +140,21 @@ defmodule PrismaticHealth.Checkers.Memory do
   end
 
   defp get_system_memory do
-    try do
-      # Try to get actual system memory
-      case :memsup.get_system_memory_data() do
-        data when is_list(data) ->
-          case Keyword.get(data, :total_memory) do
-            nil -> estimate_system_memory()
-            total when is_integer(total) -> total
-            _ -> estimate_system_memory()
-          end
+    # Try to get actual system memory
+    case :memsup.get_system_memory_data() do
+      data when is_list(data) ->
+        case Keyword.get(data, :total_memory) do
+          nil -> estimate_system_memory()
+          total when is_integer(total) -> total
+          _ -> estimate_system_memory()
+        end
 
-        _ ->
-          estimate_system_memory()
-      end
-    rescue
       _ ->
         estimate_system_memory()
     end
+  rescue
+    _ ->
+      estimate_system_memory()
   end
 
   defp estimate_system_memory do
@@ -173,54 +171,50 @@ defmodule PrismaticHealth.Checkers.Memory do
   defp maybe_add_gc_stats(info, _), do: info
 
   defp collect_gc_statistics do
-    try do
-      {gc_count, words_reclaimed, _reductions} = :erlang.statistics(:garbage_collection)
+    {gc_count, words_reclaimed, _reductions} = :erlang.statistics(:garbage_collection)
 
+    %{
+      gc_count: gc_count,
+      words_reclaimed: words_reclaimed,
+      recent_gc_info: get_recent_gc_info()
+    }
+  rescue
+    _ ->
       %{
-        gc_count: gc_count,
-        words_reclaimed: words_reclaimed,
-        recent_gc_info: get_recent_gc_info()
+        gc_count: 0,
+        words_reclaimed: 0,
+        recent_gc_info: %{error: "gc_stats_unavailable"}
       }
-    rescue
-      _ ->
-        %{
-          gc_count: 0,
-          words_reclaimed: 0,
-          recent_gc_info: %{error: "gc_stats_unavailable"}
-        }
-    end
   end
 
   defp get_recent_gc_info do
-    try do
-      processes = Process.list()
-      total_processes = length(processes)
+    processes = Process.list()
+    total_processes = length(processes)
 
-      # Sample up to 100 processes to avoid performance impact
-      sample_size = min(100, total_processes)
-      sampled_processes = Enum.take_random(processes, sample_size)
+    # Sample up to 100 processes to avoid performance impact
+    sample_size = min(100, total_processes)
+    sampled_processes = Enum.take_random(processes, sample_size)
 
-      gc_info = Enum.reduce(sampled_processes, %{total_heap_size: 0, total_stack_size: 0}, fn pid, acc ->
-        case Process.info(pid, [:heap_size, :stack_size]) do
-          [heap_size: heap_size, stack_size: stack_size] ->
-            %{
-              total_heap_size: acc.total_heap_size + heap_size,
-              total_stack_size: acc.total_stack_size + stack_size
-            }
+    gc_info = Enum.reduce(sampled_processes, %{total_heap_size: 0, total_stack_size: 0}, fn pid, acc ->
+      case Process.info(pid, [:heap_size, :stack_size]) do
+        [heap_size: heap_size, stack_size: stack_size] ->
+          %{
+            total_heap_size: acc.total_heap_size + heap_size,
+            total_stack_size: acc.total_stack_size + stack_size
+          }
 
-          nil ->
-            acc
+        nil ->
+          acc
 
-          _ ->
-            acc
-        end
-      end)
+        _ ->
+          acc
+      end
+    end)
 
-      Map.put(gc_info, :sampled_processes, sample_size)
-    rescue
-      _ ->
-        %{error: "process_sampling_failed"}
-    end
+    Map.put(gc_info, :sampled_processes, sample_size)
+  rescue
+    _ ->
+      %{error: "process_sampling_failed"}
   end
 
   defp maybe_add_process_stats(info, %{include_process_stats: true}) do
@@ -230,50 +224,46 @@ defmodule PrismaticHealth.Checkers.Memory do
   defp maybe_add_process_stats(info, _), do: info
 
   defp collect_process_statistics do
-    try do
-      process_count = :erlang.system_info(:process_count)
-      process_limit = :erlang.system_info(:process_limit)
+    process_count = :erlang.system_info(:process_count)
+    process_limit = :erlang.system_info(:process_limit)
 
+    %{
+      process_count: process_count,
+      process_limit: process_limit,
+      process_usage_percentage: Float.round(process_count / process_limit * 100, 2),
+      message_queue_analysis: analyze_message_queues()
+    }
+  rescue
+    _ ->
       %{
-        process_count: process_count,
-        process_limit: process_limit,
-        process_usage_percentage: Float.round(process_count / process_limit * 100, 2),
-        message_queue_analysis: analyze_message_queues()
+        error: "process_stats_unavailable",
+        process_count: 0,
+        process_limit: 0
       }
-    rescue
-      _ ->
-        %{
-          error: "process_stats_unavailable",
-          process_count: 0,
-          process_limit: 0
-        }
-    end
   end
 
   defp analyze_message_queues do
-    try do
-      processes = Process.list()
-      # Sample processes to avoid performance impact
-      sample_size = min(50, length(processes))
-      sampled = Enum.take_random(processes, sample_size)
+    processes = Process.list()
+    # Sample processes to avoid performance impact
+    sample_size = min(50, length(processes))
+    sampled = Enum.take_random(processes, sample_size)
 
-      queue_lengths = Enum.map(sampled, fn pid ->
-        case Process.info(pid, :message_queue_len) do
-          {:message_queue_len, len} -> len
-          nil -> 0
-        end
-      end)
+    queue_lengths = Enum.map(sampled, fn pid ->
+      case Process.info(pid, :message_queue_len) do
+        {:message_queue_len, len} -> len
+        nil -> 0
+      end
+    end)
 
-      %{
-        max_queue_length: Enum.max(queue_lengths, fn -> 0 end),
-        avg_queue_length: calculate_average(queue_lengths),
-        processes_with_long_queues: Enum.count(queue_lengths, &(&1 > 100)),
-        sampled_count: sample_size
-      }
-    rescue
-      _ ->
-        %{error: "message_queue_analysis_failed"}
-    end
+    %{
+      max_queue_length: Enum.max(queue_lengths, fn -> 0 end),
+      avg_queue_length: calculate_average(queue_lengths),
+      processes_with_long_queues: Enum.count(queue_lengths, &(&1 > 100)),
+      sampled_count: sample_size
+    }
+  rescue
+    _ ->
+      %{error: "message_queue_analysis_failed"}
   end
 
   defp maybe_add_binary_stats(info, %{include_binary_stats: true}) do
@@ -283,34 +273,32 @@ defmodule PrismaticHealth.Checkers.Memory do
   defp maybe_add_binary_stats(info, _), do: info
 
   defp collect_binary_statistics do
-    try do
-      memory_info = :erlang.memory()
-      binary_memory = Keyword.get(memory_info, :binary, 0)
+    memory_info = :erlang.memory()
+    binary_memory = Keyword.get(memory_info, :binary, 0)
 
-      # Try to get more detailed binary info
-      binary_info = try do
-        :erlang.system_info(:allocated_areas)
-        |> Enum.find(fn {name, _} -> name == :binary_alloc end)
-        |> case do
-          {_, info} -> info
-          nil -> []
-        end
-      rescue
-        _ -> []
+    # Try to get more detailed binary info
+    binary_info = try do
+      :erlang.system_info(:allocated_areas)
+      |> Enum.find(fn {name, _} -> name == :binary_alloc end)
+      |> case do
+        {_, info} -> info
+        nil -> []
       end
-
-      %{
-        total_binary_memory: binary_memory,
-        binary_alloc_info: binary_info,
-        large_binary_threshold: 64 * 1024  # 64KB threshold
-      }
     rescue
-      _ ->
-        %{
-          error: "binary_stats_unavailable",
-          total_binary_memory: 0
-        }
+      _ -> []
     end
+
+    %{
+      total_binary_memory: binary_memory,
+      binary_alloc_info: binary_info,
+      large_binary_threshold: 64 * 1024  # 64KB threshold
+    }
+  rescue
+    _ ->
+      %{
+        error: "binary_stats_unavailable",
+        total_binary_memory: 0
+      }
   end
 
   defp maybe_add_ets_stats(info, %{include_ets_stats: true}) do
@@ -320,62 +308,58 @@ defmodule PrismaticHealth.Checkers.Memory do
   defp maybe_add_ets_stats(info, _), do: info
 
   defp collect_ets_statistics do
-    try do
-      all_tabs = :ets.all()
-      total_tables = length(all_tabs)
+    all_tabs = :ets.all()
+    total_tables = length(all_tabs)
 
-      # Sample tables to avoid performance impact
-      sample_size = min(20, total_tables)
-      sampled_tables = Enum.take(all_tabs, sample_size)
+    # Sample tables to avoid performance impact
+    sample_size = min(20, total_tables)
+    sampled_tables = Enum.take(all_tabs, sample_size)
 
-      table_info = Enum.map(sampled_tables, fn tab ->
-        try do
-          info = :ets.info(tab)
-          %{
-            name: Keyword.get(info, :name),
-            size: Keyword.get(info, :size, 0),
-            memory: Keyword.get(info, :memory, 0),
-            type: Keyword.get(info, :type)
-          }
-        rescue
-          _ ->
-            %{name: tab, size: 0, memory: 0, type: :unknown}
-        end
-      end)
-
-      total_ets_memory = Enum.sum(Enum.map(table_info, & &1.memory))
-
-      %{
-        total_tables: total_tables,
-        sampled_tables: sample_size,
-        table_info: table_info,
-        total_ets_memory: total_ets_memory
-      }
-    rescue
-      _ ->
+    table_info = Enum.map(sampled_tables, fn tab ->
+      try do
+        info = :ets.info(tab)
         %{
-          error: "ets_stats_unavailable",
-          total_tables: 0
+          name: Keyword.get(info, :name),
+          size: Keyword.get(info, :size, 0),
+          memory: Keyword.get(info, :memory, 0),
+          type: Keyword.get(info, :type)
         }
-    end
+      rescue
+        _ ->
+          %{name: tab, size: 0, memory: 0, type: :unknown}
+      end
+    end)
+
+    total_ets_memory = Enum.sum(Enum.map(table_info, & &1.memory))
+
+    %{
+      total_tables: total_tables,
+      sampled_tables: sample_size,
+      table_info: table_info,
+      total_ets_memory: total_ets_memory
+    }
+  rescue
+    _ ->
+      %{
+        error: "ets_stats_unavailable",
+        total_tables: 0
+      }
   end
 
   defp add_system_limits(info) do
-    try do
-      limits = %{
-        atom_limit: :erlang.system_info(:atom_limit),
-        atom_count: :erlang.system_info(:atom_count),
-        process_limit: :erlang.system_info(:process_limit),
-        process_count: :erlang.system_info(:process_count),
-        port_limit: :erlang.system_info(:port_limit),
-        port_count: :erlang.system_info(:port_count)
-      }
+    limits = %{
+      atom_limit: :erlang.system_info(:atom_limit),
+      atom_count: :erlang.system_info(:atom_count),
+      process_limit: :erlang.system_info(:process_limit),
+      process_count: :erlang.system_info(:process_count),
+      port_limit: :erlang.system_info(:port_limit),
+      port_count: :erlang.system_info(:port_count)
+    }
 
-      Map.put(info, :system_limits, limits)
-    rescue
-      _ ->
-        Map.put(info, :system_limits, %{error: "system_limits_unavailable"})
-    end
+    Map.put(info, :system_limits, limits)
+  rescue
+    _ ->
+      Map.put(info, :system_limits, %{error: "system_limits_unavailable"})
   end
 
   defp add_recommendations(info, usage_percentage) do

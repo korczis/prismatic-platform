@@ -2005,45 +2005,43 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp check_database_dependency(started_at) do
-    try do
-      case Prismatic.Repo.query("SELECT 1") do
-        {:ok, _} ->
-          %{
-            name: "database",
-            category: :dependencies,
-            status: :healthy,
-            score: 100,
-            message: "Database connection healthy",
-            details: %{},
-            duration_ms: System.monotonic_time(:millisecond) - started_at,
-            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-          }
+    case Prismatic.Repo.query("SELECT 1") do
+      {:ok, _} ->
+        %{
+          name: "database",
+          category: :dependencies,
+          status: :healthy,
+          score: 100,
+          message: "Database connection healthy",
+          details: %{},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        }
 
-        {:error, reason} ->
-          %{
-            name: "database",
-            category: :dependencies,
-            status: :critical,
-            score: 0,
-            message: "Database connection failed",
-            details: %{error: inspect(reason)},
-            duration_ms: System.monotonic_time(:millisecond) - started_at,
-            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-          }
-      end
-    rescue
-      error ->
+      {:error, reason} ->
         %{
           name: "database",
           category: :dependencies,
           status: :critical,
           score: 0,
-          message: "Database check failed",
-          details: %{error: inspect(error)},
+          message: "Database connection failed",
+          details: %{error: inspect(reason)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
           timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     end
+  rescue
+    error ->
+      %{
+        name: "database",
+        category: :dependencies,
+        status: :critical,
+        score: 0,
+        message: "Database check failed",
+        details: %{error: inspect(error)},
+        duration_ms: System.monotonic_time(:millisecond) - started_at,
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      }
   end
 
   defp check_pubsub_dependency(started_at) do

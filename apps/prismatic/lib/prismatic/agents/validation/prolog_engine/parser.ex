@@ -354,29 +354,27 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
 
   # Safe atom conversion helper - prevents unbounded atom creation
   defp safe_atom_from_string(string, whitelist) do
-    try do
-      # First try to convert to existing atom
-      existing_atom = String.to_existing_atom(string)
+    # First try to convert to existing atom
+    existing_atom = String.to_existing_atom(string)
 
-      # Check if it's in the whitelist
-      if existing_atom in whitelist do
-        existing_atom
+    # Check if it's in the whitelist
+    if existing_atom in whitelist do
+      existing_atom
+    else
+      # Return as string if not whitelisted
+      string
+    end
+  rescue
+    ArgumentError ->
+      # Atom doesn't exist yet - check if we should create it
+      if string in @valid_atom_strings do
+        # Only create atom if it's in our whitelist
+        # This is safe because whitelist is compile-time constant
+        String.to_existing_atom(string)
       else
-        # Return as string if not whitelisted
+        # Return as string to prevent atom table exhaustion
         string
       end
-    rescue
-      ArgumentError ->
-        # Atom doesn't exist yet - check if we should create it
-        if string in @valid_atom_strings do
-          # Only create atom if it's in our whitelist
-          # This is safe because whitelist is compile-time constant
-          String.to_existing_atom(string)
-        else
-          # Return as string to prevent atom table exhaustion
-          string
-        end
-    end
   end
 
   defp split_respecting_nesting(string, delimiter) do
@@ -481,11 +479,9 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
   end
 
   defp is_proper_list?(list) do
-    try do
-      _length = length(list)
-      true
-    rescue
-      _ -> false
-    end
+    _length = length(list)
+    true
+  rescue
+    _ -> false
   end
 end

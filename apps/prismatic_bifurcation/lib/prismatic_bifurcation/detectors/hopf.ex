@@ -219,25 +219,23 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
 
   @spec preprocess_for_hopf([number()], t()) :: {:ok, [number()]} | {:error, term()}
   defp preprocess_for_hopf(time_series, detector) do
-    try do
-      # Check if signal is effectively constant
-      max_val = Enum.max(time_series)
-      min_val = Enum.min(time_series)
+    # Check if signal is effectively constant
+    max_val = Enum.max(time_series)
+    min_val = Enum.min(time_series)
 
-      if abs(max_val - min_val) < 1.0e-10 do
-        {:error, :constant_time_series}
-      else
-        # Apply Hopf-specific preprocessing
-        processed = time_series
-                    |> remove_dc_component()
-                    |> apply_window_function(detector.window_size)
-                    |> normalize_amplitude()
+    if abs(max_val - min_val) < 1.0e-10 do
+      {:error, :constant_time_series}
+    else
+      # Apply Hopf-specific preprocessing
+      processed = time_series
+                  |> remove_dc_component()
+                  |> apply_window_function(detector.window_size)
+                  |> normalize_amplitude()
 
-        {:ok, processed}
-      end
-    rescue
-      error -> {:error, {:preprocessing_failed, error}}
+      {:ok, processed}
     end
+  rescue
+    error -> {:error, {:preprocessing_failed, error}}
   end
 
   @spec remove_dc_component([number()]) :: [number()]
@@ -291,34 +289,32 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
 
   @spec analyze_frequency_domain([number()], t()) :: {:ok, map()} | {:error, term()}
   defp analyze_frequency_domain(time_series, detector) do
-    try do
-      # Compute power spectral density using Welch's method
-      fft_result = compute_fft_spectrum(time_series, detector.window_size)
-      power_spectrum = compute_power_spectrum(fft_result)
+    # Compute power spectral density using Welch's method
+    fft_result = compute_fft_spectrum(time_series, detector.window_size)
+    power_spectrum = compute_power_spectrum(fft_result)
 
-      # Find dominant frequencies
-      dominant_frequencies = find_dominant_frequencies(power_spectrum, detector.frequency_threshold)
+    # Find dominant frequencies
+    dominant_frequencies = find_dominant_frequencies(power_spectrum, detector.frequency_threshold)
 
-      # Analyze frequency stability
-      frequency_stability = analyze_frequency_stability(dominant_frequencies)
+    # Analyze frequency stability
+    frequency_stability = analyze_frequency_stability(dominant_frequencies)
 
-      # Detect harmonic content
-      harmonic_analysis = analyze_harmonic_content(power_spectrum, dominant_frequencies)
+    # Detect harmonic content
+    harmonic_analysis = analyze_harmonic_content(power_spectrum, dominant_frequencies)
 
-      analysis = %{
-        fft_result: fft_result,
-        power_spectrum: power_spectrum,
-        dominant_frequencies: dominant_frequencies,
-        frequency_stability: frequency_stability,
-        harmonic_analysis: harmonic_analysis,
-        spectral_centroid: compute_spectral_centroid(power_spectrum),
-        spectral_spread: compute_spectral_spread(power_spectrum)
-      }
+    analysis = %{
+      fft_result: fft_result,
+      power_spectrum: power_spectrum,
+      dominant_frequencies: dominant_frequencies,
+      frequency_stability: frequency_stability,
+      harmonic_analysis: harmonic_analysis,
+      spectral_centroid: compute_spectral_centroid(power_spectrum),
+      spectral_spread: compute_spectral_spread(power_spectrum)
+    }
 
-      {:ok, analysis}
-    rescue
-      error -> {:error, {:frequency_analysis_failed, error}}
-    end
+    {:ok, analysis}
+  rescue
+    error -> {:error, {:frequency_analysis_failed, error}}
   end
 
   @spec compute_fft_spectrum([number()], pos_integer()) :: [complex()]
@@ -535,32 +531,30 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
 
   @spec analyze_amplitude_evolution([number()], t()) :: {:ok, map()} | {:error, term()}
   defp analyze_amplitude_evolution(time_series, detector) do
-    try do
-      # Compute amplitude envelope
-      envelope = compute_amplitude_envelope(time_series, detector.window_size)
+    # Compute amplitude envelope
+    envelope = compute_amplitude_envelope(time_series, detector.window_size)
 
-      # Analyze amplitude growth
-      amplitude_trend = analyze_amplitude_trend(envelope)
+    # Analyze amplitude growth
+    amplitude_trend = analyze_amplitude_trend(envelope)
 
-      # Detect amplitude modulation
-      amplitude_modulation = detect_amplitude_modulation(envelope)
+    # Detect amplitude modulation
+    amplitude_modulation = detect_amplitude_modulation(envelope)
 
-      # Compute amplitude statistics
-      amplitude_stats = compute_amplitude_statistics(envelope)
+    # Compute amplitude statistics
+    amplitude_stats = compute_amplitude_statistics(envelope)
 
-      analysis = %{
-        envelope: envelope,
-        amplitude_trend: amplitude_trend,
-        amplitude_modulation: amplitude_modulation,
-        amplitude_stats: amplitude_stats,
-        growth_rate: amplitude_trend.growth_rate,
-        trend_confidence: amplitude_trend.confidence
-      }
+    analysis = %{
+      envelope: envelope,
+      amplitude_trend: amplitude_trend,
+      amplitude_modulation: amplitude_modulation,
+      amplitude_stats: amplitude_stats,
+      growth_rate: amplitude_trend.growth_rate,
+      trend_confidence: amplitude_trend.confidence
+    }
 
-      {:ok, analysis}
-    rescue
-      error -> {:error, {:amplitude_analysis_failed, error}}
-    end
+    {:ok, analysis}
+  rescue
+    error -> {:error, {:amplitude_analysis_failed, error}}
   end
 
   @spec compute_amplitude_envelope([number()], pos_integer()) :: [float()]
@@ -708,31 +702,29 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
 
   @spec analyze_phase_dynamics([number()], t()) :: {:ok, map()} | {:error, term()}
   defp analyze_phase_dynamics(time_series, detector) do
-    try do
-      # Compute analytic signal using Hilbert transform (simplified)
-      phase_signal = compute_instantaneous_phase(time_series)
+    # Compute analytic signal using Hilbert transform (simplified)
+    phase_signal = compute_instantaneous_phase(time_series)
 
-      # Analyze phase coherence
-      phase_coherence = compute_phase_coherence(phase_signal, detector.phase_tolerance)
+    # Analyze phase coherence
+    phase_coherence = compute_phase_coherence(phase_signal, detector.phase_tolerance)
 
-      # Detect phase slips
-      phase_slips = detect_phase_slips(phase_signal)
+    # Detect phase slips
+    phase_slips = detect_phase_slips(phase_signal)
 
-      # Compute phase statistics
-      phase_stats = compute_phase_statistics(phase_signal)
+    # Compute phase statistics
+    phase_stats = compute_phase_statistics(phase_signal)
 
-      analysis = %{
-        phase_signal: phase_signal,
-        phase_coherence: phase_coherence,
-        phase_slips: phase_slips,
-        phase_stats: phase_stats,
-        coherence_score: phase_coherence.coherence_score
-      }
+    analysis = %{
+      phase_signal: phase_signal,
+      phase_coherence: phase_coherence,
+      phase_slips: phase_slips,
+      phase_stats: phase_stats,
+      coherence_score: phase_coherence.coherence_score
+    }
 
-      {:ok, analysis}
-    rescue
-      error -> {:error, {:phase_analysis_failed, error}}
-    end
+    {:ok, analysis}
+  rescue
+    error -> {:error, {:phase_analysis_failed, error}}
   end
 
   @spec compute_instantaneous_phase([number()]) :: [float()]

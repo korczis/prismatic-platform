@@ -436,28 +436,26 @@ defmodule Prismatic.Performance.PatternCache do
   end
 
   defp compile_and_store_pattern(name, regex, severity, fix_suggestion) do
-    try do
-      # Verify regex is valid by testing compilation
-      case Regex.compile(Regex.source(regex), Regex.opts(regex)) do
-        {:ok, _compiled} ->
-          pattern = %{
-            name: name,
-            regex: regex,
-            severity: severity,
-            fix_suggestion: fix_suggestion,
-            compile_time: DateTime.utc_now() |> DateTime.truncate(:second),
-            hit_count: 0
-          }
+    # Verify regex is valid by testing compilation
+    case Regex.compile(Regex.source(regex), Regex.opts(regex)) do
+      {:ok, _compiled} ->
+        pattern = %{
+          name: name,
+          regex: regex,
+          severity: severity,
+          fix_suggestion: fix_suggestion,
+          compile_time: DateTime.utc_now() |> DateTime.truncate(:second),
+          hit_count: 0
+        }
 
-          :ets.insert(@pattern_table, {name, pattern})
-          :ok
+        :ets.insert(@pattern_table, {name, pattern})
+        :ok
 
-        {:error, reason} ->
-          {:error, {:regex_compile_error, reason}}
-      end
-    rescue
-      error -> {:error, {:compile_exception, error}}
+      {:error, reason} ->
+        {:error, {:regex_compile_error, reason}}
     end
+  rescue
+    error -> {:error, {:compile_exception, error}}
   end
 
   defp get_stored_pattern(name) do

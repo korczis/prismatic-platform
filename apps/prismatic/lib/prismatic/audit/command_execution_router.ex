@@ -341,36 +341,32 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
   end
 
   defp apply_hook(hook_fn, args) when is_function(hook_fn) do
-    try do
-      apply(hook_fn, args)
-    rescue
-      error ->
-        {:error, {:hook_exception, error}}
-    end
+    apply(hook_fn, args)
+  rescue
+    error ->
+      {:error, {:hook_exception, error}}
   end
 
   defp execute_with_monitoring(context, handler, _opts) do
-    try do
-      case handler do
-        {module, function, args} ->
-          apply(module, function, args)
+    case handler do
+      {module, function, args} ->
+        apply(module, function, args)
 
-        fun when is_function(fun, 0) ->
-          fun.()
+      fun when is_function(fun, 0) ->
+        fun.()
 
-        fun when is_function(fun, 1) ->
-          fun.(context)
+      fun when is_function(fun, 1) ->
+        fun.(context)
 
-        _ ->
-          {:error, :invalid_handler}
-      end
-    rescue
-      error ->
-        {:error, {:execution_exception, error}}
-    catch
-      :exit, reason ->
-        {:error, {:execution_exit, reason}}
+      _ ->
+        {:error, :invalid_handler}
     end
+  rescue
+    error ->
+      {:error, {:execution_exception, error}}
+  catch
+    :exit, reason ->
+      {:error, {:execution_exit, reason}}
   end
 
   defp broadcast_completion(context, result) do
@@ -504,21 +500,17 @@ defmodule Prismatic.Audit.CommandExecutionRouter do
   end
 
   defp get_memory_usage do
-    try do
-      memory = :erlang.memory(:total)
-      # Convert to MB
-      memory / 1_048_576
-    rescue
-      _ -> nil
-    end
+    memory = :erlang.memory(:total)
+    # Convert to MB
+    memory / 1_048_576
+  rescue
+    _ -> nil
   end
 
   defp get_cpu_usage do
-    try do
-      # Convert to percentage
-      :cpu_sup.avg1() / 256 * 100
-    rescue
-      _ -> nil
-    end
+    # Convert to percentage
+    :cpu_sup.avg1() / 256 * 100
+  rescue
+    _ -> nil
   end
 end

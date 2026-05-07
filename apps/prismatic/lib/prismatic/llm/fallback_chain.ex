@@ -348,17 +348,15 @@ defmodule Prismatic.LLM.FallbackChain do
   end
 
   defp execute_with_timeout(provider_module, function, args, timeout) do
-    try do
-      task =
-        Task.async(fn ->
-          apply(provider_module, function, args)
-        end)
+    task =
+      Task.async(fn ->
+        apply(provider_module, function, args)
+      end)
 
-      Task.await(task, timeout)
-    catch
-      :exit, {:timeout, _} -> {:error, :timeout}
-      kind, reason -> {:error, {kind, reason}}
-    end
+    Task.await(task, timeout)
+  catch
+    :exit, {:timeout, _} -> {:error, :timeout}
+    kind, reason -> {:error, {kind, reason}}
   end
 
   defp supports_embeddings?({provider_module, _config}) do

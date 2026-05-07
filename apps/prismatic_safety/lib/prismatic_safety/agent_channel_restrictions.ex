@@ -578,34 +578,32 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   """
   @spec get_safety_status() :: {:ok, map()} | {:error, term()}
   def get_safety_status do
-    try do
-      # Check if GenServer is running
-      case Process.whereis(__MODULE__) do
-        nil ->
-          {:error, :not_started}
+    # Check if GenServer is running
+    case Process.whereis(__MODULE__) do
+      nil ->
+        {:error, :not_started}
 
-        _pid ->
-          # Get current state from GenServer
-          state = GenServer.call(__MODULE__, :get_state, 5_000)
+      _pid ->
+        # Get current state from GenServer
+        state = GenServer.call(__MODULE__, :get_state, 5_000)
 
-          status = %{
-            module: __MODULE__,
-            status: :operational,
-            level: determine_safety_level(state),
-            active_constraints: get_active_constraints(state),
-            last_check: DateTime.utc_now() |> DateTime.truncate(:second),
-            metrics: extract_safety_metrics(state)
-          }
+        status = %{
+          module: __MODULE__,
+          status: :operational,
+          level: determine_safety_level(state),
+          active_constraints: get_active_constraints(state),
+          last_check: DateTime.utc_now() |> DateTime.truncate(:second),
+          metrics: extract_safety_metrics(state)
+        }
 
-          {:ok, status}
-      end
-    rescue
-      error ->
-        {:error, {:status_check_failed, error}}
-    catch
-      :exit, reason ->
-        {:error, {:process_exit, reason}}
+        {:ok, status}
     end
+  rescue
+    error ->
+      {:error, {:status_check_failed, error}}
+  catch
+    :exit, reason ->
+      {:error, {:process_exit, reason}}
   end
 
   ## GenServer Implementation
@@ -646,28 +644,24 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
 
   @impl true
   def handle_call({:authorize_channel, request}, _from, state) do
-    try do
-      result = process_channel_authorization(request, state)
-      {response, new_state} = handle_authorization_result(result, request, state)
-      {:reply, response, new_state}
-    rescue
-      error ->
-        Logger.error("Channel authorization failed: #{inspect(error)}")
-        {:reply, {:blocked, :authorization_error}, state}
-    end
+    result = process_channel_authorization(request, state)
+    {response, new_state} = handle_authorization_result(result, request, state)
+    {:reply, response, new_state}
+  rescue
+    error ->
+      Logger.error("Channel authorization failed: #{inspect(error)}")
+      {:reply, {:blocked, :authorization_error}, state}
   end
 
   @impl true
   def handle_call({:send_message, message}, _from, state) do
-    try do
-      result = process_message_send(message, state)
-      {response, new_state} = handle_send_result(result, message, state)
-      {:reply, response, new_state}
-    rescue
-      error ->
-        Logger.error("Message send failed: #{inspect(error)}")
-        {:reply, {:rejected, :send_error}, state}
-    end
+    result = process_message_send(message, state)
+    {response, new_state} = handle_send_result(result, message, state)
+    {:reply, response, new_state}
+  rescue
+    error ->
+      Logger.error("Message send failed: #{inspect(error)}")
+      {:reply, {:rejected, :send_error}, state}
   end
 
   @impl true

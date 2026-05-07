@@ -320,12 +320,10 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
   """
   @spec get_session_frames(String.t()) :: {:ok, [frame()]} | {:error, term()}
   def get_session_frames(session_id) when is_binary(session_id) do
-    try do
-      frames = get_frames_for_entity(@session_frames_key, session_id)
-      {:ok, frames}
-    rescue
-      e -> {:error, Exception.message(e)}
-    end
+    frames = get_frames_for_entity(@session_frames_key, session_id)
+    {:ok, frames}
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   @doc """
@@ -540,11 +538,9 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
   @doc false
   @spec calculate_data_size(term()) :: non_neg_integer()
   defp calculate_data_size(data) do
-    try do
-      byte_size(Jason.encode!(data))
-    rescue
-      _ ->
-        byte_size(inspect(data))
-    end
+    byte_size(Jason.encode!(data))
+  rescue
+    _ ->
+      byte_size(inspect(data))
   end
 end

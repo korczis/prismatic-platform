@@ -578,27 +578,23 @@ defmodule Prismatic.Safety.SingularityMonitor do
   ## Private Implementation - Broadcasts
 
   defp broadcast_alert_change(state, proximity) do
-    try do
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "singularity:alerts",
-        {:singularity_alert, state, proximity, DateTime.utc_now()}
-      )
-    rescue
-      _ -> :ok
-    end
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "singularity:alerts",
+      {:singularity_alert, state, proximity, DateTime.utc_now()}
+    )
+  rescue
+    _ -> :ok
   end
 
   defp broadcast_system_halt(proximity) do
-    try do
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "transcendence:emergency",
-        {:system_halt, :singularity_threshold, proximity, DateTime.utc_now()}
-      )
-    rescue
-      _ -> :ok
-    end
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "transcendence:emergency",
+      {:system_halt, :singularity_threshold, proximity, DateTime.utc_now()}
+    )
+  rescue
+    _ -> :ok
   end
 
   ## Private Implementation - Assessment
@@ -881,16 +877,14 @@ defmodule Prismatic.Safety.SingularityMonitor do
   end
 
   defp register_with_nmnd do
-    try do
-      NMNDCoordinator.register_threat(
-        "SingularityMonitor initialized - Generation 15 monitoring active",
-        :low
-      )
-    rescue
-      _ -> :ok
-    catch
-      :exit, _ -> :ok
-    end
+    NMNDCoordinator.register_threat(
+      "SingularityMonitor initialized - Generation 15 monitoring active",
+      :low
+    )
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 
   defp enforce_human_oversight do

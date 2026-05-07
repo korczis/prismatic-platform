@@ -124,30 +124,28 @@ defmodule Darwinization.Storage.ETSStorage do
   @impl Darwinization.StorageBehaviour
   @spec health_check(state()) :: {:ok, map()} | {:error, term()}
   def health_check(%{table: table, table_name: table_name} = _state) do
-    try do
-      info = :ets.info(table)
+    info = :ets.info(table)
 
-      if info do
-        status = %{
-          status: :healthy,
-          backend: :ets,
-          details: %{
-            table_name: table_name,
-            size: Keyword.get(info, :size, 0),
-            memory_bytes: Keyword.get(info, :memory, 0) * :erlang.system_info(:wordsize),
-            type: Keyword.get(info, :type),
-            read_concurrency: Keyword.get(info, :read_concurrency),
-            write_concurrency: Keyword.get(info, :write_concurrency)
-          }
+    if info do
+      status = %{
+        status: :healthy,
+        backend: :ets,
+        details: %{
+          table_name: table_name,
+          size: Keyword.get(info, :size, 0),
+          memory_bytes: Keyword.get(info, :memory, 0) * :erlang.system_info(:wordsize),
+          type: Keyword.get(info, :type),
+          read_concurrency: Keyword.get(info, :read_concurrency),
+          write_concurrency: Keyword.get(info, :write_concurrency)
         }
+      }
 
-        {:ok, status}
-      else
-        {:error, :table_not_found}
-      end
-    rescue
-      _ -> {:error, :table_access_error}
+      {:ok, status}
+    else
+      {:error, :table_not_found}
     end
+  rescue
+    _ -> {:error, :table_access_error}
   end
 
   @doc """
@@ -156,13 +154,11 @@ defmodule Darwinization.Storage.ETSStorage do
   @impl Darwinization.StorageBehaviour
   @spec shutdown(state()) :: :ok | {:error, term()}
   def shutdown(%{table: table} = _state) do
-    try do
-      :ets.delete(table)
-      Logger.info("Darwin ETS storage shut down")
-      :ok
-    rescue
-      _ -> {:error, :table_delete_error}
-    end
+    :ets.delete(table)
+    Logger.info("Darwin ETS storage shut down")
+    :ok
+  rescue
+    _ -> {:error, :table_delete_error}
   end
 
   # ============================================================================

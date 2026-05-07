@@ -395,31 +395,27 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   @spec get_actual_database_pool_size() :: non_neg_integer()
   defp get_actual_database_pool_size do
     # Try to get pool size from Ecto repo config
-    try do
-      case Application.get_env(:prismatic, Prismatic.Repo, [])[:pool_size] do
-        nil -> 10
-        size when is_integer(size) -> size
-        _ -> 10
-      end
-    rescue
+    case Application.get_env(:prismatic, Prismatic.Repo, [])[:pool_size] do
+      nil -> 10
+      size when is_integer(size) -> size
       _ -> 10
     end
+  rescue
+    _ -> 10
   end
 
   @spec get_actual_worker_pool_size() :: non_neg_integer()
   defp get_actual_worker_pool_size do
     # Try to get Oban queue limit or default
-    try do
-      case Application.get_env(:prismatic, Oban, [])[:queues] do
-        nil -> 50
-        queues when is_list(queues) ->
-          # Sum all queue limits
-          Enum.reduce(queues, 0, &sum_queue_limit/2)
-        _ -> 50
-      end
-    rescue
+    case Application.get_env(:prismatic, Oban, [])[:queues] do
+      nil -> 50
+      queues when is_list(queues) ->
+        # Sum all queue limits
+        Enum.reduce(queues, 0, &sum_queue_limit/2)
       _ -> 50
     end
+  rescue
+    _ -> 50
   end
 
   defp sum_queue_limit({_queue, limit}, acc) when is_integer(limit), do: acc + limit
@@ -429,35 +425,29 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   @spec get_actual_memory_mb() :: non_neg_integer()
   defp get_actual_memory_mb do
     # Get actual system memory usage
-    try do
-      memory = :erlang.memory()
-      total_bytes = Keyword.get(memory, :total, 0)
-      div(total_bytes, 1_024 * 1_024)
-    rescue
-      _ -> 512
-    end
+    memory = :erlang.memory()
+    total_bytes = Keyword.get(memory, :total, 0)
+    div(total_bytes, 1_024 * 1_024)
+  rescue
+    _ -> 512
   end
 
   @spec get_actual_cpu_cores() :: non_neg_integer()
   defp get_actual_cpu_cores do
     # Get actual schedulers (equivalent to available CPU cores)
-    try do
-      :erlang.system_info(:schedulers_online)
-    rescue
-      _ -> 4
-    end
+    :erlang.system_info(:schedulers_online)
+  rescue
+    _ -> 4
   end
 
   @spec get_actual_cache_mb() :: non_neg_integer()
   defp get_actual_cache_mb do
     # Get ETS memory as cache proxy
-    try do
-      memory = :erlang.memory()
-      ets_bytes = Keyword.get(memory, :ets, 0)
-      div(ets_bytes, 1_024 * 1_024)
-    rescue
-      _ -> 128
-    end
+    memory = :erlang.memory()
+    ets_bytes = Keyword.get(memory, :ets, 0)
+    div(ets_bytes, 1_024 * 1_024)
+  rescue
+    _ -> 128
   end
 
   defp perform_scaling_evaluation(state) do
@@ -468,80 +458,78 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     # Sub-item 1.4: Consider resource dependencies and constraints
     # Sub-item 1.5: Apply rate limiting to prevent scaling thrashing
 
-    try do
-      Logger.debug("[AutoScaler] Starting scaling evaluation")
+    Logger.debug("[AutoScaler] Starting scaling evaluation")
 
-      # Sub-item 1.5: Check rate limiting (cooldown period)
-      if in_cooldown?(state) do
-        cooldown_remaining = calculate_cooldown_remaining(state)
-        Logger.info("[AutoScaler] In cooldown period, #{cooldown_remaining}s remaining")
-        {:ok, []}
-      else
+    # Sub-item 1.5: Check rate limiting (cooldown period)
+    if in_cooldown?(state) do
+      cooldown_remaining = calculate_cooldown_remaining(state)
+      Logger.info("[AutoScaler] In cooldown period, #{cooldown_remaining}s remaining")
+      {:ok, []}
+    else
 
-      # Sub-item 1.1: Collect decisions from all resource checks
-      decisions = []
+    # Sub-item 1.1: Collect decisions from all resource checks
+    decisions = []
 
-      # Check database pool
-      db_decisions = check_database_pool_scaling(state)
-      decisions = db_decisions ++ decisions
+    # Check database pool
+    db_decisions = check_database_pool_scaling(state)
+    decisions = db_decisions ++ decisions
 
-      # Check worker pool
-      worker_decisions = check_worker_pool_scaling(state)
-      decisions = worker_decisions ++ decisions
+    # Check worker pool
+    worker_decisions = check_worker_pool_scaling(state)
+    decisions = worker_decisions ++ decisions
 
-      # Check memory
-      memory_decisions = check_memory_scaling(state)
-      decisions = memory_decisions ++ decisions
+    # Check memory
+    memory_decisions = check_memory_scaling(state)
+    decisions = memory_decisions ++ decisions
 
-      # Predictive scaling (if enabled)
-      decisions = if state.enable_predictive_scaling do
-        predictive_decisions = predictive_scaling_decisions(state)
-        predictive_decisions ++ decisions
-      else
-        decisions
-      end
-
-      # Sub-item 1.2: Filter decisions based on thresholds and policies
-      valid_decisions = Enum.filter(decisions, fn decision ->
-        validate_scaling_decision(decision, state)
-      end)
-
-      # Sub-item 1.3: Prioritize decisions by severity (confidence score)
-      prioritized_decisions = Enum.sort_by(valid_decisions, &Map.get(&1, :confidence, 0.0), :desc)
-
-      # Sub-item 1.4: Apply resource dependency constraints
-      constrained_decisions = apply_dependency_constraints(prioritized_decisions, state)
-
-      # Apply cost optimization if enabled
-      final_decisions = if state.enable_cost_optimization do
-        optimize_for_cost(constrained_decisions, state)
-      else
-        constrained_decisions
-      end
-
-      # Log evaluation summary
-      Logger.info("[AutoScaler] Scaling evaluation complete: " <>
-        "#{length(final_decisions)} decisions generated " <>
-        "(from #{length(decisions)} candidates)")
-
-      # Emit telemetry
-      :telemetry.execute(
-        [:prismatic_claude, :auto_scaler, :evaluation, :complete],
-        %{
-          total_decisions: length(decisions),
-          valid_decisions: length(valid_decisions),
-          final_decisions: length(final_decisions)
-        },
-        %{timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
-      )
-
-      {:ok, final_decisions}
-      end
-    rescue
-      error ->
-        Logger.error("[AutoScaler] Scaling evaluation failed: #{inspect(error)}")
-        {:error, error}
+    # Predictive scaling (if enabled)
+    decisions = if state.enable_predictive_scaling do
+      predictive_decisions = predictive_scaling_decisions(state)
+      predictive_decisions ++ decisions
+    else
+      decisions
     end
+
+    # Sub-item 1.2: Filter decisions based on thresholds and policies
+    valid_decisions = Enum.filter(decisions, fn decision ->
+      validate_scaling_decision(decision, state)
+    end)
+
+    # Sub-item 1.3: Prioritize decisions by severity (confidence score)
+    prioritized_decisions = Enum.sort_by(valid_decisions, &Map.get(&1, :confidence, 0.0), :desc)
+
+    # Sub-item 1.4: Apply resource dependency constraints
+    constrained_decisions = apply_dependency_constraints(prioritized_decisions, state)
+
+    # Apply cost optimization if enabled
+    final_decisions = if state.enable_cost_optimization do
+      optimize_for_cost(constrained_decisions, state)
+    else
+      constrained_decisions
+    end
+
+    # Log evaluation summary
+    Logger.info("[AutoScaler] Scaling evaluation complete: " <>
+      "#{length(final_decisions)} decisions generated " <>
+      "(from #{length(decisions)} candidates)")
+
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic_claude, :auto_scaler, :evaluation, :complete],
+      %{
+        total_decisions: length(decisions),
+        valid_decisions: length(valid_decisions),
+        final_decisions: length(final_decisions)
+      },
+      %{timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
+    )
+
+    {:ok, final_decisions}
+    end
+  rescue
+    error ->
+      Logger.error("[AutoScaler] Scaling evaluation failed: #{inspect(error)}")
+      {:error, error}
   end
 
   # Calculate remaining cooldown time in seconds
@@ -617,90 +605,88 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     # Sub-item 2.3: Detect pool exhaustion and saturation
     # Sub-item 2.4: Return actionable metrics for scaling decisions
 
-    try do
-      # Get current pool configuration
-      repo_config = Prismatic.Repo.config()
-      pool_size = Keyword.get(repo_config, :pool_size, 10)
+    # Get current pool configuration
+    repo_config = Prismatic.Repo.config()
+    pool_size = Keyword.get(repo_config, :pool_size, 10)
 
-      # Query DBConnection pool statistics
-      pool_stats = get_db_pool_stats(pool_size)
+    # Query DBConnection pool statistics
+    pool_stats = get_db_pool_stats(pool_size)
 
-      current_pool_size = Map.get(state.current_state, :database_pool, 10)
-      utilization = Map.get(pool_stats, :utilization, 0.0)
+    current_pool_size = Map.get(state.current_state, :database_pool, 10)
+    utilization = Map.get(pool_stats, :utilization, 0.0)
 
-      # Log pool metrics for observability
-      Logger.debug("[AutoScaler] Database pool metrics: size=#{pool_size}, " <>
-        "available=#{Map.get(pool_stats, :available, 0)}, checked_out=#{Map.get(pool_stats, :checked_out, 0)}, " <>
-        "utilization=#{Float.round(utilization * 100, 1)}%")
+    # Log pool metrics for observability
+    Logger.debug("[AutoScaler] Database pool metrics: size=#{pool_size}, " <>
+      "available=#{Map.get(pool_stats, :available, 0)}, checked_out=#{Map.get(pool_stats, :checked_out, 0)}, " <>
+      "utilization=#{Float.round(utilization * 100, 1)}%")
 
-      # Emit telemetry for monitoring
-      :telemetry.execute(
-        [:prismatic_claude, :auto_scaler, :database_pool, :metrics],
-        %{
-          pool_size: pool_size,
-          available: Map.get(pool_stats, :available, 0),
-          checked_out: Map.get(pool_stats, :checked_out, 0),
-          utilization: utilization
-        },
-        %{timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
-      )
+    # Emit telemetry for monitoring
+    :telemetry.execute(
+      [:prismatic_claude, :auto_scaler, :database_pool, :metrics],
+      %{
+        pool_size: pool_size,
+        available: Map.get(pool_stats, :available, 0),
+        checked_out: Map.get(pool_stats, :checked_out, 0),
+        utilization: utilization
+      },
+      %{timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
+    )
 
-      cond do
-        # High utilization - scale up
-        utilization > 0.80 ->
-          target_size = min(
-            trunc(current_pool_size * (1 + state.max_scale_up_percent / 100)),
-            Map.get(state.max_thresholds, :database_pool, 100)
-          )
+    cond do
+      # High utilization - scale up
+      utilization > 0.80 ->
+        target_size = min(
+          trunc(current_pool_size * (1 + state.max_scale_up_percent / 100)),
+          Map.get(state.max_thresholds, :database_pool, 100)
+        )
 
-          Logger.info("[AutoScaler] Database pool high utilization detected: #{trunc(utilization * 100)}%")
+        Logger.info("[AutoScaler] Database pool high utilization detected: #{trunc(utilization * 100)}%")
 
-          [
-            %{
-              resource: :database_pool,
-              direction: :up,
-              current_value: current_pool_size,
-              target_value: target_size,
-              reason: "High utilization (#{trunc(utilization * 100)}%), pool exhaustion risk",
-              confidence: calculate_confidence(utilization, 0.80),
-              estimated_cost_impact: calculate_db_cost_impact(target_size - current_pool_size),
-              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-            }
-          ]
+        [
+          %{
+            resource: :database_pool,
+            direction: :up,
+            current_value: current_pool_size,
+            target_value: target_size,
+            reason: "High utilization (#{trunc(utilization * 100)}%), pool exhaustion risk",
+            confidence: calculate_confidence(utilization, 0.80),
+            estimated_cost_impact: calculate_db_cost_impact(target_size - current_pool_size),
+            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          }
+        ]
 
-        # Low utilization - scale down
-        utilization < 0.30 ->
-          target_size = max(
-            trunc(current_pool_size * (1 - state.max_scale_down_percent / 100)),
-            Map.get(state.min_thresholds, :database_pool, 5)
-          )
+      # Low utilization - scale down
+      utilization < 0.30 ->
+        target_size = max(
+          trunc(current_pool_size * (1 - state.max_scale_down_percent / 100)),
+          Map.get(state.min_thresholds, :database_pool, 5)
+        )
 
-          Logger.info("[AutoScaler] Database pool low utilization detected: #{trunc(utilization * 100)}%")
+        Logger.info("[AutoScaler] Database pool low utilization detected: #{trunc(utilization * 100)}%")
 
-          [
-            %{
-              resource: :database_pool,
-              direction: :down,
-              current_value: current_pool_size,
-              target_value: target_size,
-              reason: "Low utilization (#{trunc(utilization * 100)}%), resource waste",
-              confidence: calculate_confidence(0.30, utilization),
-              estimated_cost_impact: calculate_db_cost_impact(current_pool_size - target_size) * -1,
-              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-            }
-          ]
+        [
+          %{
+            resource: :database_pool,
+            direction: :down,
+            current_value: current_pool_size,
+            target_value: target_size,
+            reason: "Low utilization (#{trunc(utilization * 100)}%), resource waste",
+            confidence: calculate_confidence(0.30, utilization),
+            estimated_cost_impact: calculate_db_cost_impact(current_pool_size - target_size) * -1,
+            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          }
+        ]
 
-        # Optimal utilization - no scaling needed
-        true ->
-          Logger.debug("[AutoScaler] Database pool utilization optimal: #{trunc(utilization * 100)}%")
-          []
-      end
-    rescue
-      error ->
-        Logger.error("[AutoScaler] Failed to check database pool metrics: #{inspect(error)}")
-        # Graceful degradation - return empty list
+      # Optimal utilization - no scaling needed
+      true ->
+        Logger.debug("[AutoScaler] Database pool utilization optimal: #{trunc(utilization * 100)}%")
         []
     end
+  rescue
+    error ->
+      Logger.error("[AutoScaler] Failed to check database pool metrics: #{inspect(error)}")
+      # Graceful degradation - return empty list
+      []
   end
 
   # Get database connection pool statistics
@@ -784,221 +770,215 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     # Sub-item 3.3: Detect queue backlog and worker saturation
     # Sub-item 3.4: Return metrics for worker scaling decisions
 
-    try do
-      # Check Oban queue statistics for all configured queues
-      oban_stats = get_oban_queue_stats()
+    # Check Oban queue statistics for all configured queues
+    oban_stats = get_oban_queue_stats()
 
-      current_worker_pool = Map.get(state.current_state, :worker_pool, 50)
-      _total_jobs = Map.get(oban_stats, :total_jobs, 0)
-      executing_jobs = Map.get(oban_stats, :executing, 0)
-      pending_jobs = Map.get(oban_stats, :pending, 0)
-      _available_workers = Map.get(oban_stats, :available_workers, 0)
-      total_workers = Map.get(oban_stats, :total_workers, 10)
+    current_worker_pool = Map.get(state.current_state, :worker_pool, 50)
+    _total_jobs = Map.get(oban_stats, :total_jobs, 0)
+    executing_jobs = Map.get(oban_stats, :executing, 0)
+    pending_jobs = Map.get(oban_stats, :pending, 0)
+    _available_workers = Map.get(oban_stats, :available_workers, 0)
+    total_workers = Map.get(oban_stats, :total_workers, 10)
 
-      # Calculate utilization
-      utilization = if total_workers > 0 do
-        executing_jobs / total_workers
-      else
-        0.0
-      end
+    # Calculate utilization
+    utilization = if total_workers > 0 do
+      executing_jobs / total_workers
+    else
+      0.0
+    end
 
-      # Calculate queue depth ratio (pending vs executing)
-      queue_depth_ratio = if executing_jobs > 0 do
-        pending_jobs / executing_jobs
-      else
-        if pending_jobs > 0, do: 999.0, else: 0.0
-      end
+    # Calculate queue depth ratio (pending vs executing)
+    queue_depth_ratio = if executing_jobs > 0 do
+      pending_jobs / executing_jobs
+    else
+      if pending_jobs > 0, do: 999.0, else: 0.0
+    end
 
-      # Log metrics for observability
-      Logger.debug("[AutoScaler] Worker pool metrics: total_workers=#{total_workers}, " <>
-        "executing=#{executing_jobs}, pending=#{pending_jobs}, " <>
-        "utilization=#{Float.round(utilization * 100, 1)}%, " <>
-        "queue_depth_ratio=#{Float.round(queue_depth_ratio, 2)}")
+    # Log metrics for observability
+    Logger.debug("[AutoScaler] Worker pool metrics: total_workers=#{total_workers}, " <>
+      "executing=#{executing_jobs}, pending=#{pending_jobs}, " <>
+      "utilization=#{Float.round(utilization * 100, 1)}%, " <>
+      "queue_depth_ratio=#{Float.round(queue_depth_ratio, 2)}")
 
-      # Emit telemetry
-      :telemetry.execute(
-        [:prismatic_claude, :auto_scaler, :worker_pool, :metrics],
-        %{
-          total_workers: total_workers,
-          executing: executing_jobs,
-          pending: pending_jobs,
-          utilization: utilization,
-          queue_depth_ratio: queue_depth_ratio
-        },
-        %{timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
-      )
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic_claude, :auto_scaler, :worker_pool, :metrics],
+      %{
+        total_workers: total_workers,
+        executing: executing_jobs,
+        pending: pending_jobs,
+        utilization: utilization,
+        queue_depth_ratio: queue_depth_ratio
+      },
+      %{timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
+    )
 
-      cond do
-        # High utilization OR queue backlog - scale up
-        utilization > 0.80 or queue_depth_ratio > 3.0 ->
-          target_size = min(
-            trunc(current_worker_pool * (1 + state.max_scale_up_percent / 100)),
-            Map.get(state.max_thresholds, :worker_pool, 500)
-          )
+    cond do
+      # High utilization OR queue backlog - scale up
+      utilization > 0.80 or queue_depth_ratio > 3.0 ->
+        target_size = min(
+          trunc(current_worker_pool * (1 + state.max_scale_up_percent / 100)),
+          Map.get(state.max_thresholds, :worker_pool, 500)
+        )
 
-          reason = cond do
-            utilization > 0.80 and queue_depth_ratio > 3.0 ->
-              "High utilization (#{trunc(utilization * 100)}%) AND queue backlog (#{trunc(queue_depth_ratio)}x)"
-            utilization > 0.80 ->
-              "High utilization (#{trunc(utilization * 100)}%), worker saturation"
-            true ->
-              "Queue backlog detected (#{pending_jobs} pending, #{trunc(queue_depth_ratio)}x ratio)"
-          end
+        reason = cond do
+          utilization > 0.80 and queue_depth_ratio > 3.0 ->
+            "High utilization (#{trunc(utilization * 100)}%) AND queue backlog (#{trunc(queue_depth_ratio)}x)"
+          utilization > 0.80 ->
+            "High utilization (#{trunc(utilization * 100)}%), worker saturation"
+          true ->
+            "Queue backlog detected (#{pending_jobs} pending, #{trunc(queue_depth_ratio)}x ratio)"
+        end
 
-          Logger.info("[AutoScaler] Worker pool scaling up needed: #{reason}")
+        Logger.info("[AutoScaler] Worker pool scaling up needed: #{reason}")
 
-          [
-            %{
-              resource: :worker_pool,
-              direction: :up,
-              current_value: current_worker_pool,
-              target_value: target_size,
-              reason: reason,
-              confidence: calculate_confidence(max(utilization, min(1.0, queue_depth_ratio / 10)), 0.80),
-              estimated_cost_impact: calculate_worker_cost_impact(target_size - current_worker_pool),
-              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-            }
-          ]
+        [
+          %{
+            resource: :worker_pool,
+            direction: :up,
+            current_value: current_worker_pool,
+            target_value: target_size,
+            reason: reason,
+            confidence: calculate_confidence(max(utilization, min(1.0, queue_depth_ratio / 10)), 0.80),
+            estimated_cost_impact: calculate_worker_cost_impact(target_size - current_worker_pool),
+            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          }
+        ]
 
-        # Low utilization AND no queue backlog - scale down
-        utilization < 0.30 and queue_depth_ratio < 0.5 and pending_jobs == 0 ->
-          target_size = max(
-            trunc(current_worker_pool * (1 - state.max_scale_down_percent / 100)),
-            Map.get(state.min_thresholds, :worker_pool, 10)
-          )
+      # Low utilization AND no queue backlog - scale down
+      utilization < 0.30 and queue_depth_ratio < 0.5 and pending_jobs == 0 ->
+        target_size = max(
+          trunc(current_worker_pool * (1 - state.max_scale_down_percent / 100)),
+          Map.get(state.min_thresholds, :worker_pool, 10)
+        )
 
-          Logger.info("[AutoScaler] Worker pool low utilization detected: #{trunc(utilization * 100)}%")
+        Logger.info("[AutoScaler] Worker pool low utilization detected: #{trunc(utilization * 100)}%")
 
-          [
-            %{
-              resource: :worker_pool,
-              direction: :down,
-              current_value: current_worker_pool,
-              target_value: target_size,
-              reason: "Low utilization (#{trunc(utilization * 100)}%), no pending jobs",
-              confidence: calculate_confidence(0.30, utilization),
-              estimated_cost_impact: calculate_worker_cost_impact(current_worker_pool - target_size) * -1,
-              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-            }
-          ]
+        [
+          %{
+            resource: :worker_pool,
+            direction: :down,
+            current_value: current_worker_pool,
+            target_value: target_size,
+            reason: "Low utilization (#{trunc(utilization * 100)}%), no pending jobs",
+            confidence: calculate_confidence(0.30, utilization),
+            estimated_cost_impact: calculate_worker_cost_impact(current_worker_pool - target_size) * -1,
+            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          }
+        ]
 
-        # Optimal range
-        true ->
-          Logger.debug("[AutoScaler] Worker pool utilization optimal: #{trunc(utilization * 100)}%")
-          []
-      end
-    rescue
-      error ->
-        Logger.error("[AutoScaler] Failed to check worker pool metrics: #{inspect(error)}")
-        # Graceful degradation
+      # Optimal range
+      true ->
+        Logger.debug("[AutoScaler] Worker pool utilization optimal: #{trunc(utilization * 100)}%")
         []
     end
+  rescue
+    error ->
+      Logger.error("[AutoScaler] Failed to check worker pool metrics: #{inspect(error)}")
+      # Graceful degradation
+      []
   end
 
   # Get Oban queue statistics across all queues
   defp get_oban_queue_stats do
-    try do
-      # Query Oban for queue stats
-      # This checks all configured Oban instances
-      stats = Enum.reduce([Prismatic.Oban, PrismaticWeb.Oban], %{
+    # Query Oban for queue stats
+    # This checks all configured Oban instances
+    stats = Enum.reduce([Prismatic.Oban, PrismaticWeb.Oban], %{
+      total_jobs: 0,
+      executing: 0,
+      pending: 0,
+      scheduled: 0,
+      available: 0,
+      failed: 0,
+      total_workers: 0,
+      available_workers: 0
+    }, fn oban_name, acc ->
+      case check_oban_instance(oban_name) do
+        {:ok, instance_stats} ->
+          %{
+            total_jobs: Map.get(acc, :total_jobs, 0) + Map.get(instance_stats, :total_jobs, 0),
+            executing: Map.get(acc, :executing, 0) + Map.get(instance_stats, :executing, 0),
+            pending: Map.get(acc, :pending, 0) + Map.get(instance_stats, :pending, 0),
+            scheduled: Map.get(acc, :scheduled, 0) + Map.get(instance_stats, :scheduled, 0),
+            available: Map.get(acc, :available, 0) + Map.get(instance_stats, :available, 0),
+            failed: Map.get(acc, :failed, 0) + Map.get(instance_stats, :failed, 0),
+            total_workers: Map.get(acc, :total_workers, 0) + Map.get(instance_stats, :total_workers, 0),
+            available_workers: Map.get(acc, :available_workers, 0) + Map.get(instance_stats, :available_workers, 0)
+          }
+        {:error, _} ->
+          acc
+      end
+    end)
+
+    stats
+  rescue
+    _ ->
+      # Safe fallback
+      %{
         total_jobs: 0,
         executing: 0,
         pending: 0,
         scheduled: 0,
         available: 0,
         failed: 0,
-        total_workers: 0,
-        available_workers: 0
-      }, fn oban_name, acc ->
-        case check_oban_instance(oban_name) do
-          {:ok, instance_stats} ->
-            %{
-              total_jobs: Map.get(acc, :total_jobs, 0) + Map.get(instance_stats, :total_jobs, 0),
-              executing: Map.get(acc, :executing, 0) + Map.get(instance_stats, :executing, 0),
-              pending: Map.get(acc, :pending, 0) + Map.get(instance_stats, :pending, 0),
-              scheduled: Map.get(acc, :scheduled, 0) + Map.get(instance_stats, :scheduled, 0),
-              available: Map.get(acc, :available, 0) + Map.get(instance_stats, :available, 0),
-              failed: Map.get(acc, :failed, 0) + Map.get(instance_stats, :failed, 0),
-              total_workers: Map.get(acc, :total_workers, 0) + Map.get(instance_stats, :total_workers, 0),
-              available_workers: Map.get(acc, :available_workers, 0) + Map.get(instance_stats, :available_workers, 0)
-            }
-          {:error, _} ->
-            acc
-        end
-      end)
-
-      stats
-    rescue
-      _ ->
-        # Safe fallback
-        %{
-          total_jobs: 0,
-          executing: 0,
-          pending: 0,
-          scheduled: 0,
-          available: 0,
-          failed: 0,
-          total_workers: 10,
-          available_workers: 10
-        }
-    end
+        total_workers: 10,
+        available_workers: 10
+      }
   end
 
   # Check single Oban instance for queue statistics
   defp check_oban_instance(oban_name) do
-    try do
-      # Check if Oban instance is running
-      case Process.whereis(oban_name) do
-        nil ->
-          {:error, :not_running}
+    # Check if Oban instance is running
+    case Process.whereis(oban_name) do
+      nil ->
+        {:error, :not_running}
 
-        _pid ->
-          # Get queue configuration to count total workers
-          config = Application.get_env(:prismatic, oban_name, [])
-          queues = Keyword.get(config, :queues, [])
+      _pid ->
+        # Get queue configuration to count total workers
+        config = Application.get_env(:prismatic, oban_name, [])
+        queues = Keyword.get(config, :queues, [])
 
-          total_workers = Enum.reduce(queues, 0, fn {_queue_name, queue_opts}, acc ->
-            limit = Keyword.get(queue_opts, :limit, 10)
-            acc + limit
-          end)
+        total_workers = Enum.reduce(queues, 0, fn {_queue_name, queue_opts}, acc ->
+          limit = Keyword.get(queue_opts, :limit, 10)
+          acc + limit
+        end)
 
-          # Use Oban.check_queue to get job statistics
-          # Aggregate across all queues
-          queue_stats = Enum.reduce(queues, %{
-            executing: 0,
-            pending: 0,
-            scheduled: 0,
-            available: 0,
-            failed: 0
-          }, fn {queue_name, _opts}, acc ->
-            case Oban.check_queue(oban_name, queue: queue_name) do
-              {:ok, %{limit: limit, running: running}} ->
-                # Note: Oban.check_queue returns limited info
-                # For detailed stats, would need Oban.Engine.queue_status
-                %{
-                  executing: Map.get(acc, :executing, 0) + length(running),
-                  pending: Map.get(acc, :pending, 0),  # Would need additional query
-                  scheduled: Map.get(acc, :scheduled, 0),
-                  available: Map.get(acc, :available, 0) + (limit - length(running)),
-                  failed: Map.get(acc, :failed, 0)
-                }
+        # Use Oban.check_queue to get job statistics
+        # Aggregate across all queues
+        queue_stats = Enum.reduce(queues, %{
+          executing: 0,
+          pending: 0,
+          scheduled: 0,
+          available: 0,
+          failed: 0
+        }, fn {queue_name, _opts}, acc ->
+          case Oban.check_queue(oban_name, queue: queue_name) do
+            {:ok, %{limit: limit, running: running}} ->
+              # Note: Oban.check_queue returns limited info
+              # For detailed stats, would need Oban.Engine.queue_status
+              %{
+                executing: Map.get(acc, :executing, 0) + length(running),
+                pending: Map.get(acc, :pending, 0),  # Would need additional query
+                scheduled: Map.get(acc, :scheduled, 0),
+                available: Map.get(acc, :available, 0) + (limit - length(running)),
+                failed: Map.get(acc, :failed, 0)
+              }
 
-              _ ->
-                acc
-            end
-          end)
+            _ ->
+              acc
+          end
+        end)
 
-          {:ok, Map.merge(queue_stats, %{
-            total_jobs: Map.get(queue_stats, :executing, 0) + Map.get(queue_stats, :pending, 0),
-            total_workers: total_workers,
-            available_workers: Map.get(queue_stats, :available, 0)
-          })}
-      end
-    rescue
-      error ->
-        Logger.debug("[AutoScaler] Error checking Oban instance #{oban_name}: #{inspect(error)}")
-        {:error, error}
+        {:ok, Map.merge(queue_stats, %{
+          total_jobs: Map.get(queue_stats, :executing, 0) + Map.get(queue_stats, :pending, 0),
+          total_workers: total_workers,
+          available_workers: Map.get(queue_stats, :available, 0)
+        })}
     end
+  rescue
+    error ->
+      Logger.debug("[AutoScaler] Error checking Oban instance #{oban_name}: #{inspect(error)}")
+      {:error, error}
   end
 
   # Calculate estimated cost impact for worker pool changes
@@ -1019,137 +999,133 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     # Sub-item 4.3: Detect memory pressure and trends
     # Sub-item 4.4: Return memory metrics for scaling decisions
 
-    try do
-      # Get current memory usage from Erlang VM
-      memory_info = :erlang.memory()
+    # Get current memory usage from Erlang VM
+    memory_info = :erlang.memory()
 
-      total_memory = Keyword.get(memory_info, :total, 0)
-      processes_memory = Keyword.get(memory_info, :processes, 0)
-      system_memory = Keyword.get(memory_info, :system, 0)
-      atom_memory = Keyword.get(memory_info, :atom, 0)
-      binary_memory = Keyword.get(memory_info, :binary, 0)
-      ets_memory = Keyword.get(memory_info, :ets, 0)
+    total_memory = Keyword.get(memory_info, :total, 0)
+    processes_memory = Keyword.get(memory_info, :processes, 0)
+    system_memory = Keyword.get(memory_info, :system, 0)
+    atom_memory = Keyword.get(memory_info, :atom, 0)
+    binary_memory = Keyword.get(memory_info, :binary, 0)
+    ets_memory = Keyword.get(memory_info, :ets, 0)
 
-      # Get system memory limit (from OS or configured limit)
-      system_memory_limit = get_system_memory_limit()
+    # Get system memory limit (from OS or configured limit)
+    system_memory_limit = get_system_memory_limit()
 
-      # Calculate utilization
-      utilization = if system_memory_limit > 0 do
-        total_memory / system_memory_limit
-      else
-        0.0
-      end
+    # Calculate utilization
+    utilization = if system_memory_limit > 0 do
+      total_memory / system_memory_limit
+    else
+      0.0
+    end
 
-      # Calculate process memory ratio (should be < 0.80 typically)
-      process_memory_ratio = if total_memory > 0 do
-        processes_memory / total_memory
-      else
-        0.0
-      end
+    # Calculate process memory ratio (should be < 0.80 typically)
+    process_memory_ratio = if total_memory > 0 do
+      processes_memory / total_memory
+    else
+      0.0
+    end
 
-      current_memory_mb = Map.get(state.current_state, :memory_mb, 512)
-      total_memory_mb = div(total_memory, 1_024 * 1_024)
+    current_memory_mb = Map.get(state.current_state, :memory_mb, 512)
+    total_memory_mb = div(total_memory, 1_024 * 1_024)
 
-      # Log metrics for observability
-      Logger.debug("[AutoScaler] Memory metrics: total=#{total_memory_mb}MB, " <>
-        "processes=#{div(processes_memory, 1_024 * 1_024)}MB, " <>
-        "system=#{div(system_memory, 1_024 * 1_024)}MB, " <>
-        "utilization=#{Float.round(utilization * 100, 1)}%")
+    # Log metrics for observability
+    Logger.debug("[AutoScaler] Memory metrics: total=#{total_memory_mb}MB, " <>
+      "processes=#{div(processes_memory, 1_024 * 1_024)}MB, " <>
+      "system=#{div(system_memory, 1_024 * 1_024)}MB, " <>
+      "utilization=#{Float.round(utilization * 100, 1)}%")
 
-      # Emit telemetry
-      :telemetry.execute(
-        [:prismatic_claude, :auto_scaler, :memory, :metrics],
-        %{
-          total_bytes: total_memory,
-          total_mb: total_memory_mb,
-          processes_bytes: processes_memory,
-          system_bytes: system_memory,
-          atom_bytes: atom_memory,
-          binary_bytes: binary_memory,
-          ets_bytes: ets_memory,
-          utilization: utilization,
-          process_ratio: process_memory_ratio
-        },
-        %{timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
-      )
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic_claude, :auto_scaler, :memory, :metrics],
+      %{
+        total_bytes: total_memory,
+        total_mb: total_memory_mb,
+        processes_bytes: processes_memory,
+        system_bytes: system_memory,
+        atom_bytes: atom_memory,
+        binary_bytes: binary_memory,
+        ets_bytes: ets_memory,
+        utilization: utilization,
+        process_ratio: process_memory_ratio
+      },
+      %{timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
+    )
 
-      cond do
-        # High memory pressure - scale up (increase allocation)
-        utilization > 0.85 ->
-          target_mb = min(
-            trunc(current_memory_mb * (1 + state.max_scale_up_percent / 100)),
-            Map.get(state.max_thresholds, :memory_mb, 4096)
-          )
+    cond do
+      # High memory pressure - scale up (increase allocation)
+      utilization > 0.85 ->
+        target_mb = min(
+          trunc(current_memory_mb * (1 + state.max_scale_up_percent / 100)),
+          Map.get(state.max_thresholds, :memory_mb, 4096)
+        )
 
-          Logger.warning("[AutoScaler] High memory pressure detected: #{Float.round(utilization * 100, 1)}%")
+        Logger.warning("[AutoScaler] High memory pressure detected: #{Float.round(utilization * 100, 1)}%")
 
-          [
-            %{
-              resource: :memory,
-              direction: :up,
-              current_value: current_memory_mb,
-              target_value: target_mb,
-              reason: "High memory pressure (#{Float.round(utilization * 100, 1)}%), " <>
-                      "process_ratio=#{Float.round(process_memory_ratio * 100, 1)}%",
-              confidence: calculate_confidence(utilization, 0.85),
-              estimated_cost_impact: calculate_memory_cost_impact(target_mb - current_memory_mb),
-              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-            }
-          ]
+        [
+          %{
+            resource: :memory,
+            direction: :up,
+            current_value: current_memory_mb,
+            target_value: target_mb,
+            reason: "High memory pressure (#{Float.round(utilization * 100, 1)}%), " <>
+                    "process_ratio=#{Float.round(process_memory_ratio * 100, 1)}%",
+            confidence: calculate_confidence(utilization, 0.85),
+            estimated_cost_impact: calculate_memory_cost_impact(target_mb - current_memory_mb),
+            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          }
+        ]
 
-        # Low memory usage - scale down (reduce allocation)
-        utilization < 0.40 and process_memory_ratio < 0.60 ->
-          target_mb = max(
-            trunc(current_memory_mb * (1 - state.max_scale_down_percent / 100)),
-            Map.get(state.min_thresholds, :memory_mb, 256)
-          )
+      # Low memory usage - scale down (reduce allocation)
+      utilization < 0.40 and process_memory_ratio < 0.60 ->
+        target_mb = max(
+          trunc(current_memory_mb * (1 - state.max_scale_down_percent / 100)),
+          Map.get(state.min_thresholds, :memory_mb, 256)
+        )
 
-          Logger.info("[AutoScaler] Low memory utilization detected: #{Float.round(utilization * 100, 1)}%")
+        Logger.info("[AutoScaler] Low memory utilization detected: #{Float.round(utilization * 100, 1)}%")
 
-          [
-            %{
-              resource: :memory,
-              direction: :down,
-              current_value: current_memory_mb,
-              target_value: target_mb,
-              reason: "Low memory utilization (#{Float.round(utilization * 100, 1)}%), resource waste",
-              confidence: calculate_confidence(0.40, utilization),
-              estimated_cost_impact: calculate_memory_cost_impact(current_memory_mb - target_mb) * -1,
-              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-            }
-          ]
+        [
+          %{
+            resource: :memory,
+            direction: :down,
+            current_value: current_memory_mb,
+            target_value: target_mb,
+            reason: "Low memory utilization (#{Float.round(utilization * 100, 1)}%), resource waste",
+            confidence: calculate_confidence(0.40, utilization),
+            estimated_cost_impact: calculate_memory_cost_impact(current_memory_mb - target_mb) * -1,
+            timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          }
+        ]
 
-        # Optimal memory usage
-        true ->
-          Logger.debug("[AutoScaler] Memory utilization optimal: #{Float.round(utilization * 100, 1)}%")
-          []
-      end
-    rescue
-      error ->
-        Logger.error("[AutoScaler] Failed to check memory metrics: #{inspect(error)}")
-        # Graceful degradation
+      # Optimal memory usage
+      true ->
+        Logger.debug("[AutoScaler] Memory utilization optimal: #{Float.round(utilization * 100, 1)}%")
         []
     end
+  rescue
+    error ->
+      Logger.error("[AutoScaler] Failed to check memory metrics: #{inspect(error)}")
+      # Graceful degradation
+      []
   end
 
   # Get system memory limit (bytes)
   defp get_system_memory_limit do
-    try do
-      # Try to get from environment variable first
-      case System.get_env("MEMORY_LIMIT_MB") do
-        nil ->
-          # Default to 2GB if not configured
-          2048 * 1_024 * 1_024
+    # Try to get from environment variable first
+    case System.get_env("MEMORY_LIMIT_MB") do
+      nil ->
+        # Default to 2GB if not configured
+        2048 * 1_024 * 1_024
 
-        limit_str ->
-          case Integer.parse(limit_str) do
-            {limit_mb, _} -> limit_mb * 1_024 * 1_024
-            :error -> 2048 * 1_024 * 1_024
-          end
-      end
-    rescue
-      _ -> 2048 * 1_024 * 1_024
+      limit_str ->
+        case Integer.parse(limit_str) do
+          {limit_mb, _} -> limit_mb * 1_024 * 1_024
+          :error -> 2048 * 1_024 * 1_024
+        end
     end
+  rescue
+    _ -> 2048 * 1_024 * 1_024
   end
 
   # Calculate estimated cost impact for memory changes
@@ -1425,85 +1401,79 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
 
   # Execute actual scaling operation for specific resource
   defp execute_scaling_operation(resource, new_value, current_value) do
-    try do
-      case resource do
-        :database_pool ->
-          # Sub-item 5.2: Adjust Ecto pool size
-          execute_database_pool_scaling(new_value, current_value)
+    case resource do
+      :database_pool ->
+        # Sub-item 5.2: Adjust Ecto pool size
+        execute_database_pool_scaling(new_value, current_value)
 
-        :worker_pool ->
-          # Sub-item 5.3: Adjust Oban worker pool
-          execute_worker_pool_scaling(new_value, current_value)
+      :worker_pool ->
+        # Sub-item 5.3: Adjust Oban worker pool
+        execute_worker_pool_scaling(new_value, current_value)
 
-        :memory ->
-          # Memory scaling (informational only - requires restart)
-          Logger.info("[AutoScaler] Memory scaling from #{current_value}MB to #{new_value}MB " <>
-            "(requires restart with new MEMORY_LIMIT_MB env var)")
-          {:ok, :scheduled}
+      :memory ->
+        # Memory scaling (informational only - requires restart)
+        Logger.info("[AutoScaler] Memory scaling from #{current_value}MB to #{new_value}MB " <>
+          "(requires restart with new MEMORY_LIMIT_MB env var)")
+        {:ok, :scheduled}
 
-        :cache ->
-          # Cache scaling (ETS table resizing)
-          Logger.info("[AutoScaler] Cache scaling from #{current_value}MB to #{new_value}MB " <>
-            "(informational - ETS auto-manages)")
-          {:ok, :informational}
+      :cache ->
+        # Cache scaling (ETS table resizing)
+        Logger.info("[AutoScaler] Cache scaling from #{current_value}MB to #{new_value}MB " <>
+          "(informational - ETS auto-manages)")
+        {:ok, :informational}
 
-        _ ->
-          Logger.warning("[AutoScaler] Unknown resource type: #{resource}")
-          {:error, :unknown_resource}
-      end
-    rescue
-      error ->
-        Logger.error("[AutoScaler] Scaling operation failed: #{inspect(error)}")
-        {:error, error}
+      _ ->
+        Logger.warning("[AutoScaler] Unknown resource type: #{resource}")
+        {:error, :unknown_resource}
     end
+  rescue
+    error ->
+      Logger.error("[AutoScaler] Scaling operation failed: #{inspect(error)}")
+      {:error, error}
   end
 
   # Execute database pool scaling
   defp execute_database_pool_scaling(new_size, _current_size) do
-    try do
-      # NOTE: Ecto pool size cannot be changed at runtime
-      # This would require updating config and restarting the Repo supervisor
-      # For now, log as informational and schedule for next deployment
+    # NOTE: Ecto pool size cannot be changed at runtime
+    # This would require updating config and restarting the Repo supervisor
+    # For now, log as informational and schedule for next deployment
 
-      Logger.info("[AutoScaler] Database pool scaling to #{new_size} connections " <>
-        "(requires config update and Repo restart)")
+    Logger.info("[AutoScaler] Database pool scaling to #{new_size} connections " <>
+      "(requires config update and Repo restart)")
 
-      # In production, this would:
-      # 1. Update runtime config
-      # 2. Restart Repo supervisor with new pool size
-      # 3. Verify new pool size via DBConnection
+    # In production, this would:
+    # 1. Update runtime config
+    # 2. Restart Repo supervisor with new pool size
+    # 3. Verify new pool size via DBConnection
 
-      # For now, return success (operation scheduled)
-      {:ok, :scheduled}
-    rescue
-      error ->
-        {:error, error}
-    end
+    # For now, return success (operation scheduled)
+    {:ok, :scheduled}
+  rescue
+    error ->
+      {:error, error}
   end
 
   # Execute worker pool scaling via Oban
   defp execute_worker_pool_scaling(new_size, current_size) do
-    try do
-      # NOTE: Oban queue limits can be adjusted at runtime via Oban.scale_queue/2
-      # However, this requires knowing which queue to scale
-      # For simplicity, log as informational
+    # NOTE: Oban queue limits can be adjusted at runtime via Oban.scale_queue/2
+    # However, this requires knowing which queue to scale
+    # For simplicity, log as informational
 
-      Logger.info("[AutoScaler] Worker pool scaling from #{current_size} to #{new_size} workers " <>
-        "(would use Oban.scale_queue for runtime adjustment)")
+    Logger.info("[AutoScaler] Worker pool scaling from #{current_size} to #{new_size} workers " <>
+      "(would use Oban.scale_queue for runtime adjustment)")
 
-      # In production, this would:
-      # 1. Calculate per-queue scaling
-      # 2. Call Oban.scale_queue(oban_name, queue: :queue_name, limit: new_limit)
-      # 3. Verify scaling success
+    # In production, this would:
+    # 1. Calculate per-queue scaling
+    # 2. Call Oban.scale_queue(oban_name, queue: :queue_name, limit: new_limit)
+    # 3. Verify scaling success
 
-      # Example:
-      # Oban.scale_queue(Prismatic.Oban, queue: :default, limit: new_limit_for_queue)
+    # Example:
+    # Oban.scale_queue(Prismatic.Oban, queue: :default, limit: new_limit_for_queue)
 
-      {:ok, :scheduled}
-    rescue
-      error ->
-        {:error, error}
-    end
+    {:ok, :scheduled}
+  rescue
+    error ->
+      {:error, error}
   end
 
   defp generate_scaling_recommendations(state) do
@@ -1650,15 +1620,13 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
 
   @spec get_memory_usage_percentage() :: float()
   defp get_memory_usage_percentage do
-    try do
-      memory = :erlang.memory()
-      used = Keyword.get(memory, :total, 0)
-      # Estimate total available (use system info if available)
-      total = :erlang.system_info(:wordsize) * 8 * 1024 * 1024 * 1024  # Conservative 8GB estimate
-      (used / total) * 100
-    rescue
-      _ -> 50.0
-    end
+    memory = :erlang.memory()
+    used = Keyword.get(memory, :total, 0)
+    # Estimate total available (use system info if available)
+    total = :erlang.system_info(:wordsize) * 8 * 1024 * 1024 * 1024  # Conservative 8GB estimate
+    (used / total) * 100
+  rescue
+    _ -> 50.0
   end
 
   defp in_cooldown?(state) do

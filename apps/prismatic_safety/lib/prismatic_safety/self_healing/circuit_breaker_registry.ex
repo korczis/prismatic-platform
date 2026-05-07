@@ -609,34 +609,32 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistry do
   end
 
   defp execute_and_record(circuit, fun, state) do
-    try do
-      result = fun.()
-      updated_circuit = handle_success(circuit)
-      new_state = %{state | total_calls: state.total_calls + 1}
-      {{:ok, result}, updated_circuit, new_state}
-    rescue
-      e ->
-        updated_circuit = handle_failure(circuit)
+    result = fun.()
+    updated_circuit = handle_success(circuit)
+    new_state = %{state | total_calls: state.total_calls + 1}
+    {{:ok, result}, updated_circuit, new_state}
+  rescue
+    e ->
+      updated_circuit = handle_failure(circuit)
 
-        new_state = %{
-          state
-          | total_calls: state.total_calls + 1,
-            total_failures: state.total_failures + 1
-        }
+      new_state = %{
+        state
+        | total_calls: state.total_calls + 1,
+          total_failures: state.total_failures + 1
+      }
 
-        {{:error, e}, updated_circuit, new_state}
-    catch
-      :exit, reason ->
-        updated_circuit = handle_failure(circuit)
+      {{:error, e}, updated_circuit, new_state}
+  catch
+    :exit, reason ->
+      updated_circuit = handle_failure(circuit)
 
-        new_state = %{
-          state
-          | total_calls: state.total_calls + 1,
-            total_failures: state.total_failures + 1
-        }
+      new_state = %{
+        state
+        | total_calls: state.total_calls + 1,
+          total_failures: state.total_failures + 1
+      }
 
-        {{:error, {:exit, reason}}, updated_circuit, new_state}
-    end
+      {{:error, {:exit, reason}}, updated_circuit, new_state}
   end
 
   defp handle_success(circuit) do

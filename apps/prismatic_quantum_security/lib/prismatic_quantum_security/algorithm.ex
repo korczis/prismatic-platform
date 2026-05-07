@@ -162,15 +162,13 @@ defmodule PrismaticQuantumSecurity.Algorithm do
 
       # Default health check
       def health_check do
-        try do
-          # Attempt to generate a keypair as health check
-          case keypair() do
-            {:ok, _} -> :ok
-            {:error, reason} -> {:error, {:health_check_failed, reason}}
-          end
-        rescue
-          error -> {:error, {:health_check_exception, error}}
+        # Attempt to generate a keypair as health check
+        case keypair() do
+          {:ok, _} -> :ok
+          {:error, reason} -> {:error, {:health_check_failed, reason}}
         end
+      rescue
+        error -> {:error, {:health_check_exception, error}}
       end
 
       # Default benchmark stub

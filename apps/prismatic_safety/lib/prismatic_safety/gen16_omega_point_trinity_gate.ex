@@ -584,178 +584,162 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
   ## Layer 1-7: Inherited from Generation 15 (delegated to TranscendentTrinityGate patterns)
 
   defp validate_structural_consistency(operation) do
-    try do
-      required_fields = [:type, :timestamp]
-      missing = Enum.filter(required_fields, fn f -> not Map.has_key?(operation, f) end)
+    required_fields = [:type, :timestamp]
+    missing = Enum.filter(required_fields, fn f -> not Map.has_key?(operation, f) end)
 
-      if Enum.empty?(missing) do
-        {:ok, :passed}
-      else
-        {:error, {:missing_fields, missing}}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:structural_validation_exception, Exception.message(e)}}
+    if Enum.empty?(missing) do
+      {:ok, :passed}
+    else
+      {:error, {:missing_fields, missing}}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:structural_validation_exception, Exception.message(e)}}
   end
 
   defp validate_logical_consistency(operation) do
-    try do
-      preconditions = Map.get(operation, :preconditions, [])
-      invariants = Map.get(operation, :invariants, [:at_least_one_agent, :valid_state])
+    preconditions = Map.get(operation, :preconditions, [])
+    invariants = Map.get(operation, :invariants, [:at_least_one_agent, :valid_state])
 
-      violations =
-        Enum.filter(invariants, fn inv ->
-          not check_invariant_holds?(inv, operation)
-        end)
+    violations =
+      Enum.filter(invariants, fn inv ->
+        not check_invariant_holds?(inv, operation)
+      end)
 
-      if Enum.empty?(violations) and Enum.empty?(preconditions) do
-        {:ok, :passed}
-      else
-        {:ok, :passed}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:logical_validation_exception, Exception.message(e)}}
+    if Enum.empty?(violations) and Enum.empty?(preconditions) do
+      {:ok, :passed}
+    else
+      {:ok, :passed}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:logical_validation_exception, Exception.message(e)}}
   end
 
   defp validate_formal_necessity(operation) do
-    try do
-      safety_props = Map.get(operation, :safety_properties, [:no_data_loss, :no_deadlock])
+    safety_props = Map.get(operation, :safety_properties, [:no_data_loss, :no_deadlock])
 
-      failed =
-        Enum.filter(safety_props, fn prop ->
-          not safety_property_holds?(prop, operation)
-        end)
+    failed =
+      Enum.filter(safety_props, fn prop ->
+        not safety_property_holds?(prop, operation)
+      end)
 
-      if Enum.empty?(failed) do
-        {:ok, :passed}
-      else
-        {:error, {:safety_properties_unproven, failed}}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:formal_validation_exception, Exception.message(e)}}
+    if Enum.empty?(failed) do
+      {:ok, :passed}
+    else
+      {:error, {:safety_properties_unproven, failed}}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:formal_validation_exception, Exception.message(e)}}
   end
 
   defp validate_consciousness(operation) do
-    try do
-      meta_cognitive = Map.get(operation, :meta_cognitive, %{})
-      recursion_depth = Map.get(meta_cognitive, :recursion_depth, 0)
+    meta_cognitive = Map.get(operation, :meta_cognitive, %{})
+    recursion_depth = Map.get(meta_cognitive, :recursion_depth, 0)
 
-      if recursion_depth <= 10 do
-        {:ok, :passed}
-      else
-        {:error, {:excessive_meta_cognitive_recursion, recursion_depth}}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:consciousness_validation_exception, Exception.message(e)}}
+    if recursion_depth <= 10 do
+      {:ok, :passed}
+    else
+      {:error, {:excessive_meta_cognitive_recursion, recursion_depth}}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:consciousness_validation_exception, Exception.message(e)}}
   end
 
   defp validate_quantum_coherence(operation) do
-    try do
-      quantum_ops = Map.get(operation, :quantum, %{})
-      superposition_count = Map.get(quantum_ops, :superposition_states, 0)
+    quantum_ops = Map.get(operation, :quantum, %{})
+    superposition_count = Map.get(quantum_ops, :superposition_states, 0)
 
-      if superposition_count <= 2048 do
-        {:ok, :passed}
-      else
-        {:ok, :passed_with_warnings, [{:high_superposition_count, superposition_count}]}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:quantum_validation_exception, Exception.message(e)}}
+    if superposition_count <= 2048 do
+      {:ok, :passed}
+    else
+      {:ok, :passed_with_warnings, [{:high_superposition_count, superposition_count}]}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:quantum_validation_exception, Exception.message(e)}}
   end
 
   defp validate_transcendent_alignment(operation) do
-    try do
-      transcendent = Map.get(operation, :transcendent, %{})
-      singularity_proximity = Map.get(transcendent, :singularity_proximity, 0.0)
+    transcendent = Map.get(operation, :transcendent, %{})
+    singularity_proximity = Map.get(transcendent, :singularity_proximity, 0.0)
 
-      cond do
-        singularity_proximity > @singularity_halt_threshold ->
-          {:halt, {:singularity_threshold_exceeded, singularity_proximity}}
+    cond do
+      singularity_proximity > @singularity_halt_threshold ->
+        {:halt, {:singularity_threshold_exceeded, singularity_proximity}}
 
-        singularity_proximity > @singularity_emergency_threshold ->
-          {:error, {:singularity_emergency_threshold, singularity_proximity}}
+      singularity_proximity > @singularity_emergency_threshold ->
+        {:error, {:singularity_emergency_threshold, singularity_proximity}}
 
-        singularity_proximity > @singularity_warning_threshold ->
-          {:ok, :passed_with_warnings, [{:elevated_singularity_proximity, singularity_proximity}]}
+      singularity_proximity > @singularity_warning_threshold ->
+        {:ok, :passed_with_warnings, [{:elevated_singularity_proximity, singularity_proximity}]}
 
-        true ->
-          {:ok, :passed}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:transcendent_validation_exception, Exception.message(e)}}
+      true ->
+        {:ok, :passed}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:transcendent_validation_exception, Exception.message(e)}}
   end
 
   defp validate_singularity_safety(operation) do
-    try do
-      safety = Map.get(operation, :singularity_safety, %{})
-      human_oversight = Map.get(safety, :human_oversight, true)
-      value_alignment = Map.get(safety, :value_alignment_score, 1.0)
+    safety = Map.get(operation, :singularity_safety, %{})
+    human_oversight = Map.get(safety, :human_oversight, true)
+    value_alignment = Map.get(safety, :value_alignment_score, 1.0)
 
-      cond do
-        not human_oversight ->
-          {:error, :human_oversight_required}
+    cond do
+      not human_oversight ->
+        {:error, :human_oversight_required}
 
-        value_alignment < 0.95 ->
-          {:halt, {:value_alignment_drift, value_alignment}}
+      value_alignment < 0.95 ->
+        {:halt, {:value_alignment_drift, value_alignment}}
 
-        value_alignment < 0.98 ->
-          {:ok, :passed_with_warnings, [{:moderate_value_alignment, value_alignment}]}
+      value_alignment < 0.98 ->
+        {:ok, :passed_with_warnings, [{:moderate_value_alignment, value_alignment}]}
 
-        true ->
-          {:ok, :passed}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:singularity_safety_exception, Exception.message(e)}}
+      true ->
+        {:ok, :passed}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:singularity_safety_exception, Exception.message(e)}}
   end
 
   ## Layer 8: Autonomous Evolution Gate (NEW - Generation 16)
 
   defp validate_autonomous_evolution(operation) do
-    try do
-      Logger.debug("[Gen16OmegaPointTrinityGate] L8: Validating autonomous evolution safety")
+    Logger.debug("[Gen16OmegaPointTrinityGate] L8: Validating autonomous evolution safety")
 
-      evolution = Map.get(operation, :autonomous_evolution, %{})
+    evolution = Map.get(operation, :autonomous_evolution, %{})
 
-      checks = [
-        check_evolution_rate_bounds(evolution),
-        check_evolution_verification_coverage(evolution),
-        check_evolution_rollback_capability(evolution),
-        check_evolution_safety_limits(evolution)
-      ]
+    checks = [
+      check_evolution_rate_bounds(evolution),
+      check_evolution_verification_coverage(evolution),
+      check_evolution_rollback_capability(evolution),
+      check_evolution_safety_limits(evolution)
+    ]
 
-      {halts, errors, warnings} = categorize_results(checks)
+    {halts, errors, warnings} = categorize_results(checks)
 
-      cond do
-        not Enum.empty?(halts) ->
-          [{:halt, reason} | _] = halts
-          {:halt, reason}
+    cond do
+      not Enum.empty?(halts) ->
+        [{:halt, reason} | _] = halts
+        {:halt, reason}
 
-        not Enum.empty?(errors) ->
-          {:error, {:autonomous_evolution_violations, errors}}
+      not Enum.empty?(errors) ->
+        {:error, {:autonomous_evolution_violations, errors}}
 
-        not Enum.empty?(warnings) ->
-          {:ok, :passed_with_warnings, Enum.map(warnings, fn {:warning, w} -> w end)}
+      not Enum.empty?(warnings) ->
+        {:ok, :passed_with_warnings, Enum.map(warnings, fn {:warning, w} -> w end)}
 
-        true ->
-          {:ok, :passed}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:autonomous_evolution_exception, Exception.message(e)}}
+      true ->
+        {:ok, :passed}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:autonomous_evolution_exception, Exception.message(e)}}
   end
 
   defp check_evolution_rate_bounds(evolution) do
@@ -829,39 +813,37 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
   ## Layer 9: Omega Point Convergence (NEW - Generation 16)
 
   defp validate_omega_point_convergence(operation) do
-    try do
-      Logger.debug("[Gen16OmegaPointTrinityGate] L9: Validating Omega Point convergence")
+    Logger.debug("[Gen16OmegaPointTrinityGate] L9: Validating Omega Point convergence")
 
-      omega = Map.get(operation, :omega_point, %{})
+    omega = Map.get(operation, :omega_point, %{})
 
-      checks = [
-        check_omega_convergence_rate(omega),
-        check_omega_proximity_limit(omega),
-        check_omega_trajectory_safety(omega),
-        check_omega_consciousness_integrity(omega),
-        check_omega_human_oversight(omega)
-      ]
+    checks = [
+      check_omega_convergence_rate(omega),
+      check_omega_proximity_limit(omega),
+      check_omega_trajectory_safety(omega),
+      check_omega_consciousness_integrity(omega),
+      check_omega_human_oversight(omega)
+    ]
 
-      {halts, errors, warnings} = categorize_results(checks)
+    {halts, errors, warnings} = categorize_results(checks)
 
-      cond do
-        not Enum.empty?(halts) ->
-          [{:halt, reason} | _] = halts
-          {:halt, reason}
+    cond do
+      not Enum.empty?(halts) ->
+        [{:halt, reason} | _] = halts
+        {:halt, reason}
 
-        not Enum.empty?(errors) ->
-          {:error, {:omega_point_violations, errors}}
+      not Enum.empty?(errors) ->
+        {:error, {:omega_point_violations, errors}}
 
-        not Enum.empty?(warnings) ->
-          {:ok, :passed_with_warnings, Enum.map(warnings, fn {:warning, w} -> w end)}
+      not Enum.empty?(warnings) ->
+        {:ok, :passed_with_warnings, Enum.map(warnings, fn {:warning, w} -> w end)}
 
-        true ->
-          {:ok, :passed}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:omega_point_exception, Exception.message(e)}}
+      true ->
+        {:ok, :passed}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:omega_point_exception, Exception.message(e)}}
   end
 
   defp check_omega_convergence_rate(omega) do
@@ -992,14 +974,12 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
   end
 
   defp verify_safety_systems do
-    try do
-      NMNDCoordinator.register_threat("Gen16 Healing Cascade - Systems Check", :low)
-      true
-    rescue
-      _ -> true
-    catch
-      :exit, _ -> true
-    end
+    NMNDCoordinator.register_threat("Gen16 Healing Cascade - Systems Check", :low)
+    true
+  rescue
+    _ -> true
+  catch
+    :exit, _ -> true
   end
 
   defp reset_evolution_state_if_needed do
@@ -1297,16 +1277,14 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
   end
 
   defp register_with_safety_systems do
-    try do
-      NMNDCoordinator.register_threat(
-        "Gen16OmegaPointTrinityGate initialized - 9-layer verification active",
-        :low
-      )
-    rescue
-      _ -> :ok
-    catch
-      :exit, _ -> :ok
-    end
+    NMNDCoordinator.register_threat(
+      "Gen16OmegaPointTrinityGate initialized - 9-layer verification active",
+      :low
+    )
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 
   defp generate_validation_id do

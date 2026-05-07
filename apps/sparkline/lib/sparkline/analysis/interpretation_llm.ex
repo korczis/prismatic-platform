@@ -192,24 +192,22 @@ defmodule Sparkline.Analysis.InterpretationLLM do
   end
 
   defp parse_interpretation_response(response) do
-    try do
-      # Extract the assistant's message content
-      content = get_in(response, ["content", Access.at(0), "text"]) || ""
+    # Extract the assistant's message content
+    content = get_in(response, ["content", Access.at(0), "text"]) || ""
 
-      # Parse JSON from the response
-      case extract_json(content) do
-        {:ok, parsed} ->
-          validate_and_normalize_interpretation(parsed)
+    # Parse JSON from the response
+    case extract_json(content) do
+      {:ok, parsed} ->
+        validate_and_normalize_interpretation(parsed)
 
-        {:error, _} ->
-          # If JSON parsing fails, return a minimal valid response
-          {:ok, fallback_interpretation()}
-      end
-    rescue
-      error ->
-        Logger.debug("Failed to parse interpretation response: #{inspect(error)}")
+      {:error, _} ->
+        # If JSON parsing fails, return a minimal valid response
         {:ok, fallback_interpretation()}
     end
+  rescue
+    error ->
+      Logger.debug("Failed to parse interpretation response: #{inspect(error)}")
+      {:ok, fallback_interpretation()}
   end
 
   defp extract_json(text) do

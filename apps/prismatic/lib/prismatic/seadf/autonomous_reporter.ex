@@ -524,33 +524,31 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   end
 
   defp compile_innovation_summary(state) do
-    try do
-      case CrossDomainInnovator.list_active_innovations() do
-        innovations when is_map(innovations) ->
-          innovation_count = map_size(innovations)
-          recent_patterns = get_recent_innovation_patterns()
+    case CrossDomainInnovator.list_active_innovations() do
+      innovations when is_map(innovations) ->
+        innovation_count = map_size(innovations)
+        recent_patterns = get_recent_innovation_patterns()
 
-          summary = %{
-            total_active_innovations: innovation_count,
-            innovation_types: categorize_innovations(innovations),
-            recent_patterns: recent_patterns,
-            cross_domain_connections: get_cross_domain_connection_count(),
-            mycelial_integration_status: get_mycelial_integration_status(),
-            innovation_success_rate: get_innovation_success_rate(state),
-            upcoming_opportunities: get_upcoming_innovation_opportunities()
-          }
+        summary = %{
+          total_active_innovations: innovation_count,
+          innovation_types: categorize_innovations(innovations),
+          recent_patterns: recent_patterns,
+          cross_domain_connections: get_cross_domain_connection_count(),
+          mycelial_integration_status: get_mycelial_integration_status(),
+          innovation_success_rate: get_innovation_success_rate(state),
+          upcoming_opportunities: get_upcoming_innovation_opportunities()
+        }
 
-          {:ok, summary}
+        {:ok, summary}
 
-        {:error, reason} ->
-          Logger.warning("[ARS] Could not fetch innovations: #{inspect(reason)}")
-          {:ok, %{error: "Innovation data unavailable", reason: reason}}
-      end
-    rescue
-      e ->
-        Logger.error("[ARS] Innovation summary compilation failed: #{inspect(e)}")
-        {:error, e}
+      {:error, reason} ->
+        Logger.warning("[ARS] Could not fetch innovations: #{inspect(reason)}")
+        {:ok, %{error: "Innovation data unavailable", reason: reason}}
     end
+  rescue
+    e ->
+      Logger.error("[ARS] Innovation summary compilation failed: #{inspect(e)}")
+      {:error, e}
   end
 
   ## Documentation Sync Functions

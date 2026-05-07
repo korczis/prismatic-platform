@@ -299,14 +299,12 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegration do
 
   @impl true
   def handle_call({:stream_entities, entity_stream, registry, opts}, _from, state) do
-    try do
-      stream_result = execute_pipeline_stream(entity_stream, registry, opts, state)
-      {:reply, stream_result, state}
-    rescue
-      error ->
-        Logger.error("Pipeline stream processing failed: #{inspect(error)}")
-        {:reply, {:error, inspect(error)}, state}
-    end
+    stream_result = execute_pipeline_stream(entity_stream, registry, opts, state)
+    {:reply, stream_result, state}
+  rescue
+    error ->
+      Logger.error("Pipeline stream processing failed: #{inspect(error)}")
+      {:reply, {:error, inspect(error)}, state}
   end
 
   @impl true

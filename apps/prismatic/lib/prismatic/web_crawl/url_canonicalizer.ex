@@ -835,12 +835,10 @@ defmodule Prismatic.WebCrawl.UrlCanonicalizer do
 
   @spec decode_percent_encoding(String.t()) :: String.t()
   defp decode_percent_encoding(path) do
-    try do
-      URI.decode(path)
-    rescue
-      # Return original if decoding fails
-      _e in [ArgumentError] -> path
-    end
+    URI.decode(path)
+  rescue
+    # Return original if decoding fails
+    _e in [ArgumentError] -> path
   end
 
   @spec resolve_dot_segments(String.t()) :: String.t()

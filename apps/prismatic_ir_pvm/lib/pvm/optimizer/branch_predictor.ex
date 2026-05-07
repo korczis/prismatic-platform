@@ -356,25 +356,23 @@ defmodule PVM.Optimizer.BranchPredictor do
 
   @impl GenServer
   def handle_call({:import_state, state_data}, _from, state) do
-    try do
-      # Import history
-      Enum.each(state_data.history || [], fn entry ->
-        :ets.insert(state.history_table, entry)
-      end)
+    # Import history
+    Enum.each(state_data.history || [], fn entry ->
+      :ets.insert(state.history_table, entry)
+    end)
 
-      # Import patterns
-      Enum.each(state_data.patterns || [], fn entry ->
-        :ets.insert(state.pattern_table, entry)
-      end)
+    # Import patterns
+    Enum.each(state_data.patterns || [], fn entry ->
+      :ets.insert(state.pattern_table, entry)
+    end)
 
-      new_stats = Map.merge(state.stats, state_data.stats || %{})
+    new_stats = Map.merge(state.stats, state_data.stats || %{})
 
-      Logger.info("[PVM.Optimizer.BranchPredictor] State imported successfully")
-      {:reply, :ok, %{state | stats: new_stats}}
-    rescue
-      error ->
-        {:reply, {:error, {:import_failed, error}}, state}
-    end
+    Logger.info("[PVM.Optimizer.BranchPredictor] State imported successfully")
+    {:reply, :ok, %{state | stats: new_stats}}
+  rescue
+    error ->
+      {:reply, {:error, {:import_failed, error}}, state}
   end
 
   @impl GenServer

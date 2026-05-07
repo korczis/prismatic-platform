@@ -375,39 +375,37 @@ defmodule PrismaticMonteCarlo.Pipeline.Processor do
   @spec apply_transform(transform_fn(), term(), term(), error_strategy()) ::
           {:ok, term(), term()} | {:skip, term()} | {:error, term(), term()}
   defp apply_transform(transform, event, transform_state, error_strategy) do
-    try do
-      # Detect if transform is stateful (arity 2) or stateless (arity 1)
-      result =
-        case :erlang.fun_info(transform, :arity) do
-          {:arity, 1} ->
+    # Detect if transform is stateful (arity 2) or stateless (arity 1)
+    result =
+      case :erlang.fun_info(transform, :arity) do
+        {:arity, 1} ->
+          {transform.(event), transform_state}
+
+        {:arity, 2} ->
+          transform.(event, transform_state)
+
+        _ ->
+          # Try stateless first, fall back to stateful
+          try do
             {transform.(event), transform_state}
-
-          {:arity, 2} ->
-            transform.(event, transform_state)
-
-          _ ->
-            # Try stateless first, fall back to stateful
-            try do
-              {transform.(event), transform_state}
-            rescue
-              _ -> transform.(event, transform_state)
-            end
-        end
-
-      case result do
-        {transformed, new_state} ->
-          {:ok, transformed, new_state}
-
-        transformed ->
-          {:ok, transformed, transform_state}
+          rescue
+            _ -> transform.(event, transform_state)
+          end
       end
-    rescue
-      e ->
-        handle_transform_error(e, event, transform_state, error_strategy)
-    catch
-      kind, reason ->
-        handle_transform_error({kind, reason}, event, transform_state, error_strategy)
+
+    case result do
+      {transformed, new_state} ->
+        {:ok, transformed, new_state}
+
+      transformed ->
+        {:ok, transformed, transform_state}
     end
+  rescue
+    e ->
+      handle_transform_error(e, event, transform_state, error_strategy)
+  catch
+    kind, reason ->
+      handle_transform_error({kind, reason}, event, transform_state, error_strategy)
   end
 
   @spec handle_transform_error(term(), term(), term(), error_strategy()) ::

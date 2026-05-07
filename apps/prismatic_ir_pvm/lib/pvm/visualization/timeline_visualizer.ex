@@ -170,77 +170,73 @@ defmodule PVM.Visualization.TimelineVisualizer do
 
   @impl GenServer
   def handle_cast({:add_execution, execution_data}, state) do
-    try do
-      timeline_event = convert_to_timeline_event(execution_data)
-      event_key = {timeline_event.start_time, timeline_event.id}
+    timeline_event = convert_to_timeline_event(execution_data)
+    event_key = {timeline_event.start_time, timeline_event.id}
 
-      :ets.insert(state.timeline_table, {event_key, timeline_event})
+    :ets.insert(state.timeline_table, {event_key, timeline_event})
 
-      new_stats = update_statistics(state.stats, timeline_event)
-      new_count = state.event_count + 1
+    new_stats = update_statistics(state.stats, timeline_event)
+    new_count = state.event_count + 1
 
-      # Update pattern analysis if enabled
-      if state.config.enable_patterns do
-        analyze_patterns_async(state.pattern_classifier, timeline_event, state.timeline_table)
-      end
-
-      # Cleanup old events if exceeding max
-      if new_count > state.config.max_executions do
-        cleanup_old_events(state.timeline_table, state.config.max_executions)
-      end
-
-      {:noreply, %{state |
-        event_count: min(new_count, state.config.max_executions),
-        latest_timestamp: timeline_event.end_time,
-        stats: new_stats
-      }}
-    rescue
-      error ->
-        Logger.error("[TimelineVisualizer] Failed to add execution: #{inspect(error)}")
-        {:noreply, state}
+    # Update pattern analysis if enabled
+    if state.config.enable_patterns do
+      analyze_patterns_async(state.pattern_classifier, timeline_event, state.timeline_table)
     end
+
+    # Cleanup old events if exceeding max
+    if new_count > state.config.max_executions do
+      cleanup_old_events(state.timeline_table, state.config.max_executions)
+    end
+
+    {:noreply, %{state |
+      event_count: min(new_count, state.config.max_executions),
+      latest_timestamp: timeline_event.end_time,
+      stats: new_stats
+    }}
+  rescue
+    error ->
+      Logger.error("[TimelineVisualizer] Failed to add execution: #{inspect(error)}")
+      {:noreply, state}
   end
 
   @impl GenServer
   def handle_cast({:add_executions, executions}, state) do
     # Batch process multiple executions for efficiency
-    try do
-      timeline_events = Enum.map(executions, &convert_to_timeline_event/1)
+    timeline_events = Enum.map(executions, &convert_to_timeline_event/1)
 
-      # Insert all events in batch
-      event_entries = Enum.map(timeline_events, fn event ->
-        {{event.start_time, event.id}, event}
-      end)
+    # Insert all events in batch
+    event_entries = Enum.map(timeline_events, fn event ->
+      {{event.start_time, event.id}, event}
+    end)
 
-      :ets.insert(state.timeline_table, event_entries)
+    :ets.insert(state.timeline_table, event_entries)
 
-      # Update statistics
-      new_stats = Enum.reduce(timeline_events, state.stats, fn event, acc_stats ->
-        update_statistics(acc_stats, event)
-      end)
-      new_count = state.event_count + length(timeline_events)
-      latest_time = timeline_events |> Enum.map(& &1.end_time) |> Enum.max()
+    # Update statistics
+    new_stats = Enum.reduce(timeline_events, state.stats, fn event, acc_stats ->
+      update_statistics(acc_stats, event)
+    end)
+    new_count = state.event_count + length(timeline_events)
+    latest_time = timeline_events |> Enum.map(& &1.end_time) |> Enum.max()
 
-      # Pattern analysis for batch
-      if state.config.enable_patterns do
-        analyze_patterns_batch(state.pattern_classifier, timeline_events, state.timeline_table)
-      end
-
-      # Cleanup if necessary
-      if new_count > state.config.max_executions do
-        cleanup_old_events(state.timeline_table, state.config.max_executions)
-      end
-
-      {:noreply, %{state |
-        event_count: min(new_count, state.config.max_executions),
-        latest_timestamp: latest_time,
-        stats: new_stats
-      }}
-    rescue
-      error ->
-        Logger.error("[TimelineVisualizer] Failed to add executions: #{inspect(error)}")
-        {:noreply, state}
+    # Pattern analysis for batch
+    if state.config.enable_patterns do
+      analyze_patterns_batch(state.pattern_classifier, timeline_events, state.timeline_table)
     end
+
+    # Cleanup if necessary
+    if new_count > state.config.max_executions do
+      cleanup_old_events(state.timeline_table, state.config.max_executions)
+    end
+
+    {:noreply, %{state |
+      event_count: min(new_count, state.config.max_executions),
+      latest_timestamp: latest_time,
+      stats: new_stats
+    }}
+  rescue
+    error ->
+      Logger.error("[TimelineVisualizer] Failed to add executions: #{inspect(error)}")
+      {:noreply, state}
   end
 
   @impl GenServer
@@ -270,75 +266,67 @@ defmodule PVM.Visualization.TimelineVisualizer do
 
   @impl GenServer
   def handle_call({:get_timeline_data, opts}, _from, state) do
-    try do
-      time_range = get_time_range(opts, state.latest_timestamp, state.config.time_scale)
-      timeline_data = build_timeline_data(state, time_range, opts)
-      {:reply, {:ok, timeline_data}, state}
-    rescue
-      error ->
-        Logger.error("[TimelineVisualizer] Failed to get timeline data: #{inspect(error)}")
-        {:reply, {:error, error}, state}
-    end
+    time_range = get_time_range(opts, state.latest_timestamp, state.config.time_scale)
+    timeline_data = build_timeline_data(state, time_range, opts)
+    {:reply, {:ok, timeline_data}, state}
+  rescue
+    error ->
+      Logger.error("[TimelineVisualizer] Failed to get timeline data: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer
   def handle_call({:get_timeline_segment, start_time, end_time}, _from, state) do
-    try do
-      events = get_events_in_range(state.timeline_table, start_time, end_time)
-      patterns = get_patterns_in_range(state.pattern_table, start_time, end_time)
+    events = get_events_in_range(state.timeline_table, start_time, end_time)
+    patterns = get_patterns_in_range(state.pattern_table, start_time, end_time)
 
-      segment = %{
-        start_time: start_time,
-        end_time: end_time,
-        events: events,
-        patterns: patterns,
-        summary: calculate_segment_summary(events)
-      }
+    segment = %{
+      start_time: start_time,
+      end_time: end_time,
+      events: events,
+      patterns: patterns,
+      summary: calculate_segment_summary(events)
+    }
 
-      {:reply, {:ok, segment}, state}
-    rescue
-      error ->
-        Logger.error("[TimelineVisualizer] Failed to get timeline segment: #{inspect(error)}")
-        {:reply, {:error, error}, state}
-    end
+    {:reply, {:ok, segment}, state}
+  rescue
+    error ->
+      Logger.error("[TimelineVisualizer] Failed to get timeline segment: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
   def handle_call(:get_performance_summary, _from, state) do
-    try do
-      summary = %{
-        total_events: state.stats.total_events,
-        avg_duration_ms: safe_divide(state.stats.total_duration_ms, state.stats.total_events),
-        success_rate: safe_divide(state.stats.success_count, state.stats.total_events),
-        total_cost_usd: state.stats.total_cost_usd,
-        cost_per_execution: safe_divide(state.stats.total_cost_usd, state.stats.total_events),
-        timeline_span_hours: calculate_timeline_span_hours(state.timeline_table),
-        throughput_per_hour: calculate_throughput_per_hour(state.stats, state.timeline_table)
-      }
-      {:reply, {:ok, summary}, state}
-    rescue
-      error ->
-        Logger.error("[TimelineVisualizer] Failed to get performance summary: #{inspect(error)}")
-        {:reply, {:error, error}, state}
-    end
+    summary = %{
+      total_events: state.stats.total_events,
+      avg_duration_ms: safe_divide(state.stats.total_duration_ms, state.stats.total_events),
+      success_rate: safe_divide(state.stats.success_count, state.stats.total_events),
+      total_cost_usd: state.stats.total_cost_usd,
+      cost_per_execution: safe_divide(state.stats.total_cost_usd, state.stats.total_events),
+      timeline_span_hours: calculate_timeline_span_hours(state.timeline_table),
+      throughput_per_hour: calculate_throughput_per_hour(state.stats, state.timeline_table)
+    }
+    {:reply, {:ok, summary}, state}
+  rescue
+    error ->
+      Logger.error("[TimelineVisualizer] Failed to get performance summary: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer
   def handle_call({:export_timeline, format}, _from, state) do
-    try do
-      export_data = case format do
-        :json -> export_to_json(state)
-        :csv -> export_to_csv(state)
-        :svg -> export_to_svg(state)
-        _ -> {:error, :unsupported_format}
-      end
-      {:reply, export_data, state}
-    rescue
-      error ->
-        Logger.error("[TimelineVisualizer] Export failed: #{inspect(error)}")
-        {:reply, {:error, error}, state}
+    export_data = case format do
+      :json -> export_to_json(state)
+      :csv -> export_to_csv(state)
+      :svg -> export_to_svg(state)
+      _ -> {:error, :unsupported_format}
     end
+    {:reply, export_data, state}
+  rescue
+    error ->
+      Logger.error("[TimelineVisualizer] Export failed: #{inspect(error)}")
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer

@@ -422,25 +422,21 @@ defmodule PrismaticStorage.Adapters.Ecto do
   # Private functions
 
   defp check_database_connection(repo) do
-    try do
-      case repo.query("SELECT 1", [], timeout: 5_000) do
-        {:ok, _result} -> :ok
-        {:error, reason} -> {:error, {:connection_failed, reason}}
-      end
-    rescue
-      exception -> {:error, {:connection_exception, Exception.message(exception)}}
+    case repo.query("SELECT 1", [], timeout: 5_000) do
+      {:ok, _result} -> :ok
+      {:error, reason} -> {:error, {:connection_failed, reason}}
     end
+  rescue
+    exception -> {:error, {:connection_exception, Exception.message(exception)}}
   end
 
   defp check_query_execution(repo) do
-    try do
-      case repo.query("SELECT NOW()", [], timeout: 5_000) do
-        {:ok, _result} -> :ok
-        {:error, reason} -> {:error, {:query_failed, reason}}
-      end
-    rescue
-      exception -> {:error, {:query_exception, Exception.message(exception)}}
+    case repo.query("SELECT NOW()", [], timeout: 5_000) do
+      {:ok, _result} -> :ok
+      {:error, reason} -> {:error, {:query_failed, reason}}
     end
+  rescue
+    exception -> {:error, {:query_exception, Exception.message(exception)}}
   end
 
   defp check_write_read_operations(adapter) do

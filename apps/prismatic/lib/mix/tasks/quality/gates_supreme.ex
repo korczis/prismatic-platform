@@ -398,28 +398,26 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
   end
 
   defp execute_builtin_check(:compilation, _spec, _config) do
-    try do
-      {output, status} =
-        System.cmd("mix", ["compile", "--warnings-as-errors", "--force"],
-          stderr_to_stdout: true,
-          env: [{"MIX_ENV", Mix.env() |> to_string()}]
-        )
+    {output, status} =
+      System.cmd("mix", ["compile", "--warnings-as-errors", "--force"],
+        stderr_to_stdout: true,
+        env: [{"MIX_ENV", Mix.env() |> to_string()}]
+      )
 
-      warnings =
-        output
-        |> String.split("\n")
-        |> Enum.count(fn line ->
-          String.contains?(line, "warning:") and not String.contains?(line, "KuzuNif")
-        end)
+    warnings =
+      output
+      |> String.split("\n")
+      |> Enum.count(fn line ->
+        String.contains?(line, "warning:") and not String.contains?(line, "KuzuNif")
+      end)
 
-      if status == 0 and warnings == 0 do
-        {:ok, 0}
-      else
-        {:ok, warnings}
-      end
-    rescue
-      e -> {:error, "Compilation failed: #{Exception.message(e)}"}
+    if status == 0 and warnings == 0 do
+      {:ok, 0}
+    else
+      {:ok, warnings}
     end
+  rescue
+    e -> {:error, "Compilation failed: #{Exception.message(e)}"}
   end
 
   defp execute_builtin_check(:dialyzer, _spec, config) do
@@ -462,62 +460,58 @@ defmodule Mix.Tasks.Quality.GatesSupreme do
   end
 
   defp execute_builtin_check(:typespec_coverage, _spec, _config) do
-    try do
-      def_files = Path.wildcard("apps/*/lib/**/*.ex")
+    def_files = Path.wildcard("apps/*/lib/**/*.ex")
 
-      {def_count, spec_count, impl_count} =
-        def_files
-        |> Enum.reduce({0, 0, 0}, fn file, {def_acc, spec_acc, impl_acc} ->
-          content = File.read!(file)
-          lines = String.split(content, "\n")
+    {def_count, spec_count, impl_count} =
+      def_files
+      |> Enum.reduce({0, 0, 0}, fn file, {def_acc, spec_acc, impl_acc} ->
+        content = File.read!(file)
+        lines = String.split(content, "\n")
 
-          defs = lines |> Enum.count(&Regex.match?(~r/^\s*def\s+\w+/, &1))
-          specs = lines |> Enum.count(&Regex.match?(~r/^\s*@spec\s+\w+/, &1))
-          impls = lines |> Enum.count(&Regex.match?(~r/^\s*@impl\s+/, &1))
+        defs = lines |> Enum.count(&Regex.match?(~r/^\s*def\s+\w+/, &1))
+        specs = lines |> Enum.count(&Regex.match?(~r/^\s*@spec\s+\w+/, &1))
+        impls = lines |> Enum.count(&Regex.match?(~r/^\s*@impl\s+/, &1))
 
-          {def_acc + defs, spec_acc + specs, impl_acc + impls}
-        end)
+        {def_acc + defs, spec_acc + specs, impl_acc + impls}
+      end)
 
-      functions_needing_specs = max(0, def_count - spec_count - impl_count)
+    functions_needing_specs = max(0, def_count - spec_count - impl_count)
 
-      effective_coverage =
-        if def_count > 0, do: round((spec_count + impl_count) / def_count * 100), else: 100
+    effective_coverage =
+      if def_count > 0, do: round((spec_count + impl_count) / def_count * 100), else: 100
 
-      if effective_coverage >= 90 do
-        {:ok, 0}
-      else
-        {:ok, functions_needing_specs}
-      end
-    rescue
-      e -> {:error, "Typespec coverage failed: #{Exception.message(e)}"}
+    if effective_coverage >= 90 do
+      {:ok, 0}
+    else
+      {:ok, functions_needing_specs}
     end
+  rescue
+    e -> {:error, "Typespec coverage failed: #{Exception.message(e)}"}
   end
 
   defp execute_builtin_check(:credo, _spec, _config) do
-    try do
-      {output, status} =
-        System.cmd("mix", ["credo", "--strict", "--format", "oneline"], stderr_to_stdout: true)
+    {output, status} =
+      System.cmd("mix", ["credo", "--strict", "--format", "oneline"], stderr_to_stdout: true)
 
-      if status == 0 do
-        {:ok, 0}
-      else
-        lines = String.split(output, "\n")
+    if status == 0 do
+      {:ok, 0}
+    else
+      lines = String.split(output, "\n")
 
-        merge_conflicts =
-          Enum.count(lines, fn line ->
-            String.starts_with?(line, "[C]") and
-              String.contains?(line, "merge conflict marker") and
-              not String.contains?(line, "test/") and
-              not String.contains?(line, "_test.ex") and
-              not String.contains?(line, "credo/check/") and
-              not String.contains?(line, "prismatic_credo/")
-          end)
+      merge_conflicts =
+        Enum.count(lines, fn line ->
+          String.starts_with?(line, "[C]") and
+            String.contains?(line, "merge conflict marker") and
+            not String.contains?(line, "test/") and
+            not String.contains?(line, "_test.ex") and
+            not String.contains?(line, "credo/check/") and
+            not String.contains?(line, "prismatic_credo/")
+        end)
 
-        {:ok, merge_conflicts}
-      end
-    rescue
-      e -> {:error, "Credo failed: #{Exception.message(e)}"}
+      {:ok, merge_conflicts}
     end
+  rescue
+    e -> {:error, "Credo failed: #{Exception.message(e)}"}
   end
 
   # ============================================================================

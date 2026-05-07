@@ -107,36 +107,32 @@ defmodule Prismatic.UnifiedRegistry do
   end
 
   defp load_agent_file(file_path) do
-    try do
-      content = File.read!(file_path)
-      name = Path.basename(file_path, ".agent.md")
+    content = File.read!(file_path)
+    name = Path.basename(file_path, ".agent.md")
 
-      %{
-        name: name,
-        file_path: file_path,
-        domain: extract_domain_from_content(content),
-        authority_level: extract_authority(content),
-        last_modified: File.stat!(file_path).mtime
-      }
-    rescue
-      _ -> nil
-    end
+    %{
+      name: name,
+      file_path: file_path,
+      domain: extract_domain_from_content(content),
+      authority_level: extract_authority(content),
+      last_modified: File.stat!(file_path).mtime
+    }
+  rescue
+    _ -> nil
   end
 
   defp load_command_file(file_path) do
-    try do
-      content = File.read!(file_path)
-      name = Path.basename(file_path, ".cmd.md")
+    content = File.read!(file_path)
+    name = Path.basename(file_path, ".cmd.md")
 
-      %{
-        name: name,
-        file_path: file_path,
-        category: extract_command_category(content),
-        last_modified: File.stat!(file_path).mtime
-      }
-    rescue
-      _ -> nil
-    end
+    %{
+      name: name,
+      file_path: file_path,
+      category: extract_command_category(content),
+      last_modified: File.stat!(file_path).mtime
+    }
+  rescue
+    _ -> nil
   end
 
   defp extract_domain_from_content(content) do

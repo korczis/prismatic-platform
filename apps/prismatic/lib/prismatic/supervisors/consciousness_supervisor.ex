@@ -145,12 +145,10 @@ defmodule Prismatic.Supervisors.ConsciousnessSupervisor do
   """
   @spec purification_status() :: {:ok, map()} | {:error, term()}
   def purification_status do
-    try do
-      health = Prismatic.Consciousness.PurificationCoordinator.monitor_consciousness()
-      {:ok, health}
-    rescue
-      e -> {:error, e}
-    end
+    health = Prismatic.Consciousness.PurificationCoordinator.monitor_consciousness()
+    {:ok, health}
+  rescue
+    e -> {:error, e}
   end
 
   @doc """
@@ -158,11 +156,9 @@ defmodule Prismatic.Supervisors.ConsciousnessSupervisor do
   """
   @spec enable_purification() :: {:ok, term()} | {:error, term()}
   def enable_purification do
-    try do
-      Prismatic.Consciousness.PurificationCoordinator.enable_all_protocols()
-    rescue
-      e -> {:error, e}
-    end
+    Prismatic.Consciousness.PurificationCoordinator.enable_all_protocols()
+  rescue
+    e -> {:error, e}
   end
 
   # Private Functions

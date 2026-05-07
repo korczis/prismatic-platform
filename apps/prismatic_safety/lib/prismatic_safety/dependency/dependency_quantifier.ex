@@ -341,18 +341,16 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
   end
 
   defp normalize_features(feature_vector) do
-    try do
-      normalized = %{
-        temporal: normalize_dimension_features(feature_vector.temporal, :temporal),
-        cognitive: normalize_dimension_features(feature_vector.cognitive, :cognitive),
-        emotional: normalize_dimension_features(feature_vector.emotional, :emotional),
-        behavioral: normalize_dimension_features(feature_vector.behavioral, :behavioral)
-      }
+    normalized = %{
+      temporal: normalize_dimension_features(feature_vector.temporal, :temporal),
+      cognitive: normalize_dimension_features(feature_vector.cognitive, :cognitive),
+      emotional: normalize_dimension_features(feature_vector.emotional, :emotional),
+      behavioral: normalize_dimension_features(feature_vector.behavioral, :behavioral)
+    }
 
-      {:ok, normalized}
-    rescue
-      error -> {:error, {:normalization_failed, error}}
-    end
+    {:ok, normalized}
+  rescue
+    error -> {:error, {:normalization_failed, error}}
   end
 
   defp normalize_dimension_features(features, dimension) do
@@ -404,19 +402,17 @@ defmodule PrismaticSafety.Dependency.DependencyQuantifier do
   end
 
   defp calculate_dimensional_scores(normalized_features) do
-    try do
-      scores = %{
-        behavioral_risk: calculate_behavioral_risk(normalized_features.behavioral),
-        cognitive_load: calculate_cognitive_load(normalized_features.cognitive),
-        temporal_risk: calculate_temporal_risk(normalized_features.temporal),
-        social_risk:
-          calculate_social_risk(normalized_features.emotional, normalized_features.behavioral)
-      }
+    scores = %{
+      behavioral_risk: calculate_behavioral_risk(normalized_features.behavioral),
+      cognitive_load: calculate_cognitive_load(normalized_features.cognitive),
+      temporal_risk: calculate_temporal_risk(normalized_features.temporal),
+      social_risk:
+        calculate_social_risk(normalized_features.emotional, normalized_features.behavioral)
+    }
 
-      {:ok, scores}
-    rescue
-      error -> {:error, {:dimensional_scoring_failed, error}}
-    end
+    {:ok, scores}
+  rescue
+    error -> {:error, {:dimensional_scoring_failed, error}}
   end
 
   defp calculate_behavioral_risk(behavioral_features) do

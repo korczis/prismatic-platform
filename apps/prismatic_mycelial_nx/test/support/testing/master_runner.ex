@@ -441,21 +441,19 @@ defmodule PrismaticMycelialNx.Testing.MasterRunner do
   end
 
   defp safe_execute(fun) do
-    try do
-      result = fun.()
+    result = fun.()
 
-      case result do
-        :ok -> {:ok, :passed}
-        {:ok, _} = ok -> ok
-        {:error, _} = error -> error
-        %{status: _} = result -> {:ok, result}
-        other -> {:ok, other}
-      end
-    rescue
-      e -> {:error, {:exception, Exception.message(e)}}
-    catch
-      :exit, reason -> {:error, {:exit, reason}}
+    case result do
+      :ok -> {:ok, :passed}
+      {:ok, _} = ok -> ok
+      {:error, _} = error -> error
+      %{status: _} = result -> {:ok, result}
+      other -> {:ok, other}
     end
+  rescue
+    e -> {:error, {:exception, Exception.message(e)}}
+  catch
+    :exit, reason -> {:error, {:exit, reason}}
   end
 
   defp maybe_add_arg(args, _flag, nil), do: args

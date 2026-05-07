@@ -296,56 +296,52 @@ defmodule Prismatic.Cortex.Registry do
   # Private Functions
 
   defp register_on_blackboard(agents) do
-    try do
-      # Check if Blackboard module exists
-      if Code.ensure_loaded?(Prismatic.Blackboard) do
-        frame = %{
-          id: "cortex:registry",
-          type: :cortex_registry,
-          content: %{
-            agents: Enum.map(agents, & &1.id),
-            status: :ready,
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-          }
+    # Check if Blackboard module exists
+    if Code.ensure_loaded?(Prismatic.Blackboard) do
+      frame = %{
+        id: "cortex:registry",
+        type: :cortex_registry,
+        content: %{
+          agents: Enum.map(agents, & &1.id),
+          status: :ready,
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
+      }
 
-        Prismatic.Blackboard.post_frame(frame)
-        Logger.debug("Registered Cortex Registry on Blackboard")
-      else
-        Logger.debug("Blackboard not available, skipping registration")
-      end
-    rescue
-      error ->
-        Logger.debug("Could not register on Blackboard: #{inspect(error)}")
+      Prismatic.Blackboard.post_frame(frame)
+      Logger.debug("Registered Cortex Registry on Blackboard")
+    else
+      Logger.debug("Blackboard not available, skipping registration")
     end
+  rescue
+    error ->
+      Logger.debug("Could not register on Blackboard: #{inspect(error)}")
   end
 
   defp update_blackboard(state) do
-    try do
-      if Code.ensure_loaded?(Prismatic.Blackboard) do
-        agents = :ets.tab2list(state.table) |> Enum.map(fn {_id, agent} -> agent end)
+    if Code.ensure_loaded?(Prismatic.Blackboard) do
+      agents = :ets.tab2list(state.table) |> Enum.map(fn {_id, agent} -> agent end)
 
-        frame = %{
-          id: "cortex:registry",
-          type: :cortex_registry,
-          content: %{
-            agents: Enum.map(agents, fn a -> {a.id, a.status} end),
-            stats: %{
-              total: length(agents),
-              running: Enum.count(agents, &(&1.status == :running)),
-              idle: Enum.count(agents, &(&1.status == :idle)),
-              failed: Enum.count(agents, &(&1.status == :failed))
-            },
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-          }
+      frame = %{
+        id: "cortex:registry",
+        type: :cortex_registry,
+        content: %{
+          agents: Enum.map(agents, fn a -> {a.id, a.status} end),
+          stats: %{
+            total: length(agents),
+            running: Enum.count(agents, &(&1.status == :running)),
+            idle: Enum.count(agents, &(&1.status == :idle)),
+            failed: Enum.count(agents, &(&1.status == :failed))
+          },
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
+      }
 
-        Prismatic.Blackboard.update_frame("cortex:registry", frame)
-      end
-    rescue
-      _error ->
-        # Silently ignore Blackboard errors
-        :ok
+      Prismatic.Blackboard.update_frame("cortex:registry", frame)
     end
+  rescue
+    _error ->
+      # Silently ignore Blackboard errors
+      :ok
   end
 end

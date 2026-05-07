@@ -95,28 +95,26 @@ defmodule Mix.Tasks.Todo.Analyze do
   end
 
   defp scan_file_todos(file) do
-    try do
-      content = File.read!(file)
-      lines = String.split(content, "\n")
+    content = File.read!(file)
+    lines = String.split(content, "\n")
 
-      lines
-      |> Enum.with_index(1)
-      |> Enum.flat_map(fn {line, line_num} ->
-        case extract_todo(line) do
-          nil -> []
-          todo_text ->
-            [%{
-              file: file,
-              line: line_num,
-              text: String.trim(todo_text),
-              context: get_context(lines, line_num),
-              raw_line: String.trim(line)
-            }]
-        end
-      end)
-    rescue
-      _ -> []  # Skip files that can't be read
-    end
+    lines
+    |> Enum.with_index(1)
+    |> Enum.flat_map(fn {line, line_num} ->
+      case extract_todo(line) do
+        nil -> []
+        todo_text ->
+          [%{
+            file: file,
+            line: line_num,
+            text: String.trim(todo_text),
+            context: get_context(lines, line_num),
+            raw_line: String.trim(line)
+          }]
+      end
+    end)
+  rescue
+    _ -> []  # Skip files that can't be read
   end
 
   defp extract_todo(line) do

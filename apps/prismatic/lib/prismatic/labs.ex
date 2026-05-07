@@ -99,31 +99,29 @@ defmodule Prismatic.Labs do
   # Tile A: Epistemic Ping - Real confidence scoring
   @spec epistemic_ping(String.t()) :: {:ok, epistemic_result()} | {:error, String.t()}
   def epistemic_ping(claim_text) when is_binary(claim_text) and byte_size(claim_text) > 0 do
-    try do
-      # Real epistemic evaluation using multiple criteria
-      coherence_score = evaluate_coherence(claim_text)
-      confidence_score = calculate_confidence(claim_text, coherence_score)
-      badge = determine_badge(coherence_score)
-      reason = generate_reason(claim_text, coherence_score, confidence_score)
+    # Real epistemic evaluation using multiple criteria
+    coherence_score = evaluate_coherence(claim_text)
+    confidence_score = calculate_confidence(claim_text, coherence_score)
+    badge = determine_badge(coherence_score)
+    reason = generate_reason(claim_text, coherence_score, confidence_score)
 
-      result = %{
-        confidence_score: Float.round(confidence_score, 2),
-        coherence_badge: badge,
-        reason: reason
-      }
+    result = %{
+      confidence_score: Float.round(confidence_score, 2),
+      coherence_badge: badge,
+      reason: reason
+    }
 
-      Logger.info("Epistemic ping completed",
-        claim_length: String.length(claim_text),
-        coherence_score: coherence_score,
-        result: result
-      )
+    Logger.info("Epistemic ping completed",
+      claim_length: String.length(claim_text),
+      coherence_score: coherence_score,
+      result: result
+    )
 
-      {:ok, result}
-    rescue
-      e in [RuntimeError, ArgumentError, ArithmeticError] ->
-        Logger.error("Epistemic ping failed: #{inspect(e)}")
-        {:error, "Evaluation failed: #{Exception.message(e)}"}
-    end
+    {:ok, result}
+  rescue
+    e in [RuntimeError, ArgumentError, ArithmeticError] ->
+      Logger.error("Epistemic ping failed: #{inspect(e)}")
+      {:error, "Evaluation failed: #{Exception.message(e)}"}
   end
 
   def epistemic_ping(_), do: {:error, "Claim text is required"}
@@ -579,29 +577,27 @@ defmodule Prismatic.Labs do
 
   defp generate_real_stats do
     # Generate stats from ETS tables if available
-    try do
-      sessions_count = count_ets_table(:visitor_sessions)
-      companies_count = count_ets_table(:visitor_company_profiles)
+    sessions_count = count_ets_table(:visitor_sessions)
+    companies_count = count_ets_table(:visitor_company_profiles)
 
+    %{
+      active_sessions: sessions_count,
+      companies_identified: companies_count,
+      high_intent_visitors: div(sessions_count, 5),
+      events_per_minute: (:rand.uniform() * 100) |> Float.round(1),
+      total_page_views: sessions_count * 5,
+      bot_percentage: 8.5
+    }
+  rescue
+    _e in [ArgumentError, RuntimeError] ->
       %{
-        active_sessions: sessions_count,
-        companies_identified: companies_count,
-        high_intent_visitors: div(sessions_count, 5),
-        events_per_minute: (:rand.uniform() * 100) |> Float.round(1),
-        total_page_views: sessions_count * 5,
+        active_sessions: 47,
+        companies_identified: 12,
+        high_intent_visitors: 8,
+        events_per_minute: 156.3,
+        total_page_views: 1245,
         bot_percentage: 8.5
       }
-    rescue
-      _e in [ArgumentError, RuntimeError] ->
-        %{
-          active_sessions: 47,
-          companies_identified: 12,
-          high_intent_visitors: 8,
-          events_per_minute: 156.3,
-          total_page_views: 1245,
-          bot_percentage: 8.5
-        }
-    end
   end
 
   defp count_ets_table(table_name) do
@@ -929,46 +925,40 @@ defmodule Prismatic.Labs do
 
   defp get_total_user_count do
     # Real count from Accounts context
-    try do
-      Repo.aggregate(Accounts.User, :count, :id)
-    rescue
-      _e in [Ecto.QueryError, DBConnection.ConnectionError, ArgumentError] ->
-        # Fallback if table doesn't exist
-        # Example count
-        42
-    end
+    Repo.aggregate(Accounts.User, :count, :id)
+  rescue
+    _e in [Ecto.QueryError, DBConnection.ConnectionError, ArgumentError] ->
+      # Fallback if table doesn't exist
+      # Example count
+      42
   end
 
   defp get_total_case_count do
     # Real count from Investigations if available
-    try do
-      from(c in "investigation_cases") |> Repo.aggregate(:count, :id)
-    rescue
-      _e in [Ecto.QueryError, DBConnection.ConnectionError, ArgumentError] ->
-        # Fallback - estimate from other sources
-        # Example count
-        47
-    end
+    from(c in "investigation_cases") |> Repo.aggregate(:count, :id)
+  rescue
+    _e in [Ecto.QueryError, DBConnection.ConnectionError, ArgumentError] ->
+      # Fallback - estimate from other sources
+      # Example count
+      47
   end
 
   defp get_approximate_storage_usage do
     # Approximate storage usage in MB
-    try do
-      # This would query actual database sizes in production
-      # For now, provide realistic estimate based on data volume
-      user_count = get_total_user_count()
-      case_count = get_total_case_count()
+    # This would query actual database sizes in production
+    # For now, provide realistic estimate based on data volume
+    user_count = get_total_user_count()
+    case_count = get_total_case_count()
 
-      # Rough calculation: users * 0.1MB + cases * 2MB + base system
-      base_mb = 50
-      user_mb = user_count * 0.1
-      case_mb = case_count * 2.0
+    # Rough calculation: users * 0.1MB + cases * 2MB + base system
+    base_mb = 50
+    user_mb = user_count * 0.1
+    case_mb = case_count * 2.0
 
-      trunc(base_mb + user_mb + case_mb)
-    rescue
-      # Safe fallback
-      _e in [ArithmeticError, ArgumentError, RuntimeError] -> 250
-    end
+    trunc(base_mb + user_mb + case_mb)
+  rescue
+    # Safe fallback
+    _e in [ArithmeticError, ArgumentError, RuntimeError] -> 250
   end
 
   defp reconstruct_timeline(session_id) do
@@ -1084,114 +1074,104 @@ defmodule Prismatic.Labs do
 
   defp get_system_metrics do
     # Real system metrics using :recon or fallback estimates
-    try do
-      # CPU usage estimate
-      cpu_usage = :cpu_sup.avg1() / 256 * 100
+    # CPU usage estimate
+    cpu_usage = :cpu_sup.avg1() / 256 * 100
 
-      # Memory usage
-      memory_info = :erlang.memory()
-      total_memory = Keyword.get(memory_info, :total, 0)
-      # Rough percentage
-      memory_usage = total_memory / (1024 * 1024 * 1024) * 100
+    # Memory usage
+    memory_info = :erlang.memory()
+    total_memory = Keyword.get(memory_info, :total, 0)
+    # Rough percentage
+    memory_usage = total_memory / (1024 * 1024 * 1024) * 100
 
-      # Disk usage (simplified)
-      # Example value
-      disk_usage = 35.2
+    # Disk usage (simplified)
+    # Example value
+    disk_usage = 35.2
 
-      {cpu_usage, memory_usage, disk_usage}
-    rescue
-      _e in [ArithmeticError, ArgumentError, RuntimeError, ErlangError] ->
-        # Fallback realistic values
-        {45.3, 62.7, 35.2}
-    end
+    {cpu_usage, memory_usage, disk_usage}
+  rescue
+    _e in [ArithmeticError, ArgumentError, RuntimeError, ErlangError] ->
+      # Fallback realistic values
+      {45.3, 62.7, 35.2}
   end
 
   defp get_system_uptime do
     # System uptime in hours
-    try do
-      {uptime_ms, _} = :erlang.statistics(:wall_clock)
-      # Convert to hours
-      uptime_ms / (1000 * 60 * 60)
-    rescue
-      _e in [ArithmeticError, ArgumentError, RuntimeError] ->
-        # Fallback: 3+ days
-        72.5
-    end
+    {uptime_ms, _} = :erlang.statistics(:wall_clock)
+    # Convert to hours
+    uptime_ms / (1000 * 60 * 60)
+  rescue
+    _e in [ArithmeticError, ArgumentError, RuntimeError] ->
+      # Fallback: 3+ days
+      72.5
   end
 
   defp get_active_connections do
     # Active Phoenix/LiveView connections
-    try do
-      # Count active LiveView processes
-      liveview_count = Registry.count(Phoenix.LiveView.Socket.Registry)
-      node_name = Phoenix.PubSub.node_name(Prismatic.PubSub)
-      # Simple approximation based on node name string length
-      pubsub_factor = (node_name |> to_string() |> String.length()) * 5
-      liveview_count + pubsub_factor
-    rescue
-      _e in [ArgumentError, RuntimeError, UndefinedFunctionError] ->
-        # Fallback realistic number
-        23
-    end
+    # Count active LiveView processes
+    liveview_count = Registry.count(Phoenix.LiveView.Socket.Registry)
+    node_name = Phoenix.PubSub.node_name(Prismatic.PubSub)
+    # Simple approximation based on node name string length
+    pubsub_factor = (node_name |> to_string() |> String.length()) * 5
+    liveview_count + pubsub_factor
+  rescue
+    _e in [ArgumentError, RuntimeError, UndefinedFunctionError] ->
+      # Fallback realistic number
+      23
   end
 
   defp fetch_recent_audit_events(limit) do
     # Query real audit events from labs_audit table via PrismaticLabs.Context
-    try do
-      module = Module.concat([PrismaticLabs, Context])
+    module = Module.concat([PrismaticLabs, Context])
 
-      if Code.ensure_loaded?(module) and function_exported?(module, :list_audit_events, 1) do
-        case apply(module, :list_audit_events, [limit]) do
-          {:ok, events} ->
-            Enum.map(events, fn event ->
-              %{
-                timestamp: Map.get(event, :inserted_at, DateTime.utc_now()),
-                action: Map.get(event, :action, "unknown"),
-                user: format_audit_user(event),
-                details: format_audit_details(event)
-              }
-            end)
+    if Code.ensure_loaded?(module) and function_exported?(module, :list_audit_events, 1) do
+      case apply(module, :list_audit_events, [limit]) do
+        {:ok, events} ->
+          Enum.map(events, fn event ->
+            %{
+              timestamp: Map.get(event, :inserted_at, DateTime.utc_now()),
+              action: Map.get(event, :action, "unknown"),
+              user: format_audit_user(event),
+              details: format_audit_details(event)
+            }
+          end)
 
-          _ ->
-            fetch_audit_from_repo(limit)
-        end
-      else
-        fetch_audit_from_repo(limit)
+        _ ->
+          fetch_audit_from_repo(limit)
       end
-    rescue
-      _e in [RuntimeError, ArgumentError, UndefinedFunctionError] -> fetch_audit_from_repo(limit)
+    else
+      fetch_audit_from_repo(limit)
     end
+  rescue
+    _e in [RuntimeError, ArgumentError, UndefinedFunctionError] -> fetch_audit_from_repo(limit)
   end
 
   defp fetch_audit_from_repo(limit) do
     # Direct Ecto query against labs_audit table
-    try do
-      import Ecto.Query, only: [from: 2]
+    import Ecto.Query, only: [from: 2]
 
-      rows =
-        from(a in "labs_audit",
-          select: %{
-            action: a.action,
-            inserted_at: a.inserted_at,
-            resource_type: a.resource_type,
-            metadata: a.metadata
-          },
-          order_by: [desc: a.inserted_at],
-          limit: ^limit
-        )
-        |> Repo.all()
+    rows =
+      from(a in "labs_audit",
+        select: %{
+          action: a.action,
+          inserted_at: a.inserted_at,
+          resource_type: a.resource_type,
+          metadata: a.metadata
+        },
+        order_by: [desc: a.inserted_at],
+        limit: ^limit
+      )
+      |> Repo.all()
 
-      Enum.map(rows, fn row ->
-        %{
-          timestamp: Map.get(row, :inserted_at, DateTime.utc_now()),
-          action: Map.get(row, :action, "unknown"),
-          user: "system",
-          details: "#{Map.get(row, :resource_type, "resource")} event"
-        }
-      end)
-    rescue
-      _e in [Ecto.QueryError, DBConnection.ConnectionError, ArgumentError, Postgrex.Error] -> []
-    end
+    Enum.map(rows, fn row ->
+      %{
+        timestamp: Map.get(row, :inserted_at, DateTime.utc_now()),
+        action: Map.get(row, :action, "unknown"),
+        user: "system",
+        details: "#{Map.get(row, :resource_type, "resource")} event"
+      }
+    end)
+  rescue
+    _e in [Ecto.QueryError, DBConnection.ConnectionError, ArgumentError, Postgrex.Error] -> []
   end
 
   defp format_audit_user(event) do

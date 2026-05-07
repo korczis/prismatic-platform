@@ -104,26 +104,24 @@ defmodule Mix.Tasks.Quality.Dashboard do
   end
 
   defp try_get_guardian_metrics do
-    try do
-      # Attempt to call the Guardian if it's running
-      # Using apply/3 to defer module resolution to runtime
-      guardian_module = Prismatic.Safety.QualityFloorGuardian
+    # Attempt to call the Guardian if it's running
+    # Using apply/3 to defer module resolution to runtime
+    guardian_module = Prismatic.Safety.QualityFloorGuardian
 
-      case Process.whereis(guardian_module) do
-        nil ->
-          %{}
+    case Process.whereis(guardian_module) do
+      nil ->
+        %{}
 
-        _pid ->
-          case apply(guardian_module, :get_status, []) do
-            {:ok, status} -> status
-            _ -> %{}
-          end
-      end
-    rescue
-      _ -> %{}
-    catch
-      :exit, _ -> %{}
+      _pid ->
+        case apply(guardian_module, :get_status, []) do
+          {:ok, status} -> status
+          _ -> %{}
+        end
     end
+  rescue
+    _ -> %{}
+  catch
+    :exit, _ -> %{}
   end
 
   defp load_quality_dna do
@@ -159,11 +157,9 @@ defmodule Mix.Tasks.Quality.Dashboard do
 
   # Safe key to atom conversion - tries existing atom first to prevent table growth
   defp safe_key_to_atom(key) when is_binary(key) do
-    try do
-      String.to_existing_atom(key)
-    rescue
-      ArgumentError -> key
-    end
+    String.to_existing_atom(key)
+  rescue
+    ArgumentError -> key
   end
 
   defp default_metrics do

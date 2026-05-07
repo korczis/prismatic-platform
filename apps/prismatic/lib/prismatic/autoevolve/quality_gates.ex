@@ -274,26 +274,24 @@ defmodule Prismatic.Autoevolve.QualityGates do
   end
 
   defp execute_gate_command(command, timeout_ms, working_dir) do
-    try do
-      case System.cmd(List.first(command), Enum.drop(command, 1),
-             cd: working_dir,
-             stderr_to_stdout: true,
-             into: "",
-             timeout: timeout_ms
-           ) do
-        {output, 0} ->
-          {:pass, output, parse_command_output(command, output)}
+    case System.cmd(List.first(command), Enum.drop(command, 1),
+           cd: working_dir,
+           stderr_to_stdout: true,
+           into: "",
+           timeout: timeout_ms
+         ) do
+      {output, 0} ->
+        {:pass, output, parse_command_output(command, output)}
 
-        {output, exit_code} ->
-          {:fail, output, %{exit_code: exit_code}}
-      end
-    catch
-      :exit, {:timeout, _} ->
-        {:timeout, "", %{timeout_ms: timeout_ms}}
-
-      kind, reason ->
-        {:error, "#{kind}: #{inspect(reason)}", %{kind: kind, reason: reason}}
+      {output, exit_code} ->
+        {:fail, output, %{exit_code: exit_code}}
     end
+  catch
+    :exit, {:timeout, _} ->
+      {:timeout, "", %{timeout_ms: timeout_ms}}
+
+    kind, reason ->
+      {:error, "#{kind}: #{inspect(reason)}", %{kind: kind, reason: reason}}
   end
 
   defp parse_command_output(["mix", "compile" | _], output) do

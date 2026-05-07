@@ -47,30 +47,28 @@ defmodule PrismaticClaude.SessionContext.Compressor.Formatter do
   """
   @spec format(map(), map(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def format(critical, summarized, opts \\ []) do
-    try do
-      include_metadata = Keyword.get(opts, :include_metadata, true)
-      title = Keyword.get(opts, :title, "Compressed Session Context")
+    include_metadata = Keyword.get(opts, :include_metadata, true)
+    title = Keyword.get(opts, :title, "Compressed Session Context")
 
-      sections = [
-        format_header(title, include_metadata),
-        format_objective(summarized.objective),
-        format_critical_facts(critical),
-        format_actions(summarized.actions),
-        format_context(summarized.context),
-        format_next_steps(summarized.next_steps),
-        format_metadata_footer(critical)
-      ]
+    sections = [
+      format_header(title, include_metadata),
+      format_objective(summarized.objective),
+      format_critical_facts(critical),
+      format_actions(summarized.actions),
+      format_context(summarized.context),
+      format_next_steps(summarized.next_steps),
+      format_metadata_footer(critical)
+    ]
 
-      markdown = sections
-      |> Enum.reject(&(&1 == ""))
-      |> Enum.join("\n\n")
+    markdown = sections
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.join("\n\n")
 
-      {:ok, markdown}
-    rescue
-      error ->
-        Logger.error("Formatting failed: #{inspect(error)}")
-        {:error, {:formatting_error, error}}
-    end
+    {:ok, markdown}
+  rescue
+    error ->
+      Logger.error("Formatting failed: #{inspect(error)}")
+      {:error, {:formatting_error, error}}
   end
 
   # Private Functions

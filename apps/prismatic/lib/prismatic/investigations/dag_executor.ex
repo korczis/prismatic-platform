@@ -537,11 +537,9 @@ defmodule Prismatic.Investigations.DAGExecutor do
   end
 
   defp try_to_existing_atom(key) when is_binary(key) do
-    try do
-      String.to_existing_atom(key)
-    rescue
-      ArgumentError -> key
-    end
+    String.to_existing_atom(key)
+  rescue
+    ArgumentError -> key
   end
 
   defp try_to_existing_atom(key), do: key

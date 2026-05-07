@@ -197,34 +197,32 @@ defmodule Prismatic.AutoCrawler.Parser do
   """
   @spec extract_dom_features(Floki.html_tree(), map()) :: {:ok, dom_features()} | {:error, atom()}
   def extract_dom_features(document, _config \\ @default_config) do
-    try do
-      features = %{
-        element_count: count_elements(document),
-        unique_tag_count: count_unique_tags(document),
-        max_nesting_depth: calculate_max_nesting_depth(document),
-        avg_nesting_depth: calculate_avg_nesting_depth(document),
-        text_to_html_ratio: calculate_text_ratio(document),
-        link_count: count_links(document),
-        form_count: count_forms(document),
-        image_count: count_images(document),
-        table_count: count_tables(document),
-        list_count: count_lists(document),
-        heading_count: count_headings(document),
-        script_count: count_scripts(document),
-        style_count: count_styles(document),
-        meta_count: count_meta_tags(document),
-        attribute_diversity: calculate_attribute_diversity(document),
-        id_attribute_count: count_id_attributes(document),
-        class_attribute_count: count_class_attributes(document),
-        custom_attributes: count_custom_attributes(document)
-      }
+    features = %{
+      element_count: count_elements(document),
+      unique_tag_count: count_unique_tags(document),
+      max_nesting_depth: calculate_max_nesting_depth(document),
+      avg_nesting_depth: calculate_avg_nesting_depth(document),
+      text_to_html_ratio: calculate_text_ratio(document),
+      link_count: count_links(document),
+      form_count: count_forms(document),
+      image_count: count_images(document),
+      table_count: count_tables(document),
+      list_count: count_lists(document),
+      heading_count: count_headings(document),
+      script_count: count_scripts(document),
+      style_count: count_styles(document),
+      meta_count: count_meta_tags(document),
+      attribute_diversity: calculate_attribute_diversity(document),
+      id_attribute_count: count_id_attributes(document),
+      class_attribute_count: count_class_attributes(document),
+      custom_attributes: count_custom_attributes(document)
+    }
 
-      {:ok, features}
-    rescue
-      e ->
-        Logger.error("Error extracting DOM features: #{inspect(e)}")
-        {:error, :dom_extraction_failed}
-    end
+    {:ok, features}
+  rescue
+    e ->
+      Logger.error("Error extracting DOM features: #{inspect(e)}")
+      {:error, :dom_extraction_failed}
   end
 
   @doc """
@@ -232,34 +230,32 @@ defmodule Prismatic.AutoCrawler.Parser do
   """
   @spec extract_text_features(String.t(), map()) :: {:ok, text_features()} | {:error, atom()}
   def extract_text_features(text_content, config \\ @default_config) do
-    try do
-      # Truncate text if too long
-      truncated_text = String.slice(text_content, 0, config.max_text_length)
+    # Truncate text if too long
+    truncated_text = String.slice(text_content, 0, config.max_text_length)
 
-      features = %{
-        total_text_length: String.length(truncated_text),
-        word_count: count_words(truncated_text),
-        sentence_count: count_sentences(truncated_text),
-        paragraph_count: count_paragraphs(truncated_text),
-        avg_word_length: calculate_avg_word_length(truncated_text),
-        avg_sentence_length: calculate_avg_sentence_length(truncated_text),
-        punctuation_ratio: calculate_punctuation_ratio(truncated_text),
-        uppercase_ratio: calculate_uppercase_ratio(truncated_text),
-        digit_ratio: calculate_digit_ratio(truncated_text),
-        special_char_ratio: calculate_special_char_ratio(truncated_text),
-        language_detected: detect_language(truncated_text),
-        content_categories: classify_content_categories(truncated_text),
-        readability_score: calculate_readability_score(truncated_text),
-        duplicate_text_ratio: calculate_duplicate_ratio(truncated_text),
-        boilerplate_ratio: calculate_boilerplate_ratio(truncated_text)
-      }
+    features = %{
+      total_text_length: String.length(truncated_text),
+      word_count: count_words(truncated_text),
+      sentence_count: count_sentences(truncated_text),
+      paragraph_count: count_paragraphs(truncated_text),
+      avg_word_length: calculate_avg_word_length(truncated_text),
+      avg_sentence_length: calculate_avg_sentence_length(truncated_text),
+      punctuation_ratio: calculate_punctuation_ratio(truncated_text),
+      uppercase_ratio: calculate_uppercase_ratio(truncated_text),
+      digit_ratio: calculate_digit_ratio(truncated_text),
+      special_char_ratio: calculate_special_char_ratio(truncated_text),
+      language_detected: detect_language(truncated_text),
+      content_categories: classify_content_categories(truncated_text),
+      readability_score: calculate_readability_score(truncated_text),
+      duplicate_text_ratio: calculate_duplicate_ratio(truncated_text),
+      boilerplate_ratio: calculate_boilerplate_ratio(truncated_text)
+    }
 
-      {:ok, features}
-    rescue
-      e ->
-        Logger.error("Error extracting text features: #{inspect(e)}")
-        {:error, :text_extraction_failed}
-    end
+    {:ok, features}
+  rescue
+    e ->
+      Logger.error("Error extracting text features: #{inspect(e)}")
+      {:error, :text_extraction_failed}
   end
 
   @doc """
@@ -267,29 +263,27 @@ defmodule Prismatic.AutoCrawler.Parser do
   """
   @spec extract_response_features(map(), map()) :: {:ok, response_features()} | {:error, atom()}
   def extract_response_features(response, _config \\ @default_config) do
-    try do
-      headers = Map.get(response, :headers, [])
+    headers = Map.get(response, :headers, [])
 
-      features = %{
-        status_code: response.status,
-        content_length: byte_size(response.body),
-        content_type: get_header_value(headers, "content-type", "text/html"),
-        charset: extract_charset(headers),
-        response_time_ms: Map.get(response, :duration_ms, 0),
-        redirect_count: Map.get(response, :redirect_count, 0),
-        compression_ratio: calculate_compression_ratio(response),
-        header_count: length(headers),
-        cache_directives: extract_cache_directives(headers),
-        security_headers: extract_security_headers(headers),
-        server_technology: detect_server_technology(headers)
-      }
+    features = %{
+      status_code: response.status,
+      content_length: byte_size(response.body),
+      content_type: get_header_value(headers, "content-type", "text/html"),
+      charset: extract_charset(headers),
+      response_time_ms: Map.get(response, :duration_ms, 0),
+      redirect_count: Map.get(response, :redirect_count, 0),
+      compression_ratio: calculate_compression_ratio(response),
+      header_count: length(headers),
+      cache_directives: extract_cache_directives(headers),
+      security_headers: extract_security_headers(headers),
+      server_technology: detect_server_technology(headers)
+    }
 
-      {:ok, features}
-    rescue
-      e ->
-        Logger.error("Error extracting response features: #{inspect(e)}")
-        {:error, :response_extraction_failed}
-    end
+    {:ok, features}
+  rescue
+    e ->
+      Logger.error("Error extracting response features: #{inspect(e)}")
+      {:error, :response_extraction_failed}
   end
 
   @doc """
@@ -341,19 +335,17 @@ defmodule Prismatic.AutoCrawler.Parser do
 
   @spec extract_text_content(Floki.html_tree(), map()) :: {:ok, String.t()} | {:error, atom()}
   defp extract_text_content(document, _config) do
-    try do
-      # Extract visible text content, excluding script and style tags
-      text_content =
-        document
-        |> Floki.find("body")
-        |> Floki.filter_out("script, style, noscript")
-        |> Floki.text()
-        |> String.trim()
+    # Extract visible text content, excluding script and style tags
+    text_content =
+      document
+      |> Floki.find("body")
+      |> Floki.filter_out("script, style, noscript")
+      |> Floki.text()
+      |> String.trim()
 
-      {:ok, text_content}
-    rescue
-      _ -> {:error, :text_extraction_failed}
-    end
+    {:ok, text_content}
+  rescue
+    _ -> {:error, :text_extraction_failed}
   end
 
   ## Private Functions - DOM Feature Extraction

@@ -806,18 +806,16 @@ defmodule Prismatic.Evolution.GeneticNeuralFusion do
   defp propagate_to_domain(pattern, domain, _state) do
     # Attempt to propagate pattern to domain
     # In production, this would call actual mycelium propagation APIs
-    try do
-      # Simulate propagation with 90% success rate
-      success = :rand.uniform() < 0.9
+    # Simulate propagation with 90% success rate
+    success = :rand.uniform() < 0.9
 
-      if success do
-        Logger.debug("🧬⚡ Fusion: Propagated pattern #{pattern.id} to #{domain}")
-      end
-
-      success
-    rescue
-      _ -> false
+    if success do
+      Logger.debug("🧬⚡ Fusion: Propagated pattern #{pattern.id} to #{domain}")
     end
+
+    success
+  rescue
+    _ -> false
   end
 
   defp train_neural_fitness_model(training_data, model) do

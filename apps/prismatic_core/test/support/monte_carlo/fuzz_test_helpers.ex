@@ -426,14 +426,12 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
   # ===========================================================================
 
   defp try_sample(distribution, params) do
-    try do
-      result = MonteCarlo.sample(distribution, params)
-      {:ok, %{distribution: distribution, params: params, result: result}}
-    rescue
-      e -> {:exception, %{distribution: distribution, params: params, error: Exception.message(e)}}
-    catch
-      :error, reason -> {:error, %{distribution: distribution, params: params, reason: reason}}
-    end
+    result = MonteCarlo.sample(distribution, params)
+    {:ok, %{distribution: distribution, params: params, result: result}}
+  rescue
+    e -> {:exception, %{distribution: distribution, params: params, error: Exception.message(e)}}
+  catch
+    :error, reason -> {:error, %{distribution: distribution, params: params, reason: reason}}
   end
 
   defp try_simulate(params) do
@@ -471,47 +469,39 @@ defmodule PrismaticCore.MonteCarlo.FuzzTestHelpers do
   end
 
   defp try_compute_statistics(samples) do
-    try do
-      result = MonteCarlo.compute_statistics(samples)
-      {:ok, %{samples: samples, result: result}}
-    rescue
-      e -> {:exception, %{samples: samples, error: Exception.message(e)}}
-    catch
-      :error, reason -> {:error, %{samples: samples, reason: reason}}
-    end
+    result = MonteCarlo.compute_statistics(samples)
+    {:ok, %{samples: samples, result: result}}
+  rescue
+    e -> {:exception, %{samples: samples, error: Exception.message(e)}}
+  catch
+    :error, reason -> {:error, %{samples: samples, reason: reason}}
   end
 
   defp try_histogram(samples, bins) do
-    try do
-      result = MonteCarlo.histogram(samples, bins)
-      {:ok, %{samples: samples, bins: bins, result: result}}
-    rescue
-      e -> {:exception, %{samples: samples, bins: bins, error: Exception.message(e)}}
-    catch
-      :error, reason -> {:error, %{samples: samples, bins: bins, reason: reason}}
-    end
+    result = MonteCarlo.histogram(samples, bins)
+    {:ok, %{samples: samples, bins: bins, result: result}}
+  rescue
+    e -> {:exception, %{samples: samples, bins: bins, error: Exception.message(e)}}
+  catch
+    :error, reason -> {:error, %{samples: samples, bins: bins, reason: reason}}
   end
 
   defp try_var(samples, confidence) do
-    try do
-      result = MonteCarlo.value_at_risk(samples, confidence)
-      {:ok, %{samples: samples, confidence: confidence, result: result}}
-    rescue
-      e -> {:exception, %{samples: samples, confidence: confidence, error: Exception.message(e)}}
-    catch
-      :error, reason -> {:error, %{samples: samples, confidence: confidence, reason: reason}}
-    end
+    result = MonteCarlo.value_at_risk(samples, confidence)
+    {:ok, %{samples: samples, confidence: confidence, result: result}}
+  rescue
+    e -> {:exception, %{samples: samples, confidence: confidence, error: Exception.message(e)}}
+  catch
+    :error, reason -> {:error, %{samples: samples, confidence: confidence, reason: reason}}
   end
 
   defp try_expected_shortfall(samples, confidence) do
-    try do
-      result = MonteCarlo.expected_shortfall(samples, confidence)
-      {:ok, %{samples: samples, confidence: confidence, result: result}}
-    rescue
-      e -> {:exception, %{samples: samples, confidence: confidence, error: Exception.message(e)}}
-    catch
-      :error, reason -> {:error, %{samples: samples, confidence: confidence, reason: reason}}
-    end
+    result = MonteCarlo.expected_shortfall(samples, confidence)
+    {:ok, %{samples: samples, confidence: confidence, result: result}}
+  rescue
+    e -> {:exception, %{samples: samples, confidence: confidence, error: Exception.message(e)}}
+  catch
+    :error, reason -> {:error, %{samples: samples, confidence: confidence, reason: reason}}
   end
 
   defp try_mendel_evolution(params) do

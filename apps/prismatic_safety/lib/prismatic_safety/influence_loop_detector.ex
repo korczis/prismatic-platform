@@ -201,87 +201,81 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
   @impl true
   def handle_call({:analyze_operation, operation, context}, _from, state) do
-    try do
-      # Add operation to history
-      updated_history = add_to_history(state.operation_history, operation, context)
+    # Add operation to history
+    updated_history = add_to_history(state.operation_history, operation, context)
 
-      # Perform loop analysis
-      analysis_result = perform_loop_analysis(operation, updated_history, state)
+    # Perform loop analysis
+    analysis_result = perform_loop_analysis(operation, updated_history, state)
 
-      # Update state with new history
-      new_state = %{
-        state
-        | operation_history: updated_history,
-          statistics: update_statistics(state.statistics, analysis_result)
-      }
+    # Update state with new history
+    new_state = %{
+      state
+      | operation_history: updated_history,
+        statistics: update_statistics(state.statistics, analysis_result)
+    }
 
-      # Log analysis result if risk detected
-      case analysis_result do
-        {:loop_risk, details} ->
-          Logger.warning("Influence loop risk detected: #{inspect(details)}")
+    # Log analysis result if risk detected
+    case analysis_result do
+      {:loop_risk, details} ->
+        Logger.warning("Influence loop risk detected: #{inspect(details)}")
 
-        {:loop_detected, details} ->
-          Logger.critical("Active influence loop detected: #{inspect(details)}")
+      {:loop_detected, details} ->
+        Logger.critical("Active influence loop detected: #{inspect(details)}")
 
-        _ ->
-          :ok
-      end
-
-      {:reply, analysis_result, new_state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Error analyzing operation: #{inspect(error)}")
-        {:reply, {:error, :analysis_failed}, state}
+      _ ->
+        :ok
     end
+
+    {:reply, analysis_result, new_state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Error analyzing operation: #{inspect(error)}")
+      {:reply, {:error, :analysis_failed}, state}
   end
 
   @impl true
   def handle_call({:detect_loop, operation_history}, _from, state) do
-    try do
-      loop_analysis = analyze_historical_patterns(operation_history)
+    loop_analysis = analyze_historical_patterns(operation_history)
 
-      result = classify_loop_risk(loop_analysis)
+    result = classify_loop_risk(loop_analysis)
 
-      {:reply, result, state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Error in loop detection: #{inspect(error)}")
-        {:reply, {:error, :detection_failed}, state}
-    end
+    {:reply, result, state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Error in loop detection: #{inspect(error)}")
+      {:reply, {:error, :detection_failed}, state}
   end
 
   @impl true
   def handle_call({:break_loop, loop_context, intervention_type}, _from, state) do
-    try do
-      # Determine appropriate intervention
-      intervention = determine_intervention(loop_context, intervention_type)
+    # Determine appropriate intervention
+    intervention = determine_intervention(loop_context, intervention_type)
 
-      # Apply intervention
-      result = apply_intervention(intervention, loop_context)
+    # Apply intervention
+    result = apply_intervention(intervention, loop_context)
 
-      # Record intervention in history
-      intervention_record = %{
-        timestamp: DateTime.utc_now(),
-        loop_context: loop_context,
-        intervention_type: intervention_type,
-        intervention: intervention,
-        result: result
-      }
+    # Record intervention in history
+    intervention_record = %{
+      timestamp: DateTime.utc_now(),
+      loop_context: loop_context,
+      intervention_type: intervention_type,
+      intervention: intervention,
+      result: result
+    }
 
-      new_state = %{
-        state
-        | intervention_history: [intervention_record | state.intervention_history],
-          statistics: update_intervention_statistics(state.statistics, result)
-      }
+    new_state = %{
+      state
+      | intervention_history: [intervention_record | state.intervention_history],
+        statistics: update_intervention_statistics(state.statistics, result)
+    }
 
-      Logger.info("Loop intervention applied: #{inspect(intervention)} -> #{inspect(result)}")
+    Logger.info("Loop intervention applied: #{inspect(intervention)} -> #{inspect(result)}")
 
-      {:reply, result, new_state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Error breaking loop: #{inspect(error)}")
-        {:reply, {:intervention_failed, :application_error}, state}
-    end
+    {:reply, result, new_state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Error breaking loop: #{inspect(error)}")
+      {:reply, {:intervention_failed, :application_error}, state}
   end
 
   @impl true
@@ -394,30 +388,28 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
 
   # 3NL + Extra Mile: Rock-solid historical pattern analysis
   defp analyze_historical_patterns(operation_history) when is_list(operation_history) do
-    try do
-      # Convert raw operations to history entries with safe structure
-      safe_history =
-        operation_history
-        |> Enum.map(&ensure_history_entry_structure/1)
-        |> Enum.filter(fn entry -> entry != nil end)
+    # Convert raw operations to history entries with safe structure
+    safe_history =
+      operation_history
+      |> Enum.map(&ensure_history_entry_structure/1)
+      |> Enum.filter(fn entry -> entry != nil end)
 
+    %{
+      source_diversity: analyze_source_diversity(safe_history),
+      feedback_amplification: analyze_feedback_amplification(safe_history),
+      validation_patterns: analyze_validation_patterns(safe_history),
+      echo_chamber: analyze_echo_chamber_formation(safe_history)
+    }
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Error in historical pattern analysis: #{inspect(error)}")
+      # Return safe defaults
       %{
-        source_diversity: analyze_source_diversity(safe_history),
-        feedback_amplification: analyze_feedback_amplification(safe_history),
-        validation_patterns: analyze_validation_patterns(safe_history),
-        echo_chamber: analyze_echo_chamber_formation(safe_history)
+        source_diversity: %{diversity_index: 1.0, risk_level: :low},
+        feedback_amplification: %{amplification_factor: 1.0, risk_level: :low},
+        validation_patterns: %{validation_ratio: 1.0, risk_level: :low},
+        echo_chamber: %{echo_score: 0.0, risk_level: :low}
       }
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Error in historical pattern analysis: #{inspect(error)}")
-        # Return safe defaults
-        %{
-          source_diversity: %{diversity_index: 1.0, risk_level: :low},
-          feedback_amplification: %{amplification_factor: 1.0, risk_level: :low},
-          validation_patterns: %{validation_ratio: 1.0, risk_level: :low},
-          echo_chamber: %{echo_score: 0.0, risk_level: :low}
-        }
-    end
   end
 
   defp analyze_historical_patterns(_),

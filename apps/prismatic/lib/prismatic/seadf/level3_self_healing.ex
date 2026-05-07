@@ -436,38 +436,34 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
   end
 
   defp fetch_quality_metrics do
-    try do
-      score = QualityGuardian.get_current_quality_score()
+    score = QualityGuardian.get_current_quality_score()
+
+    %{
+      score: score,
+      timestamp: DateTime.utc_now(),
+      domains: fetch_domain_metrics()
+    }
+  rescue
+    e in [ArgumentError, RuntimeError, ErlangError] ->
+      Logger.debug("[Level3SelfHealing] Quality snapshot failed: #{inspect(e)}")
 
       %{
-        score: score,
+        score: 0.0,
         timestamp: DateTime.utc_now(),
-        domains: fetch_domain_metrics()
+        domains: %{}
       }
-    rescue
-      e in [ArgumentError, RuntimeError, ErlangError] ->
-        Logger.debug("[Level3SelfHealing] Quality snapshot failed: #{inspect(e)}")
-
-        %{
-          score: 0.0,
-          timestamp: DateTime.utc_now(),
-          domains: %{}
-        }
-    end
   end
 
   defp fetch_domain_metrics do
     # Fetch metrics from ETS if available
-    try do
-      case :ets.lookup(:seadf_metrics, :domain_violations) do
-        [{:domain_violations, violations}] -> violations
-        [] -> %{}
-      end
-    rescue
-      e in [ArgumentError] ->
-        Logger.debug("[Level3SelfHealing] ETS metrics unavailable: #{inspect(e)}")
-        %{}
+    case :ets.lookup(:seadf_metrics, :domain_violations) do
+      [{:domain_violations, violations}] -> violations
+      [] -> %{}
     end
+  rescue
+    e in [ArgumentError] ->
+      Logger.debug("[Level3SelfHealing] ETS metrics unavailable: #{inspect(e)}")
+      %{}
   end
 
   defp detect_immediate_issues(quality_metrics) do
@@ -1212,14 +1208,12 @@ defmodule Prismatic.SEADF.Level3SelfHealing do
   end
 
   defp register_with_blackboard(state) do
-    try do
-      Blackboard.put("seadf", "level3:status", "active")
-      Blackboard.put("seadf", "level3:healing_level", state.current_level)
-      Blackboard.put("seadf", "level3:autonomous_mode", state.autonomous_mode)
-      Blackboard.put("seadf", "level3:started_at", DateTime.utc_now())
-    catch
-      :exit, _ -> :ok
-    end
+    Blackboard.put("seadf", "level3:status", "active")
+    Blackboard.put("seadf", "level3:healing_level", state.current_level)
+    Blackboard.put("seadf", "level3:autonomous_mode", state.autonomous_mode)
+    Blackboard.put("seadf", "level3:started_at", DateTime.utc_now())
+  catch
+    :exit, _ -> :ok
   end
 
   defp schedule_real_time_check(interval) do

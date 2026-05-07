@@ -59,27 +59,25 @@ defmodule PrismaticBlackboard.Storage.Supervisor do
   """
   @spec record_operation(atom(), non_neg_integer()) :: :ok
   def record_operation(operation_type, duration_us) do
-    try do
-      :ets.update_counter(@metrics_table, :total_operations, 1, {:total_operations, 0})
+    :ets.update_counter(@metrics_table, :total_operations, 1, {:total_operations, 0})
 
-      :ets.update_counter(
-        @metrics_table,
-        {:operation, operation_type},
-        1,
-        {{:operation, operation_type}, 0}
-      )
+    :ets.update_counter(
+      @metrics_table,
+      {:operation, operation_type},
+      1,
+      {{:operation, operation_type}, 0}
+    )
 
-      :ets.update_counter(
-        @metrics_table,
-        :total_duration_us,
-        duration_us,
-        {:total_duration_us, 0}
-      )
+    :ets.update_counter(
+      @metrics_table,
+      :total_duration_us,
+      duration_us,
+      {:total_duration_us, 0}
+    )
 
-      :ok
-    rescue
-      ArgumentError -> :ok
-    end
+    :ok
+  rescue
+    ArgumentError -> :ok
   end
 
   @doc """
@@ -87,30 +85,28 @@ defmodule PrismaticBlackboard.Storage.Supervisor do
   """
   @spec get_metrics() :: map()
   def get_metrics do
-    try do
-      total_ops = get_counter(:total_operations)
-      total_duration = get_counter(:total_duration_us)
-      start_time = get_start_time()
+    total_ops = get_counter(:total_operations)
+    total_duration = get_counter(:total_duration_us)
+    start_time = get_start_time()
 
-      uptime_seconds = DateTime.diff(DateTime.utc_now(), start_time, :second)
-      ops_per_second = if uptime_seconds > 0, do: total_ops / uptime_seconds, else: 0.0
-      avg_response_time_ms = if total_ops > 0, do: total_duration / total_ops / 1000.0, else: 0.0
+    uptime_seconds = DateTime.diff(DateTime.utc_now(), start_time, :second)
+    ops_per_second = if uptime_seconds > 0, do: total_ops / uptime_seconds, else: 0.0
+    avg_response_time_ms = if total_ops > 0, do: total_duration / total_ops / 1000.0, else: 0.0
 
+    %{
+      uptime_seconds: uptime_seconds,
+      total_operations: total_ops,
+      operations_per_second: Float.round(ops_per_second, 2),
+      avg_response_time_ms: Float.round(avg_response_time_ms, 3)
+    }
+  rescue
+    _ ->
       %{
-        uptime_seconds: uptime_seconds,
-        total_operations: total_ops,
-        operations_per_second: Float.round(ops_per_second, 2),
-        avg_response_time_ms: Float.round(avg_response_time_ms, 3)
+        uptime_seconds: 0,
+        total_operations: 0,
+        operations_per_second: 0.0,
+        avg_response_time_ms: 0.0
       }
-    rescue
-      _ ->
-        %{
-          uptime_seconds: 0,
-          total_operations: 0,
-          operations_per_second: 0.0,
-          avg_response_time_ms: 0.0
-        }
-    end
   end
 
   @doc """

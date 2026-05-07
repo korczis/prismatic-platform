@@ -226,16 +226,14 @@ defmodule PrismaticAudio.STT.Router do
   end
 
   defp check_provider_health(provider) do
-    try do
-      provider_module = provider_module(provider)
+    provider_module = provider_module(provider)
 
-      case provider_module.health_check() do
-        {:ok, status} -> status
-      end
-    rescue
-      # ZERO:RESCUE_OK - Health-check fallback: any provider failure maps to :unhealthy.
-      _ -> :unhealthy
+    case provider_module.health_check() do
+      {:ok, status} -> status
     end
+  rescue
+    # ZERO:RESCUE_OK - Health-check fallback: any provider failure maps to :unhealthy.
+    _ -> :unhealthy
   end
 
   defp init_latency_stats(providers) do

@@ -778,22 +778,18 @@ defmodule Prismatic.Blackboard.Benchmarks do
   end
 
   defp clean_all_data do
-    try do
-      :mnesia.clear_table(:frames)
-      :mnesia.clear_table(:activations)
-      :mnesia.clear_table(:transcripts)
-    rescue
-      _ -> :ok
-    end
+    :mnesia.clear_table(:frames)
+    :mnesia.clear_table(:activations)
+    :mnesia.clear_table(:transcripts)
+  rescue
+    _ -> :ok
   end
 
   defp clear_cache do
     # Clear ETS cache if it exists
-    try do
-      :ets.delete_all_objects(:frame_cache)
-    rescue
-      _ -> :ok
-    end
+    :ets.delete_all_objects(:frame_cache)
+  rescue
+    _ -> :ok
   end
 
   defp register_benchmark_knowledge_sources do

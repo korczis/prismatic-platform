@@ -936,26 +936,22 @@ defmodule Prismatic.Cache.Intelligence do
   end
 
   defp safe_get_cache_stats(module) do
-    try do
-      module.stats()
-    rescue
-      _ -> %{hits: 0, misses: 0, hit_rate: 0.0}
-    catch
-      :exit, _ -> %{hits: 0, misses: 0, hit_rate: 0.0}
-    end
+    module.stats()
+  rescue
+    _ -> %{hits: 0, misses: 0, hit_rate: 0.0}
+  catch
+    :exit, _ -> %{hits: 0, misses: 0, hit_rate: 0.0}
   end
 
   defp safe_get_semantic_stats do
-    try do
-      case SemanticCache.get_stats() do
-        {:ok, stats} -> stats
-        _ -> %{l1_hits: 0, l2_hits: 0, misses: 0, hit_rate: 0.0}
-      end
-    rescue
+    case SemanticCache.get_stats() do
+      {:ok, stats} -> stats
       _ -> %{l1_hits: 0, l2_hits: 0, misses: 0, hit_rate: 0.0}
-    catch
-      :exit, _ -> %{l1_hits: 0, l2_hits: 0, misses: 0, hit_rate: 0.0}
     end
+  rescue
+    _ -> %{l1_hits: 0, l2_hits: 0, misses: 0, hit_rate: 0.0}
+  catch
+    :exit, _ -> %{l1_hits: 0, l2_hits: 0, misses: 0, hit_rate: 0.0}
   end
 
   # Health Assessment

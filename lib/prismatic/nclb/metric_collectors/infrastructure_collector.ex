@@ -287,22 +287,20 @@ defmodule Prismatic.NCLB.MetricCollectors.InfrastructureCollector do
   # OSINT Metrics Implementation
 
   defp count_registered_osint_tools do
-    try do
-      case GenServer.whereis(PrismaticOsintCore.ToolRegistry) do
-        nil ->
-          Logger.debug("OSINT ToolRegistry not available")
-          count_osint_tools_from_files()
+    case GenServer.whereis(PrismaticOsintCore.ToolRegistry) do
+      nil ->
+        Logger.debug("OSINT ToolRegistry not available")
+        count_osint_tools_from_files()
 
-        pid ->
-          GenServer.call(pid, :count_tools, 1000)
-      end
-    rescue
-      _ ->
-        count_osint_tools_from_files()
-    catch
-      :exit, _ ->
-        count_osint_tools_from_files()
+      pid ->
+        GenServer.call(pid, :count_tools, 1000)
     end
+  rescue
+    _ ->
+      count_osint_tools_from_files()
+  catch
+    :exit, _ ->
+      count_osint_tools_from_files()
   end
 
   defp count_osint_tools_from_files do
@@ -404,19 +402,17 @@ defmodule Prismatic.NCLB.MetricCollectors.InfrastructureCollector do
   end
 
   defp get_evolution_metadata do
-    try do
-      case GenServer.whereis(Prismatic.EvolutionMonitor) do
-        nil ->
-          load_evolution_metadata_from_config()
+    case GenServer.whereis(Prismatic.EvolutionMonitor) do
+      nil ->
+        load_evolution_metadata_from_config()
 
-        pid ->
-          GenServer.call(pid, :get_metadata, 1000)
-      end
-    rescue
-      _ -> load_evolution_metadata_from_config()
-    catch
-      :exit, _ -> load_evolution_metadata_from_config()
+      pid ->
+        GenServer.call(pid, :get_metadata, 1000)
     end
+  rescue
+    _ -> load_evolution_metadata_from_config()
+  catch
+    :exit, _ -> load_evolution_metadata_from_config()
   end
 
   defp load_evolution_metadata_from_config do

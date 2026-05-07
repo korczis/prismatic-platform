@@ -188,18 +188,16 @@ defmodule Mix.Tasks.Blackboard.Status do
   end
 
   defp show_status(opts) do
-    try do
-      status = get_system_status()
+    status = get_system_status()
 
-      if Map.get(opts, :json) do
-        Mix.shell().info(Jason.encode!(status, pretty: true))
-      else
-        format_status_output(status, Map.get(opts, :detailed, false))
-      end
-    rescue
-      error ->
-        Mix.shell().error("Failed to get system status: #{inspect(error)}")
+    if Map.get(opts, :json) do
+      Mix.shell().info(Jason.encode!(status, pretty: true))
+    else
+      format_status_output(status, Map.get(opts, :detailed, false))
     end
+  rescue
+    error ->
+      Mix.shell().error("Failed to get system status: #{inspect(error)}")
   end
 
   defp watch_status(opts) do

@@ -794,10 +794,8 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   end
 
   defp broadcast_signal(topic, signal) do
-    try do
-      Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, signal)
-    rescue
-      _ in [ArgumentError, RuntimeError] -> :ok
-    end
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, signal)
+  rescue
+    _ in [ArgumentError, RuntimeError] -> :ok
   end
 end

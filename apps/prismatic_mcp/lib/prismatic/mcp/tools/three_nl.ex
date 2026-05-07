@@ -1398,47 +1398,39 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
   # ========================================================================
 
   defp update_status_frame(status) do
-    try do
-      Blackboard.put(@frame_status, "current", status, ttl: 300)
-      :ok
-    rescue
-      _ -> :ok
-    catch
-      :exit, _ -> :ok
-    end
+    Blackboard.put(@frame_status, "current", status, ttl: 300)
+    :ok
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 
   defp store_analysis_result(analysis_id, layer, result) do
-    try do
-      Blackboard.put(@frame_analysis, analysis_id, %{layer: layer, result: result}, ttl: 600)
-      :ok
-    rescue
-      _ -> :ok
-    catch
-      :exit, _ -> :ok
-    end
+    Blackboard.put(@frame_analysis, analysis_id, %{layer: layer, result: result}, ttl: 600)
+    :ok
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 
   defp store_fusion_result(fusion_id, result) do
-    try do
-      Blackboard.put(@frame_fusion, fusion_id, result, ttl: 900)
-      :ok
-    rescue
-      _ -> :ok
-    catch
-      :exit, _ -> :ok
-    end
+    Blackboard.put(@frame_fusion, fusion_id, result, ttl: 900)
+    :ok
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 
   defp store_decision(decision_id, type, decision) do
-    try do
-      Blackboard.put(@frame_decisions, decision_id, %{type: type, decision: decision}, ttl: 1800)
-      :ok
-    rescue
-      _ -> :ok
-    catch
-      :exit, _ -> :ok
-    end
+    Blackboard.put(@frame_decisions, decision_id, %{type: type, decision: decision}, ttl: 1800)
+    :ok
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 
   # ========================================================================
@@ -1446,22 +1438,20 @@ defmodule Prismatic.MCP.Tools.ThreeNL do
   # ========================================================================
 
   defp broadcast_event(event_type, data) do
-    try do
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        @pubsub_topic,
-        {event_type,
-         Map.merge(data, %{
-           timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-         })}
-      )
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      @pubsub_topic,
+      {event_type,
+       Map.merge(data, %{
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+       })}
+    )
 
-      :ok
-    rescue
-      _ -> :ok
-    catch
-      :exit, _ -> :ok
-    end
+    :ok
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 
   # ========================================================================

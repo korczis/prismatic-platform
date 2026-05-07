@@ -12,11 +12,11 @@ defmodule PrismaticDd.Persistence.WriteThrough do
   - Statistics for monitoring
   """
 
-  require Logger
-
   alias PrismaticDd.Entity
   alias PrismaticDd.Graph.Relationship
-  alias PrismaticDd.Schemas.{EntityRecord, RelationshipRecord, CaseRecord}
+  alias PrismaticDd.Schemas.{CaseRecord, EntityRecord, RelationshipRecord}
+
+  require Logger
 
   @doc """
   Returns whether PostgreSQL persistence is enabled.
@@ -39,18 +39,17 @@ defmodule PrismaticDd.Persistence.WriteThrough do
   """
   @spec repo_available?() :: boolean()
   def repo_available? do
-    try do
-      # Try to check if the repo is in the registry
-      case Ecto.Repo.Registry.lookup(repo()) do
-        {_adapter_meta, _repo_meta, _started_at} -> true
-        _ -> false
-      end
-    rescue
-      e in [ArgumentError, RuntimeError, ErlangError] ->
-        require Logger
-        Logger.debug("DD WriteThrough repo check failed: #{inspect(e.__struct__)}")
-        false
+    # Try to check if the repo is in the registry
+    case Ecto.Repo.Registry.lookup(repo()) do
+      {_adapter_meta, _repo_meta, _started_at} -> true
+      _ -> false
     end
+  rescue
+    e in [ArgumentError, RuntimeError, ErlangError] ->
+      require Logger
+
+      Logger.debug("DD WriteThrough repo check failed: #{inspect(e.__struct__)}")
+      false
   end
 
   @doc """
@@ -131,7 +130,7 @@ defmodule PrismaticDd.Persistence.WriteThrough do
 
     EntityRecord
     |> where([e], e.group == ^group)
-    |> order_by([e], [desc: e.inserted_at])
+    |> order_by([e], desc: e.inserted_at)
     |> limit(^limit)
     |> offset(^offset)
     |> repo().all()
@@ -202,7 +201,7 @@ defmodule PrismaticDd.Persistence.WriteThrough do
         import Ecto.Query
 
         EntityRecord
-        |> order_by([e], [asc: e.inserted_at])
+        |> order_by([e], asc: e.inserted_at)
         |> repo().all()
         |> Enum.map(&EntityRecord.to_entity/1)
 
@@ -223,7 +222,7 @@ defmodule PrismaticDd.Persistence.WriteThrough do
         import Ecto.Query
 
         RelationshipRecord
-        |> order_by([r], [asc: r.inserted_at])
+        |> order_by([r], asc: r.inserted_at)
         |> repo().all()
         |> Enum.map(&RelationshipRecord.to_relationship/1)
 
@@ -244,7 +243,7 @@ defmodule PrismaticDd.Persistence.WriteThrough do
         import Ecto.Query
 
         CaseRecord
-        |> order_by([c], [asc: c.inserted_at])
+        |> order_by([c], asc: c.inserted_at)
         |> repo().all()
         |> Enum.map(&case_record_to_case/1)
 

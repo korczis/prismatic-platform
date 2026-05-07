@@ -245,37 +245,35 @@ defmodule Prismatic.Investigations.OsintEnrichment.Normalizer do
   @spec transform_isir_data(map(), String.t(), String.t()) ::
           {:ok, map()} | {:error, :normalization_failed}
   defp transform_isir_data(data, source, case_id) do
-    try do
-      normalized = %{
-        case_id: case_id,
-        identifier: clean_text(data.case_number),
-        name: clean_text(data.debtor),
-        legal_form: extract_legal_form(data.debtor),
-        address: extract_address(data),
-        # Not available in ISIR search results
-        establishment_date: nil,
-        # Not available in ISIR search results
-        termination_date: nil,
-        status: normalize_status(data.status),
-        # Not available in ISIR search results
-        dic: nil,
-        # Default to false, can be updated later
-        vat_payer: false,
-        source: source,
-        metadata: %{
-          court: clean_text(data.court),
-          original_status: clean_text(data.status),
-          case_type: "insolvency",
-          normalized_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
+    normalized = %{
+      case_id: case_id,
+      identifier: clean_text(data.case_number),
+      name: clean_text(data.debtor),
+      legal_form: extract_legal_form(data.debtor),
+      address: extract_address(data),
+      # Not available in ISIR search results
+      establishment_date: nil,
+      # Not available in ISIR search results
+      termination_date: nil,
+      status: normalize_status(data.status),
+      # Not available in ISIR search results
+      dic: nil,
+      # Default to false, can be updated later
+      vat_payer: false,
+      source: source,
+      metadata: %{
+        court: clean_text(data.court),
+        original_status: clean_text(data.status),
+        case_type: "insolvency",
+        normalized_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
+    }
 
-      {:ok, normalized}
-    rescue
-      e ->
-        Logger.error("ISIR data transformation failed: #{inspect(e)}")
-        {:error, :normalization_failed}
-    end
+    {:ok, normalized}
+  rescue
+    e ->
+      Logger.error("ISIR data transformation failed: #{inspect(e)}")
+      {:error, :normalization_failed}
   end
 
   @spec extract_legal_form(String.t()) :: map() | nil

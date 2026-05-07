@@ -450,112 +450,104 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
 
   @spec detect_compilation_patterns() :: [pattern_signature()]
   defp detect_compilation_patterns do
-    try do
-      {output, _exit_code} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
+    {output, _exit_code} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
 
-      warning_lines =
-        output
-        |> String.split("\n")
-        |> Enum.filter(&String.contains?(&1, "warning:"))
+    warning_lines =
+      output
+      |> String.split("\n")
+      |> Enum.filter(&String.contains?(&1, "warning:"))
 
-      if warning_lines != [] do
-        [
-          %{
-            type: :compilation_warnings,
-            fingerprint: generate_pattern_fingerprint(warning_lines),
-            severity: determine_warning_severity(warning_lines),
-            first_detected: DateTime.utc_now(),
-            frequency: length(warning_lines)
-          }
-        ]
-      else
-        []
-      end
-    rescue
-      _ -> []
+    if warning_lines != [] do
+      [
+        %{
+          type: :compilation_warnings,
+          fingerprint: generate_pattern_fingerprint(warning_lines),
+          severity: determine_warning_severity(warning_lines),
+          first_detected: DateTime.utc_now(),
+          frequency: length(warning_lines)
+        }
+      ]
+    else
+      []
     end
+  rescue
+    _ -> []
   end
 
   @spec detect_memory_safety_patterns() :: [pattern_signature()]
   defp detect_memory_safety_patterns do
-    try do
-      case Mix.Task.run("quality.memory_safety", ["--count-only"]) do
-        :ok ->
-          []
+    case Mix.Task.run("quality.memory_safety", ["--count-only"]) do
+      :ok ->
+        []
 
-        {:error, count} when count > 0 ->
-          [
-            %{
-              type: :memory_safety_violations,
-              fingerprint: "string_to_atom_violations_#{count}",
-              severity: if(count > 10, do: :critical, else: :high),
-              first_detected: DateTime.utc_now(),
-              frequency: count
-            }
-          ]
+      {:error, count} when count > 0 ->
+        [
+          %{
+            type: :memory_safety_violations,
+            fingerprint: "string_to_atom_violations_#{count}",
+            severity: if(count > 10, do: :critical, else: :high),
+            first_detected: DateTime.utc_now(),
+            frequency: count
+          }
+        ]
 
-        _ ->
-          []
-      end
-    rescue
-      _ -> []
+      _ ->
+        []
     end
+  rescue
+    _ -> []
   end
 
   @spec detect_credo_patterns() :: [pattern_signature()]
   defp detect_credo_patterns do
-    try do
-      {output, _exit_code} =
-        System.cmd("mix", ["credo", "--format", "json"], stderr_to_stdout: true)
+    {output, _exit_code} =
+      System.cmd("mix", ["credo", "--format", "json"], stderr_to_stdout: true)
 
-      case Jason.decode(output) do
-        {:ok, %{"issues" => issues}} when length(issues) > 100 ->
-          [
-            %{
-              type: :excessive_credo_violations,
-              fingerprint: "credo_violations_#{length(issues)}",
-              severity: :medium,
-              first_detected: DateTime.utc_now(),
-              frequency: length(issues)
-            }
-          ]
+    case Jason.decode(output) do
+      {:ok, %{"issues" => issues}} when length(issues) > 100 ->
+        [
+          %{
+            type: :excessive_credo_violations,
+            fingerprint: "credo_violations_#{length(issues)}",
+            severity: :medium,
+            first_detected: DateTime.utc_now(),
+            frequency: length(issues)
+          }
+        ]
 
-        _ ->
-          []
-      end
-    rescue
-      _ -> []
+      _ ->
+        []
     end
+  rescue
+    _ -> []
   end
 
   @spec detect_dialyzer_patterns() :: [pattern_signature()]
   defp detect_dialyzer_patterns do
-    try do
-      {output, _exit_code} = System.cmd("mix", ["dialyzer", "--quiet"], stderr_to_stdout: true)
+    {output, _exit_code} = System.cmd("mix", ["dialyzer", "--quiet"], stderr_to_stdout: true)
 
-      violation_lines =
-        output
-        |> String.split("\n")
-        |> Enum.filter(fn line ->
-          String.contains?(line, "Function") or String.contains?(line, "Type")
-        end)
+    violation_lines =
+      output
+      |> String.split("\n")
+      |> Enum.filter(fn line ->
+        String.contains?(line, "Function") or String.contains?(line, "Type")
+      end)
 
-      if violation_lines != [] do
-        [
-          %{
-            type: :dialyzer_violations,
-            fingerprint: generate_pattern_fingerprint(violation_lines),
-            severity: :high,
-            first_detected: DateTime.utc_now(),
-            frequency: length(violation_lines)
-          }
-        ]
-      else
-        []
-      end
-    rescue
-      _ -> []
+    if violation_lines != [] do
+      [
+        %{
+          type: :dialyzer_violations,
+          fingerprint: generate_pattern_fingerprint(violation_lines),
+          severity: :high,
+          first_detected: DateTime.utc_now(),
+          frequency: length(violation_lines)
+        }
+      ]
+    else
+      []
     end
+  rescue
+    _ -> []
   end
 
   ## Predictive Analysis Functions
@@ -654,12 +646,10 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
 
   @spec get_quality_score_from_guardian() :: integer()
   defp get_quality_score_from_guardian do
-    try do
-      status = QualityFloorGuardian.get_status()
-      Map.get(status, :score, 100)
-    rescue
-      _ -> 100
-    end
+    status = QualityFloorGuardian.get_status()
+    Map.get(status, :score, 100)
+  rescue
+    _ -> 100
   end
 
   @spec count_current_violations() :: non_neg_integer()
@@ -675,48 +665,40 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
 
   @spec count_compilation_violations() :: non_neg_integer()
   defp count_compilation_violations do
-    try do
-      {output, _} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
-      output |> String.split("\n") |> Enum.count(&String.contains?(&1, "warning:"))
-    rescue
-      _ -> 0
-    end
+    {output, _} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
+    output |> String.split("\n") |> Enum.count(&String.contains?(&1, "warning:"))
+  rescue
+    _ -> 0
   end
 
   @spec count_memory_violations() :: non_neg_integer()
   defp count_memory_violations do
-    try do
-      case Mix.Task.run("quality.memory_safety", ["--count-only"]) do
-        :ok -> 0
-        {:error, count} -> count
-      end
-    rescue
-      _ -> 0
+    case Mix.Task.run("quality.memory_safety", ["--count-only"]) do
+      :ok -> 0
+      {:error, count} -> count
     end
+  rescue
+    _ -> 0
   end
 
   @spec count_credo_violations() :: non_neg_integer()
   defp count_credo_violations do
-    try do
-      {output, _} = System.cmd("mix", ["credo", "--format", "json"], stderr_to_stdout: true)
+    {output, _} = System.cmd("mix", ["credo", "--format", "json"], stderr_to_stdout: true)
 
-      case Jason.decode(output) do
-        {:ok, %{"issues" => issues}} -> length(issues)
-        _ -> 0
-      end
-    rescue
+    case Jason.decode(output) do
+      {:ok, %{"issues" => issues}} -> length(issues)
       _ -> 0
     end
+  rescue
+    _ -> 0
   end
 
   @spec count_dialyzer_violations() :: non_neg_integer()
   defp count_dialyzer_violations do
-    try do
-      {output, _} = System.cmd("mix", ["dialyzer", "--quiet"], stderr_to_stdout: true)
-      output |> String.split("\n") |> Enum.count(&(String.trim(&1) != ""))
-    rescue
-      _ -> 0
-    end
+    {output, _} = System.cmd("mix", ["dialyzer", "--quiet"], stderr_to_stdout: true)
+    output |> String.split("\n") |> Enum.count(&(String.trim(&1) != ""))
+  rescue
+    _ -> 0
   end
 
   @spec determine_enhancement_level(integer() | nil, float()) :: enhancement_level()
@@ -821,83 +803,71 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
 
   @spec count_beam_files() :: non_neg_integer()
   defp count_beam_files do
-    try do
-      {result, 0} = System.cmd("find", ["_build", "-name", "*.beam", "-type", "f"])
-      result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
-    rescue
-      _ -> 0
-    end
+    {result, 0} = System.cmd("find", ["_build", "-name", "*.beam", "-type", "f"])
+    result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
+  rescue
+    _ -> 0
   end
 
   @spec generate_compilation_fingerprint() :: String.t()
   defp generate_compilation_fingerprint do
-    try do
-      {output, _} = System.cmd("mix", ["compile", "--verbose"], stderr_to_stdout: true)
-      :crypto.hash(:sha256, output) |> Base.encode16(case: :lower) |> String.slice(0, 16)
-    rescue
-      _ -> "unknown"
-    end
+    {output, _} = System.cmd("mix", ["compile", "--verbose"], stderr_to_stdout: true)
+    :crypto.hash(:sha256, output) |> Base.encode16(case: :lower) |> String.slice(0, 16)
+  rescue
+    _ -> "unknown"
   end
 
   @spec check_dependency_integrity() :: :healthy | :degraded | :compromised
   defp check_dependency_integrity do
-    try do
-      {_output, exit_code} = System.cmd("mix", ["deps.check"], stderr_to_stdout: true)
+    {_output, exit_code} = System.cmd("mix", ["deps.check"], stderr_to_stdout: true)
 
-      case exit_code do
-        0 -> :healthy
-        _ -> :degraded
-      end
-    rescue
-      _ -> :compromised
+    case exit_code do
+      0 -> :healthy
+      _ -> :degraded
     end
+  rescue
+    _ -> :compromised
   end
 
   @spec check_warning_cache_consistency() :: :consistent | :inconsistent
   defp check_warning_cache_consistency do
     # Check if warnings reported by guardian match actual compilation output
-    try do
-      {output, _} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
+    {output, _} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
 
-      actual_warnings =
-        output |> String.split("\n") |> Enum.count(&String.contains?(&1, "warning:"))
+    actual_warnings =
+      output |> String.split("\n") |> Enum.count(&String.contains?(&1, "warning:"))
 
-      guardian_score = get_quality_score_from_guardian()
+    guardian_score = get_quality_score_from_guardian()
 
-      # If guardian reports 100/100 but we see warnings, cache is inconsistent
-      if guardian_score == 100 and actual_warnings > 0 do
-        :inconsistent
-      else
-        :consistent
-      end
-    rescue
-      _ -> :inconsistent
+    # If guardian reports 100/100 but we see warnings, cache is inconsistent
+    if guardian_score == 100 and actual_warnings > 0 do
+      :inconsistent
+    else
+      :consistent
     end
+  rescue
+    _ -> :inconsistent
   end
 
   @spec get_build_timestamp() :: DateTime.t() | nil
   defp get_build_timestamp do
-    try do
-      case File.stat("_build/dev/lib") do
-        {:ok, %File.Stat{mtime: mtime}} ->
-          mtime |> NaiveDateTime.from_erl!() |> DateTime.from_naive!("Etc/UTC")
+    case File.stat("_build/dev/lib") do
+      {:ok, %File.Stat{mtime: mtime}} ->
+        mtime |> NaiveDateTime.from_erl!() |> DateTime.from_naive!("Etc/UTC")
 
-        _ ->
-          nil
-      end
-    rescue
-      _ -> nil
+      _ ->
+        nil
     end
+  rescue
+    _ -> nil
   end
 
   @spec get_cache_size() :: non_neg_integer()
   defp get_cache_size do
-    try do
-      {result, 0} = System.cmd("du", ["-s", "_build"])
-      result |> String.split() |> List.first() |> String.to_integer()
-    rescue
-      _ -> 0
-    end
+    {result, 0} = System.cmd("du", ["-s", "_build"])
+    result |> String.split() |> List.first() |> String.to_integer()
+  rescue
+    _ -> 0
   end
 
   @spec determine_integrity_status(map()) :: :healthy | :degraded | :compromised
@@ -990,15 +960,13 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
 
   @spec notify_supreme_commander(atom(), map()) :: :ok
   defp notify_supreme_commander(event_type, data) do
-    try do
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "supreme_commander",
-        {event_type, Map.put(data, :timestamp, DateTime.utc_now())}
-      )
-    rescue
-      _ -> :ok
-    end
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "supreme_commander",
+      {event_type, Map.put(data, :timestamp, DateTime.utc_now())}
+    )
+  rescue
+    _ -> :ok
   end
 
   @spec start_autonomous_recovery() :: :ok

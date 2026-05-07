@@ -17,13 +17,11 @@ defmodule Prismatic.PromptEngine do
   """
   @spec list_prompts() :: {:ok, [map()]} | {:error, term()}
   def list_prompts do
-    try do
-      Registry.list_all()
-    rescue
-      error ->
-        Logger.error("Error listing prompts: #{inspect(error)}")
-        {:error, :list_prompts_failed}
-    end
+    Registry.list_all()
+  rescue
+    error ->
+      Logger.error("Error listing prompts: #{inspect(error)}")
+      {:error, :list_prompts_failed}
   end
 
   @doc """
@@ -31,13 +29,11 @@ defmodule Prismatic.PromptEngine do
   """
   @spec get_metadata(String.t()) :: {:ok, map()} | {:error, term()}
   def get_metadata(prompt_name) when is_binary(prompt_name) do
-    try do
-      Registry.get_metadata(prompt_name)
-    rescue
-      error ->
-        Logger.error("Error getting prompt metadata: #{inspect(error)}")
-        {:error, :metadata_retrieval_failed}
-    end
+    Registry.get_metadata(prompt_name)
+  rescue
+    error ->
+      Logger.error("Error getting prompt metadata: #{inspect(error)}")
+      {:error, :metadata_retrieval_failed}
   end
 
   @doc """
@@ -54,20 +50,18 @@ defmodule Prismatic.PromptEngine do
   @spec reload() :: :ok
   def reload do
     # Broadcast reload event via PubSub for any caching layers
-    try do
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "prompt_engine:reload",
-        {:prompt_engine, :reload}
-      )
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "prompt_engine:reload",
+      {:prompt_engine, :reload}
+    )
 
-      Logger.info("[PromptEngine] Configuration reload broadcast sent")
+    Logger.info("[PromptEngine] Configuration reload broadcast sent")
+    :ok
+  rescue
+    error ->
+      Logger.error("[PromptEngine] Failed to broadcast reload: #{inspect(error)}")
       :ok
-    rescue
-      error ->
-        Logger.error("[PromptEngine] Failed to broadcast reload: #{inspect(error)}")
-        :ok
-    end
   end
 
   @doc """

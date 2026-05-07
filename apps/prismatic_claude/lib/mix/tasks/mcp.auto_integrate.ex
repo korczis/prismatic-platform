@@ -219,15 +219,13 @@ defmodule Mix.Tasks.Mcp.AutoIntegrate do
 
   defp execute_step(:validate_startup, _opts) do
     # Validate that MCP servers can be started
-    try do
-      # Try to get MCP status - if it works, integration is valid
-      case PrismaticClaude.McpAutoLoader.get_loaded_servers() do
-        servers when is_list(servers) and servers != [] -> :ok
-        _ -> {:error, :no_mcp_servers_loaded}
-      end
-    rescue
-      _ -> {:error, :mcp_loader_validation_failed}
+    # Try to get MCP status - if it works, integration is valid
+    case PrismaticClaude.McpAutoLoader.get_loaded_servers() do
+      servers when is_list(servers) and servers != [] -> :ok
+      _ -> {:error, :no_mcp_servers_loaded}
     end
+  rescue
+    _ -> {:error, :mcp_loader_validation_failed}
   end
 
   defp execute_step(:check_aiad_agents, _opts) do
@@ -465,15 +463,13 @@ defmodule Mix.Tasks.Mcp.AutoIntegrate do
   end
 
   defp validate_check(:mcp_servers) do
-    try do
-      case PrismaticClaude.McpAutoLoader.get_loaded_servers() do
-        servers when is_list(servers) and length(servers) >= 3 -> :ok
-        servers when is_list(servers) -> {:warning, "Only #{length(servers)} MCP servers loaded"}
-        _ -> {:error, :no_mcp_servers}
-      end
-    rescue
-      _ -> {:error, :mcp_loader_not_available}
+    case PrismaticClaude.McpAutoLoader.get_loaded_servers() do
+      servers when is_list(servers) and length(servers) >= 3 -> :ok
+      servers when is_list(servers) -> {:warning, "Only #{length(servers)} MCP servers loaded"}
+      _ -> {:error, :no_mcp_servers}
     end
+  rescue
+    _ -> {:error, :mcp_loader_not_available}
   end
 
   defp validate_check(:aiad_integration) do

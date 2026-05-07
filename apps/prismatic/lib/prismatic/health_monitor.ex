@@ -432,39 +432,37 @@ defmodule Prismatic.HealthMonitor do
   end
 
   defp check_application_health(app_name, app_module, timeout) do
-    try do
-      result =
-        if timeout do
-          Task.await(Task.async(fn -> app_module.health_check() end), timeout)
-        else
-          app_module.health_check()
-        end
-
-      case result do
-        {:ok, metadata} ->
-          {:ok, app_name, metadata}
-
-        {:error, reason} ->
-          {:error, app_name, reason}
-
-        invalid ->
-          Logger.warning(
-            "[HealthMonitor] Invalid health check result from #{app_name}: #{inspect(invalid)}"
-          )
-
-          {:error, app_name, :invalid_result}
+    result =
+      if timeout do
+        Task.await(Task.async(fn -> app_module.health_check() end), timeout)
+      else
+        app_module.health_check()
       end
-    rescue
-      e in [RuntimeError, ArgumentError, FunctionClauseError, UndefinedFunctionError] ->
-        Logger.error(
-          "[HealthMonitor] Health check exception for #{app_name}: #{Exception.message(e)}"
+
+    case result do
+      {:ok, metadata} ->
+        {:ok, app_name, metadata}
+
+      {:error, reason} ->
+        {:error, app_name, reason}
+
+      invalid ->
+        Logger.warning(
+          "[HealthMonitor] Invalid health check result from #{app_name}: #{inspect(invalid)}"
         )
 
-        {:error, app_name, {:exception, Exception.message(e)}}
-    catch
-      :exit, reason ->
-        {:error, app_name, {:exit, reason}}
+        {:error, app_name, :invalid_result}
     end
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError, UndefinedFunctionError] ->
+      Logger.error(
+        "[HealthMonitor] Health check exception for #{app_name}: #{Exception.message(e)}"
+      )
+
+      {:error, app_name, {:exception, Exception.message(e)}}
+  catch
+    :exit, reason ->
+      {:error, app_name, {:exit, reason}}
   end
 
   defp process_health_results(results, state) do

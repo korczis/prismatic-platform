@@ -412,13 +412,11 @@ defmodule Mix.Tasks.Test.Coverage.Check do
 
   # Safe app atom conversion - validates against known umbrella apps
   defp safe_app_atom(app_str, valid_apps) do
-    try do
-      atom = String.to_existing_atom(app_str)
-      if atom in valid_apps, do: atom, else: nil
-    rescue
-      ArgumentError ->
-        Mix.shell().error("Unknown app: #{app_str}. Valid apps: #{inspect(valid_apps)}")
-        nil
-    end
+    atom = String.to_existing_atom(app_str)
+    if atom in valid_apps, do: atom, else: nil
+  rescue
+    ArgumentError ->
+      Mix.shell().error("Unknown app: #{app_str}. Valid apps: #{inspect(valid_apps)}")
+      nil
   end
 end

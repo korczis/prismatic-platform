@@ -381,30 +381,28 @@ defmodule PrismaticBifurcation.DecisionEnvelope do
   """
   @spec from_map(map()) :: {:ok, t()} | {:error, term()}
   def from_map(map) when is_map(map) do
-    try do
-      envelope = %__MODULE__{
-        id: Map.fetch!(map, :id) || Map.fetch!(map, "id"),
-        decision_type: parse_decision_type(map[:decision_type] || map["decision_type"]),
-        confidence: parse_float(map[:confidence] || map["confidence"]),
-        uncertainty: parse_float(map[:uncertainty] || map["uncertainty"]),
-        source: Map.get(map, :source) || Map.get(map, "source"),
-        created_at: parse_datetime(map[:created_at] || map["created_at"]),
-        payload: Map.get(map, :payload) || Map.get(map, "payload"),
-        version: Map.get(map, :version) || Map.get(map, "version") || 1,
-        parent_ids: Map.get(map, :parent_ids) || Map.get(map, "parent_ids") || [],
-        lineage_depth: Map.get(map, :lineage_depth) || Map.get(map, "lineage_depth") || 0,
-        sealed: Map.get(map, :sealed) || Map.get(map, "sealed") || false,
-        validation_level: parse_validation_level(map[:validation_level] || map["validation_level"]),
-        evidence: Map.get(map, :evidence) || Map.get(map, "evidence") || %{},
-        uncertainty_sources: Map.get(map, :uncertainty_sources) || Map.get(map, "uncertainty_sources") || [],
-        audit_events: Map.get(map, :audit_events) || Map.get(map, "audit_events") || [],
-        metadata: Map.get(map, :metadata) || Map.get(map, "metadata") || %{}
-      }
+    envelope = %__MODULE__{
+      id: Map.fetch!(map, :id) || Map.fetch!(map, "id"),
+      decision_type: parse_decision_type(map[:decision_type] || map["decision_type"]),
+      confidence: parse_float(map[:confidence] || map["confidence"]),
+      uncertainty: parse_float(map[:uncertainty] || map["uncertainty"]),
+      source: Map.get(map, :source) || Map.get(map, "source"),
+      created_at: parse_datetime(map[:created_at] || map["created_at"]),
+      payload: Map.get(map, :payload) || Map.get(map, "payload"),
+      version: Map.get(map, :version) || Map.get(map, "version") || 1,
+      parent_ids: Map.get(map, :parent_ids) || Map.get(map, "parent_ids") || [],
+      lineage_depth: Map.get(map, :lineage_depth) || Map.get(map, "lineage_depth") || 0,
+      sealed: Map.get(map, :sealed) || Map.get(map, "sealed") || false,
+      validation_level: parse_validation_level(map[:validation_level] || map["validation_level"]),
+      evidence: Map.get(map, :evidence) || Map.get(map, "evidence") || %{},
+      uncertainty_sources: Map.get(map, :uncertainty_sources) || Map.get(map, "uncertainty_sources") || [],
+      audit_events: Map.get(map, :audit_events) || Map.get(map, "audit_events") || [],
+      metadata: Map.get(map, :metadata) || Map.get(map, "metadata") || %{}
+    }
 
-      {:ok, envelope}
-    rescue
-      e -> {:error, {:deserialization_failed, e}}
-    end
+    {:ok, envelope}
+  rescue
+    e -> {:error, {:deserialization_failed, e}}
   end
 
   # Private helpers

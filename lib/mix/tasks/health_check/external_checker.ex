@@ -19,66 +19,62 @@ defmodule Mix.Tasks.Health.Check.ExternalChecker do
   end
 
   def check_mcp_servers(_opts) do
-    try do
-      mcp_checks = [
-        check_prismatic_mcp(),
-        check_mcp_token(),
-        check_mcp_tools()
-      ]
+    mcp_checks = [
+      check_prismatic_mcp(),
+      check_mcp_token(),
+      check_mcp_tools()
+    ]
 
-      mcp_checks
-    rescue
-      error ->
-        [
-          %{
-            name: "MCP Servers",
-            status: :critical,
-            message: "MCP server check failed",
-            details: inspect(error)
-          }
-        ]
-    end
-  end
-
-  defp check_prismatic_mcp do
-    try do
-      # Check if MCP server is running on expected port
-      mcp_port = 3000
-
-      case :gen_tcp.connect('localhost', mcp_port, [], 2000) do
-        {:ok, socket} ->
-          :gen_tcp.close(socket)
-
-          %{
-            name: "Prismatic MCP Server",
-            status: :ok,
-            message: "MCP server responding on port #{mcp_port}"
-          }
-
-        {:error, :econnrefused} ->
-          %{
-            name: "Prismatic MCP Server",
-            status: :warning,
-            message: "MCP server not running"
-          }
-
-        {:error, reason} ->
-          %{
-            name: "Prismatic MCP Server",
-            status: :error,
-            message: "MCP server connection failed",
-            details: inspect(reason)
-          }
-      end
-    rescue
-      error ->
+    mcp_checks
+  rescue
+    error ->
+      [
         %{
-          name: "Prismatic MCP Server",
-          status: :error,
+          name: "MCP Servers",
+          status: :critical,
           message: "MCP server check failed",
           details: inspect(error)
         }
+      ]
+  end
+
+  defp check_prismatic_mcp do
+    # Check if MCP server is running on expected port
+    mcp_port = 3000
+
+    case :gen_tcp.connect('localhost', mcp_port, [], 2000) do
+      {:ok, socket} ->
+        :gen_tcp.close(socket)
+
+        %{
+          name: "Prismatic MCP Server",
+          status: :ok,
+          message: "MCP server responding on port #{mcp_port}"
+        }
+
+      {:error, :econnrefused} ->
+        %{
+          name: "Prismatic MCP Server",
+          status: :warning,
+          message: "MCP server not running"
+        }
+
+      {:error, reason} ->
+        %{
+          name: "Prismatic MCP Server",
+          status: :error,
+          message: "MCP server connection failed",
+          details: inspect(reason)
+        }
     end
+  rescue
+    error ->
+      %{
+        name: "Prismatic MCP Server",
+        status: :error,
+        message: "MCP server check failed",
+        details: inspect(error)
+      }
   end
 
   defp check_mcp_token do
@@ -108,90 +104,86 @@ defmodule Mix.Tasks.Health.Check.ExternalChecker do
 
   defp check_mcp_tools do
     # Try to make a JSON-RPC call to list tools
-    try do
-      url = "http://localhost:3000/api/mcp"
-      headers = [{"Content-Type", "application/json"}]
+    url = "http://localhost:3000/api/mcp"
+    headers = [{"Content-Type", "application/json"}]
 
-      body =
-        Jason.encode!(%{
-          jsonrpc: "2.0",
-          id: 1,
-          method: "tools/list",
-          params: %{}
-        })
+    body =
+      Jason.encode!(%{
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/list",
+        params: %{}
+      })
 
-      case HTTPoison.post(url, body, headers, timeout: 5000) do
-        {:ok, %{status_code: 200, body: response_body}} ->
-          case Jason.decode(response_body) do
-            {:ok, %{"result" => %{"tools" => tools}}} when is_list(tools) ->
-              %{
-                name: "MCP Tools",
-                status: :ok,
-                message: "#{length(tools)} MCP tools available"
-              }
+    case HTTPoison.post(url, body, headers, timeout: 5000) do
+      {:ok, %{status_code: 200, body: response_body}} ->
+        case Jason.decode(response_body) do
+          {:ok, %{"result" => %{"tools" => tools}}} when is_list(tools) ->
+            %{
+              name: "MCP Tools",
+              status: :ok,
+              message: "#{length(tools)} MCP tools available"
+            }
 
-            _ ->
-              %{
-                name: "MCP Tools",
-                status: :warning,
-                message: "MCP tools response format unexpected"
-              }
-          end
+          _ ->
+            %{
+              name: "MCP Tools",
+              status: :warning,
+              message: "MCP tools response format unexpected"
+            }
+        end
 
-        {:ok, %{status_code: status_code}} ->
-          %{
-            name: "MCP Tools",
-            status: :error,
-            message: "MCP tools request failed with status #{status_code}"
-          }
-
-        {:error, %{reason: :econnrefused}} ->
-          %{
-            name: "MCP Tools",
-            status: :warning,
-            message: "MCP server not reachable for tools list"
-          }
-
-        {:error, reason} ->
-          %{
-            name: "MCP Tools",
-            status: :error,
-            message: "MCP tools request failed",
-            details: inspect(reason)
-          }
-      end
-    rescue
-      error ->
+      {:ok, %{status_code: status_code}} ->
         %{
           name: "MCP Tools",
           status: :error,
-          message: "MCP tools check failed",
-          details: inspect(error)
+          message: "MCP tools request failed with status #{status_code}"
+        }
+
+      {:error, %{reason: :econnrefused}} ->
+        %{
+          name: "MCP Tools",
+          status: :warning,
+          message: "MCP server not reachable for tools list"
+        }
+
+      {:error, reason} ->
+        %{
+          name: "MCP Tools",
+          status: :error,
+          message: "MCP tools request failed",
+          details: inspect(reason)
         }
     end
+  rescue
+    error ->
+      %{
+        name: "MCP Tools",
+        status: :error,
+        message: "MCP tools check failed",
+        details: inspect(error)
+      }
   end
 
   def check_osint_apis(_opts) do
-    try do
-      # Check a few critical OSINT APIs
-      api_checks = [
-        check_api_endpoint("VirusTotal", "https://www.virustotal.com/api/v3/ip_addresses/8.8.8.8", System.get_env("VIRUSTOTAL_API_KEY")),
-        check_api_endpoint("Shodan", "https://api.shodan.io/shodan/host/8.8.8.8", System.get_env("SHODAN_API_KEY")),
-        check_generic_endpoint("Czech ARES", "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/vyhledat")
-      ]
+    # Check a few critical OSINT APIs
+    api_checks = [
+      check_api_endpoint("VirusTotal", "https://www.virustotal.com/api/v3/ip_addresses/8.8.8.8", System.get_env("VIRUSTOTAL_API_KEY")),
+      check_api_endpoint("Shodan", "https://api.shodan.io/shodan/host/8.8.8.8", System.get_env("SHODAN_API_KEY")),
+      check_generic_endpoint("Czech ARES", "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/vyhledat")
+    ]
 
-      api_checks
-    rescue
-      error ->
-        [
-          %{
-            name: "OSINT APIs",
-            status: :critical,
-            message: "OSINT API check failed",
-            details: inspect(error)
-          }
-        ]
-    end
+    api_checks
+  rescue
+    error ->
+      [
+        %{
+          name: "OSINT APIs",
+          status: :critical,
+          message: "OSINT API check failed",
+          details: inspect(error)
+        }
+      ]
   end
 
   defp check_api_endpoint(name, url, api_key) do
@@ -306,54 +298,50 @@ defmodule Mix.Tasks.Health.Check.ExternalChecker do
   end
 
   def check_network_connectivity(_opts) do
-    try do
-      connectivity_checks = [
-        check_dns_resolution(),
-        check_internet_connectivity(),
-        check_external_https()
-      ]
+    connectivity_checks = [
+      check_dns_resolution(),
+      check_internet_connectivity(),
+      check_external_https()
+    ]
 
-      connectivity_checks
-    rescue
-      error ->
-        [
-          %{
-            name: "Network Connectivity",
-            status: :critical,
-            message: "Network connectivity check failed",
-            details: inspect(error)
-          }
-        ]
-    end
+    connectivity_checks
+  rescue
+    error ->
+      [
+        %{
+          name: "Network Connectivity",
+          status: :critical,
+          message: "Network connectivity check failed",
+          details: inspect(error)
+        }
+      ]
   end
 
   defp check_dns_resolution do
-    try do
-      case :inet.gethostbyname('google.com') do
-        {:ok, _hostent} ->
-          %{
-            name: "DNS Resolution",
-            status: :ok,
-            message: "DNS resolution working"
-          }
-
-        {:error, reason} ->
-          %{
-            name: "DNS Resolution",
-            status: :error,
-            message: "DNS resolution failed",
-            details: inspect(reason)
-          }
-      end
-    rescue
-      error ->
+    case :inet.gethostbyname('google.com') do
+      {:ok, _hostent} ->
         %{
           name: "DNS Resolution",
-          status: :critical,
-          message: "DNS check failed",
-          details: inspect(error)
+          status: :ok,
+          message: "DNS resolution working"
+        }
+
+      {:error, reason} ->
+        %{
+          name: "DNS Resolution",
+          status: :error,
+          message: "DNS resolution failed",
+          details: inspect(reason)
         }
     end
+  rescue
+    error ->
+      %{
+        name: "DNS Resolution",
+        status: :critical,
+        message: "DNS check failed",
+        details: inspect(error)
+      }
   end
 
   defp check_internet_connectivity do

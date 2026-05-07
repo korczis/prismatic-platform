@@ -238,22 +238,20 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
 
   defp decrypt_key_data(encrypted_data, master_key) do
     # Parse: IV (12 bytes) | tag (16 bytes) | ciphertext
-    try do
-      <<iv::binary-12, tag::binary-16, ciphertext::binary>> = encrypted_data
-      aad = "prismatic_key_storage_v1"
+    <<iv::binary-12, tag::binary-16, ciphertext::binary>> = encrypted_data
+    aad = "prismatic_key_storage_v1"
 
-      case :crypto.crypto_one_time_aead(:aes_256_gcm, master_key, iv, ciphertext, aad, tag, false) do
-        plaintext when is_binary(plaintext) ->
-          {:ok, :erlang.binary_to_term(plaintext, [:safe])}
+    case :crypto.crypto_one_time_aead(:aes_256_gcm, master_key, iv, ciphertext, aad, tag, false) do
+      plaintext when is_binary(plaintext) ->
+        {:ok, :erlang.binary_to_term(plaintext, [:safe])}
 
-        :error ->
-          {:error, :decryption_failed}
-      end
-    rescue
-      error ->
-        Logger.error("[AuditSigner] Key decryption failed: #{inspect(error)}")
+      :error ->
         {:error, :decryption_failed}
     end
+  rescue
+    error ->
+      Logger.error("[AuditSigner] Key decryption failed: #{inspect(error)}")
+      {:error, :decryption_failed}
   end
 
   defp store_key_in_kms(key_id, encrypted_key, _opts) do
@@ -648,96 +646,90 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
 
   defp generate_rsa_key_pair(key_size) do
     # SECURITY FIX: Generate proper RSA key pair using :public_key
-    try do
-      # Generate RSA private key
-      private_key = :public_key.generate_key({:rsa, key_size, 65_537})
+    # Generate RSA private key
+    private_key = :public_key.generate_key({:rsa, key_size, 65_537})
 
-      # Extract public key from private key
-      public_key = case private_key do
-        {:RSAPrivateKey, _, modulus, public_exp, _, _, _, _, _, _, _} ->
-          {:RSAPublicKey, modulus, public_exp}
-        _ ->
-          {:error, :invalid_private_key}
-      end
-
-      case public_key do
-        {:error, reason} ->
-          {:error, reason}
-
-        valid_public_key ->
-          # Convert to DER for compatibility with tests expecting binary
-          private_key_der = :public_key.der_encode(:RSAPrivateKey, private_key)
-          public_key_der = :public_key.der_encode(:RSAPublicKey, valid_public_key)
-
-          {:ok, %{
-            algorithm: :rsa,
-            key_size: key_size,
-            private_key: private_key_der,
-            public_key: public_key_der,
-            structured_private_key: private_key,
-            structured_public_key: valid_public_key,
-            created_at: DateTime.utc_now()
-          }}
-      end
-    rescue
-      error ->
-        Logger.error("[AuditSigner] RSA key generation failed: #{inspect(error)}")
-        {:error, :key_generation_failed}
+    # Extract public key from private key
+    public_key = case private_key do
+      {:RSAPrivateKey, _, modulus, public_exp, _, _, _, _, _, _, _} ->
+        {:RSAPublicKey, modulus, public_exp}
+      _ ->
+        {:error, :invalid_private_key}
     end
+
+    case public_key do
+      {:error, reason} ->
+        {:error, reason}
+
+      valid_public_key ->
+        # Convert to DER for compatibility with tests expecting binary
+        private_key_der = :public_key.der_encode(:RSAPrivateKey, private_key)
+        public_key_der = :public_key.der_encode(:RSAPublicKey, valid_public_key)
+
+        {:ok, %{
+          algorithm: :rsa,
+          key_size: key_size,
+          private_key: private_key_der,
+          public_key: public_key_der,
+          structured_private_key: private_key,
+          structured_public_key: valid_public_key,
+          created_at: DateTime.utc_now()
+        }}
+    end
+  rescue
+    error ->
+      Logger.error("[AuditSigner] RSA key generation failed: #{inspect(error)}")
+      {:error, :key_generation_failed}
   end
 
   defp generate_ecdsa_key_pair(curve_size) do
     # SECURITY FIX: Generate proper ECDSA key pair using :crypto
-    try do
-      curve = curve_from_size(curve_size)
-      {public_key, private_key} = :crypto.generate_key(:ecdh, curve)
+    curve = curve_from_size(curve_size)
+    {public_key, private_key} = :crypto.generate_key(:ecdh, curve)
 
-      # Create proper key structures for :public_key module
-      private_key_struct = {:ECPrivateKey, 1, private_key, {:namedCurve, curve}, public_key, :asn1_NOVALUE}
-      public_key_struct = {public_key, {:namedCurve, curve}}
+    # Create proper key structures for :public_key module
+    private_key_struct = {:ECPrivateKey, 1, private_key, {:namedCurve, curve}, public_key, :asn1_NOVALUE}
+    public_key_struct = {public_key, {:namedCurve, curve}}
 
-      {:ok, %{
-        algorithm: :ecdsa,
-        curve: curve,
-        key_size: curve_size,
-        private_key: private_key,  # Raw binary for compatibility
-        public_key: public_key,   # Raw binary for compatibility
-        structured_private_key: private_key_struct,
-        structured_public_key: public_key_struct,
-        created_at: DateTime.utc_now()
-      }}
-    rescue
-      error ->
-        Logger.error("[AuditSigner] ECDSA key generation failed: #{inspect(error)}")
-        {:error, :key_generation_failed}
-    end
+    {:ok, %{
+      algorithm: :ecdsa,
+      curve: curve,
+      key_size: curve_size,
+      private_key: private_key,  # Raw binary for compatibility
+      public_key: public_key,   # Raw binary for compatibility
+      structured_private_key: private_key_struct,
+      structured_public_key: public_key_struct,
+      created_at: DateTime.utc_now()
+    }}
+  rescue
+    error ->
+      Logger.error("[AuditSigner] ECDSA key generation failed: #{inspect(error)}")
+      {:error, :key_generation_failed}
   end
 
   defp generate_ed25519_key_pair do
     # SECURITY FIX: Generate proper ED25519 key pair using :crypto
     # Note: :public_key.generate_key(:ed25519) is not available in all OTP versions
-    try do
-      # Generate ED25519 key pair using crypto module
-      {public_key, private_key} = :crypto.generate_key(:eddsa, :ed25519)
+    # Generate ED25519 key pair using crypto module
+    {public_key, private_key} = :crypto.generate_key(:eddsa, :ed25519)
 
-      # Create structured keys for cryptographic operations
-      private_key_struct = {:ed_pri, :ed25519, public_key, private_key}
-      public_key_struct = {:ed_pub, :ed25519, public_key}
+    # Create structured keys for cryptographic operations
+    private_key_struct = {:ed_pri, :ed25519, public_key, private_key}
+    public_key_struct = {:ed_pub, :ed25519, public_key}
 
-      {:ok, %{
-        algorithm: :ed25519,
-        key_size: 256,
-        private_key: private_key,  # Raw binary for compatibility
-        public_key: public_key,   # Raw binary for compatibility
-        structured_private_key: private_key_struct,
-        structured_public_key: public_key_struct,
-        created_at: DateTime.utc_now()
-      }}
-    rescue
-      error ->
-        Logger.error("[AuditSigner] ED25519 key generation failed: #{inspect(error)}")
-        {:error, :key_generation_failed}
-    end
+    {:ok, %{
+      algorithm: :ed25519,
+      key_size: 256,
+      private_key: private_key,  # Raw binary for compatibility
+      public_key: public_key,   # Raw binary for compatibility
+      structured_private_key: private_key_struct,
+      structured_public_key: public_key_struct,
+      created_at: DateTime.utc_now()
+    }}
+  rescue
+    error ->
+      Logger.error("[AuditSigner] ED25519 key generation failed: #{inspect(error)}")
+      {:error, :key_generation_failed}
   end
 
   defp curve_from_size(256), do: :secp256r1
@@ -752,49 +744,43 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
 
   defp create_signature(hash, key_pair, :rsa) do
     # SECURITY FIX: Proper RSA signature using :public_key
-    try do
-      # Use structured private key for signing
-      private_key = Map.get(key_pair, :structured_private_key, key_pair.private_key)
-      signature = :public_key.sign(hash, :sha256, private_key)
-      {:ok, signature}
-    rescue
-      error ->
-        Logger.error("[AuditSigner] RSA signature creation failed: #{inspect(error)}")
-        {:error, :signature_creation_failed}
-    end
+    # Use structured private key for signing
+    private_key = Map.get(key_pair, :structured_private_key, key_pair.private_key)
+    signature = :public_key.sign(hash, :sha256, private_key)
+    {:ok, signature}
+  rescue
+    error ->
+      Logger.error("[AuditSigner] RSA signature creation failed: #{inspect(error)}")
+      {:error, :signature_creation_failed}
   end
 
   defp create_signature(hash, key_pair, :ecdsa) do
     # SECURITY FIX: Proper ECDSA signature using :crypto.sign
-    try do
-      # Use structured private key for signing
-      private_key_struct = Map.get(key_pair, :structured_private_key, key_pair.private_key)
-      signature = :public_key.sign(hash, :sha256, private_key_struct)
-      {:ok, signature}
-    rescue
-      error ->
-        Logger.error("[AuditSigner] ECDSA signature creation failed: #{inspect(error)}")
-        {:error, :signature_creation_failed}
-    end
+    # Use structured private key for signing
+    private_key_struct = Map.get(key_pair, :structured_private_key, key_pair.private_key)
+    signature = :public_key.sign(hash, :sha256, private_key_struct)
+    {:ok, signature}
+  rescue
+    error ->
+      Logger.error("[AuditSigner] ECDSA signature creation failed: #{inspect(error)}")
+      {:error, :signature_creation_failed}
   end
 
   defp create_signature(hash, key_pair, :ed25519) do
     # SECURITY FIX: Proper ED25519 signature using :crypto.sign
-    try do
-      # Extract private key binary from structured key
-      private_key_binary = case Map.get(key_pair, :structured_private_key, key_pair.private_key) do
-        {:ed_pri, :ed25519, _pub, priv} -> priv
-        binary when is_binary(binary) -> binary
-        _ -> Map.get(key_pair, :private_key)
-      end
-
-      signature = :crypto.sign(:eddsa, :none, hash, [private_key_binary, :ed25519])
-      {:ok, signature}
-    rescue
-      error ->
-        Logger.error("[AuditSigner] ED25519 signature creation failed: #{inspect(error)}")
-        {:error, :signature_creation_failed}
+    # Extract private key binary from structured key
+    private_key_binary = case Map.get(key_pair, :structured_private_key, key_pair.private_key) do
+      {:ed_pri, :ed25519, _pub, priv} -> priv
+      binary when is_binary(binary) -> binary
+      _ -> Map.get(key_pair, :private_key)
     end
+
+    signature = :crypto.sign(:eddsa, :none, hash, [private_key_binary, :ed25519])
+    {:ok, signature}
+  rescue
+    error ->
+      Logger.error("[AuditSigner] ED25519 signature creation failed: #{inspect(error)}")
+      {:error, :signature_creation_failed}
   end
 
   defp maybe_add_timestamp(_hash, false), do: {:ok, nil}
@@ -865,61 +851,55 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
 
   defp verify_raw_signature(hash, signature, key_pair, :rsa) do
     # SECURITY FIX: Proper RSA signature verification using :public_key
-    try do
-      # Use structured public key for verification, fallback to binary format
-      public_key = case Map.get(key_pair, :structured_public_key) do
-        nil ->
-          # Try to decode from binary
-          case key_pair.public_key do
-            binary when is_binary(binary) ->
-              :public_key.der_decode(:RSAPublicKey, binary)
-            other ->
-              other
-          end
-        structured_key ->
-          structured_key
-      end
-
-      valid = :public_key.verify(hash, :sha256, signature, public_key)
-      {:ok, valid}
-    rescue
-      error ->
-        Logger.error("[AuditSigner] RSA signature verification failed: #{inspect(error)}")
-        {:ok, false}
+    # Use structured public key for verification, fallback to binary format
+    public_key = case Map.get(key_pair, :structured_public_key) do
+      nil ->
+        # Try to decode from binary
+        case key_pair.public_key do
+          binary when is_binary(binary) ->
+            :public_key.der_decode(:RSAPublicKey, binary)
+          other ->
+            other
+        end
+      structured_key ->
+        structured_key
     end
+
+    valid = :public_key.verify(hash, :sha256, signature, public_key)
+    {:ok, valid}
+  rescue
+    error ->
+      Logger.error("[AuditSigner] RSA signature verification failed: #{inspect(error)}")
+      {:ok, false}
   end
 
   defp verify_raw_signature(hash, signature, key_pair, :ecdsa) do
     # SECURITY FIX: Proper ECDSA signature verification using :public_key
-    try do
-      # Use structured public key for verification
-      public_key_struct = Map.get(key_pair, :structured_public_key, key_pair.public_key)
-      valid = :public_key.verify(hash, :sha256, signature, public_key_struct)
-      {:ok, valid}
-    rescue
-      error ->
-        Logger.error("[AuditSigner] ECDSA signature verification failed: #{inspect(error)}")
-        {:ok, false}
-    end
+    # Use structured public key for verification
+    public_key_struct = Map.get(key_pair, :structured_public_key, key_pair.public_key)
+    valid = :public_key.verify(hash, :sha256, signature, public_key_struct)
+    {:ok, valid}
+  rescue
+    error ->
+      Logger.error("[AuditSigner] ECDSA signature verification failed: #{inspect(error)}")
+      {:ok, false}
   end
 
   defp verify_raw_signature(hash, signature, key_pair, :ed25519) do
     # SECURITY FIX: Proper ED25519 signature verification using :crypto.verify
-    try do
-      # Extract public key binary from structured key
-      public_key_binary = case Map.get(key_pair, :structured_public_key, key_pair.public_key) do
-        {:ed_pub, :ed25519, pub} -> pub
-        binary when is_binary(binary) -> binary
-        _ -> Map.get(key_pair, :public_key)
-      end
-
-      valid = :crypto.verify(:eddsa, :none, hash, signature, [public_key_binary, :ed25519])
-      {:ok, valid}
-    rescue
-      error ->
-        Logger.error("[AuditSigner] ED25519 signature verification failed: #{inspect(error)}")
-        {:ok, false}
+    # Extract public key binary from structured key
+    public_key_binary = case Map.get(key_pair, :structured_public_key, key_pair.public_key) do
+      {:ed_pub, :ed25519, pub} -> pub
+      binary when is_binary(binary) -> binary
+      _ -> Map.get(key_pair, :public_key)
     end
+
+    valid = :crypto.verify(:eddsa, :none, hash, signature, [public_key_binary, :ed25519])
+    {:ok, valid}
+  rescue
+    error ->
+      Logger.error("[AuditSigner] ED25519 signature verification failed: #{inspect(error)}")
+      {:ok, false}
   end
 
   defp verify_certificate(nil), do: {:ok, true}

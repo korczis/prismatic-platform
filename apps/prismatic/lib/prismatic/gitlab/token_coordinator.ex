@@ -357,16 +357,14 @@ defmodule Prismatic.GitLab.TokenCoordinator do
   end
 
   defp broadcast_rate_limit_warning(project_id) do
-    try do
-      MCPBridge.emit_signal_to_mcp(:gitlab_rate_warning, :moderate, %{
-        project_id: project_id,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      })
-    rescue
-      _ ->
-        # Graceful degradation if MCPBridge unavailable
-        Logger.debug("[TokenCoordinator] Could not broadcast rate warning")
-    end
+    MCPBridge.emit_signal_to_mcp(:gitlab_rate_warning, :moderate, %{
+      project_id: project_id,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    })
+  rescue
+    _ ->
+      # Graceful degradation if MCPBridge unavailable
+      Logger.debug("[TokenCoordinator] Could not broadcast rate warning")
   end
 
   defp broadcast_health_change(old_status, new_status) do

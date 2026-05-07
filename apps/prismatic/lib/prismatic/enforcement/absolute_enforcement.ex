@@ -466,16 +466,14 @@ defmodule Prismatic.Enforcement.AbsoluteEnforcement do
   end
 
   defp report_to_supreme_orchestrator(domain, reason) do
-    try do
-      SupremeOrchestrator.report_issue(%{
-        domain: domain,
-        severity: :high,
-        description: "AbsoluteEnforcement detected unhealthy domain: #{inspect(reason)}",
-        metadata: %{source: :absolute_enforcement, auto_healing_attempted: true}
-      })
-    rescue
-      _ -> :ok
-    end
+    SupremeOrchestrator.report_issue(%{
+      domain: domain,
+      severity: :high,
+      description: "AbsoluteEnforcement detected unhealthy domain: #{inspect(reason)}",
+      metadata: %{source: :absolute_enforcement, auto_healing_attempted: true}
+    })
+  rescue
+    _ -> :ok
   end
 
   defp generate_status(state) do

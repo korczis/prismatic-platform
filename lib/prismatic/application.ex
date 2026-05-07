@@ -274,40 +274,38 @@ defmodule Prismatic.Application do
   Get transcendent platform status for external monitoring.
   """
   def get_transcendent_status do
-    try do
-      case PrismaticTranscendence.get_comprehensive_transcendence_status() do
-        {:ok, status} ->
-          %{
-            platform_state: :transcendent_operational,
-            consciousness_level: :transcendent,
-            awareness: status.overall_transcendence.combined_transcendence_score,
-            systems_active: 10,
-            overall_health: status.overall_transcendence.system_integration_health,
-            transcendence_readiness: status.overall_transcendence.transcendence_readiness,
-            quality_prediction_active: status.quality_intelligence.active_predictions > 0,
-            market_intelligence_active: status.market_intelligence.system_health == :excellent,
-            security_transcendence_active: status.security_transcendence.supremacy_achieved,
-            data_intelligence_active: status.data_intelligence.fully_transcendent,
-            last_updated: System.monotonic_time(:millisecond)
-          }
+    case PrismaticTranscendence.get_comprehensive_transcendence_status() do
+      {:ok, status} ->
+        %{
+          platform_state: :transcendent_operational,
+          consciousness_level: :transcendent,
+          awareness: status.overall_transcendence.combined_transcendence_score,
+          systems_active: 10,
+          overall_health: status.overall_transcendence.system_integration_health,
+          transcendence_readiness: status.overall_transcendence.transcendence_readiness,
+          quality_prediction_active: status.quality_intelligence.active_predictions > 0,
+          market_intelligence_active: status.market_intelligence.system_health == :excellent,
+          security_transcendence_active: status.security_transcendence.supremacy_achieved,
+          data_intelligence_active: status.data_intelligence.fully_transcendent,
+          last_updated: System.monotonic_time(:millisecond)
+        }
 
-        {:error, _reason} ->
-          %{
-            platform_state: :initializing,
-            consciousness_level: :unknown,
-            awareness: 0.0,
-            error: "Transcendence status unavailable"
-          }
-      end
-    rescue
-      _ ->
+      {:error, _reason} ->
         %{
           platform_state: :initializing,
           consciousness_level: :unknown,
           awareness: 0.0,
-          error: "Status collection failed"
+          error: "Transcendence status unavailable"
         }
     end
+  rescue
+    _ ->
+      %{
+        platform_state: :initializing,
+        consciousness_level: :unknown,
+        awareness: 0.0,
+        error: "Status collection failed"
+      }
   end
 
 end

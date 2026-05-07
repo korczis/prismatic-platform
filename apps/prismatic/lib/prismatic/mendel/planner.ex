@@ -88,50 +88,48 @@ defmodule Prismatic.Mendel.Planner do
   """
   @spec generate_plan([map()], map()) :: {:ok, plan()} | {:error, term()}
   def generate_plan(backlog, config \\ %{}) when is_list(backlog) do
-    try do
-      # Step 1: Analyze and prepare tasks
-      tasks = analyze_tasks(backlog)
+    # Step 1: Analyze and prepare tasks
+    tasks = analyze_tasks(backlog)
 
-      # Step 2: Build dependency graph
-      dependencies = build_dependencies(tasks)
+    # Step 2: Build dependency graph
+    dependencies = build_dependencies(tasks)
 
-      # Step 3: Validate DAG (no cycles)
-      case validate_dag(tasks, dependencies) do
-        :ok ->
-          # Step 4: Calculate execution order
-          execution_order = topological_sort(tasks, dependencies)
+    # Step 3: Validate DAG (no cycles)
+    case validate_dag(tasks, dependencies) do
+      :ok ->
+        # Step 4: Calculate execution order
+        execution_order = topological_sort(tasks, dependencies)
 
-          # Step 5: Select strategy based on complexity
-          strategy = select_strategy(tasks, config)
+        # Step 5: Select strategy based on complexity
+        strategy = select_strategy(tasks, config)
 
-          # Step 6: Estimate resources and duration
-          resource_requirements = estimate_resources(tasks, strategy)
-          estimated_duration_ms = estimate_duration(tasks, execution_order, strategy)
+        # Step 6: Estimate resources and duration
+        resource_requirements = estimate_resources(tasks, strategy)
+        estimated_duration_ms = estimate_duration(tasks, execution_order, strategy)
 
-          # Step 7: Risk assessment
-          risk_assessment = assess_risks(tasks, dependencies, strategy)
+        # Step 7: Risk assessment
+        risk_assessment = assess_risks(tasks, dependencies, strategy)
 
-          # Step 8: Build final plan
-          plan = %{
-            id: generate_plan_id(),
-            tasks: tasks,
-            dependencies: dependencies,
-            execution_order: execution_order,
-            strategy: strategy,
-            estimated_duration_ms: estimated_duration_ms,
-            resource_requirements: resource_requirements,
-            risk_assessment: risk_assessment,
-            created_at: DateTime.utc_now() |> DateTime.truncate(:second)
-          }
+        # Step 8: Build final plan
+        plan = %{
+          id: generate_plan_id(),
+          tasks: tasks,
+          dependencies: dependencies,
+          execution_order: execution_order,
+          strategy: strategy,
+          estimated_duration_ms: estimated_duration_ms,
+          resource_requirements: resource_requirements,
+          risk_assessment: risk_assessment,
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
 
-          {:ok, plan}
+        {:ok, plan}
 
-        {:error, cycles} ->
-          {:error, {:circular_dependencies, cycles}}
-      end
-    rescue
-      e -> {:error, {:planning_failed, e}}
+      {:error, cycles} ->
+        {:error, {:circular_dependencies, cycles}}
     end
+  rescue
+    e -> {:error, {:planning_failed, e}}
   end
 
   @doc """

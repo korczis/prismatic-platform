@@ -469,14 +469,12 @@ defmodule PrismaticPlatform.FixtureLoader do
   # ---------------------------------------------------------------------------
 
   defp clean_fixture_table(schema, repo \\ Prismatic.Repo) do
-    try do
-      # Use DELETE with no WHERE clause - relies on CASCADE for relationships
-      repo.delete_all(schema)
-    rescue
-      error ->
-        Logger.error("FixtureLoader: Failed to clean #{inspect(schema)}: #{inspect(error)}")
-        :ok
-    end
+    # Use DELETE with no WHERE clause - relies on CASCADE for relationships
+    repo.delete_all(schema)
+  rescue
+    error ->
+      Logger.error("FixtureLoader: Failed to clean #{inspect(schema)}: #{inspect(error)}")
+      :ok
   end
 
   # ---------------------------------------------------------------------------

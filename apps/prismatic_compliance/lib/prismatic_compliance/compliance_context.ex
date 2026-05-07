@@ -158,52 +158,50 @@ defmodule PrismaticCompliance.ComplianceContext do
 
   @impl true
   def handle_call({:create_assessment, attrs}, _from, state) do
-    try do
-      assessment_id = generate_assessment_id(state.assessment_counter)
-      now = DateTime.utc_now()
+    assessment_id = generate_assessment_id(state.assessment_counter)
+    now = DateTime.utc_now()
 
-      # Validate framework exists
-      framework_id = Map.get(attrs, :framework_id)
-      case Framework.load(framework_id) do
-        {:ok, _framework} ->
-          assessment = %ComplianceAssessment{
-            id: assessment_id,
-            framework_id: framework_id,
-            investigation_id: Map.get(attrs, :investigation_id),
-            status: :draft,
-            overall_score: 0.0,
-            compliance_score: 0.0,
-            risk_score: 0.0,
-            findings: [],
-            summary: %{},
-            assessor: Map.get(attrs, :assessor, "system"),
-            reviewer: nil,
-            created_at: now,
-            updated_at: now,
-            completed_at: nil,
-            approved_at: nil,
-            regulatory_context: Map.get(attrs, :regulatory_context),
-            metadata: Map.get(attrs, :metadata, %{})
-          }
+    # Validate framework exists
+    framework_id = Map.get(attrs, :framework_id)
+    case Framework.load(framework_id) do
+      {:ok, _framework} ->
+        assessment = %ComplianceAssessment{
+          id: assessment_id,
+          framework_id: framework_id,
+          investigation_id: Map.get(attrs, :investigation_id),
+          status: :draft,
+          overall_score: 0.0,
+          compliance_score: 0.0,
+          risk_score: 0.0,
+          findings: [],
+          summary: %{},
+          assessor: Map.get(attrs, :assessor, "system"),
+          reviewer: nil,
+          created_at: now,
+          updated_at: now,
+          completed_at: nil,
+          approved_at: nil,
+          regulatory_context: Map.get(attrs, :regulatory_context),
+          metadata: Map.get(attrs, :metadata, %{})
+        }
 
-          new_assessments = Map.put(state.assessments, assessment_id, assessment)
-          new_state = %{state |
-            assessments: new_assessments,
-            assessment_counter: state.assessment_counter + 1
-          }
+        new_assessments = Map.put(state.assessments, assessment_id, assessment)
+        new_state = %{state |
+          assessments: new_assessments,
+          assessment_counter: state.assessment_counter + 1
+        }
 
-          Logger.info("Created compliance assessment #{assessment_id} for framework #{framework_id}")
-          {:reply, {:ok, assessment}, new_state}
+        Logger.info("Created compliance assessment #{assessment_id} for framework #{framework_id}")
+        {:reply, {:ok, assessment}, new_state}
 
-        {:error, reason} ->
-          Logger.error("Invalid framework #{framework_id}: #{inspect(reason)}")
-          {:reply, {:error, {:invalid_framework, reason}}, state}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Failed to create assessment: #{Exception.message(error)}")
-        {:reply, {:error, :creation_failed}, state}
+      {:error, reason} ->
+        Logger.error("Invalid framework #{framework_id}: #{inspect(reason)}")
+        {:reply, {:error, {:invalid_framework, reason}}, state}
     end
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Failed to create assessment: #{Exception.message(error)}")
+      {:reply, {:error, :creation_failed}, state}
   end
 
   @impl true
@@ -333,19 +331,17 @@ defmodule PrismaticCompliance.ComplianceContext do
 
   @impl true
   def handle_call({:list_assessments, opts}, _from, state) do
-    try do
-      assessments = state.assessments
-                    |> Map.values()
-                    |> apply_assessment_filters(opts)
-                    |> sort_assessments(opts)
-                    |> limit_assessments(opts)
+    assessments = state.assessments
+                  |> Map.values()
+                  |> apply_assessment_filters(opts)
+                  |> sort_assessments(opts)
+                  |> limit_assessments(opts)
 
-      {:reply, {:ok, assessments}, state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Failed to list assessments: #{Exception.message(error)}")
-        {:reply, {:error, :list_failed}, state}
-    end
+    {:reply, {:ok, assessments}, state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Failed to list assessments: #{Exception.message(error)}")
+      {:reply, {:error, :list_failed}, state}
   end
 
   @impl true
@@ -511,36 +507,34 @@ defmodule PrismaticCompliance.ComplianceContext do
 
   @impl true
   def handle_call({:get_compliance_dashboard, opts}, _from, state) do
-    try do
-      assessments = Map.values(state.assessments)
+    assessments = Map.values(state.assessments)
 
-      dashboard = %{
-        summary: %{
-          total_assessments: length(assessments),
-          by_status: count_by_status(assessments),
-          by_framework: count_by_framework(assessments),
-          average_compliance_score: calculate_average_compliance_score(assessments),
-          critical_findings: count_critical_findings(assessments),
-          pending_reviews: count_pending_reviews(assessments)
-        },
-        recent_assessments: get_recent_assessments(assessments, 5),
-        compliance_trends: calculate_compliance_trends(assessments),
-        framework_scores: calculate_framework_scores(assessments),
-        risk_heatmap: generate_risk_heatmap(assessments),
-        upcoming_deadlines: if state.regulatory_deadline_tracking do
-          get_upcoming_deadlines(assessments, Keyword.get(opts, :days_ahead, 30))
-        else
-          []
-        end,
-        generated_at: DateTime.utc_now()
-      }
+    dashboard = %{
+      summary: %{
+        total_assessments: length(assessments),
+        by_status: count_by_status(assessments),
+        by_framework: count_by_framework(assessments),
+        average_compliance_score: calculate_average_compliance_score(assessments),
+        critical_findings: count_critical_findings(assessments),
+        pending_reviews: count_pending_reviews(assessments)
+      },
+      recent_assessments: get_recent_assessments(assessments, 5),
+      compliance_trends: calculate_compliance_trends(assessments),
+      framework_scores: calculate_framework_scores(assessments),
+      risk_heatmap: generate_risk_heatmap(assessments),
+      upcoming_deadlines: if state.regulatory_deadline_tracking do
+        get_upcoming_deadlines(assessments, Keyword.get(opts, :days_ahead, 30))
+      else
+        []
+      end,
+      generated_at: DateTime.utc_now()
+    }
 
-      {:reply, {:ok, dashboard}, state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Failed to generate compliance dashboard: #{Exception.message(error)}")
-        {:reply, {:error, :dashboard_failed}, state}
-    end
+    {:reply, {:ok, dashboard}, state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Failed to generate compliance dashboard: #{Exception.message(error)}")
+      {:reply, {:error, :dashboard_failed}, state}
   end
 
   @impl true
@@ -568,61 +562,57 @@ defmodule PrismaticCompliance.ComplianceContext do
   @impl true
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
   def handle_call(:cleanup_assessments, _from, state) do
-    try do
-      cutoff_time = DateTime.add(DateTime.utc_now(), -state.auto_cleanup_days, :day)
+    cutoff_time = DateTime.add(DateTime.utc_now(), -state.auto_cleanup_days, :day)
 
-      {kept_assessments, archived_count} =
-        Enum.reduce(state.assessments, {%{}, 0}, fn {id, assessment}, {kept, archived} ->
-          if assessment.status in [:approved, :rejected] and
-             assessment.completed_at &&
-             DateTime.compare(assessment.completed_at, cutoff_time) == :lt do
-            # Archive this assessment (remove from memory)
-            {kept, archived + 1}
-          else
-            # Keep this assessment
-            {Map.put(kept, id, assessment), archived}
-          end
-        end)
+    {kept_assessments, archived_count} =
+      Enum.reduce(state.assessments, {%{}, 0}, fn {id, assessment}, {kept, archived} ->
+        if assessment.status in [:approved, :rejected] and
+           assessment.completed_at &&
+           DateTime.compare(assessment.completed_at, cutoff_time) == :lt do
+          # Archive this assessment (remove from memory)
+          {kept, archived + 1}
+        else
+          # Keep this assessment
+          {Map.put(kept, id, assessment), archived}
+        end
+      end)
 
-      new_state = %{state | assessments: kept_assessments}
-      total_remaining = map_size(kept_assessments)
+    new_state = %{state | assessments: kept_assessments}
+    total_remaining = map_size(kept_assessments)
 
-      Logger.info("Cleaned up #{archived_count} completed assessments, #{total_remaining} remaining")
-      {:reply, {:ok, {archived_count, total_remaining}}, new_state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Failed to cleanup assessments: #{Exception.message(error)}")
-        {:reply, {:error, :cleanup_failed}, state}
-    end
+    Logger.info("Cleaned up #{archived_count} completed assessments, #{total_remaining} remaining")
+    {:reply, {:ok, {archived_count, total_remaining}}, new_state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Failed to cleanup assessments: #{Exception.message(error)}")
+      {:reply, {:error, :cleanup_failed}, state}
   end
 
   @impl true
   def handle_call(:get_compliance_statistics, _from, state) do
-    try do
-      assessments = Map.values(state.assessments)
-      findings = Enum.flat_map(assessments, & &1.findings)
+    assessments = Map.values(state.assessments)
+    findings = Enum.flat_map(assessments, & &1.findings)
 
-      stats = %{
-        total_assessments: length(assessments),
-        total_findings: length(findings),
-        by_status: count_by_status(assessments),
-        by_framework: count_by_framework(assessments),
-        finding_status_breakdown: count_findings_by_status(findings),
-        finding_severity_breakdown: count_findings_by_severity(findings),
-        average_compliance_score: calculate_average_compliance_score(assessments),
-        average_risk_score: calculate_average_risk_score(assessments),
-        compliance_trend: calculate_recent_compliance_trend(assessments),
-        critical_gaps: identify_critical_gaps(findings),
-        cross_module_links: map_size(state.cross_module_links),
-        cache_size: map_size(state.compliance_cache)
-      }
+    stats = %{
+      total_assessments: length(assessments),
+      total_findings: length(findings),
+      by_status: count_by_status(assessments),
+      by_framework: count_by_framework(assessments),
+      finding_status_breakdown: count_findings_by_status(findings),
+      finding_severity_breakdown: count_findings_by_severity(findings),
+      average_compliance_score: calculate_average_compliance_score(assessments),
+      average_risk_score: calculate_average_risk_score(assessments),
+      compliance_trend: calculate_recent_compliance_trend(assessments),
+      critical_gaps: identify_critical_gaps(findings),
+      cross_module_links: map_size(state.cross_module_links),
+      cache_size: map_size(state.compliance_cache)
+    }
 
-      {:reply, {:ok, stats}, state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Failed to get compliance statistics: #{Exception.message(error)}")
-        {:reply, {:error, :statistics_failed}, state}
-    end
+    {:reply, {:ok, stats}, state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Failed to get compliance statistics: #{Exception.message(error)}")
+      {:reply, {:error, :statistics_failed}, state}
   end
 
   @impl true

@@ -266,24 +266,22 @@ defmodule PrismaticStorage.Telemetry.SystemCollector do
   end
 
   defp collect_cpu_from_os_mon do
-    try do
-      # Try to get CPU utilization from :cpu_sup
-      cpu_util = :cpu_sup.util()
+    # Try to get CPU utilization from :cpu_sup
+    cpu_util = :cpu_sup.util()
 
-      # Get load average
-      load_avg = :cpu_sup.avg1() / 256.0
+    # Get load average
+    load_avg = :cpu_sup.avg1() / 256.0
 
-      %{
-        cpu_utilization: cpu_util,
-        load_average_1min: load_avg,
-        load_average_5min: :cpu_sup.avg5() / 256.0,
-        load_average_15min: :cpu_sup.avg15() / 256.0
-      }
-    rescue
-      _error ->
-        # Fallback if :cpu_sup not available
-        collect_cpu_from_scheduler()
-    end
+    %{
+      cpu_utilization: cpu_util,
+      load_average_1min: load_avg,
+      load_average_5min: :cpu_sup.avg5() / 256.0,
+      load_average_15min: :cpu_sup.avg15() / 256.0
+    }
+  rescue
+    _error ->
+      # Fallback if :cpu_sup not available
+      collect_cpu_from_scheduler()
   end
 
   defp collect_cpu_from_scheduler do
@@ -358,29 +356,27 @@ defmodule PrismaticStorage.Telemetry.SystemCollector do
   end
 
   defp collect_disk_from_os_mon do
-    try do
-      # Get disk data from :disksup
-      disks = :disksup.get_disk_data()
+    # Get disk data from :disksup
+    disks = :disksup.get_disk_data()
 
-      # Calculate total and used space across all disks
-      {total, _used} =
-        Enum.reduce(disks, {0, 0}, fn {_id, capacity, _percent}, {total_acc, used_acc} ->
-          # capacity is in kB
-          total_bytes = capacity * 1024
-          # We'll need percent to calculate actual usage
-          _used_bytes = total_bytes
+    # Calculate total and used space across all disks
+    {total, _used} =
+      Enum.reduce(disks, {0, 0}, fn {_id, capacity, _percent}, {total_acc, used_acc} ->
+        # capacity is in kB
+        total_bytes = capacity * 1024
+        # We'll need percent to calculate actual usage
+        _used_bytes = total_bytes
 
-          {total_acc + total_bytes, used_acc}
-        end)
+        {total_acc + total_bytes, used_acc}
+      end)
 
-      %{
-        disk_total_bytes: total,
-        disk_count: length(disks)
-      }
-    rescue
-      _error ->
-        %{}
-    end
+    %{
+      disk_total_bytes: total,
+      disk_count: length(disks)
+    }
+  rescue
+    _error ->
+      %{}
   end
 
   defp collect_network_metrics(metrics, _state) do

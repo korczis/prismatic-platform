@@ -320,27 +320,25 @@ defmodule PrismaticSupervisor.Tier2HealthChecks do
   @spec check_osint_sources() :: health_status()
   defp check_osint_sources do
     # Check OSINT source adapters are available
-    try do
-      # Verify key source modules are loadable
-      modules_to_check = [
-        PrismaticOsintSources.Adapters.Czech.Ares,
-        PrismaticOsintSources.Adapters.Global.Shodan,
-        PrismaticOsintSources.Adapters.Czech.Justice
-      ]
+    # Verify key source modules are loadable
+    modules_to_check = [
+      PrismaticOsintSources.Adapters.Czech.Ares,
+      PrismaticOsintSources.Adapters.Global.Shodan,
+      PrismaticOsintSources.Adapters.Czech.Justice
+    ]
 
-      loaded_count =
-        Enum.count(modules_to_check, fn module ->
-          Code.ensure_loaded?(module)
-        end)
+    loaded_count =
+      Enum.count(modules_to_check, fn module ->
+        Code.ensure_loaded?(module)
+      end)
 
-      cond do
-        loaded_count == length(modules_to_check) -> :healthy
-        loaded_count >= 2 -> :degraded
-        true -> :unhealthy
-      end
-    catch
-      _ -> :unhealthy
+    cond do
+      loaded_count == length(modules_to_check) -> :healthy
+      loaded_count >= 2 -> :degraded
+      true -> :unhealthy
     end
+  catch
+    _ -> :unhealthy
   end
 
   @spec check_osint_monitoring() :: health_status()
@@ -441,22 +439,20 @@ defmodule PrismaticSupervisor.Tier2HealthChecks do
   @spec check_perimeter_web() :: health_status()
   defp check_perimeter_web do
     # Check Perimeter web interface
-    try do
-      # Verify key LiveView modules are loadable
-      modules = [
-        PrismaticPerimeterWeb.PerimeterLive.Dashboard,
-        PrismaticPerimeterWeb.PerimeterLive.Assets,
-        PrismaticPerimeterWeb.PerimeterLive.Compliance
-      ]
+    # Verify key LiveView modules are loadable
+    modules = [
+      PrismaticPerimeterWeb.PerimeterLive.Dashboard,
+      PrismaticPerimeterWeb.PerimeterLive.Assets,
+      PrismaticPerimeterWeb.PerimeterLive.Compliance
+    ]
 
-      if Enum.all?(modules, &Code.ensure_loaded?/1) do
-        :healthy
-      else
-        :degraded
-      end
-    catch
-      _ -> :unhealthy
+    if Enum.all?(modules, &Code.ensure_loaded?/1) do
+      :healthy
+    else
+      :degraded
     end
+  catch
+    _ -> :unhealthy
   end
 
   @spec check_hawkeye() :: health_status()
@@ -477,20 +473,18 @@ defmodule PrismaticSupervisor.Tier2HealthChecks do
   @spec check_hawkeye_web() :: health_status()
   defp check_hawkeye_web do
     # Check Hawkeye web interface
-    try do
-      key_modules = [
-        PrismaticHawkeyeWeb.HawkeyeLive.Dashboard,
-        PrismaticHawkeyeWeb.HawkeyeLive.Visitors
-      ]
+    key_modules = [
+      PrismaticHawkeyeWeb.HawkeyeLive.Dashboard,
+      PrismaticHawkeyeWeb.HawkeyeLive.Visitors
+    ]
 
-      if Enum.all?(key_modules, &Code.ensure_loaded?/1) do
-        :healthy
-      else
-        :degraded
-      end
-    catch
-      _ -> :unhealthy
+    if Enum.all?(key_modules, &Code.ensure_loaded?/1) do
+      :healthy
+    else
+      :degraded
     end
+  catch
+    _ -> :unhealthy
   end
 
   @spec check_competitive_intelligence() :: health_status()
@@ -589,16 +583,14 @@ defmodule PrismaticSupervisor.Tier2HealthChecks do
   @spec check_mcp() :: health_status()
   defp check_mcp do
     # Check MCP server integration
-    try do
-      key_modules = [
-        PrismaticMcp.Server,
-        PrismaticMcp.ToolRegistry
-      ]
+    key_modules = [
+      PrismaticMcp.Server,
+      PrismaticMcp.ToolRegistry
+    ]
 
-      check_module_availability(key_modules)
-    catch
-      _ -> :unhealthy
-    end
+    check_module_availability(key_modules)
+  catch
+    _ -> :unhealthy
   end
 
   @spec check_ollama() :: health_status()
@@ -713,21 +705,19 @@ defmodule PrismaticSupervisor.Tier2HealthChecks do
 
   @spec check_ollama_connection() :: :ok | :degraded | :error
   defp check_ollama_connection do
-    try do
-      # Quick connection test to Ollama service
-      case :gen_tcp.connect(~c"localhost", 11_434, [], 1000) do
-        {:ok, socket} ->
-          :gen_tcp.close(socket)
-          :ok
+    # Quick connection test to Ollama service
+    case :gen_tcp.connect(~c"localhost", 11_434, [], 1000) do
+      {:ok, socket} ->
+        :gen_tcp.close(socket)
+        :ok
 
-        {:error, :econnrefused} ->
-          :degraded
+      {:error, :econnrefused} ->
+        :degraded
 
-        {:error, _reason} ->
-          :error
-      end
-    catch
-      _ -> :error
+      {:error, _reason} ->
+        :error
     end
+  catch
+    _ -> :error
   end
 end

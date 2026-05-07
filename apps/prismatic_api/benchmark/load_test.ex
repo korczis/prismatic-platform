@@ -283,23 +283,21 @@ defmodule PrismaticApi.Benchmark.LoadTest do
   end
 
   defp execute_request(method, path, params) do
-    try do
-      conn = build_conn(method, path, params)
-      result = PrismaticApi.Router.call(conn, PrismaticApi.Router.init([]))
+    conn = build_conn(method, path, params)
+    result = PrismaticApi.Router.call(conn, PrismaticApi.Router.init([]))
 
-      case result.status do
-        status when status >= 200 and status < 300 -> :success
-        status when status >= 400 and status < 500 -> :client_error
-        status when status >= 500 -> :server_error
-        _ -> :unknown
-      end
-    rescue
-      e in [RuntimeError, ArgumentError, FunctionClauseError] ->
-        Logger.debug("Load test request classification failed: #{inspect(e)}")
-        :error
-    catch
-      _, _ -> :error
+    case result.status do
+      status when status >= 200 and status < 300 -> :success
+      status when status >= 400 and status < 500 -> :client_error
+      status when status >= 500 -> :server_error
+      _ -> :unknown
     end
+  rescue
+    e in [RuntimeError, ArgumentError, FunctionClauseError] ->
+      Logger.debug("Load test request classification failed: #{inspect(e)}")
+      :error
+  catch
+    _, _ -> :error
   end
 
   defp analyze_results(results, duration_seconds) do

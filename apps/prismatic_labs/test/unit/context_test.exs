@@ -12,16 +12,14 @@ defmodule PrismaticLabs.ContextTest do
 
   # Helper: exercises a code path that hits DB, expecting either raise or error tuple
   defp assert_exercises_code_path(fun) do
-    try do
-      case fun.() do
-        {:error, _} -> :ok
-        {:ok, _} -> :ok
-        %{} -> :ok
-        other -> assert other, "Code path exercised with result: #{inspect(other)}"
-      end
-    rescue
-      _ -> :ok
+    case fun.() do
+      {:error, _} -> :ok
+      {:ok, _} -> :ok
+      %{} -> :ok
+      other -> assert other, "Code path exercised with result: #{inspect(other)}"
     end
+  rescue
+    _ -> :ok
   end
 
   # ============================================================================

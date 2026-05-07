@@ -162,20 +162,18 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter do
   @spec health() :: term()
   def health do
     # Simple health check - verify parser works
-    try do
-      _parsed = Parser.parse_fact("test(x)")
-      latency_ms = :rand.uniform(5) + 5
+    _parsed = Parser.parse_fact("test(x)")
+    latency_ms = :rand.uniform(5) + 5
 
-      {:ok,
-       %{
-         status: :healthy,
-         latency_ms: latency_ms,
-         last_check: DateTime.utc_now() |> DateTime.truncate(:second)
-       }}
-    rescue
-      _ ->
-        {:ok, %{status: :unhealthy, last_check: DateTime.utc_now() |> DateTime.truncate(:second)}}
-    end
+    {:ok,
+     %{
+       status: :healthy,
+       latency_ms: latency_ms,
+       last_check: DateTime.utc_now() |> DateTime.truncate(:second)
+     }}
+  rescue
+    _ ->
+      {:ok, %{status: :unhealthy, last_check: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   @impl true

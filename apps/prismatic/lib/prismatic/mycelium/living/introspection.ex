@@ -386,11 +386,9 @@ defmodule Prismatic.Mycelium.Living.Introspection do
   end
 
   defp get_module_functions_count(module) do
-    try do
-      module.__info__(:functions) |> Enum.count()
-    rescue
-      _ -> 0
-    end
+    module.__info__(:functions) |> Enum.count()
+  rescue
+    _ -> 0
   end
 
   defp model_cognitive_state(state) do
@@ -671,29 +669,27 @@ defmodule Prismatic.Mycelium.Living.Introspection do
   # === Private Functions - Module Introspection ===
 
   defp introspect_module(module) do
-    try do
+    %{
+      module: module,
+      functions:
+        module.__info__(:functions)
+        |> Enum.map(fn {name, arity} ->
+          %{
+            function: name,
+            arity: arity,
+            doc: get_function_doc(module, name, arity)
+          }
+        end),
+      attributes: get_module_attributes(module),
+      behaviours: get_module_behaviours(module),
+      callbacks: get_module_callbacks(module)
+    }
+  rescue
+    e ->
       %{
         module: module,
-        functions:
-          module.__info__(:functions)
-          |> Enum.map(fn {name, arity} ->
-            %{
-              function: name,
-              arity: arity,
-              doc: get_function_doc(module, name, arity)
-            }
-          end),
-        attributes: get_module_attributes(module),
-        behaviours: get_module_behaviours(module),
-        callbacks: get_module_callbacks(module)
+        error: Exception.message(e)
       }
-    rescue
-      e ->
-        %{
-          module: module,
-          error: Exception.message(e)
-        }
-    end
   end
 
   defp get_function_doc(module, name, arity) do
@@ -713,42 +709,36 @@ defmodule Prismatic.Mycelium.Living.Introspection do
   end
 
   defp get_module_attributes(module) do
-    try do
-      if function_exported?(module, :__info__, 1) do
-        attributes = module.__info__(:attributes)
+    if function_exported?(module, :__info__, 1) do
+      attributes = module.__info__(:attributes)
 
-        %{
-          vsn: Keyword.get(attributes, :vsn),
-          behaviour: Keyword.get(attributes, :behaviour, [])
-        }
-      else
-        %{}
-      end
-    rescue
-      _ -> %{}
+      %{
+        vsn: Keyword.get(attributes, :vsn),
+        behaviour: Keyword.get(attributes, :behaviour, [])
+      }
+    else
+      %{}
     end
+  rescue
+    _ -> %{}
   end
 
   defp get_module_behaviours(module) do
-    try do
-      module.__info__(:attributes)
-      |> Keyword.get_values(:behaviour)
-      |> List.flatten()
-    rescue
-      _ -> []
-    end
+    module.__info__(:attributes)
+    |> Keyword.get_values(:behaviour)
+    |> List.flatten()
+  rescue
+    _ -> []
   end
 
   defp get_module_callbacks(module) do
-    try do
-      if function_exported?(module, :behaviour_info, 1) do
-        module.behaviour_info(:callbacks)
-      else
-        []
-      end
-    rescue
-      _ -> []
+    if function_exported?(module, :behaviour_info, 1) do
+      module.behaviour_info(:callbacks)
+    else
+      []
     end
+  rescue
+    _ -> []
   end
 
   # === Private Functions - Decision Analysis ===

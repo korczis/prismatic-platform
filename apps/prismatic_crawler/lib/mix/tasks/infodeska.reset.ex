@@ -179,17 +179,15 @@ defmodule Mix.Tasks.Infodeska.Reset do
   end
 
   defp analyze_active_sessions do
-    try do
-      broadway_sessions = InfodeskaJusticeCrawlerV2.list_sessions()
+    broadway_sessions = InfodeskaJusticeCrawlerV2.list_sessions()
 
-      %{
-        broadway_sessions: length(broadway_sessions),
-        active_count: Enum.count(broadway_sessions, &(Map.get(&1, :status) in [:running, :in_progress]))
-      }
-    rescue
-      _ ->
-        %{broadway_sessions: 0, active_count: 0}
-    end
+    %{
+      broadway_sessions: length(broadway_sessions),
+      active_count: Enum.count(broadway_sessions, &(Map.get(&1, :status) in [:running, :in_progress]))
+    }
+  rescue
+    _ ->
+      %{broadway_sessions: 0, active_count: 0}
   end
 
   defp analyze_oban_queues do
@@ -356,14 +354,12 @@ defmodule Mix.Tasks.Infodeska.Reset do
   end
 
   defp reset_storage(config) do
-    try do
-      if File.exists?(config.storage_path) do
-        File.rm_rf!(config.storage_path)
-      end
-      :ok
-    rescue
-      error -> {:error, "Failed to delete storage: #{inspect(error)}"}
+    if File.exists?(config.storage_path) do
+      File.rm_rf!(config.storage_path)
     end
+    :ok
+  rescue
+    error -> {:error, "Failed to delete storage: #{inspect(error)}"}
   end
 
   defp reset_meilisearch(config) do
@@ -383,39 +379,35 @@ defmodule Mix.Tasks.Infodeska.Reset do
   end
 
   defp reset_state(config) do
-    try do
-      # Remove incremental state
-      if File.exists?(@state_file) do
-        File.rm!(@state_file)
-      end
-
-      # Remove temp files
-      temp_pattern = Path.join([config.storage_path, "../", "*.tmp"])
-      temp_pattern
-      |> Path.wildcard()
-      |> Enum.each(&File.rm/1)
-
-      :ok
-    rescue
-      error -> {:error, "Failed to reset state: #{inspect(error)}"}
+    # Remove incremental state
+    if File.exists?(@state_file) do
+      File.rm!(@state_file)
     end
+
+    # Remove temp files
+    temp_pattern = Path.join([config.storage_path, "../", "*.tmp"])
+    temp_pattern
+    |> Path.wildcard()
+    |> Enum.each(&File.rm/1)
+
+    :ok
+  rescue
+    error -> {:error, "Failed to reset state: #{inspect(error)}"}
   end
 
   defp stop_sessions(_config) do
-    try do
-      # Stop Broadway sessions
-      sessions = InfodeskaJusticeCrawlerV2.list_sessions()
+    # Stop Broadway sessions
+    sessions = InfodeskaJusticeCrawlerV2.list_sessions()
 
-      for session <- sessions do
-        if Map.get(session, :status) in [:running, :in_progress] do
-          InfodeskaJusticeCrawlerV2.stop_crawl(Map.get(session, :session_id))
-        end
+    for session <- sessions do
+      if Map.get(session, :status) in [:running, :in_progress] do
+        InfodeskaJusticeCrawlerV2.stop_crawl(Map.get(session, :session_id))
       end
-
-      :ok
-    rescue
-      error -> {:error, "Failed to stop sessions: #{inspect(error)}"}
     end
+
+    :ok
+  rescue
+    error -> {:error, "Failed to stop sessions: #{inspect(error)}"}
   end
 
   defp clear_oban(_config) do

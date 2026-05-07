@@ -66,20 +66,18 @@ defmodule PrismaticClaude.SessionContext.Compressor.Summarizer do
   """
   @spec summarize_verbose(map()) :: {:ok, summarized_content()} | {:error, term()}
   def summarize_verbose(sections) when is_map(sections) do
-    try do
-      summarized = %{
-        objective: summarize_objective(sections.objective),
-        actions: Enum.map(sections.actions || [], &summarize_action/1),
-        context: summarize_context(sections.raw_sections),
-        next_steps: Enum.map(sections.next_steps || [], &summarize_next_step/1)
-      }
+    summarized = %{
+      objective: summarize_objective(sections.objective),
+      actions: Enum.map(sections.actions || [], &summarize_action/1),
+      context: summarize_context(sections.raw_sections),
+      next_steps: Enum.map(sections.next_steps || [], &summarize_next_step/1)
+    }
 
-      {:ok, summarized}
-    rescue
-      error ->
-        Logger.error("Summarization failed: #{inspect(error)}")
-        {:error, {:summarization_error, error}}
-    end
+    {:ok, summarized}
+  rescue
+    error ->
+      Logger.error("Summarization failed: #{inspect(error)}")
+      {:error, {:summarization_error, error}}
   end
 
   # Private Functions

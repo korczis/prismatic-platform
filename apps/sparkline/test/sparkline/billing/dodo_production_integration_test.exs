@@ -266,18 +266,16 @@ defmodule Sparkline.Billing.DodoProductionIntegrationTest do
 
   # Helper to simulate safe webhook processing
   defp safely_process_webhook(body, headers) do
-    try do
-      # Simulate controller processing
-      if body == nil or headers == nil do
-        raise "Nil input"
-      end
-
-      %{status: :ok, body: %{received: true}}
-    rescue
-      _ ->
-        # Controller should catch and return success
-        %{status: :ok, body: %{received: true, status: "exception_handled"}}
+    # Simulate controller processing
+    if body == nil or headers == nil do
+      raise "Nil input"
     end
+
+    %{status: :ok, body: %{received: true}}
+  rescue
+    _ ->
+      # Controller should catch and return success
+      %{status: :ok, body: %{received: true, status: "exception_handled"}}
   end
 
   defp build_conn do

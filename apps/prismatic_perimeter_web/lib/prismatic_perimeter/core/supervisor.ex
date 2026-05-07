@@ -232,11 +232,9 @@ defmodule PrismaticPerimeterWeb.Core.Supervisor do
   # ============================================================================
 
   defp get_monitor_count do
-    try do
-      DynamicSupervisor.count_children(PrismaticPerimeterWeb.AttackSurface.MonitorSupervisor).active
-    rescue
-      _ -> 0
-    end
+    DynamicSupervisor.count_children(PrismaticPerimeterWeb.AttackSurface.MonitorSupervisor).active
+  rescue
+    _ -> 0
   end
 
   defp find_monitor(domain) do

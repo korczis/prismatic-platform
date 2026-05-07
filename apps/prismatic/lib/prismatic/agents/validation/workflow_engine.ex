@@ -1377,57 +1377,53 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   end
 
   defp publish_workflow_event(workflow_id, event_type, data) do
-    try do
-      frame = %{
-        id: "workflow_#{workflow_id}_#{event_type}_#{System.unique_integer()}",
-        type: :workflow_event,
-        level: :analysis,
-        content: %{
-          workflow_id: workflow_id,
-          event_type: event_type,
-          data: data,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        },
-        metadata: %{
-          source: "workflow_engine",
-          event_type: event_type
-        }
+    frame = %{
+      id: "workflow_#{workflow_id}_#{event_type}_#{System.unique_integer()}",
+      type: :workflow_event,
+      level: :analysis,
+      content: %{
+        workflow_id: workflow_id,
+        event_type: event_type,
+        data: data,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      },
+      metadata: %{
+        source: "workflow_engine",
+        event_type: event_type
       }
+    }
 
-      Blackboard.post_frame(frame)
-    rescue
-      error ->
-        Logger.warning("Failed to publish workflow event to blackboard: #{inspect(error)}")
-        :ok
-    end
+    Blackboard.post_frame(frame)
+  rescue
+    error ->
+      Logger.warning("Failed to publish workflow event to blackboard: #{inspect(error)}")
+      :ok
   end
 
   defp publish_step_event(workflow_id, step_id, event_type, data) do
-    try do
-      frame = %{
-        id: "workflow_step_#{workflow_id}_#{step_id}_#{event_type}_#{System.unique_integer()}",
-        type: :workflow_step_event,
-        level: :analysis,
-        content: %{
-          workflow_id: workflow_id,
-          step_id: step_id,
-          event_type: event_type,
-          data: data,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        },
-        metadata: %{
-          source: "workflow_engine",
-          workflow_id: workflow_id,
-          step_id: step_id
-        }
+    frame = %{
+      id: "workflow_step_#{workflow_id}_#{step_id}_#{event_type}_#{System.unique_integer()}",
+      type: :workflow_step_event,
+      level: :analysis,
+      content: %{
+        workflow_id: workflow_id,
+        step_id: step_id,
+        event_type: event_type,
+        data: data,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      },
+      metadata: %{
+        source: "workflow_engine",
+        workflow_id: workflow_id,
+        step_id: step_id
       }
+    }
 
-      Blackboard.post_frame(frame)
-    rescue
-      error ->
-        Logger.warning("Failed to publish step event to blackboard: #{inspect(error)}")
-        :ok
-    end
+    Blackboard.post_frame(frame)
+  rescue
+    error ->
+      Logger.warning("Failed to publish step event to blackboard: #{inspect(error)}")
+      :ok
   end
 
   ## Public API for Workflow Management

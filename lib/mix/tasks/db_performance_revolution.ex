@@ -313,15 +313,13 @@ defmodule Mix.Tasks.DbPerformanceRevolution do
   end
 
   defp apply_performance_indexes do
-    try do
-      Mix.shell().info("    🔄 Running migration...")
-      Mix.Task.run("ecto.migrate")
-      Mix.shell().info("    ✅ Performance indexes created successfully")
-    rescue
-      e ->
-        Mix.shell().error("    ❌ Migration failed: #{inspect(e)}")
-        Mix.shell().info("    Run manually: mix ecto.migrate")
-    end
+    Mix.shell().info("    🔄 Running migration...")
+    Mix.Task.run("ecto.migrate")
+    Mix.shell().info("    ✅ Performance indexes created successfully")
+  rescue
+    e ->
+      Mix.shell().error("    ❌ Migration failed: #{inspect(e)}")
+      Mix.shell().info("    Run manually: mix ecto.migrate")
   end
 
   # ============================================================================

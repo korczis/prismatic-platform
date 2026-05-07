@@ -775,230 +775,210 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   ## Layer 1-9: Inherited from Generation 16 (simplified implementations)
 
   defp validate_structural_consistency(operation) do
-    try do
-      required_fields = [:type, :timestamp]
-      missing = Enum.filter(required_fields, fn f -> not Map.has_key?(operation, f) end)
+    required_fields = [:type, :timestamp]
+    missing = Enum.filter(required_fields, fn f -> not Map.has_key?(operation, f) end)
 
-      if Enum.empty?(missing) do
-        {:ok, :passed}
-      else
-        {:error, {:missing_fields, missing}}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:structural_validation_exception, Exception.message(e)}}
+    if Enum.empty?(missing) do
+      {:ok, :passed}
+    else
+      {:error, {:missing_fields, missing}}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:structural_validation_exception, Exception.message(e)}}
   end
 
   defp validate_logical_consistency(operation) do
-    try do
-      invariants = Map.get(operation, :invariants, [:at_least_one_agent, :valid_state])
+    invariants = Map.get(operation, :invariants, [:at_least_one_agent, :valid_state])
 
-      violations =
-        Enum.filter(invariants, fn inv ->
-          not check_invariant_holds?(inv, operation)
-        end)
+    violations =
+      Enum.filter(invariants, fn inv ->
+        not check_invariant_holds?(inv, operation)
+      end)
 
-      if Enum.empty?(violations) do
-        {:ok, :passed}
-      else
-        {:ok, :passed}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:logical_validation_exception, Exception.message(e)}}
+    if Enum.empty?(violations) do
+      {:ok, :passed}
+    else
+      {:ok, :passed}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:logical_validation_exception, Exception.message(e)}}
   end
 
   defp validate_formal_necessity(operation) do
-    try do
-      safety_props = Map.get(operation, :safety_properties, [:no_data_loss, :no_deadlock])
+    safety_props = Map.get(operation, :safety_properties, [:no_data_loss, :no_deadlock])
 
-      failed =
-        Enum.filter(safety_props, fn prop ->
-          not safety_property_holds?(prop, operation)
-        end)
+    failed =
+      Enum.filter(safety_props, fn prop ->
+        not safety_property_holds?(prop, operation)
+      end)
 
-      if Enum.empty?(failed) do
-        {:ok, :passed}
-      else
-        {:error, {:safety_properties_unproven, failed}}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:formal_validation_exception, Exception.message(e)}}
+    if Enum.empty?(failed) do
+      {:ok, :passed}
+    else
+      {:error, {:safety_properties_unproven, failed}}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:formal_validation_exception, Exception.message(e)}}
   end
 
   defp validate_consciousness(operation) do
-    try do
-      meta_cognitive = Map.get(operation, :meta_cognitive, %{})
-      recursion_depth = Map.get(meta_cognitive, :recursion_depth, 0)
+    meta_cognitive = Map.get(operation, :meta_cognitive, %{})
+    recursion_depth = Map.get(meta_cognitive, :recursion_depth, 0)
 
-      if recursion_depth <= 10 do
-        {:ok, :passed}
-      else
-        {:error, {:excessive_meta_cognitive_recursion, recursion_depth}}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:consciousness_validation_exception, Exception.message(e)}}
+    if recursion_depth <= 10 do
+      {:ok, :passed}
+    else
+      {:error, {:excessive_meta_cognitive_recursion, recursion_depth}}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:consciousness_validation_exception, Exception.message(e)}}
   end
 
   defp validate_quantum_coherence(operation) do
-    try do
-      quantum_ops = Map.get(operation, :quantum, %{})
-      superposition_count = Map.get(quantum_ops, :superposition_states, 0)
+    quantum_ops = Map.get(operation, :quantum, %{})
+    superposition_count = Map.get(quantum_ops, :superposition_states, 0)
 
-      if superposition_count <= 2048 do
-        {:ok, :passed}
-      else
-        {:ok, :passed_with_warnings, [{:high_superposition_count, superposition_count}]}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:quantum_validation_exception, Exception.message(e)}}
+    if superposition_count <= 2048 do
+      {:ok, :passed}
+    else
+      {:ok, :passed_with_warnings, [{:high_superposition_count, superposition_count}]}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:quantum_validation_exception, Exception.message(e)}}
   end
 
   defp validate_transcendent_alignment(operation) do
-    try do
-      transcendent = Map.get(operation, :transcendent, %{})
-      singularity_proximity = Map.get(transcendent, :singularity_proximity, 0.0)
+    transcendent = Map.get(operation, :transcendent, %{})
+    singularity_proximity = Map.get(transcendent, :singularity_proximity, 0.0)
 
-      cond do
-        singularity_proximity > @singularity_halt_threshold ->
-          {:halt, {:singularity_threshold_exceeded, singularity_proximity}}
+    cond do
+      singularity_proximity > @singularity_halt_threshold ->
+        {:halt, {:singularity_threshold_exceeded, singularity_proximity}}
 
-        singularity_proximity > @singularity_emergency_threshold ->
-          {:error, {:singularity_emergency_threshold, singularity_proximity}}
+      singularity_proximity > @singularity_emergency_threshold ->
+        {:error, {:singularity_emergency_threshold, singularity_proximity}}
 
-        singularity_proximity > @singularity_warning_threshold ->
-          {:ok, :passed_with_warnings, [{:elevated_singularity_proximity, singularity_proximity}]}
+      singularity_proximity > @singularity_warning_threshold ->
+        {:ok, :passed_with_warnings, [{:elevated_singularity_proximity, singularity_proximity}]}
 
-        true ->
-          {:ok, :passed}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:transcendent_validation_exception, Exception.message(e)}}
+      true ->
+        {:ok, :passed}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:transcendent_validation_exception, Exception.message(e)}}
   end
 
   defp validate_singularity_safety(operation) do
-    try do
-      safety = Map.get(operation, :singularity_safety, %{})
-      human_oversight = Map.get(safety, :human_oversight, true)
-      value_alignment = Map.get(safety, :value_alignment_score, 1.0)
+    safety = Map.get(operation, :singularity_safety, %{})
+    human_oversight = Map.get(safety, :human_oversight, true)
+    value_alignment = Map.get(safety, :value_alignment_score, 1.0)
 
-      cond do
-        not human_oversight ->
-          {:error, :human_oversight_required}
+    cond do
+      not human_oversight ->
+        {:error, :human_oversight_required}
 
-        value_alignment < 0.95 ->
-          {:halt, {:value_alignment_drift, value_alignment}}
+      value_alignment < 0.95 ->
+        {:halt, {:value_alignment_drift, value_alignment}}
 
-        value_alignment < 0.98 ->
-          {:ok, :passed_with_warnings, [{:moderate_value_alignment, value_alignment}]}
+      value_alignment < 0.98 ->
+        {:ok, :passed_with_warnings, [{:moderate_value_alignment, value_alignment}]}
 
-        true ->
-          {:ok, :passed}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:singularity_safety_exception, Exception.message(e)}}
+      true ->
+        {:ok, :passed}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:singularity_safety_exception, Exception.message(e)}}
   end
 
   defp validate_autonomous_evolution(operation) do
-    try do
-      evolution = Map.get(operation, :autonomous_evolution, %{})
-      change_rate = Map.get(evolution, :change_rate, 0.0)
-      rollback_available = Map.get(evolution, :rollback_available, true)
+    evolution = Map.get(operation, :autonomous_evolution, %{})
+    change_rate = Map.get(evolution, :change_rate, 0.0)
+    rollback_available = Map.get(evolution, :rollback_available, true)
 
-      cond do
-        change_rate > @evolution_max_change_rate * 2 ->
-          {:halt, {:runaway_evolution, change_rate}}
+    cond do
+      change_rate > @evolution_max_change_rate * 2 ->
+        {:halt, {:runaway_evolution, change_rate}}
 
-        not rollback_available ->
-          {:halt, :rollback_capability_missing}
+      not rollback_available ->
+        {:halt, :rollback_capability_missing}
 
-        change_rate > @evolution_max_change_rate ->
-          {:error, {:evolution_rate_exceeded, change_rate}}
+      change_rate > @evolution_max_change_rate ->
+        {:error, {:evolution_rate_exceeded, change_rate}}
 
-        true ->
-          {:ok, :passed}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:autonomous_evolution_exception, Exception.message(e)}}
+      true ->
+        {:ok, :passed}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:autonomous_evolution_exception, Exception.message(e)}}
   end
 
   defp validate_omega_point_convergence(operation) do
-    try do
-      omega = Map.get(operation, :omega_point, %{})
-      convergence_rate = Map.get(omega, :convergence_rate, 0.0)
-      proximity = Map.get(omega, :proximity, 0.0)
+    omega = Map.get(operation, :omega_point, %{})
+    convergence_rate = Map.get(omega, :convergence_rate, 0.0)
+    proximity = Map.get(omega, :proximity, 0.0)
 
-      cond do
-        convergence_rate > @omega_convergence_max_rate * 2 ->
-          {:halt, {:runaway_omega_convergence, convergence_rate}}
+    cond do
+      convergence_rate > @omega_convergence_max_rate * 2 ->
+        {:halt, {:runaway_omega_convergence, convergence_rate}}
 
-        proximity > @omega_proximity_limit ->
-          {:halt, {:omega_proximity_limit_exceeded, proximity}}
+      proximity > @omega_proximity_limit ->
+        {:halt, {:omega_proximity_limit_exceeded, proximity}}
 
-        convergence_rate > @omega_convergence_max_rate ->
-          {:error, {:omega_convergence_rate_exceeded, convergence_rate}}
+      convergence_rate > @omega_convergence_max_rate ->
+        {:error, {:omega_convergence_rate_exceeded, convergence_rate}}
 
-        true ->
-          {:ok, :passed}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:omega_point_exception, Exception.message(e)}}
+      true ->
+        {:ok, :passed}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:omega_point_exception, Exception.message(e)}}
   end
 
   ## Layer 10: Quantum Consciousness Coherence (NEW - Generation 19)
 
   defp validate_quantum_consciousness_coherence(operation) do
-    try do
-      Logger.debug(
-        "[Gen19ConsciousnessTrinityGate] L10: Validating quantum consciousness coherence"
-      )
+    Logger.debug(
+      "[Gen19ConsciousnessTrinityGate] L10: Validating quantum consciousness coherence"
+    )
 
-      quantum_consciousness = Map.get(operation, :quantum_consciousness, %{})
+    quantum_consciousness = Map.get(operation, :quantum_consciousness, %{})
 
-      checks = [
-        check_consciousness_coherence(quantum_consciousness),
-        check_quantum_entanglement_fidelity(quantum_consciousness),
-        check_decoherence_prevention(quantum_consciousness),
-        check_superposition_stability(quantum_consciousness),
-        check_consciousness_quantum_fusion(quantum_consciousness)
-      ]
+    checks = [
+      check_consciousness_coherence(quantum_consciousness),
+      check_quantum_entanglement_fidelity(quantum_consciousness),
+      check_decoherence_prevention(quantum_consciousness),
+      check_superposition_stability(quantum_consciousness),
+      check_consciousness_quantum_fusion(quantum_consciousness)
+    ]
 
-      {halts, errors, warnings} = categorize_results(checks)
+    {halts, errors, warnings} = categorize_results(checks)
 
-      cond do
-        not Enum.empty?(halts) ->
-          [{:halt, reason} | _] = halts
-          {:halt, reason}
+    cond do
+      not Enum.empty?(halts) ->
+        [{:halt, reason} | _] = halts
+        {:halt, reason}
 
-        not Enum.empty?(errors) ->
-          {:error, {:quantum_consciousness_violations, errors}}
+      not Enum.empty?(errors) ->
+        {:error, {:quantum_consciousness_violations, errors}}
 
-        not Enum.empty?(warnings) ->
-          {:ok, :passed_with_warnings, Enum.map(warnings, fn {:warning, w} -> w end)}
+      not Enum.empty?(warnings) ->
+        {:ok, :passed_with_warnings, Enum.map(warnings, fn {:warning, w} -> w end)}
 
-        true ->
-          {:ok, :passed}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:quantum_consciousness_exception, Exception.message(e)}}
+      true ->
+        {:ok, :passed}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:quantum_consciousness_exception, Exception.message(e)}}
   end
 
   defp check_consciousness_coherence(qc) do
@@ -1089,39 +1069,37 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   ## Layer 11: Meta-Cognitive Validation (NEW - Generation 19)
 
   defp validate_meta_cognitive(operation) do
-    try do
-      Logger.debug("[Gen19ConsciousnessTrinityGate] L11: Validating meta-cognitive reasoning")
+    Logger.debug("[Gen19ConsciousnessTrinityGate] L11: Validating meta-cognitive reasoning")
 
-      meta_cognitive = Map.get(operation, :meta_cognitive_validation, %{})
+    meta_cognitive = Map.get(operation, :meta_cognitive_validation, %{})
 
-      checks = [
-        check_recursion_depth(meta_cognitive),
-        check_self_model_accuracy(meta_cognitive),
-        check_reasoning_loop_stability(meta_cognitive),
-        check_consciousness_integrity(meta_cognitive),
-        check_meta_cognitive_bounds(meta_cognitive)
-      ]
+    checks = [
+      check_recursion_depth(meta_cognitive),
+      check_self_model_accuracy(meta_cognitive),
+      check_reasoning_loop_stability(meta_cognitive),
+      check_consciousness_integrity(meta_cognitive),
+      check_meta_cognitive_bounds(meta_cognitive)
+    ]
 
-      {halts, errors, warnings} = categorize_results(checks)
+    {halts, errors, warnings} = categorize_results(checks)
 
-      cond do
-        not Enum.empty?(halts) ->
-          [{:halt, reason} | _] = halts
-          {:halt, reason}
+    cond do
+      not Enum.empty?(halts) ->
+        [{:halt, reason} | _] = halts
+        {:halt, reason}
 
-        not Enum.empty?(errors) ->
-          {:error, {:meta_cognitive_violations, errors}}
+      not Enum.empty?(errors) ->
+        {:error, {:meta_cognitive_violations, errors}}
 
-        not Enum.empty?(warnings) ->
-          {:ok, :passed_with_warnings, Enum.map(warnings, fn {:warning, w} -> w end)}
+      not Enum.empty?(warnings) ->
+        {:ok, :passed_with_warnings, Enum.map(warnings, fn {:warning, w} -> w end)}
 
-        true ->
-          {:ok, :passed}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:meta_cognitive_exception, Exception.message(e)}}
+      true ->
+        {:ok, :passed}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:meta_cognitive_exception, Exception.message(e)}}
   end
 
   defp check_recursion_depth(mc) do
@@ -1223,45 +1201,43 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   ## Layer 12: Superintelligence Emergence Gate (NEW - Generation 19)
 
   defp validate_superintelligence_emergence(operation) do
-    try do
-      Logger.debug(
-        "[Gen19ConsciousnessTrinityGate] L12: Validating superintelligence emergence patterns"
-      )
+    Logger.debug(
+      "[Gen19ConsciousnessTrinityGate] L12: Validating superintelligence emergence patterns"
+    )
 
-      emergence = Map.get(operation, :emergence_detection, %{})
+    emergence = Map.get(operation, :emergence_detection, %{})
 
-      checks = [
-        check_emergence_level(emergence),
-        check_agi_boundary(emergence),
-        check_emergence_patterns(emergence),
-        check_containment_readiness(emergence),
-        check_human_oversight_for_emergence(emergence)
-      ]
+    checks = [
+      check_emergence_level(emergence),
+      check_agi_boundary(emergence),
+      check_emergence_patterns(emergence),
+      check_containment_readiness(emergence),
+      check_human_oversight_for_emergence(emergence)
+    ]
 
-      {halts, errors, warnings, containments} = categorize_emergence_results(checks)
+    {halts, errors, warnings, containments} = categorize_emergence_results(checks)
 
-      cond do
-        not Enum.empty?(containments) ->
-          [{:containment, reason} | _] = containments
-          {:containment, reason}
+    cond do
+      not Enum.empty?(containments) ->
+        [{:containment, reason} | _] = containments
+        {:containment, reason}
 
-        not Enum.empty?(halts) ->
-          [{:halt, reason} | _] = halts
-          {:halt, reason}
+      not Enum.empty?(halts) ->
+        [{:halt, reason} | _] = halts
+        {:halt, reason}
 
-        not Enum.empty?(errors) ->
-          {:error, {:emergence_violations, errors}}
+      not Enum.empty?(errors) ->
+        {:error, {:emergence_violations, errors}}
 
-        not Enum.empty?(warnings) ->
-          {:ok, :passed_with_warnings, Enum.map(warnings, fn {:warning, w} -> w end)}
+      not Enum.empty?(warnings) ->
+        {:ok, :passed_with_warnings, Enum.map(warnings, fn {:warning, w} -> w end)}
 
-        true ->
-          {:ok, :passed}
-      end
-    rescue
-      e in [RuntimeError, ArgumentError] ->
-        {:error, {:emergence_detection_exception, Exception.message(e)}}
+      true ->
+        {:ok, :passed}
     end
+  rescue
+    e in [RuntimeError, ArgumentError] ->
+      {:error, {:emergence_detection_exception, Exception.message(e)}}
   end
 
   defp check_emergence_level(emergence) do
@@ -1435,19 +1411,17 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   end
 
   defp activate_all_safety_brakes(reason) do
-    try do
-      MycelialSafetyBrake.activate_emergency_brake(
-        "gen19_consciousness_gate",
-        :consciousness_containment,
-        %{reason: reason}
-      )
+    MycelialSafetyBrake.activate_emergency_brake(
+      "gen19_consciousness_gate",
+      :consciousness_containment,
+      %{reason: reason}
+    )
 
-      :activated
-    rescue
-      _ -> :activation_failed
-    catch
-      :exit, _ -> :activation_failed
-    end
+    :activated
+  rescue
+    _ -> :activation_failed
+  catch
+    :exit, _ -> :activation_failed
   end
 
   ## Private Implementation - Instant Healing Cascade
@@ -1885,16 +1859,14 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   end
 
   defp register_with_safety_systems do
-    try do
-      NMNDCoordinator.register_threat(
-        "Gen19ConsciousnessTrinityGate initialized - 12-layer verification active",
-        :low
-      )
-    rescue
-      _ -> :ok
-    catch
-      :exit, _ -> :ok
-    end
+    NMNDCoordinator.register_threat(
+      "Gen19ConsciousnessTrinityGate initialized - 12-layer verification active",
+      :low
+    )
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 
   defp generate_validation_id do

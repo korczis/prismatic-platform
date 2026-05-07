@@ -205,31 +205,29 @@ defmodule Prismatic.GitLab.WebhookHandler do
 
   @impl GenServer
   def handle_call({:process_webhook, payload, headers}, _from, state) do
-    try do
-      # Validate rate limiting
-      case check_rate_limit(headers, state) do
-        :ok ->
-          # Process webhook
-          case do_process_webhook(payload, headers, state) do
-            {:ok, event} ->
-              updated_state = record_successful_event(event, state)
-              {:reply, {:ok, event}, updated_state}
+    # Validate rate limiting
+    case check_rate_limit(headers, state) do
+      :ok ->
+        # Process webhook
+        case do_process_webhook(payload, headers, state) do
+          {:ok, event} ->
+            updated_state = record_successful_event(event, state)
+            {:reply, {:ok, event}, updated_state}
 
-            {:error, reason} ->
-              updated_state = record_rejected_event(reason, state)
-              {:reply, {:error, reason}, updated_state}
-          end
+          {:error, reason} ->
+            updated_state = record_rejected_event(reason, state)
+            {:reply, {:error, reason}, updated_state}
+        end
 
-        {:error, :rate_limited} ->
-          updated_state = record_rejected_event(:rate_limited, state)
-          {:reply, {:error, :rate_limited}, updated_state}
-      end
-    rescue
-      error ->
-        Logger.error("Webhook processing error", error: inspect(error))
-        updated_state = record_rejected_event(:processing_error, state)
-        {:reply, {:error, :processing_error}, updated_state}
+      {:error, :rate_limited} ->
+        updated_state = record_rejected_event(:rate_limited, state)
+        {:reply, {:error, :rate_limited}, updated_state}
     end
+  rescue
+    error ->
+      Logger.error("Webhook processing error", error: inspect(error))
+      updated_state = record_rejected_event(:processing_error, state)
+      {:reply, {:error, :processing_error}, updated_state}
   end
 
   @impl GenServer

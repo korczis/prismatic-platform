@@ -60,16 +60,14 @@ defmodule Credo.Check.Regression.MissingSpec do
 
   # Collect all @spec declarations
   defp collect_specs(source_file) do
-    try do
-      specs = Credo.Code.prewalk(source_file, &collect_spec_from_ast/2, MapSet.new())
-      specs
-    rescue
-      e ->
-        # Log error but don't crash - return empty set
-        require Logger
-        Logger.warning("Failed to collect specs from #{source_file.filename}: #{inspect(e)}")
-        MapSet.new()
-    end
+    specs = Credo.Code.prewalk(source_file, &collect_spec_from_ast/2, MapSet.new())
+    specs
+  rescue
+    e ->
+      # Log error but don't crash - return empty set
+      require Logger
+      Logger.warning("Failed to collect specs from #{source_file.filename}: #{inspect(e)}")
+      MapSet.new()
   end
 
   # Pattern match @spec declarations and extract function names

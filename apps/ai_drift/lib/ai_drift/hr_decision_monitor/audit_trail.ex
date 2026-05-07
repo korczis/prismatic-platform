@@ -156,106 +156,96 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
 
   @impl true
   def handle_call({:record_decision, decision_type, decision_data, analysis}, _from, state) do
-    try do
-      # Create audit record
-      audit_record = create_audit_record(decision_type, decision_data, analysis)
+    # Create audit record
+    audit_record = create_audit_record(decision_type, decision_data, analysis)
 
-      # Store in database (fallback to in-memory when Repo is unavailable)
-      result = if repo_available?() do
-        case Repo.insert(audit_record) do
-          {:ok, stored_record} ->
-            Logger.info("HR decision audit recorded: #{stored_record.decision_id}")
-            {:ok, stored_record.id}
+    # Store in database (fallback to in-memory when Repo is unavailable)
+    result = if repo_available?() do
+      case Repo.insert(audit_record) do
+        {:ok, stored_record} ->
+          Logger.info("HR decision audit recorded: #{stored_record.decision_id}")
+          {:ok, stored_record.id}
 
-          {:error, changeset} ->
-            error_msg = "Failed to store audit record: #{inspect(changeset.errors)}"
-            Logger.error(error_msg)
-            {:error, error_msg}
-        end
-      else
-        # Fallback: store in ETS when database is not available (e.g., test environment)
-        audit_id = Ecto.UUID.generate()
-        Logger.debug("HR decision audit recorded in memory (no Repo): #{analysis.decision_id}")
-        {:ok, audit_id}
+        {:error, changeset} ->
+          error_msg = "Failed to store audit record: #{inspect(changeset.errors)}"
+          Logger.error(error_msg)
+          {:error, error_msg}
       end
-
-      # Emit telemetry on success
-      case result do
-        {:ok, _audit_id} ->
-          :telemetry.execute([:ai_drift, :hr, :audit, :recorded], %{
-            decision_type: decision_type,
-            bias_score: analysis.bias_score,
-            compliance_violations: length(analysis.violations || [])
-          }, %{
-            decision_id: analysis.decision_id
-          })
-        _ -> :ok
-      end
-
-      {:reply, result, state}
-
-    rescue
-      error ->
-        error_msg = "Audit recording failed: #{Exception.message(error)}"
-        Logger.error(error_msg)
-        {:reply, {:error, error_msg}, state}
+    else
+      # Fallback: store in ETS when database is not available (e.g., test environment)
+      audit_id = Ecto.UUID.generate()
+      Logger.debug("HR decision audit recorded in memory (no Repo): #{analysis.decision_id}")
+      {:ok, audit_id}
     end
+
+    # Emit telemetry on success
+    case result do
+      {:ok, _audit_id} ->
+        :telemetry.execute([:ai_drift, :hr, :audit, :recorded], %{
+          decision_type: decision_type,
+          bias_score: analysis.bias_score,
+          compliance_violations: length(analysis.violations || [])
+        }, %{
+          decision_id: analysis.decision_id
+        })
+      _ -> :ok
+    end
+
+    {:reply, result, state}
+
+  rescue
+    error ->
+      error_msg = "Audit recording failed: #{Exception.message(error)}"
+      Logger.error(error_msg)
+      {:reply, {:error, error_msg}, state}
   end
 
   @impl true
   def handle_call({:generate_compliance_report, start_date, end_date, frameworks}, _from, state) do
-    try do
-      report = generate_comprehensive_compliance_report(start_date, end_date, frameworks)
-      {:reply, {:ok, report}, state}
+    report = generate_comprehensive_compliance_report(start_date, end_date, frameworks)
+    {:reply, {:ok, report}, state}
 
-    rescue
-      error ->
-        error_msg = "Compliance report generation failed: #{Exception.message(error)}"
-        Logger.error(error_msg)
-        {:reply, {:error, error_msg}, state}
-    end
+  rescue
+    error ->
+      error_msg = "Compliance report generation failed: #{Exception.message(error)}"
+      Logger.error(error_msg)
+      {:reply, {:error, error_msg}, state}
   end
 
   @impl true
   def handle_call({:search_records, opts}, _from, state) do
-    try do
-      {records, pagination} = search_audit_records(opts)
-      {:reply, {:ok, records, pagination}, state}
+    {records, pagination} = search_audit_records(opts)
+    {:reply, {:ok, records, pagination}, state}
 
-    rescue
-      error ->
-        error_msg = "Audit search failed: #{Exception.message(error)}"
-        Logger.error(error_msg)
-        {:reply, {:error, []}, state}
-    end
+  rescue
+    error ->
+      error_msg = "Audit search failed: #{Exception.message(error)}"
+      Logger.error(error_msg)
+      {:reply, {:error, []}, state}
   end
 
   @impl true
   def handle_call({:verify_audit_integrity, opts}, _from, state) do
-    try do
-      integrity_report = verify_records_integrity(opts)
-      {:reply, {:ok, integrity_report}, state}
+    integrity_report = verify_records_integrity(opts)
+    {:reply, {:ok, integrity_report}, state}
 
-    rescue
-      error ->
-        error_msg = "Integrity verification failed: #{Exception.message(error)}"
-        Logger.error(error_msg)
-        {:reply, {:error, error_msg}, state}
-    end
+  rescue
+    error ->
+      error_msg = "Integrity verification failed: #{Exception.message(error)}"
+      Logger.error(error_msg)
+      {:reply, {:error, error_msg}, state}
   end
 
   @impl true
   def handle_call({:export_audit_data, start_date, end_date, opts}, _from, state) do
-    try do
-      export_data = export_records_for_compliance(start_date, end_date, opts)
-      {:reply, {:ok, export_data}, state}
+    export_data = export_records_for_compliance(start_date, end_date, opts)
+    {:reply, {:ok, export_data}, state}
 
-    rescue
-      error ->
-        error_msg = "Audit export failed: #{Exception.message(error)}"
-        Logger.error(error_msg)
-        {:reply, {:error, error_msg}, state}
-    end
+  rescue
+    error ->
+      error_msg = "Audit export failed: #{Exception.message(error)}"
+      Logger.error(error_msg)
+      {:reply, {:error, error_msg}, state}
   end
 
   @impl true
@@ -681,11 +671,9 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   end
 
   defp repo_available? do
-    try do
-      Process.whereis(Repo) != nil
-    rescue
-      _ -> false
-    end
+    Process.whereis(Repo) != nil
+  rescue
+    _ -> false
   end
 
   defp schedule_integrity_check do

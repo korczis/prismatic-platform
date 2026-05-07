@@ -108,47 +108,45 @@ defmodule PrismaticKernel.Implementation.CodeModifier do
   """
   @spec modify_file(String.t(), String.t(), keyword()) :: {:ok, file_change()} | {:error, term()}
   def modify_file(file_path, new_content, opts \\ []) do
-    try do
-      backup_enabled = Keyword.get(opts, :backup, backup_enabled?())
+    backup_enabled = Keyword.get(opts, :backup, backup_enabled?())
 
-      # Create backup if enabled
-      backup_path = if backup_enabled do
-        case create_file_backup(file_path) do
-          {:ok, backup_path} -> backup_path
-          {:error, _reason} -> nil
-        end
-      else
-        nil
+    # Create backup if enabled
+    backup_path = if backup_enabled do
+      case create_file_backup(file_path) do
+        {:ok, backup_path} -> backup_path
+        {:error, _reason} -> nil
       end
-
-      # Get original content hash
-      content_hash_before = if File.exists?(file_path) do
-        File.read!(file_path) |> hash_content()
-      else
-        nil
-      end
-
-      # Write new content
-      File.write!(file_path, new_content)
-
-      # Get new content hash
-      content_hash_after = hash_content(new_content)
-      size_bytes = byte_size(new_content)
-
-      change = %{
-        file_path: file_path,
-        action: if(content_hash_before, do: :modify, else: :create),
-        backup_path: backup_path,
-        content_hash_before: content_hash_before,
-        content_hash_after: content_hash_after,
-        size_bytes: size_bytes
-      }
-
-      {:ok, change}
-    rescue
-      error ->
-        {:error, {:file_modification_failed, error}}
+    else
+      nil
     end
+
+    # Get original content hash
+    content_hash_before = if File.exists?(file_path) do
+      File.read!(file_path) |> hash_content()
+    else
+      nil
+    end
+
+    # Write new content
+    File.write!(file_path, new_content)
+
+    # Get new content hash
+    content_hash_after = hash_content(new_content)
+    size_bytes = byte_size(new_content)
+
+    change = %{
+      file_path: file_path,
+      action: if(content_hash_before, do: :modify, else: :create),
+      backup_path: backup_path,
+      content_hash_before: content_hash_before,
+      content_hash_after: content_hash_after,
+      size_bytes: size_bytes
+    }
+
+    {:ok, change}
+  rescue
+    error ->
+      {:error, {:file_modification_failed, error}}
   end
 
   @doc """
@@ -202,18 +200,16 @@ defmodule PrismaticKernel.Implementation.CodeModifier do
   """
   @spec restore_file(String.t(), String.t()) :: :ok | {:error, term()}
   def restore_file(file_path, backup_path) do
-    try do
-      if File.exists?(backup_path) do
-        File.cp!(backup_path, file_path)
-        Logger.info("Restored file #{file_path} from backup #{backup_path}")
-        :ok
-      else
-        {:error, :backup_not_found}
-      end
-    rescue
-      error ->
-        {:error, {:restore_failed, error}}
+    if File.exists?(backup_path) do
+      File.cp!(backup_path, file_path)
+      Logger.info("Restored file #{file_path} from backup #{backup_path}")
+      :ok
+    else
+      {:error, :backup_not_found}
     end
+  rescue
+    error ->
+      {:error, {:restore_failed, error}}
   end
 
   ## Private Functions

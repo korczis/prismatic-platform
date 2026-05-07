@@ -239,12 +239,10 @@ defmodule PrismaticLabs.Telemetry do
   # Helper functions
 
   defp get_active_session_count do
-    try do
-      PrismaticLabs.SessionManager.list_active_sessions()
-      |> length()
-    rescue
-      _ -> 0
-    end
+    PrismaticLabs.SessionManager.list_active_sessions()
+    |> length()
+  rescue
+    _ -> 0
   end
 
   defp get_system_resource_usage do

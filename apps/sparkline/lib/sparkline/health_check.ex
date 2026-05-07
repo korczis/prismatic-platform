@@ -96,12 +96,10 @@ defmodule Sparkline.HealthCheck do
 
   defp check_database do
     # Check database connectivity
-    try do
-      Ecto.Adapters.SQL.query!(Sparkline.Repo, "SELECT 1", [])
-      :ok
-    rescue
-      _ -> :error
-    end
+    Ecto.Adapters.SQL.query!(Sparkline.Repo, "SELECT 1", [])
+    :ok
+  rescue
+    _ -> :error
   end
 
   defp check_redis do
@@ -122,12 +120,10 @@ defmodule Sparkline.HealthCheck do
 
   defp check_feature_flags do
     # Check if feature flag service is responding
-    try do
-      _flags = Sparkline.FeatureFlags.get_all()
-      :ok
-    rescue
-      _ -> :error
-    end
+    _flags = Sparkline.FeatureFlags.get_all()
+    :ok
+  rescue
+    _ -> :error
   end
 
   defp check_vision_processing do

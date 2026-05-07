@@ -117,72 +117,70 @@ defmodule PrismaticCompliance.RiskContext do
 
   @impl true
   def handle_call({:create_risk, attrs}, _from, state) do
-    try do
-      risk_id = generate_risk_id(state.risk_counter)
-      now = DateTime.utc_now()
+    risk_id = generate_risk_id(state.risk_counter)
+    now = DateTime.utc_now()
 
-      # Calculate risk score if enabled
-      {impact, likelihood, risk_score} = if state.risk_scoring_enabled do
-        impact = Map.get(attrs, :impact, 0.5)
-        likelihood = Map.get(attrs, :likelihood, 0.5)
-        score = calculate_risk_score(impact, likelihood)
-        {impact, likelihood, score}
-      else
-        {Map.get(attrs, :impact, 0.5), Map.get(attrs, :likelihood, 0.5), 0.0}
-      end
-
-      # Create assessment
-      assessment = %RiskAssessment{
-        impact: impact,
-        likelihood: likelihood,
-        risk_score: risk_score,
-        risk_level: risk_score_to_level(risk_score),
-        assessed_by: Map.get(attrs, :assessed_by, "system"),
-        assessed_at: now,
-        methodology: Map.get(attrs, :methodology, "manual"),
-        confidence: Map.get(attrs, :confidence, 0.8)
-      }
-
-      # Create initial status transition
-      initial_transition = create_status_transition(:draft, :identified, %{
-        changed_by: Map.get(attrs, :created_by, "system"),
-        changed_at: now,
-        reason: "Risk creation"
-      })
-
-      # Create risk item
-      risk = %RiskItem{
-        id: risk_id,
-        title: Map.get(attrs, :title, "Untitled Risk"),
-        description: Map.get(attrs, :description, ""),
-        category: Map.get(attrs, :category, :operational),
-        source: Map.get(attrs, :source, "manual"),
-        source_data: Map.get(attrs, :source_data, %{}),
-        status: :identified,
-        current_assessment: assessment,
-        assessment_history: [assessment],
-        assignee: Map.get(attrs, :assignee),
-        created_at: now,
-        updated_at: now,
-        closed_at: nil,
-        mitigation_actions: [],
-        status_transitions: [initial_transition],
-        regulatory_context: Map.get(attrs, :regulatory_context)
-      }
-
-      new_risks = Map.put(state.risks, risk_id, risk)
-      new_state = %{state |
-        risks: new_risks,
-        risk_counter: state.risk_counter + 1
-      }
-
-      Logger.info("Created risk #{risk_id}: #{risk.title}")
-      {:reply, {:ok, risk}, new_state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Failed to create risk: #{Exception.message(error)}")
-        {:reply, {:error, :creation_failed}, state}
+    # Calculate risk score if enabled
+    {impact, likelihood, risk_score} = if state.risk_scoring_enabled do
+      impact = Map.get(attrs, :impact, 0.5)
+      likelihood = Map.get(attrs, :likelihood, 0.5)
+      score = calculate_risk_score(impact, likelihood)
+      {impact, likelihood, score}
+    else
+      {Map.get(attrs, :impact, 0.5), Map.get(attrs, :likelihood, 0.5), 0.0}
     end
+
+    # Create assessment
+    assessment = %RiskAssessment{
+      impact: impact,
+      likelihood: likelihood,
+      risk_score: risk_score,
+      risk_level: risk_score_to_level(risk_score),
+      assessed_by: Map.get(attrs, :assessed_by, "system"),
+      assessed_at: now,
+      methodology: Map.get(attrs, :methodology, "manual"),
+      confidence: Map.get(attrs, :confidence, 0.8)
+    }
+
+    # Create initial status transition
+    initial_transition = create_status_transition(:draft, :identified, %{
+      changed_by: Map.get(attrs, :created_by, "system"),
+      changed_at: now,
+      reason: "Risk creation"
+    })
+
+    # Create risk item
+    risk = %RiskItem{
+      id: risk_id,
+      title: Map.get(attrs, :title, "Untitled Risk"),
+      description: Map.get(attrs, :description, ""),
+      category: Map.get(attrs, :category, :operational),
+      source: Map.get(attrs, :source, "manual"),
+      source_data: Map.get(attrs, :source_data, %{}),
+      status: :identified,
+      current_assessment: assessment,
+      assessment_history: [assessment],
+      assignee: Map.get(attrs, :assignee),
+      created_at: now,
+      updated_at: now,
+      closed_at: nil,
+      mitigation_actions: [],
+      status_transitions: [initial_transition],
+      regulatory_context: Map.get(attrs, :regulatory_context)
+    }
+
+    new_risks = Map.put(state.risks, risk_id, risk)
+    new_state = %{state |
+      risks: new_risks,
+      risk_counter: state.risk_counter + 1
+    }
+
+    Logger.info("Created risk #{risk_id}: #{risk.title}")
+    {:reply, {:ok, risk}, new_state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Failed to create risk: #{Exception.message(error)}")
+      {:reply, {:error, :creation_failed}, state}
   end
 
   @impl true
@@ -300,19 +298,17 @@ defmodule PrismaticCompliance.RiskContext do
 
   @impl true
   def handle_call({:list_risks, opts}, _from, state) do
-    try do
-      risks = state.risks
-              |> Map.values()
-              |> apply_risk_filters(opts)
-              |> sort_risks(opts)
-              |> limit_risks(opts)
+    risks = state.risks
+            |> Map.values()
+            |> apply_risk_filters(opts)
+            |> sort_risks(opts)
+            |> limit_risks(opts)
 
-      {:reply, {:ok, risks}, state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Failed to list risks: #{Exception.message(error)}")
-        {:reply, {:error, :list_failed}, state}
-    end
+    {:reply, {:ok, risks}, state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Failed to list risks: #{Exception.message(error)}")
+      {:reply, {:error, :list_failed}, state}
   end
 
   @impl true
@@ -438,56 +434,52 @@ defmodule PrismaticCompliance.RiskContext do
   @impl true
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
   def handle_call(:cleanup_risks, _from, state) do
-    try do
-      cutoff_time = DateTime.add(DateTime.utc_now(), -state.auto_cleanup_days, :day)
+    cutoff_time = DateTime.add(DateTime.utc_now(), -state.auto_cleanup_days, :day)
 
-      {kept_risks, archived_count} =
-        Enum.reduce(state.risks, {%{}, 0}, fn {id, risk}, {kept, archived} ->
-          if risk.status == :closed and
-             risk.closed_at &&
-             DateTime.compare(risk.closed_at, cutoff_time) == :lt do
-            # Archive this risk (remove from memory)
-            {kept, archived + 1}
-          else
-            # Keep this risk
-            {Map.put(kept, id, risk), archived}
-          end
-        end)
+    {kept_risks, archived_count} =
+      Enum.reduce(state.risks, {%{}, 0}, fn {id, risk}, {kept, archived} ->
+        if risk.status == :closed and
+           risk.closed_at &&
+           DateTime.compare(risk.closed_at, cutoff_time) == :lt do
+          # Archive this risk (remove from memory)
+          {kept, archived + 1}
+        else
+          # Keep this risk
+          {Map.put(kept, id, risk), archived}
+        end
+      end)
 
-      new_state = %{state | risks: kept_risks}
-      total_remaining = map_size(kept_risks)
+    new_state = %{state | risks: kept_risks}
+    total_remaining = map_size(kept_risks)
 
-      Logger.info("Cleaned up #{archived_count} closed risks, #{total_remaining} remaining")
-      {:reply, {:ok, {archived_count, total_remaining}}, new_state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Failed to cleanup risks: #{Exception.message(error)}")
-        {:reply, {:error, :cleanup_failed}, state}
-    end
+    Logger.info("Cleaned up #{archived_count} closed risks, #{total_remaining} remaining")
+    {:reply, {:ok, {archived_count, total_remaining}}, new_state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Failed to cleanup risks: #{Exception.message(error)}")
+      {:reply, {:error, :cleanup_failed}, state}
   end
 
   @impl true
   def handle_call(:get_risk_statistics, _from, state) do
-    try do
-      risks = Map.values(state.risks)
+    risks = Map.values(state.risks)
 
-      stats = %{
-        total_risks: length(risks),
-        by_status: count_by_status(risks),
-        by_category: count_by_category(risks),
-        by_risk_level: count_by_risk_level(risks),
-        average_risk_score: calculate_average_risk_score(risks),
-        high_risk_count: count_high_risks(risks),
-        overdue_mitigations: count_overdue_mitigations(risks),
-        recent_risks: count_recent_risks(risks, 7) # Last 7 days
-      }
+    stats = %{
+      total_risks: length(risks),
+      by_status: count_by_status(risks),
+      by_category: count_by_category(risks),
+      by_risk_level: count_by_risk_level(risks),
+      average_risk_score: calculate_average_risk_score(risks),
+      high_risk_count: count_high_risks(risks),
+      overdue_mitigations: count_overdue_mitigations(risks),
+      recent_risks: count_recent_risks(risks, 7) # Last 7 days
+    }
 
-      {:reply, {:ok, stats}, state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Failed to get risk statistics: #{Exception.message(error)}")
-        {:reply, {:error, :statistics_failed}, state}
-    end
+    {:reply, {:ok, stats}, state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Failed to get risk statistics: #{Exception.message(error)}")
+      {:reply, {:error, :statistics_failed}, state}
   end
 
   @impl true

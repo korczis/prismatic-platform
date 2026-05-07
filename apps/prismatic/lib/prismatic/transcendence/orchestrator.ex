@@ -665,18 +665,16 @@ defmodule Prismatic.Transcendence.Orchestrator do
 
   defp verify_final_safety_state(context) do
     # Perform comprehensive safety verification
-    try do
-      quality_score = Map.get(context, :quality_score, 100.0)
-      safety_status = Map.get(context, :safety_status, :secure)
+    quality_score = Map.get(context, :quality_score, 100.0)
+    safety_status = Map.get(context, :safety_status, :secure)
 
-      if quality_score >= 100.0 and safety_status == :secure do
-        {:ok, :verified}
-      else
-        {:error, {:safety_check_failed, %{quality: quality_score, status: safety_status}}}
-      end
-    rescue
-      e -> {:error, {:verification_exception, e}}
+    if quality_score >= 100.0 and safety_status == :secure do
+      {:ok, :verified}
+    else
+      {:error, {:safety_check_failed, %{quality: quality_score, status: safety_status}}}
     end
+  rescue
+    e -> {:error, {:verification_exception, e}}
   end
 
   defp get_final_safety_status, do: :secure

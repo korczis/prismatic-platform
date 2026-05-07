@@ -403,23 +403,21 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
 
   @impl GenServer
   def handle_call({:update_model, new_params}, _from, state) do
-    try do
-      # Validate parameters match model structure
-      case validate_model_params(new_params, state.model) do
-        :ok ->
-          new_state = %{state | params: new_params}
-          Logger.info("Model parameters updated successfully")
-          {:reply, :ok, new_state}
+    # Validate parameters match model structure
+    case validate_model_params(new_params, state.model) do
+      :ok ->
+        new_state = %{state | params: new_params}
+        Logger.info("Model parameters updated successfully")
+        {:reply, :ok, new_state}
 
-        {:error, reason} ->
-          Logger.error("Model parameter validation failed: #{reason}")
-          {:reply, {:error, reason}, state}
-      end
-    rescue
-      e ->
-        Logger.error("Model update failed: #{inspect(e)}")
-        {:reply, {:error, :update_failed}, state}
+      {:error, reason} ->
+        Logger.error("Model parameter validation failed: #{reason}")
+        {:reply, {:error, reason}, state}
     end
+  rescue
+    e ->
+      Logger.error("Model update failed: #{inspect(e)}")
+      {:reply, {:error, :update_failed}, state}
   end
 
   @impl GenServer
@@ -702,64 +700,62 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   @spec perform_classification(map(), integer(), state()) ::
           {:reply, {:ok, classification_result()}, state()}
   defp perform_classification(feature_vector, start_time, state) do
-    try do
-      # Preprocess features
-      {:ok, processed_features} = preprocess_features(feature_vector, state.feature_stats)
+    # Preprocess features
+    {:ok, processed_features} = preprocess_features(feature_vector, state.feature_stats)
 
-      # Run inference
-      input = %{"features" => processed_features}
-      {_init_fn, predict_fn} = Axon.build(state.model, mode: :inference)
+    # Run inference
+    input = %{"features" => processed_features}
+    {_init_fn, predict_fn} = Axon.build(state.model, mode: :inference)
 
-      probabilities_tensor = predict_fn.(state.params, input)
-      probabilities_list = Nx.to_flat_list(probabilities_tensor)
+    probabilities_tensor = predict_fn.(state.params, input)
+    probabilities_list = Nx.to_flat_list(probabilities_tensor)
 
-      # Create probability map
-      probabilities =
-        @page_types
-        |> Enum.zip(probabilities_list)
-        |> Map.new()
+    # Create probability map
+    probabilities =
+      @page_types
+      |> Enum.zip(probabilities_list)
+      |> Map.new()
 
-      # Determine prediction
-      {predicted_type, confidence} =
-        probabilities
-        |> Enum.max_by(fn {_type, prob} -> prob end)
+    # Determine prediction
+    {predicted_type, confidence} =
+      probabilities
+      |> Enum.max_by(fn {_type, prob} -> prob end)
 
-      end_time = System.monotonic_time(:millisecond)
-      inference_time = end_time - start_time
+    end_time = System.monotonic_time(:millisecond)
+    inference_time = end_time - start_time
 
-      result = %{
-        predicted_type: predicted_type,
-        confidence: confidence,
-        probabilities: probabilities,
-        features_used: get_feature_names(),
-        model_version: state.config.model_version,
-        inference_time_ms: inference_time
-      }
+    result = %{
+      predicted_type: predicted_type,
+      confidence: confidence,
+      probabilities: probabilities,
+      features_used: get_feature_names(),
+      model_version: state.config.model_version,
+      inference_time_ms: inference_time
+    }
 
-      # Cache result
-      cache_key = compute_cache_key(feature_vector)
-      :ets.insert(state.cache, {cache_key, result, System.system_time(:millisecond)})
+    # Cache result
+    cache_key = compute_cache_key(feature_vector)
+    :ets.insert(state.cache, {cache_key, result, System.system_time(:millisecond)})
 
-      # Update statistics
-      updated_stats = %{
-        state.stats
-        | inferences_made: state.stats.inferences_made + 1,
-          avg_inference_time_ms:
-            update_avg_inference_time(
-              state.stats.avg_inference_time_ms,
-              state.stats.inferences_made,
-              inference_time
-            )
-      }
+    # Update statistics
+    updated_stats = %{
+      state.stats
+      | inferences_made: state.stats.inferences_made + 1,
+        avg_inference_time_ms:
+          update_avg_inference_time(
+            state.stats.avg_inference_time_ms,
+            state.stats.inferences_made,
+            inference_time
+          )
+    }
 
-      new_state = %{state | stats: updated_stats}
+    new_state = %{state | stats: updated_stats}
 
-      {:reply, {:ok, result}, new_state}
-    rescue
-      e ->
-        Logger.error("Classification failed: #{inspect(e)}")
-        {:reply, {:error, :classification_failed}, state}
-    end
+    {:reply, {:ok, result}, new_state}
+  rescue
+    e ->
+      Logger.error("Classification failed: #{inspect(e)}")
+      {:reply, {:error, :classification_failed}, state}
   end
 
   @spec process_batch([map()], state()) :: [classification_result()]
@@ -812,75 +808,73 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
 
   @spec preprocess_features(map(), map()) :: {:ok, Nx.t()} | {:error, atom()}
   defp preprocess_features(feature_vector, feature_stats) do
-    try do
-      features = Map.get(feature_vector, :features)
-      dom_features = Map.get(features, :dom_structural)
-      text_features = Map.get(features, :text_content)
-      response_features = Map.get(features, :response_meta)
+    features = Map.get(feature_vector, :features)
+    dom_features = Map.get(features, :dom_structural)
+    text_features = Map.get(features, :text_content)
+    response_features = Map.get(features, :response_meta)
 
-      # Extract and normalize features
-      feature_values = [
-        # DOM features (17)
-        normalize_feature(dom_features.element_count, feature_stats.element_count),
-        normalize_feature(dom_features.unique_tag_count, feature_stats.unique_tag_count),
-        normalize_feature(dom_features.max_nesting_depth, feature_stats.max_nesting_depth),
-        # Reuse stats
-        normalize_feature(dom_features.avg_nesting_depth, feature_stats.max_nesting_depth),
-        normalize_feature(dom_features.text_to_html_ratio, feature_stats.text_to_html_ratio),
-        normalize_feature(dom_features.link_count, feature_stats.link_count),
-        normalize_feature(dom_features.form_count, %{mean: 2.0, std: 3.0}),
-        normalize_feature(dom_features.image_count, %{mean: 8.0, std: 12.0}),
-        normalize_feature(dom_features.table_count, %{mean: 1.0, std: 2.0}),
-        normalize_feature(dom_features.list_count, %{mean: 3.0, std: 5.0}),
-        normalize_feature(dom_features.heading_count, %{mean: 4.0, std: 6.0}),
-        normalize_feature(dom_features.script_count, %{mean: 5.0, std: 8.0}),
-        normalize_feature(dom_features.style_count, %{mean: 2.0, std: 3.0}),
-        normalize_feature(dom_features.meta_count, %{mean: 8.0, std: 5.0}),
-        normalize_feature(dom_features.attribute_diversity, %{mean: 0.4, std: 0.2}),
-        normalize_feature(dom_features.id_attribute_count, %{mean: 15.0, std: 20.0}),
-        normalize_feature(dom_features.class_attribute_count, %{mean: 25.0, std: 30.0}),
+    # Extract and normalize features
+    feature_values = [
+      # DOM features (17)
+      normalize_feature(dom_features.element_count, feature_stats.element_count),
+      normalize_feature(dom_features.unique_tag_count, feature_stats.unique_tag_count),
+      normalize_feature(dom_features.max_nesting_depth, feature_stats.max_nesting_depth),
+      # Reuse stats
+      normalize_feature(dom_features.avg_nesting_depth, feature_stats.max_nesting_depth),
+      normalize_feature(dom_features.text_to_html_ratio, feature_stats.text_to_html_ratio),
+      normalize_feature(dom_features.link_count, feature_stats.link_count),
+      normalize_feature(dom_features.form_count, %{mean: 2.0, std: 3.0}),
+      normalize_feature(dom_features.image_count, %{mean: 8.0, std: 12.0}),
+      normalize_feature(dom_features.table_count, %{mean: 1.0, std: 2.0}),
+      normalize_feature(dom_features.list_count, %{mean: 3.0, std: 5.0}),
+      normalize_feature(dom_features.heading_count, %{mean: 4.0, std: 6.0}),
+      normalize_feature(dom_features.script_count, %{mean: 5.0, std: 8.0}),
+      normalize_feature(dom_features.style_count, %{mean: 2.0, std: 3.0}),
+      normalize_feature(dom_features.meta_count, %{mean: 8.0, std: 5.0}),
+      normalize_feature(dom_features.attribute_diversity, %{mean: 0.4, std: 0.2}),
+      normalize_feature(dom_features.id_attribute_count, %{mean: 15.0, std: 20.0}),
+      normalize_feature(dom_features.class_attribute_count, %{mean: 25.0, std: 30.0}),
 
-        # Text features (15)
-        normalize_feature(text_features.word_count, feature_stats.word_count),
-        normalize_feature(text_features.sentence_count, feature_stats.sentence_count),
-        normalize_feature(text_features.paragraph_count, %{mean: 10.0, std: 15.0}),
-        normalize_feature(text_features.avg_word_length, feature_stats.avg_word_length),
-        normalize_feature(text_features.avg_sentence_length, %{mean: 15.0, std: 8.0}),
-        normalize_feature(text_features.punctuation_ratio, feature_stats.punctuation_ratio),
-        normalize_feature(text_features.uppercase_ratio, %{mean: 0.05, std: 0.03}),
-        normalize_feature(text_features.digit_ratio, %{mean: 0.03, std: 0.02}),
-        normalize_feature(text_features.special_char_ratio, %{mean: 0.02, std: 0.01}),
-        normalize_feature(text_features.readability_score, %{mean: 60.0, std: 20.0}),
-        normalize_feature(text_features.duplicate_text_ratio, %{mean: 0.3, std: 0.2}),
-        normalize_feature(text_features.boilerplate_ratio, %{mean: 0.2, std: 0.15}),
-        # Language as numeric (en=1, cs=2, de=3, other=0)
-        encode_language(text_features.language_detected),
-        # Content categories as count
-        Enum.count(text_features.content_categories || []) / 10.0,
-        normalize_feature(text_features.total_text_length, %{mean: 5000.0, std: 8000.0}),
+      # Text features (15)
+      normalize_feature(text_features.word_count, feature_stats.word_count),
+      normalize_feature(text_features.sentence_count, feature_stats.sentence_count),
+      normalize_feature(text_features.paragraph_count, %{mean: 10.0, std: 15.0}),
+      normalize_feature(text_features.avg_word_length, feature_stats.avg_word_length),
+      normalize_feature(text_features.avg_sentence_length, %{mean: 15.0, std: 8.0}),
+      normalize_feature(text_features.punctuation_ratio, feature_stats.punctuation_ratio),
+      normalize_feature(text_features.uppercase_ratio, %{mean: 0.05, std: 0.03}),
+      normalize_feature(text_features.digit_ratio, %{mean: 0.03, std: 0.02}),
+      normalize_feature(text_features.special_char_ratio, %{mean: 0.02, std: 0.01}),
+      normalize_feature(text_features.readability_score, %{mean: 60.0, std: 20.0}),
+      normalize_feature(text_features.duplicate_text_ratio, %{mean: 0.3, std: 0.2}),
+      normalize_feature(text_features.boilerplate_ratio, %{mean: 0.2, std: 0.15}),
+      # Language as numeric (en=1, cs=2, de=3, other=0)
+      encode_language(text_features.language_detected),
+      # Content categories as count
+      Enum.count(text_features.content_categories || []) / 10.0,
+      normalize_feature(text_features.total_text_length, %{mean: 5000.0, std: 8000.0}),
 
-        # Response features (11)
-        normalize_status_code(response_features.status_code),
-        normalize_feature(response_features.content_length, feature_stats.content_length),
-        encode_content_type(response_features.content_type),
-        normalize_feature(response_features.response_time_ms, feature_stats.response_time_ms),
-        normalize_feature(response_features.redirect_count, %{mean: 0.2, std: 0.5}),
-        normalize_feature(response_features.compression_ratio, %{mean: 0.8, std: 0.2}),
-        normalize_feature(response_features.header_count, feature_stats.header_count),
-        Enum.count(response_features.cache_directives || []) / 5.0,
-        Enum.count(response_features.security_headers || []) / 6.0,
-        encode_server_technology(response_features.server_technology),
-        # Charset presence
-        if(response_features.charset, do: 1.0, else: 0.0)
-      ]
+      # Response features (11)
+      normalize_status_code(response_features.status_code),
+      normalize_feature(response_features.content_length, feature_stats.content_length),
+      encode_content_type(response_features.content_type),
+      normalize_feature(response_features.response_time_ms, feature_stats.response_time_ms),
+      normalize_feature(response_features.redirect_count, %{mean: 0.2, std: 0.5}),
+      normalize_feature(response_features.compression_ratio, %{mean: 0.8, std: 0.2}),
+      normalize_feature(response_features.header_count, feature_stats.header_count),
+      Enum.count(response_features.cache_directives || []) / 5.0,
+      Enum.count(response_features.security_headers || []) / 6.0,
+      encode_server_technology(response_features.server_technology),
+      # Charset presence
+      if(response_features.charset, do: 1.0, else: 0.0)
+    ]
 
-      tensor = feature_values |> Nx.tensor() |> Nx.reshape({@total_features})
-      {:ok, tensor}
-    rescue
-      e ->
-        Logger.error("Feature preprocessing failed: #{inspect(e)}")
-        {:error, :preprocessing_failed}
-    end
+    tensor = feature_values |> Nx.tensor() |> Nx.reshape({@total_features})
+    {:ok, tensor}
+  rescue
+    e ->
+      Logger.error("Feature preprocessing failed: #{inspect(e)}")
+      {:error, :preprocessing_failed}
   end
 
   @spec normalize_feature(number(), map()) :: float()

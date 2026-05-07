@@ -226,19 +226,17 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
   end
 
   defp capture_pre_rollback_state(evolution) do
-    try do
-      state = %{
-        timestamp: DateTime.utc_now(),
-        evolution_id: Map.get(evolution, :id),
-        target_modules: extract_target_modules(evolution),
-        running_processes: list_running_processes(evolution),
-        configuration: capture_configuration_state(evolution),
-        dependencies: analyze_dependencies(evolution)
-      }
-      {:ok, state}
-    rescue
-      e -> {:error, {:state_capture_failed, Exception.message(e)}}
-    end
+    state = %{
+      timestamp: DateTime.utc_now(),
+      evolution_id: Map.get(evolution, :id),
+      target_modules: extract_target_modules(evolution),
+      running_processes: list_running_processes(evolution),
+      configuration: capture_configuration_state(evolution),
+      dependencies: analyze_dependencies(evolution)
+    }
+    {:ok, state}
+  rescue
+    e -> {:error, {:state_capture_failed, Exception.message(e)}}
   end
 
   defp validate_rollback_safety(evolution, reason) do
@@ -260,23 +258,21 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
   end
 
   defp perform_rollback_operations(evolution, snapshot) do
-    try do
-      # Stop affected processes gracefully
-      :ok = stop_affected_processes(evolution)
+    # Stop affected processes gracefully
+    :ok = stop_affected_processes(evolution)
 
-      # Restore module code to snapshot state
-      :ok = restore_module_code(evolution, snapshot)
+    # Restore module code to snapshot state
+    :ok = restore_module_code(evolution, snapshot)
 
-      # Restore configuration to snapshot state
-      :ok = restore_configuration(evolution, snapshot)
+    # Restore configuration to snapshot state
+    :ok = restore_configuration(evolution, snapshot)
 
-      # Restore process state
-      :ok = restore_process_state(evolution, snapshot)
+    # Restore process state
+    :ok = restore_process_state(evolution, snapshot)
 
-      :ok
-    rescue
-      e -> {:error, {:rollback_operations_failed, Exception.message(e)}}
-    end
+    :ok
+  rescue
+    e -> {:error, {:rollback_operations_failed, Exception.message(e)}}
   end
 
   defp validate_rollback_integrity(evolution, snapshot) do
@@ -294,39 +290,35 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
   end
 
   defp restart_affected_processes(evolution) do
-    try do
-      processes = extract_affected_processes(evolution)
+    processes = extract_affected_processes(evolution)
 
-      Enum.each(processes, fn process_spec ->
-        case restart_process(process_spec) do
-          {:ok, _pid} -> :ok
-          {:error, reason} ->
-            Logging.warning("Process restart warning", %{
-              process: process_spec,
-              reason: reason
-            })
-        end
-      end)
+    Enum.each(processes, fn process_spec ->
+      case restart_process(process_spec) do
+        {:ok, _pid} -> :ok
+        {:error, reason} ->
+          Logging.warning("Process restart warning", %{
+            process: process_spec,
+            reason: reason
+          })
+      end
+    end)
 
-      :ok
-    rescue
-      e -> {:error, {:process_restart_failed, Exception.message(e)}}
-    end
+    :ok
+  rescue
+    e -> {:error, {:process_restart_failed, Exception.message(e)}}
   end
 
   defp capture_post_rollback_state(_evolution_or_checkpoint) do
-    try do
-      state = %{
-        timestamp: DateTime.utc_now(),
-        running_processes: list_current_processes(),
-        module_versions: get_loaded_module_versions(),
-        configuration_hash: calculate_configuration_hash(),
-        health_status: perform_health_checks()
-      }
-      {:ok, state}
-    rescue
-      e -> {:error, {:post_state_capture_failed, Exception.message(e)}}
-    end
+    state = %{
+      timestamp: DateTime.utc_now(),
+      running_processes: list_current_processes(),
+      module_versions: get_loaded_module_versions(),
+      configuration_hash: calculate_configuration_hash(),
+      health_status: perform_health_checks()
+    }
+    {:ok, state}
+  rescue
+    e -> {:error, {:post_state_capture_failed, Exception.message(e)}}
   end
 
   defp validate_checkpoint_integrity(checkpoint_data) do
@@ -353,67 +345,59 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.RollbackSystem do
   end
 
   defp capture_current_system_state do
-    try do
-      state = %{
-        timestamp: DateTime.utc_now(),
-        loaded_modules: :code.all_loaded(),
-        running_applications: Application.started_applications(),
-        process_registry: list_all_registered_processes(),
-        configuration_snapshot: capture_full_configuration(),
-        system_info: capture_system_info()
-      }
-      {:ok, state}
-    rescue
-      e -> {:error, {:system_state_capture_failed, Exception.message(e)}}
-    end
+    state = %{
+      timestamp: DateTime.utc_now(),
+      loaded_modules: :code.all_loaded(),
+      running_applications: Application.started_applications(),
+      process_registry: list_all_registered_processes(),
+      configuration_snapshot: capture_full_configuration(),
+      system_info: capture_system_info()
+    }
+    {:ok, state}
+  rescue
+    e -> {:error, {:system_state_capture_failed, Exception.message(e)}}
   end
 
   defp prepare_rollback_environment(checkpoint_data) do
-    try do
-      # Prepare temporary directories for rollback operations
-      :ok = setup_rollback_workspace()
+    # Prepare temporary directories for rollback operations
+    :ok = setup_rollback_workspace()
 
-      # Validate required resources are available
-      :ok = validate_rollback_resources(checkpoint_data)
+    # Validate required resources are available
+    :ok = validate_rollback_resources(checkpoint_data)
 
-      # Prepare process coordination structures
-      :ok = setup_process_coordination()
+    # Prepare process coordination structures
+    :ok = setup_process_coordination()
 
-      :ok
-    rescue
-      e -> {:error, {:environment_preparation_failed, Exception.message(e)}}
-    end
+    :ok
+  rescue
+    e -> {:error, {:environment_preparation_failed, Exception.message(e)}}
   end
 
   defp restore_checkpoint_state(checkpoint_data) do
-    try do
-      # Restore application configuration
-      :ok = restore_application_configuration(Map.get(checkpoint_data, :configuration))
+    # Restore application configuration
+    :ok = restore_application_configuration(Map.get(checkpoint_data, :configuration))
 
-      # Restore module code and state
-      :ok = restore_module_state(Map.get(checkpoint_data, :state))
+    # Restore module code and state
+    :ok = restore_module_state(Map.get(checkpoint_data, :state))
 
-      # Restore process state where possible
-      :ok = restore_process_state_from_checkpoint(Map.get(checkpoint_data, :processes))
+    # Restore process state where possible
+    :ok = restore_process_state_from_checkpoint(Map.get(checkpoint_data, :processes))
 
-      :ok
-    rescue
-      e -> {:error, {:state_restoration_failed, Exception.message(e)}}
-    end
+    :ok
+  rescue
+    e -> {:error, {:state_restoration_failed, Exception.message(e)}}
   end
 
   defp coordinate_process_transitions(checkpoint_data) do
-    try do
-      # Plan process transitions to minimize service disruption
-      transition_plan = create_transition_plan(checkpoint_data)
+    # Plan process transitions to minimize service disruption
+    transition_plan = create_transition_plan(checkpoint_data)
 
-      # Execute transitions in planned order
-      Enum.each(transition_plan, &execute_transition/1)
+    # Execute transitions in planned order
+    Enum.each(transition_plan, &execute_transition/1)
 
-      :ok
-    rescue
-      e -> {:error, {:process_transition_failed, Exception.message(e)}}
-    end
+    :ok
+  rescue
+    e -> {:error, {:process_transition_failed, Exception.message(e)}}
   end
 
   defp validate_checkpoint_restoration(checkpoint_data) do

@@ -248,18 +248,16 @@ defmodule Prismatic.HtmlExtract.Extractor do
 
   @spec extract_content_blocks(Floki.html_tree()) :: {:ok, list(content_block())}
   defp extract_content_blocks(document) do
-    try do
-      blocks =
-        document
-        |> Floki.find("p, div, article, section, h1, h2, h3, h4, h5, h6, li, td")
-        |> Enum.map(&create_content_block/1)
-        |> Enum.reject(&(&1.text == ""))
-        |> Enum.map(&score_content_block/1)
+    blocks =
+      document
+      |> Floki.find("p, div, article, section, h1, h2, h3, h4, h5, h6, li, td")
+      |> Enum.map(&create_content_block/1)
+      |> Enum.reject(&(&1.text == ""))
+      |> Enum.map(&score_content_block/1)
 
-      {:ok, blocks}
-    rescue
-      e -> {:error, {:content_extraction_failed, e}}
-    end
+    {:ok, blocks}
+  rescue
+    e -> {:error, {:content_extraction_failed, e}}
   end
 
   @spec create_content_block(Floki.html_tree()) :: content_block()
@@ -702,32 +700,28 @@ defmodule Prismatic.HtmlExtract.Extractor do
 
   # Memory Safety: Safe Open Graph atom conversion with whitelist validation
   defp safe_og_atom(property) when is_binary(property) do
-    try do
-      atom = String.to_existing_atom(property)
+    atom = String.to_existing_atom(property)
 
-      if atom in @valid_og_properties do
-        {:ok, atom}
-      else
-        {:error, :invalid_property}
-      end
-    rescue
-      ArgumentError -> {:error, :unknown_property}
+    if atom in @valid_og_properties do
+      {:ok, atom}
+    else
+      {:error, :invalid_property}
     end
+  rescue
+    ArgumentError -> {:error, :unknown_property}
   end
 
   # Memory Safety: Safe Twitter Card atom conversion with whitelist validation
   defp safe_twitter_atom(property) when is_binary(property) do
-    try do
-      atom = String.to_existing_atom(property)
+    atom = String.to_existing_atom(property)
 
-      if atom in @valid_twitter_properties do
-        {:ok, atom}
-      else
-        {:error, :invalid_property}
-      end
-    rescue
-      ArgumentError -> {:error, :unknown_property}
+    if atom in @valid_twitter_properties do
+      {:ok, atom}
+    else
+      {:error, :invalid_property}
     end
+  rescue
+    ArgumentError -> {:error, :unknown_property}
   end
 
   @spec extract_open_graph(Floki.html_tree()) :: map()

@@ -105,12 +105,10 @@ defmodule Mix.Tasks.Quality.DeploymentCheck do
   end
 
   defp check_database_migrations do
-    try do
-      Mix.Task.run("ecto.migrate")
-      :ok
-    rescue
-      _ -> {:error, "Database migration issues"}
-    end
+    Mix.Task.run("ecto.migrate")
+    :ok
+  rescue
+    _ -> {:error, "Database migration issues"}
   end
 
   defp check_cer_integration do

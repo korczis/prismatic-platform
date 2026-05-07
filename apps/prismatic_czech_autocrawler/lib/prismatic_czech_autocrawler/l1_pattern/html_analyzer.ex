@@ -78,24 +78,22 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer do
 
   @spec extract_registry_data(String.t()) :: {:ok, map()} | {:error, term()}
   def extract_registry_data(html_content) when is_binary(html_content) do
-    try do
-      {:ok, document} = Floki.parse_document(html_content)
+    {:ok, document} = Floki.parse_document(html_content)
 
-      data = %{
-        company_name: extract_company_name(document),
-        ico: extract_ico_from_html(document),
-        dic: extract_dic_from_html(document),
-        address: extract_address(document),
-        legal_form: extract_legal_form(document),
-        registration_date: extract_registration_date(document),
-        business_activities: extract_business_activities(document)
-      }
+    data = %{
+      company_name: extract_company_name(document),
+      ico: extract_ico_from_html(document),
+      dic: extract_dic_from_html(document),
+      address: extract_address(document),
+      legal_form: extract_legal_form(document),
+      registration_date: extract_registration_date(document),
+      business_activities: extract_business_activities(document)
+    }
 
-      {:ok, data}
-    rescue
-      error ->
-        {:error, {:data_extraction_failed, error}}
-    end
+    {:ok, data}
+  rescue
+    error ->
+      {:error, {:data_extraction_failed, error}}
   end
 
   @spec detect_registry_type(String.t()) :: {:ok, atom()} | {:error, term()}

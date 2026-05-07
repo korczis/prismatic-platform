@@ -127,20 +127,18 @@ defmodule Prismatic.Production.HealthChecks do
   """
   @spec check_database() :: {:ok, health_status()} | {:error, term()}
   def check_database do
-    try do
-      case Ecto.Adapters.SQL.query(Prismatic.Repo, "SELECT 1", [], timeout: @health_check_timeout) do
-        {:ok, _result} ->
-          {:ok, :healthy}
+    case Ecto.Adapters.SQL.query(Prismatic.Repo, "SELECT 1", [], timeout: @health_check_timeout) do
+      {:ok, _result} ->
+        {:ok, :healthy}
 
-        {:error, reason} ->
-          StructuredLogging.warning("Database health check failed", %{reason: inspect(reason)})
-          {:error, reason}
-      end
-    rescue
-      error ->
-        StructuredLogging.error("Database health check exception", %{}, exception: error)
-        {:error, error}
+      {:error, reason} ->
+        StructuredLogging.warning("Database health check failed", %{reason: inspect(reason)})
+        {:error, reason}
     end
+  rescue
+    error ->
+      StructuredLogging.error("Database health check exception", %{}, exception: error)
+      {:error, error}
   end
 
   @doc """
@@ -153,28 +151,26 @@ defmodule Prismatic.Production.HealthChecks do
   """
   @spec check_cache() :: {:ok, health_status()} | {:error, term()}
   def check_cache do
-    try do
-      # Check if ETS tables exist and are accessible
-      tables = [:apm_metrics, :apm_alerts]
+    # Check if ETS tables exist and are accessible
+    tables = [:apm_metrics, :apm_alerts]
 
-      all_healthy? =
-        Enum.all?(tables, fn table ->
-          case :ets.info(table) do
-            :undefined -> false
-            info when is_list(info) -> true
-          end
-        end)
+    all_healthy? =
+      Enum.all?(tables, fn table ->
+        case :ets.info(table) do
+          :undefined -> false
+          info when is_list(info) -> true
+        end
+      end)
 
-      if all_healthy? do
-        {:ok, :healthy}
-      else
-        {:ok, :degraded}
-      end
-    rescue
-      error ->
-        StructuredLogging.error("Cache health check exception", %{}, exception: error)
-        {:error, error}
+    if all_healthy? do
+      {:ok, :healthy}
+    else
+      {:ok, :degraded}
     end
+  rescue
+    error ->
+      StructuredLogging.error("Cache health check exception", %{}, exception: error)
+      {:error, error}
   end
 
   @doc """
@@ -187,28 +183,26 @@ defmodule Prismatic.Production.HealthChecks do
   """
   @spec check_pubsub() :: {:ok, health_status()} | {:error, term()}
   def check_pubsub do
-    try do
-      # Test publish/subscribe
-      test_topic = "health_check_#{System.unique_integer([:positive])}"
-      test_message = {:health_check, self(), make_ref()}
+    # Test publish/subscribe
+    test_topic = "health_check_#{System.unique_integer([:positive])}"
+    test_message = {:health_check, self(), make_ref()}
 
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, test_topic)
-      Phoenix.PubSub.broadcast(Prismatic.PubSub, test_topic, test_message)
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, test_topic)
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, test_topic, test_message)
 
-      receive do
-        ^test_message ->
-          Phoenix.PubSub.unsubscribe(Prismatic.PubSub, test_topic)
-          {:ok, :healthy}
-      after
-        @health_check_timeout ->
-          Phoenix.PubSub.unsubscribe(Prismatic.PubSub, test_topic)
-          {:error, :timeout}
-      end
-    rescue
-      error ->
-        StructuredLogging.error("PubSub health check exception", %{}, exception: error)
-        {:error, error}
+    receive do
+      ^test_message ->
+        Phoenix.PubSub.unsubscribe(Prismatic.PubSub, test_topic)
+        {:ok, :healthy}
+    after
+      @health_check_timeout ->
+        Phoenix.PubSub.unsubscribe(Prismatic.PubSub, test_topic)
+        {:error, :timeout}
     end
+  rescue
+    error ->
+      StructuredLogging.error("PubSub health check exception", %{}, exception: error)
+      {:error, error}
   end
 
   @doc """
@@ -457,48 +451,46 @@ defmodule Prismatic.Production.HealthChecks do
   end
 
   defp execute_and_update_circuit(fun, circuit) do
-    try do
-      result = fun.()
+    result = fun.()
 
-      # Success - reset failure count, close circuit if half-open
+    # Success - reset failure count, close circuit if half-open
+    updated_circuit = %{
+      circuit
+      | failure_count: 0,
+        state: :closed,
+        last_failure: nil
+    }
+
+    {{:ok, result}, updated_circuit}
+  rescue
+    error ->
+      # Failure - increment count, potentially open circuit
+      failure_count = circuit.failure_count + 1
+
       updated_circuit = %{
         circuit
-        | failure_count: 0,
-          state: :closed,
-          last_failure: nil
+        | failure_count: failure_count,
+          last_failure: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
-      {{:ok, result}, updated_circuit}
-    rescue
-      error ->
-        # Failure - increment count, potentially open circuit
-        failure_count = circuit.failure_count + 1
+      # Open circuit if threshold exceeded
+      updated_circuit =
+        if failure_count >= @circuit_breaker_threshold do
+          StructuredLogging.warning("Circuit breaker opened", %{
+            failures: failure_count,
+            threshold: @circuit_breaker_threshold
+          })
 
-        updated_circuit = %{
-          circuit
-          | failure_count: failure_count,
-            last_failure: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
-
-        # Open circuit if threshold exceeded
-        updated_circuit =
-          if failure_count >= @circuit_breaker_threshold do
-            StructuredLogging.warning("Circuit breaker opened", %{
-              failures: failure_count,
-              threshold: @circuit_breaker_threshold
-            })
-
-            %{
-              updated_circuit
-              | state: :open,
-                opened_at: DateTime.utc_now() |> DateTime.truncate(:second)
-            }
-          else
+          %{
             updated_circuit
-          end
+            | state: :open,
+              opened_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
+        else
+          updated_circuit
+        end
 
-        {{:error, error}, updated_circuit}
-    end
+      {{:error, error}, updated_circuit}
   end
 
   defp circuit_timeout_expired?(circuit) do

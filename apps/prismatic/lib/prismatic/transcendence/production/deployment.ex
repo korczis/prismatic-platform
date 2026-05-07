@@ -132,29 +132,27 @@ defmodule Prismatic.Transcendence.Production.Deployment do
   """
   @spec initialize() :: :ok | {:error, term()}
   def initialize do
-    try do
-      # Create ETS table for deployment storage
-      case :ets.whereis(@deployment_storage_table) do
-        :undefined ->
-          :ets.new(@deployment_storage_table, [
-            :set,
-            :named_table,
-            :public,
-            read_concurrency: true,
-            write_concurrency: true
-          ])
+    # Create ETS table for deployment storage
+    case :ets.whereis(@deployment_storage_table) do
+      :undefined ->
+        :ets.new(@deployment_storage_table, [
+          :set,
+          :named_table,
+          :public,
+          read_concurrency: true,
+          write_concurrency: true
+        ])
 
-        _table ->
-          :ok
-      end
-
-      Logger.info("[Deployment] Deployment system initialized")
-      :ok
-    rescue
-      e ->
-        Logger.error("[Deployment] Failed to initialize: #{inspect(e)}")
-        {:error, {:initialization_failed, e}}
+      _table ->
+        :ok
     end
+
+    Logger.info("[Deployment] Deployment system initialized")
+    :ok
+  rescue
+    e ->
+      Logger.error("[Deployment] Failed to initialize: #{inspect(e)}")
+      {:error, {:initialization_failed, e}}
   end
 
   @doc """
@@ -244,29 +242,27 @@ defmodule Prismatic.Transcendence.Production.Deployment do
   """
   @spec list_deployments(keyword()) :: {:ok, [deployment()]} | {:error, term()}
   def list_deployments(filters \\ []) do
-    try do
-      deployments =
-        :ets.foldl(
-          fn {_key, deployment}, acc ->
-            if deployment_matches_filters?(deployment, filters) do
-              [deployment | acc]
-            else
-              acc
-            end
-          end,
-          [],
-          @deployment_storage_table
-        )
+    deployments =
+      :ets.foldl(
+        fn {_key, deployment}, acc ->
+          if deployment_matches_filters?(deployment, filters) do
+            [deployment | acc]
+          else
+            acc
+          end
+        end,
+        [],
+        @deployment_storage_table
+      )
 
-      # Sort by start_time (newest first)
-      sorted_deployments = Enum.sort_by(deployments, & &1.start_time, {:desc, DateTime})
+    # Sort by start_time (newest first)
+    sorted_deployments = Enum.sort_by(deployments, & &1.start_time, {:desc, DateTime})
 
-      {:ok, sorted_deployments}
-    rescue
-      e ->
-        Logger.error("[Deployment] Failed to list deployments: #{inspect(e)}")
-        {:error, {:list_failed, e}}
-    end
+    {:ok, sorted_deployments}
+  rescue
+    e ->
+      Logger.error("[Deployment] Failed to list deployments: #{inspect(e)}")
+      {:error, {:list_failed, e}}
   end
 
   @doc """

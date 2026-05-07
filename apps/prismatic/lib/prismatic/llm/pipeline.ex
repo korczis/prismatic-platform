@@ -724,44 +724,42 @@ defmodule Prismatic.LLM.Pipeline do
   end
 
   defp fetch_context_source(:blackboard_frames, session_id, max_tokens) do
-    try do
-      frames =
-        Blackboard.search_frames(fn frame ->
-          # Include frames related to this session
-          case frame do
-            %{content: %{session_id: ^session_id}} -> true
-            %{metadata: %{session_id: ^session_id}} -> true
-            _ -> false
-          end
-        end)
-        # Limit to recent frames
-        |> Enum.take(10)
+    frames =
+      Blackboard.search_frames(fn frame ->
+        # Include frames related to this session
+        case frame do
+          %{content: %{session_id: ^session_id}} -> true
+          %{metadata: %{session_id: ^session_id}} -> true
+          _ -> false
+        end
+      end)
+      # Limit to recent frames
+      |> Enum.take(10)
 
-      frame_text =
-        frames
+    frame_text =
+      frames
+      |> Enum.map(&extract_text_from_frame/1)
+      |> Enum.join(" ")
+
+    tokens = estimate_tokens(frame_text)
+
+    if tokens <= max_tokens do
+      {:ok, frames, tokens}
+    else
+      # Truncate frames to fit token limit
+      truncated_frames = truncate_frames_to_tokens(frames, max_tokens)
+
+      actual_tokens =
+        truncated_frames
         |> Enum.map(&extract_text_from_frame/1)
         |> Enum.join(" ")
+        |> estimate_tokens()
 
-      tokens = estimate_tokens(frame_text)
-
-      if tokens <= max_tokens do
-        {:ok, frames, tokens}
-      else
-        # Truncate frames to fit token limit
-        truncated_frames = truncate_frames_to_tokens(frames, max_tokens)
-
-        actual_tokens =
-          truncated_frames
-          |> Enum.map(&extract_text_from_frame/1)
-          |> Enum.join(" ")
-          |> estimate_tokens()
-
-        {:ok, truncated_frames, actual_tokens}
-      end
-    rescue
-      error ->
-        {:error, {:blackboard_fetch_failed, error}}
+      {:ok, truncated_frames, actual_tokens}
     end
+  rescue
+    error ->
+      {:error, {:blackboard_fetch_failed, error}}
   end
 
   defp fetch_context_source(:conversation_history, _session_id, _max_tokens) do

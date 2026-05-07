@@ -406,41 +406,39 @@ defmodule Prismatic.Production.APM do
 
   defp check_threshold_violations(state) do
     # FIXED: Read metrics directly from ETS to avoid GenServer.call self-call
-    try do
-      metrics =
-        :ets.tab2list(state.metric_store)
-        |> Enum.group_by(fn {{category, _name}, _metric} -> category end)
-        |> Enum.map(fn {category, entries} ->
-          category_metrics =
-            Enum.map(entries, fn {{_cat, name}, metric} ->
-              {name,
-               %{
-                 count: metric.count,
-                 average: metric.sum / metric.count,
-                 min: metric.min,
-                 max: metric.max,
-                 last_value: metric.last_value,
-                 sum: metric.sum
-               }}
-            end)
+    metrics =
+      :ets.tab2list(state.metric_store)
+      |> Enum.group_by(fn {{category, _name}, _metric} -> category end)
+      |> Enum.map(fn {category, entries} ->
+        category_metrics =
+          Enum.map(entries, fn {{_cat, name}, metric} ->
+            {name,
+             %{
+               count: metric.count,
+               average: metric.sum / metric.count,
+               min: metric.min,
+               max: metric.max,
+               last_value: metric.last_value,
+               sum: metric.sum
+             }}
+          end)
 
-          {category, Enum.into(category_metrics, %{})}
-        end)
-        |> Enum.into(%{})
-
-      Enum.flat_map(state.alert_thresholds, fn {metric_key, threshold} ->
-        current_value = get_metric_value(metrics, metric_key)
-
-        if current_value && current_value > threshold do
-          ["#{metric_key}: #{current_value} exceeds threshold #{threshold}"]
-        else
-          []
-        end
+        {category, Enum.into(category_metrics, %{})}
       end)
-    rescue
-      _error ->
+      |> Enum.into(%{})
+
+    Enum.flat_map(state.alert_thresholds, fn {metric_key, threshold} ->
+      current_value = get_metric_value(metrics, metric_key)
+
+      if current_value && current_value > threshold do
+        ["#{metric_key}: #{current_value} exceeds threshold #{threshold}"]
+      else
         []
-    end
+      end
+    end)
+  rescue
+    _error ->
+      []
   end
 
   defp get_metric_value(metrics, :http_duration_p95_ms) do

@@ -466,58 +466,56 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
   @spec perform_scoring(String.t(), map(), integer(), state()) ::
           {:reply, {:ok, score_result()}, state()}
   defp perform_scoring(url, context, start_time, state) do
-    try do
-      # Extract and preprocess features
-      {:ok, raw_features} = extract_features(url, context)
-      processed_features = preprocess_features(raw_features, state.feature_stats)
+    # Extract and preprocess features
+    {:ok, raw_features} = extract_features(url, context)
+    processed_features = preprocess_features(raw_features, state.feature_stats)
 
-      # Run neural network inference
-      input = %{"features" => processed_features}
-      {_init_fn, predict_fn} = Axon.build(state.model, mode: :inference)
+    # Run neural network inference
+    input = %{"features" => processed_features}
+    {_init_fn, predict_fn} = Axon.build(state.model, mode: :inference)
 
-      priority_tensor = predict_fn.(state.params, input)
-      priority_score = Nx.to_number(priority_tensor)
+    priority_tensor = predict_fn.(state.params, input)
+    priority_score = Nx.to_number(priority_tensor)
 
-      # Determine category from score
-      category = score_to_category(priority_score, state.config.priority_thresholds)
+    # Determine category from score
+    category = score_to_category(priority_score, state.config.priority_thresholds)
 
-      # Calculate confidence based on feature quality
-      confidence = calculate_confidence(raw_features, priority_score)
+    # Calculate confidence based on feature quality
+    confidence = calculate_confidence(raw_features, priority_score)
 
-      # Calculate feature importance (simplified attribution)
-      feature_importance = calculate_feature_importance(processed_features)
+    # Calculate feature importance (simplified attribution)
+    feature_importance = calculate_feature_importance(processed_features)
 
-      end_time = System.monotonic_time(:millisecond)
-      inference_time = end_time - start_time
+    end_time = System.monotonic_time(:millisecond)
+    inference_time = end_time - start_time
 
-      result = %{
-        priority_score: priority_score,
-        confidence: confidence,
-        category: category,
-        features: raw_features,
-        feature_importance: feature_importance,
-        inference_time_ms: inference_time,
-        model_version: state.config.model_version
-      }
+    result = %{
+      priority_score: priority_score,
+      confidence: confidence,
+      category: category,
+      features: raw_features,
+      feature_importance: feature_importance,
+      inference_time_ms: inference_time,
+      model_version: state.config.model_version
+    }
 
-      # Cache result
-      cache_key = compute_cache_key(url, context)
-      :ets.insert(state.cache, {cache_key, result, System.system_time(:millisecond)})
+    # Cache result
+    cache_key = compute_cache_key(url, context)
+    :ets.insert(state.cache, {cache_key, result, System.system_time(:millisecond)})
 
-      # Update statistics
-      updated_stats = %{
-        state.stats
-        | scores_computed: state.stats.scores_computed + 1,
-          avg_score:
-            update_running_avg(state.stats.avg_score, state.stats.scores_computed, priority_score)
-      }
+    # Update statistics
+    updated_stats = %{
+      state.stats
+      | scores_computed: state.stats.scores_computed + 1,
+        avg_score:
+          update_running_avg(state.stats.avg_score, state.stats.scores_computed, priority_score)
+    }
 
-      {:reply, {:ok, result}, %{state | stats: updated_stats}}
-    rescue
-      e ->
-        Logger.error("[NeuralPrioritizer] Scoring failed for #{url}: #{inspect(e)}")
-        {:reply, {:error, :scoring_failed}, state}
-    end
+    {:reply, {:ok, result}, %{state | stats: updated_stats}}
+  rescue
+    e ->
+      Logger.error("[NeuralPrioritizer] Scoring failed for #{url}: #{inspect(e)}")
+      {:reply, {:error, :scoring_failed}, state}
   end
 
   @spec process_scoring_batch([String.t()], map(), state()) :: [score_result()]
@@ -568,27 +566,25 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
 
   @spec extract_features(String.t(), map()) :: {:ok, map()} | {:error, atom()}
   defp extract_features(url, context) do
-    try do
-      uri = URI.parse(url)
+    uri = URI.parse(url)
 
-      structural = extract_structural_features(uri)
-      lexical = extract_lexical_features(url, uri)
-      contextual = extract_contextual_features(uri, context)
-      temporal = extract_temporal_features(context)
+    structural = extract_structural_features(uri)
+    lexical = extract_lexical_features(url, uri)
+    contextual = extract_contextual_features(uri, context)
+    temporal = extract_temporal_features(context)
 
-      features = %{
-        structural: structural,
-        lexical: lexical,
-        contextual: contextual,
-        temporal: temporal
-      }
+    features = %{
+      structural: structural,
+      lexical: lexical,
+      contextual: contextual,
+      temporal: temporal
+    }
 
-      {:ok, features}
-    rescue
-      e ->
-        Logger.warning("[NeuralPrioritizer] Feature extraction failed: #{inspect(e)}")
-        {:error, :extraction_failed}
-    end
+    {:ok, features}
+  rescue
+    e ->
+      Logger.warning("[NeuralPrioritizer] Feature extraction failed: #{inspect(e)}")
+      {:error, :extraction_failed}
   end
 
   @spec extract_structural_features(URI.t()) :: map()
@@ -797,47 +793,45 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
 
   @spec perform_online_learning(state()) :: {:ok, map(), map()} | {:error, atom()}
   defp perform_online_learning(state) do
-    try do
-      # Convert outcome buffer to training data
-      samples = :queue.to_list(state.outcome_buffer)
+    # Convert outcome buffer to training data
+    samples = :queue.to_list(state.outcome_buffer)
 
-      # Prepare training tensors
-      {features, labels} = prepare_training_data(samples)
+    # Prepare training tensors
+    {features, labels} = prepare_training_data(samples)
 
-      # Fine-tune model with collected outcomes
-      model = state.model
-      optimizer = Polaris.Optimizers.adam(learning_rate: state.config.learning_rate)
+    # Fine-tune model with collected outcomes
+    model = state.model
+    optimizer = Polaris.Optimizers.adam(learning_rate: state.config.learning_rate)
 
-      loop =
-        model
-        |> Axon.Loop.trainer(:mean_squared_error, optimizer)
+    loop =
+      model
+      |> Axon.Loop.trainer(:mean_squared_error, optimizer)
 
-      # Run training for a few epochs
-      updated_params =
-        Axon.Loop.run(
-          loop,
-          [{features, labels}],
-          state.params,
-          epochs: 5
-        )
+    # Run training for a few epochs
+    updated_params =
+      Axon.Loop.run(
+        loop,
+        [{features, labels}],
+        state.params,
+        epochs: 5
+      )
 
-      # Calculate improvement metrics
-      samples_count = Enum.count(samples)
+    # Calculate improvement metrics
+    samples_count = Enum.count(samples)
 
-      metrics = %{
-        samples_used: samples_count,
-        epochs: 5,
-        trained_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
+    metrics = %{
+      samples_used: samples_count,
+      epochs: 5,
+      trained_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
-      Logger.info("[NeuralPrioritizer] Online learning completed with #{samples_count} samples")
+    Logger.info("[NeuralPrioritizer] Online learning completed with #{samples_count} samples")
 
-      {:ok, updated_params, metrics}
-    rescue
-      e ->
-        Logger.error("[NeuralPrioritizer] Online learning failed: #{inspect(e)}")
-        {:error, :learning_failed}
-    end
+    {:ok, updated_params, metrics}
+  rescue
+    e ->
+      Logger.error("[NeuralPrioritizer] Online learning failed: #{inspect(e)}")
+      {:error, :learning_failed}
   end
 
   @spec prepare_training_data([map()]) :: {Nx.t(), Nx.t()}

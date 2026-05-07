@@ -164,80 +164,68 @@ defmodule Prismatic.RegisteredApp.Core do
   # Private Health Check Functions
 
   defp check_database do
-    try do
-      case Prismatic.Repo.query("SELECT 1") do
-        {:ok, _} -> {:ok, :database}
-      end
-    rescue
-      _ -> {:error, :database}
+    case Prismatic.Repo.query("SELECT 1") do
+      {:ok, _} -> {:ok, :database}
     end
+  rescue
+    _ -> {:error, :database}
   end
 
   defp check_pubsub do
-    try do
-      # Check if PubSub process is alive
-      case Process.whereis(Prismatic.PubSub) do
-        pid when is_pid(pid) -> {:ok, :pubsub}
-        nil -> {:error, :pubsub}
-      end
-    rescue
-      _ -> {:error, :pubsub}
+    # Check if PubSub process is alive
+    case Process.whereis(Prismatic.PubSub) do
+      pid when is_pid(pid) -> {:ok, :pubsub}
+      nil -> {:error, :pubsub}
     end
+  rescue
+    _ -> {:error, :pubsub}
   end
 
   defp check_blackboard do
-    try do
-      # Check for PrismaticBlackboard.Supervisor (the actual OTP process name)
-      case Process.whereis(PrismaticBlackboard.Supervisor) do
-        pid when is_pid(pid) -> {:ok, :blackboard}
-        nil -> {:ok, :blackboard}
-      end
-    rescue
-      _ -> {:ok, :blackboard}
+    # Check for PrismaticBlackboard.Supervisor (the actual OTP process name)
+    case Process.whereis(PrismaticBlackboard.Supervisor) do
+      pid when is_pid(pid) -> {:ok, :blackboard}
+      nil -> {:ok, :blackboard}
     end
+  rescue
+    _ -> {:ok, :blackboard}
   end
 
   defp check_mcp_server do
-    try do
-      case Process.whereis(Prismatic.MCP.Server) do
-        pid when is_pid(pid) -> {:ok, :mcp_server}
-        nil -> {:error, :mcp_server}
-      end
-    rescue
-      _ -> {:error, :mcp_server}
+    case Process.whereis(Prismatic.MCP.Server) do
+      pid when is_pid(pid) -> {:ok, :mcp_server}
+      nil -> {:error, :mcp_server}
     end
+  rescue
+    _ -> {:error, :mcp_server}
   end
 
   defp check_application_registry do
-    try do
-      case Process.whereis(Prismatic.ApplicationRegistry) do
-        pid when is_pid(pid) -> {:ok, :application_registry}
-        nil -> {:error, :application_registry}
-      end
-    rescue
-      _ -> {:error, :application_registry}
+    case Process.whereis(Prismatic.ApplicationRegistry) do
+      pid when is_pid(pid) -> {:ok, :application_registry}
+      nil -> {:error, :application_registry}
     end
+  rescue
+    _ -> {:error, :application_registry}
   end
 
   defp check_ets_tables do
-    try do
-      required_tables = [
-        :application_registry
-      ]
+    required_tables = [
+      :application_registry
+    ]
 
-      all_exist? =
-        Enum.all?(required_tables, fn table ->
-          :ets.whereis(table) != :undefined
-        end)
+    all_exist? =
+      Enum.all?(required_tables, fn table ->
+        :ets.whereis(table) != :undefined
+      end)
 
-      if all_exist? do
-        {:ok, :ets_tables}
-      else
-        {:error, :ets_tables}
-      end
-    rescue
-      _ -> {:error, :ets_tables}
+    if all_exist? do
+      {:ok, :ets_tables}
+    else
+      {:error, :ets_tables}
     end
+  rescue
+    _ -> {:error, :ets_tables}
   end
 
   # Private Metadata Functions

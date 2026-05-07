@@ -680,19 +680,15 @@ defmodule PrismaticBlackboard.Distributed do
   end
 
   defp apply_remote_update({:put, frame}, state) do
-    try do
-      Memory.put(state.blackboard, frame)
-    rescue
-      _ -> :ok
-    end
+    Memory.put(state.blackboard, frame)
+  rescue
+    _ -> :ok
   end
 
   defp apply_remote_update({:delete, frame_id}, state) do
-    try do
-      Memory.delete(state.blackboard, frame_id)
-    rescue
-      _ -> :ok
-    end
+    Memory.delete(state.blackboard, frame_id)
+  rescue
+    _ -> :ok
   end
 
   defp apply_remote_update(_update, _state), do: :ok
@@ -726,29 +722,27 @@ defmodule PrismaticBlackboard.Distributed do
   @doc false
   @spec get_sync_summary(GenServer.server()) :: {:ok, map()}
   def get_sync_summary(blackboard) do
-    try do
-      tables = Memory.get_tables(blackboard)
+    tables = Memory.get_tables(blackboard)
 
-      summary =
-        [:hot, :warm, :cold]
-        |> Enum.flat_map(fn tier ->
-          table = Map.get(tables, tier)
+    summary =
+      [:hot, :warm, :cold]
+      |> Enum.flat_map(fn tier ->
+        table = Map.get(tables, tier)
 
-          if table do
-            :ets.tab2list(table)
-            |> Enum.map(fn {id, frame} ->
-              {id, Map.get(frame, :created_at), Map.get(frame, :last_accessed)}
-            end)
-          else
-            []
-          end
-        end)
-        |> Map.new(fn {id, created, accessed} -> {id, {created, accessed}} end)
+        if table do
+          :ets.tab2list(table)
+          |> Enum.map(fn {id, frame} ->
+            {id, Map.get(frame, :created_at), Map.get(frame, :last_accessed)}
+          end)
+        else
+          []
+        end
+      end)
+      |> Map.new(fn {id, created, accessed} -> {id, {created, accessed}} end)
 
-      {:ok, summary}
-    rescue
-      e -> {:error, Exception.message(e)}
-    end
+    {:ok, summary}
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   defp get_local_sync_summary(state) do

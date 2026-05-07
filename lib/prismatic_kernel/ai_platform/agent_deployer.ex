@@ -275,13 +275,11 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
 
   @impl GenServer
   def handle_call(:get_deployment_recommendations, _from, state) do
-    try do
-      recommendations = generate_deployment_recommendations(state)
-      {:reply, {:ok, recommendations}, state}
-    rescue
-      error ->
-        {:reply, {:error, error}, state}
-    end
+    recommendations = generate_deployment_recommendations(state)
+    {:reply, {:ok, recommendations}, state}
+  rescue
+    error ->
+      {:reply, {:error, error}, state}
   end
 
   @impl true
@@ -452,11 +450,9 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   end
 
   defp sync_agents_from_registry do
-    try do
-      AgentRegistry.list_agents()
-    rescue
-      _ -> []
-    end
+    AgentRegistry.list_agents()
+  rescue
+    _ -> []
   end
 
   defp update_deployed_agents_tracking(deployed_agents, registry_agents) do
@@ -486,24 +482,20 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
 
   defp sync_deployment_status_to_registry(deployed_agents) do
     # Sync deployment status back to registry
-    try do
-      Enum.each(deployed_agents, fn {agent_id, agent} ->
-        AgentManagement.update_agent_status(agent_id, to_string(agent.status))
-      end)
-      :ok
-    rescue
-      _ -> {:error, :sync_failed}
-    end
+    Enum.each(deployed_agents, fn {agent_id, agent} ->
+      AgentManagement.update_agent_status(agent_id, to_string(agent.status))
+    end)
+    :ok
+  rescue
+    _ -> {:error, :sync_failed}
   end
 
   defp collect_agent_performance_data do
     # Collect performance data for all agents
-    try do
-      # This would integrate with actual monitoring systems
-      %{}
-    rescue
-      _ -> %{}
-    end
+    # This would integrate with actual monitoring systems
+    %{}
+  rescue
+    _ -> %{}
   end
 
   defp get_agent_template(agent_type, templates) do
@@ -523,25 +515,23 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   end
 
   defp deploy_agent_instance(deployment_config) do
-    try do
-      # Create agent in database
-      agent_attrs = %{
-        agent_key: generate_agent_key(),
-        name: deployment_config.name,
-        type: deployment_config.type,
-        status: "active",
-        capabilities: deployment_config.capabilities,
-        configuration: deployment_config.configuration,
-        resource_requirements: deployment_config.resource_requirements
-      }
+    # Create agent in database
+    agent_attrs = %{
+      agent_key: generate_agent_key(),
+      name: deployment_config.name,
+      type: deployment_config.type,
+      status: "active",
+      capabilities: deployment_config.capabilities,
+      configuration: deployment_config.configuration,
+      resource_requirements: deployment_config.resource_requirements
+    }
 
-      case AgentManagement.create_agent(agent_attrs) do
-        {:ok, agent} -> {:ok, agent.agent_key}
-        {:error, reason} -> {:error, reason}
-      end
-    rescue
-      error -> {:error, error}
+    case AgentManagement.create_agent(agent_attrs) do
+      {:ok, agent} -> {:ok, agent.agent_key}
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    error -> {:error, error}
   end
 
   defp generate_agent_key do
@@ -586,17 +576,15 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   end
 
   defp check_agent_health(agent_id) do
-    try do
-      # This would check actual agent health
-      case AgentManagement.get_agent_health(agent_id) do
-        {:ok, :healthy} -> :healthy
-        {:ok, :warning} -> :warning
-        {:error, _} -> :unhealthy
-        _ -> :unknown
-      end
-    rescue
+    # This would check actual agent health
+    case AgentManagement.get_agent_health(agent_id) do
+      {:ok, :healthy} -> :healthy
+      {:ok, :warning} -> :warning
+      {:error, _} -> :unhealthy
       _ -> :unknown
     end
+  rescue
+    _ -> :unknown
   end
 
   defp perform_periodic_optimization(state) do
@@ -733,14 +721,12 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   end
 
   defp remove_agent(agent_id) do
-    try do
-      case AgentManagement.delete_agent_by_id(agent_id) do
-        {:ok, _} -> :ok
-        {:error, _} -> :error
-      end
-    rescue
-      _ -> :error
+    case AgentManagement.delete_agent_by_id(agent_id) do
+      {:ok, _} -> :ok
+      {:error, _} -> :error
     end
+  rescue
+    _ -> :error
   end
 
   defp apply_scaling_results(state, scaling_summary) do
@@ -827,11 +813,9 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
 
   # Metrics calculation functions
   defp count_total_agents do
-    try do
-      AgentRegistry.count_agents()
-    rescue
-      _ -> 0
-    end
+    AgentRegistry.count_agents()
+  rescue
+    _ -> 0
   end
 
   defp calculate_deployment_success_rate(state) do
@@ -850,11 +834,9 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   end
 
   defp get_agent_type_distribution do
-    try do
-      AgentRegistry.get_agent_type_distribution()
-    rescue
-      _ -> %{}
-    end
+    AgentRegistry.get_agent_type_distribution()
+  rescue
+    _ -> %{}
   end
 
   defp calculate_performance_metrics(state) do

@@ -443,16 +443,14 @@ defmodule PrismaticCore.Behaviour.LLM do
   """
   @spec parse_stream_chunk(term(), function()) :: map()
   def parse_stream_chunk(chunk, parser_fun) when is_function(parser_fun, 1) do
-    try do
-      parser_fun.(chunk)
-    rescue
-      error ->
-        PrismaticCore.Utils.Logging.error("Failed to parse stream chunk", %{
-          chunk: inspect(chunk),
-          error: inspect(error)
-        })
+    parser_fun.(chunk)
+  rescue
+    error ->
+      PrismaticCore.Utils.Logging.error("Failed to parse stream chunk", %{
+        chunk: inspect(chunk),
+        error: inspect(error)
+      })
 
-        %{content: "", done: false, error: "Failed to parse chunk"}
-    end
+      %{content: "", done: false, error: "Failed to parse chunk"}
   end
 end

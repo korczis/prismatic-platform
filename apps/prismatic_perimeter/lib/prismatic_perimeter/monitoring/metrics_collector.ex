@@ -450,19 +450,17 @@ defmodule PrismaticPerimeter.Monitoring.MetricsCollector do
   defp status_class(_), do: "5xx"
 
   defp get_db_connection_count do
-    try do
-      %{pool_size: pool_size} = Ecto.Adapters.SQL.query!(Prismatic.Repo, "SELECT 1", [])
-      pool_size
-    rescue
-      _ ->
-        case Process.whereis(Prismatic.Repo) do
-          nil -> 0
-          _pid ->
-            pool_size = Application.get_env(:prismatic, Prismatic.Repo, [])
-                        |> Keyword.get(:pool_size, 10)
-            pool_size
-        end
-    end
+    %{pool_size: pool_size} = Ecto.Adapters.SQL.query!(Prismatic.Repo, "SELECT 1", [])
+    pool_size
+  rescue
+    _ ->
+      case Process.whereis(Prismatic.Repo) do
+        nil -> 0
+        _pid ->
+          pool_size = Application.get_env(:prismatic, Prismatic.Repo, [])
+                      |> Keyword.get(:pool_size, 10)
+          pool_size
+      end
   end
 
   defp schedule_system_metrics do

@@ -156,17 +156,15 @@ defmodule PrismaticPowerGraph.DdCrossReference do
   # --- Private Implementation ---
 
   defp load_dd_entities(limit) do
-    try do
-      # Try to load from PrismaticDd if available
-      if Code.ensure_loaded?(PrismaticDd) do
-        load_from_prismatic_dd(limit)
-      else
-        # Fallback: scan existing Power Graph for DD-sourced entities
-        {:ok, []}
-      end
-    rescue
-      e -> {:error, {:dd_load_failed, e}}
+    # Try to load from PrismaticDd if available
+    if Code.ensure_loaded?(PrismaticDd) do
+      load_from_prismatic_dd(limit)
+    else
+      # Fallback: scan existing Power Graph for DD-sourced entities
+      {:ok, []}
     end
+  rescue
+    e -> {:error, {:dd_load_failed, e}}
   end
 
   defp load_from_prismatic_dd(_limit) do

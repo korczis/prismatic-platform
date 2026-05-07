@@ -35,31 +35,29 @@ defmodule PrismaticClaude.ResourceRegistry.Loader do
   """
   @spec scan_directory(String.t(), :aiad | :claude) :: {:ok, scan_result()} | {:error, term()}
   def scan_directory(dir_path, source) do
-    try do
-      scan_result = %{
-        agents: [],
-        commands: [],
-        policies: [],
-        workflows: [],
-        sessions: [],
-        metadata: [],
-        total_loaded: 0,
-        total_errors: 0,
-        errors: []
-      }
+    scan_result = %{
+      agents: [],
+      commands: [],
+      policies: [],
+      workflows: [],
+      sessions: [],
+      metadata: [],
+      total_loaded: 0,
+      total_errors: 0,
+      errors: []
+    }
 
-      if File.exists?(dir_path) do
-        result = scan_directory_recursive(dir_path, source, scan_result)
-        {:ok, result}
-      else
-        Logger.warning("Directory does not exist: #{dir_path}")
-        {:ok, scan_result}
-      end
-    rescue
-      error ->
-        Logger.error("Failed to scan directory #{dir_path}: #{inspect(error)}")
-        {:error, {:scan_failed, error}}
+    if File.exists?(dir_path) do
+      result = scan_directory_recursive(dir_path, source, scan_result)
+      {:ok, result}
+    else
+      Logger.warning("Directory does not exist: #{dir_path}")
+      {:ok, scan_result}
     end
+  rescue
+    error ->
+      Logger.error("Failed to scan directory #{dir_path}: #{inspect(error)}")
+      {:error, {:scan_failed, error}}
   end
 
   ## Private Functions
@@ -147,25 +145,23 @@ defmodule PrismaticClaude.ResourceRegistry.Loader do
   end
 
   defp load_resource_file(file_path, type, source) do
-    try do
-      case File.read(file_path) do
-        {:ok, content} ->
-          case File.stat(file_path) do
-            {:ok, stat} ->
-              resource = create_resource_entry(file_path, content, type, source, stat.mtime)
-              {:ok, resource}
+    case File.read(file_path) do
+      {:ok, content} ->
+        case File.stat(file_path) do
+          {:ok, stat} ->
+            resource = create_resource_entry(file_path, content, type, source, stat.mtime)
+            {:ok, resource}
 
-            {:error, reason} ->
-              {:error, {:stat_failed, reason}}
-          end
+          {:error, reason} ->
+            {:error, {:stat_failed, reason}}
+        end
 
-        {:error, reason} ->
-          {:error, {:read_failed, reason}}
-      end
-    rescue
-      error ->
-        {:error, {:load_failed, error}}
+      {:error, reason} ->
+        {:error, {:read_failed, reason}}
     end
+  rescue
+    error ->
+      {:error, {:load_failed, error}}
   end
 
   defp create_resource_entry(file_path, content, type, source, mtime) do

@@ -130,53 +130,51 @@ defmodule PrismaticStorage.MetricsCollector do
   end
 
   defp collect_metrics(state) do
-    try do
-      # Collect comprehensive metrics
-      chart_data = ChartData.get_realtime_data()
+    # Collect comprehensive metrics
+    chart_data = ChartData.get_realtime_data()
 
-      # Create metrics snapshot
-      snapshot = %{
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-        operations_per_second: chart_data.operations_analytics.current_ops_per_second,
-        average_latency: chart_data.latency_analytics.average_latency,
-        error_rate: chart_data.error_tracking.total_error_rate,
-        cpu_utilization: chart_data.system_health.cpu.utilization,
-        memory_utilization: chart_data.system_health.memory.utilization,
-        storage_utilization: chart_data.capacity_planning.storage.current_utilization,
-        healthy_adapters: chart_data.adapter_performance.summary.healthy_adapters,
-        total_adapters: chart_data.adapter_performance.summary.total_adapters,
-        adapter_details: format_adapter_details(chart_data.adapter_performance.adapters)
-      }
+    # Create metrics snapshot
+    snapshot = %{
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      operations_per_second: chart_data.operations_analytics.current_ops_per_second,
+      average_latency: chart_data.latency_analytics.average_latency,
+      error_rate: chart_data.error_tracking.total_error_rate,
+      cpu_utilization: chart_data.system_health.cpu.utilization,
+      memory_utilization: chart_data.system_health.memory.utilization,
+      storage_utilization: chart_data.capacity_planning.storage.current_utilization,
+      healthy_adapters: chart_data.adapter_performance.summary.healthy_adapters,
+      total_adapters: chart_data.adapter_performance.summary.total_adapters,
+      adapter_details: format_adapter_details(chart_data.adapter_performance.adapters)
+    }
 
-      # Add to history
-      new_history =
-        [snapshot | state.metrics_history]
-        |> Enum.take(trunc(state.aggregation_window / state.collection_interval))
+    # Add to history
+    new_history =
+      [snapshot | state.metrics_history]
+      |> Enum.take(trunc(state.aggregation_window / state.collection_interval))
 
-      # Emit telemetry events for real-time updates
-      emit_metrics_telemetry(snapshot, chart_data)
+    # Emit telemetry events for real-time updates
+    emit_metrics_telemetry(snapshot, chart_data)
 
-      # Broadcast to Phoenix PubSub for LiveView updates
-      broadcast_metrics_update(snapshot)
+    # Broadcast to Phoenix PubSub for LiveView updates
+    broadcast_metrics_update(snapshot)
 
-      # Calculate derived metrics from history
-      derived_metrics = calculate_derived_metrics(new_history)
-      emit_derived_metrics_telemetry(derived_metrics)
+    # Calculate derived metrics from history
+    derived_metrics = calculate_derived_metrics(new_history)
+    emit_derived_metrics_telemetry(derived_metrics)
 
-      %{state | metrics_history: new_history, collection_count: state.collection_count + 1}
-    rescue
-      error ->
-        Logger.error("Error collecting metrics: #{inspect(error)}")
+    %{state | metrics_history: new_history, collection_count: state.collection_count + 1}
+  rescue
+    error ->
+      Logger.error("Error collecting metrics: #{inspect(error)}")
 
-        # Emit error telemetry
-        :telemetry.execute(
-          [:prismatic_storage, :metrics_collector, :error],
-          %{error_count: 1},
-          %{error: inspect(error), timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
-        )
+      # Emit error telemetry
+      :telemetry.execute(
+        [:prismatic_storage, :metrics_collector, :error],
+        %{error_count: 1},
+        %{error: inspect(error), timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
+      )
 
-        state
-    end
+      state
   end
 
   defp format_adapter_details(adapters) do
@@ -231,23 +229,21 @@ defmodule PrismaticStorage.MetricsCollector do
   end
 
   defp broadcast_metrics_update(snapshot) do
-    try do
-      # Broadcast to PubSub for LiveView real-time updates
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "storage_metrics",
-        {:metrics_update, snapshot}
-      )
+    # Broadcast to PubSub for LiveView real-time updates
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "storage_metrics",
+      {:metrics_update, snapshot}
+    )
 
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "analytics_updates",
-        {:analytics_update, snapshot}
-      )
-    rescue
-      error ->
-        Logger.debug("PubSub not available for metrics broadcast: #{inspect(error)}")
-    end
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "analytics_updates",
+      {:analytics_update, snapshot}
+    )
+  rescue
+    error ->
+      Logger.debug("PubSub not available for metrics broadcast: #{inspect(error)}")
   end
 
   defp calculate_derived_metrics(history) when length(history) < 2, do: %{}

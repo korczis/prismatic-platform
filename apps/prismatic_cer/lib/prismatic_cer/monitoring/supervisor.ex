@@ -189,11 +189,9 @@ defmodule PrismaticCer.Monitoring.Supervisor do
   """
   @spec health_status() :: map()
   def health_status do
-    try do
-      PrismaticCer.Monitoring.Health.get_health_report()
-    rescue
-      _ ->
-        %{status: :unknown, error: :health_monitor_unavailable}
-    end
+    PrismaticCer.Monitoring.Health.get_health_report()
+  rescue
+    _ ->
+      %{status: :unknown, error: :health_monitor_unavailable}
   end
 end

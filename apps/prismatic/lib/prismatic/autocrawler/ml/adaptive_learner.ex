@@ -362,26 +362,22 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
 
   @impl GenServer
   def handle_call({:suggest_mutations, genome, context}, _from, state) do
-    try do
-      suggestions = generate_mutation_suggestions(genome, context, state)
-      {:reply, {:ok, suggestions}, state}
-    rescue
-      e ->
-        Logger.error("[AdaptiveLearner] Mutation suggestion failed: #{inspect(e)}")
-        {:reply, {:error, :suggestion_failed}, state}
-    end
+    suggestions = generate_mutation_suggestions(genome, context, state)
+    {:reply, {:ok, suggestions}, state}
+  rescue
+    e ->
+      Logger.error("[AdaptiveLearner] Mutation suggestion failed: #{inspect(e)}")
+      {:reply, {:error, :suggestion_failed}, state}
   end
 
   @impl GenServer
   def handle_call({:predict_fitness, url, context}, _from, state) do
-    try do
-      prediction = predict_url_fitness(url, context, state)
-      {:reply, {:ok, prediction}, state}
-    rescue
-      e ->
-        Logger.error("[AdaptiveLearner] Fitness prediction failed: #{inspect(e)}")
-        {:reply, {:error, :prediction_failed}, state}
-    end
+    prediction = predict_url_fitness(url, context, state)
+    {:reply, {:ok, prediction}, state}
+  rescue
+    e ->
+      Logger.error("[AdaptiveLearner] Fitness prediction failed: #{inspect(e)}")
+      {:reply, {:error, :prediction_failed}, state}
   end
 
   @impl GenServer
@@ -730,78 +726,76 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
 
   @spec perform_learning_cycle(state()) :: {:ok, state(), map()} | {:error, atom()}
   defp perform_learning_cycle(state) do
-    try do
-      # Sample experiences using prioritized replay
-      experiences = sample_experiences(state, state.config.batch_size)
+    # Sample experiences using prioritized replay
+    experiences = sample_experiences(state, state.config.batch_size)
 
-      if Enum.count(experiences) < 10 do
-        {:error, :insufficient_samples}
-      else
-        # Prepare training data
-        {pattern_data, fitness_data} = prepare_training_data(experiences)
+    if Enum.count(experiences) < 10 do
+      {:error, :insufficient_samples}
+    else
+      # Prepare training data
+      {pattern_data, fitness_data} = prepare_training_data(experiences)
 
-        # Train pattern model
-        {updated_pattern_params, pattern_loss} =
-          train_model(
-            state.pattern_model,
-            state.pattern_params,
-            pattern_data,
-            state.config.learning_rate
-          )
+      # Train pattern model
+      {updated_pattern_params, pattern_loss} =
+        train_model(
+          state.pattern_model,
+          state.pattern_params,
+          pattern_data,
+          state.config.learning_rate
+        )
 
-        # Train fitness model
-        {updated_fitness_params, fitness_loss} =
-          train_model(
-            state.fitness_model,
-            state.fitness_params,
-            fitness_data,
-            state.config.learning_rate
-          )
+      # Train fitness model
+      {updated_fitness_params, fitness_loss} =
+        train_model(
+          state.fitness_model,
+          state.fitness_params,
+          fitness_data,
+          state.config.learning_rate
+        )
 
-        # Check for drift
-        drift_detected = detect_drift(pattern_loss, state.learning_metrics)
+      # Check for drift
+      drift_detected = detect_drift(pattern_loss, state.learning_metrics)
 
-        # Update learning metrics
-        new_metrics = %{
-          state.learning_metrics
-          | last_loss: (pattern_loss + fitness_loss) / 2.0,
-            loss_history: Enum.take([pattern_loss | state.learning_metrics.loss_history], 100),
-            drift_detected: drift_detected,
-            adaptation_count:
-              if(drift_detected,
-                do: state.learning_metrics.adaptation_count + 1,
-                else: state.learning_metrics.adaptation_count
-              )
-        }
-
-        new_state = %{
-          state
-          | pattern_params: updated_pattern_params,
-            fitness_params: updated_fitness_params,
-            learning_metrics: new_metrics,
-            stats: %{
-              state.stats
-              | learning_cycles: state.stats.learning_cycles + 1
-            }
-        }
-
-        metrics = %{
-          pattern_loss: pattern_loss,
-          fitness_loss: fitness_loss,
-          samples_used: Enum.count(experiences),
+      # Update learning metrics
+      new_metrics = %{
+        state.learning_metrics
+        | last_loss: (pattern_loss + fitness_loss) / 2.0,
+          loss_history: Enum.take([pattern_loss | state.learning_metrics.loss_history], 100),
           drift_detected: drift_detected,
-          cycle: state.stats.learning_cycles + 1
-        }
+          adaptation_count:
+            if(drift_detected,
+              do: state.learning_metrics.adaptation_count + 1,
+              else: state.learning_metrics.adaptation_count
+            )
+      }
 
-        Logger.debug("[AdaptiveLearner] Learning cycle complete: loss=#{pattern_loss}")
+      new_state = %{
+        state
+        | pattern_params: updated_pattern_params,
+          fitness_params: updated_fitness_params,
+          learning_metrics: new_metrics,
+          stats: %{
+            state.stats
+            | learning_cycles: state.stats.learning_cycles + 1
+          }
+      }
 
-        {:ok, new_state, metrics}
-      end
-    rescue
-      e ->
-        Logger.error("[AdaptiveLearner] Learning cycle failed: #{inspect(e)}")
-        {:error, :learning_failed}
+      metrics = %{
+        pattern_loss: pattern_loss,
+        fitness_loss: fitness_loss,
+        samples_used: Enum.count(experiences),
+        drift_detected: drift_detected,
+        cycle: state.stats.learning_cycles + 1
+      }
+
+      Logger.debug("[AdaptiveLearner] Learning cycle complete: loss=#{pattern_loss}")
+
+      {:ok, new_state, metrics}
     end
+  rescue
+    e ->
+      Logger.error("[AdaptiveLearner] Learning cycle failed: #{inspect(e)}")
+      {:error, :learning_failed}
   end
 
   @spec sample_experiences(state(), pos_integer()) :: [experience()]
@@ -903,57 +897,55 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
 
   @spec evolve_population(state()) :: {:ok, state(), map()} | {:error, atom()}
   defp evolve_population(state) do
-    try do
-      # Evaluate fitness for all genomes
-      evaluated_pop = evaluate_population(state.population, state)
+    # Evaluate fitness for all genomes
+    evaluated_pop = evaluate_population(state.population, state)
 
-      # Sort by fitness
-      sorted_pop = Enum.sort_by(evaluated_pop, & &1.fitness, :desc)
+    # Sort by fitness
+    sorted_pop = Enum.sort_by(evaluated_pop, & &1.fitness, :desc)
 
-      # Select elite
-      pop_size = Enum.count(sorted_pop)
-      elite_count = floor(pop_size * state.config.elite_fraction)
-      elite = Enum.take(sorted_pop, elite_count)
+    # Select elite
+    pop_size = Enum.count(sorted_pop)
+    elite_count = floor(pop_size * state.config.elite_fraction)
+    elite = Enum.take(sorted_pop, elite_count)
 
-      # Generate offspring through crossover and mutation
-      offspring_count = pop_size - elite_count
-      offspring = generate_offspring(sorted_pop, offspring_count, state)
+    # Generate offspring through crossover and mutation
+    offspring_count = pop_size - elite_count
+    offspring = generate_offspring(sorted_pop, offspring_count, state)
 
-      new_population = elite ++ offspring
+    new_population = elite ++ offspring
 
-      # Update best fitness
-      best_fitness =
-        new_population
-        |> Enum.map(& &1.fitness)
-        |> Enum.max(fn -> 0.0 end)
+    # Update best fitness
+    best_fitness =
+      new_population
+      |> Enum.map(& &1.fitness)
+      |> Enum.max(fn -> 0.0 end)
 
-      new_state = %{
-        state
-        | population: new_population,
-          generation: state.generation + 1,
-          stats: %{
-            state.stats
-            | best_fitness: max(state.stats.best_fitness, best_fitness)
-          }
-      }
-
-      metrics = %{
+    new_state = %{
+      state
+      | population: new_population,
         generation: state.generation + 1,
-        best_fitness: best_fitness,
-        avg_fitness: avg_list(Enum.map(new_population, & &1.fitness)),
-        elite_preserved: elite_count
-      }
+        stats: %{
+          state.stats
+          | best_fitness: max(state.stats.best_fitness, best_fitness)
+        }
+    }
 
-      Logger.debug(
-        "[AdaptiveLearner] Evolution complete: gen=#{state.generation + 1}, best=#{best_fitness}"
-      )
+    metrics = %{
+      generation: state.generation + 1,
+      best_fitness: best_fitness,
+      avg_fitness: avg_list(Enum.map(new_population, & &1.fitness)),
+      elite_preserved: elite_count
+    }
 
-      {:ok, new_state, metrics}
-    rescue
-      e ->
-        Logger.error("[AdaptiveLearner] Evolution failed: #{inspect(e)}")
-        {:error, :evolution_failed}
-    end
+    Logger.debug(
+      "[AdaptiveLearner] Evolution complete: gen=#{state.generation + 1}, best=#{best_fitness}"
+    )
+
+    {:ok, new_state, metrics}
+  rescue
+    e ->
+      Logger.error("[AdaptiveLearner] Evolution failed: #{inspect(e)}")
+      {:error, :evolution_failed}
   end
 
   @spec evaluate_population([genome()], state()) :: [genome()]

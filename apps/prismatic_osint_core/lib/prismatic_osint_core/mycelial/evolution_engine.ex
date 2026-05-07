@@ -703,14 +703,12 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngine do
 
   defp get_known_domains do
     # Try to get domains from the hub, fall back to well-known list
-    try do
-      case :ets.lookup(:mycelial_hub_state, :hub_state) do
-        [{:hub_state, %{domains: domains}}] -> domains
-        _ -> [:czech_legal, :network, :visitor]
-      end
-    rescue
-      _ in [ArgumentError, ErlangError] -> [:czech_legal, :network, :visitor]
+    case :ets.lookup(:mycelial_hub_state, :hub_state) do
+      [{:hub_state, %{domains: domains}}] -> domains
+      _ -> [:czech_legal, :network, :visitor]
     end
+  rescue
+    _ in [ArgumentError, ErlangError] -> [:czech_legal, :network, :visitor]
   end
 
   defp generate_crossover_pairs(domains) when length(domains) < 2, do: []
@@ -725,10 +723,8 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngine do
   end
 
   defp emit_signal(topic, signal) do
-    try do
-      Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, signal)
-    rescue
-      _ in [ArgumentError, RuntimeError] -> :ok
-    end
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, signal)
+  rescue
+    _ in [ArgumentError, RuntimeError] -> :ok
   end
 end

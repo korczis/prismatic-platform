@@ -333,32 +333,30 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
   @spec fetch_remote_elite_configs() :: {:ok, [map()]} | {:error, term()}
   defp fetch_remote_elite_configs do
     # Fetch top-performing configs from mycelial network
-    try do
-      signal_data = %{
-        request_type: :genetic_material_exchange,
-        requesting_node: Node.self(),
-        timestamp: DateTime.utc_now()
-      }
+    signal_data = %{
+      request_type: :genetic_material_exchange,
+      requesting_node: Node.self(),
+      timestamp: DateTime.utc_now()
+    }
 
-      case Signals.propagate_llm_genetic_request(signal_data) do
-        {:ok, responses} ->
-          elite_configs =
-            responses
-            # Only high-performing configs
-            |> Enum.filter(&(&1.fitness > 0.7))
-            # Sort by fitness desc
-            |> Enum.sort_by(&(-&1.fitness))
-            # Top 5 configs
-            |> Enum.take(5)
+    case Signals.propagate_llm_genetic_request(signal_data) do
+      {:ok, responses} ->
+        elite_configs =
+          responses
+          # Only high-performing configs
+          |> Enum.filter(&(&1.fitness > 0.7))
+          # Sort by fitness desc
+          |> Enum.sort_by(&(-&1.fitness))
+          # Top 5 configs
+          |> Enum.take(5)
 
-          {:ok, elite_configs}
+        {:ok, elite_configs}
 
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      e -> {:error, e}
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    e -> {:error, e}
   end
 
   @spec select_best_remote_config([map()]) :: map()

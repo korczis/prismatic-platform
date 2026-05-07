@@ -444,32 +444,30 @@ defmodule PrismaticClaude.Blackboard.QueryBuilder do
   """
   @spec compile(t()) :: {:ok, map()} | {:error, term()}
   def compile(query) do
-    try do
-      compiled = %{
-        conditions: query.conditions,
-        logical_operators: query.logical_operators,
-        memory_tiers: query.memory_tiers,
-        temporal_filters: query.temporal_filters,
-        search_terms: query.search_terms,
-        ordering: Enum.reverse(query.ordering),
-        aggregations: query.aggregations,
-        limits: query.limits,
-        offsets: query.offsets,
-        scoring: query.scoring,
-        grouping: query.grouping,
-        having_conditions: query.having_conditions,
-        joins: Enum.reverse(query.joins),
-        projections: query.projections
-      }
+    compiled = %{
+      conditions: query.conditions,
+      logical_operators: query.logical_operators,
+      memory_tiers: query.memory_tiers,
+      temporal_filters: query.temporal_filters,
+      search_terms: query.search_terms,
+      ordering: Enum.reverse(query.ordering),
+      aggregations: query.aggregations,
+      limits: query.limits,
+      offsets: query.offsets,
+      scoring: query.scoring,
+      grouping: query.grouping,
+      having_conditions: query.having_conditions,
+      joins: Enum.reverse(query.joins),
+      projections: query.projections
+    }
 
-      # Validate the compiled query
-      case validate_query(compiled) do
-        :ok -> {:ok, compiled}
-        {:error, reason} -> {:error, reason}
-      end
-    rescue
-      e -> {:error, {:compilation_error, Exception.message(e)}}
+    # Validate the compiled query
+    case validate_query(compiled) do
+      :ok -> {:ok, compiled}
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    e -> {:error, {:compilation_error, Exception.message(e)}}
   end
 
   @doc """

@@ -201,22 +201,20 @@ defmodule Prismatic.Investigations.PersonInvestigation do
   """
   @spec get_investigation_status(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_investigation_status(investigation_id) do
-    try do
-      case_data = Investigations.get_case!(investigation_id)
+    case_data = Investigations.get_case!(investigation_id)
 
-      {:ok,
-       %{
-         id: investigation_id,
-         status: case_data.status,
-         progress: calculate_progress(case_data),
-         created_at: case_data.inserted_at,
-         updated_at: case_data.updated_at,
-         metadata: case_data.metadata
-       }}
-    rescue
-      Ecto.NoResultsError ->
-        {:error, :not_found}
-    end
+    {:ok,
+     %{
+       id: investigation_id,
+       status: case_data.status,
+       progress: calculate_progress(case_data),
+       created_at: case_data.inserted_at,
+       updated_at: case_data.updated_at,
+       metadata: case_data.metadata
+     }}
+  rescue
+    Ecto.NoResultsError ->
+      {:error, :not_found}
   end
 
   # Private Functions

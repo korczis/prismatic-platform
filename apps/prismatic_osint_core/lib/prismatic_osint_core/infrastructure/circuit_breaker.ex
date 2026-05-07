@@ -382,13 +382,11 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
   end
 
   defp fetch_fresh_status(service_name) do
-    try do
-      GenServer.call(via_tuple(service_name), :check_status, 5_000)
-    catch
-      :exit, {:noproc, _} ->
-        # Circuit breaker not started - allow by default
-        :allow
-    end
+    GenServer.call(via_tuple(service_name), :check_status, 5_000)
+  catch
+    :exit, {:noproc, _} ->
+      # Circuit breaker not started - allow by default
+      :allow
   end
 
   defp execute_with_monitoring(service_name, fun, timeout) do

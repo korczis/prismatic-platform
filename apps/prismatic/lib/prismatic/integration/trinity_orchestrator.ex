@@ -622,17 +622,15 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
   # Helper functions
 
   defp safe_call_gitlab_sync(opts) do
-    try do
-      if Code.ensure_loaded?(PrismaticQualityIntelligence.GitLabSync) do
-        # Get current quality state for sync
-        quality_state = %{violations: [], predictions: []}
-        PrismaticQualityIntelligence.GitLabSync.sync(quality_state, opts)
-      else
-        {:error, :gitlab_sync_not_available}
-      end
-    rescue
-      e -> {:error, Exception.message(e)}
+    if Code.ensure_loaded?(PrismaticQualityIntelligence.GitLabSync) do
+      # Get current quality state for sync
+      quality_state = %{violations: [], predictions: []}
+      PrismaticQualityIntelligence.GitLabSync.sync(quality_state, opts)
+    else
+      {:error, :gitlab_sync_not_available}
     end
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   defp safe_call_aiad_coordination(opts) do
@@ -641,19 +639,17 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
   end
 
   defp safe_call_self_healing(opts) do
-    try do
-      if Code.ensure_loaded?(Prismatic.AutoEvolution.AutonomousEngine) do
-        Logger.debug(
-          "[Trinity Orchestrator] Self-healing coordination with opts: #{inspect(opts)}"
-        )
+    if Code.ensure_loaded?(Prismatic.AutoEvolution.AutonomousEngine) do
+      Logger.debug(
+        "[Trinity Orchestrator] Self-healing coordination with opts: #{inspect(opts)}"
+      )
 
-        {:ok, %{self_healing_status: :activated, issues_healed: 3}}
-      else
-        {:error, :self_healing_not_available}
-      end
-    rescue
-      e -> {:error, Exception.message(e)}
+      {:ok, %{self_healing_status: :activated, issues_healed: 3}}
+    else
+      {:error, :self_healing_not_available}
     end
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   defp extract_status({:ok, _}), do: :success

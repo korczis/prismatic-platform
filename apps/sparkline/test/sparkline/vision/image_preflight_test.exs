@@ -313,12 +313,10 @@ defmodule Sparkline.Vision.ImagePreflightTest do
   defp with_mocks(mocks, fun) do
     # Simple mock implementation for testing
     # In a real test environment, you'd use a proper mocking library
-    try do
-      fun.()
-    catch
-      # Handle any errors during test execution
-      kind, error ->
-        {:error, {kind, error}}
-    end
+    fun.()
+  catch
+    # Handle any errors during test execution
+    kind, error ->
+      {:error, {kind, error}}
   end
 end

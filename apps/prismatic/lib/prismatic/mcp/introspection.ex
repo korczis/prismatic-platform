@@ -762,20 +762,18 @@ defmodule Prismatic.MCP.Introspection do
   end
 
   defp extract_genserver_info(pid) do
-    try do
-      name = get_process_name(pid)
-      memory = Process.info(pid, :memory) |> elem(1)
-      message_queue = Process.info(pid, :message_queue_len) |> elem(1)
+    name = get_process_name(pid)
+    memory = Process.info(pid, :memory) |> elem(1)
+    message_queue = Process.info(pid, :message_queue_len) |> elem(1)
 
-      %{
-        name: name,
-        pid: pid,
-        memory: memory,
-        message_queue_len: message_queue
-      }
-    rescue
-      _ -> nil
-    end
+    %{
+      name: name,
+      pid: pid,
+      memory: memory,
+      message_queue_len: message_queue
+    }
+  rescue
+    _ -> nil
   end
 
   defp get_process_name(pid) do

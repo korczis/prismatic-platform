@@ -60,21 +60,19 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   @spec fft(signal()) :: {:ok, spectrum()} | {:error, term()}
   def fft([]), do: {:ok, []}
   def fft(signal) when is_list(signal) do
-    try do
-      # Pad to power of 2
-      n = length(signal)
-      padded_length = next_power_of_two(n)
-      padded = signal ++ List.duplicate(0.0, padded_length - n)
+    # Pad to power of 2
+    n = length(signal)
+    padded_length = next_power_of_two(n)
+    padded = signal ++ List.duplicate(0.0, padded_length - n)
 
-      # Convert to complex
-      complex_signal = Enum.map(padded, &%{real: &1, imaginary: 0.0})
+    # Convert to complex
+    complex_signal = Enum.map(padded, &%{real: &1, imaginary: 0.0})
 
-      # Apply FFT
-      result = fft_recursive(complex_signal)
-      {:ok, result}
-    rescue
-      error -> {:error, {:fft_failed, error}}
-    end
+    # Apply FFT
+    result = fft_recursive(complex_signal)
+    {:ok, result}
+  rescue
+    error -> {:error, {:fft_failed, error}}
   end
 
   @doc """
@@ -97,23 +95,21 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   @spec ifft(spectrum()) :: {:ok, signal()} | {:error, term()}
   def ifft([]), do: {:ok, []}
   def ifft(spectrum) when is_list(spectrum) do
-    try do
-      n = length(spectrum)
+    n = length(spectrum)
 
-      # IFFT: conjugate, apply FFT, conjugate, scale by 1/N
-      conjugated = Enum.map(spectrum, &complex_conjugate/1)
-      transformed = fft_recursive(conjugated)
+    # IFFT: conjugate, apply FFT, conjugate, scale by 1/N
+    conjugated = Enum.map(spectrum, &complex_conjugate/1)
+    transformed = fft_recursive(conjugated)
 
-      # After conjugate-FFT-conjugate, just take real part scaled by 1/N
-      result = transformed
-               |> Enum.map(fn %{real: r, imaginary: _i} ->
-                 r / n
-               end)
+    # After conjugate-FFT-conjugate, just take real part scaled by 1/N
+    result = transformed
+             |> Enum.map(fn %{real: r, imaginary: _i} ->
+               r / n
+             end)
 
-      {:ok, result}
-    rescue
-      error -> {:error, {:ifft_failed, error}}
-    end
+    {:ok, result}
+  rescue
+    error -> {:error, {:ifft_failed, error}}
   end
 
   @spec fft_recursive(spectrum()) :: spectrum()

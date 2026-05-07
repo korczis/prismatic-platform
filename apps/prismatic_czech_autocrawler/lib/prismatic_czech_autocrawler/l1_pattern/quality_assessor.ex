@@ -64,28 +64,24 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessor do
   @spec assess_quality(entity_data(), quality_thresholds()) ::
           {:ok, quality_score()} | {:error, term()}
   def assess_quality(entity_data, thresholds) when is_map(entity_data) and is_map(thresholds) do
-    try do
-      dimensions = calculate_quality_dimensions(entity_data)
-      overall_score = calculate_overall_score(dimensions, thresholds)
+    dimensions = calculate_quality_dimensions(entity_data)
+    overall_score = calculate_overall_score(dimensions, thresholds)
 
-      {:ok, overall_score}
-    rescue
-      error ->
-        {:error, {:quality_assessment_failed, error}}
-    end
+    {:ok, overall_score}
+  rescue
+    error ->
+      {:error, {:quality_assessment_failed, error}}
   end
 
   def assess_quality(_, _), do: {:error, :invalid_input}
 
   @spec detailed_assessment(entity_data()) :: {:ok, quality_dimensions()} | {:error, term()}
   def detailed_assessment(entity_data) when is_map(entity_data) do
-    try do
-      dimensions = calculate_quality_dimensions(entity_data)
-      {:ok, dimensions}
-    rescue
-      error ->
-        {:error, {:detailed_assessment_failed, error}}
-    end
+    dimensions = calculate_quality_dimensions(entity_data)
+    {:ok, dimensions}
+  rescue
+    error ->
+      {:error, {:detailed_assessment_failed, error}}
   end
 
   def detailed_assessment(_), do: {:error, :invalid_input}
@@ -107,25 +103,23 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessor do
 
   @spec generate_quality_report(entity_data()) :: {:ok, map()} | {:error, term()}
   def generate_quality_report(entity_data) when is_map(entity_data) do
-    try do
-      dimensions = calculate_quality_dimensions(entity_data)
-      field_scores = calculate_field_scores(entity_data)
-      issues = identify_quality_issues(entity_data, dimensions)
+    dimensions = calculate_quality_dimensions(entity_data)
+    field_scores = calculate_field_scores(entity_data)
+    issues = identify_quality_issues(entity_data, dimensions)
 
-      report = %{
-        overall_score: calculate_overall_score(dimensions, default_thresholds()),
-        dimensions: dimensions,
-        field_scores: field_scores,
-        issues: issues,
-        recommendations: generate_recommendations(issues),
-        assessed_at: DateTime.utc_now()
-      }
+    report = %{
+      overall_score: calculate_overall_score(dimensions, default_thresholds()),
+      dimensions: dimensions,
+      field_scores: field_scores,
+      issues: issues,
+      recommendations: generate_recommendations(issues),
+      assessed_at: DateTime.utc_now()
+    }
 
-      {:ok, report}
-    rescue
-      error ->
-        {:error, {:report_generation_failed, error}}
-    end
+    {:ok, report}
+  rescue
+    error ->
+      {:error, {:report_generation_failed, error}}
   end
 
   ## Private Functions

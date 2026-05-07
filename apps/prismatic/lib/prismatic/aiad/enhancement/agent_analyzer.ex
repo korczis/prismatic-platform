@@ -94,12 +94,10 @@ defmodule Prismatic.AIAD.Enhancement.AgentAnalyzer do
 
   # Memory Safety: Safe agent type atom conversion with whitelist validation
   defp safe_agent_type_atom(type_str) when is_binary(type_str) do
-    try do
-      atom = String.to_existing_atom(type_str)
-      if atom in @valid_agent_types, do: atom, else: :standard_agent
-    rescue
-      ArgumentError -> :standard_agent
-    end
+    atom = String.to_existing_atom(type_str)
+    if atom in @valid_agent_types, do: atom, else: :standard_agent
+  rescue
+    ArgumentError -> :standard_agent
   end
 
   # Extract hierarchy level from YAML

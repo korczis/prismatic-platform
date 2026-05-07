@@ -379,13 +379,11 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
 
   @impl GenServer
   def handle_call(:get_society_recommendations, _from, state) do
-    try do
-      recommendations = generate_society_recommendations(state)
-      {:reply, {:ok, recommendations}, state}
-    rescue
-      error ->
-        {:reply, {:error, error}, state}
-    end
+    recommendations = generate_society_recommendations(state)
+    {:reply, {:ok, recommendations}, state}
+  rescue
+    error ->
+      {:reply, {:error, error}, state}
   end
 
   @impl GenServer
@@ -824,15 +822,13 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp sync_societies_from_database do
-    try do
-      import Ecto.Query
-      LlmSocieties
-      |> limit(1000)
-      |> Repo.all()
-      |> Repo.preload([:agents])
-    rescue
-      _ -> []
-    end
+    import Ecto.Query
+    LlmSocieties
+    |> limit(1000)
+    |> Repo.all()
+    |> Repo.preload([:agents])
+  rescue
+    _ -> []
   end
 
   defp update_society_tracking(tracked_societies, database_societies) do
@@ -874,12 +870,10 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
 
   defp collect_society_performance_data do
     # M5M:DECOMPOSITION_OK - Collect performance data for all societies
-    try do
-      # M5M:DECOMPOSITION_OK - This would integrate with actual monitoring systems
-      %{}
-    rescue
-      _ -> %{}
-    end
+    # M5M:DECOMPOSITION_OK - This would integrate with actual monitoring systems
+    %{}
+  rescue
+    _ -> %{}
   end
 
   defp analyze_coordination_patterns(societies) do
@@ -992,13 +986,11 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp create_database_society(attrs) do
-    try do
-      # M5M:DECOMPOSITION_OK - This would use the actual Societies API
-      society_id = "society_#{System.unique_integer([:positive])}"
-      {:ok, %{id: society_id, name: attrs.name}}
-    rescue
-      error -> {:error, error}
-    end
+    # M5M:DECOMPOSITION_OK - This would use the actual Societies API
+    society_id = "society_#{System.unique_integer([:positive])}"
+    {:ok, %{id: society_id, name: attrs.name}}
+  rescue
+    error -> {:error, error}
   end
 
   defp find_optimal_society_for_task(task_params, societies) do
@@ -1079,19 +1071,17 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
 
   defp distribute_task_to_society(task_params, society_id, state) do
     # M5M:DECOMPOSITION_OK - Distribute task to specific society
-    try do
-      task_id = generate_task_id()
+    task_id = generate_task_id()
 
-      # M5M:DECOMPOSITION_OK - Create task distribution plan
-      distribution_plan = create_task_distribution_plan(task_params, society_id, state)
+    # M5M:DECOMPOSITION_OK - Create task distribution plan
+    distribution_plan = create_task_distribution_plan(task_params, society_id, state)
 
-      # M5M:DECOMPOSITION_OK - Execute distribution
-      execute_task_distribution(task_id, distribution_plan)
+    # M5M:DECOMPOSITION_OK - Execute distribution
+    execute_task_distribution(task_id, distribution_plan)
 
-      {:ok, task_id}
-    rescue
-      error -> {:error, error}
-    end
+    {:ok, task_id}
+  rescue
+    error -> {:error, error}
   end
 
   defp generate_task_id do
@@ -1176,22 +1166,20 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
 
   defp setup_collaboration(collaboration_params, state) do
     # M5M:DECOMPOSITION_OK - Setup collaboration between societies
-    try do
-      collaboration_id = generate_collaboration_id()
+    collaboration_id = generate_collaboration_id()
 
-      # M5M:DECOMPOSITION_OK - Validate collaboration parameters
-      validated_params = validate_collaboration_params(collaboration_params)
+    # M5M:DECOMPOSITION_OK - Validate collaboration parameters
+    validated_params = validate_collaboration_params(collaboration_params)
 
-      # M5M:DECOMPOSITION_OK - Create collaboration framework
-      _collaboration_framework = create_collaboration_framework(validated_params, state)
+    # M5M:DECOMPOSITION_OK - Create collaboration framework
+    _collaboration_framework = create_collaboration_framework(validated_params, state)
 
-      # M5M:DECOMPOSITION_OK - Initialize collaboration
-      initialize_collaboration(collaboration_id, validated_params)
+    # M5M:DECOMPOSITION_OK - Initialize collaboration
+    initialize_collaboration(collaboration_id, validated_params)
 
-      {:ok, collaboration_id}
-    rescue
-      error -> {:error, error}
-    end
+    {:ok, collaboration_id}
+  rescue
+    error -> {:error, error}
   end
 
   defp generate_collaboration_id do
@@ -1504,20 +1492,16 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
 
   # Metrics calculation functions
   defp count_active_societies do
-    try do
-      Repo.aggregate(LlmSocieties, :count, :id)
-    rescue
-      _ -> 12
-    end
+    Repo.aggregate(LlmSocieties, :count, :id)
+  rescue
+    _ -> 12
   end
 
   defp count_total_society_members do
-    try do
-      # M5M:DECOMPOSITION_OK - This would count all agents across all societies
-      156
-    rescue
-      _ -> 0
-    end
+    # M5M:DECOMPOSITION_OK - This would count all agents across all societies
+    156
+  rescue
+    _ -> 0
   end
 
   defp calculate_collaboration_score(state) do

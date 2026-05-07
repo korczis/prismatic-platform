@@ -481,34 +481,32 @@ defmodule Prismatic.Safety.RealityTestingFramework do
   """
   @spec get_safety_status() :: {:ok, map()} | {:error, term()}
   def get_safety_status do
-    try do
-      # Check if GenServer is running
-      case Process.whereis(__MODULE__) do
-        nil ->
-          {:error, :not_started}
+    # Check if GenServer is running
+    case Process.whereis(__MODULE__) do
+      nil ->
+        {:error, :not_started}
 
-        _pid ->
-          # Get current state from GenServer
-          state = GenServer.call(__MODULE__, :get_state, 5_000)
+      _pid ->
+        # Get current state from GenServer
+        state = GenServer.call(__MODULE__, :get_state, 5_000)
 
-          status = %{
-            module: __MODULE__,
-            status: :operational,
-            level: determine_safety_level(state),
-            active_constraints: get_active_constraints(state),
-            last_check: DateTime.utc_now() |> DateTime.truncate(:second),
-            metrics: extract_safety_metrics(state)
-          }
+        status = %{
+          module: __MODULE__,
+          status: :operational,
+          level: determine_safety_level(state),
+          active_constraints: get_active_constraints(state),
+          last_check: DateTime.utc_now() |> DateTime.truncate(:second),
+          metrics: extract_safety_metrics(state)
+        }
 
-          {:ok, status}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        {:error, {:status_check_failed, error}}
-    catch
-      :exit, reason ->
-        {:error, {:process_exit, reason}}
+        {:ok, status}
     end
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      {:error, {:status_check_failed, error}}
+  catch
+    :exit, reason ->
+      {:error, {:process_exit, reason}}
   end
 
   ## GenServer Implementation
@@ -548,106 +546,100 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
   @impl true
   def handle_call({:register_anchor, anchor_data}, _from, state) do
-    try do
-      # Validate anchor data
-      case validate_anchor_data(anchor_data) do
-        {:ok, validated_data} ->
-          anchor = create_anchor(validated_data)
-          updated_anchors = Map.put(state.anchors, anchor.anchor_id, anchor)
+    # Validate anchor data
+    case validate_anchor_data(anchor_data) do
+      {:ok, validated_data} ->
+        anchor = create_anchor(validated_data)
+        updated_anchors = Map.put(state.anchors, anchor.anchor_id, anchor)
 
-          # Update statistics
-          updated_stats = update_anchor_statistics(state.statistics, :registered)
+        # Update statistics
+        updated_stats = update_anchor_statistics(state.statistics, :registered)
 
-          new_state = %{state | anchors: updated_anchors, statistics: updated_stats}
+        new_state = %{state | anchors: updated_anchors, statistics: updated_stats}
 
-          Logger.debug("Reality anchor registered: #{anchor.anchor_id}")
-          {:reply, {:ok, anchor.anchor_id}, new_state}
+        Logger.debug("Reality anchor registered: #{anchor.anchor_id}")
+        {:reply, {:ok, anchor.anchor_id}, new_state}
 
-        {:error, reason} ->
-          {:reply, {:error, reason}, state}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Anchor registration failed: #{inspect(error)}")
-        {:reply, {:error, :registration_failed}, state}
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
     end
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Anchor registration failed: #{inspect(error)}")
+      {:reply, {:error, :registration_failed}, state}
   end
 
   @impl true
   def handle_call({:verify_claim, claim, opts}, _from, state) do
-    try do
-      # Extract claim content
-      claim_content = extract_claim_content(claim)
-      claim_hash = hash_content(claim_content)
+    # Extract claim content
+    claim_content = extract_claim_content(claim)
+    claim_hash = hash_content(claim_content)
 
-      # Check cache first
-      case get_cached_verification(claim_hash, state) do
-        {:hit, cached_result} ->
-          updated_stats = update_verification_statistics(state.statistics, :cache_hit)
+    # Check cache first
+    case get_cached_verification(claim_hash, state) do
+      {:hit, cached_result} ->
+        updated_stats = update_verification_statistics(state.statistics, :cache_hit)
 
-          {:reply, format_verification_result(cached_result),
-           %{state | statistics: updated_stats}}
+        {:reply, format_verification_result(cached_result),
+         %{state | statistics: updated_stats}}
 
-        :miss ->
-          # Perform verification
-          result = perform_claim_verification(claim_content, opts, state)
+      :miss ->
+        # Perform verification
+        result = perform_claim_verification(claim_content, opts, state)
 
-          # Cache result
-          updated_cache = cache_verification_result(claim_hash, result, state)
-          updated_stats = update_verification_statistics(state.statistics, :verified)
+        # Cache result
+        updated_cache = cache_verification_result(claim_hash, result, state)
+        updated_stats = update_verification_statistics(state.statistics, :verified)
 
-          new_state = %{state | verification_cache: updated_cache, statistics: updated_stats}
+        new_state = %{state | verification_cache: updated_cache, statistics: updated_stats}
 
-          {:reply, format_verification_result(result), new_state}
-      end
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Claim verification failed: #{inspect(error)}")
-        {:reply, {:unverified, :verification_error}, state}
+        {:reply, format_verification_result(result), new_state}
     end
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Claim verification failed: #{inspect(error)}")
+      {:reply, {:unverified, :verification_error}, state}
   end
 
   @impl true
   def handle_call({:check_hallucination, content, context}, _from, state) do
-    try do
-      content_text = extract_content_text(content)
-      analysis = analyze_hallucination_indicators(content_text, context, state)
+    content_text = extract_content_text(content)
+    analysis = analyze_hallucination_indicators(content_text, context, state)
 
-      # Update statistics
-      updated_stats = update_hallucination_statistics(state.statistics, analysis)
+    # Update statistics
+    updated_stats = update_hallucination_statistics(state.statistics, analysis)
 
-      # Log if hallucination detected
-      updated_log =
-        if analysis.risk_level != :grounded do
-          log_entry = %{
-            content_hash: hash_content(content_text),
-            indicators: analysis.indicators,
-            risk_level: analysis.risk_level,
-            timestamp: DateTime.utc_now()
-          }
+    # Log if hallucination detected
+    updated_log =
+      if analysis.risk_level != :grounded do
+        log_entry = %{
+          content_hash: hash_content(content_text),
+          indicators: analysis.indicators,
+          risk_level: analysis.risk_level,
+          timestamp: DateTime.utc_now()
+        }
 
-          [log_entry | Enum.take(state.hallucination_log, 999)]
-        else
-          state.hallucination_log
-        end
+        [log_entry | Enum.take(state.hallucination_log, 999)]
+      else
+        state.hallucination_log
+      end
 
-      new_state = %{state | statistics: updated_stats, hallucination_log: updated_log}
+    new_state = %{state | statistics: updated_stats, hallucination_log: updated_log}
 
-      result =
-        case analysis.risk_level do
-          :grounded -> {:grounded, analysis}
-          :low -> {:grounded, analysis}
-          :moderate -> {:potential_hallucination, analysis.indicators}
-          :high -> {:potential_hallucination, analysis.indicators}
-          :critical -> {:high_risk_hallucination, analysis}
-        end
+    result =
+      case analysis.risk_level do
+        :grounded -> {:grounded, analysis}
+        :low -> {:grounded, analysis}
+        :moderate -> {:potential_hallucination, analysis.indicators}
+        :high -> {:potential_hallucination, analysis.indicators}
+        :critical -> {:high_risk_hallucination, analysis}
+      end
 
-      {:reply, result, new_state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Hallucination check failed: #{inspect(error)}")
-        {:reply, {:potential_hallucination, [:analysis_error]}, state}
-    end
+    {:reply, result, new_state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Hallucination check failed: #{inspect(error)}")
+      {:reply, {:potential_hallucination, [:analysis_error]}, state}
   end
 
   @impl true
@@ -668,27 +660,25 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
   @impl true
   def handle_call({:validate_decision, decision}, _from, state) do
-    try do
-      validation = perform_decision_validation(decision, state)
+    validation = perform_decision_validation(decision, state)
 
-      # Update statistics
-      updated_stats = update_decision_statistics(state.statistics, validation)
+    # Update statistics
+    updated_stats = update_decision_statistics(state.statistics, validation)
 
-      new_state = %{state | statistics: updated_stats}
+    new_state = %{state | statistics: updated_stats}
 
-      result =
-        case validation.status do
-          :valid -> {:valid, validation.details}
-          :invalid -> {:invalid, validation.details}
-          :needs_verification -> {:needs_verification, validation.unverified_claims}
-        end
+    result =
+      case validation.status do
+        :valid -> {:valid, validation.details}
+        :invalid -> {:invalid, validation.details}
+        :needs_verification -> {:needs_verification, validation.unverified_claims}
+      end
 
-      {:reply, result, new_state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Decision validation failed: #{inspect(error)}")
-        {:reply, {:needs_verification, [:validation_error]}, state}
-    end
+    {:reply, result, new_state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Decision validation failed: #{inspect(error)}")
+      {:reply, {:needs_verification, [:validation_error]}, state}
   end
 
   @impl true
@@ -765,80 +755,76 @@ defmodule Prismatic.Safety.RealityTestingFramework do
 
   @impl true
   def handle_call({:comprehensive_reality_check, content}, _from, state) do
-    try do
-      # Extract all claims from content
-      claims = extract_claims_from_content(content)
+    # Extract all claims from content
+    claims = extract_claims_from_content(content)
 
-      # Verify each claim
-      verification_results =
-        Enum.map(claims, fn claim ->
-          perform_claim_verification(claim, [], state)
-        end)
+    # Verify each claim
+    verification_results =
+      Enum.map(claims, fn claim ->
+        perform_claim_verification(claim, [], state)
+      end)
 
-      # Check for hallucinations
-      content_text = extract_content_text(content)
-      hallucination_analysis = analyze_hallucination_indicators(content_text, %{}, state)
+    # Check for hallucinations
+    content_text = extract_content_text(content)
+    hallucination_analysis = analyze_hallucination_indicators(content_text, %{}, state)
 
-      # Calculate overall deviation
-      deviation = calculate_current_deviation(state)
+    # Calculate overall deviation
+    deviation = calculate_current_deviation(state)
 
-      # Compile comprehensive result
-      result = %{
-        overall_status:
-          determine_overall_status(verification_results, hallucination_analysis, deviation),
-        claim_verifications: verification_results,
-        hallucination_analysis: hallucination_analysis,
-        deviation_score: deviation.score,
-        confidence_score: calculate_overall_confidence(verification_results),
-        recommendations: generate_recommendations(verification_results, hallucination_analysis),
-        timestamp: DateTime.utc_now()
-      }
+    # Compile comprehensive result
+    result = %{
+      overall_status:
+        determine_overall_status(verification_results, hallucination_analysis, deviation),
+      claim_verifications: verification_results,
+      hallucination_analysis: hallucination_analysis,
+      deviation_score: deviation.score,
+      confidence_score: calculate_overall_confidence(verification_results),
+      recommendations: generate_recommendations(verification_results, hallucination_analysis),
+      timestamp: DateTime.utc_now()
+    }
 
-      {:reply, result, state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Comprehensive reality check failed: #{inspect(error)}")
-        {:reply, %{overall_status: :error, error: inspect(error)}, state}
-    end
+    {:reply, result, state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Comprehensive reality check failed: #{inspect(error)}")
+      {:reply, %{overall_status: :error, error: inspect(error)}, state}
   end
 
   @impl true
   def handle_call({:validate_evidence, evidence_list, opts}, _from, state) do
-    try do
-      minimum_valid = Keyword.get(opts, :minimum_valid, 1)
+    minimum_valid = Keyword.get(opts, :minimum_valid, 1)
 
-      validations =
-        Enum.map(evidence_list, fn evidence ->
-          validate_single_evidence(evidence, state)
-        end)
+    validations =
+      Enum.map(evidence_list, fn evidence ->
+        validate_single_evidence(evidence, state)
+      end)
 
-      valid_count = Enum.count(validations, fn v -> v.valid end)
-      invalid_count = Enum.count(validations, fn v -> not v.valid end)
+    valid_count = Enum.count(validations, fn v -> v.valid end)
+    invalid_count = Enum.count(validations, fn v -> not v.valid end)
 
-      result =
-        cond do
-          valid_count >= minimum_valid and invalid_count == 0 ->
-            {:valid, %{validations: validations, valid_count: valid_count}}
+    result =
+      cond do
+        valid_count >= minimum_valid and invalid_count == 0 ->
+          {:valid, %{validations: validations, valid_count: valid_count}}
 
-          valid_count >= minimum_valid ->
-            {:partial,
-             %{validations: validations, valid_count: valid_count, invalid_count: invalid_count}}
+        valid_count >= minimum_valid ->
+          {:partial,
+           %{validations: validations, valid_count: valid_count, invalid_count: invalid_count}}
 
-          true ->
-            {:invalid,
-             %{
-               validations: validations,
-               valid_count: valid_count,
-               reason: :insufficient_valid_evidence
-             }}
-        end
+        true ->
+          {:invalid,
+           %{
+             validations: validations,
+             valid_count: valid_count,
+             reason: :insufficient_valid_evidence
+           }}
+      end
 
-      {:reply, result, state}
-    rescue
-      error in [RuntimeError, ArgumentError] ->
-        Logger.error("Evidence validation failed: #{inspect(error)}")
-        {:reply, {:invalid, %{error: inspect(error)}}, state}
-    end
+    {:reply, result, state}
+  rescue
+    error in [RuntimeError, ArgumentError] ->
+      Logger.error("Evidence validation failed: #{inspect(error)}")
+      {:reply, {:invalid, %{error: inspect(error)}}, state}
   end
 
   @impl true

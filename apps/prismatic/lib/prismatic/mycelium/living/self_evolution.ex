@@ -482,24 +482,22 @@ defmodule Prismatic.Mycelium.Living.SelfEvolution do
   end
 
   defp generate_mendel_candidates(_state) do
-    try do
-      case MendelIREvolution.get_evolution_stats() do
-        %{generation: gen} when gen > 0 ->
-          [
-            %{
-              type: :mendel_evolution,
-              source: :mendel,
-              parameters: %{generation: gen},
-              fitness_estimate: 0.6
-            }
-          ]
+    case MendelIREvolution.get_evolution_stats() do
+      %{generation: gen} when gen > 0 ->
+        [
+          %{
+            type: :mendel_evolution,
+            source: :mendel,
+            parameters: %{generation: gen},
+            fitness_estimate: 0.6
+          }
+        ]
 
-        _ ->
-          []
-      end
-    rescue
-      _ -> []
+      _ ->
+        []
     end
+  rescue
+    _ -> []
   end
 
   defp generate_introspection_candidates(introspection, _state) do

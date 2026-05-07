@@ -85,32 +85,30 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
   """
   @spec index(Artifact.t()) :: {:ok, integer()} | {:error, term()}
   def index(artifact) do
-    try do
-      document = to_search_document(artifact)
+    document = to_search_document(artifact)
 
-      # Use PrismaticStorage Meilisearch adapter
-      case PrismaticStorage.put(:search, artifact.id, document) do
-        :ok ->
-          Logger.debug("Artifact indexed", artifact_id: artifact.id)
-          {:ok, 1}
+    # Use PrismaticStorage Meilisearch adapter
+    case PrismaticStorage.put(:search, artifact.id, document) do
+      :ok ->
+        Logger.debug("Artifact indexed", artifact_id: artifact.id)
+        {:ok, 1}
 
-        {:error, reason} ->
-          Logger.error("Failed to index artifact",
-            artifact_id: artifact.id,
-            reason: classify_search_error(reason)
-          )
-
-          {:error, reason}
-      end
-    rescue
-      error ->
-        Logger.error("Indexing exception",
+      {:error, reason} ->
+        Logger.error("Failed to index artifact",
           artifact_id: artifact.id,
-          error: classify_search_error(error)
+          reason: classify_search_error(reason)
         )
 
-        {:error, {:indexing_failed, error}}
+        {:error, reason}
     end
+  rescue
+    error ->
+      Logger.error("Indexing exception",
+        artifact_id: artifact.id,
+        error: classify_search_error(error)
+      )
+
+      {:error, {:indexing_failed, error}}
   end
 
   @doc """
@@ -134,25 +132,23 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
   """
   @spec index_batch([Artifact.t()]) :: {:ok, integer()} | {:error, term()}
   def index_batch(artifacts) when is_list(artifacts) do
-    try do
-      documents = Enum.map(artifacts, &to_search_document/1)
+    documents = Enum.map(artifacts, &to_search_document/1)
 
-      # Batch put to Meilisearch
-      results =
-        Enum.map(documents, fn doc ->
-          PrismaticStorage.put(:search, doc.id, doc)
-        end)
+    # Batch put to Meilisearch
+    results =
+      Enum.map(documents, fn doc ->
+        PrismaticStorage.put(:search, doc.id, doc)
+      end)
 
-      success_count = Enum.count(results, &(&1 == :ok))
+    success_count = Enum.count(results, &(&1 == :ok))
 
-      Logger.info("Batch indexed artifacts", total: Enum.count(artifacts), success: success_count)
+    Logger.info("Batch indexed artifacts", total: Enum.count(artifacts), success: success_count)
 
-      {:ok, success_count}
-    rescue
-      error ->
-        Logger.error("Batch indexing failed", error: classify_search_error(error))
-        {:error, {:batch_indexing_failed, error}}
-    end
+    {:ok, success_count}
+  rescue
+    error ->
+      Logger.error("Batch indexing failed", error: classify_search_error(error))
+      {:error, {:batch_indexing_failed, error}}
   end
 
   @doc """
@@ -181,40 +177,38 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
   @spec search(String.t(), search_options()) ::
           {:ok, %{hits: [map()], total: integer()}} | {:error, term()}
   def search(query, options \\ %{}) do
-    try do
-      limit = Map.get(options, :limit, 20)
-      offset = Map.get(options, :offset, 0)
-      filters = Map.get(options, :filters)
+    limit = Map.get(options, :limit, 20)
+    offset = Map.get(options, :offset, 0)
+    filters = Map.get(options, :filters)
 
-      # Build search query
-      search_params = %{
-        q: query,
-        limit: limit,
-        offset: offset
-      }
+    # Build search query
+    search_params = %{
+      q: query,
+      limit: limit,
+      offset: offset
+    }
 
-      _search_params =
-        if filters do
-          Map.put(search_params, :filter, filters)
-        else
-          search_params
-        end
+    _search_params =
+      if filters do
+        Map.put(search_params, :filter, filters)
+      else
+        search_params
+      end
 
-      # Note: Mocked for now - actual implementation requires Meilisearch client
-      # This will be implemented when Meilisearch adapter is fully integrated
-      mock_results = %{
-        hits: [],
-        total: 0,
-        query: query,
-        processing_time_ms: 5
-      }
+    # Note: Mocked for now - actual implementation requires Meilisearch client
+    # This will be implemented when Meilisearch adapter is fully integrated
+    mock_results = %{
+      hits: [],
+      total: 0,
+      query: query,
+      processing_time_ms: 5
+    }
 
-      {:ok, mock_results}
-    rescue
-      error ->
-        Logger.error("Search failed", query: query, error: classify_search_error(error))
-        {:error, {:search_failed, error}}
-    end
+    {:ok, mock_results}
+  rescue
+    error ->
+      Logger.error("Search failed", query: query, error: classify_search_error(error))
+      {:error, {:search_failed, error}}
   end
 
   @doc """
@@ -298,23 +292,21 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
   """
   @spec faceted_search(map()) :: {:ok, %{hits: [map()], facets: map()}} | {:error, term()}
   def faceted_search(query_map) do
-    try do
-      query = Map.get(query_map, :query, "")
-      filters = build_facet_filters(query_map)
+    query = Map.get(query_map, :query, "")
+    filters = build_facet_filters(query_map)
 
-      options = %{
-        filters: filters,
-        facets: @filterable_attributes,
-        limit: Map.get(query_map, :limit, 20),
-        offset: Map.get(query_map, :offset, 0)
-      }
+    options = %{
+      filters: filters,
+      facets: @filterable_attributes,
+      limit: Map.get(query_map, :limit, 20),
+      offset: Map.get(query_map, :offset, 0)
+    }
 
-      search(query, options)
-    rescue
-      error ->
-        Logger.error("Faceted search failed", error: classify_search_error(error))
-        {:error, {:faceted_search_failed, error}}
-    end
+    search(query, options)
+  rescue
+    error ->
+      Logger.error("Faceted search failed", error: classify_search_error(error))
+      {:error, {:faceted_search_failed, error}}
   end
 
   @doc """
@@ -337,29 +329,27 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
   """
   @spec delete(String.t()) :: {:ok, integer()} | {:error, term()}
   def delete(artifact_id) do
-    try do
-      case PrismaticStorage.delete(:search, artifact_id) do
-        :ok ->
-          Logger.debug("Artifact removed from index", artifact_id: artifact_id)
-          {:ok, 1}
+    case PrismaticStorage.delete(:search, artifact_id) do
+      :ok ->
+        Logger.debug("Artifact removed from index", artifact_id: artifact_id)
+        {:ok, 1}
 
-        {:error, reason} ->
-          Logger.error("Failed to delete from index",
-            artifact_id: artifact_id,
-            reason: classify_search_error(reason)
-          )
-
-          {:error, reason}
-      end
-    rescue
-      error ->
-        Logger.error("Delete exception",
+      {:error, reason} ->
+        Logger.error("Failed to delete from index",
           artifact_id: artifact_id,
-          error: classify_search_error(error)
+          reason: classify_search_error(reason)
         )
 
-        {:error, {:delete_failed, error}}
+        {:error, reason}
     end
+  rescue
+    error ->
+      Logger.error("Delete exception",
+        artifact_id: artifact_id,
+        error: classify_search_error(error)
+      )
+
+      {:error, {:delete_failed, error}}
   end
 
   @doc """
