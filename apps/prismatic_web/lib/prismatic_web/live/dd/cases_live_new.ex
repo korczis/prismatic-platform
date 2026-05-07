@@ -23,7 +23,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   import PrismaticWeb.DD.Cases.Components.InvestigationsTab, only: [investigations_tab: 1]
   import PrismaticWeb.DD.Cases.Components.MarkdownTab, only: [markdown_tab: 1]
   import PrismaticWeb.DD.Cases.Components.StatusWorkflowBar, only: [status_workflow_bar: 1]
-  import PrismaticWeb.DD.Cases.Components.TabHeader, only: [section_header: 1, tab_summary: 2]
+  import PrismaticWeb.DD.Cases.Components.TabHeader, only: [section_header: 1]
 
   import PrismaticWeb.DD.Cases.Helpers.Badges,
     only: [
@@ -71,18 +71,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       filter_and_search_entities: 3
     ]
 
-  import PrismaticWeb.DD.Cases.Helpers.Export,
-    only: [
-      serialize_case: 1,
-      serialize_entity: 1,
-      format_export: 3,
-      graph_payload: 1
-    ]
-
   import PrismaticWeb.DD.Cases.Helpers.Formatting,
     only: [
       format_date: 1,
-      slug: 1,
       identifier_display_key: 1,
       format_osint_source: 1,
       platform_display_name: 1,
@@ -97,9 +88,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   import PrismaticWeb.DD.Cases.Helpers.TabUtils,
     only: [
       parse_tab_param: 1,
-      parse_case_status: 1,
-      next_status: 1,
-      status_label: 1
+      parse_case_status: 1
     ]
 
   import PrismaticWeb.DD.Cases.Queries,
@@ -316,507 +305,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   @impl true
-  def handle_event("filter_status", %{"status" => status}, socket) do
-    filter = if status != "", do: String.to_existing_atom(status)
-
-    socket =
-      socket
-      |> assign(:filter_status, filter)
-      |> load_cases()
-
-    {:noreply, socket}
-  end
-
-  @impl true
-  def handle_event("search_cases", %{"query" => query}, socket) do
-    socket =
-      socket
-      |> assign(:search_query, query)
-      |> load_cases()
-
-    {:noreply, socket}
-  end
-
-  @impl true
-  def handle_event("create_case", params, socket) do
-    tags =
-      params["tags"]
-      |> String.split(",")
-      |> Enum.map(&String.trim/1)
-      |> Enum.reject(&(&1 == ""))
-
-    attrs = %{
-      description: params["description"],
-      status: String.to_existing_atom(params["status"]),
-      risk_level: String.to_existing_atom(params["risk_level"]),
-      tags: tags
-    }
-
-    case PrismaticDd.create_case(params["name"], attrs) do
-      {:ok, case_data} ->
-        socket =
-          socket
-          |> put_flash(:info, "Case '#{case_data.name}' created")
-          |> push_navigate(to: ~p"/hub/dd/cases/#{case_data.id}")
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
-    end
-  end
-
-  @impl true
-  def handle_event("delete_case", %{"id" => case_id}, socket) do
-    case PrismaticDd.delete_case(case_id) do
-      :ok ->
-        socket =
-          socket
-          |> put_flash(:info, "Case deleted")
-          |> load_cases()
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
-    end
-  end
-
-  @impl true
-  def handle_event("delete_case_detail", _params, socket) do
-    case_data = socket.assigns.case_data
-
-    case PrismaticDd.delete_case(case_data.id) do
-      :ok ->
-        socket =
-          socket
-          |> put_flash(:info, "Case '#{case_data.name}' deleted")
-          |> push_navigate(to: ~p"/hub/dd/cases")
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Delete failed: #{inspect(reason)}")}
-    end
-  end
-
-  @impl true
-  def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    tab_atom = String.to_existing_atom(tab)
-
-    # Push URL change for bookmarkable tabs
-    case_id = socket.assigns.case_data.id
-    tab_param = if tab_atom != :overview, do: to_string(tab_atom)
-
-    path =
-      if tab_param,
-        do: ~p"/hub/dd/cases/#{case_id}?tab=#{tab_param}",
-        else: ~p"/hub/dd/cases/#{case_id}"
-
-    socket =
-      socket
-      |> assign(:active_tab, tab_atom)
-      |> assign(:page_title, case_page_title(socket.assigns.case_data, tab_atom))
-      |> push_patch(to: path, replace: true)
-
-    socket =
-      case tab_atom do
-        :graph ->
-          push_event(socket, "graph_data", graph_payload(socket.assigns))
-
-        _ ->
-          socket
-      end
-
-    {:noreply, socket}
-  end
-
-  @impl true
-  def handle_event("navigate_entity", %{"url" => url}, socket) do
-    {:noreply, push_navigate(socket, to: url)}
-  end
-
-  @impl true
-  def handle_event("change_layout", %{"layout" => layout}, socket) do
-    {:noreply, push_event(socket, "graph_layout", %{layout: layout})}
-  end
-
-  @impl true
-  def handle_event("export_tab", %{"tab" => tab, "format" => format}, socket) do
-    tab_atom = String.to_existing_atom(tab)
-    format_atom = String.to_existing_atom(format)
-
-    {content, filename, mime_type} =
-      export_tab_data(tab_atom, format_atom, socket.assigns)
-
-    {:noreply,
-     push_event(socket, "download_file", %{
-       content: content,
-       filename: filename,
-       mime_type: mime_type
-     })}
-  end
-
-  @impl true
-  def handle_event("export_case_json", _params, socket) do
-    case_data = socket.assigns.case_data
-    entities = Map.get(socket.assigns, :case_entities, [])
-    graph = Map.get(socket.assigns, :case_graph, [])
-
-    export_data = %{
-      case: %{
-        id: case_data.id,
-        name: case_data.name,
-        description: case_data.description,
-        status: case_data.status,
-        risk_level: case_data.risk_level,
-        tags: case_data.tags,
-        notes: case_data.notes,
-        entity_ids: case_data.entity_ids,
-        created_at: format_date(case_data.created_at),
-        updated_at: format_date(case_data.updated_at)
-      },
-      entities:
-        Enum.map(entities, fn e ->
-          %{
-            id: Map.get(e, :id, "unknown"),
-            name: Map.get(e, :name, "Unknown"),
-            type: Map.get(e, :type, :unknown),
-            identifiers: Map.get(e, :identifiers, %{}),
-            created_at: format_date(Map.get(e, :created_at)),
-            updated_at: format_date(Map.get(e, :updated_at))
-          }
-        end),
-      relationships:
-        Enum.map(graph, fn rel ->
-          from = Enum.find(entities, &(&1.id == rel.from_id))
-          to = Enum.find(entities, &(&1.id == rel.to_id))
-
-          %{
-            id: rel.id,
-            from_id: rel.from_id,
-            from_name: (from && from.name) || rel.from_id,
-            to_id: rel.to_id,
-            to_name: (to && to.name) || rel.to_id,
-            type: rel.type,
-            label: Relationship.label(rel.type),
-            attributes: rel.attributes
-          }
-        end),
-      exported_at: DateTime.to_iso8601(DateTime.utc_now()),
-      entity_count: length(entities),
-      relationship_count: length(graph)
-    }
-
-    json_string = Jason.encode!(export_data, pretty: true)
-    filename = "case-#{slug(case_data.name)}-#{case_data.id}.json"
-
-    {:noreply,
-     push_event(socket, "download_file", %{
-       content: json_string,
-       filename: filename,
-       mime_type: "application/json"
-     })}
-  end
-
-  @impl true
-  def handle_event("set_status", %{"status" => status}, socket) do
-    case_id = socket.assigns.case_data.id
-    status_atom = String.to_existing_atom(status)
-
-    case PrismaticDd.set_case_status(case_id, status_atom) do
-      {:ok, updated} ->
-        {:noreply, assign(socket, :case_data, updated)}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
-    end
-  end
-
-  @impl true
-  def handle_event("advance_status", _params, socket) do
-    case_data = socket.assigns.case_data
-
-    case next_status(case_data.status) do
-      nil ->
-        {:noreply, put_flash(socket, :info, "Case is already closed")}
-
-      next ->
-        case PrismaticDd.set_case_status(case_data.id, next) do
-          {:ok, updated} ->
-            {:noreply,
-             socket
-             |> assign(:case_data, updated)
-             |> put_flash(:info, "Status advanced to #{status_label(next)}")}
-
-          {:error, reason} ->
-            {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
-        end
-    end
-  end
-
-  @impl true
-  def handle_event("set_risk", %{"risk" => risk}, socket) do
-    case_id = socket.assigns.case_data.id
-    valid_risks = %{"unknown" => :unknown, "low" => :low, "medium" => :medium, "high" => :high, "critical" => :critical}
-    risk_atom = Map.get(valid_risks, risk, :unknown)
-
-    case PrismaticDd.set_case_risk(case_id, risk_atom) do
-      {:ok, updated} ->
-        {:noreply, assign(socket, :case_data, updated)}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
-    end
-  end
-
-  @impl true
-  def handle_event("remove_entity", %{"id" => entity_id}, socket) do
-    case_id = socket.assigns.case_data.id
-
-    case PrismaticDd.remove_entity_from_case(case_id, entity_id) do
-      {:ok, updated} ->
-        {:ok, entities} = PrismaticDd.case_entities(case_id)
-        {:ok, graph} = PrismaticDd.case_graph(case_id)
-
-        socket =
-          socket
-          |> assign(:case_data, updated)
-          |> assign(:case_entities, entities)
-          |> assign(:case_graph, graph)
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
-    end
-  end
-
-  @impl true
-  def handle_event("toggle_add_entity", _params, socket) do
-    {:noreply, assign(socket, :show_add_entity, !socket.assigns.show_add_entity)}
-  end
-
-  @impl true
-  def handle_event("edit_notes", _params, socket) do
-    {:noreply, assign(socket, :editing_notes, true)}
-  end
-
-  @impl true
-  def handle_event("save_notes", %{"notes" => notes}, socket) do
-    case_data = socket.assigns.case_data
-    updated = %{case_data | notes: notes, updated_at: DateTime.utc_now()}
-
-    case PrismaticDd.update_case(updated) do
-      {:ok, saved} ->
-        socket =
-          socket
-          |> assign(:case_data, saved)
-          |> assign(:editing_notes, false)
-          |> put_flash(:info, "Notes updated")
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
-    end
-  end
-
-  @impl true
-  def handle_event("cancel_notes", _params, socket) do
-    {:noreply, assign(socket, :editing_notes, false)}
-  end
-
-  @impl true
-  def handle_event("edit_description", _params, socket) do
-    {:noreply, assign(socket, :editing_description, true)}
-  end
-
-  @impl true
-  def handle_event("save_description", %{"description" => desc}, socket) do
-    case_data = socket.assigns.case_data
-    updated = %{case_data | description: String.trim(desc), updated_at: DateTime.utc_now()}
-
-    case PrismaticDd.update_case(updated) do
-      {:ok, saved} ->
-        socket =
-          socket
-          |> assign(:case_data, saved)
-          |> assign(:editing_description, false)
-          |> put_flash(:info, "Description updated")
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
-    end
-  end
-
-  @impl true
-  def handle_event("edit_tags", _params, socket) do
-    {:noreply, assign(socket, :editing_tags, true)}
-  end
-
-  @impl true
-  def handle_event("save_tags", %{"tags" => tags_str}, socket) do
-    tags =
-      tags_str
-      |> String.split(",")
-      |> Enum.map(&String.trim/1)
-      |> Enum.reject(&(&1 == ""))
-
-    case_data = socket.assigns.case_data
-    updated = %{case_data | tags: tags, updated_at: DateTime.utc_now()}
-
-    case PrismaticDd.update_case(updated) do
-      {:ok, saved} ->
-        socket =
-          socket
-          |> assign(:case_data, saved)
-          |> assign(:editing_tags, false)
-          |> put_flash(:info, "Tags updated")
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
-    end
-  end
-
-  @impl true
-  def handle_event("cancel_edit_field", %{"field" => field}, socket) do
-    case field do
-      "description" -> {:noreply, assign(socket, :editing_description, false)}
-      "tags" -> {:noreply, assign(socket, :editing_tags, false)}
-      _ -> {:noreply, socket}
-    end
-  end
-
-  @impl true
-  def handle_event("quick_investigate_entity", %{"entity_id" => entity_id}, socket) do
-    case_id = socket.assigns.case_data.id
-
-    {:noreply,
-     push_navigate(socket,
-       to: ~p"/hub/dd/cases/#{case_id}/investigate?preselect=#{entity_id}"
-     )}
-  end
-
-  @impl true
-  def handle_event("explore_entity_graph", %{"entity_id" => entity_id}, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/hub/dd/entities/#{entity_id}")}
-  end
-
-  @impl true
-  def handle_event("sort_cases", %{"field" => field}, socket) do
-    field_atom = String.to_existing_atom(field)
-
-    dir =
-      if socket.assigns.sort_by == field_atom do
-        # Toggle direction when clicking the same column
-        if socket.assigns.sort_dir == :asc, do: :desc, else: :asc
-      else
-        # Sensible default: date fields start descending, others ascending
-        if field_atom == :updated_at, do: :desc, else: :asc
-      end
-
-    socket =
-      socket
-      |> assign(:sort_by, field_atom)
-      |> assign(:sort_dir, dir)
-      |> load_cases()
-
-    {:noreply, socket}
-  end
-
-  @impl true
-  def handle_event("add_entity_to_case", %{"entity_id" => entity_id}, socket) do
-    case_id = socket.assigns.case_data.id
-
-    case PrismaticDd.add_entity_to_case(case_id, entity_id) do
-      {:ok, updated_case} ->
-        {:ok, raw_entities} = PrismaticDd.case_entities(case_id)
-        entities = Enum.map(raw_entities, &normalize_entity/1)
-        {:ok, graph} = PrismaticDd.case_graph(case_id)
-
-        # Recalculate aggregates after adding entity
-        digital_footprint_aggregate = calculate_digital_footprint_aggregate(entities)
-        progress_percentage = calculate_case_progress(updated_case, entities, graph)
-
-        socket =
-          socket
-          |> assign(:case_data, updated_case)
-          |> assign(:case_entities, entities)
-          |> assign(:case_graph, graph)
-          |> assign(:show_add_entity, false)
-          |> assign(:available_entities, PrismaticDd.list_entities())
-          |> assign(:digital_footprint_aggregate, digital_footprint_aggregate)
-          |> assign(:progress_percentage, progress_percentage)
-          |> put_flash(:info, "Entity added to case")
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
-    end
-  end
-
-  @impl true
-  def handle_event("search_entities", %{"query" => query}, socket) do
-    {:noreply, assign(socket, :entity_search_query, String.trim(query))}
-  end
-
-  @impl true
-  def handle_event("filter_entities", %{"filter" => filter}, socket) do
-    filter_atom =
-      case filter do
-        "person" -> :person
-        "company" -> :company
-        "domain" -> :domain
-        "asset" -> :asset
-        _ -> :all
-      end
-
-    {:noreply, assign(socket, :entity_filter, filter_atom)}
-  end
-
-  @impl true
-  def handle_event("investigate_in_labs", %{"case_id" => case_id}, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/hub/labs?case_id=#{case_id}")}
-  end
-
-  @impl true
-  def handle_event("investigate_entity_labs", %{"entity_id" => entity_id}, socket) do
-    case_id = socket.assigns.case_data.id
-    {:noreply, push_navigate(socket, to: ~p"/hub/labs?case_id=#{case_id}&entity_id=#{entity_id}")}
-  end
-
-  @impl true
-  def handle_event("view_academy_content", %{"case_id" => _case_id}, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/hub/academy")}
-  end
-
-  # Digital Footprint Overview Cards event handlers
-  @impl true
-  def handle_event("show_footprint_details", %{"focus" => focus}, socket) do
-    {:noreply,
-     socket
-     |> assign(:show_footprint_modal, true)
-     |> assign(:footprint_focus, focus)}
-  end
-
-  @impl true
-  def handle_event("hide_footprint_modal", _params, socket) do
-    {:noreply,
-     socket
-     |> assign(:show_footprint_modal, false)
-     |> assign(:footprint_focus, nil)}
-  end
-
-  @impl true
-  def handle_event("navigate_to_entity", %{"entity_id" => entity_id}, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/hub/dd/entities/#{entity_id}")}
-  end
+  @doc """
+  Single-clause dispatcher delegating every event to
+  `PrismaticWeb.DD.Cases.EventHandlers`. The 35 specific clauses live
+  in the dedicated module to keep this LiveView's render path lean.
+  """
+  def handle_event(event, params, socket), do: PrismaticWeb.DD.Cases.EventHandlers.handle_event(event, params, socket)
 
   @spec try_dd_call((-> term()), term()) :: term()
   defp try_dd_call(fun, default \\ nil) do
@@ -1022,7 +516,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <li class="text-gray-300">{@case_data.name}</li>
           </ol>
         </nav>
-
+        
     <!-- Enhanced Header -->
         <div class="mb-4 sm:mb-6">
           <!-- Title and Description Row -->
@@ -1082,7 +576,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </svg>
                 </p>
               <% end %>
-
+              
     <!-- Progress Bar -->
               <div class="mt-3">
                 <div class="flex items-center justify-between mb-1">
@@ -1098,7 +592,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </div>
               </div>
             </div>
-
+            
     <!-- Primary Action Buttons -->
             <div class="flex flex-wrap gap-2 sm:gap-3 sm:flex-shrink-0">
               <button
@@ -1161,7 +655,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               </button>
             </div>
           </div>
-
+          
     <!-- Status, Risk, Tags and Controls Row -->
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
             <%= if @editing_tags do %>
@@ -1205,7 +699,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </button>
               </div>
             <% end %>
-
+            
     <!-- Control Buttons - Grouped Toolbar -->
             <div class="flex items-center gap-1 sm:flex-shrink-0 bg-white/5 rounded-lg border border-white/5 p-1 overflow-x-auto">
               <button
@@ -1273,7 +767,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </div>
         </div>
-
+        
     <!-- Tabs - Flowbite Underline Style -->
         <div class="mb-4 sm:mb-6 border-b border-white/10 -mx-3 px-3 sm:mx-0 sm:px-0">
           <nav class="flex gap-0.5 sm:gap-1 -mb-px overflow-x-auto scrollbar-thin pb-px" role="tablist">
@@ -1428,7 +922,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </button>
           </nav>
         </div>
-
+        
     <!-- Tab Content -->
         <div class="bg-white/5 rounded-lg shadow p-3 sm:p-4 md:p-6" id="tab-content" phx-hook="FileDownload">
           <!-- Section Header: Summary + Export -->
@@ -1512,7 +1006,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             + New Case
           </.link>
         </div>
-
+        
     <!-- Filter + Search -->
         <div class="mb-4 flex flex-col sm:flex-row gap-2 sm:gap-4 sm:items-center">
           <select
@@ -1537,7 +1031,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             />
           </form>
         </div>
-
+        
     <!-- Cases List -->
         <%= if Enum.empty?(@cases) do %>
           <div class="bg-gray-800/50 border border-gray-700 rounded-lg shadow p-12 text-center">
@@ -1733,97 +1227,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     """
   end
 
-  # Sub-components
-
-  # Export functions
-
-  defp export_tab_data(:overview, format, assigns) do
-    data = %{
-      case: serialize_case(assigns.case_data),
-      entity_count: length(assigns.case_entities),
-      relationship_count: length(assigns.case_graph),
-      summary: tab_summary(:overview, assigns)
-    }
-
-    case_name = slug(assigns.case_data.name)
-    format_export(data, "#{case_name}-overview", format)
-  end
-
-  defp export_tab_data(:entities, format, assigns) do
-    data = Enum.map(assigns.case_entities, &serialize_entity/1)
-    case_name = slug(assigns.case_data.name)
-    format_export(data, "#{case_name}-entities", format)
-  end
-
-  defp export_tab_data(:graph, format, assigns) do
-    data =
-      Enum.map(assigns.case_graph, fn rel ->
-        from = Enum.find(assigns.case_entities, &(&1.id == rel.from_id))
-        to = Enum.find(assigns.case_entities, &(&1.id == rel.to_id))
-
-        %{
-          from_id: rel.from_id,
-          from_name: (from && from.name) || rel.from_id,
-          to_id: rel.to_id,
-          to_name: (to && to.name) || rel.to_id,
-          type: rel.type,
-          label: Relationship.label(rel.type),
-          attributes: rel.attributes
-        }
-      end)
-
-    case_name = slug(assigns.case_data.name)
-    format_export(data, "#{case_name}-graph", format)
-  end
-
-  defp export_tab_data(:readme, format, assigns) do
-    case_name = slug(assigns.case_data.name)
-
-    case format do
-      :markdown ->
-        {assigns.readme, "#{case_name}-readme.md", "text/markdown"}
-
-      :json ->
-        content = Jason.encode!(%{title: "README.md", content: assigns.readme}, pretty: true)
-        {content, "#{case_name}-readme.json", "application/json"}
-
-      :csv ->
-        {assigns.readme, "#{case_name}-readme.txt", "text/plain"}
-    end
-  end
-
-  defp export_tab_data(:timeline, format, assigns) do
-    entries = Map.get(assigns, :timeline_entries, [])
-
-    data =
-      Enum.map(entries, fn entry ->
-        %{
-          timestamp: entry.timestamp,
-          type: entry.type,
-          description: entry.description
-        }
-      end)
-
-    case_name = slug(assigns.case_data.name)
-    format_export(data, "#{case_name}-timeline", format)
-  end
-
-  defp export_tab_data(:agents, format, assigns) do
-    case_name = slug(assigns.case_data.name)
-
-    case format do
-      :markdown ->
-        {assigns.agents_md, "#{case_name}-agents.md", "text/markdown"}
-
-      :json ->
-        content = Jason.encode!(%{title: "AGENTS.md", content: assigns.agents_md}, pretty: true)
-        {content, "#{case_name}-agents.json", "application/json"}
-
-      :csv ->
-        {assigns.agents_md, "#{case_name}-agents.txt", "text/plain"}
-    end
-  end
-
   defp overview_tab(assigns) do
     persons = Enum.count(assigns.entities, &(&1.type == :person))
     companies = Enum.count(assigns.entities, &(&1.type == :company))
@@ -1900,7 +1303,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </svg>
           </div>
         </div>
-
+        
     <!-- Platform Coverage Card -->
         <div
           class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-emerald-500/20
@@ -1930,7 +1333,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </span>
           </div>
         </div>
-
+        
     <!-- Top Contributors Card -->
         <div
           class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-purple-500/20
@@ -1961,7 +1364,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </span>
           </div>
         </div>
-
+        
     <!-- Analysis Progress Card -->
         <div
           class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-amber-500/20
@@ -2161,7 +1564,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Top Entities Preview -->
         <%= if @entities != [] do %>
           <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
@@ -2250,7 +1653,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                       </svg>
                     </.link>
                   </div>
-
+                  
     <!-- Quick Preview Popover -->
                   <div
                     x-show="showQuickView"
@@ -2280,7 +1683,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                           </div>
                         <% end %>
                       </div>
-
+                      
     <!-- Platform Badges (Top 6) -->
                       <%= if footprint = calculate_digital_footprint_aggregate(entity) do %>
                         <div class="flex flex-wrap gap-1">
@@ -2302,7 +1705,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                           <% end %>
                         </div>
                       <% end %>
-
+                      
     <!-- Navigation Prompt -->
                       <div class="flex items-center justify-between pt-2 border-t border-gray-700">
                         <p class="text-xs text-gray-400">Click to view full details</p>
@@ -2320,7 +1723,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Relationship Types -->
         <%= if @rel_types != [] do %>
           <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
@@ -2344,7 +1747,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Notes -->
         <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
           <div class="flex items-center justify-between mb-3">
@@ -2400,7 +1803,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Right Column: Sidebar (sticky) -->
       <div class="space-y-4 sm:space-y-6 lg:sticky lg:top-6 lg:self-start">
         <!-- Case Info Card -->
@@ -2441,7 +1844,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </dl>
         </div>
-
+        
     <!-- Tags -->
         <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-3">Tags</h3>
@@ -2457,7 +1860,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <p class="text-xs text-gray-500">No tags assigned.</p>
           <% end %>
         </div>
-
+        
     <!-- Enhanced Digital Footprint -->
         <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
           <div class="flex items-center justify-between mb-3 sm:mb-4">
@@ -2530,7 +1933,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </div>
               </div>
             </div>
-
+            
     <!-- Platform Category Breakdown -->
             <%= if map_size(@digital_footprint_aggregate.platform_categories) > 0 do %>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
@@ -2543,7 +1946,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 <% end %>
               </div>
             <% end %>
-
+            
     <!-- Per-Entity Footprint Scores -->
             <div class="space-y-1.5">
               <div class="text-[10px] font-medium text-gray-500 uppercase tracking-wider mb-2">Entity Breakdown</div>
@@ -2624,7 +2027,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   <div class="text-[10px] text-blue-400/60">Across social and professional networks</div>
                 </div>
               </div>
-
+              
     <!-- Platform grid -->
               <div class="space-y-1.5">
                 <%= for {platform, url} <- Enum.sort_by(footprint_map, fn {k, _} -> k end) do %>
@@ -2681,7 +2084,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <% end %>
           <% end %>
         </div>
-
+        
     <!-- Investigation Intelligence -->
         <%= if is_map(@case_data.metadata) && map_size(@case_data.metadata) > 0 do %>
           <div class="bg-gray-950 rounded-lg border border-white/5 overflow-hidden">
@@ -2727,7 +2130,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </div>
                 </div>
               <% end %>
-
+              
     <!-- Key Metrics Grid -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <%= if @case_data.metadata["findings_count"] do %>
@@ -2763,7 +2166,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </div>
                 <% end %>
               </div>
-
+              
     <!-- Investigation Depth -->
               <%= if @case_data.metadata["investigation_level"] || @case_data.metadata["execution_waves"] do %>
                 <div class="flex items-center gap-3">
@@ -2797,7 +2200,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   <% end %>
                 </div>
               <% end %>
-
+              
     <!-- OSINT Sources -->
               <%= if is_list(@case_data.metadata["osint_sources_used"]) && @case_data.metadata["osint_sources_used"] != [] do %>
                 <div>
@@ -2823,7 +2226,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Entity Identifiers & Links -->
         <%= if @entities != [] do %>
           <div class="bg-gray-950 rounded-lg border border-white/5 overflow-hidden">
@@ -2893,7 +2296,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </div>
         <% end %>
-
+        
     <!-- Quick Actions -->
         <div class="bg-gray-950 rounded-lg border border-white/5 overflow-hidden">
           <div class="px-4 py-3 border-b border-white/5">
@@ -3035,7 +2438,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             />
           </div>
         </form>
-
+        
     <!-- Filter Dropdown -->
         <div class="flex items-center gap-2 sm:gap-4">
           <div class="relative">
@@ -3051,14 +2454,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <option value="asset" selected={@entity_filter == :asset}>Assets</option>
             </select>
           </div>
-
+          
     <!-- Results Count -->
           <div class="text-xs sm:text-sm text-gray-400 whitespace-nowrap">
             {length(@filtered_entities)} of {length(@entities)}
           </div>
         </div>
       </div>
-
+      
     <!-- Add Entity Button -->
       <button
         phx-click="toggle_add_entity"
@@ -3173,7 +2576,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </button>
               </div>
             </div>
-
+            
     <!-- Key Identifiers -->
             <%= if map_size(entity.identifiers) > 0 do %>
               <div class="space-y-1.5 mb-3">
@@ -3216,7 +2619,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </div>
               </div>
             <% end %>
-
+            
     <!-- Analysis Summary -->
             <%= if entity.analysis != %{} && map_size(entity.analysis) > 0 do %>
               <div class="flex flex-wrap gap-1.5 mb-3">
@@ -3252,7 +2655,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 <% end %>
               </div>
             <% end %>
-
+            
     <!-- Stats & Actions Row -->
             <div class="flex items-center justify-between pt-2 border-t border-white/5">
               <div class="flex items-center gap-3 text-[10px] text-gray-500">
@@ -3317,7 +2720,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </button>
               </div>
             </div>
-
+            
     <!-- Modal Content -->
             <div class="p-6 overflow-y-auto max-h-[70vh]">
               <%= case @footprint_focus do %>
@@ -3349,7 +2752,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                           </div>
                         </div>
                       </div>
-
+                      
     <!-- Score Visualization -->
                       <div class="bg-gray-950 rounded-lg p-4">
                         <h3 class="text-lg font-medium text-white mb-4">Score Distribution</h3>
