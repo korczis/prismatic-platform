@@ -71,52 +71,40 @@ defmodule Mix.Tasks.Aiad.Tools do
   end
 
   defp display_tool_info(tool, verbose) do
-    status_icon =
-      case tool.status do
-        :available -> "✅"
-        :not_found -> "❌"
-        :misconfigured -> "⚠️"
-        :incompatible -> "🚫"
-      end
-
-    health_icon =
-      case tool.health do
-        :healthy -> "🟢"
-        :degraded -> "🟡"
-        :unhealthy -> "🔴"
-      end
-
-    Mix.shell().info("#{status_icon} #{format_tool_name(tool.name)}")
+    Mix.shell().info("#{status_icon(tool.status)} #{format_tool_name(tool.name)}")
     Mix.shell().info("   Status: #{tool.status}")
+    if tool.version, do: Mix.shell().info("   Version: #{tool.version}")
+    Mix.shell().info("   Health: #{health_icon(tool.health)} #{tool.health}")
 
-    if tool.version do
-      Mix.shell().info("   Version: #{tool.version}")
-    end
-
-    Mix.shell().info("   Health: #{health_icon} #{tool.health}")
-
-    if verbose do
-      Mix.shell().info("   Config: #{tool.config_path || "N/A"}")
-
-      if not Enum.empty?(tool.capabilities) do
-        Mix.shell().info("   Capabilities: #{Enum.join(tool.capabilities, ", ")}")
-      end
-
-      # Check compatibility
-      case AIAD.Bridge.ToolDetector.validate_compatibility(tool) do
-        :compatible ->
-          Mix.shell().info("   Compatibility: ✓ Compatible")
-
-        {:incompatible, issues} ->
-          Mix.shell().info("   Compatibility: ✗ Issues found:")
-
-          Enum.each(issues, fn issue ->
-            Mix.shell().info("     - #{issue}")
-          end)
-      end
-    end
+    if verbose, do: display_tool_verbose(tool)
 
     Mix.shell().info("")
+  end
+
+  defp status_icon(:available), do: "✅"
+  defp status_icon(:not_found), do: "❌"
+  defp status_icon(:misconfigured), do: "⚠️"
+  defp status_icon(:incompatible), do: "🚫"
+
+  defp health_icon(:healthy), do: "🟢"
+  defp health_icon(:degraded), do: "🟡"
+  defp health_icon(:unhealthy), do: "🔴"
+
+  defp display_tool_verbose(tool) do
+    Mix.shell().info("   Config: #{tool.config_path || "N/A"}")
+
+    if not Enum.empty?(tool.capabilities) do
+      Mix.shell().info("   Capabilities: #{Enum.join(tool.capabilities, ", ")}")
+    end
+
+    case AIAD.Bridge.ToolDetector.validate_compatibility(tool) do
+      :compatible ->
+        Mix.shell().info("   Compatibility: ✓ Compatible")
+
+      {:incompatible, issues} ->
+        Mix.shell().info("   Compatibility: ✗ Issues found:")
+        Enum.each(issues, fn issue -> Mix.shell().info("     - #{issue}") end)
+    end
   end
 
   defp configure_tool(tool_name, opts) do

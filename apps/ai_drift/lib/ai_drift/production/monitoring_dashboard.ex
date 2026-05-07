@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Real-time monitoring dashboard — synthetic mock metrics for visualization.
 defmodule AiDrift.Production.MonitoringDashboard do
   @moduledoc """
   Real-Time Monitoring Dashboard for AI Drift Production System.

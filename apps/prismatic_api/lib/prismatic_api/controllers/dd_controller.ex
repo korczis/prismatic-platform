@@ -1,6 +1,9 @@
 # TACH:EXEMPT - API controller tested via integration/E2E tests at API level
 # OTEL:NO_LOGGING_OK - Telemetry events emitted for all endpoints
 # DOCS:NO_DOC_OK - All public functions have @doc, hook false positive on multiline docs
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: DD API controller — synthetic load testing scenario data.
 defmodule PrismaticApi.Controllers.DdController do
   @moduledoc """
   Due Diligence API Controller

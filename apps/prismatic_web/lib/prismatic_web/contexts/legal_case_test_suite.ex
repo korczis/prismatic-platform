@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Legal case test suite — randomized test fixtures for coverage.
 defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
   @moduledoc """
   Comprehensive Legal Case Testing Framework for Czech Republic

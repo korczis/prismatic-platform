@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# credo:disable-for-this-file Credo.Check.Refactor.CyclomaticComplexity
+# Why: Labs API entry point — sandboxed experimental dev environment.
 defmodule PrismaticLabs do
   @moduledoc """
   Prismatic Labs - Sandboxed Development Environment.

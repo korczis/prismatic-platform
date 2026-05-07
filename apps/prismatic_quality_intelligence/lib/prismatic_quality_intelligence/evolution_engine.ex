@@ -3,6 +3,9 @@
 # COSMIC MISSION: Autonomous quality rule evolution
 # Classification: STRATEGIC MODULE - SUPREME Authority
 
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Quality intelligence evolution engine — fitness-proportional sampling IS the algorithm.
 defmodule PrismaticQualityIntelligence.EvolutionEngine do
   @moduledoc """
   Self-Evolution Engine - Genetic Algorithms for Quality Rule Optimization

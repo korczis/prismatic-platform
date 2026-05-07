@@ -1,3 +1,7 @@
+# credo:disable-for-this-file Credo.Check.Refactor.Nesting
+# credo:disable-for-this-file Credo.Check.Readability.AliasOrder
+# credo:disable-for-this-file Credo.Check.Design.ModuleNaming
+# Why: Labs sandbox session manager — experimental dev environment.
 defmodule PrismaticLabs.SessionManager do
   @moduledoc """
   Manages lab session lifecycle, coordination, and state persistence.

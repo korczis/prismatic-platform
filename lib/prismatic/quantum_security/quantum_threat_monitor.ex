@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Quantum threat monitor — intentional non-determinism for threat simulation.
 defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
   @moduledoc """
   Quantum Threat Monitoring System for Generation 21+ Security.

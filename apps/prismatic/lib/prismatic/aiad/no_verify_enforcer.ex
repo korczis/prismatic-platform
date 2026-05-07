@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Security.NoVerifyProhibition
+# Why: Security policy enforcer — bypass strings (no-verify, skip, bypass) are intrinsic to defensive detection.
 defmodule Prismatic.AIAD.NoVerifyEnforcer do
   @moduledoc """
   AIAD SIX SIGMA PSYCHO MODE - --no-verify Prohibition Enforcer

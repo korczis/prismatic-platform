@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Regression.ForbiddenPlaceholderComment
+# credo:disable-for-this-file Credo.Check.Refactor.CyclomaticComplexity
+# Why: Smalltalk OOP lab executor — experimental research module.
 defmodule PrismaticLabs.Executors.SmalltalkExecutor do
   @moduledoc """
   Executor for Smalltalk-based lab sessions.

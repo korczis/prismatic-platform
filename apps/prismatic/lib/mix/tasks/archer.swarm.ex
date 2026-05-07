@@ -612,24 +612,25 @@ defmodule Mix.Tasks.Archer.Swarm do
 
   # Utility functions
 
+  @mission_type_aliases %{
+    "quality" => :quality_evolution,
+    "quality_evolution" => :quality_evolution,
+    "consciousness" => :consciousness_expansion,
+    "consciousness_expansion" => :consciousness_expansion,
+    "pattern" => :pattern_extraction,
+    "pattern_extraction" => :pattern_extraction,
+    "architecture" => :architectural_transformation,
+    "architectural_transformation" => :architectural_transformation,
+    "integration" => :integration_synthesis,
+    "integration_synthesis" => :integration_synthesis,
+    "emergency" => :emergency_response,
+    "emergency_response" => :emergency_response,
+    "innovation" => :innovation_breakthrough,
+    "innovation_breakthrough" => :innovation_breakthrough
+  }
+
   defp parse_mission_type(type_str) do
-    case String.downcase(type_str) do
-      "quality" -> :quality_evolution
-      "quality_evolution" -> :quality_evolution
-      "consciousness" -> :consciousness_expansion
-      "consciousness_expansion" -> :consciousness_expansion
-      "pattern" -> :pattern_extraction
-      "pattern_extraction" -> :pattern_extraction
-      "architecture" -> :architectural_transformation
-      "architectural_transformation" -> :architectural_transformation
-      "integration" -> :integration_synthesis
-      "integration_synthesis" -> :integration_synthesis
-      "emergency" -> :emergency_response
-      "emergency_response" -> :emergency_response
-      "innovation" -> :innovation_breakthrough
-      "innovation_breakthrough" -> :innovation_breakthrough
-      _ -> :quality_evolution
-    end
+    Map.get(@mission_type_aliases, String.downcase(type_str), :quality_evolution)
   end
 
   defp parse_priority(priority_str) do

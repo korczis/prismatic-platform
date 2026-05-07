@@ -1,5 +1,8 @@
 # REAL:SIMULATION_OK - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Mycelium commander — intentional randomization for distributed resilience and jitter.
 defmodule Prismatic.Mycelium.Commander do
   @moduledoc """
   Central command module for mycelial network operations.

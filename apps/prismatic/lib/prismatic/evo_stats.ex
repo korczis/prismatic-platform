@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Evolution statistics — normal-distribution sampling is intrinsic to stats module.
 defmodule Prismatic.EvoStats do
   @moduledoc """
   Unified Monte Carlo + Genetics evolutionary optimization system.

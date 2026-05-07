@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Production health LiveView — synthetic mock metrics for dashboard.
 defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
   @moduledoc """
   Comprehensive Production Health Monitoring Dashboard

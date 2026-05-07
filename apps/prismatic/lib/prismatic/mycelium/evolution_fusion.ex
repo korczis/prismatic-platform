@@ -1,5 +1,8 @@
 # REAL:SIMULATION_OK - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Evolution fusion — genetic algorithm mutation IS the algorithm.
 defmodule Prismatic.Mycelium.EvolutionFusion do
   @moduledoc """
   Evolution-Mycelial Fusion Engine - Revolutionary Integration Module
