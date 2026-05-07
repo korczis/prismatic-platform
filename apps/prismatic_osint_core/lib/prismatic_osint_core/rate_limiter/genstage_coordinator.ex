@@ -573,6 +573,7 @@ defmodule PrismaticOsintCore.RateLimiter.GenStageCoordinator do
   Create a simple test processor for testing.
   """
   defmodule TestProcessor do
+    @moduledoc false
     def process(_item) do
       # Simple test processing
       case TestMode.should_simulate_rate_limit?() do

@@ -103,6 +103,7 @@ defmodule Prismatic.NCLB.UsageExamples do
   """
   def example_custom_evidence_collector do
     defmodule MyApp.CustomCollector do
+      @moduledoc false
       @behaviour Prismatic.NCLB.EvidenceCollector
 
       def collect_evidence(claim) do
@@ -233,6 +234,7 @@ defmodule Prismatic.NCLB.UsageExamples do
 
     # Build pipeline validation (comprehensive checks)
     defmodule BuildPipelineValidation do
+      @moduledoc false
       def run do
         IO.puts("🚀 Running build pipeline NCLB validation...")
 
@@ -275,6 +277,7 @@ defmodule Prismatic.NCLB.UsageExamples do
 
     # Deploy validation (production readiness)
     defmodule DeployValidation do
+      @moduledoc false
       def run do
         IO.puts("🎯 Running deployment NCLB validation...")
 
@@ -388,6 +391,7 @@ defmodule Prismatic.NCLB.UsageExamples do
 
     # Create helper function for templates
     defmodule TemplateHelpers do
+      @moduledoc false
       def get_claim_value(claim_id) do
         case ClaimRegistry.get_claim(claim_id) do
           {:ok, claim} -> claim.claimed_value
@@ -409,6 +413,7 @@ defmodule Prismatic.NCLB.UsageExamples do
   def example_monitoring_integration do
     # Set up real-time monitoring of claim validity
     defmodule NCLBMonitor do
+      @moduledoc false
       use GenServer
 
       def start_link(opts) do
@@ -534,6 +539,7 @@ defmodule Prismatic.NCLB.UsageExamples do
 
     # Prometheus metrics integration
     defmodule NCLBPrometheusMetrics do
+      @moduledoc false
       # This would typically use :prometheus or :telemetry_poller
 
       def setup_metrics do
@@ -600,6 +606,7 @@ defmodule Prismatic.NCLB.UsageExamples do
     # This would typically be in lib/mix/tasks/
 
     defmodule Mix.Tasks.MyApp.Nclb.Setup do
+      @moduledoc false
       @shortdoc "Set up NCLB for MyApp with domain-specific claims"
 
       use Mix.Task
@@ -665,6 +672,7 @@ defmodule Prismatic.NCLB.UsageExamples do
     end
 
     defmodule Mix.Tasks.MyApp.Nclb.Report do
+      @moduledoc false
       @shortdoc "Generate comprehensive NCLB validation report"
 
       use Mix.Task

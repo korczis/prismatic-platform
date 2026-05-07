@@ -94,6 +94,7 @@ defmodule Prismatic.Autoevolve.FormalTypes do
   # ============================================================================
 
   defmodule StopCondition do
+    @moduledoc false
     @enforce_keys [:predicate, :threshold]
     defstruct [
       # String.t() - condition description
@@ -112,6 +113,7 @@ defmodule Prismatic.Autoevolve.FormalTypes do
   end
 
   defmodule RiskVector do
+    @moduledoc false
     @enforce_keys [:silent_error_risk, :cascade_risk]
     defstruct [
       # float() - 0.0 to 1.0
@@ -136,6 +138,7 @@ defmodule Prismatic.Autoevolve.FormalTypes do
   end
 
   defmodule Gate do
+    @moduledoc false
     @enforce_keys [:name, :command, :expected, :hard_stop]
     defstruct [
       # atom()
@@ -157,6 +160,7 @@ defmodule Prismatic.Autoevolve.FormalTypes do
   end
 
   defmodule Step do
+    @moduledoc false
     @enforce_keys [:id, :intent, :change_scope, :expected_effect, :gate]
     defstruct [
       # String.t()
@@ -220,6 +224,7 @@ defmodule Prismatic.Autoevolve.FormalTypes do
   # ============================================================================
 
   defmodule CycleMetrics do
+    @moduledoc false
     defstruct timebox_ms: 0,
               iterations: 0,
               # RiskVector.t() - change in risk
@@ -307,6 +312,7 @@ defmodule Prismatic.Autoevolve.FormalTypes do
   # ============================================================================
 
   defmodule Problem do
+    @moduledoc false
     @enforce_keys [:id, :title, :epistemic_weight, :reproducible]
     defstruct [
       # String.t()

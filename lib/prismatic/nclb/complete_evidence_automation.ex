@@ -39,6 +39,7 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
   @target_validation_time_ms 5000
 
   defmodule CompleteAutomationState do
+    @moduledoc false
     defstruct [
       :current_accuracy,
       :evidence_gap_count,
@@ -51,6 +52,7 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
   end
 
   defmodule EvidenceGap do
+    @moduledoc false
     defstruct [
       :gap_id,
       :claim_id,

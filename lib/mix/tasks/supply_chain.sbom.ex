@@ -406,6 +406,7 @@ defmodule Mix.Tasks.SupplyChain.Sbom do
 
   # Simple UUID v4 implementation
   defmodule UUID do
+    @moduledoc false
     def uuid4 do
       <<u0::32, u1::16, u2::16, u3::16, u4::48>> = :crypto.strong_rand_bytes(16)
 

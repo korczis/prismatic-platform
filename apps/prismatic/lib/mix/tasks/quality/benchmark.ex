@@ -492,6 +492,7 @@ defmodule Mix.Tasks.Quality.Benchmark do
       "macro_expansion" => fn ->
         quote do
           defmodule BenchmarkExpand do
+            @moduledoc false
             use GenServer
 
             def start_link(opts) do

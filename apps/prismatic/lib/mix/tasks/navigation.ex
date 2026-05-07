@@ -516,6 +516,7 @@ defmodule Mix.Tasks.Navigation.Zola do
 end
 
 defmodule Mix.Tasks.Navigation.Liveview do
+  @moduledoc false
   @shortdoc "Test Phoenix LiveView navigation only"
   use Mix.Task
 
@@ -526,6 +527,7 @@ defmodule Mix.Tasks.Navigation.Liveview do
 end
 
 defmodule Mix.Tasks.Navigation.External do
+  @moduledoc false
   @shortdoc "Test external API navigation only"
   use Mix.Task
 

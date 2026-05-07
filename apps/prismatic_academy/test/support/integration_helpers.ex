@@ -39,6 +39,7 @@ defmodule PrismaticAcademy.IntegrationHelpers do
 
     # Mock topic module for testing
     defmodule TestTopicModule do
+      @moduledoc false
       @behaviour PrismaticAcademy.Topic
 
       @config config
