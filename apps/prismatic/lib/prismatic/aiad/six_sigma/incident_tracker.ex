@@ -66,6 +66,17 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
           metadata: map()
         }
 
+  @gate_failure_actions %{
+    compile_warnings: "Run `mix compile --warnings-as-errors` and fix all warnings.",
+    format: "Run `mix format` to auto-fix formatting issues.",
+    credo: "Run `mix credo --strict` and address all issues.",
+    tests: "Run `mix test --failed` to identify and fix failing tests.",
+    coverage: "Increase test coverage. Run `mix test --cover` for details.",
+    deps: "Update vulnerable dependencies with `mix deps.update`.",
+    security: "Review and fix security issues. Check for hardcoded secrets.",
+    deterministic: "Clear build artifacts with `mix clean` and rebuild."
+  }
+
   @incident_types [
     :contract_mismatch,
     :evidence_tamper,
@@ -524,18 +535,7 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
 
   defp suggested_action(:gate_failure, details) do
     gate = Map.get(details, :gate)
-
-    case gate do
-      :compile_warnings -> "Run `mix compile --warnings-as-errors` and fix all warnings."
-      :format -> "Run `mix format` to auto-fix formatting issues."
-      :credo -> "Run `mix credo --strict` and address all issues."
-      :tests -> "Run `mix test --failed` to identify and fix failing tests."
-      :coverage -> "Increase test coverage. Run `mix test --cover` for details."
-      :deps -> "Update vulnerable dependencies with `mix deps.update`."
-      :security -> "Review and fix security issues. Check for hardcoded secrets."
-      :deterministic -> "Clear build artifacts with `mix clean` and rebuild."
-      _ -> "Review gate #{gate} output and fix violations."
-    end
+    Map.get(@gate_failure_actions, gate, "Review gate #{gate} output and fix violations.")
   end
 
   defp documentation_link(:contract_mismatch), do: "docs/aiad/contracts.md"

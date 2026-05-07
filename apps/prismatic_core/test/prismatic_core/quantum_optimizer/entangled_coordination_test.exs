@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: Test fixtures use bounded ranges; atoms in test scope only.
 defmodule PrismaticCore.QuantumOptimizer.EntangledCoordinationTest do
   @moduledoc """
   Comprehensive test coverage for EntangledCoordination algorithm.

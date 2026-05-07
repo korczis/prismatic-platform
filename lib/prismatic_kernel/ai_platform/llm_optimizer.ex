@@ -19,6 +19,27 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   use GenServer
   require Logger
 
+  @model_token_for_task %{
+    chat: "turbo",
+    analysis: "4",
+    creative: "opus",
+    coding: "code"
+  }
+
+  @base_tokens_for_task %{
+    chat: 500,
+    analysis: 1500,
+    creative: 2000,
+    coding: 1800,
+    reasoning: 2500
+  }
+
+  @complexity_multiplier %{
+    simple: 0.5,
+    medium: 1.0,
+    complex: 2.0
+  }
+
   # Client API
 
   def start_link(opts \\ []) do
@@ -765,14 +786,11 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     end
   end
 
-  defp select_optimal_model(models, task_type, requirements) do
+  defp select_optimal_model(models, task_type, _requirements) do
     # Select the best model for the task
-    case task_type do
-      :chat -> Enum.find(models, &String.contains?(&1, "turbo")) || List.first(models)
-      :analysis -> Enum.find(models, &String.contains?(&1, "4")) || List.first(models)
-      :creative -> Enum.find(models, &String.contains?(&1, "opus")) || List.first(models)
-      :coding -> Enum.find(models, &String.contains?(&1, "code")) || List.first(models)
-      _ -> List.first(models)
+    case Map.get(@model_token_for_task, task_type) do
+      nil -> List.first(models)
+      token -> Enum.find(models, &String.contains?(&1, token)) || List.first(models)
     end
   end
 
@@ -816,24 +834,9 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
 
   defp estimate_tokens_for_task(task_type, requirements) do
     # Estimate token usage for task
-    base_tokens = case task_type do
-      :chat -> 500
-      :analysis -> 1500
-      :creative -> 2000
-      :coding -> 1800
-      :reasoning -> 2500
-      _ -> 1000
-    end
-
-    # Adjust based on requirements
+    base_tokens = Map.get(@base_tokens_for_task, task_type, 1000)
     complexity = Map.get(requirements, :complexity, :medium)
-    multiplier = case complexity do
-      :simple -> 0.5
-      :medium -> 1.0
-      :complex -> 2.0
-      _ -> 1.0
-    end
-
+    multiplier = Map.get(@complexity_multiplier, complexity, 1.0)
     round(base_tokens * multiplier)
   end
 

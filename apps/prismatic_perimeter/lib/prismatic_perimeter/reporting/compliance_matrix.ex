@@ -47,6 +47,15 @@ defmodule PrismaticPerimeter.Reporting.ComplianceMatrix do
   @type compliance_status :: :compliant | :partial | :non_compliant | :not_assessed
   @type priority :: :critical | :high | :medium | :low
 
+  @deadline_days %{
+    {:nis2, :critical} => 30,
+    {:nis2, :high} => 60,
+    {:zkb_264_2025, :critical} => 30,
+    {:zkb_264_2025, :high} => 45
+  }
+  @deadline_default_days %{nis2: 90, zkb_264_2025: 60}
+  @deadline_fallback_days %{critical: 30, high: 60}
+
   @type matrix_entry :: %{
           requirement_id: String.t(),
           requirement_name: String.t(),
@@ -441,20 +450,15 @@ defmodule PrismaticPerimeter.Reporting.ComplianceMatrix do
   defp calculate_deadline(%{status: :compliant}, _framework), do: nil
 
   defp calculate_deadline(%{priority: priority}, framework) do
-    days =
-      case {framework, priority} do
-        {:nis2, :critical} -> 30
-        {:nis2, :high} -> 60
-        {:nis2, _} -> 90
-        {:zkb_264_2025, :critical} -> 30
-        {:zkb_264_2025, :high} -> 45
-        {:zkb_264_2025, _} -> 60
-        {_, :critical} -> 30
-        {_, :high} -> 60
-        {_, _} -> 90
-      end
-
+    days = lookup_deadline_days(framework, priority)
     Date.add(Date.utc_today(), days)
+  end
+
+  defp lookup_deadline_days(framework, priority) do
+    case Map.get(@deadline_days, {framework, priority}) do
+      nil -> Map.get(@deadline_default_days, framework, Map.get(@deadline_fallback_days, priority, 90))
+      days -> days
+    end
   end
 
   defp priority_order(:critical), do: 0

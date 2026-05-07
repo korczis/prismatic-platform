@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: Test fixtures use bounded `for i <- 1..N` loops; atoms in test scope only.
 defmodule PrismaticLogicProlog.Integration.FinancialFraudDetectionTest do
   @moduledoc """
   FINANCIAL FRAUD DETECTION INTEGRATION TESTS

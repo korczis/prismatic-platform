@@ -1,4 +1,4 @@
-# credo:disable-for-this-file Credo.Check.Warning.UnsafeToAtom
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
 # Why: Test file — String.to_atom on test fixtures is bounded by test scope.
 defmodule PrismaticWeb.DevTools.PerformanceMonitorTest do
   use ExUnit.Case, async: true

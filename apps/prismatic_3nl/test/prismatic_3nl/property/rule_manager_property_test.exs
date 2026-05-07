@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Regression.StringToAtomMemoryLeak
+# Why: StreamData property test fixtures — atoms in bounded test scope only.
 defmodule Prismatic3NL.L1Logic.RuleManager.PropertyTest do
   @moduledoc """
   Property-based tests for the L1 Logic RuleManager using StreamData.
@@ -487,7 +489,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager.PropertyTest do
             RuleManager.assert_rule(manager, spec.head_predicate, spec.head_args, spec.body)
         end
 
-        assert length(RuleManager.list_all(manager)) > 0
+        assert not Enum.empty?(RuleManager.list_all(manager))
 
         :ok = RuleManager.clear(manager)
 

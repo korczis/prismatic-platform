@@ -78,6 +78,17 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
           built_at: DateTime.t()
         }
 
+  @category_focus_areas %{
+    financial: ["revenue", "debt", "valuation", "financial_health"],
+    osint: ["digital_presence", "public_records", "media_mentions"],
+    investigation: ["anomalies", "patterns", "evidence_chains"],
+    risk: ["operational_risk", "regulatory_risk", "market_risk"],
+    security: ["vulnerabilities", "attack_surface", "compliance"],
+    legal: ["litigation", "regulatory_actions", "compliance_status"],
+    technical: ["infrastructure", "technology_stack", "technical_debt"],
+    coordination: ["workflow", "dependencies", "parallel_execution"]
+  }
+
   @investigation_categories [
     :identity,
     :legal,
@@ -327,20 +338,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
 
   defp build_focus_areas(case_data, category) do
     keywords = Map.get(case_data, :keywords, [])
-
-    category_focus =
-      case category do
-        :financial -> ["revenue", "debt", "valuation", "financial_health"]
-        :osint -> ["digital_presence", "public_records", "media_mentions"]
-        :investigation -> ["anomalies", "patterns", "evidence_chains"]
-        :risk -> ["operational_risk", "regulatory_risk", "market_risk"]
-        :security -> ["vulnerabilities", "attack_surface", "compliance"]
-        :legal -> ["litigation", "regulatory_actions", "compliance_status"]
-        :technical -> ["infrastructure", "technology_stack", "technical_debt"]
-        :coordination -> ["workflow", "dependencies", "parallel_execution"]
-        _ -> []
-      end
-
+    category_focus = Map.get(@category_focus_areas, category, [])
     Enum.uniq(keywords ++ category_focus)
   end
 
