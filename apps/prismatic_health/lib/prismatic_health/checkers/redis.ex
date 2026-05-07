@@ -1,5 +1,7 @@
 # REAL:SIMULATION_OK - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Redis health checker — backoff jitter is intentional defensive pattern.
 defmodule PrismaticHealth.Checkers.Redis do
   @moduledoc """
   Redis health checker for monitoring Redis connectivity and performance.

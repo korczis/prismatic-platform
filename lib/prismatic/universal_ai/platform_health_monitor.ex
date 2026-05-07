@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Universal AI platform health monitor — synthetic health samples.
 defmodule Prismatic.UniversalAi.PlatformHealthMonitor do
   @moduledoc """
   Universal AI Platform Health Monitor

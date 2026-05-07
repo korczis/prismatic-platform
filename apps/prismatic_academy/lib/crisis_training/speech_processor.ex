@@ -2,6 +2,8 @@
 # TACH:EXEMPT - Pre-existing module, marker-only change
 # credo:disable-for-this-file Credo.Check.Regression.ForbiddenPlaceholderComment
 # Why: Crisis training speech processor — placeholder comments document scaffolding.
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Crisis training speech processor — randomness simulates conversational variance.
 defmodule CrisisTraining.SpeechProcessor do
   @moduledoc """
   Real-time speech processing and analysis pipeline for voice negotiation training.

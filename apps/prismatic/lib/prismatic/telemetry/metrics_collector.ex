@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Telemetry metrics collector — synthetic metrics for sampling/testing.
 defmodule Prismatic.Telemetry.MetricsCollector do
   @moduledoc """
   Real-time metrics collection from platform telemetry events

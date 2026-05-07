@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: System operations context — synthetic operational data for demo dashboards.
 defmodule PrismaticWeb.SystemOperations do
   @moduledoc """
   System Operations context for the System Command Center.

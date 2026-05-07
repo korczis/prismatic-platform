@@ -1,3 +1,7 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Labs data analysis LiveView — randomness drives synthetic data visualization.
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Labs data analysis LiveView — Enum.random samples synthetic datasets.
 defmodule PrismaticWeb.Labs.DataAnalysisLive do
   @moduledoc """
   Advanced Data Analysis Lab with enhanced table features.

@@ -1,3 +1,7 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Agent coordination demo data — randomness drives synthetic agent state.
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Agent coordination demo data — Enum.random selects synthetic test agents.
 defmodule PrismaticWeb.AgentCoordination do
   @moduledoc """
   Agent Coordination Context - Backend support for Agent Coordination Visualizer

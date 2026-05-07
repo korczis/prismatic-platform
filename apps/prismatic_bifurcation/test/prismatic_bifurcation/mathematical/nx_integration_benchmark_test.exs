@@ -1,6 +1,8 @@
 # credo:disable-for-this-file Credo.Check.Warning.RandInProduction
 # credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
 # Why: Benchee Nx integration tests — synthetic test data.
+# credo:disable-for-this-file Credo.Check.Readability.SpaceAroundOperators
+# Why: Nx benchmark test — math notation operator spacing reflects tensor algebra.
 defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
   @moduledoc """
   Benchee performance tests for Nx tensor library integration.

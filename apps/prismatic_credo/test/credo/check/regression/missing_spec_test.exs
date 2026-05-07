@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.ExpensiveEmptyEnumCheck
+# Why: Credo regression check fixture — length/1 patterns are intentional triggers.
 defmodule Credo.Check.Regression.MissingSpecTest do
   use ExUnit.Case
   import CredoTestHelper

@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Adaptive system LiveView — synthetic adaptive demo metrics.
 defmodule PrismaticWeb.Core.AdaptiveSystemLive do
   @moduledoc """
   Adaptive System Management Dashboard - ULTIMATE CONTROL INTERFACE

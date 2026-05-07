@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Readability.MaxLineLength
+# Why: Adaptive scheduler test — long lines preserve test fixture readability.
 defmodule PVM.Scheduler.AdaptiveTest do
   @moduledoc """
   Comprehensive test suite for PVM.Scheduler.Adaptive.

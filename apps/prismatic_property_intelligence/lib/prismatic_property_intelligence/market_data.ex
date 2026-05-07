@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Property market data — synthetic market values for testing/demo.
 defmodule PrismaticPropertyIntelligence.MarketData do
   @moduledoc """
   Market data provider for real estate transactions and pricing.

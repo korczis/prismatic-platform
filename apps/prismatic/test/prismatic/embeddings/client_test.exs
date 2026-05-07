@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Refactor.UnlessWithElse
+# Why: Test stylistic — unless+else preserves original test logic structure.
 defmodule Prismatic.Embeddings.ClientTest do
   use ExUnit.Case, async: true
 

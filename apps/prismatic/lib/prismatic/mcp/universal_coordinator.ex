@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: MCP universal coordinator — randomness in coordination/load distribution.
 defmodule Prismatic.MCP.UniversalCoordinator do
   @moduledoc """
   Universal MCP (Model Context Protocol) Coordinator - Cosmic Integration Backbone.

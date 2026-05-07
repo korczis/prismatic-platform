@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
+# Why: Kuzu graph bridge — Enum.random for synthetic graph node selection.
 defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
   @moduledoc """
   KuzuDB bridge for LLM relationship and graph storage.

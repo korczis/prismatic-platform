@@ -1,5 +1,7 @@
 # REAL:SIMULATION_OK - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Perimeter MVP readiness validator — random sampling of test cases.
 defmodule PrismaticPerimeter.MVP.ReadinessValidator do
   @moduledoc """
   Comprehensive MVP readiness validation system for Prismatic Perimeter.

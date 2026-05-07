@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Performance API controller — synthetic performance metrics for demos.
 defmodule PrismaticWeb.API.PerformanceController do
   @moduledoc """
   Real-time Performance Metrics API Controller

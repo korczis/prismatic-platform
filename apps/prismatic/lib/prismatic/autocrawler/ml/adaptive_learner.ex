@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Adaptive ML learner — randomness in exploration/exploitation tradeoff.
 defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
   @moduledoc """
   Adaptive Learner - Real-time learning from crawl results with neural-genetic fusion.

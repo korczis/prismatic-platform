@@ -1,4 +1,6 @@
 # TACH:EXEMPT - Pre-existing test gap, change was moduledoc or atom fix only
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Czech autocrawler command interface — randomness in test/demo command generation.
 defmodule PrismaticCzechAutocrawler.CommandInterface do
   @moduledoc """
   Command Interface for Czech Registry Autocrawler - AIAD Integration

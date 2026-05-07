@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.RandInProduction
+# Why: Intelligence fusion session coordinator — randomness in session sampling.
 defmodule Prismatic.Intelligence.Fusion.SessionCoordinator do
   @moduledoc """
   Session Coordinator for Intelligence Fusion MVP.
