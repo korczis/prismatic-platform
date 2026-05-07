@@ -12,8 +12,8 @@ defmodule PrismaticCer.Schema.PersistenceIntegrationTest do
   """
   use ExUnit.Case
 
-  alias PrismaticCer.Schema.VettingResult
   alias PrismaticCer.Schema.ScreeningResult
+  alias PrismaticCer.Schema.VettingResult
 
   # Skip these tests if database is not available
   @moduletag :integration

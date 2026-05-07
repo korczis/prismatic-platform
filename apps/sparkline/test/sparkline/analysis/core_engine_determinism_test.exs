@@ -1,8 +1,8 @@
 defmodule Sparkline.Analysis.CoreEngineDeterminismTest do
   use ExUnit.Case, async: true
 
-  alias Sparkline.Analysis.CoreEngine
   alias Sparkline.Analysis.CoreContract
+  alias Sparkline.Analysis.CoreEngine
   alias Sparkline.Core.EpistemicSafety
 
   @test_content "This is a test post about #technology and #innovation with great potential for engagement!"

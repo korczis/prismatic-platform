@@ -1,8 +1,8 @@
 defmodule Prismatic.Embeddings.ClientTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Embeddings.Client
   alias Prismatic.Embeddings.Cache
+  alias Prismatic.Embeddings.Client
 
   setup do
     # Start required services

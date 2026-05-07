@@ -74,8 +74,8 @@ defmodule PrismaticMycelialNx.Sync.KnowledgeState do
   ```
   """
 
-  alias PrismaticMycelialNx.Sync.VectorClock
   alias PrismaticMycelialNx.Cache.Hasher
+  alias PrismaticMycelialNx.Sync.VectorClock
 
   @type state_id :: String.t()
   @type domain :: atom()

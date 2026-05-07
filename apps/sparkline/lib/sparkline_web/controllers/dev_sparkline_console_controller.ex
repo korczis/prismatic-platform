@@ -9,18 +9,18 @@ defmodule SparklineWeb.DevSparklineConsoleController do
   """
   use SparklineWeb, :controller
 
+  alias Sparkline.Analysis
+  alias Sparkline.Analysis.Analysis, as: AnalysisSchema
+  alias Sparkline.Analysis.Analyzer
   alias Sparkline.Auth
   alias Sparkline.Auth.User
+  alias Sparkline.Billing.CreditLedgerRepository
+  alias Sparkline.PlatformIntelligence.Builder, as: PlatformIntelligenceBuilder
+  alias Sparkline.Repo
+  alias Sparkline.Vision.Limits
+  alias Sparkline.Vision.PerceptionResult
   alias Sparkline.Workspace
   alias Sparkline.Workspace.Workspace, as: WorkspaceSchema
-  alias Sparkline.Billing.CreditLedgerRepository
-  alias Sparkline.Analysis
-  alias Sparkline.Analysis.Analyzer
-  alias Sparkline.Analysis.Analysis, as: AnalysisSchema
-  alias Sparkline.Repo
-  alias Sparkline.Vision.PerceptionResult
-  alias Sparkline.Vision.Limits
-  alias Sparkline.PlatformIntelligence.Builder, as: PlatformIntelligenceBuilder
 
   require Logger
 

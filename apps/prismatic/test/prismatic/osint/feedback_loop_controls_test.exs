@@ -1,8 +1,8 @@
 defmodule Prismatic.OSINT.FeedbackLoopControlsTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.OSINT.FeedbackLoopControls
   alias Prismatic.Detection.Signal
+  alias Prismatic.OSINT.FeedbackLoopControls
 
   setup do
     # Initialize ETS tables before each test

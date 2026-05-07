@@ -1,8 +1,8 @@
 defmodule Prismatic.LLM.ResponseTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.LLM.Response
   alias Prismatic.LLM.Error
+  alias Prismatic.LLM.Response
 
   describe "success/2" do
     test "creates a successful response with content" do

@@ -66,8 +66,8 @@ defmodule Prismatic.Enforcement.AbsoluteEnforcement do
   use GenServer
   require Logger
 
-  alias Prismatic.Enforcement.MigrationGuard
   alias Prismatic.Enforcement.MCPProtector
+  alias Prismatic.Enforcement.MigrationGuard
   alias Prismatic.Enforcement.TelemetryGuardian
   alias Prismatic.Healing.SupremeOrchestrator
 

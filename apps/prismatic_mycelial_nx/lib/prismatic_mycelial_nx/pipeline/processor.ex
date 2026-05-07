@@ -75,8 +75,8 @@ defmodule PrismaticMycelialNx.Pipeline.Processor do
 
   require Logger
 
-  alias PrismaticMycelialNx.Pipeline.Event
   alias PrismaticMycelialNx.Cache.Store, as: CacheStore
+  alias PrismaticMycelialNx.Pipeline.Event
 
   # ============================================================================
   # Types

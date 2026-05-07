@@ -14,8 +14,8 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestratorTest do
   """
 
   use ExUnit.Case, async: false
-  alias Prismatic.Autonomous.SelfEvolveOrchestrator
   alias Prismatic.AIAD.GitLabCoordination
+  alias Prismatic.Autonomous.SelfEvolveOrchestrator
   alias Prismatic.GitLab.WebhookHandler
 
   @moduletag :integration

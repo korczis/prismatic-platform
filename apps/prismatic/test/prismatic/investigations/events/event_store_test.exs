@@ -17,8 +17,8 @@ defmodule Prismatic.Investigations.Events.EventStoreTest do
   """
 
   use Prismatic.DataCase, async: true
-  alias Prismatic.Investigations.Events.EventStore
   alias Prismatic.Investigations.Events.CaseEvent
+  alias Prismatic.Investigations.Events.EventStore
 
   describe "append/2" do
     test "successfully appends event to database" do

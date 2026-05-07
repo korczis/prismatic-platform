@@ -7,8 +7,8 @@ defmodule PrismaticOsintSources.Adapters.Global.ShodanTest do
   use ExUnit.Case, async: true
   import ExUnit.CaptureLog
 
-  alias PrismaticOsintSources.Adapters.Global.Shodan
   alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintSources.Adapters.Global.Shodan
 
   @moduletag :osint_adapter
 

@@ -1,8 +1,8 @@
 defmodule PrismaticOsintSources.Adapters.Global.OpenSanctionsTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Global.OpenSanctions
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Global.OpenSanctions
 
   @moduletag :osint_adapter
 

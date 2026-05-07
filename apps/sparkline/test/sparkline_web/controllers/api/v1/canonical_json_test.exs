@@ -4,8 +4,8 @@ defmodule SparklineWeb.Api.V1.CanonicalJSONTest do
   """
 
   use ExUnit.Case, async: true
-  alias SparklineWeb.Api.V1.AnalysisJSON
   alias Sparkline.Analysis.Analysis
+  alias SparklineWeb.Api.V1.AnalysisJSON
 
   describe "canonical structure preservation" do
     test "preserves complete ResponseFormatter canonical structure" do

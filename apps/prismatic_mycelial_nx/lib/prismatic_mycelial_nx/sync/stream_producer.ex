@@ -72,8 +72,8 @@ defmodule PrismaticMycelialNx.Sync.StreamProducer do
 
   require Logger
 
-  alias PrismaticMycelialNx.Sync.KnowledgeState
   alias PrismaticMycelialNx.Pipeline.Event
+  alias PrismaticMycelialNx.Sync.KnowledgeState
 
   @type event_type ::
           :local_change

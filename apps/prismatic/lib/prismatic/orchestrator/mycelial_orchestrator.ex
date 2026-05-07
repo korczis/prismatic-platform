@@ -59,8 +59,8 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
   use GenServer
   require Logger
 
-  alias Prismatic.Orchestrator.MainOrchestrator
   alias Prismatic.Mycelium.Commander
+  alias Prismatic.Orchestrator.MainOrchestrator
   # Reserved for future mycelium network expansion
   # alias Prismatic.Mycelium.PatternPropagator
   # alias Prismatic.Orchestrator.{Session, Job, Artifact}

@@ -10,8 +10,8 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
     test "detects unused alias declarations" do
       code = """
       defmodule MyModule do
-        alias MyApp.User
         alias MyApp.Post
+        alias MyApp.User
 
         def function do
           :ok
@@ -43,8 +43,8 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
     test "detects unused aliases with as option" do
       code = """
       defmodule MyModule do
-        alias MyApp.VeryLongModuleName, as: Short
         alias MyApp.AnotherModule, as: Other
+        alias MyApp.VeryLongModuleName, as: Short
 
         def function do
           :ok
@@ -165,10 +165,10 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
     test "detects unused while ignoring used aliases" do
       code = """
       defmodule MyModule do
-        alias MyApp.User      # Used
-        alias MyApp.Post      # Unused
-        alias MyApp.Comment   # Used
         alias MyApp.Category  # Unused
+        alias MyApp.Comment   # Used
+        alias MyApp.Post      # Unused
+        alias MyApp.User      # Used
 
         def process do
           User.find(1)
@@ -185,8 +185,8 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
     test "handles aliases in different contexts" do
       code = """
       defmodule MyModule do
-        alias MyApp.User
         alias MyApp.Post
+        alias MyApp.User
 
         def function1 do
           case some_value() do
@@ -317,8 +317,8 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
     test "handles deeply nested aliases" do
       code = """
       defmodule MyModule do
-        alias MyApp.Services.User.Repository
         alias MyApp.Services.Post.Repository, as: PostRepo
+        alias MyApp.Services.User.Repository
 
         def get_data do
           Repository.find_user(1)
@@ -376,8 +376,8 @@ defmodule Credo.Check.Regression.UnusedAliasTest do
     test "detects all unused aliases" do
       code = """
       defmodule MyModule do
-        alias MyApp.CompletelyUnused
         alias MyApp.AlsoUnused
+        alias MyApp.CompletelyUnused
         alias MyApp.NeverReferenced
 
         def function do

@@ -12,8 +12,8 @@ defmodule EvolutionTest.MycelialPropagationTest do
 
   use ExUnit.Case, async: false
 
-  alias Prismatic.Mycelium.Propagator
   alias Prismatic.Evolution.PatternLibrary
+  alias Prismatic.Mycelium.Propagator
 
   setup do
     # Start the propagation system

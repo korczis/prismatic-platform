@@ -140,9 +140,9 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
   # alias Prismatic.Investigations.MCPContextManager
 
   # Active mycelial integration aliases
-  alias Prismatic.Mycelium.MCPStorage
-  alias Prismatic.Mycelium.MCPBridge
   alias Prismatic.Evolution.MycelialNetwork
+  alias Prismatic.Mycelium.MCPBridge
+  alias Prismatic.Mycelium.MCPStorage
 
   @type emergence_pattern :: %{
           id: String.t(),

@@ -6,8 +6,8 @@ defmodule PrismaticOsintSources.Adapters.Global.HunterTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Global.Hunter
   alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintSources.Adapters.Global.Hunter
 
   @moduletag :unit
 

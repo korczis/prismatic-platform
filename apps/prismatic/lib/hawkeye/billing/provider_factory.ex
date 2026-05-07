@@ -6,8 +6,8 @@ defmodule Hawkeye.Billing.ProviderFactory do
   to maintain backward compatibility and zero regression guarantees.
   """
 
-  alias Hawkeye.Billing.StripeProvider
   alias Hawkeye.Billing.DodoProvider
+  alias Hawkeye.Billing.StripeProvider
 
   @type provider_name :: :stripe | :dodo
   @type provider_module :: module()

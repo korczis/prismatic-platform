@@ -27,8 +27,8 @@ defmodule PrismaticSystem.AutoHeal do
   use GenServer
   require Logger
 
-  alias PrismaticSystem.Events.SystemEvent
   alias PrismaticSystem.CrashIntelligence
+  alias PrismaticSystem.Events.SystemEvent
 
   @recovery_history_table :prismatic_autoheal_history
   @circuit_breaker_threshold 5

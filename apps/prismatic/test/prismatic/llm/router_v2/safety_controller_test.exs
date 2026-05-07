@@ -17,8 +17,8 @@ defmodule Prismatic.LLM.RouterV2.SafetyControllerTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.LLM.RouterV2.SafetyController
   alias Prismatic.LLM.RouterV2.Genome
+  alias Prismatic.LLM.RouterV2.SafetyController
 
   @moduletag :integration
 

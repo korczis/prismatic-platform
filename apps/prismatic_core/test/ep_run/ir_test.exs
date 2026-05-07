@@ -12,9 +12,9 @@ defmodule EpRun.IrTest do
   doctest IREdge.V1
   doctest IR.V1
 
-  alias IRNode.V1, as: IRNode
-  alias IREdge.V1, as: IREdge
   alias IR.V1, as: IR
+  alias IREdge.V1, as: IREdge
+  alias IRNode.V1, as: IRNode
 
   # =============================================================================
   # Tests for IRNode.V1

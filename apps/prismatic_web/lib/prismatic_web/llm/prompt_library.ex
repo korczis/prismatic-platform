@@ -35,8 +35,8 @@ defmodule PrismaticWeb.PromptLibrary do
 
   alias Prismatic.Prompts.Core.Types
   alias PrismaticWeb.Repo
-  alias PrismaticWeb.Schemas.LlmPrompts
   alias PrismaticWeb.Schemas.LlmPromptVersions
+  alias PrismaticWeb.Schemas.LlmPrompts
 
   require Logger
 

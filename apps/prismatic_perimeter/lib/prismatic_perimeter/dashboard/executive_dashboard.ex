@@ -23,10 +23,10 @@ defmodule PrismaticPerimeter.Dashboard.ExecutiveDashboard do
   - Historical Trends
   """
 
-  alias PrismaticPerimeter.Risk.UnifiedScorer
-  alias PrismaticPerimeter.Compliance.Assessor
   alias PrismaticPerimeter.AttackSurface.Monitor
+  alias PrismaticPerimeter.Compliance.Assessor
   alias PrismaticPerimeter.Reporting.SecurityRating
+  alias PrismaticPerimeter.Risk.UnifiedScorer
 
   @doc """
   Generates executive summary dashboard data.

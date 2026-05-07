@@ -2,9 +2,9 @@ defmodule Prismatic.Investigations.MCPHealthIntegrationTest do
   use Prismatic.DataCase, async: true
 
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.RunCoordinator
   alias Prismatic.Investigations.MCPClient
   alias Prismatic.Investigations.MCPClient.CircuitBreaker
+  alias Prismatic.Investigations.RunCoordinator
 
   @moduledoc """
   MCP Health Monitoring Integration Tests

@@ -12,11 +12,11 @@ defmodule Prismatic.OSINT.DetectionEngineWiringTest do
 
   use Prismatic.DataCase, async: true
 
+  alias Prismatic.Detection.Signal
+  alias Prismatic.Detection.Universal
+  alias Prismatic.OSINT.SignalProcessor
   alias Prismatic.SessionContext
   alias Prismatic.SessionContext.MycelialCoordinator
-  alias Prismatic.OSINT.SignalProcessor
-  alias Prismatic.Detection.Universal
-  alias Prismatic.Detection.Signal
 
   setup do
     # Create test investigation context (uses Repo via DataCase)

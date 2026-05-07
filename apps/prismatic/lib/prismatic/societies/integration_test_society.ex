@@ -13,8 +13,8 @@ defmodule Prismatic.Societies.IntegrationTestSociety do
   use GenServer
   require Logger
 
-  alias Prismatic.Societies
   alias Prismatic.Repo
+  alias Prismatic.Societies
 
   @society_name "Integration Test Society"
   @society_description "3-agent society for testing multi-provider LLM integration"

@@ -59,8 +59,8 @@ defmodule Support.GenServerPropertyTest do
 
       use ExUnitProperties
 
-      alias Support.GenServerPropertyTest.Generators
       alias Support.GenServerPropertyTest.Assertions
+      alias Support.GenServerPropertyTest.Generators
 
       @tag :property
       property "state remains valid after any operation sequence" do

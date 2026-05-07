@@ -4,8 +4,8 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapterPropertyTest do
 
   alias Prismatic.Validation.Adapters.ReferenceLeanAdapter
   alias Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser
-  alias Prismatic.Validation.Adapters.ReferenceLeanAdapter.TypeChecker
   alias Prismatic.Validation.Adapters.ReferenceLeanAdapter.ProofChecker
+  alias Prismatic.Validation.Adapters.ReferenceLeanAdapter.TypeChecker
 
   @moduledoc """
   Property-based tests for Lean4 adapter invariants.

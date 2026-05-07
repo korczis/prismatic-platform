@@ -15,9 +15,9 @@ defmodule Sparkline.Accounts.PostgresUserRepository do
   @behaviour Sparkline.Accounts.UserRepository
 
   import Ecto.Query
-  alias Sparkline.Repo
-  alias Sparkline.Auth.User, as: UserSchema
   alias Sparkline.Accounts.User, as: DomainUser
+  alias Sparkline.Auth.User, as: UserSchema
+  alias Sparkline.Repo
 
   @doc """
   Gets a user by ID.

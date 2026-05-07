@@ -78,8 +78,8 @@ defmodule Prismatic.SessionContext.Store do
   use GenServer
   require Logger
 
-  alias Prismatic.SessionContext
   alias Prismatic.Repo
+  alias Prismatic.SessionContext
 
   @cache_table :session_contexts
   @status_index_table :session_contexts_by_status

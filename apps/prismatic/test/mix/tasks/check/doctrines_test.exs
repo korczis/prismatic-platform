@@ -1,23 +1,23 @@
 defmodule Mix.Tasks.Check.DoctrinesTest do
   use ExUnit.Case, async: true
 
-  alias Mix.Tasks.Check.Doctrines.Helpers
-  alias Mix.Tasks.Check.Doctrines.Zero
-  alias Mix.Tasks.Check.Doctrines.Perf
-  alias Mix.Tasks.Check.Doctrines.Seal
-  alias Mix.Tasks.Check.Doctrines.Docs
   alias Mix.Tasks.Check.Doctrines.Deps
-  alias Mix.Tasks.Check.Doctrines.Otel
-  alias Mix.Tasks.Check.Doctrines.Rdme
-  alias Mix.Tasks.Check.Doctrines.Tach
-  alias Mix.Tasks.Check.Doctrines.Nmnd
-  alias Mix.Tasks.Check.Doctrines.Nwb
+  alias Mix.Tasks.Check.Doctrines.Docs
+  alias Mix.Tasks.Check.Doctrines.Fllm
+  alias Mix.Tasks.Check.Doctrines.Gitl
+  alias Mix.Tasks.Check.Doctrines.Helpers
+  alias Mix.Tasks.Check.Doctrines.Know
   alias Mix.Tasks.Check.Doctrines.M5m
   alias Mix.Tasks.Check.Doctrines.Nclb
   alias Mix.Tasks.Check.Doctrines.Nllb
-  alias Mix.Tasks.Check.Doctrines.Fllm
-  alias Mix.Tasks.Check.Doctrines.Gitl
-  alias Mix.Tasks.Check.Doctrines.Know
+  alias Mix.Tasks.Check.Doctrines.Nmnd
+  alias Mix.Tasks.Check.Doctrines.Nwb
+  alias Mix.Tasks.Check.Doctrines.Otel
+  alias Mix.Tasks.Check.Doctrines.Perf
+  alias Mix.Tasks.Check.Doctrines.Rdme
+  alias Mix.Tasks.Check.Doctrines.Seal
+  alias Mix.Tasks.Check.Doctrines.Tach
+  alias Mix.Tasks.Check.Doctrines.Zero
 
   # ============================================================
   # Helpers Tests

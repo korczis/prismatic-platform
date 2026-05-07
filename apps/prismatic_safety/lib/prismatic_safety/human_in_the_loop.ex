@@ -68,9 +68,9 @@ defmodule Prismatic.Safety.HumanInTheLoop do
   use GenServer
   require Logger
 
+  alias Prismatic.Safety.EpistemologicalGuardrails
   alias Prismatic.Safety.ImmutableCore
   alias Prismatic.Safety.WeaponizationPrevention
-  alias Prismatic.Safety.EpistemologicalGuardrails
 
   # Risk levels that trigger mandatory human review
   @mandatory_review_triggers %{

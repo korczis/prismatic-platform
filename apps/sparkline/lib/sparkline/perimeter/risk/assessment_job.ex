@@ -20,9 +20,9 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
   require Logger
   import Ecto.Query
 
-  alias Sparkline.Repo
-  alias Sparkline.Perimeter.Risk.UnifiedScorer
   alias Sparkline.Perimeter.Risk.Performance
+  alias Sparkline.Perimeter.Risk.UnifiedScorer
+  alias Sparkline.Repo
 
   @impl Oban.Worker
   def perform(%Oban.Job{

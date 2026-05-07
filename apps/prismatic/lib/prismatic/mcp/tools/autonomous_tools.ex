@@ -63,8 +63,8 @@ defmodule Prismatic.MCP.Tools.AutonomousTools do
 
   require Logger
 
-  alias Prismatic.Autonomous.ThreeNLFusionEngine
   alias Prismatic.Autonomous.AIADOrchestrator
+  alias Prismatic.Autonomous.ThreeNLFusionEngine
 
   @doc """
   Returns all autonomous operation tools for MCP registry.

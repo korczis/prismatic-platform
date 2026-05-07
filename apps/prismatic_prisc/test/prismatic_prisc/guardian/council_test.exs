@@ -10,8 +10,8 @@ defmodule PrismaticPrisc.Guardian.CouncilTest do
   """
 
   use ExUnit.Case, async: true
-  alias PrismaticPrisc.Guardian.Council
   alias PrismaticPrisc.Audit.EventStore
+  alias PrismaticPrisc.Guardian.Council
   alias PrismaticPrisc.StateMachine
 
   @guardians [:linh, :klob, :zadr]

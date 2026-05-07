@@ -9,8 +9,8 @@ defmodule SparklineWeb.Api.V1.StagingRegistrationGateTest do
   """
   use SparklineWeb.ConnCase, async: true
 
-  alias Sparkline.Repo
   alias Sparkline.Auth.User
+  alias Sparkline.Repo
   alias Sparkline.Workspace.Workspace
 
   @valid_futuretics_email "test@futuretics.com"

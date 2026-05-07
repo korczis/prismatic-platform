@@ -10,8 +10,8 @@ defmodule PrismaticBifurcation.DILIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticBifurcation.State
   alias PrismaticBifurcation.DecisionEnvelope
+  alias PrismaticBifurcation.State
   alias PrismaticBifurcation.Supreme.UnifiedEngine
 
   describe "analyze_stability_dil/2" do

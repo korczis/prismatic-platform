@@ -36,8 +36,8 @@ defmodule PrismaticIntelligence.Decision.Coordinator do
 
   require Logger
 
-  alias PrismaticIntelligence.Types.Decision
   alias PrismaticIntelligence.Decision.Strategies
+  alias PrismaticIntelligence.Types.Decision
 
   @ets_table :intelligence_decisions
   @pubsub PrismaticIntelligence.PubSub

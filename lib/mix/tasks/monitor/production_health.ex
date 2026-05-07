@@ -55,10 +55,10 @@ defmodule Mix.Tasks.Monitor.ProductionHealth do
 
   use Mix.Task
 
-  alias PrismaticTelemetry.EnterpriseMonitoring
-  alias PrismaticTelemetry.AnomalyDetector
   alias Prismatic.Investigations
   alias PrismaticAcademy.Analytics
+  alias PrismaticTelemetry.AnomalyDetector
+  alias PrismaticTelemetry.EnterpriseMonitoring
 
   require Logger
 

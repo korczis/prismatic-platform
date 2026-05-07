@@ -5,8 +5,8 @@ defmodule SparklineWeb.Controllers.HttpStatusValidationTest do
   """
 
   use SparklineWeb.ConnCase
-  alias Sparkline.Billing.LedgerIntegration
   alias Sparkline.Auth.RateLimiter
+  alias Sparkline.Billing.LedgerIntegration
 
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures

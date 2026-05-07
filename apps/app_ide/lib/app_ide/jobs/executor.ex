@@ -15,8 +15,8 @@ defmodule AppIde.Jobs.Executor do
 
   require Logger
 
-  alias AppIde.Jobs.Registry
   alias AppIde.Claude.Relay
+  alias AppIde.Jobs.Registry
 
   @type job_type ::
           :read_file

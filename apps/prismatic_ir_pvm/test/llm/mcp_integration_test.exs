@@ -1,8 +1,8 @@
 defmodule LLM.MCPIntegrationTest do
   use ExUnit.Case, async: true
 
-  alias LLM.MCPIntegration
   alias IR.Node
+  alias LLM.MCPIntegration
 
   describe "extract_server_name/1" do
     test "extracts server name from mcp: tag" do

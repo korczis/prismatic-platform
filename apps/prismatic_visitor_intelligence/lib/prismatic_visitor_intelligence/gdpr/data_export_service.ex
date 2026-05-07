@@ -8,8 +8,8 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
 
   require Logger
 
-  alias PrismaticVisitorIntelligence.Compliance.ConsentManager
   alias PrismaticVisitorIntelligence.Cache
+  alias PrismaticVisitorIntelligence.Compliance.ConsentManager
 
   # Optional Phoenix.Token dependency - use fallback if not available
   # Use string-based module names to avoid compile-time warnings

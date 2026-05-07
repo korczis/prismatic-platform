@@ -55,8 +55,8 @@ defmodule PrismaticTracking do
 
   alias PrismaticTracking.DetectionEngine
   alias PrismaticTracking.Fingerprint.Collector, as: FingerprintCollector
-  alias PrismaticTracking.Privacy.Analyzer, as: PrivacyAnalyzer
   alias PrismaticTracking.OSINTRisk.Calculator, as: OSINTRiskCalculator
+  alias PrismaticTracking.Privacy.Analyzer, as: PrivacyAnalyzer
 
   @type session_id :: binary()
   @type analysis_result :: {:ok, map()} | {:error, term()}

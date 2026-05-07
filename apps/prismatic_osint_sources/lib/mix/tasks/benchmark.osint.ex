@@ -65,8 +65,8 @@ defmodule Mix.Tasks.Benchmark.Osint do
 
   use Mix.Task
 
-  alias PrismaticOsintSources.Benchmark.Runner
   alias PrismaticOsintSources.Benchmark.ReportGenerator
+  alias PrismaticOsintSources.Benchmark.Runner
 
   @impl Mix.Task
   @spec run(list()) :: term()

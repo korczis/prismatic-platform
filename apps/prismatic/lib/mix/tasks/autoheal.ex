@@ -66,9 +66,9 @@ defmodule Mix.Tasks.Autoheal do
 
   use Mix.Task
 
+  alias Prismatic.AIAD.SelfEvolutionCoordinator
   alias Prismatic.CLI.UI
   alias Prismatic.Evolution.Unified
-  alias Prismatic.AIAD.SelfEvolutionCoordinator
 
   @shortdoc "Autonomous self-healing command"
 

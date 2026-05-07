@@ -63,10 +63,10 @@ defmodule Prismatic.Investigations.OsintCollector do
 
   require Logger
 
+  alias Phoenix.PubSub
+  alias Prismatic.Agents.Executor
   alias Prismatic.Investigations
   alias Prismatic.Investigations.IRResult
-  alias Prismatic.Agents.Executor
-  alias Phoenix.PubSub
 
   @type run_id :: String.t()
   @type agent_id :: String.t()

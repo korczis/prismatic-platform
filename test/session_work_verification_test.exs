@@ -8,8 +8,8 @@ defmodule SessionWorkVerificationTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticCore.GitTrees
   alias Prismatic.AIAD.Pipeline.Executor, as: PipelineExecutor
+  alias PrismaticCore.GitTrees
 
   @moduletag :session_verification
 

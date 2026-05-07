@@ -15,8 +15,8 @@ defmodule Prismatic.LLM.PipelineTest do
   use ExUnit.Case, async: true
   use Prismatic.DataCase
 
-  alias Prismatic.LLM.Pipeline
   alias Prismatic.Blackboard
+  alias Prismatic.LLM.Pipeline
 
   import ExUnit.CaptureLog
   import Mox

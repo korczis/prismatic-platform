@@ -29,9 +29,9 @@ defmodule AIAD.SixSigma.DeploymentGuard do
   This ensures production quality at all times.
   """
 
+  alias AIAD.SixSigma.Audit
   alias AIAD.SixSigma.Gate
   alias AIAD.SixSigma.Reporter
-  alias AIAD.SixSigma.Audit
 
   require Logger
 

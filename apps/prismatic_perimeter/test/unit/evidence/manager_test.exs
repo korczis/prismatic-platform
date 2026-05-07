@@ -16,8 +16,8 @@ defmodule PrismaticPerimeter.Evidence.ManagerTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticPerimeter.Evidence.Manager
   alias PrismaticPerimeter.Evidence.ChainOfCustody
+  alias PrismaticPerimeter.Evidence.Manager
 
   setup do
     # Start ChainOfCustody first (Manager depends on it)

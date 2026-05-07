@@ -25,8 +25,8 @@ defmodule PrismaticApi.Controllers.DecisionController do
 
   action_fallback PrismaticApi.Controllers.FallbackController
 
-  alias PrismaticDd.DecisionEngine
   alias PrismaticDd.Decision.Envelope
+  alias PrismaticDd.DecisionEngine
 
   # ==========================================================================
   # Envelope Generation

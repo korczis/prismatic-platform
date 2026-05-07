@@ -7,8 +7,8 @@
 #
 #     Prismatic.Repo.insert!(%Prismatic.OSINT.GoogleDork{})
 
-alias Prismatic.Repo
 alias Prismatic.OSINT.GoogleDork
+alias Prismatic.Repo
 
 # Sample Google Dorks collection
 google_dorks = [

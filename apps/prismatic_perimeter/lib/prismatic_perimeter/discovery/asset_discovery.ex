@@ -66,9 +66,9 @@ defmodule PrismaticPerimeter.Discovery.AssetDiscovery do
   use GenServer
   require Logger
 
+  alias PrismaticOsintSources.Adapters.Global.CrtSh
   alias PrismaticOsintSources.Adapters.Global.Shodan
   alias PrismaticOsintSources.Adapters.Global.ViewDNS
-  alias PrismaticOsintSources.Adapters.Global.CrtSh
 
   @type asset :: %{
           type: :ip | :domain | :subdomain | :certificate | :service | :cloud_resource,

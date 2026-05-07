@@ -21,9 +21,9 @@ defmodule PrismaticApi.SDK.Publisher do
   """
 
   alias PrismaticApi.AI.ChangelogGenerator
-  alias PrismaticApi.SDK.TypeScriptGenerator
-  alias PrismaticApi.SDK.PythonGenerator
   alias PrismaticApi.SDK.ElixirGenerator
+  alias PrismaticApi.SDK.PythonGenerator
+  alias PrismaticApi.SDK.TypeScriptGenerator
 
   @type registry :: :npm | :pypi | :hex
   @type version_bump :: :major | :minor | :patch

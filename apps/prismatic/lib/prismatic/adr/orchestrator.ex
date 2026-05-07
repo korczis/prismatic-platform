@@ -10,8 +10,8 @@ defmodule Prismatic.ADR.Orchestrator do
   use GenServer
   require Logger
 
-  alias Prismatic.Kernel.EventStore
   alias Prismatic.Blackboard
+  alias Prismatic.Kernel.EventStore
   alias Prismatic.Policy.MCPPrefer
   alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 

@@ -3,8 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTeslaTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.AresTesla
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.AresTesla
 
   @moduletag :unit
 

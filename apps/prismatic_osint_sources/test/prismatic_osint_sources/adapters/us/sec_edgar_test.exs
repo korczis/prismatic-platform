@@ -7,9 +7,9 @@ defmodule PrismaticOsintSources.Adapters.US.SECEdgarTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.US.SecEdgar
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintSources.Adapters.US.SecEdgar
 
   @moduletag :unit
 

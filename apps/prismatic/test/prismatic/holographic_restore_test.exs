@@ -1,8 +1,8 @@
 defmodule Prismatic.HolographicRestoreTest do
   use Prismatic.DataCase, async: true
 
-  alias Prismatic.SessionSnapshot
   alias Prismatic.HolographicRestore
+  alias Prismatic.SessionSnapshot
 
   @moduledoc """
   Comprehensive test suite for holographic session context restoration.

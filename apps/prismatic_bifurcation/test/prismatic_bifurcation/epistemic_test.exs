@@ -17,9 +17,9 @@ defmodule PrismaticBifurcation.EpistemicTest do
   """
   use ExUnit.Case, async: true
 
+  alias PrismaticBifurcation.DecisionEnvelope
   alias PrismaticBifurcation.Epistemic
   alias PrismaticBifurcation.State
-  alias PrismaticBifurcation.DecisionEnvelope
 
   # Helper to check if result is a valid epistemic result (success or expected error)
   defp valid_epistemic_result?(result) do

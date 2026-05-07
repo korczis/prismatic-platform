@@ -2,8 +2,8 @@ defmodule PrismaticCore.TypesTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticCore.Types
   alias PrismaticCore.TestHelpers.PropertyGenerators
+  alias PrismaticCore.Types
 
   doctest PrismaticCore.Types
 

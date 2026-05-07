@@ -5,8 +5,8 @@ defmodule Prismatic.Blackboard.StorageAdapterTest do
 
   use Prismatic.DataCase, async: true
 
-  alias Prismatic.Blackboard.StorageAdapter
   alias Prismatic.Blackboard.FrameSchema
+  alias Prismatic.Blackboard.StorageAdapter
 
   @moduletag :integration
 

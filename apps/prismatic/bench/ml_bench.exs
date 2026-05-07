@@ -7,8 +7,8 @@
 #   - {:benchee, "~> 1.0", only: :dev}
 #   - {:benchee_html, "~> 1.0", only: :dev}
 
-alias Prismatic.AutoCrawler.ML.GeneticAlgorithm, as: GA
 alias Prismatic.AutoCrawler.ML.CzechNLPService, as: NLP
+alias Prismatic.AutoCrawler.ML.GeneticAlgorithm, as: GA
 
 IO.puts("🧬 Starting ML AutoCrawler Benchmarks...\n")
 

@@ -16,8 +16,8 @@ defmodule Hawkeye.Billing.UsageTrackerTest do
 
   use Prismatic.DataCase, async: true
 
-  alias Hawkeye.Billing.UsageTracker
   alias Hawkeye.Billing.MonthlyUniqueVisitor
+  alias Hawkeye.Billing.UsageTracker
   alias Prismatic.Repo
 
   import Ecto.Query

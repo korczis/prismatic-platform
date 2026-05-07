@@ -16,8 +16,8 @@ defmodule Prismatic.OSINT.InvestigationsTest do
 
   use Prismatic.DataCase, async: true
 
-  alias Prismatic.OSINT.Investigations
   alias Prismatic.OSINT.Investigation
+  alias Prismatic.OSINT.Investigations
 
   describe "create_investigation/1" do
     test "creates investigation with valid attributes" do

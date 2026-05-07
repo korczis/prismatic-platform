@@ -1,8 +1,8 @@
 defmodule PrismaticHawkeye.Enrichment.BillingIntegrationTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticHawkeye.Enrichment.IPInfoServer
   alias Hawkeye.Billing.EnrichmentUsage
+  alias PrismaticHawkeye.Enrichment.IPInfoServer
 
   @test_workspace_id "test-workspace-123"
 

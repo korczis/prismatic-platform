@@ -1,10 +1,10 @@
 defmodule Prismatic.QueryPaginationTest do
   use Prismatic.DataCase, async: true
 
-  alias Prismatic.QueryPagination
-  alias Prismatic.Investigations.IRResult
   alias Prismatic.Investigations.Case
   alias Prismatic.Investigations.EpistemicRun
+  alias Prismatic.Investigations.IRResult
+  alias Prismatic.QueryPagination
 
   import Ecto.Query
 

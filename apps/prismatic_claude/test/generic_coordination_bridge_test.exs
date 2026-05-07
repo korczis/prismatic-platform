@@ -12,10 +12,10 @@ defmodule PrismaticClaude.GenericCoordinationBridgeTest do
   use ExUnit.Case, async: true
   use PropCheck
 
-  alias PrismaticClaude.GenericCoordinationBridge
   alias Prismatic.LLM.Router
   alias Prismatic.MCP.Blackboard
   alias PrismaticAgents.Registry, as: AgentRegistry
+  alias PrismaticClaude.GenericCoordinationBridge
 
   @moduletag :coordination
 

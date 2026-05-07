@@ -1,8 +1,8 @@
 defmodule Prismatic3NL.L2Learning.PatternRecognizerTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic3NL.L2Learning.PatternRecognizer
   alias Prismatic3NL.L2Learning.Core.ModelRegistry
+  alias Prismatic3NL.L2Learning.PatternRecognizer
 
   setup do
     # Ensure the processes are running (may be started by Application supervisor)

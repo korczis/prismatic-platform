@@ -14,8 +14,8 @@ defmodule PrismaticCer.VettingCacheControlFlowTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticCer.Vetting
   alias PrismaticCer.Cache
+  alias PrismaticCer.Vetting
 
   setup do
     # Ensure cache is available for tests

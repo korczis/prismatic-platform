@@ -130,8 +130,8 @@ defmodule Darwinization.Mycelial.SwarmCoordinator do
   use GenServer
   require Logger
 
-  alias Darwinization.Mycelial.IRPropagator
   alias Darwinization.Mendel.FitnessEvaluator
+  alias Darwinization.Mycelial.IRPropagator
   alias IR.Case, as: IRCase
 
   # ============================================================================

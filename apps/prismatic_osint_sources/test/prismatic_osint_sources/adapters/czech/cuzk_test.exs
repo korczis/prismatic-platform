@@ -3,8 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CuzkTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.Cuzk
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.Cuzk
 
   @moduletag :unit
 

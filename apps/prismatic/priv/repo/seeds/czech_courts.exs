@@ -2,8 +2,8 @@
 # Source: Ministry of Justice of the Czech Republic
 # Total: 106 courts (District, Regional, High, Supreme, Constitutional)
 
-alias Prismatic.Repo
 alias Prismatic.OSINT.CzechLegal.Court
+alias Prismatic.Repo
 
 # Create or get default investigation
 investigation =

@@ -12,8 +12,8 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
   use ExUnit.Case, async: true
   doctest PrismaticCore.QuantumOptimizer.SuperpositionSearch
 
-  alias PrismaticCore.QuantumOptimizer.SuperpositionSearch
   alias PrismaticCore.QuantumOptimizer.QuantumState
+  alias PrismaticCore.QuantumOptimizer.SuperpositionSearch
 
   describe "optimize/2 - Core Algorithm Tests" do
     test "solves quadratic optimization problem with quantum advantage" do

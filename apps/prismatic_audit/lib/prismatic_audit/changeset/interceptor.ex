@@ -19,8 +19,8 @@ defmodule PrismaticAudit.Changeset.Interceptor do
   This ensures that if either operation fails, both are rolled back.
   """
 
-  alias PrismaticAudit.Version
   alias Ecto.Multi
+  alias PrismaticAudit.Version
 
   @type result :: {:ok, %{model: Ecto.Schema.t(), version: Version.t()}} | {:error, term()}
 

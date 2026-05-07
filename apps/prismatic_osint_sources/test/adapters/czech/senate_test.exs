@@ -1,8 +1,8 @@
 defmodule PrismaticOsintSources.Adapters.Czech.SenateTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.Senate
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.Senate
 
   @moduletag :osint_adapter
 

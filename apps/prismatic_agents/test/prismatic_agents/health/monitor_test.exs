@@ -3,8 +3,8 @@ defmodule PrismaticAgents.Health.MonitorTest do
   doctest PrismaticAgents.Health.Monitor
 
   alias PrismaticAgents.Health.Monitor
-  alias PrismaticAgents.Runtime.Agent
   alias PrismaticAgents.Registry
+  alias PrismaticAgents.Runtime.Agent
 
   @agent_spec %{
     id: "monitor_test_agent_#{:rand.uniform(1000000)}",

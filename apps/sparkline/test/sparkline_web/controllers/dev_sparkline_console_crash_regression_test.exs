@@ -7,8 +7,8 @@ defmodule SparklineWeb.DevSparklineConsoleCrashRegressionTest do
   """
   use SparklineWeb.ConnCase
 
-  alias Sparkline.Vision.PerceptionResult
   alias Sparkline.Vision.AnalysisResult
+  alias Sparkline.Vision.PerceptionResult
 
   describe "vision result handling with defensive to_map/1" do
     test "handles vision_result with nil perception without crashing" do

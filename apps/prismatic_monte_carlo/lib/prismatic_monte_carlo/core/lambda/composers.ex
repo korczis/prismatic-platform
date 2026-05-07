@@ -48,8 +48,8 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Composers do
                |> Comp.take(1000)
   """
 
-  alias PrismaticMonteCarlo.Core.Lambda.Combinators
   alias PrismaticMonteCarlo, as: MC
+  alias PrismaticMonteCarlo.Core.Lambda.Combinators
 
   # ===========================================================================
   # Types

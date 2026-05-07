@@ -63,8 +63,8 @@ defmodule Prismatic.ReferenceData.Loaders.NgaGeonamesLoader do
   """
 
   require Logger
-  alias Prismatic.Repo
   alias Prismatic.ReferenceData.NgaGeoname
+  alias Prismatic.Repo
 
   @type import_stats :: %{
           total_records: non_neg_integer(),

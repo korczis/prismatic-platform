@@ -11,8 +11,8 @@ defmodule Prismatic.Investigations.OsintEnrichment.JusticeE2ETest do
 
   use Prismatic.DataCase, async: true
 
-  alias Prismatic.Investigations.OsintEnrichment.Justice
   alias Prismatic.Investigations
+  alias Prismatic.Investigations.OsintEnrichment.Justice
 
   @moduletag :e2e
 

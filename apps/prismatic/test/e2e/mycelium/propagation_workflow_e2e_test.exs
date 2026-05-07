@@ -11,10 +11,10 @@ defmodule Prismatic.E2E.Mycelium.PropagationWorkflowTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Mycelium.Commander
-  alias Prismatic.Mycelium.Propagator
-  alias Prismatic.Mycelium.PatternStreamingPropagator
   alias Prismatic.AIAD.MycelialBridge
+  alias Prismatic.Mycelium.Commander
+  alias Prismatic.Mycelium.PatternStreamingPropagator
+  alias Prismatic.Mycelium.Propagator
   alias Prismatic.Mycelium.Telemetry
 
   @domains [:osint, :nabla, :catch, :societies]

@@ -22,9 +22,9 @@ unless Code.ensure_loaded?(Benchee) do
 end
 
 alias PrismaticMonteCarlo, as: MC
+alias PrismaticMonteCarlo.Distributions.Normal
 alias PrismaticMonteCarlo.Flow, as: MCFlow
 alias PrismaticMonteCarlo.GenStage, as: MCStage
-alias PrismaticMonteCarlo.Distributions.Normal
 
 IO.puts("""
 

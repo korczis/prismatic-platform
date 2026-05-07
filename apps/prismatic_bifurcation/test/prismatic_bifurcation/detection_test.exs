@@ -6,8 +6,8 @@ defmodule PrismaticBifurcation.DetectionTest do
   """
   use ExUnit.Case, async: true
 
-  alias PrismaticBifurcation.Detection
   alias PrismaticBifurcation.DecisionEnvelope
+  alias PrismaticBifurcation.Detection
 
   # Test fixtures
   @sample_time_series Enum.map(1..100, fn i -> :math.sin(i / 10) + :rand.uniform() * 0.1 end)

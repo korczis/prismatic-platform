@@ -30,9 +30,9 @@ defmodule SparklineWeb.Api.V1.BillingSchemaContractTest do
   use Sparkline.Test.ContractSchemaValidator
 
   alias Sparkline.Auth
-  alias Sparkline.Workspace
   alias Sparkline.Billing.LedgerIntegration
   alias Sparkline.Repo
+  alias Sparkline.Workspace
 
   @schema_name "billing"
 

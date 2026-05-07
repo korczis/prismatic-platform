@@ -15,8 +15,8 @@ defmodule PrismaticWeb.LLM.Client.AdapterContractTest do
   use ExUnit.Case, async: true
 
   alias PrismaticWeb.LLM.Client.Behaviour
-  alias PrismaticWeb.LLM.Client.LlamaCPP
   alias PrismaticWeb.LLM.Client.LMStudio
+  alias PrismaticWeb.LLM.Client.LlamaCPP
   alias PrismaticWeb.LLM.Client.Ollama
 
   @adapters [

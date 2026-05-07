@@ -17,9 +17,9 @@ defmodule Regression.DashboardCacheStartupTest do
 
   use ExUnit.Case, async: false
 
-  alias Prismatic.Storage.Supervisor, as: StorageSupervisor
-  alias Prismatic.Adapters.DashboardCache
   alias Prismatic.Adapters
+  alias Prismatic.Adapters.DashboardCache
+  alias Prismatic.Storage.Supervisor, as: StorageSupervisor
 
   @moduletag :regression
 

@@ -3,8 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.InfoDeskaTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.InfoDeska
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.InfoDeska
 
   @moduletag :unit
 

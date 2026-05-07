@@ -6,8 +6,8 @@ defmodule Prismatic.Accounts.TrackingKeys do
   """
 
   import Ecto.Query
-  alias Prismatic.Repo
   alias Prismatic.Accounts.WorkspaceTrackingKey
+  alias Prismatic.Repo
 
   @doc """
   Validates a tracking key and returns the associated workspace_id.

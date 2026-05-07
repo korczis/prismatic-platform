@@ -17,8 +17,8 @@ defmodule Archer.Patterns.UnusedAlias do
 
       # Before
       defmodule MyModule do
-        alias SomeModule  # Unused
         alias AnotherModule
+        alias SomeModule  # Unused
 
         def foo, do: AnotherModule.bar()
       end

@@ -11,9 +11,9 @@ defmodule PrismaticClaude.SessionContext.E2ETest do
   """
   use ExUnit.Case, async: true
 
-  alias PrismaticClaude.SessionContext.MycelialContext
-  alias PrismaticClaude.SessionContext.Compressor.Parser
   alias PrismaticClaude.SessionContext.CompressionPipeline
+  alias PrismaticClaude.SessionContext.Compressor.Parser
+  alias PrismaticClaude.SessionContext.MycelialContext
 
   @moduletag :e2e
   @moduletag :session_context

@@ -46,8 +46,8 @@ defmodule PrismaticCer.Monitoring.AlertAggregator do
 
   require Logger
 
-  alias PrismaticCer.Telemetry
   alias PrismaticCer.Monitoring.WebhookDelivery
+  alias PrismaticCer.Telemetry
 
   @type entity_id :: String.t()
   @type alert :: map()

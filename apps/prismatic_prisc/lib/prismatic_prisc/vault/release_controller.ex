@@ -35,8 +35,8 @@ defmodule PrismaticPrisc.Vault.ReleaseController do
   use GenServer
   require Logger
 
-  alias PrismaticPrisc.Vault.SecretStorage
   alias PrismaticPrisc.Audit.EventStore
+  alias PrismaticPrisc.Vault.SecretStorage
 
   @type delivery_status :: :pending | :delivered | :failed | :retrying
 

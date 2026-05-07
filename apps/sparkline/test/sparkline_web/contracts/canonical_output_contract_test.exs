@@ -5,8 +5,8 @@ defmodule SparklineWeb.Contracts.CanonicalOutputContractTest do
   """
 
   use ExUnit.Case, async: true
-  alias SparklineWeb.Api.V1.AnalysisJSON
   alias Sparkline.Analysis.Analysis
+  alias SparklineWeb.Api.V1.AnalysisJSON
 
   @canonical_fields [
     # Core analysis fields

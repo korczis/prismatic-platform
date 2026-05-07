@@ -22,8 +22,8 @@ defmodule PrismaticWeb.BurnInDashboardLive do
   use PrismaticWeb, :live_view
 
   alias Prismatic.Chaos.BurnIn
-  alias Prismatic.Chaos.Scenarios
   alias Prismatic.Chaos.SLO
+  alias Prismatic.Chaos.Scenarios
   alias Prismatic.HealthMonitor
 
   @update_interval 5_000

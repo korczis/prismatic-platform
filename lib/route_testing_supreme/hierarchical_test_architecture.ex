@@ -87,10 +87,10 @@ defmodule RouteTestingSupreme.HierarchicalTestArchitecture do
   - Security test mandatory execution
   """
 
-  alias RouteTestingSupreme.TestNaming
-  alias RouteTestingSupreme.TestGenerator
   alias RouteTestingSupreme.CoverageAnalyzer
   alias RouteTestingSupreme.QualityEnforcer
+  alias RouteTestingSupreme.TestGenerator
+  alias RouteTestingSupreme.TestNaming
 
   @doc """
   Generuje hierarchickou strukturu testů pro daný modul/komponentu.

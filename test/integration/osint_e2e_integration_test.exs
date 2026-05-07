@@ -496,8 +496,8 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
     end
 
     test "risk assessment calculations are consistent across domains" do
-      alias PrismaticOsintCzechLegal.RiskAssessment
       alias PrismaticOsintBusinessFinancial.RiskAssessor
+      alias PrismaticOsintCzechLegal.RiskAssessment
 
       # Czech legal risk assessment
       czech_profile = %{
@@ -961,8 +961,8 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
     end
 
     test "risk assessment scales are compatible across domains" do
-      alias PrismaticOsintCzechLegal.RiskAssessment
       alias PrismaticOsintBusinessFinancial.RiskAssessor
+      alias PrismaticOsintCzechLegal.RiskAssessment
 
       # Minimal risk profile (Czech)
       minimal_czech = %{

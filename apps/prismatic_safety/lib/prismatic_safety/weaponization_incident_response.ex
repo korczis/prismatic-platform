@@ -110,10 +110,10 @@ defmodule Prismatic.Safety.WeaponizationIncidentResponse do
   use GenServer
   require Logger
 
-  alias Prismatic.Safety.ImmutableCore
-  alias Prismatic.Safety.WeaponizationPrevention
-  alias Prismatic.Safety.MycelialSafetyBrake
   alias Prismatic.Safety.HumanInTheLoop
+  alias Prismatic.Safety.ImmutableCore
+  alias Prismatic.Safety.MycelialSafetyBrake
+  alias Prismatic.Safety.WeaponizationPrevention
 
   # Incident severity levels
   @severity_levels [:critical, :high, :medium, :low]

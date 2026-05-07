@@ -5,8 +5,8 @@ defmodule Prismatic.VisitorIntelligence.Broadway.PipelineTest do
 
   use Prismatic.DataCase, async: true
 
-  alias Prismatic.VisitorIntelligence.Broadway.Pipeline
   alias Prismatic.VisitorIntelligence
+  alias Prismatic.VisitorIntelligence.Broadway.Pipeline
 
   describe "Broadway Pipeline" do
     test "processes a simple pageview event" do

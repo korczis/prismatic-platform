@@ -1,8 +1,8 @@
 defmodule PrismaticApi.Spec.ApiSpecTest do
   use ExUnit.Case
 
-  alias PrismaticApi.Spec.ApiSpec
   alias OpenApiSpex.OpenApi
+  alias PrismaticApi.Spec.ApiSpec
 
   describe "spec/0" do
     test "returns a valid OpenApi struct" do

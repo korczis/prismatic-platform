@@ -15,8 +15,8 @@ defmodule EpRun.MetricsTest do
   use ExUnit.Case, async: true
   doctest Metrics.V1
 
-  alias Metrics.V1, as: Metrics
   alias EpEvent.V1, as: EpEvent
+  alias Metrics.V1, as: Metrics
 
   # =============================================================================
   # Tests for new/1 - Smart constructor

@@ -9,11 +9,11 @@ defmodule Sparkline.Billing.CheckoutFailureTest do
   use Sparkline.DataCase, async: true
   import ExUnit.CaptureLog
 
-  alias Sparkline.Billing.Providers.Dodo
-  alias Sparkline.Billing.ProviderProductMapping
-  alias Sparkline.Workspace.Workspace
   alias Sparkline.Auth.User
+  alias Sparkline.Billing.ProviderProductMapping
+  alias Sparkline.Billing.Providers.Dodo
   alias Sparkline.Repo
+  alias Sparkline.Workspace.Workspace
 
   describe "checkout creation with missing mappings" do
     setup do

@@ -3,9 +3,9 @@ defmodule Prismatic.LLM.MemoryManagerSimpleTest do
   use Prismatic.DataCase
 
   alias Prismatic.LLM.MemoryManager
-  alias PrismaticCore.Schema.LLM.Memory
-  alias PrismaticCore.Schema.LLM.Agent
   alias Prismatic.Repo
+  alias PrismaticCore.Schema.LLM.Agent
+  alias PrismaticCore.Schema.LLM.Memory
 
   setup do
     # Clear any existing data

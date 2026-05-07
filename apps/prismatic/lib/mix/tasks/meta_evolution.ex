@@ -64,9 +64,9 @@ defmodule Mix.Tasks.MetaEvolution do
   use Mix.Task
 
   alias Prismatic.MetaEvolution.EvolutionEngine
-  alias Prismatic.MetaEvolution.TrinityGateEvolution
   alias Prismatic.MetaEvolution.PredictiveQuality
   alias Prismatic.MetaEvolution.SafetyArchitecture
+  alias Prismatic.MetaEvolution.TrinityGateEvolution
 
   @shortdoc "Control the Meta-Evolution system"
 

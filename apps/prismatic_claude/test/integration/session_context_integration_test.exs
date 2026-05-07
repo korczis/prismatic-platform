@@ -27,9 +27,9 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
   alias PrismaticClaude.SessionContext.Compressor
   alias PrismaticClaude.SessionContext.IRGenerator
   alias PrismaticClaude.SessionContext.KnowledgeGraph
-  alias PrismaticClaude.SessionContext.PatternDetector
   alias PrismaticClaude.SessionContext.PVMCompiler
   alias PrismaticClaude.SessionContext.PVMStorage
+  alias PrismaticClaude.SessionContext.PatternDetector
   alias PrismaticClaude.SessionContext.QueryEngine
   alias PrismaticClaude.SessionContext.ReplayEngine
   alias PrismaticClaude.SessionContext.Storage

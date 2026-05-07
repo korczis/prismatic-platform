@@ -1,8 +1,8 @@
 defmodule Prismatic.VisitorIntelligence.IngestFeatureFlagsTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.VisitorIntelligence.Ingest
   alias Prismatic.FeatureFlags
+  alias Prismatic.VisitorIntelligence.Ingest
 
   # Valid test event data
   @valid_params %{

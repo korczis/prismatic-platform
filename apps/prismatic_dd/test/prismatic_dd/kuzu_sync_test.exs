@@ -9,9 +9,9 @@ defmodule PrismaticDd.KuzuSyncTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticDd.KuzuSync
   alias PrismaticDd.Entity
   alias PrismaticDd.Graph.Relationship
+  alias PrismaticDd.KuzuSync
 
   setup do
     db_path = "/tmp/test_dd_kuzu_#{System.unique_integer([:positive])}"

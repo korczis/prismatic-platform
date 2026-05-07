@@ -25,9 +25,9 @@ defmodule PrismaticApi.Controllers.ChartDataControllerTest do
   import ExUnit.CaptureLog
   import Mox
 
+  alias PrismaticApi.Cache.ResponseCache
   alias PrismaticApi.ChartDataProvider
   alias PrismaticApi.RateLimiter
-  alias PrismaticApi.Cache.ResponseCache
 
   # Verify mocks
   setup :verify_on_exit!

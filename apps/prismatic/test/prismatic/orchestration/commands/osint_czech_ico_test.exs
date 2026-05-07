@@ -1,8 +1,8 @@
 defmodule Prismatic.Orchestration.Commands.OSINTCzechICOTest do
   use Prismatic.DataCase, async: true
 
-  alias Prismatic.Orchestration.Commands.OSINTCzechICO
   alias Prismatic.Investigations
+  alias Prismatic.Orchestration.Commands.OSINTCzechICO
 
   describe "execute/1" do
     test "executes complete OSINT IČO investigation workflow" do

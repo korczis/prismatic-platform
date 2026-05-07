@@ -1,11 +1,11 @@
 defmodule SparklineWeb.BillingControllerEmailTest do
   use SparklineWeb.ConnCase
 
+  alias Sparkline.Auth.User
   alias Sparkline.Billing.PaymentIntent
   alias Sparkline.Email.PurchaseConfirmation
-  alias Sparkline.Workspace.Workspace
-  alias Sparkline.Auth.User
   alias Sparkline.Repo
+  alias Sparkline.Workspace.Workspace
 
   import ExUnit.CaptureLog
 

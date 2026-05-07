@@ -12,9 +12,9 @@ defmodule Prismatic.Credo.Evolution.Benchmarks do
   3. Full Evolution Cycle - End-to-end evolution performance
   """
 
-  alias Prismatic.Credo.Evolution.SessionPatternAnalyzer
-  alias Prismatic.Credo.Evolution.CheckGenerator
   alias Prismatic.Credo.Evolution.AutoEvolve
+  alias Prismatic.Credo.Evolution.CheckGenerator
+  alias Prismatic.Credo.Evolution.SessionPatternAnalyzer
 
   # ============================================================================
   # Setup - Create test data

@@ -11,10 +11,10 @@ defmodule PrismaticMcp.ErrorHandlingComprehensiveTest do
 
   # Import necessary modules for testing MCP components
   alias Prismatic.Mcp.Client
+  alias Prismatic.Mcp.Daemon
+  alias Prismatic.Mcp.HealthChecker
   alias Prismatic.Mcp.Tools.GitTrees
   alias Prismatic.Mcp.Transport
-  alias Prismatic.Mcp.HealthChecker
-  alias Prismatic.Mcp.Daemon
 
   describe "GitTrees error handling and rescue patterns" do
     test "handles repository access errors with rescue fallback" do

@@ -36,9 +36,9 @@ defmodule PrismaticStorageKuzudb.Seeds do
   """
 
   alias PrismaticStorageKuzudb.Seeds.CzechSeedLoader
-  alias PrismaticStorageKuzudb.Seeds.CzechSeedValidator
   alias PrismaticStorageKuzudb.Seeds.CzechSeedManifest
   alias PrismaticStorageKuzudb.Seeds.CzechSeedSchema
+  alias PrismaticStorageKuzudb.Seeds.CzechSeedValidator
 
   @default_dataset :czech
   @default_version :v1

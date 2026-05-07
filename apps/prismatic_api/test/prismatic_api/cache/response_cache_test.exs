@@ -10,8 +10,8 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticApi.Cache.ResponseCache
   alias Plug.Conn
+  alias PrismaticApi.Cache.ResponseCache
 
   @moduletag capture_log: true
 

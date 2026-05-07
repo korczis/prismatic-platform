@@ -60,8 +60,8 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegration do
 
   alias PrismaticBifurcation.DIL.BidirectionalValidator
   alias PrismaticBifurcation.DecisionEnvelope
-  alias PrismaticBifurcation.Supreme.UnifiedEngine
   alias PrismaticBifurcation.Epistemic.VetoAuthority
+  alias PrismaticBifurcation.Supreme.UnifiedEngine
 
   # ---------------------------------------------------------------------------
   # Types

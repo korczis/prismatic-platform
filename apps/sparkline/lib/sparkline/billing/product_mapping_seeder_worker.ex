@@ -121,8 +121,8 @@ defmodule Sparkline.Billing.ProductMappingSeederWorker do
   defp get_total_mappings do
     try do
       import Ecto.Query
-      alias Sparkline.Repo
       alias Sparkline.Billing.ProviderProductMapping
+      alias Sparkline.Repo
 
       query = from m in ProviderProductMapping, select: count(m.id)
       Repo.one(query) || 0

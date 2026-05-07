@@ -3,8 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouterTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.SmartRouter
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.SmartRouter
 
   @moduletag :unit
 

@@ -12,9 +12,9 @@ defmodule SessionWorkComprehensiveTest do
 
   use ExUnit.Case, async: false
 
+  alias Prismatic.AIAD.Pipeline.Executor, as: PipelineExecutor
   alias PrismaticCore.GitTrees
   alias PrismaticDd.Case.Store, as: CaseStore
-  alias Prismatic.AIAD.Pipeline.Executor, as: PipelineExecutor
 
   @moduletag :comprehensive_session_test
 

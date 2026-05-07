@@ -18,9 +18,9 @@ defmodule PrismaticWeb.E2E.LLMAgents.IRPVMExecutionTest do
 
   use PrismaticPlatform.E2ECase, async: false
 
-  alias PrismaticPlatform.MockServices.LLMMocks
   alias Prismatic.IR
   alias Prismatic.PVM.Engine
+  alias PrismaticPlatform.MockServices.LLMMocks
 
   @moduletag :e2e
   @moduletag :llm_agents

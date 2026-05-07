@@ -9,8 +9,8 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
   # GenServer tests need sequential execution
   use ExUnit.Case, async: false
 
-  alias PrismaticAcademy.TopicRegistry
   alias PrismaticAcademy.Topic
+  alias PrismaticAcademy.TopicRegistry
 
   # Test fixtures
   @test_topic_config %{

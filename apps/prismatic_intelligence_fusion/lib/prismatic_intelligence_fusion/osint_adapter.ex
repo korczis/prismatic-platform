@@ -26,9 +26,9 @@ defmodule PrismaticIntelligenceFusion.OsintAdapter do
 
   use GenServer
 
-  alias PrismaticOsintCore.ToolRegistry
-  alias PrismaticOsintCore.ToolExecutor
   alias PrismaticIntelligenceFusion.SessionRegistry
+  alias PrismaticOsintCore.ToolExecutor
+  alias PrismaticOsintCore.ToolRegistry
 
   require Logger
 

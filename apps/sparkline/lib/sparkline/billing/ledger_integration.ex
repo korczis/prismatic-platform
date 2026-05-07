@@ -19,10 +19,10 @@ defmodule Sparkline.Billing.LedgerIntegration do
   - `standard` - $30 for 25 analysis credits
   """
 
-  alias Sparkline.Billing.CreditLedgerRepository
   alias Sparkline.Billing
-  alias Sparkline.Workspace.Workspace
+  alias Sparkline.Billing.CreditLedgerRepository
   alias Sparkline.Repo
+  alias Sparkline.Workspace.Workspace
 
   require Logger
 

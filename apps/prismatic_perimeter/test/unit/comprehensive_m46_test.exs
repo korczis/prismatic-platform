@@ -7,15 +7,15 @@ defmodule PrismaticPerimeter.ComprehensiveM46Test do
   use ExUnit.Case, async: true
 
   alias PrismaticPerimeter.Application
-  alias PrismaticPerimeter.Exposure.Analyzer
-  alias PrismaticPerimeter.CVE.Inference
-  alias PrismaticPerimeter.Breach.Detector
-  alias PrismaticPerimeter.Remediation.Recommender
+  alias PrismaticPerimeter.AttackSurface.Monitor
   alias PrismaticPerimeter.Audit.Exporter
+  alias PrismaticPerimeter.Breach.Detector
+  alias PrismaticPerimeter.CVE.Inference
+  alias PrismaticPerimeter.Compliance.Assessor
+  alias PrismaticPerimeter.Exposure.Analyzer
+  alias PrismaticPerimeter.Remediation.Recommender
   alias PrismaticPerimeter.Risk.UnifiedScorer
   alias PrismaticPerimeter.ThreatIntelligence.Aggregator
-  alias PrismaticPerimeter.Compliance.Assessor
-  alias PrismaticPerimeter.AttackSurface.Monitor
 
   setup_all do
     # Ensure modules are loaded before testing function exports

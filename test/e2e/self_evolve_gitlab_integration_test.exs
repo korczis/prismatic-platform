@@ -17,8 +17,8 @@ defmodule E2E.SelfEvolveGitLabIntegrationTest do
   """
 
   use ExUnit.Case, async: false
-  alias Prismatic.Autonomous.SelfEvolveOrchestrator
   alias Prismatic.AIAD.GitLabCoordination
+  alias Prismatic.Autonomous.SelfEvolveOrchestrator
   alias Prismatic.GitLab.WebhookHandler
 
   @moduletag :e2e

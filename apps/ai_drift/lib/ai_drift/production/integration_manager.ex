@@ -32,8 +32,8 @@ defmodule AiDrift.Production.IntegrationManager do
   use GenServer
   require Logger
 
-  alias Phoenix.PubSub
   alias AiDrift.Production
+  alias Phoenix.PubSub
 
   @pubsub_topic "ai_drift:production"
 

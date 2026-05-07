@@ -18,8 +18,8 @@ defmodule PrismaticWeb.E2E.LLMAgents.AgentCoordinationTest do
 
   use PrismaticPlatform.E2ECase, async: false
 
-  alias PrismaticPlatform.MockServices.MCPMocks
   alias PrismaticAgents.Coordination.Orchestrator
+  alias PrismaticPlatform.MockServices.MCPMocks
 
   @moduletag :e2e
   @moduletag :llm_agents

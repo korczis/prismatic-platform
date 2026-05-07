@@ -13,8 +13,8 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
 
   use SparklineWeb.IntegrationCase
 
-  alias SparklineWeb.Schemas.SparklineAnalyzeApi
   alias Sparkline.Analysis
+  alias SparklineWeb.Schemas.SparklineAnalyzeApi
 
   describe "POST /api/sparkline/v1/analyze - Text Analysis" do
     test "successful text analysis with CORE engine", %{conn: conn} do

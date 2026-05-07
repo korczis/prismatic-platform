@@ -21,8 +21,8 @@ defmodule Prismatic.ReferenceData.Loaders.CountryDataLoader do
       }}
   """
 
-  alias Prismatic.ReferenceData.Parsers.CSVParser
   alias Prismatic.ReferenceData.CountryInfo
+  alias Prismatic.ReferenceData.Parsers.CSVParser
   require Logger
 
   @data_root "data/reference"

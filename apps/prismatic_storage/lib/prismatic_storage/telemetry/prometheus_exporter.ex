@@ -29,8 +29,8 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporter do
       metrics_text = PrometheusExporter.export(timestamp: System.system_time(:millisecond))
   """
 
-  alias PrismaticStorage.TelemetryCoordinator
   alias PrismaticStorage.Telemetry
+  alias PrismaticStorage.TelemetryCoordinator
 
   @doc """
   Exports all telemetry metrics in Prometheus text format.

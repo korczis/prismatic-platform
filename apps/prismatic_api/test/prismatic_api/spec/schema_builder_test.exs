@@ -1,13 +1,13 @@
 defmodule PrismaticApi.Spec.SchemaBuilderTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.Spec.SchemaBuilder
-  alias PrismaticApi.Discovery.EndpointDef
   alias OpenApiSpex.MediaType
   alias OpenApiSpex.Parameter
   alias OpenApiSpex.RequestBody
   alias OpenApiSpex.Response
   alias OpenApiSpex.Schema
+  alias PrismaticApi.Discovery.EndpointDef
+  alias PrismaticApi.Spec.SchemaBuilder
 
   describe "build_request_body/1" do
     test "returns nil for GET requests" do

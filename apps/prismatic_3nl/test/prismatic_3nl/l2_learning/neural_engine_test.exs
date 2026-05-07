@@ -1,8 +1,8 @@
 defmodule Prismatic3NL.L2Learning.NeuralEngineTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic3NL.L2Learning.NeuralEngine
   alias Prismatic3NL.L2Learning.Core.ModelRegistry
+  alias Prismatic3NL.L2Learning.NeuralEngine
 
   setup do
     # Ensure the processes are running (may be started by Application supervisor)

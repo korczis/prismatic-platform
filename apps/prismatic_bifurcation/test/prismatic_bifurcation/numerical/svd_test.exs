@@ -14,8 +14,8 @@ defmodule PrismaticBifurcation.Numerical.SVDTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticBifurcation.Numerical.SVD
   alias PrismaticBifurcation.Numerical.Matrix
+  alias PrismaticBifurcation.Numerical.SVD
 
   # Include doctests
   doctest PrismaticBifurcation.Numerical.SVD

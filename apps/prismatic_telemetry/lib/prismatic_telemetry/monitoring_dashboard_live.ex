@@ -15,8 +15,8 @@ defmodule PrismaticTelemetry.MonitoringDashboardLive do
 
   use Phoenix.LiveView
 
-  alias PrismaticTelemetry.ObservabilityOrchestrator
   alias PrismaticTelemetry.AlertManager
+  alias PrismaticTelemetry.ObservabilityOrchestrator
   alias PrismaticTelemetry.QualityGatesMonitor
   alias PrismaticTelemetry.SecurityMonitor
 

@@ -13,9 +13,9 @@ defmodule SparklineWeb.StagingDebugController do
 
   # SECURITY: Compile-time guard - only compile actual implementations in dev/test environments
   if Application.compile_env(:sparkline, :dev_routes) do
-    alias Sparkline.Repo
     alias Sparkline.Billing
     alias Sparkline.Billing.Schemas.CreditTransaction
+    alias Sparkline.Repo
 
     import Ecto.Query
 

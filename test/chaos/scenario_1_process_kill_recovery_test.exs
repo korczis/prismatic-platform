@@ -20,8 +20,8 @@ defmodule Chaos.Scenario1ProcessKillRecoveryTest do
   use ExUnit.Case, async: false
   require Logger
 
-  alias Prismatic.MCP.Exec.Server, as: ExecServer
   alias Prismatic.IntelligenceSupervisor
+  alias Prismatic.MCP.Exec.Server, as: ExecServer
 
   describe "GenServer child process kill and recovery" do
     setup do

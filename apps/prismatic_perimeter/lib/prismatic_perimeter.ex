@@ -60,9 +60,9 @@ defmodule PrismaticPerimeter do
   require Logger
 
   alias PrismaticPerimeter.AttackSurface
-  alias PrismaticPerimeter.Risk
   alias PrismaticPerimeter.Compliance
   alias PrismaticPerimeter.Reporting
+  alias PrismaticPerimeter.Risk
 
   @type domain :: String.t()
   @type ip_address :: String.t()

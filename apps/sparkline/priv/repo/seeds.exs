@@ -5,11 +5,11 @@
 # This script is IDEMPOTENT - safe to run multiple times.
 # Order: User -> Workspace (with owner_id) -> API Key
 
-alias Sparkline.Repo
-alias Sparkline.Auth.User
-alias Sparkline.Workspace.Workspace
 alias Sparkline.Auth
 alias Sparkline.Auth.ApiKey
+alias Sparkline.Auth.User
+alias Sparkline.Repo
+alias Sparkline.Workspace.Workspace
 import Ecto.Query
 
 # Stable constants for deterministic seeding

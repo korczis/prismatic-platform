@@ -20,9 +20,9 @@ defmodule Mix.Tasks.Hawkeye.CreateUser do
   # Suppress undefined module warnings - these modules are in prismatic_web umbrella app
   @compile {:no_warn_undefined, [PrismaticWeb.Accounts, PrismaticWeb.Accounts.User]}
 
+  alias Prismatic.Repo
   alias PrismaticWeb.Accounts
   alias PrismaticWeb.Accounts.User
-  alias Prismatic.Repo
 
   require Logger
 

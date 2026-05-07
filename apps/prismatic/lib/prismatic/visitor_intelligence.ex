@@ -15,8 +15,8 @@ defmodule Prismatic.VisitorIntelligence do
 
   # Use local schemas to avoid cyclic dependencies with prismatic_visitor_intelligence app
   # The schemas are defined in lib/prismatic/visitor_intelligence/schemas/
-  alias Prismatic.VisitorIntelligence.Schemas.VisitorSession
   alias Prismatic.VisitorIntelligence.Schemas.SessionEvent
+  alias Prismatic.VisitorIntelligence.Schemas.VisitorSession
 
   require Logger
 

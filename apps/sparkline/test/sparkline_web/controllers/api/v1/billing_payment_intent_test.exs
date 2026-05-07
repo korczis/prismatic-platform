@@ -8,8 +8,8 @@ defmodule SparklineWeb.Api.V1.BillingPaymentIntentTest do
   import SparklineWeb.BillingTestHelpers
   import SparklineWeb.AuthTestHelpers
   import Sparkline.CanonicalFixtures
-  alias Sparkline.Billing.PaymentIntent
   alias Sparkline.Billing.LedgerIntegration
+  alias Sparkline.Billing.PaymentIntent
   alias Sparkline.Billing.Providers.Dodo.ProductMapping
 
   describe "end-to-end payment flow with idempotency" do

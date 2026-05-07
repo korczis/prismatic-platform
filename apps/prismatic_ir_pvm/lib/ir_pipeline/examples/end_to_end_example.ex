@@ -40,8 +40,8 @@ defmodule IRPipeline.Examples.EndToEndExample do
 
   require Logger
 
-  alias IRPipeline
   alias HIR.Workflow
+  alias IRPipeline
 
   @doc """
   Runs all examples in sequence.

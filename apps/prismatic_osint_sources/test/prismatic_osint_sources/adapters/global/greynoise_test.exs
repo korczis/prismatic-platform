@@ -6,8 +6,8 @@ defmodule PrismaticOsintSources.Adapters.Global.GreyNoiseTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Global.GreyNoise
   alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintSources.Adapters.Global.GreyNoise
 
   @moduletag :unit
 

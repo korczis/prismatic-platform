@@ -7,8 +7,8 @@ defmodule Prismatic.Chaos.Injectors.ProcessKillTest do
   """
   use ExUnit.Case, async: false
 
-  alias Prismatic.Chaos.Injectors.ProcessKill
   alias Prismatic.Blackboard
+  alias Prismatic.Chaos.Injectors.ProcessKill
 
   @moduletag :chaos
   @moduletag :integration

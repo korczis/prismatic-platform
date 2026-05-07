@@ -13,9 +13,9 @@ defmodule Prismatic.AutonomousCoordinatorBench do
 
   use ExUnit.Case, async: false
 
-  alias Prismatic.AutonomousCoordinator
-  alias Prismatic.Autonomous.GitLabIntegration
   alias Prismatic.Autonomous.AIADOrchestrator
+  alias Prismatic.Autonomous.GitLabIntegration
+  alias Prismatic.AutonomousCoordinator
 
   @moduletag :benchmark
   @moduletag timeout: 120_000

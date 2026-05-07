@@ -15,8 +15,8 @@ defmodule Prismatic.StackMode.SupervisorTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.StackMode.Supervisor, as: StackSupervisor
   alias Prismatic.StackMode.FrameStack
+  alias Prismatic.StackMode.Supervisor, as: StackSupervisor
 
   # ============================================================================
   # Setup

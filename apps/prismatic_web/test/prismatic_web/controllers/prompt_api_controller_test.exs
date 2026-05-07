@@ -3,8 +3,8 @@ defmodule PrismaticWeb.PromptApiControllerTest do
 
   alias PrismaticWeb.PromptAnalytics
   alias PrismaticWeb.PromptLibrary
-  alias PrismaticWeb.Schemas.LlmPrompts
   alias PrismaticWeb.Schemas.LlmPromptVersions
+  alias PrismaticWeb.Schemas.LlmPrompts
 
   @valid_prompt_attrs %{
     "title" => "Test Prompt",

@@ -63,8 +63,8 @@ defmodule PrismaticMycelialNx.Sync.StreamConsumer do
 
   require Logger
 
-  alias PrismaticMycelialNx.Sync.KnowledgeState
   alias PrismaticMycelialNx.Pipeline.Event
+  alias PrismaticMycelialNx.Sync.KnowledgeState
 
   @type conflict_resolver :: (KnowledgeState.t(), KnowledgeState.t() -> KnowledgeState.t())
   @type storage_backend :: module()

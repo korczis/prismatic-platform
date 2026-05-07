@@ -12,8 +12,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Universal.EmailIntelligence
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Universal.EmailIntelligence
 
   @moduletag :integration
 

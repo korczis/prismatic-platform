@@ -5,8 +5,8 @@ defmodule Prismatic.Chaos.Injectors.SocialDisguiseTest do
   """
   use ExUnit.Case, async: true
 
-  alias Prismatic.Chaos.Injectors.SocialDisguise
   alias Prismatic.Blackboard
+  alias Prismatic.Chaos.Injectors.SocialDisguise
 
   @moduletag :chaos
   @moduletag :dev_only

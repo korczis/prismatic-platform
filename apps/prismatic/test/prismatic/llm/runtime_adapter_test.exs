@@ -16,8 +16,8 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
   use ExUnit.Case, async: true
   use Prismatic.DataCase
 
-  alias Prismatic.LLM.RuntimeAdapter
   alias Prismatic.Blackboard
+  alias Prismatic.LLM.RuntimeAdapter
 
   import ExUnit.CaptureLog
   import Mox

@@ -7,8 +7,8 @@ defmodule PrismaticLabs.Schemas.LabAudit do
 
   import Ecto.Changeset
 
-  alias PrismaticLabs.Schemas.LabSession
   alias Prismatic.Accounts.User
+  alias PrismaticLabs.Schemas.LabSession
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id

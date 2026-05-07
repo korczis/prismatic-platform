@@ -30,8 +30,8 @@ defmodule Prismatic.Credo.Evolution.AutoEvolve do
 
   require Logger
 
-  alias Prismatic.Credo.Evolution.SessionPatternAnalyzer
   alias Prismatic.Credo.Evolution.CheckGenerator
+  alias Prismatic.Credo.Evolution.SessionPatternAnalyzer
 
   @report_path ".claude/reports/credo-evolution"
 

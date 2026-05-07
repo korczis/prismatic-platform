@@ -9,8 +9,8 @@ defmodule Prismatic.Adapters do
   """
 
   import Ecto.Query, warn: false
-  alias Prismatic.Repo
   alias Prismatic.Adapters.Adapter
+  alias Prismatic.Repo
   require Logger
 
   # Type definitions

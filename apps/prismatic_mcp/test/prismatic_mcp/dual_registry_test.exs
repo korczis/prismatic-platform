@@ -13,8 +13,8 @@ defmodule PrismaticMcp.DualRegistryTest do
   use ExUnit.Case, async: true
   require Logger
 
-  alias Prismatic.MCP.Discovery
   alias Prismatic.MCP.Blackboard
+  alias Prismatic.MCP.Discovery
 
   setup do
     # Clear Discovery ETS table

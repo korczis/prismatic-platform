@@ -6,8 +6,8 @@ defmodule PrismaticOsintSources.Adapters.Global.HIBPTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Global.HIBP
   alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintSources.Adapters.Global.HIBP
 
   @moduletag :unit
 

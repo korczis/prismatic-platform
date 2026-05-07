@@ -15,8 +15,8 @@ defmodule Prismatic.Formal.SupervisorTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Formal.Supervisor, as: FormalSupervisor
   alias Prismatic.Formal.ProofGenerator
+  alias Prismatic.Formal.Supervisor, as: FormalSupervisor
 
   @moduletag :formal_verification
 

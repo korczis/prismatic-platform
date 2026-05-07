@@ -1,8 +1,8 @@
 defmodule PrismaticBrowserOrchestrator.Planners.StaticTest do
   use ExUnit.Case, async: false
 
-  alias PrismaticBrowserOrchestrator.Planners.Static
   alias PrismaticBrowser.Types.Action
+  alias PrismaticBrowserOrchestrator.Planners.Static
 
   setup do
     Static.reset()

@@ -7,10 +7,10 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionServiceTest do
 
   use ExUnit.Case, async: true
 
+  alias PrismaticVisitorIntelligence.Cache
+  alias PrismaticVisitorIntelligence.Compliance.ConsentManager
   alias PrismaticVisitorIntelligence.GDPR.DataDeletionService
   alias PrismaticVisitorIntelligence.GDPR.SuppressionList
-  alias PrismaticVisitorIntelligence.Compliance.ConsentManager
-  alias PrismaticVisitorIntelligence.Cache
 
   @test_fingerprint "test_visitor_#{:rand.uniform(100_000)}"
 

@@ -8,8 +8,8 @@ defmodule Sparkline.Analysis.ResponseFormatterContractTest do
 
   use ExUnit.Case, async: true
 
-  alias Sparkline.Analysis.ResponseFormatter
   alias Sparkline.Analysis.Input
+  alias Sparkline.Analysis.ResponseFormatter
 
   describe "ResponseFormatter contract enforcement integration" do
     test "valid response passes contract enforcement" do

@@ -7,8 +7,8 @@ defmodule Prismatic.Chaos.Injectors.DataCorruptTest do
   """
   use ExUnit.Case, async: true
 
-  alias Prismatic.Chaos.Injectors.DataCorrupt
   alias Prismatic.Blackboard
+  alias Prismatic.Chaos.Injectors.DataCorrupt
 
   @moduletag :chaos
   @moduletag :integration

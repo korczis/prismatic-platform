@@ -2,8 +2,8 @@ defmodule PrismaticAuthTest do
   use ExUnit.Case, async: true
 
   alias PrismaticAuth
-  alias PrismaticAuth.Policy.Model
   alias PrismaticAuth.Enforcer.Server
+  alias PrismaticAuth.Policy.Model
 
   describe "basic ACL authorization" do
     setup do

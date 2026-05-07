@@ -10,9 +10,9 @@ defmodule Hawkeye.Billing do
   providers directly to ensure consistency and enable easy provider switching.
   """
 
+  alias Hawkeye.Billing.Entitlements
   alias Hawkeye.Billing.Provider
   alias Hawkeye.Billing.ProviderFactory
-  alias Hawkeye.Billing.Entitlements
 
   require Logger
 

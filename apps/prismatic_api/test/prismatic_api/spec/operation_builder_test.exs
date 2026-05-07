@@ -1,9 +1,9 @@
 defmodule PrismaticApi.Spec.OperationBuilderTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.Spec.OperationBuilder
-  alias PrismaticApi.Discovery.EndpointDef
   alias OpenApiSpex.Operation
+  alias PrismaticApi.Discovery.EndpointDef
+  alias PrismaticApi.Spec.OperationBuilder
 
   describe "build_operation/1" do
     test "builds complete operation from endpoint" do

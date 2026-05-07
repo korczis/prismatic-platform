@@ -64,8 +64,8 @@ defmodule Prismatic.OSINT.IntelligenceFusionBridge do
   require Logger
 
   alias Prismatic.Investigations
-  alias Prismatic.OSINT.SourceRegistry
   alias Prismatic.MCP.Blackboard
+  alias Prismatic.OSINT.SourceRegistry
 
   @vsn "1.0.0"
 

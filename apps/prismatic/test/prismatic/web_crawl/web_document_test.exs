@@ -3,8 +3,8 @@ defmodule Prismatic.WebCrawl.WebDocumentTest do
 
   use Prismatic.DataCase, async: true
 
-  alias Prismatic.WebCrawl.WebDocument
   alias Prismatic.Repo
+  alias Prismatic.WebCrawl.WebDocument
 
   describe "create/1" do
     test "creates a web document with valid attributes" do

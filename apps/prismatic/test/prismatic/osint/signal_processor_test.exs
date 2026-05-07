@@ -1,9 +1,9 @@
 defmodule Prismatic.OSINT.SignalProcessorTest do
   use Prismatic.DataCase, async: true
 
+  alias Prismatic.Detection.Signal
   alias Prismatic.OSINT.SignalProcessor
   alias Prismatic.SessionContext
-  alias Prismatic.Detection.Signal
 
   describe "process_detection_signals/2" do
     setup do

@@ -9,8 +9,8 @@ defmodule PrismaticPerimeter.Bench do
   - Concurrent load testing
   """
 
-  alias PrismaticPerimeter.ThreatIntelligence.CorrelationEngine
   alias PrismaticPerimeter.Monitoring.ContinuousMonitor
+  alias PrismaticPerimeter.ThreatIntelligence.CorrelationEngine
 
   # =============================================================================
   # Benchmark Data Generators

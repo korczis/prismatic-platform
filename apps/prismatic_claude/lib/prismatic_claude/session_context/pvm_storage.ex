@@ -76,8 +76,8 @@ defmodule PrismaticClaude.SessionContext.PVMStorage do
   - **Load**: ~5ms for typical session
   """
 
-  alias PrismaticClaude.SessionContext.PVMCompiler
   alias PVM.Program
+  alias PrismaticClaude.SessionContext.PVMCompiler
 
   require Logger
 

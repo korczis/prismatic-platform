@@ -7,8 +7,8 @@ defmodule Prismatic.Evolution.Mechanisms.MendelianTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Evolution.Mechanisms.Mendelian
   alias Prismatic.Evolution.Engine
+  alias Prismatic.Evolution.Mechanisms.Mendelian
 
   describe "init/1" do
     test "initializes with default configuration" do

@@ -3,8 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchrankyTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.DatoveSchranky
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.DatoveSchranky
 
   @moduletag :unit
 

@@ -77,8 +77,8 @@ defmodule Mix.Tasks.Rollback.Drill do
 
   require Logger
 
-  alias Prismatic.Rollback.DrillRunner
   alias Prismatic.Rollback.DrillReporter
+  alias Prismatic.Rollback.DrillRunner
   alias Prismatic.Rollback.Scenarios
 
   @impl Mix.Task

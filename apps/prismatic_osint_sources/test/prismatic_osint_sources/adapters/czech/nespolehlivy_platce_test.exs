@@ -3,8 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatceTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatce
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatce
 
   @moduletag :unit
 

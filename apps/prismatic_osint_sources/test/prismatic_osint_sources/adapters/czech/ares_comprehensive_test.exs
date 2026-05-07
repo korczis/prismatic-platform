@@ -21,8 +21,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresComprehensiveTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.Ares
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.Ares
 
   @moduletag :unit
   @moduletag :czech_adapters

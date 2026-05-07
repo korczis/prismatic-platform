@@ -5,8 +5,8 @@ defmodule Prismatic.Chaos.Injectors.SemanticDeformTest do
   """
   use ExUnit.Case, async: true
 
-  alias Prismatic.Chaos.Injectors.SemanticDeform
   alias Prismatic.Blackboard
+  alias Prismatic.Chaos.Injectors.SemanticDeform
 
   @moduletag :chaos
 

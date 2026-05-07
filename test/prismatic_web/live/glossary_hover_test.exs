@@ -15,8 +15,8 @@ defmodule PrismaticWeb.GlossaryHoverTest do
 
   import Phoenix.LiveViewTest
 
-  alias PrismaticWeb.GlossaryHoverComponent
   alias PrismaticWeb.Contexts.GlossaryContext
+  alias PrismaticWeb.GlossaryHoverComponent
   alias PrismaticWeb.SEO.ContentCache
 
   describe "GlossaryHoverComponent" do

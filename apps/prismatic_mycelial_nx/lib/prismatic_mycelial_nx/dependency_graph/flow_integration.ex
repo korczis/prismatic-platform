@@ -39,8 +39,8 @@ defmodule PrismaticMycelialNx.DependencyGraph.FlowIntegration do
 
   require Logger
 
-  alias PrismaticMycelialNx.Graph.DAG
   alias PrismaticMycelialNx.Affected.Detector
+  alias PrismaticMycelialNx.Graph.DAG
 
   @type module_name :: atom()
 
@@ -425,8 +425,8 @@ defmodule PrismaticMycelialNx.DependencyGraph.FlowIntegration do
 
     use GenStage
 
-    alias PrismaticMycelialNx.Graph.DAG
     alias PrismaticMycelialNx.Affected.Detector
+    alias PrismaticMycelialNx.Graph.DAG
 
     @doc """
     Starts the Broadway producer.

@@ -8,9 +8,9 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapterMyceliumTest do
 
   use ExUnit.Case, async: true
 
+  alias Prismatic.Kernel.Blackboard
   alias Prismatic.Validation.Adapters.ReferenceLeanAdapter
   alias Prismatic.Validation.Adapters.ReferenceLeanAdapter.MyceliumIntegration
-  alias Prismatic.Kernel.Blackboard
 
   @moduletag :integration
   @moduletag :mycelium

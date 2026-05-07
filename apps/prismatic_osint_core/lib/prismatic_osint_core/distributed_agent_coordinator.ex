@@ -78,8 +78,8 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
   use GenServer
   require Logger
 
-  alias PrismaticOsintCore.RealTimeSync
   alias Phoenix.PubSub
+  alias PrismaticOsintCore.RealTimeSync
 
   @pubsub PrismaticWeb.PubSub
 

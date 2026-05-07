@@ -46,9 +46,9 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   require Logger
 
   alias PrismaticPerimeter.AttackSurface
-  alias PrismaticPerimeter.ThreatIntelligence
   alias PrismaticPerimeter.Compliance
   alias PrismaticPerimeter.Risk.EvidenceChain
+  alias PrismaticPerimeter.ThreatIntelligence
 
   @type score :: float()
   @type risk_level :: :minimal | :low | :medium | :high | :critical

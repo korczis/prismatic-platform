@@ -11,8 +11,8 @@ defmodule Prismatic.AutoCrawler.ML.EnhancedMLTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.AutoCrawler.ML.GeneticAlgorithm, as: GA
   alias Prismatic.AutoCrawler.ML.CzechNLPService, as: NLP
+  alias Prismatic.AutoCrawler.ML.GeneticAlgorithm, as: GA
 
   describe "GeneticAlgorithm" do
     test "initialize_population creates correct population size" do

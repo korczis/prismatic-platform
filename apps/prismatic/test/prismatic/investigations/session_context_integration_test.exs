@@ -8,8 +8,8 @@ defmodule Prismatic.Investigations.SessionContextIntegrationTest do
   use Prismatic.DataCase, async: true
 
   alias Prismatic.Investigations.Investigation
-  alias Prismatic.SessionContext
   alias Prismatic.Repo
+  alias Prismatic.SessionContext
 
   describe "database relationship" do
     test "investigation can be created with session_context_id" do

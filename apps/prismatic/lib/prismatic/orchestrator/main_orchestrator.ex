@@ -80,8 +80,8 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
   }
 
   # Use canonical structs for compatibility
-  alias Prismatic.Orchestration.Session
   alias Prismatic.Orchestration.Canonical.Artifact
+  alias Prismatic.Orchestration.Session
 
   @type raw_input :: %{
           identifier: String.t(),

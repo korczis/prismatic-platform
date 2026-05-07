@@ -3,8 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsvsTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.Isvs
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.Isvs
 
   @moduletag :unit
 

@@ -14,10 +14,10 @@ defmodule Prismatic.E2E.SocietyDueDiligenceE2ETest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.MCP.Exec
   alias Prismatic.Agents.Societies.DueDiligenceSociety
-  alias Prismatic.Societies.Schema.Society
+  alias Prismatic.MCP.Exec
   alias Prismatic.Repo
+  alias Prismatic.Societies.Schema.Society
 
   require Logger
 

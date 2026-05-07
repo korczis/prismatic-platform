@@ -73,9 +73,9 @@ defmodule Prismatic.OSINT.InvestigationPlanner do
 
   require Logger
 
-  alias Prismatic.OSINT.Core
-  alias LLM.IRGenerator
   alias IR.Case
+  alias LLM.IRGenerator
+  alias Prismatic.OSINT.Core
 
   @type investigation_request :: String.t()
   @type investigation_type :: :email | :domain | :name | :phone | :ip | :generic

@@ -1,9 +1,9 @@
 defmodule Prismatic.Mycelium.MCPIntegrationTest do
   use ExUnit.Case, async: true
 
+  alias Prismatic.MCP.Topics.MyceliumTopics
   alias Prismatic.Mycelium.MCPStorage
   alias Prismatic.Mycelium.Transport
-  alias Prismatic.MCP.Topics.MyceliumTopics
 
   @moduletag :mcp_integration
 

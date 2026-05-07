@@ -8,8 +8,8 @@ defmodule PrismaticNabla.TrinityGateTest do
 
   use ExUnit.Case, async: true
   import PrismaticNabla.TestHelpers
-  alias PrismaticNabla.TrinityGate
   alias PrismaticNabla.Hypothesis
+  alias PrismaticNabla.TrinityGate
 
   describe "successful gate passage" do
     test "strong hypothesis passes all three layers" do

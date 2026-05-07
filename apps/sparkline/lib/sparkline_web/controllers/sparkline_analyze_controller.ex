@@ -29,8 +29,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   use SparklineWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
-  alias Sparkline.PlatformIntelligence.Builder, as: PlatformIntelligenceBuilder
   alias Sparkline.Billing.LedgerIntegration
+  alias Sparkline.PlatformIntelligence.Builder, as: PlatformIntelligenceBuilder
   alias SparklineWeb.JsonUtils
 
   alias Sparkline.Analysis.{

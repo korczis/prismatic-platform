@@ -14,8 +14,8 @@ defmodule PrismaticCer.ReportingAPITest do
   use ExUnit.Case, async: true
   use PrismaticCer.Test.Fixtures
 
-  alias PrismaticCer.Reporting
   alias PrismaticCer.Cache
+  alias PrismaticCer.Reporting
 
   @moduletag :unit
   @moduletag :reporting_api

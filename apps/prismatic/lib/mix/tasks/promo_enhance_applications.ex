@@ -1384,8 +1384,8 @@ defmodule Mix.Tasks.Promo.EnhanceApplications do
       #{cat.domain} using blackboard coordination.
       \"\"\"
 
-      alias Prismatic.Blackboard
       alias Prismatic.AgentCoordination
+      alias Prismatic.Blackboard
 
       @spec analyze(map(), keyword()) :: {:ok, map()} | {:error, term()}
       def analyze(input, opts \\\\\\\\ []) do

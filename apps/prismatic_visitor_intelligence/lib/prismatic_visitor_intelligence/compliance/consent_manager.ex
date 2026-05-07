@@ -6,8 +6,8 @@ defmodule PrismaticVisitorIntelligence.Compliance.ConsentManager do
   ETS-based caching for fast access.
   """
 
-  alias PrismaticVisitorIntelligence.Schemas.ComplianceConsent
   alias PrismaticVisitorIntelligence.Cache
+  alias PrismaticVisitorIntelligence.Schemas.ComplianceConsent
 
   @consent_table :visitor_consent
   @revocation_table :visitor_consent_revocations

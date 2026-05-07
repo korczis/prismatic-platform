@@ -65,8 +65,8 @@ defmodule PrismaticClaude.SessionContext.AIAnalyzer do
 
   require Logger
   alias Prismatic.LLM.Client, as: LLMClient
-  alias PrismaticIrPvm.Schemas.SessionAnalysis
   alias PrismaticIrPvm.Repo
+  alias PrismaticIrPvm.Schemas.SessionAnalysis
 
   @analysis_version "1.0.0"
   @default_model "claude-3-5-sonnet-20241022"

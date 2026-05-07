@@ -3,8 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatuTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.HlidacStatu
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.HlidacStatu
 
   @moduletag :unit
 

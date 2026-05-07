@@ -20,9 +20,9 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
   import Mox
   import Sparkline.Factory
 
+  alias Sparkline.Accounts
   alias Sparkline.Billing
   alias Sparkline.Billing.LedgerIntegration
-  alias Sparkline.Accounts
 
   # Setup for integration tests
   setup :verify_on_exit!

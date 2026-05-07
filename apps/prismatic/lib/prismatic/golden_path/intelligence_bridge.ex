@@ -47,10 +47,10 @@ defmodule Prismatic.GoldenPath.IntelligenceBridge do
 
   require Logger
 
-  alias Prismatic.GoldenPath.InputNormalizer
   alias Prismatic.GoldenPath.AgentSelector
-  alias Prismatic.OSINT.RealIntelligenceSources
+  alias Prismatic.GoldenPath.InputNormalizer
   alias Prismatic.Investigations
+  alias Prismatic.OSINT.RealIntelligenceSources
 
   @type subject :: String.t()
   @type investigation_opts :: [depth: :quick | :standard | :comprehensive]

@@ -39,8 +39,8 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
   use GenServer
   require Logger
 
-  alias Prismatic.OSINT.CzechLegal.Clients.Executors
   alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
+  alias Prismatic.OSINT.CzechLegal.Clients.Executors
 
   # 30 seconds
   @timeout 30_000

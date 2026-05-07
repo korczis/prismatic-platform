@@ -33,8 +33,8 @@ defmodule PrismaticVisitorIntelligence.Scoring.CandidateScorer do
 
   require Logger
 
-  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
   alias PrismaticVisitorIntelligence.Guards.EpistemicGuard
+  alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
 
   # Scoring weights (must sum to 1.0)
   @role_weight 0.40

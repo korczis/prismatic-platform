@@ -12,8 +12,8 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
   use ExUnit.Case, async: true
   use Prismatic.DataCase
 
-  alias Prismatic.LLM.RuntimeAdapter
   alias Prismatic.KnowledgeSaver
+  alias Prismatic.LLM.RuntimeAdapter
 
   import ExUnit.CaptureLog
 

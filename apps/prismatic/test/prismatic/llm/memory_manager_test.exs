@@ -3,8 +3,8 @@ defmodule Prismatic.LLM.MemoryManagerTest do
   use Prismatic.DataCase
 
   alias Prismatic.LLM.MemoryManager
-  alias PrismaticCore.Schema.LLM.Memory
   alias Prismatic.Repo
+  alias PrismaticCore.Schema.LLM.Memory
 
   setup do
     agent_id = Ecto.UUID.generate()

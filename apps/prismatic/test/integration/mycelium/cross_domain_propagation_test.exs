@@ -11,10 +11,10 @@ defmodule Prismatic.Integration.Mycelium.CrossDomainPropagationTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Mycelium.Commander
-  alias Prismatic.Mycelium.Propagator
-  alias Prismatic.Mycelium.PatternStreamingPropagator
   alias Prismatic.AIAD.MycelialBridge
+  alias Prismatic.Mycelium.Commander
+  alias Prismatic.Mycelium.PatternStreamingPropagator
+  alias Prismatic.Mycelium.Propagator
 
   @domains [:osint, :nabla, :catch, :societies, :storage, :web, :agents]
 

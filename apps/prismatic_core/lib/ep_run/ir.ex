@@ -281,8 +281,8 @@ defmodule IR.V1 do
   """
 
   alias EpRun.Error
-  alias IRNode.V1, as: IRNode
   alias IREdge.V1, as: IREdge
+  alias IRNode.V1, as: IRNode
 
   @enforce_keys [:nodes, :edges]
   defstruct [:nodes, :edges]

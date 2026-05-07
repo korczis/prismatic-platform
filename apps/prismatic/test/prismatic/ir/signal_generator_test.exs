@@ -1,8 +1,8 @@
 defmodule Prismatic.IR.SignalGeneratorTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.IR.SignalGenerator
   alias Prismatic.Detection.Signal
+  alias Prismatic.IR.SignalGenerator
 
   describe "analyze_graph/1" do
     test "detects cyclic reasoning pattern" do

@@ -17,9 +17,9 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
   use ExUnitProperties
   import Ecto.Query
 
-  alias PrismaticApi.Security.ApiKeyManager
-  alias PrismaticApi.Security.ApiKey
   alias Prismatic.Repo
+  alias PrismaticApi.Security.ApiKey
+  alias PrismaticApi.Security.ApiKeyManager
 
   require Logger
 

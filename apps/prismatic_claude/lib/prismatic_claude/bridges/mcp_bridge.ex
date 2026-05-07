@@ -23,8 +23,8 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   use GenServer
   require Logger
 
-  alias PrismaticClaude.Societies.Audit
   alias PrismaticClaude.Guardrails
+  alias PrismaticClaude.Societies.Audit
 
   @default_evidence_size_limit 1024 * 1024  # 1MB
   @default_rate_limit_window 60_000  # 1 minute

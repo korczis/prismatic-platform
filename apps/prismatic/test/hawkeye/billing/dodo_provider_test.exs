@@ -2,8 +2,8 @@ defmodule Hawkeye.Billing.DodoProviderTest do
   use ExUnit.Case
   doctest Hawkeye.Billing.DodoProvider
 
-  alias Hawkeye.Billing.DodoProvider
   alias Hawkeye.Billing.DodoClient
+  alias Hawkeye.Billing.DodoProvider
 
   @moduletag :capture_log
 

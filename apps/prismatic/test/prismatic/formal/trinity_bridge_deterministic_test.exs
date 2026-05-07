@@ -15,8 +15,8 @@ defmodule Prismatic.Formal.TrinityBridgeDeterministicTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Formal.TrinityBridge
   alias Prismatic.Formal.EpistemicIR
+  alias Prismatic.Formal.TrinityBridge
   alias Prismatic.Formal.TrinityRouter
 
   @moduletag :deterministic_test

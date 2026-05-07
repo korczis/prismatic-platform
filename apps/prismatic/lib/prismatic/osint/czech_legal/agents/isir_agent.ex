@@ -40,8 +40,8 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
   use GenServer
   require Logger
 
-  alias Prismatic.OSINT.CzechLegal.Clients.ISIR
   alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
+  alias Prismatic.OSINT.CzechLegal.Clients.ISIR
 
   # 45 seconds (longer for ISIR)
   @timeout 45_000

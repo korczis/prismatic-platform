@@ -15,9 +15,9 @@ defmodule SparklineWeb.Api.V1.BillingContractComprehensiveTest do
   use SparklineWeb.ConnCase, async: false
 
   alias Sparkline.Auth
-  alias Sparkline.Workspace
   alias Sparkline.Billing.LedgerIntegration
   alias Sparkline.Repo
+  alias Sparkline.Workspace
 
   setup do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)

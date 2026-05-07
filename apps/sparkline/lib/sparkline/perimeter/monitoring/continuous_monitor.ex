@@ -14,8 +14,8 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   use GenServer
   require Logger
 
-  alias Sparkline.Perimeter.Monitoring.ChangeDetector
   alias Sparkline.Perimeter.Evidence
+  alias Sparkline.Perimeter.Monitoring.ChangeDetector
 
   @default_check_interval :timer.minutes(5)
   @max_retries 3

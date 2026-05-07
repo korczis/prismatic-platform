@@ -12,8 +12,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RegistrSmluvTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.RegistrSmluv
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.RegistrSmluv
 
   @moduletag :unit
 

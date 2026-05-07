@@ -4,8 +4,8 @@ defmodule Sparkline.Vision.Safety.HallucinationGuardNormalizationTest do
   """
   use ExUnit.Case, async: true
 
-  alias Sparkline.Vision.Safety.HallucinationGuard
   alias Sparkline.Vision.PerceptionResult
+  alias Sparkline.Vision.Safety.HallucinationGuard
 
   describe "apply_guard/1 normalization" do
     test "handles direct map input" do

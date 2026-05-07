@@ -6,8 +6,8 @@ defmodule PrismaticOsintSources.Adapters.Global.AhmiaTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Global.Ahmia
   alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintSources.Adapters.Global.Ahmia
 
   @moduletag :unit
 

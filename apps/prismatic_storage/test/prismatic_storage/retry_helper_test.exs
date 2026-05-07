@@ -14,8 +14,8 @@ defmodule PrismaticStorage.RetryHelperTest do
   use ExUnit.Case, async: true
   doctest PrismaticStorage.RetryHelper
 
-  alias PrismaticStorage.RetryHelper
   alias PrismaticStorage.CircuitBreaker
+  alias PrismaticStorage.RetryHelper
 
   @moduletag :retry
   @moduletag timeout: 30_000

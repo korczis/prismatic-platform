@@ -76,8 +76,8 @@ defmodule Prismatic.Autonomous.TriggerEngine do
   use GenServer
   require Logger
 
-  alias Prismatic.Autonomous.ThreeNLFusionEngine
   alias Prismatic.Autonomous.AIADOrchestrator
+  alias Prismatic.Autonomous.ThreeNLFusionEngine
 
   @vsn "1.0.0"
 

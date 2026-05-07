@@ -15,8 +15,8 @@ defmodule Credo.Check.Regression.UnusedAlias do
 
       # Bad
       defmodule MyModule do
-        alias MyApp.User  # ❌ Never used
         alias MyApp.Post  # ❌ Never used
+        alias MyApp.User  # ❌ Never used
 
         def my_function do
           :ok

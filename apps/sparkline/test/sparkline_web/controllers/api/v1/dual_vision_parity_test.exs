@@ -9,9 +9,9 @@ defmodule SparklineWeb.Api.V1.DualVisionParityTest do
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures
 
+  alias Sparkline.Analysis.Analysis
   alias Sparkline.Billing.CreditLedger
   alias Sparkline.Repo
-  alias Sparkline.Analysis.Analysis
 
   @cloudinary_test_image "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
 

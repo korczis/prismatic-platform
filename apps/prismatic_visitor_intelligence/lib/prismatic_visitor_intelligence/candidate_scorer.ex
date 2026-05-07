@@ -25,9 +25,9 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
   """
 
   require Logger
-  alias PrismaticVisitorIntelligence.Schemas.VisitorSession
-  alias PrismaticVisitorIntelligence.Schemas.CandidateScore
   alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
+  alias PrismaticVisitorIntelligence.Schemas.CandidateScore
+  alias PrismaticVisitorIntelligence.Schemas.VisitorSession
 
   # Database persistence integrated - CandidateScore schema for HAWKEYE-V2.3
 

@@ -15,8 +15,8 @@ defmodule PrismaticCer.VettingHopaxIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticCer.Vetting
   alias PrismaticCer.Cache
+  alias PrismaticCer.Vetting
 
   require Logger
 

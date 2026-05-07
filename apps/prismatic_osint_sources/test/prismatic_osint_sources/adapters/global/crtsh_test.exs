@@ -6,8 +6,8 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtshTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Global.CrtSh, as: Crtsh
   alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintSources.Adapters.Global.CrtSh, as: Crtsh
 
   @moduletag :unit
 

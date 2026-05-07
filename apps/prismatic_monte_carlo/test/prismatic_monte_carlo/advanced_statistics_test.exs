@@ -6,8 +6,8 @@ defmodule PrismaticMonteCarlo.AdvancedStatisticsTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticMonteCarlo.AdvancedStatistics
   alias PrismaticMonteCarlo, as: MC
+  alias PrismaticMonteCarlo.AdvancedStatistics
 
   describe "one_sample_t_test/2" do
     test "detects significant difference from hypothesized mean" do

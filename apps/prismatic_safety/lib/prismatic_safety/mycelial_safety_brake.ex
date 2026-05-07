@@ -78,10 +78,10 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
   use GenServer
   require Logger
 
-  alias Prismatic.Safety.ImmutableCore
-  alias Prismatic.Safety.WeaponizationPrevention
   alias Prismatic.Safety.EpistemologicalGuardrails
   alias Prismatic.Safety.HumanInTheLoop
+  alias Prismatic.Safety.ImmutableCore
+  alias Prismatic.Safety.WeaponizationPrevention
   # Note: InfluenceLoopDetector integration can be added in future iterations
 
   # Safety thresholds for brake activation

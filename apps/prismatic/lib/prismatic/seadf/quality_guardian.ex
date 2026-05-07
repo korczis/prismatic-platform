@@ -31,8 +31,8 @@ defmodule Prismatic.SEADF.QualityGuardian do
   use GenServer
   require Logger
 
-  alias Prismatic.SEADF.Reporter
   alias Prismatic.Evolution.AutonomousEngine
+  alias Prismatic.SEADF.Reporter
 
   defstruct [
     :config,

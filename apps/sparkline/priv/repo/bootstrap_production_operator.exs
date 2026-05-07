@@ -5,11 +5,11 @@
 # SECURITY: This is a ONE-TIME bootstrap for production launch only
 # Delete this file after successful operator creation
 
-alias Sparkline.Repo
-alias Sparkline.Auth.User
-alias Sparkline.Workspace.Workspace
 alias Sparkline.Auth
 alias Sparkline.Auth.ApiKey
+alias Sparkline.Auth.User
+alias Sparkline.Repo
+alias Sparkline.Workspace.Workspace
 import Ecto.Query
 
 # Production operator credentials

@@ -12,8 +12,8 @@ defmodule Prismatic.PVM.CompilerTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.PVM.Compiler
   alias Prismatic.Orchestration.Canonical.IRCase
+  alias Prismatic.PVM.Compiler
 
   @moduletag timeout: 30_000
 

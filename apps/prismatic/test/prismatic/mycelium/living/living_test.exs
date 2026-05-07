@@ -13,11 +13,11 @@ defmodule Prismatic.Mycelium.LivingTest do
 
   use ExUnit.Case, async: true
 
+  alias Prismatic.Mycelium.Living.AgentSwarm
+  alias Prismatic.Mycelium.Living.FormalLayer
   alias Prismatic.Mycelium.Living.Introspection
   alias Prismatic.Mycelium.Living.LiveAST
   alias Prismatic.Mycelium.Living.SelfEvolution
-  alias Prismatic.Mycelium.Living.AgentSwarm
-  alias Prismatic.Mycelium.Living.FormalLayer
 
   # ============================================================
   # Introspection Tests

@@ -3,8 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligenceTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.MLIntelligence
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.MLIntelligence
 
   @moduletag :unit
 

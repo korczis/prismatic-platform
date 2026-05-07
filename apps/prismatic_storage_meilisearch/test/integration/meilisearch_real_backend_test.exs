@@ -24,9 +24,9 @@ defmodule PrismaticStorageMeilisearch.Integration.RealBackendTest do
   # test file (unit/meilisearch_adapter_test.exs) to avoid setup conflicts
   # with the real backend integration tests.
 
-  alias PrismaticStorageMeilisearch.Test.RealBackends
   alias PrismaticStorage.Test.StorageFactory
   alias PrismaticStorageMeilisearch
+  alias PrismaticStorageMeilisearch.Test.RealBackends
 
   @moduletag :integration
   @moduletag :real_backend

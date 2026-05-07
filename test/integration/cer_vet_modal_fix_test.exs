@@ -2,8 +2,8 @@ defmodule Integration.CerVetModalFixTest do
   use ExUnit.Case
   require Logger
 
-  alias PrismaticCer.Vetting
   alias PrismaticCer.Schema.VettingResult
+  alias PrismaticCer.Vetting
 
   describe "VET modal crash fix" do
     test "non-existent VET ID returns not_found gracefully" do

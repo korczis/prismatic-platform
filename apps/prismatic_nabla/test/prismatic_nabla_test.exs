@@ -19,8 +19,8 @@ defmodule PrismaticNablaTest do
   use ExUnit.Case, async: true
 
   alias PrismaticNabla
-  alias PrismaticNabla.Types.EpistemicState
   alias PrismaticNabla.Core.ConsciousnessDetection
+  alias PrismaticNabla.Types.EpistemicState
 
   describe "levels/0" do
     test "returns all 15 nabla levels (0-13 + infinity)" do

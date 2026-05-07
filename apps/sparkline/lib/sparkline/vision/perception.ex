@@ -12,10 +12,10 @@ defmodule Sparkline.Vision.Perception do
 
   require Logger
 
-  alias Sparkline.Vision.PerceptionResult
-  alias Sparkline.Vision.ProviderResolver
-  alias Sparkline.Vision.ProviderEnforcement
   alias Sparkline.Vision.Limits
+  alias Sparkline.Vision.PerceptionResult
+  alias Sparkline.Vision.ProviderEnforcement
+  alias Sparkline.Vision.ProviderResolver
   alias Sparkline.Vision.Safety.HallucinationGuard
 
   @doc """

@@ -8,9 +8,9 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
 
   require Logger
 
-  alias PrismaticVisitorIntelligence.GDPR.SuppressionList
-  alias PrismaticVisitorIntelligence.Compliance.ConsentManager
   alias PrismaticVisitorIntelligence.Cache
+  alias PrismaticVisitorIntelligence.Compliance.ConsentManager
+  alias PrismaticVisitorIntelligence.GDPR.SuppressionList
 
   # Optional Phoenix.Token dependency - use fallback if not available
   # Use string-based module names to avoid compile-time warnings

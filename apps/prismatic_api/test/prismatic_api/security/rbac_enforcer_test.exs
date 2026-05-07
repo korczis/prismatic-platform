@@ -5,8 +5,8 @@ defmodule PrismaticApi.Security.RBACEnforcerTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.Security.RBACEnforcer
   alias PrismaticApi.Security.AuthorizationError
+  alias PrismaticApi.Security.RBACEnforcer
 
   setup do
     case GenServer.whereis(RBACEnforcer) do

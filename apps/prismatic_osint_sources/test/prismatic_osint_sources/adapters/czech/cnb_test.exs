@@ -3,8 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CnbTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.Cnb
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.Cnb
 
   @moduletag :unit
 

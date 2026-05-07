@@ -2,9 +2,9 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
   use Sparkline.DataCase, async: true
 
   alias Sparkline.Accounts.PostgresWorkspaceRepository
-  alias Sparkline.Workspace.Workspace, as: WorkspaceSchema
-  alias Sparkline.Workspace.Membership, as: MembershipSchema
   alias Sparkline.Auth.User, as: UserSchema
+  alias Sparkline.Workspace.Membership, as: MembershipSchema
+  alias Sparkline.Workspace.Workspace, as: WorkspaceSchema
 
   describe "get/1" do
     test "returns workspace when exists" do

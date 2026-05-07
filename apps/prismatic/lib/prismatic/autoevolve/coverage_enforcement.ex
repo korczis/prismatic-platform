@@ -53,8 +53,8 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
   """
 
   require Logger
-  alias Prismatic.Autoevolve.RealityArtifacts
   alias Prismatic.Autoevolve.GitLabWriteback
+  alias Prismatic.Autoevolve.RealityArtifacts
 
   @type coverage_data :: %{
           percentage: float(),

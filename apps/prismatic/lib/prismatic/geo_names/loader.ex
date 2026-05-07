@@ -37,8 +37,8 @@ defmodule Prismatic.GeoNames.Loader do
 
   require Logger
   import Ecto.Query
-  alias Prismatic.Repo
   alias Prismatic.GeoNames.Schema
+  alias Prismatic.Repo
 
   @default_batch_size 1000
   @default_stages System.schedulers_online()

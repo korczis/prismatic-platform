@@ -14,8 +14,8 @@ defmodule PrismaticTelemetry.ObservabilityDashboardLive do
   use Phoenix.LiveView
   require Logger
 
-  alias PrismaticTelemetry.EnterpriseMonitoring
   alias PrismaticTelemetry.AlertManager
+  alias PrismaticTelemetry.EnterpriseMonitoring
   @refresh_interval 5_000
 
   # ============================================================================

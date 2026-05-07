@@ -3,8 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallbackTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback
 
   @moduletag :unit
 

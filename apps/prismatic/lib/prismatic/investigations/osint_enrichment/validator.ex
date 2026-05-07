@@ -659,8 +659,8 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
     # Note: This is a placeholder query structure - actual implementation
     # would use Ecto query on company_entities table
     import Ecto.Query, warn: false
-    alias Prismatic.Repo
     alias Prismatic.Investigations.CompanyEntity
+    alias Prismatic.Repo
 
     query =
       from e in CompanyEntity,
@@ -690,8 +690,8 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
 
   defp check_fuzzy_duplicate(case_id, name, source) do
     import Ecto.Query, warn: false
-    alias Prismatic.Repo
     alias Prismatic.Investigations.CompanyEntity
+    alias Prismatic.Repo
 
     normalized_name = normalize_name(name)
 
@@ -750,8 +750,8 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
 
       case_id ->
         import Ecto.Query, warn: false
-        alias Prismatic.Repo
         alias Prismatic.Investigations.Case
+        alias Prismatic.Repo
 
         query =
           from c in Case,

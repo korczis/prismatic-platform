@@ -52,8 +52,8 @@ defmodule PVM.MCPBridge do
 
   require Logger
 
-  alias Prismatic.MCP.Client, as: MCPClient
   alias PVM.Blackboard
+  alias Prismatic.MCP.Client, as: MCPClient
 
   @http_timeout 30_000
   @browser_timeout 60_000

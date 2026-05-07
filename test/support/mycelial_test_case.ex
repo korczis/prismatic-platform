@@ -35,10 +35,10 @@ defmodule Prismatic.MycelialTestCase do
       import Prismatic.MycelialTestCase.Helpers
       import Prismatic.MycelialTestCase.Assertions
 
-      alias Prismatic.Mycelium.Commander
-      alias Prismatic.Mycelium.PatternEncoder
-      alias Prismatic.Mycelium.EventStreamingAdapter
       alias Prismatic.MycelialTestCase.MockCommander
+      alias Prismatic.Mycelium.Commander
+      alias Prismatic.Mycelium.EventStreamingAdapter
+      alias Prismatic.Mycelium.PatternEncoder
     end
   end
 

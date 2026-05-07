@@ -11,8 +11,8 @@ defmodule PrismaticPrisc.StateMachineTest do
   """
 
   use ExUnit.Case, async: true
-  alias PrismaticPrisc.StateMachine
   alias PrismaticPrisc.Audit.EventStore
+  alias PrismaticPrisc.StateMachine
 
   setup do
     # Start required services

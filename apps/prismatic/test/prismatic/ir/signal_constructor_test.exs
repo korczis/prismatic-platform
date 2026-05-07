@@ -1,8 +1,8 @@
 defmodule Prismatic.IR.SignalConstructorTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.IR.SignalConstructor
   alias Prismatic.Detection.Signal
+  alias Prismatic.IR.SignalConstructor
   alias Prismatic.SessionContext
   alias Prismatic.SessionContext.DetectionBridge
 

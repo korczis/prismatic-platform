@@ -9,8 +9,8 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
   use SparklineWeb.ConnCase, async: true
   import SparklineWeb.SparklineApiTestHelpers
 
-  alias Sparkline.Billing.Providers.Dodo.ProductMapping
   alias Sparkline.Billing.LedgerIntegration
+  alias Sparkline.Billing.Providers.Dodo.ProductMapping
 
   @endpoint_path "/api/sparkline/v1/analyze"
 

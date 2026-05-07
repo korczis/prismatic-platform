@@ -5,8 +5,8 @@ defmodule PrismaticOsintSources.Adapters.Global.CensysTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Global.Censys
   alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintSources.Adapters.Global.Censys
 
   @moduletag :osint_adapter
 

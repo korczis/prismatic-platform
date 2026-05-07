@@ -21,8 +21,8 @@ defmodule PrismaticPerimeter.Discovery.DNSDiscovery do
 
   use GenServer
   require Logger
-  alias PrismaticPerimeter.Telemetry
   alias PrismaticPerimeter.AttackSurface.Monitor
+  alias PrismaticPerimeter.Telemetry
 
   @type discovery_result :: %{
           domain: String.t(),

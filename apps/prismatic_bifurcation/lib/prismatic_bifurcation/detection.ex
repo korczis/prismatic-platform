@@ -38,8 +38,8 @@ defmodule PrismaticBifurcation.Detection do
 
   """
 
-  alias PrismaticBifurcation.Types
   alias PrismaticBifurcation.DecisionEnvelope
+  alias PrismaticBifurcation.Types
 
   @typedoc "Detection result from any detector"
   @type result :: %{

@@ -7,8 +7,8 @@ defmodule PVM.Scheduler.CostBudgetTest do
 
   use ExUnit.Case, async: true
 
-  alias PVM.Scheduler.CostBudget
   alias PVM.CostModel.Estimate
+  alias PVM.Scheduler.CostBudget
 
   # ============================================================================
   # Test Fixtures

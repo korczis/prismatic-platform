@@ -25,9 +25,9 @@ defmodule Mix.Tasks.Aiad.Lockdown.Status do
   """
 
   use Mix.Task
-  alias Prismatic.AIAD.QualityGuards
   alias Prismatic.AIAD.EvidenceEmitter
   alias Prismatic.AIAD.IncidentTracker
+  alias Prismatic.AIAD.QualityGuards
 
   @shortdoc "Check red build lockdown status"
 

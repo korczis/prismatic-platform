@@ -30,8 +30,8 @@ defmodule Prismatic.E2E.Investigations.GolfWave2IntegrationTest do
   use Prismatic.E2ECase, async: true
 
   alias Prismatic.E2ECase.InvestigationFactory, as: Factory
-  alias Prismatic.Investigations.RunCoordinator
   alias Prismatic.Investigations.MCPClient
+  alias Prismatic.Investigations.RunCoordinator
 
   @moduletag :e2e
   @moduletag :golf_wave2

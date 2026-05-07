@@ -22,10 +22,10 @@ defmodule Mix.Tasks.TrinityTest do
   All tests follow NO MERCY, NO DOUBTS doctrine with 100% coverage requirement.
   """
 
-  alias Mix.Tasks.Trinity.Generate, as: TrinityGenerate
-  alias Mix.Tasks.Trinity.Validate, as: TrinityValidate
-  alias Mix.Tasks.Trinity.Status, as: TrinityStatus
   alias Mix.Tasks.Quality.Trinity, as: QualityTrinity
+  alias Mix.Tasks.Trinity.Generate, as: TrinityGenerate
+  alias Mix.Tasks.Trinity.Status, as: TrinityStatus
+  alias Mix.Tasks.Trinity.Validate, as: TrinityValidate
 
   @lean4_dir "apps/prismatic_lean4/priv/trinity_bridge"
   @prolog_dir "apps/prismatic_logic_prolog/priv/trinity_bridge"

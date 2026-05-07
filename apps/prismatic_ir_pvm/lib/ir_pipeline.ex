@@ -82,8 +82,8 @@ defmodule IRPipeline do
   require Logger
 
   alias HIR.Workflow
-  alias MIR.Plan
   alias LIR.Case
+  alias MIR.Plan
   alias PVM.Program
 
   # ============================================================================

@@ -7,8 +7,8 @@ defmodule PVM.Optimizer.EarlyTerminatorTest do
 
   use ExUnit.Case, async: true
 
-  alias PVM.Optimizer.EarlyTerminator
   alias PVM.Optimizer.BranchPredictor
+  alias PVM.Optimizer.EarlyTerminator
   alias PVM.Scheduler.CostBudget
 
   # ============================================================================

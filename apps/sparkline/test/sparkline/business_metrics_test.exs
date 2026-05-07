@@ -6,12 +6,12 @@ defmodule Sparkline.BusinessMetricsTest do
   """
 
   use Sparkline.DataCase, async: true
-  alias Sparkline.BusinessMetrics
-  alias Sparkline.Auth.User
-  alias Sparkline.Workspace.Workspace
-  alias Sparkline.Billing.PaymentIntent
   alias Sparkline.Analysis.Analysis
+  alias Sparkline.Auth.User
+  alias Sparkline.Billing.PaymentIntent
+  alias Sparkline.BusinessMetrics
   alias Sparkline.Repo
+  alias Sparkline.Workspace.Workspace
   import Sparkline.Factory
   import Ecto.Query
 

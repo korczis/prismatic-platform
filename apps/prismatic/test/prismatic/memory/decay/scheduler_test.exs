@@ -3,10 +3,10 @@ defmodule Prismatic.Memory.Decay.SchedulerTest do
   use ExUnit.Case, async: true
   use PrismaticCore.DataCase
 
-  alias Prismatic.Memory.Decay.Scheduler
   alias Prismatic.LLM.MemoryManager
-  alias PrismaticCore.Schema.LLM.Memory
+  alias Prismatic.Memory.Decay.Scheduler
   alias Prismatic.Repo
+  alias PrismaticCore.Schema.LLM.Memory
 
   @test_config [
     enabled: true,

@@ -64,8 +64,8 @@ defmodule Prismatic.Societies.IntegrationTest do
   use Prismatic.DataCase, async: true
 
   alias Prismatic.Repo
-  alias Prismatic.Societies.TechTeam
   alias Prismatic.Societies.Orchestrator
+  alias Prismatic.Societies.TechTeam
 
   alias Prismatic.Societies.Schema.{
     Society,

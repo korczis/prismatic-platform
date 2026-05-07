@@ -14,8 +14,8 @@ defmodule Prismatic.Detection.UniversalTest do
   """
   use ExUnit.Case, async: true
 
-  alias Prismatic.Detection.Universal
   alias Prismatic.Detection.Signal
+  alias Prismatic.Detection.Universal
 
   describe "run_detection/2" do
     test "runs detection for email input" do

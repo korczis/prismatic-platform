@@ -13,8 +13,8 @@ defmodule PrismaticClaude.Diff.Strategies do
   workflow directly from the orchestration UI.
   """
 
-  alias PrismaticClaude.Storage
   alias PrismaticClaude.Societies.Audit
+  alias PrismaticClaude.Storage
 
   require Logger
 

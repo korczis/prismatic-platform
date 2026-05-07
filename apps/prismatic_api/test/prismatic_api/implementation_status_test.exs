@@ -12,8 +12,8 @@ defmodule PrismaticApi.ImplementationStatusTest do
 
   use ExUnit.Case, async: false
 
-  alias PrismaticApi.ImplementationStatus
   alias PrismaticApi.Discovery.Registry
+  alias PrismaticApi.ImplementationStatus
 
   # ============================================================================
   # check_endpoint/2

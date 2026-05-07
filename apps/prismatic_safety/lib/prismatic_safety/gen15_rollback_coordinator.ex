@@ -80,9 +80,9 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
   use GenServer
   require Logger
 
-  alias Prismatic.Safety.TranscendentTrinityGate
-  alias Prismatic.Safety.SingularityMonitor
   alias Prismatic.Safety.NMNDCoordinator
+  alias Prismatic.Safety.SingularityMonitor
+  alias Prismatic.Safety.TranscendentTrinityGate
   # Note: MycelialSafetyBrake reserved for future network-level rollback integration
 
   # Checkpoint configuration

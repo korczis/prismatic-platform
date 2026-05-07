@@ -1,9 +1,9 @@
 defmodule Prismatic.PVM.ProgramGeneratorTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.PVM.ProgramGenerator
-  alias Prismatic.IR.SignalConstructor
   alias Prismatic.Detection.Signal
+  alias Prismatic.IR.SignalConstructor
+  alias Prismatic.PVM.ProgramGenerator
 
   describe "generate/2" do
     setup do

@@ -7,9 +7,9 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerVisionParityTest do
   use SparklineWeb.ConnCase, async: true
   alias Sparkline.TestHelper
 
+  alias Sparkline.Analysis.Analysis
   alias Sparkline.Billing.LedgerIntegration
   alias Sparkline.Repo
-  alias Sparkline.Analysis.Analysis
 
   @cloudinary_test_image "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
 

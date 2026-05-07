@@ -62,8 +62,8 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkPipeline do
 
   use GenServer
 
-  alias PrismaticOsintNetwork.Discovery.Nmap
   alias PrismaticOsintNetwork.DNS, as: NetworkDNS
+  alias PrismaticOsintNetwork.Discovery.Nmap
   alias PrismaticPerimeterWeb.Discovery.ServiceFingerprinter
 
   require Logger

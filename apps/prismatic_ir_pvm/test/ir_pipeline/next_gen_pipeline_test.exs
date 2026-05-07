@@ -12,8 +12,8 @@ defmodule IRPipeline.NextGenTest do
   use ExUnit.Case, async: true  # GenServer tests need sync
   use ExUnitProperties
 
-  alias IRPipeline.NextGen
   alias Darwinization.Test.IRFixtures
+  alias IRPipeline.NextGen
 
   # ============================================================================
   # Test Fixtures

@@ -31,9 +31,9 @@ defmodule Mix.Tasks.Credits.Add do
   end
 
   defp add_credits(workspace_id, _amount, _description) do
+    alias Sparkline.Accounts.Workspace
     alias Sparkline.Billing.LedgerIntegration
     alias Sparkline.Repo
-    alias Sparkline.Accounts.Workspace
 
     case Repo.get(Workspace, workspace_id) do
       nil ->

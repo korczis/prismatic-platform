@@ -17,8 +17,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedT
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited
   alias PrismaticOsintCore.RateLimiter.TestMode
+  alias PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited
 
   @moduletag :integration
 

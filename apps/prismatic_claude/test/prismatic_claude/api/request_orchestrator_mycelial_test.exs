@@ -10,8 +10,8 @@ defmodule PrismaticClaude.API.RequestOrchestratorMycelialTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticClaude.API.RequestOrchestrator
   alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
+  alias PrismaticClaude.API.RequestOrchestrator
 
   @moduletag :mycelial_integration
   @moduletag :e2e

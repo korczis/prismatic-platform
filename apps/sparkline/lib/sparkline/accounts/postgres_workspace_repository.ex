@@ -15,10 +15,10 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepository do
   @behaviour Sparkline.Accounts.WorkspaceRepository
 
   import Ecto.Query
-  alias Sparkline.Repo
-  alias Sparkline.Workspace.Workspace, as: WorkspaceSchema
-  alias Sparkline.Workspace.Membership, as: MembershipSchema
   alias Sparkline.Accounts.Workspace, as: DomainWorkspace
+  alias Sparkline.Repo
+  alias Sparkline.Workspace.Membership, as: MembershipSchema
+  alias Sparkline.Workspace.Workspace, as: WorkspaceSchema
 
   @doc """
   Gets a workspace by ID.

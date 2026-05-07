@@ -48,8 +48,8 @@ defmodule Mix.Tasks.Mycelialize.Mcp do
   require Logger
 
   alias Prismatic.CLI.UI
-  alias Prismatic.Mycelium.MCPClient
   alias Prismatic.Mycelium.Helpers
+  alias Prismatic.Mycelium.MCPClient
 
   @shortdoc "MCP integration commands for Mycelialize"
 

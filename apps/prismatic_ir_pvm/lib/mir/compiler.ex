@@ -63,10 +63,10 @@ defmodule MIR.Compiler do
   ```
   """
 
-  alias MIR.Plan
   alias LIR.Case
-  alias LIR.Node
   alias LIR.Edge
+  alias LIR.Node
+  alias MIR.Plan
 
   require Logger
 

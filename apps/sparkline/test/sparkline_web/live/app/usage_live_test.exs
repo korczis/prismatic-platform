@@ -2,8 +2,8 @@ defmodule SparklineWeb.App.UsageLiveTest do
   use SparklineWeb.ConnCase, async: true
   import Phoenix.LiveViewTest
   alias Sparkline.Auth
-  alias Sparkline.Workspace
   alias Sparkline.Billing.CreditLedgerRepository
+  alias Sparkline.Workspace
 
   setup do
     # Create a test user with guaranteed unique email using timestamp + random

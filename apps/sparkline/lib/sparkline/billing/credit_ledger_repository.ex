@@ -14,9 +14,9 @@ defmodule Sparkline.Billing.CreditLedgerRepository do
   """
 
   import Ecto.Query
-  alias Sparkline.Repo
   alias Ecto.Multi
   alias Sparkline.Billing.Schemas.CreditTransaction
+  alias Sparkline.Repo
 
   @doc """
   Gets current credit balance for a workspace.

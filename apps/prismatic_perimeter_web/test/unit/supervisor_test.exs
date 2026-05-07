@@ -5,11 +5,11 @@ defmodule PrismaticPerimeterWeb.SupervisorTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticPerimeterWeb.Supervisor, as: MainSupervisor
   alias PrismaticPerimeterWeb.Core
   alias PrismaticPerimeterWeb.Intelligence
-  alias PrismaticPerimeterWeb.Risk
   alias PrismaticPerimeterWeb.Operations
+  alias PrismaticPerimeterWeb.Risk
+  alias PrismaticPerimeterWeb.Supervisor, as: MainSupervisor
 
   describe "PrismaticPerimeterWeb.Supervisor" do
     test "health/0 returns comprehensive health status" do

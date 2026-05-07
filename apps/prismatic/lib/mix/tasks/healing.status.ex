@@ -32,8 +32,8 @@ defmodule Mix.Tasks.Healing.Status do
   use Mix.Task
   require Logger
 
-  alias Prismatic.Healing.WarningSupervisor
   alias Prismatic.Healing.WarningAggregator
+  alias Prismatic.Healing.WarningSupervisor
 
   @shortdoc "Display warning aggregation and self-healing system status"
 

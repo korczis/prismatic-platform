@@ -47,8 +47,8 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
   - Checkpointing for long-running simulations
   """
 
-  alias PrismaticMonteCarlo.Core.Lambda.Transformers
   alias PrismaticMonteCarlo, as: MC
+  alias PrismaticMonteCarlo.Core.Lambda.Transformers
 
   # ===========================================================================
   # Types

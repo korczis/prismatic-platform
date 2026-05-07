@@ -11,9 +11,9 @@ defmodule Prismatic.E2E.Mycelium.ApiTest do
 
   use ExUnit.Case, async: true
 
+  alias Prismatic.AIAD.MycelialBridge
   alias Prismatic.Mycelium.Commander
   alias Prismatic.Mycelium.Propagator
-  alias Prismatic.AIAD.MycelialBridge
 
   @domains [:osint, :nabla, :catch, :societies]
 

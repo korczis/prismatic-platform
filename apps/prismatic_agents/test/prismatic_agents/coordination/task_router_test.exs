@@ -3,8 +3,8 @@ defmodule PrismaticAgents.Coordination.TaskRouterTest do
   doctest PrismaticAgents.Coordination.TaskRouter
 
   alias PrismaticAgents.Coordination.TaskRouter
-  alias PrismaticAgents.Runtime.Agent
   alias PrismaticAgents.Registry
+  alias PrismaticAgents.Runtime.Agent
 
   @agent_spec %{
     id: "router_test_agent_#{:rand.uniform(1000000)}",

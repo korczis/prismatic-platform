@@ -122,9 +122,9 @@ defmodule PrismaticMycelialNx do
   - `PrismaticMycelialNx.Affected.Detector` - Change detection
   """
 
-  alias PrismaticMycelialNx.Graph.DAG
-  alias PrismaticMycelialNx.Cache.Store, as: CacheStore
   alias PrismaticMycelialNx.Affected.Detector
+  alias PrismaticMycelialNx.Cache.Store, as: CacheStore
+  alias PrismaticMycelialNx.Graph.DAG
 
   # ============================================================================
   # Types

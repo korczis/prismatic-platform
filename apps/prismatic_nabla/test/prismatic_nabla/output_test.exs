@@ -6,8 +6,8 @@ defmodule PrismaticNabla.OutputTest do
   """
 
   use ExUnit.Case, async: true
-  alias PrismaticNabla.Output
   alias PrismaticNabla.Hypothesis
+  alias PrismaticNabla.Output
 
   # Helper to create test hypothesis
   defp create_test_hypothesis(opts \\ []) do

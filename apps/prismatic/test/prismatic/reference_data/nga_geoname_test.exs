@@ -2,8 +2,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
   use Prismatic.DataCase, async: true
   import Ecto.Query
 
-  alias Prismatic.Repo
   alias Prismatic.ReferenceData.NgaGeoname
+  alias Prismatic.Repo
 
   @moduletag :database
 

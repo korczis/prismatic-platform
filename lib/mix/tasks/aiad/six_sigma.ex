@@ -93,9 +93,9 @@ defmodule Mix.Tasks.Aiad.SixSigma do
 
   use Mix.Task
 
+  alias AIAD.SixSigma.Audit
   alias AIAD.SixSigma.Gate
   alias AIAD.SixSigma.Reporter
-  alias AIAD.SixSigma.Audit
 
   @shortdoc "AIAD SIX SIGMA Quality Enforcement (PSYCHO MODE)"
 

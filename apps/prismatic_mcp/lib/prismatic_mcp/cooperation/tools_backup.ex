@@ -12,8 +12,8 @@ defmodule PrismaticMcp.Cooperation.Tools do
 
   require Logger
 
-  alias PrismaticMcp.Cooperation.ToolContract
   alias Prismatic.Blackboard
+  alias PrismaticMcp.Cooperation.ToolContract
 
   # Prismatic.Blackboard lives in the `prismatic` umbrella app, which depends
   # on `prismatic_mcp` (not the reverse) — so it isn't visible at compile

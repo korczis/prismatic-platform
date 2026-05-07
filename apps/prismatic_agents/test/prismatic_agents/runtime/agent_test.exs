@@ -2,8 +2,8 @@ defmodule PrismaticAgents.Runtime.AgentTest do
   use ExUnit.Case, async: true
   doctest PrismaticAgents.Runtime.Agent
 
-  alias PrismaticAgents.Runtime.Agent
   alias PrismaticAgents.Registry
+  alias PrismaticAgents.Runtime.Agent
 
   @test_agent_spec %{
     id: "test_agent_runtime",

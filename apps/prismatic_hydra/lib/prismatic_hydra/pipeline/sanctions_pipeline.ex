@@ -31,8 +31,8 @@ defmodule PrismaticHydra.Pipeline.SanctionsPipeline do
   use Broadway
 
   alias Broadway.Message
-  alias PrismaticHydra.Pipeline.Processor
   alias PrismaticHydra.Emit.EventBus
+  alias PrismaticHydra.Pipeline.Processor
 
   require Logger
 

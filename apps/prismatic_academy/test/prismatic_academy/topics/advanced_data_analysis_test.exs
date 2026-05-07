@@ -8,8 +8,8 @@ defmodule PrismaticAcademy.Topics.AdvancedDataAnalysisTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticAcademy.Topics.AdvancedDataAnalysis
   alias PrismaticAcademy.TopicRegistry
+  alias PrismaticAcademy.Topics.AdvancedDataAnalysis
 
   describe "topic behavior compliance" do
     test "implements all required callbacks" do

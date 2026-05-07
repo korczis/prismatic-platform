@@ -1,9 +1,9 @@
 defmodule Sparkline.Billing.StagingPackageConfigurationTest do
   use Sparkline.DataCase, async: true
 
-  alias Sparkline.Repo
   alias Sparkline.Billing.ProductMappingSeeder
   alias Sparkline.Billing.ProviderProductMapping
+  alias Sparkline.Repo
 
   describe "staging environment package configuration" do
     setup do

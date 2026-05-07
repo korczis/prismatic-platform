@@ -29,8 +29,8 @@ defmodule Prismatic.Investigations.OsintEnrichment.Justice do
   - `:court_decisions` - Court decisions (future implementation)
   """
 
-  alias Prismatic.Registries.JusticeClient
   alias Prismatic.Investigations.OsintEnrichment.Pipeline
+  alias Prismatic.Registries.JusticeClient
 
   require Logger
 

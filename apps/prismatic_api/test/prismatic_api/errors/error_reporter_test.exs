@@ -4,8 +4,8 @@ defmodule PrismaticApi.Errors.ErrorReporterTest do
 
   import ExUnit.CaptureLog
 
-  alias PrismaticApi.Errors.ErrorReporter
   alias PrismaticApi.Errors.ErrorCatalog
+  alias PrismaticApi.Errors.ErrorReporter
 
   @test_config %{
     enabled: true,

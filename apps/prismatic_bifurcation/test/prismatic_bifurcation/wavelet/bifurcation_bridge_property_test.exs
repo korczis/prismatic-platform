@@ -15,9 +15,9 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridgePropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
+  alias PrismaticBifurcation.State
   alias PrismaticBifurcation.Wavelet.BifurcationBridge
   alias PrismaticBifurcation.Wavelet.WeakSignals
-  alias PrismaticBifurcation.State
 
   # ============================================================================
   # Domain-Specific Generators

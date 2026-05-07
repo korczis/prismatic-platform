@@ -64,8 +64,8 @@ defmodule IRPipeline.CrossSystemCoordinator do
 
   require Logger
 
-  alias Prismatic.MCP.Blackboard
   alias IRPipeline.UnifiedPipeline
+  alias Prismatic.MCP.Blackboard
 
   @coordination_frame "cross_system_coordination"
 

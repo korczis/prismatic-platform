@@ -6,8 +6,8 @@ defmodule SparklineWeb.DevSparklineConsoleController.NormalizationTest do
   use SparklineWeb.ConnCase, async: true
 
   alias Sparkline.Auth
-  alias Sparkline.Workspace
   alias Sparkline.Billing.CreditLedgerRepository
+  alias Sparkline.Workspace
 
   @moduletag :dev_console
 

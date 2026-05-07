@@ -16,10 +16,10 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
   use PrismaticWeb.ConnCase, async: true
   import Phoenix.LiveViewTest
 
-  alias PrismaticWeb.Navigation.RouteValidator
-  alias PrismaticWeb.Navigation.TestingFramework
   alias PrismaticWeb.Navigation.RouteGate
+  alias PrismaticWeb.Navigation.RouteValidator
   alias PrismaticWeb.Navigation.Telemetry
+  alias PrismaticWeb.Navigation.TestingFramework
 
   describe "Route Discovery and Validation" do
     test "extracts all sidebar routes correctly" do

@@ -19,10 +19,10 @@ defmodule EnhancedPipelineDemo do
   5. Automated report generation
   """
 
-  alias PrismaticWeb.DD.CaseStore
   alias PrismaticDd.InvestigationWorkflow
   alias PrismaticDd.InvestigationWorkflow.FindingRecord
   alias PrismaticDd.InvestigationWorkflow.ReportGenerator
+  alias PrismaticWeb.DD.CaseStore
 
   def run do
     IO.puts("\n" <> String.duplicate("=", 80))

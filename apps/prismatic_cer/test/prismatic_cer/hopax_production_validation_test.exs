@@ -14,8 +14,8 @@ defmodule PrismaticCer.HopaxProductionValidationTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.CommercialRegister
   alias PrismaticCer
+  alias PrismaticOsintSources.Adapters.Czech.CommercialRegister
 
   @moduletag :integration
   @moduletag :production_validation

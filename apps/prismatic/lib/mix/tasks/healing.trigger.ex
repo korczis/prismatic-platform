@@ -42,8 +42,8 @@ defmodule Mix.Tasks.Healing.Trigger do
   use Mix.Task
   require Logger
 
-  alias Prismatic.Healing.WarningAggregator
   alias Prismatic.Healing.HealthIntegration
+  alias Prismatic.Healing.WarningAggregator
 
   @shortdoc "Manually trigger self-healing actions"
 

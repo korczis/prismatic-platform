@@ -16,8 +16,8 @@ defmodule PrismaticApi.Spec.SchemaBuilder do
   alias OpenApiSpex.Response
   alias OpenApiSpex.Schema
   alias PrismaticApi.Discovery.EndpointDef
-  alias PrismaticApi.Types.Mapper
   alias PrismaticApi.Spec.IntelligenceFusionSchema
+  alias PrismaticApi.Types.Mapper
 
   @doc """
   Builds a request body schema for POST/PUT endpoints.

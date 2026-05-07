@@ -16,8 +16,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
   use GenServer
   require Logger
 
-  alias Prismatic.Formal.Acceleration.TrinityParallelExecutor
   alias Prismatic.Formal.Acceleration.TrinityCache
+  alias Prismatic.Formal.Acceleration.TrinityParallelExecutor
   alias Prismatic.Formal.Acceleration.TrinityPredictor
   alias Prismatic.Formal.Acceleration.TrinityQueryLanguage
 

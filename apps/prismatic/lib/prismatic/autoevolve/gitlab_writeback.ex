@@ -47,8 +47,8 @@ defmodule Prismatic.Autoevolve.GitLabWriteback do
   """
 
   require Logger
-  alias Prismatic.Autoevolve.RealityArtifacts
   alias Prismatic.Autoevolve.CoverageEnforcement
+  alias Prismatic.Autoevolve.RealityArtifacts
 
   @type writeback_config :: %{
           token: String.t(),

@@ -6,8 +6,8 @@ defmodule PrismaticApi.GraphQL.SchemaGeneratorTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.GraphQL.SchemaGenerator
   alias PrismaticApi.Discovery.Registry
+  alias PrismaticApi.GraphQL.SchemaGenerator
 
   setup do
     # Ensure Registry is running

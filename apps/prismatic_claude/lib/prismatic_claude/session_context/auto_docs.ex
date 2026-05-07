@@ -69,8 +69,8 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
 
   require Logger
   alias Prismatic.LLM.Client, as: LLMClient
-  alias PrismaticIrPvm.Schemas.SessionAnalysis
   alias PrismaticIrPvm.Repo
+  alias PrismaticIrPvm.Schemas.SessionAnalysis
   import Ecto.Query
 
   @default_model "claude-3-5-sonnet-20241022"

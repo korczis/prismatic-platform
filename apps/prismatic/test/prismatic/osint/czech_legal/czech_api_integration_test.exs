@@ -16,12 +16,12 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.OSINT.CzechLegal.Clients.ISIR
+  alias Prismatic.OSINT.CzechLegal.Clients.Base
+  alias Prismatic.OSINT.CzechLegal.Clients.CommercialRegister
   alias Prismatic.OSINT.CzechLegal.Clients.CourtCases
   alias Prismatic.OSINT.CzechLegal.Clients.Executors
-  alias Prismatic.OSINT.CzechLegal.Clients.CommercialRegister
+  alias Prismatic.OSINT.CzechLegal.Clients.ISIR
   alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
-  alias Prismatic.OSINT.CzechLegal.Clients.Base
 
   @moduletag :integration
   @moduletag :czech_legal

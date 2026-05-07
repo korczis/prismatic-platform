@@ -10,9 +10,9 @@ defmodule SparklineWeb.Api.V1.BillingControllerContractTest do
   import SparklineWeb.TestOpenApiHelpers
 
   alias Sparkline.Auth
-  alias Sparkline.Workspace
   alias Sparkline.Billing
   alias Sparkline.Repo
+  alias Sparkline.Workspace
   alias SparklineWeb.Schemas.BillingApi
 
   setup do

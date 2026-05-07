@@ -20,10 +20,10 @@ defmodule Integration.SelfHealingTest do
 
   use ExUnit.Case, async: false
 
-  alias Prismatic.Kernel.Health.Monitor
-  alias Prismatic.Kernel.Operations.Manager
   alias Prismatic.Kernel.Decision.Engine
   alias Prismatic.Kernel.Fix.Generator
+  alias Prismatic.Kernel.Health.Monitor
+  alias Prismatic.Kernel.Operations.Manager
   alias Prismatic.Kernel.Rollback.Manager, as: RollbackManager
 
   @moduletag :integration

@@ -2,10 +2,10 @@ defmodule Prismatic.Memory.DecayTest do
   use ExUnit.Case, async: true
   use PrismaticCore.DataCase
 
-  alias Prismatic.Memory.Decay
   alias Prismatic.LLM.MemoryManager
-  alias PrismaticCore.Schema.LLM.Memory
+  alias Prismatic.Memory.Decay
   alias Prismatic.Repo
+  alias PrismaticCore.Schema.LLM.Memory
 
   describe "apply_decay/2" do
     test "applies time-based decay to a memory" do

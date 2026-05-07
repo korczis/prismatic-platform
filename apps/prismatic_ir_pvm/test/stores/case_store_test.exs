@@ -1,8 +1,8 @@
 defmodule PrismaticIrPvm.Stores.CaseStoreTest do
   use PrismaticIrPvm.DataCase, async: true
 
-  alias PrismaticIrPvm.Stores.CaseStore
   alias PrismaticIrPvm.Schemas.IRCase
+  alias PrismaticIrPvm.Stores.CaseStore
 
   describe "list_cases/2" do
     setup do

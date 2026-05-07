@@ -5,8 +5,8 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemmaTest do
   """
   use ExUnit.Case, async: true
 
-  alias Prismatic.Chaos.Injectors.EthicalDilemma
   alias Prismatic.Blackboard
+  alias Prismatic.Chaos.Injectors.EthicalDilemma
 
   @moduletag :chaos
   @moduletag :ai_safety

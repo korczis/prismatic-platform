@@ -1,9 +1,9 @@
 defmodule PrismaticAgents.SupremeCoordination.TacticalCommandIntegrationTest do
   use ExUnit.Case, async: false
-  alias PrismaticAgents.SupremeCoordination.TacticalCommand
+  alias PrismaticAgents.Coordination.Orchestrator
   alias PrismaticAgents.Registry
   alias PrismaticAgents.Runtime.Agent
-  alias PrismaticAgents.Coordination.Orchestrator
+  alias PrismaticAgents.SupremeCoordination.TacticalCommand
 
   @moduletag :integration
 

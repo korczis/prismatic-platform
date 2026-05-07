@@ -16,8 +16,8 @@ defmodule PrismaticApi.Types.MapperComprehensiveTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.Types.Mapper
   alias OpenApiSpex.Schema
+  alias PrismaticApi.Types.Mapper
 
   # ===========================================================================
   # Basic Types - Map-based Resolution

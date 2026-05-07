@@ -3,8 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.SzifTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.Szif
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.Szif
 
   @moduletag :unit
 

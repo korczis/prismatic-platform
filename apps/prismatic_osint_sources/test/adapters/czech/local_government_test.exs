@@ -1,8 +1,8 @@
 defmodule PrismaticOsintSources.Adapters.Czech.LocalGovernmentTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.LocalGovernment
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.LocalGovernment
 
   @moduletag :osint_adapter
 

@@ -1,10 +1,10 @@
 defmodule PrismaticHydra.Pipeline.ProcessorTest do
   use ExUnit.Case
 
-  alias PrismaticHydra.Pipeline.Processor
   alias PrismaticHydra.Change.Detector
   alias PrismaticHydra.Flow.Backpressure
   alias PrismaticHydra.Flow.DeadLetter
+  alias PrismaticHydra.Pipeline.Processor
 
   setup do
     Detector.clear()

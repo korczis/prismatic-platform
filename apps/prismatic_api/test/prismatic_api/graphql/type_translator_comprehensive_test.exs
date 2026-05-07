@@ -18,8 +18,8 @@ defmodule PrismaticApi.GraphQL.TypeTranslatorComprehensiveTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.GraphQL.TypeTranslator
   alias PrismaticApi.Discovery.EndpointDef
+  alias PrismaticApi.GraphQL.TypeTranslator
 
   # ===========================================================================
   # elixir_to_graphql/1 - Atom Types

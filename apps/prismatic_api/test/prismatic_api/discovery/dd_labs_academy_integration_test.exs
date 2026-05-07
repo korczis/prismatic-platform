@@ -5,8 +5,8 @@ defmodule PrismaticApi.Discovery.DdLabsAcademyIntegrationTest do
   """
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.Discovery.Scanner
   alias PrismaticApi.Discovery.ModuleFilter
+  alias PrismaticApi.Discovery.Scanner
 
   # Ensure all target modules are loaded before tests run
   setup_all do

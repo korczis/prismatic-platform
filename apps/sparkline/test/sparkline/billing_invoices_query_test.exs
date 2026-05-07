@@ -10,8 +10,8 @@ defmodule Sparkline.BillingInvoicesQueryTest do
 
   alias Sparkline.Billing
   alias Sparkline.Billing.Invoice
-  alias Sparkline.Workspace.Workspace
   alias Sparkline.Repo
+  alias Sparkline.Workspace.Workspace
 
   describe "list_invoices/3" do
     setup do

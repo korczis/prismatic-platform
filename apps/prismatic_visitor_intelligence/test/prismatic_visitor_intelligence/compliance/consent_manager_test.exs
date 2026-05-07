@@ -11,8 +11,8 @@ defmodule PrismaticVisitorIntelligence.Compliance.ConsentManagerTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticVisitorIntelligence.Compliance.ConsentManager
   alias PrismaticVisitorIntelligence.Cache
+  alias PrismaticVisitorIntelligence.Compliance.ConsentManager
 
   @test_fingerprint "consent_test_#{:rand.uniform(100_000)}"
 

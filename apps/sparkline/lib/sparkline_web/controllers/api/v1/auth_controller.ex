@@ -18,18 +18,18 @@ defmodule SparklineWeb.Api.V1.AuthController do
   # They appear as references like {"$ref": "#/components/schemas/RegisterRequest"}
   # Dialyzer sees them as unused but they're actually referenced via OpenApiSpex macros
   # credo:disable-for-lines:14 Credo.Check.Warning.UnusedAliases
-  alias SparklineWeb.Schemas.AuthApi.RegisterRequest
-  alias SparklineWeb.Schemas.AuthApi.RegisterResponse
+  alias SparklineWeb.Schemas.AuthApi.AccountLockedResponse
+  alias SparklineWeb.Schemas.AuthApi.ErrorResponse
+  alias SparklineWeb.Schemas.AuthApi.ForgotPasswordRequest
   alias SparklineWeb.Schemas.AuthApi.LoginRequest
   alias SparklineWeb.Schemas.AuthApi.LoginResponse
+  alias SparklineWeb.Schemas.AuthApi.LogoutResponse
+  alias SparklineWeb.Schemas.AuthApi.MessageResponse
   alias SparklineWeb.Schemas.AuthApi.RefreshRequest
   alias SparklineWeb.Schemas.AuthApi.RefreshResponse
-  alias SparklineWeb.Schemas.AuthApi.ForgotPasswordRequest
+  alias SparklineWeb.Schemas.AuthApi.RegisterRequest
+  alias SparklineWeb.Schemas.AuthApi.RegisterResponse
   alias SparklineWeb.Schemas.AuthApi.ResetPasswordRequest
-  alias SparklineWeb.Schemas.AuthApi.MessageResponse
-  alias SparklineWeb.Schemas.AuthApi.LogoutResponse
-  alias SparklineWeb.Schemas.AuthApi.ErrorResponse
-  alias SparklineWeb.Schemas.AuthApi.AccountLockedResponse
 
   @compile {:no_warn_unused,
             [

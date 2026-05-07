@@ -12,8 +12,8 @@ defmodule Prismatic.Turbo.SupervisorTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Turbo.Supervisor, as: TurboSupervisor
   alias Prismatic.Turbo.Engine
+  alias Prismatic.Turbo.Supervisor, as: TurboSupervisor
 
   # ============================================================================
   # Setup

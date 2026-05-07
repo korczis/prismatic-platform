@@ -21,8 +21,8 @@ defmodule PrismaticBifurcation.Numerical.SVDPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticBifurcation.Numerical.SVD
   alias PrismaticBifurcation.Numerical.Matrix
+  alias PrismaticBifurcation.Numerical.SVD
 
   @epsilon 1.0e-6
   @tolerance 1.0e-4

@@ -8,9 +8,9 @@ defmodule SparklineWeb.DevSparklineConsoleSinglePersistenceTest do
   """
   use SparklineWeb.ConnCase
 
-  alias Sparkline.Repo
-  alias Sparkline.Analysis.Analysis
   alias Sparkline.Accounts
+  alias Sparkline.Analysis.Analysis
+  alias Sparkline.Repo
   alias Sparkline.Workspace
 
   describe "single persistence path verification" do

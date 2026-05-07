@@ -17,10 +17,10 @@ defmodule Prismatic.GDPRComplianceRegressionTest do
   use ExUnit.Case, async: true
 
   import Ecto.Query
-  alias Prismatic.Repo
-  alias Prismatic.SessionSnapshot
   alias Prismatic.Investigations.Storage.CaseStorage
   alias Prismatic.Investigations.Storage.IRResultStorage
+  alias Prismatic.Repo
+  alias Prismatic.SessionSnapshot
   alias Prismatic.WebCrawl.WebDocument
 
   # Mock modules for testing transaction behavior

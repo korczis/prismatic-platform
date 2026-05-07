@@ -16,8 +16,8 @@ defmodule Prismatic.LLM.RuntimeReplayTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.LLM.RuntimeReplay
-  alias Prismatic.LLM.RuntimeReplay.SessionState
   alias Prismatic.LLM.RuntimeReplay.ReplayEvent
+  alias Prismatic.LLM.RuntimeReplay.SessionState
 
   # Mock Blackboard module for testing
   defmodule MockBlackboard do

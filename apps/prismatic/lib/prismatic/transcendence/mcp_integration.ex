@@ -46,8 +46,8 @@ defmodule Prismatic.Transcendence.MCPIntegration do
   use GenServer
   require Logger
 
-  alias Prismatic.Transcendence.Metrics
   alias Prismatic.Transcendence.Dashboard
+  alias Prismatic.Transcendence.Metrics
 
   @vsn "1.0.0"
 

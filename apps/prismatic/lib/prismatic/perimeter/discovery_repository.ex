@@ -15,9 +15,9 @@ defmodule Prismatic.Perimeter.DiscoveryRepository do
 
   require Logger
   alias Ecto.Multi
-  alias Prismatic.Repo
-  alias Prismatic.Perimeter.Discovery
   alias Prismatic.Perimeter.Asset
+  alias Prismatic.Perimeter.Discovery
+  alias Prismatic.Repo
 
   @doc """
   Persists a complete discovery result atomically using Ecto.Multi.

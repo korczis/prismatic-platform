@@ -3,8 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.DphTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.Dph
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.Dph
 
   @moduletag :unit
 

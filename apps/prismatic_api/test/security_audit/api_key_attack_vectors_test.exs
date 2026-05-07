@@ -23,9 +23,9 @@ defmodule PrismaticApi.SecurityAudit.ApiKeyAttackVectorsTest do
   use ExUnit.Case, async: false
   import Ecto.Query
 
-  alias PrismaticApi.Security.ApiKeyManager
-  alias PrismaticApi.Security.ApiKey
   alias Prismatic.Repo
+  alias PrismaticApi.Security.ApiKey
+  alias PrismaticApi.Security.ApiKeyManager
 
   require Logger
 

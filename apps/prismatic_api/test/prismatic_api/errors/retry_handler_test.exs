@@ -7,8 +7,8 @@ defmodule PrismaticApi.Errors.RetryHandlerTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticApi.Errors.RetryHandler
   alias PrismaticApi.Errors.ErrorCatalog
+  alias PrismaticApi.Errors.RetryHandler
 
   # ================================================================================================
   # Success Scenarios

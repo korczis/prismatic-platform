@@ -48,8 +48,8 @@ defmodule PrismaticPerimeterWeb.Evidence.Manager do
   use GenServer
   require Logger
 
-  alias PrismaticPerimeterWeb.Evidence.Types
   alias PrismaticPerimeterWeb.Evidence.ChainOfCustody
+  alias PrismaticPerimeterWeb.Evidence.Types
 
   @type state :: %{
           evidence: %{Types.evidence_id() => Types.evidence_item()},

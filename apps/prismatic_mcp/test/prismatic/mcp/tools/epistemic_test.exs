@@ -14,8 +14,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
   use PropCheck
   import PropCheck.BasicTypes
 
-  alias Prismatic.MCP.Tools.Epistemic
   alias Prismatic.MCP.Blackboard
+  alias Prismatic.MCP.Tools.Epistemic
 
   @moduletag :epistemic_tools
 

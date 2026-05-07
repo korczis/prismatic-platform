@@ -3,8 +3,8 @@ defmodule Prismatic.Investigations.CoordinatorCacheTest do
 
   use Prismatic.DataCase, async: true
 
-  alias Prismatic.Investigations.CoordinatorCache
   alias Prismatic.Investigations
+  alias Prismatic.Investigations.CoordinatorCache
 
   describe "cache initialization" do
     test "init/0 creates global ETS table" do

@@ -1,8 +1,8 @@
 defmodule Prismatic.OSINT.InvestigationPlannerTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.OSINT.InvestigationPlanner
   alias IR.Case
+  alias Prismatic.OSINT.InvestigationPlanner
 
   @moduletag :osint
   @moduletag :investigation_planner

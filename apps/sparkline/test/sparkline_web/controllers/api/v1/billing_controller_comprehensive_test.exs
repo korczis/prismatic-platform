@@ -21,9 +21,9 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
   import Sparkline.Factory
   import StreamData
 
+  alias Sparkline.Accounts
   alias Sparkline.Billing
   alias Sparkline.Billing.LedgerIntegration
-  alias Sparkline.Accounts
   alias SparklineWeb.Api.V1.BillingController
 
   # Setup mocks

@@ -2,8 +2,8 @@ defmodule Prismatic.ResourceAllocatorTest do
   use Prismatic.DataCase, async: true
 
   alias Prismatic.ResourceAllocator
-  alias Prismatic.ResourcePredictor
   alias Prismatic.ResourceMetric
+  alias Prismatic.ResourcePredictor
 
   describe "start_link/1" do
     test "starts successfully with default options" do

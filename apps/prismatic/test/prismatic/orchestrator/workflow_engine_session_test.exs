@@ -14,8 +14,8 @@ defmodule Prismatic.Orchestrator.WorkflowEngineSessionTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestrator.WorkflowEngine
   alias Prismatic.Blackboard
+  alias Prismatic.Orchestrator.WorkflowEngine
 
   setup do
     case Process.whereis(Blackboard) do

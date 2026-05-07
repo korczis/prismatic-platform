@@ -60,8 +60,8 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidator do
 
   alias PrismaticBifurcation.DecisionEnvelope
   alias PrismaticBifurcation.DecisionEnvelope.Validator, as: EnvelopeValidator
-  alias PrismaticBifurcation.Nabla.AxiomEnforcement
   alias PrismaticBifurcation.Epistemic.VetoAuthority
+  alias PrismaticBifurcation.Nabla.AxiomEnforcement
 
   # ---------------------------------------------------------------------------
   # Types

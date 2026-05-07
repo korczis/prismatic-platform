@@ -8,8 +8,8 @@ defmodule PrismaticCompliance.IRContext.RealImplementationIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticCompliance.IRContext.RealImplementation
   alias Prismatic.Investigations
+  alias PrismaticCompliance.IRContext.RealImplementation
 
   @moduletag :integration
 

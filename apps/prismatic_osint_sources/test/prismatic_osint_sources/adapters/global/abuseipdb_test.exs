@@ -15,8 +15,8 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseIPDBTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Global.AbuseIPDB
   alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintSources.Adapters.Global.AbuseIPDB
 
   @moduletag :unit
 

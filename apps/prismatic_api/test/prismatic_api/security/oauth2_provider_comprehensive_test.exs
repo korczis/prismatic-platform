@@ -17,8 +17,8 @@ defmodule PrismaticApi.Security.OAuth2ProviderComprehensiveTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.Security.OAuth2Provider
   alias PrismaticApi.Security.JWTManager
+  alias PrismaticApi.Security.OAuth2Provider
 
   setup do
     # Start JWTManager if not running

@@ -1,8 +1,8 @@
 defmodule Prismatic.MCP.ClaudeClientTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.MCP.ClaudeClient
   alias Prismatic.MCP.Blackboard
+  alias Prismatic.MCP.ClaudeClient
 
   setup do
     # Ensure ClaudeClient is running (may already be started by application)

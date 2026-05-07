@@ -12,8 +12,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.EruTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.Eru
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.Eru
 
   @moduletag :unit
 

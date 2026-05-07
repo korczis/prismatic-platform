@@ -136,8 +136,8 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
     test "detects multiple circular dependency pairs" do
       code = """
       defmodule ServiceA do
-        alias ServiceB
         alias HelperC
+        alias ServiceB
 
         def call_services do
           ServiceB.process()
@@ -282,8 +282,8 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
     test "extracts nested aliases" do
       code = """
       defmodule MyModule do
-        alias MyApp.Services.UserService
         alias MyApp.Repo.Users
+        alias MyApp.Services.UserService
       end
       """
 

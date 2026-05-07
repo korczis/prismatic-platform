@@ -10,13 +10,13 @@ defmodule EpRun.V1 do
 
   import EpRun.Guards
 
-  alias EpRun.Error
-  alias IR.V1, as: IR
-  alias NablaScore.V1, as: NablaScore
+  alias Artifact.V1, as: Artifact
   alias Claim.V1, as: Claim
   alias EpEvent.V1, as: EpEvent
-  alias Artifact.V1, as: Artifact
+  alias EpRun.Error
+  alias IR.V1, as: IR
   alias Metrics.V1, as: Metrics
+  alias NablaScore.V1, as: NablaScore
 
   @enforce_keys [:run_id, :ir, :scores, :claims, :timeline, :artifacts, :metrics]
   defstruct [:run_id, :ir, :scores, :claims, :timeline, :artifacts, :metrics]

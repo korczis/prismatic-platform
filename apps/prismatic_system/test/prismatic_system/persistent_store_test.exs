@@ -8,8 +8,8 @@ defmodule PrismaticSystem.PersistentStoreTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticSystem.PersistentStore
   alias PrismaticSystem.Events.SystemEvent
+  alias PrismaticSystem.PersistentStore
 
   import ExUnit.CaptureLog
 

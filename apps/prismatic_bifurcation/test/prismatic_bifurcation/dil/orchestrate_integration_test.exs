@@ -19,9 +19,9 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticBifurcation.DecisionEnvelope
   alias PrismaticBifurcation.DIL.BidirectionalValidator
   alias PrismaticBifurcation.DIL.OrchestrateIntegration
+  alias PrismaticBifurcation.DecisionEnvelope
 
   # Check if orchestrator is running - skip dispatch tests if not
   @orchestrator_running Process.whereis(Prismatic.Orchestrator.EventWriter) != nil

@@ -9,11 +9,11 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
 
   import Ecto.Query
 
+  alias Sparkline.Auth
   alias Sparkline.Billing.CreditLedgerRepository
   alias Sparkline.Billing.Schemas.CreditTransaction
-  alias Sparkline.Workspace.Workspace
-  alias Sparkline.Auth
   alias Sparkline.Repo
+  alias Sparkline.Workspace.Workspace
 
   setup do
     # Create a test user

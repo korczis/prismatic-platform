@@ -1,8 +1,8 @@
 defmodule PrismaticIntelligence.Feedback.LoopTest do
   use ExUnit.Case
 
-  alias PrismaticIntelligence.Feedback.Loop
   alias PrismaticIntelligence.AgentProfile.Registry, as: ProfileRegistry
+  alias PrismaticIntelligence.Feedback.Loop
   alias PrismaticIntelligence.Types.Feedback
 
   setup do

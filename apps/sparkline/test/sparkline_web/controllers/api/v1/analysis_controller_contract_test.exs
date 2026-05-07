@@ -12,10 +12,10 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerContractTest do
 
   import SparklineWeb.TestOpenApiHelpers
 
-  alias Sparkline.Auth
-  alias Sparkline.Workspace
   alias Sparkline.Analysis
+  alias Sparkline.Auth
   alias Sparkline.Repo
+  alias Sparkline.Workspace
   alias SparklineWeb.Schemas.AnalysisApi
 
   # Test data

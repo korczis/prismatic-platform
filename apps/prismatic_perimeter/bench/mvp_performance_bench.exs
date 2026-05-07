@@ -14,12 +14,12 @@ defmodule PrismaticPerimeter.MVPPerformanceBench do
   """
 
   alias PrismaticPerimeter.AttackSurface.RealScanner
+  alias PrismaticPerimeter.Compliance.Assessor
+  alias PrismaticPerimeter.Remediation.Recommender
+  alias PrismaticPerimeter.Reporting.ReportGenerator
+  alias PrismaticPerimeter.Reporting.SecurityRating
   alias PrismaticPerimeter.Risk.UnifiedScorer
   alias PrismaticPerimeter.ThreatIntelligence.Aggregator
-  alias PrismaticPerimeter.Remediation.Recommender
-  alias PrismaticPerimeter.Compliance.Assessor
-  alias PrismaticPerimeter.Reporting.SecurityRating
-  alias PrismaticPerimeter.Reporting.ReportGenerator
 
   require Logger
 

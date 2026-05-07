@@ -2,9 +2,9 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerRetentionTest do
   use SparklineWeb.ConnCase
   import Ecto.Query
 
+  alias Sparkline.Analysis.Analysis
   alias Sparkline.Auth
   alias Sparkline.Workspace
-  alias Sparkline.Analysis.Analysis
 
   setup %{conn: conn} do
     # Create workspace

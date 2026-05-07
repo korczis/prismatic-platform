@@ -7,8 +7,8 @@ defmodule PVM.Optimizer.BranchPredictorTest do
 
   use ExUnit.Case, async: true
 
-  alias PVM.Optimizer.BranchPredictor
   alias PVM.Instruction
+  alias PVM.Optimizer.BranchPredictor
 
   # ============================================================================
   # Test Fixtures

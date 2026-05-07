@@ -8,8 +8,8 @@ defmodule SparklineWeb.SparklineAnalyzeControllerImagePreflightCreditTest do
 
   use SparklineWeb.ConnCase
 
-  alias Sparkline.Billing.LedgerIntegration
   alias Sparkline.Auth.TechnicalRejectRateLimiter
+  alias Sparkline.Billing.LedgerIntegration
   alias Sparkline.Image.IngestorMock
   alias Sparkline.Vision.AnalyzerMock
 

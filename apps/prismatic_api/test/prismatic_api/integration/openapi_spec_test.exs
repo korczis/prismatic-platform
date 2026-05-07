@@ -10,8 +10,8 @@ defmodule PrismaticApi.Integration.OpenApiSpecTest do
   """
   use PrismaticApi.ConnCase
 
-  alias PrismaticApi.Spec.ApiSpec
   alias PrismaticApi.Discovery.Registry
+  alias PrismaticApi.Spec.ApiSpec
 
   @moduletag :integration
 

@@ -1,8 +1,8 @@
 defmodule Prismatic.ResourcePredictorTest do
   use Prismatic.DataCase, async: true
 
-  alias Prismatic.ResourcePredictor
   alias Prismatic.ResourceMetric
+  alias Prismatic.ResourcePredictor
 
   describe "predict/2" do
     setup do

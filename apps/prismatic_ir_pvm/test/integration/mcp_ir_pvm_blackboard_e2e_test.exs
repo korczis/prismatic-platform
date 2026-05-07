@@ -26,12 +26,12 @@ defmodule Integration.MCPIRPVMBlackboardE2ETest do
 
   use ExUnit.Case, async: true
 
-  alias IRPipeline.UnifiedPipeline
-  alias IRPipeline.CrossSystemCoordinator
-  alias PrismaticIRPVM.MCPClientAdapter
   alias HIR.Workflow
-  alias MIR.Plan
+  alias IRPipeline.CrossSystemCoordinator
+  alias IRPipeline.UnifiedPipeline
   alias LIR.Case
+  alias MIR.Plan
+  alias PrismaticIRPVM.MCPClientAdapter
 
   @moduletag :integration
 

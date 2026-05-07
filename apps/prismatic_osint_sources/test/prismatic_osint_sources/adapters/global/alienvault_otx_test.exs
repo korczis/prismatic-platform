@@ -6,8 +6,8 @@ defmodule PrismaticOsintSources.Adapters.Global.AlienVaultOTXTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Global.AlienVaultOTX
   alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintSources.Adapters.Global.AlienVaultOTX
 
   @moduletag :unit
 

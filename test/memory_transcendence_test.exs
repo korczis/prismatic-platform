@@ -13,9 +13,9 @@ defmodule MemoryTranscendenceTest do
   use Prismatic.DataCase
 
   alias Prismatic.LLM.MemoryManager
+  alias Prismatic.MCP.Exec.Server, as: MCPServer
   alias PrismaticAcademy.TopicRegistry
   alias PrismaticDd.SourceRegistry
-  alias Prismatic.MCP.Exec.Server, as: MCPServer
 
   @memory_threshold_mb 128
   @response_time_threshold_ms 100

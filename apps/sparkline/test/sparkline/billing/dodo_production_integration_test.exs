@@ -7,12 +7,12 @@ defmodule Sparkline.Billing.DodoProductionIntegrationTest do
   use Sparkline.DataCase, async: true
   import ExUnit.CaptureLog
 
-  alias Sparkline.Billing.PaymentIntent
-  alias Sparkline.Billing.Providers.Dodo
   alias Sparkline.Billing.CreditLedgerRepository
   alias Sparkline.Billing.LedgerIntegration
-  alias Sparkline.Workspace.Workspace
+  alias Sparkline.Billing.PaymentIntent
+  alias Sparkline.Billing.Providers.Dodo
   alias Sparkline.Repo
+  alias Sparkline.Workspace.Workspace
 
   setup do
     # Create test workspace with all required fields

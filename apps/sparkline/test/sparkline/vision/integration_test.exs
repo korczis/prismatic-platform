@@ -1,8 +1,8 @@
 defmodule Sparkline.Vision.IntegrationTest do
   use Sparkline.DataCase, async: true
 
-  alias Sparkline.Vision.Analyzer
   alias Sparkline.Vision.AnalysisResult
+  alias Sparkline.Vision.Analyzer
 
   import Mox
 

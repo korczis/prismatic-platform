@@ -1,9 +1,9 @@
 defmodule PrismaticApi.Spec.TagBuilderTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.Spec.TagBuilder
-  alias PrismaticApi.Discovery.EndpointDef
   alias OpenApiSpex.Tag
+  alias PrismaticApi.Discovery.EndpointDef
+  alias PrismaticApi.Spec.TagBuilder
 
   describe "build_tags/1" do
     test "builds tags from endpoint list" do

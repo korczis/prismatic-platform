@@ -30,8 +30,8 @@ defmodule Prismatic.Intelligence.CorrelationEngine do
 
   require Logger
 
-  alias Prismatic.SessionContext
   alias Prismatic.Intelligence.PatternExtractor
+  alias Prismatic.SessionContext
 
   @type correlation :: %{
           investigation1_id: binary(),

@@ -59,9 +59,9 @@ defmodule Prismatic.Safety.SingularityMonitor do
   use GenServer
   require Logger
 
-  alias Prismatic.Safety.TranscendentTrinityGate
-  alias Prismatic.Safety.NMNDCoordinator
   alias Prismatic.Safety.MycelialSafetyBrake
+  alias Prismatic.Safety.NMNDCoordinator
+  alias Prismatic.Safety.TranscendentTrinityGate
 
   # Singularity thresholds (matching TranscendentTrinityGate)
   @operational_threshold 0.90

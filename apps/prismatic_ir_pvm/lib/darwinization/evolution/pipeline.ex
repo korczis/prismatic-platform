@@ -77,8 +77,8 @@ defmodule Darwinization.Evolution.Pipeline do
   require Logger
 
   alias Darwinization.DarwinEngine
-  alias Darwinization.IR.VariantGenerator
   alias Darwinization.Evolution.Config
+  alias Darwinization.IR.VariantGenerator
 
   # Pipeline state
   defstruct [

@@ -45,8 +45,8 @@ defmodule PrismaticOsintSources.AdapterTestCase do
       use ExUnit.Case, async: true
 
       alias PrismaticOsintCore.Behaviours.Source
-      alias PrismaticOsintCore.Schemas.Finding
       alias PrismaticOsintCore.Infrastructure.RateLimiter
+      alias PrismaticOsintCore.Schemas.Finding
 
       import PrismaticOsintSources.AdapterTestCase.Assertions
       import PrismaticOsintSources.AdapterTestCase.Helpers

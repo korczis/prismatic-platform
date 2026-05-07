@@ -15,10 +15,10 @@ defmodule Prismatic.Safety.SelfHealing.CoordinatorTest do
 
   use ExUnit.Case, async: false
 
+  alias Prismatic.Safety.SelfHealing.CircuitBreakerRegistry
   alias Prismatic.Safety.SelfHealing.Coordinator
   alias Prismatic.Safety.SelfHealing.FailurePatternEngine
   alias Prismatic.Safety.SelfHealing.HealingStrategyEngine
-  alias Prismatic.Safety.SelfHealing.CircuitBreakerRegistry
 
   @moduletag :self_healing
 

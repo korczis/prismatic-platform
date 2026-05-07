@@ -34,8 +34,8 @@ defmodule Prismatic.E2ECase do
 
   using do
     quote do
-      alias Prismatic.Repo
       alias Prismatic.Investigations
+      alias Prismatic.Repo
 
       import Ecto
       import Ecto.Changeset

@@ -64,8 +64,8 @@ defmodule PrismaticAgents.Coordination.QueryRefinementCoordinator do
   use GenServer
   require Logger
 
-  alias PrismaticAgents.Registry
   alias PrismaticAgents.Coordination.TaskRouter
+  alias PrismaticAgents.Registry
 
   @type query_command :: :brainstorm | :code | :orchestrate
   @type coordination_mode :: :parallel | :sequential | :hybrid

@@ -53,8 +53,8 @@ defmodule PrismaticOsintSources.Adapters.Global.ExifTool do
 
   use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
-  alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
+  alias PrismaticOsintCore.Schemas.Finding
 
   require Logger
 

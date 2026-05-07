@@ -6,8 +6,8 @@ defmodule PrismaticApi.Realtime.SystemChannelTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.Realtime.SystemChannel
   alias PrismaticApi.Discovery.Registry
+  alias PrismaticApi.Realtime.SystemChannel
 
   setup do
     # Ensure Registry is running

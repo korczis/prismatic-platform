@@ -1,9 +1,9 @@
 defmodule Sparkline.Vision.PerceptionIntegrationTest do
   use ExUnit.Case, async: true
 
+  alias Sparkline.Vision.Analyzer
   alias Sparkline.Vision.Perception
   alias Sparkline.Vision.PerceptionResult
-  alias Sparkline.Vision.Analyzer
 
   @moduledoc """
   Integration test for the perception pipeline text extraction fix.

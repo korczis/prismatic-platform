@@ -13,8 +13,8 @@ defmodule Prismatic.Upgrades.StateMigrationsTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Prismatic.MCP.Exec.Server, as: ExecServer
   alias Prismatic.Agents.Memory, as: AgentMemory
+  alias Prismatic.MCP.Exec.Server, as: ExecServer
 
   # Test modules from prismatic_web would need to be imported if testing them
 

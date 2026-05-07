@@ -1,8 +1,8 @@
 defmodule PrismaticApi.Discovery.ScannerTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.Discovery.Scanner
   alias PrismaticApi.Discovery.EndpointDef
+  alias PrismaticApi.Discovery.Scanner
 
   describe "discover_facade_modules/0" do
     test "returns a list of modules" do

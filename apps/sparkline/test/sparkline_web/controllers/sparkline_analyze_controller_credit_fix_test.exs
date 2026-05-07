@@ -9,8 +9,8 @@ defmodule SparklineWeb.SparklineAnalyzeControllerCreditFixTest do
 
   use SparklineWeb.ConnCase
 
-  alias Sparkline.Billing.LedgerIntegration
   alias Sparkline.Auth.TechnicalRejectRateLimiter
+  alias Sparkline.Billing.LedgerIntegration
 
   setup do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Sparkline.Repo)

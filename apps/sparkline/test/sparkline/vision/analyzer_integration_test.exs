@@ -6,8 +6,8 @@ defmodule Sparkline.Vision.AnalyzerIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias Sparkline.Vision.Analyzer
   alias Sparkline.Vision.AnalysisResult
+  alias Sparkline.Vision.Analyzer
 
   describe "complete pipeline integration" do
     test "high confidence scientific content maintains confidence" do

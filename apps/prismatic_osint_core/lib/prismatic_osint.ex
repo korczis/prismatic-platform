@@ -35,8 +35,8 @@ defmodule PrismaticOSINT do
       {:ok, run_details} = PrismaticOSINT.get_run(run.id)
   """
 
-  alias PrismaticOsintCore.ToolRegistry
   alias PrismaticOsintCore.ToolExecutor
+  alias PrismaticOsintCore.ToolRegistry
   alias PrismaticOsintCore.ToolRunStore
 
   @doc """

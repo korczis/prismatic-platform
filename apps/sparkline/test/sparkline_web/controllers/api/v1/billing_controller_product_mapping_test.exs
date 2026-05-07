@@ -1,7 +1,7 @@
 defmodule SparklineWeb.Api.V1.BillingControllerProductMappingTest do
   use SparklineWeb.ConnCase
-  alias Sparkline.Billing.ProviderProductMapping
   alias Sparkline.Billing.LedgerIntegration
+  alias Sparkline.Billing.ProviderProductMapping
 
   @moduletag :billing
 

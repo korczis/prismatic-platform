@@ -3,10 +3,10 @@ defmodule PrismaticClaude do
   Vstupní brána pro import/validaci/export .claude manifestů a převod do kanonického modelu.
   """
 
-  alias PrismaticClaude.Loader
-  alias PrismaticClaude.Validator
-  alias PrismaticClaude.Translator
   alias PrismaticClaude.Exporter
+  alias PrismaticClaude.Loader
+  alias PrismaticClaude.Translator
+  alias PrismaticClaude.Validator
 
   @type source_ref :: %{
           uri: String.t(),

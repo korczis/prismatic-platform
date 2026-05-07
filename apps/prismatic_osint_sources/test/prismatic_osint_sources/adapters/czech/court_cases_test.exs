@@ -3,8 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCasesTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.CourtCases
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.CourtCases
 
   @moduletag :unit
 

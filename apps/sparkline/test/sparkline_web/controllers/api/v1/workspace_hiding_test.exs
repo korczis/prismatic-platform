@@ -12,8 +12,8 @@ defmodule SparklineWeb.Api.V1.WorkspaceHidingTest do
   use SparklineWeb.ConnCase, async: true
 
   alias Sparkline.Auth
-  alias Sparkline.Workspace
   alias Sparkline.Repo
+  alias Sparkline.Workspace
 
   setup do
     # Create a test user and workspace

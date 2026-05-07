@@ -5,12 +5,12 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
   @moduletag :slow
   @moduletag :integration
 
-  alias PrismaticStorage.TelemetryCoordinator
-  alias PrismaticStorage.Telemetry.SystemCollector
+  alias PrismaticStorage.Telemetry.AdapterMonitor
   alias PrismaticStorage.Telemetry.HealthCollector
   alias PrismaticStorage.Telemetry.OperationCollector
   alias PrismaticStorage.Telemetry.RealDataCollector
-  alias PrismaticStorage.Telemetry.AdapterMonitor
+  alias PrismaticStorage.Telemetry.SystemCollector
+  alias PrismaticStorage.TelemetryCoordinator
 
   describe "End-to-end telemetry flow" do
     test "complete telemetry pipeline from collection to aggregation" do

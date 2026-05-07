@@ -75,13 +75,13 @@ defmodule IRPipeline.UnifiedPipeline do
 
   require Logger
 
-  alias HIR.Workflow
   alias HIR.Compiler, as: HIRCompiler
+  alias HIR.Workflow
+  alias LIR.Case
   alias MIR.Compiler, as: MIRCompiler
   alias MIR.Plan
-  alias LIR.Case
-  alias PVM.Program
   alias PVM.Mycelium.Orchestrator
+  alias PVM.Program
 
   @type pipeline_opts :: [
           strategy: atom(),

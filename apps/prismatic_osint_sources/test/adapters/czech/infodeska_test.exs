@@ -1,8 +1,8 @@
 defmodule PrismaticOsintSources.Adapters.Czech.InfoDeskaTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.InfoDeska
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.InfoDeska
 
   describe "Source behaviour compliance" do
     test "implements search/2" do

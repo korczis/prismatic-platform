@@ -3,8 +3,8 @@ defmodule SparklineWeb.VisionTraitAnalysisIntegrationTest do
   import Mox
 
   alias Sparkline.Analysis.CoreEngine
-  alias Sparkline.Vision.AnalysisResult
   alias Sparkline.Analysis.Input
+  alias Sparkline.Vision.AnalysisResult
 
   setup :verify_on_exit!
 

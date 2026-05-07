@@ -289,9 +289,9 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
   use GenServer
   require Logger
 
-  alias Prismatic.WebFetch.Fetcher
   alias Prismatic.HtmlExtract.Extractor
   alias Prismatic.WebCrawl.UrlCanonicalizer
+  alias Prismatic.WebFetch.Fetcher
 
   @typedoc "Crawl configuration options"
   @type crawl_options :: [

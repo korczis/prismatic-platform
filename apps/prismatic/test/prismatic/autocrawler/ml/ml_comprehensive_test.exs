@@ -17,10 +17,10 @@ defmodule Prismatic.AutoCrawler.ML.ComprehensiveMLTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.AutoCrawler.ML.GeneticAlgorithm, as: GA
   alias Prismatic.AutoCrawler.ML.CzechNLPService, as: NLP
-  alias Prismatic.AutoCrawler.ML.PageClassifier
+  alias Prismatic.AutoCrawler.ML.GeneticAlgorithm, as: GA
   alias Prismatic.AutoCrawler.ML.MLCoordinator
+  alias Prismatic.AutoCrawler.ML.PageClassifier
 
   @moduletag :ml_comprehensive
 

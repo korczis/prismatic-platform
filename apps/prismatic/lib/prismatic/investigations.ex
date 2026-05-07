@@ -36,9 +36,9 @@ defmodule Prismatic.Investigations do
 
   import Ecto.Query, warn: false
 
-  alias Prismatic.Repo
   alias Prismatic.Investigations.Investigation
   alias Prismatic.QueryPagination
+  alias Prismatic.Repo
 
   alias Prismatic.Investigations.{
     Case,

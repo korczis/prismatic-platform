@@ -31,9 +31,9 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
 
   @behaviour PrismaticClaude.API.RequestOrchestrator.Behaviour
 
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias PrismaticClaude.API.Replay
   alias PrismaticClaude.TaskContext
-  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 
   require Logger
 

@@ -49,9 +49,9 @@ defmodule PrismaticTracking.DetectionEngine do
   require Logger
 
   alias PrismaticTracking.Fingerprint.Collector
-  alias PrismaticTracking.Tracking.Detector
-  alias PrismaticTracking.Privacy.Analyzer
   alias PrismaticTracking.OSINTRisk.Calculator
+  alias PrismaticTracking.Privacy.Analyzer
+  alias PrismaticTracking.Tracking.Detector
 
   @type session_id :: binary()
   @type session_data :: %{

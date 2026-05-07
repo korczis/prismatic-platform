@@ -55,10 +55,10 @@ defmodule PrismaticIntelligence do
 
   """
 
+  alias PrismaticIntelligence.AgentProfile.Registry, as: ProfileRegistry
   alias PrismaticIntelligence.Decision.Coordinator
   alias PrismaticIntelligence.Evaluation.Pipeline
   alias PrismaticIntelligence.Feedback.Loop
-  alias PrismaticIntelligence.AgentProfile.Registry, as: ProfileRegistry
   alias PrismaticIntelligence.Types.Hypothesis
 
   # ──────────────────────────────────────────────

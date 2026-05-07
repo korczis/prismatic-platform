@@ -32,12 +32,12 @@ defmodule PrismaticPerimeterWeb.Reporting.ReportGenerator do
 
   require Logger
 
-  alias PrismaticPerimeterWeb.Reporting.SecurityRating
-  alias PrismaticPerimeterWeb.Reporting.PDFGenerator
-  alias PrismaticPerimeterWeb.Reporting.EvidencePackager
-  alias PrismaticPerimeterWeb.Reporting.AuditSigner
-  alias PrismaticPerimeterWeb.Compliance.Assessor
   alias PrismaticPerimeterWeb.AttackSurface
+  alias PrismaticPerimeterWeb.Compliance.Assessor
+  alias PrismaticPerimeterWeb.Reporting.AuditSigner
+  alias PrismaticPerimeterWeb.Reporting.EvidencePackager
+  alias PrismaticPerimeterWeb.Reporting.PDFGenerator
+  alias PrismaticPerimeterWeb.Reporting.SecurityRating
   alias PrismaticPerimeterWeb.ThreatIntelligence
 
   @type report_type :: :executive_summary | :technical_detail | :compliance_audit | :third_party_risk

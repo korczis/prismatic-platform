@@ -2,8 +2,8 @@ defmodule Sparkline.Vision.PropertiesTest do
   use ExUnit.Case
   use ExUnitProperties
 
-  alias Sparkline.Vision.Analyzer
   alias Sparkline.Vision.AnalysisResult
+  alias Sparkline.Vision.Analyzer
   alias Sparkline.Vision.Integration.ConfidenceFusion
   alias Sparkline.Vision.Safety.HallucinationGuard
   alias Sparkline.Vision.Safety.TruthLaundering

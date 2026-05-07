@@ -9,8 +9,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJWTPollingTest do
   use SparklineWeb.ConnCase
   import Sparkline.Factory
 
-  alias Sparkline.Auth
   alias Sparkline.Analysis
+  alias Sparkline.Auth
 
   describe "GET /api/v1/analyses/:id (JWT polling)" do
     setup do

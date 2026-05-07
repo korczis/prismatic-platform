@@ -3,10 +3,10 @@ defmodule SparklineWeb.Plugs.LoadWorkspaceTest do
   Tests for the LoadWorkspace plug that bridges JWT auth to workspace context.
   """
   use SparklineWeb.ConnCase
-  alias SparklineWeb.Plugs.LoadWorkspace
-  alias Sparkline.Auth.Guardian
   alias Sparkline.Auth
+  alias Sparkline.Auth.Guardian
   alias Sparkline.Workspace
+  alias SparklineWeb.Plugs.LoadWorkspace
 
   describe "LoadWorkspace plug" do
     setup do

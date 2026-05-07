@@ -25,8 +25,8 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.PatternEngine do
 
   alias PrismaticCzechAutocrawler.L1Pattern.CzechValidators
   alias PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer
-  alias PrismaticCzechAutocrawler.L1Pattern.QualityAssessor
   alias PrismaticCzechAutocrawler.L1Pattern.LanguageProcessor
+  alias PrismaticCzechAutocrawler.L1Pattern.QualityAssessor
 
   @type pattern_result :: %{
           patterns_detected: [atom()],

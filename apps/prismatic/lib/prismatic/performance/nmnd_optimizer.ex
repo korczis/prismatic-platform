@@ -40,9 +40,9 @@ defmodule Prismatic.Performance.NmndOptimizer do
 
   require Logger
 
-  alias Prismatic.Performance.PatternCache
-  alias Prismatic.Performance.MemoryBoundedProcessing
   alias Prismatic.Performance.Config
+  alias Prismatic.Performance.MemoryBoundedProcessing
+  alias Prismatic.Performance.PatternCache
 
   @type severity_level :: :blocking | :warning | :all
   @type scanning_options :: [

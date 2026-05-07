@@ -79,11 +79,11 @@ defmodule Prismatic.Mycelium.Node do
   use GenServer
   require Logger
 
-  alias Prismatic.Mycelium.PatternEncoder
+  alias Prismatic.MCP.Topics.MyceliumTopics
   alias Prismatic.Mycelium.FitnessEvaluator
   alias Prismatic.Mycelium.MCPStorage
+  alias Prismatic.Mycelium.PatternEncoder
   alias Prismatic.Mycelium.Transport
-  alias Prismatic.MCP.Topics.MyceliumTopics
 
   @vsn "1.0.0"
 

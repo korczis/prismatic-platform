@@ -9,8 +9,8 @@ defmodule PrismaticAcademy.Topics.SocialMediaOSINTTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticAcademy.Topics.SocialMediaOSINT
   alias PrismaticAcademy.Topic
+  alias PrismaticAcademy.Topics.SocialMediaOSINT
 
   describe "topic behaviour implementation" do
     test "implements all required callbacks" do

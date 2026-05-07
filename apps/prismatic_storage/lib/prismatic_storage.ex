@@ -393,8 +393,8 @@ defmodule PrismaticStorage do
 
   """
 
-  alias PrismaticStorageCore.Traits
   alias PrismaticStorage.Router
+  alias PrismaticStorageCore.Traits
 
   @type adapter_name :: atom()
   @type key :: term()

@@ -63,8 +63,8 @@ defmodule PrismaticWeb.LLM.Gateway do
 
   use GenServer
 
-  alias PrismaticWeb.LLM.Client.LlamaCPP
   alias PrismaticWeb.LLM.Client.LMStudio
+  alias PrismaticWeb.LLM.Client.LlamaCPP
   alias PrismaticWeb.LLM.Client.Ollama
   alias PrismaticWeb.LLM.FlowbiteKnowledge
 

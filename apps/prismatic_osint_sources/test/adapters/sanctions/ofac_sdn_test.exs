@@ -18,8 +18,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdnTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Sanctions.OfacSdn
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Sanctions.OfacSdn
 
   # Test data - patterns based on publicly known sanctioned entities
   @test_individuals %{

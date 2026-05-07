@@ -30,8 +30,8 @@ defmodule PrismaticMycelialNx.DependencyGraph.AnalyzerTest do
         use GenServer
         import Enum
 
-        alias OtherModule
         alias Deep.Nested.Module
+        alias OtherModule
 
         @behaviour Supervisor
 

@@ -9,8 +9,8 @@ defmodule Prismatic.MCP.ExecTest do
 
   use ExUnit.Case, async: false
   doctest Prismatic.MCP.Exec
-  alias Prismatic.MCP.Exec
   alias Prismatic.Blackboard
+  alias Prismatic.MCP.Exec
   alias PrismaticAgents.Registry, as: AgentRegistry
 
   setup do

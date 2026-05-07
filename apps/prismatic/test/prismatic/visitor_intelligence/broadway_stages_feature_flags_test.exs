@@ -1,10 +1,10 @@
 defmodule Prismatic.VisitorIntelligence.Broadway.StagesFeatureFlagsTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.VisitorIntelligence.Broadway.Stages
-  alias Prismatic.VisitorIntelligence.FeatureControl
   alias Prismatic.FeatureFlags
   alias Prismatic.VisitorIntelligence.Broadway.CircuitBreaker
+  alias Prismatic.VisitorIntelligence.Broadway.Stages
+  alias Prismatic.VisitorIntelligence.FeatureControl
 
   # Simple mock context - doesn't need to support actual enrichment
   @mock_context %{

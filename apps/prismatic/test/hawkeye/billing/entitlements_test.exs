@@ -17,8 +17,8 @@ defmodule Hawkeye.Billing.EntitlementsTest do
   use Prismatic.ChannelCase, async: true
 
   alias Hawkeye.Billing.Entitlements
-  alias Hawkeye.Billing.UsageTracker
   alias Hawkeye.Billing.LimitEvents
+  alias Hawkeye.Billing.UsageTracker
   alias PrismaticWeb.Billing
 
   import ExUnit.CaptureLog

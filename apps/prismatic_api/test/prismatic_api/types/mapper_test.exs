@@ -1,8 +1,8 @@
 defmodule PrismaticApi.Types.MapperTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.Types.Mapper
   alias OpenApiSpex.Schema
+  alias PrismaticApi.Types.Mapper
 
   describe "to_schema/1" do
     test "converts integer type" do

@@ -19,8 +19,8 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorer do
   use GenServer
   require Logger
 
-  alias Sparkline.Perimeter.Risk.Performance
   alias Sparkline.Perimeter.Risk.EvidenceCache
+  alias Sparkline.Perimeter.Risk.Performance
 
   # GenServer Callbacks
 

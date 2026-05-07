@@ -2,8 +2,8 @@ defmodule PrismaticLogicProlog.UnificationTest do
   use ExUnit.Case, async: true
   doctest PrismaticLogicProlog.Unification
 
-  alias PrismaticLogicProlog.Unification
   alias PrismaticLogicProlog.Term
+  alias PrismaticLogicProlog.Unification
 
   describe "unify/2 - atoms" do
     test "unifies identical atoms" do

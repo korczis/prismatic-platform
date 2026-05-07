@@ -7,9 +7,9 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateDiscoveryTest do
 
   use ExUnit.Case, async: true
 
+  alias PrismaticPerimeter.AttackSurface.CTLogClient
   alias PrismaticPerimeter.AttackSurface.CertificateAnalyzer
   alias PrismaticPerimeter.AttackSurface.CertificateDiscovery
-  alias PrismaticPerimeter.AttackSurface.CTLogClient
 
   describe "Certificate Discovery" do
     test "discovers certificates for a domain using CT logs" do

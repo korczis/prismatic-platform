@@ -132,10 +132,10 @@ defmodule IRPipeline.NextGen do
   use GenServer
   require Logger
 
-  alias Darwinization.Mendel.GeneticIREngine
-  alias Darwinization.Mycelial.IRPropagator
   alias Darwinization.DarwinEngine
   alias Darwinization.FitnessSample
+  alias Darwinization.Mendel.GeneticIREngine
+  alias Darwinization.Mycelial.IRPropagator
   alias IR.Case, as: IRCase
 
   # ============================================================================

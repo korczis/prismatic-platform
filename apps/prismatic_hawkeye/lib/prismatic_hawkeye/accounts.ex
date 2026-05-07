@@ -28,8 +28,8 @@ defmodule PrismaticHawkeye.Accounts do
   """
 
   import Ecto.Query, warn: false
-  alias PrismaticHawkeye.Repo
   alias PrismaticHawkeye.Accounts.User
+  alias PrismaticHawkeye.Repo
 
   ## Database getters
 

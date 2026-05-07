@@ -35,8 +35,8 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
   use GenServer
   require Logger
 
-  alias Prismatic.OSINT.CzechLegal.Clients.CourtCases
   alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
+  alias Prismatic.OSINT.CzechLegal.Clients.CourtCases
 
   # Very conservative for scraping (reserved for future use)
   # 45 seconds (longer for HTML parsing)

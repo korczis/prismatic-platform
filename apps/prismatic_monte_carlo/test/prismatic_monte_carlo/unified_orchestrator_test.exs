@@ -6,8 +6,8 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestratorTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticMonteCarlo.UnifiedOrchestrator
   alias PrismaticMonteCarlo, as: MC
+  alias PrismaticMonteCarlo.UnifiedOrchestrator
 
   describe "full_platform_verification/2" do
     test "performs verification with full integration mode" do

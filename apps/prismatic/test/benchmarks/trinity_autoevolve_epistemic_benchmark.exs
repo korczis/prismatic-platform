@@ -5,13 +5,13 @@ defmodule TrinityAutoevolveEpistemicBenchmark do
   Run with: mix run test/benchmarks/trinity_autoevolve_epistemic_benchmark.exs
   """
 
+  alias Prismatic.Autoevolve.ScoringModel
+  alias Prismatic.Epistemic.ReasoningTrace
+  alias Prismatic.Epistemic.ReplayData
+  alias Prismatic.Epistemic.VerdictMetrics
+  alias Prismatic.Epistemic.VerdictSchema
   alias Prismatic.Formal.EpistemicIR
   alias Prismatic.Formal.TrinityRouter
-  alias Prismatic.Autoevolve.ScoringModel
-  alias Prismatic.Epistemic.VerdictSchema
-  alias Prismatic.Epistemic.ReasoningTrace
-  alias Prismatic.Epistemic.VerdictMetrics
-  alias Prismatic.Epistemic.ReplayData
 
   # Sample data for benchmarks
   @sample_claim "User has permission to access financial data and can modify records if authenticated and authorized by administrator"

@@ -16,8 +16,8 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Transformers do
 
   ## Usage
 
-      alias PrismaticMonteCarlo.Core.Lambda.Transformers, as: T
       alias PrismaticMonteCarlo.Core.Lambda.Combinators, as: C
+      alias PrismaticMonteCarlo.Core.Lambda.Transformers, as: T
 
       # Build a normalization pipeline
       normalize_pipeline = C.chain([

@@ -43,8 +43,8 @@ defmodule PrismaticAudit do
 
   """
 
-  alias PrismaticAudit.Version
   alias PrismaticAudit.Changeset.Interceptor
+  alias PrismaticAudit.Version
 
   @type model :: Ecto.Schema.t()
   @type changeset :: Ecto.Changeset.t()

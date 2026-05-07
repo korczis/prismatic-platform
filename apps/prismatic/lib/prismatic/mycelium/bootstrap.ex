@@ -44,9 +44,9 @@ defmodule Prismatic.Mycelium.Bootstrap do
 
   require Logger
 
-  alias Prismatic.Orchestrator.EventWriter
-  alias Prismatic.Orchestrator.EventProducer
   alias Prismatic.Mycelium.Coordinator
+  alias Prismatic.Orchestrator.EventProducer
+  alias Prismatic.Orchestrator.EventWriter
 
   @typedoc "Bootstrap result"
   @type bootstrap_result :: :ok | {:error, term()}

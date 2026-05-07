@@ -1,8 +1,8 @@
 defmodule Prismatic.Orchestrator.EventWriterPersistenceTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.Orchestrator.EventWriter
   alias Prismatic.ErrorLedger.Event
+  alias Prismatic.Orchestrator.EventWriter
 
   @test_storage_dir "test/tmp/orchestrator_events"
 

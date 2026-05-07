@@ -53,9 +53,9 @@ defmodule Prismatic.Transcendence.Metrics do
   use GenServer
   require Logger
 
-  alias Prismatic.SEADF.QualityGuardian
-  alias Prismatic.SEADF.CrossDomainInnovator
   alias Prismatic.Evolution.UltimateEvolutionEngine
+  alias Prismatic.SEADF.CrossDomainInnovator
+  alias Prismatic.SEADF.QualityGuardian
 
   @vsn "1.0.0"
 

@@ -48,8 +48,8 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
 
   use Mix.Task
 
-  alias Prismatic.Registries.CzechRegistryClient
   alias Prismatic.Registries.AresClient
+  alias Prismatic.Registries.CzechRegistryClient
   alias Prismatic.Registries.JusticeClient
 
   @shortdoc "Search Czech registries for due diligence"

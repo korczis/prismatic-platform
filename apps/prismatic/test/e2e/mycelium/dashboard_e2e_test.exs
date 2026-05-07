@@ -11,8 +11,8 @@ defmodule Prismatic.E2E.Mycelium.DashboardTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Mycelium.Commander
   alias Prismatic.AIAD.MycelialBridge
+  alias Prismatic.Mycelium.Commander
 
   # ============================================================================
   # Setup

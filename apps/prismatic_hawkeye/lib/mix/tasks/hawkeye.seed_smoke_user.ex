@@ -23,8 +23,8 @@ defmodule Mix.Tasks.Hawkeye.SeedSmokeUser do
 
   use Mix.Task
 
-  alias PrismaticHawkeye.Repo
   alias PrismaticHawkeye.Accounts.User
+  alias PrismaticHawkeye.Repo
 
   @shortdoc "Creates a test user for smoke testing (idempotent)"
 

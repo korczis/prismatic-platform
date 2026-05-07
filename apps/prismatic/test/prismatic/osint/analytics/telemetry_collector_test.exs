@@ -1,8 +1,8 @@
 defmodule Prismatic.OSINT.Analytics.TelemetryCollectorTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.OSINT.Analytics.TelemetryCollector
   alias Prismatic.OSINT.Analytics.MetricsStore
+  alias Prismatic.OSINT.Analytics.TelemetryCollector
 
   setup do
     # Initialize metrics store

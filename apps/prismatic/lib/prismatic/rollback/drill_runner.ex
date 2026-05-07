@@ -25,9 +25,9 @@ defmodule Prismatic.Rollback.DrillRunner do
   # Suppress warnings for cross-app dependencies
   @compile {:no_warn_undefined, PrismaticWeb.Health}
 
+  alias Prismatic.Rollback.StateSnapshot
   alias Prismatic.Upgrades.Safety
   alias PrismaticWeb.Health
-  alias Prismatic.Rollback.StateSnapshot
 
   @doc """
   Sets up scenario environment and creates state snapshot.

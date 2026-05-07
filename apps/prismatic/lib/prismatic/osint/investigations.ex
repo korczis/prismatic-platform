@@ -7,8 +7,8 @@ defmodule Prismatic.OSINT.Investigations do
   """
 
   import Ecto.Query
-  alias Prismatic.Repo
   alias Prismatic.OSINT.Investigation
+  alias Prismatic.Repo
 
   @doc """
   Create a new OSINT investigation.

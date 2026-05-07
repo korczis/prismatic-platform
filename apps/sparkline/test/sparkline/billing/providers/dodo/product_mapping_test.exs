@@ -2,8 +2,8 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMappingTest do
   use ExUnit.Case, async: true
   use Sparkline.DataCase
 
-  alias Sparkline.Billing.Providers.Dodo.ProductMapping
   alias Sparkline.Billing.ProviderProductMapping
+  alias Sparkline.Billing.Providers.Dodo.ProductMapping
 
   setup do
     # Clean existing test data to ensure deterministic tests

@@ -1,8 +1,8 @@
 defmodule PrismaticApi.Discovery.RegistryTest do
   use ExUnit.Case, async: false
 
-  alias PrismaticApi.Discovery.Registry
   alias PrismaticApi.Discovery.EndpointDef
+  alias PrismaticApi.Discovery.Registry
   alias PrismaticApi.Factory
 
   # Registry tests need to be non-async since they share ETS state

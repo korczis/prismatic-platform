@@ -1,8 +1,8 @@
 defmodule PrismaticDeduction.Logic.ModalTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticDeduction.Logic.Modal
   alias PrismaticDeduction.Claim
+  alias PrismaticDeduction.Logic.Modal
 
   setup do
     {:ok, claim} =

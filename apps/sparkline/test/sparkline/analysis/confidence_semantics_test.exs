@@ -8,8 +8,8 @@ defmodule Sparkline.Analysis.ConfidenceSemanticsTest do
   3. Values are correctly duplicated between legacy and new fields
   """
   use ExUnit.Case, async: true
-  alias Sparkline.Analysis.ResponseFormatter
   alias Sparkline.Analysis.Input
+  alias Sparkline.Analysis.ResponseFormatter
 
   describe "confidence field semantics" do
     setup do

@@ -6,8 +6,8 @@ defmodule PrismaticApi.Security.OAuth2ProviderTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.Security.OAuth2Provider
   alias PrismaticApi.Security.JWTManager
+  alias PrismaticApi.Security.OAuth2Provider
 
   setup do
     case GenServer.whereis(JWTManager) do

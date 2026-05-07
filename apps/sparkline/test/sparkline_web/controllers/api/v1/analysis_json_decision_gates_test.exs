@@ -1,7 +1,7 @@
 defmodule SparklineWeb.Api.V1.AnalysisJSONDecisionGatesTest do
   use ExUnit.Case, async: true
-  alias SparklineWeb.Api.V1.AnalysisJSON
   alias Sparkline.Analysis.Analysis
+  alias SparklineWeb.Api.V1.AnalysisJSON
 
   describe "decision gates canonical parity" do
     test "async pipeline format with nested platforms structure is properly extracted" do

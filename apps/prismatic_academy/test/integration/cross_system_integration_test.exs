@@ -10,10 +10,10 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
   use ExUnit.Case, async: false
   use ExUnitProperties
 
-  alias PrismaticAcademy.TopicRegistry
-  alias PrismaticAcademy.InterconnectionEngine
   alias PrismaticAcademy.GlossaryIntegration
+  alias PrismaticAcademy.InterconnectionEngine
   alias PrismaticAcademy.LabsIntegration
+  alias PrismaticAcademy.TopicRegistry
   alias PrismaticAcademy.UnifiedNavigation
 
   setup_all do

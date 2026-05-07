@@ -12,16 +12,16 @@ defmodule EpRun.SafetyContractsTest do
   doctest Metrics.V1
   doctest EpRun.V1
 
-  alias EpRun.Error
-  alias IRNode.V1, as: IRNode
-  alias IREdge.V1, as: IREdge
-  alias IR.V1, as: IR
-  alias NablaScore.V1, as: NablaScore
-  alias Claim.V1, as: Claim
   alias Artifact.V1, as: Artifact
+  alias Claim.V1, as: Claim
   alias EpEvent.V1, as: EpEvent
-  alias Metrics.V1, as: Metrics
+  alias EpRun.Error
   alias EpRun.V1, as: EpRun
+  alias IR.V1, as: IR
+  alias IREdge.V1, as: IREdge
+  alias IRNode.V1, as: IRNode
+  alias Metrics.V1, as: Metrics
+  alias NablaScore.V1, as: NablaScore
 
   describe "Error taxonomy" do
     test "creates field validation errors" do

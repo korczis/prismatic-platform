@@ -5,8 +5,8 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMappingStrictTest do
   """
   use Sparkline.DataCase
 
-  alias Sparkline.Billing.Providers.Dodo.ProductMapping
   alias Sparkline.Billing.ProviderProductMapping
+  alias Sparkline.Billing.Providers.Dodo.ProductMapping
   alias Sparkline.Repo
 
   describe "strict enforcement - NO FALLBACKS" do

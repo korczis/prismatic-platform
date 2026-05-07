@@ -72,12 +72,12 @@ defmodule PrismaticBifurcation.DataPipeline do
 
   """
 
-  alias PrismaticBifurcation.Detection
-  alias PrismaticBifurcation.DecisionEnvelope
   alias PrismaticBifurcation.BlackboardAdapter
+  alias PrismaticBifurcation.DecisionEnvelope
+  alias PrismaticBifurcation.Detection
+  alias PrismaticBifurcation.Mycelial.DistributedConsensus
   alias PrismaticBifurcation.Numerical.Statistics
   alias PrismaticBifurcation.Numerical.TakensEmbedding
-  alias PrismaticBifurcation.Mycelial.DistributedConsensus
 
   require Logger
 

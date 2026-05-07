@@ -12,9 +12,9 @@ defmodule PrismaticClaude.Integration.FullWorkflowTest do
   """
   use ExUnit.Case, async: true
 
-  alias PrismaticClaude.Storage
   alias PrismaticClaude.Diff.Semantic
   alias PrismaticClaude.Guardrails
+  alias PrismaticClaude.Storage
 
   @moduletag :integration
 

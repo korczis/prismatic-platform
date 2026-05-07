@@ -13,8 +13,8 @@ defmodule Prismatic.LLM.RouterContractTest do
   use ExUnit.Case, async: true
   use PropCheck
 
-  alias Prismatic.LLM.Router
   alias Prismatic.LLM.ProviderRegistry
+  alias Prismatic.LLM.Router
 
   describe "Router contract compliance" do
     test "route_request/2 returns valid routing result" do

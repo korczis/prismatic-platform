@@ -79,9 +79,9 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   use GenServer
   require Logger
 
-  alias Prismatic.Observability.Bootstrap
   alias Prismatic.OSINT.SourceRegistry
   alias Prismatic.OSINT.SourcesLoader
+  alias Prismatic.Observability.Bootstrap
 
   # Expected source count is documented as ~27,332 in the moduledoc.
   # Used by phase_report to flag bootstrap load failures.

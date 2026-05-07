@@ -13,8 +13,8 @@ defmodule Prismatic.GitLab.TokenCoordinator do
   use GenServer
   require Logger
 
-  alias Prismatic.MCP.Blackboard
   alias Prismatic.GitLab.BoundedCoordinator
+  alias Prismatic.MCP.Blackboard
   alias Prismatic.Mycelium.MCPBridge
 
   @token_frame "gitlab:tokens"

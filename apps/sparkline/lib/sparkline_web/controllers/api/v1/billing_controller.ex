@@ -642,9 +642,9 @@ defmodule SparklineWeb.Api.V1.BillingController do
     cancel_url = params["cancel_url"] || "#{base_url()}/billing/cancel"
 
     # Validate package_id using ProductMapping
-    alias Sparkline.Billing.Providers.Dodo.ProductMapping
-    alias Sparkline.Billing.PaymentIntent
     alias Sparkline.Auth.Guardian
+    alias Sparkline.Billing.PaymentIntent
+    alias Sparkline.Billing.Providers.Dodo.ProductMapping
 
     case ProductMapping.get_package_details(package_id) do
       {:error, :product_mapping_not_found} ->
@@ -1270,8 +1270,8 @@ defmodule SparklineWeb.Api.V1.BillingController do
     alias Sparkline.Billing.LedgerIntegration
     alias Sparkline.Billing.PaymentIntent
     alias Sparkline.Email.PurchaseConfirmation
-    alias Sparkline.Workspace.Workspace
     alias Sparkline.Repo
+    alias Sparkline.Workspace.Workspace
 
     transaction_result =
       Repo.transaction(fn ->

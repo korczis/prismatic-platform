@@ -3,8 +3,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFiremTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.RejstrikFirem
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.RejstrikFirem
 
   @moduletag :unit
 

@@ -1,8 +1,8 @@
 defmodule Prismatic.OsintMvp.TripleTrackCoordinatorTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.OsintMvp.TripleTrackCoordinator
   alias Prismatic.MCP.Blackboard
+  alias Prismatic.OsintMvp.TripleTrackCoordinator
 
   setup do
     # Start Blackboard if not already started

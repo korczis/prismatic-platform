@@ -13,8 +13,8 @@ defmodule PrismaticSystem.StreamBroadcasterTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticSystem.StreamBroadcaster
   alias PrismaticSystem.Events.SystemEvent
+  alias PrismaticSystem.StreamBroadcaster
 
   @moduletag :integration
 

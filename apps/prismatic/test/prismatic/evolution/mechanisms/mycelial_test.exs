@@ -7,8 +7,8 @@ defmodule Prismatic.Evolution.Mechanisms.MycelialTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Evolution.Mechanisms.Mycelial
   alias Prismatic.Evolution.Engine
+  alias Prismatic.Evolution.Mechanisms.Mycelial
 
   describe "init/1" do
     test "initializes with default configuration" do

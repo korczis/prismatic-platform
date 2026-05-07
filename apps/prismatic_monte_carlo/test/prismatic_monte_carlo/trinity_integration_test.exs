@@ -6,8 +6,8 @@ defmodule PrismaticMonteCarlo.TrinityIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticMonteCarlo.TrinityIntegration
   alias PrismaticMonteCarlo, as: MonteCarlo
+  alias PrismaticMonteCarlo.TrinityIntegration
 
   describe "verify_property/3" do
     test "passes for property that always holds" do

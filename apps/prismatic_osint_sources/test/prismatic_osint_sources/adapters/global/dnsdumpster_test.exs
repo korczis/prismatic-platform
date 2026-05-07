@@ -6,8 +6,8 @@ defmodule PrismaticOsintSources.Adapters.Global.DNSDumpsterTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Global.DNSDumpster
   alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintSources.Adapters.Global.DNSDumpster
 
   @moduletag :unit
 

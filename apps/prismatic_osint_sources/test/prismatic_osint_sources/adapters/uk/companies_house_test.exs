@@ -7,9 +7,9 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouseTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.UK.CompaniesHouse
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintSources.Adapters.UK.CompaniesHouse
 
   @moduletag :unit
 

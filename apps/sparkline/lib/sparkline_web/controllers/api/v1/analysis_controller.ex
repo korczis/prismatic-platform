@@ -36,10 +36,10 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   # They appear as references like {"$ref": "#/components/schemas/DualAnalysisRequest"}
   # Dialyzer sees them as unused but they're actually referenced via OpenApiSpex macros
   # credo:disable-for-lines:10 Credo.Check.Warning.UnusedAliases
+  alias SparklineWeb.Schemas.DualAnalysisApi.DualAnalysisErrorResponse
   alias SparklineWeb.Schemas.DualAnalysisApi.DualAnalysisRequest
   alias SparklineWeb.Schemas.DualAnalysisApi.DualAnalysisResponse
   alias SparklineWeb.Schemas.DualAnalysisApi.DualHistoryResponse
-  alias SparklineWeb.Schemas.DualAnalysisApi.DualAnalysisErrorResponse
 
   @compile {:no_warn_unused,
             [

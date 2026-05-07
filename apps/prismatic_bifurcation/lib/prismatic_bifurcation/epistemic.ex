@@ -32,8 +32,8 @@ defmodule PrismaticBifurcation.Epistemic do
 
   """
 
-  alias PrismaticBifurcation.State
   alias PrismaticBifurcation.DecisionEnvelope
+  alias PrismaticBifurcation.State
 
   @typedoc "Interpretation framework"
   @type interpretation :: %{

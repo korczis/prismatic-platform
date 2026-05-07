@@ -8,8 +8,8 @@ defmodule SparklineWeb.Integration.Api.V1.BillingIntegrationTest do
 
   use SparklineWeb.IntegrationCase
 
-  alias SparklineWeb.Schemas.BillingApi
   alias Sparkline.Billing
+  alias SparklineWeb.Schemas.BillingApi
 
   setup %{conn: conn} do
     # Create test user with workspace

@@ -43,10 +43,10 @@ defmodule AiDrift.Enterprise do
 
   import Ecto.Query
 
+  alias AiDrift.Enterprise.AuditLog
+  alias AiDrift.Enterprise.Deployment
   alias AiDrift.Enterprise.Policy
   alias AiDrift.Enterprise.PolicyVersion
-  alias AiDrift.Enterprise.Deployment
-  alias AiDrift.Enterprise.AuditLog
   alias AiDrift.Repo
 
   @type policy_params :: %{

@@ -7,8 +7,8 @@ defmodule Prismatic.Evolution.Mechanisms.DarwinianTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Evolution.Mechanisms.Darwinian
   alias Prismatic.Evolution.Engine
+  alias Prismatic.Evolution.Mechanisms.Darwinian
 
   describe "init/1" do
     test "initializes with default configuration" do

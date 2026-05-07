@@ -46,8 +46,8 @@ defmodule PrismaticCore.LiveInspector do
 
   use GenServer
   require Logger
-  alias PrismaticCore.Utils.Telemetry
   alias PrismaticCore.LiveConfiguration
+  alias PrismaticCore.Utils.Telemetry
 
   @type inspection_domain :: :adaptive_supervisor | :zero_downtime_evolution | :quantum_optimizer | :system
   @type inspector_id :: String.t()

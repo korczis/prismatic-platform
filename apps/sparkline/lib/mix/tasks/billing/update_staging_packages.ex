@@ -16,8 +16,8 @@ defmodule Mix.Tasks.Billing.UpdateStagingPackages do
 
   use Mix.Task
 
-  alias Sparkline.Repo
   alias Sparkline.Billing.ProviderProductMapping
+  alias Sparkline.Repo
 
   @shortdoc "Updates staging package pricing and credits"
 

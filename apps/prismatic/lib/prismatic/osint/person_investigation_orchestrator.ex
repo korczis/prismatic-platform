@@ -18,9 +18,9 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
   """
 
   require Logger
-  alias Prismatic.Repo
-  alias Prismatic.OSINT.PersonProfile
   alias Prismatic.OSINT.Investigation
+  alias Prismatic.OSINT.PersonProfile
+  alias Prismatic.Repo
   alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
 
   @doc """

@@ -20,8 +20,8 @@ defmodule Prismatic.Integration.FullCircle3NLAIADGitLabIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.GitLab.FullCircleIntegration
   alias Prismatic.AIAD.GitLabCoordination
+  alias Prismatic.GitLab.FullCircleIntegration
   alias Prismatic.Issues.ChatGPTGitLabBridge
 
   @moduletag :integration

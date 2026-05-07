@@ -1,8 +1,8 @@
 defmodule Prismatic.Formal.Acceleration.TrinityAcceleratorTest do
   use ExUnit.Case, async: false
 
-  alias Prismatic.Formal.Acceleration.TrinityAccelerator
   alias Prismatic.Formal.Acceleration
+  alias Prismatic.Formal.Acceleration.TrinityAccelerator
 
   describe "Trinity Acceleration Integration" do
     test "acceleration module starts successfully" do

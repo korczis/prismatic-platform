@@ -1,8 +1,8 @@
 defmodule Prismatic.MCP.Tools.BlackboardTest do
   use ExUnit.Case, async: true
 
-  alias Prismatic.MCP.Tools.Blackboard, as: BlackboardTools
   alias Prismatic.MCP.Blackboard
+  alias Prismatic.MCP.Tools.Blackboard, as: BlackboardTools
 
   @test_frame "test_tools"
   @test_key "test_key"

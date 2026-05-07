@@ -50,9 +50,9 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestrator do
 
   require Logger
 
-  alias PrismaticMonteCarlo.TrinityIntegration
-  alias PrismaticMonteCarlo.NablaIntegration
   alias PrismaticMonteCarlo.AdvancedStatistics
+  alias PrismaticMonteCarlo.NablaIntegration
+  alias PrismaticMonteCarlo.TrinityIntegration
 
   # ===========================================================================
   # Constants

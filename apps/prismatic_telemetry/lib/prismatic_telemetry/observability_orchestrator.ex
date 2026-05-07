@@ -17,8 +17,8 @@ defmodule PrismaticTelemetry.ObservabilityOrchestrator do
   require Logger
 
   alias PrismaticTelemetry.AlertManager
-  alias PrismaticTelemetry.SecurityMonitor
   alias PrismaticTelemetry.QualityGatesMonitor
+  alias PrismaticTelemetry.SecurityMonitor
 
   @orchestration_interval 30_000  # 30 seconds
   @performance_analysis_interval 60_000  # 1 minute

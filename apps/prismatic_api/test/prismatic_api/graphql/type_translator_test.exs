@@ -5,8 +5,8 @@ defmodule PrismaticApi.GraphQL.TypeTranslatorTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.GraphQL.TypeTranslator
   alias PrismaticApi.Discovery.EndpointDef
+  alias PrismaticApi.GraphQL.TypeTranslator
 
   describe "elixir_to_graphql/1" do
     test "translates :string to :string" do

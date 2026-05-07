@@ -23,11 +23,11 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   use GenServer
   require Logger
 
-  alias PrismaticClaude.Storage
+  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
   alias PrismaticClaude.Launcher
   alias PrismaticClaude.Replay.Aggregator
   alias PrismaticClaude.Societies.Audit
-  alias Prismatic.Runtime.Adapter, as: RuntimeAdapter
+  alias PrismaticClaude.Storage
 
   @storage_base "evolution/societies"
   @max_concurrent_runs_default 2

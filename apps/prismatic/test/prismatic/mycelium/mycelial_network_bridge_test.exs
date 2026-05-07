@@ -11,8 +11,8 @@ defmodule Prismatic.Mycelium.MycelialNetworkBridgeTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Mycelium.MycelialNetworkBridge
   alias Prismatic.Mycelium.FrameSchemas
+  alias Prismatic.Mycelium.MycelialNetworkBridge
 
   alias Prismatic.Mycelium.FrameSchemas.{
     AgentFrame,

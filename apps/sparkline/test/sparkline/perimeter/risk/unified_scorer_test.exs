@@ -1,8 +1,8 @@
 defmodule Sparkline.Perimeter.Risk.UnifiedScorerTest do
   use ExUnit.Case, async: true
-  alias Sparkline.Perimeter.Risk.UnifiedScorer
-  alias Sparkline.Perimeter.Risk.Performance
   alias Sparkline.Perimeter.Risk.EvidenceCache
+  alias Sparkline.Perimeter.Risk.Performance
+  alias Sparkline.Perimeter.Risk.UnifiedScorer
 
   setup do
     # Start required services if not already started

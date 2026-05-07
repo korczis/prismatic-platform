@@ -97,8 +97,8 @@ defmodule Prismatic.Safety.MendelEvolutionConstraints do
   require Logger
 
   alias Prismatic.Safety.ImmutableCore
-  alias Prismatic.Safety.WeaponizationPrevention
   alias Prismatic.Safety.MycelialSafetyBrake
+  alias Prismatic.Safety.WeaponizationPrevention
 
   # Forbidden genetic traits that must never evolve
   @forbidden_traits [

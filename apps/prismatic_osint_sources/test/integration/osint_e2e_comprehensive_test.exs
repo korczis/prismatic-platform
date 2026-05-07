@@ -51,18 +51,18 @@ defmodule PrismaticOsintSources.Integration.OsintE2EComprehensiveTest do
 
   # Czech Adapters
   alias PrismaticOsintSources.Adapters.Czech.Ares
+  alias PrismaticOsintSources.Adapters.Czech.Cnb
   alias PrismaticOsintSources.Adapters.Czech.CommercialRegister
-  alias PrismaticOsintSources.Adapters.Czech.Isir
   alias PrismaticOsintSources.Adapters.Czech.CourtCases
+  alias PrismaticOsintSources.Adapters.Czech.Dph
   alias PrismaticOsintSources.Adapters.Czech.Executors
+  alias PrismaticOsintSources.Adapters.Czech.HlidacStatu
+  alias PrismaticOsintSources.Adapters.Czech.Isir
+  alias PrismaticOsintSources.Adapters.Czech.Isvs
   alias PrismaticOsintSources.Adapters.Czech.Justice
   alias PrismaticOsintSources.Adapters.Czech.OrRegistry
-  alias PrismaticOsintSources.Adapters.Czech.Dph
-  alias PrismaticOsintSources.Adapters.Czech.Cnb
-  alias PrismaticOsintSources.Adapters.Czech.Res
-  alias PrismaticOsintSources.Adapters.Czech.Isvs
-  alias PrismaticOsintSources.Adapters.Czech.HlidacStatu
   alias PrismaticOsintSources.Adapters.Czech.RejstrikFirem
+  alias PrismaticOsintSources.Adapters.Czech.Res
   alias PrismaticOsintSources.Adapters.Czech.SmartRouter
 
   # EU Adapters

@@ -5,8 +5,8 @@ defmodule Sparkline.Analysis.CanonicalPreservationTest do
   """
 
   use ExUnit.Case, async: true
-  alias SparklineWeb.Api.V1.AnalysisJSON
   alias Sparkline.Analysis.Analysis
+  alias SparklineWeb.Api.V1.AnalysisJSON
 
   describe "canonical field preservation" do
     test "JSON view preserves all canonical engine fields" do

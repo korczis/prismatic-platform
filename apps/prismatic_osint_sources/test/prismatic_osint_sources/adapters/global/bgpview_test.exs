@@ -6,8 +6,8 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPViewTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Global.BGPView
   alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintSources.Adapters.Global.BGPView
 
   @moduletag :unit
 

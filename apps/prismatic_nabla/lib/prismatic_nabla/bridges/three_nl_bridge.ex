@@ -50,8 +50,8 @@ defmodule PrismaticNabla.Bridges.ThreeNLBridge do
 
   require Logger
 
-  alias PrismaticNabla.Types.EpistemicState
   alias PrismaticNabla.Core.LevelCoordinator
+  alias PrismaticNabla.Types.EpistemicState
 
   @type integration_result :: %{
           source: :three_nl | :nabla,

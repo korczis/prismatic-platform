@@ -42,8 +42,8 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
   import Prismatic.InvestigationsFixtures
 
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.RunCoordinator
   alias Prismatic.Investigations.MCPClient.CircuitBreaker
+  alias Prismatic.Investigations.RunCoordinator
   alias Prismatic.Repo
 
   # Tag all tests as integration to enable automatic sandbox allowance for spawned GenServers

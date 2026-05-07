@@ -1,8 +1,8 @@
 defmodule PrismaticStorage.FailoverTest do
   use ExUnit.Case, async: false
 
-  alias PrismaticStorage.Failover
   alias PrismaticStorage.CircuitBreaker
+  alias PrismaticStorage.Failover
   alias PrismaticStorage.Registry
 
   # Mock adapters for testing

@@ -49,9 +49,9 @@ defmodule PrismaticWebTest.Mycelial.E2EMycelialEcosystemTest do
 
   import Phoenix.LiveViewTest
 
+  alias Phoenix.PubSub
   alias PrismaticWeb.Mycelial.LLM.OrganicCoordinator
   alias PrismaticWebWeb.MycelialNetworkLive
-  alias Phoenix.PubSub
 
   @moduletag :mycelial_e2e
 

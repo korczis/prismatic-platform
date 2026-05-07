@@ -8,8 +8,8 @@ defmodule Robustness.SinglePointOfFailureRegressionTest do
 
   use ExUnit.Case, async: false
 
-  alias Prismatic.WebFetch.Fetcher
   alias Prismatic.Database.ConnectionPoolOptimizer
+  alias Prismatic.WebFetch.Fetcher
 
   describe "P0 Fix 1: WebFetch External Service Health Check Dependency" do
     test "health check works without external dependencies" do

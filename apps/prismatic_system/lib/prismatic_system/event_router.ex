@@ -22,10 +22,10 @@ defmodule PrismaticSystem.EventRouter do
   use GenServer
   require Logger
 
-  alias PrismaticSystem.Events.SystemEvent
-  alias PrismaticSystem.StreamBroadcaster
-  alias PrismaticSystem.PersistentStore
   alias PrismaticSystem.CrashIntelligence
+  alias PrismaticSystem.Events.SystemEvent
+  alias PrismaticSystem.PersistentStore
+  alias PrismaticSystem.StreamBroadcaster
 
   @type route_target :: :stream | :persist | :classify
 

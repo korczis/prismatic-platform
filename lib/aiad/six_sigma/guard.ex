@@ -44,8 +44,8 @@ defmodule AIAD.SixSigma.Guard do
   - Complete audit trail
   """
 
-  alias AIAD.SixSigma.Gate
   alias AIAD.SixSigma.Audit
+  alias AIAD.SixSigma.Gate
 
   @doc """
   Use macro for mix task protection.

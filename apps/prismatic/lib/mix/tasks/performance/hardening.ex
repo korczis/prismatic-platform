@@ -53,8 +53,8 @@ defmodule Mix.Tasks.Performance.Hardening do
   use Mix.Task
   require Logger
 
-  alias PrismaticQualityIntelligence.PerformanceTelemetry
   alias PrismaticQualityIntelligence.PerformanceOptimizer
+  alias PrismaticQualityIntelligence.PerformanceTelemetry
 
   @shortdoc "Advanced performance hardening with NO MERCY enforcement"
 

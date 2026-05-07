@@ -37,13 +37,13 @@ defmodule PrismaticWebTest.Transcendental.ComprehensiveTranscendentalTestSuite d
 
   import Phoenix.LiveViewTest
 
-  alias PrismaticWeb.Transcendental.MendelizedConsciousness
   alias PrismaticWeb.Transcendental.ConsciousnessCore
-  alias PrismaticWeb.Transcendental.QuantumCoordinator
-  alias PrismaticWeb.Transcendental.TemporalSynthesis
-  alias PrismaticWeb.Transcendental.RealityInterface
-  alias PrismaticWeb.Transcendental.OmniscientCore
   alias PrismaticWeb.Transcendental.ConsciousnessMetrics
+  alias PrismaticWeb.Transcendental.MendelizedConsciousness
+  alias PrismaticWeb.Transcendental.OmniscientCore
+  alias PrismaticWeb.Transcendental.QuantumCoordinator
+  alias PrismaticWeb.Transcendental.RealityInterface
+  alias PrismaticWeb.Transcendental.TemporalSynthesis
 
   @moduletag :transcendental_comprehensive
 

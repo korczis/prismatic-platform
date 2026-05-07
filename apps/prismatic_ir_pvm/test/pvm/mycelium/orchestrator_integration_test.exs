@@ -7,9 +7,9 @@ defmodule PVM.Mycelium.OrchestratorIntegrationTest do
 
   use ExUnit.Case, async: true
 
+  alias PVM.Instruction
   alias PVM.Mycelium.Orchestrator
   alias PVM.Program
-  alias PVM.Instruction
 
   @moduletag :integration
 

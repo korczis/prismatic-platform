@@ -12,9 +12,9 @@ defmodule Sparkline.Vision.ProviderEnforcementTest do
   use ExUnit.Case, async: true
 
   alias Sparkline.Vision.FeatureFlags
-  alias Sparkline.Vision.ProviderResolver
-  alias Sparkline.Vision.ProviderEnforcement
   alias Sparkline.Vision.Perception
+  alias Sparkline.Vision.ProviderEnforcement
+  alias Sparkline.Vision.ProviderResolver
 
   import ExUnit.CaptureLog
 

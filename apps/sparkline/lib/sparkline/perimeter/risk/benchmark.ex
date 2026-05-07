@@ -14,8 +14,8 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
   alias Sparkline.Perimeter.Risk.UnifiedScorer
   # Performance tracking module for metrics
   # alias Sparkline.Perimeter.Risk.Performance
-  alias Sparkline.Perimeter.Risk.WorkerPool
   alias Sparkline.Perimeter.Risk.EvidenceCache
+  alias Sparkline.Perimeter.Risk.WorkerPool
 
   @single_domain_target_ms 2_000
   @batch_100_target_ms 60_000

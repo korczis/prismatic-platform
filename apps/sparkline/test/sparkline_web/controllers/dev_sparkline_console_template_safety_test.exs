@@ -15,8 +15,8 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
   use SparklineWeb.ConnCase, async: true
 
   alias Sparkline.Auth
-  alias Sparkline.Workspace
   alias Sparkline.Billing.CreditLedger
+  alias Sparkline.Workspace
 
   @moduletag :dev_console
 

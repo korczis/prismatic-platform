@@ -14,15 +14,15 @@ defmodule EpRun.EpRunTest do
   use ExUnit.Case, async: true
   doctest EpRun.V1
 
-  alias EpRun.V1, as: EpRun
-  alias IR.V1, as: IR
-  alias IRNode.V1, as: IRNode
-  alias IREdge.V1, as: IREdge
-  alias NablaScore.V1, as: NablaScore
+  alias Artifact.V1, as: Artifact
   alias Claim.V1, as: Claim
   alias EpEvent.V1, as: EpEvent
-  alias Artifact.V1, as: Artifact
+  alias EpRun.V1, as: EpRun
+  alias IR.V1, as: IR
+  alias IREdge.V1, as: IREdge
+  alias IRNode.V1, as: IRNode
   alias Metrics.V1, as: Metrics
+  alias NablaScore.V1, as: NablaScore
 
   # =============================================================================
   # Test Helpers

@@ -9,8 +9,8 @@ defmodule Prismatic.CzechCrawler.ProcessingJobTest do
   use Oban.Testing, repo: Prismatic.Repo
   use Prismatic.DataCase
 
-  alias Prismatic.CzechCrawler.ProcessingJob
   alias Prismatic.Catch.Evidence
+  alias Prismatic.CzechCrawler.ProcessingJob
 
   describe "perform/1" do
     test "successfully processes evidence with extracted text" do

@@ -12,8 +12,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CedrTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Czech.Cedr
   alias PrismaticOsintCore.Behaviours.Source
+  alias PrismaticOsintSources.Adapters.Czech.Cedr
 
   @moduletag :unit
 

@@ -41,9 +41,9 @@ defmodule PrismaticWeb.API.PerimeterController do
 
   alias PrismaticWeb.API.Perimeter.Schemas.AuditExportResponse
   alias PrismaticWeb.API.Perimeter.Schemas.BreachDetectionResponse
+  alias PrismaticWeb.API.Perimeter.Schemas.CVEInferenceResponse
   alias PrismaticWeb.API.Perimeter.Schemas.ComplianceRequest
   alias PrismaticWeb.API.Perimeter.Schemas.ComplianceResponse
-  alias PrismaticWeb.API.Perimeter.Schemas.CVEInferenceResponse
   alias PrismaticWeb.API.Perimeter.Schemas.DiscoverRequest
   alias PrismaticWeb.API.Perimeter.Schemas.DiscoverResponse
   alias PrismaticWeb.API.Perimeter.Schemas.ErrorResponse

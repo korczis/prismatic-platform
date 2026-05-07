@@ -15,9 +15,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.BenchmarksCzechRegistriesTest do
   use ExUnit.Case, async: false
 
   alias PrismaticOsintSources.Adapters.Czech.Ares
+  alias PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback
   alias PrismaticOsintSources.Adapters.Czech.Justice
   alias PrismaticOsintSources.Adapters.Czech.OrRegistry
-  alias PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback
 
   @moduletag :benchmark
   @moduletag timeout: 300_000

@@ -5,9 +5,9 @@ defmodule Sparkline.Billing.WelcomeCreditsTest do
   import Sparkline.AuthFixtures
   import Sparkline.WorkspaceFixtures
 
-  alias Sparkline.Billing.WelcomeCredits
   alias Sparkline.Billing.CreditLedgerRepository
   alias Sparkline.Billing.Schemas.CreditTransaction
+  alias Sparkline.Billing.WelcomeCredits
   alias Sparkline.Repo
 
   describe "allocate_welcome_credits/2" do

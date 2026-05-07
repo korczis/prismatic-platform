@@ -336,9 +336,9 @@ defmodule PrismaticMycelialNx.DependencyGraph.Benchmark do
       import Enum
       import String
 
+      alias Deep.Nested.Module
       alias Other.Module.One
       alias Other.Module.Two
-      alias Deep.Nested.Module
 
       @behaviour Supervisor
 

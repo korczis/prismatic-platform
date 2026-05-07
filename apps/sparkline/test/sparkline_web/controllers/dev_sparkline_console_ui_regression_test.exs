@@ -8,8 +8,8 @@ defmodule SparklineWeb.DevSparklineConsoleUIRegressionTest do
 
   use SparklineWeb.ConnCase, async: true
 
-  alias SparklineWeb.DevSparklineConsoleHTML
   alias SparklineWeb.DevSparklineConsoleController
+  alias SparklineWeb.DevSparklineConsoleHTML
 
   @tag :ui_regression
   describe "Platform Decision Gates UI Regression" do

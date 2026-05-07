@@ -45,8 +45,8 @@ defmodule Prismatic.Storage.StreamProcessor do
   use GenStage
   require Logger
 
-  alias Prismatic.Storage.Stream
   alias Prismatic.Orchestrator.EventStreamingAdapter
+  alias Prismatic.Storage.Stream
 
   @type state :: %{
           stats: stats(),

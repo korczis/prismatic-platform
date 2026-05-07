@@ -3,8 +3,8 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStoreTest do
   # Note: doctest disabled - MemoryStore has illustrative examples
   # doctest Prismatic.Mycelium.EpistemicGraph.MemoryStore
 
-  alias Prismatic.Mycelium.EpistemicGraph.MemoryStore
   alias Prismatic.Mycelium.EpistemicGraph.Edge
+  alias Prismatic.Mycelium.EpistemicGraph.MemoryStore
 
   setup do
     # Initialize tables before each test

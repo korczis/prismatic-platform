@@ -39,8 +39,8 @@ defmodule Prismatic.StreamProcessing.EventProcessor do
 
   require Logger
 
-  alias Prismatic.StreamProcessing.StreamEvent
   alias Flow
+  alias Prismatic.StreamProcessing.StreamEvent
 
   defstruct [
     :subscription_ref,

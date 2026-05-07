@@ -1,8 +1,8 @@
 defmodule PrismaticBrowser.Sources.JusticeCzTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticBrowser.Sources.JusticeCz
   alias PrismaticBrowser.BrowserPool
+  alias PrismaticBrowser.Sources.JusticeCz
 
   @moduletag :integration
   @moduletag timeout: 60_000

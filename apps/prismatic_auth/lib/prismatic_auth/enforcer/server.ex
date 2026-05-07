@@ -24,8 +24,8 @@ defmodule PrismaticAuth.Enforcer.Server do
 
   require Logger
 
-  alias PrismaticAuth.Policy.Model
   alias PrismaticAuth.Enforcer.Matcher
+  alias PrismaticAuth.Policy.Model
 
   @type state :: %{
           model: Model.t() | nil,

@@ -6,8 +6,8 @@ defmodule PrismaticOsintSources.Adapters.Global.IPInfoTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Global.IPinfo, as: IPInfo
   alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintSources.Adapters.Global.IPinfo, as: IPInfo
 
   @moduletag :unit
 

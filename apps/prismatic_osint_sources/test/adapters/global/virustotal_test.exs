@@ -5,8 +5,8 @@ defmodule PrismaticOsintSources.Adapters.Global.VirusTotalTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticOsintSources.Adapters.Global.VirusTotal
   alias PrismaticOsintCore.Schemas.Finding
+  alias PrismaticOsintSources.Adapters.Global.VirusTotal
 
   @moduletag :osint_adapter
 

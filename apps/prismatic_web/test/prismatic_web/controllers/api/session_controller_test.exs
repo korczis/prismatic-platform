@@ -4,8 +4,8 @@ defmodule PrismaticWeb.API.SessionControllerTest do
   """
   use PrismaticWeb.ConnCase, async: true
 
-  alias PrismaticWeb.Accounts
   alias PrismaticWeb.API.SessionController
+  alias PrismaticWeb.Accounts
 
   describe "GET /api/session (show)" do
     test "returns guest session when no authentication", %{conn: conn} do

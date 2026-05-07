@@ -15,10 +15,10 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapterTest do
 
   use ExUnit.Case, async: true
 
+  alias Prismatic.Orchestration.Artifact
+  alias Prismatic.Orchestration.Job
   alias Prismatic.Orchestration.OSINTOrchestrationAdapter
   alias Prismatic.Orchestration.Session
-  alias Prismatic.Orchestration.Job
-  alias Prismatic.Orchestration.Artifact
 
   @moduletag :osint_adapter
 

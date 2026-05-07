@@ -23,8 +23,8 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
   use GenServer
   require Logger
 
-  alias PrismaticClaude.Societies.Audit
   alias PrismaticClaude.Guardrails
+  alias PrismaticClaude.Societies.Audit
 
   @default_rate_limit_window 60_000  # 1 minute
   @default_rate_limit_count 10

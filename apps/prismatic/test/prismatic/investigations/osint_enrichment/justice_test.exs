@@ -4,8 +4,8 @@ defmodule Prismatic.Investigations.OsintEnrichment.JusticeTest do
   use Prismatic.DataCase, async: true
 
   alias Prismatic.Investigations.OsintEnrichment.Justice
-  alias Prismatic.Registries.JusticeClient
   alias Prismatic.Investigations.OsintEnrichment.Pipeline
+  alias Prismatic.Registries.JusticeClient
 
   import Mox
 

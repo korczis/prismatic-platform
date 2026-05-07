@@ -1,8 +1,8 @@
 defmodule PrismaticApi.Plugs.ParamCoercionTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticApi.Plugs.ParamCoercion
   alias PrismaticApi.Discovery.EndpointDef
+  alias PrismaticApi.Plugs.ParamCoercion
 
   describe "coerce_to_type/2" do
     test "coerces string to string" do

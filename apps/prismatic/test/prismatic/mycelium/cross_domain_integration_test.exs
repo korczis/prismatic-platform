@@ -14,8 +14,8 @@ defmodule Prismatic.Mycelium.CrossDomainIntegrationTest do
 
   use ExUnit.Case, async: true
 
-  alias Prismatic.Mycelium.PatternStreamingPropagator
   alias Prismatic.Mycelium.PatternEncoder
+  alias Prismatic.Mycelium.PatternStreamingPropagator
   alias Prismatic.Mycelium.StreamlinedFlow
   alias Prismatic.Orchestrator.EventStreamingAdapter
 

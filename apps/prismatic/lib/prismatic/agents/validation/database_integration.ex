@@ -43,8 +43,8 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
     NablaConfidenceScore
   }
 
-  alias Prismatic.Repo
   alias Ecto.Multi
+  alias Prismatic.Repo
 
   ## Session Management
 

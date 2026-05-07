@@ -1,8 +1,8 @@
 defmodule PrismaticDd.Decision.UncertaintyEstimatorTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticDd.Decision.UncertaintyEstimator
   alias PrismaticDd.Decision.ScoringEngine
+  alias PrismaticDd.Decision.UncertaintyEstimator
 
   # ---------------------------------------------------------------------------
   # Helpers

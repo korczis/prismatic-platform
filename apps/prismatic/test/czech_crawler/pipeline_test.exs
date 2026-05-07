@@ -8,8 +8,8 @@ defmodule Prismatic.CzechCrawler.PipelineTest do
   use ExUnit.Case, async: true
   use Prismatic.DataCase
 
-  alias Prismatic.CzechCrawler.Pipeline
   alias Prismatic.Catch.Evidence
+  alias Prismatic.CzechCrawler.Pipeline
 
   describe "trigger_discovery/0" do
     test "triggers discovery for sources needing update" do

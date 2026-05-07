@@ -13,11 +13,11 @@ defmodule Sparkline.BusinessMetrics do
   """
 
   import Ecto.Query
-  alias Sparkline.Repo
-  alias Sparkline.Auth.User
-  alias Sparkline.Workspace.Workspace
-  alias Sparkline.Billing.PaymentIntent
   alias Sparkline.Analysis.Analysis
+  alias Sparkline.Auth.User
+  alias Sparkline.Billing.PaymentIntent
+  alias Sparkline.Repo
+  alias Sparkline.Workspace.Workspace
 
   @doc """
   Returns all Phase 1 business metrics.

@@ -46,8 +46,8 @@ defmodule Hawkeye.Billing.Entitlements do
 
   """
 
-  alias Hawkeye.Billing.UsageTracker
   alias Hawkeye.Billing.LimitEvents
+  alias Hawkeye.Billing.UsageTracker
 
   # Optional billing dependency - module may not exist
   # Use string-based module name to avoid compile-time warning

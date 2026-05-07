@@ -10,8 +10,8 @@ defmodule PrismaticPrisc.Vault.SecretStorageTest do
   """
 
   use ExUnit.Case, async: true
-  alias PrismaticPrisc.Vault.SecretStorage
   alias PrismaticPrisc.Audit.EventStore
+  alias PrismaticPrisc.Vault.SecretStorage
 
   setup do
     # Start Vault first

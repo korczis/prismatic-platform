@@ -1,8 +1,8 @@
 defmodule Sparkline.Analysis.VisionMetadataFixTest do
   use ExUnit.Case, async: true
 
-  alias Sparkline.Analysis.ResponseFormatter
   alias Sparkline.Analysis.Input
+  alias Sparkline.Analysis.ResponseFormatter
 
   describe "vision metadata response formatting" do
     test "text-only input shows correct metadata" do

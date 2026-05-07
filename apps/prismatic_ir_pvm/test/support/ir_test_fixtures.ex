@@ -7,8 +7,8 @@ defmodule Darwinization.Test.IRFixtures do
   """
 
   alias IR.Case, as: IRCase
-  alias IR.Node, as: IRNode
   alias IR.Edge, as: IREdge
+  alias IR.Node, as: IRNode
 
   @doc """
   Creates a sample IR.Case with all required fields for testing.

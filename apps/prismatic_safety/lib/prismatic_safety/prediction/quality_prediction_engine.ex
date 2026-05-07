@@ -88,8 +88,8 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
   use GenServer
   require Logger
 
-  alias Prismatic.Safety.QualityFloorGuardian
   alias Prismatic.Safety.CrossAppIntegrationMapper
+  alias Prismatic.Safety.QualityFloorGuardian
   alias Prismatic.Safety.SelfHealing.Coordinator, as: SelfHealingCoordinator
   alias Prismatic.Safety.SelfHealing.FailurePatternEngine
 

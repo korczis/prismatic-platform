@@ -4,9 +4,9 @@ defmodule PrismaticCer.TestHelpers do
   Provides mock data, fixtures, and common assertions.
   """
 
+  alias PrismaticCer.Risk
   alias PrismaticCer.Screening
   alias PrismaticCer.Vetting
-  alias PrismaticCer.Risk
 
   # Test Data Fixtures
 

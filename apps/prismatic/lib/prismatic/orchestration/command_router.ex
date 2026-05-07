@@ -5,8 +5,8 @@ defmodule Prismatic.Orchestration.CommandRouter do
   Routes commands to appropriate agent societies and investigation workflows.
   """
 
-  alias Prismatic.Orchestration.SessionManager
   alias Prismatic.Orchestration.Commands.OSINTCzechICO
+  alias Prismatic.Orchestration.SessionManager
 
   require Logger
 

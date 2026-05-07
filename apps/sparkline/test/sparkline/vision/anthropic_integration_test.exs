@@ -4,8 +4,8 @@ defmodule Sparkline.Vision.AnthropicIntegrationTest do
   """
   use ExUnit.Case, async: true
 
-  alias Sparkline.Vision.ProviderResolver
   alias Sparkline.Vision.Perception
+  alias Sparkline.Vision.ProviderResolver
 
   describe "Anthropic provider selection" do
     @tag :requires_anthropic_key

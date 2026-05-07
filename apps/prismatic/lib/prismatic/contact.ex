@@ -6,8 +6,8 @@ defmodule Prismatic.Contact do
   """
 
   import Ecto.Query, warn: false
-  alias Prismatic.Repo
   alias Prismatic.Contact.Inquiry
+  alias Prismatic.Repo
 
   # Type definitions
   @type inquiry_attrs :: map()
