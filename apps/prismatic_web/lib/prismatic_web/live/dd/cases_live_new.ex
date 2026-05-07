@@ -45,6 +45,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     only: [relationship_types: 1]
 
   import PrismaticWeb.DD.Cases.Components.Overview.StatsGrid, only: [stats_grid: 1]
+  import PrismaticWeb.DD.Cases.Components.Overview.Tags, only: [tags: 1]
 
   import PrismaticWeb.DD.Cases.Components.Overview.TopEntitiesPreview,
     only: [top_entities_preview: 1]
@@ -1330,21 +1331,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           </dl>
         </div>
         
-    <!-- Tags -->
-        <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
-          <h3 class="text-sm font-semibold text-white mb-3">Tags</h3>
-          <%= if @case_data.tags != [] do %>
-            <div class="flex flex-wrap gap-2">
-              <%= for tag <- @case_data.tags do %>
-                <span class="px-2.5 py-1 text-xs font-medium bg-white/10 text-gray-300 rounded-lg">
-                  {tag}
-                </span>
-              <% end %>
-            </div>
-          <% else %>
-            <p class="text-xs text-gray-500">No tags assigned.</p>
-          <% end %>
-        </div>
+        <.tags tags={@case_data.tags} />
 
         <.digital_footprint_panel
           digital_footprint_aggregate={@digital_footprint_aggregate}
