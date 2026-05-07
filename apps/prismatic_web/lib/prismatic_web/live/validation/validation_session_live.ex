@@ -42,7 +42,7 @@ defmodule PrismaticWeb.ValidationSessionLive do
             <h2 class="text-lg font-semibold mb-2">Status</h2>
             <p class="text-sm">{@result.status}</p>
           </div>
-          
+
     <!-- Overall Confidence -->
           <div class="p-4 bg-white/5 border rounded">
             <h2 class="text-lg font-semibold mb-2">Overall Confidence</h2>
@@ -50,7 +50,7 @@ defmodule PrismaticWeb.ValidationSessionLive do
               {Float.round(@result.overall_confidence * 100, 1)}%
             </p>
           </div>
-          
+
     <!-- Individual Results -->
           <%= if @result.individual_results.prolog do %>
             <div class="p-4 bg-white/5 border rounded">
@@ -72,7 +72,7 @@ defmodule PrismaticWeb.ValidationSessionLive do
               <pre class="text-xs bg-white/5 p-2 rounded overflow-auto"><%= Jason.encode!(@result.individual_results.nabla, pretty: true) %></pre>
             </div>
           <% end %>
-          
+
     <!-- Metadata -->
           <div class="p-4 bg-white/5 border rounded">
             <h2 class="text-lg font-semibold mb-2">Metadata</h2>

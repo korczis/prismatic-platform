@@ -272,7 +272,7 @@ defmodule PrismaticWeb.OsintCasesLive do
           </span>
         </button>
       </div>
-      
+
     <!-- Filters -->
       <div class="mb-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div>
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.OsintCasesLive do
           </select>
         </div>
       </div>
-      
+
     <!-- Cases Table -->
       <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
         <table class="w-full text-sm text-left text-gray-400">
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.OsintCasesLive do
           </tbody>
         </table>
       </div>
-      
+
     <!-- Modal for Creating New Case -->
       <%= if @show_modal do %>
         <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">

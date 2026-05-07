@@ -21,13 +21,11 @@ defmodule PrismaticClaude.AiadHotReloadTest do
   GenServer.stop(pid)
 end
 
-
     test "reload_all function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AiadHotReload, :reload_all, 1) or
          function_exported?(PrismaticClaude.AiadHotReload, :reload_all, 2) or
          function_exported?(PrismaticClaude.AiadHotReload, :reload_all, 3)
 end
-
 
     test "reload_components function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AiadHotReload, :reload_components, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.AiadHotReload, :reload_components, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AiadHotReload, :init, 1) or
          function_exported?(PrismaticClaude.AiadHotReload, :init, 2) or
          function_exported?(PrismaticClaude.AiadHotReload, :init, 3)
 end
-
 
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AiadHotReload, :handle_call, 1) or

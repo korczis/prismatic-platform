@@ -27,7 +27,6 @@ defmodule PrismaticAgents.InvestigationTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "status function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Investigation, :status, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "report function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "cancel function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Investigation, :cancel, 0) or
@@ -66,7 +63,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "list function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Investigation, :list, 0) or
@@ -78,7 +74,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "plan function is properly defined" do
   # Test basic function existence

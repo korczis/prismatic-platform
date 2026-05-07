@@ -328,7 +328,7 @@ defmodule PrismaticWeb.AnalyticsLive do
           <span class="text-sm text-gray-600">Live updates every 2 seconds</span>
         </div>
       </div>
-      
+
     <!-- Key Metrics Overview -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <%= if @analytics_type == "operations" do %>
@@ -443,7 +443,7 @@ defmodule PrismaticWeb.AnalyticsLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Real-time Chart -->
       <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6 mb-8">
         <div class="flex items-center justify-between mb-4">
@@ -462,7 +462,7 @@ defmodule PrismaticWeb.AnalyticsLive do
           <.chart_canvas id="analytics-chart" hook="AnalyticsChart" />
         </div>
       </div>
-      
+
     <!-- Detailed Analytics -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <%= if @analytics_type == "operations" do %>
@@ -539,7 +539,7 @@ defmodule PrismaticWeb.AnalyticsLive do
             </div>
           </div>
         <% end %>
-        
+
     <!-- Performance Summary -->
         <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200">
           <div class="px-6 py-4 border-b border-white/5">

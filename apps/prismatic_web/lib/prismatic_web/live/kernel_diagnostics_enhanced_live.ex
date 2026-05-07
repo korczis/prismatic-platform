@@ -886,7 +886,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       subtitle="AI-powered comprehensive system health analysis with predictive insights and self-healing capabilities"
       breadcrumbs={[%{label: "Kernel", href: "/kernel/overview"}, %{label: "Diagnostics"}]}
     >
-      
+
     <!-- Enhanced Alerts -->
       <%= if @alerts != [] do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
@@ -934,7 +934,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
@@ -948,7 +948,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= case @active_tab do %>
@@ -1034,7 +1034,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Real-time Health Overview -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <.enhanced_metric_card
@@ -1062,7 +1062,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
           color="purple"
         />
       </div>
-      
+
     <!-- Recent Diagnostic Results -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
@@ -1117,7 +1117,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           📊 Real-time System Metrics
         </h3>
-        
+
     <!-- System Load Metrics -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
           <%= for {metric, value} <- @real_time_metrics.system_load do %>
@@ -1140,7 +1140,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
             </div>
           <% end %>
         </div>
-        
+
     <!-- Application Metrics -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <%= for {metric, value} <- @real_time_metrics.application_metrics do %>
@@ -1216,7 +1216,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           🚨 Anomaly Detection System
         </h3>
-        
+
     <!-- Detection Statistics -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
           <.enhanced_metric_card
@@ -1244,7 +1244,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
             color="purple"
           />
         </div>
-        
+
     <!-- Active Anomalies -->
         <div class="space-y-4">
           <h4 class="font-medium text-white">Active Anomalies</h4>
@@ -1298,7 +1298,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           🩺 Self-Healing Operations
         </h3>
-        
+
     <!-- Auto-healing Status -->
         <div class="flex items-center justify-between mb-6 p-4 bg-white/5 rounded-lg">
           <div class="flex items-center space-x-3">
@@ -1324,7 +1324,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
             </button>
           <% end %>
         </div>
-        
+
     <!-- Active Healing Operations -->
         <%= if @active_diagnostic_operations != [] do %>
           <div class="space-y-4">
@@ -1368,7 +1368,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           📋 Diagnostic Reports & Documentation
         </h3>
-        
+
     <!-- Report Generation -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
           <button
@@ -1392,7 +1392,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
             📄 Export CSV
           </button>
         </div>
-        
+
     <!-- AI-Generated Insights -->
         <%= if Map.get(@ai_health_insights, :system_analysis) do %>
           <div class="bg-purple-50 bg-purple-500/10 rounded-lg p-4 border border-purple-200 border-purple-700">

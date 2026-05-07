@@ -57,7 +57,7 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLive do
           </p>
         </div>
       </div>
-      
+
     <!-- Status Bar -->
       <div class="mb-6 flex items-center gap-3">
         <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{status_class(@intake_case.status)}"}>
@@ -71,7 +71,7 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLive do
           {@frame.risk_rating.rationale}
         </span>
       </div>
-      
+
     <!-- Main Grid: Scenarios + Red Flags -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Scenarios -->
@@ -94,7 +94,7 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLive do
             <% end %>
           </div>
         </div>
-        
+
     <!-- Red Flags -->
         <div class="bg-white border border-gray-200 rounded-lg p-5">
           <h2 class="text-lg font-semibold text-gray-900 mb-4">
@@ -119,7 +119,7 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Next Steps -->
       <div class="bg-white border border-gray-200 rounded-lg p-5 mb-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Next Steps</h2>
@@ -144,7 +144,7 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLive do
           </table>
         </div>
       </div>
-      
+
     <!-- Intake Summary -->
       <div class="bg-gray-50 border border-gray-200 rounded-lg p-5">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Intake Summary</h2>
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLive do
           <p class="text-gray-900">{Map.get(@intake_case.intake, :risk_hypothesis)}</p>
         </div>
       </div>
-      
+
     <!-- Navigation -->
       <div class="mt-6 flex justify-between">
         <.link navigate={~p"/hub/dd/capital"} class="text-sm text-blue-600 hover:text-blue-800">

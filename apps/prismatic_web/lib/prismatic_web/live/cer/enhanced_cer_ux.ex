@@ -253,11 +253,11 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
     >
       <!-- Backdrop -->
       <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity"></div>
-      
+
     <!-- Modal -->
       <div class="flex min-h-full items-center justify-center p-4">
         <div class="relative bg-white/5 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
-          
+
     <!-- Header with loading state -->
           <div class="px-6 py-4 border-b border-white/5">
             <div class="flex items-center justify-between">
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
               </button>
             </div>
           </div>
-          
+
     <!-- Content with error handling -->
           <div class="px-6 py-4 max-h-96 overflow-y-auto" data-test="vetting-modal-content">
             <%= if @vetting_error do %>
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
               {render_vetting_content(@selected_vetting, @vetting_loading)}
             <% end %>
           </div>
-          
+
     <!-- Footer with actions -->
           <div class="px-6 py-4 border-t border-white/5 bg-gray-50">
             <div class="flex items-center justify-between">
@@ -487,7 +487,7 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
               </div>
             </div>
           </div>
-          
+
     <!-- Beneficial Owners -->
           <%= if @vetting.beneficial_owners && @vetting.beneficial_owners != [] do %>
             <div>

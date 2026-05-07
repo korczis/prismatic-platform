@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.StorageTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_session function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.Storage, :get_session, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_session_by_path function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "update_session function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.Storage, :update_session, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "delete_session function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "list_sessions function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.Storage, :list_sessions, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "list_sessions_by_date_range function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "list_sessions_by_level function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.Storage, :list_sessions_by_level, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "list_sessions_by_tags function is properly defined" do
   # Test basic function existence
@@ -131,7 +123,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "list_sessions_by_quality function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.Storage, :list_sessions_by_quality, 0) or
@@ -143,7 +134,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "promote_to_level_2 function is properly defined" do
   # Test basic function existence
@@ -157,7 +147,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "promote_to_level_3 function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.Storage, :promote_to_level_3, 0) or
@@ -169,7 +158,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "promote_to_level_4 function is properly defined" do
   # Test basic function existence
@@ -183,7 +171,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_path_for_level function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.Storage, :get_path_for_level, 0) or
@@ -195,7 +182,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "generate_path_for_level function is properly defined" do
   # Test basic function existence
@@ -209,7 +195,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_directory_for_level function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.Storage, :get_directory_for_level, 0) or
@@ -222,7 +207,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "store_ir function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.Storage, :store_ir, 0) or
@@ -234,7 +218,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "load_ir function is properly defined" do
   # Test basic function existence

@@ -200,7 +200,7 @@ defmodule Prismatic.UniversalAi.ResultTest do
 
       # Should have enhanced quality score and consciousness insights
       assert validated_result.quality_score > result.quality_score
-      assert length(validated_result.consciousness_insights) > 0
+      assert not Enum.empty?(validated_result.consciousness_insights)
       assert validated_result.enhancement_applied == true
     end
 

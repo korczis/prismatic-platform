@@ -6,7 +6,7 @@ defmodule PrismaticWeb.Mcp.ConfigLive do
   - Add new MCP servers
   - Edit existing server configurations
   - Import/export configurations
-  - API key management  
+  - API key management
   - Connection testing
   - Validation
   """

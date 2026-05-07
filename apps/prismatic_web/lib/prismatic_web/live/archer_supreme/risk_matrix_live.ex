@@ -114,7 +114,7 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
       <h1 class="text-3xl font-bold mb-8 text-white">
         Risk Matrix Dashboard
       </h1>
-      
+
     <!-- Risk Matrix Visualization -->
       <div class="bg-white/5 p-6 rounded-lg shadow mb-8">
         <h2 class="text-xl font-semibold mb-6 text-white">Risk / Impact Matrix</h2>
@@ -124,7 +124,7 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
           <div class="text-center font-semibold text-gray-300">No Risk</div>
           <div class="text-center font-semibold text-gray-300">Low Risk</div>
           <div class="text-center font-semibold text-gray-300">High Risk</div>
-          
+
     <!-- Critical Impact Row -->
           <div class="font-semibold text-right pr-4 text-gray-300">Critical</div>
           <div class="bg-green-500/10 p-4 rounded text-center">
@@ -139,7 +139,7 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
             <p class="text-2xl font-bold text-red-800 text-red-300">{@risk_matrix.critical_high}</p>
             <p class="text-xs text-gray-400">P2</p>
           </div>
-          
+
     <!-- High Impact Row -->
           <div class="font-semibold text-right pr-4 text-gray-300">High</div>
           <div class="bg-green-500/10 p-4 rounded text-center">
@@ -154,7 +154,7 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
             <p class="text-2xl font-bold text-orange-800 text-orange-300">{@risk_matrix.high_high}</p>
             <p class="text-xs text-gray-400">P5</p>
           </div>
-          
+
     <!-- Low Impact Row -->
           <div class="font-semibold text-right pr-4 text-gray-300">Low</div>
           <div class="bg-blue-500/10 p-4 rounded text-center">
@@ -171,7 +171,7 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Operations List -->
       <div class="bg-white/5 p-6 rounded-lg shadow">
         <h2 class="text-xl font-semibold mb-4 text-white">Operations by Priority</h2>

@@ -164,7 +164,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
                 </span>
               </div>
             </div>
-            
+
     <!-- Controls -->
             <div class="flex items-center space-x-4">
               <button
@@ -184,45 +184,45 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Loading State -->
       <div :if={@loading} class="flex items-center justify-center h-64">
         <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
-      
+
     <!-- Main Dashboard -->
       <div :if={!@loading} class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Alerts -->
         <.alert_section alerts={@alerts} />
-        
+
     <!-- Active Runs Section -->
         <div class="mb-8">
           <h2 class="text-lg font-medium text-white mb-4">Active Crawl Runs</h2>
           <.active_runs_grid runs={@active_runs} />
         </div>
-        
+
     <!-- Metrics Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <!-- System Performance -->
           <.system_performance_card stats={@system_stats} />
-          
+
     <!-- ML Performance -->
           <.ml_performance_card performance={@ml_performance} />
-          
+
     <!-- Evidence & Quality -->
           <.evidence_quality_card stats={@evidence_stats} />
-          
+
     <!-- Real-time Metrics -->
           <.realtime_metrics_card />
         </div>
-        
+
     <!-- Evidence Timeline -->
         <div class="mt-8">
           <h2 class="text-lg font-medium text-white mb-4">Evidence Timeline</h2>
           <.evidence_timeline_chart />
         </div>
       </div>
-      
+
     <!-- Modals -->
       <.modal id="start-crawl-modal">
         <.start_crawl_form />
@@ -274,7 +274,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
               </dl>
             </div>
           </div>
-          
+
     <!-- Progress Bar -->
           <div class="mt-4">
             <div class="flex items-center justify-between text-sm">
@@ -289,7 +289,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Stats -->
           <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-4">
             <div>
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
               <dd class="text-sm font-medium text-white">{run.success_rate}%</dd>
             </div>
           </dl>
-          
+
     <!-- Controls -->
           <div class="mt-4 flex space-x-2">
             <button
@@ -334,7 +334,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Empty State -->
       <div :if={Enum.empty?(@runs)} class="col-span-full">
         <div class="text-center py-12">
@@ -396,7 +396,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           ML Model Performance
         </h3>
-        
+
     <!-- Page Classifier -->
         <div class="mb-6">
           <div class="flex items-center justify-between">
@@ -413,7 +413,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Relevance Scorer -->
         <div class="mb-6">
           <div class="flex items-center justify-between">
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Template Clustering -->
         <div>
           <div class="flex items-center justify-between">

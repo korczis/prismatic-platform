@@ -118,7 +118,7 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
 
   @impl true
   @spec get_system_health() :: {:ok, term()} | {:error, term()}
-  def get_system_health() do
+  def get_system_health do
     Logger.debug("IRContext.RealImplementation: Checking system health")
 
     # Get actual system health from platform metrics
@@ -309,7 +309,7 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
     end
   end
 
-  defp check_investigations_health() do
+  defp check_investigations_health do
     # Check if Investigations context is responsive
     case Investigations.list_investigations(limit: 1) do
       {:ok, _} ->
@@ -330,7 +330,7 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
     end
   end
 
-  defp check_epistemic_health() do
+  defp check_epistemic_health do
     # Check epistemic/PVM system health
     %{
       status: :healthy,
@@ -340,7 +340,7 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
     }
   end
 
-  defp check_database_health() do
+  defp check_database_health do
     # Check database connectivity
     case Prismatic.Repo.query("SELECT 1") do
       {:ok, _} ->
@@ -379,7 +379,7 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
     end
   end
 
-  defp gather_system_metrics() do
+  defp gather_system_metrics do
     %{
       investigations_completed_24h: count_completed_24h(),
       investigations_failed_24h: count_failed_24h(),
@@ -409,20 +409,20 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
     end
   end
 
-  defp count_active_investigations() do
+  defp count_active_investigations do
     case Investigations.list_investigations(status: :active) do
       {:ok, invs} -> length(invs)
       _ -> 0
     end
   end
 
-  defp count_active_runs() do
+  defp count_active_runs do
     # This would need a dedicated function in Investigations context
     # For now, return estimate
     5
   end
 
-  defp count_completed_24h() do
+  defp count_completed_24h do
     since = DateTime.utc_now() |> DateTime.add(-24, :hour)
 
     case Investigations.list_investigations(status: :completed, since: since) do
@@ -431,7 +431,7 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
     end
   end
 
-  defp count_failed_24h() do
+  defp count_failed_24h do
     since = DateTime.utc_now() |> DateTime.add(-24, :hour)
 
     case Investigations.list_investigations(status: :failed, since: since) do
@@ -440,7 +440,7 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
     end
   end
 
-  defp calculate_uptime_hours() do
+  defp calculate_uptime_hours do
     # Would need system start time tracking
     # For now, return a week
     168

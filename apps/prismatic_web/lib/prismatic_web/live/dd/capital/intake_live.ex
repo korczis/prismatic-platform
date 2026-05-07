@@ -154,7 +154,7 @@ defmodule PrismaticWeb.DD.Capital.IntakeLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Step 0: Scope Gate -->
       <%= if @step == 0 do %>
         <div>
@@ -206,7 +206,7 @@ defmodule PrismaticWeb.DD.Capital.IntakeLive do
           </button>
         </div>
       <% end %>
-      
+
     <!-- Step 1: Structured Intake Form -->
       <%= if @step == 1 do %>
         <div>
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.DD.Capital.IntakeLive do
           </.form>
         </div>
       <% end %>
-      
+
     <!-- Step 2: Confirm & Generate -->
       <%= if @step == 2 do %>
         <div>

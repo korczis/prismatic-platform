@@ -39,7 +39,7 @@ defmodule Prismatic.Contestability.Validator do
       ...>   decision_context: %{}
       ...> })
       iex> violations = Validator.validate(artifact)
-      iex> length(violations) > 0
+      iex> not Enum.empty?(violations)
       true
 
   """

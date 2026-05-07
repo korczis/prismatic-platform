@@ -1067,7 +1067,7 @@ defmodule Mix.Tasks.Attribution.Analyze do
         Mix.shell().info("\n#{String.upcase(method)} ANALYSIS (#{confidence_percent}% confidence)")
 
         case method_results do
-          %{findings: findings} when is_list(findings) and not Enum.empty?(findings) ->
+          %{findings: findings} when is_list(findings) and length(findings) > 0 ->
             Enum.each(findings, fn finding ->
               Mix.shell().info("  • #{finding}")
             end)

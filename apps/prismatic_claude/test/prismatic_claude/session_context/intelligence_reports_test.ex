@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReportsTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "generate_detailed_report function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.IntelligenceReports, :generate_detailed_report, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "generate_predictive_report function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "generate_quality_report function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.IntelligenceReports, :generate_quality_report, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "export_report function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "export_to_html function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.IntelligenceReports, :export_to_html, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "export_to_pdf function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "export_to_csv function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.IntelligenceReports, :export_to_csv, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "schedule_report function is properly defined" do
   # Test basic function existence

@@ -21,13 +21,11 @@ defmodule PrismaticClaude.LiveCoordinationBridgeTest do
   GenServer.stop(pid)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.LiveCoordinationBridge, :init, 1) or
          function_exported?(PrismaticClaude.LiveCoordinationBridge, :init, 2) or
          function_exported?(PrismaticClaude.LiveCoordinationBridge, :init, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.LiveCoordinationBridge, :handle_info, 1) or
@@ -35,20 +33,17 @@ end
          function_exported?(PrismaticClaude.LiveCoordinationBridge, :handle_info, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.LiveCoordinationBridge, :handle_call, 1) or
          function_exported?(PrismaticClaude.LiveCoordinationBridge, :handle_call, 2) or
          function_exported?(PrismaticClaude.LiveCoordinationBridge, :handle_call, 3)
 end
 
-
     test "send_to_claude function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.LiveCoordinationBridge, :send_to_claude, 1) or
          function_exported?(PrismaticClaude.LiveCoordinationBridge, :send_to_claude, 2) or
          function_exported?(PrismaticClaude.LiveCoordinationBridge, :send_to_claude, 3)
 end
-
 
     test "query_prismatic function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.LiveCoordinationBridge, :query_prismatic, 1) or

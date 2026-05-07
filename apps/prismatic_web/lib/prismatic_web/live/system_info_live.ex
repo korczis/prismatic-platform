@@ -148,7 +148,7 @@ defmodule PrismaticWeb.SystemInfoLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Tabs Navigation -->
       <div class="border-b border-white/5 bg-white/5">
         <nav class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 -mb-px flex space-x-8" aria-label="Tabs">
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.SystemInfoLive do
           </button>
         </nav>
       </div>
-      
+
     <!-- Tab Content -->
       <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <%= if @active_tab == "version" do %>

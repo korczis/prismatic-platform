@@ -154,7 +154,7 @@ defmodule SparklineWeb.Api.V1.BillingSmokeTest do
       assert is_list(response["cards"])
 
       # Verify at least one test card
-      assert length(response["cards"]) > 0
+      assert not Enum.empty?(response["cards"])
 
       first_card = hd(response["cards"])
       assert Map.has_key?(first_card, "number")

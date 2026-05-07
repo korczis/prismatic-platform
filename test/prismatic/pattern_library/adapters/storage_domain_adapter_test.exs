@@ -39,7 +39,7 @@ defmodule PrismaticPatterns.Adapters.StorageDomainAdapterTest do
       # Verify trait compliance
       trait_status = mission_result.trait_compliance_status
       assert trait_status.compliance_percentage > 0.8  # High compliance achieved
-      assert length(trait_status.implemented_traits) > 0
+      assert not Enum.empty?(trait_status.implemented_traits)
 
       # Performance impact should be assessed
       performance = mission_result.performance_impact
@@ -196,7 +196,7 @@ defmodule PrismaticPatterns.Adapters.StorageDomainAdapterTest do
 
       # Should identify specific opportunities
       assert is_list(optimization_opportunities)
-      assert length(optimization_opportunities) > 0
+      assert not Enum.empty?(optimization_opportunities)
 
       # Each opportunity should be actionable
       for opportunity <- optimization_opportunities do
@@ -619,7 +619,7 @@ defmodule PrismaticPatterns.Adapters.StorageDomainAdapterTest do
       # Specialist expertise should enhance mission
       specialists = agent_coordination.agents_deployed
       assert "storage-core-architect" in specialists
-      assert length(specialists) >= 1
+      assert not Enum.empty?(specialists)
     end
 
     test "provides strategic intelligence for tactical synthesis" do
@@ -642,7 +642,7 @@ defmodule PrismaticPatterns.Adapters.StorageDomainAdapterTest do
       # Should provide tactical recommendations
       tactical_recommendations = mission_result.tactical_recommendations
       assert is_list(tactical_recommendations)
-      assert length(tactical_recommendations) > 0
+      assert not Enum.empty?(tactical_recommendations)
 
       for recommendation <- tactical_recommendations do
         assert Map.has_key__(recommendation, :action)

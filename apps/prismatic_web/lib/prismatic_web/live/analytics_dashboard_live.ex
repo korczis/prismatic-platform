@@ -931,7 +931,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
             <div class="text-sm text-gray-400">Health Score</div>
           </div>
-          
+
     <!-- Active Sessions -->
           <div class="text-center">
             <div class="text-4xl font-bold text-blue-400">
@@ -939,7 +939,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
             <div class="text-sm text-gray-400">Active Sessions</div>
           </div>
-          
+
     <!-- Quality Debt -->
           <div class="text-center">
             <div class="text-4xl font-bold text-orange-600 text-orange-400">
@@ -947,7 +947,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
             <div class="text-sm text-gray-400">Quality Debt Points</div>
           </div>
-          
+
     <!-- Agent Utilization -->
           <div class="text-center">
             <div class="text-4xl font-bold text-green-400">
@@ -957,7 +957,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Resource Usage -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-4">Resource Usage</h2>
@@ -987,7 +987,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Quick Stats Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Session Stats -->
@@ -1000,7 +1000,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             {format_percentage(@sessions.success_rate)} success rate
           </div>
         </div>
-        
+
     <!-- Agent Performance -->
         <div class="bg-white/5 shadow rounded-lg p-6">
           <div class="text-sm font-medium text-gray-400">Active Agents</div>
@@ -1014,7 +1014,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             )}
           </div>
         </div>
-        
+
     <!-- Quality Debt Velocity -->
         <div class="bg-white/5 shadow rounded-lg p-6">
           <div class="text-sm font-medium text-gray-400">Debt Velocity</div>
@@ -1025,7 +1025,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             points/day
           </div>
         </div>
-        
+
     <!-- Anomalies -->
         <div class="bg-white/5 shadow rounded-lg p-6">
           <div class="text-sm font-medium text-gray-400">Anomalies</div>
@@ -1046,7 +1046,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     <div class="space-y-6">
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-6">Session Analytics</h2>
-        
+
     <!-- Session Charts Implementation (PLAT-STEROID5-022) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           <div class="bg-white/5 rounded-lg shadow p-6">
@@ -1115,7 +1115,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     <div class="space-y-6">
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-6">Agent Performance</h2>
-        
+
     <!-- Agent Performance Table -->
         <div class="overflow-x-auto">
           <table class="min-w-full divide-y divide-white/5">
@@ -1180,7 +1180,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     <div class="space-y-6">
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-6">Quality Debt Tracking</h2>
-        
+
     <!-- Quality Debt Charts Implementation (PLAT-STEROID5-023) -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
           <div class="bg-white/5 rounded-lg shadow p-6">
@@ -1270,7 +1270,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
         <h2 class="text-xl font-semibold text-white mb-6">
           Predictive Forecasts
         </h2>
-        
+
     <!-- Forecast Charts Implementation (PLAT-STEROID5-024) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           <div class="bg-white/5 rounded-lg shadow p-6">
@@ -1350,7 +1350,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
         <h2 class="text-xl font-semibold text-white mb-6">
           Intelligence Insights
         </h2>
-        
+
     <!-- Insights Visualization Implementation (PLAT-STEROID5-025) -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
           <div class="bg-white/5 rounded-lg shadow p-6">

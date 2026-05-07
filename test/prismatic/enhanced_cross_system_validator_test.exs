@@ -60,7 +60,7 @@ defmodule Prismatic.EnhancedCrossSystemValidatorTest do
       system_validations = results.system_validations
 
       assert is_list(system_validations)
-      assert length(system_validations) > 0
+      assert not Enum.empty?(system_validations)
 
       # Should validate core systems
       system_names = Enum.map(system_validations, & &1.system)
@@ -352,7 +352,7 @@ defmodule Prismatic.EnhancedCrossSystemValidatorTest do
 
       # Check that systems with issues provide error information
       systems_with_issues = Enum.filter(results.system_validations, fn system ->
-        length(system.issues) > 0
+        not Enum.empty?(system.issues)
       end)
 
       Enum.each(systems_with_issues, fn system ->

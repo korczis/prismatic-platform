@@ -187,7 +187,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
       subtitle="Monitor and control dynamic state variables across all cognitive entities"
       breadcrumbs={[%{label: "Cognition", href: "/hub/cognition"}, %{label: "Modalities"}]}
     >
-      
+
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
@@ -200,7 +200,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
@@ -222,7 +222,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
           <% end %>
         <% end %>
       </div>
-      
+
     <!-- Create Modality Modal -->
       <%= if @show_create_modal do %>
         <.create_modality_modal {assigns} />
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
           subtitle={"#{@total_state_changes} total"}
         />
       </div>
-      
+
     <!-- Quick Actions -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Real-time Modality Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <.activity_card title="Recent State Changes" items={@recent_state_changes} type="state" />
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
             <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Create Modality
           </button>
         </div>
-        
+
     <!-- Modalities Statistics -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.modality_stat_card
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
           />
         </div>
       </div>
-      
+
     <!-- Modalities Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for modality <- @available_modalities do %>
@@ -470,7 +470,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
         <p class="text-sm text-gray-400 mb-6">
           Monitor and update live modality values across all entities
         </p>
-        
+
     <!-- State Statistics -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.modality_stat_card
@@ -499,7 +499,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
           />
         </div>
       </div>
-      
+
     <!-- Entity State Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <%= for entity <- @monitored_entities do %>
@@ -520,7 +520,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
                 View Details
               </.link>
             </div>
-            
+
     <!-- Modality Values -->
             <div class="space-y-3">
               <%= for {modality, value} <- entity.modalities do %>

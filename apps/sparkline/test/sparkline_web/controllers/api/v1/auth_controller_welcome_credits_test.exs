@@ -5,7 +5,7 @@ defmodule SparklineWeb.Api.V1.AuthControllerWelcomeCreditsTest do
   alias Sparkline.Repo
 
   describe "POST /api/v1/auth/register - welcome credits integration" do
-    defp unique_email() do
+    defp unique_email do
       # Generate unique email for each test to avoid conflicts
       unique_id = :crypto.strong_rand_bytes(8) |> Base.encode16() |> String.downcase()
       "test#{unique_id}@futuretics.com"

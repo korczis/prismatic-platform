@@ -119,7 +119,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Security Settings Tabs -->
       <div class="mb-6">
         <div class="border-b border-white/5">
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.SettingsSecurityLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Tab Content -->
       <%= case @active_tab do %>
         <% "authentication" -> %>

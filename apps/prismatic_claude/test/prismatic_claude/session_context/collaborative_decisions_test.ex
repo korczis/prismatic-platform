@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisionsTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "cast_vote function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.CollaborativeDecisions, :cast_vote, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "finalize_decision function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "cancel_decision function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.CollaborativeDecisions, :cancel_decision, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_decision_history function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_decision_stats function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.CollaborativeDecisions, :get_decision_stats, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "create_decision function is properly defined" do
   # Test basic function existence

@@ -27,7 +27,6 @@ defmodule PrismaticClaude.Runtime.AdapterTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "build_request function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Runtime.Adapter, :build_request, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "dry_run function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "run function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Runtime.Adapter, :run, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "build function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "base_payload function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Runtime.Adapter, :base_payload, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "prompt function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "render_user function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Runtime.Adapter, :render_user, 0) or
@@ -118,7 +111,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "call function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Runtime.Adapter, :call, 0) or
@@ -130,7 +122,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "http_post_json function is properly defined" do
   # Test basic function existence

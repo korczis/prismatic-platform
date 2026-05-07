@@ -35,7 +35,7 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
     ~H"""
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <h1 class="text-3xl font-bold text-gray-900 mb-8">Payment System Monitor</h1>
-      
+
     <!-- Health Status -->
       <div class="bg-white shadow rounded-lg p-6 mb-6">
         <h2 class="text-xl font-semibold mb-4">System Health</h2>
@@ -60,7 +60,7 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Key Metrics -->
       <div class="grid grid-cols-3 gap-6 mb-6">
         <div class="bg-white shadow rounded-lg p-6">
@@ -117,7 +117,7 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Recent Errors -->
       <%= if @recent_errors != [] do %>
         <div class="bg-red-50 border border-red-200 rounded-lg p-6 mb-6">
@@ -133,7 +133,7 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Recent Payment Intents -->
       <div class="bg-white shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b">
@@ -192,7 +192,7 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
           </table>
         </div>
       </div>
-      
+
     <!-- Auto-refresh indicator -->
       <div class="mt-4 text-sm text-gray-500 text-center">
         Auto-refreshing every {@refresh_interval / 1000} seconds

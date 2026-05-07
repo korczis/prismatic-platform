@@ -46,7 +46,7 @@ defmodule OSINTInvestigationsFixTest do
       """
 
       result = Ecto.Adapters.SQL.query!(PrismaticWeb.Repo, query)
-      assert length(result.rows) >= 1, "Should have index(es) on deleted_at column"
+      assert not Enum.empty?(result.rows), "Should have index(es) on deleted_at column"
     end
   end
 

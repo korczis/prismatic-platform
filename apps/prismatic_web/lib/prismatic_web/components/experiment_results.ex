@@ -46,7 +46,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
             {@results.compliance_score}%
           </div>
         </div>
-        
+
     <!-- Progress Bar -->
         <div class="w-full bg-gray-700 rounded-full h-3 mb-4">
           <div
@@ -69,7 +69,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           </div>
         </div>
       </div>
-      
+
     <!-- Assessment Summary -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-3">Assessment Summary</h4>
@@ -79,7 +79,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <span class="text-blue-300 ml-2 font-medium">{@results.estimated_compliance_timeline}</span>
         </div>
       </div>
-      
+
     <!-- Regulatory Requirements -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Regulatory Requirements</h4>
@@ -92,7 +92,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </ul>
       </div>
-      
+
     <!-- Recommendations -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Recommendations</h4>
@@ -107,7 +107,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </ul>
       </div>
-      
+
     <!-- Next Steps -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Next Steps</h4>
@@ -152,7 +152,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           </div>
         </div>
       </div>
-      
+
     <!-- Vulnerabilities -->
       <%= if @results.vulnerabilities != [] do %>
         <div class="bg-white/5 border border-white/10 rounded-xl p-6">
@@ -181,7 +181,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <p class="text-green-400 text-sm">Your target appears to be well-secured!</p>
         </div>
       <% end %>
-      
+
     <!-- Compliance Status -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Compliance Status</h4>
@@ -196,7 +196,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Recommendations -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Security Recommendations</h4>
@@ -239,7 +239,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           </div>
         </div>
       </div>
-      
+
     <!-- Confidence Distribution -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Confidence Distribution</h4>
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Key Findings -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Key Findings</h4>
@@ -274,7 +274,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </ul>
       </div>
-      
+
     <!-- Risk Indicators -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Risk Assessment</h4>
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </ul>
       </div>
-      
+
     <!-- Data Sources -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Data Sources Used</h4>
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Recommended Actions -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Recommended Actions</h4>
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           </div>
         </div>
       </div>
-      
+
     <!-- Framework Results -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Framework Assessment</h4>
@@ -360,7 +360,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
                   <span class="text-green-300 font-medium">{framework.target_score}%</span>
                 </div>
               </div>
-              
+
     <!-- Progress Bar -->
               <div class="w-full bg-gray-700 rounded-full h-2 mb-3">
                 <div
@@ -369,7 +369,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
                 >
                 </div>
               </div>
-              
+
     <!-- Priority Actions -->
               <div class="mt-3">
                 <h5 class="text-sm font-medium text-gray-300 mb-2">Priority Actions:</h5>
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Critical Gaps -->
       <div class="bg-red-900/10 border border-red-700/30 rounded-xl p-6">
         <h4 class="font-semibold text-red-300 mb-4">Critical Gaps</h4>
@@ -399,7 +399,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </ul>
       </div>
-      
+
     <!-- Implementation Roadmap -->
       <div class="bg-white/5 border border-white/10 rounded-xl p-6">
         <h4 class="font-semibold text-white mb-4">Implementation Roadmap</h4>
@@ -419,7 +419,7 @@ defmodule PrismaticWeb.Components.ExperimentResults do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Cost & Timeline -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-white/5 border border-white/10 rounded-xl p-6">

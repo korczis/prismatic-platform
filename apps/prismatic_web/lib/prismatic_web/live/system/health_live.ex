@@ -179,7 +179,7 @@ defmodule PrismaticWeb.System.HealthLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Health Summary -->
         <div class="p-6">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -216,7 +216,7 @@ defmodule PrismaticWeb.System.HealthLive do
               <div :if={!@last_test} class="text-center py-8 text-gray-400">
                 No health checks have been run yet.
               </div>
-              
+
     <!-- Overall Status -->
               <div
                 :if={@health_summary.status != :unknown}
@@ -241,7 +241,7 @@ defmodule PrismaticWeb.System.HealthLive do
                 </p>
               </div>
             </div>
-            
+
     <!-- Right: Test Details -->
             <div>
               <h3 class="text-lg font-medium text-gray-200 mb-4">
@@ -285,7 +285,7 @@ defmodule PrismaticWeb.System.HealthLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Recent Self-Tests Table -->
       <div class="bg-gray-950 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-white/5">

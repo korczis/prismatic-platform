@@ -193,7 +193,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Jobs Table -->
       <%= if @filtered_jobs == [] do %>
         <div class="text-center py-12 text-gray-400">
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
             </tbody>
           </table>
         </div>
-        
+
     <!-- Pagination -->
         <%= if @total_jobs > @per_page do %>
           <div class="mt-4 flex items-center justify-between">

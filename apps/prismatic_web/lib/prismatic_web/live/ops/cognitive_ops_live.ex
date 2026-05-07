@@ -198,7 +198,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Main Header -->
         <div class="bg-white/5 shadow-lg border-b border-white/5">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                   </div>
                 </div>
               </div>
-              
+
     <!-- Category Selector -->
               <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-4 mb-6">
                 <h3 class="text-sm font-semibold text-white mb-3">
@@ -296,13 +296,13 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                   </button>
                 </div>
               </div>
-              
+
     <!-- Operations List -->
               <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-6">
                 <h2 class="text-lg font-semibold text-white mb-4">
                   {category_display_name(@selected_category)}
                 </h2>
-                
+
     <!-- Search -->
                 <div class="mb-4">
                   <input
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Right Panel - Operation Details -->
             <div class="xl:col-span-2 space-y-6">
               <%= if @selected_operation do %>
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                       {category_display_name(@selected_operation.category)}
                     </span>
                   </div>
-                  
+
     <!-- Resource Requirements -->
                   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <div class="bg-white/5 p-3 rounded-lg">
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                       </div>
                     </div>
                   </div>
-                  
+
     <!-- Execution Stages -->
                   <div class="mb-6">
                     <h4 class="text-sm font-medium text-white mb-3">
@@ -421,7 +421,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                       <% end %>
                     </div>
                   </div>
-                  
+
     <!-- Authorization Actions -->
                   <div class="space-y-4">
                     <%= if is_nil(@authorization_status) do %>
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                       </button>
                     <% end %>
                   </div>
-                  
+
     <!-- Execution Results -->
                   <%= if Map.has_key?(@selected_operation, :execution_result) do %>
                     <div class="mt-6 p-4 bg-green-50 bg-green-500/20 rounded-lg">
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                     </div>
                   <% end %>
                 </div>
-                
+
     <!-- Resource Allocation (if active) -->
                 <%= if @resource_allocation do %>
                   <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-6">

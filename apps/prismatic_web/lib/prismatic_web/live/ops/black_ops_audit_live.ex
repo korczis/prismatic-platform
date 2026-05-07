@@ -156,7 +156,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
           Comprehensive audit trail and compliance monitoring
         </p>
       </div>
-      
+
     <!-- Audit Metrics Overview -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <div class="bg-blue-50 bg-blue-500/20 rounded-lg p-6">
@@ -195,7 +195,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Anomaly Alerts -->
       <%= if @anomaly_alerts != [] do %>
         <div class="bg-orange-50 bg-orange-500/20 rounded-lg p-6 mb-6">
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Audit Controls and Filtering -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <!-- Search and Filter -->
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
           <h2 class="text-lg font-semibold text-white mb-4">
             Search & Filter
           </h2>
-          
+
     <!-- Search Input -->
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -245,7 +245,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
               class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
             />
           </div>
-          
+
     <!-- Filter Buttons -->
           <div class="space-y-2">
             <button
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
               Authorizations
             </button>
           </div>
-          
+
     <!-- Export Controls -->
           <div class="mt-6">
             <h3 class="text-sm font-semibold text-white mb-2">
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Audit Trail Entries -->
         <div class="lg:col-span-3 bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                   <strong>User:</strong> {entry.user_id} | <strong>Source:</strong> {entry.source_system} |
                   <strong>Session:</strong> {entry.session_id}
                 </div>
-                
+
     <!-- Action Buttons -->
                 <div class="flex space-x-2">
                   <%= if not entry.reviewed do %>
@@ -407,7 +407,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                     </button>
                   <% end %>
                 </div>
-                
+
     <!-- Chain of Custody -->
                 <%= if entry.chain_of_custody do %>
                   <div class="mt-2 text-xs text-gray-400 border-t border-white/5 pt-2">
@@ -419,7 +419,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Compliance Metrics and Timeline -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Compliance Metrics Chart -->
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
             </canvas>
           </div>
         </div>
-        
+
     <!-- Regulatory Status -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
@@ -480,7 +480,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Critical Events Summary -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-white mb-4">

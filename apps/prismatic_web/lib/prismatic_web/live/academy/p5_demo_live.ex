@@ -50,10 +50,10 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
       ]}
     >
       <div class="min-h-screen bg-gray-900 p-6">
-        
+
     <!-- P5.js Visualization Manager -->
         <.p5_visualization_manager class="space-y-8">
-          
+
     <!-- Signal Synthesis Visualization -->
           <div class="bg-gray-800/50 rounded-lg p-6">
             <div class="mb-4">
@@ -70,7 +70,7 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
               conflicts={@conflicts}
               class="bg-gray-900/50"
             />
-            
+
     <!-- Demo Controls -->
             <div class="mt-4 flex gap-2">
               <button
@@ -93,7 +93,7 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
               </button>
             </div>
           </div>
-          
+
     <!-- Network Analysis Visualization -->
           <div class="bg-gray-800/50 rounded-lg p-6">
             <div class="mb-4">
@@ -111,7 +111,7 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
               threats={[]}
               class="bg-gray-900/50"
             />
-            
+
     <!-- Demo Controls -->
             <div class="mt-4 flex gap-2">
               <button
@@ -134,7 +134,7 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
               </button>
             </div>
           </div>
-          
+
     <!-- Data Flow Visualization -->
           <div class="bg-gray-800/50 rounded-lg p-6">
             <div class="mb-4">
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
               class="bg-gray-900/50"
             />
           </div>
-          
+
     <!-- Learning Progress Visualization -->
           <div class="bg-gray-800/50 rounded-lg p-6">
             <div class="mb-4">
@@ -171,7 +171,7 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
               milestones={@milestones}
               class="bg-gray-900/50"
             />
-            
+
     <!-- Demo Controls -->
             <div class="mt-4 flex gap-2">
               <button
@@ -195,7 +195,7 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
             </div>
           </div>
         </.p5_visualization_manager>
-        
+
     <!-- Demo Statistics -->
         <div class="mt-8 bg-gray-800/50 rounded-lg p-6">
           <h2 class="text-xl font-semibold text-white mb-4">Demo Statistics</h2>
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.Academy.P5DemoLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Integration Info -->
         <div class="mt-8 bg-blue-900/20 border border-blue-600/30 rounded-lg p-6">
           <h2 class="text-lg font-semibold text-blue-200 mb-3">🚀 Integration Features</h2>

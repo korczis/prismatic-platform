@@ -393,7 +393,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
               Enterprise-grade OSINT analysis powered by multi-source intelligence
             </p>
           </div>
-          
+
     <!-- Trust Badges -->
           <div class="flex flex-wrap justify-center gap-4 mb-10">
             <div class="inline-flex items-center px-4 py-2 bg-white/80 bg-white/5/80 backdrop-blur-sm rounded-full shadow-sm border border-white/5">
@@ -423,7 +423,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
               <span class="text-sm font-medium text-gray-300">Multi-Source Intelligence</span>
             </div>
           </div>
-          
+
     <!-- Error Banner with Dismiss -->
           <%= if @error do %>
             <div class="mb-8 animate-fade-in-up">
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     Auto-detects: email addresses, domains, and 8-digit company IDs
                   </p>
                 </div>
-                
+
     <!-- Visual Type Selection Cards -->
                 <div class="space-y-3">
                   <label class="block text-sm font-semibold text-gray-300">
@@ -587,7 +587,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     value={if @investigation_type != "", do: @investigation_type, else: @detected_type || ""}
                   />
                 </div>
-                
+
     <!-- Sample Investigations for Demo -->
                 <div class="border-t border-white/5 pt-6">
                   <p class="text-sm font-medium text-gray-400 mb-3">Quick Demo Targets:</p>
@@ -613,7 +613,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     <% end %>
                   </div>
                 </div>
-                
+
     <!-- Submit Button -->
                 <button
                   type="submit"
@@ -668,7 +668,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     </div>
                   </div>
                 </div>
-                
+
     <!-- Agent Activity Display -->
                 <div class="bg-white/5/50 rounded-xl p-6 mb-6">
                   <div class="flex items-center mb-4">
@@ -692,7 +692,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     </div>
                   </div>
                 </div>
-                
+
     <!-- Agent Progress Grid -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
                   <%= for i <- 1..@total_agents do %>
@@ -724,7 +724,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     </div>
                   <% end %>
                 </div>
-                
+
     <!-- Processing Animation -->
                 <div class="flex items-center justify-center mt-8">
                   <div class="flex items-center space-x-2 text-indigo-400">
@@ -765,7 +765,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                   </div>
                 </div>
               </div>
-              
+
     <!-- Report Card -->
               <div class="bg-white/5 rounded-2xl shadow-xl border border-white/5 overflow-hidden">
                 <!-- Report Header -->
@@ -835,7 +835,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                       </span>
                     </div>
                   </div>
-                  
+
     <!-- Key Findings -->
                   <div class="mb-8">
                     <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
@@ -867,7 +867,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                       <% end %>
                     </ul>
                   </div>
-                  
+
     <!-- Data Sources -->
                   <div class="mb-8">
                     <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
@@ -902,7 +902,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                       <% end %>
                     </div>
                   </div>
-                  
+
     <!-- Report Footer -->
                   <div class="border-t border-white/5 pt-6">
                     <div class="flex flex-col sm:flex-row items-center justify-between text-sm text-gray-400 gap-2">

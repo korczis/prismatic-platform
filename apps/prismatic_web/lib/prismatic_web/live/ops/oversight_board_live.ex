@@ -169,7 +169,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Quick Stats -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
           <div class="bg-green-50 bg-green-500/20 rounded-lg p-6">
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Tab Navigation -->
       <div class="mb-6">
         <div class="border-b border-white/5">
@@ -285,7 +285,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Tab Content -->
       <div class="space-y-6">
         <%= if @selected_tab == "overview" do %>
@@ -304,7 +304,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
               >
               </div>
             </div>
-            
+
     <!-- Risk Heat Map -->
             <div class="bg-white/5 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-white mb-4">
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Strategic Initiatives -->
           <div class="bg-white/5 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-white/5">
@@ -491,7 +491,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
               >
               </div>
             </div>
-            
+
     <!-- Policy Effectiveness -->
             <div class="bg-white/5 rounded-lg shadow p-6">
               <h3 class="text-lg font-medium text-white mb-4">
@@ -574,7 +574,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Board Member Status -->
             <div class="bg-white/5 rounded-lg shadow">
               <div class="px-6 py-4 border-b border-white/5">
@@ -614,7 +614,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Governance Alerts -->
       <%= if @governance_alerts != [] do %>
         <div class="fixed bottom-4 right-4 max-w-sm w-full z-50">

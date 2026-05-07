@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.MycelialContextTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "load_context function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.MycelialContext, :load_context, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "compress_old_sessions function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "list_sessions function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.MycelialContext, :list_sessions, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "search_sessions function is properly defined" do
   # Test basic function existence

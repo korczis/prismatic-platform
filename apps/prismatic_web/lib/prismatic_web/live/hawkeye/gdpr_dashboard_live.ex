@@ -222,7 +222,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Compliance Status Banner -->
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Stats Grid -->
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
           <!-- Data Deletions -->
@@ -276,7 +276,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Data Exports -->
           <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
@@ -306,7 +306,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Consent Grants -->
           <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Suppression List -->
           <div class="bg-white/5 overflow-hidden shadow rounded-lg">
             <div class="p-5">
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
             </div>
           </div>
         </div>
-        
+
     <!-- GDPR Articles Overview -->
         <div class="bg-white/5 shadow rounded-lg mb-8">
           <div class="px-4 py-5 sm:p-6">
@@ -401,7 +401,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Recent Activity -->
         <div class="bg-white/5 shadow rounded-lg">
           <div class="px-4 py-5 sm:p-6">
@@ -453,7 +453,7 @@ defmodule PrismaticWeb.Hawkeye.GDPRDashboardLive do
             <% end %>
           </div>
         </div>
-        
+
     <!-- Footer -->
         <div class="mt-8 text-center text-sm text-gray-400">
           Last refreshed: {if @last_refresh, do: format_timestamp(@last_refresh), else: "Never"}

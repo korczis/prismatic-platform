@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Contexts.PowerGraph do
   defp count_items(map) when is_map(map) do
     # If the map contains categories which contain lists/counts, we sum them up.
     # Based on empty json: "entities": {}, "relationships": {} -> 0.
-    # Implementation depends on the schema of non-empty json. 
+    # Implementation depends on the schema of non-empty json.
     # For now, we count keys or assume values are counts if integers.
     # If values are maps (categories), we sum their sizes ??
     # Let's assume simple count of keys for now, or 0.

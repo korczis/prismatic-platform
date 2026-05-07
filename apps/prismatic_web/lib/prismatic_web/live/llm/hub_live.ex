@@ -295,7 +295,7 @@ defmodule PrismaticWeb.LLM.HubLive do
             providers={@providers}
           />
         </div>
-        
+
     <!-- Societies & Channels -->
         <div class="flex-1 overflow-y-auto">
           <.society_list
@@ -304,13 +304,13 @@ defmodule PrismaticWeb.LLM.HubLive do
             current_provider={@current_provider}
           />
         </div>
-        
+
     <!-- User Status -->
         <div class="p-4 border-t border-gray-700">
           <.user_status_bar user_status={Map.get(assigns, :user_status, %{})} />
         </div>
       </div>
-      
+
     <!-- Right Panel - Welcome/Empty State -->
       <div class="flex-1 flex flex-col">
         <!-- Header -->
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.LLM.HubLive do
             Select a channel to start chatting, or create a new society
           </p>
         </div>
-        
+
     <!-- Recent Activity -->
         <div class="flex-1 overflow-y-auto p-4">
           <h2 class="text-lg font-semibold mb-4">Recent Activity</h2>

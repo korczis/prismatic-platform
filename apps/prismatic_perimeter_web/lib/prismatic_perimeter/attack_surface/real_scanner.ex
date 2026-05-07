@@ -707,7 +707,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.RealScanner do
   end
 
   @spec generate_compliance_mappings() :: map()
-  defp generate_compliance_mappings() do
+  defp generate_compliance_mappings do
     %{
       nis2: %{
         article_21: [

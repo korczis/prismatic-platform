@@ -1022,7 +1022,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <li class="text-gray-300">{@case_data.name}</li>
           </ol>
         </nav>
-        
+
     <!-- Enhanced Header -->
         <div class="mb-4 sm:mb-6">
           <!-- Title and Description Row -->
@@ -1082,7 +1082,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </svg>
                 </p>
               <% end %>
-              
+
     <!-- Progress Bar -->
               <div class="mt-3">
                 <div class="flex items-center justify-between mb-1">
@@ -1098,7 +1098,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </div>
               </div>
             </div>
-            
+
     <!-- Primary Action Buttons -->
             <div class="flex flex-wrap gap-2 sm:gap-3 sm:flex-shrink-0">
               <button
@@ -1161,7 +1161,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               </button>
             </div>
           </div>
-          
+
     <!-- Status, Risk, Tags and Controls Row -->
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
             <%= if @editing_tags do %>
@@ -1205,7 +1205,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </button>
               </div>
             <% end %>
-            
+
     <!-- Control Buttons - Grouped Toolbar -->
             <div class="flex items-center gap-1 sm:flex-shrink-0 bg-white/5 rounded-lg border border-white/5 p-1 overflow-x-auto">
               <button
@@ -1273,7 +1273,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </div>
         </div>
-        
+
     <!-- Tabs - Flowbite Underline Style -->
         <div class="mb-4 sm:mb-6 border-b border-white/10 -mx-3 px-3 sm:mx-0 sm:px-0">
           <nav class="flex gap-0.5 sm:gap-1 -mb-px overflow-x-auto scrollbar-thin pb-px" role="tablist">
@@ -1428,7 +1428,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </button>
           </nav>
         </div>
-        
+
     <!-- Tab Content -->
         <div class="bg-white/5 rounded-lg shadow p-3 sm:p-4 md:p-6" id="tab-content" phx-hook="FileDownload">
           <!-- Section Header: Summary + Export -->
@@ -1512,7 +1512,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             + New Case
           </.link>
         </div>
-        
+
     <!-- Filter + Search -->
         <div class="mb-4 flex flex-col sm:flex-row gap-2 sm:gap-4 sm:items-center">
           <select
@@ -1537,7 +1537,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             />
           </form>
         </div>
-        
+
     <!-- Cases List -->
         <%= if Enum.empty?(@cases) do %>
           <div class="bg-gray-800/50 border border-gray-700 rounded-lg shadow p-12 text-center">
@@ -1900,7 +1900,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </svg>
           </div>
         </div>
-        
+
     <!-- Platform Coverage Card -->
         <div
           class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-emerald-500/20
@@ -1930,7 +1930,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </span>
           </div>
         </div>
-        
+
     <!-- Top Contributors Card -->
         <div
           class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-purple-500/20
@@ -1961,7 +1961,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </span>
           </div>
         </div>
-        
+
     <!-- Analysis Progress Card -->
         <div
           class="bg-gray-950 rounded-lg p-4 border border-white/5 hover:border-amber-500/20
@@ -2161,7 +2161,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           <% end %>
         </div>
-        
+
     <!-- Top Entities Preview -->
         <%= if @entities != [] do %>
           <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
@@ -2250,7 +2250,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                       </svg>
                     </.link>
                   </div>
-                  
+
     <!-- Quick Preview Popover -->
                   <div
                     x-show="showQuickView"
@@ -2280,7 +2280,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                           </div>
                         <% end %>
                       </div>
-                      
+
     <!-- Platform Badges (Top 6) -->
                       <%= if footprint = calculate_digital_footprint_aggregate(entity) do %>
                         <div class="flex flex-wrap gap-1">
@@ -2302,7 +2302,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                           <% end %>
                         </div>
                       <% end %>
-                      
+
     <!-- Navigation Prompt -->
                       <div class="flex items-center justify-between pt-2 border-t border-gray-700">
                         <p class="text-xs text-gray-400">Click to view full details</p>
@@ -2320,7 +2320,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </div>
         <% end %>
-        
+
     <!-- Relationship Types -->
         <%= if @rel_types != [] do %>
           <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
@@ -2344,7 +2344,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </div>
         <% end %>
-        
+
     <!-- Notes -->
         <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
           <div class="flex items-center justify-between mb-3">
@@ -2400,7 +2400,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Right Column: Sidebar (sticky) -->
       <div class="space-y-4 sm:space-y-6 lg:sticky lg:top-6 lg:self-start">
         <!-- Case Info Card -->
@@ -2441,7 +2441,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </dl>
         </div>
-        
+
     <!-- Tags -->
         <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-3">Tags</h3>
@@ -2457,7 +2457,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <p class="text-xs text-gray-500">No tags assigned.</p>
           <% end %>
         </div>
-        
+
     <!-- Enhanced Digital Footprint -->
         <div class="bg-gray-950 rounded-lg p-3 sm:p-5 border border-white/5">
           <div class="flex items-center justify-between mb-3 sm:mb-4">
@@ -2530,7 +2530,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </div>
               </div>
             </div>
-            
+
     <!-- Platform Category Breakdown -->
             <%= if map_size(@digital_footprint_aggregate.platform_categories) > 0 do %>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
@@ -2543,7 +2543,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 <% end %>
               </div>
             <% end %>
-            
+
     <!-- Per-Entity Footprint Scores -->
             <div class="space-y-1.5">
               <div class="text-[10px] font-medium text-gray-500 uppercase tracking-wider mb-2">Entity Breakdown</div>
@@ -2624,7 +2624,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   <div class="text-[10px] text-blue-400/60">Across social and professional networks</div>
                 </div>
               </div>
-              
+
     <!-- Platform grid -->
               <div class="space-y-1.5">
                 <%= for {platform, url} <- Enum.sort_by(footprint_map, fn {k, _} -> k end) do %>
@@ -2681,7 +2681,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <% end %>
           <% end %>
         </div>
-        
+
     <!-- Investigation Intelligence -->
         <%= if is_map(@case_data.metadata) && map_size(@case_data.metadata) > 0 do %>
           <div class="bg-gray-950 rounded-lg border border-white/5 overflow-hidden">
@@ -2727,7 +2727,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </div>
                 </div>
               <% end %>
-              
+
     <!-- Key Metrics Grid -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <%= if @case_data.metadata["findings_count"] do %>
@@ -2763,7 +2763,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </div>
                 <% end %>
               </div>
-              
+
     <!-- Investigation Depth -->
               <%= if @case_data.metadata["investigation_level"] || @case_data.metadata["execution_waves"] do %>
                 <div class="flex items-center gap-3">
@@ -2797,7 +2797,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   <% end %>
                 </div>
               <% end %>
-              
+
     <!-- OSINT Sources -->
               <%= if is_list(@case_data.metadata["osint_sources_used"]) && @case_data.metadata["osint_sources_used"] != [] do %>
                 <div>
@@ -2823,7 +2823,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </div>
         <% end %>
-        
+
     <!-- Entity Identifiers & Links -->
         <%= if @entities != [] do %>
           <div class="bg-gray-950 rounded-lg border border-white/5 overflow-hidden">
@@ -2893,7 +2893,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </div>
         <% end %>
-        
+
     <!-- Quick Actions -->
         <div class="bg-gray-950 rounded-lg border border-white/5 overflow-hidden">
           <div class="px-4 py-3 border-b border-white/5">
@@ -3035,7 +3035,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             />
           </div>
         </form>
-        
+
     <!-- Filter Dropdown -->
         <div class="flex items-center gap-2 sm:gap-4">
           <div class="relative">
@@ -3051,14 +3051,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <option value="asset" selected={@entity_filter == :asset}>Assets</option>
             </select>
           </div>
-          
+
     <!-- Results Count -->
           <div class="text-xs sm:text-sm text-gray-400 whitespace-nowrap">
             {length(@filtered_entities)} of {length(@entities)}
           </div>
         </div>
       </div>
-      
+
     <!-- Add Entity Button -->
       <button
         phx-click="toggle_add_entity"
@@ -3173,7 +3173,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </button>
               </div>
             </div>
-            
+
     <!-- Key Identifiers -->
             <%= if map_size(entity.identifiers) > 0 do %>
               <div class="space-y-1.5 mb-3">
@@ -3216,7 +3216,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </div>
               </div>
             <% end %>
-            
+
     <!-- Analysis Summary -->
             <%= if entity.analysis != %{} && map_size(entity.analysis) > 0 do %>
               <div class="flex flex-wrap gap-1.5 mb-3">
@@ -3252,7 +3252,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 <% end %>
               </div>
             <% end %>
-            
+
     <!-- Stats & Actions Row -->
             <div class="flex items-center justify-between pt-2 border-t border-white/5">
               <div class="flex items-center gap-3 text-[10px] text-gray-500">
@@ -3317,7 +3317,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </button>
               </div>
             </div>
-            
+
     <!-- Modal Content -->
             <div class="p-6 overflow-y-auto max-h-[70vh]">
               <%= case @footprint_focus do %>
@@ -3349,7 +3349,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                           </div>
                         </div>
                       </div>
-                      
+
     <!-- Score Visualization -->
                       <div class="bg-gray-950 rounded-lg p-4">
                         <h3 class="text-lg font-medium text-white mb-4">Score Distribution</h3>

@@ -85,7 +85,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
             Enter email, URL, IČO, domain, phone, IP address, or person name
           </p>
         </div>
-        
+
     <!-- Identifier Type Selection -->
         <div>
           <label for="case_identifier_type" class="block mb-2 text-sm font-medium text-white">
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
             class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
           />
         </div>
-        
+
     <!-- Priority Selection -->
         <div>
           <label for="case_priority" class="block mb-2 text-sm font-medium text-white">
@@ -126,7 +126,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
             class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
           />
         </div>
-        
+
     <!-- Advanced Options Toggle -->
         <div>
           <button
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
             {if @show_advanced, do: "Hide", else: "Show"} Advanced Options
           </button>
         </div>
-        
+
     <!-- Advanced Options (Collapsible) -->
         <div :if={@show_advanced} class="space-y-4 p-4 bg-white/5 rounded-lg">
           <!-- Title -->
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
               class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
             />
           </div>
-          
+
     <!-- Description -->
           <div>
             <label for="case_description" class="block mb-2 text-sm font-medium text-white">
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
               class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
             />
           </div>
-          
+
     <!-- Tags -->
           <div>
             <label for="case_tags" class="block mb-2 text-sm font-medium text-white">
@@ -184,7 +184,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
             </p>
           </div>
         </div>
-        
+
     <!-- Submit Button -->
         <div class="flex items-center justify-end space-x-3">
           <button

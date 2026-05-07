@@ -17,7 +17,6 @@ defmodule PrismaticHealth.Reporter do
   - Export capabilities
   """
 
-
   @type report_format :: :text | :json | :html | :prometheus | :csv
   @type detail_level :: :summary | :detailed | :debug
   @type health_data :: map()
@@ -680,14 +679,14 @@ defmodule PrismaticHealth.Reporter do
 
   # CSS and HTML generation helpers
   defp default_css(theme), do: build_default_css(theme)
-  defp error_css(), do: build_error_css()
+  defp error_css , do: build_error_css()
   defp generate_html_dashboard(data, opts), do: build_dashboard_html(data, opts)
   defp generate_text_dashboard(data, opts), do: build_dashboard_text(data, opts)
   defp generate_csv_report(data, opts), do: build_csv_report(data, opts)
 
   # Placeholder implementations for complex CSS/HTML generation
   defp build_default_css(_theme), do: "/* CSS would go here */"
-  defp build_error_css(), do: "/* Error CSS would go here */"
+  defp build_error_css , do: "/* Error CSS would go here */"
   defp build_dashboard_html(_data, _opts), do: "<!-- Dashboard HTML -->"
   defp build_dashboard_text(_data, _opts), do: "Dashboard Text Report"
   defp build_csv_report(_data, _opts), do: "CSV,Report,Headers\n"

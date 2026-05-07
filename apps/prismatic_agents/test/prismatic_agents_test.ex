@@ -27,7 +27,6 @@ defmodule PrismaticAgentsTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "stop_agent function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents, :stop_agent, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "execute_task function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "route_task function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents, :route_task, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "health_check function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_metrics function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents, :get_metrics, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_agent_pid function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "spawn_all_agents function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents, :spawn_all_agents, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "initialize_runtime function is properly defined" do
   # Test basic function existence
@@ -131,7 +123,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "execute_task_runtime function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents, :execute_task_runtime, 0) or
@@ -143,7 +134,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "execute_batch_runtime function is properly defined" do
   # Test basic function existence
@@ -157,7 +147,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "scale_agent_pool function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents, :scale_agent_pool, 0) or
@@ -169,7 +158,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "shutdown_runtime function is properly defined" do
   # Test basic function existence

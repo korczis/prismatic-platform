@@ -525,7 +525,7 @@ defmodule PrismaticWeb.KernelAdrLive do
                 class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>
-            
+
     <!-- Status Filter -->
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-1">Status</label>
@@ -554,7 +554,7 @@ defmodule PrismaticWeb.KernelAdrLive do
           </button>
         </div>
       </div>
-      
+
     <!-- ADR List -->
       <div class="space-y-6">
         <%= for adr <- @adrs do %>
@@ -664,7 +664,7 @@ defmodule PrismaticWeb.KernelAdrLive do
             </button>
           </div>
         </div>
-        
+
     <!-- ADR Metadata -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
           <div>
@@ -685,7 +685,7 @@ defmodule PrismaticWeb.KernelAdrLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Tabbed Interface -->
       <div class="mb-6">
         <div class="border-b border-white/5">
@@ -724,7 +724,7 @@ defmodule PrismaticWeb.KernelAdrLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Tab Content -->
       <%= if @active_tab == :overview do %>
         {render_adr_overview_tab(assigns)}
@@ -752,14 +752,14 @@ defmodule PrismaticWeb.KernelAdrLive do
             <p class="text-gray-300 whitespace-pre-wrap">{@selected_adr.decision}</p>
           </div>
         </div>
-        
+
     <!-- Consequences and Analysis -->
         <div class="space-y-6">
           <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Consequences</h3>
             <p class="text-gray-300 whitespace-pre-wrap">{@selected_adr.consequences}</p>
           </div>
-          
+
     <!-- AI Analysis Results -->
           <%= if Map.get(@selected_adr, :prompt_analysis) do %>
             <div class="bg-purple-50 border border-purple-200 rounded-lg p-6">
@@ -830,7 +830,7 @@ defmodule PrismaticWeb.KernelAdrLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Analysis Results -->
       <%= if Map.has_key?(@selected_adr.deep_analysis, @analysis_tab) do %>
         <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">

@@ -21,13 +21,11 @@ defmodule PrismaticClaude.Telemetry.MetricsTest do
   GenServer.stop(pid)
 end
 
-
     test "record_violation function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry.Metrics, :record_violation, 1) or
          function_exported?(PrismaticClaude.Telemetry.Metrics, :record_violation, 2) or
          function_exported?(PrismaticClaude.Telemetry.Metrics, :record_violation, 3)
 end
-
 
     test "record_storage_op function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry.Metrics, :record_storage_op, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.Telemetry.Metrics, :record_storage_op, 3)
 end
 
-
     test "record_ab_result function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry.Metrics, :record_ab_result, 1) or
          function_exported?(PrismaticClaude.Telemetry.Metrics, :record_ab_result, 2) or
          function_exported?(PrismaticClaude.Telemetry.Metrics, :record_ab_result, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry.Metrics, :init, 1) or
@@ -49,20 +45,17 @@ end
          function_exported?(PrismaticClaude.Telemetry.Metrics, :init, 3)
 end
 
-
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry.Metrics, :handle_cast, 1) or
          function_exported?(PrismaticClaude.Telemetry.Metrics, :handle_cast, 2) or
          function_exported?(PrismaticClaude.Telemetry.Metrics, :handle_cast, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry.Metrics, :handle_call, 1) or
          function_exported?(PrismaticClaude.Telemetry.Metrics, :handle_call, 2) or
          function_exported?(PrismaticClaude.Telemetry.Metrics, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry.Metrics, :handle_info, 1) or

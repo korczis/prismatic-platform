@@ -241,7 +241,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
                 </li>
               </ul>
             </nav>
-            
+
     <!-- Main Content -->
             <div class="flex-1">
               <%= case @active_tab do %>
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Command Inspector Slide-over -->
         <%= if @selected_command do %>
           <.command_inspector
@@ -557,7 +557,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     <%= Jason.encode!(@command_data.command, pretty: true) %>
                     </pre>
                   </div>
-                  
+
     <!-- Audit events -->
                   <div class="mb-6">
                     <h3 class="text-sm font-medium text-white mb-2">Audit Trail</h3>
@@ -581,7 +581,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
                       <% end %>
                     </div>
                   </div>
-                  
+
     <!-- Actions -->
                   <div class="flex space-x-3">
                     <button

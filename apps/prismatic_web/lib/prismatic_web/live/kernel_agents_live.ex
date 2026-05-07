@@ -216,7 +216,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Filters -->
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex flex-col sm:flex-row gap-4">
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Agents Table -->
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
               </table>
             </div>
           </div>
-          
+
     <!-- Empty State -->
           <div :if={!@filtered_agents || @filtered_agents == []} class="text-center py-12">
             <.icon name="users" class="w-16 h-16 text-gray-400 mx-auto mb-4" />

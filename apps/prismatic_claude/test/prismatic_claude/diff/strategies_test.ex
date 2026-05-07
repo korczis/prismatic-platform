@@ -27,7 +27,6 @@ defmodule PrismaticClaude.Diff.StrategiesTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "preview_batch_diff function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Diff.Strategies, :preview_batch_diff, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "apply_batch_diff function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_conflict_details function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Diff.Strategies, :get_conflict_details, 0) or
@@ -66,7 +63,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "rollback_batch_diff function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Diff.Strategies, :rollback_batch_diff, 0) or
@@ -78,7 +74,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "list_pending_diffs function is properly defined" do
   # Test basic function existence

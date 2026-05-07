@@ -358,7 +358,6 @@ defmodule PrismaticClaude.Telemetry do
     Logger.debug("Telemetry handlers ready (no-op)")
   end
 
-
   defp measure_vital_signs do
     # Measure core biological parameters of the organism
     now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)

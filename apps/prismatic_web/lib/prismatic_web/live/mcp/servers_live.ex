@@ -183,7 +183,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
                 Manage and monitor 14+ Model Context Protocol servers with auto-loading and health checks
               </p>
             </div>
-            
+
     <!-- Status Summary -->
             <div class="hidden md:flex items-center space-x-4">
               <div class="px-4 py-2 bg-green-500/10 rounded-lg">
@@ -204,7 +204,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Controls Bar -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 p-4">
@@ -228,7 +228,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
                 </div>
               </form>
             </div>
-            
+
     <!-- Filter Tabs -->
             <div class="flex items-center space-x-2">
               <.filter_button
@@ -256,7 +256,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
                 count={count_servers_by_status(@servers, :unhealthy)}
               />
             </div>
-            
+
     <!-- Actions -->
             <div class="flex items-center space-x-2">
               <button
@@ -277,7 +277,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Servers Grid -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
           </span>
         </div>
       </div>
-      
+
     <!-- Status Indicators -->
       <div class="px-6 py-4 space-y-3">
         <!-- Health Status -->
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
           <span class="text-sm font-medium text-gray-300">Health Status</span>
           <.health_badge health={@health} />
         </div>
-        
+
     <!-- Connection Type -->
         <div class="flex items-center justify-between">
           <span class="text-sm font-medium text-gray-300">Type</span>
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
             {@server.type}
           </span>
         </div>
-        
+
     <!-- Auto-Load Status -->
         <div class="flex items-center justify-between">
           <span class="text-sm font-medium text-gray-300">Auto-Load</span>
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
             </span>
           <% end %>
         </div>
-        
+
     <!-- Capabilities -->
         <%= if @server.capabilities != [] do %>
           <div class="pt-2">
@@ -403,7 +403,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Actions -->
       <div class="px-6 py-4 bg-gray-50 bg-gray-750 border-t border-white/5 flex items-center justify-between space-x-3">
         <!-- Enable/Disable Toggle -->
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
             {if @server.enabled, do: "Enabled", else: "Disabled"}
           </span>
         </label>
-        
+
     <!-- Action Buttons -->
         <div class="flex items-center space-x-2">
           <%= if @server.enabled do %>

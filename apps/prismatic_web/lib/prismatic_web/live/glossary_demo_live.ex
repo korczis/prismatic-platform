@@ -82,7 +82,7 @@ defmodule PrismaticWeb.GlossaryDemoLive do
               <p class="text-gray-300 mb-6">
                 Hover over any of the glossary terms below to see the new LiveView-based hover cards in action.
               </p>
-              
+
     <!-- Sample text with glossary terms -->
               <div class="prose prose-invert prose-lg max-w-none">
                 <p class="leading-relaxed text-gray-300">
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.GlossaryDemoLive do
                   >Erlang</a>.
                 </p>
               </div>
-              
+
     <!-- Quick test links -->
               <div class="mt-8 p-4 bg-gray-700 rounded-lg">
                 <h3 class="text-lg font-semibold mb-3">Quick Test Links</h3>
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.GlossaryDemoLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Performance Stats -->
           <div class="lg:col-span-1">
             <div class="bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-700 mb-4 sm:mb-6">
@@ -253,7 +253,7 @@ defmodule PrismaticWeb.GlossaryDemoLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Comparison Table -->
             <div class="bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-700">
               <h3 class="text-base sm:text-lg font-semibold mb-3 sm:mb-4">Before vs After</h3>
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.GlossaryDemoLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Glossary Hover Component -->
       <.live_component
         module={GlossaryHoverComponent}

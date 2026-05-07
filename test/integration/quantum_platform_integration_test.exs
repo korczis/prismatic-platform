@@ -174,7 +174,7 @@ defmodule PrismaticPlatform.Integration.QuantumPlatformTest do
       received_events = collect_telemetry_events([], 3000)
 
       # Should receive telemetry from quantum operations
-      assert length(received_events) > 0
+      assert not Enum.empty?(received_events)
 
       # Events should have proper structure
       for {event, measurements, metadata} <- received_events do

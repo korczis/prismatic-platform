@@ -146,7 +146,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
     <div class="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 from-gray-950 via-gray-900 to-gray-950">
       <!-- Navigation -->
       <.main_navbar current_page={:knowledge_performance} current_user={@current_user} />
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Header -->
@@ -197,7 +197,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Alerts -->
         <%= if @alerts != [] do %>
           <div class="mb-6">
@@ -242,21 +242,21 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
             </div>
           </div>
         <% end %>
-        
+
     <!-- Loading State -->
         <%= if @loading do %>
           <div class="flex items-center justify-center py-12">
             <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
           </div>
         <% end %>
-        
+
     <!-- Metrics Grid -->
         <%= if !@loading && @metrics do %>
           <!-- Health Status Card -->
           <div class="mb-6">
             <.health_status_card status={@health_status} metrics={@metrics} />
           </div>
-          
+
     <!-- Key Metrics Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <.metric_card
@@ -284,13 +284,13 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
               color="indigo"
             />
           </div>
-          
+
     <!-- Database Composition -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <.database_composition_card metrics={@metrics} />
             <.performance_stats_card metrics={@metrics} />
           </div>
-          
+
     <!-- Recent Queries -->
           <%= if @recent_queries != [] do %>
             <div class="bg-white/5 rounded-2xl shadow-lg border border-white/5 p-6 mb-8">
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.KnowledgePerformanceLive do
               </div>
             </div>
           <% end %>
-          
+
     <!-- System Information -->
           <div class="bg-white/5 rounded-2xl shadow-lg border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">

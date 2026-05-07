@@ -596,7 +596,7 @@ defmodule PrismaticBifurcation.Supreme.AIADIntegrationTest do
 
       # Low-level agent should receive
       low_notifications = AIADIntegration.get_agent_notifications("low-level-agent")
-      assert length(low_notifications) > 0
+      assert not Enum.empty?(low_notifications)
 
       # High-level agent should NOT receive medium alerts
       high_notifications = AIADIntegration.get_agent_notifications("high-level-agent")
@@ -626,7 +626,7 @@ defmodule PrismaticBifurcation.Supreme.AIADIntegrationTest do
 
       # Bifurcation agent should receive
       bif_notifications = AIADIntegration.get_agent_notifications("bifurcation-agent")
-      assert length(bif_notifications) > 0
+      assert not Enum.empty?(bif_notifications)
     end
 
     property "broadcasts alerts without errors" do
@@ -737,7 +737,7 @@ defmodule PrismaticBifurcation.Supreme.AIADIntegrationTest do
       AIADIntegration.notify_agent("queue-test-agent", notification)
 
       notifications = AIADIntegration.get_agent_notifications("queue-test-agent")
-      assert length(notifications) > 0
+      assert not Enum.empty?(notifications)
       assert Enum.any?(notifications, fn n -> n.notification.message == "Queue test" end)
     end
 
@@ -1056,7 +1056,7 @@ defmodule PrismaticBifurcation.Supreme.AIADIntegrationTest do
 
       # 6. Verify notifications delivered
       coordinator_notifs = AIADIntegration.get_agent_notifications(coordinator)
-      assert length(coordinator_notifs) > 0
+      assert not Enum.empty?(coordinator_notifs)
     end
 
     test "emergency escalation workflow" do

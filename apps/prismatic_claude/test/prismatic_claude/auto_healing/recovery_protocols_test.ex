@@ -27,7 +27,6 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocolsTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "recoverable? function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.AutoHealing.RecoveryProtocols, :recoverable?, 0) or
@@ -40,7 +39,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_success_rate function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.AutoHealing.RecoveryProtocols, :get_success_rate, 0) or
@@ -52,7 +50,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "register_protocol function is properly defined" do
   # Test basic function existence

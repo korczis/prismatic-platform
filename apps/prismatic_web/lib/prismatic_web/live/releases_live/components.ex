@@ -37,7 +37,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
                 </div>
               </div>
             </div>
-            
+
     <!-- Next Version Suggestion -->
             <div class="bg-gray-700 rounded-lg p-4">
               <div class="flex items-center">
@@ -60,7 +60,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
               </div>
             </div>
           </div>
-          
+
     <!-- Quick Actions -->
           <div class="mt-6 flex flex-wrap gap-3">
             <.button class="bg-blue-600 hover:bg-blue-700 text-white">
@@ -75,7 +75,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
           </div>
         </div>
       </div>
-      
+
     <!-- Recent Activity -->
       <div>
         <div class="bg-gray-800 rounded-lg shadow p-6">
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
           Analyze git commits since the last release to determine the next version bump type.
         </p>
       </div>
-      
+
     <!-- Analysis Results -->
       <%= if @version_analysis do %>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Commit Statistics -->
           <div class="bg-gray-800 rounded-lg shadow p-6">
             <h4 class="text-lg font-medium text-white mb-4">Commit Statistics</h4>
@@ -354,7 +354,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
             <% end %>
           </div>
         </div>
-        
+
     <!-- Breaking Changes Warning -->
         <%= if @version_analysis.breaking_changes && @version_analysis.breaking_changes != [] do %>
           <div class="bg-red-900 border border-red-700 rounded-lg p-6">
@@ -382,7 +382,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
             </div>
           </div>
         <% end %>
-        
+
     <!-- Changelog Preview -->
         <%= if @version_analysis.changelog_preview do %>
           <div class="bg-gray-800 rounded-lg shadow p-6">
@@ -482,7 +482,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
               </div>
             </div>
           </div>
-          
+
     <!-- Custom Version Input -->
           <div>
             <label for="custom_version" class="block text-sm font-medium text-gray-300 mb-2">
@@ -497,7 +497,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
             />
             <p class="text-xs text-gray-400 mt-1">Leave empty to use automatic versioning</p>
           </div>
-          
+
     <!-- Release Options -->
           <div class="space-y-3">
             <label class="flex items-center">
@@ -510,7 +510,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
               <span class="text-sm text-gray-300">Push to remote repository</span>
             </label>
           </div>
-          
+
     <!-- Actions -->
           <div class="flex items-center justify-between pt-4">
             <div class="text-sm text-gray-400">
@@ -587,7 +587,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
           </div>
         </div>
       </div>
-      
+
     <!-- Changelog Content -->
       <div class="bg-gray-800 rounded-lg shadow">
         <div class="p-6">
@@ -607,7 +607,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
                   >Semantic Versioning</a>.
                 </p>
               </div>
-              
+
     <!-- Release Entries -->
               <%= for release <- @releases do %>
                 <div class="mb-8 bg-gray-900 rounded-lg p-6">
@@ -637,7 +637,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
                       <% end %>
                     </div>
                   </div>
-                  
+
     <!-- Release Notes -->
                   <%= if release.changelog do %>
                     <div class="text-gray-300 space-y-3">
@@ -648,7 +648,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
                       <p>📝 {release.commits || 0} commits • Release notes generated automatically</p>
                     </div>
                   <% end %>
-                  
+
     <!-- Links -->
                   <div class="mt-4 pt-4 border-t border-gray-700 flex items-center justify-between">
                     <div class="text-sm text-gray-400">
@@ -676,7 +676,7 @@ defmodule PrismaticWeb.ReleasesLive.Components do
                 </div>
               <% end %>
             </div>
-            
+
     <!-- Load More -->
             <%= if Enum.count(@releases) >= 10 do %>
               <div class="text-center pt-6">

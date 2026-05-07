@@ -33,7 +33,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
           ← Back to Executions
         </.link>
       </div>
-      
+
     <!-- Execution header -->
       <div class="lg:flex lg:items-center lg:justify-between">
         <div class="min-w-0 flex-1">
@@ -64,7 +64,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
           </div>
         </div>
       </div>
-      
+
     <!-- Execution details -->
       <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <!-- Runtime State -->
@@ -82,7 +82,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
             </div>
           </div>
         </div>
-        
+
     <!-- Inputs -->
         <div class="bg-white shadow dark:bg-gray-800 sm:rounded-lg">
           <div class="px-4 py-5 sm:p-6">
@@ -98,7 +98,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
             </div>
           </div>
         </div>
-        
+
     <!-- Outputs -->
         <div class="bg-white shadow dark:bg-gray-800 sm:rounded-lg">
           <div class="px-4 py-5 sm:p-6">
@@ -114,7 +114,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
             </div>
           </div>
         </div>
-        
+
     <!-- Error (if any) -->
         <%= if @execution.error do %>
           <div class="bg-red-50 shadow dark:bg-red-900/20 sm:rounded-lg">
@@ -129,7 +129,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Audit Trail -->
       <div class="mt-8 bg-white shadow dark:bg-gray-800 sm:rounded-lg">
         <div class="px-4 py-5 sm:p-6">

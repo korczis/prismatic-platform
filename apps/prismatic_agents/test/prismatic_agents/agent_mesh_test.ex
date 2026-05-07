@@ -21,13 +21,11 @@ defmodule PrismaticAgents.AgentMeshTest do
   GenServer.stop(pid)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.AgentMesh, :init, 1) or
          function_exported?(PrismaticAgents.AgentMesh, :init, 2) or
          function_exported?(PrismaticAgents.AgentMesh, :init, 3)
 end
-
 
     test "start_mesh function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.AgentMesh, :start_mesh, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.AgentMesh, :start_mesh, 3)
 end
 
-
     test "send_message function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.AgentMesh, :send_message, 1) or
          function_exported?(PrismaticAgents.AgentMesh, :send_message, 2) or
          function_exported?(PrismaticAgents.AgentMesh, :send_message, 3)
 end
-
 
     test "broadcast function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.AgentMesh, :broadcast, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticAgents.AgentMesh, :broadcast, 3)
 end
 
-
     test "enable_gossip_sync function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.AgentMesh, :enable_gossip_sync, 1) or
          function_exported?(PrismaticAgents.AgentMesh, :enable_gossip_sync, 2) or
          function_exported?(PrismaticAgents.AgentMesh, :enable_gossip_sync, 3)
 end
-
 
     test "get_mesh_metrics function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.AgentMesh, :get_mesh_metrics, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticAgents.AgentMesh, :get_mesh_metrics, 3)
 end
 
-
     test "discover_emergent_patterns function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.AgentMesh, :discover_emergent_patterns, 1) or
          function_exported?(PrismaticAgents.AgentMesh, :discover_emergent_patterns, 2) or
          function_exported?(PrismaticAgents.AgentMesh, :discover_emergent_patterns, 3)
 end
-
 
     test "shutdown_mesh function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.AgentMesh, :shutdown_mesh, 1) or
@@ -77,13 +69,11 @@ end
          function_exported?(PrismaticAgents.AgentMesh, :shutdown_mesh, 3)
 end
 
-
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.AgentMesh, :handle_cast, 1) or
          function_exported?(PrismaticAgents.AgentMesh, :handle_cast, 2) or
          function_exported?(PrismaticAgents.AgentMesh, :handle_cast, 3)
 end
-
 
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.AgentMesh, :handle_call, 1) or
@@ -91,13 +81,11 @@ end
          function_exported?(PrismaticAgents.AgentMesh, :handle_call, 3)
 end
 
-
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.AgentMesh, :handle_info, 1) or
          function_exported?(PrismaticAgents.AgentMesh, :handle_info, 2) or
          function_exported?(PrismaticAgents.AgentMesh, :handle_info, 3)
 end
-
 
     test "terminate function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.AgentMesh, :terminate, 1) or

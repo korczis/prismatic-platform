@@ -78,7 +78,7 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
           Last updated: {format_timestamp(@last_updated)}
         </div>
       </div>
-      
+
     <!-- System Status Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <!-- Investigation Performance -->

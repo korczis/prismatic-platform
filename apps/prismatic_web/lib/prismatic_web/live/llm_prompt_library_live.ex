@@ -352,7 +352,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                   💻 LM Studio
                 </option>
               </select>
-              
+
     <!-- Model Selection -->
               <select
                 phx-change="select_model"
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -378,7 +378,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
               <h2 class="text-lg font-semibold text-white mb-4">
                 🔍 Search & Filter
               </h2>
-              
+
     <!-- Search Input -->
               <div class="mb-4">
                 <input
@@ -391,7 +391,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                   class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/5 text-white"
                 />
               </div>
-              
+
     <!-- Country Filter -->
               <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                   <% end %>
                 </select>
               </div>
-              
+
     <!-- Category Filter -->
               <div>
                 <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                 </select>
               </div>
             </div>
-            
+
     <!-- Prompt List -->
             <div class="bg-white/5 rounded-lg shadow overflow-hidden">
               <div class="p-4 border-b border-white/5">
@@ -457,7 +457,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                   </button>
                 <% end %>
               </div>
-              
+
     <!-- Pagination -->
               <%= if @total_prompts > @per_page do %>
                 <div class="p-4 border-t border-white/5 flex justify-between items-center">
@@ -484,7 +484,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Center & Right Panel: Prompt Editor and Response -->
           <div class="lg:col-span-2 space-y-6">
             <%= if @selected_prompt do %>
@@ -503,7 +503,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                         "Category #{@selected_prompt["category_id"]}"}
                     </p>
                   </div>
-                  
+
     <!-- Variable Inputs -->
                   <%= if map_size(@prompt_variables) > 0 do %>
                     <div class="border-t border-white/5 pt-4">
@@ -536,7 +536,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                       <% end %>
                     </div>
                   <% end %>
-                  
+
     <!-- Rendered Prompt Preview -->
                   <div class="border-t border-white/5 pt-4">
                     <h4 class="text-sm font-medium text-gray-300 mb-2">
@@ -546,7 +546,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                       {@rendered_prompt}
                     </div>
                   </div>
-                  
+
     <!-- Execute Button -->
                   <div class="border-t border-white/5 pt-4">
                     <button
@@ -587,7 +587,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                   </div>
                 </div>
               </div>
-              
+
     <!-- Response Panel -->
               <%= if @show_response_panel do %>
                 <div class="bg-white/5 rounded-lg shadow p-6">
@@ -602,7 +602,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                       Clear
                     </button>
                   </div>
-                  
+
     <!-- Response Content -->
                   <div class="bg-gray-950 rounded-lg p-4 min-h-[200px] max-h-[600px] overflow-y-auto">
                     <%= if @streaming do %>
@@ -636,7 +636,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                       {@response}
                     </div>
                   </div>
-                  
+
     <!-- Execution Stats -->
                   <%= if @execution_stats.end_time do %>
                     <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pt-4 border-t border-white/5">

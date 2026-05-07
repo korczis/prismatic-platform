@@ -165,7 +165,7 @@ defmodule PrismaticApi.Security.JWTManagerTest do
       assert is_map(jwks)
       assert Map.has_key?(jwks, "keys")
       assert is_list(jwks["keys"])
-      assert length(jwks["keys"]) >= 1
+      assert not Enum.empty?(jwks["keys"])
 
       [key | _] = jwks["keys"]
       assert Map.has_key?(key, "kid")

@@ -255,7 +255,7 @@ defmodule Prismatic.Generation21.QuantumSecurityTest do
       metrics = Algorithms.get_performance_metrics()
 
       assert is_list(metrics)
-      assert length(metrics) > 0
+      assert not Enum.empty?(metrics)
 
       # Verify metric format
       for {operation, {count, total_time, avg_time, timestamp}} <- metrics do

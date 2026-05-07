@@ -634,7 +634,7 @@ defmodule Prismatic.UniversalAi.PlatformHealthMonitor do
     end
 
     # Default recommendation if none generated
-    if length(recommendations) == 0 do
+    if Enum.empty?(recommendations) do
       ["Platform #{platform} performing well - maintain current configuration"]
     else
       recommendations

@@ -216,7 +216,7 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
       )
 
       # Should find legal providers with court_search capability
-      assert length(providers) >= 1
+      assert not Enum.empty?(providers)
     end
 
     test "filters by quality and latency" do
@@ -559,7 +559,7 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistryTest do
       all_providers = ProviderSpecs.get_all_providers()
 
       # Should be able to register real provider specs
-      assert length(all_providers) > 0
+      assert not Enum.empty?(all_providers)
 
       # Register first 10 for testing
       test_providers = Enum.take(all_providers, 10)

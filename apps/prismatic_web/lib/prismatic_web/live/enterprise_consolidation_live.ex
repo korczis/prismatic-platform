@@ -827,7 +827,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Key Integration Metrics -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="bg-white/5 rounded-lg border border-white/5 p-6">
@@ -846,7 +846,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           <p class="text-sm text-gray-400">IT systems to merge</p>
         </div>
       </div>
-      
+
     <!-- Integration Workstreams -->
       <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Active Workstreams</h3>
@@ -898,7 +898,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           <p class="text-sm text-green-400/70">Regular monitoring</p>
         </div>
       </div>
-      
+
     <!-- Risk Heat Map -->
       <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Risk Heat Map</h3>
@@ -916,7 +916,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           <span>↑ High Impact</span>
         </div>
       </div>
-      
+
     <!-- Critical Risks -->
       <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Critical Risks</h3>
@@ -1005,7 +1005,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Performance Trends -->
       <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Performance Trends</h3>
@@ -1027,7 +1027,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Integration Scorecard -->
       <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Integration Scorecard</h3>
@@ -1099,7 +1099,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Custom Report Builder -->
       <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Custom Report Builder</h3>
@@ -1147,7 +1147,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
               </button>
             </div>
           </div>
-          
+
     <!-- Report Preview -->
           <div>
             <h4 class="font-medium text-white mb-3">Report Preview</h4>
@@ -1168,7 +1168,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Scheduled Reports -->
       <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Scheduled Reports</h3>
@@ -1206,7 +1206,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           </table>
         </div>
       </div>
-      
+
     <!-- Export Options -->
       <div class="bg-white/5 rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Export Options</h3>
@@ -1290,7 +1290,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Tab Navigation - Clean Design with Alpine.js -->
       <div class="bg-white/5 border-b border-white/5 mb-8">
         <div class="px-6">
@@ -1319,7 +1319,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div
         class="space-y-6"
@@ -1381,7 +1381,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
                 subtitle="Target: 75%"
               />
             </div>
-            
+
     <!-- Charts Row -->
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <!-- Consolidation Timeline Chart with Real-time Streaming -->
@@ -1395,7 +1395,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
                 max_data_points="30"
                 update_interval="3000"
               />
-              
+
     <!-- Synergy Realization Chart with Live Updates -->
               <.chart_container
                 id="revenue-chart"

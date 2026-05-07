@@ -84,7 +84,7 @@ defmodule PrismaticWeb.CrossSystemIntegrationTest do
       # 4. Verify memory was stored in Blackboard
       scope = {:agent_memory, primary_agent.id}
       {:ok, memories} = Blackboard.list_facts(scope)
-      assert length(memories) > 0
+      assert not Enum.empty?(memories)
 
       # 5. Share analysis via Blackboard for coordination
       analysis_frame = create_test_frame(:analysis, %{
@@ -132,15 +132,15 @@ defmodule PrismaticWeb.CrossSystemIntegrationTest do
       analysis_frames = Enum.filter(frames, &(&1.type == :analysis))
       review_frames = Enum.filter(frames, &(&1.type == :review))
 
-      assert length(analysis_frames) > 0
-      assert length(review_frames) > 0
+      assert not Enum.empty?(analysis_frames)
+      assert not Enum.empty?(review_frames)
 
       # 10. Verify both agents have memories
       {:ok, primary_memories} = Blackboard.list_facts({:agent_memory, primary_agent.id})
       {:ok, secondary_memories} = Blackboard.list_facts({:agent_memory, secondary_agent.id})
 
-      assert length(primary_memories) > 0
-      assert length(secondary_memories) > 0
+      assert not Enum.empty?(primary_memories)
+      assert not Enum.empty?(secondary_memories)
 
       # 11. Verify cost tracking for both interactions
       assert primary_response.cost.total_cost > 0
@@ -502,7 +502,7 @@ defmodule PrismaticWeb.CrossSystemIntegrationTest do
       # 3. Verify memory storage
       scope = {:agent_memory, agent.id}
       {:ok, memories} = Blackboard.list_facts(scope)
-      assert length(memories) > 0
+      assert not Enum.empty?(memories)
 
       # 4. Test memory retrieval performance
       {_retrieved_memories, retrieval_time} = measure_execution_time(fn ->

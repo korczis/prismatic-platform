@@ -1720,7 +1720,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
   # STRATIFIED COUNTERFACTUALS EXTENSION - STEP 1: SKELETON ONLY
   # Feature flag check for stratified counterfactuals extension
-  defp stratified_counterfactuals_enabled?() do
+  defp stratified_counterfactuals_enabled? do
     System.get_env("STRATIFIED_COUNTERFACTUALS") == "true"
   end
 

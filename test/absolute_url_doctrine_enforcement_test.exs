@@ -119,7 +119,7 @@ defmodule AbsoluteUrlDoctrineEnforcementTest do
             String.contains?(line, "css/")
           end)
 
-          if length(lines_with_base_url) > 0 do
+          if not Enum.empty?(lines_with_base_url) do
             relative_path = Path.relative_to(template_path, File.cwd!())
             violations = Enum.map(lines_with_base_url, fn {line, line_num} ->
               "  Line #{line_num}: #{String.trim(line)}"
@@ -158,7 +158,7 @@ defmodule AbsoluteUrlDoctrineEnforcementTest do
               end
             end)
 
-            if length(violations) > 0 do
+            if not Enum.empty?(violations) do
               relative_path = Path.relative_to(file_path, File.cwd!())
               violation_list = Enum.join(violations, ", ")
               flunk("Hardcoded localhost URLs in #{relative_path}: #{violation_list}")

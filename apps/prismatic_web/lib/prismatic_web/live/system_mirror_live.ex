@@ -126,7 +126,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Tab Navigation -->
       <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_tab do %>
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.SystemMirrorLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Memory Overview -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-xl font-semibold text-white mb-4">

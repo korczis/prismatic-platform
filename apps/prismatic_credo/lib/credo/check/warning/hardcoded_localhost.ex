@@ -30,7 +30,7 @@ defmodule Credo.Check.Warning.HardcodedLocalhost do
       defmodule MyApp.ApiClient do
         def base_url, do: "http://localhost:8080"  # ❌ Hardcoded localhost
 
-        def fetch_data() do
+        def fetch_data do
           HTTPoison.get(base_url() <> "/api/data")  # ❌ Won't work in production
         end
 
@@ -43,7 +43,7 @@ defmodule Credo.Check.Warning.HardcodedLocalhost do
       defmodule MyApp.ApiClient do
         def base_url, do: Application.compile_env!(:my_app, :api_base_url)  # ✅ Configurable
 
-        def fetch_data() do
+        def fetch_data do
           HTTPoison.get(base_url() <> "/api/data")  # ✅ Works in all environments
         end
 
@@ -54,7 +54,7 @@ defmodule Credo.Check.Warning.HardcodedLocalhost do
 
       # Good - Runtime configuration
       defmodule MyApp.ApiClient do
-        def fetch_data() do
+        def fetch_data do
           base_url = Application.get_env(:my_app, :api_base_url, "https://api.example.com")
           HTTPoison.get("\#{base_url}/api/data")  # ✅ Runtime configuration
         end
@@ -66,7 +66,7 @@ defmodule Credo.Check.Warning.HardcodedLocalhost do
       end
 
       # Good - Service discovery
-      def fetch_data() do
+      def fetch_data do
         base_url = ServiceDiscovery.get_service_url(:api_service)
         HTTPoison.get(base_url <> "/api/data")  # ✅ Dynamic service location
       end

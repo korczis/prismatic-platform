@@ -35,7 +35,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordinationTest do
       assert coordination_result.confidence <= 1.0
 
       # Verify at least one recommendation
-      assert length(coordination_result.recommendations) > 0
+      assert not Enum.empty?(coordination_result.recommendations)
     end
 
     test "handles empty mission specification" do
@@ -210,7 +210,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordinationTest do
       assert result.agents_deployed >= 0
 
       # Should have fallback recommendations
-      assert length(result.recommendations) > 0
+      assert not Enum.empty?(result.recommendations)
     end
   end
 
@@ -278,7 +278,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordinationTest do
       assert {:ok, result} = MultiAgentCoordination.execute(mission_spec)
 
       # Should still provide useful results despite failures
-      assert length(result.recommendations) > 0
+      assert not Enum.empty?(result.recommendations)
       assert is_map(result.intelligence)
 
       # Confidence should reflect partial failures
@@ -339,7 +339,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordinationTest do
         }
 
         {:ok, result} = MultiAgentCoordination.execute(mission_spec)
-        assert length(result.recommendations) > 0
+        assert not Enum.empty?(result.recommendations)
       end
     end
   end
@@ -359,7 +359,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordinationTest do
       # Verify parallel execution worked
       assert result.agents_deployed == 4
       assert is_map(result.intelligence)
-      assert length(result.recommendations) > 0
+      assert not Enum.empty?(result.recommendations)
     end
 
     test "handles task timeouts gracefully" do
@@ -425,7 +425,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordinationTest do
       # All should succeed
       for {:ok, result} <- results do
         assert result.agents_deployed == 3
-        assert length(result.recommendations) > 0
+        assert not Enum.empty?(result.recommendations)
       end
 
       assert length(results) == 10

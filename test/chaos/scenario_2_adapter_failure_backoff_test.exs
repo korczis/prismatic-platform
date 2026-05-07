@@ -382,7 +382,7 @@ defmodule Chaos.Scenario2AdapterFailureBackoffTest do
 
       # Some should succeed in failing, others hit open circuit
       errors = Enum.filter(results, &match?({:error, _}, &1))
-      assert length(errors) > 0
+      assert not Enum.empty?(errors)
 
       # Circuit should be open
       state = :sys.get_state(cb_pid)

@@ -21,13 +21,11 @@ defmodule PrismaticClaude.SessionLifecycleTest do
   GenServer.stop(pid)
 end
 
-
     test "register_hook function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionLifecycle, :register_hook, 1) or
          function_exported?(PrismaticClaude.SessionLifecycle, :register_hook, 2) or
          function_exported?(PrismaticClaude.SessionLifecycle, :register_hook, 3)
 end
-
 
     test "unregister_hook function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionLifecycle, :unregister_hook, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.SessionLifecycle, :unregister_hook, 3)
 end
 
-
     test "trigger function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionLifecycle, :trigger, 1) or
          function_exported?(PrismaticClaude.SessionLifecycle, :trigger, 2) or
          function_exported?(PrismaticClaude.SessionLifecycle, :trigger, 3)
 end
-
 
     test "list_hooks function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionLifecycle, :list_hooks, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.SessionLifecycle, :list_hooks, 3)
 end
 
-
     test "set_hook_enabled function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionLifecycle, :set_hook_enabled, 1) or
          function_exported?(PrismaticClaude.SessionLifecycle, :set_hook_enabled, 2) or
          function_exported?(PrismaticClaude.SessionLifecycle, :set_hook_enabled, 3)
 end
-
 
     test "reset_circuit_breaker function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionLifecycle, :reset_circuit_breaker, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticClaude.SessionLifecycle, :reset_circuit_breaker, 3)
 end
 
-
     test "execution_history function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionLifecycle, :execution_history, 1) or
          function_exported?(PrismaticClaude.SessionLifecycle, :execution_history, 2) or
          function_exported?(PrismaticClaude.SessionLifecycle, :execution_history, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionLifecycle, :init, 1) or
@@ -77,20 +69,17 @@ end
          function_exported?(PrismaticClaude.SessionLifecycle, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionLifecycle, :handle_call, 1) or
          function_exported?(PrismaticClaude.SessionLifecycle, :handle_call, 2) or
          function_exported?(PrismaticClaude.SessionLifecycle, :handle_call, 3)
 end
 
-
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionLifecycle, :handle_info, 1) or
          function_exported?(PrismaticClaude.SessionLifecycle, :handle_info, 2) or
          function_exported?(PrismaticClaude.SessionLifecycle, :handle_info, 3)
 end
-
 
     test "terminate function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionLifecycle, :terminate, 1) or

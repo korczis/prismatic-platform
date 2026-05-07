@@ -47,7 +47,7 @@ defmodule Prismatic.PatternDetectorTest do
     assert is_list(anomalies)
 
     # If anomalies exist, verify structure
-    if length(anomalies) > 0 do
+    if not Enum.empty?(anomalies) do
       anomaly = List.first(anomalies)
       assert Map.has_key?(anomaly, :type)
       assert Map.has_key?(anomaly, :severity)

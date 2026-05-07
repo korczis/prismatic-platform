@@ -22,7 +22,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
   ## Examples
 
       <.adapter_card adapter={@adapter} current_user={@current_user} />
-      
+
   ## Attributes
 
     * `adapter` (map) - Adapter data structure

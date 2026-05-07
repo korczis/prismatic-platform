@@ -27,7 +27,6 @@ defmodule PrismaticAgents.Protocol.MessageTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "command function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Protocol.Message, :command, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "response function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "event function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Protocol.Message, :event, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "heartbeat function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "encode function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Protocol.Message, :encode, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "encode! function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "decode function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Protocol.Message, :decode, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "decode! function is properly defined" do
   # Test basic function existence
@@ -131,7 +123,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "validate function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Protocol.Message, :validate, 0) or
@@ -143,7 +134,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "command? function is properly defined" do
   # Test basic function existence
@@ -157,7 +147,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "response? function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Protocol.Message, :response?, 0) or
@@ -169,7 +158,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "event? function is properly defined" do
   # Test basic function existence
@@ -183,7 +171,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "heartbeat? function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Protocol.Message, :heartbeat?, 0) or
@@ -195,7 +182,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_agent_id function is properly defined" do
   # Test basic function existence
@@ -209,7 +195,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "success? function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Protocol.Message, :success?, 0) or
@@ -221,7 +206,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "age_ms function is properly defined" do
   # Test basic function existence

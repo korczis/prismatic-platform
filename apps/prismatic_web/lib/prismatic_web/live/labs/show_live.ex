@@ -258,7 +258,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= if @loading do %>
@@ -291,7 +291,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
               color="amber"
             />
           </div>
-          
+
     <!-- Resource Utilization -->
           <div class="bg-white/5 rounded-xl shadow-md border border-white/5 p-6 mb-8">
             <h3 class="text-lg font-semibold text-white mb-6">
@@ -303,7 +303,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
               <.resource_gauge label="Storage Usage" value={@resource_usage.storage} color="purple" />
             </div>
           </div>
-          
+
     <!-- Running Experiments -->
           <div class="bg-white/5 rounded-xl shadow-md border border-white/5 overflow-hidden">
             <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
           {@experiment.status |> to_string()}
         </span>
       </div>
-      
+
     <!-- Progress Bar -->
       <div class="mb-3">
         <div class="flex items-center justify-between text-sm mb-1.5">
@@ -444,7 +444,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Meta Info -->
       <div class="flex items-center justify-between text-xs text-gray-400">
         <span>Started: {format_time(@experiment.started_at)}</span>
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Resource Card Skeleton -->
       <div class="bg-white/5 rounded-xl shadow-md border border-white/5 p-6">
         <div class="h-6 bg-white/10 rounded w-48 mb-6"></div>
@@ -487,7 +487,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Experiments Card Skeleton -->
       <div class="bg-white/5 rounded-xl shadow-md border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">

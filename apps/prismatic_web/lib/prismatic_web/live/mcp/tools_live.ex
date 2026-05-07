@@ -128,7 +128,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
           </span>
         </div>
       </div>
-      
+
     <!-- Filters -->
       <div class="flex flex-col sm:flex-row gap-4">
         <!-- Server Filter -->
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
             <option value="postgres">PostgreSQL</option>
           </select>
         </div>
-        
+
     <!-- Search -->
         <div class="flex-1">
           <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
           />
         </div>
       </div>
-      
+
     <!-- Tools Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for tool <- @filtered_tools do %>

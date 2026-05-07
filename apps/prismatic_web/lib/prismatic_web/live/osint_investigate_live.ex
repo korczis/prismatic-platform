@@ -370,7 +370,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <.inner_container variant={:app} class="py-8">
         <%= if @live_action == :index do %>

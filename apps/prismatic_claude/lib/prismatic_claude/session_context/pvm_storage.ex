@@ -578,7 +578,6 @@ defmodule PrismaticClaude.SessionContext.PVMStorage do
   :ok
   end
 
-
   @doc """
   Stub function for backwards compatibility.
   Returns :ok but does nothing as this module uses file-based storage.

@@ -291,7 +291,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
           <.icon name="hero-arrow-path" class="w-5 h-5" /> Refresh
         </button>
       </div>
-      
+
     <!-- Stats Overview -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <.crawler_stat_card
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
           color="red"
         />
       </div>
-      
+
     <!-- Quick Actions -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-xl font-semibold mb-4 text-white">
@@ -360,7 +360,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
           />
         </div>
       </div>
-      
+
     <!-- Running Jobs -->
       <%= if @running_jobs != [] do %>
         <div class="bg-white/5 rounded-lg shadow p-6">
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Queue Stats -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <div class="flex justify-between items-center mb-4">
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
           />
         </div>
       </div>
-      
+
     <!-- Crawl History Chart -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-xl font-semibold mb-4 text-white">
@@ -437,7 +437,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
           <canvas id="crawl-history-canvas"></canvas>
         </div>
       </div>
-      
+
     <!-- Recent Jobs Table -->
       <div class="bg-white/5 rounded-lg shadow overflow-hidden">
         <div class="p-6">

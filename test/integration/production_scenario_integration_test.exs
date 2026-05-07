@@ -65,7 +65,7 @@ defmodule IntegrationTest.ProductionScenarioIntegrationTest do
 
       %{
         files_scanned: file_count,
-        files_with_todos: Enum.count(files, fn f -> length(f.todos) > 0 end),
+        files_with_todos: Enum.count(files, fn f -> not Enum.empty?(f.todos) end),
         total_todos: Enum.sum(Enum.map(files, fn f -> length(f.todos) end)),
         files: files
       }
@@ -154,7 +154,7 @@ defmodule IntegrationTest.ProductionScenarioIntegrationTest do
       end_time = System.monotonic_time(:microsecond)
       duration_us = end_time - start_time
 
-      if length(failures) > 0 do
+      if not Enum.empty?(failures) do
         {:error, %{
           task: task,
           failures: failures,
@@ -518,13 +518,13 @@ defmodule IntegrationTest.ProductionScenarioIntegrationTest do
       |> Enum.reject(& &1.cross_domain)
       |> Enum.map(& &1.duration_us)
 
-      avg_cross = if length(cross_domain_durations) > 0 do
+      avg_cross = if not Enum.empty?(cross_domain_durations) do
         div(Enum.sum(cross_domain_durations), length(cross_domain_durations))
       else
         0
       end
 
-      avg_same = if length(same_domain_durations) > 0 do
+      avg_same = if not Enum.empty?(same_domain_durations) do
         div(Enum.sum(same_domain_durations), length(same_domain_durations))
       else
         0
@@ -653,7 +653,7 @@ defmodule IntegrationTest.ProductionScenarioIntegrationTest do
       )
 
       assert {:error, error_data} = result
-      assert length(error_data.failures) > 0
+      assert not Enum.empty?(error_data.failures)
     end
 
     @tag :integration

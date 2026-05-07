@@ -154,7 +154,7 @@ defmodule PropertyTest.MyceliumPropagationPropertyTest do
         target_domains <- list_of(valid_domain_generator(), min_length: 1, max_length: 5),
         target_domains = Enum.reject(target_domains, &(&1 == pattern.domain))
       ) do
-        if length(target_domains) > 0 do
+        if not Enum.empty?(target_domains) do
           {:ok, results} = Propagator.propagate_patterns([pattern], target_domains, emit_telemetry: false)
 
           Enum.each(results, fn result ->
@@ -371,7 +371,7 @@ defmodule PropertyTest.MyceliumPropagationPropertyTest do
         # Filter to ensure domains are actually invalid
         truly_invalid = Enum.reject(invalid_domains, &(&1 in @domains))
 
-        if length(truly_invalid) > 0 do
+        if not Enum.empty?(truly_invalid) do
           result = Propagator.propagate_patterns([pattern], truly_invalid,
             emit_telemetry: false,
             validate_target: true

@@ -297,7 +297,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
               </button>
             </div>
           </div>
-          
+
     <!-- Live Status Indicator -->
           <div class="flex items-center space-x-2 text-sm text-gray-400">
             <div class="flex items-center space-x-2">
@@ -316,7 +316,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Tab Navigation -->
       <div class="px-6 pt-4">
         <div class="flex space-x-1 bg-white/5 rounded-lg p-1 w-fit">
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           <.tab_button active={@active_tab == :achievements} tab="achievements" label="Achievements" />
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="px-6 py-6">
         <!-- Top Row: Key Metrics (always visible) -->
@@ -363,7 +363,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             color="text-white"
           />
         </div>
-        
+
     <!-- Tab Content -->
         <%= if @active_tab == :overview do %>
           <.render_overview
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             velocity_data={@velocity_data}
           />
         <% end %>
-        
+
     <!-- Navigation Links -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
           <.link
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Velocity Chart + Category Breakdown -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Velocity Chart -->
@@ -549,7 +549,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             </canvas>
           </div>
         </div>
-        
+
     <!-- Category Breakdown -->
         <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6">
           <div class="flex items-center space-x-3 mb-4">
@@ -586,7 +586,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Debt Trend Chart + App Impact -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Accumulation Trend -->
@@ -609,7 +609,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             </canvas>
           </div>
         </div>
-        
+
     <!-- App Impact -->
         <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6">
           <div class="flex items-center space-x-3 mb-4">
@@ -643,7 +643,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Recent Alerts -->
       <%= if @recent_alerts != [] do %>
         <div class="bg-white/5 rounded-xl shadow-lg border border-amber-500/20 p-6">
@@ -725,7 +725,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             </table>
           </div>
         </div>
-        
+
     <!-- Debt Age Analysis -->
         <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6">
           <div class="flex items-center space-x-3 mb-4">
@@ -763,7 +763,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Debt Impact Assessment + Velocity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Impact Assessment -->
@@ -797,7 +797,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Elimination Velocity -->
         <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6">
           <div class="flex items-center space-x-3 mb-4">
@@ -841,7 +841,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Heatmap -->
       <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6">
         <div class="flex items-center space-x-3 mb-4">
@@ -938,7 +938,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Code Complexity Metrics -->
         <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6">
           <div class="flex items-center space-x-3 mb-4">
@@ -971,7 +971,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Live Debt Detection + Priority Alerts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Live Detection Status -->
@@ -1040,7 +1040,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Priority Alerts -->
         <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6">
           <div class="flex items-center space-x-3 mb-4">
@@ -1112,7 +1112,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Debt Items Table -->
       <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
@@ -1218,7 +1218,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
         <div class="text-6xl font-black text-emerald-400 mb-2">100/100</div>
         <p class="text-gray-400">Platform Quality Score - PERFECT</p>
       </div>
-      
+
     <!-- CASCADE Patterns -->
       <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6">
         <div class="flex items-center space-x-3 mb-6">
@@ -1245,7 +1245,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Elimination Timeline -->
       <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6">
         <div class="flex items-center space-x-3 mb-6">
@@ -1276,7 +1276,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Velocity Achievement Stats -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-5 text-center">

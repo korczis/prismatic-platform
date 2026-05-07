@@ -209,7 +209,7 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Main Dashboard Content -->
       <div class="p-6">
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
               <.detection_timeline detections={@real_time_detections} />
             </.ai_drift_card>
           </div>
-          
+
     <!-- Policy Status -->
           <div>
             <.ai_drift_card>
@@ -265,14 +265,14 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
             <.card_header title="Calibration Performance" />
             <.calibration_metrics metrics={@dashboard_data.calibration_metrics} />
           </.ai_drift_card>
-          
+
     <!-- Recent Deployments -->
           <.ai_drift_card>
             <.card_header title="Recent Deployments" />
             <.deployment_history deployments={@dashboard_data.recent_deployments} />
           </.ai_drift_card>
         </div>
-        
+
     <!-- Alerts and Notifications -->
         <div class="mt-6">
           <.ai_drift_card>

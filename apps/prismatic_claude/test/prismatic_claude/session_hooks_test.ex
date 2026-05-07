@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionHooksTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "session_start_autoevolve_status function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionHooks, :session_start_autoevolve_status, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "pre_command_quality_gates function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "post_command_autoevolve_scan function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionHooks, :post_command_autoevolve_scan, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "session_end_autoheal_cycle function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "session_end_autoevolve_mega function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionHooks, :session_end_autoevolve_mega, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "log_event function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "emit_telemetry function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionHooks, :emit_telemetry, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "record_session_context function is properly defined" do
   # Test basic function existence
@@ -131,7 +123,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "mix_task_hook function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionHooks, :mix_task_hook, 0) or
@@ -143,7 +134,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "shell_command_hook function is properly defined" do
   # Test basic function existence
@@ -157,7 +147,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "conditional_hook function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionHooks, :conditional_hook, 0) or
@@ -169,7 +158,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "with_retry function is properly defined" do
   # Test basic function existence
@@ -183,7 +171,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "session_start_nmnd_compliance_check function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionHooks, :session_start_nmnd_compliance_check, 0) or
@@ -195,7 +182,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "session_end_nmnd_compliance_enforce function is properly defined" do
   # Test basic function existence
@@ -209,7 +195,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "session_start_stack_conversation_init function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionHooks, :session_start_stack_conversation_init, 0) or
@@ -222,7 +207,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "pre_command_create_frame function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionHooks, :pre_command_create_frame, 0) or
@@ -234,7 +218,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "session_end_stack_conversation_persist function is properly defined" do
   # Test basic function existence

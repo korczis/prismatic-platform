@@ -78,8 +78,8 @@ defmodule Prismatic.NCLB.ClaimRegistryTest do
       performance_claims = ClaimRegistry.get_claims_by_category(:performance)
 
       # Should have at least our test claims plus built-ins
-      assert length(capacity_claims) > 0
-      assert length(performance_claims) > 0
+      assert not Enum.empty?(capacity_claims)
+      assert not Enum.empty?(performance_claims)
 
       # All capacity claims should be capacity category
       Enum.each(capacity_claims, fn claim ->
@@ -97,7 +97,7 @@ defmodule Prismatic.NCLB.ClaimRegistryTest do
       ClaimRegistry.register_claim("status_test", :quality, :code_quality, "Status test", 95, ["Test"])
 
       pending_claims = ClaimRegistry.get_claims_by_status(:pending)
-      assert length(pending_claims) > 0
+      assert not Enum.empty?(pending_claims)
 
       # Find our test claim
       test_claim = Enum.find(pending_claims, fn claim -> claim.id == "status_test" end)
@@ -140,7 +140,7 @@ defmodule Prismatic.NCLB.ClaimRegistryTest do
       assert length(file1_claims) >= 2
 
       file2_claims = ClaimRegistry.get_claims_by_location("file2.md")
-      assert length(file2_claims) >= 1
+      assert not Enum.empty?(file2_claims)
 
       # All file1 claims should have correct location
       Enum.each(file1_claims, fn claim ->

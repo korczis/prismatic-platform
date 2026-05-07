@@ -21,13 +21,11 @@ defmodule PrismaticAgents.Coordination.OrchestratorTest do
   GenServer.stop(pid)
 end
 
-
     test "coordinate function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.Orchestrator, :coordinate, 1) or
          function_exported?(PrismaticAgents.Coordination.Orchestrator, :coordinate, 2) or
          function_exported?(PrismaticAgents.Coordination.Orchestrator, :coordinate, 3)
 end
-
 
     test "execute function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.Orchestrator, :execute, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.Coordination.Orchestrator, :execute, 3)
 end
 
-
     test "get_coordination_status function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.Orchestrator, :get_coordination_status, 1) or
          function_exported?(PrismaticAgents.Coordination.Orchestrator, :get_coordination_status, 2) or
          function_exported?(PrismaticAgents.Coordination.Orchestrator, :get_coordination_status, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.Orchestrator, :init, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticAgents.Coordination.Orchestrator, :init, 3)
 end
 
-
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.Orchestrator, :handle_info, 1) or
          function_exported?(PrismaticAgents.Coordination.Orchestrator, :handle_info, 2) or
          function_exported?(PrismaticAgents.Coordination.Orchestrator, :handle_info, 3)
 end
-
 
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.Orchestrator, :handle_call, 1) or

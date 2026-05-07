@@ -27,7 +27,6 @@ defmodule PrismaticClaude.TaskContextTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "add_trace function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.TaskContext, :add_trace, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "mark_processing function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "mark_completed function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.TaskContext, :mark_completed, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "processing_time function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "entropy function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.TaskContext, :entropy, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "suggest_agents function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "to_blackboard_entry function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.TaskContext, :to_blackboard_entry, 0) or
@@ -118,7 +111,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "minimal function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.TaskContext, :minimal, 0) or
@@ -130,7 +122,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "from_api_params function is properly defined" do
   # Test basic function existence

@@ -115,7 +115,7 @@ defmodule PrismaticLogicProlog.Tracer do
       iex> KnowledgeBase.assert_fact(kb, {:compound, :parent, [{:atom, :tom}, {:atom, :bob}]})
       iex> goal = {:compound, :parent, [{:atom, :tom}, {:var, "X"}]}
       iex> {solutions, trace} = Tracer.trace_query(kb, [goal])
-      iex> length(solutions) >= 1
+      iex> not Enum.empty?(solutions)
       true
       iex> is_list(trace)
       true

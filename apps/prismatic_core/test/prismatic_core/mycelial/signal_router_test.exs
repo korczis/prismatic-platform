@@ -99,7 +99,7 @@ defmodule PrismaticCore.Mycelial.SignalRouterTest do
       assert :ok = SignalRouter.add_route(router, :drift_detected, route)
 
       routes = SignalRouter.get_routes(router)
-      assert length(routes[:drift_detected]) > 0
+      assert not Enum.empty?(routes[:drift_detected])
     end
   end
 

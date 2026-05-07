@@ -21,13 +21,11 @@ defmodule PrismaticClaude.BlackboardTest do
   GenServer.stop(pid)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard, :init, 1) or
          function_exported?(PrismaticClaude.Blackboard, :init, 2) or
          function_exported?(PrismaticClaude.Blackboard, :init, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard, :handle_info, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.Blackboard, :handle_info, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard, :handle_call, 1) or
          function_exported?(PrismaticClaude.Blackboard, :handle_call, 2) or
          function_exported?(PrismaticClaude.Blackboard, :handle_call, 3)
 end
-
 
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard, :handle_cast, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.Blackboard, :handle_cast, 3)
 end
 
-
     test "record_nutrient_entry function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard, :record_nutrient_entry, 1) or
          function_exported?(PrismaticClaude.Blackboard, :record_nutrient_entry, 2) or
          function_exported?(PrismaticClaude.Blackboard, :record_nutrient_entry, 3)
 end
-
 
     test "record_routing_decision function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard, :record_routing_decision, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticClaude.Blackboard, :record_routing_decision, 3)
 end
 
-
     test "record_agent_trace function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard, :record_agent_trace, 1) or
          function_exported?(PrismaticClaude.Blackboard, :record_agent_trace, 2) or
          function_exported?(PrismaticClaude.Blackboard, :record_agent_trace, 3)
 end
-
 
     test "record_response_archive function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard, :record_response_archive, 1) or
@@ -77,13 +69,11 @@ end
          function_exported?(PrismaticClaude.Blackboard, :record_response_archive, 3)
 end
 
-
     test "record_evolution_log function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard, :record_evolution_log, 1) or
          function_exported?(PrismaticClaude.Blackboard, :record_evolution_log, 2) or
          function_exported?(PrismaticClaude.Blackboard, :record_evolution_log, 3)
 end
-
 
     test "record_pattern_emergence function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard, :record_pattern_emergence, 1) or
@@ -91,13 +81,11 @@ end
          function_exported?(PrismaticClaude.Blackboard, :record_pattern_emergence, 3)
 end
 
-
     test "record_system_vitals function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard, :record_system_vitals, 1) or
          function_exported?(PrismaticClaude.Blackboard, :record_system_vitals, 2) or
          function_exported?(PrismaticClaude.Blackboard, :record_system_vitals, 3)
 end
-
 
     test "get_memories function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard, :get_memories, 1) or
@@ -105,13 +93,11 @@ end
          function_exported?(PrismaticClaude.Blackboard, :get_memories, 3)
 end
 
-
     test "search_patterns function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard, :search_patterns, 1) or
          function_exported?(PrismaticClaude.Blackboard, :search_patterns, 2) or
          function_exported?(PrismaticClaude.Blackboard, :search_patterns, 3)
 end
-
 
     test "replay_memory_pattern function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard, :replay_memory_pattern, 1) or

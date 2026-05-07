@@ -160,9 +160,9 @@ defmodule Prismatic.AIAD.GitLabCoordinationTest do
       validation_phase = Enum.find(operation_status.phases, fn p -> p.name == "validation" end)
       creation_phase = Enum.find(operation_status.phases, fn p -> p.name == "creation" end)
 
-      assert length(analysis_phase.assignments) > 0
-      assert length(validation_phase.assignments) > 0
-      assert length(creation_phase.assignments) > 0
+      assert not Enum.empty?(analysis_phase.assignments)
+      assert not Enum.empty?(validation_phase.assignments)
+      assert not Enum.empty?(creation_phase.assignments)
     end
 
     test "executes merge request review phases with quality gates" do
@@ -187,8 +187,8 @@ defmodule Prismatic.AIAD.GitLabCoordinationTest do
       security_phase = Enum.find(operation_status.phases, fn p -> p.name == "security_check" end)
       quality_phase = Enum.find(operation_status.phases, fn p -> p.name == "quality_check" end)
 
-      assert length(security_phase.assignments) > 0
-      assert length(quality_phase.assignments) > 0
+      assert not Enum.empty?(security_phase.assignments)
+      assert not Enum.empty?(quality_phase.assignments)
     end
 
     test "executes deployment coordination with rollback readiness" do
@@ -211,11 +211,11 @@ defmodule Prismatic.AIAD.GitLabCoordinationTest do
 
       # Verify rollback phase has rollback specialist
       rollback_phase = Enum.find(operation_status.phases, fn p -> p.name == "rollback_ready" end)
-      assert length(rollback_phase.assignments) > 0
+      assert not Enum.empty?(rollback_phase.assignments)
 
       # Verify deployment phase has deployment specialist
       deployment_phase = Enum.find(operation_status.phases, fn p -> p.name == "deployment" end)
-      assert length(deployment_phase.assignments) > 0
+      assert not Enum.empty?(deployment_phase.assignments)
     end
   end
 
@@ -296,7 +296,7 @@ defmodule Prismatic.AIAD.GitLabCoordinationTest do
       assert supreme_status.type == :archer_supreme_override
 
       # Verify supreme phases execute in parallel
-      if length(supreme_status.phases) > 0 do
+      if not Enum.empty?(supreme_status.phases) do
         supreme_phase = List.first(supreme_status.phases)
         assert supreme_phase.name == "supreme_execution"
         assert length(supreme_phase.assignments) >= 3
@@ -427,7 +427,7 @@ defmodule Prismatic.AIAD.GitLabCoordinationTest do
 
       if rollback_assignment do
         # Verify dependencies are listed
-        assert length(rollback_assignment.dependencies) > 0,
+        assert not Enum.empty?(rollback_assignment.dependencies),
           "Rollback specialist should have dependencies"
 
         # Verify dependencies are also assigned
@@ -435,7 +435,7 @@ defmodule Prismatic.AIAD.GitLabCoordinationTest do
           a.agent_type in rollback_assignment.dependencies
         end)
 
-        assert length(dependency_agents) > 0,
+        assert not Enum.empty?(dependency_agents),
           "Dependencies not properly assigned"
       end
     end
@@ -492,8 +492,8 @@ defmodule Prismatic.AIAD.GitLabCoordinationTest do
 
       # Should still be able to create and assign agents
       assert operation_status.type == :issue_create
-      assert length(operation_status.assignments) > 0
-      assert length(operation_status.phases) > 0
+      assert not Enum.empty?(operation_status.assignments)
+      assert not Enum.empty?(operation_status.phases)
     end
   end
 
@@ -516,7 +516,7 @@ defmodule Prismatic.AIAD.GitLabCoordinationTest do
         a.agent_type in ["quality-enforce", "qa-review-specialist", "chronic-documentation-specialist"]
       end)
 
-      assert length(quality_assignments) > 0,
+      assert not Enum.empty?(quality_assignments),
         "Quality enforcement agents not properly assigned from registry"
     end
 

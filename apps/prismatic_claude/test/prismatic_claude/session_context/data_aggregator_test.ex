@@ -21,13 +21,11 @@ defmodule PrismaticClaude.SessionContext.DataAggregatorTest do
   GenServer.stop(pid)
 end
 
-
     test "aggregate_sessions function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.DataAggregator, :aggregate_sessions, 1) or
          function_exported?(PrismaticClaude.SessionContext.DataAggregator, :aggregate_sessions, 2) or
          function_exported?(PrismaticClaude.SessionContext.DataAggregator, :aggregate_sessions, 3)
 end
-
 
     test "aggregate_agents function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.DataAggregator, :aggregate_agents, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.SessionContext.DataAggregator, :aggregate_agents, 3)
 end
 
-
     test "aggregate_quality_debt function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.DataAggregator, :aggregate_quality_debt, 1) or
          function_exported?(PrismaticClaude.SessionContext.DataAggregator, :aggregate_quality_debt, 2) or
          function_exported?(PrismaticClaude.SessionContext.DataAggregator, :aggregate_quality_debt, 3)
 end
-
 
     test "get_time_series function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.DataAggregator, :get_time_series, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.SessionContext.DataAggregator, :get_time_series, 3)
 end
 
-
     test "aggregate_custom function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.DataAggregator, :aggregate_custom, 1) or
          function_exported?(PrismaticClaude.SessionContext.DataAggregator, :aggregate_custom, 2) or
          function_exported?(PrismaticClaude.SessionContext.DataAggregator, :aggregate_custom, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.DataAggregator, :init, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticClaude.SessionContext.DataAggregator, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.DataAggregator, :handle_call, 1) or
          function_exported?(PrismaticClaude.SessionContext.DataAggregator, :handle_call, 2) or
          function_exported?(PrismaticClaude.SessionContext.DataAggregator, :handle_call, 3)
 end
-
 
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.DataAggregator, :handle_cast, 1) or

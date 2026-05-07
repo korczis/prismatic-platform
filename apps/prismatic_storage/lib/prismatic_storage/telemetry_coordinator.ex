@@ -21,11 +21,11 @@ defmodule PrismaticStorage.TelemetryCoordinator do
 
       # Get comprehensive dashboard data
       dashboard_data = PrismaticStorage.TelemetryCoordinator.get_dashboard_data()
-      
+
       # Get specific metric types
       operations_data = PrismaticStorage.TelemetryCoordinator.get_operations_metrics()
       system_health = PrismaticStorage.TelemetryCoordinator.get_system_health()
-      
+
       # Subscribe to real-time updates
       PrismaticStorage.TelemetryCoordinator.subscribe_to_updates()
 

@@ -571,7 +571,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
 
   # Helper functions to create test data
 
-  defp create_full_analysis() do
+  defp create_full_analysis do
     %{
       id: "test-full-analysis",
       status: "completed",
@@ -666,7 +666,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
     }
   end
 
-  defp create_analysis_with_legacy_counterfactuals() do
+  defp create_analysis_with_legacy_counterfactuals do
     %{
       id: "test-legacy-cf",
       status: "completed",
@@ -709,7 +709,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
     }
   end
 
-  defp create_analysis_with_tier2_signals() do
+  defp create_analysis_with_tier2_signals do
     %{
       id: "test-tier2-signals",
       status: "completed",
@@ -753,7 +753,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
     }
   end
 
-  defp create_analysis_with_tier3_conditions() do
+  defp create_analysis_with_tier3_conditions do
     %{
       id: "test-tier3-conditions",
       status: "completed",

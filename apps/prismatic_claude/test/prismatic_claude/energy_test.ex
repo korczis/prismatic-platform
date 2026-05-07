@@ -21,13 +21,11 @@ defmodule PrismaticClaude.EnergyTest do
          function_exported?(PrismaticClaude.Energy, :allocate, 3)
 end
 
-
     test "consume function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Energy, :consume, 1) or
          function_exported?(PrismaticClaude.Energy, :consume, 2) or
          function_exported?(PrismaticClaude.Energy, :consume, 3)
 end
-
 
     test "produce function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Energy, :produce, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.Energy, :produce, 3)
 end
 
-
     test "available function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Energy, :available, 1) or
          function_exported?(PrismaticClaude.Energy, :available, 2) or
          function_exported?(PrismaticClaude.Energy, :available, 3)
 end
-
 
     test "get_component_budget function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Energy, :get_component_budget, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.Energy, :get_component_budget, 3)
 end
 
-
     test "start_link/1 starts GenServer successfully" do
   assert {:ok, pid} = PrismaticClaude.Energy.start_link([])
   assert Process.alive?(pid)
   GenServer.stop(pid)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Energy, :init, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticClaude.Energy, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Energy, :handle_call, 1) or
          function_exported?(PrismaticClaude.Energy, :handle_call, 2) or
          function_exported?(PrismaticClaude.Energy, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Energy, :handle_info, 1) or

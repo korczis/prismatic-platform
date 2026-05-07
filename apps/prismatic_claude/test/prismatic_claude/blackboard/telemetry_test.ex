@@ -27,7 +27,6 @@ defmodule PrismaticClaude.Blackboard.TelemetryTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "stop_timer function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.Telemetry, :stop_timer, 0) or
@@ -40,7 +39,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "measure function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.Telemetry, :measure, 0) or
@@ -52,7 +50,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "configure_sampling function is properly defined" do
   # Test basic function existence

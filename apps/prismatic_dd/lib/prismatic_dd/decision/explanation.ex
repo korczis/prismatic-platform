@@ -99,7 +99,7 @@ defmodule PrismaticDd.Decision.Explanation do
       iex> explanation = Explanation.explain(case, scorecard, recommendation, evidence, hypotheses)
       iex> explanation.verdict
       "proceed"
-      iex> length(explanation.evidence_chain) > 0
+      iex> not Enum.empty?(explanation.evidence_chain)
       true
 
   """

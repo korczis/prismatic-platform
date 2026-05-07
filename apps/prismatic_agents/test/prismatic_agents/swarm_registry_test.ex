@@ -21,13 +21,11 @@ defmodule PrismaticAgents.SwarmRegistryTest do
   GenServer.stop(pid)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SwarmRegistry, :init, 1) or
          function_exported?(PrismaticAgents.SwarmRegistry, :init, 2) or
          function_exported?(PrismaticAgents.SwarmRegistry, :init, 3)
 end
-
 
     test "create_formation function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SwarmRegistry, :create_formation, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.SwarmRegistry, :create_formation, 3)
 end
 
-
     test "deploy_swarm function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SwarmRegistry, :deploy_swarm, 1) or
          function_exported?(PrismaticAgents.SwarmRegistry, :deploy_swarm, 2) or
          function_exported?(PrismaticAgents.SwarmRegistry, :deploy_swarm, 3)
 end
-
 
     test "adapt_formation function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SwarmRegistry, :adapt_formation, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticAgents.SwarmRegistry, :adapt_formation, 3)
 end
 
-
     test "get_swarm_intelligence function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SwarmRegistry, :get_swarm_intelligence, 1) or
          function_exported?(PrismaticAgents.SwarmRegistry, :get_swarm_intelligence, 2) or
          function_exported?(PrismaticAgents.SwarmRegistry, :get_swarm_intelligence, 3)
 end
-
 
     test "dissolve_formation function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SwarmRegistry, :dissolve_formation, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticAgents.SwarmRegistry, :dissolve_formation, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SwarmRegistry, :handle_call, 1) or
          function_exported?(PrismaticAgents.SwarmRegistry, :handle_call, 2) or
          function_exported?(PrismaticAgents.SwarmRegistry, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SwarmRegistry, :handle_info, 1) or

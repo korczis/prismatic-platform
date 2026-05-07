@@ -163,7 +163,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
           </ol>
         </nav>
       </div>
-      
+
     <!-- Page Header -->
       <div class="bg-white/5 shadow-lg border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -178,7 +178,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
               <p class="mt-2 text-sm text-gray-400">
                 {@server.description}
               </p>
-              
+
     <!-- Quick Stats -->
               <div class="mt-4 flex items-center space-x-6">
                 <div class="flex items-center text-sm">
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
                 <% end %>
               </div>
             </div>
-            
+
     <!-- Actions -->
             <div class="flex items-center space-x-3">
               <label class="flex items-center cursor-pointer">
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
         <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <%= case @tab do %>
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
           <% end %>
         </dl>
       </div>
-      
+
     <!-- Connection Info -->
       <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 p-6 lg:col-span-2">
         <h3 class="text-lg font-semibold text-white mb-4">
@@ -484,7 +484,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
           </p>
         </div>
       </div>
-      
+
     <!-- Metrics -->
       <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Metrics</h3>

@@ -172,7 +172,7 @@ defmodule Integration.CerProductionDataTest do
         duration = System.monotonic_time(:millisecond) - start_time
 
         assert duration < 2000, "Bulk query took #{duration}ms, should be under 2 seconds"
-        assert length(bulk_result.rows) > 0, "Should return results"
+        assert not Enum.empty?(bulk_result.rows), "Should return results"
 
         IO.puts("✅ Bulk query performance: #{duration}ms for #{length(bulk_result.rows)} records")
       end
@@ -186,7 +186,7 @@ defmodule Integration.CerProductionDataTest do
           SELECT id FROM cer_vetting_results ORDER BY RANDOM() LIMIT 5
         """)
 
-        if length(sample_result.rows) > 0 do
+        if not Enum.empty?(sample_result.rows) do
           sample_ids = Enum.map(sample_result.rows, fn [id] -> id end)
 
           # Test concurrent access
@@ -271,7 +271,7 @@ defmodule Integration.CerProductionDataTest do
         Enum.each(edge_case_queries, fn query ->
           {:ok, result} = Prismatic.Repo.query(query)
 
-          if length(result.rows) > 0 do
+          if not Enum.empty?(result.rows) do
             [[test_id]] = result.rows
 
             # Test retrieval performance for edge case

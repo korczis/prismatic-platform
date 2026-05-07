@@ -42,7 +42,6 @@ defmodule PrismaticAgents.MissionOrchestrator do
   @active_missions_table :active_missions
   @mission_history_table :mission_history
 
-
   @type mission_id :: String.t()
   @type impossibility_score :: float()
 

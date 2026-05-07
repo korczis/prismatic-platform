@@ -525,7 +525,7 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
         assert is_list(filters["difficulties"] || [])
 
         # Verify filter values
-        if length(filters["difficulties"] || []) > 0 do
+        if not Enum.empty?(filters["difficulties"] || []) do
           for difficulty <- filters["difficulties"] do
             assert difficulty in ["beginner", "intermediate", "advanced"]
           end

@@ -88,7 +88,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
           <.trend_indicator change={@change} trend={@trend} />
         <% end %>
       </div>
-      
+
     <!-- Main value display -->
       <div class="mb-6">
         <div class={[
@@ -98,7 +98,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
           {@value}
         </div>
       </div>
-      
+
     <!-- Chart integration -->
       <%= if @chart_id do %>
         <div class="h-40 mb-4">
@@ -113,7 +113,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
           </canvas>
         </div>
       <% end %>
-      
+
     <!-- Footer with additional actions -->
       <div class="flex items-center justify-between pt-4 border-t border-white/5">
         <span class="text-xs text-gray-400">Last updated: just now</span>
@@ -176,7 +176,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
               <.trend_indicator change={stat.change} trend={stat.trend} />
             <% end %>
           </div>
-          
+
     <!-- Optional mini chart -->
           <%= if Map.has_key?(stat, :chart_data) do %>
             <div class="mt-4 h-16">
@@ -285,7 +285,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
           class="w-full h-full"
         >
         </canvas>
-        
+
     <!-- Center value display -->
         <div class="absolute inset-0 flex flex-col items-center justify-center">
           <div class={[
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
           </div>
         </div>
       </div>
-      
+
     <!-- Performance indicator -->
       <div class="mt-6 pt-4 border-t border-white/5">
         <div class="flex items-center justify-between">

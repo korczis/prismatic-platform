@@ -198,7 +198,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
                 </p>
               </div>
             </div>
-            
+
     <!-- Status Indicators -->
             <div class="flex items-center space-x-4">
               <div class="flex items-center">
@@ -231,7 +231,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Navigation Tabs -->
       <div class="bg-white/5 border-b border-white/5">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -262,7 +262,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_tab do %>
@@ -318,7 +318,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
           }
         />
       </div>
-      
+
     <!-- Quick Actions -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Recent Activity -->
       <div class="bg-white/5 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-white/5">
@@ -451,7 +451,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
           </div>
         </.form>
       </div>
-      
+
     <!-- Agents List -->
       <div class="bg-white/5 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center">
@@ -579,7 +579,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Sync History -->
       <div class="bg-white/5 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center">
@@ -676,7 +676,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
           trend={@validation_performance.trend}
         />
       </div>
-      
+
     <!-- Performance Chart Placeholder -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -731,7 +731,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Export Settings -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -761,7 +761,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
           </button>
         </div>
       </div>
-      
+
     <!-- System Information -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">

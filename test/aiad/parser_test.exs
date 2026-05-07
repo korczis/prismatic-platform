@@ -369,7 +369,7 @@ defmodule AIAD.ParserTest do
       result = AIAD.Parser.parse(content)
 
       # Should handle nested blocks as content
-      assert length(result.code_blocks) >= 1
+      assert not Enum.empty?(result.code_blocks)
     end
 
     test "handles mixed front matter markers in content" do

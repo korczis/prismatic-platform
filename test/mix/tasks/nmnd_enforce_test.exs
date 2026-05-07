@@ -79,7 +79,7 @@ defmodule Mix.Tasks.Nmnd.EnforceTest do
       end)
 
       # Should not detect violations in legitimate usage
-      assert length(violations) == 0
+      assert Enum.empty?(violations)
     end
 
     test "categorizes violation severity correctly" do

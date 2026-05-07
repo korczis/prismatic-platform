@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.CompressionPipelineTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "compress_level_2_to_3 function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.CompressionPipeline, :compress_level_2_to_3, 0) or
@@ -40,7 +39,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "compress_level_3_to_4 function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.CompressionPipeline, :compress_level_3_to_4, 0) or
@@ -52,7 +50,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "perform function is properly defined" do
   # Test basic function existence

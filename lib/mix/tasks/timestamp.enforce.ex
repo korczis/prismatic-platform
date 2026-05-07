@@ -193,7 +193,7 @@ defmodule Mix.Tasks.Timestamp.Enforce do
     end
   end
 
-  defp execute_stats() do
+  defp execute_stats do
     Mix.shell().info("#{IO.ANSI.blue()}📊 COMPLIANCE STATISTICS#{IO.ANSI.reset()}")
 
     stats = PedanticTimestamp.compliance_stats()
@@ -217,7 +217,7 @@ defmodule Mix.Tasks.Timestamp.Enforce do
     """)
   end
 
-  defp execute_pre_commit() do
+  defp execute_pre_commit do
     Mix.shell().info("#{IO.ANSI.blue()}🔒 PRE-COMMIT ENFORCEMENT CHECK#{IO.ANSI.reset()}")
 
     case PedanticTimestamp.pre_commit_enforcement() do
@@ -354,7 +354,7 @@ defmodule Mix.Tasks.Timestamp.Enforce do
     end
   end
 
-  defp print_help() do
+  defp print_help do
     Mix.shell().info("""
     #{IO.ANSI.cyan()}
     ARCHER SUPREME PEDANTIC TIMESTAMP ENFORCEMENT
@@ -382,5 +382,4 @@ defmodule Mix.Tasks.Timestamp.Enforce do
     """)
   end
 end
-
 

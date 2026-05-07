@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.NLQueryTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "parse_query function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.NLQuery, :parse_query, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "explain_results function is properly defined" do
   # Test basic function existence

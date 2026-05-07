@@ -345,7 +345,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= if @current_section == :export do %>
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
                 <% end %>
               </div>
             </div>
-            
+
     <!-- Format Selection -->
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-3">
@@ -439,7 +439,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
                 <% end %>
               </div>
             </div>
-            
+
     <!-- LLM Model Selection (shown only for LLM-optimized format) -->
             <%= if @selected_format == :llm_optimized do %>
               <div>
@@ -459,7 +459,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
                 </select>
               </div>
             <% end %>
-            
+
     <!-- Advanced Options -->
             <div>
               <button
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
                 </div>
               <% end %>
             </div>
-            
+
     <!-- Export Button -->
             <div class="pt-4">
               <button
@@ -509,7 +509,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Active Exports & Status -->
       <div class="space-y-6">
         <!-- Active Exports -->
@@ -552,7 +552,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
             </div>
           </div>
         <% end %>
-        
+
     <!-- System Status -->
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
           <div class="px-6 py-4 border-b border-white/5">

@@ -20,7 +20,7 @@ defmodule PrismaticIntelligence.WMD.ContestabilityContract do
       iex> alias PrismaticIntelligence.WMD.{ContestabilityContract, ContestabilityEnvelope}
       iex> env = ContestabilityEnvelope.new("d-001", "risk")
       iex> {:error, result} = ContestabilityContract.validate(env, :minimum)
-      iex> length(result.violations) > 0
+      iex> not Enum.empty?(result.violations)
       true
 
   """

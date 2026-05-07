@@ -101,7 +101,7 @@ defmodule PrismaticWeb.E2E.LLMAgents.AgentCoordinationTest do
     put_requests = Enum.filter(mcp_requests, fn req ->
       req.params[:name] == "blackboard.put"
     end)
-    assert length(put_requests) > 0
+    assert not Enum.empty?(put_requests)
   end
 
   @tag :authenticated

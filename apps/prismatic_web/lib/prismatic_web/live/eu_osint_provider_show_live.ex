@@ -203,7 +203,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
         %{label: "EU Providers", href: "/osint/eu/providers"},
         %{label: @provider.name, href: "#", current: true}
       ]} />
-      
+
     <!-- Header -->
       <div class="bg-white/5 shadow">
         <div class="px-4 sm:px-6 lg:px-8 py-6">
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                 </dl>
               </div>
             </div>
-            
+
     <!-- Categories -->
             <div class="bg-white/5 shadow rounded-lg">
               <div class="px-6 py-4 border-b border-white/5">
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Capabilities -->
             <div class="bg-white/5 shadow rounded-lg">
               <div class="px-6 py-4 border-b border-white/5">
@@ -346,7 +346,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Performance Metrics -->
             <div class="bg-white/5 shadow rounded-lg">
               <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                       </dd>
                     </div>
                   </div>
-                  
+
     <!-- Charts -->
                   <%= if not Enum.empty?(@metrics) do %>
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                 <% end %>
               </div>
             </div>
-            
+
     <!-- Technical Details -->
             <div class="bg-white/5 shadow rounded-lg">
               <div class="px-6 py-4 border-b border-white/5">
@@ -522,7 +522,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Sidebar -->
           <div class="space-y-6">
             <!-- Test Panel -->
@@ -531,7 +531,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
               test_running={@test_running}
               test_result={@test_result}
             />
-            
+
     <!-- Quick Stats -->
             <div class="bg-white/5 shadow rounded-lg p-6">
               <h3 class="text-lg font-medium text-white mb-4">Quick Stats</h3>
@@ -558,7 +558,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Support Information -->
             <div class="bg-white/5 shadow rounded-lg p-6">
               <h3 class="text-lg font-medium text-white mb-4">Support</h3>

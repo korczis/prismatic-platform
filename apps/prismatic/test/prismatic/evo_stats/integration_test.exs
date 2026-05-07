@@ -92,9 +92,9 @@ defmodule Prismatic.EvoStats.IntegrationTest do
 
       # Step 3: Verify fitness landscape is populated
       assert {:ok, landscape} = EvoStats.get_fitness_landscape(session_id)
-      assert length(landscape.evaluated_points) > 0
+      assert not Enum.empty?(landscape.evaluated_points)
       assert Map.has_key?(landscape, :pareto_front)
-      assert length(landscape.pareto_front) > 0
+      assert not Enum.empty?(landscape.pareto_front)
 
       # Step 4: Verify population diversity management
       assert {:ok, population} = EvoStats.get_population(session_id)
@@ -110,7 +110,7 @@ defmodule Prismatic.EvoStats.IntegrationTest do
 
       # Step 6: Verify AIAD recommendations
       assert {:ok, aiad_recommendations} = EvoStats.get_aiad_recommendations(session_id)
-      assert length(aiad_recommendations.agents) > 0
+      assert not Enum.empty?(aiad_recommendations.agents)
       assert Map.has_key?(aiad_recommendations, :performance_metrics)
 
       # Step 7: Test configuration updates during run
@@ -250,7 +250,7 @@ defmodule Prismatic.EvoStats.IntegrationTest do
         |> Enum.map(& &1.fitness_improvement)
         |> Enum.filter(&(&1 > 0))
 
-      assert length(fitness_improvements) > 0
+      assert not Enum.empty?(fitness_improvements)
     end
 
     test "distributed evolution coordination" do
@@ -377,7 +377,7 @@ defmodule Prismatic.EvoStats.IntegrationTest do
       # Collect dashboard updates
       updates = collect_liveview_updates(10)
 
-      assert length(updates) > 0
+      assert not Enum.empty?(updates)
 
       # Verify update message types
       update_types = Enum.map(updates, & &1.event)
@@ -525,7 +525,7 @@ defmodule Prismatic.EvoStats.IntegrationTest do
         Enum.map(rec.agents, & &1.confidence)
       end)
 
-    if length(confidences) > 0 do
+    if not Enum.empty?(confidences) do
       Enum.sum(confidences) / length(confidences)
     else
       0

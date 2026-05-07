@@ -200,7 +200,7 @@ defmodule Mix.Tasks.Fllm.ValidateTest do
 
       # Check that a results file was created
       results_files = Path.wildcard(".fllm-validation/*.json")
-      assert length(results_files) > 0
+      assert not Enum.empty?(results_files)
 
       # Validate results file content
       [results_file | _] = results_files

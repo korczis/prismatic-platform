@@ -27,7 +27,6 @@ defmodule PrismaticClaude.ReloadValidatorTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "validate_runtime function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.ReloadValidator, :validate_runtime, 0) or
@@ -40,7 +39,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "validate_post_reload function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.ReloadValidator, :validate_post_reload, 0) or
@@ -52,7 +50,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "validate_rollback_readiness function is properly defined" do
   # Test basic function existence

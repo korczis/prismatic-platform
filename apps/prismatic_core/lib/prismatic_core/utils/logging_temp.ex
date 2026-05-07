@@ -57,10 +57,10 @@ defmodule PrismaticCore.Utils.Logging do
   def with_context(context, fun) when is_map(context) and is_function(fun, 0) do
     old_context = get_context()
     new_context = Map.merge(old_context, context)
-    
+
     # Set the new context
     Process.put(@context_key, new_context)
-    
+
     try do
       fun.()
     after
@@ -75,11 +75,11 @@ defmodule PrismaticCore.Utils.Logging do
   @spec measure((() -> any()), keyword()) :: {any(), non_neg_integer()}
   def measure(fun, opts \\ []) when is_function(fun, 0) do
     start_time = System.monotonic_time()
-    
+
     try do
       result = fun.()
       duration = System.monotonic_time() - start_time
-      
+
       if Keyword.get(opts, :log, true) do
         operation = Keyword.get(opts, :operation, "operation")
         log(:info, "#{operation} completed", %{
@@ -87,19 +87,19 @@ defmodule PrismaticCore.Utils.Logging do
           duration_ms: duration / 1000
         })
       end
-      
+
       {result, duration}
     rescue
       e ->
         duration = System.monotonic_time() - start_time
         operation = Keyword.get(opts, :operation, "operation")
-        
+
         log(:error, "#{operation} failed", %{
           error: Exception.message(e),
           duration_microseconds: duration,
           duration_ms: duration / 1000
         })
-        
+
         reraise e, __STACKTRACE__
     end
   end
@@ -114,7 +114,7 @@ defmodule PrismaticCore.Utils.Logging do
       exception_type: exception.__struct__,
       exception_message: Exception.message(exception)
     })
-    
+
     log(:error, "Exception occurred", error_meta)
   end
 
@@ -124,16 +124,16 @@ defmodule PrismaticCore.Utils.Logging do
   @spec log_operation(String.t(), (() -> any()), map()) :: any()
   def log_operation(name, fun, meta \\ %{}) when is_binary(name) and is_function(fun, 0) do
     log(:info, "#{name} started", meta)
-    
+
     {result, duration} = measure(fun, log: false)
-    
+
     completion_meta = Map.merge(meta, %{
       duration_microseconds: duration,
       duration_ms: duration / 1000
     })
-    
+
     log(:info, "#{name} completed", completion_meta)
-    
+
     result
   end
 

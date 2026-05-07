@@ -490,7 +490,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
     <div class="flex h-screen bg-gray-950">
       <!-- Agent Sidebar -->
       <.agent_sidebar agents={@agents} />
-      
+
     <!-- Main Chat Area -->
       <div class="flex-1 flex flex-col">
         <!-- Header -->
@@ -500,7 +500,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
           progress={@progress}
           on_refresh={JS.push("refresh_state")}
         />
-        
+
     <!-- Messages -->
         <div
           id="chat-messages"
@@ -511,7 +511,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
             <.message_bubble message={message} />
           <% end %>
         </div>
-        
+
     <!-- Input Area -->
         <.chat_input
           value={@command_input}
@@ -520,7 +520,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
           placeholder="Type a message or /command..."
         />
       </div>
-      
+
     <!-- Progress Panel (if IR loaded) -->
       <%= if @ir do %>
         <.progress_panel ir={@ir} progress={@progress} />

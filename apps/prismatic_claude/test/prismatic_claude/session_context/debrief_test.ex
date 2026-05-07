@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.DebriefTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "generate_markdown function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.Debrief, :generate_markdown, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "startup_message function is properly defined" do
   # Test basic function existence

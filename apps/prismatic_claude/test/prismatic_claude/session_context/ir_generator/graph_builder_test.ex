@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilderTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "extract_node_contexts function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.IRGenerator.GraphBuilder, :extract_node_contexts, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "create_nodes function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "create_edges function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.IRGenerator.GraphBuilder, :create_edges, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "topological_sort function is properly defined" do
   # Test basic function existence

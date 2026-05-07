@@ -56,7 +56,7 @@ defmodule PrismaticPlatform.Integration.OsintGlossaryIntegrationTest do
   setup_all do
     # Ensure OSINT tools and Glossary system are available
     {:ok, tools} = PrismaticOsintSources.ToolRegistry.list_tools()
-    assert length(tools) > 0
+    assert not Enum.empty?(tools)
 
     # Subscribe to integration events
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:*")

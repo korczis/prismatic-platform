@@ -342,7 +342,7 @@ defmodule PrismaticWeb.PromptEditorLive do
                   Create and edit prompt templates with real-time variable detection
                 </p>
               </div>
-              
+
     <!-- Action buttons -->
               <div class="flex items-center space-x-3">
                 <button
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.PromptEditorLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Security errors -->
           <div :if={@security_errors != []} class="mb-6">
             <div class="bg-red-50 border border-red-200 rounded-md p-4 bg-red-500/20 border-red-500/20">
@@ -395,7 +395,7 @@ defmodule PrismaticWeb.PromptEditorLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Three-panel layout -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <!-- Left Panel: Metadata -->
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.PromptEditorLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Center Panel: Editor -->
             <div class="lg:col-span-6">
               <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
@@ -459,7 +459,7 @@ defmodule PrismaticWeb.PromptEditorLive do
                   </.form>
                 </div>
               </div>
-              
+
     <!-- Preview Panel -->
               <div class="mt-6 bg-white/5 rounded-lg shadow-sm border border-white/5">
                 <div class="px-4 py-3 border-b border-white/5">
@@ -492,7 +492,7 @@ defmodule PrismaticWeb.PromptEditorLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Right Panel: Variables -->
             <div class={[
               "lg:col-span-3",

@@ -326,7 +326,7 @@ defmodule PrismaticDd.Decision.SourceReliability do
       ...>   }
       ...> }
       iex> anomalies = PrismaticDd.Decision.SourceReliability.detect_anomalies(inputs, consensus)
-      iex> length(anomalies) >= 1
+      iex> not Enum.empty?(anomalies)
       true
   """
   @spec detect_anomalies(list(map()), %{String.t() => consensus_claim()}, keyword()) :: [anomaly_flag()]

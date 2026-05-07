@@ -27,7 +27,6 @@ defmodule PrismaticAgents.Runtime.LoaderTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "parse_agent_file function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Runtime.Loader, :parse_agent_file, 0) or
@@ -40,7 +39,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "register_agent function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Runtime.Loader, :register_agent, 0) or
@@ -52,7 +50,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "deregister_agent function is properly defined" do
   # Test basic function existence

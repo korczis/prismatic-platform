@@ -21,13 +21,11 @@ defmodule PrismaticClaude.Bridges.McpConnectorTest do
   GenServer.stop(pid)
 end
 
-
     test "state function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Bridges.McpConnector, :state, 1) or
          function_exported?(PrismaticClaude.Bridges.McpConnector, :state, 2) or
          function_exported?(PrismaticClaude.Bridges.McpConnector, :state, 3)
 end
-
 
     test "exec_tool function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Bridges.McpConnector, :exec_tool, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.Bridges.McpConnector, :exec_tool, 3)
 end
 
-
     test "subscribe_events function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Bridges.McpConnector, :subscribe_events, 1) or
          function_exported?(PrismaticClaude.Bridges.McpConnector, :subscribe_events, 2) or
          function_exported?(PrismaticClaude.Bridges.McpConnector, :subscribe_events, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Bridges.McpConnector, :init, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.Bridges.McpConnector, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Bridges.McpConnector, :handle_call, 1) or
          function_exported?(PrismaticClaude.Bridges.McpConnector, :handle_call, 2) or
          function_exported?(PrismaticClaude.Bridges.McpConnector, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Bridges.McpConnector, :handle_info, 1) or

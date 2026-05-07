@@ -266,7 +266,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
@@ -280,7 +280,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
@@ -365,7 +365,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
           subtitle="Healing"
         />
       </div>
-      
+
     <!-- Quick Actions -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Quick Actions</h3>
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Component Status -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Event Log -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Recent Events</h3>
@@ -478,7 +478,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
         <p class="text-sm text-gray-400 mb-6">
           Scan the system for issues across different scopes: compilation, tests, quality gates, and network.
         </p>
-        
+
     <!-- Scope Selection -->
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
           <button
@@ -532,7 +532,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             <p class="mt-2 text-sm font-medium text-purple-300">Network</p>
           </button>
         </div>
-        
+
     <!-- Last Scan Results -->
         <div class="border-t border-white/5 pt-6">
           <h4 class="text-md font-medium text-white mb-4">Latest Scan Results</h4>
@@ -559,7 +559,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
         <p class="text-sm text-gray-400 mb-6">
           Apply automatic fixes based on selected healing level and scope.
         </p>
-        
+
     <!-- Level Selection -->
         <div class="mb-6">
           <h4 class="text-md font-medium text-white mb-4">Select Healing Level</h4>
@@ -626,7 +626,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             </button>
           </div>
         </div>
-        
+
     <!-- Continuous Mode -->
         <div class="border-t border-white/5 pt-6">
           <h4 class="text-md font-medium text-white mb-4">Continuous Healing</h4>
@@ -743,7 +743,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
         <p class="text-sm text-gray-400 mb-6">
           Self-Evolving Autonomous Development Framework integration status and controls.
         </p>
-        
+
     <!-- SEADF Status -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
           <.healing_stat_card
@@ -771,7 +771,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             color="green"
           />
         </div>
-        
+
     <!-- SEADF Capabilities -->
         <div class="border-t border-white/5 pt-6">
           <h4 class="text-md font-medium text-white mb-4">Coordinator Capabilities</h4>

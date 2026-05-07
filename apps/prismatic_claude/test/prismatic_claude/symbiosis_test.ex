@@ -21,13 +21,11 @@ defmodule PrismaticClaude.SymbiosisTest do
   GenServer.stop(pid)
 end
 
-
     test "relationship_health function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Symbiosis, :relationship_health, 1) or
          function_exported?(PrismaticClaude.Symbiosis, :relationship_health, 2) or
          function_exported?(PrismaticClaude.Symbiosis, :relationship_health, 3)
 end
-
 
     test "optimize_mutualism function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Symbiosis, :optimize_mutualism, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.Symbiosis, :optimize_mutualism, 3)
 end
 
-
     test "record_interaction function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Symbiosis, :record_interaction, 1) or
          function_exported?(PrismaticClaude.Symbiosis, :record_interaction, 2) or
          function_exported?(PrismaticClaude.Symbiosis, :record_interaction, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Symbiosis, :init, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.Symbiosis, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Symbiosis, :handle_call, 1) or
          function_exported?(PrismaticClaude.Symbiosis, :handle_call, 2) or
          function_exported?(PrismaticClaude.Symbiosis, :handle_call, 3)
 end
-
 
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Symbiosis, :handle_cast, 1) or

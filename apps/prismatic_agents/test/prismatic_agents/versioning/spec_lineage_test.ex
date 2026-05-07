@@ -27,7 +27,6 @@ defmodule PrismaticAgents.Versioning.SpecLineageTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "record_snapshot function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Versioning.SpecLineage, :record_snapshot, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_lineage function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_descendants function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Versioning.SpecLineage, :get_descendants, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_ancestors function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_current_version function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Versioning.SpecLineage, :get_current_version, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_version_entry function is properly defined" do
   # Test basic function existence

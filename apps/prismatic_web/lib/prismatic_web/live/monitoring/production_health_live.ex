@@ -213,7 +213,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                 {if @monitoring_active, do: "Active", else: "Paused"}
               </span>
             </div>
-            
+
     <!-- Controls -->
             <button
               phx-click="toggle_monitoring"
@@ -236,13 +236,13 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
             </button>
           </div>
         </div>
-        
+
     <!-- Last Updated -->
         <div class="mt-4 text-sm text-gray-400">
           Last updated: {Calendar.strftime(@last_updated, "%Y-%m-%d %H:%M:%S UTC")}
         </div>
       </header>
-      
+
     <!-- Alert Level Selector -->
       <div class="mb-6">
         <label class="block text-sm font-medium text-gray-300 mb-2">Alert Threshold</label>
@@ -264,7 +264,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Critical Alerts -->
       <%= if @alerts || [] != [] do %>
         <div class="mb-6 bg-red-900/20 border border-red-600/30 rounded-lg p-4">
@@ -289,10 +289,10 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Main Monitoring Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        
+
     <!-- OSINT Investigations Health -->
         <div class="bg-gray-900/50 rounded-lg p-6">
           <div class="flex items-center justify-between mb-4">
@@ -334,7 +334,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Page Load Performance -->
             <div class="bg-gray-800/50 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Error Rates -->
             <div class="bg-gray-800/50 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Academy P5.js Performance -->
         <div class="bg-gray-900/50 rounded-lg p-6">
           <div class="flex items-center justify-between mb-4">
@@ -421,7 +421,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- JavaScript Errors -->
             <div class="bg-gray-800/50 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
@@ -444,7 +444,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Data Loading Performance -->
             <div class="bg-gray-800/50 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
@@ -459,7 +459,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Platform Metrics -->
         <div class="bg-gray-900/50 rounded-lg p-6">
           <div class="flex items-center justify-between mb-4">
@@ -497,7 +497,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Database Connection Health -->
             <div class="bg-gray-800/50 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
@@ -520,7 +520,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Memory & CPU -->
             <div class="bg-gray-800/50 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
@@ -543,7 +543,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Database Performance Details -->
       <div class="mt-6 bg-gray-900/50 rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
@@ -565,21 +565,21 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
             <div class="text-2xl font-bold text-white">{@database_metrics.slow_queries || 0}</div>
             <div class="text-xs text-gray-400">Last 1 hour</div>
           </div>
-          
+
     <!-- Index Usage -->
           <div class="bg-gray-800/50 rounded-lg p-4">
             <div class="text-sm text-gray-300 mb-2">Index Effectiveness</div>
             <div class="text-2xl font-bold text-green-400">{@database_metrics.index_hit_ratio || "99.2%"}</div>
             <div class="text-xs text-gray-400">Cache hit ratio</div>
           </div>
-          
+
     <!-- Connection Pool -->
           <div class="bg-gray-800/50 rounded-lg p-4">
             <div class="text-sm text-gray-300 mb-2">Connection Pool</div>
             <div class="text-2xl font-bold text-blue-400">{@database_metrics.pool_usage || "15/50"}</div>
             <div class="text-xs text-gray-400">Available connections</div>
           </div>
-          
+
     <!-- Deadlocks -->
           <div class="bg-gray-800/50 rounded-lg p-4">
             <div class="text-sm text-gray-300 mb-2">Deadlocks</div>
@@ -587,7 +587,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
             <div class="text-xs text-gray-400">Last 24 hours</div>
           </div>
         </div>
-        
+
     <!-- Recent Problematic Queries -->
         <%= if @database_metrics.problem_queries && @database_metrics.problem_queries != [] do %>
           <div class="mt-4">
@@ -608,12 +608,12 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Performance Trends -->
       <div class="mt-6 bg-gray-900/50 rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-4">Performance Trends (Last 24h)</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          
+
     <!-- OSINT Performance Trend -->
           <div class="bg-gray-800/50 rounded-lg p-4">
             <h3 class="text-lg font-medium text-white mb-3">OSINT Performance</h3>
@@ -632,7 +632,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Academy Performance Trend -->
           <div class="bg-gray-800/50 rounded-lg p-4">
             <h3 class="text-lg font-medium text-white mb-3">Academy P5.js</h3>
@@ -651,7 +651,7 @@ defmodule PrismaticWeb.Monitoring.ProductionHealthLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Platform Trend -->
           <div class="bg-gray-800/50 rounded-lg p-4">
             <h3 class="text-lg font-medium text-white mb-3">Platform Health</h3>

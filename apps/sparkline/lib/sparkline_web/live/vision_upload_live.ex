@@ -165,7 +165,7 @@ defmodule SparklineWeb.VisionUploadLive do
                 </button>
               <% end %>
             </div>
-            
+
     <!-- Image Preview -->
             <%= for entry <- @uploads.image.entries do %>
               <div class="mt-4 relative">
@@ -197,7 +197,7 @@ defmodule SparklineWeb.VisionUploadLive do
               </button>
             <% end %>
           </form>
-          
+
     <!-- Results Display -->
           <%= if @analysis_result do %>
             <div class="mt-6 border-t pt-6">
@@ -210,7 +210,7 @@ defmodule SparklineWeb.VisionUploadLive do
                   {if @show_details, do: "Hide Details", else: "Show Details"}
                 </button>
               </div>
-              
+
     <!-- Summary Results -->
               <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div class="bg-gray-50 p-3 rounded-lg">
@@ -247,7 +247,7 @@ defmodule SparklineWeb.VisionUploadLive do
                   </div>
                 <% end %>
               </div>
-              
+
     <!-- Detailed Results (Progressive Disclosure) -->
               <%= if @show_details do %>
                 <div class="mt-6 space-y-4">
@@ -281,7 +281,7 @@ defmodule SparklineWeb.VisionUploadLive do
                       <% end %>
                     </div>
                   <% end %>
-                  
+
     <!-- Recommendations -->
                   <%= if @analysis_result["recommendations"] do %>
                     <div class="bg-green-50 p-4 rounded-lg">
@@ -293,7 +293,7 @@ defmodule SparklineWeb.VisionUploadLive do
                   <% end %>
                 </div>
               <% end %>
-              
+
     <!-- Action Buttons -->
               <div class="mt-6 flex space-x-3">
                 <button

@@ -366,7 +366,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
                   <% end %>
                 </div>
               </div>
-              
+
     <!-- Actions -->
               <div>
                 <h4 class="text-sm font-medium text-white mb-3">Actions</h4>
@@ -403,7 +403,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Operation Logs (placeholder) -->
             <div class="mt-6">
               <h4 class="text-sm font-medium text-white mb-3">Operation Logs</h4>
@@ -458,7 +458,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
                   </option>
                 </select>
               </div>
-              
+
     <!-- Type Filter -->
               <div>
                 <label class="block text-sm font-medium text-gray-300 mb-1">Type</label>
@@ -476,7 +476,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
                   <option value="fix" selected={@filter_type == "fix"}>Fix</option>
                 </select>
               </div>
-              
+
     <!-- Search -->
               <div>
                 <label class="block text-sm font-medium text-gray-300 mb-1">Search</label>
@@ -499,7 +499,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
             </button>
           </div>
         </div>
-        
+
     <!-- Operations Table -->
         <div class="bg-white/5 rounded-lg shadow-md border border-white/5">
           <div class="px-6 py-4 border-b border-white/5">

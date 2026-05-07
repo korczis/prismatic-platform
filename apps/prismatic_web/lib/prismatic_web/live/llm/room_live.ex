@@ -568,7 +568,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
             </span>
           </div>
         </div>
-        
+
     <!-- Messages Area -->
         <div
           id="messages-container"
@@ -582,7 +582,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
               message={message}
             />
           </div>
-          
+
     <!-- Typing Indicators -->
           <%= if @typing_users != [] do %>
             <div class="flex items-center space-x-2 text-sm text-gray-400 italic">
@@ -597,7 +597,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
             </div>
           <% end %>
         </div>
-        
+
     <!-- Message Input -->
         <div class="p-4 border-t border-gray-700">
           <form phx-submit="send_message" class="flex items-end space-x-2">
@@ -627,7 +627,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
           </form>
         </div>
       </div>
-      
+
     <!-- Right Sidebar - Online Users -->
       <div class="w-64 bg-gray-800 border-l border-gray-700 p-4 sticky top-16 h-screen overflow-y-auto self-start">
         <h2 class="text-sm font-semibold text-gray-300 uppercase tracking-wide mb-4">
@@ -655,7 +655,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
           {avatar_initials(@message)}
         </div>
       </div>
-      
+
     <!-- Message Content -->
       <div class="flex-1 min-w-0">
         <div class="flex items-baseline space-x-2">
@@ -670,7 +670,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
           {@message.content}
         </div>
       </div>
-      
+
     <!-- Message Actions (visible on hover) -->
       <div class="opacity-0 group-hover:opacity-100 transition-opacity">
         <button class="text-gray-500 hover:text-gray-300 p-1">

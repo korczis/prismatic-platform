@@ -59,7 +59,7 @@ defmodule Prismatic.Performance.NmndOptimizationTest do
       files = discover_test_files(@test_scope)
 
       # Skip test if no files found
-      if length(files) == 0 do
+      if Enum.empty?(files) do
         Logger.warning("No test files found, creating minimal test set")
         files = create_minimal_test_set()
       end

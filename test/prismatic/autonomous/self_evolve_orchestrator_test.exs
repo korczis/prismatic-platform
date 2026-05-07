@@ -180,7 +180,7 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestratorTest do
       assert operation_status.id == operation_id
       assert operation_status.type == :issue_create
       assert operation_status.status in [:initializing, :phase_analysis_completed, :completed]
-      assert length(operation_status.assignments) > 0
+      assert not Enum.empty?(operation_status.assignments)
     end
 
     test "merge request coordination with quality gates" do
@@ -201,7 +201,7 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestratorTest do
         assignment.agent_type in ["quality-enforce", "security-audit-specialist"]
       end)
 
-      assert length(quality_agents) > 0
+      assert not Enum.empty?(quality_agents)
     end
 
     test "ARCHER SUPREME override coordination" do
@@ -227,7 +227,7 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestratorTest do
         assignment.agent_type in ["archer-supreme", "supreme-coordinator"]
       end)
 
-      assert length(supreme_agents) > 0
+      assert not Enum.empty?(supreme_agents)
 
       # Verify priority levels
       Enum.each(supreme_status.assignments, fn assignment ->
@@ -300,7 +300,7 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestratorTest do
         op.type in [:mr_review, :mr_create]
       end)
 
-      assert length(mr_operations) > 0
+      assert not Enum.empty?(mr_operations)
     end
 
     test "issue webhook integration" do
@@ -327,7 +327,7 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestratorTest do
         op.type in [:issue_create, :issue_update]
       end)
 
-      assert length(issue_operations) > 0
+      assert not Enum.empty?(issue_operations)
     end
   end
 
@@ -492,7 +492,7 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestratorTest do
 
       {:ok, active_operations} = GitLabCoordination.get_active_operations()
       issue_ops = Enum.filter(active_operations, fn op -> op.type in [:issue_create, :issue_update] end)
-      assert length(issue_ops) > 0
+      assert not Enum.empty?(issue_ops)
 
       # Step 4: Verify 3NL processing occurred
       latest_evolution = SelfEvolveOrchestrator.get_latest_evolution()
@@ -527,7 +527,7 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestratorTest do
       {:ok, active_operations} = GitLabCoordination.get_active_operations()
 
       mr_ops = Enum.filter(active_operations, fn op -> op.type == :mr_review end)
-      assert length(mr_ops) > 0
+      assert not Enum.empty?(mr_ops)
 
       mr_operation = List.first(mr_ops)
       {:ok, mr_status} = GitLabCoordination.get_operation_status(mr_operation.id)
@@ -575,14 +575,14 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestratorTest do
         a.agent_type == "deployment-rollback-specialist"
       end)
 
-      assert length(rollback_agents) > 0
+      assert not Enum.empty?(rollback_agents)
 
       # Step 5: Verify deployment health monitoring
       health_agents = Enum.filter(deploy_status.assignments, fn a ->
         a.agent_type == "deployment-health-monitor"
       end)
 
-      assert length(health_agents) > 0
+      assert not Enum.empty?(health_agents)
     end
   end
 
@@ -637,7 +637,7 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestratorTest do
 
       # Step 7: No memory leaks or resource exhaustion
       {:ok, active_operations} = GitLabCoordination.get_active_operations()
-      assert length(active_operations) == 0, "Operations still active after completion"
+      assert Enum.empty?(active_operations), "Operations still active after completion"
     end
 
     test "error recovery under extreme conditions" do

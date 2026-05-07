@@ -98,7 +98,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
           </div>
         </div>
       </.custom_card>
-      
+
     <!-- Quick Stats -->
       <div class="grid grid-cols-4 gap-4">
         <.stat_card
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
             </div>
             <.progress_bar percent={@cache.hit_rate} />
           </div>
-          
+
     <!-- Memory Usage -->
           <div>
             <h4 class="text-sm font-semibold mb-2">Memory Usage</h4>

@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "find_similar_sessions function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.PatternDetector, :find_similar_sessions, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "recommend_next_action function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "store_pattern function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.PatternDetector, :store_pattern, 0) or
@@ -66,7 +63,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "load_pattern function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.PatternDetector, :load_pattern, 0) or
@@ -78,7 +74,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_pattern_evolution function is properly defined" do
   # Test basic function existence

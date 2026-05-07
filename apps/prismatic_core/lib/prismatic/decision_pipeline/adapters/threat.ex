@@ -253,7 +253,7 @@ defmodule Prismatic.DecisionPipeline.Adapters.Threat do
     base = "#{source}"
 
     cond do
-      Map.has_key?(data, :breaches) and length(data.breaches) > 0 ->
+      Map.has_key?(data, :breaches) and not Enum.empty?(data.breaches) ->
         "#{base}: #{length(data.breaches)} breach exposure(s)"
 
       Map.has_key?(data, :profiles) and length(Map.get(data, :profiles, [])) > 0 ->

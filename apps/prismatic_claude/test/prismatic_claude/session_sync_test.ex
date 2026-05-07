@@ -21,13 +21,11 @@ defmodule PrismaticClaude.SessionSyncTest do
   GenServer.stop(pid)
 end
 
-
     test "force_save function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionSync, :force_save, 1) or
          function_exported?(PrismaticClaude.SessionSync, :force_save, 2) or
          function_exported?(PrismaticClaude.SessionSync, :force_save, 3)
 end
-
 
     test "list_sessions function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionSync, :list_sessions, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.SessionSync, :list_sessions, 3)
 end
 
-
     test "record_file_change function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionSync, :record_file_change, 1) or
          function_exported?(PrismaticClaude.SessionSync, :record_file_change, 2) or
          function_exported?(PrismaticClaude.SessionSync, :record_file_change, 3)
 end
-
 
     test "record_git_commit function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionSync, :record_git_commit, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.SessionSync, :record_git_commit, 3)
 end
 
-
     test "set_description function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionSync, :set_description, 1) or
          function_exported?(PrismaticClaude.SessionSync, :set_description, 2) or
          function_exported?(PrismaticClaude.SessionSync, :set_description, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionSync, :init, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticClaude.SessionSync, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionSync, :handle_call, 1) or
          function_exported?(PrismaticClaude.SessionSync, :handle_call, 2) or
          function_exported?(PrismaticClaude.SessionSync, :handle_call, 3)
 end
-
 
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionSync, :handle_cast, 1) or
@@ -77,13 +69,11 @@ end
          function_exported?(PrismaticClaude.SessionSync, :handle_cast, 3)
 end
 
-
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionSync, :handle_info, 1) or
          function_exported?(PrismaticClaude.SessionSync, :handle_info, 2) or
          function_exported?(PrismaticClaude.SessionSync, :handle_info, 3)
 end
-
 
     test "terminate function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionSync, :terminate, 1) or

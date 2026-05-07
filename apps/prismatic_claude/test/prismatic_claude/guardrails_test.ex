@@ -27,7 +27,6 @@ defmodule PrismaticClaude.GuardrailsTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "check_mcp function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Guardrails, :check_mcp, 0) or

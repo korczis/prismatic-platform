@@ -152,12 +152,12 @@ defmodule Prismatic.NestedLoop do
     }
   end
 
-  defp available_memory_ratio() do
+  defp available_memory_ratio do
     # Simplified - would integrate with :recon or system metrics
     0.8
   end
 
-  defp available_cpu_ratio() do
+  defp available_cpu_ratio do
     # Simplified - would integrate with system monitoring
     0.9
   end

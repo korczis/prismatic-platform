@@ -264,7 +264,7 @@ defmodule Mix.Tasks.DbPerformanceRevolution do
     Mix.shell().info("")
   end
 
-  defp apply_config_changes() do
+  defp apply_config_changes do
     # This would restart the repo with new configuration
     Mix.shell().info("    ⚠️  Configuration changes require application restart")
     Mix.shell().info("    Add 'import_config \"database_performance_revolution.exs\"' to your env config")
@@ -312,7 +312,7 @@ defmodule Mix.Tasks.DbPerformanceRevolution do
     Mix.shell().info("")
   end
 
-  defp apply_performance_indexes() do
+  defp apply_performance_indexes do
     try do
       Mix.shell().info("    🔄 Running migration...")
       Mix.Task.run("ecto.migrate")

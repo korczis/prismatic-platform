@@ -399,7 +399,7 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
       consistency_scores = [Map.get(osint_glossary, :knowledge_consistency_score, 0.9) | consistency_scores]
     end
 
-    if length(consistency_scores) > 0 do
+    if not Enum.empty?(consistency_scores) do
       Enum.sum(consistency_scores) / length(consistency_scores)
     else
       0.95  # Default assumption
@@ -530,7 +530,7 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
   end
 
   defp calculate_overall_avg_response_time(metrics) do
-    if length(metrics) > 0 do
+    if not Enum.empty?(metrics) do
       total_response_time = Enum.sum(Enum.map(metrics, & &1.avg_response_time))
       total_response_time / length(metrics)
     else
@@ -675,7 +675,7 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
 
   defp calculate_matrix_overall_health(matrix_data) do
     health_scores = Enum.map(matrix_data, & &1.integration_health)
-    if length(health_scores) > 0 do
+    if not Enum.empty?(health_scores) do
       Enum.sum(health_scores) / length(health_scores)
     else
       0.9
@@ -769,7 +769,7 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
   defp determine_next_action(test_results) do
     critical_issues = identify_critical_issues(test_results)
 
-    if length(critical_issues) > 0 do
+    if not Enum.empty?(critical_issues) do
       issue = List.first(critical_issues)
       "Address #{issue.type}: #{issue.description}"
     else
@@ -819,7 +819,7 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
   end
 
   defp format_critical_issues_markdown(issues) do
-    if length(issues) > 0 do
+    if not Enum.empty?(issues) do
       Enum.map_join(issues, "\n", fn issue ->
         "- **#{issue.severity}**: #{issue.description}"
       end)

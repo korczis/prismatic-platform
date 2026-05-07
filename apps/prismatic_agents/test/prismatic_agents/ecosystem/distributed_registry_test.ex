@@ -27,7 +27,6 @@ defmodule PrismaticAgents.Ecosystem.DistributedRegistryTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "init function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Ecosystem.DistributedRegistry, :init, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "start_organism function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "find_organism function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Ecosystem.DistributedRegistry, :find_organism, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "update_fitness function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "apply_selection_pressure function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Ecosystem.DistributedRegistry, :apply_selection_pressure, 0) or
@@ -92,7 +87,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "trigger_evolution_event function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Ecosystem.DistributedRegistry, :trigger_evolution_event, 0) or
@@ -104,7 +98,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_organisms_by_level function is properly defined" do
   # Test basic function existence

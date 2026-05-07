@@ -75,12 +75,12 @@ defmodule PrismaticVisitorIntelligence.CI.CoreEngineCITest do
       assert result.visitor_id == "critical_1"
       assert result.score > 0 and result.score <= 100
       assert result.confidence > 0
-      assert length(result.signals) > 0
+      assert not Enum.empty?(result.signals)
 
       # CORE components functional
       assert result.distribution.beta_params.alpha > 0
       assert result.platform_gates.composite_score >= 0
-      assert length(result.counterfactuals.scenarios) > 0
+      assert not Enum.empty?(result.counterfactuals.scenarios)
       assert result.audience_resonance.resonance_score >= 0
       assert result.epistemic.confidence_level in [:very_low, :low, :medium, :high, :very_high]
     end

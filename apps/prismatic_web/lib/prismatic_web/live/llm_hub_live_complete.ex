@@ -303,7 +303,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
       phx-hook="LLMHubInterface"
       data-theme="system"
     >
-      
+
     <!-- 🎨 Left Sidebar - Enhanced with Flowbite Excellence -->
       <aside class="w-80 bg-gray-950 border-r border-white/5 flex flex-col">
         <!-- Sidebar Header -->
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
             </div>
             <h1 class="text-xl font-bold text-white">LLM Hub</h1>
           </div>
-          
+
     <!-- Enhanced Tab Navigation -->
           <div class="text-sm font-medium text-center text-gray-500 border-b border-white/5 text-gray-400 border-white/5">
             <ul class="flex flex-wrap -mb-px">
@@ -396,7 +396,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
             </ul>
           </div>
         </header>
-        
+
     <!-- Sidebar Content -->
         <div class="flex-1 overflow-y-auto">
           <%= if @sidebar_view == "agents" do %>
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
           <% end %>
         </div>
       </aside>
-      
+
     <!-- 💬 Main Chat Area -->
       <main class="flex-1 flex flex-col bg-gray-950">
         <%= if @current_conversation do %>
@@ -511,7 +511,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
               </div>
             </div>
           </header>
-          
+
     <!-- Messages Area -->
           <div class="flex-1 overflow-y-auto p-6" id="messages-container" phx-hook="ChatInterface">
             <div class="space-y-6 max-w-4xl mx-auto">
@@ -550,7 +550,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Message Input -->
           <div class="border-t border-white/5 p-4">
             <form phx-submit="send_message" class="flex space-x-3">
@@ -633,7 +633,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
               <p class="text-gray-400 mb-8 leading-relaxed">
                 Experience WOW-level UX with Flowbite design system mastery. Select an agent or conversation to start chatting.
               </p>
-              
+
     <!-- Quick Start Actions -->
               <div class="flex flex-col sm:flex-row gap-3 justify-center">
                 <button
@@ -671,7 +671,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
           </div>
         <% end %>
       </main>
-      
+
     <!-- 🎛️ Right Inspector Panel -->
       <aside class="hidden xl:flex w-80 bg-gray-950 border-l border-white/5 flex-col sticky top-0 self-start">
         <div class="p-6 text-center text-gray-400">
@@ -697,7 +697,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
           </div>
         </div>
       </aside>
-      
+
     <!-- 🎨 Enhanced Modals -->
 
       <!-- Command Palette Modal -->
@@ -740,7 +740,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Prompt Picker Modal -->
       <%= if @prompt_picker_open do %>
         <div

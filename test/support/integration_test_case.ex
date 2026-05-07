@@ -168,7 +168,7 @@ defmodule Prismatic.IntegrationTestCase do
     # Check for cross-domain data flow
     coordination_events = Map.get(workflow_result, :coordination_events, [])
 
-    assert length(coordination_events) > 0,
+    assert not Enum.empty?(coordination_events),
            "No cross-domain coordination events detected"
 
     # Verify each domain participated

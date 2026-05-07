@@ -83,7 +83,7 @@ defmodule PrismaticWeb.EvoStatsLive do
             Monte Carlo + Genetics Evolutionary Optimization
           </p>
         </div>
-        
+
     <!-- Status Bar -->
         <div class="mb-6 bg-white/5 rounded-lg shadow-sm border border-white/5">
           <div class="p-4">
@@ -133,7 +133,7 @@ defmodule PrismaticWeb.EvoStatsLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Navigation Tabs -->
         <div class="mb-6">
           <nav class="flex space-x-8 border-b border-white/5">
@@ -158,7 +158,7 @@ defmodule PrismaticWeb.EvoStatsLive do
             </.tab_link>
           </nav>
         </div>
-        
+
     <!-- Tab Content -->
         <div class="space-y-6">
           <%= case @active_tab do %>
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.EvoStatsLive do
           <.chart_canvas id="fitness-chart" hook="FitnessChart" class="" height="h-64" />
         </div>
       </div>
-      
+
     <!-- Diversity Chart -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="p-4 border-b border-white/5">
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.EvoStatsLive do
           <.chart_canvas id="diversity-chart" hook="DiversityChart" class="" height="h-64" />
         </div>
       </div>
-      
+
     <!-- Convergence Analysis -->
       <div class="lg:col-span-2 bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="p-4 border-b border-white/5">
@@ -343,7 +343,7 @@ defmodule PrismaticWeb.EvoStatsLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Recent Recommendations -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="p-4 border-b border-white/5">
@@ -451,7 +451,7 @@ defmodule PrismaticWeb.EvoStatsLive do
                 </span>
               </div>
             </div>
-            
+
     <!-- Monte Carlo Parameters -->
             <div class="space-y-4">
               <h4 class="font-medium text-white">Monte Carlo Parameters</h4>

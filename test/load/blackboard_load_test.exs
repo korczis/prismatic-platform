@@ -680,7 +680,7 @@ defmodule Prismatic.Blackboard.LoadTest do
       # Should remain responsive
       assert response_time < 1000
       # Should continue scheduling
-      assert length(all_scheduled) > 0
+      assert not Enum.empty?(all_scheduled)
       # Should maintain fairness
       assert map_size(ks_distribution) > 1
     end

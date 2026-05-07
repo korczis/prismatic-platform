@@ -163,7 +163,7 @@ defmodule PrismaticWeb.Mcp.EventsLive do
           </span>
         </div>
       </div>
-      
+
     <!-- Filters -->
       <div class="flex flex-col sm:flex-row gap-4">
         <!-- Type Filter -->
@@ -184,7 +184,7 @@ defmodule PrismaticWeb.Mcp.EventsLive do
             <option value="tool">Tool</option>
           </select>
         </div>
-        
+
     <!-- Priority Filter -->
         <div class="flex-1">
           <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -202,7 +202,7 @@ defmodule PrismaticWeb.Mcp.EventsLive do
             <option value="low">Low</option>
           </select>
         </div>
-        
+
     <!-- Search -->
         <div class="flex-1">
           <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -219,7 +219,7 @@ defmodule PrismaticWeb.Mcp.EventsLive do
           />
         </div>
       </div>
-      
+
     <!-- Event Stream -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="max-h-[600px] overflow-y-auto">

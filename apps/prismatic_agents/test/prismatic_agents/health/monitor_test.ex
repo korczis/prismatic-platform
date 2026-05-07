@@ -21,13 +21,11 @@ defmodule PrismaticAgents.Health.MonitorTest do
   GenServer.stop(pid)
 end
 
-
     test "check_agent function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Health.Monitor, :check_agent, 1) or
          function_exported?(PrismaticAgents.Health.Monitor, :check_agent, 2) or
          function_exported?(PrismaticAgents.Health.Monitor, :check_agent, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Health.Monitor, :init, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.Health.Monitor, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Health.Monitor, :handle_call, 1) or
          function_exported?(PrismaticAgents.Health.Monitor, :handle_call, 2) or
          function_exported?(PrismaticAgents.Health.Monitor, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Health.Monitor, :handle_info, 1) or

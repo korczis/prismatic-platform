@@ -27,7 +27,6 @@ defmodule PrismaticClaude.MCPTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "analyze_and_plan function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.MCP, :analyze_and_plan, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "execute_routing_plan function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "execute_agent function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.MCP, :execute_agent, 0) or
@@ -66,7 +63,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "route_to_agent function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.MCP, :route_to_agent, 0) or
@@ -78,7 +74,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "maybe_switch_model function is properly defined" do
   # Test basic function existence

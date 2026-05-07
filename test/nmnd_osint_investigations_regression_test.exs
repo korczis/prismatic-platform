@@ -46,7 +46,7 @@ defmodule NMNDOSINTInvestigationsRegressionTest do
       """
 
       {:ok, index_result} = Ecto.Adapters.SQL.query(PrismaticWeb.Repo, index_query)
-      assert length(index_result.rows) >= 1, "deleted_at index must exist for performance"
+      assert not Enum.empty?(index_result.rows), "deleted_at index must exist for performance"
 
       # Test 3: Composite indexes include deleted_at for filtered queries
       composite_index_query = """
@@ -57,7 +57,7 @@ defmodule NMNDOSINTInvestigationsRegressionTest do
       """
 
       {:ok, composite_result} = Ecto.Adapters.SQL.query(PrismaticWeb.Repo, composite_index_query)
-      assert length(composite_result.rows) >= 1, "Composite indexes with deleted_at should exist"
+      assert not Enum.empty?(composite_result.rows), "Composite indexes with deleted_at should exist"
     end
 
     test "all soft delete query patterns work correctly" do
@@ -235,7 +235,7 @@ defmodule NMNDOSINTInvestigationsRegressionTest do
       """
 
       {:ok, result} = Ecto.Adapters.SQL.query(PrismaticWeb.Repo, migration_check_query)
-      assert length(result.rows) >= 1, "Migration should be recorded in schema_migrations"
+      assert not Enum.empty?(result.rows), "Migration should be recorded in schema_migrations"
     end
 
     test "database schema is consistent and complete" do

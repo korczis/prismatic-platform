@@ -45,8 +45,8 @@ defmodule Prismatic.DecisionPipeline.ExplanationEngineTest do
                contradiction_index: 0.1
              } = explanation
 
-      assert is_list(drivers) and length(drivers) >= 1
-      assert is_list(counters) and length(counters) >= 1
+      assert is_list(drivers) and not Enum.empty?(drivers)
+      assert is_list(counters) and not Enum.empty?(counters)
       assert is_list(changes)
     end
 

@@ -76,7 +76,7 @@ defmodule SparklineWeb.App.UsageLive do
     ~H"""
     <div class="space-y-6">
       <h1 class="text-3xl font-bold text-gray-900">Usage Overview</h1>
-      
+
     <!-- Error Alert -->
       <%= if @load_error do %>
         <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
@@ -102,7 +102,7 @@ defmodule SparklineWeb.App.UsageLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Credit Metrics Grid -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <!-- Remaining Credits -->
@@ -131,7 +131,7 @@ defmodule SparklineWeb.App.UsageLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Recent Usage -->
         <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-6 border border-red-200">
           <div class="flex items-center">
@@ -158,7 +158,7 @@ defmodule SparklineWeb.App.UsageLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Recent Purchases -->
         <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-6 border border-green-200">
           <div class="flex items-center">
@@ -186,7 +186,7 @@ defmodule SparklineWeb.App.UsageLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Transaction History Card -->
       <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <h2 class="text-xl font-semibold text-gray-900 mb-6">Transaction History</h2>

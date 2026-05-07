@@ -217,7 +217,7 @@ defmodule Prismatic.MCP.StdioTransportTest do
       assert response["jsonrpc"] == "2.0"
       assert response["id"] == 1
       assert is_list(response["result"]["tools"])
-      assert length(response["result"]["tools"]) > 0
+      assert not Enum.empty?(response["result"]["tools"])
     end
 
     test "resources/list returns resource list" do

@@ -467,7 +467,7 @@ defmodule OsintSocialMediaBench do
         end,
 
         "prismatic_osint_social_media/Content.filter/with_media" => fn ->
-          Enum.filter(large_posts, fn post -> length(post.media) > 0 end)
+          Enum.filter(large_posts, fn post -> not Enum.empty?(post.media) end)
         end,
 
         "prismatic_osint_social_media/Content.aggregate/stats" => fn ->
@@ -482,8 +482,8 @@ defmodule OsintSocialMediaBench do
           }, fn post, acc ->
             %{
               total: acc.total + 1,
-              with_media: acc.with_media + if(length(post.media) > 0, do: 1, else: 0),
-              with_urls: acc.with_urls + if(length(post.urls) > 0, do: 1, else: 0),
+              with_media: acc.with_media + if(not Enum.empty?(post.media), do: 1, else: 0),
+              with_urls: acc.with_urls + if(not Enum.empty?(post.urls), do: 1, else: 0),
               total_hashtags: acc.total_hashtags + length(post.hashtags),
               total_mentions: acc.total_mentions + length(post.mentions),
               languages: Map.update(acc.languages, post.language, 1, &(&1 + 1))
@@ -1191,8 +1191,8 @@ defmodule OsintSocialMediaBench do
               total_hashtags: acc.total_hashtags + length(post.hashtags),
               total_mentions: acc.total_mentions + length(post.mentions),
               total_urls: acc.total_urls + length(post.urls),
-              posts_with_hashtags: acc.posts_with_hashtags + if(length(post.hashtags) > 0, do: 1, else: 0),
-              posts_with_mentions: acc.posts_with_mentions + if(length(post.mentions) > 0, do: 1, else: 0)
+              posts_with_hashtags: acc.posts_with_hashtags + if(not Enum.empty?(post.hashtags), do: 1, else: 0),
+              posts_with_mentions: acc.posts_with_mentions + if(not Enum.empty?(post.mentions), do: 1, else: 0)
             }
           end)
         end

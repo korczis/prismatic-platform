@@ -603,7 +603,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
               <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
           </:actions>
-          
+
     <!-- LIVE STATUS INDICATOR -->
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
             <div class="flex items-center space-x-2">
@@ -613,7 +613,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
               <span class="text-sm text-gray-400">Live network updates every 1.5 seconds</span>
             </div>
           </div>
-          
+
     <!-- MAIN CONTENT -->
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
             <!-- COORDINATION OVERVIEW -->
@@ -650,7 +650,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                       </p>
                     </div>
                   </div>
-                  
+
     <!-- Phase Progress -->
                   <div>
                     <div class="flex items-center justify-between mb-2">
@@ -672,7 +672,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                 </div>
               </div>
             <% end %>
-            
+
     <!-- PHASE FILTER -->
             <div class="mb-6">
               <label class="text-sm font-medium text-gray-300 mb-2 block">
@@ -717,7 +717,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                   <h3 class="text-lg font-semibold text-white mb-4">
                     Agent Network Topology
                   </h3>
-                  
+
     <!-- Network Canvas -->
                   <div class="bg-gray-950 rounded-lg border border-white/5 p-4 h-64 sm:h-80 md:h-96 lg:h-[500px]">
                     <div id="agent-network-canvas" phx-hook="AgentNetworkVisualization" class="w-full h-full">
@@ -733,7 +733,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                       </div>
                     </div>
                   </div>
-                  
+
     <!-- Legend -->
                   <div class="mt-4 flex items-center justify-center space-x-6">
                     <div class="flex items-center space-x-2">
@@ -751,7 +751,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                   </div>
                 </div>
               </div>
-              
+
     <!-- AGENT DETAILS (Right - 1/3 width) -->
               <div class="lg:col-span-1">
                 <%= if @selected_agent do %>
@@ -841,7 +841,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                 <% end %>
               </div>
             </div>
-            
+
     <!-- COORDINATION METRICS -->
             <div class="mt-8">
               <h2 class="text-xl font-semibold text-white mb-4">
@@ -898,7 +898,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- RECENT COMMUNICATION FLOWS -->
             <div class="mt-8">
               <h2 class="text-xl font-semibold text-white mb-4">

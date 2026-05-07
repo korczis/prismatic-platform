@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Components.ChatInput do
                 {@temperature}
               </div>
             </div>
-            
+
     <!-- Max Tokens -->
             <div>
               <label class="block text-xs font-medium text-gray-300 mb-1">
@@ -173,7 +173,7 @@ defmodule PrismaticWeb.Components.ChatInput do
           </div>
         </div>
       <% end %>
-      
+
     <!-- File attachments -->
       <%= if @files != [] do %>
         <div class="flex flex-wrap gap-2">
@@ -194,7 +194,7 @@ defmodule PrismaticWeb.Components.ChatInput do
           <% end %>
         </div>
       <% end %>
-      
+
     <!-- Main input area -->
       <div class="relative">
         <form phx-submit="send_message" phx-target={@myself}>
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.Components.ChatInput do
                 style="min-height: 48px; max-height: 200px;"
                 phx-hook="AutoResize"
               ></textarea>
-              
+
     <!-- Advanced options toggle -->
               <button
                 type="button"
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.Components.ChatInput do
                 <% end %>
               </button>
             </div>
-            
+
     <!-- Send button -->
             <button
               type="submit"
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.Components.ChatInput do
             </button>
           </div>
         </form>
-        
+
     <!-- Drag and drop area overlay -->
         <div
           class="absolute inset-0 border-2 border-dashed border-blue-300 bg-blue-50 bg-opacity-50 rounded-lg flex items-center justify-center opacity-0 pointer-events-none transition-opacity"
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.Components.ChatInput do
           </div>
         </div>
       </div>
-      
+
     <!-- Input hints -->
       <div class="text-xs text-gray-400 space-y-1">
         <p>

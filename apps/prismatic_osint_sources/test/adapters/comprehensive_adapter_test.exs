@@ -441,7 +441,7 @@ defmodule PrismaticOsintSources.Adapters.ComprehensiveAdapterTest do
           end
         end)
 
-      assert length(working) > 0,
+      assert not Enum.empty?(working),
              "At least some free adapters should work"
     end
 

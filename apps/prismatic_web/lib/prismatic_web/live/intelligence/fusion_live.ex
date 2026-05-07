@@ -887,7 +887,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
             <h2 class="text-lg font-medium text-white">Workflow Progress</h2>
             <span class="text-sm text-gray-400">Session: {@session_id}</span>
           </div>
-          
+
     <!-- Progress Bar -->
           <div class="bg-gray-800 rounded-full h-3 mb-4">
             <div
@@ -896,7 +896,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
             >
             </div>
           </div>
-          
+
     <!-- Stage Indicators -->
           <div class="flex justify-between">
             <%= for stage <- @workflow_stages do %>
@@ -954,7 +954,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                     <% end %>
                   </div>
                 </div>
-                
+
     <!-- Entity Form -->
                 <form phx-submit="start_workflow">
                   <%= for field <- get_required_fields(@selected_entity_type) do %>
@@ -1021,7 +1021,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
               <% end %>
             </div>
           </div>
-          
+
     <!-- OSINT Execution Grid -->
           <div class="bg-gray-900 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-800">
@@ -1058,7 +1058,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                     <span>Success: {@osint_completed} | Failed: {@osint_failed}</span>
                   </div>
                 </div>
-                
+
     <!-- Tool Execution Status -->
                 <div class="space-y-3 max-h-64 overflow-y-auto">
                   <%= for {tool_slug, execution} <- @osint_executions do %>
@@ -1099,7 +1099,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Session State Panel -->
           <div class="bg-gray-900 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-800">
@@ -1139,7 +1139,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                   </div>
                 <% end %>
               </div>
-              
+
     <!-- Academy Generation Status -->
               <div class="bg-gray-800 rounded-lg p-4">
                 <div class="flex justify-between items-center mb-2">
@@ -1163,7 +1163,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
                   </div>
                 <% end %>
               </div>
-              
+
     <!-- Session Metadata -->
               <div class="bg-gray-800 rounded-lg p-4">
                 <div class="text-sm font-medium text-white mb-2">Session Info</div>
@@ -1178,7 +1178,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Evidence Chain Visualization -->
         <%= if @evidence_chain != [] do %>
           <div class="mt-8 bg-gray-900 rounded-lg shadow">
@@ -1217,7 +1217,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
             </div>
           </div>
         <% end %>
-        
+
     <!-- Error Display -->
         <%= if @error_message do %>
           <div class="mt-4 bg-red-900 border border-red-800 rounded-lg p-4">

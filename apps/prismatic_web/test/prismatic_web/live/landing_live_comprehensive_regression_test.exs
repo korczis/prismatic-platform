@@ -3,7 +3,7 @@ defmodule PrismaticWeb.LandingLiveComprehensiveRegressionTest do
   COMPREHENSIVE REGRESSION TEST SUITE for Prismatic Platform Landing Page
 
   This is the master regression test ensuring ALL landing page functionality works correctly.
-  Tests all navigation links, verifies all routes are accessible, and validates the 
+  Tests all navigation links, verifies all routes are accessible, and validates the
   complete user experience.
 
   CRITICAL: This test MUST pass before any deployment.

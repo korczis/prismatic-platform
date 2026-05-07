@@ -65,7 +65,7 @@ defmodule PrismaticWeb.Components.Telemetry.RefreshControlComponent do
       <span class="text-sm font-medium text-gray-300">
         Auto-refresh:
       </span>
-      
+
     <!-- Interval Buttons -->
       <div class="inline-flex rounded-lg shadow-sm" role="group">
         <%= for interval <- @intervals do %>
@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Components.Telemetry.RefreshControlComponent do
           </button>
         <% end %>
       </div>
-      
+
     <!-- Visual Indicator (pulse when active) -->
       <%= if @current_interval > 0 do %>
         <div class="flex items-center gap-1.5">

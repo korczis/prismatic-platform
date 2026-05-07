@@ -186,7 +186,7 @@ defmodule Sparkline.Vision.ImageFetcher do
   end
 
   # Get CA certificates with fallback mechanisms
-  defp get_cacerts() do
+  defp get_cacerts do
     try do
       # First try to get certificates from public_key
       cacerts = :public_key.cacerts_get()
@@ -205,7 +205,7 @@ defmodule Sparkline.Vision.ImageFetcher do
   end
 
   # Load CA certificates from system paths
-  defp load_system_cacerts() do
+  defp load_system_cacerts do
     cert_paths = [
       # Alpine/Debian
       "/etc/ssl/certs/ca-certificates.crt",

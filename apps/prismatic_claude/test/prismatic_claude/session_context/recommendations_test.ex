@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.RecommendationsTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "recommend_agents function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.Recommendations, :recommend_agents, 0) or
@@ -40,7 +39,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "estimate_timeline function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.Recommendations, :estimate_timeline, 0) or
@@ -52,7 +50,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "recommend_resources function is properly defined" do
   # Test basic function existence

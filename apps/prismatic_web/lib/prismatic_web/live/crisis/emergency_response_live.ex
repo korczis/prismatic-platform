@@ -596,7 +596,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
               Emergency Response Laboratory
             </h1>
           </div>
-          
+
     <!-- Exercise Status -->
           <%= if @exercise_state != :selection do %>
             <div class="flex items-center gap-6 text-sm">
@@ -664,7 +664,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
             <.render_exercise_results {assigns} />
         <% end %>
       </div>
-      
+
     <!-- Loading Overlay -->
       <%= if @loading do %>
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
@@ -714,7 +714,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
 
             <div class="p-6">
               <p class="text-gray-400 mb-4">{emergency.description}</p>
-              
+
     <!-- Participating Agencies -->
               <div class="mb-4">
                 <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
@@ -734,7 +734,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
                   <% end %>
                 </div>
               </div>
-              
+
     <!-- Key Challenges -->
               <div class="mb-4">
                 <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Key Challenges</h4>
@@ -766,7 +766,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Emergency Management Framework Overview -->
       <div class="bg-gray-900 rounded-xl border border-gray-800 p-6 mb-6">
         <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
@@ -789,7 +789,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Resource Types Overview -->
       <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
         <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
@@ -852,11 +852,11 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
             <p class="text-gray-300">{@emergency_data.description}</p>
           </div>
         </div>
-        
+
     <!-- Briefing Content -->
         <div class="p-6">
           <.render_emergency_briefing_content emergency={@selected_emergency} />
-          
+
     <!-- Action Buttons -->
           <div class="flex items-center gap-4 mt-6">
             <button
@@ -914,7 +914,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Exercise Controls -->
           <div class="flex items-center gap-4">
             <!-- Time Speed Control -->
@@ -959,7 +959,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Main Dashboard Grid -->
       <div class="grid grid-cols-12 gap-6">
         <!-- Main Operations Panel -->
@@ -1005,7 +1005,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
               </div>
             </div>
           <% end %>
-          
+
     <!-- Resource Deployment Interface -->
           <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
             <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
@@ -1018,7 +1018,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
 
             <.render_resource_deployment_form {assigns} />
           </div>
-          
+
     <!-- Communications Center -->
           <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
             <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
@@ -1035,7 +1035,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
             <.render_communications_interface {assigns} />
           </div>
         </div>
-        
+
     <!-- Sidebar -->
         <div class="col-span-4 space-y-6">
           <!-- ICS Structure -->
@@ -1045,7 +1045,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
             </h3>
             <.render_ics_assignments {assigns} />
           </div>
-          
+
     <!-- Active Agencies -->
           <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
             <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
@@ -1068,7 +1068,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Resource Status -->
           <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
             <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">
@@ -1096,7 +1096,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Evacuation Zones -->
           <%= if @evacuation_zones != [] do %>
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
@@ -1118,7 +1118,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
               </div>
             </div>
           <% end %>
-          
+
     <!-- Recent Events -->
           <%= if @incident_timeline != [] do %>
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
@@ -1198,7 +1198,7 @@ defmodule PrismaticWeb.Crisis.EmergencyResponseLive do
         <h2 class="text-3xl font-bold text-white mb-2">Exercise Complete</h2>
         <p class="text-gray-400">Review your emergency response performance and coordination effectiveness</p>
       </div>
-      
+
     <!-- Action Buttons -->
       <div class="flex items-center justify-center gap-4">
         <button

@@ -294,7 +294,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
         </svg>
         Back to Case
       </.link>
-      
+
     <!-- Case Header -->
       <div class="mb-4 sm:mb-6">
         <h1 class="text-xl sm:text-2xl font-bold text-white break-words">{@case_data.name}</h1>
@@ -354,7 +354,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Source Selection -->
           <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
             <div class="flex items-center justify-between mb-3">
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Run Button -->
           <button
             phx-click="run_investigation"
@@ -413,7 +413,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
             <% end %>
           </button>
         </div>
-        
+
     <!-- Right Column: Progress + Findings -->
         <div class="lg:col-span-2 space-y-6">
           <!-- Progress -->
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
               </div>
             </div>
           <% end %>
-          
+
     <!-- Findings -->
           <%= if @total_findings > 0 do %>
             <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
@@ -502,7 +502,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
               <% end %>
             </div>
           <% end %>
-          
+
     <!-- Decision Summary -->
           <%= if @decision do %>
             <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
@@ -549,7 +549,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
               </p>
             </div>
           <% end %>
-          
+
     <!-- Empty state -->
           <%= if @progress == %{} && @total_findings == 0 do %>
             <div class="bg-gray-900 rounded-xl border border-white/10 p-12 text-center">

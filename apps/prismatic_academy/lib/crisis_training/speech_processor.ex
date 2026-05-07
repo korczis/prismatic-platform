@@ -857,7 +857,7 @@ defmodule CrisisTraining.SpeechProcessor do
 
   # Helper Functions
 
-  defp default_language_markers() do
+  defp default_language_markers do
     %{
       assertiveness: 0.5,
       empathy: 0.5,
@@ -1108,12 +1108,12 @@ defmodule CrisisTraining.SpeechProcessor do
 
   # Mock helper functions for development
 
-  defp generate_mock_mfcc() do
+  defp generate_mock_mfcc do
     # Generate 13 MFCC coefficients (standard)
     Enum.map(1..13, fn _ -> :rand.uniform() * 2.0 - 1.0 end)
   end
 
-  defp generate_mock_intonation() do
+  defp generate_mock_intonation do
     # Generate pitch contour points
     Enum.map(1..10, fn _ -> 100.0 + :rand.uniform() * 100.0 end)
   end

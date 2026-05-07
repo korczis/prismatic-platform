@@ -21,13 +21,11 @@ defmodule PrismaticAgents.Coordination.QueryRefinementCoordinatorTest do
   GenServer.stop(pid)
 end
 
-
     test "refine function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.QueryRefinementCoordinator, :refine, 1) or
          function_exported?(PrismaticAgents.Coordination.QueryRefinementCoordinator, :refine, 2) or
          function_exported?(PrismaticAgents.Coordination.QueryRefinementCoordinator, :refine, 3)
 end
-
 
     test "select_agents function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.QueryRefinementCoordinator, :select_agents, 1) or
@@ -35,20 +33,17 @@ end
          function_exported?(PrismaticAgents.Coordination.QueryRefinementCoordinator, :select_agents, 3)
 end
 
-
     test "determine_strategy function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.QueryRefinementCoordinator, :determine_strategy, 1) or
          function_exported?(PrismaticAgents.Coordination.QueryRefinementCoordinator, :determine_strategy, 2) or
          function_exported?(PrismaticAgents.Coordination.QueryRefinementCoordinator, :determine_strategy, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.QueryRefinementCoordinator, :init, 1) or
          function_exported?(PrismaticAgents.Coordination.QueryRefinementCoordinator, :init, 2) or
          function_exported?(PrismaticAgents.Coordination.QueryRefinementCoordinator, :init, 3)
 end
-
 
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.QueryRefinementCoordinator, :handle_call, 1) or

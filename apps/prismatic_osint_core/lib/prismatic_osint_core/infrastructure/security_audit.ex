@@ -375,7 +375,7 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAudit do
          ~r/^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$/,
          input
        ) and
-         String.length(input) >= 1 do
+         String.length(input) > 0 do
       {:ok, String.downcase(input)}
     else
       {:error, "Invalid domain format"}
@@ -427,7 +427,7 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAudit do
       |> String.replace(~r/\s+/, " ")
       |> String.trim()
 
-    if String.length(sanitized) >= 1 do
+    if String.length(sanitized) > 0 do
       {:ok, sanitized}
     else
       {:error, "Search query empty after sanitization"}
@@ -456,7 +456,7 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAudit do
     # Company numbers vary by jurisdiction, allow alphanumeric
     sanitized = String.replace(input, ~r/[^a-zA-Z0-9\-]/, "")
 
-    if String.length(sanitized) >= 1 do
+    if String.length(sanitized) > 0 do
       {:ok, sanitized}
     else
       {:error, "Invalid company number format"}

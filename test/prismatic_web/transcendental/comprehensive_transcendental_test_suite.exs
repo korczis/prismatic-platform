@@ -269,7 +269,7 @@ defmodule PrismaticWebTest.Transcendental.ComprehensiveTranscendentalTestSuite d
 
       # Verify pattern extraction identified successful combinations
       extracted_patterns = wisdom_result.extracted_patterns
-      assert length(extracted_patterns) > 0, "Should extract patterns from trait history"
+      assert not Enum.empty?(extracted_patterns), "Should extract patterns from trait history"
 
       for pattern <- extracted_patterns do
         assert Map.has_key?(pattern, :trait_combination)
@@ -388,7 +388,7 @@ defmodule PrismaticWebTest.Transcendental.ComprehensiveTranscendentalTestSuite d
       assert Map.has_key?(propagation_result, :synchronization_success)
 
       affected_entanglements = propagation_result.affected_entanglements
-      assert length(affected_entanglements) > 0, "State change should affect entangled agents"
+      assert not Enum.empty?(affected_entanglements), "State change should affect entangled agents"
 
       for affected_entanglement <- affected_entanglements do
         assert affected_entanglement.post_change_coherence >= 0.6,
@@ -973,7 +973,7 @@ defmodule PrismaticWebTest.Transcendental.ComprehensiveTranscendentalTestSuite d
       # Verify emergent capabilities beyond individual component capabilities
       emergent_capability_analysis = analyze_emergent_capabilities(mission_result)
 
-      assert length(emergent_capability_analysis.detected_emergent_capabilities) > 0,
+      assert not Enum.empty?(emergent_capability_analysis.detected_emergent_capabilities),
              "Emergent capabilities should arise from system integration"
 
       for emergent_capability <- emergent_capability_analysis.detected_emergent_capabilities do

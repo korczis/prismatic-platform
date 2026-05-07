@@ -126,7 +126,7 @@ defmodule PrismaticWeb.KernelSystemLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Metrics Grid -->
         <div :if={@metrics} class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Scheduler Metrics -->
@@ -159,7 +159,7 @@ defmodule PrismaticWeb.KernelSystemLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Resource Usage -->
           <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
@@ -192,7 +192,7 @@ defmodule PrismaticWeb.KernelSystemLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Distribution -->
           <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
@@ -235,7 +235,7 @@ defmodule PrismaticWeb.KernelSystemLive do
               </div>
             </div>
           </div>
-          
+
     <!-- I/O and GC -->
           <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <h3 class="text-lg font-semibold text-white mb-4">
@@ -274,7 +274,7 @@ defmodule PrismaticWeb.KernelSystemLive do
             </div>
           </div>
         </div>
-        
+
     <!-- No Data State -->
         <div :if={!@metrics && !@loading} class="text-center py-12">
           <.icon name="exclamation-triangle" class="w-16 h-16 text-gray-400 mx-auto mb-4" />

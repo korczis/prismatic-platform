@@ -277,7 +277,7 @@ defmodule Prismatic.MCP.ExecutorTest do
 
       assert env.success == false
       assert env.data == nil
-      assert length(env.errors) > 0
+      assert not Enum.empty?(env.errors)
       assert is_binary(env.audit_id)
     end
   end

@@ -80,7 +80,7 @@ defmodule Prismatic.LinkAnalysisTest do
 
       assert is_list(paths)
       # Should find at least one path through jane-smith
-      assert length(paths) > 0
+      assert not Enum.empty?(paths)
     end
 
     test "enriches entity data" do
@@ -378,12 +378,12 @@ defmodule Prismatic.LinkAnalysisTest do
     test "full workflow: search -> expand -> annotate -> export" do
       # 1. Search for entities
       {:ok, search_result} = Transform.search("john", %{source: :dev_impl})
-      assert length(search_result.nodes) > 0
+      assert not Enum.empty?(search_result.nodes)
 
       # 2. Expand first found entity
       first_node = List.first(search_result.nodes)
       {:ok, expand_result} = Transform.expand(first_node.id, %{source: :dev_impl})
-      assert length(expand_result.nodes) > 0
+      assert not Enum.empty?(expand_result.nodes)
 
       # 3. Create case and add notes
       {:ok, _pid} = CaseDevImpl.start_link()
@@ -409,7 +409,7 @@ defmodule Prismatic.LinkAnalysisTest do
 
       # 5. Re-import and verify
       {:ok, imported_graph} = ImportExport.import_graph(json_export, :json)
-      assert length(imported_graph.nodes) > 0
+      assert not Enum.empty?(imported_graph.nodes)
     end
 
     test "error handling and recovery" do

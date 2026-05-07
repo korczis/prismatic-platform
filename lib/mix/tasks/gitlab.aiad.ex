@@ -542,28 +542,28 @@ defmodule Mix.Tasks.Gitlab.Aiad do
   defp fetch_pipeline_jobs(_pipeline_id), do: []
 
   @spec get_current_branch() :: String.t()
-  defp get_current_branch(), do: "main"
+  defp get_current_branch , do: "main"
 
   @spec get_last_commit() :: String.t()
-  defp get_last_commit(), do: "abc123"
+  defp get_last_commit , do: "abc123"
 
   @spec get_recent_changes() :: [map()]
-  defp get_recent_changes(), do: []
+  defp get_recent_changes , do: []
 
   @spec get_latest_pipeline_status() :: String.t()
-  defp get_latest_pipeline_status(), do: "success"
+  defp get_latest_pipeline_status , do: "success"
 
   @spec fetch_project_info() :: map()
-  defp fetch_project_info(), do: %{}
+  defp fetch_project_info , do: %{}
 
   @spec fetch_recent_activity() :: [map()]
-  defp fetch_recent_activity(), do: []
+  defp fetch_recent_activity , do: []
 
   @spec fetch_issue_metrics() :: map()
-  defp fetch_issue_metrics(), do: %{}
+  defp fetch_issue_metrics , do: %{}
 
   @spec fetch_mr_metrics() :: map()
-  defp fetch_mr_metrics(), do: %{}
+  defp fetch_mr_metrics , do: %{}
 
   @spec fetch_contributors(String.t()) :: [map()]
   defp fetch_contributors(_timeframe), do: []
@@ -575,13 +575,13 @@ defmodule Mix.Tasks.Gitlab.Aiad do
   defp fetch_review_activity(_timeframe), do: []
 
   @spec gather_codebase_metrics() :: map()
-  defp gather_codebase_metrics(), do: %{}
+  defp gather_codebase_metrics , do: %{}
 
   @spec fetch_recent_technical_issues() :: [map()]
-  defp fetch_recent_technical_issues(), do: []
+  defp fetch_recent_technical_issues , do: []
 
   @spec fetch_quality_trends() :: map()
-  defp fetch_quality_trends(), do: []
+  defp fetch_quality_trends , do: []
 
   @spec post_mr_comment(iid(), String.t()) :: {:ok, map()} | {:error, term()}
   defp post_mr_comment(_iid, _comment), do: {:ok, %{}}

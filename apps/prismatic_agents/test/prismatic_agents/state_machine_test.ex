@@ -27,7 +27,6 @@ defmodule PrismaticAgents.StateMachineTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "next_valid_states function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.StateMachine, :next_valid_states, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "transition function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "force_transition function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.StateMachine, :force_transition, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_state function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_state_record function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.StateMachine, :get_state_record, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_state_history function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "initialize_state function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.StateMachine, :initialize_state, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "remove_state function is properly defined" do
   # Test basic function existence
@@ -131,7 +123,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "recover_state function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.StateMachine, :recover_state, 0) or
@@ -143,7 +134,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "list_states function is properly defined" do
   # Test basic function existence

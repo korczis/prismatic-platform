@@ -172,10 +172,10 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
   end
 
   describe "check_file/1 - PERF doctrine" do
-    test "detects length(list) == 0" do
+    test "detects Enum.empty?(list)" do
       source = ~S"""
       defmodule TestMod do
-        def bad(list), do: length(list) == 0
+        def bad(list), do: Enum.empty?(list)
       end
       """
 
@@ -190,10 +190,10 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       File.rm!(file)
     end
 
-    test "detects length(list) > 0" do
+    test "detects not Enum.empty?(list)" do
       source = ~S"""
       defmodule TestMod do
-        def bad(list), do: length(list) > 0
+        def bad(list), do: not Enum.empty?(list)
       end
       """
 
@@ -207,7 +207,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
 
     test "does NOT flag direct emptiness pattern check (list == [])" do
       # Per CLAUDE.md doctrine: `list == []` is the GOOD O(1) pattern;
-      # `length(list) == 0` is the O(n) anti-pattern.
+      # `Enum.empty?(list)` is the O(n) anti-pattern.
       source = ~S"""
       defmodule TestMod do
         def good(list) do
@@ -420,7 +420,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       # ZERO:EXEMPT
       defmodule TestMod do
         def bad_zero(x), do: String.to_atom(x)
-        def bad_perf(list), do: length(list) == 0
+        def bad_perf(list), do: Enum.empty?(list)
       end
       """
 
@@ -529,13 +529,13 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
     end
 
     test "PERF:LENGTH_OK suppresses length_comparison" do
-      # The actual violation is `length(list) == 0` (O(n) anti-pattern);
+      # The actual violation is `Enum.empty?(list)` (O(n) anti-pattern);
       # `list == []` is the doctrine-approved O(1) check, so using it here
       # would make the test pass vacuously.
       source = """
       defmodule TestMod do
         # PERF:LENGTH_OK
-        def empty?(list), do: length(list) == 0
+        def empty?(list), do: Enum.empty?(list)
       end
       """
 
@@ -602,7 +602,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
 
       source2 = ~S"""
       defmodule Mod2 do
-        def bad(list), do: length(list) == 0
+        def bad(list), do: Enum.empty?(list)
       end
       """
 
@@ -695,7 +695,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       source = ~S"""
       defmodule TestMod do
         def bad_zero(x), do: String.to_atom(x)
-        def bad_perf(list), do: length(list) == 0
+        def bad_perf(list), do: Enum.empty?(list)
         def bad_seal(code), do: Code.eval_string(code)
       end
       """
@@ -718,7 +718,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.AstEnforcerTest do
       defmodule BadModule do
         def atom_bad(x), do: String.to_atom(x)
         def sleep_bad, do: Process.sleep(100)
-        def length_bad(list), do: length(list) == 0
+        def length_bad(list), do: Enum.empty?(list)
         def eval_bad(code), do: Code.eval_string(code)
       end
       """

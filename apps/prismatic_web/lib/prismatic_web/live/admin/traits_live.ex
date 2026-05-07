@@ -262,7 +262,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
           Manage personality traits for social agent personas
         </p>
       </div>
-      
+
     <!-- Stats Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-white/5 rounded-lg shadow p-4">
@@ -345,7 +345,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Search and Filter Bar -->
       <div class="mb-6 bg-white/5 rounded-lg shadow p-4">
         <div class="flex flex-col md:flex-row gap-4">
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
               </div>
             </form>
           </div>
-          
+
     <!-- Category Filter -->
           <div class="w-full md:w-64">
             <label for="category-filter" class="sr-only">Filter by category</label>
@@ -401,7 +401,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Traits Table -->
       <div class="bg-white/5 rounded-lg shadow overflow-hidden">
         <div class="overflow-x-auto">
@@ -504,7 +504,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
             </tbody>
           </table>
         </div>
-        
+
     <!-- Pagination -->
         <%= if @total_pages > 1 do %>
           <div class="flex items-center justify-between px-6 py-4 bg-white/5">

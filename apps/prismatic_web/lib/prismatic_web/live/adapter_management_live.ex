@@ -272,17 +272,17 @@ defmodule PrismaticWeb.AdapterManagementLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Filters and Search -->
       <.adapter_filters filters={@filters} />
-      
+
     <!-- System Overview Cards -->
       <.system_overview_cards
         metrics={@adapter_metrics}
         health={@health_status}
         adapters={@adapters}
       />
-      
+
     <!-- Adapters Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for {_id, adapter} <- @adapters do %>
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
           />
         <% end %>
       </div>
-      
+
     <!-- Pagination -->
       <%= if @pagination.has_more do %>
         <div class="flex justify-center mt-8">
@@ -357,19 +357,19 @@ defmodule PrismaticWeb.AdapterManagementLive do
             />
           </div>
         </div>
-        
+
     <!-- Metrics and Performance -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <.adapter_metrics_panel adapter={@adapter} />
           <.adapter_performance_chart adapter={@adapter} />
         </div>
-        
+
     <!-- Configuration and Health -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <.adapter_configuration_panel adapter={@adapter} />
           <.adapter_health_panel adapter={@adapter} />
         </div>
-        
+
     <!-- Recent Operations -->
         <.adapter_operations_panel adapter={@adapter} />
       </div>
@@ -439,17 +439,17 @@ defmodule PrismaticWeb.AdapterManagementLive do
           Real-time health and performance monitoring for all adapters
         </p>
       </div>
-      
+
     <!-- System Health Cards -->
       <.system_health_overview health={@health_status} metrics={@adapter_metrics} />
-      
+
     <!-- Live Status Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for {_id, adapter} <- @adapters do %>
           <.adapter_status_card adapter={adapter} />
         <% end %>
       </div>
-      
+
     <!-- System-wide Metrics Chart -->
       <.system_metrics_chart metrics={@adapter_metrics} />
     </div>
@@ -466,10 +466,10 @@ defmodule PrismaticWeb.AdapterManagementLive do
           Detailed health checks and diagnostics for storage adapters
         </p>
       </div>
-      
+
     <!-- Health Summary -->
       <.health_summary_cards health={@health_status} />
-      
+
     <!-- Detailed Health Reports -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <%= for {_id, adapter} <- @adapters do %>

@@ -69,7 +69,7 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocolsTest do
         String.contains?(op.action, "package")
       end)
 
-      assert length(dependency_ops) > 0
+      assert not Enum.empty?(dependency_ops)
     end
 
     test "resolves module structure violations" do
@@ -94,7 +94,7 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocolsTest do
         String.contains?(op.action, "reorganize")
       end)
 
-      assert length(structure_ops) > 0
+      assert not Enum.empty?(structure_ops)
     end
 
     test "handles runtime integration crises" do
@@ -114,7 +114,7 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocolsTest do
 
       # Should deploy appropriate specialists
       specialists = recovery_result.specialists_deployed
-      assert length(specialists) > 0
+      assert not Enum.empty?(specialists)
 
       # Should include runtime recovery operations
       assert recovery_result.system_health_restored == true
@@ -164,11 +164,11 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocolsTest do
       dependency_ops = Enum.filter(recovery_ops, &String.contains?(&1.action, "dependency"))
       structure_ops = Enum.filter(recovery_ops, &String.contains?(&1.action, "structure"))
 
-      assert length(trait_ops) > 0 or length(dependency_ops) > 0 or length(structure_ops) > 0
+      assert not Enum.empty?(trait_ops) or not Enum.empty?(dependency_ops) or not Enum.empty?(structure_ops)
 
       # Should deploy multiple specialists if needed
       specialists = recovery_result.specialists_deployed
-      assert length(specialists) >= 1
+      assert not Enum.empty?(specialists)
     end
 
     test "distinguishes between crisis and normal issues" do
@@ -223,7 +223,7 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocolsTest do
 
       # Should deploy database expertise
       assert "database-core-specialist" in specialists or
-             length(specialists) > 0  # Any specialist deployment indicates proper handling
+             not Enum.empty?(specialists)  # Any specialist deployment indicates proper handling
     end
 
     test "coordinates multiple specialists for complex crises" do
@@ -242,7 +242,7 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocolsTest do
       specialists = recovery_result.specialists_deployed
 
       # Should deploy multiple specialists for complex crisis
-      assert length(specialists) >= 1
+      assert not Enum.empty?(specialists)
 
       # Should coordinate specialist efforts
       recovery_ops = recovery_result.recovery_operations
@@ -253,7 +253,7 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocolsTest do
 
       # For complex crises, should have coordination
       if length(specialists) > 1 do
-        assert length(coordination_ops) > 0
+        assert not Enum.empty?(coordination_ops)
       end
     end
   end
@@ -275,7 +275,7 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocolsTest do
         String.contains?(op.action, "trait")
       end)
 
-      assert length(trait_ops) > 0
+      assert not Enum.empty?(trait_ops)
 
       # Each operation should have required structure
       for operation <- trait_ops do
@@ -304,13 +304,13 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocolsTest do
         String.contains?(op.action, "version")
       end)
 
-      assert length(dependency_ops) > 0
+      assert not Enum.empty?(dependency_ops)
 
       # Should handle both not_found and version_conflict
       not_found_ops = Enum.filter(dependency_ops, &String.contains?(&1.action, "stub"))
       version_ops = Enum.filter(dependency_ops, &String.contains?(&1.action, "version"))
 
-      assert length(not_found_ops) > 0 or length(version_ops) > 0
+      assert not Enum.empty?(not_found_ops) or not Enum.empty?(version_ops)
     end
 
     test "prioritizes recovery operations correctly" do
@@ -533,8 +533,8 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocolsTest do
       assert duration < 500_000  # 500ms
 
       # Should still provide meaningful recovery
-      assert length(recovery_result.recovery_operations) > 0
-      assert length(recovery_result.specialists_deployed) > 0
+      assert not Enum.empty?(recovery_result.recovery_operations)
+      assert not Enum.empty?(recovery_result.specialists_deployed)
     end
   end
 

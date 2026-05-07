@@ -320,11 +320,11 @@ defmodule PrismaticWeb.Ops.OpsLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Stats Overview -->
             <OpsComponents.ops_stats_overview stats={@stats} />
           </div>
-          
+
     <!-- Filters and Search -->
           <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
             <div class="px-6 py-4">
@@ -338,7 +338,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
               />
             </div>
           </div>
-          
+
     <!-- View Controls -->
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -386,12 +386,12 @@ defmodule PrismaticWeb.Ops.OpsLive do
                   <.icon name="hero-list-bullet" class="w-4 h-4" />
                 </button>
               </div>
-              
+
     <!-- Sort Controls -->
               <.sort_controls sort_by={@sort_by} sort_order={@sort_order} />
             </div>
           </div>
-          
+
     <!-- Operations Display -->
           <%= if @view_mode == :cards do %>
             <OpsComponents.operations_cards
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
               current_user={Map.get(assigns, :current_user)}
             />
           <% end %>
-          
+
     <!-- Empty State -->
           <%= if Enum.empty?(@filtered_operations) && not @loading do %>
             <OpsComponents.ops_empty_state

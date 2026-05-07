@@ -54,7 +54,7 @@ defmodule PrismaticWeb.Components.ParameterControl do
           <p class="text-xs text-gray-400">{@spec.description}</p>
         <% end %>
       </div>
-      
+
     <!-- Control Based on Type -->
       <%= case @spec.type do %>
         <% :range -> %>

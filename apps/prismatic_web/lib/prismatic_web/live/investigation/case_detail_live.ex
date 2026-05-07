@@ -339,7 +339,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Runs Timeline -->
           <div class="bg-white/5 shadow rounded-lg p-6">
             <h2 class="text-lg font-medium text-white mb-4">

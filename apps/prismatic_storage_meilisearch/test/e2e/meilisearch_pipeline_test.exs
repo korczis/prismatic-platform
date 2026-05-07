@@ -857,7 +857,7 @@ defmodule PrismaticStorageMeilisearch.E2E.PipelineTest do
 
       # Phase 4: Search by IP
       {:ok, ip_results} = PrismaticStorageMeilisearch.search(adapter, "93.184.216.34")
-      assert length(ip_results["hits"]) >= 1
+      assert not Enum.empty?(ip_results["hits"])
 
       # Phase 5: Filter by type
       {:ok, breach_results} =

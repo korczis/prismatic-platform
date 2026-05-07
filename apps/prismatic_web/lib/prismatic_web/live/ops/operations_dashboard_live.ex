@@ -337,7 +337,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
                   </div>
                 </div>
               </div>
-              
+
     <!-- Dashboard Controls -->
               <div class="flex items-center space-x-4">
                 <div class="text-xs text-gray-400">
@@ -386,12 +386,12 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
                 current_user={@current_user}
               />
             </div>
-            
+
     <!-- Second Row: KPI Widgets -->
             <div class="lg:col-span-12">
               <.kpi_widgets_row kpi_metrics={@kpi_metrics} />
             </div>
-            
+
     <!-- Third Row: Queue Viewer + Resource Console -->
             <div class="lg:col-span-6">
               <.ops_queue_viewer
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
                 active_operations={@active_operations_by_category}
               />
             </div>
-            
+
     <!-- Bottom Row: Cost Monitor + Compliance -->
             <div class="lg:col-span-6">
               <.cost_quota_monitor
@@ -451,7 +451,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Health Heatmap Grid -->
         <div
           id="health-heatmap"
@@ -478,7 +478,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
             </div>
           <% end %>
         </div>
-        
+
     <!-- Health Summary Stats -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 border-t border-white/5">
           <div class="text-center">
@@ -565,7 +565,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
               {kpi.change_description}
             </span>
           </div>
-          
+
     <!-- Mini Chart for KPI Trend -->
           <div class="mt-4">
             <canvas
@@ -675,7 +675,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Memory Allocation -->
           <div>
             <div class="flex justify-between mb-2">
@@ -692,7 +692,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Storage Usage -->
           <div>
             <div class="flex justify-between mb-2">
@@ -709,7 +709,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Resource Allocation Chart -->
           <div class="mt-6">
             <h4 class="text-sm font-medium text-gray-300 mb-3">
@@ -723,7 +723,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
             >
             </canvas>
           </div>
-          
+
     <!-- Active Operations by Category -->
           <div>
             <h4 class="text-sm font-medium text-gray-300 mb-3">
@@ -754,7 +754,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         <h3 class="text-lg font-semibold text-white mb-6 flex items-center">
           <.icon name="hero-currency-dollar" class="h-5 w-5 mr-2 text-green-600" /> Cost & Quota Monitor
         </h3>
-        
+
     <!-- Budget Overview -->
         <div class="mb-6">
           <div class="flex justify-between mb-2">
@@ -790,7 +790,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
             </div>
           <% end %>
         </div>
-        
+
     <!-- Cost Breakdown Chart -->
         <div class="mb-6">
           <h4 class="text-sm font-medium text-gray-300 mb-3">Cost Breakdown</h4>
@@ -802,7 +802,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           >
           </canvas>
         </div>
-        
+
     <!-- Quota Usage -->
         <div>
           <h4 class="text-sm font-medium text-gray-300 mb-3">Quota Usage</h4>
@@ -847,7 +847,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         <h3 class="text-lg font-semibold text-white mb-6 flex items-center">
           <.icon name="hero-shield-check" class="h-5 w-5 mr-2 text-green-600" /> Compliance Snapshot
         </h3>
-        
+
     <!-- Overall Compliance Score -->
         <div class="text-center p-6 bg-white/5 rounded-lg mb-6">
           <div class="text-4xl font-bold text-green-600">{@compliance_data.overall_score}%</div>
@@ -860,7 +860,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           >
           </canvas>
         </div>
-        
+
     <!-- Compliance Categories -->
         <div class="space-y-3 mb-6">
           <%= for category <- @compliance_data.categories do %>
@@ -879,7 +879,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
             </div>
           <% end %>
         </div>
-        
+
     <!-- Recent Audit Events -->
         <div>
           <h4 class="text-sm font-medium text-gray-300 mb-3">
@@ -924,7 +924,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           {format_relative_time(@incident.created_at)}
         </div>
       </div>
-      
+
     <!-- SLA Countdown -->
       <%= if @incident.sla_deadline do %>
         <div class="mb-3">
@@ -949,7 +949,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Action Buttons -->
       <div class="flex items-center justify-end space-x-2">
         <button

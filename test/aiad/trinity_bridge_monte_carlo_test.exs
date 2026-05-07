@@ -64,7 +64,7 @@ defmodule Test.AIAD.TrinityBridgeMonteCarloTest do
 
       for {level, requirements} <- requirements_map do
         assert is_list(requirements)
-        assert length(requirements) > 0
+        assert not Enum.empty?(requirements)
         assert :monte_carlo_testing in requirements, "All levels require Monte Carlo testing"
       end
     end

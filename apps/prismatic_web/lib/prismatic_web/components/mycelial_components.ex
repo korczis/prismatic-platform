@@ -74,7 +74,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#grid)" />
-        
+
     <!-- Edges Group -->
         <g class="edges">
           <%= for edge <- @edges do %>
@@ -86,7 +86,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
             />
           <% end %>
         </g>
-        
+
     <!-- Nodes Group -->
         <g class="nodes">
           <%= for node <- @nodes do %>
@@ -112,7 +112,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
           <% end %>
         </g>
       </svg>
-      
+
     <!-- Legend -->
       <div class="absolute bottom-2 left-2 bg-gray-800/80 rounded-lg p-2 text-xs">
         <div class="flex items-center gap-4">
@@ -199,7 +199,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
             </svg>
         <% end %>
       </div>
-      
+
     <!-- Status Content -->
       <div class="flex-1">
         <div class={"font-medium #{@text_class} capitalize"}>
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
           <div class="text-sm text-gray-400">{@message}</div>
         <% end %>
       </div>
-      
+
     <!-- Progress Bar (when propagating) -->
       <%= if @status == :propagating && @progress > 0 do %>
         <div class="w-20">
@@ -453,7 +453,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
           <span class="text-sm font-medium text-gray-300 w-24 text-right">
             {flow.source |> to_string() |> String.replace("_", " ") |> String.capitalize()}
           </span>
-          
+
     <!-- Arrow with animation -->
           <div class="flex-1 flex items-center">
             <div class={"h-0.5 flex-1 #{if flow.active, do: "bg-blue-400", else: "bg-white/10"}"}></div>
@@ -469,12 +469,12 @@ defmodule PrismaticWeb.Components.MycelialComponents do
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>
-          
+
     <!-- Target -->
           <span class="text-sm font-medium text-gray-300 w-24">
             {flow.target |> to_string() |> String.replace("_", " ") |> String.capitalize()}
           </span>
-          
+
     <!-- Pattern Type Badge -->
           <span class="text-xs px-2 py-0.5 rounded bg-white/10 text-gray-300">
             {flow.pattern_type |> to_string() |> String.replace("_", " ")}

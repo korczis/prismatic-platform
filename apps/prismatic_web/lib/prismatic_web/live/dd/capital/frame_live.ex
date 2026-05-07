@@ -122,7 +122,7 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
           New Investigation
         </.link>
       </div>
-      
+
     <!-- Recommendation Badge -->
       <div class={"mb-4 sm:mb-6 p-3 sm:p-4 rounded-lg border-2 #{recommendation_style(@effective.recommendation)}"}>
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Scores -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
         <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 sm:p-4">
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Insufficiency Warning -->
       <%= if @effective.insufficiency do %>
         <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
@@ -194,13 +194,13 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
           </ul>
         </div>
       <% end %>
-      
+
     <!-- Capital Exposure Summary -->
       <div class="mb-6 bg-gray-50 border border-gray-200 rounded-lg p-4">
         <span class="text-sm font-medium text-gray-500">Capital Exposure Summary</span>
         <p class="text-sm text-gray-900 mt-1">{@effective.capital_exposure_summary}</p>
       </div>
-      
+
     <!-- Scenarios -->
       <div class="mb-4 sm:mb-6">
         <h2 class="text-base sm:text-lg font-bold text-gray-900 mb-3">Scenarios</h2>
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Red Flags -->
       <%= if @effective.red_flags != [] do %>
         <div class="mb-6">
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Conflict Vectors -->
       <%= if @effective.conflict_vector_map != [] do %>
         <div class="mb-6">
@@ -260,14 +260,14 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Determinism Proof -->
       <div class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-lg">
         <span class="text-sm font-medium text-gray-500">Determinism Proof</span>
         <p class="text-xs font-mono text-gray-600 mt-1">inputs_hash: {@effective.inputs_hash}</p>
         <p class="text-xs text-gray-500 mt-1">Generated: {@effective.generated_at}</p>
       </div>
-      
+
     <!-- Override History -->
       <%= if @overrides != [] do %>
         <div class="mb-6">
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.DD.Capital.FrameLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Override Form Modal -->
       <%= if @show_override_form do %>
         <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">

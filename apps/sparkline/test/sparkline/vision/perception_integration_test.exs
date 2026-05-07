@@ -170,7 +170,7 @@ defmodule Sparkline.Vision.PerceptionIntegrationTest do
         assert found_any, "Expected to find meme text but got: #{extracted_text}"
 
         # Check text regions
-        assert length(result_map[:text_regions]) > 0
+        assert not Enum.empty?(result_map[:text_regions])
 
         IO.puts("Successfully extracted text from meme:")
         IO.puts("  Extracted: #{extracted_text}")

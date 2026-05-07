@@ -261,7 +261,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
             Real-time monitoring of guardrails violations, storage performance, and A/B test results
           </p>
         </div>
-        
+
     <!-- Connection Heartbeat Monitor -->
         <ConnectionHeartbeatComponent.connection_heartbeat
           connected={@connected}
@@ -304,7 +304,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
           <.icon name="hero-arrow-path" class="w-4 h-4 inline mr-1" /> Reset Metrics
         </button>
       </div>
-      
+
     <!-- Auto-Refresh Control Panel -->
       <RefreshControlComponent.refresh_control
         current_interval={@refresh_interval}

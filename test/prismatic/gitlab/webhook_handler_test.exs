@@ -355,7 +355,7 @@ defmodule Prismatic.GitLab.WebhookHandlerTest do
         trigger.event_type == :push and trigger.trigger_type == :webhook_push
       end)
 
-      assert length(push_triggers) > 0, "Self-evolve not triggered for push webhook"
+      assert not Enum.empty?(push_triggers), "Self-evolve not triggered for push webhook"
 
       latest_trigger = List.last(push_triggers)
       assert latest_trigger.context.commits_count == 2
@@ -383,7 +383,7 @@ defmodule Prismatic.GitLab.WebhookHandlerTest do
         trigger.event_type == :merge_request and trigger.trigger_type == :webhook_mr
       end)
 
-      assert length(mr_triggers) > 0, "Self-evolve not triggered for MR webhook"
+      assert not Enum.empty?(mr_triggers), "Self-evolve not triggered for MR webhook"
 
       latest_trigger = List.last(mr_triggers)
       assert latest_trigger.context.mr_id == 456
@@ -411,7 +411,7 @@ defmodule Prismatic.GitLab.WebhookHandlerTest do
         trigger.event_type == :issue and trigger.trigger_type == :webhook_issue
       end)
 
-      assert length(issue_triggers) > 0, "Self-evolve not triggered for critical issue"
+      assert not Enum.empty?(issue_triggers), "Self-evolve not triggered for critical issue"
 
       latest_trigger = List.last(issue_triggers)
       assert latest_trigger.context.issue_id == 999

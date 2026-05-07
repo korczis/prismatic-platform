@@ -228,7 +228,7 @@ defmodule PrismaticWeb.SocietyChatLive do
           <.render_message message={message} />
         <% end %>
       </div>
-      
+
     <!-- Message Input -->
       <div class="border-t border-white/5 p-4">
         <form phx-submit="send_message" class="flex space-x-2">
@@ -262,14 +262,14 @@ defmodule PrismaticWeb.SocietyChatLive do
           Direct Message with @{@other_agent_id}
         </h2>
       </div>
-      
+
     <!-- Messages -->
       <div class="flex-1 overflow-y-auto p-4 space-y-2" id="messages" phx-hook="ScrollToBottom">
         <%= for message <- @messages do %>
           <.render_message message={message} />
         <% end %>
       </div>
-      
+
     <!-- Message Input -->
       <div class="border-t border-white/5 p-4">
         <form phx-submit="send_message" class="flex space-x-2">

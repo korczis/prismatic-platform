@@ -102,7 +102,7 @@ defmodule Prismatic.EvolutionTest do
 
       execution = result.execution
       assert is_list(execution)
-      assert length(execution) > 0
+      assert not Enum.empty?(execution)
 
       summary = result.summary
       assert Map.has_key?(summary, :duration_ms)
@@ -204,7 +204,7 @@ defmodule Prismatic.EvolutionTest do
 
       assert {:ok, results} = Executor.execute(mock_analysis, [])
       assert is_list(results)
-      assert length(results) > 0
+      assert not Enum.empty?(results)
 
       # Should include report phase
       report_phase = Enum.find(results, &(&1.phase == :report))
@@ -268,7 +268,7 @@ defmodule Prismatic.EvolutionTest do
       # Verify handlers are attached (this is a bit tricky to test)
       handlers = :telemetry.list_handlers([])
       evolution_handlers = Enum.filter(handlers, &String.contains?(&1.id, "evolution"))
-      assert length(evolution_handlers) > 0
+      assert not Enum.empty?(evolution_handlers)
     end
 
     test "cycle_started/2 emits telemetry" do

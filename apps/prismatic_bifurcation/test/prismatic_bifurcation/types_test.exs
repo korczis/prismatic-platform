@@ -550,7 +550,7 @@ defmodule PrismaticBifurcation.TypesTest do
       {:ok, criteria} = Types.detection_criteria(:saddle_node)
 
       assert is_list(criteria)
-      assert length(criteria) > 0
+      assert not Enum.empty?(criteria)
       assert Enum.all?(criteria, &is_binary/1)
     end
 
@@ -932,7 +932,7 @@ defmodule PrismaticBifurcation.TypesTest do
 
       for type <- registered_types do
         {:ok, props} = Types.properties(type)
-        assert length(props.references) > 0, "#{type} should have references"
+        assert not Enum.empty?(props.references), "#{type} should have references"
       end
     end
 
@@ -943,7 +943,7 @@ defmodule PrismaticBifurcation.TypesTest do
 
       for type <- registered_types do
         {:ok, criteria} = Types.detection_criteria(type)
-        assert length(criteria) > 0, "#{type} should have detection criteria"
+        assert not Enum.empty?(criteria), "#{type} should have detection criteria"
       end
     end
 

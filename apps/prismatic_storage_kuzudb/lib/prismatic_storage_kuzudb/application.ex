@@ -32,14 +32,14 @@ defmodule PrismaticStorageKuzudb.Application do
     # Error: "version `GLIBC_2.38' not found"
     # Solution: Check KUZU_ENABLED env var before starting (default: disabled in production)
     kuzu_enabled = System.get_env("KUZU_ENABLED", "false") == "true"
-    
+
     if kuzu_enabled do
       Logger.info("[PrismaticStorageKuzudb] Starting KuzuDB adapter (KUZU_ENABLED=true)")
       start_supervisor()
     else
       Logger.debug("[PrismaticStorageKuzudb] KuzuDB adapter disabled (KUZU_ENABLED=#{System.get_env("KUZU_ENABLED", "false")})")
       Logger.debug("[PrismaticStorageKuzudb] To enable: Set KUZU_ENABLED=true environment variable")
-      
+
       # Return empty supervisor to satisfy OTP application contract
       Supervisor.start_link([], strategy: :one_for_one, name: PrismaticStorageKuzudb.Supervisor)
     end

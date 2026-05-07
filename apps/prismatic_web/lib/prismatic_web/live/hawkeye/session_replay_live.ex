@@ -283,7 +283,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
                 icon="fire"
               />
             </div>
-            
+
     <!-- Visitor Info -->
             <%= if @replay.visitor do %>
               <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-4 mb-6">
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
                 </div>
               </div>
             <% end %>
-            
+
     <!-- Tab Navigation -->
             <div class="mb-6 border-b border-white/5">
               <nav class="-mb-px flex space-x-8">
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
                 <.tab_button label="Intent Progression" tab={:intent} selected={@selected_tab} />
               </nav>
             </div>
-            
+
     <!-- Tab Content -->
             <%= case @selected_tab do %>
               <% :timeline -> %>
@@ -499,7 +499,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
             Event {@playback_position + 1} of {length(@timeline)}
           </div>
         </div>
-        
+
     <!-- Progress Bar -->
         <div class="mt-4">
           <input
@@ -513,7 +513,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
           />
         </div>
       </div>
-      
+
     <!-- Timeline Events -->
       <div class="bg-white/5 rounded-xl shadow-sm border border-white/5">
         <div class="p-4 border-b border-white/5">
@@ -583,7 +583,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
           <p class="text-sm text-gray-400">Entry Page</p>
         </div>
       </div>
-      
+
     <!-- Navigation Path -->
       <div class="bg-white/5 rounded-xl shadow-sm border border-white/5">
         <div class="p-4 border-b border-white/5">
@@ -605,7 +605,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
                     <div class="w-0.5 h-12 bg-white/10 my-1"></div>
                   <% end %>
                 </div>
-                
+
     <!-- Page Info -->
                 <div class="flex-1 bg-white/5/50 rounded-lg p-3">
                   <p class="text-sm font-medium text-white font-mono truncate">
@@ -690,7 +690,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Intent Signals -->
       <div class="bg-white/5 rounded-xl shadow-sm border border-white/5">
         <div class="p-4 border-b border-white/5">

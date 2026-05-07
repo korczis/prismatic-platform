@@ -27,7 +27,6 @@ defmodule PrismaticClaude.AutoHealing.DiagnosticsTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "profile_performance function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.AutoHealing.Diagnostics, :profile_performance, 0) or

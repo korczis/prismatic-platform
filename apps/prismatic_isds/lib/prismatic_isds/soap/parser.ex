@@ -10,7 +10,6 @@ defmodule PrismaticIsds.Soap.Parser do
 
   alias PrismaticIsds.Soap.Fault
 
-
   @spec parse_response(String.t()) :: {:ok, term()} | {:error, term()}
   def parse_response(xml_string) when is_binary(xml_string) do
     try do

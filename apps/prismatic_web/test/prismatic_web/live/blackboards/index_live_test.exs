@@ -100,7 +100,7 @@ defmodule PrismaticWeb.Blackboards.IndexLiveTest do
           # If the LV implementation kept the user on page (e.g. in test env),
           # at least make sure the board exists in store.
           {:ok, boards, _meta} = Blackboard.list_boards(%{name_prefix: "New live"}, [])
-          assert length(boards) >= 1
+          assert not Enum.empty?(boards)
       end
     end
   end

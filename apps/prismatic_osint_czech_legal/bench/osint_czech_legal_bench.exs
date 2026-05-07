@@ -740,7 +740,7 @@ defmodule OsintCzechLegalBench do
             %{
               ico: profile.ico,
               source_count: 4,
-              has_issues: length(profile.isir) > 0 or length(profile.executors) > 0
+              has_issues: not Enum.empty?(profile.isir) or not Enum.empty?(profile.executors)
             }
           end)
         end,

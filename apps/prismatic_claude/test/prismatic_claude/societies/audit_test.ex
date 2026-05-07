@@ -27,7 +27,6 @@ defmodule PrismaticClaude.Societies.AuditTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_audit_trail function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Societies.Audit, :get_audit_trail, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "generate_audit_report function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "export_audit_bundle function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Societies.Audit, :export_audit_bundle, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "cleanup_old_audits function is properly defined" do
   # Test basic function existence

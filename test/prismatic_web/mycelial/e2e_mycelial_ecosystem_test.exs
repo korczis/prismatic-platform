@@ -160,7 +160,7 @@ defmodule PrismaticWebTest.Mycelial.E2EMycelialEcosystemTest do
 
       # Verify thread structure
       {:ok, thread} = OrganicCoordinator.get_conversation_thread(thread_id)
-      assert length(thread.branches) >= 1
+      assert not Enum.empty?(thread.branches)
       assert branch_id in thread.branches
     end
 

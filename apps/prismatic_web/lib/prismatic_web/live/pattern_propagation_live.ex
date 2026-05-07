@@ -139,7 +139,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
                 </span>
               </div>
             </div>
-            
+
     <!-- Controls -->
             <div class="flex items-center space-x-4">
               <select
@@ -175,7 +175,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Main Dashboard -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Metrics Cards -->
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
             icon="⏱️"
           />
         </div>
-        
+
     <!-- Charts Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <!-- Throughput Chart -->
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
               </canvas>
             </div>
           </div>
-          
+
     <!-- Domain Distribution -->
           <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">
@@ -242,7 +242,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Success Rates & Top Patterns -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <!-- Success Rates by Domain -->
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
               </canvas>
             </div>
           </div>
-          
+
     <!-- Top Performing Patterns -->
           <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-white mb-4">
@@ -297,7 +297,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Real-time Events -->
         <div class="bg-white/5 rounded-lg shadow">
           <div class="px-6 py-4 border-b border-white/5">

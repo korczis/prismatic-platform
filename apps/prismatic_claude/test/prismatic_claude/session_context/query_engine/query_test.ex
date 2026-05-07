@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.QueryTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "where_agent function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.QueryEngine.Query, :where_agent, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "where_status function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "where_file_changed function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.QueryEngine.Query, :where_file_changed, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "where_date_range function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "where_field function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.QueryEngine.Query, :where_field, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "order_by function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "limit function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.QueryEngine.Query, :limit, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "offset function is properly defined" do
   # Test basic function existence
@@ -131,7 +123,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "execute function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.QueryEngine.Query, :execute, 0) or
@@ -144,7 +135,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "count function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.QueryEngine.Query, :count, 0) or
@@ -156,7 +146,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "exists? function is properly defined" do
   # Test basic function existence

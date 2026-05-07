@@ -111,7 +111,7 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgress do
             ]}
           />
         </svg>
-        
+
     <!-- Percentage text overlay -->
         <%= if @show_percentage do %>
           <div class="absolute inset-0 flex items-center justify-center">
@@ -124,7 +124,7 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgress do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Optional label -->
       <%= if @label do %>
         <span class={[

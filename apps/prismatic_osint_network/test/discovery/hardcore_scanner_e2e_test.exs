@@ -67,7 +67,7 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
       assert is_list(hosts)
       assert is_map(summary)
       assert is_list(tools_used)
-      assert length(tools_used) >= 1
+      assert not Enum.empty?(tools_used)
 
       IO.puts("🏁 E2E scan completed with tools: #{inspect(tools_used)}")
 
@@ -314,7 +314,7 @@ defmodule PrismaticOsintNetwork.Discovery.HardcoreScannerE2ETest do
           assert is_map(scan_result)
           assert is_list(scan_result.tools_used)
           # At least one tool should have been used
-          assert length(scan_result.tools_used) >= 1
+          assert not Enum.empty?(scan_result.tools_used)
 
         {:error, reason} ->
           # If both tools fail, error is acceptable

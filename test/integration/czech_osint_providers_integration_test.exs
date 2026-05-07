@@ -164,7 +164,7 @@ defmodule CzechOsintProvidersIntegrationTest do
           ProviderRegistry.get_circuit_breaker_state(p.id) != :open
         end)
 
-        assert length(available_providers) >= 1
+        assert not Enum.empty?(available_providers)
         backup_provider = Enum.find(available_providers, &(&1.id == "backup_provider"))
         assert backup_provider
       end)
@@ -205,7 +205,7 @@ defmodule CzechOsintProvidersIntegrationTest do
 
         # Check search index
         search_results = PrismaticStorage.search(:search, crawl_result.extracted_data.obchodni_firma)
-        assert length(search_results) > 0
+        assert not Enum.empty?(search_results)
       end)
     end
 
@@ -492,7 +492,7 @@ defmodule CzechOsintProvidersIntegrationTest do
       assert ets_data.obchodni_firma == db_data.obchodni_firma
 
       # Verify search functionality
-      assert length(retrieval_results.search) > 0
+      assert not Enum.empty?(retrieval_results.search)
       search_result = hd(retrieval_results.search)
       assert String.contains?(search_result.obchodni_firma, "Storage Test Company")
 

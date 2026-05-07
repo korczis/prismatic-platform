@@ -57,7 +57,7 @@ defmodule AIAD.IndexerTest do
       {:ok, specs} = AIAD.Indexer.index_agents(dry_run: true)
 
       assert is_list(specs)
-      assert length(specs) > 0
+      assert not Enum.empty?(specs)
 
       # Check first spec structure
       spec = hd(specs)
@@ -90,7 +90,7 @@ defmodule AIAD.IndexerTest do
       {:ok, specs} = AIAD.Indexer.index_commands(dry_run: true)
 
       assert is_list(specs)
-      assert length(specs) > 0
+      assert not Enum.empty?(specs)
 
       spec = hd(specs)
       assert spec.type == :command
@@ -143,7 +143,7 @@ defmodule AIAD.IndexerTest do
       mtimes = AIAD.Indexer.get_directory_mtimes(".aiad/agents", "*.agent.md")
 
       assert is_list(mtimes)
-      assert length(mtimes) > 0
+      assert not Enum.empty?(mtimes)
 
       for {path, mtime} <- mtimes do
         assert is_binary(path)

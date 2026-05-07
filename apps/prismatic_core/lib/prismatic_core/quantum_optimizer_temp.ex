@@ -59,17 +59,17 @@ defmodule PrismaticCore.QuantumOptimizerTemp do
 
   @doc """
   Update convergence state with a new observation.
-  
+
   This tracks optimization progress and convergence patterns across
   all quantum optimization techniques.
-  
+
   ## Parameters
-  
+
   - `state` - Current convergence tracking state
   - `observation` - New optimization result or measurement
-  
+
   ## Returns
-  
+
   Updated convergence state incorporating the new observation
   """
   @impl PrismaticCore.Behaviours.UniversalConvergence
@@ -78,7 +78,7 @@ defmodule PrismaticCore.QuantumOptimizerTemp do
     solution_quality = extract_solution_quality(observation)
     cost_improvement = calculate_cost_improvement(convergence_state, solution_quality)
     convergence_rate = calculate_convergence_rate(convergence_state, solution_quality)
-    
+
     # Update convergence tracking metrics
     updated_state = %{
       convergence_state |
@@ -90,25 +90,25 @@ defmodule PrismaticCore.QuantumOptimizerTemp do
       last_update_time: DateTime.utc_now(),
       stagnation_count: calculate_stagnation_count(convergence_state, cost_improvement)
     }
-    
+
     # Check for convergence patterns
     pattern_analysis = analyze_convergence_patterns(updated_state)
-    
+
     Map.merge(updated_state, pattern_analysis)
   end
 
   @doc """
   Check if convergence criteria have been met.
-  
+
   Uses multiple convergence indicators including solution quality stability,
   improvement rate decay, and quantum coherence maintenance.
-  
+
   ## Parameters
-  
+
   - `state` - Current convergence tracking state
-  
+
   ## Returns
-  
+
   Boolean indicating whether convergence has been achieved
   """
   @impl PrismaticCore.Behaviours.UniversalConvergence
@@ -118,62 +118,62 @@ defmodule PrismaticCore.QuantumOptimizerTemp do
     improvement_minimal = improvement_convergence_check(convergence_state)
     coherence_maintained = coherence_convergence_check(convergence_state)
     iteration_threshold = iteration_convergence_check(convergence_state)
-    
+
     # Require multiple indicators for robust convergence detection
     convergence_indicators = [quality_stable, improvement_minimal, coherence_maintained]
-    
+
     # Convergence if at least 2 out of 3 indicators are positive
     # and we've done sufficient iterations
     convergence_count = Enum.count(convergence_indicators, & &1)
-    
+
     convergence_count >= 2 and iteration_threshold
   end
 
   @doc """
   Get current confidence in convergence assessment.
-  
+
   Confidence increases with:
   - Consistency of convergence indicators
-  - Quantum state coherence levels  
+  - Quantum state coherence levels
   - Statistical significance of measurements
   - Duration of stable solution quality
-  
+
   ## Parameters
-  
+
   - `state` - Current convergence tracking state
-  
+
   ## Returns
-  
+
   Confidence level between 0.0 and 1.0
   """
   @impl PrismaticCore.Behaviours.UniversalConvergence
   def confidence(convergence_state) do
     # Base confidence from solution quality consistency
     quality_confidence = calculate_quality_confidence(convergence_state)
-    
+
     # Quantum coherence contribution to confidence
     coherence_confidence = calculate_coherence_confidence(convergence_state)
-    
+
     # Statistical significance of measurements
     statistical_confidence = calculate_statistical_confidence(convergence_state)
-    
+
     # Time-based confidence (longer observation = higher confidence)
     temporal_confidence = calculate_temporal_confidence(convergence_state)
-    
+
     # Weighted average of confidence sources
     weights = %{
       quality: 0.4,
-      coherence: 0.3,  
+      coherence: 0.3,
       statistical: 0.2,
       temporal: 0.1
     }
-    
-    total_confidence = 
+
+    total_confidence =
       quality_confidence * weights.quality +
       coherence_confidence * weights.coherence +
       statistical_confidence * weights.statistical +
       temporal_confidence * weights.temporal
-    
+
     # Ensure confidence is bounded between 0.0 and 1.0
     max(0.0, min(1.0, total_confidence))
   end
@@ -215,7 +215,7 @@ defmodule PrismaticCore.QuantumOptimizerTemp do
 
   defp calculate_stagnation_count(state, improvement) do
     threshold = 1.0e-6
-    
+
     if abs(improvement) < threshold do
       (state.stagnation_count || 0) + 1
     else
@@ -299,13 +299,13 @@ defmodule PrismaticCore.QuantumOptimizerTemp do
     # Simple trend analysis: are improvements generally decreasing?
     recent = Enum.take(improvements, 5)
     older = Enum.drop(improvements, 5) |> Enum.take(5)
-    
+
     if Enum.empty?(older) do
       :insufficient_data
     else
       recent_avg = Enum.sum(recent) / length(recent)
       older_avg = Enum.sum(older) / length(older)
-      
+
       cond do
         recent_avg > older_avg * 1.1 -> :improving
         recent_avg < older_avg * 0.9 -> :declining
@@ -330,12 +330,12 @@ defmodule PrismaticCore.QuantumOptimizerTemp do
   defp detect_oscillation_patterns(improvements) do
     # Simple oscillation detection: alternating positive/negative improvements
     signs = Enum.map(improvements, &if(&1 > 0, do: 1, else: -1))
-    
-    sign_changes = 
+
+    sign_changes =
       signs
       |> Enum.chunk_every(2, 1, :discard)
       |> Enum.count(fn [a, b] -> a != b end)
-    
+
     # If more than 60% of consecutive pairs have sign changes, consider it oscillating
     oscillation_ratio = sign_changes / max(1, length(signs) - 1)
     oscillation_ratio > 0.6
@@ -344,12 +344,12 @@ defmodule PrismaticCore.QuantumOptimizerTemp do
   defp calculate_variance(values) when length(values) < 2, do: 0.0
   defp calculate_variance(values) do
     mean = Enum.sum(values) / length(values)
-    
-    sum_squared_diffs = 
+
+    sum_squared_diffs =
       values
       |> Enum.map(&(:math.pow(&1 - mean, 2)))
       |> Enum.sum()
-    
+
     sum_squared_diffs / (length(values) - 1)
   end
 end

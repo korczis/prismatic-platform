@@ -46,7 +46,7 @@ defmodule PrismaticOsintCzechLegal do
 
       iex> PrismaticOsintCzechLegal.lookup_ico("27074358")
       {:ok, %{ico: "27074358", name: "...", ...}}
-      
+
       iex> PrismaticOsintCzechLegal.lookup_ico("00000000")
       {:error, :not_found}
   """

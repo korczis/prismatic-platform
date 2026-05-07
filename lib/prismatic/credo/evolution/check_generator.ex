@@ -188,7 +188,7 @@ defmodule Prismatic.Credo.Evolution.CheckGenerator do
           \"\"\"
 
           issues = run_check(source)
-          assert length(issues) > 0
+          assert not Enum.empty?(issues)
         end
 
         test "allows correct patterns" do

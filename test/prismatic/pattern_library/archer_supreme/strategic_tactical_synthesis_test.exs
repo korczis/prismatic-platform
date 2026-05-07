@@ -175,7 +175,7 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
       phase_1 = tactical_plan.phase_1
       assert phase_1.name == "High-Impact Low-Risk Operations"
       assert is_list(phase_1.operations)
-      assert length(phase_1.operations) > 0
+      assert not Enum.empty?(phase_1.operations)
 
       # Phase 2: Critical System Recovery
       phase_2 = tactical_plan.phase_2
@@ -227,7 +227,7 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
         String.contains?(to_string(op.type), "specialist")
       end)
 
-      assert length(specialist_operations) > 0
+      assert not Enum.empty?(specialist_operations)
     end
 
     test "prioritizes operations by impact/risk matrix" do
@@ -259,7 +259,7 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
         op.impact in [:high, :critical] and op.risk in [:none, :low]
       end)
 
-      assert length(high_impact_low_risk) > 0
+      assert not Enum.empty?(high_impact_low_risk)
 
       # Phase 2 should contain critical operations regardless of risk
       phase_2_ops = tactical_plan.phase_2.operations
@@ -571,7 +571,7 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesisTest do
       tactical_plan = result.tactical_plan
       all_operations = Enum.flat_map([tactical_plan.phase_1, tactical_plan.phase_2, tactical_plan.phase_3],
                                    & &1.operations)
-      assert length(all_operations) > 0
+      assert not Enum.empty?(all_operations)
 
       # Executive briefing should reflect high-impact assessment
       assert result.executive_briefing.success_probability > 0.6

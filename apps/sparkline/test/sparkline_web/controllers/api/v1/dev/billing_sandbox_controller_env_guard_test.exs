@@ -18,7 +18,7 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxControllerEnvGuardTest do
       # In test environment with dev_routes enabled, this should return test cards
       assert Map.has_key?(response, "cards")
       assert is_list(response["cards"])
-      assert length(response["cards"]) > 0
+      assert not Enum.empty?(response["cards"])
 
       # Verify it contains expected test card data
       first_card = hd(response["cards"])

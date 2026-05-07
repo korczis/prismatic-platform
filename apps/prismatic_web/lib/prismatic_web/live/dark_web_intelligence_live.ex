@@ -8,7 +8,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
   Advanced threat intelligence and dark web monitoring platform featuring:
   - Real-time threat monitoring and alerting
   - Dark web marketplace intelligence and tracking
-  - Threat actor profiling and behavioral analysis  
+  - Threat actor profiling and behavioral analysis
   - Credential leak detection and impact assessment
   - Forum monitoring and intelligence gathering
   - Advanced threat analytics and reporting
@@ -796,7 +796,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       subtitle="Advanced threat intelligence and dark web monitoring platform"
       breadcrumbs={[%{label: "Intelligence", href: "/hub/intelligence"}, %{label: "Dark Web"}]}
     >
-      
+
     <!-- Sub-navigation Tabs -->
       <div class="bg-white/5-sm border-b border-white/5 bg-white/5 border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -857,7 +857,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= if @loading do %>
@@ -884,7 +884,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           <% end %>
         <% end %>
       </div>
-      
+
     <!-- Real-time Chart Integration -->
       <div
         id="threat-charts"
@@ -951,7 +951,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           color="green"
         />
       </div>
-      
+
     <!-- Monitoring Performance -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Real-time Threat Timeline Chart -->
@@ -969,7 +969,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Source Health Status -->
         <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
@@ -998,7 +998,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Recent Alerts -->
       <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
@@ -1069,7 +1069,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           color="amber"
         />
       </div>
-      
+
     <!-- Threat Actor Profiles -->
       <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
@@ -1150,7 +1150,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Campaign Analysis -->
       <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
@@ -1223,7 +1223,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           color="green"
         />
       </div>
-      
+
     <!-- Price Trends and Category Breakdown -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Category Breakdown Chart -->
@@ -1241,7 +1241,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Price Trends -->
         <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
@@ -1271,7 +1271,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Vendor Activity -->
       <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
@@ -1386,7 +1386,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           color="purple"
         />
       </div>
-      
+
     <!-- Leak Timeline and Domain Impact -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Leak Timeline Chart -->
@@ -1406,7 +1406,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Credential Types Breakdown -->
         <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
@@ -1437,7 +1437,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Recent Breaches -->
       <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
@@ -1493,7 +1493,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Domain Impact Analysis -->
       <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
@@ -1585,7 +1585,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           color="purple"
         />
       </div>
-      
+
     <!-- Forum Activity and Trending Topics -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Forum Activity -->
@@ -1626,7 +1626,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Trending Topics -->
         <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
@@ -1668,7 +1668,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Sentiment Analysis -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Sentiment Distribution -->
@@ -1686,7 +1686,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Key Forum Actors -->
         <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
@@ -1753,7 +1753,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           color="purple"
         />
       </div>
-      
+
     <!-- Export Controls -->
       <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
@@ -1789,7 +1789,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Analytics Metrics and Case Outcomes -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Analytics Performance -->
@@ -1852,7 +1852,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Case Outcomes -->
         <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
@@ -1869,7 +1869,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Investigation Pipeline -->
       <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">
@@ -1899,7 +1899,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Threat Correlation Analysis -->
       <div class="bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5">
         <div class="px-6 py-4 border-b border-white/5">

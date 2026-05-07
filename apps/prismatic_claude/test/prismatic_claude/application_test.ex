@@ -27,7 +27,6 @@ defmodule PrismaticClaude.ApplicationTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "handle_mcp_event function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Application, :handle_mcp_event, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "handle_launcher_event function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "handle_session_lifecycle_event function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Application, :handle_session_lifecycle_event, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "handle_resource_registry_event function is properly defined" do
   # Test basic function existence

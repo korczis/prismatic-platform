@@ -288,7 +288,7 @@ defmodule PrismaticPlatform.Integration.AcademyLabsIntegrationTest do
 
       # Get available exercises for the case
       exercises = PrismaticAcademy.Exercises.Catalog.list_for_case("osint-signal-synthesis")
-      assert length(exercises) > 0
+      assert not Enum.empty?(exercises)
 
       # Execute first exercise through Labs integration
       exercise = List.first(exercises)
@@ -323,7 +323,7 @@ defmodule PrismaticPlatform.Integration.AcademyLabsIntegrationTest do
 
       # Verify Labs session has execution record
       {:ok, labs_session} = PrismaticLabs.get_session(academy_session.labs_session_id)
-      assert length(labs_session.execution_history) > 0
+      assert not Enum.empty?(labs_session.execution_history)
 
       last_execution = List.last(labs_session.execution_history)
       assert last_execution.execution_type == "academy_exercise"
@@ -361,8 +361,8 @@ defmodule PrismaticPlatform.Integration.AcademyLabsIntegrationTest do
       real_time_data = get_real_time_data_collection_results(data_collector, 5000)
 
       # Validate real-time data sharing
-      assert length(real_time_data.academy_updates) > 0
-      assert length(real_time_data.labs_updates) > 0
+      assert not Enum.empty?(real_time_data.academy_updates)
+      assert not Enum.empty?(real_time_data.labs_updates)
 
       # Verify data consistency between Academy and Labs updates
       academy_data_points = extract_data_points(real_time_data.academy_updates)

@@ -174,7 +174,7 @@ defmodule PrismaticWeb.LlmHubProviderIntegrationTest do
       scope = {:agent_memory, agent.id}
       {:ok, facts} = Blackboard.list_facts(scope)
 
-      assert length(facts) > 0
+      assert not Enum.empty?(facts)
 
       # 4. Verify memory content
       memory_contents = Enum.map(facts, & &1.content)

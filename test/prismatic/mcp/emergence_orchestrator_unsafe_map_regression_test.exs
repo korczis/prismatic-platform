@@ -32,7 +32,7 @@ defmodule Prismatic.MCP.EmergenceOrchestratorUnsafeMapRegressionTest do
           # Filter out nil values for valid calculations
           numeric_values = Enum.filter(values, &is_number/1)
 
-          if length(numeric_values) > 0 do
+          if not Enum.empty?(numeric_values) do
             mean = Enum.sum(numeric_values) / length(numeric_values)
             variance = Enum.sum(Enum.map(numeric_values, fn v -> (v - mean) * (v - mean) end)) / length(numeric_values)
             Math.sqrt(variance)
@@ -181,7 +181,7 @@ defmodule Prismatic.MCP.EmergenceOrchestratorUnsafeMapRegressionTest do
         assert numeric_values == [0.8, 0.9]
 
         # Can safely calculate statistics on numeric subset
-        if length(numeric_values) > 0 do
+        if not Enum.empty?(numeric_values) do
           mean = Enum.sum(numeric_values) / length(numeric_values)
           assert mean == 0.85  # (0.8 + 0.9) / 2
         end

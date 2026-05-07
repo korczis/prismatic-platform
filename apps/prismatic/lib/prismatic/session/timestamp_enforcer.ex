@@ -69,7 +69,7 @@ defmodule Prismatic.Session.TimestampEnforcer do
       ]}
 
   """
-  def validate_existing_sessions() do
+  def validate_existing_sessions do
     session_files = list_session_files()
     violations = []
     compliant = []
@@ -220,7 +220,7 @@ defmodule Prismatic.Session.TimestampEnforcer do
 
   # Private helper functions
 
-  defp list_session_files() do
+  defp list_session_files do
     case File.ls(@session_context_dir) do
       {:ok, files} ->
         files
@@ -246,7 +246,7 @@ defmodule Prismatic.Session.TimestampEnforcer do
     precision_header <> content
   end
 
-  defp validate_current_session_precision() do
+  defp validate_current_session_precision do
     # Check if current operation timestamp meets pedantic requirements
     current_timestamp = Timestamp.now_millisecond()
 
@@ -300,7 +300,7 @@ defmodule Prismatic.Session.TimestampEnforcer do
       {:compliant, 42}
 
   """
-  def enforce_transitive_dependencies() do
+  def enforce_transitive_dependencies do
     directories_to_check = [
       @session_context_dir,
       @reports_dir,

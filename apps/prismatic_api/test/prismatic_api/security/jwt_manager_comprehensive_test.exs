@@ -544,7 +544,7 @@ defmodule PrismaticApi.Security.JWTManagerComprehensiveTest do
     test "includes at least one key" do
       jwks = JWTManager.jwks()
 
-      assert length(jwks["keys"]) >= 1
+      assert not Enum.empty?(jwks["keys"])
     end
 
     test "keys have required properties" do

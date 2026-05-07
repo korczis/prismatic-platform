@@ -185,7 +185,7 @@ defmodule PrismaticWeb.RouteStatusLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Routes Table -->
         <div class="bg-white/5 rounded-lg shadow overflow-hidden">
           <table class="min-w-full divide-y divide-white/5">
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.RouteStatusLive do
             </tbody>
           </table>
         </div>
-        
+
     <!-- Legend -->
         <div class="mt-8 bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-sm font-medium text-white mb-4">

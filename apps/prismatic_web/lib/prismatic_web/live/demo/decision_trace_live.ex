@@ -96,7 +96,7 @@ defmodule PrismaticWeb.Demo.DecisionTraceLive do
             See exactly how the system makes decisions - every step, every score.
           </p>
         </div>
-        
+
     <!-- Scenario Selector -->
         <div class="flex gap-3 mb-8">
           <button
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Demo.DecisionTraceLive do
             {label}
           </button>
         </div>
-        
+
     <!-- Run Button -->
         <button
           phx-click="run_simulation"
@@ -129,7 +129,7 @@ defmodule PrismaticWeb.Demo.DecisionTraceLive do
         >
           {if @running, do: "Running...", else: "Run Simulation"}
         </button>
-        
+
     <!-- Results -->
         <div :if={@result} class="space-y-6">
           <!-- Decision Path -->
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.Demo.DecisionTraceLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Metrics -->
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div class="bg-gray-800 rounded-xl border border-gray-700 p-4 text-center">
@@ -175,13 +175,13 @@ defmodule PrismaticWeb.Demo.DecisionTraceLive do
               <p class="text-2xl font-bold text-yellow-400">Synthetic</p>
             </div>
           </div>
-          
+
     <!-- Result Data -->
           <div class="bg-gray-800 rounded-xl border border-gray-700 p-6">
             <h2 class="text-xl font-bold text-white mb-4">Result</h2>
             <pre class="text-sm text-gray-300 overflow-x-auto bg-gray-900 rounded-lg p-4"><code><%= Jason.encode!(Map.get(@result, :result, %{}), pretty: true) %></code></pre>
           </div>
-          
+
     <!-- Trace Metadata -->
           <div class="bg-gray-800 rounded-xl border border-gray-700 p-6">
             <h2 class="text-xl font-bold text-white mb-4">Execution Trace</h2>

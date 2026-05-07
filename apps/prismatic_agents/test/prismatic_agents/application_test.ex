@@ -27,7 +27,6 @@ defmodule PrismaticAgents.ApplicationTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "stop function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Application, :stop, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "handle_telemetry_event function is properly defined" do
   # Test basic function existence

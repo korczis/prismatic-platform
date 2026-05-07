@@ -21,13 +21,11 @@ defmodule PrismaticAgents.Evolution.DistributedEvolutionTest do
   GenServer.stop(pid)
 end
 
-
     test "apply_cluster_selection_pressure function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Evolution.DistributedEvolution, :apply_cluster_selection_pressure, 1) or
          function_exported?(PrismaticAgents.Evolution.DistributedEvolution, :apply_cluster_selection_pressure, 2) or
          function_exported?(PrismaticAgents.Evolution.DistributedEvolution, :apply_cluster_selection_pressure, 3)
 end
-
 
     test "cluster_genetic_crossover function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Evolution.DistributedEvolution, :cluster_genetic_crossover, 1) or
@@ -35,20 +33,17 @@ end
          function_exported?(PrismaticAgents.Evolution.DistributedEvolution, :cluster_genetic_crossover, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Evolution.DistributedEvolution, :init, 1) or
          function_exported?(PrismaticAgents.Evolution.DistributedEvolution, :init, 2) or
          function_exported?(PrismaticAgents.Evolution.DistributedEvolution, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Evolution.DistributedEvolution, :handle_call, 1) or
          function_exported?(PrismaticAgents.Evolution.DistributedEvolution, :handle_call, 2) or
          function_exported?(PrismaticAgents.Evolution.DistributedEvolution, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Evolution.DistributedEvolution, :handle_info, 1) or

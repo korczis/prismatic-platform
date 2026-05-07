@@ -988,7 +988,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
     "#{component_type}_#{:crypto.strong_rand_bytes(8) |> Base.encode16() |> String.downcase()}"
   end
 
-  defp initialize_mutation_strategies() do
+  defp initialize_mutation_strategies do
     %{
       standard: %{
         numeric_variation: 0.1,
@@ -1003,7 +1003,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
     }
   end
 
-  defp initialize_crossover_strategies() do
+  defp initialize_crossover_strategies do
     %{
       uniform: %{
         trait_selection_probability: 0.5

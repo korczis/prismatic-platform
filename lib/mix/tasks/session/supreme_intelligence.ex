@@ -755,4 +755,3 @@ defmodule Mix.Tasks.Session.SupremeIntelligence do
   defp format_result(_), do: "✅ COMPLETED"
 end
 
-

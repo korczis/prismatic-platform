@@ -261,7 +261,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Main Metrics Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-gradient-to-br from-purple-900 to-purple-800 rounded-lg shadow p-6">
@@ -345,7 +345,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Action Buttons -->
       <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
         <h2 class="text-xl font-bold text-white mb-4">Execute Actions</h2>
@@ -485,7 +485,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Stats Grid -->
       <div class="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
         <div class="bg-white/5 rounded-lg shadow p-4">
@@ -513,7 +513,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           <div class="text-2xl font-bold text-white">{@stats[:consciousness_peaks] || 0}</div>
         </div>
       </div>
-      
+
     <!-- Subsystems Status -->
       <div class="bg-white/5 rounded-lg shadow p-6 mb-6">
         <h2 class="text-xl font-bold text-white mb-4">Subsystems Status</h2>
@@ -531,7 +531,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Execution History -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <div class="flex items-center justify-between mb-4">

@@ -79,7 +79,7 @@ defmodule Integration.CerDeploymentTest do
       assert result.risk_level in [:minimal, :low, :medium, :high, :critical]
       assert is_boolean(result.compliant)
       assert is_list(result.sources_checked)
-      assert length(result.sources_checked) > 0
+      assert not Enum.empty?(result.sources_checked)
 
       # Verify timestamp
       assert %DateTime{} = result.vetted_at

@@ -27,7 +27,6 @@ defmodule PrismaticClaude.Diff.SemanticTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "diff function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Diff.Semantic, :diff, 0) or
@@ -40,7 +39,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "apply_patches function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Diff.Semantic, :apply_patches, 0) or
@@ -52,7 +50,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "preview function is properly defined" do
   # Test basic function existence

@@ -164,7 +164,7 @@ defmodule PrismaticLabs.Executors.Lean4ExecutorTest do
 
       assert {:ok, result} = Lean4Executor.execute(input, %{})
       assert result["proof_valid"] == true
-      assert length(result["proof_steps"]) >= 1
+      assert not Enum.empty?(result["proof_steps"])
     end
 
     test "handles non-list non-string tactics" do

@@ -172,7 +172,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
           ← Back to Workflows
         </.link>
       </div>
-      
+
     <!-- Workflow header -->
       <div class="lg:flex lg:items-center lg:justify-between">
         <div class="min-w-0 flex-1">
@@ -238,14 +238,14 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
           </.link>
         </div>
       </div>
-      
+
     <!-- Current execution status -->
       <%= if @current_execution do %>
         <div class="mt-6">
           <.execution_status_card execution={@current_execution} />
         </div>
       <% end %>
-      
+
     <!-- Interactive Graph Visualization -->
       <div class="mt-8">
         <.live_component
@@ -254,7 +254,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
           workflow={@workflow}
         />
       </div>
-      
+
     <!-- Workflow details -->
       <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <!-- Description -->
@@ -268,7 +268,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
             </div>
           </div>
         </div>
-        
+
     <!-- Metadata -->
         <div class="bg-white shadow dark:bg-gray-800 sm:rounded-lg">
           <div class="px-4 py-5 sm:p-6">
@@ -281,14 +281,14 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
           </div>
         </div>
       </div>
-      
+
     <!-- Workflow structure -->
       <div class="mt-8 bg-white shadow dark:bg-gray-800 sm:rounded-lg">
         <div class="px-4 py-5 sm:p-6">
           <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">
             Workflow Structure
           </h3>
-          
+
     <!-- Nodes -->
           <div class="mt-6">
             <h4 class="text-base font-medium text-gray-900 dark:text-white">
@@ -307,7 +307,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Edges -->
           <div class="mt-8">
             <h4 class="text-base font-medium text-gray-900 dark:text-white">
@@ -355,7 +355,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
               </table>
             </div>
           </div>
-          
+
     <!-- Outputs -->
           <div class="mt-8">
             <h4 class="text-base font-medium text-gray-900 dark:text-white">

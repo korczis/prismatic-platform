@@ -258,13 +258,13 @@ defmodule PrismaticWeb.McpInfrastructureLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Error Message -->
         <.error_banner :if={@error} message={@error} />
-        
+
     <!-- Loading State -->
         <div :if={@loading} class="text-center py-12">
           <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
           <p class="mt-2 text-sm text-gray-600">Loading MCP infrastructure status...</p>
         </div>
-        
+
     <!-- Main Dashboard -->
         <div :if={!@loading and !@error} class="space-y-6">
           <!-- Overview Cards -->
@@ -273,26 +273,26 @@ defmodule PrismaticWeb.McpInfrastructureLive do
             health={@health_overview}
             servers={@servers}
           />
-          
+
     <!-- Server Detail Modal -->
           <.server_detail_modal
             :if={@selected_server}
             server_name={@selected_server}
             server_data={Map.get(@servers, @selected_server, %{})}
           />
-          
+
     <!-- Recovery Modal -->
           <.recovery_modal
             :if={@show_recovery_modal}
             recommendations={Map.get(@health_overview, :recommendations, [])}
           />
-          
+
     <!-- Servers Grid -->
           <.servers_grid servers={@servers} health={@health_overview} />
-          
+
     <!-- Health Chart -->
           <.health_chart health={@health_overview} />
-          
+
     <!-- System Resources -->
           <.system_resources_panel system={Map.get(@health_overview, :system, %{})} />
         </div>
@@ -337,7 +337,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Health Score -->
       <div class="bg-white/5 overflow-hidden shadow rounded-lg">
         <div class="p-5">
@@ -356,7 +356,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Active Servers -->
       <div class="bg-white/5 overflow-hidden shadow rounded-lg">
         <div class="p-5">
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Failed Servers -->
       <div class="bg-white/5 overflow-hidden shadow rounded-lg">
         <div class="p-5">

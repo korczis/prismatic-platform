@@ -57,7 +57,7 @@ defmodule Prismatic.QualityPredictorTest do
     assert is_list(recommendations)
 
     # If recommendations exist, verify structure
-    if length(recommendations) > 0 do
+    if not Enum.empty?(recommendations) do
       rec = List.first(recommendations)
       assert Map.has_key?(rec, :type)
       assert Map.has_key?(rec, :urgency)

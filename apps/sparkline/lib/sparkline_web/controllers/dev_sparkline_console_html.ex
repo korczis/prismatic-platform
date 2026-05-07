@@ -18,7 +18,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
               "false"}
           </p>
         </div>
-        
+
     <!-- Main container with border -->
         <div class="bg-white border-x border-b rounded-b-lg p-6">
           <!-- Current User Info -->
@@ -43,7 +43,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
               </div>
             </div>
           <% end %>
-          
+
     <!-- Section 1: Register -->
           <div class="mb-8">
             <h2 class="text-xl font-bold mb-4 text-slate-900">1. Register New User</h2>
@@ -81,7 +81,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
               </form>
             </div>
           </div>
-          
+
     <!-- Section 2: Login -->
           <div class="mb-8">
             <h2 class="text-xl font-bold mb-4 text-slate-900">2. Login Existing User</h2>
@@ -119,7 +119,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
               </form>
             </div>
           </div>
-          
+
     <!-- Section 3: Grant Credits -->
           <div class="mb-8">
             <h2 class="text-xl font-bold mb-4 text-slate-900">
@@ -152,7 +152,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                     Grant 100 Credits
                   </button>
                 </form>
-                
+
     <!-- Transactions list -->
                 <%= if @transactions != [] do %>
                   <div class="mt-4">
@@ -181,7 +181,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Section 4: Analyze -->
           <div class="mb-8">
             <h2 class="text-xl font-bold mb-4 text-slate-900">
@@ -253,7 +253,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Analysis Result -->
           <%= if @analysis_result do %>
             <% normalized =
@@ -262,7 +262,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
               <h3 class="text-lg font-bold mb-4">
                 Analysis Results
               </h3>
-              
+
     <!-- Credit Usage -->
               <div class="bg-white rounded p-4 mb-4">
                 <div class="grid grid-cols-3 gap-4 text-center">
@@ -282,7 +282,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                   </div>
                 </div>
               </div>
-              
+
     <!-- Analysis Details -->
               <%= if @analysis_result.response["analysis"] do %>
                 <div class="grid grid-cols-2 gap-4 mb-4">
@@ -309,7 +309,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                   </div>
                 </div>
               <% end %>
-              
+
     <!-- Vision Analysis Results (if image was uploaded) -->
               <%= if @analysis_result.response["vision_analysis"] do %>
                 <div class="mb-4 p-4 bg-purple-50 rounded">
@@ -347,7 +347,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                         {normalized.scene_description}
                       </div>
                     <% end %>
-                    
+
     <!-- Truth Laundering Risk -->
                     <%= if normalized.truth_laundering_risk do %>
                       <div class="mb-2">
@@ -370,7 +370,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                         <% end %>
                       </div>
                     <% end %>
-                    
+
     <!-- Vision Confidence -->
                     <%= if normalized.vision_confidence_base || normalized.vision_confidence_final do %>
                       <div class="mb-2">
@@ -383,7 +383,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                         )}
                       </div>
                     <% end %>
-                    
+
     <!-- Warnings -->
                     <%= if Enum.any?(normalized.warnings) do %>
                       <div class="mt-2">
@@ -400,7 +400,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                   <% end %>
                 </div>
               <% end %>
-              
+
     <!-- Platform Intelligence -->
               <%= if @analysis_result.response["platform_intelligence"] do %>
                 <div class="mb-4">
@@ -412,7 +412,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                   ]["optimal_platform"]}
                 </div>
               <% end %>
-              
+
     <!-- Platform Decision Gates -->
               <%= if @analysis_result.response["platform_intelligence"]["decision_gates"] || @analysis_result.response["platform_intelligence"]["decision_gates_summary"] do %>
                 <% # Check if decision gates are actually available (not just empty placeholders) %>
@@ -464,7 +464,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                               <% end %>
                             </div>
                           </div>
-                          
+
     <!-- Average Probability -->
                           <div class="flex flex-col">
                             <span class="text-gray-600 text-xs uppercase tracking-wider mb-1">
@@ -474,7 +474,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                               {format_percentage_safe(summary["average_gate_probability"])}
                             </span>
                           </div>
-                          
+
     <!-- Viral Potential -->
                           <div class="flex flex-col">
                             <span class="text-gray-600 text-xs uppercase tracking-wider mb-1">
@@ -514,7 +514,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                               </span>
                             <% end %>
                           </div>
-                          
+
     <!-- Recommended Platforms -->
                           <div class="flex flex-col">
                             <span class="text-gray-600 text-xs uppercase tracking-wider mb-1">
@@ -534,7 +534,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                         </div>
                       </div>
                     <% end %>
-                    
+
     <!-- Detailed Per-Platform Gates -->
                     <%= if @analysis_result.response["platform_intelligence"]["decision_gates"] do %>
                       <details class="group">
@@ -706,7 +706,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                   <% end %>
                 </div>
               <% end %>
-              
+
     <!-- Raw JSON -->
               <details class="mt-4">
                 <summary class="cursor-pointer text-blue-600 hover:text-blue-800">

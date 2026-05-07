@@ -21,13 +21,11 @@ defmodule Prismatic.Kernel.BlackboardTest do
          function_exported?(Prismatic.Kernel.Blackboard, :get, 3)
 end
 
-
     test "put function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :put, 1) or
          function_exported?(Prismatic.Kernel.Blackboard, :put, 2) or
          function_exported?(Prismatic.Kernel.Blackboard, :put, 3)
 end
-
 
     test "delete function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :delete, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(Prismatic.Kernel.Blackboard, :delete, 3)
 end
 
-
     test "list_keys function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :list_keys, 1) or
          function_exported?(Prismatic.Kernel.Blackboard, :list_keys, 2) or
          function_exported?(Prismatic.Kernel.Blackboard, :list_keys, 3)
 end
-
 
     test "clear_namespace function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :clear_namespace, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(Prismatic.Kernel.Blackboard, :clear_namespace, 3)
 end
 
-
     test "count function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :count, 1) or
          function_exported?(Prismatic.Kernel.Blackboard, :count, 2) or
          function_exported?(Prismatic.Kernel.Blackboard, :count, 3)
 end
-
 
     test "broadcast function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :broadcast, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(Prismatic.Kernel.Blackboard, :broadcast, 3)
 end
 
-
     test "subscribe function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :subscribe, 1) or
          function_exported?(Prismatic.Kernel.Blackboard, :subscribe, 2) or
          function_exported?(Prismatic.Kernel.Blackboard, :subscribe, 3)
 end
-
 
     test "unsubscribe function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :unsubscribe, 1) or
@@ -77,13 +69,11 @@ end
          function_exported?(Prismatic.Kernel.Blackboard, :unsubscribe, 3)
 end
 
-
     test "send_direct function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :send_direct, 1) or
          function_exported?(Prismatic.Kernel.Blackboard, :send_direct, 2) or
          function_exported?(Prismatic.Kernel.Blackboard, :send_direct, 3)
 end
-
 
     test "run function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :run, 1) or
@@ -91,13 +81,11 @@ end
          function_exported?(Prismatic.Kernel.Blackboard, :run, 3)
 end
 
-
     test "provider_available? function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :provider_available?, 1) or
          function_exported?(Prismatic.Kernel.Blackboard, :provider_available?, 2) or
          function_exported?(Prismatic.Kernel.Blackboard, :provider_available?, 3)
 end
-
 
     test "route_request function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :route_request, 1) or
@@ -105,13 +93,11 @@ end
          function_exported?(Prismatic.Kernel.Blackboard, :route_request, 3)
 end
 
-
     test "select_provider function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :select_provider, 1) or
          function_exported?(Prismatic.Kernel.Blackboard, :select_provider, 2) or
          function_exported?(Prismatic.Kernel.Blackboard, :select_provider, 3)
 end
-
 
     test "health_check function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :health_check, 1) or
@@ -119,13 +105,11 @@ end
          function_exported?(Prismatic.Kernel.Blackboard, :health_check, 3)
 end
 
-
     test "start_link/1 starts GenServer successfully" do
   assert {:ok, pid} = Prismatic.Kernel.Blackboard.start_link([])
   assert Process.alive?(pid)
   GenServer.stop(pid)
 end
-
 
     test "execute function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :execute, 1) or
@@ -133,20 +117,17 @@ end
          function_exported?(Prismatic.Kernel.Blackboard, :execute, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :init, 1) or
          function_exported?(Prismatic.Kernel.Blackboard, :init, 2) or
          function_exported?(Prismatic.Kernel.Blackboard, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :handle_call, 1) or
          function_exported?(Prismatic.Kernel.Blackboard, :handle_call, 2) or
          function_exported?(Prismatic.Kernel.Blackboard, :handle_call, 3)
 end
-
 
     test "get_tool function exists and has proper arity" do
   assert function_exported?(Prismatic.Kernel.Blackboard, :get_tool, 1) or

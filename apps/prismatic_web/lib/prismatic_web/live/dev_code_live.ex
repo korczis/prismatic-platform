@@ -125,7 +125,7 @@ defmodule PrismaticWeb.DevCodeLive do
                 Distributed code generation with RuntimeAdapter
               </p>
             </div>
-            
+
     <!-- Cluster Status + Local LLM Indicator -->
             <div class="flex items-center gap-4">
               <!-- Local LLM Status - Transparent indicator -->
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.DevCodeLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Tab Navigation -->
       <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.DevCodeLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Content Area -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <%= case @active_tab do %>
@@ -241,7 +241,7 @@ defmodule PrismaticWeb.DevCodeLive do
                 <option value="anthropic">Anthropic</option>
               </select>
             </div>
-            
+
     <!-- Prompt Input -->
             <div class="mb-4">
               <label for="prompt" class="block text-sm font-medium text-gray-300 mb-2">
@@ -256,7 +256,7 @@ defmodule PrismaticWeb.DevCodeLive do
                 required
               ></textarea>
             </div>
-            
+
     <!-- Priority & Target Worker -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
               <div>
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.DevCodeLive do
                 </select>
               </div>
             </div>
-            
+
     <!-- Submit Button -->
             <button
               type="submit"
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.DevCodeLive do
           </form>
         </div>
       </div>
-      
+
     <!-- Quick Stats & Active Tasks -->
       <div class="space-y-6">
         <!-- Quick Stats -->
@@ -348,7 +348,7 @@ defmodule PrismaticWeb.DevCodeLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Active Tasks -->
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Active Tasks</h3>
@@ -487,7 +487,7 @@ defmodule PrismaticWeb.DevCodeLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Frame Stats -->
       <div>
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">

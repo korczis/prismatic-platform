@@ -224,7 +224,7 @@ defmodule SparklineWeb.App.SubscriptionLive do
     ~H"""
     <div class="space-y-6">
       <h1 class="text-3xl font-bold text-gray-900">Subscription Management</h1>
-      
+
     <!-- Error Alert -->
       <div :if={@error_message} class="bg-red-50 border border-red-200 rounded-lg p-4">
         <div class="flex items-start">
@@ -257,7 +257,7 @@ defmodule SparklineWeb.App.SubscriptionLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Current Plan Card -->
       <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <h2 class="text-xl font-semibold text-gray-900 mb-6">Current Plan</h2>
@@ -354,7 +354,7 @@ defmodule SparklineWeb.App.SubscriptionLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Available Plans -->
       <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <h2 class="text-xl font-semibold text-gray-900 mb-6">Available Plans</h2>
@@ -463,7 +463,7 @@ defmodule SparklineWeb.App.SubscriptionLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Billing Portal Link -->
       <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <h2 class="text-xl font-semibold text-gray-900 mb-6">Billing & Payment</h2>

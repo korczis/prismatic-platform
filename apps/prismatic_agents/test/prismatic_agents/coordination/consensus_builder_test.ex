@@ -27,7 +27,6 @@ defmodule PrismaticAgents.Coordination.ConsensusBuilderTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "identify_conflicts function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Coordination.ConsensusBuilder, :identify_conflicts, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "resolve_conflict function is properly defined" do
   # Test basic function existence

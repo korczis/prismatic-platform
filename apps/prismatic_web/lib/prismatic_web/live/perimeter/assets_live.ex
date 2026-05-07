@@ -528,7 +528,7 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
             </button>
           <% end %>
         </div>
-        
+
     <!-- Assets Table -->
         <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 overflow-hidden">
           <table class="min-w-full divide-y divide-gray-700">
@@ -628,7 +628,7 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
                           />
                         </svg>
                       </button>
-                      
+
     <!-- Security Rating Button (for domains) -->
                       <%= if asset.type in [:domain, :subdomain] do %>
                         <button
@@ -648,7 +648,7 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
                           </svg>
                         </button>
                       <% end %>
-                      
+
     <!-- Compliance Button (for domains) -->
                       <%= if asset.type in [:domain, :subdomain] do %>
                         <button
@@ -668,7 +668,7 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
                           </svg>
                         </button>
                       <% end %>
-                      
+
     <!-- Start Monitoring Button -->
                       <%= if asset.status != :monitored && asset.type in [:domain, :subdomain] do %>
                         <button

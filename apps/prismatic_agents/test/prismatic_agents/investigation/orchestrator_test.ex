@@ -21,13 +21,11 @@ defmodule PrismaticAgents.Investigation.OrchestratorTest do
   GenServer.stop(pid)
 end
 
-
     test "start_investigation function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Investigation.Orchestrator, :start_investigation, 1) or
          function_exported?(PrismaticAgents.Investigation.Orchestrator, :start_investigation, 2) or
          function_exported?(PrismaticAgents.Investigation.Orchestrator, :start_investigation, 3)
 end
-
 
     test "get_investigation_status function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Investigation.Orchestrator, :get_investigation_status, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.Investigation.Orchestrator, :get_investigation_status, 3)
 end
 
-
     test "get_investigation_report function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Investigation.Orchestrator, :get_investigation_report, 1) or
          function_exported?(PrismaticAgents.Investigation.Orchestrator, :get_investigation_report, 2) or
          function_exported?(PrismaticAgents.Investigation.Orchestrator, :get_investigation_report, 3)
 end
-
 
     test "cancel_investigation function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Investigation.Orchestrator, :cancel_investigation, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticAgents.Investigation.Orchestrator, :cancel_investigation, 3)
 end
 
-
     test "list_investigations function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Investigation.Orchestrator, :list_investigations, 1) or
          function_exported?(PrismaticAgents.Investigation.Orchestrator, :list_investigations, 2) or
          function_exported?(PrismaticAgents.Investigation.Orchestrator, :list_investigations, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Investigation.Orchestrator, :init, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticAgents.Investigation.Orchestrator, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Investigation.Orchestrator, :handle_call, 1) or
          function_exported?(PrismaticAgents.Investigation.Orchestrator, :handle_call, 2) or
          function_exported?(PrismaticAgents.Investigation.Orchestrator, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Investigation.Orchestrator, :handle_info, 1) or

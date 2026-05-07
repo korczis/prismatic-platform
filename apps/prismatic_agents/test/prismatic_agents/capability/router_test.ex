@@ -21,13 +21,11 @@ defmodule PrismaticAgents.Capability.RouterTest do
   GenServer.stop(pid)
 end
 
-
     test "route_task function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Capability.Router, :route_task, 1) or
          function_exported?(PrismaticAgents.Capability.Router, :route_task, 2) or
          function_exported?(PrismaticAgents.Capability.Router, :route_task, 3)
 end
-
 
     test "suggest_alternative_agents function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Capability.Router, :suggest_alternative_agents, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.Capability.Router, :suggest_alternative_agents, 3)
 end
 
-
     test "get_routing_explanation function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Capability.Router, :get_routing_explanation, 1) or
          function_exported?(PrismaticAgents.Capability.Router, :get_routing_explanation, 2) or
          function_exported?(PrismaticAgents.Capability.Router, :get_routing_explanation, 3)
 end
-
 
     test "prewarm function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Capability.Router, :prewarm, 1) or
@@ -49,20 +45,17 @@ end
          function_exported?(PrismaticAgents.Capability.Router, :prewarm, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Capability.Router, :init, 1) or
          function_exported?(PrismaticAgents.Capability.Router, :init, 2) or
          function_exported?(PrismaticAgents.Capability.Router, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Capability.Router, :handle_call, 1) or
          function_exported?(PrismaticAgents.Capability.Router, :handle_call, 2) or
          function_exported?(PrismaticAgents.Capability.Router, :handle_call, 3)
 end
-
 
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Capability.Router, :handle_cast, 1) or

@@ -25,7 +25,7 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzerTest do
       ast =
         quote do
           defmodule MyModule do
-            def zero_arity(), do: :ok
+            def zero_arity , do: :ok
             def one_arity(a), do: a
             def two_arity(a, b), do: a + b
             def three_arity(a, b, c), do: a + b + c
@@ -51,8 +51,8 @@ defmodule PrismaticSafety.TestGeneration.AstAnalyzerTest do
       ast =
         quote do
           defmodule MyModule do
-            def public_func(), do: private_helper()
-            defp private_helper(), do: :secret
+            def public_func , do: private_helper()
+            defp private_helper , do: :secret
           end
         end
 

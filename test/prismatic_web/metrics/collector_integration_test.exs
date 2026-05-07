@@ -212,7 +212,7 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
       {:ok, bulk_history} = HistoryManager.get_recent_history(:throughput_bulk_operation, limit: 100)
 
       # Should have data (up to buffer limit)
-      assert length(bulk_history) > 0
+      assert not Enum.empty?(bulk_history)
       assert length(bulk_history) <= 100  # Respects limit
 
       # Values should be meaningful, not all zeros
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
       {:ok, concurrent_history} = HistoryManager.get_recent_history(:throughput_concurrent_test, limit: 1000)
 
       # Should have recorded data from concurrent operations
-      assert length(concurrent_history) > 0
+      assert not Enum.empty?(concurrent_history)
 
       # All values should be meaningful (not zeros)
       values = Enum.map(concurrent_history, & &1.value)

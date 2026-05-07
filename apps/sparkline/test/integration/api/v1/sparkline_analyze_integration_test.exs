@@ -65,7 +65,7 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
 
       # Verify reasons array
       assert is_list(result["reasons"])
-      assert length(result["reasons"]) > 0
+      assert not Enum.empty?(result["reasons"])
     end
 
     test "analysis with multiple platforms", %{conn: conn} do

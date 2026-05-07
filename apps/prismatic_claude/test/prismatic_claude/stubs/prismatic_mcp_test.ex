@@ -27,7 +27,6 @@ defmodule PrismaticMCP.BlackboardTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticMCP.Blackboard, :get, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "delete function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "list_keys function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticMCP.Blackboard, :list_keys, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "clear_frame function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "frame_stats function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticMCP.Blackboard, :frame_stats, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "query function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "put_batch function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticMCP.Blackboard, :put_batch, 0) or
@@ -118,7 +111,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_batch function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticMCP.Blackboard, :get_batch, 0) or
@@ -130,7 +122,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "update function is properly defined" do
   # Test basic function existence

@@ -121,7 +121,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Action Bar -->
       <div class="mb-6 flex flex-wrap justify-between items-center gap-4">
         <div class="flex flex-wrap gap-4">
@@ -178,7 +178,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
           Invite User
         </button>
       </div>
-      
+
     <!-- Users Table -->
       <div class="bg-white/5 rounded-lg shadow overflow-hidden">
         <div class="overflow-x-auto">

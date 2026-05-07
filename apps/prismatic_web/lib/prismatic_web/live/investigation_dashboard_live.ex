@@ -265,7 +265,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
               </.link>
             </div>
           </div>
-          
+
     <!-- Tab Navigation -->
           <div class="mt-4 border-b border-white/5">
             <nav class="-mb-px flex space-x-8" aria-label="Tabs" role="tablist">
@@ -444,7 +444,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                             </svg>
                             {activity.timestamp}
                           </time>
-                          
+
     <!-- Activity Type Indicator -->
                           <span class="hidden sm:flex items-center gap-1 px-2 py-0.5 bg-white/5 rounded-full text-gray-300">
                             <%= case activity.status do %>
@@ -499,7 +499,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                           </span>
                         </div>
                       </div>
-                      
+
     <!-- Hover Action Menu -->
                       <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex-shrink-0 ml-2">
                         <button
@@ -513,14 +513,14 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                           </svg>
                         </button>
                       </div>
-                      
+
     <!-- Activity Progress Indicator -->
                       <div class="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-primary-500 to-primary-600 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left rounded-b-lg">
                       </div>
                     </article>
                   <% end %>
                 </div>
-                
+
     <!-- Activity Feed Footer -->
                 <footer class="mt-6 pt-4 border-t border-white/5">
                   <div class="flex items-center justify-between text-xs text-gray-400">
@@ -566,7 +566,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                     Create Case
                   </button>
                 </div>
-                
+
     <!-- Cases Table -->
                 <div class="bg-white/5 shadow-sm rounded-lg border border-white/5 overflow-hidden">
                   <div class="overflow-x-auto">
@@ -694,7 +694,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Create Case Modal -->
       <%= if @show_modal do %>
         <div
@@ -924,7 +924,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- AI Chat Panel (conditional rendering) -->
       <%= if @ai_chat_open do %>
         <div class="fixed bottom-4 right-4 z-50">
@@ -945,7 +945,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                 </svg>
               </button>
             </div>
-            
+
     <!-- Chat Messages -->
             <div class="flex-1 p-4 h-64 overflow-y-auto bg-gray-950">
               <%= if Enum.empty?(@ai_messages) do %>
@@ -979,7 +979,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                   </div>
                 <% end %>
               <% end %>
-              
+
     <!-- Processing Indicator -->
               <%= if @ai_processing do %>
                 <div class="text-left mb-4">
@@ -996,7 +996,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                 </div>
               <% end %>
             </div>
-            
+
     <!-- Chat Input -->
             <div class="p-4 border-t border-white/5">
               <form phx-submit="send_ai_message" class="flex">

@@ -10,13 +10,13 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
 
       # Demonstrate investigation framework with sample data
       mix prismatic.fraud.investigate --demo
-      
+
       # Initialize investigation with specific subjects
       mix prismatic.fraud.investigate --case-type benefit_fraud --subjects "Subject1,Subject2" --auth-file warrant.json
-      
+
       # Generate investigation report template
       mix prismatic.fraud.investigate --generate-template --output investigation_template.json
-      
+
       # Validate authorization documents
       mix prismatic.fraud.investigate --validate-auth warrant.json
 
@@ -666,13 +666,13 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
 
         # Run demonstration of investigation framework
         mix prismatic.fraud.investigate --demo [--verbose]
-        
+
         # Initialize real investigation (requires authorization)
         mix prismatic.fraud.investigate --case-type TYPE --subjects "Name1,Name2" --auth-file FILE
-        
+
         # Generate investigation template
         mix prismatic.fraud.investigate --generate-template [--output FILE]
-        
+
         # Validate authorization document
         mix prismatic.fraud.investigate --validate-auth FILE [--verbose]
 
@@ -691,7 +691,7 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
     INVESTIGATION FRAMEWORK:
 
         1. Case Initialization     - Authorization validation and setup
-        2. Partnership Analysis    - Business relationship investigation  
+        2. Partnership Analysis    - Business relationship investigation
         3. Financial Mapping       - Joint accounts and asset analysis
         4. Legal Assessment        - Formal relationship evaluation
         5. Conspiracy Analysis     - Risk factor identification
@@ -710,10 +710,10 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
 
         # Demonstrate the framework
         mix prismatic.fraud.investigate --demo --verbose
-        
+
         # Generate authorization template
         mix prismatic.fraud.investigate --generate-template --output my_template.json
-        
+
         # Validate authorization before investigation
         mix prismatic.fraud.investigate --validate-auth warrant.json --verbose
 

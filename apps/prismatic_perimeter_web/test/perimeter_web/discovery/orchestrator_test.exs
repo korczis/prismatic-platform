@@ -17,6 +17,6 @@ defmodule PrismaticPerimeterWeb.Discovery.OrchestratorTest do
   test "exports public functions" do
     functions = Orchestrator.__info__(:functions)
     assert is_list(functions)
-    assert length(functions) > 0
+    assert not Enum.empty?(functions)
   end
 end

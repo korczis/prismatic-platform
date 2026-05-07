@@ -400,7 +400,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
                 required
               />
             </div>
-            
+
     <!-- Prompt Kind -->
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -415,7 +415,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
                 <option value="agent">Agent</option>
               </select>
             </div>
-            
+
     <!-- LLM Client -->
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -433,7 +433,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
                 <% end %>
               </select>
             </div>
-            
+
     <!-- Template -->
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
                 required
               ></textarea>
             </div>
-            
+
     <!-- Variables -->
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -460,7 +460,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
                 placeholder='{"variable1": "value1", "variable2": "value2"}'
               >{}</textarea>
             </div>
-            
+
     <!-- Submit Button -->
             <button
               type="submit"
@@ -497,7 +497,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
             </button>
           </.form>
         </div>
-        
+
     <!-- Output Panel -->
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between mb-4">
@@ -529,7 +529,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
           </div>
         </div>
       </div>
-      
+
     <!-- Recent Runs -->
       <%= if @recent_runs != [] do %>
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">

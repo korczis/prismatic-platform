@@ -21,13 +21,11 @@ defmodule PrismaticAgents.Pool.PoolSupervisorTest do
   GenServer.stop(pid)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolSupervisor, :init, 1) or
          function_exported?(PrismaticAgents.Pool.PoolSupervisor, :init, 2) or
          function_exported?(PrismaticAgents.Pool.PoolSupervisor, :init, 3)
 end
-
 
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolSupervisor, :handle_call, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.Pool.PoolSupervisor, :handle_call, 3)
 end
 
-
     test "start_worker function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolSupervisor, :start_worker, 1) or
          function_exported?(PrismaticAgents.Pool.PoolSupervisor, :start_worker, 2) or
          function_exported?(PrismaticAgents.Pool.PoolSupervisor, :start_worker, 3)
 end
-
 
     test "stop_worker function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolSupervisor, :stop_worker, 1) or
@@ -49,20 +45,17 @@ end
          function_exported?(PrismaticAgents.Pool.PoolSupervisor, :stop_worker, 3)
 end
 
-
     test "worker_count function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolSupervisor, :worker_count, 1) or
          function_exported?(PrismaticAgents.Pool.PoolSupervisor, :worker_count, 2) or
          function_exported?(PrismaticAgents.Pool.PoolSupervisor, :worker_count, 3)
 end
 
-
     test "list_workers function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolSupervisor, :list_workers, 1) or
          function_exported?(PrismaticAgents.Pool.PoolSupervisor, :list_workers, 2) or
          function_exported?(PrismaticAgents.Pool.PoolSupervisor, :list_workers, 3)
 end
-
 
     test "child_spec function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolSupervisor, :child_spec, 1) or

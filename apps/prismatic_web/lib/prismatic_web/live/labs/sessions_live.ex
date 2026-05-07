@@ -159,7 +159,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Tab Navigation -->
       <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -171,7 +171,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= if @loading do %>
@@ -262,7 +262,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
           color="amber"
         />
       </div>
-      
+
     <!-- Sessions List -->
       <div class="bg-white/5 rounded-xl shadow-md border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Progress Bar -->
       <div class="mb-4">
         <div class="flex items-center justify-between text-sm mb-1.5">
@@ -434,7 +434,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Resource Usage -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="bg-white/5 rounded-lg p-3 border border-white/5">
@@ -494,7 +494,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Sessions Card Skeleton -->
       <div class="bg-white/5 rounded-xl shadow-md border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">

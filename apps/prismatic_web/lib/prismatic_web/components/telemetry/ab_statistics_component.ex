@@ -56,7 +56,7 @@ defmodule PrismaticWeb.Components.Telemetry.AbStatisticsComponent do
             icon_color="text-indigo-500"
           />
         </div>
-        
+
     <!-- Cohort Statistics Table -->
         <.cohorts_table cohorts={@ab_statistics.by_cohort} />
       <% end %>

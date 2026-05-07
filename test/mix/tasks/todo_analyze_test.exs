@@ -179,7 +179,7 @@ defmodule Mix.Tasks.TodoAnalyzeTest do
       {:ok, ast} = Code.string_to_quoted(File.read!("lib/mix/tasks/todo/analyze.ex"))
 
       placeholder_functions = find_placeholder_functions(ast)
-      assert length(placeholder_functions) == 0, "Found placeholder functions: #{inspect(placeholder_functions)}"
+      assert Enum.empty?(placeholder_functions), "Found placeholder functions: #{inspect(placeholder_functions)}"
     end
 
     test "comprehensive error handling present" do

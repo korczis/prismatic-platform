@@ -551,7 +551,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
           </div>
         </div>
       </div>
-      
+
     <!-- Stats Overview -->
       <div class="px-4 sm:px-6 lg:px-8 py-6">
         <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
@@ -660,7 +660,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
               </div>
             </div>
           </div>
-          
+
     <!-- Change Timeline -->
           <div class="lg:col-span-2">
             <div class="bg-white rounded-lg shadow">
@@ -744,7 +744,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
                 <% end %>
               </div>
             </div>
-            
+
     <!-- Active Alerts -->
             <%= if @active_alerts != [] do %>
               <div class="mt-6 bg-white rounded-lg shadow">
@@ -790,7 +790,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
           </div>
         </div>
       </div>
-      
+
     <!-- Delta Comparison Modal -->
       <%= if @show_delta_comparison && @selected_change do %>
         <div class="fixed inset-0 z-50 overflow-y-auto">

@@ -91,7 +91,7 @@ defmodule AnsiContaminationRegressionTest do
       IO.puts("\nLEGACY ANSI CONTAMINATION STATUS:")
       IO.puts("Contaminated commits found: #{length(contaminated)}")
 
-      if length(contaminated) > 0 do
+      if not Enum.empty?(contaminated) do
         IO.puts("Sample contaminated commit:")
         IO.puts("  #{Enum.at(contaminated, 0)}")
         IO.puts("\nTo fix: Use git filter-repo to clean Git history")
@@ -101,7 +101,7 @@ defmodule AnsiContaminationRegressionTest do
 
       # This is expected to fail initially until history is cleaned
       # Change to `refute` when contamination is fixed
-      assert length(contaminated) > 0,
+      assert not Enum.empty?(contaminated),
              "Historical contamination tracking - will pass after git filter-repo cleanup"
     end
   end

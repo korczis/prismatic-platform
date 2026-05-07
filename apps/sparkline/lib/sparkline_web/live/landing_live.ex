@@ -31,7 +31,7 @@ defmodule SparklineWeb.LandingLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Features Section -->
       <div class="py-16 px-4 bg-base-200">
         <div class="max-w-6xl mx-auto">
@@ -64,7 +64,7 @@ defmodule SparklineWeb.LandingLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Pricing Section -->
       <div class="py-16 px-4 bg-base-100">
         <div class="max-w-6xl mx-auto">
@@ -115,7 +115,7 @@ defmodule SparklineWeb.LandingLive do
                 <a href="/auth/sign-up" class="btn btn-outline btn-block">Start Free</a>
               </div>
             </div>
-            
+
     <!-- Pro Plan -->
             <div class="card bg-base-100 border-2 border-primary">
               <div class="card-body">
@@ -173,7 +173,7 @@ defmodule SparklineWeb.LandingLive do
                 <a href="/auth/sign-up" class="btn btn-primary btn-block">Get Pro</a>
               </div>
             </div>
-            
+
     <!-- Enterprise Plan -->
             <div class="card bg-base-100">
               <div class="card-body">
@@ -231,7 +231,7 @@ defmodule SparklineWeb.LandingLive do
           </div>
         </div>
       </div>
-      
+
     <!-- CTA Section -->
       <div class="py-16 px-4 bg-gradient-to-t from-base-300 to-base-100">
         <div class="max-w-4xl mx-auto text-center">

@@ -89,7 +89,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
       missing_routes = sidebar_routes -- router_routes
 
       # All sidebar routes should exist in router
-      assert length(missing_routes) == 0, "Missing routes in router: #{inspect(missing_routes)}"
+      assert Enum.empty?(missing_routes), "Missing routes in router: #{inspect(missing_routes)}"
     end
 
     test "comprehensive route validation returns proper structure" do
@@ -117,7 +117,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
       # Testing that the framework can discover navigation elements
       assert {:ok, routes} = TestingFramework.discover_routes()
       assert is_list(routes)
-      assert length(routes) > 0
+      assert not Enum.empty?(routes)
     end
 
     test "test sidebar component functionality" do
@@ -510,7 +510,7 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
       assert is_list(failing_routes)
 
       # Log any failing routes for visibility during development
-      if length(failing_routes) > 0 do
+      if not Enum.empty?(failing_routes) do
         IO.puts("\n🔍 Routes needing NMND compliance work:")
         Enum.each(failing_routes, fn validation ->
           IO.puts("   - #{validation.path} (score: #{validation.nmnd_compliant.compliance_score}%)")

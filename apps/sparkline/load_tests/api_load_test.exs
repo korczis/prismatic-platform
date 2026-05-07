@@ -363,7 +363,7 @@ defmodule Sparkline.LoadTests.ApiLoadTest do
     IO.puts("  Average RPS: #{Float.round(rps, 2)}")
 
     # Latency analysis
-    if length(metrics.latencies) > 0 do
+    if not Enum.empty?(metrics.latencies) do
       latencies_ms = Enum.map(metrics.latencies, fn {_name, lat} -> lat / 1000 end)
       sorted_latencies = Enum.sort(latencies_ms)
 

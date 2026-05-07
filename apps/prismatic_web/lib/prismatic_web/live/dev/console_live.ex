@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
     <div class="flex h-screen bg-gray-950">
       <!-- Left Sidebar - Controls -->
       <.render_control_sidebar {assigns} />
-      
+
     <!-- Main Chat Area -->
       <.render_chat_area {assigns} />
     </div>
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
           Claude Code-style interface
         </p>
       </div>
-      
+
     <!-- Provider Selection -->
       <div class="p-6 space-y-6">
         <div>
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
             <% end %>
           </select>
         </div>
-        
+
     <!-- Model Selection -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -373,7 +373,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
             class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:border-blue-500 focus:ring-blue-500"
           />
         </div>
-        
+
     <!-- Temperature -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -390,7 +390,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
             class="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer bg-white/5 slider"
           />
         </div>
-        
+
     <!-- Max Tokens -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
             class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:border-blue-500 focus:ring-blue-500"
           />
         </div>
-        
+
     <!-- System Prompt -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -421,7 +421,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
             class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:border-blue-500 focus:ring-blue-500"
           ></textarea>
         </div>
-        
+
     <!-- File Context -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -436,7 +436,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
             class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:border-blue-500 focus:ring-blue-500 font-mono text-sm"
           ></textarea>
         </div>
-        
+
     <!-- Clear Chat Button -->
         <button
           phx-click="clear_chat"
@@ -473,7 +473,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Error Banner -->
       <%= if @error_message do %>
         <div class="bg-red-50 border-b border-red-200 px-6 py-3">
@@ -489,13 +489,13 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Messages Area -->
       <div class="flex-1 overflow-y-auto p-6 space-y-4" id="messages" phx-hook="ScrollToBottom">
         <%= for message <- @messages do %>
           <.render_message message={message} />
         <% end %>
-        
+
     <!-- Current Streaming Response -->
         <%= if @streaming && @current_response != "" do %>
           <div class="flex items-start space-x-3">
@@ -519,7 +519,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Message Input -->
       <div class="border-t border-white/5 bg-white/5 p-6">
         <form phx-submit="send_message" class="space-y-4">

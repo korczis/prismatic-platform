@@ -538,7 +538,7 @@ defmodule PrismaticNabla.TrinityGateTest do
     test "contradiction scenario triggers appropriate layer failures" do
       scenario = create_contradiction_scenario()
 
-      # Create hypothesis from scenario signals  
+      # Create hypothesis from scenario signals
       hypothesis =
         create_hypothesis(:behavior,
           subject: "contradictory_behavior",

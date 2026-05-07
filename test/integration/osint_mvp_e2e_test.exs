@@ -81,7 +81,7 @@ defmodule PrismaticPlatform.OsintMvpE2ETest do
       # Verify DAG execution results
       assert dag_result.status == :completed
       assert dag_result.artifacts
-      assert length(dag_result.artifacts) > 0
+      assert not Enum.empty?(dag_result.artifacts)
       assert dag_result.execution_stats.total_time_ms > 0
       assert dag_result.execution_stats.crawled_urls > 0
 
@@ -94,7 +94,7 @@ defmodule PrismaticPlatform.OsintMvpE2ETest do
 
       # Step 4: Verify Entity Extraction
       entities = dag_result.entities
-      assert length(entities) > 0
+      assert not Enum.empty?(entities)
 
       # Should have extracted various entity types
       entity_types = entities |> Enum.map(& &1.type) |> Enum.uniq()
@@ -120,7 +120,7 @@ defmodule PrismaticPlatform.OsintMvpE2ETest do
       unified_entities = Map.values(unification_result.unified_entities)
       for entity <- unified_entities do
         assert entity.confidence >= dag_config.confidence_threshold
-        assert length(entity.source_urls) >= 1
+        assert not Enum.empty?(entity.source_urls)
       end
 
       # Step 6: Verify Graph Inference
@@ -133,7 +133,7 @@ defmodule PrismaticPlatform.OsintMvpE2ETest do
       # Graph should have nodes and edges
       graph = graph_result.graph
       assert map_size(graph.nodes) > 0
-      assert length(graph.edges) > 0
+      assert not Enum.empty?(graph.edges)
       assert graph.metadata.entity_count == map_size(graph.nodes)
       assert graph.metadata.relationship_count == length(graph.edges)
 
@@ -148,7 +148,7 @@ defmodule PrismaticPlatform.OsintMvpE2ETest do
       if graph.communities do
         assert is_map(graph.communities)
         for {_community_id, members} <- graph.communities do
-          assert is_list(members) and length(members) > 0
+          assert is_list(members) and not Enum.empty?(members)
         end
       end
 
@@ -161,7 +161,7 @@ defmodule PrismaticPlatform.OsintMvpE2ETest do
       assert is_list(final_result.risk_factors)
 
       # Should have actionable recommendations
-      assert length(graph_result.recommendations) > 0
+      assert not Enum.empty?(graph_result.recommendations)
       for recommendation <- graph_result.recommendations do
         assert recommendation.title
         assert recommendation.description
@@ -400,7 +400,7 @@ defmodule PrismaticPlatform.OsintMvpE2ETest do
         {:ok, dag_result} ->
           # Should complete with warnings about failed components
           assert dag_result.status in [:completed_with_warnings, :partial]
-          assert length(dag_result.warnings) > 0
+          assert not Enum.empty?(dag_result.warnings)
 
         {:error, _reason} ->
           # Or fail with proper error details

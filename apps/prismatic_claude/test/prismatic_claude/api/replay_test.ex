@@ -27,7 +27,6 @@ defmodule PrismaticClaude.API.ReplayTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "frame function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.API.Replay, :frame, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "finish function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.API.Replay, :get, 0) or
@@ -66,7 +63,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "list_recent function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.API.Replay, :list_recent, 0) or
@@ -78,7 +74,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "analyze function is properly defined" do
   # Test basic function existence

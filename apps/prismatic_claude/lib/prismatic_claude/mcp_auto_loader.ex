@@ -153,7 +153,7 @@ defmodule PrismaticClaude.McpAutoLoader do
 
     # Auto-load servers on startup if enabled and not disabled by app config
     mcp_enabled = Application.get_env(:prismatic, :mcp, []) |> Keyword.get(:enabled, true)
-    
+
     if mcp_enabled && get_in(config, ["policy", "autoLoadOnStartup"]) do
       send(self(), :auto_load_all)
     end

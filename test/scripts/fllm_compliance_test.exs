@@ -48,7 +48,7 @@ defmodule Scripts.FllmComplianceTest do
 
       # Check for JSON files
       json_files = Path.wildcard("#{results_dir}/*.json")
-      assert length(json_files) > 0
+      assert not Enum.empty?(json_files)
 
       # Validate JSON structure
       [json_file | _] = json_files

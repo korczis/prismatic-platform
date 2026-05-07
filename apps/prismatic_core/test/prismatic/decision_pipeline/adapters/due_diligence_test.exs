@@ -120,7 +120,7 @@ defmodule Prismatic.DecisionPipeline.Adapters.DueDiligenceTest do
         )
 
       assert {:ok, %{scorecard: scorecard}} = DueDiligence.score_via_pipeline(input)
-      assert length(scorecard.missing_evidence) > 0
+      assert not Enum.empty?(scorecard.missing_evidence)
     end
 
     test "telemetry source is :dd_adapter" do

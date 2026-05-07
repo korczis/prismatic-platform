@@ -52,7 +52,7 @@ defmodule PrismaticWeb.OperationsLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Operations Navigation Tabs -->
         <div class="mb-6">
           <nav class="flex space-x-8" aria-label="Operations tabs">
@@ -65,7 +65,7 @@ defmodule PrismaticWeb.OperationsLive do
             <.operations_tab action={@action} target_action={:health} label="Health Checks" />
           </nav>
         </div>
-        
+
     <!-- Operations Content -->
         <div class="space-y-6">
           <%= case @action do %>
@@ -146,7 +146,7 @@ defmodule PrismaticWeb.OperationsLive do
           <.devops_metric label="Failed Builds (24h)" value="2" trend="stable" />
         </div>
       </div>
-      
+
     <!-- Infrastructure Status -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
@@ -159,7 +159,7 @@ defmodule PrismaticWeb.OperationsLive do
           <.infrastructure_item name="Redis Cache" status="healthy" memory="2.1GB" />
         </div>
       </div>
-      
+
     <!-- Recent Activities -->
       <div class="bg-white/5 rounded-lg shadow p-6 lg:col-span-2">
         <h3 class="text-lg font-semibold text-white mb-4">
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.OperationsLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Performance Alerts -->
       <div class="space-y-6">
         <div class="bg-white/5 rounded-lg shadow p-6">
@@ -274,7 +274,7 @@ defmodule PrismaticWeb.OperationsLive do
           <.health_check_item service="File Storage" status="healthy" response_time="23ms" />
         </div>
       </div>
-      
+
     <!-- Detailed Health Metrics -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold text-white mb-4">
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.OperationsLive do
           <.health_metric category="Resource Usage" value="67%" target="< 80%" status="good" />
         </div>
       </div>
-      
+
     <!-- Historical Health Data -->
       <div class="bg-white/5 rounded-lg shadow p-6 lg:col-span-2">
         <h3 class="text-lg font-semibold text-white mb-4">

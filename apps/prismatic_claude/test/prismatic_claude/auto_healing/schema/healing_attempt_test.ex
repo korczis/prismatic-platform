@@ -27,7 +27,6 @@ defmodule PrismaticClaude.AutoHealing.Schema.HealingAttemptTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "from_healing_engine function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.AutoHealing.Schema.HealingAttempt, :from_healing_engine, 0) or

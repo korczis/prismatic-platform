@@ -265,7 +265,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Overall Quality Score -->
       <div class="mb-8">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -295,7 +295,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Category Scores -->
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <%= for {category, score} <- @category_scores do %>
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Quality Trend -->
       <div class="mb-8">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -335,7 +335,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Gate Status -->
       <div class="mb-8">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Recent Violations -->
       <div class="mb-8">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -401,7 +401,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Quick Links -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.link

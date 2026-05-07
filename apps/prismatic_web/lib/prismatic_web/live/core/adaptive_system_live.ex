@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
                 Real-time supervision tree management • Last update: {format_time(@last_updated)}
               </p>
             </div>
-            
+
     <!-- Emergency Controls -->
             <div class="flex items-center space-x-3">
               <!-- Auto-Adapt Toggle -->
@@ -105,7 +105,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
                 </div>
                 <span class="text-sm text-gray-300">Auto-Adapt</span>
               </label>
-              
+
     <!-- Emergency Mode -->
               <button
                 phx-click="toggle_emergency_mode"
@@ -119,7 +119,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
               >
                 {if @emergency_mode, do: "🚨 EMERGENCY", else: "🛡️ NORMAL"}
               </button>
-              
+
     <!-- Manual Adapt -->
               <button
                 phx-click="force_adaptation"
@@ -131,7 +131,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Main Dashboard Grid - MAXIMUM DENSITY -->
       <div class="p-6 space-y-6">
         <!-- Top Row: System Overview + Real-Time Metrics -->
@@ -196,7 +196,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Live Supervision Tree -->
           <div class="col-span-4 bg-gray-900/50 rounded-lg p-4 border border-gray-800">
             <h2 class="text-lg font-semibold text-green-400 mb-3">🌳 Supervision Tree</h2>
@@ -234,11 +234,11 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Pattern Recognition Engine -->
           <div class="col-span-4 bg-gray-900/50 rounded-lg p-4 border border-gray-800">
             <h2 class="text-lg font-semibold text-purple-400 mb-3">🧠 Pattern Recognition</h2>
-            
+
     <!-- Detected Patterns -->
             <div class="space-y-2 mb-4">
               <%= for pattern <- @pattern_recognition.detected_patterns do %>
@@ -260,7 +260,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
                 </div>
               <% end %>
             </div>
-            
+
     <!-- ML Model Status -->
             <div class="border-t border-gray-700 pt-3">
               <div class="text-xs text-gray-400 mb-2">ML Models</div>
@@ -277,7 +277,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Middle Row: Configuration Controls + Adaptation History -->
         <div class="grid grid-cols-12 gap-6">
           <!-- Hot Configuration Panel -->
@@ -311,7 +311,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
                   </div>
                 <% end %>
               </div>
-              
+
     <!-- System Limits -->
               <div class="space-y-3">
                 <div class="text-sm text-gray-400 font-semibold">System Limits</div>
@@ -335,7 +335,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
                 <% end %>
               </div>
             </div>
-            
+
     <!-- Quick Actions -->
             <div class="mt-4 pt-4 border-t border-gray-700">
               <div class="text-sm text-gray-400 font-semibold mb-2">Quick Actions</div>
@@ -361,11 +361,11 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Adaptation History & Effectiveness -->
           <div class="col-span-6 bg-gray-900/50 rounded-lg p-4 border border-gray-800">
             <h2 class="text-lg font-semibold text-cyan-400 mb-3">📈 Adaptation History</h2>
-            
+
     <!-- Recent Adaptations -->
             <div class="space-y-2 max-h-40 overflow-y-auto mb-4">
               <%= for adaptation <- @adaptation_history.recent do %>
@@ -390,7 +390,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
                 </div>
               <% end %>
             </div>
-            
+
     <!-- Effectiveness Metrics -->
             <div class="border-t border-gray-700 pt-3">
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Bottom Row: Predictive Analytics + Performance Impact -->
         <div class="grid grid-cols-12 gap-6">
           <!-- Predictive Analytics Dashboard -->
@@ -437,7 +437,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
                   <% end %>
                 </div>
               </div>
-              
+
     <!-- Recommended Actions -->
               <div>
                 <h3 class="text-sm font-semibold text-gray-300 mb-2">AI Recommendations</h3>
@@ -456,7 +456,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Quantum Model Predictions -->
             <div class="mt-4 pt-4 border-t border-gray-700">
               <h3 class="text-sm font-semibold text-indigo-300 mb-2">🔬 Quantum Models</h3>
@@ -471,11 +471,11 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Performance Impact Monitor -->
           <div class="col-span-4 bg-gray-900/50 rounded-lg p-4 border border-gray-800">
             <h2 class="text-lg font-semibold text-yellow-400 mb-3">⚡ Performance Impact</h2>
-            
+
     <!-- Real-time Metrics -->
             <div class="space-y-3">
               <div class="flex justify-between items-center">
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.Core.AdaptiveSystemLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Impact Analysis -->
             <div class="mt-4 pt-4 border-t border-gray-700">
               <div class="text-sm text-gray-400 font-semibold mb-2">Recent Impact</div>

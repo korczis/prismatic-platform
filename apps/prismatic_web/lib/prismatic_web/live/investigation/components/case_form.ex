@@ -84,7 +84,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
     <div id="case-form-modal" class="fixed inset-0 z-50 overflow-y-auto" phx-hook="ModalFocus">
       <!-- Background overlay -->
       <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" phx-click="cancel" phx-target={@myself}></div>
-      
+
     <!-- Modal dialog -->
       <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
         <div class="relative transform overflow-hidden rounded-lg bg-white/5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                 </svg>
               </button>
             </div>
-            
+
     <!-- Form -->
             <.form for={@changeset} phx-change="validate" phx-submit="save" phx-target={@myself}>
               <div class="space-y-4">
@@ -129,7 +129,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                     </p>
                   <% end %>
                 </div>
-                
+
     <!-- Identifier Type -->
                 <div>
                   <label for="identifier_type" class="block text-sm font-medium text-gray-300">
@@ -151,7 +151,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                     <option value="organization">Organization</option>
                   </select>
                 </div>
-                
+
     <!-- Priority -->
                 <div>
                   <label for="priority" class="block text-sm font-medium text-gray-300">
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                     <option value="urgent">Urgent</option>
                   </select>
                 </div>
-                
+
     <!-- Title (Optional) -->
                 <div>
                   <label for="title" class="block text-sm font-medium text-gray-300">
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                     class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
                   />
                 </div>
-                
+
     <!-- Description (Optional) -->
                 <div>
                   <label for="description" class="block text-sm font-medium text-gray-300">
@@ -196,7 +196,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                     class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
                   ></textarea>
                 </div>
-                
+
     <!-- Tags -->
                 <div>
                   <label for="tags" class="block text-sm font-medium text-gray-300">
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                     Separate multiple tags with commas
                   </p>
                 </div>
-                
+
     <!-- Assigned To (Optional) -->
                 <div>
                   <label for="assigned_to" class="block text-sm font-medium text-gray-300">
@@ -228,7 +228,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                   />
                 </div>
               </div>
-              
+
     <!-- Actions -->
               <div class="mt-5 sm:mt-6 sm:grid sm:grid-flow-row-dense lg:grid-cols-2 sm:gap-3">
                 <button

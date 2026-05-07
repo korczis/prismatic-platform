@@ -71,7 +71,7 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
           </div>
         </div>
       </div>
-      
+
     <!-- Metrics display -->
       <div :if={@show_metrics} class={metrics_text_classes(@size)}>
         <span class="text-green-400 font-medium">
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
           {format_latency(@heartbeat.metrics.avg_latency_ms)}
         </span>
       </div>
-      
+
     <!-- Status text for accessibility -->
       <span class="sr-only">
         System status: {humanize_status(@heartbeat.status)}, {@heartbeat.metrics.inflight || 0} tasks in progress,

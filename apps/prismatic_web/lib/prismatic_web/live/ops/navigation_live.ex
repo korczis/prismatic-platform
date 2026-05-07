@@ -180,7 +180,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
                 </p>
               </div>
             </div>
-            
+
     <!-- Search -->
             <div class="w-64">
               <form phx-submit="search">
@@ -196,7 +196,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -253,7 +253,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Categories Grid -->
           <div class="lg:col-span-3">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">

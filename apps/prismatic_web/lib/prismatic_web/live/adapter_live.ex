@@ -500,7 +500,7 @@ defmodule PrismaticWeb.AdapterLive do
                         </div>
                       </.link>
                     </td>
-                    
+
     <!-- Status & Health -->
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div class="space-y-2">
@@ -531,7 +531,7 @@ defmodule PrismaticWeb.AdapterLive do
                         <% end %>
                       </div>
                     </td>
-                    
+
     <!-- Performance Metrics -->
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div class="space-y-1">
@@ -555,7 +555,7 @@ defmodule PrismaticWeb.AdapterLive do
                         </div>
                       </div>
                     </td>
-                    
+
     <!-- Configuration Summary -->
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div class="text-xs text-gray-400">
@@ -583,7 +583,7 @@ defmodule PrismaticWeb.AdapterLive do
                         <% end %>
                       </div>
                     </td>
-                    
+
     <!-- Last Activity -->
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div class="text-xs text-gray-400">
@@ -619,7 +619,7 @@ defmodule PrismaticWeb.AdapterLive do
                         <% end %>
                       </div>
                     </td>
-                    
+
     <!-- Actions -->
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <div class="flex items-center space-x-2">
@@ -732,7 +732,7 @@ defmodule PrismaticWeb.AdapterLive do
         </button>
       </:actions>
       <%= if @adapter do %>
-        
+
     <!-- Enhanced BI Metrics Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <!-- Operations Card - Enhanced BI Style -->
@@ -771,7 +771,7 @@ defmodule PrismaticWeb.AdapterLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Average Latency Card - Enhanced BI Style -->
           <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
@@ -808,7 +808,7 @@ defmodule PrismaticWeb.AdapterLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Memory Usage Card - Enhanced BI Style -->
           <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
@@ -845,7 +845,7 @@ defmodule PrismaticWeb.AdapterLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Hit Rate Card - Enhanced BI Style -->
           <div class="bg-white/5 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
@@ -924,7 +924,7 @@ defmodule PrismaticWeb.AdapterLive do
               </ul>
             </div>
           </div>
-          
+
     <!-- Configuration -->
           <div class="bg-white/5 rounded-lg">
             <div class="px-4 py-5 sm:px-6">
@@ -1912,7 +1912,7 @@ defmodule PrismaticWeb.AdapterLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Latency Card -->
         <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
           <div class="flex items-center">
@@ -1949,7 +1949,7 @@ defmodule PrismaticWeb.AdapterLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Memory Usage Card -->
         <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
           <div class="flex items-center">
@@ -1986,7 +1986,7 @@ defmodule PrismaticWeb.AdapterLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Hit Rate Card -->
         <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
           <div class="flex items-center">
@@ -2024,7 +2024,7 @@ defmodule PrismaticWeb.AdapterLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Connection Status & Configuration Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <!-- Connection Status -->
@@ -2221,7 +2221,7 @@ defmodule PrismaticWeb.AdapterLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Configuration -->
         <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm">
           <div class="px-6 py-4 border-b border-white/5">
@@ -2249,7 +2249,7 @@ defmodule PrismaticWeb.AdapterLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Recent Operations -->
       <div class="bg-gray-950 border border-white/5 rounded-lg shadow-sm">
         <div class="px-6 py-4 border-b border-white/5">
@@ -2480,7 +2480,7 @@ defmodule PrismaticWeb.AdapterLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Back to Adapters -->
       <div class="text-center">
         <.link

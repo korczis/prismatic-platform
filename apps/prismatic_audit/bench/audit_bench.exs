@@ -441,7 +441,7 @@ defmodule AuditBench.ComplianceChecker do
 
   @doc "Check if audit trail is complete for a record"
   def check_trail_completeness(versions) do
-    if length(versions) == 0 do
+    if Enum.empty?(versions) do
       {:error, :no_versions}
     else
       sorted = Enum.sort_by(versions, & &1.inserted_at, DateTime)
@@ -469,7 +469,7 @@ defmodule AuditBench.ComplianceChecker do
                DateTime.diff(v2.inserted_at, v1.inserted_at, :hour) > 24
              end)
 
-      if length(gaps) == 0 do
+      if Enum.empty?(gaps) do
         {:ok, :no_gaps}
       else
         {:warning, :gaps_detected, length(gaps)}
@@ -483,7 +483,7 @@ defmodule AuditBench.ComplianceChecker do
       is_nil(v[:originator_id])
     end)
 
-    if length(missing_originator) == 0 do
+    if Enum.empty?(missing_originator) do
       {:ok, :compliant}
     else
       {:warning, :missing_originators, length(missing_originator)}
@@ -506,7 +506,7 @@ defmodule AuditBench.ComplianceChecker do
       gaps: gaps,
       originator_compliance: originator,
       events_by_type: events_by_type,
-      date_range: if(length(versions) > 0,
+      date_range: if(not Enum.empty?(versions),
         do: {
           Enum.min_by(versions, & &1.inserted_at, DateTime).inserted_at,
           Enum.max_by(versions, & &1.inserted_at, DateTime).inserted_at
@@ -711,7 +711,7 @@ Benchee.run(
     end,
     "prismatic_audit/VersionStore.get/single_version" => fn ->
       versions = MockVersionStore.get_versions_for_item("TestItem", test_item_id)
-      if length(versions) > 0 do
+      if not Enum.empty?(versions) do
         MockVersionStore.get_version(hd(versions).id)
       end
     end

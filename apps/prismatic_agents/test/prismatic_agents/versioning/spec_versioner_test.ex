@@ -27,7 +27,6 @@ defmodule PrismaticAgents.Versioning.SpecVersionerTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "create_snapshot function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Versioning.SpecVersioner, :create_snapshot, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_history function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "diff_versions function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Versioning.SpecVersioner, :diff_versions, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "rollback function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_current_version function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Versioning.SpecVersioner, :get_current_version, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "validate_version function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "compare_versions function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Versioning.SpecVersioner, :compare_versions, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "has_snapshots? function is properly defined" do
   # Test basic function existence
@@ -131,7 +123,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "list_snapshots function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Versioning.SpecVersioner, :list_snapshots, 0) or
@@ -143,7 +134,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "detect_changes function is properly defined" do
   # Test basic function existence

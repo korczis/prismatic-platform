@@ -21,13 +21,11 @@ defmodule PrismaticAgents.Integration.EventBusTest do
   GenServer.stop(pid)
 end
 
-
     test "publish function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Integration.EventBus, :publish, 1) or
          function_exported?(PrismaticAgents.Integration.EventBus, :publish, 2) or
          function_exported?(PrismaticAgents.Integration.EventBus, :publish, 3)
 end
-
 
     test "subscribe function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Integration.EventBus, :subscribe, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.Integration.EventBus, :subscribe, 3)
 end
 
-
     test "unsubscribe function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Integration.EventBus, :unsubscribe, 1) or
          function_exported?(PrismaticAgents.Integration.EventBus, :unsubscribe, 2) or
          function_exported?(PrismaticAgents.Integration.EventBus, :unsubscribe, 3)
 end
-
 
     test "recent_events function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Integration.EventBus, :recent_events, 1) or
@@ -49,20 +45,17 @@ end
          function_exported?(PrismaticAgents.Integration.EventBus, :recent_events, 3)
 end
 
-
     test "get_event function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Integration.EventBus, :get_event, 1) or
          function_exported?(PrismaticAgents.Integration.EventBus, :get_event, 2) or
          function_exported?(PrismaticAgents.Integration.EventBus, :get_event, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Integration.EventBus, :init, 1) or
          function_exported?(PrismaticAgents.Integration.EventBus, :init, 2) or
          function_exported?(PrismaticAgents.Integration.EventBus, :init, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Integration.EventBus, :handle_info, 1) or

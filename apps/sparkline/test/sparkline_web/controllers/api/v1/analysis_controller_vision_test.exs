@@ -369,7 +369,7 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerVisionTest do
       vision_data = response["data"]["vision_analysis"]
       assert vision_data["hallucination_guard"]["triggered"] == true
       assert vision_data["hallucination_guard"]["confidence_threshold"] == 0.70
-      assert length(vision_data["hallucination_guard"]["marked_sections"]) > 0
+      assert not Enum.empty?(vision_data["hallucination_guard"]["marked_sections"])
       assert vision_data["perception"]["ocr_text"] =~ "[UNREADABLE]"
     end
   end

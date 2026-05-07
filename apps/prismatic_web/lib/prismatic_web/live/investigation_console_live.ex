@@ -112,7 +112,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
                   {@investigation_state.crawl_status}
                 </span>
               </div>
-              
+
     <!-- Actions -->
               <div class="flex space-x-2">
                 <button
@@ -140,7 +140,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Navigation Tabs -->
           <nav class="flex space-x-8 -mb-px">
             <button
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <%= case @view_mode do %>
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
             <.icon name="hero-chart-bar" class="h-5 w-5 text-gray-400 mr-2" />
             <h3 class="text-lg font-semibold text-white">Investigation Progress</h3>
           </div>
-          
+
     <!-- Progress Metrics -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
             <div class="text-center p-4 bg-blue-50 bg-blue-500/20 rounded-lg">
@@ -277,7 +277,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
               <div class="text-sm text-gray-400">Artifacts Collected</div>
             </div>
           </div>
-          
+
     <!-- Recent Activity -->
           <div class="border-t border-white/5 pt-4">
             <h4 class="text-sm font-medium text-white mb-3">Recent Activity</h4>
@@ -295,7 +295,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Quick Actions & Recommendations -->
       <div class="space-y-6">
         <!-- Recommendations -->
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
             <p class="text-xs">Start investigation to get AI insights.</p>
           </div>
         </div>
-        
+
     <!-- Quick Actions -->
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Quick Actions</h3>
@@ -382,7 +382,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
                 Unify Duplicates
               </button>
             </div>
-            
+
     <!-- Filter Buttons -->
             <div class="flex flex-wrap gap-2">
               <button class="px-3 py-1 bg-white/5 text-gray-300 rounded-full text-xs hover:bg-white/10">
@@ -402,7 +402,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
               </button>
             </div>
           </div>
-          
+
     <!-- Entity Cards -->
           <div class="p-4">
             <div :if={@investigation_state.entities != []} class="grid gap-4">
@@ -470,7 +470,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Entity Details Panel -->
       <div class="lg:col-span-1">
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6 sticky top-6">
@@ -512,7 +512,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
             </button>
           </div>
         </div>
-        
+
     <!-- Graph Canvas Placeholder -->
         <div class="h-96 bg-white/5 rounded-lg flex items-center justify-center border-2 border-dashed border-white/10">
           <div class="text-center">
@@ -522,7 +522,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Graph Analytics -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Communities -->
@@ -562,7 +562,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
             <p class="text-sm">No communities detected yet.</p>
           </div>
         </div>
-        
+
     <!-- Top Entities -->
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h4 class="text-lg font-semibold text-white mb-4">Most Influential Entities</h4>

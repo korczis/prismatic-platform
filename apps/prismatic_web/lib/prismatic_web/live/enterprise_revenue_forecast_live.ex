@@ -371,7 +371,7 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
         %{label: @page_title}
       ]}
     >
-      
+
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">

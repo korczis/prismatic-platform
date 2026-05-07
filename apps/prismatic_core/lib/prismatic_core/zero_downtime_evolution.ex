@@ -300,7 +300,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution do
 
   **Consistency Guarantees**:
   ```elixir
-  def create_global_checkpoint() do
+  def create_global_checkpoint do
     with {:ok, db_checkpoint} <- create_transactional_db_checkpoint(),
          {:ok, process_states} <- snapshot_all_process_states(),
          {:ok, config_backup} <- backup_system_configurations(),

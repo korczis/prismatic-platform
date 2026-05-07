@@ -27,7 +27,6 @@ defmodule PrismaticClaude.Blackboard.QueryBuilderTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "and_where function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.QueryBuilder, :and_where, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "or_where function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "not_where function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.QueryBuilder, :not_where, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "memory_tier function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "memory_tiers function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.QueryBuilder, :memory_tiers, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "within_hours function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "within_days function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.QueryBuilder, :within_days, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "since function is properly defined" do
   # Test basic function existence
@@ -131,7 +123,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "until function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.QueryBuilder, :until, 0) or
@@ -143,7 +134,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "search function is properly defined" do
   # Test basic function existence
@@ -157,7 +147,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "min_score function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.QueryBuilder, :min_score, 0) or
@@ -169,7 +158,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "order_by function is properly defined" do
   # Test basic function existence
@@ -183,7 +171,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "limit function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.QueryBuilder, :limit, 0) or
@@ -195,7 +182,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "offset function is properly defined" do
   # Test basic function existence
@@ -209,7 +195,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "group_by function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.QueryBuilder, :group_by, 0) or
@@ -221,7 +206,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "count function is properly defined" do
   # Test basic function existence
@@ -235,7 +219,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "avg function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.QueryBuilder, :avg, 0) or
@@ -247,7 +230,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "sum function is properly defined" do
   # Test basic function existence
@@ -261,7 +243,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "max function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.QueryBuilder, :max, 0) or
@@ -273,7 +254,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "min function is properly defined" do
   # Test basic function existence
@@ -287,7 +267,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "having function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.QueryBuilder, :having, 0) or
@@ -299,7 +278,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "select function is properly defined" do
   # Test basic function existence
@@ -313,7 +291,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "join function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.QueryBuilder, :join, 0) or
@@ -326,7 +303,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "compile function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.QueryBuilder, :compile, 0) or
@@ -338,7 +314,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "validate function is properly defined" do
   # Test basic function existence

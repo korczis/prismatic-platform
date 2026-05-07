@@ -618,7 +618,7 @@ defmodule Prismatic.Integration.IntelligenceFusionWorkflowTest do
           if final_session.workflow_state.current_phase == :completed do
             # Should show evidence of recovery
             assert final_session.workflow_state.retry_count > 0 ||
-                     length(final_session.workflow_state.metadata.errors || []) > 0
+                     not Enum.empty?(final_session.workflow_state.metadata.errors || [])
           else
             # If failed, should have exhausted retries
             assert final_session.workflow_state.retry_count >= 3

@@ -210,7 +210,7 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
       assert response["id"] == 3
       assert is_map(response["result"])
       assert is_list(response["result"]["tools"])
-      assert length(response["result"]["tools"]) > 0
+      assert not Enum.empty?(response["result"]["tools"])
 
       # Verify cooperation tools are present
       tool_names = Enum.map(response["result"]["tools"], & &1["name"])

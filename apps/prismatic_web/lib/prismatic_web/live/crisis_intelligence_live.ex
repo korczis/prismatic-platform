@@ -596,7 +596,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
                   </div>
                 </div>
               </div>
-              
+
     <!-- Threat Level -->
               <div class="bg-gray-700 p-4 rounded-lg">
                 <div class="flex items-center">
@@ -621,7 +621,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
                   </div>
                 </div>
               </div>
-              
+
     <!-- Active Predictions -->
               <div class="bg-gray-700 p-4 rounded-lg">
                 <div class="flex items-center">
@@ -639,7 +639,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
                   </div>
                 </div>
               </div>
-              
+
     <!-- Generated Scenarios -->
               <div class="bg-gray-700 p-4 rounded-lg">
                 <div class="flex items-center">
@@ -666,7 +666,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Performance Metrics -->
       <div>
         <div class="bg-gray-800 overflow-hidden shadow rounded-lg">
@@ -744,7 +744,7 @@ defmodule PrismaticWeb.CrisisIntelligenceLive do
           </div>
         </div>
       </div>
-      
+
     <!-- System Health -->
       <div>
         <div class="bg-gray-800 overflow-hidden shadow rounded-lg">

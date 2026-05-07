@@ -665,7 +665,7 @@ defmodule Mix.Tasks.Session.AutoRecovery do
         cond do
           length(checkpoint_files) >= 5 -> 100
           length(checkpoint_files) >= 3 -> 80
-          length(checkpoint_files) >= 1 -> 60
+          not Enum.empty?(checkpoint_files) -> 60
           true -> 0
         end
       _ -> 0

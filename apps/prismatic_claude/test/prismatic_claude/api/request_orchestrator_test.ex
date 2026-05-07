@@ -27,7 +27,6 @@ defmodule PrismaticClaude.API.RequestOrchestratorTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "embeddings function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.API.RequestOrchestrator, :embeddings, 0) or
@@ -40,7 +39,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "list_models function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.API.RequestOrchestrator, :list_models, 0) or
@@ -52,7 +50,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "route_via_mcp function is properly defined" do
   # Test basic function existence

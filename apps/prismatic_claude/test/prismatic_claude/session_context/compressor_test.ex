@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "validate_preservation function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.Compressor, :validate_preservation, 0) or

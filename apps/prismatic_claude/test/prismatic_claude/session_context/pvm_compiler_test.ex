@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.PVMCompilerTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "compile_optimized function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.PVMCompiler, :compile_optimized, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "topological_sort function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "detect_parallel_groups function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.PVMCompiler, :detect_parallel_groups, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "allocate_registers function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "eliminate_dead_code function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.PVMCompiler, :eliminate_dead_code, 0) or
@@ -92,7 +87,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "combine_instructions function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.PVMCompiler, :combine_instructions, 0) or
@@ -104,7 +98,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "coalesce_registers function is properly defined" do
   # Test basic function existence

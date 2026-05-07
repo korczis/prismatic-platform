@@ -159,7 +159,7 @@ defmodule Prismatic.Kernel.IntegrationTest do
       if health.status != :healthy do
         {:ok, diagnostics} = DiagnosticEngine.run_diagnostics()
         assert is_list(diagnostics.recommendations)
-        assert length(diagnostics.recommendations) > 0
+        assert not Enum.empty?(diagnostics.recommendations)
       end
     end
 

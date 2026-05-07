@@ -193,7 +193,7 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapterTest do
 
       # Should show convergence over iterations
       assert is_list(optimization_trace.iterations)
-      assert length(optimization_trace.iterations) > 0
+      assert not Enum.empty?(optimization_trace.iterations)
 
       # Gradient norm should decrease
       first_iteration = List.first(optimization_trace.iterations)
@@ -380,7 +380,7 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapterTest do
 
       # At least one criterion should be satisfied
       satisfied_criteria = Enum.filter(Map.values(criteria_status), & &1 == true)
-      assert length(satisfied_criteria) >= 1
+      assert not Enum.empty?(satisfied_criteria)
     end
   end
 
@@ -799,7 +799,7 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapterTest do
       # Should provide tactical recommendations
       tactical_recommendations = mission_result.tactical_recommendations
       assert is_list(tactical_recommendations)
-      assert length(tactical_recommendations) > 0
+      assert not Enum.empty?(tactical_recommendations)
     end
 
     test "supports risk-stratified mathematical operations" do

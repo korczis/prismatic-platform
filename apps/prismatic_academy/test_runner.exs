@@ -306,7 +306,7 @@ defmodule TestRunner do
     # Look for performance metrics
     perf_lines = Enum.filter(lines, &(String.contains?(&1, "ms") or String.contains?(&1, "microsecond")))
 
-    if length(perf_lines) > 0 do
+    if not Enum.empty?(perf_lines) do
       IO.puts "    📈 Performance metrics captured:"
       Enum.each(perf_lines, fn line ->
         if String.length(line) > 0 and not String.starts_with?(line, "    ") do

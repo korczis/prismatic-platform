@@ -131,7 +131,7 @@ defmodule PrismaticWeb.E2E.LLMAgents.MCPIntegrationTest do
     put_requests = MCPMocks.prismatic_mcp_requests()
       |> Enum.filter(fn req -> req.params[:name] == "blackboard.put" end)
 
-    assert length(put_requests) > 0
+    assert not Enum.empty?(put_requests)
   end
 
   @tag :authenticated
@@ -195,7 +195,7 @@ defmodule PrismaticWeb.E2E.LLMAgents.MCPIntegrationTest do
     batch_requests = MCPMocks.prismatic_mcp_requests()
       |> Enum.filter(fn req -> req.params[:name] == "blackboard.batch_put" end)
 
-    assert length(batch_requests) > 0
+    assert not Enum.empty?(batch_requests)
   end
 
   @tag :authenticated
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.E2E.LLMAgents.MCPIntegrationTest do
 
     # Verify GitHub MCP was called
     github_requests = MCPMocks.github_mcp_requests()
-    assert length(github_requests) > 0
+    assert not Enum.empty?(github_requests)
 
     [request | _] = github_requests
     assert request.params[:arguments][:title] == "Test Issue"
@@ -245,7 +245,7 @@ defmodule PrismaticWeb.E2E.LLMAgents.MCPIntegrationTest do
 
     # Verify PostgreSQL MCP was called
     postgres_requests = MCPMocks.postgres_mcp_requests()
-    assert length(postgres_requests) > 0
+    assert not Enum.empty?(postgres_requests)
   end
 
   @tag :authenticated
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.E2E.LLMAgents.MCPIntegrationTest do
     store_requests = Enum.filter(memory_requests, fn req ->
       req.params[:name] == "memory.store"
     end)
-    assert length(store_requests) > 0
+    assert not Enum.empty?(store_requests)
   end
 
   @tag :authenticated

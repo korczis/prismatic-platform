@@ -50,7 +50,7 @@ defmodule PrismaticSafety.TestGeneration.TestGeneratorTest do
     test "respects async option" do
       code = """
       defmodule AsyncTest do
-        def func(), do: :ok
+        def func , do: :ok
       end
       """
 
@@ -86,7 +86,7 @@ defmodule PrismaticSafety.TestGeneration.TestGeneratorTest do
         @spec process(map()) :: {:ok, term()} | {:error, atom()}
         def process(data), do: {:ok, data}
 
-        def helper(), do: :ok
+        def helper , do: :ok
       end
       """
 
@@ -203,8 +203,8 @@ defmodule PrismaticSafety.TestGeneration.TestGeneratorTest do
     test "generates tests only for untested functions" do
       source_code = """
       defmodule TestedModule do
-        def tested_func(), do: :ok
-        def untested_func(), do: :ok
+        def tested_func , do: :ok
+        def untested_func , do: :ok
       end
       """
 
@@ -240,7 +240,7 @@ defmodule PrismaticSafety.TestGeneration.TestGeneratorTest do
     test "returns :all_covered when all functions tested" do
       source_code = """
       defmodule FullyCovered do
-        def func(), do: :ok
+        def func , do: :ok
       end
       """
 
@@ -269,7 +269,7 @@ defmodule PrismaticSafety.TestGeneration.TestGeneratorTest do
     test "works without existing test file" do
       source_code = """
       defmodule NewModule do
-        def new_func(), do: :ok
+        def new_func , do: :ok
       end
       """
 
@@ -285,7 +285,7 @@ defmodule PrismaticSafety.TestGeneration.TestGeneratorTest do
     test "string output returns code directly" do
       code = """
       defmodule StringOutput do
-        def func(), do: :ok
+        def func , do: :ok
       end
       """
 
@@ -300,7 +300,7 @@ defmodule PrismaticSafety.TestGeneration.TestGeneratorTest do
     test "file output creates file" do
       code = """
       defmodule FileOutput do
-        def func(), do: :ok
+        def func , do: :ok
       end
       """
 
@@ -331,7 +331,7 @@ defmodule PrismaticSafety.TestGeneration.TestGeneratorTest do
     test "refuses to overwrite without flag" do
       code = """
       defmodule NoOverwrite do
-        def func(), do: :ok
+        def func , do: :ok
       end
       """
 

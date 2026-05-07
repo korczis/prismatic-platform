@@ -27,7 +27,6 @@ defmodule PrismaticClaude.UIBindingsTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "validate function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.UIBindings, :validate, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "push_events_from_plan function is properly defined" do
   # Test basic function existence

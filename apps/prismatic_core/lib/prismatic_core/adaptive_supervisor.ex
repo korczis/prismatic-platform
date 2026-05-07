@@ -971,7 +971,7 @@ defmodule PrismaticCore.AdaptiveSupervisor do
       ...>   resource_utilization: 0.25
       ...> }
       iex> {:ok, child_specs} = PrismaticCore.AdaptiveSupervisor.evolve_topology(load_pattern, performance_metrics)
-      iex> length(child_specs) >= 1
+      iex> not Enum.empty?(child_specs)
       true
 
       iex> # Test with high load - should scale up

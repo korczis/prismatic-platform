@@ -230,7 +230,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Navigation Tabs -->
       <div class="bg-white/5 shadow">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -253,7 +253,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         <div :if={@loading} class="flex justify-center">
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
           <div id="privacy-score-chart" phx-hook="PrivacyScoreChart" class="h-64"></div>
         </div>
       </div>
-      
+
     <!-- Active Sessions -->
       <div>
         <div class="bg-white/5 rounded-lg shadow p-6">
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Risk Distribution -->
       <div class="lg:col-span-3">
         <div class="bg-white/5 rounded-lg shadow p-6">
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">Fingerprint Vectors</h3>
         <div id="vector-analysis-chart" phx-hook="VectorAnalysisChart" class="h-96"></div>
       </div>
-      
+
     <!-- Uniqueness Score -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">Browser Uniqueness</h3>
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Protection Details -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">Protection Analysis</h3>
@@ -419,7 +419,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- OSINT Risk Analysis -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-white mb-4">Operational Security Assessment</h3>
@@ -437,7 +437,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
         <h3 class="text-lg font-medium text-white mb-4">Historical Analysis</h3>
         <div id="historical-trends-chart" phx-hook="HistoricalTrendsChart" class="h-96"></div>
       </div>
-      
+
     <!-- Recent Analyses Table -->
       <div class="bg-white/5 rounded-lg shadow overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">

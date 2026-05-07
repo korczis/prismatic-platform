@@ -243,7 +243,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
                   Auto Refresh
                 </label>
               </div>
-              
+
     <!-- Time Range Selector -->
               <select
                 phx-change="change_time_range"
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
                 <option value="6h" selected={@time_range == "6h"}>Last 6 hours</option>
                 <option value="24h" selected={@time_range == "24h"}>Last 24 hours</option>
               </select>
-              
+
     <!-- Force Refresh Button -->
               <button
                 phx-click="force_refresh"
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
               </button>
             </div>
           </div>
-          
+
     <!-- Navigation Tabs -->
           <div class="border-b border-gray-700">
             <nav class="-mb-px flex space-x-8">
@@ -288,47 +288,47 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Loading Indicator -->
       <div :if={@loading} class="flex justify-center items-center py-12">
         <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
         <span class="ml-2 text-sm text-gray-400">Loading dashboard data...</span>
       </div>
-      
+
     <!-- Dashboard Content -->
       <div :if={not @loading} class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="space-y-8">
-          
+
     <!-- Overview Tab -->
           <div :if={@selected_tab == "overview"}>
             <.render_overview_tab assigns />
           </div>
-          
+
     <!-- A/B Testing Tab -->
           <div :if={@selected_tab == "ab_testing"}>
             <.render_ab_testing_tab assigns />
           </div>
-          
+
     <!-- Deployments Tab -->
           <div :if={@selected_tab == "deployments"}>
             <.render_deployments_tab assigns />
           </div>
-          
+
     <!-- Performance Tab -->
           <div :if={@selected_tab == "performance"}>
             <.render_performance_tab assigns />
           </div>
-          
+
     <!-- Configuration Tab -->
           <div :if={@selected_tab == "configuration"}>
             <.render_configuration_tab assigns />
           </div>
-          
+
     <!-- Compliance Tab -->
           <div :if={@selected_tab == "compliance"}>
             <.render_compliance_tab assigns />
           </div>
-          
+
     <!-- Alerts Tab -->
           <div :if={@selected_tab == "alerts"}>
             <.render_alerts_tab assigns />
@@ -435,7 +435,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
                   {String.capitalize(to_string(test.status))}
                 </span>
               </div>
-              
+
     <!-- Test Results -->
               <div class="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div class="text-center">
@@ -468,7 +468,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- A/B Test Statistics -->
       <.chart_card title="A/B Test Performance Comparison" chart_id="ab-comparison-chart" />
     </div>
@@ -505,7 +505,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Active Deployments -->
       <div class="bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Active Deployments</h3>
@@ -540,7 +540,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
                   </button>
                 </div>
               </div>
-              
+
     <!-- Progress Bar -->
               <div class="mb-4">
                 <div class="flex justify-between text-sm mb-1">
@@ -555,7 +555,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
                   </div>
                 </div>
               </div>
-              
+
     <!-- Deployment Metrics -->
               <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 text-sm">
                 <div>
@@ -587,7 +587,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Deployment History Chart -->
       <.chart_card title="Deployment Timeline" chart_id="deployment-timeline-chart" />
     </div>
@@ -631,7 +631,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Optimization Stats -->
       <div class="bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Optimization Statistics</h3>
@@ -659,7 +659,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Performance Charts -->
       <.chart_card title="Latency Trends" chart_id="latency-trends-chart" />
       <.chart_card title="Throughput Trends" chart_id="throughput-trends-chart" />
@@ -697,7 +697,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Current Configuration -->
       <div class="bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Current Configuration</h3>
@@ -752,7 +752,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Configuration History -->
       <div class="bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Configuration History</h3>
@@ -821,7 +821,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Audit Trail Health -->
       <div class="bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Audit Trail Health</h3>
@@ -849,10 +849,10 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Compliance Timeline Chart -->
       <.chart_card title="Compliance Score Timeline" chart_id="compliance-timeline-chart" />
-      
+
     <!-- Governance Metrics -->
       <div class="bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Governance Metrics</h3>
@@ -910,7 +910,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           color="green"
         />
       </div>
-      
+
     <!-- Active Alerts -->
       <div class="bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Active Alerts</h3>
@@ -985,7 +985,7 @@ defmodule PrismaticWeb.AiDrift.ProductionLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Alert Trends Chart -->
       <.chart_card title="Alert Trends" chart_id="alert-trends-chart" />
     </div>

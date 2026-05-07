@@ -145,7 +145,7 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
             <% end %>
           </button>
         </div>
-        
+
     <!-- Framework Details -->
         <%= if @selected_framework == :nis2 do %>
           {render_framework_details(assigns, @nis2_compliance)}
@@ -174,7 +174,7 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
             <p class="text-gray-400 text-sm">Compliance Score</p>
           </div>
         </div>
-        
+
     <!-- Progress Bar -->
         <div class="w-full bg-gray-700 rounded-full h-4 mb-4">
           <div
@@ -184,7 +184,7 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Requirements Table -->
       <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-700">
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
           </tbody>
         </table>
       </div>
-      
+
     <!-- Critical Gaps -->
       <%= if @compliance.critical_gaps != [] do %>
         <div class="bg-red-900/20 rounded-lg shadow-lg p-6 border border-red-700">
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
           </ul>
         </div>
       <% end %>
-      
+
     <!-- Recommendations -->
       <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">
         <h3 class="text-lg font-semibold text-white mb-4">Recommendations</h3>

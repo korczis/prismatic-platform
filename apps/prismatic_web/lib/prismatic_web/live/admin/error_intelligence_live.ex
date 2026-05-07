@@ -216,7 +216,7 @@ defmodule PrismaticWeb.Admin.ErrorIntelligenceLive do
           Refresh
         </button>
       </div>
-      
+
     <!-- Summary Stats -->
       <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
         <.ei_stat_card label="Open" value={@stats.total_open} color="red" />
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.Admin.ErrorIntelligenceLive do
         <.ei_stat_card label="Resolved (24h)" value={@stats.total_resolved_24h} color="green" />
         <.ei_stat_card label="Events (24h)" value={@stats.events_24h} color="blue" />
       </div>
-      
+
     <!-- Severity Breakdown -->
       <div class="flex flex-wrap gap-2">
         <.severity_badge
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.Admin.ErrorIntelligenceLive do
           count={count}
         />
       </div>
-      
+
     <!-- Filters -->
       <div class="flex flex-wrap items-center gap-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
         <div>
@@ -297,7 +297,7 @@ defmodule PrismaticWeb.Admin.ErrorIntelligenceLive do
           />
         </div>
       </div>
-      
+
     <!-- Incident List -->
       <div class="space-y-2">
         <div
@@ -346,7 +346,7 @@ defmodule PrismaticWeb.Admin.ErrorIntelligenceLive do
           No incidents found matching current filters.
         </div>
       </div>
-      
+
     <!-- Detail Panel (Slide-over) -->
       <div
         :if={@show_detail && @selected_incident}
@@ -378,19 +378,19 @@ defmodule PrismaticWeb.Admin.ErrorIntelligenceLive do
                   </svg>
                 </button>
               </div>
-              
+
     <!-- Message -->
               <div>
                 <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Error Message</h3>
                 <pre class="p-3 text-sm bg-gray-50 dark:bg-gray-900 rounded-lg overflow-x-auto whitespace-pre-wrap break-words text-gray-900 dark:text-gray-100"><%= @selected_incident.sample_message %></pre>
               </div>
-              
+
     <!-- Stack Trace -->
               <div :if={@selected_incident.sample_stack}>
                 <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Stack Trace</h3>
                 <pre class="p-3 text-xs bg-gray-50 dark:bg-gray-900 rounded-lg overflow-x-auto max-h-64 overflow-y-auto whitespace-pre-wrap break-words text-gray-700 dark:text-gray-300"><%= @selected_incident.sample_stack %></pre>
               </div>
-              
+
     <!-- Metadata -->
               <div class="grid grid-cols-2 gap-4 text-sm">
                 <div>
@@ -420,7 +420,7 @@ defmodule PrismaticWeb.Admin.ErrorIntelligenceLive do
                   <span class="ml-1 text-gray-700 dark:text-gray-300">{format_time(@selected_incident.last_seen_at)}</span>
                 </div>
               </div>
-              
+
     <!-- Suggested Fix -->
               <div
                 :if={@selected_incident.suggested_fix}
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.Admin.ErrorIntelligenceLive do
                 <h3 class="text-sm font-medium text-blue-800 dark:text-blue-200 mb-1">Suggested Fix</h3>
                 <p class="text-sm text-blue-700 dark:text-blue-300">{@selected_incident.suggested_fix}</p>
               </div>
-              
+
     <!-- Evidence -->
               <div :if={@selected_incident.evidence != %{}}>
                 <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Evidence</h3>
@@ -440,7 +440,7 @@ defmodule PrismaticWeb.Admin.ErrorIntelligenceLive do
                   </div>
                 </dl>
               </div>
-              
+
     <!-- Recent Events -->
               <div :if={@selected_incident.events && @selected_incident.events != []}>
                 <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
@@ -459,7 +459,7 @@ defmodule PrismaticWeb.Admin.ErrorIntelligenceLive do
                   </div>
                 </div>
               </div>
-              
+
     <!-- Actions -->
               <div class="flex gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
                 <button

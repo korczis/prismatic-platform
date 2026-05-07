@@ -406,7 +406,7 @@ defmodule Prismatic.Mendel.AssignmentTest do
       assert is_list(assignment.fallback_chain)
 
       # Should have at least some fallbacks (up to 2)
-      if length(assignment.fallback_chain) > 0 do
+      if not Enum.empty?(assignment.fallback_chain) do
         fallback = hd(assignment.fallback_chain)
         assert Map.has_key?(fallback, :executor_type)
         assert Map.has_key?(fallback, :executor_id)
@@ -687,7 +687,7 @@ defmodule Prismatic.Mendel.AssignmentTest do
       # Fallback chain should provide alternatives
       assert is_list(assignment.fallback_chain)
 
-      if length(assignment.fallback_chain) > 0 do
+      if not Enum.empty?(assignment.fallback_chain) do
         primary = %{
           executor_type: assignment.executor_type,
           executor_id: assignment.executor_id

@@ -337,7 +337,7 @@ defmodule PrismaticPlatform.OSINTTestHelpers do
   """
   def verify_shodan_called(expected_ip \\ nil) do
     requests = OSINTMocks.shodan_requests()
-    assert length(requests) > 0, "Expected Shodan to be called"
+    assert not Enum.empty?(requests), "Expected Shodan to be called"
 
     if expected_ip do
       assert Enum.any?(requests, fn req -> req.path =~ expected_ip end),
@@ -352,7 +352,7 @@ defmodule PrismaticPlatform.OSINTTestHelpers do
   """
   def verify_censys_called do
     requests = OSINTMocks.censys_requests()
-    assert length(requests) > 0, "Expected Censys to be called"
+    assert not Enum.empty?(requests), "Expected Censys to be called"
     :ok
   end
 
@@ -361,7 +361,7 @@ defmodule PrismaticPlatform.OSINTTestHelpers do
   """
   def verify_virustotal_called do
     requests = OSINTMocks.virustotal_requests()
-    assert length(requests) > 0, "Expected VirusTotal to be called"
+    assert not Enum.empty?(requests), "Expected VirusTotal to be called"
     :ok
   end
 
@@ -370,7 +370,7 @@ defmodule PrismaticPlatform.OSINTTestHelpers do
   """
   def verify_ares_called(expected_ico \\ nil) do
     requests = OSINTMocks.ares_requests()
-    assert length(requests) > 0, "Expected ARES to be called"
+    assert not Enum.empty?(requests), "Expected ARES to be called"
 
     if expected_ico do
       assert Enum.any?(requests, fn req -> req.path =~ expected_ico end),

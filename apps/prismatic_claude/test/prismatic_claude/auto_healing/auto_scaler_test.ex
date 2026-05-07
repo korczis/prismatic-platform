@@ -21,13 +21,11 @@ defmodule PrismaticClaude.AutoHealing.AutoScalerTest do
   GenServer.stop(pid)
 end
 
-
     test "scale_resource function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.AutoScaler, :scale_resource, 1) or
          function_exported?(PrismaticClaude.AutoHealing.AutoScaler, :scale_resource, 2) or
          function_exported?(PrismaticClaude.AutoHealing.AutoScaler, :scale_resource, 3)
 end
-
 
     test "get_scaling_history function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.AutoScaler, :get_scaling_history, 1) or
@@ -35,20 +33,17 @@ end
          function_exported?(PrismaticClaude.AutoHealing.AutoScaler, :get_scaling_history, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.AutoScaler, :init, 1) or
          function_exported?(PrismaticClaude.AutoHealing.AutoScaler, :init, 2) or
          function_exported?(PrismaticClaude.AutoHealing.AutoScaler, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.AutoScaler, :handle_call, 1) or
          function_exported?(PrismaticClaude.AutoHealing.AutoScaler, :handle_call, 2) or
          function_exported?(PrismaticClaude.AutoHealing.AutoScaler, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.AutoScaler, :handle_info, 1) or

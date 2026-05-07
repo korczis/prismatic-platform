@@ -156,7 +156,7 @@ defmodule Sparkline.Analysis.DualComparisonRegressionTest do
     }
   end
 
-  defp build_analysis_with_counterfactuals() do
+  defp build_analysis_with_counterfactuals do
     %{
       result_data: %{
         "analysis" => %{"score" => 0.8, "confidence" => 0.85},

@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContextGeneratorTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "generate_minimal function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContextGenerator, :generate_minimal, 0) or

@@ -586,7 +586,7 @@ defmodule PrismaticCore.AdaptiveSupervisorAiMlTest do
         case AdaptiveSupervisor.evolve_topology(full_load_pattern, scenario.performance) do
           {:ok, child_specs} ->
             assert is_list(child_specs), "Should produce child specs for #{scenario.description}"
-            assert length(child_specs) > 0, "Should recommend at least one worker for #{scenario.description}"
+            assert not Enum.empty?(child_specs), "Should recommend at least one worker for #{scenario.description}"
 
             # Validate child spec structure
             for spec <- child_specs do

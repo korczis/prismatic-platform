@@ -154,7 +154,7 @@ Pattern learning: #{autocrawler_status.pattern_learning_enabled}
 Intelligent ordering: #{autocrawler_status.intelligent_ordering_enabled}
 """
 
-if length(results) > 0 do
+if not Enum.empty?(results) do
   sample_result = hd(results)
   optimized_order = AutocrawlerBridge.get_optimized_source_order(sample_result.entity)
   IO.puts "Optimized source order for entity type #{sample_result.entity.type}: #{inspect(optimized_order)}"

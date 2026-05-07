@@ -2,7 +2,7 @@ defmodule PrismaticWeb.Contexts.CriminalComplaintTemplate do
   @moduledoc """
   Template generator for criminal complaints according to Czech Criminal Procedure Code.
 
-  Provides a structured template for filing criminal complaints (trestní oznámení) 
+  Provides a structured template for filing criminal complaints (trestní oznámení)
   with all required legal components and proper formatting according to Czech law.
 
   ## Legal Framework
@@ -28,7 +28,7 @@ defmodule PrismaticWeb.Contexts.CriminalComplaintTemplate do
   @doc """
   Generates a complete criminal complaint template according to Czech Criminal Procedure Code.
 
-  Returns a structured template with all required legal components and 
+  Returns a structured template with all required legal components and
   explanatory comments for proper completion.
 
   ## Options
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.Contexts.CriminalComplaintTemplate do
 
     VIII. ZÁVĚR
 
-    Žádám o přijetí tohoto trestního oznámení a o jeho řádné prošetření v souladu s 
+    Žádám o přijetí tohoto trestního oznámení a o jeho řádné prošetření v souladu s
     platnými právními předpisy České republiky.
 
     V [místo] dne [datum]

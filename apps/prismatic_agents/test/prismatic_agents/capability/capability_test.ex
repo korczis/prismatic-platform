@@ -27,7 +27,6 @@ defmodule PrismaticAgents.CapabilityTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "new! function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Capability, :new!, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "matches? function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "match_score function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Capability, :match_score, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "update_metrics function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "complexity_weight function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Capability, :complexity_weight, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "capability_id function is properly defined" do
   # Test basic function existence

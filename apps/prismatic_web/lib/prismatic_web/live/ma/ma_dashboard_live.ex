@@ -110,7 +110,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
                 New Deal
               </button>
             </div>
-            
+
     <!-- Dashboard Metrics -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <.metric_card
@@ -141,7 +141,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Filters and Deal List -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Filters Card -->
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
             </form>
           </div>
         </div>
-        
+
     <!-- Deal Table -->
         <div class="bg-white/5 rounded-lg shadow overflow-hidden">
           <div class="overflow-x-auto">

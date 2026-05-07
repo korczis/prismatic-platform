@@ -263,7 +263,7 @@ defmodule PrismaticIntelligence.Evaluation.Benchmark do
   ## Examples
 
       iex> cases = PrismaticIntelligence.Evaluation.Benchmark.entity_risk_cases()
-      iex> length(cases) > 0
+      iex> not Enum.empty?(cases)
       true
 
   """

@@ -48,7 +48,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
       iex> list_adapters(%{page: 1, page_size: 10})
       {:ok, %{adapters: [...], pagination: %{...}}}
-      
+
       iex> list_adapters(%{type: :ets, status: :active})
       {:ok, %{adapters: [...]}}
   """

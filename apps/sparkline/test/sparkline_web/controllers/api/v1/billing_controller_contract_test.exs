@@ -454,7 +454,7 @@ defmodule SparklineWeb.Api.V1.BillingControllerContractTest do
       assert_openapi_valid!(response, BillingApi.InvoiceListResponse)
 
       # Data validation
-      assert length(response["data"]) > 0
+      assert not Enum.empty?(response["data"])
 
       Enum.each(response["data"], fn invoice ->
         assert Map.has_key?(invoice, "id")

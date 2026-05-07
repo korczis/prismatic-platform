@@ -45,7 +45,7 @@ defmodule PrismaticWeb.AcademyComponents do
           <% end %>
         </div>
       <% end %>
-      
+
     <!-- List View -->
       <%= if @view_mode == "list" do %>
         <div class="space-y-4">
@@ -58,7 +58,7 @@ defmodule PrismaticWeb.AcademyComponents do
           <% end %>
         </div>
       <% end %>
-      
+
     <!-- Table View -->
       <%= if @view_mode == "table" do %>
         <.topic_table
@@ -91,17 +91,17 @@ defmodule PrismaticWeb.AcademyComponents do
           </div>
           <.estimated_duration duration={@topic.estimated_duration} />
         </div>
-        
+
     <!-- Title with Search Highlighting -->
         <h3 class="text-lg font-semibold text-white mb-2 group-hover:text-blue-300 transition-colors">
           <.highlight_search text={@topic.title} query={@search_query} />
         </h3>
-        
+
     <!-- Description -->
         <p class="text-sm text-gray-400 mb-4 line-clamp-3">
           <.highlight_search text={@topic.description} query={@search_query} />
         </p>
-        
+
     <!-- Learning Objectives Preview -->
         <%= if Map.has_key?(@topic, :learning_objectives) && @topic.learning_objectives != [] do %>
           <div class="mb-4">
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.AcademyComponents do
             </ul>
           </div>
         <% end %>
-        
+
     <!-- Tags -->
         <div class="flex flex-wrap gap-1.5 mb-4">
           <%= for tag <- Enum.take(@topic.tags || [], 4) do %>
@@ -137,7 +137,7 @@ defmodule PrismaticWeb.AcademyComponents do
             </span>
           <% end %>
         </div>
-        
+
     <!-- Interconnections Preview -->
         <%= if @interconnections && Map.has_key?(@topic, :interconnections) do %>
           <div
@@ -154,7 +154,7 @@ defmodule PrismaticWeb.AcademyComponents do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Action Footer -->
       <div class="px-6 pb-6">
         <div class="flex items-center gap-3">
@@ -179,7 +179,7 @@ defmodule PrismaticWeb.AcademyComponents do
             <.icon name="hero-share" class="w-4 h-4" />
           </button>
         </div>
-        
+
     <!-- Progress Bar (if user has started) -->
         <%= if assigns[:user_progress] && @user_progress[@topic.slug] do %>
           <div class="mt-3">
@@ -391,7 +391,7 @@ defmodule PrismaticWeb.AcademyComponents do
         <div x-show="loading" class="flex items-center justify-center h-24">
           <div class="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
         </div>
-        
+
     <!-- Error State -->
         <div x-show="error && !loading" class="text-center p-4">
           <p class="text-xs text-red-400">Failed to load connections</p>
@@ -402,7 +402,7 @@ defmodule PrismaticWeb.AcademyComponents do
             Retry
           </button>
         </div>
-        
+
     <!-- SVG Mini-Graph -->
         <div x-show="!loading && !error" class="flex flex-col items-center">
           <svg
@@ -491,7 +491,7 @@ defmodule PrismaticWeb.AcademyComponents do
             </div>
           </form>
         </div>
-        
+
     <!-- Filter Toggle and View Controls -->
         <div class="flex items-center gap-3">
           <button
@@ -511,7 +511,7 @@ defmodule PrismaticWeb.AcademyComponents do
               </span>
             <% end %>
           </button>
-          
+
     <!-- View Mode Toggle -->
           <div class="flex items-center bg-white/5 rounded-lg p-1">
             <%= for {mode, icon} <- [{"grid", "hero-squares-2x2"}, {"list", "hero-list-bullet"}, {"table", "hero-table-cells"}] do %>
@@ -533,7 +533,7 @@ defmodule PrismaticWeb.AcademyComponents do
           </div>
         </div>
       </div>
-      
+
     <!-- Expanded Filters -->
       <%= if @filters_expanded do %>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-white/5 rounded-lg border border-white/5 fade-in-up">
@@ -554,7 +554,7 @@ defmodule PrismaticWeb.AcademyComponents do
               <% end %>
             </select>
           </div>
-          
+
     <!-- Difficulty Filter -->
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-2">Difficulty</label>
@@ -572,7 +572,7 @@ defmodule PrismaticWeb.AcademyComponents do
               <% end %>
             </select>
           </div>
-          
+
     <!-- Duration Filter -->
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-2">Duration</label>
@@ -590,7 +590,7 @@ defmodule PrismaticWeb.AcademyComponents do
               <% end %>
             </select>
           </div>
-          
+
     <!-- Sort Options -->
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-2">Sort by</label>
@@ -608,7 +608,7 @@ defmodule PrismaticWeb.AcademyComponents do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Active Filter Tags -->
       <%= if has_active_filters?(@filters) do %>
         <div class="flex flex-wrap items-center gap-2 mt-4">

@@ -21,13 +21,11 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
          function_exported?(PrismaticClaude.Societies.Orchestrator, :launch_society, 3)
 end
 
-
     test "get_status function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Societies.Orchestrator, :get_status, 1) or
          function_exported?(PrismaticClaude.Societies.Orchestrator, :get_status, 2) or
          function_exported?(PrismaticClaude.Societies.Orchestrator, :get_status, 3)
 end
-
 
     test "cancel_session function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Societies.Orchestrator, :cancel_session, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.Societies.Orchestrator, :cancel_session, 3)
 end
 
-
     test "start_link/1 starts GenServer successfully" do
   assert {:ok, pid} = PrismaticClaude.Societies.Orchestrator.start_link([])
   assert Process.alive?(pid)
   GenServer.stop(pid)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Societies.Orchestrator, :init, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.Societies.Orchestrator, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Societies.Orchestrator, :handle_call, 1) or
          function_exported?(PrismaticClaude.Societies.Orchestrator, :handle_call, 2) or
          function_exported?(PrismaticClaude.Societies.Orchestrator, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Societies.Orchestrator, :handle_info, 1) or

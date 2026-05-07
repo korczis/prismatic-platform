@@ -51,7 +51,7 @@ defmodule Prismatic.MCP.ForbiddenPackagesTest do
     assert File.exists?(@allowlist_path), "missing #{@allowlist_path}"
     forbidden = forbidden_packages()
     assert is_list(forbidden)
-    assert length(forbidden) > 0
+    assert not Enum.empty?(forbidden)
   end
 
   test "no forbidden npm package appears anywhere in mcp-servers.json" do

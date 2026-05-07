@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.EdgeTypesTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "weight function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.IRGenerator.EdgeTypes, :weight, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "critical? function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "directionality function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.IRGenerator.EdgeTypes, :directionality, 0) or
@@ -66,7 +63,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "default_artifact function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.IRGenerator.EdgeTypes, :default_artifact, 0) or
@@ -78,7 +74,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "description function is properly defined" do
   # Test basic function existence

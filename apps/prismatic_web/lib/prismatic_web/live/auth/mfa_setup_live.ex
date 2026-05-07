@@ -185,7 +185,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
                 Add an extra layer of security to your account
               </p>
             </div>
-            
+
     <!-- Content -->
             <div class="px-6 py-8">
               <%= if @error do %>

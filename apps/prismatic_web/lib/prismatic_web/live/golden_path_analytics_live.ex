@@ -206,7 +206,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
                 <option value="last_7d" selected={@time_range == :last_7d}>Last 7 Days</option>
                 <option value="last_30d" selected={@time_range == :last_30d}>Last 30 Days</option>
               </select>
-              
+
     <!-- Auto-refresh Toggle -->
               <button
                 phx-click="toggle_auto_refresh"
@@ -228,7 +228,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
                 </svg>
                 {if @auto_refresh, do: "Auto", else: "Manual"}
               </button>
-              
+
     <!-- Refresh Button -->
               <button
                 phx-click="refresh"
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
                 </svg>
                 Refresh
               </button>
-              
+
     <!-- Export Dropdown -->
               <div class="relative inline-block text-left">
                 <button
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Loading State -->
       <%= if @loading do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -304,7 +304,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Error State -->
       <%= if @error do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -326,7 +326,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Dashboard Content -->
       <%= if !@loading && !@error && @dashboard_data do %>
         <!-- Tabs -->
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
             </nav>
           </div>
         </div>
-        
+
     <!-- Tab Content -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <%= case @active_tab do %>
@@ -382,7 +382,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
               {render_overview_tab(assigns)}
           <% end %>
         </div>
-        
+
     <!-- Footer with last updated -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
           <p class="text-xs text-gray-400 text-center">
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </div>
           {render_trend_badge(@dashboard_data.trends.investigations)}
         </div>
-        
+
     <!-- Completion Rate -->
         <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between">
@@ -453,7 +453,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </div>
           {render_trend_badge(@dashboard_data.trends.completions)}
         </div>
-        
+
     <!-- PDF Exports -->
         <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between">
@@ -476,7 +476,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </div>
           {render_trend_badge(@dashboard_data.trends.exports)}
         </div>
-        
+
     <!-- Avg Duration -->
         <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between">
@@ -507,7 +507,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </p>
         </div>
       </div>
-      
+
     <!-- Investigation Breakdown -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- By Type -->
@@ -536,7 +536,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
             <% end %>
           </div>
         </div>
-        
+
     <!-- Active Alerts -->
         <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Active Alerts</h3>
@@ -605,7 +605,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </p>
         </div>
       </div>
-      
+
     <!-- By Type Details -->
       <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
@@ -660,7 +660,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </table>
         </div>
       </div>
-      
+
     <!-- Hourly Distribution -->
       <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Hourly Distribution</h3>
@@ -715,7 +715,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </p>
         </div>
       </div>
-      
+
     <!-- Agent Performance Table -->
       <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
@@ -781,7 +781,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </table>
         </div>
       </div>
-      
+
     <!-- Error Rate & Throughput -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
@@ -837,7 +837,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           </p>
         </div>
       </div>
-      
+
     <!-- Session Engagement -->
       <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Session Engagement Insights</h3>
@@ -886,7 +886,7 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Drop-off Analysis -->
       <div class="bg-white/5 rounded-xl shadow-sm border border-white/5 p-6">
         <h3 class="text-lg font-semibold text-white mb-4">Drop-off Analysis</h3>

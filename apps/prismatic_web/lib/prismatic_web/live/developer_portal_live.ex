@@ -56,7 +56,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
           </p>
         </div>
       </div>
-      
+
     <!-- Navigation Tabs -->
       <div class="bg-white/5 border-b border-gray-800">
         <div class="max-w-7xl mx-auto px-4">
@@ -86,7 +86,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Content -->
       <div class="max-w-7xl mx-auto px-4 py-8">
         <%= case @active_tab do %>
@@ -134,7 +134,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
           <div class="text-sm text-gray-400">Requests Today</div>
         </div>
       </div>
-      
+
     <!-- Developer Resources -->
       <div class="lg:col-span-2">
         <h2 class="text-2xl font-bold text-white mb-6">Developer Resources</h2>
@@ -157,7 +157,7 @@ defmodule PrismaticWeb.DeveloperPortalLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Recent Updates -->
       <div>
         <h2 class="text-2xl font-bold text-white mb-6">Recent Updates</h2>

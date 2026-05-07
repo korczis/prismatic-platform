@@ -21,13 +21,11 @@ defmodule PrismaticAgents.MissionOrchestratorTest do
   GenServer.stop(pid)
 end
 
-
     test "execute_impossible_mission function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.MissionOrchestrator, :execute_impossible_mission, 1) or
          function_exported?(PrismaticAgents.MissionOrchestrator, :execute_impossible_mission, 2) or
          function_exported?(PrismaticAgents.MissionOrchestrator, :execute_impossible_mission, 3)
 end
-
 
     test "get_mission_status function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.MissionOrchestrator, :get_mission_status, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.MissionOrchestrator, :get_mission_status, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.MissionOrchestrator, :init, 1) or
          function_exported?(PrismaticAgents.MissionOrchestrator, :init, 2) or
          function_exported?(PrismaticAgents.MissionOrchestrator, :init, 3)
 end
-
 
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.MissionOrchestrator, :handle_call, 1) or

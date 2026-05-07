@@ -289,7 +289,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             current_view={@current_view}
             collapsed={@sidebar_collapsed}
           />
-          
+
     <!-- Main Content Area -->
           <main class={[
             "flex-1 transition-all duration-200",
@@ -306,7 +306,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
               />
             <% end %>
           </main>
-          
+
     <!-- Context Panel (Right Sidebar) -->
           <.context_panel
             current_view={@current_view}
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             active_alerts={@active_alerts}
           />
         </div>
-        
+
     <!-- Global Action Bar -->
         <.global_action_bar />
       </div>
@@ -360,7 +360,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             </span>
           </div>
         </div>
-        
+
     <!-- Global Search Bar -->
         <div class="flex-1 max-w-2xl mx-8">
           <form phx-submit="search" class="relative">
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             </div>
           </form>
         </div>
-        
+
     <!-- Status Indicators -->
         <div class="flex items-center space-x-4">
           <.system_health_indicator />
@@ -415,7 +415,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             ]}
             current_view={@current_view}
           />
-          
+
     <!-- Agents & Coordination -->
           <.nav_section
             title="Agents & Coordination"
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             ]}
             current_view={@current_view}
           />
-          
+
     <!-- Reasoning & AI -->
           <.nav_section
             title="Reasoning & AI"
@@ -441,7 +441,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             ]}
             current_view={@current_view}
           />
-          
+
     <!-- Storage & Data -->
           <.nav_section
             title="Storage & Data"
@@ -454,7 +454,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             ]}
             current_view={@current_view}
           />
-          
+
     <!-- Quality & Operations -->
           <.nav_section
             title="Quality & Operations"
@@ -467,7 +467,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             ]}
             current_view={@current_view}
           />
-          
+
     <!-- Configuration -->
           <.nav_section
             title="Configuration"
@@ -1221,7 +1221,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Active Alerts -->
           <%= if @active_alerts != [] do %>
             <div class="bg-red-50 bg-red-500/20 rounded-lg p-4">

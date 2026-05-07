@@ -27,7 +27,6 @@ defmodule PrismaticClaude.StorageTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "read function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Storage, :read, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "exists? function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "list_keys function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Storage, :list_keys, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "delete function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "store_plan function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Storage, :store_plan, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "load_plan function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "store_eval function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Storage, :store_eval, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "load_eval function is properly defined" do
   # Test basic function existence
@@ -131,7 +123,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "store_result function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Storage, :store_result, 0) or
@@ -143,7 +134,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "load_result function is properly defined" do
   # Test basic function existence
@@ -157,7 +147,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "store_artifact function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Storage, :store_artifact, 0) or
@@ -169,7 +158,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "load_artifact function is properly defined" do
   # Test basic function existence
@@ -183,7 +171,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Storage, :get, 0) or
@@ -195,7 +182,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "put function is properly defined" do
   # Test basic function existence
@@ -209,7 +195,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "append function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Storage, :append, 0) or
@@ -222,7 +207,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "clear_scope function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Storage, :clear_scope, 0) or
@@ -234,7 +218,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "list function is properly defined" do
   # Test basic function existence

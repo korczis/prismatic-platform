@@ -410,7 +410,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -462,7 +462,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Operation Configuration -->
           <div class="lg:col-span-2 space-y-6">
             <%= if @selected_operation do %>
@@ -476,7 +476,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
                     {@selected_operation.description}
                   </p>
                 </div>
-                
+
     <!-- Ethics and Risk Assessment -->
                 <div class="px-6 py-4 border-b border-white/5 bg-gray-950">
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
                     </div>
                   </div>
                 </div>
-                
+
     <!-- Parameters -->
                 <div class="px-6 py-4">
                   <h4 class="text-sm font-medium text-gray-300 mb-4">
@@ -544,7 +544,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
                       <% end %>
                     </div>
                   </form>
-                  
+
     <!-- Action Buttons -->
                   <div class="mt-6 flex space-x-3">
                     <%= if @selected_operation.approval_required && @approval_status == :not_required do %>
@@ -579,7 +579,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
                     <% end %>
                   </div>
                 </div>
-                
+
     <!-- Execution Results -->
                 <%= if @execution_result do %>
                   <div class="px-6 py-4 border-t border-white/5">

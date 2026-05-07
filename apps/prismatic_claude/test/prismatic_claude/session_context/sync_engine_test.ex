@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.SyncEngineTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "resolve_conflicts function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.SyncEngine, :resolve_conflicts, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "merge_parallel_edits function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "lock_session_section function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.SyncEngine, :lock_session_section, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "unlock_session_section function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "generate_diff function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.SyncEngine, :generate_diff, 0) or
@@ -92,7 +87,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "release_lock function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.SyncEngine, :release_lock, 0) or
@@ -104,7 +98,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "release_user_locks function is properly defined" do
   # Test basic function existence

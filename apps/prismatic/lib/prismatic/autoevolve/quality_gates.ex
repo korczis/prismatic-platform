@@ -249,7 +249,7 @@ defmodule Prismatic.Autoevolve.QualityGates do
   Replaces the simulation in autonomous_engine.ex:631
   """
   @spec get_current_quality_score() :: {:ok, float()} | {:error, term()}
-  def get_current_quality_score() do
+  def get_current_quality_score do
     {:ok, result} = run_quality_gates(%{include_dialyzer: false, timeout_ms: 180_000})
     {:ok, result.quality_score}
   end

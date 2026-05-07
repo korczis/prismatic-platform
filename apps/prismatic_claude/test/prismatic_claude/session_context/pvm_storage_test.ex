@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.PVMStorageTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "load_program function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.PVMStorage, :load_program, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "compress_ir_to_pvm function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_metadata function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.PVMStorage, :get_metadata, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "compression_stats function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "verify_checksum function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.PVMStorage, :verify_checksum, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "put function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.PVMStorage, :put, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "store function is properly defined" do
   # Test basic function existence

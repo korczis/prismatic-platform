@@ -21,13 +21,11 @@ defmodule PrismaticAgents.AgentTest do
          function_exported?(PrismaticAgents.Agent, :init, 3)
 end
 
-
     test "handle_task function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Agent, :handle_task, 1) or
          function_exported?(PrismaticAgents.Agent, :handle_task, 2) or
          function_exported?(PrismaticAgents.Agent, :handle_task, 3)
 end
-
 
     test "start_link/1 starts GenServer successfully" do
   assert {:ok, pid} = PrismaticAgents.Agent.start_link([])
@@ -35,13 +33,11 @@ end
   GenServer.stop(pid)
 end
 
-
     test "execute_task function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Agent, :execute_task, 1) or
          function_exported?(PrismaticAgents.Agent, :execute_task, 2) or
          function_exported?(PrismaticAgents.Agent, :execute_task, 3)
 end
-
 
     test "coordinate function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Agent, :coordinate, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticAgents.Agent, :coordinate, 3)
 end
 
-
     test "get_state function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Agent, :get_state, 1) or
          function_exported?(PrismaticAgents.Agent, :get_state, 2) or
          function_exported?(PrismaticAgents.Agent, :get_state, 3)
 end
-
 
     test "get_metrics function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Agent, :get_metrics, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticAgents.Agent, :get_metrics, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Agent, :handle_call, 1) or
          function_exported?(PrismaticAgents.Agent, :handle_call, 2) or
          function_exported?(PrismaticAgents.Agent, :handle_call, 3)
 end
-
 
     test "terminate function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Agent, :terminate, 1) or

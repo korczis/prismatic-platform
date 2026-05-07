@@ -264,7 +264,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
           </span>
         </div>
       </div>
-      
+
     <!-- Filters -->
       <div class="mb-6 p-4 bg-white/5 rounded-lg">
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
           Showing {length(@filtered_operations)} of {length(@operations)} operations
         </div>
       </div>
-      
+
     <!-- Operations Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <%= for operation <- @filtered_operations do %>
@@ -392,7 +392,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Operation Result -->
       <%= if @operation_result do %>
         <div class="mb-8 p-6 bg-white/5 rounded-lg shadow-md border border-white/5">
@@ -402,7 +402,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
           <pre class="bg-gray-950 p-4 rounded-md overflow-x-auto text-sm"><%= Jason.encode!(@operation_result, pretty: true) %></pre>
         </div>
       <% end %>
-      
+
     <!-- Statistics -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div class="bg-white/5 rounded-lg shadow-md p-6">

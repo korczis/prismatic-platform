@@ -403,7 +403,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
           <.icon name="hero-arrow-left" class="h-4 w-4 mr-2 inline" /> Back to Agents
         </.link>
       </div>
-      
+
     <!-- Template Selection (if no template selected) -->
       <div
         :if={@selected_template == nil}
@@ -439,7 +439,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Configuration Editor (if template selected) -->
       <div :if={@selected_template != nil} class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Configuration Form -->
@@ -531,7 +531,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
               </label>
             </div>
           </form>
-          
+
     <!-- Validation Errors -->
           <div
             :if={@validation_errors != []}
@@ -544,7 +544,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
               <li :for={error <- @validation_errors}>{error}</li>
             </ul>
           </div>
-          
+
     <!-- Test Results -->
           <div
             :if={@test_results != nil}
@@ -564,7 +564,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
               </p>
             </div>
           </div>
-          
+
     <!-- Action Buttons -->
           <div class="mt-6 flex items-center space-x-4">
             <button
@@ -592,7 +592,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
             </button>
           </div>
         </div>
-        
+
     <!-- Template Info -->
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h3 class="text-lg font-semibold text-white mb-4">

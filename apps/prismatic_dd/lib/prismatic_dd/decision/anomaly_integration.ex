@@ -175,7 +175,7 @@ defmodule PrismaticDd.Decision.AnomalyIntegration do
       ...>   %{id: "d", scores: %{"risk" => 0.9}, source_id: "s1"}
       ...> ]
       iex> anomalies = PrismaticDd.Decision.AnomalyIntegration.pattern_deviations(evidence)
-      iex> length(anomalies) >= 1
+      iex> not Enum.empty?(anomalies)
       true
       iex> hd(anomalies).type
       :pattern_deviation
@@ -366,7 +366,7 @@ defmodule PrismaticDd.Decision.AnomalyIntegration do
       ...>     title: "Debt concerns", topic: "financial_health"}
       ...> ]
       iex> conflicts = PrismaticDd.Decision.AnomalyIntegration.cross_source_conflicts(evidence)
-      iex> length(conflicts) >= 1
+      iex> not Enum.empty?(conflicts)
       true
       iex> hd(conflicts).type
       :cross_source_conflict

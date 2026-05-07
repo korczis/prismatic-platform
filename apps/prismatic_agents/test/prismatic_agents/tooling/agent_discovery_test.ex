@@ -27,7 +27,6 @@ defmodule PrismaticAgents.Tooling.AgentDiscoveryTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "select_best_agent function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Tooling.AgentDiscovery, :select_best_agent, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "discover_by_capability function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "discover_by_domain function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Tooling.AgentDiscovery, :discover_by_domain, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "coordination_graph function is properly defined" do
   # Test basic function existence

@@ -56,7 +56,7 @@ defmodule Integration.CerVetModalFixTest do
       # Create a VET ID that would exist
       existing_vets = VettingResult.list_recent(limit: 1)
 
-      if length(existing_vets) > 0 do
+      if not Enum.empty?(existing_vets) do
         existing_id = hd(existing_vets).id
 
         # Time the retrieval

@@ -87,14 +87,14 @@ defmodule CrisisTraining.VideoRegistry do
   @doc """
   Get all registered video scenario engines.
   """
-  def list_all() do
+  def list_all do
     Registry.select(__MODULE__, [{{:"$1", :"$2", :"$3"}, [], [{{:"$1", :"$2", :"$3"}}]}])
   end
 
   @doc """
   Get count of active video scenario engines.
   """
-  def count() do
+  def count do
     Registry.count(__MODULE__)
   end
 
@@ -198,7 +198,7 @@ defmodule CrisisTraining.VideoRegistry do
   @doc """
   Get registry statistics.
   """
-  def stats() do
+  def stats do
     all_engines = list_all()
 
     scenario_counts =
@@ -291,7 +291,7 @@ defmodule CrisisTraining.VideoRegistry do
   @doc """
   Get health status of all registered engines.
   """
-  def health_check() do
+  def health_check do
     all_engines = list_all()
 
     health_results =

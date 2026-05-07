@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.IRGeneratorTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "generate_from_markdown function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.IRGenerator, :generate_from_markdown, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "from_summary function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "from_sections function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.IRGenerator, :from_sections, 0) or
@@ -66,7 +63,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "from_file function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.IRGenerator, :from_file, 0) or
@@ -78,7 +74,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "batch_generate function is properly defined" do
   # Test basic function existence

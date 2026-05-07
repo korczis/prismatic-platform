@@ -74,7 +74,7 @@ defmodule PrismaticWeb.Components.Marketing do
             Foundation pillars driving the Prismatic Platform architecture and philosophy
           </p>
         </div>
-        
+
     <!-- Carousel Container -->
         <div class="relative" data-carousel="slide">
           <!-- Carousel Wrapper -->

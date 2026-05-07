@@ -147,7 +147,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
           >
             <span class="text-3xl mr-2">🦅</span> HAWKEYE
           </a>
-          
+
     <!-- Login Card -->
           <div class="w-full bg-white/5 rounded-lg shadow border md:mt-0 sm:max-w-md xl:p-0 bg-white/5 border-white/5">
             <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
@@ -172,7 +172,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 >
                   {@error_message}
                 </div>
-                
+
     <!-- Email Field -->
                 <div>
                   <label
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                     required
                   />
                 </div>
-                
+
     <!-- Password Field -->
                 <div>
                   <label
@@ -210,7 +210,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                     required
                   />
                 </div>
-                
+
     <!-- Remember Me & Forgot Password -->
                 <div class="flex items-center justify-between">
                   <div class="flex items-start">
@@ -235,7 +235,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                     Forgot password?
                   </span>
                 </div>
-                
+
     <!-- Submit Button -->
                 <button
                   type="submit"
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 >
                   Sign in
                 </button>
-                
+
     <!-- Demo Account Info -->
                 <p class="text-sm font-light text-gray-400 text-center">
                   Demo: <code class="text-blue-600">demo@hawkeye.app</code> / <code class="text-blue-600">demo123456</code>

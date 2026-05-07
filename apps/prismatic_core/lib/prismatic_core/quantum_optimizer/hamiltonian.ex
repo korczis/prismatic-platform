@@ -509,7 +509,6 @@ defmodule PrismaticCore.QuantumOptimizer.Hamiltonian do
     0.5
   end
 
-
   defp estimate_variable_count(objective_analysis) do
     # Estimate number of variables from analysis
     sample_point = List.first(objective_analysis.sample_points, %{})

@@ -12,7 +12,7 @@ unless Code.ensure_loaded?(PrismaticAgents.Orchestrator) do
 
     @compile {:autoload, false}
 
-    def get_health_metrics() do
+    def get_health_metrics do
       %{
         status: :stub,
         agents_running: 0,

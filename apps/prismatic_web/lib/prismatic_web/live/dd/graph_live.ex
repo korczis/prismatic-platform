@@ -335,7 +335,7 @@ defmodule PrismaticWeb.DD.GraphLive do
           Explore entity relationships interactively
         </p>
       </div>
-      
+
     <!-- Controls -->
       <div class="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4 sm:items-center">
         <!-- Entity Search -->
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.DD.GraphLive do
             />
           </form>
         </div>
-        
+
     <!-- Depth Control -->
         <div class="flex items-center gap-2">
           <label class="text-sm text-gray-400">Depth:</label>
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.DD.GraphLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Graph Visualization (Main Panel) -->
         <div class="lg:col-span-3">
           <%= if @exploration do %>
@@ -557,14 +557,14 @@ defmodule PrismaticWeb.DD.GraphLive do
         >
         </div>
       </div>
-      
+
     <!-- Stats -->
       <div class="mt-4 mb-4 flex justify-center gap-6 text-sm text-gray-400">
         <span>{length(@exploration.related)} related entities</span>
         <span>{length(@exploration.relationships)} relationships</span>
         <span>Depth: {@depth}</span>
       </div>
-      
+
     <!-- Collapsible text detail -->
       <details class="mt-4">
         <summary class="text-sm font-medium text-gray-400 cursor-pointer hover:text-gray-300">
@@ -592,7 +592,7 @@ defmodule PrismaticWeb.DD.GraphLive do
               </div>
             </div>
           <% end %>
-          
+
     <!-- Related by level -->
           <%= for level <- 1..@depth do %>
             <% level_entities = Enum.filter(@exploration.related, &(&1.level == level)) %>
@@ -635,7 +635,7 @@ defmodule PrismaticWeb.DD.GraphLive do
               </div>
             <% end %>
           <% end %>
-          
+
     <!-- Relationships -->
           <%= if @exploration.relationships != [] do %>
             <div class="pt-4 border-t border-white/5">

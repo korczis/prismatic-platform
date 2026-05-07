@@ -21,13 +21,11 @@ defmodule PrismaticAgents.McpCoordinatorTest do
   GenServer.stop(pid)
 end
 
-
     test "register_agent function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.McpCoordinator, :register_agent, 1) or
          function_exported?(PrismaticAgents.McpCoordinator, :register_agent, 2) or
          function_exported?(PrismaticAgents.McpCoordinator, :register_agent, 3)
 end
-
 
     test "unregister_agent function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.McpCoordinator, :unregister_agent, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.McpCoordinator, :unregister_agent, 3)
 end
 
-
     test "coordinate_task function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.McpCoordinator, :coordinate_task, 1) or
          function_exported?(PrismaticAgents.McpCoordinator, :coordinate_task, 2) or
          function_exported?(PrismaticAgents.McpCoordinator, :coordinate_task, 3)
 end
-
 
     test "get_agent_status function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.McpCoordinator, :get_agent_status, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticAgents.McpCoordinator, :get_agent_status, 3)
 end
 
-
     test "sync_workflow_state function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.McpCoordinator, :sync_workflow_state, 1) or
          function_exported?(PrismaticAgents.McpCoordinator, :sync_workflow_state, 2) or
          function_exported?(PrismaticAgents.McpCoordinator, :sync_workflow_state, 3)
 end
-
 
     test "update_agent_metrics function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.McpCoordinator, :update_agent_metrics, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticAgents.McpCoordinator, :update_agent_metrics, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.McpCoordinator, :init, 1) or
          function_exported?(PrismaticAgents.McpCoordinator, :init, 2) or
          function_exported?(PrismaticAgents.McpCoordinator, :init, 3)
 end
-
 
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.McpCoordinator, :handle_call, 1) or
@@ -77,13 +69,11 @@ end
          function_exported?(PrismaticAgents.McpCoordinator, :handle_call, 3)
 end
 
-
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.McpCoordinator, :handle_cast, 1) or
          function_exported?(PrismaticAgents.McpCoordinator, :handle_cast, 2) or
          function_exported?(PrismaticAgents.McpCoordinator, :handle_cast, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.McpCoordinator, :handle_info, 1) or

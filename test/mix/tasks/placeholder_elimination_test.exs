@@ -51,7 +51,7 @@ defmodule Mix.Tasks.PlaceholderEliminationTest do
         %{}
       )
 
-      assert length(violations) > 0
+      assert not Enum.empty?(violations)
 
       # Should detect various violation types
       violation_types = violations |> Enum.map(fn {type, _, _, _, _, _} -> type end) |> Enum.uniq()
@@ -214,7 +214,7 @@ defmodule Mix.Tasks.PlaceholderEliminationTest do
         violations = Elimination.scan_file_for_violations(test_file, %{verbose: false})
 
         assert is_list(violations)
-        assert length(violations) > 0
+        assert not Enum.empty?(violations)
 
         # Verify violation structure
         Enum.each(violations, fn {type, file, line_num, content, function, description} ->

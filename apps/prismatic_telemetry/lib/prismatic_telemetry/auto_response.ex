@@ -781,7 +781,7 @@ defmodule PrismaticTelemetry.AutoResponse do
   defp schedule_circuit_reset(_circuit_name, _duration), do: :ok
   defp redirect_traffic(_primary, _backup), do: platform_operation(:redirect)
   defp schedule_primary_health_check(_primary, _backup), do: :ok
-  defp clear_all_caches(), do: :ok
+  defp clear_all_caches , do: :ok
   defp clear_specific_cache(_cache_name), do: :ok
   defp apply_configuration_updates(_service, _updates), do: platform_operation(:config_update)
   defp reload_service_configuration(_service), do: platform_operation(:config_reload)

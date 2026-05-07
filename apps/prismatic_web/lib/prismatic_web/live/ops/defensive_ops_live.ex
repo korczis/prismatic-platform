@@ -518,7 +518,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -574,7 +574,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Operation Details and Execution -->
           <div class="lg:col-span-2">
             <%= if @selected_operation do %>
@@ -603,7 +603,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                     </div>
                   </div>
                 </div>
-                
+
     <!-- Operation Parameters -->
                 <div class="px-6 py-4">
                   <h4 class="text-sm font-medium text-gray-300 mb-4">
@@ -630,7 +630,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                       <% end %>
                     </div>
                   </form>
-                  
+
     <!-- Execute Button -->
                   <div class="mt-6">
                     <button
@@ -655,7 +655,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                     </button>
                   </div>
                 </div>
-                
+
     <!-- Execution Results -->
                 <%= if @execution_result do %>
                   <div class="px-6 py-4 border-t border-white/5">

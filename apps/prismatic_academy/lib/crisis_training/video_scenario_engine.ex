@@ -517,7 +517,7 @@ defmodule CrisisTraining.VideoScenarioEngine do
     {:error, :scenario_not_found}
   end
 
-  defp initialize_performance_metrics() do
+  defp initialize_performance_metrics do
     %{
       decision_quality: 0.5,
       average_response_time: 0.0,
@@ -542,7 +542,7 @@ defmodule CrisisTraining.VideoScenarioEngine do
     DateTime.diff(DateTime.utc_now(), start_time, :millisecond)
   end
 
-  defp generate_decision_id() do
+  defp generate_decision_id do
     "decision_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16())
   end
 

@@ -101,7 +101,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
         File.ls!(".claude/session-context")
         |> Enum.filter(&String.contains?(&1, "metrics-history"))
 
-      assert length(session_files) >= 1
+      assert not Enum.empty?(session_files)
     end
   end
 
@@ -755,7 +755,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
 
       recommendations = analysis.recommendations
       assert is_list(recommendations)
-      assert length(recommendations) >= 1
+      assert not Enum.empty?(recommendations)
       assert Enum.all?(recommendations, &is_binary/1)
     end
   end

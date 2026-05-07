@@ -27,7 +27,6 @@ defmodule PrismaticAgents.IntegrationTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "subscribe function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Integration, :subscribe, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "recent_events function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "gateway_execute function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Integration, :gateway_execute, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "record_metric function is properly defined" do
   # Test basic function existence

@@ -79,7 +79,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
           </div>
         </div>
       </div>
-      
+
     <!-- Description -->
       <div>
         <.input
@@ -91,7 +91,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
           help={description_help_text(@changeset)}
         />
       </div>
-      
+
     <!-- Tags -->
       <div>
         <.input
@@ -101,7 +101,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
           placeholder="Enter tags separated by commas..."
           help="Use tags to organize and categorize your prompts"
         />
-        
+
     <!-- Tag suggestions -->
         <div :if={@available_tags != []} class="mt-2">
           <p class="text-xs text-gray-400 mb-2">Suggested tags:</p>
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
           </div>
         </div>
       </div>
-      
+
     <!-- Engine Selection -->
       <div>
         <.input
@@ -130,7 +130,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
           options={engine_options()}
           help="Choose the template engine for rendering this prompt"
         />
-        
+
     <!-- Engine description -->
         <div class="mt-2 p-3 bg-blue-50 bg-blue-500/20 rounded-md">
           <p class="text-xs text-blue-300">
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
           </p>
         </div>
       </div>
-      
+
     <!-- Status and Version Info -->
       <div class="border-t border-white/5 pt-4">
         <div class="space-y-3">
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
               {if @prompt.draft, do: "Draft", else: "Published"}
             </span>
           </div>
-          
+
     <!-- Version info -->
           <div :if={@prompt.id} class="flex items-center justify-between">
             <span class="text-sm font-medium text-gray-300">Version</span>
@@ -161,7 +161,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
               v{@prompt.version || 1}
             </span>
           </div>
-          
+
     <!-- Created/Updated info -->
           <div :if={@prompt.inserted_at} class="text-xs text-gray-400 space-y-1">
             <div class="flex justify-between">

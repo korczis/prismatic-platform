@@ -317,7 +317,7 @@ defmodule PrismaticPlatform.E2E.Investigations.CompleteWorkflowTest do
     # Verify IR results persisted
     run = Prismatic.Repo.get(Prismatic.Investigations.EpistemicRun, run_id)
     run_with_results = Prismatic.Repo.preload(run, :ir_results)
-    assert length(run_with_results.ir_results) > 0
+    assert not Enum.empty?(run_with_results.ir_results)
 
     # Generate report
     session

@@ -258,7 +258,7 @@ defmodule Sparkline.Benchmarks.DbBenchmark do
 
     case Repo.query(query) do
       {:ok, result} ->
-        if length(result.rows) > 0 do
+        if not Enum.empty?(result.rows) do
           IO.puts(IO.ANSI.yellow() <> "  ⚠ Potential missing indexes detected:" <> IO.ANSI.reset())
           Enum.each(result.rows, fn [schema, table, column, n_distinct, correlation] ->
             IO.puts("    - #{table}.#{column} (distinct: #{n_distinct}, correlation: #{Float.round(correlation, 3)})")

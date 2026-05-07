@@ -21,13 +21,11 @@ defmodule PrismaticClaude.ResourceRegistryTest do
   GenServer.stop(pid)
 end
 
-
     test "lookup function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.ResourceRegistry, :lookup, 1) or
          function_exported?(PrismaticClaude.ResourceRegistry, :lookup, 2) or
          function_exported?(PrismaticClaude.ResourceRegistry, :lookup, 3)
 end
-
 
     test "list function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.ResourceRegistry, :list, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.ResourceRegistry, :list, 3)
 end
 
-
     test "search function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.ResourceRegistry, :search, 1) or
          function_exported?(PrismaticClaude.ResourceRegistry, :search, 2) or
          function_exported?(PrismaticClaude.ResourceRegistry, :search, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.ResourceRegistry, :init, 1) or
@@ -49,20 +45,17 @@ end
          function_exported?(PrismaticClaude.ResourceRegistry, :init, 3)
 end
 
-
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.ResourceRegistry, :handle_info, 1) or
          function_exported?(PrismaticClaude.ResourceRegistry, :handle_info, 2) or
          function_exported?(PrismaticClaude.ResourceRegistry, :handle_info, 3)
 end
 
-
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.ResourceRegistry, :handle_cast, 1) or
          function_exported?(PrismaticClaude.ResourceRegistry, :handle_cast, 2) or
          function_exported?(PrismaticClaude.ResourceRegistry, :handle_cast, 3)
 end
-
 
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.ResourceRegistry, :handle_call, 1) or

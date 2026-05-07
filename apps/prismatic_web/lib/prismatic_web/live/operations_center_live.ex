@@ -147,7 +147,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
           </div>
         </div>
       </header>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-12 gap-6">
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
           <div class="col-span-12 lg:col-span-3">
             <.category_nav current_category={@category} />
           </div>
-          
+
     <!-- Operations Grid -->
           <div class="col-span-12 lg:col-span-9">
             <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
                   {length(@operations)} operations available
                 </p>
               </div>
-              
+
     <!-- Operations Grid -->
               <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
                 <%= for operation <- @operations do %>
@@ -183,7 +183,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Execution Result Modal -->
       <%= if @execution_result do %>
         <.execution_modal result={@execution_result} />
@@ -259,12 +259,12 @@ defmodule PrismaticWeb.OperationsCenterLive do
           </span>
         <% end %>
       </div>
-      
+
     <!-- Description -->
       <p class="text-sm text-gray-300 mb-4">
         {@operation.description}
       </p>
-      
+
     <!-- Execution Result -->
       <%= if @execution_result do %>
         <div class="mb-3 p-3 bg-green-50 bg-green-500/30 border border-green-200 border-green-700 rounded-lg">
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Execute Button -->
       <button
         phx-click="execute_operation"

@@ -30,7 +30,7 @@ defmodule Prismatic.AlertEngineTest do
     Process.sleep(50)
 
     alerts = AlertEngine.get_active_alerts()
-    assert length(alerts) > 0
+    assert not Enum.empty?(alerts)
 
     latest_alert = List.first(alerts)
     assert latest_alert.message == "Test alert"
@@ -52,7 +52,7 @@ defmodule Prismatic.AlertEngineTest do
 
     suggestions = AlertEngine.get_healing_suggestions(latest_alert.id)
     assert is_list(suggestions)
-    assert length(suggestions) > 0
+    assert not Enum.empty?(suggestions)
 
     # Check for memory-related healing actions
     action_types = Enum.map(suggestions, & &1.action)

@@ -347,7 +347,7 @@ defmodule PrismaticPlatform.Integration.ApiTypeSystemIntegrationTest do
           not validation.valid
         end)
 
-        assert length(invalid_schemas) == 0,
+        assert Enum.empty?(invalid_schemas),
                "Found invalid schemas: #{inspect(Enum.map(invalid_schemas, &elem(&1, 0)))}"
 
         # Validate type mapping consistency

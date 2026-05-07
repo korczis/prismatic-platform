@@ -27,7 +27,6 @@ defmodule PrismaticAgents.Capability.SupervisorTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "init function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Capability.Supervisor, :init, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "child_spec function is properly defined" do
   # Test basic function existence

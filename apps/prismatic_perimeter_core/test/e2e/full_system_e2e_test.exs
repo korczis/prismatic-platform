@@ -579,7 +579,7 @@ defmodule PrismaticPerimeterCore.FullSystemE2ETest do
 
       # Should have entries for workspace creation, evidence init, and executions
       workspace_entries = Enum.filter(all_audit_entries, &(&1.resource == workspace_id))
-      assert length(workspace_entries) >= 1
+      assert not Enum.empty?(workspace_entries)
 
       execution_entries = Enum.filter(all_audit_entries, &(&1.type == :trust_boundary_execution))
       assert length(execution_entries) >= 6

@@ -53,7 +53,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </button>
         </div>
       </div>
-      
+
     <!-- Key Metrics Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <.metric_card
@@ -92,7 +92,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           subtitle="RAM utilization efficiency"
         />
       </div>
-      
+
     <!-- System Health & Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Infrastructure Health -->
@@ -109,7 +109,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
             <% end %>
           </div>
         </div>
-        
+
     <!-- Activity Stream -->
         <div class="bg-white/5 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/5 overflow-hidden flex flex-col">
           <div class="p-6 bg-white/5 border-b border-white/5 flex items-center justify-between">
@@ -132,7 +132,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </div>
         </div>
       </div>
-      
+
     <!-- Resource Trends (Placeholder for Chart.js) -->
       <div class="bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm rounded-2xl shadow-2xl border border-white/5 overflow-hidden">
         <div class="p-6 bg-white/5 border-b border-white/5 flex items-center justify-between">
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </button>
         </div>
       </div>
-      
+
     <!-- Agent Summary Grid -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <.agent_category_card
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
             <% end %>
           </div>
         </div>
-        
+
     <!-- Active Societies -->
         <div class="bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-white/10 shadow-2xl overflow-hidden flex flex-col h-[600px]">
           <div class="px-6 py-4 bg-white/5 border-b border-white/10 flex items-center justify-between">
@@ -481,7 +481,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </button>
         </div>
       </div>
-      
+
     <!-- Graph Visualization -->
       <div class="bg-white/5 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/5 overflow-hidden">
         <div class="p-6 bg-white/5 border-b border-white/5 flex items-center justify-between">
@@ -568,7 +568,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </button>
         </div>
       </div>
-      
+
     <!-- Real-time Sparklines -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <.telemetry_card
@@ -590,7 +590,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           points={[80, 85, 90, 82, 88, 95, 100, 92, 85, 98, 105]}
         />
       </div>
-      
+
     <!-- Distribution Maps -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div class="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/5 overflow-hidden">
@@ -683,7 +683,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </button>
         </div>
       </div>
-      
+
     <!-- Blackboard Statistics -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <.metric_card
@@ -722,7 +722,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           subtitle="Blackboard memory footprint"
         />
       </div>
-      
+
     <!-- Active Topics and Frames -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <!-- Active Topics -->
@@ -759,7 +759,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
             </div>
           </div>
         </div>
-        
+
     <!-- Recent Activity -->
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
           <div class="p-6">
@@ -846,7 +846,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           <.icon name="hero-arrow-path" class="h-5 w-5 mr-2" /> Start Migration
         </button>
       </div>
-      
+
     <!-- Storage Adapter Status Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <.storage_adapter_card
@@ -878,7 +878,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           color="orange"
         />
       </div>
-      
+
     <!-- Active Migrations -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="p-6">
@@ -926,7 +926,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Data Flow Visualization -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h2 class="text-xl font-semibold text-white mb-4">
@@ -991,7 +991,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </button>
         </div>
       </div>
-      
+
     <!-- Explorer View -->
       <div class="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/5 shadow-2xl overflow-hidden flex flex-col h-[600px]">
         <div class="p-4 bg-white/5 border-b border-white/5 flex items-center justify-between">
@@ -1055,7 +1055,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
             </table>
           <% end %>
         </div>
-        
+
     <!-- Pagination / Footer -->
         <div class="p-4 bg-white/5 border-t border-white/5 flex items-center justify-between">
           <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none">
@@ -1109,7 +1109,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </button>
         </div>
       </div>
-      
+
     <!-- Quality Metrics Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <.metric_card
@@ -1149,7 +1149,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           trend="down"
         />
       </div>
-      
+
     <!-- Static Analysis Gates -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="p-6">
@@ -1191,7 +1191,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </div>
         </div>
       </div>
-      
+
     <!-- Performance Profiling -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h2 class="text-xl font-semibold text-white mb-4">
@@ -1236,7 +1236,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           <.icon name="hero-arrow-path" class="h-5 w-5 mr-2" /> Reload Config
         </button>
       </div>
-      
+
     <!-- MCP Server Status -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
         <div class="p-6">
@@ -1286,7 +1286,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </div>
         </div>
       </div>
-      
+
     <!-- Feature Flags -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
@@ -1313,7 +1313,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
             <% end %>
           </div>
         </div>
-        
+
     <!-- Environment Variables -->
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
@@ -1331,7 +1331,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </div>
         </div>
       </div>
-      
+
     <!-- System Settings -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
         <h2 class="text-xl font-semibold text-white mb-4">
@@ -1817,7 +1817,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
             </div>
           </div>
         </div>
-        
+
     <!-- Output Terminal -->
         <div class="bg-gray-950 rounded-2xl border border-white/10 shadow-2xl overflow-hidden flex flex-col border-l-4 border-l-indigo-500/50">
           <div class="px-6 py-4 bg-white/5 border-b border-white/10 flex items-center justify-between">
@@ -1865,7 +1865,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </div>
         </div>
       </div>
-      
+
     <!-- Quick Reference -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <.reference_card

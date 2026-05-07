@@ -21,13 +21,11 @@ defmodule PrismaticClaude.McpCircuitBreakerTest do
   GenServer.stop(pid)
 end
 
-
     test "execute_with_protection function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.McpCircuitBreaker, :execute_with_protection, 1) or
          function_exported?(PrismaticClaude.McpCircuitBreaker, :execute_with_protection, 2) or
          function_exported?(PrismaticClaude.McpCircuitBreaker, :execute_with_protection, 3)
 end
-
 
     test "force_recovery function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.McpCircuitBreaker, :force_recovery, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.McpCircuitBreaker, :force_recovery, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.McpCircuitBreaker, :init, 1) or
          function_exported?(PrismaticClaude.McpCircuitBreaker, :init, 2) or
          function_exported?(PrismaticClaude.McpCircuitBreaker, :init, 3)
 end
-
 
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.McpCircuitBreaker, :handle_call, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.McpCircuitBreaker, :handle_call, 3)
 end
 
-
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.McpCircuitBreaker, :handle_cast, 1) or
          function_exported?(PrismaticClaude.McpCircuitBreaker, :handle_cast, 2) or
          function_exported?(PrismaticClaude.McpCircuitBreaker, :handle_cast, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.McpCircuitBreaker, :handle_info, 1) or

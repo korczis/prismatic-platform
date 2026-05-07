@@ -216,11 +216,11 @@ defmodule PrismaticWeb.Platform.HealthLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Metrics Grid -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          
+
     <!-- Health Status Card -->
           <div class="p-6 bg-gray-800 border border-gray-700 rounded-lg">
             <div class="flex items-center justify-between mb-4">
@@ -250,7 +250,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Performance Metrics Card -->
           <div class="p-6 bg-gray-800 border border-gray-700 rounded-lg">
             <div class="flex items-center justify-between mb-4">
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Quality Forecast Card -->
           <div class="p-6 bg-gray-800 border border-gray-700 rounded-lg">
             <div class="flex items-center justify-between mb-4">
@@ -315,7 +315,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Predictive Quality System -->
         <div class="mt-8">
           <div class="mb-6">
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Quality Predictions Grid -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             <%= for prediction <- @quality_predictions do %>
@@ -386,10 +386,10 @@ defmodule PrismaticWeb.Platform.HealthLive do
               </div>
             <% end %>
           </div>
-          
+
     <!-- Pattern Detection & Auto-Healing Grid -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            
+
     <!-- Pattern Detection -->
             <div class="p-6 bg-gray-800 border border-gray-700 rounded-lg">
               <div class="flex items-center justify-between mb-4">
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
                 <% end %>
               </div>
             </div>
-            
+
     <!-- Auto-Healing Status -->
             <div class="p-6 bg-gray-800 border border-gray-700 rounded-lg">
               <div class="flex items-center justify-between mb-4">
@@ -477,7 +477,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
                     <div class="text-xs text-gray-400">Avg Time</div>
                   </div>
                 </div>
-                
+
     <!-- Active Healing Actions -->
                 <%= if @healing_actions != [] do %>
                   <div class="pt-3 border-t border-gray-700">
@@ -520,10 +520,10 @@ defmodule PrismaticWeb.Platform.HealthLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Real-time Alerts Section -->
         <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
-          
+
     <!-- Active Alerts -->
           <div class="p-6 bg-gray-800 border border-gray-700 rounded-lg">
             <div class="flex items-center justify-between mb-4">
@@ -604,7 +604,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
               </div>
             <% end %>
           </div>
-          
+
     <!-- Auto-Healing Status -->
           <div class="p-6 bg-gray-800 border border-gray-700 rounded-lg">
             <div class="flex items-center justify-between mb-4">
@@ -666,7 +666,7 @@ defmodule PrismaticWeb.Platform.HealthLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Consciousness Level Indicator -->
         <div class="mt-8 p-6 bg-gradient-to-r from-purple-900/50 to-indigo-900/50 border border-purple-500/30 rounded-lg">
           <div class="flex items-center justify-between">

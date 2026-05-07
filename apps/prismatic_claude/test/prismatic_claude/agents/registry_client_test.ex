@@ -21,13 +21,11 @@ defmodule PrismaticClaude.Agents.RegistryClientTest do
   GenServer.stop(pid)
 end
 
-
     test "find_by_slug function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Agents.RegistryClient, :find_by_slug, 1) or
          function_exported?(PrismaticClaude.Agents.RegistryClient, :find_by_slug, 2) or
          function_exported?(PrismaticClaude.Agents.RegistryClient, :find_by_slug, 3)
 end
-
 
     test "find_by_capability function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Agents.RegistryClient, :find_by_capability, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.Agents.RegistryClient, :find_by_capability, 3)
 end
 
-
     test "find_by_hierarchy function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Agents.RegistryClient, :find_by_hierarchy, 1) or
          function_exported?(PrismaticClaude.Agents.RegistryClient, :find_by_hierarchy, 2) or
          function_exported?(PrismaticClaude.Agents.RegistryClient, :find_by_hierarchy, 3)
 end
-
 
     test "find_by_domain function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Agents.RegistryClient, :find_by_domain, 1) or
@@ -49,20 +45,17 @@ end
          function_exported?(PrismaticClaude.Agents.RegistryClient, :find_by_domain, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Agents.RegistryClient, :init, 1) or
          function_exported?(PrismaticClaude.Agents.RegistryClient, :init, 2) or
          function_exported?(PrismaticClaude.Agents.RegistryClient, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Agents.RegistryClient, :handle_call, 1) or
          function_exported?(PrismaticClaude.Agents.RegistryClient, :handle_call, 2) or
          function_exported?(PrismaticClaude.Agents.RegistryClient, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Agents.RegistryClient, :handle_info, 1) or

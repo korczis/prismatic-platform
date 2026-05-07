@@ -451,9 +451,9 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
     Module.create(
       MockQualityGuardian,
       quote do
-        def get_current_quality_score(), do: {:ok, unquote(return_score)}
+        def get_current_quality_score , do: {:ok, unquote(return_score)}
         def get_quality_history(_size), do: {:ok, [unquote(return_score)]}
-        def force_quality_check(), do: {:ok, unquote(return_score)}
+        def force_quality_check , do: {:ok, unquote(return_score)}
       end,
       Macro.Env.location(__ENV__)
     )
@@ -465,9 +465,9 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
     Module.create(
       MockQualityGuardianError,
       quote do
-        def get_current_quality_score(), do: {:error, unquote(error)}
+        def get_current_quality_score , do: {:error, unquote(error)}
         def get_quality_history(_size), do: {:error, unquote(error)}
-        def force_quality_check(), do: {:error, unquote(error)}
+        def force_quality_check , do: {:error, unquote(error)}
       end,
       Macro.Env.location(__ENV__)
     )
@@ -479,9 +479,9 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
     Module.create(
       MockQualityGuardianHistory,
       quote do
-        def get_current_quality_score(), do: {:ok, hd(unquote(history))}
+        def get_current_quality_score , do: {:ok, hd(unquote(history))}
         def get_quality_history(_size), do: {:ok, unquote(history)}
-        def force_quality_check(), do: {:ok, hd(unquote(history))}
+        def force_quality_check , do: {:ok, hd(unquote(history))}
       end,
       Macro.Env.location(__ENV__)
     )
@@ -493,9 +493,9 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
     Module.create(
       MockQualityGuardianHistError,
       quote do
-        def get_current_quality_score(), do: {:ok, 100.0}
+        def get_current_quality_score , do: {:ok, 100.0}
         def get_quality_history(_size), do: {:error, unquote(error)}
-        def force_quality_check(), do: {:ok, 100.0}
+        def force_quality_check , do: {:ok, 100.0}
       end,
       Macro.Env.location(__ENV__)
     )
@@ -507,9 +507,9 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
     Module.create(
       MockForceQualityCheck,
       quote do
-        def get_current_quality_score(), do: {:ok, unquote(return_score)}
+        def get_current_quality_score , do: {:ok, unquote(return_score)}
         def get_quality_history(_size), do: {:ok, [unquote(return_score)]}
-        def force_quality_check(), do: {:ok, unquote(return_score)}
+        def force_quality_check , do: {:ok, unquote(return_score)}
       end,
       Macro.Env.location(__ENV__)
     )
@@ -521,9 +521,9 @@ defmodule Prismatic.Transcendence.QualityFloorTest do
     Module.create(
       MockForceQualityCheckError,
       quote do
-        def get_current_quality_score(), do: {:ok, 100.0}
+        def get_current_quality_score , do: {:ok, 100.0}
         def get_quality_history(_size), do: {:ok, [100.0]}
-        def force_quality_check(), do: raise(unquote(error))
+        def force_quality_check , do: raise(unquote(error))
       end,
       Macro.Env.location(__ENV__)
     )

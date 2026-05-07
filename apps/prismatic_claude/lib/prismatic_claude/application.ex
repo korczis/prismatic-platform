@@ -145,7 +145,6 @@ defmodule PrismaticClaude.Application do
   :ok
   end
 
-
   defp attach_launcher_telemetry do
     events = [
       [:prismatic_claude, :launcher, :run_started],
@@ -188,7 +187,6 @@ defmodule PrismaticClaude.Application do
     # NMND_IMPLEMENTATION_REQUIRED: Implement proper function logic
   :ok
   end
-
 
   defp attach_session_lifecycle_telemetry do
     events = [
@@ -296,7 +294,6 @@ defmodule PrismaticClaude.Application do
     # NMND_IMPLEMENTATION_REQUIRED: Implement proper function logic
   :ok
   end
-
 
   defp attach_resource_registry_telemetry do
     events = [

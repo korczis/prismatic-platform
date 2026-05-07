@@ -389,7 +389,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
               </span>
             </div>
           </div>
-          
+
     <!-- Tab Navigation -->
           <div class="mt-6 border-b border-white/5">
             <nav class="-mb-px flex space-x-8">
@@ -453,7 +453,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= if @loading do %>
@@ -513,7 +513,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
           </div>
         </dl>
       </div>
-      
+
     <!-- Energy Card -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
@@ -545,7 +545,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
           </div>
         </dl>
       </div>
-      
+
     <!-- Symbiosis Card -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
@@ -612,7 +612,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
           </dd>
         </div>
       </div>
-      
+
     <!-- Recent Flows -->
       <div class="bg-white/5 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
@@ -691,7 +691,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
           </dd>
         </div>
       </div>
-      
+
     <!-- Component Allocation -->
       <div class="bg-white/5 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
@@ -761,7 +761,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
           </dd>
         </div>
       </div>
-      
+
     <!-- Relationships -->
       <div class="bg-white/5 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">

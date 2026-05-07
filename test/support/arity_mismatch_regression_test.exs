@@ -32,7 +32,7 @@ defmodule ArityMismatchRegressionTest do
       # Add more arity checks here as we discover patterns
     end
 
-    if length(arity_violations) > 0 do
+    if not Enum.empty?(arity_violations) do
       violation_report = Enum.join(arity_violations, "\n")
       flunk("Arity mismatch violations found:\n#{violation_report}")
     end

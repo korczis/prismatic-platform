@@ -430,7 +430,7 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
                     </div>
                   </div>
                 </div>
-                
+
     <!-- Risk Factors -->
                 <div class="mt-8">
                   <h3 class="text-lg font-bold text-white mb-4">Risk Factor Breakdown</h3>
@@ -473,7 +473,7 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
                   </div>
                 </div>
               </div>
-              
+
     <!-- Sidebar -->
               <div class="xl:col-span-2 space-y-6">
                 <!-- Industry Comparison -->
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
                     </div>
                   </div>
                 </div>
-                
+
     <!-- Recommendations -->
                 <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6">
                   <h3 class="text-lg font-bold text-white mb-4">Recommendations</h3>
@@ -511,7 +511,7 @@ defmodule PrismaticWeb.Perimeter.SecurityRatingLive do
                     <% end %>
                   </div>
                 </div>
-                
+
     <!-- Compliance Status -->
                 <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 p-6">
                   <h3 class="text-lg font-bold text-white mb-4">Compliance Status</h3>

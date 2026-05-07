@@ -171,7 +171,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Action Buttons -->
             <div class="flex items-center gap-3">
               <button
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
               sort_by={@sort_by}
               view_mode={@view_mode}
             />
-            
+
     <!-- Topic Statistics -->
             <div class="flex items-center justify-between mb-6">
               <div class="flex items-center gap-4 text-sm text-gray-400">
@@ -276,7 +276,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                   </button>
                 <% end %>
               </div>
-              
+
     <!-- Interconnection Controls -->
               <div class="flex items-center gap-3">
                 <div class="flex items-center gap-2">
@@ -291,7 +291,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                 </div>
               </div>
             </div>
-            
+
     <!-- Interactive Topic Grid with Alpine.js Integration -->
             <%= if Map.get(assigns, :filtered_cases) && Enum.empty?(@filtered_cases) do %>
               <div class="bg-white/5 rounded-lg shadow p-12 text-center">
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                   </div>
                 <% end %>
               </div>
-              
+
     <!-- Pagination -->
               <%= if Map.get(assigns, :pagination) && @pagination.total_pages > 1 do %>
                 <div class="flex items-center justify-between">
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                         Previous
                       </button>
                     <% end %>
-                    
+
     <!-- Page Numbers -->
                     <%= for page_num <- max(1, @pagination.page - 2)..min(@pagination.total_pages, @pagination.page + 2) do %>
                       <%= if page_num == @pagination.page do %>
@@ -443,7 +443,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                         </button>
                       <% end %>
                     <% end %>
-                    
+
     <!-- Next Page -->
                     <%= if @pagination.has_next do %>
                       <button

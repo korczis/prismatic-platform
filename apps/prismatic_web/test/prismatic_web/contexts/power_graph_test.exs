@@ -18,7 +18,7 @@ defmodule PrismaticWeb.Contexts.PowerGraphTest do
     end
 
     test "handles missing file gracefully (if applicable)" do
-      # We cannot easily mock File.read here without Mock library, 
+      # We cannot easily mock File.read here without Mock library,
       # but we can rely on the fact that if file is missing, it should return empty stats.
       # The implementation catches errors and returns empty stats.
 

@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
         >
           <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
         </svg>
-        
+
     <!-- Dark mode icon (sun) - shown in dark mode -->
         <svg
           id={"#{@id}-dark-icon"}
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
           >
           </path>
         </svg>
-        
+
     <!-- System theme icon (computer) - shown when system preference is active -->
         <svg
           id={"#{@id}-system-icon"}
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
           <.advanced_theme_toggle id="settings-theme-toggle" size={:sm} />
         </div>
       </div>
-      
+
     <!-- Theme Mode Selection -->
       <div class="mb-6">
         <label class="block text-sm font-medium text-gray-300 mb-3">
@@ -198,7 +198,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
           />
         </div>
       </div>
-      
+
     <!-- Color Scheme Preferences -->
       <div class="mb-6">
         <label class="block text-sm font-medium text-gray-300 mb-3">
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
           <.color_swatch color="red" />
         </div>
       </div>
-      
+
     <!-- Accessibility Options -->
       <div class="mb-6">
         <label class="block text-sm font-medium text-gray-300 mb-3">
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
             />
           </div>
         </div>
-        
+
     <!-- Theme Export/Import -->
         <div class="border-t border-white/5 pt-6 mt-6">
           <div class="flex items-center justify-between">
@@ -297,7 +297,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Reset to Defaults -->
       <div class="border-t border-white/5 pt-6 mt-6">
         <button
@@ -509,7 +509,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
           </path>
         </svg>
       </button>
-      
+
     <!-- Dropdown menu -->
       <div
         id={@id}
@@ -651,7 +651,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
           ]}>
           </div>
         </div>
-        
+
     <!-- Content area -->
         <div class="space-y-1">
           <div class={[
@@ -670,13 +670,13 @@ defmodule PrismaticWeb.Components.ThemeManagement do
           ]}>
           </div>
         </div>
-        
+
     <!-- Theme label -->
         <div class="pt-2">
           <span class={["text-xs font-medium capitalize", @text_classes]}>{@theme}</span>
         </div>
       </div>
-      
+
     <!-- Selection indicator -->
       <%= if @interactive do %>
         <div class="absolute top-2 right-2">

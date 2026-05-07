@@ -207,7 +207,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
       {:blocked, "3 files have timestamp violations"}
 
   """
-  def pre_commit_enforcement() do
+  def pre_commit_enforcement do
     # Get staged files
     staged_files = get_staged_files()
 
@@ -250,7 +250,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
       }
 
   """
-  def compliance_stats() do
+  def compliance_stats do
     scan_results = execute_platform_scan([])
 
     total = scan_results.files_scanned
@@ -295,7 +295,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
     }
   end
 
-  defp discover_files_for_enforcement() do
+  defp discover_files_for_enforcement do
     # Find all files matching enforcement patterns using git ls-tree O(1)
     all_files = []
 
@@ -533,7 +533,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
     end
   end
 
-  defp get_staged_files() do
+  defp get_staged_files do
     case System.cmd("git", ["diff", "--cached", "--name-only"]) do
       {output, 0} ->
         output

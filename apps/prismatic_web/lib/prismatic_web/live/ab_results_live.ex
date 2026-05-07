@@ -98,7 +98,7 @@ defmodule PrismaticWeb.AbResultsLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Filter tabs -->
       <div class="mb-6 border-b border-white/5">
         <ul class="flex flex-wrap -mb-px text-sm font-medium text-center">
@@ -131,7 +131,7 @@ defmodule PrismaticWeb.AbResultsLive do
           </li>
         </ul>
       </div>
-      
+
     <!-- Results table -->
       <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
         <table class="w-full text-sm text-left text-gray-400">
@@ -204,7 +204,7 @@ defmodule PrismaticWeb.AbResultsLive do
           </tbody>
         </table>
       </div>
-      
+
     <!-- Summary stats -->
       <div class="mt-6 grid grid-cols-1 lg:grid-cols-4 gap-4">
         <div class="bg-white/5 rounded-lg shadow p-6">

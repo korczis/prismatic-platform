@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.AutoDocsTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "generate_decision_record function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.AutoDocs, :generate_decision_record, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "build_knowledge_base function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "generate_runbook function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.AutoDocs, :generate_runbook, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "generate function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "validate function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.AutoDocs, :validate, 0) or
@@ -92,7 +87,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "from_session function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.AutoDocs, :from_session, 0) or
@@ -104,7 +98,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "generate_from_template function is properly defined" do
   # Test basic function existence

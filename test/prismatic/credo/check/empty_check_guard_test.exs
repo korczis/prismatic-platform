@@ -13,10 +13,10 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuardTest do
   end
 
   describe "length/1 checks" do
-    test "detects length(list) == 0" do
+    test "detects Enum.empty?(list)" do
       code = """
       def check(list) do
-        if length(list) == 0 do
+        if Enum.empty?(list) do
           :empty
         end
       end
@@ -26,14 +26,14 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuardTest do
 
       assert length(issues) == 1
       issue = hd(issues)
-      assert issue.message =~ "length(list) == 0"
+      assert issue.message =~ "Enum.empty?(list)"
       assert issue.message =~ "O(n)"
     end
 
-    test "detects 0 == length(list)" do
+    test "detects Enum.empty?(list)" do
       code = """
       def check(list) do
-        if 0 == length(list) do
+        if Enum.empty?(list) do
           :empty
         end
       end
@@ -42,13 +42,13 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuardTest do
       issues = EmptyCheckGuard.run(source_file(code), [])
 
       assert length(issues) == 1
-      assert hd(issues).message =~ "length(list) == 0"
+      assert hd(issues).message =~ "Enum.empty?(list)"
     end
 
-    test "detects length(list) > 0" do
+    test "detects not Enum.empty?(list)" do
       code = """
       def check(list) do
-        if length(list) > 0 do
+        if not Enum.empty?(list) do
           :has_items
         end
       end
@@ -57,13 +57,13 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuardTest do
       issues = EmptyCheckGuard.run(source_file(code), [])
 
       assert length(issues) == 1
-      assert hd(issues).message =~ "length(list) > 0"
+      assert hd(issues).message =~ "not Enum.empty?(list)"
     end
 
-    test "detects 0 < length(list)" do
+    test "detects not Enum.empty?(list)" do
       code = """
       def check(list) do
-        if 0 < length(list) do
+        if not Enum.empty?(list) do
           :has_items
         end
       end
@@ -72,13 +72,13 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuardTest do
       issues = EmptyCheckGuard.run(source_file(code), [])
 
       assert length(issues) == 1
-      assert hd(issues).message =~ "length(list) > 0"
+      assert hd(issues).message =~ "not Enum.empty?(list)"
     end
 
-    test "detects length(list) != 0" do
+    test "detects not Enum.empty?(list)" do
       code = """
       def check(list) do
-        if length(list) != 0 do
+        if not Enum.empty?(list) do
           :has_items
         end
       end
@@ -87,13 +87,13 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuardTest do
       issues = EmptyCheckGuard.run(source_file(code), [])
 
       assert length(issues) == 1
-      assert hd(issues).message =~ "length(list) != 0"
+      assert hd(issues).message =~ "not Enum.empty?(list)"
     end
 
     test "suggests pattern matching" do
       code = """
       def check(list) do
-        if length(list) == 0, do: :empty
+        if Enum.empty?(list), do: :empty
       end
       """
 
@@ -212,7 +212,7 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuardTest do
     test "can disable length checks" do
       code = """
       def check(list) do
-        if length(list) == 0, do: :empty
+        if Enum.empty?(list), do: :empty
       end
       """
 
@@ -248,7 +248,7 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuardTest do
     test "respects exclude_paths" do
       code = """
       def test_helper(list) do
-        if length(list) == 0, do: :empty
+        if Enum.empty?(list), do: :empty
       end
       """
 
@@ -327,7 +327,7 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuardTest do
       code = """
       def check(list, items, map) do
         cond do
-          length(list) == 0 -> :list_empty
+          Enum.empty?(list) -> :list_empty
           Enum.count(items) == 0 -> :items_empty
           map_size(map) == 0 -> :map_empty
           true -> :all_have_data

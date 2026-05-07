@@ -123,7 +123,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Step 0: Scope Gate -->
       <%= if @step == 0 do %>
         <div>
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
           </button>
         </div>
       <% end %>
-      
+
     <!-- Step 1: Structured Intake Form -->
       <%= if @step == 1 do %>
         <div>
@@ -178,7 +178,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
             class="space-y-5"
           >
             <input type="hidden" name="intake[deal_type]" value={@form_params["deal_type"]} />
-            
+
     <!-- Deal Size -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Deal Size Range</label>
@@ -195,7 +195,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
               </select>
               <.field_error changeset={@changeset} field={:deal_size_range} />
             </div>
-            
+
     <!-- Jurisdiction -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Jurisdiction</label>
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
               />
               <.field_error changeset={@changeset} field={:jurisdiction} />
             </div>
-            
+
     <!-- Target Entity -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Target Entity</label>
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
               />
               <.field_error changeset={@changeset} field={:target_entity} />
             </div>
-            
+
     <!-- Key People -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">
@@ -235,7 +235,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
               ><%= @form_params["key_people"] || "" %></textarea>
               <.field_error changeset={@changeset} field={:key_people} />
             </div>
-            
+
     <!-- Risk Hypothesis -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Risk Hypothesis</label>
@@ -247,7 +247,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
               ><%= @form_params["risk_hypothesis"] || "" %></textarea>
               <.field_error changeset={@changeset} field={:risk_hypothesis} />
             </div>
-            
+
     <!-- Urgency -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Urgency</label>
@@ -262,7 +262,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
                 <% end %>
               </select>
             </div>
-            
+
     <!-- Contact Email -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Contact Email</label>
@@ -275,7 +275,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
               />
               <.field_error changeset={@changeset} field={:contact_email} />
             </div>
-            
+
     <!-- Consent -->
             <div class="flex items-start gap-3">
               <input
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
           </.form>
         </div>
       <% end %>
-      
+
     <!-- Step 2: Confirm & Create -->
       <%= if @step == 2 do %>
         <div>

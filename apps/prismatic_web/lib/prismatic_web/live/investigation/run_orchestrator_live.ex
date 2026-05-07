@@ -301,7 +301,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
                         {case_record.priority}
                       </span>
                     </div>
-                    
+
     <!-- Run Status -->
                     <%= if run do %>
                       <div class="mb-4">
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
                             {phase_label(run.status)}
                           </span>
                         </div>
-                        
+
     <!-- Progress Bar -->
                         <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
                           <div
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
                         </p>
                       </div>
                     <% end %>
-                    
+
     <!-- Actions -->
                     <div class="flex gap-2">
                       <%= if run && run.status not in [:completed, :failed, :cancelled] do %>

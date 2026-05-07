@@ -27,7 +27,6 @@ defmodule PrismaticAgents.RetryTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "with_retry_and_circuit_breaker function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Retry, :with_retry_and_circuit_breaker, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "execute_with_timeout function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "calculate_delay function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Retry, :calculate_delay, 0) or
@@ -66,7 +63,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "retryable_error? function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Retry, :retryable_error?, 0) or
@@ -78,7 +74,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_agent_timeout function is properly defined" do
   # Test basic function existence

@@ -417,7 +417,7 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
       assert is_list(path)
 
       # Should handle gracefully (might return single step or empty path)
-      assert length(path) >= 1
+      assert not Enum.empty?(path)
     end
 
     test "path steps are ordered correctly", %{engine: engine} do

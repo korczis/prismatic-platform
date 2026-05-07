@@ -175,7 +175,7 @@ defmodule PrismaticWeb.AiIntegrationTestHelpers do
       successful: length(successful),
       failed: length(failed),
       success_rate: length(successful) / operation_count,
-      avg_time: if(length(successful) > 0, do: Enum.sum(Enum.map(successful, &elem(&1, 2))) / length(successful), else: 0),
+      avg_time: if(not Enum.empty?(successful), do: Enum.sum(Enum.map(successful, &elem(&1, 2))) / length(successful), else: 0),
       errors: failed
     }
   end

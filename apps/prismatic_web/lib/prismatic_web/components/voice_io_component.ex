@@ -74,7 +74,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
           Connecting...
         </span>
       </div>
-      
+
     <!-- PTT Button + Waveform Container -->
       <div class="flex items-center gap-3">
         <!-- Push-to-Talk Button -->
@@ -87,7 +87,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
         >
           <.icon name="hero-microphone" class="w-6 h-6" />
         </button>
-        
+
     <!-- Waveform Container (shown during recording) -->
         <div
           data-voice-waveform-container
@@ -100,7 +100,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
           >
           </div>
         </div>
-        
+
     <!-- Recording Indicator + Timer -->
         <div
           data-voice-recording
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
           <!-- Timer -->
           <span data-voice-timer class="text-sm font-mono font-medium">0:00</span>
         </div>
-        
+
     <!-- Playing Indicator -->
         <div
           data-voice-playing
@@ -124,7 +124,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
           <span class="text-sm font-medium">Playing...</span>
         </div>
       </div>
-      
+
     <!-- Transcript Display -->
       <div class="min-h-[60px] max-h-[120px] overflow-y-auto p-3 bg-gray-950 rounded-lg border border-white/5">
         <p
@@ -133,7 +133,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
         >
         </p>
       </div>
-      
+
     <!-- Settings Row -->
       <div class="flex items-center justify-between">
         <!-- Auto-send Toggle -->
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
             Auto-send to {@current_channel || "current channel"}
           </span>
         </label>
-        
+
     <!-- Clear Transcript Button -->
         <button
           type="button"
@@ -158,7 +158,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
           Clear
         </button>
       </div>
-      
+
     <!-- Error Display -->
       <div
         data-voice-error
@@ -216,7 +216,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
       >
         <.icon name="hero-microphone" class="w-5 h-5" />
       </button>
-      
+
     <!-- Hidden transcript display for compact mode -->
       <div class="hidden" data-voice-transcript></div>
       <div class="hidden" data-voice-error></div>

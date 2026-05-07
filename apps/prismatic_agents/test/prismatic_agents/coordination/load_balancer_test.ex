@@ -21,13 +21,11 @@ defmodule PrismaticAgents.Coordination.LoadBalancerTest do
   GenServer.stop(pid)
 end
 
-
     test "select_agent function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.LoadBalancer, :select_agent, 1) or
          function_exported?(PrismaticAgents.Coordination.LoadBalancer, :select_agent, 2) or
          function_exported?(PrismaticAgents.Coordination.LoadBalancer, :select_agent, 3)
 end
-
 
     test "record_completion function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.LoadBalancer, :record_completion, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.Coordination.LoadBalancer, :record_completion, 3)
 end
 
-
     test "update_load function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.LoadBalancer, :update_load, 1) or
          function_exported?(PrismaticAgents.Coordination.LoadBalancer, :update_load, 2) or
          function_exported?(PrismaticAgents.Coordination.LoadBalancer, :update_load, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.LoadBalancer, :init, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticAgents.Coordination.LoadBalancer, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.LoadBalancer, :handle_call, 1) or
          function_exported?(PrismaticAgents.Coordination.LoadBalancer, :handle_call, 2) or
          function_exported?(PrismaticAgents.Coordination.LoadBalancer, :handle_call, 3)
 end
-
 
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Coordination.LoadBalancer, :handle_cast, 1) or

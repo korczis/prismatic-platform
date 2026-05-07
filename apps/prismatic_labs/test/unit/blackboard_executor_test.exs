@@ -21,7 +21,7 @@ defmodule PrismaticLabs.Executors.BlackboardExecutorTest do
       assert result["operation"] == "read"
       assert result["pattern"] == "system.*"
       assert is_list(result["matches"])
-      assert length(result["matches"]) > 0
+      assert not Enum.empty?(result["matches"])
     end
 
     test "reads agents pattern" do
@@ -29,7 +29,7 @@ defmodule PrismaticLabs.Executors.BlackboardExecutorTest do
 
       assert {:ok, result} = BlackboardExecutor.execute(input, %{})
       assert is_list(result["matches"])
-      assert length(result["matches"]) > 0
+      assert not Enum.empty?(result["matches"])
     end
 
     test "reads unknown pattern returns empty matches" do

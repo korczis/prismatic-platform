@@ -27,7 +27,6 @@ defmodule PrismaticAgents.MCPBridgeTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "discover_agents function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.MCPBridge, :discover_agents, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_agent_capabilities function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "execute_agent function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.MCPBridge, :execute_agent, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "route_task function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "coordinate_workflow function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.MCPBridge, :coordinate_workflow, 0) or
@@ -92,7 +87,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_agent_status function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.MCPBridge, :get_agent_status, 0) or
@@ -104,7 +98,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "check_agent_health function is properly defined" do
   # Test basic function existence

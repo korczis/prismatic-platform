@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "add_session_to_graph function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.KnowledgeGraph, :add_session_to_graph, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "find_dependencies function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "find_impact_of_file function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.KnowledgeGraph, :find_impact_of_file, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "query_graph function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "find_session_sequence function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.KnowledgeGraph, :find_session_sequence, 0) or
@@ -92,7 +87,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "find_common_files function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.KnowledgeGraph, :find_common_files, 0) or
@@ -104,7 +98,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "find_decision_chains function is properly defined" do
   # Test basic function existence

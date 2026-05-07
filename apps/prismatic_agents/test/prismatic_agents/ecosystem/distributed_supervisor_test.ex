@@ -27,7 +27,6 @@ defmodule PrismaticAgents.Ecosystem.DistributedSupervisorTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "init function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Ecosystem.DistributedSupervisor, :init, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "start_organism function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "stop_organism function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Ecosystem.DistributedSupervisor, :stop_organism, 0) or
@@ -66,7 +63,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "migrate_organism function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Ecosystem.DistributedSupervisor, :migrate_organism, 0) or
@@ -78,7 +74,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "biological_restart_strategy function is properly defined" do
   # Test basic function existence

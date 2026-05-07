@@ -239,7 +239,7 @@ defmodule QualityGates.ProcessSleepRegressionTest do
         |> Enum.reject(&whitelisted?/1)
         |> Enum.flat_map(&find_executable_sleep_violations/1)
 
-      assert length(executable_violations) == 0,
+      assert Enum.empty?(executable_violations),
              """
              Found #{length(executable_violations)} executable Process.sleep violations in production code.
              Total references (including docs/comments): #{length(all_violations)}

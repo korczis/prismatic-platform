@@ -228,7 +228,7 @@ defmodule Mix.Tasks.Enhanced.Validation do
     Mix.shell().info("   Health Score: #{Float.round(system_health.health_score * 100, 1)}%")
     Mix.shell().info("   Integration Score: #{Float.round(integration_score * 100, 1)}%")
 
-    if length(system_health.issues) > 0 do
+    if not Enum.empty?(system_health.issues) do
       Mix.shell().info("")
       Mix.shell().info("   ⚠️  SYSTEM ISSUES:")
       Enum.each(system_health.issues, fn issue ->
@@ -236,7 +236,7 @@ defmodule Mix.Tasks.Enhanced.Validation do
       end)
     end
 
-    if length(validation_result.related_integrations) > 0 do
+    if not Enum.empty?(validation_result.related_integrations) do
       Mix.shell().info("")
       Mix.shell().info("   🔗 RELATED INTEGRATIONS:")
       Enum.each(validation_result.related_integrations, fn integration ->
@@ -283,7 +283,7 @@ defmodule Mix.Tasks.Enhanced.Validation do
       Mix.shell().info("     #{status_symbol} #{String.upcase(to_string(validation.system))} (#{String.upcase(to_string(validation.evidence_type))})")
       Mix.shell().info("        Consistency: #{Float.round(validation.evidence_consistency.consistency_score * 100, 1)}%")
 
-      if length(validation.evidence_consistency.issues) > 0 do
+      if not Enum.empty?(validation.evidence_consistency.issues) do
         Enum.each(validation.evidence_consistency.issues, fn issue ->
           Mix.shell().info("        Issue: #{issue}")
         end)
@@ -312,7 +312,7 @@ defmodule Mix.Tasks.Enhanced.Validation do
     Mix.shell().info("")
 
     # Healing Recommendations
-    if length(results.healing_recommendations) > 0 do
+    if not Enum.empty?(results.healing_recommendations) do
       Mix.shell().info("🏥 HEALING RECOMMENDATIONS")
       show_healing_recommendations(results.healing_recommendations)
       Mix.shell().info("")
@@ -342,7 +342,7 @@ defmodule Mix.Tasks.Enhanced.Validation do
     Mix.shell().info("     • Dependency Health: #{Float.round(overall_health.component_scores.dependency_health * 100, 1)}%")
     Mix.shell().info("     • Evidence Health: #{Float.round(overall_health.component_scores.evidence_health * 100, 1)}%")
 
-    if length(overall_health.critical_issues) > 0 do
+    if not Enum.empty?(overall_health.critical_issues) do
       Mix.shell().info("")
       Mix.shell().error("🚨 CRITICAL ISSUES:")
       Enum.each(overall_health.critical_issues, fn issue ->
@@ -391,7 +391,7 @@ defmodule Mix.Tasks.Enhanced.Validation do
       integration.integration_result.status != :healthy
     end)
 
-    if length(problematic_integrations) > 0 do
+    if not Enum.empty?(problematic_integrations) do
       Mix.shell().info("   ⚠️  INTEGRATION ISSUES:")
       Enum.each(problematic_integrations, fn integration ->
         status_symbol = case integration.integration_result.status do
@@ -402,7 +402,7 @@ defmodule Mix.Tasks.Enhanced.Validation do
         Mix.shell().info("     #{status_symbol} #{integration.system_from} → #{integration.system_to}")
         Mix.shell().info("        Score: #{Float.round(integration.integration_result.integration_score * 100, 1)}%")
 
-        if length(integration.integration_result.issues) > 0 do
+        if not Enum.empty?(integration.integration_result.issues) do
           Enum.each(integration.integration_result.issues, fn issue ->
             Mix.shell().info("        Issue: #{issue}")
           end)
@@ -434,7 +434,7 @@ defmodule Mix.Tasks.Enhanced.Validation do
       Mix.shell().info("     #{status_symbol} #{dep_val.from} → #{dep_val.to} (#{dep_val.relationship})")
       Mix.shell().info("        Health Score: #{Float.round(dep_val.dependency_health.score * 100, 1)}%")
 
-      if Map.has_key?(dep_val.dependency_health, :issues) and length(dep_val.dependency_health.issues) > 0 do
+      if Map.has_key?(dep_val.dependency_health, :issues) and not Enum.empty?(dep_val.dependency_health.issues) do
         Enum.each(dep_val.dependency_health.issues, fn issue ->
           Mix.shell().info("        Issue: #{issue}")
         end)

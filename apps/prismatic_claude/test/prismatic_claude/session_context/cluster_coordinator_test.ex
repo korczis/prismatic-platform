@@ -21,13 +21,11 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinatorTest do
   GenServer.stop(pid)
 end
 
-
     test "join_cluster function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :join_cluster, 1) or
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :join_cluster, 2) or
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :join_cluster, 3)
 end
-
 
     test "transfer_leadership function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :transfer_leadership, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :transfer_leadership, 3)
 end
 
-
     test "notify_node_joined function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :notify_node_joined, 1) or
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :notify_node_joined, 2) or
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :notify_node_joined, 3)
 end
-
 
     test "notify_node_left function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :notify_node_left, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :notify_node_left, 3)
 end
 
-
     test "submit_work function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :submit_work, 1) or
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :submit_work, 2) or
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :submit_work, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :init, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :handle_call, 1) or
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :handle_call, 2) or
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :handle_call, 3)
 end
-
 
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :handle_cast, 1) or
@@ -77,13 +69,11 @@ end
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :handle_cast, 3)
 end
 
-
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :handle_info, 1) or
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :handle_info, 2) or
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :handle_info, 3)
 end
-
 
     test "receive_heartbeat function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :receive_heartbeat, 1) or
@@ -91,20 +81,17 @@ end
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :receive_heartbeat, 3)
 end
 
-
     test "accept_leadership function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :accept_leadership, 1) or
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :accept_leadership, 2) or
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :accept_leadership, 3)
 end
 
-
     test "execute_work function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :execute_work, 1) or
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :execute_work, 2) or
          function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :execute_work, 3)
 end
-
 
     test "receive_topology function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.ClusterCoordinator, :receive_topology, 1) or

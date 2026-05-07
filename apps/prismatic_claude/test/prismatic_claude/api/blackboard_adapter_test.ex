@@ -27,7 +27,6 @@ defmodule PrismaticClaude.API.BlackboardAdapterTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.API.BlackboardAdapter, :get, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "exists? function is properly defined" do
   # Test basic function existence

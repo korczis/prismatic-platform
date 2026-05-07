@@ -27,7 +27,6 @@ defmodule PrismaticAgents.RegistryTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "lookup_agent function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Registry, :lookup_agent, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_agent_metadata function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_agent function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Registry, :get_agent, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "update_metadata function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "find_by_capability function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Registry, :find_by_capability, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "find_by_type function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "find_by_status function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Registry, :find_by_status, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "unregister_agent function is properly defined" do
   # Test basic function existence
@@ -131,7 +123,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "via_tuple function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Registry, :via_tuple, 0) or
@@ -143,7 +134,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "list_agents function is properly defined" do
   # Test basic function existence
@@ -157,7 +147,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "ping_agent function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Registry, :ping_agent, 0) or
@@ -169,7 +158,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_agent_status function is properly defined" do
   # Test basic function existence
@@ -183,7 +171,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_agent_metrics function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Registry, :get_agent_metrics, 0) or
@@ -195,7 +182,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_agent_capabilities function is properly defined" do
   # Test basic function existence

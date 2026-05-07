@@ -29,10 +29,10 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
 
       # Start the stream aggregator
       {:ok, pid} = PrismaticStorage.Telemetry.StreamAggregator.start_link([])
-      
+
       # Subscribe to aggregated metrics
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:dashboard")
-      
+
   ## Configuration
 
       config :prismatic_storage, PrismaticStorage.Telemetry.StreamAggregator,

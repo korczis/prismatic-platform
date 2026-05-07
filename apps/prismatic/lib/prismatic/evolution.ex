@@ -257,7 +257,7 @@ defmodule Prismatic.Evolution do
   Get ecosystem health status.
   """
   @spec get_ecosystem_health() :: {:ok, map()} | {:error, term()}
-  def get_ecosystem_health() do
+  def get_ecosystem_health do
     case health_score() do
       {:ok, score} ->
         status =

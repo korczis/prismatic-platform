@@ -17,6 +17,6 @@ defmodule PrismaticTranscendence.SecurityOrchestratorTest do
   test "exports public functions" do
     functions = SecurityOrchestrator.__info__(:functions)
     assert is_list(functions)
-    assert length(functions) > 0
+    assert not Enum.empty?(functions)
   end
 end

@@ -497,7 +497,7 @@ end
 sample_code_violations = """
 defmodule Sample do
   def process(list) do
-    if length(list) > 0 do
+    if not Enum.empty?(list) do
       Process.sleep(100)
       Map.get(data, :key)
     end
@@ -821,7 +821,7 @@ Benchee.run(
       recent = Enum.take(trend_data_short, 5)
       older = Enum.drop(trend_data_short, 5) |> Enum.take(5)
 
-      if length(older) > 0 do
+      if not Enum.empty?(older) do
         recent_avg = Enum.sum(recent) / length(recent)
         older_avg = Enum.sum(older) / length(older)
 

@@ -54,7 +54,7 @@ defmodule Prismatic.QuantumSecurity.Algorithms do
   Must be called before using any cryptographic operations.
   """
   @spec init() :: :ok | {:error, term()}
-  def init(), do: :erlang.nif_error(:nif_not_loaded)
+  def init , do: :erlang.nif_error(:nif_not_loaded)
 
   # --- CRYSTALS-Kyber (Key Encapsulation Mechanism) ---
 
@@ -75,7 +75,7 @@ defmodule Prismatic.QuantumSecurity.Algorithms do
       true
   """
   @spec kyber_keygen() :: {:ok, binary(), binary()} | {:error, term()}
-  def kyber_keygen(), do: :erlang.nif_error(:nif_not_loaded)
+  def kyber_keygen , do: :erlang.nif_error(:nif_not_loaded)
 
   @doc """
   Encapsulates a shared secret using Kyber public key.
@@ -133,7 +133,7 @@ defmodule Prismatic.QuantumSecurity.Algorithms do
       true
   """
   @spec dilithium_keygen() :: {:ok, binary(), binary()} | {:error, term()}
-  def dilithium_keygen(), do: :erlang.nif_error(:nif_not_loaded)
+  def dilithium_keygen , do: :erlang.nif_error(:nif_not_loaded)
 
   @doc """
   Signs a message using Dilithium secret key.
@@ -189,7 +189,7 @@ defmodule Prismatic.QuantumSecurity.Algorithms do
       true
   """
   @spec falcon_keygen() :: {:ok, binary(), binary()} | {:error, term()}
-  def falcon_keygen(), do: :erlang.nif_error(:nif_not_loaded)
+  def falcon_keygen , do: :erlang.nif_error(:nif_not_loaded)
 
   @doc """
   Signs a message using FALCON secret key.
@@ -245,7 +245,7 @@ defmodule Prismatic.QuantumSecurity.Algorithms do
       true
   """
   @spec sphincs_keygen() :: {:ok, binary(), binary()} | {:error, term()}
-  def sphincs_keygen(), do: :erlang.nif_error(:nif_not_loaded)
+  def sphincs_keygen , do: :erlang.nif_error(:nif_not_loaded)
 
   @doc """
   Signs a message using SPHINCS+ secret key.
@@ -303,7 +303,7 @@ defmodule Prismatic.QuantumSecurity.Algorithms do
       true
   """
   @spec get_performance_metrics() :: [{String.t(), {non_neg_integer(), non_neg_integer(), non_neg_integer(), non_neg_integer()}}]
-  def get_performance_metrics(), do: :erlang.nif_error(:nif_not_loaded)
+  def get_performance_metrics , do: :erlang.nif_error(:nif_not_loaded)
 
   @doc """
   Validates quantum resistance levels of all algorithms.
@@ -320,7 +320,7 @@ defmodule Prismatic.QuantumSecurity.Algorithms do
       true
   """
   @spec validate_quantum_resistance() :: {:ok, [{String.t(), non_neg_integer()}]} | {:error, term()}
-  def validate_quantum_resistance(), do: :erlang.nif_error(:nif_not_loaded)
+  def validate_quantum_resistance , do: :erlang.nif_error(:nif_not_loaded)
 
   # --- Utility Functions ---
 

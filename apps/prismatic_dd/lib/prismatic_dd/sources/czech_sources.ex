@@ -1,15 +1,15 @@
 defmodule PrismaticDd.Sources.CzechSources do
   @moduledoc """
   Czech data source URL builders and metadata.
-  
+
   Provides utilities for generating URLs to official Czech business registries
   and data sources including ARES, Justice.cz, and Podnikatel.cz.
-  
+
   ## Examples
-  
+
       iex> PrismaticDd.Sources.CzechSources.ares_url("27074358")
       "https://ares.gov.cz/ekonomicky-subjekt/27074358"
-      
+
       iex> PrismaticDd.Sources.CzechSources.all_sources("27074358")
       %{
         ares: "https://ares.gov.cz/ekonomicky-subjekt/27074358",
@@ -21,7 +21,7 @@ defmodule PrismaticDd.Sources.CzechSources do
 
   @doc """
   Generate ARES (Czech Business Register) URL for a given ICO.
-  
+
   ARES is the official Czech business registry maintained by the Ministry of Finance.
   """
   @spec ares_url(String.t()) :: String.t()
@@ -31,7 +31,7 @@ defmodule PrismaticDd.Sources.CzechSources do
 
   @doc """
   Generate Justice.cz (Czech Court Register) URL for a given ICO.
-  
+
   This links to the official court register with company filings, ownership,
   and insolvency information.
   """
@@ -42,7 +42,7 @@ defmodule PrismaticDd.Sources.CzechSources do
 
   @doc """
   Generate Podnikatel.cz business profile URL for a given ICO.
-  
+
   Podnikatel.cz aggregates business data, news, and financial information.
   """
   @spec podnikatel_url(String.t()) :: String.t()
@@ -60,7 +60,7 @@ defmodule PrismaticDd.Sources.CzechSources do
 
   @doc """
   Get all available Czech data source URLs for an entity with ICO.
-  
+
   Returns a map with keys for each data source and their respective URLs.
   """
   @spec all_sources(String.t()) :: %{
@@ -80,7 +80,7 @@ defmodule PrismaticDd.Sources.CzechSources do
 
   @doc """
   Get metadata about a Czech data source.
-  
+
   Returns name, description, and source type information.
   """
   @spec source_metadata(atom()) :: %{

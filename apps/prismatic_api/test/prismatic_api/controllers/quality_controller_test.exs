@@ -35,7 +35,7 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
         assert is_number(metadata["response_time_ms"])
 
         # Verify module structure
-        if length(data["modules"]) > 0 do
+        if not Enum.empty?(data["modules"]) do
           module = List.first(data["modules"])
           assert is_binary(module["name"])
           assert is_number(module["score"])
@@ -101,7 +101,7 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
       fallback = response["fallback_data"]
       assert is_number(fallback["platform_average"])
       assert is_list(fallback["modules"])
-      assert length(fallback["modules"]) > 0
+      assert not Enum.empty?(fallback["modules"])
     end
   end
 
@@ -172,7 +172,7 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
 
           # Should have calculated coverage from quality DNA
           assert is_number(data["overall_coverage"])
-          assert length(data["apps"]) > 0
+          assert not Enum.empty?(data["apps"])
         end
       end
     end
@@ -342,7 +342,7 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
     assert thresholds["utility"] >= 70.0
 
     # Verify modules structure
-    if length(data["modules"]) > 0 do
+    if not Enum.empty?(data["modules"]) do
       module = List.first(data["modules"])
       assert is_binary(module["name"])
       assert is_number(module["score"])
@@ -356,7 +356,7 @@ defmodule PrismaticApi.Controllers.QualityControllerTest do
     assert is_list(data["apps"])
 
     # Each app should have required fields
-    if length(data["apps"]) > 0 do
+    if not Enum.empty?(data["apps"]) do
       app = List.first(data["apps"])
       required_app_fields = ["name", "coverage", "files_count", "total_lines", "covered_lines"]
 

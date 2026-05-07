@@ -21,13 +21,11 @@ defmodule PrismaticClaude.McpAutoLoaderTest do
   GenServer.stop(pid)
 end
 
-
     test "load_all function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.McpAutoLoader, :load_all, 1) or
          function_exported?(PrismaticClaude.McpAutoLoader, :load_all, 2) or
          function_exported?(PrismaticClaude.McpAutoLoader, :load_all, 3)
 end
-
 
     test "load_server function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.McpAutoLoader, :load_server, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.McpAutoLoader, :load_server, 3)
 end
 
-
     test "toggle_server function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.McpAutoLoader, :toggle_server, 1) or
          function_exported?(PrismaticClaude.McpAutoLoader, :toggle_server, 2) or
          function_exported?(PrismaticClaude.McpAutoLoader, :toggle_server, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.McpAutoLoader, :init, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.McpAutoLoader, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.McpAutoLoader, :handle_call, 1) or
          function_exported?(PrismaticClaude.McpAutoLoader, :handle_call, 2) or
          function_exported?(PrismaticClaude.McpAutoLoader, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.McpAutoLoader, :handle_info, 1) or

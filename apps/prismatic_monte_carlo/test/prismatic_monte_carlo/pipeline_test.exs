@@ -60,7 +60,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
       Process.sleep(100)
 
       samples = Consumer.get_samples(consumer)
-      assert length(samples) > 0
+      assert not Enum.empty?(samples)
 
       # Each sample should have metadata
       sample = hd(samples)

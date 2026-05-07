@@ -78,7 +78,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
         phx-click={hide_drawer(@id)}
       >
       </div>
-      
+
     <!-- Drawer -->
       <div
         id={@id}
@@ -113,12 +113,12 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
             <span class="sr-only">Close</span>
           </button>
         </div>
-        
+
     <!-- Body -->
         <div class="p-6">
           {render_slot(@inner_block)}
         </div>
-        
+
     <!-- Footer -->
         <div
           :if={@footer != []}
@@ -181,12 +181,12 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
               <span class="sr-only">Close modal</span>
             </button>
           </div>
-          
+
     <!-- Body -->
           <div class="p-4 md:p-5 space-y-4">
             {render_slot(@inner_block)}
           </div>
-          
+
     <!-- Footer -->
           <div
             :if={@footer != []}
@@ -242,24 +242,24 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
             </svg>
             <span class="sr-only">Close modal</span>
           </button>
-          
+
     <!-- Content -->
           <div class="p-6 text-center">
             <!-- Icon -->
             <div class="mx-auto mb-4 text-gray-400 w-12 h-12 text-gray-200">
               {confirmation_icon(@type)}
             </div>
-            
+
     <!-- Title -->
             <h3 class="mb-5 text-lg font-normal text-gray-400">
               {@title}
             </h3>
-            
+
     <!-- Message -->
             <p class="mb-5 text-sm text-gray-400">
               {@message}
             </p>
-            
+
     <!-- Actions -->
             <div class="flex justify-center gap-4">
               <button
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
           >
           </path>
         </svg>
-        
+
     <!-- Message -->
         <p class="text-lg font-medium text-white">
           {@message}

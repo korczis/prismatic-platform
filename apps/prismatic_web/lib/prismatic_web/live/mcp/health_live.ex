@@ -4,7 +4,7 @@ defmodule PrismaticWeb.Mcp.HealthLive do
 
   Features:
   - Real-time health dashboard
-  - Connection status across all servers  
+  - Connection status across all servers
   - Performance metrics (response times, success rates)
   - Alert configuration for failed servers
   - Historical health data
@@ -66,7 +66,7 @@ defmodule PrismaticWeb.Mcp.HealthLive do
             </p>
           </div>
         </div>
-        
+
     <!-- Health Summary Cards -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
           <div class="bg-white/5 shadow-lg rounded-lg border border-white/5 p-6">
@@ -117,7 +117,7 @@ defmodule PrismaticWeb.Mcp.HealthLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Server Health List -->
         <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
           <div class="px-6 py-4 border-b border-white/5">

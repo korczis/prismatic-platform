@@ -187,7 +187,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Main content area -->
       <div class="flex-1 flex overflow-hidden">
         <!-- Left sidebar: Societies & Channels -->
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
             />
           <% end %>
         </div>
-        
+
     <!-- Center: Message area -->
         <div class="flex-1 flex flex-col overflow-hidden">
           <%= if @current_channel do %>

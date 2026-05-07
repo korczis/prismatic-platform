@@ -404,7 +404,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
               Negotiation Training Simulator
             </h1>
           </div>
-          
+
     <!-- Session Stats -->
           <%= if @session_state != :selection do %>
             <div class="flex items-center gap-6 text-sm">
@@ -456,7 +456,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
             <.render_negotiation_results {assigns} />
         <% end %>
       </div>
-      
+
     <!-- Loading Overlay -->
       <%= if @loading do %>
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
@@ -503,14 +503,14 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
 
             <div class="p-6">
               <p class="text-gray-400 mb-4">{negotiation.description}</p>
-              
+
     <!-- Context Badge -->
               <div class="mb-4">
                 <span class={context_badge_class(negotiation.context)}>
                   {String.capitalize(to_string(negotiation.context))} Context
                 </span>
               </div>
-              
+
     <!-- Key Skills -->
               <div class="mb-4">
                 <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Key Skills</h4>
@@ -542,7 +542,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Negotiation Techniques Overview -->
       <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
         <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
@@ -609,11 +609,11 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
             <p class="text-gray-300">{@negotiation_data.description}</p>
           </div>
         </div>
-        
+
     <!-- Briefing Content -->
         <div class="p-6">
           <.render_negotiation_briefing_content negotiation={@selected_negotiation} />
-          
+
     <!-- Communication Styles -->
           <div class="bg-gray-950 rounded-lg p-4 mb-6">
             <h3 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
@@ -635,7 +635,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Action Buttons -->
           <div class="flex items-center gap-4">
             <button
@@ -697,7 +697,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Timer and Controls -->
           <div class="flex items-center gap-4">
             <div class="flex items-center gap-2">
@@ -757,11 +757,11 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
               </svg>
               Current Negotiation Position
             </h3>
-            
+
     <!-- Offer Form -->
             <.render_offer_form {assigns} />
           </div>
-          
+
     <!-- Negotiation History -->
           <%= if @negotiation_history != [] do %>
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-6">
@@ -803,7 +803,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
             </div>
           <% end %>
         </div>
-        
+
     <!-- Sidebar -->
         <div class="space-y-6">
           <!-- Opponent Profile -->
@@ -840,7 +840,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
               </div>
             </div>
           <% end %>
-          
+
     <!-- Available Techniques -->
           <%= if @available_techniques != [] do %>
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
@@ -868,7 +868,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
               </div>
             </div>
           <% end %>
-          
+
     <!-- Used Techniques -->
           <%= if @used_techniques != [] do %>
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
@@ -889,7 +889,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
               </div>
             </div>
           <% end %>
-          
+
     <!-- Outcome Probability -->
           <%= if @outcome_probability != %{} do %>
             <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
@@ -970,7 +970,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
         <h2 class="text-3xl font-bold text-white mb-2">Negotiation Complete</h2>
         <p class="text-gray-400">Review your performance and communication analysis</p>
       </div>
-      
+
     <!-- Results Summary -->
       <div class="bg-gray-900 rounded-lg border border-gray-800 p-6 mb-6">
         <h3 class="text-xl font-semibold text-white mb-4">Final Results</h3>
@@ -993,7 +993,7 @@ defmodule PrismaticWeb.Crisis.NegotiationTrainerLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Action Buttons -->
       <div class="flex items-center justify-center gap-4">
         <button

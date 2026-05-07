@@ -176,7 +176,7 @@ defmodule Integration.AiDriftProductionTest do
       {:ok, invalid_policy} = Enterprise.create_policy(invalid_policy)
       {:ok, compliance_result} = Enterprise.compliance_check(invalid_policy.id)
       assert compliance_result.overall_compliant == false
-      assert length(compliance_result.recommendations) > 0
+      assert not Enum.empty?(compliance_result.recommendations)
     end
 
     test "deployment with canary strategy" do

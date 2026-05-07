@@ -47,7 +47,7 @@ defmodule EvolutionTest.PatternLibraryTest do
 
       assert is_list(patterns)
       # Should find at least the parser error patterns
-      assert length(patterns) > 0
+      assert not Enum.empty?(patterns)
     end
 
     test "discovers function refactoring patterns" do
@@ -55,7 +55,7 @@ defmodule EvolutionTest.PatternLibraryTest do
 
       assert is_list(patterns)
       # Should find helper function extraction patterns
-      assert length(patterns) > 0
+      assert not Enum.empty?(patterns)
     end
 
     test "returns empty list for non-existent pattern type" do
@@ -169,7 +169,7 @@ defmodule EvolutionTest.PatternLibraryTest do
       assert is_list(candidates)
 
       # Should find Elixir files in multiple apps
-      assert length(candidates) > 0
+      assert not Enum.empty?(candidates)
       assert Enum.all?(candidates, &String.ends_with?(&1, ".ex"))
     end
 
@@ -246,7 +246,7 @@ defmodule EvolutionTest.PatternLibraryTest do
       recommendations = PatternLibrary.recommend_patterns(analysis)
 
       assert is_list(recommendations)
-      assert length(recommendations) > 0
+      assert not Enum.empty?(recommendations)
 
       # Should recommend regex fix pattern for syntax errors
       regex_pattern = Enum.find(recommendations, &(&1.type == "regex-fix"))

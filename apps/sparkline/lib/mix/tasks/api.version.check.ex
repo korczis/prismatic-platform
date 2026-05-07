@@ -139,7 +139,7 @@ defmodule Mix.Tasks.Api.Version.Check do
     end
   end
 
-  defp extract_current_spec() do
+  defp extract_current_spec do
     # Extract specification from current controller
     # This is a simplified version - in production, would use AST analysis
     spec = %{
@@ -152,12 +152,12 @@ defmodule Mix.Tasks.Api.Version.Check do
     {:ok, spec}
   end
 
-  defp extract_current_endpoints() do
+  defp extract_current_endpoints do
     # Would analyze router.ex for actual endpoints
     ["/api/sparkline/v1/analyze"]
   end
 
-  defp extract_current_fields() do
+  defp extract_current_fields do
     # Would analyze controller/schema for actual fields
     %{
       "content" => %{type: :string, required: true},
@@ -170,7 +170,7 @@ defmodule Mix.Tasks.Api.Version.Check do
     }
   end
 
-  defp extract_current_response_fields() do
+  defp extract_current_response_fields do
     %{
       "confidence" => %{type: :float},
       "sentiment" => %{type: :map},

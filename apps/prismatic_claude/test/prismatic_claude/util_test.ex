@@ -27,7 +27,6 @@ defmodule PrismaticClaude.UtilTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "slug function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Util, :slug, 0) or

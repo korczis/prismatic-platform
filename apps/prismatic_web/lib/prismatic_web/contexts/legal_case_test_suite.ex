@@ -70,7 +70,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
         evidence: ["smlouvy", "bankovní výpisy", "e-mailová korespondence"],
         amount: 850_000
       }
-      
+
       {:ok, test_suite} = LegalCaseTestSuite.create_comprehensive_test_suite(case_params)
   """
   @spec create_comprehensive_test_suite(term()) :: {:ok, term()} | {:error, term()}

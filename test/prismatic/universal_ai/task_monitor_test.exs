@@ -83,7 +83,7 @@ defmodule Prismatic.UniversalAi.TaskMonitorTest do
 
       # Verify task completion
       {:ok, active_tasks} = TaskMonitor.get_active_tasks()
-      assert length(active_tasks) == 0
+      assert Enum.empty?(active_tasks)
 
       {:ok, status} = TaskMonitor.get_monitoring_status()
       assert status.completed_tasks_count == 1
@@ -96,7 +96,7 @@ defmodule Prismatic.UniversalAi.TaskMonitorTest do
 
       # Should not crash, just log warning
       {:ok, active_tasks} = TaskMonitor.get_active_tasks()
-      assert length(active_tasks) == 0
+      assert Enum.empty?(active_tasks)
     end
 
     test "handles unknown task completion gracefully" do

@@ -356,7 +356,7 @@ defmodule PrismaticPlatform.Security.ComprehensiveSecurityTest do
         _ -> false
       end)
 
-      assert length(critical_deps) > 0, "Critical dependencies should be defined"
+      assert not Enum.empty?(critical_deps), "Critical dependencies should be defined"
 
       # In a real implementation, this would check CVE databases
       # or run tools like `mix deps.audit`
@@ -445,7 +445,7 @@ defmodule PrismaticPlatform.Security.ComprehensiveSecurityTest do
 
       # Verify event was logged with proper structure
       events = SecurityMonitoring.get_recent_events(limit: 1)
-      assert length(events) > 0
+      assert not Enum.empty?(events)
 
       event = List.first(events)
       assert event[:type] == :test_event

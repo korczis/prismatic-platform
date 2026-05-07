@@ -61,7 +61,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
       # Verify counterfactuals
       assert is_list(response["counterfactuals"])
 
-      if length(response["counterfactuals"]) > 0 do
+      if not Enum.empty?(response["counterfactuals"]) do
         counterfactual = hd(response["counterfactuals"])
         assert counterfactual["change"]
         assert is_number(counterfactual["delta"])
@@ -71,11 +71,11 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
 
       # Verify explanations
       assert is_list(response["explanations"]["why"])
-      assert length(response["explanations"]["why"]) > 0
+      assert not Enum.empty?(response["explanations"]["why"])
       assert is_list(response["explanations"]["assumptions"])
-      assert length(response["explanations"]["assumptions"]) > 0
+      assert not Enum.empty?(response["explanations"]["assumptions"])
       assert is_list(response["explanations"]["limits"])
-      assert length(response["explanations"]["limits"]) > 0
+      assert not Enum.empty?(response["explanations"]["limits"])
 
       # Debug flag should indicate raw data is available via debug endpoint
       assert response["debug_available"] == true
@@ -139,7 +139,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
 
         # Each platform should have specific rules
         assert response["platform_intelligence"]["platform"] == platform
-        assert length(response["platform_intelligence"]["rules_applied"]) > 0
+        assert not Enum.empty?(response["platform_intelligence"]["rules_applied"])
 
         # Platform scores should include all major platforms
         platform_scores = response["platform_intelligence"]["platform_scores"]
@@ -163,7 +163,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
       # Should have counterfactual scenarios
       assert is_list(response["counterfactuals"])
 
-      if length(response["counterfactuals"]) > 0 do
+      if not Enum.empty?(response["counterfactuals"]) do
         # Each counterfactual should have required fields
         Enum.each(response["counterfactuals"], fn cf ->
           assert cf["change"]

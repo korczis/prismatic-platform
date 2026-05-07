@@ -18,7 +18,7 @@ defmodule LLM.Prompts do
       prompt = LLM.Prompts.generate_ir_prompt(
         "Find information about an email address using OSINT tools"
       )
-      
+
       # Send to LLM, get response, parse IR
   """
 

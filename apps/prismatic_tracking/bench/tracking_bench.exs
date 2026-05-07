@@ -452,7 +452,7 @@ defmodule TrackingBench.AnalyticsEngine do
   end
 
   defp calculate_avg_duration(sessions) do
-    if length(sessions) > 0 do
+    if not Enum.empty?(sessions) do
       total = Enum.reduce(sessions, 0, fn s, acc -> acc + Map.get(s, :duration, 0) end)
       total / length(sessions)
     else
@@ -474,7 +474,7 @@ defmodule TrackingBench.AnalyticsEngine do
   end
 
   defp calculate_bounce_rate(sessions) do
-    if length(sessions) > 0 do
+    if not Enum.empty?(sessions) do
       bounces = Enum.count(sessions, &(Map.get(&1, :page_views, 1) == 1))
       bounces / length(sessions) * 100
     else
@@ -483,7 +483,7 @@ defmodule TrackingBench.AnalyticsEngine do
   end
 
   defp calculate_pages_per_session(sessions) do
-    if length(sessions) > 0 do
+    if not Enum.empty?(sessions) do
       total_pages = Enum.reduce(sessions, 0, fn s, acc -> acc + Map.get(s, :page_views, 1) end)
       total_pages / length(sessions)
     else
@@ -910,7 +910,7 @@ Benchee.run(
       patterns = Helpers.random_fingerprint_vectors()[:behavioral][:mouse_patterns]
 
       # Analyze mouse movement patterns
-      if length(patterns) > 0 do
+      if not Enum.empty?(patterns) do
         variance = Enum.reduce(patterns, 0, fn p, acc -> acc + p.x * p.y end) / length(patterns)
         min(variance / 10_000, 100)
       else

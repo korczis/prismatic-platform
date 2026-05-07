@@ -444,7 +444,7 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     end
   end
 
-  defp integrate_feedback() do
+  defp integrate_feedback do
     # Simulate feedback integration
     try do
       results = %{
@@ -460,7 +460,7 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     end
   end
 
-  defp perform_healing() do
+  defp perform_healing do
     # Simulate healing operations
     try do
       results = %{
@@ -508,7 +508,7 @@ defmodule Prismatic.Commands.MetaEvolveCommand do
     end
   end
 
-  defp run_fusion_cycle() do
+  defp run_fusion_cycle do
     # Simulate mycelial-mendel fusion
     try do
       results = %{

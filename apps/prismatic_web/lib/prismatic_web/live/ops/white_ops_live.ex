@@ -261,7 +261,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -306,7 +306,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Prompt Selection and Execution -->
           <div class="lg:col-span-2">
             <%= if @selected_app do %>
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                     </div>
                   </div>
                 </div>
-                
+
     <!-- Prompt Selection -->
                 <div class="px-6 py-4">
                   <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                     <% end %>
                   </div>
                 </div>
-                
+
     <!-- Prompt Parameters -->
                 <%= if @selected_prompt do %>
                   <div class="px-6 py-4 border-t border-white/5">
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                         <% end %>
                       </div>
                     </form>
-                    
+
     <!-- Execute Button -->
                     <div class="mt-6">
                       <button
@@ -412,7 +412,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                     </div>
                   </div>
                 <% end %>
-                
+
     <!-- Execution Results -->
                 <%= if @execution_result do %>
                   <div class="px-6 py-4 border-t border-white/5">

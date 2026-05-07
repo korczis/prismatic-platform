@@ -172,7 +172,7 @@ defmodule PrismaticDd.CanonicalCaseTest do
     @tag :integration
     test "all listed static cases canonicalize and pass validate/1" do
       slugs = read_index_yaml_slugs()
-      assert length(slugs) >= 1, "expected at least 1 case in cases/index.yaml, got #{length(slugs)}"
+      assert not Enum.empty?(slugs), "expected at least 1 case in cases/index.yaml, got #{length(slugs)}"
 
       results =
         Enum.map(slugs, fn slug ->

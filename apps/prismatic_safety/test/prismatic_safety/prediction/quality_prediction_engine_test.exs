@@ -340,7 +340,7 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngineTest do
     test "generates appropriate recommendations for low scores" do
       {:ok, result} = QualityPredictionEngine.simulate_score(70.0)
 
-      assert length(result.recommendations) > 0
+      assert not Enum.empty?(result.recommendations)
 
       priorities = Enum.map(result.recommendations, & &1.priority)
       assert :critical in priorities or :high in priorities

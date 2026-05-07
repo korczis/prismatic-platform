@@ -633,7 +633,7 @@ defmodule PrismaticWeb.Types.GlossaryTypes do
   @spec valid_term_slug?(term()) :: boolean()
   def valid_term_slug?(value) when is_binary(value) do
     String.match?(value, ~r/^[a-z0-9][a-z0-9-]*[a-z0-9]$/) and
-      String.length(value) >= 1 and
+      String.length(value) > 0 and
       String.length(value) <= 100
   end
 

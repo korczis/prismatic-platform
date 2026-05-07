@@ -21,13 +21,11 @@ defmodule PrismaticAgents.Pool.PoolMetricsTest do
   GenServer.stop(pid)
 end
 
-
     test "attach function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolMetrics, :attach, 1) or
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :attach, 2) or
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :attach, 3)
 end
-
 
     test "detach function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolMetrics, :detach, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :detach, 3)
 end
 
-
     test "get_metrics function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolMetrics, :get_metrics, 1) or
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :get_metrics, 2) or
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :get_metrics, 3)
 end
-
 
     test "get_history function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolMetrics, :get_history, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :get_history, 3)
 end
 
-
     test "record_checkout_start function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolMetrics, :record_checkout_start, 1) or
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :record_checkout_start, 2) or
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :record_checkout_start, 3)
 end
-
 
     test "record_checkout_complete function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolMetrics, :record_checkout_complete, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :record_checkout_complete, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolMetrics, :init, 1) or
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :init, 2) or
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :init, 3)
 end
-
 
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolMetrics, :handle_call, 1) or
@@ -77,20 +69,17 @@ end
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :handle_call, 3)
 end
 
-
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolMetrics, :handle_cast, 1) or
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :handle_cast, 2) or
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :handle_cast, 3)
 end
 
-
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolMetrics, :handle_info, 1) or
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :handle_info, 2) or
          function_exported?(PrismaticAgents.Pool.PoolMetrics, :handle_info, 3)
 end
-
 
     test "handle_telemetry_event function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.PoolMetrics, :handle_telemetry_event, 1) or

@@ -481,7 +481,7 @@ defmodule PrismaticPlatform.OsintE2EIntegrationTest do
       assert is_list(correlated)
 
       # Should find at least one correlated entity (IČO-based)
-      if length(correlated) > 0 do
+      if not Enum.empty?(correlated) do
         entity = List.first(correlated)
         assert is_map(entity)
 

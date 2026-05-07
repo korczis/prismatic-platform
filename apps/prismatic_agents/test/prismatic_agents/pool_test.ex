@@ -27,7 +27,6 @@ defmodule PrismaticAgents.PoolTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "stop_pool function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Pool, :stop_pool, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "checkout function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "checkin function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Pool, :checkin, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "transaction function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "status function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Pool, :status, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "resize function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_metrics function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Pool, :get_metrics, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "pool_exists? function is properly defined" do
   # Test basic function existence
@@ -131,7 +123,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "utilization function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Pool, :utilization, 0) or
@@ -143,7 +134,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "available_count function is properly defined" do
   # Test basic function existence
@@ -157,7 +147,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "in_use_count function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Pool, :in_use_count, 0) or
@@ -170,7 +159,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "waiting_count function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Pool, :waiting_count, 0) or
@@ -182,7 +170,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "has_available? function is properly defined" do
   # Test basic function existence

@@ -21,13 +21,11 @@ defmodule PrismaticClaude.TelemetryTest do
   GenServer.stop(pid)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry, :init, 1) or
          function_exported?(PrismaticClaude.Telemetry, :init, 2) or
          function_exported?(PrismaticClaude.Telemetry, :init, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry, :handle_info, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.Telemetry, :handle_info, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry, :handle_call, 1) or
          function_exported?(PrismaticClaude.Telemetry, :handle_call, 2) or
          function_exported?(PrismaticClaude.Telemetry, :handle_call, 3)
 end
-
 
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry, :handle_cast, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.Telemetry, :handle_cast, 3)
 end
 
-
     test "add_observer function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry, :add_observer, 1) or
          function_exported?(PrismaticClaude.Telemetry, :add_observer, 2) or
          function_exported?(PrismaticClaude.Telemetry, :add_observer, 3)
 end
-
 
     test "remove_observer function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry, :remove_observer, 1) or
@@ -63,20 +57,17 @@ end
          function_exported?(PrismaticClaude.Telemetry, :remove_observer, 3)
 end
 
-
     test "get_recent_alerts function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry, :get_recent_alerts, 1) or
          function_exported?(PrismaticClaude.Telemetry, :get_recent_alerts, 2) or
          function_exported?(PrismaticClaude.Telemetry, :get_recent_alerts, 3)
 end
 
-
     test "record_metric function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry, :record_metric, 1) or
          function_exported?(PrismaticClaude.Telemetry, :record_metric, 2) or
          function_exported?(PrismaticClaude.Telemetry, :record_metric, 3)
 end
-
 
     test "get_metric_history function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Telemetry, :get_metric_history, 1) or

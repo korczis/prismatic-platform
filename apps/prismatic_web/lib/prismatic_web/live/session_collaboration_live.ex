@@ -130,7 +130,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
             <span class="text-sm text-gray-400">Live Collaboration</span>
           </div>
         </div>
-        
+
     <!-- Participants -->
         <div class="flex items-center space-x-2">
           <span class="text-sm text-gray-400">Participants:</span>
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
           </span>
         </div>
       </div>
-      
+
     <!-- Main collaboration area -->
       <div class="collaboration-main flex-1 flex">
         <!-- Session content editor -->
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
               </div>
             <% end %>
           </div>
-          
+
     <!-- Session content textarea -->
           <textarea
             id="session-content"
@@ -176,7 +176,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
             phx-hook="SessionEditor"
             phx-debounce="300"
           ><%= @collaboration.content %></textarea>
-          
+
     <!-- Section locks overlay -->
           <div class="section-locks-overlay absolute inset-0 pointer-events-none z-20">
             <%= for lock <- @collaboration.locks do %>
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
             <% end %>
           </div>
         </div>
-        
+
     <!-- Sidebar with decisions and annotations -->
         <div class="collaboration-sidebar w-80 border-l border-white/5 bg-white/5 flex flex-col">
           <!-- Decisions section -->
@@ -202,7 +202,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
               </svg>
               Decisions
             </h3>
-            
+
     <!-- Decision list -->
             <div class="decisions-list space-y-3 max-h-60 overflow-y-auto">
               <%= for decision <- @collaboration.decisions do %>
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
                     <p class="text-sm text-white mb-2">
                       {decision["title"]}
                     </p>
-                    
+
     <!-- Voting interface -->
                     <%= if decision["status"] in ["proposed", "voting"] do %>
                       <div class="voting-interface flex items-center space-x-2">
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
                           <span>{length(decision["votes"]["abstain"] || [])}</span>
                         </button>
                       </div>
-                      
+
     <!-- Consensus meter -->
                       <div class="consensus-meter mt-2">
                         <div class="text-xs text-gray-400 mb-1">
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
                 </div>
               <% end %>
             </div>
-            
+
     <!-- New decision button -->
             <button
               phx-click="propose_decision"
@@ -282,7 +282,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
               + Propose Decision
             </button>
           </div>
-          
+
     <!-- Annotations section -->
           <div class="annotations-section border-t border-white/5 p-4">
             <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
@@ -295,7 +295,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
               </svg>
               Annotations
             </h3>
-            
+
     <!-- Annotations list -->
             <div class="annotations-list space-y-2 max-h-40 overflow-y-auto">
               <%= for annotation <- @collaboration.annotations do %>
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Conflicts modal -->
       <%= if @show_conflict_modal do %>
         <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -341,7 +341,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
                 <p class="text-sm text-gray-400 mb-4">
                   Multiple users edited the same section. Choose how to resolve:
                 </p>
-                
+
     <!-- Conflict options -->
                 <div class="conflict-options space-y-4">
                   <div class="option-card border border-white/5 rounded p-4">

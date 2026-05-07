@@ -142,7 +142,7 @@ defmodule Prismatic.UniversalAi.PlatformHealthMonitorTest do
       {:ok, claude_health} = PlatformHealthMonitor.get_platform_health(:claude_code)
 
       assert is_list(claude_health.recommendations)
-      assert length(claude_health.recommendations) > 0
+      assert not Enum.empty?(claude_health.recommendations)
 
       # Recommendations should be strings
       Enum.each(claude_health.recommendations, fn recommendation ->

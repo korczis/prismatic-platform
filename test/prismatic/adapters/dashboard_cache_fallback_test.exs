@@ -67,7 +67,7 @@ defmodule Prismatic.Adapters.DashboardCacheFallbackTest do
         assert is_list(adapters)
 
         # If there are adapters in test DB, verify structure
-        if length(adapters) > 0 do
+        if not Enum.empty?(adapters) do
           adapter = List.first(adapters)
           assert Map.has_key?(adapter, :id)
           assert Map.has_key?(adapter, :name)

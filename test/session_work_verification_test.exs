@@ -21,7 +21,7 @@ defmodule SessionWorkVerificationTest do
 
       # Test with options
       assert {:ok, limited} = GitTrees.grep_files("apps/prismatic_core/lib/", "def", max_results: 1)
-      if length(limited) > 0 do
+      if not Enum.empty?(limited) do
         match = hd(limited)
         assert Map.has_key?(match, :file)
         assert Map.has_key?(match, :line)
@@ -145,7 +145,7 @@ defmodule SessionWorkVerificationTest do
         # Basic smoke test - module should have functions
         functions = module.__info__(:functions)
         assert is_list(functions)
-        assert length(functions) > 0
+        assert not Enum.empty?(functions)
       end
     end
 

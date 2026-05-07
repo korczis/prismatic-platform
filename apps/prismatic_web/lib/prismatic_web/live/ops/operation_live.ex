@@ -245,10 +245,10 @@ defmodule PrismaticWeb.Ops.OperationLive do
           user_permissions={@user_permissions}
           executing_playbook={@executing_playbook}
         />
-        
+
     <!-- Navigation Tabs -->
         <.operation_tabs active_tab={@active_tab} operation={@operation} />
-        
+
     <!-- Tab Content -->
         <div class="bg-white/5 shadow-sm rounded-lg border border-white/5">
           <%= case @active_tab do %>
@@ -520,7 +520,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
           <.operation_details operation={@operation} />
           <.recent_executions executions={@executions} />
         </div>
-        
+
     <!-- Sidebar -->
         <div class="space-y-6">
           <.operation_stats operation={@operation} metrics={@metrics} />

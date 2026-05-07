@@ -692,7 +692,7 @@ defmodule PrismaticOsintSources.Bench.OsintAdaptersBench do
 
     cond do
       length(vulns) > 5 -> :critical
-      length(vulns) > 0 -> :high
+      not Enum.empty?(vulns) -> :high
       Enum.any?(ports, &dangerous_port?/1) -> :medium
       true -> :low
     end

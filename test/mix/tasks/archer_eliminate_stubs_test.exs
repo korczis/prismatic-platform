@@ -64,7 +64,7 @@ defmodule Mix.Tasks.ArcherEliminateStubsTest do
           Stubs.detect_line_violations(temp_file, line, line_number, :code)
         end)
 
-        assert length(detected_violations) > 0
+        assert not Enum.empty?(detected_violations)
 
         # Should detect various types
         severities = detected_violations |> Enum.map(& &1.severity) |> Enum.uniq()
@@ -84,7 +84,7 @@ defmodule Mix.Tasks.ArcherEliminateStubsTest do
           Stubs.detect_line_violations(temp_file, line, line_number, :template)
         end)
 
-        assert length(detected_violations) > 0
+        assert not Enum.empty?(detected_violations)
 
         # Should detect placeholder content
         descriptions = detected_violations |> Enum.map(& &1.description) |> Enum.uniq()
@@ -104,7 +104,7 @@ defmodule Mix.Tasks.ArcherEliminateStubsTest do
           Stubs.detect_line_violations(temp_file, line, line_number, :config)
         end)
 
-        assert length(detected_violations) > 0
+        assert not Enum.empty?(detected_violations)
 
         # Should detect configuration placeholders
         descriptions = detected_violations |> Enum.map(& &1.description) |> Enum.uniq()

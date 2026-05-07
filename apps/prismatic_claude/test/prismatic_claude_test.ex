@@ -27,7 +27,6 @@ defmodule PrismaticClaudeTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "to_canonical function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude, :to_canonical, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "export_canonical function is properly defined" do
   # Test basic function existence

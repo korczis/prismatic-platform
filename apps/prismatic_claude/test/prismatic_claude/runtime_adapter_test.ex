@@ -27,7 +27,6 @@ defmodule PrismaticClaude.RuntimeAdapterTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "health_check function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.RuntimeAdapter, :health_check, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_metrics function is properly defined" do
   # Test basic function existence

@@ -190,7 +190,7 @@ defmodule PrismaticWeb.CrawlerLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Status Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <!-- Current Status Card -->
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.CrawlerLive do
             <p class="text-gray-400">Idle</p>
           <% end %>
         </div>
-        
+
     <!-- Statistics Card -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Statistics</h3>
@@ -247,7 +247,7 @@ defmodule PrismaticWeb.CrawlerLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Configuration Card -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">Configuration</h3>
@@ -268,7 +268,7 @@ defmodule PrismaticWeb.CrawlerLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Crawl History Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Articles Chart -->
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.CrawlerLive do
             </canvas>
           </div>
         </div>
-        
+
     <!-- Success Rate Chart -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.CrawlerLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Last Crawl Result -->
       <%= if @status.last_crawl do %>
         <div class="bg-white/5 rounded-lg shadow p-6">

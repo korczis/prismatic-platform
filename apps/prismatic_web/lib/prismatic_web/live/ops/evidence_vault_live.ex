@@ -173,7 +173,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
           Secure evidence storage with chain-of-custody tracking
         </p>
       </div>
-      
+
     <!-- Vault Status Overview -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <div class="bg-purple-50 bg-purple-500/20 rounded-lg p-6">
@@ -212,7 +212,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Security Alerts -->
       <%= if @security_alerts != [] do %>
         <div class="bg-red-50 bg-red-500/20 rounded-lg p-6 mb-6">
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Evidence Search and Filtering -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <!-- Search and Filter Controls -->
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
           <h2 class="text-lg font-semibold text-white mb-4">
             Search & Filter
           </h2>
-          
+
     <!-- Search Input -->
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -262,7 +262,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
               class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
             />
           </div>
-          
+
     <!-- Category Filters -->
           <div class="space-y-2">
             <button
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
               Classified
             </button>
           </div>
-          
+
     <!-- Vault Status -->
           <div class="mt-6">
             <h3 class="text-sm font-semibold text-white mb-2">
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Evidence Items List -->
         <div class="lg:col-span-3 bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                 <div class="text-sm text-gray-400 mb-3">
                   {item.description}
                 </div>
-                
+
     <!-- Chain of Custody Preview -->
                 <div class="text-xs text-gray-400 mb-3 border-t border-white/5 pt-2">
                   <strong>Chain of Custody:</strong>
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                     {handler}{if index < length(item.chain_of_custody) - 1, do: " → "}
                   <% end %>
                 </div>
-                
+
     <!-- Action Buttons -->
                 <div class="flex space-x-2">
                   <%= if item.status == "pending" do %>
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                     Export
                   </button>
                 </div>
-                
+
     <!-- Integrity Status -->
                 <%= if item.integrity_verified do %>
                   <div class="mt-2 flex items-center text-xs text-green-400">
@@ -467,7 +467,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Storage Analytics and Access Log -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Storage Usage Chart -->
@@ -491,7 +491,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
             </canvas>
           </div>
         </div>
-        
+
     <!-- Recent Access Log -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
@@ -529,7 +529,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Integrity Status Summary -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-white mb-4">

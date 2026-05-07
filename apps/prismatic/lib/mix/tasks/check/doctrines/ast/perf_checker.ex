@@ -4,7 +4,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.PerfChecker do
   PERF doctrine AST pattern detection.
 
   Detects performance anti-patterns using AST analysis:
-  - length(list) == 0 or length(list) > 0 (O(n) instead of O(1))
+  - Enum.empty?(list) or not Enum.empty?(list) (O(n) instead of O(1))
   - Repo.all without limit (unbounded queries)
   - N+1 queries (Repo calls inside Enum.map/each)
   """
@@ -14,7 +14,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.PerfChecker do
 
   ## Examples
 
-      iex> ast = quote do: length([1, 2]) == 0
+      iex> ast = quote do: Enum.empty?([1, 2])
       iex> violations = Mix.Tasks.Check.Doctrines.Ast.PerfChecker.check_node(ast, %{file: "test.ex"})
       iex> is_list(violations)
       true
@@ -28,7 +28,7 @@ defmodule Mix.Tasks.Check.Doctrines.Ast.PerfChecker do
     ])
   end
 
-  # length(x) == 0 or length(x) > 0
+  # Enum.empty?(x) or not Enum.empty?(x)
   @spec check_length_comparison(Macro.t(), map()) :: [map()]
   defp check_length_comparison({op, meta, [{:length, _, [_]}, 0]}, context)
        when op in [:==, :>] do

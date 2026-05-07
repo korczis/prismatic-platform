@@ -211,7 +211,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           </span>
         </div>
       </div>
-      
+
     <!-- Progress Bar -->
       <div class="mt-6">
         <.progress_bar
@@ -242,7 +242,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           />
         <% end %>
       </div>
-      
+
     <!-- Action Buttons -->
       <%= unless @show_confirmation do %>
         <div class="px-6 py-4 bg-white/5/50 border-t border-white/5 flex justify-between">
@@ -679,7 +679,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Step Labels -->
       <div class="flex justify-between text-xs text-gray-400">
         <span>Basic Info</span>
@@ -735,7 +735,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           Provide basic details about your new storage adapter
         </p>
       </div>
-      
+
     <!-- General Error Display -->
       <%= if error = Map.get(@form_errors, :general) do %>
         <div class="bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg p-4">
@@ -751,7 +751,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Adapter Name -->
       <div>
         <label
@@ -795,7 +795,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           Choose a unique name that describes the adapter's purpose
         </p>
       </div>
-      
+
     <!-- Description -->
       <div>
         <label
@@ -818,7 +818,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           Optional description to help identify this adapter's purpose
         </p>
       </div>
-      
+
     <!-- Best Practices Info Box -->
       <div class="bg-blue-50 bg-blue-500/20 border border-blue-500/20 rounded-lg p-4">
         <div class="flex items-start">
@@ -876,7 +876,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           Select the type of storage backend that best fits your needs
         </p>
       </div>
-      
+
     <!-- Adapter Type Selection -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <%= for {type, info} <- get_adapter_types() do %>
@@ -1081,7 +1081,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           form_data={@form_data}
           form_errors={@form_errors}
         />
-        
+
     <!-- Connection Test Section -->
         <div class="border border-white/5 rounded-lg p-6 bg-white/5/50">
           <div class="flex items-center justify-between mb-4">
@@ -1139,7 +1139,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
               <% end %>
             </button>
           </div>
-          
+
     <!-- Connection Test Result -->
           <%= if @connection_test_result do %>
             <div class={[
@@ -1258,7 +1258,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             Determines how data is stored and accessed
           </p>
         </div>
-        
+
     <!-- Max Size -->
         <div>
           <label
@@ -1306,7 +1306,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             Time-to-live for entries (0 = no expiration)
           </p>
         </div>
-        
+
     <!-- Compressed -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -1382,7 +1382,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <p class="mt-1 text-sm text-red-400">{error}</p>
           <% end %>
         </div>
-        
+
     <!-- Port -->
         <div>
           <label
@@ -1435,7 +1435,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <p class="mt-1 text-sm text-red-400">{error}</p>
           <% end %>
         </div>
-        
+
     <!-- Username -->
         <div>
           <label
@@ -1490,7 +1490,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             Leave empty for password-less authentication
           </p>
         </div>
-        
+
     <!-- Pool Size -->
         <div>
           <label
@@ -1515,7 +1515,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           </p>
         </div>
       </div>
-      
+
     <!-- Advanced Options -->
       <div class="border border-white/5 rounded-lg p-4">
         <h4 class="text-sm font-medium text-white mb-3">Advanced Options</h4>
@@ -1577,7 +1577,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <p class="mt-1 text-sm text-red-400">{error}</p>
           <% end %>
         </div>
-        
+
     <!-- API Key -->
         <div>
           <label
@@ -1632,7 +1632,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <p class="mt-1 text-sm text-red-400">{error}</p>
           <% end %>
         </div>
-        
+
     <!-- Primary Key -->
         <div>
           <label
@@ -1766,7 +1766,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             Maximum memory usage (e.g., 1GB, 512MB)
           </p>
         </div>
-        
+
     <!-- Number of Threads -->
         <div>
           <label
@@ -1895,7 +1895,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           JSON configuration object passed to your custom adapter
         </p>
       </div>
-      
+
     <!-- Warning Box -->
       <div class="bg-yellow-50 bg-yellow-500/20 border border-yellow-500/20 rounded-lg p-4">
         <div class="flex items-start">
@@ -1951,7 +1951,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           Review your adapter configuration before creating
         </p>
       </div>
-      
+
     <!-- Summary Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Basic Information -->
@@ -1990,7 +1990,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <% end %>
           </dl>
         </div>
-        
+
     <!-- Configuration -->
         <div class="bg-white/5/50 rounded-lg p-6">
           <h3 class="text-lg font-medium text-white mb-4 flex items-center">
@@ -2030,7 +2030,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           </dl>
         </div>
       </div>
-      
+
     <!-- General Error Display -->
       <%= if error = Map.get(@form_errors, :general) do %>
         <div class="bg-red-50 bg-red-500/20 border border-red-500/20 rounded-lg p-4">
@@ -2046,7 +2046,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Final Warning/Info -->
       <div class="bg-blue-50 bg-blue-500/20 border border-blue-500/20 rounded-lg p-4">
         <div class="flex items-start">

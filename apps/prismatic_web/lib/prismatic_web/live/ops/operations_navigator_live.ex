@@ -296,7 +296,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                   90 Operations Available
                 </span>
               </div>
-              
+
     <!-- Search & Actions -->
               <div class="flex items-center space-x-4">
                 <button
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Command Palette Modal -->
         <%= if @show_command_palette do %>
           <div class="fixed inset-0 z-50 overflow-hidden">
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                   <% end %>
                 </div>
               </div>
-              
+
     <!-- Favorites Panel -->
               <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">
@@ -489,7 +489,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                   </div>
                 <% end %>
               </div>
-              
+
     <!-- Recent Operations -->
               <div class="bg-white/5 rounded-lg shadow-lg border border-white/5 p-6">
                 <h3 class="text-lg font-semibold text-white mb-4">
@@ -533,7 +533,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                 <% end %>
               </div>
             </div>
-            
+
     <!-- Main Content - Operations Grid -->
             <div class="lg:col-span-3">
               <.operations_grid

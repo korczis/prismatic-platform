@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzerTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "predict_quality_debt_growth function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.TrendAnalyzer, :predict_quality_debt_growth, 0) or
@@ -40,7 +39,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "analyze_performance_trends function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.TrendAnalyzer, :analyze_performance_trends, 0) or
@@ -52,7 +50,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "detect_usage_patterns function is properly defined" do
   # Test basic function existence

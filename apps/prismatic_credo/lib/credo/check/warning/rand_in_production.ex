@@ -26,7 +26,7 @@ defmodule Credo.Check.Warning.RandInProduction do
   ## Example
 
       # Bad
-      def generate_id() do
+      def generate_id do
         :rand.uniform(1000000)  # ❌ Non-deterministic
       end
 
@@ -51,7 +51,7 @@ defmodule Credo.Check.Warning.RandInProduction do
       end
 
       # Good - Cryptographically secure
-      def generate_secure_token() do
+      def generate_secure_token do
         :crypto.strong_rand_bytes(32)
         |> Base.encode64()  # ✅ Cryptographically secure
       end

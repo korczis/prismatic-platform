@@ -27,7 +27,6 @@ defmodule PrismaticClaude.Blackboard.QueryLanguageTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "parse function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.QueryLanguage, :parse, 0) or
@@ -40,7 +39,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "explain function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Blackboard.QueryLanguage, :explain, 0) or
@@ -52,7 +50,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_query_stats function is properly defined" do
   # Test basic function existence

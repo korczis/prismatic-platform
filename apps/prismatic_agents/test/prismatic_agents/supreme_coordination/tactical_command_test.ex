@@ -21,13 +21,11 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommandTest do
   GenServer.stop(pid)
 end
 
-
     test "execute_operation function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :execute_operation, 1) or
          function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :execute_operation, 2) or
          function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :execute_operation, 3)
 end
-
 
     test "emergency_response function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :emergency_response, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :emergency_response, 3)
 end
 
-
     test "get_operation_status function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :get_operation_status, 1) or
          function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :get_operation_status, 2) or
          function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :get_operation_status, 3)
 end
-
 
     test "deploy_agents function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :deploy_agents, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :deploy_agents, 3)
 end
 
-
     test "adjust_operation function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :adjust_operation, 1) or
          function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :adjust_operation, 2) or
          function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :adjust_operation, 3)
 end
-
 
     test "execute function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :execute, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :execute, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :init, 1) or
          function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :init, 2) or
          function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :init, 3)
 end
-
 
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SupremeCoordination.TacticalCommand, :handle_call, 1) or

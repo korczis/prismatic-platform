@@ -411,7 +411,7 @@ defmodule Prismatic.E2ECase.MockAgentServer do
   defp has_email_breaches?(osint_results) do
     Enum.any?(osint_results, fn result ->
       case result.data do
-        %{breaches: breaches} when is_list(breaches) -> not Enum.empty?(breaches)
+        %{breaches: breaches} when is_list(breaches) -> length(breaches) > 0
         _ -> false
       end
     end)

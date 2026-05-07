@@ -462,7 +462,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Filter Bar -->
         <div class="flex items-center justify-between mb-6">
           <div class="flex items-center gap-2">
@@ -559,7 +559,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
             </button>
           </div>
         </div>
-        
+
     <!-- Source Categories -->
         <%= for category <- @source_definitions do %>
           <div class="mb-8">

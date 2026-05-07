@@ -27,7 +27,6 @@ defmodule PrismaticAgents.TelemetryTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "agent_stopped function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Telemetry, :agent_stopped, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "task_completed function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "span function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Telemetry, :span, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "execute_span function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "pool_checkout function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Telemetry, :pool_checkout, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "pool_checkin function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "state_transition function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Telemetry, :state_transition, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "emit function is properly defined" do
   # Test basic function existence
@@ -131,7 +123,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "handle_gp008_event function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Telemetry, :handle_gp008_event, 0) or
@@ -143,7 +134,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_agent_metrics function is properly defined" do
   # Test basic function existence
@@ -157,7 +147,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_percentiles function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Telemetry, :get_percentiles, 0) or
@@ -170,7 +159,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "list_agent_metrics function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Telemetry, :list_agent_metrics, 0) or
@@ -182,7 +170,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get_enhanced_metrics function is properly defined" do
   # Test basic function existence

@@ -455,7 +455,7 @@ defmodule CrisisTraining.VoiceNegotiation do
     {:error, :scenario_not_found}
   end
 
-  defp initialize_performance_metrics() do
+  defp initialize_performance_metrics do
     %{
       communication_effectiveness: 0.5,
       empathy_score: 0.5,
@@ -471,11 +471,11 @@ defmodule CrisisTraining.VoiceNegotiation do
     Map.merge(character_config, character_config.initial_state)
   end
 
-  defp generate_session_id() do
+  defp generate_session_id do
     "voice_session_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16())
   end
 
-  defp generate_turn_id() do
+  defp generate_turn_id do
     "turn_" <> (:crypto.strong_rand_bytes(6) |> Base.encode16())
   end
 

@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.NodeTypesTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "to_operation function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.IRGenerator.NodeTypes, :to_operation, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "default_constraints function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "default_tags function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.IRGenerator.NodeTypes, :default_tags, 0) or
@@ -66,7 +63,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "source_node? function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.IRGenerator.NodeTypes, :source_node?, 0) or
@@ -78,7 +74,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "sink_node? function is properly defined" do
   # Test basic function existence

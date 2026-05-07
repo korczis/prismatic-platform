@@ -304,7 +304,7 @@ defmodule PrismaticWeb.Admin.HygieneLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Stats Cards -->
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.Admin.HygieneLive do
           <div class={"text-3xl font-bold #{trend_color(@stats.trend)}"}>{@stats.trend}</div>
         </div>
       </div>
-      
+
     <!-- Charts -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Violations by Category -->
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.Admin.HygieneLive do
             </canvas>
           </div>
         </div>
-        
+
     <!-- Top Violations -->
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-white mb-4">Top Violations</h2>
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.Admin.HygieneLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Filters -->
       <div class="mb-6 bg-white/5 rounded-lg shadow-sm p-4">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -423,7 +423,7 @@ defmodule PrismaticWeb.Admin.HygieneLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Violations Table -->
       <div class="bg-white/5 rounded-lg shadow-sm overflow-hidden">
         <div class="overflow-x-auto">

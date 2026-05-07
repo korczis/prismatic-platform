@@ -540,7 +540,7 @@ defmodule Prismatic.RealTimeTranscendence.IntelligenceAccelerator do
     predicted_requests = analyze_usage_patterns()
 
     # Send predictions for cache warming
-    if length(predicted_requests) > 0 do
+    if not Enum.empty?(predicted_requests) do
       send(self(), {:cache_prediction, predicted_requests})
     end
 

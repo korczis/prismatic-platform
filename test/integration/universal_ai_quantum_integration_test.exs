@@ -80,7 +80,7 @@ defmodule PrismaticPlatform.Integration.UniversalAIQuantumTest do
 
       # Should prioritize quantum-enhanced insights
       quantum_insights = Enum.filter(insights, & &1.type == :performance_optimization)
-      assert length(quantum_insights) > 0
+      assert not Enum.empty?(quantum_insights)
 
       # Insights should have required fields
       for insight <- insights do

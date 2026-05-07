@@ -21,13 +21,11 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommandTest do
   GenServer.stop(pid)
 end
 
-
     test "plan_mission function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :plan_mission, 1) or
          function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :plan_mission, 2) or
          function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :plan_mission, 3)
 end
-
 
     test "execute_plan function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :execute_plan, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :execute_plan, 3)
 end
 
-
     test "get_mission_status function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :get_mission_status, 1) or
          function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :get_mission_status, 2) or
          function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :get_mission_status, 3)
 end
-
 
     test "coordinate_agents function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :coordinate_agents, 1) or
@@ -49,20 +45,17 @@ end
          function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :coordinate_agents, 3)
 end
 
-
     test "execute function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :execute, 1) or
          function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :execute, 2) or
          function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :execute, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :init, 1) or
          function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :init, 2) or
          function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :init, 3)
 end
-
 
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.SupremeCoordination.StrategicCommand, :handle_call, 1) or

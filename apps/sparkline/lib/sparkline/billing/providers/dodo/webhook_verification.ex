@@ -130,7 +130,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
   end
 
   # Get environment-specific timestamp tolerance
-  defp get_timestamp_tolerance() do
+  defp get_timestamp_tolerance do
     case Application.get_env(:sparkline, :environment, :prod) do
       # 30 minutes for test environment
       :test -> 1800

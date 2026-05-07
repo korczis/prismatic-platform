@@ -117,7 +117,7 @@ defmodule PrismaticPatterns.ArcherSupreme.QualityGateEnforcementTest do
 
       # Partial compliance should be reflected
       assert trait_status.compliance_percentage < 1.0
-      assert length(trait_status.missing_traits) > 0
+      assert not Enum.empty?(trait_status.missing_traits)
     end
   end
 
@@ -186,7 +186,7 @@ defmodule PrismaticPatterns.ArcherSupreme.QualityGateEnforcementTest do
       assert Map.has_key?(dep_status, :missing_dependencies)
       assert Map.has_key?(dep_status, :conflict_resolution_required)
 
-      assert length(dep_status.missing_dependencies) > 0
+      assert not Enum.empty?(dep_status.missing_dependencies)
     end
 
     test "validates module structure gate" do
@@ -211,7 +211,7 @@ defmodule PrismaticPatterns.ArcherSupreme.QualityGateEnforcementTest do
 
       # Structure issues should lower the score
       assert structure_status.organization_score < 1.0
-      assert length(structure_status.violations_detected) > 0
+      assert not Enum.empty?(structure_status.violations_detected)
     end
 
     test "validates ecosystem readiness gate" do
@@ -601,7 +601,7 @@ defmodule PrismaticPatterns.ArcherSupreme.QualityGateEnforcementTest do
       # Should provide guidance for completion
       assert Map.has_key?(validation_result, :completion_requirements)
       completion_reqs = validation_result.completion_requirements
-      assert length(completion_reqs) > 0
+      assert not Enum.empty?(completion_reqs)
     end
   end
 

@@ -223,7 +223,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Tab Navigation -->
       <div class="bg-white/5 border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_tab do %>
@@ -322,7 +322,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
             </div>
           </dl>
         </div>
-        
+
     <!-- Recent Activity -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-xl font-semibold text-white mb-4">
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Sidebar -->
       <div class="space-y-6">
         <!-- Quick Actions -->
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
             </.form>
           </div>
         </div>
-        
+
     <!-- Stats -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-white mb-4">
@@ -497,7 +497,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
           </div>
         </.form>
       </div>
-      
+
     <!-- Current Agents List -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <div class="flex items-center justify-between mb-4">

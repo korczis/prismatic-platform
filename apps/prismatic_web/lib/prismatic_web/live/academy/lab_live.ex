@@ -205,7 +205,7 @@ defmodule PrismaticWeb.Academy.LabLive do
               </div>
             </div>
           <% end %>
-          
+
     <!-- Progress Header -->
           <div class="flex items-center justify-between mb-6">
             <div>
@@ -225,7 +225,7 @@ defmodule PrismaticWeb.Academy.LabLive do
               </.link>
             </div>
           </div>
-          
+
     <!-- Progress Bar -->
           <div class="mb-6">
             <div class="flex items-center gap-2 mb-2">
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.Academy.LabLive do
                       <div class="text-xs text-gray-500">points</div>
                     </div>
                   </div>
-                  
+
     <!-- Instructions -->
                   <div class="bg-gray-950 rounded-lg p-4 mb-4">
                     <h3 class="text-sm font-semibold text-gray-300 mb-2">Instructions</h3>
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.Academy.LabLive do
                       {MarkdownRenderer.render(@current_exercise.instructions || "", theme: :dark)}
                     </.prose_content>
                   </div>
-                  
+
     <!-- Initial Data -->
                   <%= if @current_exercise.initial_data != %{} do %>
                     <div class="bg-gray-950 rounded-lg p-4 mb-4">
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.Academy.LabLive do
                       <pre class="text-xs text-green-400 font-mono overflow-x-auto"><%= Jason.encode!(@current_exercise.initial_data, pretty: true) %></pre>
                     </div>
                   <% end %>
-                  
+
     <!-- Hints -->
                   <div class="mb-4">
                     <button
@@ -309,7 +309,7 @@ defmodule PrismaticWeb.Academy.LabLive do
                       </div>
                     <% end %>
                   </div>
-                  
+
     <!-- Submission Form -->
                   <div class="border-t border-gray-800 pt-4">
                     <h3 class="text-sm font-semibold text-gray-300 mb-3">Your Submission</h3>
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.Academy.LabLive do
                     />
                   </div>
                 </div>
-                
+
     <!-- Result -->
                 <%= if @result do %>
                   <div class={result_card_class(@result)}>
@@ -334,7 +334,7 @@ defmodule PrismaticWeb.Academy.LabLive do
                       </div>
                     </div>
                     <p class="text-sm mb-3">{@result.feedback}</p>
-                    
+
     <!-- Validation checks -->
                     <div class="space-y-1">
                       <%= for {check_name, passed} <- @result.checks do %>
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.Academy.LabLive do
                         </div>
                       <% end %>
                     </div>
-                    
+
     <!-- Next button -->
                     <%= if @result.passed && @current_exercise_index < length(@exercises) - 1 do %>
                       <button
@@ -380,7 +380,7 @@ defmodule PrismaticWeb.Academy.LabLive do
                 </div>
               <% end %>
             </div>
-            
+
     <!-- Sidebar -->
             <div class="space-y-6">
               <!-- Exercise List -->
@@ -411,7 +411,7 @@ defmodule PrismaticWeb.Academy.LabLive do
                   <% end %>
                 </div>
               </div>
-              
+
     <!-- Tools Available -->
               <%= if @current_exercise && @current_exercise.tools != [] do %>
                 <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
@@ -441,7 +441,7 @@ defmodule PrismaticWeb.Academy.LabLive do
                   </div>
                 </div>
               <% end %>
-              
+
     <!-- Scoring Summary -->
               <div class="bg-gray-900 rounded-lg border border-gray-800 p-5">
                 <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3">

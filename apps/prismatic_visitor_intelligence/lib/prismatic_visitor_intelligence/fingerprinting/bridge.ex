@@ -1011,13 +1011,13 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
     end
   end
 
-  defp count_available_sources() do
+  defp count_available_sources do
     # Count available OSINT sources
     # Placeholder - will implement source health checking
     48
   end
 
-  defp get_cache_hit_rate() do
+  defp get_cache_hit_rate do
     # Calculate cache hit rate
     # Placeholder - will implement cache metrics
     0.85

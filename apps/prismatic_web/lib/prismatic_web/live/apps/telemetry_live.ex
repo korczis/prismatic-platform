@@ -124,7 +124,7 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
           trend={@real_time_metrics.users_trend}
         />
       </div>
-      
+
     <!-- Performance Charts -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
@@ -154,7 +154,7 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
           </div>
         </div>
       </div>
-      
+
     <!-- System Health -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
@@ -202,7 +202,7 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Recent Events -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">

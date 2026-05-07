@@ -781,7 +781,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
           </ol>
         </nav>
       </div>
-      
+
     <!-- PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="md:flex md:items-center md:justify-between">
@@ -810,7 +810,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
           </div>
         </div>
       </div>
-      
+
     <!-- LIVE STATUS INDICATOR -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
         <div class="flex items-center space-x-2">
@@ -820,7 +820,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
           <span class="text-sm text-gray-400">Live updates every 2 seconds</span>
         </div>
       </div>
-      
+
     <!-- MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- ACTIVE MISSION SECTION -->
@@ -861,7 +861,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                   <.icon name="hero-x-mark" class="w-4 h-4 mr-2" /> Cancel Mission
                 </button>
               </div>
-              
+
     <!-- Mission Progress -->
               <div class="mb-6">
                 <div class="flex items-center justify-between mb-2">
@@ -880,7 +880,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                   </div>
                 </div>
               </div>
-              
+
     <!-- Mission Timing -->
               <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
                 <div class="bg-white/5 rounded-lg p-4">
@@ -904,7 +904,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                   </p>
                 </div>
               </div>
-              
+
     <!-- Phase Status Cards -->
               <div class="space-y-4">
                 <h4 class="text-sm font-semibold text-white mb-3">
@@ -937,7 +937,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                         </div>
                       <% end %>
                     </div>
-                    
+
     <!-- Phase Progress Bar -->
                     <%= if phase.status != :pending do %>
                       <div class="mb-3">
@@ -954,7 +954,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                         </div>
                       </div>
                     <% end %>
-                    
+
     <!-- Phase Metrics -->
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
                       <%= if Map.has_key?(phase, :agents_deployed) do %>
@@ -1007,7 +1007,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
             </div>
           </div>
         <% end %>
-        
+
     <!-- LIVE METRICS SECTION -->
         <div class="mb-8">
           <h2 class="text-xl font-semibold text-white mb-4">
@@ -1027,7 +1027,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                 <.icon name="hero-users" class="w-12 h-12 text-blue-500" />
               </div>
             </div>
-            
+
     <!-- Operations Executed -->
             <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
@@ -1040,7 +1040,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                 <.icon name="hero-bolt" class="w-12 h-12 text-green-500" />
               </div>
             </div>
-            
+
     <!-- Warnings Eliminated -->
             <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
@@ -1053,7 +1053,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                 <.icon name="hero-check-circle" class="w-12 h-12 text-purple-500" />
               </div>
             </div>
-            
+
     <!-- Average Confidence -->
             <div class="bg-white/5 rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
@@ -1068,7 +1068,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
             </div>
           </div>
         </div>
-        
+
     <!-- MISSION HISTORY SECTION -->
         <div>
           <h2 class="text-xl font-semibold text-white mb-4">
@@ -1159,7 +1159,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
           <!-- Background overlay -->
           <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" phx-click="hide_mission_modal"></div>
-          
+
     <!-- Modal panel -->
           <div class="inline-block align-bottom bg-white/5 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full bg-white/5">
             <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4 bg-white/5">

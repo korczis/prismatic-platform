@@ -27,7 +27,6 @@ defmodule PrismaticAgents.Capability.SelfRegistrationTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "register_on_startup function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Capability.SelfRegistration, :register_on_startup, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "parse_capabilities_from_frontmatter function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "register_from_aiad_spec function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Capability.SelfRegistration, :register_from_aiad_spec, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "register_all_from_directory function is properly defined" do
   # Test basic function existence

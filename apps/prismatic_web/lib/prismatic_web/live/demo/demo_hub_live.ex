@@ -40,7 +40,7 @@ defmodule PrismaticWeb.Demo.DemoHubLive do
             "Expose behavior, not capability. Demonstrate system, not power."
           </p>
         </div>
-        
+
     <!-- Demo Flow Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
           <.link
@@ -65,7 +65,7 @@ defmodule PrismaticWeb.Demo.DemoHubLive do
             </div>
           </.link>
         </div>
-        
+
     <!-- What You're Seeing Section -->
         <div class="bg-gray-800 rounded-xl border border-gray-700 p-8 mb-12">
           <h2 class="text-2xl font-bold text-white mb-6">What You're Seeing</h2>
@@ -122,7 +122,7 @@ defmodule PrismaticWeb.Demo.DemoHubLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Platform Stats -->
         <div class="text-center text-gray-500 text-sm">
           <p>

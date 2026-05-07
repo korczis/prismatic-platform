@@ -195,7 +195,7 @@ defmodule E2E.SelfEvolveGitLabIntegrationTest do
         op.type in [:issue_create, :issue_update, :repository_analyze]
       end)
 
-      assert length(issue_operations) > 0, "No AIAD operations triggered for issue"
+      assert not Enum.empty?(issue_operations), "No AIAD operations triggered for issue"
 
       implementation_operation = List.first(issue_operations)
       {:ok, operation_status} = GitLabCoordination.get_operation_status(implementation_operation.id)
@@ -244,7 +244,7 @@ defmodule E2E.SelfEvolveGitLabIntegrationTest do
             String.contains?(Atom.to_string(status.status), phase.name)
           end)
 
-          if length(executed_phases) > 0 do
+          if not Enum.empty?(executed_phases) do
             IO.puts("    - Executed phases: #{Enum.map(executed_phases, fn p -> p.name end) |> Enum.join(", ")}")
           end
 
@@ -458,7 +458,7 @@ defmodule E2E.SelfEvolveGitLabIntegrationTest do
       end)
 
       # For critical security issues, ARCHER SUPREME should intervene
-      if length(supreme_operations) > 0 do
+      if not Enum.empty?(supreme_operations) do
         supreme_op = List.first(supreme_operations)
         {:ok, supreme_status} = GitLabCoordination.get_operation_status(supreme_op.id)
 
@@ -475,7 +475,7 @@ defmodule E2E.SelfEvolveGitLabIntegrationTest do
           agent in supreme_agent_types
         end)
 
-        assert length(supreme_agents_found) > 0, "No supreme agents assigned for critical security issue"
+        assert not Enum.empty?(supreme_agents_found), "No supreme agents assigned for critical security issue"
         IO.puts("  - Supreme agents assigned: #{Enum.join(supreme_agents_found, ", ")}")
       end
 
@@ -536,7 +536,7 @@ defmodule E2E.SelfEvolveGitLabIntegrationTest do
         op.type in [:mr_review, :mr_create, :quality_enforce]
       end)
 
-      assert length(mr_operations) > 0, "No MR operations triggered"
+      assert not Enum.empty?(mr_operations), "No MR operations triggered"
 
       mr_op = List.first(mr_operations)
       {:ok, mr_status} = GitLabCoordination.get_operation_status(mr_op.id)
@@ -553,17 +553,17 @@ defmodule E2E.SelfEvolveGitLabIntegrationTest do
         agent in assigned_types
       end)
 
-      assert length(quality_agents_found) >= 1, "Quality gate agents not assigned"
+      assert not Enum.empty?(quality_agents_found), "Quality gate agents not assigned"
       IO.puts("  - Quality agents: #{Enum.join(quality_agents_found, ", ")}")
 
       # Verify phases include quality checks
-      if length(mr_status.phases) > 0 do
+      if not Enum.empty?(mr_status.phases) do
         phase_names = Enum.map(mr_status.phases, fn p -> p.name end)
         quality_phases = Enum.filter(phase_names, fn name ->
           name in ["security_check", "quality_check", "code_analysis"]
         end)
 
-        if length(quality_phases) > 0 do
+        if not Enum.empty?(quality_phases) do
           IO.puts("  - Quality phases: #{Enum.join(quality_phases, ", ")}")
         end
       end

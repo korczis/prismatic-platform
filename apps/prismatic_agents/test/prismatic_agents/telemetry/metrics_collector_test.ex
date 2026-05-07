@@ -21,13 +21,11 @@ defmodule PrismaticAgents.Telemetry.MetricsCollectorTest do
   GenServer.stop(pid)
 end
 
-
     test "get_agent_metrics function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :get_agent_metrics, 1) or
          function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :get_agent_metrics, 2) or
          function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :get_agent_metrics, 3)
 end
-
 
     test "get_percentiles function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :get_percentiles, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :get_percentiles, 3)
 end
 
-
     test "list_agent_metrics function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :list_agent_metrics, 1) or
          function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :list_agent_metrics, 2) or
          function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :list_agent_metrics, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :init, 1) or
@@ -49,20 +45,17 @@ end
          function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :init, 3)
 end
 
-
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :handle_cast, 1) or
          function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :handle_cast, 2) or
          function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :handle_cast, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :handle_call, 1) or
          function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :handle_call, 2) or
          function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Telemetry.MetricsCollector, :handle_info, 1) or

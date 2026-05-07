@@ -21,13 +21,11 @@ defmodule PrismaticClaude.SessionContext.TransparentLoaderTest do
   GenServer.stop(pid)
 end
 
-
     test "load function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :load, 1) or
          function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :load, 2) or
          function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :load, 3)
 end
-
 
     test "save function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :save, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :save, 3)
 end
 
-
     test "metadata function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :metadata, 1) or
          function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :metadata, 2) or
          function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :metadata, 3)
 end
-
 
     test "list function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :list, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :list, 3)
 end
 
-
     test "preload_cache function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :preload_cache, 1) or
          function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :preload_cache, 2) or
          function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :preload_cache, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :init, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :handle_call, 1) or
          function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :handle_call, 2) or
          function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.TransparentLoader, :handle_info, 1) or

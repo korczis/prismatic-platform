@@ -211,7 +211,7 @@ defmodule AppIdeWeb.AIADLive do
   @impl true
   def handle_event("palette_search", %{"query" => query}, socket) do
     results =
-      if String.length(query) >= 1 do
+      if String.length(query) > 0 do
         Registry.search(query, limit: 20)
       else
         # Show recent commands/agents when palette is empty

@@ -299,7 +299,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Main Metrics Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-6">
         <div class="bg-white/5 rounded-lg shadow p-6">
@@ -337,7 +337,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Latency Percentiles Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-gradient-to-br from-blue-50 to-blue-100 from-blue-900 to-blue-800 rounded-lg shadow p-6">
@@ -510,7 +510,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
             </button>
           </div>
         </div>
-        
+
     <!-- Enhanced Filters Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-4">
           <!-- Type Filter -->
@@ -528,7 +528,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
               <option value="step" selected={@filter == "step"}>Step Events</option>
             </select>
           </div>
-          
+
     <!-- Orchestrator Filter -->
           <div>
             <label class="block text-xs font-medium text-gray-300 mb-1">
@@ -545,7 +545,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
               <% end %>
             </select>
           </div>
-          
+
     <!-- Event Detail Filter -->
           <div>
             <label class="block text-xs font-medium text-gray-300 mb-1">

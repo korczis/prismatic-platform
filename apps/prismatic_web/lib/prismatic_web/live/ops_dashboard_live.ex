@@ -275,7 +275,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Filters and Search -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white/5 rounded-lg shadow p-4">
@@ -295,7 +295,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
                 />
               </form>
             </div>
-            
+
     <!-- Filter -->
             <div>
               <label class="block text-sm font-medium text-gray-300 mb-2">
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Ops Categories Display -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <%= if @view_mode == "grid" do %>

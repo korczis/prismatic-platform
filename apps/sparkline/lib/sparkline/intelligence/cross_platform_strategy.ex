@@ -1387,7 +1387,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
     end)
   end
 
-  defp generate_optimization_plan() do
+  defp generate_optimization_plan do
     [
       "Monitor engagement metrics after 24 hours",
       "A/B test variations after initial posts",
@@ -1416,7 +1416,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
     }
   end
 
-  defp define_success_metrics() do
+  defp define_success_metrics do
     [
       "Total reach across platforms",
       "Engagement rate by platform",

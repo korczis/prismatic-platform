@@ -117,10 +117,10 @@ defmodule PrismaticWeb.Components.DataTables do
                   />
                 </div>
               <% end %>
-              
+
     <!-- Export Menu -->
               <.export_dropdown table_id={@id} />
-              
+
     <!-- Bulk Actions -->
               <%= if @selectable && @actions != [] do %>
                 <.bulk_actions_dropdown actions={@actions} table_id={@id} />
@@ -129,7 +129,7 @@ defmodule PrismaticWeb.Components.DataTables do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Table Container -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left text-gray-400">
@@ -176,14 +176,14 @@ defmodule PrismaticWeb.Components.DataTables do
                   <% end %>
                 </th>
               <% end %>
-              
+
     <!-- Actions column -->
               <th scope="col" class="px-6 py-3">
                 <span class="sr-only">Actions</span>
               </th>
             </tr>
           </thead>
-          
+
     <!-- Table Body -->
           <tbody class="bg-white divide-y divide-white/5 bg-white/5 divide-white/5">
             <%= for {row, index} <- Enum.with_index(@data) do %>
@@ -210,7 +210,7 @@ defmodule PrismaticWeb.Components.DataTables do
                     <.render_cell value={Map.get(row, column.key)} column={column} />
                   </td>
                 <% end %>
-                
+
     <!-- Row actions -->
                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                   <.row_actions_dropdown row={row} index={index} table_id={@id} />
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.Components.DataTables do
           </tbody>
         </table>
       </div>
-      
+
     <!-- Pagination -->
       <%= if @pagination do %>
         <.table_pagination

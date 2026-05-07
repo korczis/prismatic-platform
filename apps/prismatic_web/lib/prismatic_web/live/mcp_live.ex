@@ -239,7 +239,7 @@ defmodule PrismaticWeb.McpLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
         <div class="bg-white/5 rounded-lg border border-white/5">
@@ -297,7 +297,7 @@ defmodule PrismaticWeb.McpLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <%= case @active_tab do %>
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.McpLive do
         <p class="mt-2 text-3xl font-bold text-indigo-400">{length(@instances)}</p>
         <p class="mt-1 text-xs text-gray-500">Active Claude instances</p>
       </div>
-      
+
     <!-- Blackboard Messages Card -->
       <div class="bg-white/5 rounded-xl border border-white/5 p-6">
         <h3 class="text-sm font-medium text-gray-400">Blackboard Messages</h3>
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.McpLive do
         </p>
         <p class="mt-1 text-xs text-gray-500">Across all frames</p>
       </div>
-      
+
     <!-- Recent Events Card -->
       <div class="bg-white/5 rounded-xl border border-white/5 p-6">
         <h3 class="text-sm font-medium text-gray-400">Recent Events</h3>
@@ -856,7 +856,7 @@ defmodule PrismaticWeb.McpLive do
             <div class="bg-blue-600 h-2 rounded-full" style={"width: #{@system_metrics.cpu}%"}></div>
           </div>
         </div>
-        
+
     <!-- Memory Usage -->
         <div class="bg-white/5 rounded-xl border border-white/5 p-6">
           <div class="flex items-center justify-between mb-2">
@@ -870,7 +870,7 @@ defmodule PrismaticWeb.McpLive do
             Total memory used
           </p>
         </div>
-        
+
     <!-- Process Count -->
         <div class="bg-white/5 rounded-xl border border-white/5 p-6">
           <div class="flex items-center justify-between mb-2">
@@ -884,7 +884,7 @@ defmodule PrismaticWeb.McpLive do
             Active BEAM processes
           </p>
         </div>
-        
+
     <!-- Active Connections -->
         <div class="bg-white/5 rounded-xl border border-white/5 p-6">
           <div class="flex items-center justify-between mb-2">
@@ -899,7 +899,7 @@ defmodule PrismaticWeb.McpLive do
           </p>
         </div>
       </div>
-      
+
     <!-- Real-time Charts -->
       <div class="bg-white/5 rounded-xl border border-white/5 p-6">
         <h3 class="text-lg font-medium text-white mb-4">Real-time Performance</h3>
@@ -919,7 +919,7 @@ defmodule PrismaticWeb.McpLive do
               </canvas>
             </div>
           </div>
-          
+
     <!-- Agent & Task Activity Chart -->
           <div class="border border-white/5 rounded-lg p-4">
             <h4 class="text-sm font-medium text-gray-400 mb-3">
@@ -937,7 +937,7 @@ defmodule PrismaticWeb.McpLive do
           </div>
         </div>
       </div>
-      
+
     <!-- System Information -->
       <div class="bg-white/5 rounded-xl border border-white/5 p-6">
         <h3 class="text-lg font-medium text-white mb-4">System Information</h3>

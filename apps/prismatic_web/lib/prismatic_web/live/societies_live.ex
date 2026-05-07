@@ -348,7 +348,7 @@ defmodule PrismaticWeb.SocietiesLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Tabs -->
         <div class="mb-6">
           <nav class="flex space-x-8 border-b border-white/5">
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.SocietiesLive do
             </button>
           </nav>
         </div>
-        
+
     <!-- Tab Content -->
         <div class="space-y-6">
           <%= if @active_tab == "orchestration" do %>
@@ -391,7 +391,7 @@ defmodule PrismaticWeb.SocietiesLive do
               launch_mode={@launch_mode}
               is_launching={@is_launching}
             />
-            
+
     <!-- Active Runs Status -->
             <%= if @active_runs != [] do %>
               <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">

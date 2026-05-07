@@ -17,7 +17,7 @@ defmodule Prismatic.MCP.Tools.PlatformIntrospection do
   ## Examples
 
       iex> defs = Prismatic.MCP.Tools.PlatformIntrospection.tool_definitions()
-      iex> is_list(defs) and length(defs) > 0
+      iex> is_list(defs) and not Enum.empty?(defs)
       true
 
   """

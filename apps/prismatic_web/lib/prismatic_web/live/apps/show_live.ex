@@ -121,7 +121,7 @@ defmodule PrismaticWeb.Apps.ShowLive do
           color="yellow"
         />
       </div>
-      
+
     <!-- Performance Overview -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.Apps.ShowLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Quick Actions -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">

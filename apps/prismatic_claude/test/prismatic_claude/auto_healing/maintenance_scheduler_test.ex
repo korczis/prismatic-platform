@@ -21,13 +21,11 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceSchedulerTest do
   GenServer.stop(pid)
 end
 
-
     test "schedule_task function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :schedule_task, 1) or
          function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :schedule_task, 2) or
          function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :schedule_task, 3)
 end
-
 
     test "run_task function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :run_task, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :run_task, 3)
 end
 
-
     test "get_task_history function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :get_task_history, 1) or
          function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :get_task_history, 2) or
          function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :get_task_history, 3)
 end
-
 
     test "cancel_task function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :cancel_task, 1) or
@@ -49,20 +45,17 @@ end
          function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :cancel_task, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :init, 1) or
          function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :init, 2) or
          function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :handle_call, 1) or
          function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :handle_call, 2) or
          function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.MaintenanceScheduler, :handle_info, 1) or

@@ -299,12 +299,12 @@ defmodule PrismaticPerimeterWeb.Discovery.StrictAtomicTest do
     :ok
   end
 
-  defp mock_database_failure() do
+  defp mock_database_failure do
     # Mock database unavailability
     :ok
   end
 
-  defp restore_database() do
+  defp restore_database do
     # Restore database after failure test
     :ok
   end
@@ -314,7 +314,7 @@ defmodule PrismaticPerimeterWeb.Discovery.StrictAtomicTest do
     :ok
   end
 
-  defp setup_mixed_discoveries() do
+  defp setup_mixed_discoveries do
     # Setup test data with mixed statuses
     :ok
   end

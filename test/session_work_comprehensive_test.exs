@@ -25,7 +25,7 @@ defmodule SessionWorkComprehensiveTest do
       assert is_list(matches)
 
       # Each match should have proper structure
-      if length(matches) > 0 do
+      if not Enum.empty?(matches) do
         match = hd(matches)
         assert Map.has_key?(match, :file)
         assert Map.has_key?(match, :line)
@@ -65,8 +65,8 @@ defmodule SessionWorkComprehensiveTest do
       assert is_list(files2)
 
       # Results should be similar (both should find .ex files)
-      assert length(files1) > 0
-      assert length(files2) > 0
+      assert not Enum.empty?(files1)
+      assert not Enum.empty?(files2)
     end
 
     test "grep_files/3 handles edge cases gracefully" do
@@ -276,7 +276,7 @@ defmodule SessionWorkComprehensiveTest do
       # Test GitTrees functions work correctly
       assert {:ok, files} = GitTrees.list_files("apps/prismatic_core/lib/")
       assert is_list(files)
-      assert length(files) > 0
+      assert not Enum.empty?(files)
 
       # Test Case.Store GenServer can be started
       test_name = :"DeadCodeTest_#{System.unique_integer()}"
@@ -293,7 +293,7 @@ defmodule SessionWorkComprehensiveTest do
 
       # Should find the AIAD pipeline executor
       pipeline_executor_files = Enum.filter(pipeline_files, &String.contains?(&1.file, "pipeline/executor"))
-      assert length(pipeline_executor_files) > 0
+      assert not Enum.empty?(pipeline_executor_files)
 
       # Pipeline Executor should be loadable and functional
       assert {:ok, result} = PipelineExecutor.execute("issue-started.pipe", %{

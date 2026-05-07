@@ -223,7 +223,7 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
     ~H"""
     <div class="max-w-7xl mx-auto px-4 py-8">
       <.dev_breadcrumb items={breadcrumb_items(@selected_app)} />
-      
+
     <!-- Header with Controls -->
       <div class="flex justify-between items-center mb-8">
         <div>
@@ -282,7 +282,7 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Test Execution Status -->
       <%= if @status.status == :running do %>
         <div class="mb-6 p-4 bg-gray-800 border border-gray-700 rounded-lg">
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Test Statistics -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <.dev_stat_card
@@ -337,7 +337,7 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
           value={"#{Float.round(@stats.avg_duration, 1)}ms"}
         />
       </div>
-      
+
     <!-- Controls and Options -->
       <div class="mb-6 p-4 bg-gray-800 border border-gray-700 rounded-lg">
         <div class="flex flex-wrap gap-4 items-center">
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.DevTools.Tests.IndexLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <%= case @view_mode do %>
         <% "dashboard" -> %>

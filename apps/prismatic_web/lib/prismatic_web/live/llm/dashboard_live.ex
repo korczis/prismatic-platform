@@ -555,10 +555,10 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Tabs Navigation -->
       <.render_tabs active_tab={@active_tab} />
-      
+
     <!-- Tab Content -->
       <div class="mt-6">
         <%= case @active_tab do %>
@@ -691,7 +691,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           color="purple"
         />
       </div>
-      
+
     <!-- Provider Health Grid -->
       <div class="p-6 bg-white/5 rounded-lg shadow bg-white/5">
         <h2 class="mb-4 text-lg font-semibold text-white">
@@ -703,7 +703,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Performance Metrics -->
       <div class="p-6 bg-white/5 rounded-lg shadow bg-white/5">
         <h2 class="mb-4 text-lg font-semibold text-white">
@@ -770,7 +770,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
               placeholder="Enter your prompt here..."
             />
           </div>
-          
+
     <!-- Provider Selection -->
           <div>
             <label class="block mb-2 text-sm font-medium text-white">
@@ -794,7 +794,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Compare Button -->
           <button
             phx-click="compare"
@@ -809,7 +809,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           </button>
         </div>
       </div>
-      
+
     <!-- Comparison Results -->
       <%= if map_size(@responses) > 0 do %>
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -860,14 +860,14 @@ defmodule PrismaticWeb.LLM.DashboardLive do
               <option value="random" selected={@routing_strategy == :random}>Random</option>
             </select>
           </div>
-          
+
     <!-- Strategy Description -->
           <div class="p-4 bg-blue-50 border-l-4 border-blue-400 bg-blue-500/20 border-blue-600">
             <p class="text-sm text-blue-300">
               {routing_strategy_description(@routing_strategy)}
             </p>
           </div>
-          
+
     <!-- Routing Metrics -->
           <div class="mt-6 space-y-3">
             <.metric_row
@@ -938,7 +938,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           />
         </div>
       </div>
-      
+
     <!-- Cache Performance Indicator -->
       <div class="p-6 bg-white/5 rounded-lg shadow bg-white/5">
         <h3 class="mb-4 text-md font-semibold text-white">
@@ -977,7 +977,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Cache Benefits -->
       <div class="p-6 bg-white/5 rounded-lg shadow bg-white/5">
         <h3 class="mb-4 text-md font-semibold text-white">

@@ -352,7 +352,7 @@ defmodule Prismatic.UniversalAi.ResultStore do
     Enum.into(platforms, %{}, fn platform ->
       platform_results = Enum.filter(results, &(&1.platform == platform))
 
-      analytics = if length(platform_results) > 0 do
+      analytics = if not Enum.empty?(platform_results) do
         %{
           total_executions: length(platform_results),
           average_quality: Enum.map(platform_results, & &1.quality_score) |> Enum.sum() / length(platform_results),
@@ -489,7 +489,7 @@ defmodule Prismatic.UniversalAi.ResultStore do
   end
 
   defp calculate_overall_consciousness_level(results) do
-    if length(results) == 0 do
+    if Enum.empty?(results) do
       :minimal
     else
       avg_insights = Enum.map(results, &length(&1.consciousness_insights)) |> Enum.sum() / length(results)
@@ -517,7 +517,7 @@ defmodule Prismatic.UniversalAi.ResultStore do
 
   defp compare_platform_consciousness(platform_specific) do
     Enum.into(platform_specific, %{}, fn {platform, progression} ->
-      avg_insights = if length(progression) > 0 do
+      avg_insights = if not Enum.empty?(progression) do
         Enum.map(progression, & &1.insights_count) |> Enum.sum() / length(progression)
       else
         0.0
@@ -545,7 +545,7 @@ defmodule Prismatic.UniversalAi.ResultStore do
     enhanced_results = Enum.filter(results, & &1.enhancement_applied)
     non_enhanced_results = Enum.filter(results, &(not &1.enhancement_applied))
 
-    if length(enhanced_results) > 0 and length(non_enhanced_results) > 0 do
+    if not Enum.empty?(enhanced_results) and not Enum.empty?(non_enhanced_results) do
       enhanced_avg_quality = calculate_average_quality(enhanced_results)
       non_enhanced_avg_quality = calculate_average_quality(non_enhanced_results)
 
@@ -578,7 +578,7 @@ defmodule Prismatic.UniversalAi.ResultStore do
         count / total_usage < 0.1  # Less than 10% usage
       end)
 
-      if length(underutilized_platforms) > 0 do
+      if not Enum.empty?(underutilized_platforms) do
         ["Consider increasing utilization of underused platforms: #{inspect(Enum.map(underutilized_platforms, &elem(&1, 0)))}" | recommendations]
       else
         recommendations
@@ -593,14 +593,14 @@ defmodule Prismatic.UniversalAi.ResultStore do
       analytics.average_quality > 85.0
     end)
 
-    recommendations = if length(high_quality_platforms) > 0 do
+    recommendations = if not Enum.empty?(high_quality_platforms) do
       ["Prioritize high-quality platforms for critical tasks: #{inspect(Enum.map(high_quality_platforms, &elem(&1, 0)))}" | recommendations]
     else
       ["Focus on improving overall quality across all platforms" | recommendations]
     end
 
     # Default recommendations if none generated
-    if length(recommendations) == 0 do
+    if Enum.empty?(recommendations) do
       ["Continue current execution patterns", "Monitor platform performance regularly"]
     else
       recommendations

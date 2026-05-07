@@ -154,7 +154,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
           Multi-signature authorization workflow for sensitive operations
         </p>
       </div>
-      
+
     <!-- Authorization Status Overview -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <div class="bg-yellow-50 bg-yellow-500/20 rounded-lg p-6">
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Security Alerts -->
       <%= if @security_alerts != [] do %>
         <div class="bg-red-50 bg-red-500/20 rounded-lg p-6 mb-6">
@@ -219,7 +219,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Authorization Queue and Controls -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <!-- Authorization Queue -->
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
                 <div class="text-sm text-gray-400 mb-3">
                   {auth.description}
                 </div>
-                
+
     <!-- Approval Progress -->
                 <div class="mb-3">
                   <div class="flex items-center justify-between text-xs text-gray-400 mb-1">
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
                     </div>
                   </div>
                 </div>
-                
+
     <!-- Action Buttons -->
                 <div class="flex space-x-2">
                   <button
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
                     </button>
                   <% end %>
                 </div>
-                
+
     <!-- Time Remaining -->
                 <%= if auth.expires_at do %>
                   <div class="mt-2 text-xs text-red-400">
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
             <% end %>
           </div>
         </div>
-        
+
     <!-- Authorization Controls -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
               Audit Trail
             </button>
           </div>
-          
+
     <!-- Clearance Levels -->
           <div class="mt-6">
             <h3 class="text-sm font-semibold text-white mb-2">
@@ -366,7 +366,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Authorization Metrics and Recent Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Authorization Metrics Chart -->
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
             </canvas>
           </div>
         </div>
-        
+
     <!-- Recent Approvals -->
         <div class="bg-white/5 rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold text-white mb-4">
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Approval Chain Visualization -->
       <div class="bg-white/5 rounded-lg shadow p-6">
         <h2 class="text-lg font-semibold text-white mb-4">

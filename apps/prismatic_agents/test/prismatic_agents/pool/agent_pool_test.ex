@@ -21,13 +21,11 @@ defmodule PrismaticAgents.Pool.AgentPoolTest do
   GenServer.stop(pid)
 end
 
-
     test "checkout function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.AgentPool, :checkout, 1) or
          function_exported?(PrismaticAgents.Pool.AgentPool, :checkout, 2) or
          function_exported?(PrismaticAgents.Pool.AgentPool, :checkout, 3)
 end
-
 
     test "checkin function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.AgentPool, :checkin, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.Pool.AgentPool, :checkin, 3)
 end
 
-
     test "status function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.AgentPool, :status, 1) or
          function_exported?(PrismaticAgents.Pool.AgentPool, :status, 2) or
          function_exported?(PrismaticAgents.Pool.AgentPool, :status, 3)
 end
-
 
     test "resize function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.AgentPool, :resize, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticAgents.Pool.AgentPool, :resize, 3)
 end
 
-
     test "stop function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.AgentPool, :stop, 1) or
          function_exported?(PrismaticAgents.Pool.AgentPool, :stop, 2) or
          function_exported?(PrismaticAgents.Pool.AgentPool, :stop, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.AgentPool, :init, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticAgents.Pool.AgentPool, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.AgentPool, :handle_call, 1) or
          function_exported?(PrismaticAgents.Pool.AgentPool, :handle_call, 2) or
          function_exported?(PrismaticAgents.Pool.AgentPool, :handle_call, 3)
 end
-
 
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.AgentPool, :handle_cast, 1) or
@@ -77,13 +69,11 @@ end
          function_exported?(PrismaticAgents.Pool.AgentPool, :handle_cast, 3)
 end
 
-
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.AgentPool, :handle_info, 1) or
          function_exported?(PrismaticAgents.Pool.AgentPool, :handle_info, 2) or
          function_exported?(PrismaticAgents.Pool.AgentPool, :handle_info, 3)
 end
-
 
     test "terminate function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Pool.AgentPool, :terminate, 1) or

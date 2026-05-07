@@ -21,13 +21,11 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessorTest do
   GenServer.stop(pid)
 end
 
-
     test "process_at_edge function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :process_at_edge, 1) or
          function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :process_at_edge, 2) or
          function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :process_at_edge, 3)
 end
-
 
     test "select_edge_node function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :select_edge_node, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :select_edge_node, 3)
 end
 
-
     test "sync_to_global function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :sync_to_global, 1) or
          function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :sync_to_global, 2) or
          function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :sync_to_global, 3)
 end
-
 
     test "get_sync_status function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :get_sync_status, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :get_sync_status, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :init, 1) or
          function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :init, 2) or
          function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :init, 3)
 end
-
 
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :handle_call, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :handle_call, 3)
 end
 
-
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :handle_cast, 1) or
          function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :handle_cast, 2) or
          function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :handle_cast, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.SessionContext.EdgeProcessor, :handle_info, 1) or

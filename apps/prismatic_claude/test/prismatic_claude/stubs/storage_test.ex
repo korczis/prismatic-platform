@@ -27,7 +27,6 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapterTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "query function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter, :query, 0) or

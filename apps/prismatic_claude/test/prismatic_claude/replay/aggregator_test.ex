@@ -27,7 +27,6 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "compare_runs function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Replay.Aggregator, :compare_runs, 0) or
@@ -40,7 +39,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "analyze_trends function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Replay.Aggregator, :analyze_trends, 0) or
@@ -52,7 +50,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "detect_collaboration_patterns function is properly defined" do
   # Test basic function existence

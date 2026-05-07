@@ -874,7 +874,7 @@ defmodule Mix.Tasks.Mycelialize do
   end
 
   @spec verify_mcp_health() :: :ok | {:error, String.t()}
-  defp verify_mcp_health() do
+  defp verify_mcp_health do
     case :httpc.request(
            :get,
            {~c"http://localhost:4000/api/mcp/health", []},

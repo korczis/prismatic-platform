@@ -27,7 +27,6 @@ defmodule PrismaticAgents.ProtocolTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "decode_batch function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Protocol, :decode_batch, 0) or
@@ -40,7 +39,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "respond_to function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Protocol, :respond_to, 0) or
@@ -52,7 +50,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "correlates? function is properly defined" do
   # Test basic function existence

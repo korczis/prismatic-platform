@@ -700,7 +700,7 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
           </div>
         </div>
       </div>
-      
+
     <!-- Navigation Tabs -->
       <div class="bg-white border-b border-gray-200">
         <div class="px-4 sm:px-6 lg:px-8">
@@ -769,7 +769,7 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
               </div>
             </div>
           </div>
-          
+
     <!-- Active Alerts -->
           <div class="px-4 sm:px-6 lg:px-8 pb-8">
             <div class="bg-white rounded-lg shadow">
@@ -983,7 +983,7 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
                   <% end %>
                 </div>
               </div>
-              
+
     <!-- Webhook Configuration -->
               <div class="bg-white rounded-lg shadow">
                 <div class="px-6 py-4 border-b border-gray-200">
@@ -1078,7 +1078,7 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
             </div>
           </div>
       <% end %>
-      
+
     <!-- Rule Creation Modal -->
       <%= if @show_rule_form do %>
         <div class="fixed inset-0 z-50 overflow-y-auto">

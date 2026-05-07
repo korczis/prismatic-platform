@@ -27,7 +27,6 @@ defmodule RedixTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "command function is properly defined" do
   # Test basic function existence
   assert function_exported?(Redix, :command, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "command! function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "pipeline function is properly defined" do
   # Test basic function existence
   assert function_exported?(Redix, :pipeline, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "pipeline! function is properly defined" do
   # Test basic function existence

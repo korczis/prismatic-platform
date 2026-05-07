@@ -331,7 +331,7 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
   end
 
   @spec fetch_remote_elite_configs() :: {:ok, [map()]} | {:error, term()}
-  defp fetch_remote_elite_configs() do
+  defp fetch_remote_elite_configs do
     # Fetch top-performing configs from mycelial network
     try do
       signal_data = %{
@@ -391,7 +391,7 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
   end
 
   @spec generate_test_id() :: String.t()
-  defp generate_test_id() do
+  defp generate_test_id do
     "ab_test_#{System.unique_integer([:positive])}"
   end
 

@@ -385,7 +385,7 @@ defmodule PrismaticBifurcation.Numerical.FFT do
 
       iex> psd = [0.1, 1.0, 0.1, 0.5, 0.1]
       iex> peaks = PrismaticBifurcation.Numerical.FFT.find_peaks(psd, 0.3)
-      iex> length(peaks) >= 1
+      iex> not Enum.empty?(peaks)
       true
 
       iex> psd = [0.1, 0.5, 1.0, 0.5, 0.1]

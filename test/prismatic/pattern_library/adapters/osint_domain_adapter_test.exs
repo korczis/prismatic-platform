@@ -181,7 +181,7 @@ defmodule PrismaticPatterns.Adapters.OsintDomainAdapterTest do
         result.source_category == :public_database
       end)
 
-      assert length(public_db_sources) > 0
+      assert not Enum.empty?(public_db_sources)
 
       # Each source should have structured data
       for source_result <- public_db_sources do
@@ -209,7 +209,7 @@ defmodule PrismaticPatterns.Adapters.OsintDomainAdapterTest do
       # Should collect from multiple platforms
       platform_results = social_data.platform_results
       assert is_list(platform_results)
-      assert length(platform_results) > 0
+      assert not Enum.empty?(platform_results)
 
       # Should respect privacy settings
       privacy_compliance = mission_result.privacy_compliance
@@ -572,7 +572,7 @@ defmodule PrismaticPatterns.Adapters.OsintDomainAdapterTest do
           # Should document source issues
           source_issues = mission_result.source_availability_issues
           assert is_list(source_issues)
-          assert length(source_issues) > 0
+          assert not Enum.empty?(source_issues)
 
         {:error, reason} ->
           # Error is acceptable for completely unavailable sources
@@ -684,7 +684,7 @@ defmodule PrismaticPatterns.Adapters.OsintDomainAdapterTest do
       # Should provide tactical recommendations
       tactical_recommendations = mission_result.tactical_recommendations
       assert is_list(tactical_recommendations)
-      assert length(tactical_recommendations) > 0
+      assert not Enum.empty?(tactical_recommendations)
 
       for recommendation <- tactical_recommendations do
         assert Map.has_key?(recommendation, :action)

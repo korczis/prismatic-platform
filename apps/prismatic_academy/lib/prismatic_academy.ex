@@ -127,7 +127,7 @@ defmodule PrismaticAcademy do
   ## Examples
 
       iex> {:ok, topics} = PrismaticAcademy.search_cases("osint")
-      iex> length(topics) >= 1
+      iex> not Enum.empty?(topics)
       true
   """
   @spec search_cases(String.t()) :: {:ok, [map()]} | {:error, atom()}

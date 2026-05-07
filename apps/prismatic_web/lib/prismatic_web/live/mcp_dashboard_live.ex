@@ -138,7 +138,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           page_title="MCP Dashboard"
         />
       </div>
-      
+
     <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
@@ -146,7 +146,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           subtitle="Monitor and manage the MCP server, tools, and client connections"
         />
       </div>
-      
+
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           </nav>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
@@ -252,13 +252,13 @@ defmodule PrismaticWeb.MCPDashboardLive do
           subtitle={"#{@total_events} total"}
         />
       </div>
-      
+
     <!-- Real-time Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <.activity_card title="Recent Tool Executions" items={@recent_executions} type="execution" />
         <.activity_card title="Recent Events" items={@recent_events} type="event" />
       </div>
-      
+
     <!-- Server Capabilities -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
             <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
         </div>
-        
+
     <!-- Sessions Statistics -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.mcp_stat_card
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           />
         </div>
       </div>
-      
+
     <!-- Sessions Table -->
       <div class="bg-white/5 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
         <p class="text-sm text-gray-400 mb-6">
           Available tools for MCP clients with execution capabilities
         </p>
-        
+
     <!-- Tools Statistics -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.mcp_stat_card
@@ -459,7 +459,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           />
         </div>
       </div>
-      
+
     <!-- Tools Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for tool <- @available_tools do %>
@@ -477,7 +477,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
                 {tool.category || "General"}
               </span>
             </div>
-            
+
     <!-- Tool Actions -->
             <div class="mt-4 flex items-center justify-between">
               <div class="text-xs text-gray-400">
@@ -509,7 +509,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
         <p class="text-sm text-gray-400 mb-6">
           Deep introspection capabilities for the Elixir/BEAM virtual machine
         </p>
-        
+
     <!-- Introspection Capabilities -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <.mcp_stat_card
@@ -532,7 +532,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           />
         </div>
       </div>
-      
+
     <!-- Introspection Tools -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Module Analysis -->
@@ -559,7 +559,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
             </button>
           </div>
         </div>
-        
+
     <!-- Process Inspector -->
         <div class="bg-white/5 shadow rounded-lg p-6">
           <h4 class="text-base font-medium text-white mb-4">
@@ -611,7 +611,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Event Statistics -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.mcp_stat_card
@@ -640,7 +640,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           />
         </div>
       </div>
-      
+
     <!-- Event Stream -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-white mb-4">
@@ -682,7 +682,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
           MCP Gateway Performance Metrics
         </h3>
-        
+
     <!-- Performance KPIs -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <.mcp_stat_card
@@ -711,7 +711,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           />
         </div>
       </div>
-      
+
     <!-- Client Metrics -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
@@ -750,7 +750,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
               </div>
             </div>
           </div>
-          
+
     <!-- List Tools -->
           <div class="bg-white/5 rounded-lg p-4">
             <h4 class="text-sm font-medium text-gray-300 mb-3">
@@ -783,7 +783,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Describe -->
           <div class="bg-white/5 rounded-lg p-4">
             <h4 class="text-sm font-medium text-gray-300 mb-3">
@@ -818,7 +818,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Worker Metrics -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
@@ -863,7 +863,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Circuit Breaker Status -->
           <div class="bg-white/5 rounded-lg p-4">
             <h4 class="text-sm font-medium text-gray-300 mb-3">
@@ -892,7 +892,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Cache Metrics -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">
@@ -924,7 +924,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
             color="purple"
           />
         </div>
-        
+
     <!-- Cache by Type -->
         <div class="mt-6">
           <h4 class="text-sm font-medium text-gray-300 mb-3">
@@ -955,7 +955,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Discovery Metrics -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-white mb-4">

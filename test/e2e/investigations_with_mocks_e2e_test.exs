@@ -68,7 +68,7 @@ defmodule PrismaticWeb.E2E.InvestigationsWithMocksTest do
 
     # Verify LLM was called for synthesis
     openai_requests = LLMMocks.openai_requests()
-    assert length(openai_requests) > 0, "Expected LLM to be called for report synthesis"
+    assert not Enum.empty?(openai_requests), "Expected LLM to be called for report synthesis"
 
     # Verify report is visible
     session
@@ -91,7 +91,7 @@ defmodule PrismaticWeb.E2E.InvestigationsWithMocksTest do
 
     # Verify rate limit was detected
     shodan_requests = OSINTMocks.shodan_requests()
-    assert length(shodan_requests) > 0
+    assert not Enum.empty?(shodan_requests)
 
     [request] = shodan_requests
     assert request.path =~ "8.8.8.8"
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.E2E.InvestigationsWithMocksTest do
 
     # Verify LLM was called
     openai_requests = LLMMocks.openai_requests()
-    assert length(openai_requests) > 0
+    assert not Enum.empty?(openai_requests)
 
     # Verify request contained OSINT data
     [llm_request] = openai_requests
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.E2E.InvestigationsWithMocksTest do
 
     # Verify MCP blackboard operations were used
     mcp_requests = MCPMocks.prismatic_mcp_requests()
-    assert length(mcp_requests) > 0
+    assert not Enum.empty?(mcp_requests)
 
     # Check for coordination operations
     blackboard_puts =
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.E2E.InvestigationsWithMocksTest do
         req.params[:name] == "blackboard.put"
       end)
 
-    assert length(blackboard_puts) > 0, "Expected Blackboard put operations for progress tracking"
+    assert not Enum.empty?(blackboard_puts), "Expected Blackboard put operations for progress tracking"
   end
 
   @tag :authenticated

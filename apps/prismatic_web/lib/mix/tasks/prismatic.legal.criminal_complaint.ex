@@ -11,22 +11,22 @@ defmodule Mix.Tasks.Prismatic.Legal.CriminalComplaint do
 
       # Generate basic criminal complaint template
       mix prismatic.legal.criminal_complaint
-      
+
       # Generate cybercrime specific template
       mix prismatic.legal.criminal_complaint --type=cybercrime
-      
+
       # Generate economic crime template
       mix prismatic.legal.criminal_complaint --type=economic
-      
+
       # Generate HTML format
       mix prismatic.legal.criminal_complaint --format=html
-      
+
       # Save to file
       mix prismatic.legal.criminal_complaint --output=complaint.txt
-      
+
       # Specify different authority
       mix prismatic.legal.criminal_complaint --authority="Krajské ředitelství policie Praha"
-      
+
       # Specify location
       mix prismatic.legal.criminal_complaint --location="Praha"
 
@@ -43,10 +43,10 @@ defmodule Mix.Tasks.Prismatic.Legal.CriminalComplaint do
 
       # Generate cybercrime template and save to file
       mix prismatic.legal.criminal_complaint --type=cybercrime --output=cyber_complaint.txt
-      
+
       # Generate HTML template for economic crime
       mix prismatic.legal.criminal_complaint --type=economic --format=html --output=economic_complaint.html
-      
+
       # Validate existing complaint
       mix prismatic.legal.criminal_complaint --validate=my_complaint.txt
   """
@@ -187,7 +187,7 @@ defmodule Mix.Tasks.Prismatic.Legal.CriminalComplaint do
     Criminal Complaint Template Generator
     =====================================
 
-    Generate structured templates for criminal complaints according to 
+    Generate structured templates for criminal complaints according to
     Czech Criminal Procedure Code (Act No. 141/1961 Coll.).
 
     USAGE:
@@ -210,20 +210,20 @@ defmodule Mix.Tasks.Prismatic.Legal.CriminalComplaint do
     EXAMPLES:
         # Generate basic template
         mix prismatic.legal.criminal_complaint
-        
+
         # Generate cybercrime template in HTML format
         mix prismatic.legal.criminal_complaint -t cybercrime -f html -o cyber.html
-        
+
         # Generate economic crime template with custom authority
         mix prismatic.legal.criminal_complaint -t economic -a "Policie ČR Praha"
-        
+
         # Validate existing complaint
         mix prismatic.legal.criminal_complaint -v my_complaint.txt
 
     LEGAL FRAMEWORK:
         Based on Czech Criminal Procedure Code:
         - Section 158: Criminal proceedings initiation
-        - Section 160: Filing criminal complaints  
+        - Section 160: Filing criminal complaints
         - Section 163: Content requirements
 
     IMPORTANT:

@@ -15,7 +15,7 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuard do
 
   | Pattern | Time Complexity | Notes |
   |---------|-----------------|-------|
-  | `length(list) == 0` | O(n) | Must traverse entire list |
+  | `Enum.empty?(list)` | O(n) | Must traverse entire list |
   | `Enum.count(enum) == 0` | O(n) | Must traverse entire enumerable |
   | `list == []` | O(1) | Constant time but less idiomatic |
   | `Enum.empty?(list)` | O(1) for lists | Uses pattern matching internally |
@@ -29,11 +29,11 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuard do
 
   ```elixir
   # Bad - O(n) time complexity
-  if length(list) == 0 do
+  if Enum.empty?(list) do
     :empty
   end
 
-  if length(users) > 0 do
+  if not Enum.empty?(users) do
     process(users)
   end
 
@@ -113,7 +113,7 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuard do
       Expensive operations for empty collection checks should be avoided.
 
       Problematic patterns:
-        - length(list) == 0 is O(n)
+        - Enum.empty?(list) is O(n)
         - Enum.count(enum) == 0 is O(n)
         - map_size(large_map) == 0 is O(n) for large maps
 
@@ -153,7 +153,7 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuard do
     Enum.any?(exclude_paths, &String.contains?(filename, &1))
   end
 
-  # Detect: length(x) == 0
+  # Detect: Enum.empty?(x)
   defp traverse(
          {:==, meta, [{:length, _, [_arg]}, 0]} = ast,
          issues,
@@ -163,7 +163,7 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuard do
     {ast, [length_issue_for(issue_meta, meta[:line], :equals_zero) | issues]}
   end
 
-  # Detect: 0 == length(x)
+  # Detect: Enum.empty?(x)
   defp traverse(
          {:==, meta, [0, {:length, _, [_arg]}]} = ast,
          issues,
@@ -173,7 +173,7 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuard do
     {ast, [length_issue_for(issue_meta, meta[:line], :equals_zero) | issues]}
   end
 
-  # Detect: length(x) > 0
+  # Detect: not Enum.empty?(x)
   defp traverse(
          {:>, meta, [{:length, _, [_arg]}, 0]} = ast,
          issues,
@@ -183,7 +183,7 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuard do
     {ast, [length_issue_for(issue_meta, meta[:line], :greater_than_zero) | issues]}
   end
 
-  # Detect: 0 < length(x)
+  # Detect: not Enum.empty?(x)
   defp traverse(
          {:<, meta, [0, {:length, _, [_arg]}]} = ast,
          issues,
@@ -193,7 +193,7 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuard do
     {ast, [length_issue_for(issue_meta, meta[:line], :greater_than_zero) | issues]}
   end
 
-  # Detect: length(x) != 0
+  # Detect: not Enum.empty?(x)
   defp traverse(
          {:!=, meta, [{:length, _, [_arg]}, 0]} = ast,
          issues,
@@ -262,12 +262,12 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuard do
     format_issue(
       issue_meta,
       message: """
-      `length(list) == 0` is O(n). Use pattern matching or Enum.empty?/1 instead:
+      `Enum.empty?(list)` is O(n). Use pattern matching or Enum.empty?/1 instead:
         - case list do [] -> :empty; [_|_] -> :has_items end
         - if Enum.empty?(list), do: :empty
         - if match?([], list), do: :empty
       """,
-      trigger: "length(list) == 0",
+      trigger: "Enum.empty?(list)",
       line_no: line_no
     )
   end
@@ -276,11 +276,11 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuard do
     format_issue(
       issue_meta,
       message: """
-      `length(list) > 0` is O(n). Use pattern matching instead:
+      `not Enum.empty?(list)` is O(n). Use pattern matching instead:
         - case list do [_|_] -> :has_items; [] -> :empty end
         - if match?([_|_], list), do: :has_items
       """,
-      trigger: "length(list) > 0",
+      trigger: "not Enum.empty?(list)",
       line_no: line_no
     )
   end
@@ -289,11 +289,11 @@ defmodule Prismatic.Credo.Check.EmptyCheckGuard do
     format_issue(
       issue_meta,
       message: """
-      `length(list) != 0` is O(n). Use pattern matching instead:
+      `not Enum.empty?(list)` is O(n). Use pattern matching instead:
         - case list do [_|_] -> :has_items; [] -> :empty end
         - if match?([_|_], list), do: :has_items
       """,
-      trigger: "length(list) != 0",
+      trigger: "not Enum.empty?(list)",
       line_no: line_no
     )
   end

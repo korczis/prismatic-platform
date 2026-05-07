@@ -95,7 +95,7 @@ defmodule RouteTestingSupremeTest do
       critical_routes = RouteTestingSupreme.critical_routes()
 
       assert is_list(critical_routes)
-      assert length(critical_routes) > 0
+      assert not Enum.empty?(critical_routes)
 
       # Check that known critical routes are included
       assert "POST /api/cer/screen" in critical_routes

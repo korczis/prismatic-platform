@@ -34,7 +34,7 @@ defmodule AIAD.IntegrationTest do
     test "indexes real agents from .aiad/agents/" do
       {:ok, specs} = AIAD.Indexer.index_agents(dry_run: true)
 
-      assert length(specs) > 0
+      assert not Enum.empty?(specs)
 
       # Verify each spec has required fields
       for spec <- specs do
@@ -47,7 +47,7 @@ defmodule AIAD.IntegrationTest do
     test "indexes real commands from .aiad/commands/" do
       {:ok, specs} = AIAD.Indexer.index_commands(dry_run: true)
 
-      assert length(specs) > 0
+      assert not Enum.empty?(specs)
 
       for spec <- specs do
         assert spec.type == :command
@@ -99,7 +99,7 @@ defmodule AIAD.IntegrationTest do
       # Find a real agent file
       agent_files = Path.wildcard(Path.join(@aiad_base_path, "agents/*.agent.md"))
 
-      assert length(agent_files) > 0
+      assert not Enum.empty?(agent_files)
 
       file = hd(agent_files)
       {:ok, parsed} = AIAD.Parser.parse_file(file)
@@ -121,7 +121,7 @@ defmodule AIAD.IntegrationTest do
           _ -> false
         end)
 
-        assert length(agent_specs) >= 1,
+        assert not Enum.empty?(agent_specs),
           "File #{file} should have at least one agent-spec"
       end
     end
@@ -131,7 +131,7 @@ defmodule AIAD.IntegrationTest do
     test "parses command with full specification" do
       command_files = Path.wildcard(Path.join(@aiad_base_path, "commands/*.cmd.md"))
 
-      assert length(command_files) > 0
+      assert not Enum.empty?(command_files)
 
       file = hd(command_files)
       {:ok, parsed} = AIAD.Parser.parse_file(file)
@@ -152,7 +152,7 @@ defmodule AIAD.IntegrationTest do
           _ -> false
         end)
 
-        assert length(command_specs) >= 1,
+        assert not Enum.empty?(command_specs),
           "File #{file} should have at least one command-spec"
       end
     end

@@ -21,13 +21,11 @@ defmodule PrismaticAgents.Runtime.ExecutionEngineTest do
   GenServer.stop(pid)
 end
 
-
     test "execute_task function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :execute_task, 1) or
          function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :execute_task, 2) or
          function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :execute_task, 3)
 end
-
 
     test "execute_batch function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :execute_batch, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :execute_batch, 3)
 end
 
-
     test "execute_stream function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :execute_stream, 1) or
          function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :execute_stream, 2) or
          function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :execute_stream, 3)
 end
-
 
     test "cancel_execution function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :cancel_execution, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :cancel_execution, 3)
 end
 
-
     test "configure_engine function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :configure_engine, 1) or
          function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :configure_engine, 2) or
          function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :configure_engine, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :init, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :handle_call, 1) or
          function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :handle_call, 2) or
          function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.ExecutionEngine, :handle_info, 1) or

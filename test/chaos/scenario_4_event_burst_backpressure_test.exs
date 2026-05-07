@@ -320,7 +320,7 @@ defmodule Chaos.Scenario4EventBurstBackpressureTest do
           new_buffer = [event | state.buffer]
 
           # Process if we have demand
-          if state.demand > 0 and length(new_buffer) > 0 do
+          if state.demand > 0 and not Enum.empty?(new_buffer) do
             send(state.test_pid, {:processing, hd(new_buffer)})
 
             {:noreply,

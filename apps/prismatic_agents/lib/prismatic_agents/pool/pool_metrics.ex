@@ -339,7 +339,6 @@ defmodule PrismaticAgents.Pool.PoolMetrics do
   :ok
   end
 
-
   defp calculate_utilization(measurements, metadata) do
     total_capacity = metadata.size + metadata.max_overflow
     in_use = measurements.in_use + measurements.overflow_active

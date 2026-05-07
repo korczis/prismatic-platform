@@ -78,7 +78,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
         class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
         aria-hidden="true"
       />
-      
+
     <!-- Modal container -->
       <div class="fixed inset-0 z-10 overflow-y-auto">
         <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
@@ -118,12 +118,12 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
                 <% end %>
               </div>
             </div>
-            
+
     <!-- Body -->
             <div class="px-6 py-4">
               {render_slot(@inner_block)}
             </div>
-            
+
     <!-- Footer -->
             <%= if @footer do %>
               <div class="px-6 py-4 bg-white/5 border-t border-white/5">

@@ -293,7 +293,7 @@ defmodule PrismaticWeb.AiAssistantLive do
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-4">
             <h1 class="text-lg font-semibold text-white">AI Assistant</h1>
-            
+
     <!-- Agent Type Selector -->
             <div class="flex items-center space-x-2">
               <span class="text-sm text-gray-400">Mode:</span>
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.AiAssistantLive do
                 <% end %>
               </select>
             </div>
-            
+
     <!-- Session Controls Button -->
             <button
               type="button"
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.AiAssistantLive do
             </button>
           </div>
         </div>
-        
+
     <!-- Session Controls (Expandable) -->
         <%= if @show_session_controls do %>
           <div class="mt-3 pt-3 border-t border-white/5">
@@ -405,7 +405,7 @@ defmodule PrismaticWeb.AiAssistantLive do
             </div>
           </div>
         <% end %>
-        
+
     <!-- Mycelial Network Vitality Panel -->
         <%= if @mycelial_mode && @show_network_vitality do %>
           <div class="mt-3 pt-3 border-t border-white/5">
@@ -477,7 +477,7 @@ defmodule PrismaticWeb.AiAssistantLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Error Message -->
       <%= if @error_message do %>
         <div class="flex-shrink-0 bg-red-50 bg-red-500/10 border-b border-red-500/20 px-4 py-3">
@@ -506,7 +506,7 @@ defmodule PrismaticWeb.AiAssistantLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Messages -->
       <div id="messages-container" class="flex-1 overflow-y-auto px-4 py-6 space-y-4">
         <%= for message <- @messages do %>
@@ -543,7 +543,7 @@ defmodule PrismaticWeb.AiAssistantLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Input -->
       <div class="flex-shrink-0 border-t border-white/5 bg-white/5 p-4">
         <form phx-submit="send_message">

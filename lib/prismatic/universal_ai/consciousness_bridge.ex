@@ -446,7 +446,7 @@ defmodule Prismatic.UniversalAi.ConsciousnessBridge do
     ]
     |> Enum.reject(&is_nil/1)
 
-    if length(patterns) > 0 do
+    if not Enum.empty?(patterns) do
       "Reasoning patterns: #{Enum.join(patterns, ", ")}"
     else
       nil
@@ -478,7 +478,7 @@ defmodule Prismatic.UniversalAi.ConsciousnessBridge do
       markers
     end
 
-    if length(markers) > 0 do
+    if not Enum.empty?(markers) do
       "Consciousness markers: #{Enum.join(markers, ", ")}"
     else
       nil

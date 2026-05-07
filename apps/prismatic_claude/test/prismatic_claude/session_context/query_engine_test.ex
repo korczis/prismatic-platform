@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.QueryEngineTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "query_pvm_files function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.QueryEngine, :query_pvm_files, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "find_by_agent function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "find_by_date_range function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.QueryEngine, :find_by_date_range, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "find_by_tag function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "find_by_file_changed function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.QueryEngine, :find_by_file_changed, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "find_high_impact_decisions function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "find_quality_failures function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.QueryEngine, :find_quality_failures, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "find_tickets_by_status function is properly defined" do
   # Test basic function existence

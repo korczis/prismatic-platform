@@ -147,7 +147,6 @@ defmodule PrismaticHealth.ConfigTest do
     end
   end
 
-
   describe "environment adaptation" do
     test "detects environment correctly" do
       env = Config.detect_environment()

@@ -27,7 +27,6 @@ defmodule PrismaticClaude.SessionContext.PredictorTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "predict_session_success function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.Predictor, :predict_session_success, 0) or
@@ -40,7 +39,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "predict_session_quality function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.SessionContext.Predictor, :predict_session_quality, 0) or
@@ -52,7 +50,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "early_warning_check function is properly defined" do
   # Test basic function existence

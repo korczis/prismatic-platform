@@ -190,7 +190,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
             <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Investigation
           </button>
         </div>
-        
+
     <!-- Investigation Statistics -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <.investigation_stat_card
@@ -219,7 +219,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
           />
         </div>
       </div>
-      
+
     <!-- Active Investigations -->
       <div class="bg-white/5 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
@@ -263,7 +263,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
                       </button>
                     </div>
                   </div>
-                  
+
     <!-- Progress Bar -->
                   <div class="mb-2">
                     <div class="flex items-center justify-between text-sm mb-1">

@@ -209,7 +209,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           </ol>
         </div>
       </nav>
-      
+
     <!-- Header -->
       <header class="bg-white/5 shadow-sm border-b border-white/5 sticky top-0 z-10">
         <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-white/5 rounded-lg text-xs text-gray-400">
                 <.icon name="hero-clock" class="w-3.5 h-3.5" /> Updated {format_time_ago(@last_updated)}
               </div>
-              
+
     <!-- Refresh button -->
               <button
                 phx-click="refresh_data"
@@ -276,7 +276,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               >
                 <.icon name="hero-arrow-path" class="w-5 h-5" />
               </button>
-              
+
     <!-- Live status indicator -->
               <div
                 class="flex items-center gap-2 px-4 py-2 bg-green-500/30 border border-green-500/20 rounded-lg"
@@ -293,7 +293,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           </div>
         </div>
       </header>
-      
+
     <!-- Main Content -->
       <main class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
         <!-- Stats Overview Cards -->
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Uniqueness Score -->
           <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow duration-300">
             <div class="flex items-center justify-between mb-2">
@@ -341,7 +341,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Total Events -->
           <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow duration-300">
             <div class="flex items-center justify-between mb-2">
@@ -360,7 +360,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
               / <span>{length(@events)}</span> historical
             </div>
           </div>
-          
+
     <!-- Fingerprints -->
           <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow duration-300">
             <div class="flex items-center justify-between mb-2">
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Tab Navigation -->
         <div
           class="flex items-center gap-1 p-1 bg-white/5 rounded-lg shadow-sm border border-white/5 mb-6 overflow-x-auto"
@@ -407,7 +407,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
             </button>
           <% end %>
         </div>
-        
+
     <!-- Tab Content -->
         <div class="space-y-6">
           <%= case @active_tab do %>
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
             <% end %>
           </div>
         </div>
-        
+
     <!-- Fingerprint Summary Card -->
         <%= if @fingerprints != [] do %>
           <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 overflow-hidden">
@@ -534,7 +534,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                       <% end %>
                     </div>
                   </div>
-                  
+
     <!-- Entropy Gauge -->
                   <div>
                     <div class="flex items-center justify-between mb-2">
@@ -558,7 +558,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                       <span>High</span>
                     </div>
                   </div>
-                  
+
     <!-- Component Count -->
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="bg-gray-950/50 rounded-lg p-3 border border-white/5 text-center">
@@ -594,7 +594,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Middle Column: Live Events -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5 bg-gray-950/50 flex items-center justify-between">
@@ -645,7 +645,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Right Column: Event History -->
       <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5 bg-gray-950/50 flex items-center justify-between">
@@ -762,7 +762,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                     </div>
                   <% end %>
                 <% end %>
-                
+
     <!-- Uncategorized components -->
                 <% uncategorized = get_uncategorized_components(fp.components || %{}, @component_categories) %>
                 <%= if map_size(uncategorized) > 0 do %>
@@ -858,7 +858,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Event Timeline -->
       <div class="lg:col-span-3">
         <div class="bg-slate-800/40 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden">
@@ -905,7 +905,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                     </div>
                   </div>
                 <% end %>
-                
+
     <!-- Historical events -->
                 <%= for event <- @events do %>
                   <div class="relative pl-14">
@@ -972,7 +972,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
           <pre class="bg-slate-900/50 rounded-xl p-4 overflow-x-auto custom-scrollbar text-xs font-mono text-slate-300 border border-white/5"><%= format_raw_json(@visitor_id, @visitor_data, @risk_score, @uniqueness_score, @fingerprints, @events, @live_events) %></pre>
         </div>
       </div>
-      
+
     <!-- Debug Info -->
       <div class="bg-slate-800/40 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/10">

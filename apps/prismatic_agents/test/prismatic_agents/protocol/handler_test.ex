@@ -27,7 +27,6 @@ defmodule PrismaticAgents.Protocol.HandlerTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "handle_event function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Protocol.Handler, :handle_event, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "dispatch function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "dispatch_binary function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Protocol.Handler, :dispatch_binary, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "create_response function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "handle_call function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Protocol.Handler, :handle_call, 0) or
@@ -92,7 +87,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "wrap function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Protocol.Handler, :wrap, 0) or
@@ -104,7 +98,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "simple_command_handler function is properly defined" do
   # Test basic function existence

@@ -81,7 +81,7 @@ defmodule PrismaticWeb.LegalCasesLive do
           </div>
         </div>
       </div>
-      
+
     <!-- New Case Modal -->
       <%= if @live_action == :new do %>
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
@@ -117,7 +117,7 @@ defmodule PrismaticWeb.LegalCasesLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Cases Grid -->
       <div class="grid gap-6 mb-8 lg:grid-cols-2 xl:grid-cols-3">
         <%= for case <- @cases do %>
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.LegalCasesLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Add New Case Button -->
       <div class="flex justify-center">
         <button

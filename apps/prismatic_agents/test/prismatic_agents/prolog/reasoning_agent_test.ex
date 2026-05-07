@@ -27,7 +27,6 @@ defmodule PrismaticAgents.Prolog.ReasoningAgentTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "handle_coordination function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticAgents.Prolog.ReasoningAgent, :handle_coordination, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "terminate function is properly defined" do
   # Test basic function existence

@@ -21,13 +21,11 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
          function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :start_circuit_breaker, 3)
 end
 
-
     test "call_with_circuit_breaker function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :call_with_circuit_breaker, 1) or
          function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :call_with_circuit_breaker, 2) or
          function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :call_with_circuit_breaker, 3)
 end
-
 
     test "retry_with_backoff function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :retry_with_backoff, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :retry_with_backoff, 3)
 end
 
-
     test "check_subsystem_health function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :check_subsystem_health, 1) or
          function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :check_subsystem_health, 2) or
          function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :check_subsystem_health, 3)
 end
-
 
     test "classify_error function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :classify_error, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :classify_error, 3)
 end
 
-
     test "enable_degraded_mode function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :enable_degraded_mode, 1) or
          function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :enable_degraded_mode, 2) or
          function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :enable_degraded_mode, 3)
 end
-
 
     test "disable_degraded_mode function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :disable_degraded_mode, 1) or
@@ -63,20 +57,17 @@ end
          function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :disable_degraded_mode, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :init, 1) or
          function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :init, 2) or
          function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :handle_call, 1) or
          function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :handle_call, 2) or
          function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.Blackboard.ProductionErrorHandling, :handle_info, 1) or

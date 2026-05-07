@@ -158,7 +158,7 @@ defmodule EvolutionUltraPropertyTestingSuite do
 
       # Atomicity: Either all operations succeed or all fail (within transactions)
       transaction_operations = Enum.filter(operations, & &1.is_transaction)
-      if length(transaction_operations) > 0 do
+      if not Enum.empty?(transaction_operations) do
         transaction_results = Enum.filter(results, & &1.operation.is_transaction)
         assert Enum.all?(transaction_results, & &1.success) or
                Enum.all?(transaction_results, &(not &1.success)),
@@ -175,7 +175,7 @@ defmodule EvolutionUltraPropertyTestingSuite do
 
       # Durability: Committed changes are persistent
       committed_changes = Enum.filter(results, & &1.success and &1.operation.type == :write)
-      if length(committed_changes) > 0 do
+      if not Enum.empty?(committed_changes) do
         # Simulate restart and verify persistence
         assert changes_are_persistent?(committed_changes),
           "Committed changes must survive system restart"
@@ -212,7 +212,7 @@ defmodule EvolutionUltraPropertyTestingSuite do
         "Investigation workflow must complete efficiently"
 
       # Quality: Results meet minimum confidence threshold
-      if length(result1.findings) > 0 do
+      if not Enum.empty?(result1.findings) do
         avg_confidence = Enum.reduce(result1.findings, 0, & &1.confidence + &2) / length(result1.findings)
         assert avg_confidence >= 0.7,
           "Investigation findings must meet minimum confidence threshold"
@@ -574,7 +574,7 @@ defmodule EvolutionUltraPropertyTestingSuite do
     # Verify no dirty reads occurred during concurrent operations
     concurrent_operations = Enum.filter(operations, & &1.concurrent)
 
-    if length(concurrent_operations) > 0 do
+    if not Enum.empty?(concurrent_operations) do
       # Check for dirty read patterns
       !detect_dirty_read_patterns(initial_state, final_state, concurrent_operations)
     else

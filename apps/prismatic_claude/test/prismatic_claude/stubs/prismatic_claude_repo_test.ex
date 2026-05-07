@@ -27,7 +27,6 @@ defmodule PrismaticClaude.RepoTest do
   # to test actual behavior following NMND doctrine
 end
 
-
     test "all function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Repo, :all, 0) or
@@ -39,7 +38,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "one function is properly defined" do
   # Test basic function existence
@@ -53,7 +51,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Repo, :get, 0) or
@@ -65,7 +62,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "get! function is properly defined" do
   # Test basic function existence
@@ -79,7 +75,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "get_by function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Repo, :get_by, 0) or
@@ -91,7 +86,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "insert function is properly defined" do
   # Test basic function existence
@@ -105,7 +99,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "insert! function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Repo, :insert!, 0) or
@@ -117,7 +110,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "update function is properly defined" do
   # Test basic function existence
@@ -131,7 +123,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "update! function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Repo, :update!, 0) or
@@ -143,7 +134,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "delete function is properly defined" do
   # Test basic function existence
@@ -157,7 +147,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "delete! function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Repo, :delete!, 0) or
@@ -169,7 +158,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "aggregate function is properly defined" do
   # Test basic function existence
@@ -183,7 +171,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "transaction function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Repo, :transaction, 0) or
@@ -195,7 +182,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "preload function is properly defined" do
   # Test basic function existence
@@ -209,7 +195,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "exists? function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Repo, :exists?, 0) or
@@ -222,7 +207,6 @@ end
   # to test actual behavior following NMND doctrine
 end
 
-
     test "insert_or_update function is properly defined" do
   # Test basic function existence
   assert function_exported?(PrismaticClaude.Repo, :insert_or_update, 0) or
@@ -234,7 +218,6 @@ end
   # This test ensures the function exists but needs implementation
   # to test actual behavior following NMND doctrine
 end
-
 
     test "insert_or_update! function is properly defined" do
   # Test basic function existence

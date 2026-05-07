@@ -21,13 +21,11 @@ defmodule PrismaticClaude.AutoHealing.OptimizerTest do
   GenServer.stop(pid)
 end
 
-
     test "optimize function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.Optimizer, :optimize, 1) or
          function_exported?(PrismaticClaude.AutoHealing.Optimizer, :optimize, 2) or
          function_exported?(PrismaticClaude.AutoHealing.Optimizer, :optimize, 3)
 end
-
 
     test "get_optimization_history function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.Optimizer, :get_optimization_history, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.AutoHealing.Optimizer, :get_optimization_history, 3)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.Optimizer, :init, 1) or
          function_exported?(PrismaticClaude.AutoHealing.Optimizer, :init, 2) or
          function_exported?(PrismaticClaude.AutoHealing.Optimizer, :init, 3)
 end
-
 
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.Optimizer, :handle_call, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticClaude.AutoHealing.Optimizer, :handle_call, 3)
 end
 
-
     test "handle_cast function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.Optimizer, :handle_cast, 1) or
          function_exported?(PrismaticClaude.AutoHealing.Optimizer, :handle_cast, 2) or
          function_exported?(PrismaticClaude.AutoHealing.Optimizer, :handle_cast, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.AutoHealing.Optimizer, :handle_info, 1) or

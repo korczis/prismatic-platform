@@ -21,13 +21,11 @@ defmodule PrismaticAgents.Runtime.LifecycleManagerTest do
   GenServer.stop(pid)
 end
 
-
     test "initialize_agents function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.LifecycleManager, :initialize_agents, 1) or
          function_exported?(PrismaticAgents.Runtime.LifecycleManager, :initialize_agents, 2) or
          function_exported?(PrismaticAgents.Runtime.LifecycleManager, :initialize_agents, 3)
 end
-
 
     test "scale_pool function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.LifecycleManager, :scale_pool, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticAgents.Runtime.LifecycleManager, :scale_pool, 3)
 end
 
-
     test "update_configuration function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.LifecycleManager, :update_configuration, 1) or
          function_exported?(PrismaticAgents.Runtime.LifecycleManager, :update_configuration, 2) or
          function_exported?(PrismaticAgents.Runtime.LifecycleManager, :update_configuration, 3)
 end
-
 
     test "get_agent_lifecycle_status function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.LifecycleManager, :get_agent_lifecycle_status, 1) or
@@ -49,13 +45,11 @@ end
          function_exported?(PrismaticAgents.Runtime.LifecycleManager, :get_agent_lifecycle_status, 3)
 end
 
-
     test "graceful_shutdown function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.LifecycleManager, :graceful_shutdown, 1) or
          function_exported?(PrismaticAgents.Runtime.LifecycleManager, :graceful_shutdown, 2) or
          function_exported?(PrismaticAgents.Runtime.LifecycleManager, :graceful_shutdown, 3)
 end
-
 
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.LifecycleManager, :init, 1) or
@@ -63,13 +57,11 @@ end
          function_exported?(PrismaticAgents.Runtime.LifecycleManager, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.LifecycleManager, :handle_call, 1) or
          function_exported?(PrismaticAgents.Runtime.LifecycleManager, :handle_call, 2) or
          function_exported?(PrismaticAgents.Runtime.LifecycleManager, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticAgents.Runtime.LifecycleManager, :handle_info, 1) or

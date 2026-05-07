@@ -21,13 +21,11 @@ defmodule PrismaticClaude.NutrientFlowTest do
          function_exported?(PrismaticClaude.NutrientFlow, :start_tracking, 3)
 end
 
-
     test "record_step function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.NutrientFlow, :record_step, 1) or
          function_exported?(PrismaticClaude.NutrientFlow, :record_step, 2) or
          function_exported?(PrismaticClaude.NutrientFlow, :record_step, 3)
 end
-
 
     test "complete function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.NutrientFlow, :complete, 1) or
@@ -35,13 +33,11 @@ end
          function_exported?(PrismaticClaude.NutrientFlow, :complete, 3)
 end
 
-
     test "get_flow function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.NutrientFlow, :get_flow, 1) or
          function_exported?(PrismaticClaude.NutrientFlow, :get_flow, 2) or
          function_exported?(PrismaticClaude.NutrientFlow, :get_flow, 3)
 end
-
 
     test "start_link/1 starts GenServer successfully" do
   assert {:ok, pid} = PrismaticClaude.NutrientFlow.start_link([])
@@ -49,20 +45,17 @@ end
   GenServer.stop(pid)
 end
 
-
     test "init function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.NutrientFlow, :init, 1) or
          function_exported?(PrismaticClaude.NutrientFlow, :init, 2) or
          function_exported?(PrismaticClaude.NutrientFlow, :init, 3)
 end
 
-
     test "handle_call function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.NutrientFlow, :handle_call, 1) or
          function_exported?(PrismaticClaude.NutrientFlow, :handle_call, 2) or
          function_exported?(PrismaticClaude.NutrientFlow, :handle_call, 3)
 end
-
 
     test "handle_info function exists and has proper arity" do
   assert function_exported?(PrismaticClaude.NutrientFlow, :handle_info, 1) or

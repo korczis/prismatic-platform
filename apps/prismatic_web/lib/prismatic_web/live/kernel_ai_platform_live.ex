@@ -450,7 +450,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           <.icon name="hero-stop" class="w-4 h-4 mr-2" /> Emergency Stop
         </button>
       </:actions>
-      
+
     <!-- Tab Navigation -->
       <div class="border-b border-white/5 mb-6">
         <nav class="-mb-px flex space-x-8">
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           </.tab_link>
         </nav>
       </div>
-      
+
     <!-- Tab Content -->
       <div class="space-y-6">
         <%= case @active_tab do %>
@@ -570,7 +570,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           icon="hero-shield-check"
         />
       </div>
-      
+
     <!-- Integration Health -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -599,7 +599,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           />
         </div>
       </div>
-      
+
     <!-- Quick Actions -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -708,7 +708,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Automation Controls -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <.automation_control
@@ -765,7 +765,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           color="orange"
         />
       </div>
-      
+
     <!-- Recent Optimizations -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -777,7 +777,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Resource Utilization Chart -->
       <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
@@ -823,7 +823,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           system_metrics={@system_metrics}
         />
       </div>
-      
+
     <!-- Integration Health Details -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <.integration_detail_card

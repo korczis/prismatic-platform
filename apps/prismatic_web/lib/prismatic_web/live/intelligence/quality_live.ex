@@ -239,7 +239,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Overall Score + Prediction -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Quality Trend Chart -->
       <div class="mb-8">
         <div class="bg-white/5 rounded-lg shadow-sm p-6">
@@ -330,7 +330,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Domain Scores Grid -->
       <div class="mb-8">
         <h2 class="text-xl font-semibold text-white mb-4">Domain Scores</h2>
@@ -373,7 +373,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
           </div>
         <% end %>
       </div>
-      
+
     <!-- Anomalies -->
       <%= if @anomalies != [] do %>
         <div class="mb-8">
@@ -412,7 +412,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
           </div>
         </div>
       <% end %>
-      
+
     <!-- Navigation Links -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <.link

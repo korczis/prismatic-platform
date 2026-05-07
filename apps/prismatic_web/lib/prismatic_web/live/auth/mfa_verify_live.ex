@@ -191,7 +191,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
             <% end %>
           </p>
         </div>
-        
+
     <!-- Session Timer Warning -->
         <%= if @time_remaining < 60 do %>
           <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
             </div>
           </div>
         <% end %>
-        
+
     <!-- Error Message -->
         <%= if @error do %>
           <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded">
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
             </div>
           </div>
         <% end %>
-        
+
     <!-- Rate Limited Message -->
         <%= if @rate_limited do %>
           <div class="bg-orange-50 border-l-4 border-orange-400 p-4 rounded">
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
             </div>
           </div>
         <% end %>
-        
+
     <!-- Verification Form -->
         <div class="bg-white/5-xl rounded-lg p-8">
           <form phx-submit="verify_code" class="space-y-6">
@@ -283,7 +283,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
               <% end %>
             </button>
           </form>
-          
+
     <!-- Toggle Backup Code -->
           <div class="mt-6 text-center">
             <button
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
             </button>
           </div>
         </div>
-        
+
     <!-- Help Text -->
         <div class="text-center text-sm text-gray-600">
           <p>

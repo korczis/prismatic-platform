@@ -238,7 +238,7 @@ defmodule PrismaticWeb.KernelLlmLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Filters -->
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex flex-col sm:flex-row gap-4">
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.KernelLlmLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Backends Table -->
         <div class="bg-white/5 rounded-lg shadow-sm border border-white/5">
           <div class="px-6 py-4 border-b border-white/5">
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.KernelLlmLive do
               </table>
             </div>
           </div>
-          
+
     <!-- Empty State -->
           <div :if={!@filtered_backends || @filtered_backends == []} class="text-center py-12">
             <.icon name="cpu-chip" class="w-16 h-16 text-gray-400 mx-auto mb-4" />

@@ -401,7 +401,7 @@ defmodule PrismaticWeb.RunProgressLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Phase Pipeline -->
           <div class="lg:col-span-2">
             <div class="bg-white/5 shadow rounded-lg p-6">
@@ -445,7 +445,7 @@ defmodule PrismaticWeb.RunProgressLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Agent Activity & Results -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Agent Activity -->
@@ -489,7 +489,7 @@ defmodule PrismaticWeb.RunProgressLive do
               </div>
             <% end %>
           </div>
-          
+
     <!-- IR Results Feed -->
           <div class="bg-white/5 shadow rounded-lg p-6">
             <h3 class="text-lg font-medium text-white mb-4">

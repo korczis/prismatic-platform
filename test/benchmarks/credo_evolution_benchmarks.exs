@@ -202,7 +202,7 @@ defmodule Prismatic.Credo.Evolution.Benchmarks do
   defp generate_session_content(pattern_count) do
     patterns = [
       "Fixed unsafe map.key access",
-      "Replaced length(list) == 0 with Enum.empty?",
+      "Replaced Enum.empty?(list) with Enum.empty?",
       "Fixed GenServer.call with :infinity timeout",
       "Added @impl missing to callback",
       "Replaced Process.sleep with Process.send_after",
