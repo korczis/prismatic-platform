@@ -18,6 +18,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   use PrismaticWeb, :live_view
 
   import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
+  import PrismaticWeb.DD.Cases.Components.CaseTimeline, only: [case_timeline: 1]
+  import PrismaticWeb.DD.Cases.Components.GraphTab, only: [graph_tab: 1]
+  import PrismaticWeb.DD.Cases.Components.InvestigationsTab, only: [investigations_tab: 1]
+  import PrismaticWeb.DD.Cases.Components.MarkdownTab, only: [markdown_tab: 1]
+  import PrismaticWeb.DD.Cases.Components.StatusWorkflowBar, only: [status_workflow_bar: 1]
+  import PrismaticWeb.DD.Cases.Components.TabHeader, only: [section_header: 1, tab_summary: 2]
 
   import PrismaticWeb.DD.Cases.Helpers.Badges,
     only: [
@@ -25,8 +31,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       case_status_badge: 1,
       case_risk_badge: 1,
       entity_risk_class: 1,
-      investigation_status_class: 1,
-      finding_risk_class: 1,
       entity_icon_class: 1,
       entity_icon: 1,
       confidence_color_class: 1,
@@ -49,9 +53,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       metadata_subject_icon: 1,
       metadata_subject_bg: 1,
       metadata_subject_label: 1,
-      metadata_investigation_depth_label: 1,
-      timeline_dot_class: 1,
-      timeline_icon_path: 1
+      metadata_investigation_depth_label: 1
     ]
 
   import PrismaticWeb.DD.Cases.Helpers.Calculations,
@@ -86,7 +88,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       platform_display_name: 1,
       platform_url: 2,
       relative_time: 1,
-      format_investigation_time: 1,
       identifier_is_url?: 1
     ]
 
@@ -98,8 +99,15 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       parse_tab_param: 1,
       parse_case_status: 1,
       next_status: 1,
-      status_label: 1,
-      status_index: 1
+      status_label: 1
+    ]
+
+  import PrismaticWeb.DD.Cases.Queries,
+    only: [
+      build_timeline: 1,
+      load_case_investigations: 1,
+      case_page_title: 2,
+      case_og_description: 3
     ]
 
   alias PrismaticDd.Case
@@ -1727,130 +1735,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   # Sub-components
 
-  defp section_header(assigns) do
-    summary = tab_summary(assigns.tab, assigns)
-
-    assigns = assign(assigns, :summary, summary)
-
-    ~H"""
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 sm:mb-5 pb-3 border-b border-white/5">
-      <p class="text-xs sm:text-sm text-gray-500">{@summary}</p>
-      <div class="relative sm:ml-4 self-end sm:self-auto" id={"export-menu-#{@tab}"}>
-        <button
-          type="button"
-          phx-click={JS.toggle(to: "#export-dropdown-#{@tab}")}
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-gray-400 rounded-md hover:bg-white/5 hover:text-gray-300 transition-colors"
-          title="Export this tab's data"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-            />
-          </svg>
-          Export
-          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
-        <div
-          id={"export-dropdown-#{@tab}"}
-          class="hidden absolute right-0 mt-1 w-36 bg-gray-900 rounded-lg shadow-xl border border-white/10 z-10 py-1"
-        >
-          <button
-            phx-click="export_tab"
-            phx-value-tab={@tab}
-            phx-value-format="json"
-            class="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 flex items-center gap-2"
-          >
-            <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> JSON
-          </button>
-          <button
-            phx-click="export_tab"
-            phx-value-tab={@tab}
-            phx-value-format="csv"
-            class="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 flex items-center gap-2"
-          >
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> CSV
-          </button>
-          <button
-            phx-click="export_tab"
-            phx-value-tab={@tab}
-            phx-value-format="markdown"
-            class="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 flex items-center gap-2"
-          >
-            <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span> Markdown
-          </button>
-        </div>
-      </div>
-    </div>
-    """
-  end
-
-  defp tab_summary(:overview, assigns) do
-    entity_count = length(assigns.case_entities)
-    rel_count = length(assigns.case_graph)
-    persons = Enum.count(assigns.case_entities, &(&1.type == :person))
-    companies = Enum.count(assigns.case_entities, &(&1.type == :company))
-
-    "Case \"#{assigns.case_data.name}\" — #{entity_count} entities (#{persons} persons, #{companies} companies), #{rel_count} relationships. Status: #{Case.status_label(assigns.case_data.status)}, Risk: #{Case.risk_label(assigns.case_data.risk_level)}."
-  end
-
-  defp tab_summary(:entities, assigns) do
-    entities = assigns.case_entities
-    count = length(entities)
-
-    if count == 0 do
-      "No entities attached to this case."
-    else
-      types =
-        entities
-        |> Enum.group_by(& &1.type)
-        |> Enum.map_join(", ", fn {type, list} -> "#{length(list)} #{type}s" end)
-
-      "#{count} entities: #{types}."
-    end
-  end
-
-  defp tab_summary(:graph, assigns) do
-    rels = assigns.case_graph
-    count = length(rels)
-
-    if count == 0 do
-      "No relationships between case entities."
-    else
-      types =
-        rels
-        |> Enum.group_by(& &1.type)
-        |> Enum.map_join(", ", fn {type, list} ->
-          "#{length(list)} #{Relationship.label(type)}"
-        end)
-
-      "#{count} relationships: #{types}."
-    end
-  end
-
-  defp tab_summary(:readme, assigns) do
-    content = assigns.readme
-    word_count = content |> String.split(~r/\s+/, trim: true) |> length()
-    "README.md — #{word_count} words."
-  end
-
-  defp tab_summary(:agents, assigns) do
-    content = assigns.agents_md
-    word_count = content |> String.split(~r/\s+/, trim: true) |> length()
-    "AGENTS.md — #{word_count} words."
-  end
-
-  defp tab_summary(:timeline, assigns) do
-    entry_count = length(Map.get(assigns, :timeline_entries, []))
-    entity_count = length(assigns.case_entities)
-
-    "Timeline — #{entry_count} events. #{entity_count} entities tracked."
-  end
-
   # Export functions
 
   defp export_tab_data(:overview, format, assigns) do
@@ -1938,89 +1822,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       :csv ->
         {assigns.agents_md, "#{case_name}-agents.txt", "text/plain"}
     end
-  end
-
-  defp status_workflow_bar(assigns) do
-    current_index = status_index(assigns.status)
-    steps = Enum.with_index(PrismaticWeb.DD.Cases.Helpers.TabUtils.status_workflow())
-    next = next_status(assigns.status)
-
-    assigns =
-      assigns
-      |> assign(:current_index, current_index)
-      |> assign(:steps, steps)
-      |> assign(:next, next)
-
-    ~H"""
-    <div class="mb-4 sm:mb-6">
-      <div class="flex items-center justify-between mb-3 sm:mb-4">
-        <h3 class="text-xs sm:text-sm font-medium text-gray-400">Case Workflow</h3>
-        <%= if @next do %>
-          <button
-            phx-click="advance_status"
-            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
-          >
-            <span class="hidden sm:inline">Advance to</span> {status_label(@next)}
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
-          </button>
-        <% end %>
-      </div>
-      <div class="flex items-center overflow-x-auto scrollbar-thin pb-1">
-        <%= for {step, idx} <- @steps do %>
-          <div class="flex items-center flex-1 last:flex-none min-w-0">
-            <div class="flex flex-col items-center">
-              <div class={[
-                "w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border-2 transition-colors",
-                cond do
-                  idx < @current_index ->
-                    "bg-green-500 border-green-500 text-white"
-
-                  idx == @current_index ->
-                    "bg-blue-500 border-blue-500 text-white"
-
-                  true ->
-                    "bg-transparent border-white/10 text-gray-500"
-                end
-              ]}>
-                <%= if idx < @current_index do %>
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                  </svg>
-                <% else %>
-                  <span class="text-[10px] sm:text-xs font-bold">{idx + 1}</span>
-                <% end %>
-              </div>
-              <span class={[
-                "mt-1.5 sm:mt-2 text-[10px] sm:text-xs whitespace-nowrap",
-                if(idx == @current_index,
-                  do: "font-bold text-blue-400",
-                  else:
-                    if(idx < @current_index,
-                      do: "font-medium text-green-400",
-                      else: "text-gray-500"
-                    )
-                )
-              ]}>
-                {status_label(step)}
-              </span>
-            </div>
-            <%= if idx < length(@steps) - 1 do %>
-              <div class={[
-                "flex-1 h-0.5 mx-1 sm:mx-2 mb-5 sm:mb-6",
-                if(idx < @current_index,
-                  do: "bg-green-500",
-                  else: "bg-white/10"
-                )
-              ]}>
-              </div>
-            <% end %>
-          </div>
-        <% end %>
-      </div>
-    </div>
-    """
   end
 
   defp overview_tab(assigns) do
@@ -3490,249 +3291,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     """
   end
 
-  defp graph_tab(assigns) do
-    graph_json =
-      assigns
-      |> graph_payload()
-      |> Jason.encode!()
-
-    assigns = assign(assigns, :graph_json, graph_json)
-
-    ~H"""
-    <%= if Enum.empty?(@graph) do %>
-      <div class="p-12 text-center">
-        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
-          />
-        </svg>
-        <h3 class="mt-4 text-lg font-medium text-white">No relationships mapped</h3>
-        <p class="mt-2 text-sm text-gray-400 max-w-sm mx-auto">
-          Create relationships between entities in this case to visualize the network graph. Add entities first, then link them together.
-        </p>
-      </div>
-    <% else %>
-      <div id="dd-entity-graph" phx-hook="DDEntityGraph" data-graph-data={@graph_json} phx-update="ignore">
-        <!-- Layout controls -->
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
-          <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-thin">
-            <span class="text-xs font-medium text-gray-400 whitespace-nowrap">Layout:</span>
-            <button
-              phx-click="change_layout"
-              phx-value-layout="fcose"
-              class="px-2 py-1.5 sm:py-1 text-xs rounded bg-blue-600 text-white hover:bg-blue-700 whitespace-nowrap"
-            >
-              Force
-            </button>
-            <button
-              phx-click="change_layout"
-              phx-value-layout="dagre"
-              class="px-2 py-1.5 sm:py-1 text-xs rounded bg-white/10 text-gray-300 hover:bg-white/[0.15] whitespace-nowrap"
-            >
-              Hierarchy
-            </button>
-            <button
-              phx-click="change_layout"
-              phx-value-layout="cola"
-              class="px-2 py-1.5 sm:py-1 text-xs rounded bg-white/10 text-gray-300 hover:bg-white/[0.15] whitespace-nowrap"
-            >
-              Cola
-            </button>
-            <button
-              phx-click="change_layout"
-              phx-value-layout="circle"
-              class="px-2 py-1.5 sm:py-1 text-xs rounded bg-white/10 text-gray-300 hover:bg-white/[0.15] whitespace-nowrap"
-            >
-              Circle
-            </button>
-          </div>
-          <div class="flex-1"></div>
-          <div class="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-xs text-gray-400">
-            <span class="flex items-center gap-1">
-              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-purple-500 inline-block"></span> Person
-            </span>
-            <span class="flex items-center gap-1">
-              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded bg-blue-500 inline-block"></span> Company
-            </span>
-            <span class="flex items-center gap-1">
-              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rotate-45 bg-emerald-500 inline-block"></span> Domain
-            </span>
-          </div>
-        </div>
-        <!-- Graph container -->
-        <div
-          data-graph-container
-          class="w-full rounded-lg border border-white/10 bg-gray-950 h-64 sm:h-80 md:h-96 lg:h-[500px] min-h-[300px]"
-        >
-        </div>
-        <!-- Relationship list (fallback/detail) -->
-        <details class="mt-4">
-          <summary class="text-sm font-medium text-gray-400 cursor-pointer hover:text-gray-300">
-            Relationship list ({length(@graph)})
-          </summary>
-          <div class="mt-2 space-y-2">
-            <%= for rel <- @graph do %>
-              <% from = Enum.find(@entities, &(&1.id == rel.from_id)) %>
-              <% to = Enum.find(@entities, &(&1.id == rel.to_id)) %>
-              <div class="flex items-center gap-3 p-2 text-sm bg-gray-950 rounded">
-                <span class="font-medium text-white">{(from && from.name) || rel.from_id}</span>
-                <span class="px-2 py-0.5 text-xs bg-blue-500/10 text-blue-300 rounded">
-                  {PrismaticDd.Graph.Relationship.label(rel.type)}
-                </span>
-                <span class="font-medium text-white">{(to && to.name) || rel.to_id}</span>
-              </div>
-            <% end %>
-          </div>
-        </details>
-      </div>
-    <% end %>
-    """
-  end
-
-  defp markdown_tab(assigns) do
-    earmark_opts = %Earmark.Options{
-      code_class_prefix: "language-",
-      smartypants: true,
-      gfm_tables: true,
-      footnotes: true,
-      sub_sup: true,
-      pure_links: true
-    }
-
-    rendered =
-      case Earmark.as_html(assigns.content || "", earmark_opts) do
-        {:ok, html, _warnings} ->
-          html
-
-        {:error, _html, _errors} ->
-          escaped_content =
-            assigns.content ||
-              ""
-              |> Phoenix.HTML.html_escape()
-              |> Phoenix.HTML.safe_to_string()
-
-          "<pre>#{escaped_content}</pre>"
-      end
-
-    word_count = assigns.content |> Kernel.||("") |> String.split(~r/\s+/, trim: true) |> length()
-    assigns = assigns |> assign(:rendered_html, rendered) |> assign(:word_count, word_count)
-
-    ~H"""
-    <div>
-      <div class="flex items-center justify-between mb-3 sm:mb-4">
-        <div class="flex items-center gap-2 sm:gap-3">
-          <div class="flex-shrink-0 w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg bg-blue-500/10">
-            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
-          </div>
-          <div>
-            <h2 class="text-base sm:text-lg font-semibold text-white">{@title}</h2>
-            <p class="text-[10px] sm:text-xs text-gray-500">{@word_count} words</p>
-          </div>
-        </div>
-      </div>
-      <%= if @rendered_html != "" do %>
-        <div
-          id={"dd-markdown-#{@tab}"}
-          phx-hook="DDMarkdownContent"
-          phx-update="ignore"
-          class="prose prose-invert prose-sm sm:prose-base max-w-none prose-markdown
-                    prose-headings:text-white prose-headings:font-semibold prose-headings:tracking-tight
-                    prose-h1:text-xl prose-h1:sm:text-2xl prose-h1:border-b prose-h1:border-white/10 prose-h1:pb-2 prose-h1:sm:pb-3 prose-h1:mb-4 prose-h1:sm:mb-6
-                    prose-h2:text-lg prose-h2:sm:text-xl prose-h2:mt-6 prose-h2:sm:mt-8 prose-h2:mb-3 prose-h2:sm:mb-4 prose-h2:border-b prose-h2:border-white/5 prose-h2:pb-2
-                    prose-h3:text-base prose-h3:sm:text-lg prose-h3:mt-4 prose-h3:sm:mt-6 prose-h3:mb-2 prose-h3:sm:mb-3
-                    prose-p:text-gray-300 prose-p:leading-relaxed
-                    prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline hover:prose-a:text-blue-300
-                    prose-strong:text-white prose-strong:font-semibold
-                    prose-code:text-emerald-400 prose-code:bg-emerald-500/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:font-normal prose-code:before:content-none prose-code:after:content-none
-                    prose-pre:bg-gray-950 prose-pre:border prose-pre:border-white/10 prose-pre:rounded-lg prose-pre:relative prose-pre:group
-                    prose-table:border-collapse prose-table:w-full prose-table:rounded-lg prose-table:overflow-hidden
-                    prose-thead:bg-white/5
-                    prose-th:border prose-th:border-white/10 prose-th:px-2 prose-th:sm:px-4 prose-th:py-2 prose-th:sm:py-3 prose-th:text-left prose-th:text-white prose-th:font-semibold prose-th:text-xs prose-th:sm:text-sm
-                    prose-td:border prose-td:border-white/10 prose-td:px-2 prose-td:sm:px-4 prose-td:py-2 prose-td:sm:py-3 prose-td:text-gray-300 prose-td:text-xs prose-td:sm:text-sm
-                    prose-li:text-gray-300 prose-li:marker:text-gray-500
-                    prose-ul:space-y-1 prose-ol:space-y-1
-                    prose-blockquote:border-l-4 prose-blockquote:border-blue-500/50 prose-blockquote:text-gray-400
-                    prose-blockquote:bg-blue-500/5 prose-blockquote:rounded-r-lg prose-blockquote:py-1 prose-blockquote:italic
-                    prose-hr:border-white/10 prose-hr:my-8
-                    prose-img:rounded-lg prose-img:shadow-lg"
-        >
-          {raw(@rendered_html)}
-        </div>
-      <% else %>
-        <div class="text-center py-16">
-          <svg class="mx-auto h-12 w-12 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-            />
-          </svg>
-          <h3 class="mt-4 text-sm font-medium text-gray-400">No content yet</h3>
-          <p class="mt-1 text-xs text-gray-500">This file is empty or has not been created for this case.</p>
-        </div>
-      <% end %>
-    </div>
-    """
-  end
-
-  defp case_timeline(assigns) do
-    ~H"""
-    <%= if Enum.empty?(@entries) do %>
-      <div class="p-12 text-center">
-        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-          />
-        </svg>
-        <h3 class="mt-4 text-lg font-medium text-white">No timeline events</h3>
-        <p class="mt-2 text-sm text-gray-400 max-w-sm mx-auto">
-          Timeline events will appear as the case evolves.
-        </p>
-      </div>
-    <% else %>
-      <ol class="relative border-l border-white/5 ml-2 sm:ml-3">
-        <%= for entry <- @entries do %>
-          <li class="mb-6 sm:mb-8 ml-4 sm:ml-6">
-            <span class={[
-              "absolute flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full -left-2.5 sm:-left-3 ring-4 ring-gray-950",
-              timeline_dot_class(entry.type)
-            ]}>
-              <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
-                <path d={timeline_icon_path(entry.type)} />
-              </svg>
-            </span>
-            <div class="p-3 sm:p-4 bg-gray-950 rounded-lg border border-white/5">
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-1 gap-0.5">
-                <span class="text-xs sm:text-sm font-medium text-white">
-                  {entry.label}
-                </span>
-                <time class="text-[10px] sm:text-xs font-normal text-gray-400">
-                  {entry.timestamp}
-                </time>
-              </div>
-              <p class="text-xs sm:text-sm text-gray-400">{entry.description}</p>
-            </div>
-          </li>
-        <% end %>
-      </ol>
-    <% end %>
-    """
-  end
-
   # Digital Footprint Modal - extracted from case_timeline to avoid missing assigns crash.
   # This component requires @show_footprint_modal, @digital_footprint_aggregate,
   # @case_entities, @entities, @footprint_focus which are only available in the parent.
@@ -3888,210 +3446,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         </div>
       </div>
     <% end %>
-    """
-  end
-
-  @spec build_timeline(Case.t()) :: [map()]
-  defp build_timeline(case_data) do
-    created_entry = %{
-      type: :created,
-      label: "Case created",
-      description: "Case \"#{case_data.name}\" was created.",
-      timestamp: format_date(case_data.created_at),
-      sort_key: case_data.created_at
-    }
-
-    entity_entries =
-      Enum.map(case_data.entity_ids, fn entity_id ->
-        {entity_name, entity_type} =
-          case PrismaticDd.get_entity(entity_id) do
-            {:ok, entity} -> {entity.name, entity.type}
-            _ -> {entity_id, :unknown}
-          end
-
-        %{
-          type: :entity_added,
-          label: "Entity added",
-          description: "#{entity_name} (#{entity_type})",
-          timestamp: format_date(case_data.updated_at),
-          sort_key: case_data.updated_at
-        }
-      end)
-
-    notes_entry =
-      if case_data.notes == "" do
-        []
-      else
-        preview =
-          case_data.notes
-          |> String.slice(0, 120)
-          |> then(fn s ->
-            if String.length(case_data.notes) > 120, do: s <> "...", else: s
-          end)
-
-        [
-          %{
-            type: :note,
-            label: "Note added",
-            description: preview,
-            timestamp: format_date(case_data.updated_at),
-            sort_key: case_data.updated_at
-          }
-        ]
-      end
-
-    status_entry = %{
-      type: :status,
-      label: "Current status",
-      description: "#{Case.status_label(case_data.status)} | Risk: #{Case.risk_label(case_data.risk_level)}",
-      timestamp: format_date(case_data.updated_at),
-      sort_key: case_data.updated_at
-    }
-
-    [created_entry | entity_entries ++ notes_entry ++ [status_entry]]
-  end
-
-  defp case_page_title(case_data, :overview), do: "#{case_data.name} - Due Diligence"
-  defp case_page_title(case_data, :entities), do: "Entities - #{case_data.name} - DD"
-  defp case_page_title(case_data, :graph), do: "Relationship Graph - #{case_data.name} - DD"
-  defp case_page_title(case_data, :readme), do: "README - #{case_data.name} - DD"
-  defp case_page_title(case_data, :agents), do: "AGENTS - #{case_data.name} - DD"
-  defp case_page_title(case_data, :timeline), do: "Timeline - #{case_data.name} - DD"
-  defp case_page_title(case_data, _), do: "#{case_data.name} - Due Diligence"
-
-  defp case_og_description(case_data, entities, _tab) do
-    entity_count = length(entities)
-    persons = Enum.count(entities, &(&1.type == :person))
-    companies = Enum.count(entities, &(&1.type == :company))
-    status = Case.status_label(case_data.status)
-    risk = Case.risk_label(case_data.risk_level)
-
-    "Due Diligence: #{case_data.name}. #{entity_count} entities (#{persons} persons, #{companies} companies). Status: #{status}, Risk: #{risk}."
-  end
-
-  # -- Investigations Tab --
-
-  @spec load_case_investigations(String.t()) :: [map()]
-  defp load_case_investigations(case_id) do
-    PrismaticDd.Persistence.list_investigations_for_case(case_id)
-  rescue
-    e in [Ecto.QueryError, DBConnection.ConnectionError, Postgrex.Error] ->
-      Logger.warning("[CasesLiveNew] Failed to load investigations: #{inspect(e)}")
-      []
-  end
-
-  defp investigations_tab(assigns) do
-    ~H"""
-    <div class="space-y-4">
-      <%= if @investigations == [] do %>
-        <div class="text-center py-12">
-          <svg class="w-12 h-12 mx-auto text-gray-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
-          <p class="text-gray-400 text-sm mb-3">No investigations yet</p>
-          <.link
-            navigate={~p"/hub/dd/cases/#{@case_id}/investigate"}
-            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 transition-colors"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-            Run Investigation
-          </.link>
-        </div>
-      <% else %>
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-white">
-            {length(@investigations)} Investigation(s) — Persisted Results
-          </h3>
-          <.link
-            navigate={~p"/hub/dd/cases/#{@case_id}/investigate"}
-            class="px-3 py-1.5 text-xs font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-500"
-          >
-            + New Investigation
-          </.link>
-        </div>
-
-        <%= for investigation <- @investigations do %>
-          <div class="bg-gray-800/50 rounded-lg border border-white/10 p-4 space-y-3">
-            <!-- Investigation Header -->
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <span class={[
-                  "px-2 py-0.5 text-xs font-medium rounded",
-                  investigation_status_class(investigation.status)
-                ]}>
-                  {investigation.status}
-                </span>
-                <span class="text-white font-medium">{investigation.target_display_name}</span>
-                <span class="text-gray-500 text-xs">({investigation.target_type})</span>
-              </div>
-              <span class="text-gray-500 text-xs">
-                {format_investigation_time(investigation.completed_at || investigation.inserted_at)}
-              </span>
-            </div>
-            
-    <!-- Investigation Stats -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div>
-                <div class="text-lg font-bold text-white">{investigation.total_findings}</div>
-                <div class="text-xs text-gray-500">Findings</div>
-              </div>
-              <div>
-                <div class="text-lg font-bold text-white">{investigation.sources_queried}</div>
-                <div class="text-xs text-gray-500">Sources Queried</div>
-              </div>
-              <div>
-                <div class="text-lg font-bold text-white">{length(investigation.successful_sources)}</div>
-                <div class="text-xs text-gray-500">Successful</div>
-              </div>
-              <div>
-                <div class="text-lg font-bold text-white">
-                  {if investigation.duration_ms, do: "#{div(investigation.duration_ms, 1000)}s", else: "-"}
-                </div>
-                <div class="text-xs text-gray-500">Duration</div>
-              </div>
-            </div>
-            
-    <!-- Findings List -->
-            <%= if investigation.findings != [] do %>
-              <div class="mt-3 pt-3 border-t border-white/5">
-                <h4 class="text-sm font-medium text-gray-300 mb-2">Findings</h4>
-                <div class="space-y-1.5 max-h-64 overflow-y-auto">
-                  <%= for finding <- investigation.findings do %>
-                    <div class="flex items-start gap-2 p-2 bg-gray-900/50 rounded text-sm">
-                      <span class={[
-                        "mt-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded",
-                        finding_risk_class(finding.risk_level)
-                      ]}>
-                        {finding.risk_level}
-                      </span>
-                      <div class="flex-1 min-w-0">
-                        <div class="text-white text-sm truncate">{finding.title}</div>
-                        <%= if finding.snippet do %>
-                          <div class="text-gray-500 text-xs truncate">{finding.snippet}</div>
-                        <% end %>
-                      </div>
-                      <span class="text-gray-600 text-xs whitespace-nowrap">{finding.category}</span>
-                    </div>
-                  <% end %>
-                </div>
-              </div>
-            <% end %>
-          </div>
-        <% end %>
-      <% end %>
-    </div>
     """
   end
 end
