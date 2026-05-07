@@ -281,9 +281,15 @@ defmodule AppAiSafety.ConstraintsTest do
       assert {:error, :missing_threshold} = Constraints.validate(spec)
     end
 
-    test "rejects non-numeric :threshold" do
-      spec = %{@valid_spec | threshold: "0.1"}
-      assert {:error, :invalid_threshold} = Constraints.validate(spec)
+    test "rejects non-numeric :threshold (string, nil, atom)" do
+      assert {:error, :invalid_threshold} =
+               Constraints.validate(%{@valid_spec | threshold: "0.1"})
+
+      assert {:error, :invalid_threshold} =
+               Constraints.validate(%{@valid_spec | threshold: nil})
+
+      assert {:error, :invalid_threshold} =
+               Constraints.validate(%{@valid_spec | threshold: :high})
     end
 
     test "rejects :threshold below 0.0" do
