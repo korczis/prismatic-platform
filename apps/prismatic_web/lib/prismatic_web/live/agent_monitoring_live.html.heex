@@ -40,7 +40,7 @@
   <!-- System Health Overview Cards -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
     <!-- Total Agents -->
-    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-6 shadow-lg">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400">Total Agents</p>
@@ -72,13 +72,13 @@
         <span class="text-blue-400">
           {@metrics.busy_count} busy
         </span>
-        <span class="text-red-400">
+        <span class="text-indigo-400">
           {@metrics.error_count} error
         </span>
       </div>
     </div>
     <!-- System Health -->
-    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-6 shadow-lg">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400">System Health</p>
@@ -89,7 +89,7 @@
           </p>
         </div>
         <div class={
-          "p-3 rounded-full #{if @system_health.overall_status == :healthy, do: "bg-green-500/10", else: "bg-red-500/10"}"
+          "p-3 rounded-full #{if @system_health.overall_status == :healthy, do: "bg-green-500/10", else: "bg-indigo-500/10"}"
         }>
           <svg
             class={
@@ -116,7 +116,7 @@
       </div>
     </div>
     <!-- Total Tasks -->
-    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-6 shadow-lg">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400">Total Tasks</p>
@@ -146,7 +146,7 @@
       </div>
     </div>
     <!-- Utilization Rate -->
-    <div class="bg-white/[0.03] rounded-lg p-6 shadow-lg">
+    <div class="bg-white/5 rounded-lg p-6 shadow-lg">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-400">Utilization</p>
@@ -183,7 +183,7 @@
     </div>
   </div>
   <!-- Tab Navigation - Clean OSINT Design -->
-  <div class="bg-white/[0.03] border-b border-white/5">
+  <div class="bg-white/5 border-b border-white/5">
     <div class="px-6">
       <nav role="tablist" class="flex gap-x-6 -mb-px" aria-label="Tabs">
         <button
@@ -267,7 +267,7 @@
   </div>
   
 <!-- Tab Content -->
-  <div class="bg-white/[0.03] rounded-lg shadow">
+  <div class="bg-white/5 rounded-lg shadow">
     <!-- Tab Content -->
     <div class="p-6">
       <%= if @selected_tab == "overview" do %>
@@ -278,7 +278,7 @@
           </h3>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left text-gray-400">
-              <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+              <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
                 <tr>
                   <th scope="col" class="px-6 py-3">Agent ID</th>
                   <th scope="col" class="px-6 py-3">Type</th>
@@ -289,7 +289,7 @@
               </thead>
               <tbody>
                 <%= for agent <- @metrics.most_active_agents do %>
-                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                  <tr class="bg-white/5 border-b bg-white/5 border-white/5 hover:bg-white/5">
                     <td class="px-6 py-4 font-medium text-white">
                       <button
                         phx-click="select_agent"
@@ -322,7 +322,7 @@
           </h3>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left text-gray-400">
-              <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+              <thead class="text-xs text-gray-300 uppercase bg-white/5 text-gray-400">
                 <tr>
                   <th scope="col" class="px-6 py-3">Agent ID</th>
                   <th scope="col" class="px-6 py-3">Type</th>
@@ -335,7 +335,7 @@
               </thead>
               <tbody>
                 <%= for agent <- @agents do %>
-                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                  <tr class="bg-white/5 border-b bg-white/5 border-white/5 hover:bg-white/5">
                     <td class="px-6 py-4 font-medium text-white">
                       <button
                         phx-click="select_agent"
@@ -371,7 +371,7 @@
                       <button
                         phx-click="stop_agent"
                         phx-value-agent_id={agent.id}
-                        class="text-red-600 hover:text-red-400 hover:text-red-600"
+                        class="text-indigo-600 hover:text-indigo-400 hover:text-indigo-600"
                       >
                         Stop
                       </button>
@@ -390,13 +390,13 @@
             Performance Metrics
           </h3>
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <p class="text-sm text-gray-400">Total Tasks Executed</p>
               <p class="text-2xl font-bold text-white">
                 {@performance.total_tasks_executed}
               </p>
             </div>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <p class="text-sm text-gray-400">Average Tasks/Agent</p>
               <p class="text-2xl font-bold text-white">
                 {if is_float(@performance.average_tasks_per_agent),
@@ -404,7 +404,7 @@
                   else: @performance.average_tasks_per_agent}
               </p>
             </div>
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <p class="text-sm text-gray-400">Active Agents</p>
               <p class="text-2xl font-bold text-white">
                 {@performance.total_agents}
@@ -443,7 +443,7 @@
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <!-- Basic Info -->
-              <div class="bg-white/[0.03] rounded-lg p-4 space-y-3">
+              <div class="bg-white/5 rounded-lg p-4 space-y-3">
                 <h4 class="font-semibold text-white">Basic Information</h4>
                 <div class="space-y-2 text-sm">
                   <div class="flex justify-between">
@@ -466,7 +466,7 @@
               </div>
               <!-- Health Info -->
               <%= if assigns[:agent_health] do %>
-                <div class="bg-white/[0.03] rounded-lg p-4 space-y-3">
+                <div class="bg-white/5 rounded-lg p-4 space-y-3">
                   <h4 class="font-semibold text-white">Health Status</h4>
                   <div class="space-y-2 text-sm">
                     <div class="flex justify-between">
@@ -498,7 +498,7 @@
               <% end %>
             </div>
             <!-- Capabilities -->
-            <div class="bg-white/[0.03] rounded-lg p-4">
+            <div class="bg-white/5 rounded-lg p-4">
               <h4 class="font-semibold text-white mb-3">Capabilities</h4>
               <div class="flex flex-wrap gap-2">
                 <%= for capability <- @agent_details.capabilities do %>

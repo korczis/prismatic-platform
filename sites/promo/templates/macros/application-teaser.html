@@ -603,12 +603,33 @@
             <template x-for="(v, i) in vectors" :key="i">
                 <div class="bg-gray-900/40 rounded-xl border border-white/5 p-2.5">
                     <div class="flex items-center justify-between mb-1.5"><span class="text-xs text-white font-bold" x-text="v.name"></span><span class="text-[10px] font-mono px-2 py-0.5 rounded-full" :class="riskScore(v) >= 60 ? 'bg-red-900/40 text-red-400' : riskScore(v) >= 40 ? 'bg-orange-900/40 text-orange-400' : 'bg-emerald-900/40 text-emerald-400'" x-text="riskScore(v)"></span></div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div class="flex items-center gap-1"><span class="text-[10px] text-gray-500 w-6">L:</span><input type="range" min="0" max="100" x-model.number="v.likelihood" class="flex-1 h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-red-500"></div>
-                        <div class="flex items-center gap-1"><span class="text-[10px] text-gray-500 w-6">I:</span><input type="range" min="0" max="100" x-model.number="v.impact" class="flex-1 h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-red-500"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center justify-between mb-1 min-w-0">
+                                <span class="text-[10px] uppercase tracking-wider text-gray-400 truncate">Likelihood</span>
+                                <span class="text-[10px] font-mono tabular-nums text-red-300 ml-1 flex-shrink-0" x-text="v.likelihood"></span>
+                            </div>
+                            <input type="range" min="0" max="100" x-model.number="v.likelihood" :aria-label="v.name + ' likelihood, 0 to 100'" class="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-red-500 focus-visible:ring-2 focus-visible:ring-red-500/40 focus-visible:outline-none">
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center justify-between mb-1 min-w-0">
+                                <span class="text-[10px] uppercase tracking-wider text-gray-400 truncate">Impact</span>
+                                <span class="text-[10px] font-mono tabular-nums text-red-300 ml-1 flex-shrink-0" x-text="v.impact"></span>
+                            </div>
+                            <input type="range" min="0" max="100" x-model.number="v.impact" :aria-label="v.name + ' impact, 0 to 100'" class="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-red-500 focus-visible:ring-2 focus-visible:ring-red-500/40 focus-visible:outline-none">
+                        </div>
                     </div>
                 </div>
             </template>
+        </div>
+    </div>
+    <div class="mt-4 rounded-xl border border-red-500/20 bg-red-900/10 p-3">
+        <div class="flex items-start gap-2 min-w-0">
+            <svg aria-hidden="true" class="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div class="min-w-0 flex-1 text-[11px] text-gray-300 leading-relaxed break-words">
+                <span class="font-semibold text-red-300">Risk score</span> = Likelihood &times; Impact &div; 100, per vector. Polar wedge area encodes magnitude. Drag any slider to recompute live.
+                <span class="block mt-1 text-gray-400">Bands: <span class="text-red-400 font-semibold">CRITICAL</span> &ge; 60, <span class="text-orange-400 font-semibold">HIGH</span> &ge; 40, <span class="text-amber-400 font-semibold">MEDIUM</span> &ge; 20, else <span class="text-emerald-400 font-semibold">LOW</span>.</span>
+            </div>
         </div>
     </div>
 </div>
@@ -2798,6 +2819,227 @@
     </div>
     <div class="rounded-xl border border-indigo-500/20 bg-indigo-900/10 p-3"><div class="flex items-start gap-2 min-w-0"><svg aria-hidden="true" class="w-4 h-4 text-indigo-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><div class="min-w-0 flex-1"><div class="text-[10px] uppercase tracking-wider text-indigo-300/70 mb-0.5">Tutoring readout</div><p class="text-xs text-gray-200 break-words leading-relaxed" x-text="rationale"></p></div></div></div>
     <div class="flex items-center justify-between gap-2 mt-3 text-[10px] text-gray-400"><span>Mastery decays without SRS · Difficulty &gt; 70 = penalty</span><span class="text-gray-500 hidden sm:inline">Bloom + Ebbinghaus model</span></div>
+</div>
+
+{% elif teaser_type == "ocean-text" %}
+<!-- Psychology Psychiatry: Text → Big Five (OCEAN) Personality Profile -->
+<div class="bg-gradient-to-br from-gray-800 via-gray-800 to-rose-900/20 rounded-2xl border border-rose-500/20 p-4 sm:p-6 mb-8 shadow-2xl shadow-rose-900/20" x-data="{
+    text: 'I love exploring new ideas and questioning everything around me. Art, philosophy, and music open windows into worlds I have never seen. Each curiosity leads to wonder, and wonder leads to discovery.',
+    debounceTimer: null,
+    scores: { O: 50, C: 50, E: 50, A: 50, N: 50 },
+    matched: { O: [], C: [], E: [], A: [], N: [] },
+    wordCount: 0,
+    chart: null,
+    showLexicon: false,
+    samples: {
+        analytical: 'I analyze data systematically and verify each measurement. Hypotheses must be testable, results must be reproducible. Methodical observation, careful planning, structured experiments — these produce reliable knowledge.',
+        creative: 'Imagine a universe where dreams shape reality. Art emerges from wonder. Music carries philosophy through every note. Beauty is a question that asks itself. I love exploring abstract ideas and creating something original.',
+        social: 'Last weekend I went to a wonderful party with friends. We danced, laughed, shared stories together. People energize me. Crowds, conversations, adventures — life feels best when shared with others.',
+        anxious: 'I worry constantly about everything. Stress builds and panic feels close. Sleep is difficult. The future seems frightening, uncertain, painful. I feel exhausted, lonely, overwhelmed. Everything is too much.',
+        caring: 'I love my family deeply and helping others gives meaning to my days. Compassion, kindness, gentle support, warmth — these matter most. I trust people, forgive easily, and try to bring peace and harmony wherever I go.'
+    },
+    lexicons: {
+        O: ['imagine','imagination','art','idea','ideas','philosophy','novel','wonder','dream','dreams','fantasy','abstract','theory','music','beauty','soul','universe','infinity','curious','curiosity','create','creative','discover','discovery','explore','exploring','exploration','original','question','questioning','mystery','possibility','possibilities','intricate','aesthetic'],
+        C: ['work','plan','plans','planning','schedule','organize','organized','deadline','complete','finish','careful','precise','accurate','systematic','systematically','detail','details','structured','goal','goals','achieve','achievement','responsible','reliable','prepared','task','duty','discipline','disciplined','methodical','focused','verify','reproducible','reliable'],
+        E: ['party','parties','people','social','friends','friend','fun','talk','laugh','laughter','laughed','dance','danced','group','share','shared','together','exciting','adventure','adventures','energy','energize','energizes','bold','outgoing','enthusiasm','active','gather','crowd','crowds','celebration','conversation','conversations'],
+        A: ['love','care','help','helping','kind','gentle','support','compassion','warm','warmth','peace','harmony','please','thank','thanks','sorry','forgive','trust','kindness','considerate','appreciate','family','meaning'],
+        N: ['worry','worried','worrying','stress','anxiety','anxious','fear','sad','depressed','angry','frustrated','upset','nervous','tense','panic','despair','lonely','terrible','difficult','painful','hate','afraid','hopeless','cry','broken','exhausted','overwhelmed','frightening','uncertain']
+    },
+    init() {
+        this.analyze();
+        var self = this;
+        this.$nextTick(function() { self.initChart(); });
+    },
+    initChart() {
+        if (typeof Chart === 'undefined') { var __c = this; return setTimeout(function(){ __c.initChart(); }, 150); }
+        if (!this.$refs.oceanCanvas) return;
+        var self = this;
+        this.chart = new Chart(this.$refs.oceanCanvas.getContext('2d'), {
+            type: 'radar',
+            data: {
+                labels: ['Openness','Conscient.','Extraversion','Agreeable.','Neuroticism'],
+                datasets: [{
+                    data: [self.scores.O, self.scores.C, self.scores.E, self.scores.A, self.scores.N],
+                    backgroundColor: 'rgba(244,63,94,0.18)',
+                    borderColor: 'rgba(244,63,94,0.85)',
+                    pointBackgroundColor: 'rgba(244,63,94,1)',
+                    pointBorderColor: '#fff',
+                    pointRadius: 3,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false, animation: { duration: 200 },
+                scales: {
+                    r: {
+                        min: 0, max: 100, ticks: { display: false, stepSize: 25 },
+                        grid: { color: 'rgba(255,255,255,0.08)' },
+                        angleLines: { color: 'rgba(255,255,255,0.08)' },
+                        pointLabels: { color: 'rgba(229,231,235,0.85)', font: { size: 10 } }
+                    }
+                },
+                plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(127,29,29,0.95)', borderColor: 'rgba(244,63,94,0.3)', borderWidth: 1 } }
+            }
+        });
+    },
+    analyze() {
+        var raw = (this.text || '').toLowerCase();
+        var tokens = raw.match(/[a-z']+/g) || [];
+        this.wordCount = tokens.length;
+        var counts = { O: 0, C: 0, E: 0, A: 0, N: 0 };
+        var matched = { O: [], C: [], E: [], A: [], N: [] };
+        for (var i = 0; i < tokens.length; i++) {
+            var w = tokens[i];
+            for (var k of ['O','C','E','A','N']) {
+                if (this.lexicons[k].indexOf(w) >= 0) {
+                    counts[k]++;
+                    if (matched[k].indexOf(w) < 0 && matched[k].length < 6) matched[k].push(w);
+                }
+            }
+        }
+        var n = Math.max(1, this.wordCount);
+        var scale = 14;
+        this.scores = {
+            O: Math.max(0, Math.min(100, Math.round(50 + counts.O * scale - Math.sqrt(n) * 2.2))),
+            C: Math.max(0, Math.min(100, Math.round(50 + counts.C * scale - Math.sqrt(n) * 2.2))),
+            E: Math.max(0, Math.min(100, Math.round(50 + counts.E * scale - Math.sqrt(n) * 2.2))),
+            A: Math.max(0, Math.min(100, Math.round(50 + counts.A * scale - Math.sqrt(n) * 2.2))),
+            N: Math.max(0, Math.min(100, Math.round(50 + counts.N * scale - Math.sqrt(n) * 2.2)))
+        };
+        this.matched = matched;
+        this.updateChart();
+    },
+    updateChart() {
+        if (!this.chart) return;
+        this.chart.data.datasets[0].data = [this.scores.O, this.scores.C, this.scores.E, this.scores.A, this.scores.N];
+        this.chart.update('none');
+    },
+    onInput() {
+        var self = this;
+        clearTimeout(this.debounceTimer);
+        this.debounceTimer = setTimeout(function() { self.analyze(); }, 250);
+    },
+    loadSample(key) { this.text = this.samples[key] || this.text; this.analyze(); },
+    clearText() { this.text = ''; this.analyze(); },
+    get confidence() {
+        if (this.wordCount < 12) return 0;
+        return Math.min(100, Math.round((this.wordCount - 12) / 70 * 100));
+    },
+    get confidenceLabel() {
+        if (this.confidence < 25) return 'low';
+        if (this.confidence < 60) return 'moderate';
+        return 'high';
+    },
+    get confidenceClass() {
+        if (this.confidence < 25) return 'text-amber-300';
+        if (this.confidence < 60) return 'text-rose-300';
+        return 'text-emerald-300';
+    },
+    get dominantKey() {
+        var keys = ['O','C','E','A','N'];
+        var top = keys[0];
+        for (var i = 1; i < keys.length; i++) if (this.scores[keys[i]] > this.scores[top]) top = keys[i];
+        return top;
+    },
+    get dominantLabel() {
+        return { O: 'Openness', C: 'Conscientiousness', E: 'Extraversion', A: 'Agreeableness', N: 'Neuroticism' }[this.dominantKey];
+    },
+    barClass(k) {
+        return { O: 'bg-rose-500', C: 'bg-amber-500', E: 'bg-emerald-500', A: 'bg-sky-500', N: 'bg-violet-500' }[k];
+    },
+    traitName(k) {
+        return { O: 'Openness', C: 'Conscientiousness', E: 'Extraversion', A: 'Agreeableness', N: 'Neuroticism' }[k];
+    },
+    traitTagline(k) {
+        return { O: 'curious · imaginative', C: 'organized · diligent', E: 'outgoing · energetic', A: 'kind · trusting', N: 'sensitive · anxious' }[k];
+    }
+}">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 min-w-0">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-rose-600/20 border border-rose-500/30 flex items-center justify-center flex-shrink-0">
+                <svg aria-hidden="true" class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            </div>
+            <div class="min-w-0">
+                <h3 class="text-sm font-bold text-white">Interactive Demo</h3>
+                <p class="text-xs text-rose-300/70 break-words">Text &rarr; Big Five (OCEAN) Profile</p>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-900/50 border border-white/5 text-[10px] font-mono tabular-nums text-gray-300">
+                <span class="text-gray-500">words</span>
+                <span class="text-white font-bold" x-text="wordCount"></span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-900/50 border border-white/5 text-[10px] font-mono tabular-nums">
+                <span class="text-gray-500">conf.</span>
+                <span class="font-bold" :class="confidenceClass" x-text="confidenceLabel"></span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-900/30 border border-rose-500/20 text-[10px] font-bold uppercase tracking-wider text-rose-200">
+                <span class="text-rose-300/70">top:</span>
+                <span x-text="dominantLabel"></span>
+            </span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <div class="flex flex-wrap items-center gap-1.5 mb-2 min-w-0">
+            <span class="text-[10px] uppercase tracking-wider text-gray-400 mr-1">Try sample:</span>
+            <button type="button" @click="loadSample('analytical')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-amber-900/30 text-amber-200 border border-amber-500/20 hover:bg-amber-800/40 focus-visible:ring-2 focus-visible:ring-amber-500/40 focus-visible:outline-none transition-colors">Analytical</button>
+            <button type="button" @click="loadSample('creative')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-rose-900/30 text-rose-200 border border-rose-500/20 hover:bg-rose-800/40 focus-visible:ring-2 focus-visible:ring-rose-500/40 focus-visible:outline-none transition-colors">Creative</button>
+            <button type="button" @click="loadSample('social')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-emerald-900/30 text-emerald-200 border border-emerald-500/20 hover:bg-emerald-800/40 focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none transition-colors">Social</button>
+            <button type="button" @click="loadSample('anxious')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-violet-900/30 text-violet-200 border border-violet-500/20 hover:bg-violet-800/40 focus-visible:ring-2 focus-visible:ring-violet-500/40 focus-visible:outline-none transition-colors">Anxious</button>
+            <button type="button" @click="loadSample('caring')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-sky-900/30 text-sky-200 border border-sky-500/20 hover:bg-sky-800/40 focus-visible:ring-2 focus-visible:ring-sky-500/40 focus-visible:outline-none transition-colors">Caring</button>
+            <button type="button" @click="clearText()" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-gray-700/50 text-gray-300 border border-white/5 hover:bg-gray-600/50 focus-visible:ring-2 focus-visible:ring-gray-500/40 focus-visible:outline-none transition-colors ml-auto">Clear</button>
+        </div>
+        <label for="ocean-text-input" class="sr-only">Text to profile</label>
+        <textarea id="ocean-text-input" x-model="text" @input="onInput()" rows="4" maxlength="2000" placeholder="Paste or type your own text (1-2 paragraphs work best)" class="w-full rounded-xl bg-gray-900/60 border border-white/10 text-sm text-gray-100 p-3 leading-relaxed resize-y min-h-[6rem] focus-visible:ring-2 focus-visible:ring-rose-500/40 focus-visible:outline-none focus:border-rose-500/40 placeholder:text-gray-500"></textarea>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-3 mb-3">
+        <div class="lg:col-span-2 min-w-0">
+            <div class="text-[10px] uppercase tracking-wider text-gray-400 mb-1 ml-1">OCEAN radar</div>
+            <div class="rounded-xl overflow-hidden bg-gray-900/50 border border-white/5 p-2 h-56">
+                <canvas x-ref="oceanCanvas" role="img" aria-label="Big Five OCEAN trait radar chart"></canvas>
+            </div>
+        </div>
+        <div class="lg:col-span-3 space-y-2 min-w-0">
+            <template x-for="k in ['O','C','E','A','N']" :key="k">
+                <div class="bg-gray-900/40 rounded-xl border border-white/5 p-2.5 min-w-0">
+                    <div class="flex items-center justify-between mb-1.5 gap-2 min-w-0">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-white truncate" x-text="traitName(k)"></div>
+                            <div class="text-[10px] text-gray-500 truncate" x-text="traitTagline(k)"></div>
+                        </div>
+                        <span class="text-base font-black font-mono tabular-nums text-rose-300 flex-shrink-0" x-text="scores[k]"></span>
+                    </div>
+                    <div class="h-1.5 w-full bg-gray-800 rounded-full overflow-hidden">
+                        {# FLLM:CSS_OK — dynamic Alpine width binding for live trait bar #}
+                        <div class="h-full rounded-full transition-all duration-300" :class="barClass(k)" :style="'width: ' + scores[k] + '%'"></div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1 mt-1.5" x-show="matched[k] && matched[k].length > 0">
+                        <span class="text-[9px] uppercase tracking-wider text-gray-500">cues:</span>
+                        <template x-for="w in matched[k]" :key="w">
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-gray-800 text-gray-300 border border-white/5" x-text="w"></span>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <div class="rounded-xl border border-rose-500/20 bg-rose-900/10 p-3">
+        <div class="flex items-start gap-2 min-w-0">
+            <svg aria-hidden="true" class="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div class="min-w-0 flex-1 text-[11px] text-gray-300 leading-relaxed break-words">
+                <span class="font-semibold text-rose-300">How it works:</span> client-side LIWC-style lexicon counts category words (curiosity, structure, social, caring, distress) and normalizes by &radic;<em>n</em> against a 50-baseline. Confidence rises with text length (12&ndash;82 words).
+                <span class="block mt-1 text-gray-400">In production Prismatic uses transformer embeddings (BERT/RoBERTa fine-tuned on Big Five corpora) plus contextual cues. This preview is directional only &mdash; do not use for clinical decisions.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-between gap-2 mt-3 text-[10px] text-gray-400">
+        <span>Lexicon size: 35 / 33 / 32 / 23 / 29 entries (O / C / E / A / N)</span>
+        <span class="text-gray-500 hidden sm:inline">Big Five (Costa &amp; McCrae, 1992)</span>
+    </div>
 </div>
 
 {% elif teaser_type == "mood-wheel" %}

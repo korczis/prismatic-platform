@@ -68,9 +68,7 @@
 {% if page.extra.teaser_type is defined %}
 <section class="bg-gray-900/50 pt-8 pb-0">
     <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="max-w-4xl mx-auto">
-            {{ teaser::render_teaser(teaser_type=page.extra.teaser_type, title=page.title) }}
-        </div>
+        {{ teaser::render_teaser(teaser_type=page.extra.teaser_type, title=page.title) }}
     </div>
 </section>
 {% endif %}

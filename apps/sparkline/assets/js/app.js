@@ -26,9 +26,17 @@ import {LiveSocket} from "phoenix_live_view"
 import topbar from "../vendor/topbar"
 import { RiskScorecardHooks, RiskTrendChart } from "./hooks/risk_scorecard"
 
-const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
+// Null-guarded CSRF read: missing meta tag must not crash the bundle.
+const csrfMeta = document.querySelector("meta[name='csrf-token']")
+const csrfToken = csrfMeta && csrfMeta.getAttribute("content")
+if (!csrfToken && typeof console !== "undefined" && console.warn) {
+  console.warn("[sparkline] csrf-token meta missing — LiveSocket join may fail.")
+}
+
+// WebSocket-only LiveSocket. No long-polling fallback: long-polling masks
+// WebSocket failures (proxy/CSP/port) behind degraded UX. If WS cannot
+// connect, the disconnect flash should fire so the failure is visible.
 const liveSocket = new LiveSocket("/live", Socket, {
-  longPollFallbackMs: 10000,
   timeout: 60000,
   params: {_csrf_token: csrfToken},
   hooks: {
@@ -36,6 +44,13 @@ const liveSocket = new LiveSocket("/live", Socket, {
     RiskTrendChart
   },
 })
+
+window.__SPARKLINE_LIVE_SOCKET__ = {
+  enabled: true,
+  transport: "websocket-only",
+  path: "/live",
+  csrfPresent: Boolean(csrfToken)
+}
 
 // Show progress bar on live navigation and form submits
 topbar.config({barColors: {0: "#29d"}, shadowColor: "rgba(0, 0, 0, .3)"})
