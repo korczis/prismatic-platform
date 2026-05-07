@@ -149,7 +149,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
           {:ok, integer()} | {:error, term()}
   @spec load_library(term(), term(), term()) :: term()
   def load_library(client, library_file, validate_theorems) do
-    GenServer.call(client, {:load_library, library_file, validate_theorems})
+    GenServer.call(client, {:load_library, library_file, validate_theorems}, 5_000)
   end
 
   @doc """

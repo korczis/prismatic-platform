@@ -460,7 +460,7 @@ defmodule PrismaticNabla.BayesianFeedbackLoop do
       # Apply decay to each likelihood in history
       decayed_history =
         Enum.map(state.likelihood_history, fn entry ->
-          days_old = DateTime.diff(reference_time, entry.timestamp, :second) / 86400
+          days_old = DateTime.diff(reference_time, entry.timestamp, :second) / 86_400
           decay_factor = :math.exp(-decay_rate * days_old)
 
           # Decay pushes likelihood toward 0.5 (uncertainty)

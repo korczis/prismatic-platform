@@ -120,7 +120,7 @@ defmodule PrismaticOsintSources.Benchmark.CryptoIntelligence do
            address: address,
            found: true,
            balance: Decimal.new("#{:rand.uniform(1000)}.#{:rand.uniform(99_999_999)}"),
-           tx_count: :rand.uniform(10000),
+           tx_count: :rand.uniform(10_000),
            first_seen: DateTime.utc_now() |> DateTime.add(-365 * 3, :day),
            last_seen: DateTime.utc_now() |> DateTime.add(-:rand.uniform(30), :day)
          }
@@ -136,7 +136,7 @@ defmodule PrismaticOsintSources.Benchmark.CryptoIntelligence do
            from: Enum.random(@sample_eth_addresses),
            to: Enum.random(@sample_eth_addresses),
            value: Decimal.new("#{:rand.uniform(100)}.#{:rand.uniform(99_999_999)}"),
-           gas_used: 21000 + :rand.uniform(100_000),
+           gas_used: 21_000 + :rand.uniform(100_000),
            status: :success
          }
        end},

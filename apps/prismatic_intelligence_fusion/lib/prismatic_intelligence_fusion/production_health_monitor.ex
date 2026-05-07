@@ -257,11 +257,21 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
   defp check_component_health(:session_registry) do
     case SessionRegistry.health_check() do
       {:ok, stats} ->
+        # health_check/0 returns {healthy_sessions, unhealthy_sessions, dead_sessions_cleaned};
+        # active_sessions/total_sessions live on get_statistics/0. Merge defensively.
+        extra =
+          case SessionRegistry.get_statistics() do
+            {:ok, s} -> s
+            _ -> %{}
+          end
+
         %{
           status: :healthy,
-          active_sessions: stats.active_sessions,
-          total_sessions: stats.total_sessions,
-          memory_usage: stats.memory_usage,
+          active_sessions: Map.get(extra, :active_sessions, Map.get(stats, :healthy_sessions, 0)),
+          total_sessions: Map.get(extra, :total_sessions, 0),
+          memory_usage: Map.get(extra, :memory_usage, 0),
+          healthy_sessions: Map.get(stats, :healthy_sessions, 0),
+          dead_sessions_cleaned: Map.get(stats, :dead_sessions_cleaned, 0),
           response_time_ms: measure_response_time(fn -> SessionRegistry.get_statistics() end)
         }
 
@@ -269,7 +279,8 @@ defmodule PrismaticIntelligenceFusion.ProductionHealthMonitor do
         %{status: :unhealthy, error: reason}
     end
   rescue
-    e in [RuntimeError, ArgumentError, FunctionClauseError] -> %{status: :error, error: inspect(e)}
+    e in [RuntimeError, ArgumentError, FunctionClauseError, KeyError] ->
+      %{status: :error, error: inspect(e)}
   catch
     :exit, reason -> %{status: :error, error: inspect(reason)}
   end

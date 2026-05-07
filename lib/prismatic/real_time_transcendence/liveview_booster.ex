@@ -73,7 +73,7 @@ defmodule Prismatic.RealTimeTranscendence.LiveViewBooster do
   """
   @spec get_performance_metrics() :: liveview_metrics()
   def get_performance_metrics do
-    GenServer.call(__MODULE__, :get_performance_metrics)
+    GenServer.call(__MODULE__, :get_performance_metrics, 5_000)
   end
 
   @doc """

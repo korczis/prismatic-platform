@@ -96,7 +96,7 @@ defmodule Mix.Tasks.Enhanced.Validation do
   defp perform_validation_task(opts, args) do
     cond do
       opts[:system] ->
-        system_atom = String.to_atom(opts[:system])
+        system_atom = String.to_existing_atom(opts[:system])
         Prismatic.EnhancedCrossSystemValidator.validate_system_integration(system_atom)
 
       opts[:dependencies] ->
@@ -111,8 +111,8 @@ defmodule Mix.Tasks.Enhanced.Validation do
 
       opts[:healing] and length(args) >= 2 ->
         [system_str, issue_type_str] = Enum.take(args, 2)
-        system_atom = String.to_atom(system_str)
-        issue_type_atom = String.to_atom(issue_type_str)
+        system_atom = String.to_existing_atom(system_str)
+        issue_type_atom = String.to_existing_atom(issue_type_str)
         Prismatic.EnhancedCrossSystemValidator.trigger_healing(system_atom, issue_type_atom)
 
       true ->
@@ -124,7 +124,7 @@ defmodule Mix.Tasks.Enhanced.Validation do
     Mix.shell().info("🔍 System Integration Validation: #{system_name}")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
-    system_atom = String.to_atom(system_name)
+    system_atom = String.to_existing_atom(system_name)
 
     case Prismatic.EnhancedCrossSystemValidator.validate_system_integration(system_atom) do
       {:ok, validation_result} ->

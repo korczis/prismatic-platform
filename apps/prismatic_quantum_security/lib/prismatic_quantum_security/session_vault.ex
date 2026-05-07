@@ -81,7 +81,7 @@ defmodule PrismaticQuantumSecurity.SessionVault do
     ttl_seconds = Keyword.get(opts, :ttl, @default_ttl_seconds)
     metadata = Keyword.get(opts, :metadata, %{})
 
-    GenServer.call(__MODULE__, {:store_keypair, public_key, private_key, ttl_seconds, metadata})
+    GenServer.call(__MODULE__, {:store_keypair, public_key, private_key, ttl_seconds, metadata}, 5_000)
   end
 
   @doc """
@@ -96,7 +96,7 @@ defmodule PrismaticQuantumSecurity.SessionVault do
   """
   @spec get_public_key(String.t()) :: {:ok, binary()} | {:error, :not_found | :expired}
   def get_public_key(key_id) when is_binary(key_id) do
-    GenServer.call(__MODULE__, {:get_public_key, key_id})
+    GenServer.call(__MODULE__, {:get_public_key, key_id}, 5_000)
   end
 
   @doc """
@@ -113,7 +113,7 @@ defmodule PrismaticQuantumSecurity.SessionVault do
   """
   @spec with_private_key(String.t(), (binary() -> any())) :: {:ok, any()} | {:error, term()}
   def with_private_key(key_id, fun) when is_binary(key_id) and is_function(fun, 1) do
-    GenServer.call(__MODULE__, {:with_private_key, key_id, fun})
+    GenServer.call(__MODULE__, {:with_private_key, key_id, fun}, 5_000)
   end
 
   @doc """
@@ -126,7 +126,7 @@ defmodule PrismaticQuantumSecurity.SessionVault do
   @spec rotate_key(String.t(), binary(), binary()) :: {:ok, String.t()} | {:error, term()}
   def rotate_key(old_key_id, new_public_key, new_private_key)
       when is_binary(old_key_id) and is_binary(new_public_key) and is_binary(new_private_key) do
-    GenServer.call(__MODULE__, {:rotate_key, old_key_id, new_public_key, new_private_key})
+    GenServer.call(__MODULE__, {:rotate_key, old_key_id, new_public_key, new_private_key}, 5_000)
   end
 
   @doc """
@@ -141,7 +141,7 @@ defmodule PrismaticQuantumSecurity.SessionVault do
   """
   @spec destroy_key(String.t()) :: :ok | {:error, :not_found}
   def destroy_key(key_id) when is_binary(key_id) do
-    GenServer.call(__MODULE__, {:destroy_key, key_id})
+    GenServer.call(__MODULE__, {:destroy_key, key_id}, 5_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule PrismaticQuantumSecurity.SessionVault do
   """
   @spec list_keys() :: [String.t()]
   def list_keys do
-    GenServer.call(__MODULE__, :list_keys)
+    GenServer.call(__MODULE__, :list_keys, 5_000)
   end
 
   @doc """
@@ -170,7 +170,7 @@ defmodule PrismaticQuantumSecurity.SessionVault do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule PrismaticQuantumSecurity.SessionVault do
   """
   @spec cleanup_expired() :: {:ok, non_neg_integer()}
   def cleanup_expired do
-    GenServer.call(__MODULE__, :cleanup_expired)
+    GenServer.call(__MODULE__, :cleanup_expired, 5_000)
   end
 
   # GenServer Callbacks

@@ -120,7 +120,7 @@ defmodule PrismaticPerimeterWeb.Risk.UnifiedScorerTest do
 
     test "rejects non-string input", %{scorer: _pid} do
       assert {:error, :invalid_domain} = UnifiedScorer.assess(:example_com)
-      assert {:error, :invalid_domain} = UnifiedScorer.assess(12345)
+      assert {:error, :invalid_domain} = UnifiedScorer.assess(12_345)
       assert {:error, :invalid_domain} = UnifiedScorer.assess(nil)
       assert {:error, :invalid_domain} = UnifiedScorer.assess(["example.com"])
       assert {:error, :invalid_domain} = UnifiedScorer.assess(%{domain: "example.com"})

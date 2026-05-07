@@ -48,7 +48,7 @@ defmodule PrismaticAcademy.Progress do
         completion_percentage: 1.0,
         evidence_count: 8,
         time_spent_seconds: 4200,
-        last_activity_at: DateTime.utc_now() |> DateTime.add(-86400, :second)
+        last_activity_at: DateTime.utc_now() |> DateTime.add(-86_400, :second)
       }
     ]
 

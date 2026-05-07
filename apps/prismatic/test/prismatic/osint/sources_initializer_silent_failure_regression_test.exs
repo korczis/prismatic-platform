@@ -46,9 +46,7 @@ defmodule Prismatic.OSINT.SourcesInitializerSilentFailureRegressionTest do
     test "returns {:error, {:sources_directory_missing, path, cwd}} when @sources_dir absent" do
       # Direct call bypasses adapter/index setup — the silent-failure regression
       # is about the FILESYSTEM resolution layer, not the meilisearch adapter.
-      # `apply/3` keeps this in dialyzer scope while documenting test-only intent.
-      result =
-        apply(SourcesLoader, :load_sources_from_filesystem_optimized, [false, true])
+      result = SourcesLoader.load_sources_from_filesystem_optimized(false, true)
 
       assert {:error, {:sources_directory_missing, path, cwd}} = result,
              """

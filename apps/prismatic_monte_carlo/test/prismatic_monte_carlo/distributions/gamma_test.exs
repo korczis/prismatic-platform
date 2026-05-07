@@ -76,7 +76,7 @@ defmodule PrismaticMonteCarlo.Distributions.GammaTest do
 
     test "samples have approximately correct mean" do
       dist = Gamma.new(2.0, 1.0)
-      samples = Gamma.sample_n(dist, 10000)
+      samples = Gamma.sample_n(dist, 10_000)
       mean = Enum.sum(samples) / length(samples)
       # Expected mean is shape * scale = 2.0
       assert_in_delta mean, 2.0, 0.2

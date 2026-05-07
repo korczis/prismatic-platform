@@ -234,7 +234,7 @@ defmodule PrismaticPerimeter.Reporting.SecurityRating do
 
   defp calculate_network_security(%{services: services}) when is_list(services) do
     # Penalize for risky open ports
-    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27017, 6379]
+    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27_017, 6379]
     critical_ports = [23, 135, 139, 445]
 
     base_score = 900

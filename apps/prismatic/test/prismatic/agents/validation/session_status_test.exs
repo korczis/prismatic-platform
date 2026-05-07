@@ -162,7 +162,7 @@ defmodule Prismatic.Agents.Validation.SessionStatusTest do
 
       assert elapsed_seconds == 3600
       assert_in_delta progress, 33.33, 0.1
-      assert_in_delta estimated_total_seconds, 10800.0, 1.0
+      assert_in_delta estimated_total_seconds, 10_800.0, 1.0
       assert remaining_seconds == 7200
       assert DateTime.diff(expected_completion, now, :second) == 7200
     end

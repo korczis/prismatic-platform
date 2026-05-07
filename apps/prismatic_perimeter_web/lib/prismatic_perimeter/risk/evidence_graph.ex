@@ -109,7 +109,7 @@ defmodule PrismaticPerimeterWeb.Risk.EvidenceGraph do
   """
   @spec build(String.t(), [map()]) :: {:ok, graph()} | {:error, term()}
   def build(domain, evidence_list) do
-    GenServer.call(__MODULE__, {:build, domain, evidence_list})
+    GenServer.call(__MODULE__, {:build, domain, evidence_list}, 5_000)
   end
 
   @doc """
@@ -120,7 +120,7 @@ defmodule PrismaticPerimeterWeb.Risk.EvidenceGraph do
   """
   @spec risk_paths(graph(), node_id()) :: {:ok, [path()]} | {:error, term()}
   def risk_paths(graph, finding_id) do
-    GenServer.call(__MODULE__, {:risk_paths, graph, finding_id})
+    GenServer.call(__MODULE__, {:risk_paths, graph, finding_id}, 5_000)
   end
 
   @doc """
@@ -131,7 +131,7 @@ defmodule PrismaticPerimeterWeb.Risk.EvidenceGraph do
   """
   @spec explain_finding(graph(), node_id()) :: {:ok, [map()]} | {:error, term()}
   def explain_finding(graph, finding_id) do
-    GenServer.call(__MODULE__, {:explain_finding, graph, finding_id})
+    GenServer.call(__MODULE__, {:explain_finding, graph, finding_id}, 5_000)
   end
 
   @doc """
@@ -142,7 +142,7 @@ defmodule PrismaticPerimeterWeb.Risk.EvidenceGraph do
   """
   @spec aggregate_confidence(graph(), node_id()) :: {:ok, float()} | {:error, term()}
   def aggregate_confidence(graph, finding_id) do
-    GenServer.call(__MODULE__, {:aggregate_confidence, graph, finding_id})
+    GenServer.call(__MODULE__, {:aggregate_confidence, graph, finding_id}, 5_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule PrismaticPerimeterWeb.Risk.EvidenceGraph do
   """
   @spec connected_nodes(graph(), node_id()) :: {:ok, map()} | {:error, term()}
   def connected_nodes(graph, node_id) do
-    GenServer.call(__MODULE__, {:connected_nodes, graph, node_id})
+    GenServer.call(__MODULE__, {:connected_nodes, graph, node_id}, 5_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule PrismaticPerimeterWeb.Risk.EvidenceGraph do
   """
   @spec graph_risk_score(graph()) :: {:ok, float()} | {:error, term()}
   def graph_risk_score(graph) do
-    GenServer.call(__MODULE__, {:graph_risk_score, graph})
+    GenServer.call(__MODULE__, {:graph_risk_score, graph}, 5_000)
   end
 
   @doc """
@@ -172,7 +172,7 @@ defmodule PrismaticPerimeterWeb.Risk.EvidenceGraph do
   """
   @spec to_visualization(graph()) :: {:ok, map()} | {:error, term()}
   def to_visualization(graph) do
-    GenServer.call(__MODULE__, {:to_visualization, graph})
+    GenServer.call(__MODULE__, {:to_visualization, graph}, 5_000)
   end
 
   # =============================================================================

@@ -73,7 +73,7 @@ defmodule Prismatic.Issues.PipelineIntegration do
   """
   @spec register_trigger(atom(), atom(), String.t()) :: :ok
   def register_trigger(from_status, to_status, pipeline_id) do
-    GenServer.call(__MODULE__, {:register_trigger, from_status, to_status, pipeline_id})
+    GenServer.call(__MODULE__, {:register_trigger, from_status, to_status, pipeline_id}, 5_000)
   end
 
   @doc """
@@ -81,7 +81,7 @@ defmodule Prismatic.Issues.PipelineIntegration do
   """
   @spec unregister_trigger(atom(), atom()) :: :ok
   def unregister_trigger(from_status, to_status) do
-    GenServer.call(__MODULE__, {:unregister_trigger, from_status, to_status})
+    GenServer.call(__MODULE__, {:unregister_trigger, from_status, to_status}, 5_000)
   end
 
   @doc """
@@ -130,7 +130,7 @@ defmodule Prismatic.Issues.PipelineIntegration do
   """
   @spec get_history(String.t()) :: [map()]
   def get_history(issue_id) do
-    GenServer.call(__MODULE__, {:get_history, issue_id})
+    GenServer.call(__MODULE__, {:get_history, issue_id}, 5_000)
   end
 
   # Server Callbacks

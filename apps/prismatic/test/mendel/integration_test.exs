@@ -51,12 +51,12 @@ defmodule Prismatic.Mendel.IntegrationTest do
       # Verify all components are healthy
       Enum.each(components, fn {name, pid} ->
         assert Process.alive?(pid), "Component #{name} should be alive"
-        assert_process_healthy(pid, 10000)
+        assert_process_healthy(pid, 10_000)
       end)
 
       # Verify components can communicate
       engine_pid = components[:mendel_engine]
-      health_report = GenServer.call(engine_pid, :health)
+      health_report = GenServer.call(engine_pid, :health, 5_000)
       assert health_report.status in [:ready, :healthy]
     end
 
@@ -66,13 +66,13 @@ defmodule Prismatic.Mendel.IntegrationTest do
       # Wait for registration to complete
       # Verify MCP Registry discovered tools
       registry_pid = components[:mcp_registry]
-      registry_status = GenServer.call(registry_pid, :status)
+      registry_status = GenServer.call(registry_pid, :status, 5_000)
       # May be 0 in test environment
       assert registry_status.total_tools >= 0
 
       # Verify Health Monitor tracks all components
       health_pid = components[:health_monitor]
-      health_assessment = GenServer.call(health_pid, :get_health_assessment)
+      health_assessment = GenServer.call(health_pid, :get_health_assessment, 5_000)
       assert map_size(health_assessment.subsystem_health) >= 5
     end
 
@@ -94,11 +94,11 @@ defmodule Prismatic.Mendel.IntegrationTest do
 
             # Create a plan
             backlog = build_backlog(task_count: 3, complexity: :medium)
-            {:ok, _plan} = GenServer.call(engine_pid, {:plan, backlog})
+            {:ok, _plan} = GenServer.call(engine_pid, {:plan, backlog}, 5_000)
 
             # Execute some assignments
             task = build_task(type: :processing)
-            {:ok, _assignment} = GenServer.call(engine_pid, {:assign, task, []})
+            {:ok, _assignment} = GenServer.call(engine_pid, {:assign, task, []}, 5_000)
 
             # Allow time for telemetry propagation
             # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
@@ -130,13 +130,13 @@ defmodule Prismatic.Mendel.IntegrationTest do
 
       # Step 1: Create and plan backlog
       backlog = build_backlog(task_count: 5, complexity: :medium)
-      assert {:ok, plan} = GenServer.call(engine_pid, {:plan, backlog})
+      assert {:ok, plan} = GenServer.call(engine_pid, {:plan, backlog}, 5_000)
       assert_valid_plan(plan)
 
       # Step 2: Execute assignments for each task
       assignments =
         Enum.map(plan.tasks, fn task ->
-          {:ok, assignment} = GenServer.call(engine_pid, {:assign, task, []})
+          {:ok, assignment} = GenServer.call(engine_pid, {:assign, task, []}, 5_000)
           assignment
         end)
 
@@ -165,7 +165,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
               execution_request.tool_name,
               execution_request.arguments,
               [async: true]
-            })
+            }, 5_000)
 
           execution_id
         end)
@@ -186,7 +186,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
 
       # Create initial plan
       backlog = build_backlog(task_count: 3, complexity: :low)
-      {:ok, initial_plan} = GenServer.call(engine_pid, {:plan, backlog})
+      {:ok, initial_plan} = GenServer.call(engine_pid, {:plan, backlog}, 5_000)
 
       # Simulate registry failure
       inject_failure(registry_pid, :crash, 100)
@@ -195,7 +195,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
 
       # Should still be able to create assignments (may use fallback)
       task = build_task(type: :processing)
-      result = GenServer.call(engine_pid, {:assign, task, []})
+      result = GenServer.call(engine_pid, {:assign, task, []}, 5_000)
 
       case result do
         {:ok, assignment} ->
@@ -208,7 +208,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
       end
 
       # Verify engine reports degraded health due to registry failure
-      health = GenServer.call(engine_pid, :health)
+      health = GenServer.call(engine_pid, :health, 5_000)
       assert health.status in [:ready, :degraded, :unhealthy]
     end
 
@@ -228,7 +228,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
       # Assign all tasks
       assignments =
         Enum.map(tasks, fn task ->
-          {:ok, assignment} = GenServer.call(engine_pid, {:assign, task, []})
+          {:ok, assignment} = GenServer.call(engine_pid, {:assign, task, []}, 5_000)
           assignment
         end)
 
@@ -263,7 +263,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
       telemetry_pid = components[:telemetry]
 
       # Get initial health assessment
-      initial_health = GenServer.call(health_pid, :get_health_assessment)
+      initial_health = GenServer.call(health_pid, :get_health_assessment, 5_000)
       initial_score = initial_health.overall_score
 
       # Simulate component degradation
@@ -274,7 +274,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
       # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Health score should reflect degradation
-      updated_health = GenServer.call(health_pid, :get_health_assessment)
+      updated_health = GenServer.call(health_pid, :get_health_assessment, 5_000)
 
       # Health should be affected (either score decreased or level changed)
       health_changed =
@@ -284,7 +284,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
       assert health_changed, "Health should reflect component degradation"
 
       # Telemetry should track the health change
-      telemetry_status = GenServer.call(telemetry_pid, :status)
+      telemetry_status = GenServer.call(telemetry_pid, :status, 5_000)
       assert telemetry_status.events_received > 0
     end
 
@@ -299,12 +299,12 @@ defmodule Prismatic.Mendel.IntegrationTest do
 
       # Circuit breaker should be tripped
       {:ok, breaker_status} =
-        GenServer.call(health_pid, {:get_circuit_breaker_status, "test_component"})
+        GenServer.call(health_pid, {:get_circuit_breaker_status, "test_component"}, 5_000)
 
       assert breaker_status.state == :open
 
       # Engine should be aware of circuit breaker state
-      engine_health = GenServer.call(engine_pid, :health)
+      engine_health = GenServer.call(engine_pid, :health, 5_000)
       assert is_map(engine_health)
     end
 
@@ -325,11 +325,11 @@ defmodule Prismatic.Mendel.IntegrationTest do
 
       # Feed results to engine
       Enum.each(execution_results, fn result ->
-        GenServer.call(engine_pid, {:observe, result})
+        GenServer.call(engine_pid, {:observe, result}, 5_000)
       end)
 
       # Verify telemetry captured learning events
-      telemetry_status = GenServer.call(telemetry_pid, :status)
+      telemetry_status = GenServer.call(telemetry_pid, :status, 5_000)
       assert telemetry_status.events_received > 0
 
       # Verify engine learning state updated
@@ -357,7 +357,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
           fn i ->
             # Each task creates a small backlog and executes it
             backlog = build_backlog(task_count: 3, complexity: :low)
-            {:ok, plan} = GenServer.call(engine_pid, {:plan, backlog}, 10000)
+            {:ok, plan} = GenServer.call(engine_pid, {:plan, backlog}, 10_000)
 
             # Execute assignments
             assignments =
@@ -369,7 +369,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
             {plan, assignments}
           end,
           max_concurrency: 10,
-          timeout: 15000
+          timeout: 15_000
         )
 
       # Collect results
@@ -400,10 +400,10 @@ defmodule Prismatic.Mendel.IntegrationTest do
       # Generate significant load
       Enum.each(1..50, fn _i ->
         backlog = build_backlog(task_count: 10, complexity: :medium)
-        {:ok, _plan} = GenServer.call(engine_pid, {:plan, backlog})
+        {:ok, _plan} = GenServer.call(engine_pid, {:plan, backlog}, 5_000)
 
         task = build_task(type: :analysis)
-        {:ok, _assignment} = GenServer.call(engine_pid, {:assign, task, []})
+        {:ok, _assignment} = GenServer.call(engine_pid, {:assign, task, []}, 5_000)
       end)
 
       # Force garbage collection
@@ -421,13 +421,13 @@ defmodule Prismatic.Mendel.IntegrationTest do
 
       # Warm up
       task = build_task(type: :processing)
-      {:ok, _assignment} = GenServer.call(engine_pid, {:assign, task, []})
+      {:ok, _assignment} = GenServer.call(engine_pid, {:assign, task, []}, 5_000)
 
       # Measure response times under load
       response_times =
         Enum.map(1..20, fn _i ->
           start_time = System.monotonic_time(:millisecond)
-          {:ok, _assignment} = GenServer.call(engine_pid, {:assign, task, []})
+          {:ok, _assignment} = GenServer.call(engine_pid, {:assign, task, []}, 5_000)
           end_time = System.monotonic_time(:millisecond)
 
           end_time - start_time
@@ -487,7 +487,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
       ]
 
       # Create execution plan
-      {:ok, plan} = GenServer.call(engine_pid, {:plan, pipeline_tasks})
+      {:ok, plan} = GenServer.call(engine_pid, {:plan, pipeline_tasks}, 5_000)
       assert_valid_plan(plan)
 
       # Verify execution order respects pipeline dependencies
@@ -506,7 +506,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
       # Execute pipeline
       pipeline_assignments =
         Enum.map(pipeline_tasks, fn task ->
-          {:ok, assignment} = GenServer.call(engine_pid, {:assign, task, []})
+          {:ok, assignment} = GenServer.call(engine_pid, {:assign, task, []}, 5_000)
           assignment
         end)
 
@@ -562,7 +562,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
       ]
 
       # Plan and execute ML workflow
-      {:ok, ml_plan} = GenServer.call(engine_pid, {:plan, ml_tasks})
+      {:ok, ml_plan} = GenServer.call(engine_pid, {:plan, ml_tasks}, 5_000)
       assert_valid_plan(ml_plan)
 
       # Verify resource requirements are properly calculated
@@ -574,7 +574,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
       # Create assignments for ML tasks
       ml_assignments =
         Enum.map(ml_tasks, fn task ->
-          {:ok, assignment} = GenServer.call(engine_pid, {:assign, task, []})
+          {:ok, assignment} = GenServer.call(engine_pid, {:assign, task, []}, 5_000)
           assignment
         end)
 
@@ -616,13 +616,13 @@ defmodule Prismatic.Mendel.IntegrationTest do
       # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Check for active alerts
-      active_alerts = GenServer.call(telemetry_pid, :get_active_alerts)
+      active_alerts = GenServer.call(telemetry_pid, :get_active_alerts, 5_000)
 
       # May or may not trigger in test environment, but should handle gracefully
       assert is_list(active_alerts)
 
       # Verify monitoring continues to function
-      health_assessment = GenServer.call(health_pid, :get_health_assessment)
+      health_assessment = GenServer.call(health_pid, :get_health_assessment, 5_000)
       assert is_map(health_assessment)
       assert Map.has_key?(health_assessment, :overall_score)
     end
@@ -642,7 +642,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
 
     # Wait for all components to reach healthy state
     Enum.each(components, fn {_name, pid} ->
-      assert_process_healthy(pid, 10000)
+      assert_process_healthy(pid, 10_000)
     end)
 
     # Allow time for inter-component discovery and registration

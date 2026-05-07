@@ -364,13 +364,13 @@ defmodule PrismaticApi.Controllers.EvolutionController do
         evolutionary_adaptability: %{
           score: Map.get(component_data, :adaptability, 0.972),
           trend: :improving,
-          last_improvement: DateTime.add(DateTime.utc_now(), -10800, :second),
+          last_improvement: DateTime.add(DateTime.utc_now(), -10_800, :second),
           target: 0.980
         },
         agent_coordination: %{
           score: Map.get(component_data, :coordination, 0.996),
           trend: :stable,
-          last_improvement: DateTime.add(DateTime.utc_now(), -14400, :second),
+          last_improvement: DateTime.add(DateTime.utc_now(), -14_400, :second),
           target: 0.998
         },
         distributed_coherence: %{
@@ -382,7 +382,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
         formal_verification: %{
           score: Map.get(component_data, :verification, 0.991),
           trend: :stable,
-          last_improvement: DateTime.add(DateTime.utc_now(), -18000, :second),
+          last_improvement: DateTime.add(DateTime.utc_now(), -18_000, :second),
           target: 0.995
         }
       }
@@ -487,7 +487,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
         %{
           generation: gen,
           fitness_score: Float.round(min(0.9995, fitness), 4),
-          timestamp: DateTime.add(DateTime.utc_now(), -(current_gen - gen) * 86400, :second),
+          timestamp: DateTime.add(DateTime.utc_now(), -(current_gen - gen) * 86_400, :second),
           improvement_rate:
             if(gen > current_gen - 9, do: Float.round(:rand.uniform() * 0.05, 3), else: 0.0),
           major_improvements: generate_major_improvements_for_generation(gen)
@@ -760,7 +760,7 @@ defmodule PrismaticApi.Controllers.EvolutionController do
         description: "Reduced cyclomatic complexity in core modules"
       },
       %{
-        timestamp: DateTime.add(base_time, 10800, :second),
+        timestamp: DateTime.add(base_time, 10_800, :second),
         component: "distributed_coherence",
         improvement_type: "consistency_enhancement",
         fitness_delta: 0.004,
@@ -889,10 +889,10 @@ defmodule PrismaticApi.Controllers.EvolutionController do
   defp get_time_range_seconds(time_range) do
     case time_range do
       "1h" -> 3600
-      "6h" -> 21600
-      "24h" -> 86400
+      "6h" -> 21_600
+      "24h" -> 86_400
       "7d" -> 604_800
-      _ -> 86400
+      _ -> 86_400
     end
   end
 

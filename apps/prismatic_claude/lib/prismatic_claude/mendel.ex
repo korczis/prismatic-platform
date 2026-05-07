@@ -412,7 +412,7 @@ defmodule PrismaticClaude.Mendel do
           temperature: 0.7,
           max_tokens: 1000,
           top_p: 0.9,
-          timeout_ms: 30000
+          timeout_ms: 30_000
         },
         fitness_score: 0.5
       }),
@@ -422,7 +422,7 @@ defmodule PrismaticClaude.Mendel do
           temperature: 0.9,
           max_tokens: 1500,
           top_p: 0.95,
-          timeout_ms: 45000
+          timeout_ms: 45_000
         },
         fitness_score: 0.5
       }),
@@ -432,7 +432,7 @@ defmodule PrismaticClaude.Mendel do
           temperature: 0.3,
           max_tokens: 2000,
           top_p: 0.8,
-          timeout_ms: 60000
+          timeout_ms: 60_000
         },
         fitness_score: 0.5
       })
@@ -927,7 +927,7 @@ defmodule PrismaticClaude.Mendel do
   end
 
   defp mutate_timeout(params) do
-    current_timeout = params.timeout_ms || 30000
+    current_timeout = params.timeout_ms || 30_000
     # Adjust by ±30%
     adjustment = round(current_timeout * (:rand.uniform() - 0.5) * 0.6)
     new_timeout = max(5000, current_timeout + adjustment)
@@ -1211,7 +1211,7 @@ defmodule PrismaticClaude.Mendel do
       temperature: 0.7,
       max_tokens: 1000,
       top_p: 0.9,
-      timeout_ms: 30000
+      timeout_ms: 30_000
     }
   end
 

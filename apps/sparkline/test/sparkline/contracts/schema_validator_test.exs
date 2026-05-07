@@ -72,7 +72,7 @@ defmodule Sparkline.Contracts.SchemaValidatorTest do
     test "BILL-002 fails for invalid timestamp" do
       assert {:error, _} = SchemaValidator.check_invariant("2026-01-28", "BILL-002")
       assert {:error, _} = SchemaValidator.check_invariant("invalid", "BILL-002")
-      assert {:error, _} = SchemaValidator.check_invariant(12345, "BILL-002")
+      assert {:error, _} = SchemaValidator.check_invariant(12_345, "BILL-002")
     end
 
     # BILL-005: Valid UUID
@@ -87,7 +87,7 @@ defmodule Sparkline.Contracts.SchemaValidatorTest do
     test "BILL-005 fails for invalid UUID" do
       assert {:error, _} = SchemaValidator.check_invariant("not-a-uuid", "BILL-005")
       assert {:error, _} = SchemaValidator.check_invariant("550e8400-e29b-41d4-a716", "BILL-005")
-      assert {:error, _} = SchemaValidator.check_invariant(12345, "BILL-005")
+      assert {:error, _} = SchemaValidator.check_invariant(12_345, "BILL-005")
     end
 
     # CRED-001: Balance never negative

@@ -301,7 +301,7 @@ defmodule Sparkline.Vision.PerformanceTest do
     @tag :performance
     test "analysis completes within timeout" do
       # Various timeout values
-      timeouts = [1000, 5000, 10000, 30000]
+      timeouts = [1000, 5000, 10_000, 30_000]
 
       for timeout <- timeouts do
         start = System.monotonic_time(:millisecond)

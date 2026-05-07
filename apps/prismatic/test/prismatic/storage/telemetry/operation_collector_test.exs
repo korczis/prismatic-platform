@@ -44,7 +44,7 @@ defmodule Prismatic.Storage.Telemetry.OperationCollectorTest do
       end
 
       # Get metrics via the named process
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
 
       assert metrics.total_operations == 3
       assert metrics.success_count == 3
@@ -63,7 +63,7 @@ defmodule Prismatic.Storage.Telemetry.OperationCollectorTest do
         50 -> :ok
       end
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
 
       assert metrics.total_operations == 3
       assert metrics.success_count == 1
@@ -82,7 +82,7 @@ defmodule Prismatic.Storage.Telemetry.OperationCollectorTest do
         50 -> :ok
       end
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
 
       assert metrics.operations_by_type[:read] == 2
       assert metrics.operations_by_type[:write] == 1
@@ -99,7 +99,7 @@ defmodule Prismatic.Storage.Telemetry.OperationCollectorTest do
         50 -> :ok
       end
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
 
       assert metrics.errors_by_type[:timeout] == 2
       assert metrics.errors_by_type[:not_found] == 1
@@ -119,7 +119,7 @@ defmodule Prismatic.Storage.Telemetry.OperationCollectorTest do
         50 -> :ok
       end
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
 
       assert metrics.total_operations == 10
       assert metrics.avg_latency_ms > 0
@@ -135,13 +135,13 @@ defmodule Prismatic.Storage.Telemetry.OperationCollectorTest do
         100 -> :ok
       end
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
 
       assert metrics.uptime_seconds >= 0
     end
 
     test "returns zero metrics when no operations recorded", %{name: name} do
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
 
       assert metrics.total_operations == 0
       assert metrics.success_count == 0
@@ -164,7 +164,7 @@ defmodule Prismatic.Storage.Telemetry.OperationCollectorTest do
         100 -> :ok
       end
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
 
       # Should keep only last 1000 samples
       assert metrics.total_operations == 1100

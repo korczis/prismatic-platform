@@ -134,7 +134,7 @@ defmodule Prismatic.GitLab.WebhookHandler do
   """
   @spec process_webhook(map(), map()) :: {:ok, webhook_event()} | {:error, term()}
   def process_webhook(payload, headers) do
-    GenServer.call(__MODULE__, {:process_webhook, payload, headers})
+    GenServer.call(__MODULE__, {:process_webhook, payload, headers}, 5_000)
   end
 
   @doc """
@@ -142,7 +142,7 @@ defmodule Prismatic.GitLab.WebhookHandler do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @doc """
@@ -150,7 +150,7 @@ defmodule Prismatic.GitLab.WebhookHandler do
   """
   @spec get_event_history(non_neg_integer()) :: [webhook_event()]
   def get_event_history(limit \\ 50) do
-    GenServer.call(__MODULE__, {:get_event_history, limit})
+    GenServer.call(__MODULE__, {:get_event_history, limit}, 5_000)
   end
 
   @doc """

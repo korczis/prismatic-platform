@@ -47,14 +47,14 @@ defmodule PrismaticMonteCarlo.Distributions.NormalTest do
 
     test "samples have correct mean" do
       dist = Normal.new(0, 1)
-      samples = Normal.sample_n(dist, 10000)
+      samples = Normal.sample_n(dist, 10_000)
       mean = Enum.sum(samples) / length(samples)
       assert_in_delta mean, 0, 0.1
     end
 
     test "samples have correct standard deviation" do
       dist = Normal.new(0, 1)
-      samples = Normal.sample_n(dist, 10000)
+      samples = Normal.sample_n(dist, 10_000)
       mean = Enum.sum(samples) / length(samples)
       variance = Enum.sum(Enum.map(samples, &:math.pow(&1 - mean, 2))) / length(samples)
       std = :math.sqrt(variance)

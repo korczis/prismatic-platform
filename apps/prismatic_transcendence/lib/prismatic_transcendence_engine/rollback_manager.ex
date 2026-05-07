@@ -15,17 +15,17 @@ defmodule PrismaticTranscendenceEngine.RollbackManager do
 
   @spec list_snapshots() :: {:ok, list()} | {:error, term()}
   def list_snapshots do
-    GenServer.call(__MODULE__, :list_snapshots)
+    GenServer.call(__MODULE__, :list_snapshots, 5_000)
   end
 
   @spec create_snapshot(String.t()) :: {:ok, map()} | {:error, term()}
   def create_snapshot(description) when is_binary(description) do
-    GenServer.call(__MODULE__, {:create_snapshot, description})
+    GenServer.call(__MODULE__, {:create_snapshot, description}, 5_000)
   end
 
   @spec restore_snapshot(String.t()) :: {:ok, map()} | {:error, term()}
   def restore_snapshot(snapshot_id) when is_binary(snapshot_id) do
-    GenServer.call(__MODULE__, {:restore_snapshot, snapshot_id})
+    GenServer.call(__MODULE__, {:restore_snapshot, snapshot_id}, 5_000)
   end
 
   # Server callbacks

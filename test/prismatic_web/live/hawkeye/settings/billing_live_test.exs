@@ -408,7 +408,7 @@ defmodule PrismaticWebWeb.Hawkeye.Settings.BillingLiveTest do
       # Mock billing summary with large numbers
       billing_summary = %{
         plan: :business,
-        usage: %{used: 12345, limit: 80000, remaining: 67655, percentage: 15.43},
+        usage: %{used: 12_345, limit: 80_000, remaining: 67_655, percentage: 15.43},
         status: :within_limit,
         warnings: [],
         year_month: "2025-12",

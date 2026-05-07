@@ -84,7 +84,7 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   """
   @spec record_decision(atom(), map(), map()) :: {:ok, String.t()} | {:error, String.t()}
   def record_decision(decision_type, decision_data, analysis) do
-    GenServer.call(__MODULE__, {:record_decision, decision_type, decision_data, analysis})
+    GenServer.call(__MODULE__, {:record_decision, decision_type, decision_data, analysis}, 5_000)
   end
 
   @doc """
@@ -110,7 +110,7 @@ defmodule AiDrift.HrDecisionMonitor.AuditTrail do
   """
   @spec search_records(keyword()) :: {:ok, list(), map()}
   def search_records(opts \\ []) do
-    GenServer.call(__MODULE__, {:search_records, opts})
+    GenServer.call(__MODULE__, {:search_records, opts}, 5_000)
   end
 
   @doc """

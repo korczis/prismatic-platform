@@ -156,7 +156,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   @spec analyze_page(GenServer.server(), map(), String.t()) ::
           {:ok, clustering_result()} | {:error, atom()}
   def analyze_page(clustering, feature_vector, url) do
-    GenServer.call(clustering, {:analyze_page, feature_vector, url})
+    GenServer.call(clustering, {:analyze_page, feature_vector, url}, 5_000)
   end
 
   @doc """
@@ -165,7 +165,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   @spec cluster_batch(GenServer.server(), [{map(), String.t()}]) ::
           {:ok, [clustering_result()]} | {:error, atom()}
   def cluster_batch(clustering, page_data) do
-    GenServer.call(clustering, {:cluster_batch, page_data})
+    GenServer.call(clustering, {:cluster_batch, page_data}, 5_000)
   end
 
   @doc """

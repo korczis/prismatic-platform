@@ -303,7 +303,7 @@ defmodule AiDrift.Production.PerformanceOptimizer do
     cond do
       total_size < 100 -> :ks_test_optimized
       total_size < 1000 -> :psi_optimized
-      total_size < 10000 -> :ensemble_parallel
+      total_size < 10_000 -> :ensemble_parallel
       true -> :ensemble_gpu
     end
   end
@@ -538,7 +538,7 @@ defmodule AiDrift.Production.PerformanceOptimizer do
     common_profiles = [
       %{reference_size: 100, observed_size: 100, complexity_score: 2.0},
       %{reference_size: 1000, observed_size: 1000, complexity_score: 5.0},
-      %{reference_size: 10000, observed_size: 10000, complexity_score: 8.0}
+      %{reference_size: 10_000, observed_size: 10_000, complexity_score: 8.0}
     ]
 
     Enum.each(common_profiles, fn profile ->

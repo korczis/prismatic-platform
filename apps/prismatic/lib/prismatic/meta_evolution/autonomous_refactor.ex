@@ -376,7 +376,7 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
   """
   @spec get_refactoring_status() :: map()
   def get_refactoring_status do
-    GenServer.call(__MODULE__, :get_refactoring_status)
+    GenServer.call(__MODULE__, :get_refactoring_status, 5_000)
   end
 
   @doc """
@@ -449,7 +449,7 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
   """
   @spec validate_refactoring_safety(refactoring_plan()) :: {:ok, true} | {:error, list()}
   def validate_refactoring_safety(improvement) when is_map(improvement) do
-    GenServer.call(__MODULE__, {:validate_refactoring_safety, improvement})
+    GenServer.call(__MODULE__, {:validate_refactoring_safety, improvement}, 5_000)
   end
 
   # GenServer Callbacks
@@ -1136,7 +1136,7 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
        safety_checks: [],
        files_modified: ["old_module.ex", "new_module.ex"],
        lines_changed: 150,
-       duration_ms: 12000
+       duration_ms: 12_000
      }}
   end
 
@@ -1241,7 +1241,7 @@ defmodule Prismatic.MetaEvolution.AutonomousRefactor do
        safety_checks: [],
        files_modified: ["test.exs"],
        lines_changed: 80,
-       duration_ms: 15000
+       duration_ms: 15_000
      }}
   end
 

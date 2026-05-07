@@ -68,7 +68,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
     <!-- Execution details -->
       <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <!-- Runtime State -->
-        <div class="bg-white dark:bg-gray-800 shadow sm:rounded-lg">
+        <div class="bg-white shadow dark:bg-gray-800 sm:rounded-lg">
           <div class="px-4 py-5 sm:p-6">
             <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">
               Runtime State
@@ -77,14 +77,14 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
               <%= if @execution.runtime_state == %{} or @execution.runtime_state == nil do %>
                 <p class="text-sm text-gray-500 dark:text-gray-400">No runtime state data</p>
               <% else %>
-                <pre class="text-xs text-gray-900 dark:text-white overflow-x-auto"><%= Jason.encode!(@execution.runtime_state, pretty: true) %></pre>
+                <pre class="overflow-x-auto text-xs text-gray-900 dark:text-white"><%= Jason.encode!(@execution.runtime_state, pretty: true) %></pre>
               <% end %>
             </div>
           </div>
         </div>
         
     <!-- Inputs -->
-        <div class="bg-white dark:bg-gray-800 shadow sm:rounded-lg">
+        <div class="bg-white shadow dark:bg-gray-800 sm:rounded-lg">
           <div class="px-4 py-5 sm:p-6">
             <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">
               Inputs
@@ -93,14 +93,14 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
               <%= if @execution.inputs == %{} or @execution.inputs == nil do %>
                 <p class="text-sm text-gray-500 dark:text-gray-400">No input data</p>
               <% else %>
-                <pre class="text-xs text-gray-900 dark:text-white overflow-x-auto"><%= Jason.encode!(@execution.inputs, pretty: true) %></pre>
+                <pre class="overflow-x-auto text-xs text-gray-900 dark:text-white"><%= Jason.encode!(@execution.inputs, pretty: true) %></pre>
               <% end %>
             </div>
           </div>
         </div>
         
     <!-- Outputs -->
-        <div class="bg-white dark:bg-gray-800 shadow sm:rounded-lg">
+        <div class="bg-white shadow dark:bg-gray-800 sm:rounded-lg">
           <div class="px-4 py-5 sm:p-6">
             <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">
               Outputs
@@ -109,7 +109,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
               <%= if @execution.outputs == %{} or @execution.outputs == nil do %>
                 <p class="text-sm text-gray-500 dark:text-gray-400">No output data</p>
               <% else %>
-                <pre class="text-xs text-gray-900 dark:text-white overflow-x-auto"><%= Jason.encode!(@execution.outputs, pretty: true) %></pre>
+                <pre class="overflow-x-auto text-xs text-gray-900 dark:text-white"><%= Jason.encode!(@execution.outputs, pretty: true) %></pre>
               <% end %>
             </div>
           </div>
@@ -117,7 +117,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
         
     <!-- Error (if any) -->
         <%= if @execution.error do %>
-          <div class="bg-red-50 dark:bg-red-900/20 shadow sm:rounded-lg">
+          <div class="bg-red-50 shadow dark:bg-red-900/20 sm:rounded-lg">
             <div class="px-4 py-5 sm:p-6">
               <h3 class="text-lg font-medium leading-6 text-red-900 dark:text-red-200">
                 Error
@@ -131,9 +131,9 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
       </div>
       
     <!-- Audit Trail -->
-      <div class="mt-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
+      <div class="mt-8 bg-white shadow dark:bg-gray-800 sm:rounded-lg">
         <div class="px-4 py-5 sm:p-6">
-          <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white mb-4">
+          <h3 class="mb-4 text-lg font-medium leading-6 text-gray-900 dark:text-white">
             Audit Trail
           </h3>
           <%= if @execution.audit_trail && @execution.audit_trail != [] do %>
@@ -144,15 +144,15 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
                     <div class="relative pb-8">
                       <%= if idx < length(@execution.audit_trail) - 1 do %>
                         <span
-                          class="absolute left-4 top-4 -ml-px h-full w-0.5 bg-gray-200 dark:bg-gray-700"
+                          class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200 dark:bg-gray-700"
                           aria-hidden="true"
                         >
                         </span>
                       <% end %>
                       <div class="relative flex space-x-3">
                         <div>
-                          <span class="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center ring-8 ring-white dark:ring-gray-800">
-                            <span class="text-white text-xs">{idx + 1}</span>
+                          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500 ring-8 ring-white dark:ring-gray-800">
+                            <span class="text-xs text-white">{idx + 1}</span>
                           </span>
                         </div>
                         <div class="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
@@ -184,10 +184,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
 
   defp execution_status_badge(assigns) do
     ~H"""
-    <span class={[
-      "inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset",
-      status_color(@status)
-    ]}>
+    <span class={["inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset", status_color(@status)]}>
       {@status}
     </span>
     """

@@ -115,7 +115,7 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   """
   @spec get_meta_cognitive_state() :: {:ok, map()} | {:error, atom()}
   def get_meta_cognitive_state do
-    GenServer.call(__MODULE__, :get_meta_cognitive_state)
+    GenServer.call(__MODULE__, :get_meta_cognitive_state, 5_000)
   end
 
   @doc """
@@ -131,7 +131,7 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   """
   @spec apply_aiad_pattern(atom(), map()) :: {:ok, map()} | {:error, atom()}
   def apply_aiad_pattern(pattern_name, context) do
-    GenServer.call(__MODULE__, {:apply_aiad_pattern, pattern_name, context})
+    GenServer.call(__MODULE__, {:apply_aiad_pattern, pattern_name, context}, 5_000)
   end
 
   @doc """
@@ -139,7 +139,7 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   """
   @spec explain_decision(map()) :: {:ok, map()} | {:error, atom()}
   def explain_decision(decision_context) do
-    GenServer.call(__MODULE__, {:explain_decision, decision_context})
+    GenServer.call(__MODULE__, {:explain_decision, decision_context}, 5_000)
   end
 
   @doc """
@@ -147,7 +147,7 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   """
   @spec register_with_aiad() :: {:ok, String.t()} | {:error, atom()}
   def register_with_aiad do
-    GenServer.call(__MODULE__, :register_with_aiad)
+    GenServer.call(__MODULE__, :register_with_aiad, 5_000)
   end
 
   @doc """
@@ -155,7 +155,7 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   """
   @spec process_visitor_with_aiad(map()) :: {:ok, map()} | {:error, atom()}
   def process_visitor_with_aiad(visitor_data) do
-    GenServer.call(__MODULE__, {:process_visitor_with_aiad, visitor_data})
+    GenServer.call(__MODULE__, {:process_visitor_with_aiad, visitor_data}, 5_000)
   end
 
   @doc """
@@ -163,7 +163,7 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   """
   @spec get_learning_insights() :: {:ok, map()}
   def get_learning_insights do
-    GenServer.call(__MODULE__, :get_learning_insights)
+    GenServer.call(__MODULE__, :get_learning_insights, 5_000)
   end
 
   @doc """
@@ -171,7 +171,7 @@ defmodule Prismatic.VisitorIntelligence.AiadIntegration do
   """
   @spec execute_aiad_workflow(String.t(), map()) :: {:ok, map()} | {:error, atom()}
   def execute_aiad_workflow(workflow_id, parameters) do
-    GenServer.call(__MODULE__, {:execute_aiad_workflow, workflow_id, parameters})
+    GenServer.call(__MODULE__, {:execute_aiad_workflow, workflow_id, parameters}, 5_000)
   end
 
   ## GenServer Callbacks

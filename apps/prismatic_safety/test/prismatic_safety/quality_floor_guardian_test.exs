@@ -249,7 +249,7 @@ defmodule Prismatic.Safety.QualityFloorGuardianTest do
       {:ok, pid} = QualityFloorGuardian.start_link([])
 
       # Wait for potential broadcasts
-      Process.sleep(10000)
+      Process.sleep(10_000)
 
       GenServer.stop(pid)
 

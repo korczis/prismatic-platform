@@ -309,7 +309,7 @@ defmodule Prismatic.Safety.Gen20.TrinityGate do
         }
 
       _pid ->
-        GenServer.call(__MODULE__, :get_gate_status)
+        GenServer.call(__MODULE__, :get_gate_status, 5_000)
     end
   end
 
@@ -327,7 +327,7 @@ defmodule Prismatic.Safety.Gen20.TrinityGate do
         }
 
       _pid ->
-        GenServer.call(__MODULE__, :get_federation_consensus_status)
+        GenServer.call(__MODULE__, :get_federation_consensus_status, 5_000)
     end
   end
 
@@ -345,7 +345,7 @@ defmodule Prismatic.Safety.Gen20.TrinityGate do
         }
 
       _pid ->
-        GenServer.call(__MODULE__, :get_coherence_status)
+        GenServer.call(__MODULE__, :get_coherence_status, 5_000)
     end
   end
 

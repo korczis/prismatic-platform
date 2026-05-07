@@ -19,7 +19,7 @@ defmodule Sparkline.Vision.AnalyzerIntegrationTest do
         epistemic_context: %{
           sources: ["Nature Journal 2024", "WHO Database"],
           methodology: %{
-            sample_size: 10000,
+            sample_size: 10_000,
             limitations_noted: true,
             statistical_methods: true
           },

@@ -168,7 +168,7 @@ defmodule Prismatic.LLM.CostTelemetry do
       Telemetry.Metrics.distribution(
         "prismatic.runtime_adapter.request.stop.total_tokens",
         tags: [:provider, :model],
-        buckets: [100, 500, 1000, 2000, 4000, 8000, 16000],
+        buckets: [100, 500, 1000, 2000, 4000, 8000, 16_000],
         description: "Token usage distribution per request"
       ),
       Telemetry.Metrics.distribution(

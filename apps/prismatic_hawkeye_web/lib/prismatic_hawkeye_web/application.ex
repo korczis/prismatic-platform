@@ -2,6 +2,7 @@ defmodule PrismaticHawkeyeWeb.Application do
   @moduledoc false
 
   use Application
+
   require Logger
 
   @impl true
@@ -19,16 +20,17 @@ defmodule PrismaticHawkeyeWeb.Application do
     end
 
     # Build children list conditionally
-    children = if start_endpoint? do
-      [
-        # Start the endpoint when in hawkeye mode - static HTML only
-        PrismaticHawkeyeWeb.Endpoint
-      ]
-    else
-      [
-        # No endpoint in placeholder mode
-      ]
-    end
+    children =
+      if start_endpoint? do
+        [
+          # Start the endpoint when in hawkeye mode - static HTML only
+          PrismaticHawkeyeWeb.Endpoint
+        ]
+      else
+        [
+          # No endpoint in placeholder mode
+        ]
+      end
 
     opts = [strategy: :one_for_one, name: PrismaticHawkeyeWeb.Supervisor]
     Supervisor.start_link(children, opts)

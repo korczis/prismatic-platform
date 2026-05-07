@@ -119,7 +119,7 @@ defmodule Prismatic.Safety.SingularityMonitor do
   """
   @spec get_proximity() :: float()
   def get_proximity do
-    GenServer.call(__MODULE__, :get_proximity)
+    GenServer.call(__MODULE__, :get_proximity, 5_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule Prismatic.Safety.SingularityMonitor do
   """
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule Prismatic.Safety.SingularityMonitor do
              :autonomy_expansion,
              :consciousness_integration
            ] and is_float(value) and value >= 0.0 and value <= 1.0 do
-    GenServer.call(__MODULE__, {:update_dimension, dimension, value})
+    GenServer.call(__MODULE__, {:update_dimension, dimension, value}, 5_000)
   end
 
   @doc """
@@ -175,7 +175,7 @@ defmodule Prismatic.Safety.SingularityMonitor do
   """
   @spec force_check() :: map()
   def force_check do
-    GenServer.call(__MODULE__, :force_check)
+    GenServer.call(__MODULE__, :force_check, 5_000)
   end
 
   @doc """
@@ -187,7 +187,7 @@ defmodule Prismatic.Safety.SingularityMonitor do
   """
   @spec get_history(integer()) :: list(map())
   def get_history(count \\ 100) do
-    GenServer.call(__MODULE__, {:get_history, count})
+    GenServer.call(__MODULE__, {:get_history, count}, 5_000)
   end
 
   @doc """
@@ -698,7 +698,7 @@ defmodule Prismatic.Safety.SingularityMonitor do
       rate_per_hour: avg_rate_per_second * 3600,
       projected_30min: min(1.0, max(0.0, current + avg_rate_per_second * 1800)),
       projected_1h: min(1.0, max(0.0, current + avg_rate_per_second * 3600)),
-      projected_24h: min(1.0, max(0.0, current + avg_rate_per_second * 86400))
+      projected_24h: min(1.0, max(0.0, current + avg_rate_per_second * 86_400))
     }
   end
 

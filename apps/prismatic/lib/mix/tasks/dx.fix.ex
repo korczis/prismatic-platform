@@ -596,7 +596,7 @@ defmodule Mix.Tasks.Dx.Fix do
     |> Enum.filter(fn {line, _} ->
       String.contains?(line, "GenServer.call(") &&
         !Regex.match?(~r/GenServer\.call\([^)]+,\s*\d+\)/, line) &&
-        !String.contains?(line, ", timeout)")
+        !String.contains?(line, ", timeout, 5_000)")
     end)
     |> Enum.map(fn {line, line_num} ->
       {file, line_num, line}

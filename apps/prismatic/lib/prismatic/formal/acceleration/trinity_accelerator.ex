@@ -96,7 +96,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityAccelerator do
 
   @spec get_acceleration_stats() :: map()
   def get_acceleration_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @spec warm_caches([term()]) :: :ok

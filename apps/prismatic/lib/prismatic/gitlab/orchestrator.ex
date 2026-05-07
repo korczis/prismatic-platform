@@ -487,7 +487,7 @@ defmodule Prismatic.GitLab.Orchestrator do
 
     try do
       # 24 hours
-      Blackboard.put(@sessions_frame, operation_context.session_id, session_entry, ttl: 86400)
+      Blackboard.put(@sessions_frame, operation_context.session_id, session_entry, ttl: 86_400)
     rescue
       error ->
         Logger.debug("[Orchestrator] Could not store session mapping: #{inspect(error)}")

@@ -221,7 +221,7 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
       limit =
         case event_type do
           "analysis" -> 1000
-          "api_calls" -> 10000
+          "api_calls" -> 10_000
           "storage" -> 5000
           "uploads" -> 500
           _ -> 100

@@ -42,7 +42,7 @@ defmodule Darwinization.DarwinEngineTest do
       {:ok, pid} = DarwinEngine.start_link(name: unique_name)
       assert Process.alive?(pid)
 
-      stats = GenServer.call(unique_name, :stats)
+      stats = GenServer.call(unique_name, :stats, 5_000)
       assert stats.total_lineages == 0
 
       GenServer.stop(unique_name)
@@ -75,7 +75,7 @@ defmodule Darwinization.DarwinEngineTest do
     test "creates fallback lineage when no lineages available", %{engine: engine} do
       # The engine creates fallback lineages instead of returning errors for safety
       assert {:ok, fallback_lineage} =
-        GenServer.call(engine, {:select_lineage, "non_existent_task", []})
+        GenServer.call(engine, {:select_lineage, "non_existent_task", []}, 5_000)
 
       assert fallback_lineage.task_type == "non_existent_task"
       assert fallback_lineage.metadata.fallback == true
@@ -94,10 +94,10 @@ defmodule Darwinization.DarwinEngineTest do
       })
 
       # Store the lineage
-      :ok = GenServer.call(engine, {:put_lineage, lineage})
+      :ok = GenServer.call(engine, {:put_lineage, lineage}, 5_000)
 
       # Now select should work
-      assert {:ok, selected} = GenServer.call(engine, {:select_lineage, "email_investigation", []})
+      assert {:ok, selected} = GenServer.call(engine, {:select_lineage, "email_investigation", []}, 5_000)
       assert selected.id == lineage.id
       assert selected.task_type == "email_investigation"
     end
@@ -123,12 +123,12 @@ defmodule Darwinization.DarwinEngineTest do
         status: :experimental
       })
 
-      :ok = GenServer.call(engine, {:put_lineage, active_lineage})
-      :ok = GenServer.call(engine, {:put_lineage, exp_lineage})
+      :ok = GenServer.call(engine, {:put_lineage, active_lineage}, 5_000)
+      :ok = GenServer.call(engine, {:put_lineage, exp_lineage}, 5_000)
 
       # Test multiple selections to verify distribution
       selections = for _ <- 1..50 do
-        {:ok, selected} = GenServer.call(engine, {:select_lineage, "test_task", []})
+        {:ok, selected} = GenServer.call(engine, {:select_lineage, "test_task", []}, 5_000)
         selected.status
       end
 
@@ -161,11 +161,11 @@ defmodule Darwinization.DarwinEngineTest do
         status: :experimental
       })
 
-      :ok = GenServer.call(engine, {:put_lineage, active_lineage})
-      :ok = GenServer.call(engine, {:put_lineage, exp_lineage})
+      :ok = GenServer.call(engine, {:put_lineage, active_lineage}, 5_000)
+      :ok = GenServer.call(engine, {:put_lineage, exp_lineage}, 5_000)
 
       # Select with exclude_experimental: true
-      assert {:ok, selected} = GenServer.call(engine, {:select_lineage, "test_task", [exclude_experimental: true]})
+      assert {:ok, selected} = GenServer.call(engine, {:select_lineage, "test_task", [exclude_experimental: true]}, 5_000)
       assert selected.status == :active
     end
 
@@ -188,18 +188,18 @@ defmodule Darwinization.DarwinEngineTest do
         status: :active
       })
 
-      :ok = GenServer.call(engine, {:put_lineage, lineage1})
-      :ok = GenServer.call(engine, {:put_lineage, lineage2})
+      :ok = GenServer.call(engine, {:put_lineage, lineage1}, 5_000)
+      :ok = GenServer.call(engine, {:put_lineage, lineage2}, 5_000)
 
       # Force selection of specific lineage
-      assert {:ok, selected} = GenServer.call(engine, {:select_lineage, "test_task", [force_lineage_id: lineage2.id]})
+      assert {:ok, selected} = GenServer.call(engine, {:select_lineage, "test_task", [force_lineage_id: lineage2.id]}, 5_000)
       assert selected.id == lineage2.id
     end
 
     test "creates fallback when forced lineage not found", %{engine: engine} do
       # When forced lineage not found, engine creates fallback for safety
       assert {:ok, fallback_lineage} =
-        GenServer.call(engine, {:select_lineage, "test_task", [force_lineage_id: "non_existent"]})
+        GenServer.call(engine, {:select_lineage, "test_task", [force_lineage_id: "non_existent"]}, 5_000)
 
       assert fallback_lineage.task_type == "test_task"
       assert fallback_lineage.metadata.fallback == true
@@ -218,7 +218,7 @@ defmodule Darwinization.DarwinEngineTest do
         status: :active
       })
 
-      :ok = GenServer.call(engine, {:put_lineage, lineage})
+      :ok = GenServer.call(engine, {:put_lineage, lineage}, 5_000)
 
       # Create fitness sample
       {:ok, sample} = FitnessSample.success(lineage.id, "test_task", 1200.0,
@@ -227,10 +227,10 @@ defmodule Darwinization.DarwinEngineTest do
       )
 
       # Record outcome
-      assert :ok = GenServer.call(engine, {:record_outcome, sample})
+      assert :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
 
       # Verify stats were updated
-      {:ok, stats} = GenServer.call(engine, {:get_fitness_stats, lineage.id})
+      {:ok, stats} = GenServer.call(engine, {:get_fitness_stats, lineage.id}, 5_000)
       assert stats.success_count == 1
       assert stats.sample_count == 1
       assert stats.average_latency_ms == 1200.0
@@ -241,7 +241,7 @@ defmodule Darwinization.DarwinEngineTest do
       {:ok, sample} = FitnessSample.success("non_existent", "test_task", 1200.0)
 
       # Should not fail, but return :ok (safety guard)
-      assert :ok = GenServer.call(engine, {:record_outcome, sample})
+      assert :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
     end
 
     test "auto-promotes experimental lineage when criteria met", %{engine: engine} do
@@ -255,16 +255,16 @@ defmodule Darwinization.DarwinEngineTest do
         status: :experimental
       })
 
-      :ok = GenServer.call(engine, {:put_lineage, lineage})
+      :ok = GenServer.call(engine, {:put_lineage, lineage}, 5_000)
 
       # Record enough successful outcomes to trigger promotion
       for _ <- 1..5 do  # More than min_samples_for_promotion (3)
         {:ok, sample} = FitnessSample.success(lineage.id, "test_task", 1000.0)
-        :ok = GenServer.call(engine, {:record_outcome, sample})
+        :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
       end
 
       # Lineage should be auto-promoted to active
-      {:ok, updated_lineage} = GenServer.call(engine, {:get_lineage, lineage.id})
+      {:ok, updated_lineage} = GenServer.call(engine, {:get_lineage, lineage.id}, 5_000)
       assert updated_lineage.status == :active
     end
   end
@@ -281,7 +281,7 @@ defmodule Darwinization.DarwinEngineTest do
         status: :active
       })
 
-      :ok = GenServer.call(engine, {:put_lineage, parent})
+      :ok = GenServer.call(engine, {:put_lineage, parent}, 5_000)
 
       # Derive new lineage
       overrides = %{
@@ -290,7 +290,7 @@ defmodule Darwinization.DarwinEngineTest do
         pvm_strategy: :aggressive
       }
 
-      assert {:ok, derived} = GenServer.call(engine, {:derive_lineage, parent.id, overrides, "2.0.0"})
+      assert {:ok, derived} = GenServer.call(engine, {:derive_lineage, parent.id, overrides, "2.0.0"}, 5_000)
 
       assert derived.name == "derived-lineage"
       assert derived.task_type == parent.task_type  # Inherited
@@ -304,7 +304,7 @@ defmodule Darwinization.DarwinEngineTest do
     test "validates derivation parameters", %{engine: engine} do
       # Try to derive from non-existent parent
       overrides = %{name: "derived"}
-      assert {:error, :not_found} = GenServer.call(engine, {:derive_lineage, "non_existent", overrides, "2.0.0"})
+      assert {:error, :not_found} = GenServer.call(engine, {:derive_lineage, "non_existent", overrides, "2.0.0"}, 5_000)
     end
   end
 
@@ -320,19 +320,19 @@ defmodule Darwinization.DarwinEngineTest do
         status: :experimental
       })
 
-      :ok = GenServer.call(engine, {:put_lineage, lineage})
+      :ok = GenServer.call(engine, {:put_lineage, lineage}, 5_000)
 
       # Add sufficient fitness stats
       for _ <- 1..5 do
         {:ok, sample} = FitnessSample.success(lineage.id, "test_task", 1000.0)
-        :ok = GenServer.call(engine, {:record_outcome, sample})
+        :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
       end
 
       # Promote lineage
-      assert :ok = GenServer.call(engine, {:promote_lineage, lineage.id})
+      assert :ok = GenServer.call(engine, {:promote_lineage, lineage.id}, 5_000)
 
       # Verify promotion
-      {:ok, promoted} = GenServer.call(engine, {:get_lineage, lineage.id})
+      {:ok, promoted} = GenServer.call(engine, {:get_lineage, lineage.id}, 5_000)
       assert promoted.status == :active
     end
 
@@ -347,10 +347,10 @@ defmodule Darwinization.DarwinEngineTest do
         status: :experimental
       })
 
-      :ok = GenServer.call(engine, {:put_lineage, lineage})
+      :ok = GenServer.call(engine, {:put_lineage, lineage}, 5_000)
 
       # Try to promote without sufficient samples
-      assert {:error, {:insufficient_samples, _, _}} = GenServer.call(engine, {:promote_lineage, lineage.id})
+      assert {:error, {:insufficient_samples, _, _}} = GenServer.call(engine, {:promote_lineage, lineage.id}, 5_000)
     end
 
     test "fails promotion of non-experimental lineage", %{engine: engine} do
@@ -364,10 +364,10 @@ defmodule Darwinization.DarwinEngineTest do
         status: :active
       })
 
-      :ok = GenServer.call(engine, {:put_lineage, lineage})
+      :ok = GenServer.call(engine, {:put_lineage, lineage}, 5_000)
 
       # Cannot promote already active lineage
-      assert {:error, :not_found} = GenServer.call(engine, {:promote_lineage, lineage.id})
+      assert {:error, :not_found} = GenServer.call(engine, {:promote_lineage, lineage.id}, 5_000)
     end
   end
 
@@ -383,13 +383,13 @@ defmodule Darwinization.DarwinEngineTest do
         status: :active
       })
 
-      :ok = GenServer.call(engine, {:put_lineage, lineage})
+      :ok = GenServer.call(engine, {:put_lineage, lineage}, 5_000)
 
       # Deprecate lineage
-      assert :ok = GenServer.call(engine, {:deprecate_lineage, lineage.id})
+      assert :ok = GenServer.call(engine, {:deprecate_lineage, lineage.id}, 5_000)
 
       # Verify deprecation
-      {:ok, deprecated} = GenServer.call(engine, {:get_lineage, lineage.id})
+      {:ok, deprecated} = GenServer.call(engine, {:get_lineage, lineage.id}, 5_000)
       assert deprecated.status == :deprecated
     end
   end
@@ -415,11 +415,11 @@ defmodule Darwinization.DarwinEngineTest do
         status: :experimental
       })
 
-      :ok = GenServer.call(engine, {:put_lineage, lineage1})
-      :ok = GenServer.call(engine, {:put_lineage, lineage2})
+      :ok = GenServer.call(engine, {:put_lineage, lineage1}, 5_000)
+      :ok = GenServer.call(engine, {:put_lineage, lineage2}, 5_000)
 
       # List all lineages
-      lineages_with_stats = GenServer.call(engine, {:list_lineages, []})
+      lineages_with_stats = GenServer.call(engine, {:list_lineages, []}, 5_000)
 
       assert length(lineages_with_stats) == 2
 
@@ -450,18 +450,18 @@ defmodule Darwinization.DarwinEngineTest do
         status: :active
       })
 
-      :ok = GenServer.call(engine, {:put_lineage, lineage1})
-      :ok = GenServer.call(engine, {:put_lineage, lineage2})
+      :ok = GenServer.call(engine, {:put_lineage, lineage1}, 5_000)
+      :ok = GenServer.call(engine, {:put_lineage, lineage2}, 5_000)
 
       # Filter by task type
-      email_lineages = GenServer.call(engine, {:list_lineages, [task_type: "email_investigation"]})
+      email_lineages = GenServer.call(engine, {:list_lineages, [task_type: "email_investigation"]}, 5_000)
       assert length(email_lineages) == 1
 
       {found_lineage, _stats} = hd(email_lineages)
       assert found_lineage.task_type == "email_investigation"
 
       # Filter by status
-      active_lineages = GenServer.call(engine, {:list_lineages, [status: [:active]]})
+      active_lineages = GenServer.call(engine, {:list_lineages, [status: [:active]]}, 5_000)
       assert length(active_lineages) == 2
     end
   end
@@ -487,14 +487,14 @@ defmodule Darwinization.DarwinEngineTest do
         status: :experimental
       })
 
-      :ok = GenServer.call(engine, {:put_lineage, lineage1})
-      :ok = GenServer.call(engine, {:put_lineage, lineage2})
+      :ok = GenServer.call(engine, {:put_lineage, lineage1}, 5_000)
+      :ok = GenServer.call(engine, {:put_lineage, lineage2}, 5_000)
 
       # Record some outcomes
       {:ok, sample} = FitnessSample.success(lineage1.id, "test", 1000.0)
-      :ok = GenServer.call(engine, {:record_outcome, sample})
+      :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
 
-      stats = GenServer.call(engine, :stats)
+      stats = GenServer.call(engine, :stats, 5_000)
 
       assert stats.total_lineages == 2
       assert stats.active_lineages == 1
@@ -509,7 +509,7 @@ defmodule Darwinization.DarwinEngineTest do
     test "creates fallback lineage when none available", %{engine: engine} do
       # This would require enabling fallback lineages in configuration
       # For now, we test that the error is handled gracefully
-      result = GenServer.call(engine, {:select_lineage, "unknown_task", []})
+      result = GenServer.call(engine, {:select_lineage, "unknown_task", []}, 5_000)
 
       # Should either return fallback or error, not crash
       assert result in [
@@ -532,10 +532,10 @@ defmodule Darwinization.DarwinEngineTest do
         status: :active
       })
 
-      :ok = GenServer.call(engine, {:put_lineage, lineage})
+      :ok = GenServer.call(engine, {:put_lineage, lineage}, 5_000)
 
       # Engine should still be responsive
-      stats = GenServer.call(engine, :stats)
+      stats = GenServer.call(engine, :stats, 5_000)
       assert is_map(stats)
     end
   end
@@ -552,7 +552,7 @@ defmodule Darwinization.DarwinEngineTest do
         status: :active
       })
 
-      :ok = GenServer.call(engine, {:put_lineage, lineage})
+      :ok = GenServer.call(engine, {:put_lineage, lineage}, 5_000)
 
       # Create engine with telemetry enabled and unique storage
       unique_timestamp = :erlang.system_time()
@@ -568,10 +568,10 @@ defmodule Darwinization.DarwinEngineTest do
       {:ok, engine_with_telemetry} = DarwinEngine.start_link(opts)
 
       # Store lineage in telemetry-enabled engine
-      :ok = GenServer.call(engine_with_telemetry, {:put_lineage, lineage})
+      :ok = GenServer.call(engine_with_telemetry, {:put_lineage, lineage}, 5_000)
 
       # Events should be emitted during selection (would need event capture to test)
-      {:ok, _selected} = GenServer.call(engine_with_telemetry, {:select_lineage, "test", []})
+      {:ok, _selected} = GenServer.call(engine_with_telemetry, {:select_lineage, "test", []}, 5_000)
 
       GenServer.stop(engine_with_telemetry)
     end
@@ -579,17 +579,17 @@ defmodule Darwinization.DarwinEngineTest do
 
   # Helper function for storing lineage directly in engine
   defp put_lineage(engine, lineage) do
-    GenServer.call(engine, {:put_lineage, lineage})
+    GenServer.call(engine, {:put_lineage, lineage}, 5_000)
   end
 
   # Helper function for getting lineage directly from engine
   defp get_lineage(engine, lineage_id) do
-    GenServer.call(engine, {:get_lineage, lineage_id})
+    GenServer.call(engine, {:get_lineage, lineage_id}, 5_000)
   end
 
   # Helper function for getting fitness stats directly from engine
   defp get_fitness_stats(engine, lineage_id) do
-    GenServer.call(engine, {:get_fitness_stats, lineage_id})
+    GenServer.call(engine, {:get_fitness_stats, lineage_id}, 5_000)
   end
 
   # Note: These helper functions assume the engine exposes these operations

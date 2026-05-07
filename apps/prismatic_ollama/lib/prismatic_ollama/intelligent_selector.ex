@@ -31,7 +31,7 @@ defmodule PrismaticOllama.IntelligentSelector do
   @doc "Select best model for a given task and context"
   @spec select_model(String.t(), map()) :: {:ok, String.t()} | {:error, term()}
   def select_model(task_type, context \\ %{}) do
-    GenServer.call(__MODULE__, {:select_model, task_type, context})
+    GenServer.call(__MODULE__, {:select_model, task_type, context}, 5_000)
   end
 
   @doc "Update model performance metrics"
@@ -43,7 +43,7 @@ defmodule PrismaticOllama.IntelligentSelector do
   @doc "Get current model performance data"
   @spec get_performance() :: map()
   def get_performance do
-    GenServer.call(__MODULE__, :get_performance)
+    GenServer.call(__MODULE__, :get_performance, 5_000)
   end
 
   # Private implementation

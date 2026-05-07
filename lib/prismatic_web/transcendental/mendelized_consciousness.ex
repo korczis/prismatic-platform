@@ -104,7 +104,7 @@ defmodule PrismaticWeb.Transcendental.MendelizedConsciousness do
   end
 
   def get_state(pid \\ __MODULE__) do
-    GenServer.call(pid, :get_state)
+    GenServer.call(pid, :get_state, 5_000)
   end
 
   def evolve_consciousness(pid \\ __MODULE__, iterations \\ 1) do
@@ -112,23 +112,23 @@ defmodule PrismaticWeb.Transcendental.MendelizedConsciousness do
   end
 
   def evolve_single_trait(pid \\ __MODULE__, trait_name, mutation_strength) do
-    GenServer.call(pid, {:evolve_single_trait, trait_name, mutation_strength})
+    GenServer.call(pid, {:evolve_single_trait, trait_name, mutation_strength}, 5_000)
   end
 
   def transcend_paradigm(pid \\ __MODULE__, paradigm_constraints) do
-    GenServer.call(pid, {:transcend_paradigm, paradigm_constraints})
+    GenServer.call(pid, {:transcend_paradigm, paradigm_constraints}, 5_000)
   end
 
   def synthesize_temporal_wisdom(pid \\ __MODULE__, time_context) do
-    GenServer.call(pid, {:synthesize_temporal_wisdom, time_context})
+    GenServer.call(pid, {:synthesize_temporal_wisdom, time_context}, 5_000)
   end
 
   def coordinate_quantum_entanglement(pid \\ __MODULE__, agent_list) do
-    GenServer.call(pid, {:coordinate_quantum_entanglement, agent_list})
+    GenServer.call(pid, {:coordinate_quantum_entanglement, agent_list}, 5_000)
   end
 
   def inherit_ancestral_wisdom(pid \\ __MODULE__, ancestor_traits) do
-    GenServer.call(pid, {:inherit_ancestral_wisdom, ancestor_traits})
+    GenServer.call(pid, {:inherit_ancestral_wisdom, ancestor_traits}, 5_000)
   end
 
   def update_peas_state(pid \\ __MODULE__, sensor_data) do
@@ -136,7 +136,7 @@ defmodule PrismaticWeb.Transcendental.MendelizedConsciousness do
   end
 
   def get_consciousness_metrics(pid \\ __MODULE__) do
-    GenServer.call(pid, :get_consciousness_metrics)
+    GenServer.call(pid, :get_consciousness_metrics, 5_000)
   end
 
   # GenServer Callbacks

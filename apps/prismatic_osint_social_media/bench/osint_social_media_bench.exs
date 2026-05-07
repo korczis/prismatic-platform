@@ -133,7 +133,7 @@ defmodule OsintSocialMediaBench do
       platform: platform,
       author: generate_username(),
       content: generate_post_content(),
-      created_at: DateTime.add(DateTime.utc_now(), -:rand.uniform(86400 * 30), :second),
+      created_at: DateTime.add(DateTime.utc_now(), -:rand.uniform(86_400 * 30), :second),
       metrics: %{
         likes: :rand.uniform(10_000),
         shares: :rand.uniform(1_000),
@@ -1021,14 +1021,14 @@ defmodule OsintSocialMediaBench do
         end,
 
         "prismatic_osint_social_media/Timeline.filter/last_24h" => fn ->
-          cutoff = DateTime.add(DateTime.utc_now(), -86400, :second)
+          cutoff = DateTime.add(DateTime.utc_now(), -86_400, :second)
           Enum.filter(posts, fn post ->
             DateTime.compare(post.created_at, cutoff) == :gt
           end)
         end,
 
         "prismatic_osint_social_media/Timeline.filter/last_week" => fn ->
-          cutoff = DateTime.add(DateTime.utc_now(), -86400 * 7, :second)
+          cutoff = DateTime.add(DateTime.utc_now(), -86_400 * 7, :second)
           Enum.filter(posts, fn post ->
             DateTime.compare(post.created_at, cutoff) == :gt
           end)

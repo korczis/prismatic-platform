@@ -694,7 +694,7 @@ defmodule Prismatic.VisitorIntelligence.BroadwayPropertyTest do
       atom(:alphanumeric),
       one_of([
         string(:alphanumeric, min_length: 1, max_length: 100),
-        integer(0..10000),
+        integer(0..10_000),
         boolean(),
         list_of(string(:alphanumeric, max_length: 20), max_length: 5)
       ]),

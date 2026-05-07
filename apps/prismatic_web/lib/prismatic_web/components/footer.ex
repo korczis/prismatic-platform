@@ -39,8 +39,8 @@ defmodule PrismaticWeb.Components.Footer do
   @spec platform_footer(map()) :: Phoenix.LiveView.Rendered.t()
   def platform_footer(assigns) do
     ~H"""
-    <footer class="py-6 px-4 bg-gray-950 border-t border-white/5 text-center text-xs text-gray-500">
-      <div class="max-w-7xl mx-auto">
+    <footer class="py-12 px-4 bg-gray-950 border-t border-white/5 text-center text-xs text-gray-500">
+      <div class="max-w-screen-xl mx-auto">
         <p class="font-bold text-gray-400">{gettext("CONFIDENTIAL AND PROPRIETARY")}</p>
         <p class="mt-1 italic">
           {gettext("Property of Prismatic Platform. Unauthorized distribution prohibited.")}

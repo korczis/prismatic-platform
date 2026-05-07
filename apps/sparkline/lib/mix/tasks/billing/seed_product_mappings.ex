@@ -198,7 +198,7 @@ defmodule Mix.Tasks.Billing.SeedProductMappings do
       external_product_id: product_id,
       internal_package_id: "enterprise",
       credits: 100,
-      price_cents: 10000,
+      price_cents: 10_000,
       currency: "USD",
       name: "Enterprise Package",
       description: "For large teams and organizations",

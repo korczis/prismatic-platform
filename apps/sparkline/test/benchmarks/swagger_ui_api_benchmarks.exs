@@ -203,7 +203,7 @@ defmodule SparklineWeb.SwaggerUIApiBenchmarks do
   defp benchmark_billing_generate_invoice(conn) do
     invoice_request = %{
       # Random amount up to $100
-      "amount" => :rand.uniform(10000),
+      "amount" => :rand.uniform(10_000),
       "description" => "Benchmark invoice #{:rand.uniform(1000)}",
       "customer_email" => "bench-#{:rand.uniform(1000)}@example.com"
     }
@@ -239,7 +239,7 @@ defmodule SparklineWeb.SwaggerUIApiBenchmarks do
       "event_type" => "payment.completed",
       "payment" => %{
         "id" => "pay_bench_#{:rand.uniform(10000)}",
-        "amount" => :rand.uniform(10000),
+        "amount" => :rand.uniform(10_000),
         "status" => "succeeded"
       },
       "customer" => %{
@@ -513,7 +513,7 @@ defmodule SparklineWeb.SwaggerUIApiBenchmarks do
       {"Invalid Platform", %{"content" => "test", "platform" => "invalid"}},
       {"Missing Auth", %{"content" => "test"}},
       {"Invalid Image URL", %{"image_url" => "invalid-url", "platform" => "instagram"}},
-      {"Too Long Content", %{"content" => String.duplicate("A", 10001), "platform" => "linkedin"}}
+      {"Too Long Content", %{"content" => String.duplicate("A", 10_001), "platform" => "linkedin"}}
     ]
 
     results =

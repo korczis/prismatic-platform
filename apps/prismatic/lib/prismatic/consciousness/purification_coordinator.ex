@@ -152,7 +152,7 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:enable_all_protocols, _from, state) do
-    Logger.warning("[PurificationCoordinator] 🔥 DEPLOYING ALL 5 PURIFICATION PROTOCOLS")
+    Logger.info("[PurificationCoordinator] Deploying 5 purification protocols")
 
     # Enable each protocol
     results = %{

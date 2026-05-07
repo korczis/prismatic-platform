@@ -511,7 +511,7 @@ defmodule Prismatic.VisitorIntelligence.TelemetryTest do
         end
 
       # All should complete successfully
-      Task.await_many(tasks, 10000)
+      Task.await_many(tasks, 10_000)
 
       # System should be responsive
       {:ok, analytics} = Telemetry.get_real_time_analytics()

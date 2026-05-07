@@ -55,7 +55,7 @@ defmodule Mix.Tasks.SupplyChain.Sbom do
       ]
     )
 
-    format = String.to_atom(opts[:format] || "cyclonedx")
+    format = String.to_existing_atom(opts[:format] || "cyclonedx")
     output_file = opts[:output]
     include_dev = opts[:include_dev] || false
     include_transitive = opts[:include_transitive] || false

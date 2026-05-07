@@ -164,13 +164,13 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
   @doc "Get the current population of evolved patterns"
   @spec get_evolved_patterns() :: {:ok, population()} | {:error, term()}
   def get_evolved_patterns do
-    GenServer.call(__MODULE__, :get_patterns)
+    GenServer.call(__MODULE__, :get_patterns, 5_000)
   end
 
   @doc "Get the best patterns discovered"
   @spec get_best_patterns(non_neg_integer()) :: {:ok, population()} | {:error, term()}
   def get_best_patterns(count \\ 10) do
-    GenServer.call(__MODULE__, {:get_best, count})
+    GenServer.call(__MODULE__, {:get_best, count}, 5_000)
   end
 
   @doc "Scan a file for optimization opportunities"
@@ -188,7 +188,7 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
   @doc "Get evolution statistics"
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   # =====================

@@ -50,7 +50,7 @@ defmodule PrismaticStorageEcto.AdapterPropertyTest do
       version: integer(1..100),
       created_at: constant(DateTime.utc_now() |> DateTime.to_iso8601()),
       updated_at: constant(DateTime.utc_now() |> DateTime.to_iso8601()),
-      ttl: one_of([constant(nil), integer(1..86400)])
+      ttl: one_of([constant(nil), integer(1..86_400)])
     })
   end
 

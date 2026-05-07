@@ -488,7 +488,7 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
 
     test "handles empty percentile calculation", %{collector: collector} do
       # Don't record any latency, just query
-      metrics = GenServer.call(collector, :get_latency_metrics)
+      metrics = GenServer.call(collector, :get_latency_metrics, 5_000)
 
       assert metrics.avg == 0
       assert metrics.p50 == 0
@@ -501,7 +501,7 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
       # Increased wait time
       Process.sleep(100)
 
-      metrics = GenServer.call(collector, :get_latency_metrics)
+      metrics = GenServer.call(collector, :get_latency_metrics, 5_000)
       # Either records the value or is empty (race condition possible)
       assert metrics.avg == 100.0 or metrics.avg == 0, "Expected 100.0 or 0, got #{metrics.avg}"
     end
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
         Process.sleep(10)
       end)
 
-      status = GenServer.call(collector, :get_circuit_breaker_status)
+      status = GenServer.call(collector, :get_circuit_breaker_status, 5_000)
       breaker = Enum.find(status.breakers, &(&1.name == "test_breaker"))
       # Last state
       assert breaker.state == "closed"
@@ -529,7 +529,7 @@ defmodule PrismaticWeb.Metrics.EdgeCasesTest do
       # Increased wait time for async processing
       Process.sleep(200)
 
-      metrics = GenServer.call(collector, :get_error_metrics)
+      metrics = GenServer.call(collector, :get_error_metrics, 5_000)
       # Allow some tolerance for async processing
       assert metrics.total >= 90, "Expected at least 90 errors, got #{metrics.total}"
       refute Enum.empty?(metrics.breakdown)

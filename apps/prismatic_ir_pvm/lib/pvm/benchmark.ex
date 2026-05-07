@@ -668,7 +668,7 @@ defmodule PVM.Benchmark do
       %{config | iterations: 10},
       fn ->
         {:ok, exec_id} = ExecutionCoordinator.submit_execution(coordinator, program)
-        wait_for_completion(coordinator, exec_id, 30000)
+        wait_for_completion(coordinator, exec_id, 30_000)
       end,
       fn -> ExecutionCoordinator.stop(coordinator) end
     )

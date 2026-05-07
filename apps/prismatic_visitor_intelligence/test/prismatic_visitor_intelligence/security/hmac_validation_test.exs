@@ -15,7 +15,7 @@ defmodule PrismaticVisitorIntelligence.Security.HmacValidationTest do
 
   describe "HMAC signature generation" do
     test "generates valid HMAC-SHA256 signature" do
-      payload = Jason.encode!(%{event: "page_view", timestamp: 1234567890})
+      payload = Jason.encode!(%{event: "page_view", timestamp: 1_234_567_890})
       timestamp = "1234567890"
 
       signature_data = "#{timestamp}.#{payload}"

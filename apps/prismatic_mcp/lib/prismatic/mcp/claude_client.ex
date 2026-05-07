@@ -736,7 +736,7 @@ defmodule Prismatic.MCP.ClaudeClient do
          %{"operation" => "put", "session_id" => session_id, "context" => context},
          _state
        ) do
-    case Blackboard.put("claude_sessions", session_id, context, ttl: 86400) do
+    case Blackboard.put("claude_sessions", session_id, context, ttl: 86_400) do
       {:ok, _entry} ->
         {:ok,
          success_response(

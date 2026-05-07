@@ -107,7 +107,7 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   @spec validate_tenant_access(tenant_id(), resource_id()) ::
           {:ok, :authorized} | {:error, :unauthorized}
   def validate_tenant_access(tenant_id, resource_id) do
-    GenServer.call(__MODULE__, {:validate_tenant_access, tenant_id, resource_id})
+    GenServer.call(__MODULE__, {:validate_tenant_access, tenant_id, resource_id}, 5_000)
   end
 
   @doc """
@@ -119,7 +119,7 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   @spec create_evidence(map(), String.t(), tenant_id(), keyword()) ::
           {:ok, evidence()} | {:error, term()}
   def create_evidence(data, source, tenant_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:create_evidence, data, source, tenant_id, opts})
+    GenServer.call(__MODULE__, {:create_evidence, data, source, tenant_id, opts}, 5_000)
   end
 
   @doc """
@@ -130,7 +130,7 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   """
   @spec verify_evidence(evidence()) :: {:ok, :verified} | {:error, :tampered}
   def verify_evidence(evidence) do
-    GenServer.call(__MODULE__, {:verify_evidence, evidence})
+    GenServer.call(__MODULE__, {:verify_evidence, evidence}, 5_000)
   end
 
   @doc """
@@ -142,7 +142,7 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   @spec create_replay_snapshot(map(), map(), tenant_id()) ::
           {:ok, replay_snapshot()} | {:error, term()}
   def create_replay_snapshot(assessment, inputs, tenant_id) do
-    GenServer.call(__MODULE__, {:create_replay_snapshot, assessment, inputs, tenant_id})
+    GenServer.call(__MODULE__, {:create_replay_snapshot, assessment, inputs, tenant_id}, 5_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   """
   @spec replay_snapshot(replay_snapshot()) :: {:ok, :verified} | {:error, :divergent, map()}
   def replay_snapshot(snapshot) do
-    GenServer.call(__MODULE__, {:replay_snapshot, snapshot})
+    GenServer.call(__MODULE__, {:replay_snapshot, snapshot}, 5_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   """
   @spec get_violations(tenant_id(), keyword()) :: {:ok, [trust_violation()]}
   def get_violations(tenant_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_violations, tenant_id, opts})
+    GenServer.call(__MODULE__, {:get_violations, tenant_id, opts}, 5_000)
   end
 
   @doc """
@@ -171,7 +171,7 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   """
   @spec register_resource(tenant_id(), resource_id(), map()) :: :ok
   def register_resource(tenant_id, resource_id, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:register_resource, tenant_id, resource_id, metadata})
+    GenServer.call(__MODULE__, {:register_resource, tenant_id, resource_id, metadata}, 5_000)
   end
 
   @doc """
@@ -179,7 +179,7 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   """
   @spec get_last_evidence_hash(tenant_id()) :: {:ok, evidence_hash() | nil}
   def get_last_evidence_hash(tenant_id) do
-    GenServer.call(__MODULE__, {:get_last_evidence_hash, tenant_id})
+    GenServer.call(__MODULE__, {:get_last_evidence_hash, tenant_id}, 5_000)
   end
 
   # =============================================================================

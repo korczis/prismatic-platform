@@ -38,6 +38,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.HubLayout, only: [hub_layout: 1]
+
   alias PrismaticClaude.SessionContext.AnalyticsEngine
   alias PrismaticClaude.SessionContext.DataAggregator
 
@@ -70,14 +72,29 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       |> assign(:loading, true)
       |> assign(:error, nil)
       |> assign_default_dashboard_data()
-      |> safe_load_dashboard_data()
+
+    # safe_load_dashboard_data hits analytics aggregator (~3.3s in dead-render).
+    # Defer to connected mount; the periodic :refresh_data tick fills real data.
+    socket =
+      if connected?(socket) do
+        safe_load_dashboard_data(socket)
+      else
+        socket
+      end
 
     {:ok, socket}
   end
 
   @impl true
-  def handle_params(params, _url, socket) do
-    tab = Map.get(params, "tab", "overview")
+  def handle_params(params, url, socket) do
+    # Tab is sourced from path segment (path-based, SEO-friendly) and falls
+    # back to legacy `?tab=` query param for backwards compat with old links.
+    tab = Map.get(params, "tab") || "overview"
+
+    tab =
+      if tab in ~w(overview sessions agents quality forecasts insights),
+        do: tab,
+        else: "overview"
 
     time_range =
       case Map.get(params, "range", "last_24h") do
@@ -88,24 +105,78 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
           :last_24h
       end
 
+    {meta_title, meta_description} = analytics_meta(tab)
+
     socket =
       socket
       |> assign(:active_tab, tab)
       |> assign(:time_range, time_range)
+      |> assign(:page_title, meta_title)
+      |> assign(:current_url, url)
+      |> assign(:social_meta, %{
+        title: meta_title,
+        description: meta_description,
+        image: "/images/sections/analytics.png",
+        type: "website"
+      })
       |> safe_load_tab_data(tab, time_range)
 
     {:noreply, socket}
   end
 
+  # SEO/social metadata per tab — title + meta description used by root layout
+  # for `<title>`, `og:title`, `og:description`, `twitter:title`, etc.
+  defp analytics_meta("overview"),
+    do:
+      {"Analytics Dashboard — Platform Intelligence Overview",
+       "ML-powered platform intelligence dashboard with real-time analytics across all subsystems."}
+
+  defp analytics_meta("threats"),
+    do:
+      {"Analytics — Threats & Anomaly Detection",
+       "Real-time threat indicators and anomaly detection across the Prismatic platform."}
+
+  defp analytics_meta("compliance"),
+    do:
+      {"Analytics — Compliance Status", "Compliance posture tracking across NIS2, ZKB, and internal doctrine pillars."}
+
+  defp analytics_meta("timeline"),
+    do: {"Analytics — Activity Timeline", "Chronological view of platform-wide activity and intelligence events."}
+
+  defp analytics_meta("mitigation"),
+    do: {"Analytics — Mitigation Strategies", "Active mitigation strategies and their measured effectiveness."}
+
+  defp analytics_meta("insights"),
+    do: {"Analytics — Strategic Insights", "Aggregated strategic insights derived from platform telemetry."}
+
+  defp analytics_meta(_), do: {"Analytics Dashboard", "Prismatic Platform analytics dashboard."}
+
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, push_patch(socket, to: ~p"/analytics/dashboard?tab=#{tab}")}
+    # Path-based tab route — bookmarkable, shareable, sidebar-active-state aware.
+    # Falls back to query-param `range` because range is non-canonical filter state.
+    range = socket.assigns[:time_range] || :last_24h
+
+    target =
+      case tab do
+        "overview" -> ~p"/hub/analytics/dashboard?range=#{range}"
+        _ -> ~p"/hub/analytics/dashboard/#{tab}?range=#{range}"
+      end
+
+    {:noreply, push_patch(socket, to: target)}
   end
 
   @impl true
   def handle_event("change_time_range", %{"range" => range}, socket) do
     tab = socket.assigns.active_tab
-    {:noreply, push_patch(socket, to: ~p"/analytics/dashboard?tab=#{tab}&range=#{range}")}
+
+    target =
+      case tab do
+        "overview" -> ~p"/hub/analytics/dashboard?range=#{range}"
+        _ -> ~p"/hub/analytics/dashboard/#{tab}?range=#{range}"
+      end
+
+    {:noreply, push_patch(socket, to: target)}
   end
 
   @impl true
@@ -744,148 +815,91 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="analytics-dashboard min-h-screen bg-gray-950">
-      <!-- Header -->
-      <div class="bg-white/[0.03] shadow">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div class="flex items-center justify-between">
-            <div>
-              <h1 class="text-3xl font-bold text-white">
-                Analytics Dashboard
-              </h1>
-              <p class="mt-1 text-sm text-gray-400">
-                ML-powered platform intelligence and real-time monitoring
-              </p>
-            </div>
+    <.hub_layout section={:analytics} current_tab={@active_tab}>
+      <:actions>
+        <select
+          phx-change="change_time_range"
+          name="range"
+          class="rounded-lg border-white/10 bg-white/5 text-white text-sm"
+          aria-label="Time range"
+        >
+          <option value="last_1h" selected={@time_range == :last_1h}>Last Hour</option>
+          <option value="last_24h" selected={@time_range == :last_24h}>Last 24 Hours</option>
+          <option value="last_7d" selected={@time_range == :last_7d}>Last 7 Days</option>
+          <option value="last_30d" selected={@time_range == :last_30d}>Last 30 Days</option>
+        </select>
 
-            <div class="flex items-center space-x-4">
-              <!-- Time Range Selector -->
-              <select
-                phx-change="change_time_range"
-                name="range"
-                class="rounded-lg border-white/10 bg-white/[0.03] text-white"
-              >
-                <option value="last_1h" selected={@time_range == :last_1h}>Last Hour</option>
-                <option value="last_24h" selected={@time_range == :last_24h}>Last 24 Hours</option>
-                <option value="last_7d" selected={@time_range == :last_7d}>Last 7 Days</option>
-                <option value="last_30d" selected={@time_range == :last_30d}>Last 30 Days</option>
-              </select>
-              
-    <!-- Refresh Button -->
-              <button
-                phx-click="refresh"
-                class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500"
-              >
-                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                  />
-                </svg>
-                Refresh
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-    <!-- Loading State -->
+        <button
+          type="button"
+          phx-click="refresh"
+          class="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
+          </svg>
+          Refresh
+        </button>
+      </:actions>
+
       <%= if @loading do %>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div class="flex items-center justify-center">
-            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-            <span class="ml-3 text-gray-400">Loading analytics...</span>
-          </div>
+        <div class="flex items-center justify-center py-12">
+          <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <span class="ml-3 text-gray-400">Loading analytics...</span>
         </div>
       <% end %>
-      
-    <!-- Error State -->
+
       <%= if @error do %>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div class="bg-red-50 bg-red-500/10 border border-red-200 border-red-700 rounded-lg p-4">
-            <div class="flex">
-              <svg
-                class="h-5 w-5 text-red-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              <div class="ml-3">
-                <h3 class="text-sm font-medium text-red-800 text-red-300">
-                  Error Loading Dashboard
-                </h3>
-                <p class="mt-1 text-sm text-red-300">{@error}</p>
-              </div>
+        <div class="bg-red-500/10 border border-red-700 rounded-lg p-4 mb-6">
+          <div class="flex">
+            <svg
+              class="h-5 w-5 text-red-400 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            <div class="ml-3">
+              <h3 class="text-sm font-medium text-red-300">
+                Error Loading Dashboard
+              </h3>
+              <p class="mt-1 text-sm text-red-300">{@error}</p>
             </div>
           </div>
         </div>
       <% end %>
-      
-    <!-- Dashboard Content -->
+
       <%= if !@loading && is_nil(@error) do %>
-        <!-- Tabs -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-          <div class="border-b border-white/5">
-            <nav class="-mb-px flex space-x-8" aria-label="Tabs">
-              <%= for {tab_id, tab_name} <- [
-                {"overview", "Overview"},
-                {"sessions", "Sessions"},
-                {"agents", "Agents"},
-                {"quality", "Quality Debt"},
-                {"forecasts", "Forecasts"},
-                {"insights", "Insights"}
-              ] do %>
-                <button
-                  phx-click="switch_tab"
-                  phx-value-tab={tab_id}
-                  class={[
-                    "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm",
-                    if(@active_tab == tab_id,
-                      do: "border-blue-500 text-blue-400",
-                      else:
-                        "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
-                    )
-                  ]}
-                >
-                  {tab_name}
-                </button>
-              <% end %>
-            </nav>
-          </div>
-        </div>
-        
-    <!-- Tab Content -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <%= case @active_tab do %>
-            <% "overview" -> %>
-              {render_overview_tab(assigns)}
-            <% "sessions" -> %>
-              {render_sessions_tab(assigns)}
-            <% "agents" -> %>
-              {render_agents_tab(assigns)}
-            <% "quality" -> %>
-              {render_quality_tab(assigns)}
-            <% "forecasts" -> %>
-              {render_forecasts_tab(assigns)}
-            <% "insights" -> %>
-              {render_insights_tab(assigns)}
-            <% _ -> %>
-              <div class="text-center text-gray-400">
-                Invalid tab
-              </div>
-          <% end %>
-        </div>
+        <%= case @active_tab do %>
+          <% "overview" -> %>
+            {render_overview_tab(assigns)}
+          <% "sessions" -> %>
+            {render_sessions_tab(assigns)}
+          <% "agents" -> %>
+            {render_agents_tab(assigns)}
+          <% "quality" -> %>
+            {render_quality_tab(assigns)}
+          <% "forecasts" -> %>
+            {render_forecasts_tab(assigns)}
+          <% "insights" -> %>
+            {render_insights_tab(assigns)}
+          <% _ -> %>
+            <div class="text-center text-gray-400 py-12">
+              Invalid tab
+            </div>
+        <% end %>
       <% end %>
-    </div>
+    </.hub_layout>
     """
   end
 
@@ -893,7 +907,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Platform Health Card -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-semibold text-white">Platform Health</h2>
           <span class={[
@@ -945,7 +959,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       </div>
       
     <!-- Resource Usage -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-4">Resource Usage</h2>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -977,7 +991,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     <!-- Quick Stats Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Session Stats -->
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <div class="text-sm font-medium text-gray-400">Total Sessions</div>
           <div class="mt-2 text-3xl font-bold text-white">
             {@sessions.total_sessions}
@@ -988,7 +1002,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
         </div>
         
     <!-- Agent Performance -->
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <div class="text-sm font-medium text-gray-400">Active Agents</div>
           <div class="mt-2 text-3xl font-bold text-white">
             {length(@agents)}
@@ -1002,7 +1016,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
         </div>
         
     <!-- Quality Debt Velocity -->
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <div class="text-sm font-medium text-gray-400">Debt Velocity</div>
           <div class="mt-2 text-3xl font-bold text-white">
             {@quality_debt.velocity_daily}
@@ -1013,7 +1027,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
         </div>
         
     <!-- Anomalies -->
-        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <div class="bg-white/5 shadow rounded-lg p-6">
           <div class="text-sm font-medium text-gray-400">Anomalies</div>
           <div class="mt-2 text-3xl font-bold text-white">
             {length(@anomalies)}
@@ -1030,12 +1044,12 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   defp render_sessions_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-6">Session Analytics</h2>
         
     <!-- Session Charts Implementation (PLAT-STEROID5-022) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Session Completion Trend</h3>
             <div class="relative h-64">
               <canvas
@@ -1062,7 +1076,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Session Duration Distribution</h3>
             <div class="relative h-64">
               <canvas
@@ -1099,7 +1113,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   defp render_agents_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-6">Agent Performance</h2>
         
     <!-- Agent Performance Table -->
@@ -1124,7 +1138,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white/[0.03] divide-y divide-white/5">
+            <tbody class="bg-white/5 divide-y divide-white/5">
               <%= for agent <- @agents do %>
                 <tr>
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
@@ -1164,12 +1178,12 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   defp render_quality_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-6">Quality Debt Tracking</h2>
         
     <!-- Quality Debt Charts Implementation (PLAT-STEROID5-023) -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Quality Score Trend</h3>
             <div class="relative h-64">
               <canvas
@@ -1197,7 +1211,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Violation Types</h3>
             <div class="relative h-64">
               <canvas
@@ -1218,7 +1232,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Debt Velocity</h3>
             <div class="relative h-64">
               <canvas
@@ -1252,14 +1266,14 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   defp render_forecasts_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-6">
           Predictive Forecasts
         </h2>
         
     <!-- Forecast Charts Implementation (PLAT-STEROID5-024) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Performance Forecast</h3>
             <div class="relative h-80">
               <canvas
@@ -1289,7 +1303,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Quality Score Prediction</h3>
             <div class="relative h-80">
               <canvas
@@ -1332,14 +1346,14 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   defp render_insights_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-white mb-6">
           Intelligence Insights
         </h2>
         
     <!-- Insights Visualization Implementation (PLAT-STEROID5-025) -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Agent Performance Ranking</h3>
             <div class="relative h-64">
               <canvas
@@ -1366,7 +1380,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Anomaly Detection</h3>
             <div class="relative h-64">
               <canvas
@@ -1392,7 +1406,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
 
-          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="bg-white/5 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-white mb-4">Success Rate Distribution</h3>
             <div class="relative h-64">
               <canvas

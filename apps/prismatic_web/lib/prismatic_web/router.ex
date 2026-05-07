@@ -259,7 +259,11 @@ defmodule PrismaticWeb.Router do
 
     live_session :landing,
       root_layout: {PrismaticWeb.Layouts, :landing},
-      on_mount: [PrismaticWeb.LocaleHook, PrismaticWeb.SocialMetaHook] do
+      on_mount: [
+        PrismaticWeb.LocaleHook,
+        PrismaticWeb.SocialMetaHook,
+        {PrismaticWeb.LiveSessionHook, :landing}
+      ] do
       live "/home", HomeLive, :index
 
       # Interactive Lab Experiments - SEO-friendly individual experiment routes
@@ -309,7 +313,11 @@ defmodule PrismaticWeb.Router do
     # Developer Portal, SDK, Glossary, and developer tooling pages need full platform navigation context
     live_session :platform_pages,
       root_layout: {PrismaticWeb.Layouts, :root},
-      on_mount: [PrismaticWeb.LocaleHook, PrismaticWeb.SocialMetaHook] do
+      on_mount: [
+        PrismaticWeb.LocaleHook,
+        PrismaticWeb.SocialMetaHook,
+        {PrismaticWeb.LiveSessionHook, :platform_pages}
+      ] do
       # Developer Portal - Comprehensive documentation and API access
       live "/developers", DeveloperPortalLive, :index
       live "/developers/:tab", DeveloperPortalLive, :tab
@@ -354,7 +362,11 @@ defmodule PrismaticWeb.Router do
     live_session :cer_public,
       root_layout: {PrismaticWeb.Layouts, :root},
       layout: {PrismaticWeb.Layouts, :app},
-      on_mount: [PrismaticWeb.LocaleHook, PrismaticWeb.SocialMetaHook] do
+      on_mount: [
+        PrismaticWeb.LocaleHook,
+        PrismaticWeb.SocialMetaHook,
+        {PrismaticWeb.LiveSessionHook, :cer_public}
+      ] do
       live "/cer", CerDashboardLive, :index
       live "/cer/results", CerResultsLive, :index
       live "/cer/results/:id", CerResultsLive, :show
@@ -364,7 +376,11 @@ defmodule PrismaticWeb.Router do
     live_session :public_tools,
       root_layout: {PrismaticWeb.Layouts, :root},
       layout: {PrismaticWeb.Layouts, :app},
-      on_mount: [PrismaticWeb.LocaleHook, PrismaticWeb.SocialMetaHook] do
+      on_mount: [
+        PrismaticWeb.LocaleHook,
+        PrismaticWeb.SocialMetaHook,
+        {PrismaticWeb.LiveSessionHook, :public_tools}
+      ] do
       # Golden Path Investigation - Customer-facing investigation flow (ALPINE REGIME)
       live "/investigate", GoldenPathInvestigationLive, :index
 
@@ -385,7 +401,11 @@ defmodule PrismaticWeb.Router do
     live_session :osint_public,
       root_layout: {PrismaticWeb.Layouts, :root},
       layout: {PrismaticWeb.Layouts, :app},
-      on_mount: [PrismaticWeb.LocaleHook, PrismaticWeb.SocialMetaHook] do
+      on_mount: [
+        PrismaticWeb.LocaleHook,
+        PrismaticWeb.SocialMetaHook,
+        {PrismaticWeb.LiveSessionHook, :osint_public}
+      ] do
       # Public OSINT Email Investigation - Multi-engine intelligence
       live "/osint/public/email", Osint.PublicEmailInvestigationLive, :index
       live "/osint/public/email/:email", Osint.PublicEmailInvestigationLive, :investigate
@@ -411,7 +431,7 @@ defmodule PrismaticWeb.Router do
     live_session :demo,
       root_layout: {PrismaticWeb.Layouts, :root},
       layout: {PrismaticWeb.Layouts, :app},
-      on_mount: [PrismaticWeb.LocaleHook] do
+      on_mount: [PrismaticWeb.LocaleHook, {PrismaticWeb.LiveSessionHook, :demo}] do
       live "/", DemoHubLive, :index
       live "/decision-trace", DecisionTraceLive, :index
       live "/decision-trace/:id", DecisionTraceLive, :show
@@ -435,7 +455,7 @@ defmodule PrismaticWeb.Router do
     live_session :cfo_demo,
       root_layout: {PrismaticWeb.Layouts, :root},
       layout: {PrismaticWeb.Layouts, :app},
-      on_mount: [PrismaticWeb.LocaleHook] do
+      on_mount: [PrismaticWeb.LocaleHook, {PrismaticWeb.LiveSessionHook, :cfo_demo}] do
       live "/cyber-risk/new", CfoDemo.CyberRiskLive, :new
       live "/cyber-risk/:id", CfoDemo.CyberRiskLive, :show
     end
@@ -501,7 +521,11 @@ defmodule PrismaticWeb.Router do
 
     live_session :monitoring,
       layout: {PrismaticWeb.Layouts, :app},
-      on_mount: [PrismaticWeb.LocaleHook, PrismaticWeb.SocialMetaHook] do
+      on_mount: [
+        PrismaticWeb.LocaleHook,
+        PrismaticWeb.SocialMetaHook,
+        {PrismaticWeb.LiveSessionHook, :monitoring}
+      ] do
       live "/dashboard", RouteDashboardLive, :index
       live "/performance", PerformanceDashboardLive, :index
     end
@@ -554,7 +578,11 @@ defmodule PrismaticWeb.Router do
 
     live_session :hub,
       layout: {PrismaticWeb.Layouts, :app},
-      on_mount: [PrismaticWeb.LocaleHook, PrismaticWeb.SocialMetaHook] do
+      on_mount: [
+        PrismaticWeb.LocaleHook,
+        PrismaticWeb.SocialMetaHook,
+        {PrismaticWeb.LiveSessionHook, :hub}
+      ] do
       live "/dashboard/visitors", VisitorsDashboardLive, :index
 
       # SECURITY FIX: Investigation Platform and Revenue Dashboard (moved from public scope)
@@ -2504,7 +2532,9 @@ defmodule PrismaticWeb.Router do
       live "/code", PrismaticWeb.DevCodeLive, :index
 
       # Developer Tools - Coverage, Docs, Tests, Benchmarks
-      live_session :dev_tools, layout: {PrismaticWeb.Layouts, :app}, on_mount: [PrismaticWeb.LocaleHook] do
+      live_session :dev_tools,
+        layout: {PrismaticWeb.Layouts, :app},
+        on_mount: [PrismaticWeb.LocaleHook, {PrismaticWeb.LiveSessionHook, :dev_tools}] do
         live "/tools", PrismaticWeb.DevTools.DashboardLive, :index
 
         # Documentation - SEO-friendly hierarchical routes

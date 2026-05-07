@@ -29,17 +29,17 @@ defmodule PrismaticWeb.Intelligence.CrawlerMonitor do
 
   @doc "Get current monitoring state for dashboard"
   def get_current_state do
-    GenServer.call(__MODULE__, :get_current_state)
+    GenServer.call(__MODULE__, :get_current_state, 5_000)
   end
 
   @doc "Export comprehensive analytics report"
   def export_analytics_report do
-    GenServer.call(__MODULE__, :export_analytics)
+    GenServer.call(__MODULE__, :export_analytics, 5_000)
   end
 
   @doc "Get real-time crawler metrics"
   def get_crawler_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   # Server Implementation

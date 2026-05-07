@@ -37,7 +37,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
       {:ok, pid} = Coordinator.start_link(society: society)
 
       assert Process.alive?(pid)
-      assert GenServer.call(pid, :get_state).society.id == society.id
+      assert GenServer.call(pid, :get_state, 5_000).society.id == society.id
 
       # Cleanup
       GenServer.stop(pid)
@@ -64,7 +64,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         )
 
       {:ok, pid} = Coordinator.start_link(society: society)
-      state = GenServer.call(pid, :get_state)
+      state = GenServer.call(pid, :get_state, 5_000)
 
       assert state.society.name == "Analytics Society"
       assert state.society.type == :research_team
@@ -124,7 +124,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         10 -> :ok
       end
 
-      state = GenServer.call(pid, :get_state)
+      state = GenServer.call(pid, :get_state, 5_000)
       assert state.stats.events_processed > 0
     end
 
@@ -139,13 +139,13 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         10 -> :ok
       end
 
-      state = GenServer.call(pid, :get_state)
+      state = GenServer.call(pid, :get_state, 5_000)
       # Event log tracking may be implementation-dependent
       assert state.stats.events_processed > 0
     end
 
     test "updates statistics on event processing", %{coordinator: pid} do
-      initial_state = GenServer.call(pid, :get_state)
+      initial_state = GenServer.call(pid, :get_state, 5_000)
       initial_count = initial_state.stats.events_processed
 
       GenServer.cast(pid, {:dispatch_event, %{type: :test}})
@@ -157,7 +157,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         10 -> :ok
       end
 
-      final_state = GenServer.call(pid, :get_state)
+      final_state = GenServer.call(pid, :get_state, 5_000)
       assert final_state.stats.events_processed > initial_count
     end
   end
@@ -181,7 +181,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         10 -> :ok
       end
 
-      state = GenServer.call(pid, :get_state)
+      state = GenServer.call(pid, :get_state, 5_000)
       assert state.stats.messages_routed > 0
     end
 
@@ -195,12 +195,12 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         10 -> :ok
       end
 
-      state = GenServer.call(pid, :get_state)
+      state = GenServer.call(pid, :get_state, 5_000)
       assert state.stats.messages_routed >= 2
     end
 
     test "increments message routing statistics", %{coordinator: pid} do
-      initial_state = GenServer.call(pid, :get_state)
+      initial_state = GenServer.call(pid, :get_state, 5_000)
       initial_count = initial_state.stats.messages_routed
 
       GenServer.cast(pid, {:irc_message, "#test", "user", "test message"})
@@ -211,7 +211,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         10 -> :ok
       end
 
-      final_state = GenServer.call(pid, :get_state)
+      final_state = GenServer.call(pid, :get_state, 5_000)
       assert final_state.stats.messages_routed > initial_count
     end
   end
@@ -236,7 +236,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         10 -> :ok
       end
 
-      state = GenServer.call(pid, :get_state)
+      state = GenServer.call(pid, :get_state, 5_000)
       assert state.stats.blackboard_interactions > 0
     end
 
@@ -257,7 +257,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         10 -> :ok
       end
 
-      state = GenServer.call(pid, :get_state)
+      state = GenServer.call(pid, :get_state, 5_000)
       assert state.stats.blackboard_interactions >= 3
     end
   end
@@ -319,7 +319,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
     end
 
     test "get_state returns current state", %{coordinator: pid} do
-      state = GenServer.call(pid, :get_state)
+      state = GenServer.call(pid, :get_state, 5_000)
 
       assert state.society.name == "Query Test Society"
       assert is_map(state.stats)
@@ -328,7 +328,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
     end
 
     test "get_stats returns enhanced statistics", %{coordinator: pid} do
-      stats = GenServer.call(pid, :get_stats)
+      stats = GenServer.call(pid, :get_stats, 5_000)
 
       assert Map.has_key?(stats, :events_processed)
       assert Map.has_key?(stats, :messages_routed)
@@ -340,7 +340,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
     end
 
     test "statistics are non-negative", %{coordinator: pid} do
-      stats = GenServer.call(pid, :get_stats)
+      stats = GenServer.call(pid, :get_stats, 5_000)
 
       assert stats.events_processed >= 0
       assert stats.investigations_started >= 0
@@ -374,7 +374,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         10 -> :ok
       end
 
-      state = GenServer.call(pid, :get_state)
+      state = GenServer.call(pid, :get_state, 5_000)
       assert state.stats.investigations_completed > 0
     end
 
@@ -389,7 +389,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         10 -> :ok
       end
 
-      state = GenServer.call(pid, :get_state)
+      state = GenServer.call(pid, :get_state, 5_000)
       assert state.stats.investigations_completed >= 3
     end
   end
@@ -507,7 +507,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         20 -> :ok
       end
 
-      state = GenServer.call(pid, :get_state)
+      state = GenServer.call(pid, :get_state, 5_000)
       assert state.stats.events_processed >= 10
     end
 
@@ -527,7 +527,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
         20 -> :ok
       end
 
-      state = GenServer.call(pid, :get_state)
+      state = GenServer.call(pid, :get_state, 5_000)
       assert state.stats.messages_routed >= 5
     end
   end

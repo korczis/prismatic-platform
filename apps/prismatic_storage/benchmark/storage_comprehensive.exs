@@ -271,7 +271,7 @@ defmodule StorageComprehensiveBenchmark do
       value = %{
         timestamp: timestamp,
         metrics: %{
-          revenue: :rand.uniform(10000) + 1000.0,
+          revenue: :rand.uniform(10_000) + 1000.0,
           transactions: Enum.random(50..500),
           active_users: Enum.random(1000..5000),
           conversion_rate: :rand.uniform() * 0.1,

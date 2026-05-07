@@ -27,7 +27,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
 
   describe "get_domain_health/0" do
     test "returns health report", %{name: name} do
-      {:ok, health} = GenServer.call(name, :get_domain_health)
+      {:ok, health} = GenServer.call(name, :get_domain_health, 5_000)
 
       assert health.domain == :network
       assert health.overall_health in [:healthy, :degraded, :unhealthy]
@@ -39,7 +39,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
     end
 
     test "includes all configured tools", %{name: name} do
-      {:ok, health} = GenServer.call(name, :get_domain_health)
+      {:ok, health} = GenServer.call(name, :get_domain_health, 5_000)
 
       expected_tools = [:nmap, :masscan, :subfinder, :amass, :nuclei, :httpx, :theharvester]
 
@@ -50,7 +50,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
     end
 
     test "tool health includes availability", %{name: name} do
-      {:ok, health} = GenServer.call(name, :get_domain_health)
+      {:ok, health} = GenServer.call(name, :get_domain_health, 5_000)
 
       for {_tool_id, tool_health} <- health.tools do
         assert is_boolean(tool_health.available) or is_atom(tool_health.available)
@@ -60,7 +60,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
     end
 
     test "includes stealth status", %{name: name} do
-      {:ok, health} = GenServer.call(name, :get_domain_health)
+      {:ok, health} = GenServer.call(name, :get_domain_health, 5_000)
 
       assert health.stealth_status in [:minimal, :low, :moderate, :high, :critical]
     end
@@ -68,25 +68,25 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
 
   describe "get_similar_tools/1" do
     test "returns similar tools for port scanners", %{name: name} do
-      similar = GenServer.call(name, {:get_similar_tools, :nmap})
+      similar = GenServer.call(name, {:get_similar_tools, :nmap}, 5_000)
       assert :masscan in similar
       refute :nmap in similar
     end
 
     test "returns similar tools for subdomain discovery", %{name: name} do
-      similar = GenServer.call(name, {:get_similar_tools, :subfinder})
+      similar = GenServer.call(name, {:get_similar_tools, :subfinder}, 5_000)
       assert :amass in similar
       refute :subfinder in similar
     end
 
     test "returns similar tools for HTTP probing", %{name: name} do
-      similar = GenServer.call(name, {:get_similar_tools, :nuclei})
+      similar = GenServer.call(name, {:get_similar_tools, :nuclei}, 5_000)
       assert :httpx in similar
       refute :nuclei in similar
     end
 
     test "returns empty list for unknown tool", %{name: name} do
-      similar = GenServer.call(name, {:get_similar_tools, :unknown_tool})
+      similar = GenServer.call(name, {:get_similar_tools, :unknown_tool}, 5_000)
       assert similar == []
     end
   end
@@ -110,7 +110,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
         }
       ]
 
-      {:ok, correlated} = GenServer.call(name, {:correlate_results, results})
+      {:ok, correlated} = GenServer.call(name, {:correlate_results, results}, 5_000)
 
       assert correlated.total_input_findings == 4
       assert is_integer(correlated.correlated_groups)
@@ -125,7 +125,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
         %{tool: :masscan, findings: [%{target: "10.0.0.1", port: 80}]}
       ]
 
-      {:ok, correlated} = GenServer.call(name, {:correlate_results, results})
+      {:ok, correlated} = GenServer.call(name, {:correlate_results, results}, 5_000)
 
       multi_confirmed =
         correlated.results
@@ -143,7 +143,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
         %{tool: :masscan, findings: [%{target: "10.0.0.2", port: 22}]}
       ]
 
-      {:ok, correlated} = GenServer.call(name, {:correlate_results, results})
+      {:ok, correlated} = GenServer.call(name, {:correlate_results, results}, 5_000)
 
       single_tool =
         correlated.results
@@ -156,7 +156,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
     end
 
     test "handles empty results", %{name: name} do
-      {:ok, correlated} = GenServer.call(name, {:correlate_results, []})
+      {:ok, correlated} = GenServer.call(name, {:correlate_results, []}, 5_000)
 
       assert correlated.total_input_findings == 0
       assert correlated.correlated_groups == 0
@@ -179,7 +179,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
       # Give cast time to process
       Process.sleep(50)
 
-      {:ok, health} = GenServer.call(name, :get_domain_health)
+      {:ok, health} = GenServer.call(name, :get_domain_health, 5_000)
       assert health.tools[:nmap].total_scans >= 1
       assert health.tools[:nmap].total_findings >= 15
     end
@@ -190,7 +190,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
       GenServer.cast(name, {:record_scan, :nmap, %{findings_count: 3}})
       Process.sleep(100)
 
-      {:ok, health} = GenServer.call(name, :get_domain_health)
+      {:ok, health} = GenServer.call(name, :get_domain_health, 5_000)
       assert health.total_scans == 3
       assert health.total_findings == 18
     end
@@ -198,7 +198,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
 
   describe "stealth_status/0" do
     test "returns stealth assessment", %{name: name} do
-      {:ok, status} = GenServer.call(name, :stealth_status)
+      {:ok, status} = GenServer.call(name, :stealth_status, 5_000)
 
       assert status.overall_risk in [:minimal, :low, :moderate, :high, :critical]
       assert is_integer(status.scan_frequency)
@@ -208,14 +208,14 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
     end
 
     test "initial stealth risk is minimal", %{name: name} do
-      {:ok, status} = GenServer.call(name, :stealth_status)
+      {:ok, status} = GenServer.call(name, :stealth_status, 5_000)
       assert status.overall_risk in [:minimal, :low]
     end
   end
 
   describe "get_rate_limit_status/1" do
     test "returns rate limit status for all tools", %{name: name} do
-      {:ok, status} = GenServer.call(name, {:get_rate_limit_status, :all})
+      {:ok, status} = GenServer.call(name, {:get_rate_limit_status, :all}, 5_000)
 
       assert Map.has_key?(status, :nmap)
       assert Map.has_key?(status, :masscan)
@@ -229,21 +229,21 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
     end
 
     test "returns rate limit status for specific tool", %{name: name} do
-      {:ok, status} = GenServer.call(name, {:get_rate_limit_status, :nmap})
+      {:ok, status} = GenServer.call(name, {:get_rate_limit_status, :nmap}, 5_000)
 
       assert Map.has_key?(status, :nmap)
       assert status[:nmap].max_per_minute == 10
     end
 
     test "returns error for unknown tool", %{name: name} do
-      {:ok, status} = GenServer.call(name, {:get_rate_limit_status, :unknown_tool})
+      {:ok, status} = GenServer.call(name, {:get_rate_limit_status, :unknown_tool}, 5_000)
       assert Map.has_key?(status, :error)
     end
   end
 
   describe "can_scan?/1" do
     test "allows scan when clear", %{name: name} do
-      result = GenServer.call(name, {:can_scan, :httpx})
+      result = GenServer.call(name, {:can_scan, :httpx}, 5_000)
 
       # May be :clear or :tool_not_available depending on system
       case result do
@@ -254,7 +254,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
     end
 
     test "returns error for unknown tool", %{name: name} do
-      result = GenServer.call(name, {:can_scan, :nonexistent_tool})
+      result = GenServer.call(name, {:can_scan, :nonexistent_tool}, 5_000)
       assert result == {:error, :tool_not_found}
     end
   end
@@ -269,7 +269,8 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
              origin_domain: :czech_legal,
              strategy: :exponential_backoff,
              parameters: %{base_delay_ms: 2000}
-           }}
+           }},
+          5_000
         )
 
       assert result == :ok
@@ -283,7 +284,8 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
            %{
              origin_domain: :visitor,
              recommended_risk_level: :moderate
-           }}
+           }},
+          5_000
         )
 
       assert result == :ok
@@ -296,7 +298,8 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
           {:apply_cross_domain_fix, :unknown_fix,
            %{
              origin_domain: :network
-           }}
+           }},
+          5_000
         )
 
       assert result == :ok
@@ -306,8 +309,8 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
   describe "network coordinator invariants" do
     test "tool groups are consistent", %{name: name} do
       # nmap and masscan are in the same group
-      nmap_similar = GenServer.call(name, {:get_similar_tools, :nmap})
-      masscan_similar = GenServer.call(name, {:get_similar_tools, :masscan})
+      nmap_similar = GenServer.call(name, {:get_similar_tools, :nmap}, 5_000)
+      masscan_similar = GenServer.call(name, {:get_similar_tools, :masscan}, 5_000)
 
       assert :masscan in nmap_similar
       assert :nmap in masscan_similar
@@ -320,7 +323,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
         %{tool: :httpx, findings: [%{target: "10.0.0.1", port: 80}]}
       ]
 
-      {:ok, correlated} = GenServer.call(name, {:correlate_results, results})
+      {:ok, correlated} = GenServer.call(name, {:correlate_results, results}, 5_000)
 
       for result <- correlated.results do
         assert result.confidence >= 0.0
@@ -329,7 +332,7 @@ defmodule PrismaticOsintNetwork.Mycelial.NetworkCoordinatorTest do
     end
 
     test "health score is bounded [0, 1]", %{name: name} do
-      {:ok, health} = GenServer.call(name, :get_domain_health)
+      {:ok, health} = GenServer.call(name, :get_domain_health, 5_000)
 
       assert health.health_score >= 0.0
       assert health.health_score <= 1.0

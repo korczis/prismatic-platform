@@ -133,7 +133,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.ValueAssessor do
       """
       @spec assess_values(GenServer.server(), term(), keyword()) :: term()
       def assess_values(server \\ __MODULE__, subject, opts \\ []) do
-        GenServer.call(server, {:assess_values, subject, opts})
+        GenServer.call(server, {:assess_values, subject, opts}, 5_000)
       end
 
       @doc """
@@ -145,7 +145,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.ValueAssessor do
       """
       @spec update_system(GenServer.server(), term()) :: term()
       def update_system(server \\ __MODULE__, value_system) do
-        GenServer.call(server, {:update_system, value_system})
+        GenServer.call(server, {:update_system, value_system}, 5_000)
       end
 
       defoverridable start_link: 0, start_link: 1

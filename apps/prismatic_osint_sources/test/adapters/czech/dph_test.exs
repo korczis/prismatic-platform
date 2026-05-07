@@ -38,7 +38,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.DphTest do
     end
 
     test "rejects non-binary input" do
-      refute @adapter.valid_dic?(12345)
+      refute @adapter.valid_dic?(12_345)
     end
   end
 

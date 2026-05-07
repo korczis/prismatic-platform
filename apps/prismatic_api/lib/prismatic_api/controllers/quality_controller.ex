@@ -540,7 +540,7 @@ defmodule PrismaticApi.Controllers.QualityController do
       %{
         generation: gen,
         fitness_score: Float.round(fitness, 4),
-        timestamp: DateTime.add(DateTime.utc_now(), -(current_gen - gen) * 86400, :second),
+        timestamp: DateTime.add(DateTime.utc_now(), -(current_gen - gen) * 86_400, :second),
         components: %{
           quality_improvement: Float.round(fitness * 0.2, 2),
           test_enhancement: Float.round(fitness * 0.18, 2),
@@ -739,8 +739,8 @@ defmodule PrismaticApi.Controllers.QualityController do
         name: "prismatic",
         coverage: 94.2,
         files_count: 45,
-        total_lines: 12500,
-        covered_lines: 11775
+        total_lines: 12_500,
+        covered_lines: 11_775
       },
       %{
         name: "prismatic_web",
@@ -767,8 +767,8 @@ defmodule PrismaticApi.Controllers.QualityController do
         name: "prismatic_agents",
         coverage: 89.1,
         files_count: 67,
-        total_lines: 15600,
-        covered_lines: 13900
+        total_lines: 15_600,
+        covered_lines: 13_900
       }
     ]
   end

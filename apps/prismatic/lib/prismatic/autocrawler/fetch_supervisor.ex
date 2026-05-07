@@ -165,8 +165,11 @@ defmodule Prismatic.AutoCrawler.FetchSupervisor do
     # Start initial workers
     spawn_link(fn -> start_initial_workers(self(), planner, config) end)
 
-    # Start auto-scaling monitor
-    schedule_scaling_check(config.scale_interval)
+    # Auto-scaling check is intentionally NOT scheduled here: DynamicSupervisor
+    # intercepts handle_info/2, so the :check_scaling clause on this module
+    # never runs and self-scheduling would produce a noisy "received unexpected
+    # message" log on every interval tick. A future refactor should move the
+    # scaling loop into a sibling GenServer that calls scale_workers/2 here.
 
     DynamicSupervisor.init(strategy: :one_for_one, max_children: config.max_workers)
   end

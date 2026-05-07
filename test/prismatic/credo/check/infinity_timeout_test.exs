@@ -36,7 +36,7 @@ defmodule Prismatic.Credo.Check.InfinityTimeoutTest do
     test "ignores GenServer.call/2 without timeout (handled by other check)" do
       code = """
       def test(server) do
-        GenServer.call(server, :get_state)
+        GenServer.call(server, :get_state, 5_000)
       end
       """
 

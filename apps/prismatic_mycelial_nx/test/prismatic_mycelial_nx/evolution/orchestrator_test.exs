@@ -57,7 +57,7 @@ defmodule PrismaticMycelialNx.Evolution.OrchestratorTest do
 
   describe "status/0" do
     test "returns comprehensive status", %{orchestrator: _pid} do
-      status = GenServer.call(:test_orchestrator, :status)
+      status = GenServer.call(:test_orchestrator, :status, 5_000)
 
       assert is_map(status)
       assert Map.has_key?(status, :active_evolutions)
@@ -71,15 +71,15 @@ defmodule PrismaticMycelialNx.Evolution.OrchestratorTest do
     end
 
     test "health status is valid", %{orchestrator: _pid} do
-      status = GenServer.call(:test_orchestrator, :status)
+      status = GenServer.call(:test_orchestrator, :status, 5_000)
 
       assert status.health in [:healthy, :degraded, :unhealthy, :overloaded]
     end
 
     test "uptime increases over time", %{orchestrator: _pid} do
-      status1 = GenServer.call(:test_orchestrator, :status)
+      status1 = GenServer.call(:test_orchestrator, :status, 5_000)
       Process.sleep(100)
-      status2 = GenServer.call(:test_orchestrator, :status)
+      status2 = GenServer.call(:test_orchestrator, :status, 5_000)
 
       assert status2.uptime_seconds >= status1.uptime_seconds
     end
@@ -91,20 +91,20 @@ defmodule PrismaticMycelialNx.Evolution.OrchestratorTest do
 
   describe "checkpoint/1" do
     test "creates checkpoint with auto-generated name", %{orchestrator: _pid} do
-      result = GenServer.call(:test_orchestrator, {:checkpoint, nil})
+      result = GenServer.call(:test_orchestrator, {:checkpoint, nil}, 5_000)
 
       assert {:ok, checkpoint_id} = result
       assert String.starts_with?(checkpoint_id, "checkpoint_")
     end
 
     test "creates checkpoint with custom name", %{orchestrator: _pid} do
-      result = GenServer.call(:test_orchestrator, {:checkpoint, "test_checkpoint"})
+      result = GenServer.call(:test_orchestrator, {:checkpoint, "test_checkpoint"}, 5_000)
 
       assert {:ok, "test_checkpoint"} = result
     end
 
     test "checkpoint file is created", %{orchestrator: _pid} do
-      {:ok, checkpoint_id} = GenServer.call(:test_orchestrator, {:checkpoint, nil})
+      {:ok, checkpoint_id} = GenServer.call(:test_orchestrator, {:checkpoint, nil}, 5_000)
 
       checkpoint_path = Path.join([".claude", "evolution-checkpoints", "#{checkpoint_id}.json"])
 

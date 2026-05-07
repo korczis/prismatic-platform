@@ -134,27 +134,27 @@ defmodule SafetyBench.MockQualityGuardian do
   end
 
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   def get_dashboard_metrics do
-    GenServer.call(__MODULE__, :get_dashboard_metrics)
+    GenServer.call(__MODULE__, :get_dashboard_metrics, 5_000)
   end
 
   def analyze_trend do
-    GenServer.call(__MODULE__, :analyze_trend)
+    GenServer.call(__MODULE__, :analyze_trend, 5_000)
   end
 
   def get_domain_health do
-    GenServer.call(__MODULE__, :get_domain_health)
+    GenServer.call(__MODULE__, :get_domain_health, 5_000)
   end
 
   def emergency_block(reason) do
-    GenServer.call(__MODULE__, {:emergency_block, reason})
+    GenServer.call(__MODULE__, {:emergency_block, reason}, 5_000)
   end
 
   def set_quality_ceiling(ceiling) do
-    GenServer.call(__MODULE__, {:set_quality_ceiling, ceiling})
+    GenServer.call(__MODULE__, {:set_quality_ceiling, ceiling}, 5_000)
   end
 
   def handle_cast(:check_quality, state) do
@@ -255,7 +255,7 @@ defmodule SafetyBench.MockNMNDCoordinator do
   end
 
   def get_safety_status do
-    GenServer.call(__MODULE__, :get_safety_status)
+    GenServer.call(__MODULE__, :get_safety_status, 5_000)
   end
 
   def comprehensive_safety_check do
@@ -263,7 +263,7 @@ defmodule SafetyBench.MockNMNDCoordinator do
   end
 
   def validate_action(action) do
-    GenServer.call(__MODULE__, {:validate_action, action})
+    GenServer.call(__MODULE__, {:validate_action, action}, 5_000)
   end
 
   def register_threat(threat, severity \\ :medium) do
@@ -271,11 +271,11 @@ defmodule SafetyBench.MockNMNDCoordinator do
   end
 
   def get_active_threats do
-    GenServer.call(__MODULE__, :get_active_threats)
+    GenServer.call(__MODULE__, :get_active_threats, 5_000)
   end
 
   def emergency_shutdown(reason) do
-    GenServer.call(__MODULE__, {:emergency_shutdown, reason})
+    GenServer.call(__MODULE__, {:emergency_shutdown, reason}, 5_000)
   end
 
   def handle_call(:get_safety_status, _from, state) do

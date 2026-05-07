@@ -11,7 +11,7 @@ defmodule Credo.Check.Regression.GenServerCallWithoutTimeoutTest do
       code = """
       defmodule MyClient do
         def get_state(pid) do
-          GenServer.call(pid, :get_state)
+          GenServer.call(pid, :get_state, 5_000)
         end
       end
       """
@@ -57,11 +57,11 @@ defmodule Credo.Check.Regression.GenServerCallWithoutTimeoutTest do
       code = """
       defmodule MyClient do
         def get_state(pid) do
-          GenServer.call(pid, :get_state)
+          GenServer.call(pid, :get_state, 5_000)
         end
 
         def get_status(pid) do
-          GenServer.call(pid, :status)
+          GenServer.call(pid, :status, 5_000)
         end
       end
       """
@@ -81,7 +81,7 @@ defmodule Credo.Check.Regression.GenServerCallWithoutTimeoutTest do
 
         test "get_state" do
           {:ok, pid} = start_supervised(MyServer)
-          assert GenServer.call(pid, :get_state) == %{}
+          assert GenServer.call(pid, :get_state, 5_000) == %{}
         end
       end
       """
@@ -114,7 +114,7 @@ defmodule Credo.Check.Regression.GenServerCallWithoutTimeoutTest do
     test "provides helpful error message" do
       code = """
       defmodule MyClient do
-        def get(pid), do: GenServer.call(pid, :get)
+        def get(pid), do: GenServer.call(pid, :get, 5_000)
       end
       """
 

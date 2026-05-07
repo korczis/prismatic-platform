@@ -143,7 +143,7 @@ defmodule Prismatic.Blackboard.Test.MockAdapter do
 
   @impl true
   def clear(adapter, opts) do
-    GenServer.call(get_pid(adapter), {:clear_storage, opts})
+    GenServer.call(get_pid(adapter), {:clear_storage, opts}, 5_000)
   end
 
   @doc """
@@ -166,42 +166,42 @@ defmodule Prismatic.Blackboard.Test.MockAdapter do
 
   @impl true
   def get(adapter, key, opts \\ []) do
-    GenServer.call(get_pid(adapter), {:get, key, opts})
+    GenServer.call(get_pid(adapter), {:get, key, opts}, 5_000)
   end
 
   @impl true
   def put(adapter, key, value, opts \\ []) do
-    GenServer.call(get_pid(adapter), {:put, key, value, opts})
+    GenServer.call(get_pid(adapter), {:put, key, value, opts}, 5_000)
   end
 
   @impl true
   def delete(adapter, key, opts \\ []) do
-    GenServer.call(get_pid(adapter), {:delete, key, opts})
+    GenServer.call(get_pid(adapter), {:delete, key, opts}, 5_000)
   end
 
   @impl true
   def get_batch(adapter, keys, opts \\ []) do
-    GenServer.call(get_pid(adapter), {:get_batch, keys, opts})
+    GenServer.call(get_pid(adapter), {:get_batch, keys, opts}, 5_000)
   end
 
   @impl true
   def put_batch(adapter, items, opts \\ []) do
-    GenServer.call(get_pid(adapter), {:put_batch, items, opts})
+    GenServer.call(get_pid(adapter), {:put_batch, items, opts}, 5_000)
   end
 
   @impl true
   def delete_batch(adapter, keys, opts \\ []) do
-    GenServer.call(get_pid(adapter), {:delete_batch, keys, opts})
+    GenServer.call(get_pid(adapter), {:delete_batch, keys, opts}, 5_000)
   end
 
   @impl true
   def exists?(adapter, key, opts \\ []) do
-    GenServer.call(get_pid(adapter), {:exists?, key, opts})
+    GenServer.call(get_pid(adapter), {:exists?, key, opts}, 5_000)
   end
 
   @impl true
   def list_keys(adapter, opts \\ []) do
-    GenServer.call(get_pid(adapter), {:list_keys, opts})
+    GenServer.call(get_pid(adapter), {:list_keys, opts}, 5_000)
   end
 
   ## GenServer Callbacks

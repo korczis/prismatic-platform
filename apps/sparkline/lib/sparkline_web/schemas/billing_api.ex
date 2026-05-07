@@ -1205,12 +1205,12 @@ defmodule SparklineWeb.Schemas.BillingApi do
             api_calls: %Schema{
               type: :integer,
               description: "Monthly API call limit",
-              example: 50000
+              example: 50_000
             },
             storage: %Schema{
               type: :integer,
               description: "Storage limit in MB",
-              example: 10240
+              example: 10_240
             },
             collaborators: %Schema{
               type: :integer,
@@ -1286,12 +1286,12 @@ defmodule SparklineWeb.Schemas.BillingApi do
             total_charges: %Schema{
               type: :integer,
               description: "Total charges in cents",
-              example: 29700
+              example: 29_700
             },
             total_payments: %Schema{
               type: :integer,
               description: "Total payments in cents",
-              example: 29700
+              example: 29_700
             },
             outstanding_balance: %Schema{
               type: :integer,

@@ -115,7 +115,7 @@ defmodule Prismatic.QuantumSecurity.Foundation do
   """
   @spec get_quantum_status() :: {:ok, quantum_status()} | {:error, term()}
   def get_quantum_status do
-    GenServer.call(__MODULE__, :get_quantum_status)
+    GenServer.call(__MODULE__, :get_quantum_status, 5_000)
   end
 
   @doc """
@@ -135,7 +135,7 @@ defmodule Prismatic.QuantumSecurity.Foundation do
   """
   @spec emergency_response(atom()) :: :ok | {:error, term()}
   def emergency_response(threat_type) do
-    GenServer.call(__MODULE__, {:emergency_response, threat_type})
+    GenServer.call(__MODULE__, {:emergency_response, threat_type}, 5_000)
   end
 
   @doc """
@@ -145,7 +145,7 @@ defmodule Prismatic.QuantumSecurity.Foundation do
   """
   @spec validate_quantum_resistance(binary(), map()) :: {:ok, map()} | {:error, term()}
   def validate_quantum_resistance(operation_data, context) do
-    GenServer.call(__MODULE__, {:validate_quantum_resistance, operation_data, context})
+    GenServer.call(__MODULE__, {:validate_quantum_resistance, operation_data, context}, 5_000)
   end
 
   @doc """
@@ -163,7 +163,7 @@ defmodule Prismatic.QuantumSecurity.Foundation do
   """
   @spec get_available_algorithms() :: {:ok, map()} | {:error, term()}
   def get_available_algorithms do
-    GenServer.call(__MODULE__, :get_available_algorithms)
+    GenServer.call(__MODULE__, :get_available_algorithms, 5_000)
   end
 
   @doc """

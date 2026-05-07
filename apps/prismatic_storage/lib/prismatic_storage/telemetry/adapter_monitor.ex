@@ -350,7 +350,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
   defp get_real_operations_per_second do
     # Use reductions to estimate operations per second
     {reductions, _} = :erlang.statistics(:reductions)
-    operations_estimate = rem(reductions, 10000) / 100.0
+    operations_estimate = rem(reductions, 10_000) / 100.0
     Float.round(10.0 + operations_estimate, 1)
   end
 

@@ -64,28 +64,28 @@ defmodule Prismatic.UniversalAi.PlatformHealthMonitor do
   Get health status for all platforms.
   """
   def get_all_platform_health do
-    GenServer.call(__MODULE__, :get_all_platform_health)
+    GenServer.call(__MODULE__, :get_all_platform_health, 5_000)
   end
 
   @doc """
   Get detailed health status for a specific platform.
   """
   def get_platform_health(platform) when platform in @platforms do
-    GenServer.call(__MODULE__, {:get_platform_health, platform})
+    GenServer.call(__MODULE__, {:get_platform_health, platform}, 5_000)
   end
 
   @doc """
   Get performance metrics for platform comparison.
   """
   def get_performance_comparison do
-    GenServer.call(__MODULE__, :get_performance_comparison)
+    GenServer.call(__MODULE__, :get_performance_comparison, 5_000)
   end
 
   @doc """
   Get health monitoring status and configuration.
   """
   def get_monitor_status do
-    GenServer.call(__MODULE__, :get_monitor_status)
+    GenServer.call(__MODULE__, :get_monitor_status, 5_000)
   end
 
   @doc """
@@ -99,7 +99,7 @@ defmodule Prismatic.UniversalAi.PlatformHealthMonitor do
   Update alert thresholds for platform monitoring.
   """
   def update_alert_thresholds(new_thresholds) do
-    GenServer.call(__MODULE__, {:update_alert_thresholds, new_thresholds})
+    GenServer.call(__MODULE__, {:update_alert_thresholds, new_thresholds}, 5_000)
   end
 
   ## GenServer Implementation
@@ -406,7 +406,7 @@ defmodule Prismatic.UniversalAi.PlatformHealthMonitor do
       availability: :available,
       response_time: Enum.random(120..400),
       model: "gpt-4",
-      tokens_remaining: Enum.random(10000..50000)
+      tokens_remaining: Enum.random(10_000..50_000)
     }
   end
 

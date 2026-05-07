@@ -72,13 +72,23 @@ defmodule AppIde.Jobs.Registry do
 
   @doc """
   Lists all jobs for a given session.
+
+  Defensive: returns [] when the ETS table has not yet been created (e.g. when
+  called from a telemetry poller racing with registry init).
   """
   @spec list_jobs(String.t()) :: [job_entry()]
   def list_jobs(session_id) do
-    :ets.tab2list(@table_name)
-    |> Enum.filter(fn {_id, entry} -> entry.session_id == session_id end)
-    |> Enum.map(fn {_id, entry} -> entry end)
-    |> Enum.sort_by(& &1.submitted_at, {:desc, DateTime})
+    case :ets.whereis(@table_name) do
+      :undefined ->
+        []
+
+      _ref ->
+        @table_name
+        |> :ets.tab2list()
+        |> Enum.filter(fn {_id, entry} -> entry.session_id == session_id end)
+        |> Enum.map(fn {_id, entry} -> entry end)
+        |> Enum.sort_by(& &1.submitted_at, {:desc, DateTime})
+    end
   end
 
   @doc """

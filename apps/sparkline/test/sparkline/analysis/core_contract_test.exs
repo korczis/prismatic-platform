@@ -9,7 +9,7 @@ defmodule Sparkline.Analysis.CoreContractTest do
       valid_input = %{
         content: "Test content for analysis",
         platform: "x",
-        deterministic_seed: 12345
+        deterministic_seed: 12_345
       }
 
       assert {:ok, _} = CoreContract.validate_input(valid_input)
@@ -35,7 +35,7 @@ defmodule Sparkline.Analysis.CoreContractTest do
     end
 
     test "validates content length limits" do
-      long_content = String.duplicate("a", 10001)
+      long_content = String.duplicate("a", 10_001)
 
       invalid = %{
         content: long_content,
@@ -315,7 +315,7 @@ defmodule Sparkline.Analysis.CoreContractTest do
       duration = System.monotonic_time(:millisecond) - start
 
       # Must be under 10 seconds
-      assert duration < 10000
+      assert duration < 10_000
       assert result.api_version == "1.0.0"
       assert result.analysis_mode == "core"
       assert result.deterministic_seed == 42
@@ -328,7 +328,7 @@ defmodule Sparkline.Analysis.CoreContractTest do
         platform: "x",
         deterministic_seed: 999,
         # Maximum allowed
-        simulation_iterations: 10000,
+        simulation_iterations: 10_000,
         # Maximum allowed
         counterfactual_depth: 5,
         target_audience: "general",
@@ -347,7 +347,7 @@ defmodule Sparkline.Analysis.CoreContractTest do
 
       # Even with max parameters, should complete reasonably
       # 15 seconds grace for max load
-      assert duration < 15000
+      assert duration < 15_000
     end
   end
 

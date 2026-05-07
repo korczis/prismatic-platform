@@ -36,14 +36,14 @@ defmodule Sparkline.Auth.RateLimiter do
   Checks if an API key has exceeded its rate limit.
   """
   def check(api_key_id, limits \\ nil) do
-    GenServer.call(__MODULE__, {:check, api_key_id, limits})
+    GenServer.call(__MODULE__, {:check, api_key_id, limits}, 5_000)
   end
 
   @doc """
   Gets the current rate limit status for an API key.
   """
   def get_status(api_key_id) do
-    GenServer.call(__MODULE__, {:get_status, api_key_id})
+    GenServer.call(__MODULE__, {:get_status, api_key_id}, 5_000)
   end
 
   @doc """

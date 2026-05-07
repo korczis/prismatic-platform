@@ -46,7 +46,7 @@ defmodule PrismaticMonteCarlo.Distributions.ExponentialTest do
 
     test "samples have correct mean" do
       dist = Exponential.new(1.0)
-      samples = Exponential.sample_n(dist, 10000)
+      samples = Exponential.sample_n(dist, 10_000)
       mean = Enum.sum(samples) / length(samples)
       # Expected mean is 1/rate = 1.0
       assert_in_delta mean, 1.0, 0.1

@@ -362,9 +362,9 @@ defmodule PrismaticApi.Controllers.TelemetryController do
           process_count: 1500,
           process_limit: 262_144,
           port_count: 45,
-          port_limit: 65536,
+          port_limit: 65_536,
           run_queue: 0,
-          uptime_seconds: 86400,
+          uptime_seconds: 86_400,
           scheduler_utilization: 45.6
         }
     end
@@ -555,8 +555,8 @@ defmodule PrismaticApi.Controllers.TelemetryController do
         "15m" -> 900
         "30m" -> 1800
         "1h" -> 3600
-        "6h" -> 21600
-        "24h" -> 86400
+        "6h" -> 21_600
+        "24h" -> 86_400
         _ -> 3600
       end
 
@@ -730,7 +730,7 @@ defmodule PrismaticApi.Controllers.TelemetryController do
         process_count: 1834,
         process_limit: 262_144,
         port_count: 67,
-        port_limit: 65536,
+        port_limit: 65_536,
         run_queue: 0,
         uptime_seconds: 126_432,
         scheduler_utilization: 34.7

@@ -52,7 +52,46 @@ defmodule PrismaticWeb.AgentMonitoringLive do
       |> assign(:page_title, "Agent Monitoring")
       |> assign(:selected_tab, "overview")
       |> assign(:selected_agent, nil)
-      |> load_initial_data()
+
+    # load_initial_data hits agent fleet GenServers (~5s in dead-render).
+    # Defer so initial HTTP ships fast; periodic refresh + connected mount
+    # populate the real data. Dead-render path needs safe defaults for the
+    # template's `@agents`, `@stats`, etc. accessors.
+    socket =
+      if connected?(socket) do
+        load_initial_data(socket)
+      else
+        # Template (agent_monitoring_live.html.heex) reads @metrics.<key>,
+        # @performance.<key>, @system_health.<key> directly — supply complete
+        # safe-default shapes to avoid HEEx KeyError on dead render.
+        socket
+        |> assign(:loading, true)
+        |> assign(:system_health, %{
+          overall_status: :unknown,
+          healthy_agents: 0,
+          degraded_agents: 0,
+          unhealthy_agents: 0
+        })
+        |> assign(:agents, [])
+        |> assign(:performance, %{
+          total_agents: 0,
+          total_tasks_executed: 0,
+          average_tasks_per_agent: 0.0,
+          agents_by_type: %{}
+        })
+        |> assign(:stats, %{total: 0, active: 0, idle: 0, error: 0})
+        |> assign(:metrics, %{
+          total_agents: 0,
+          total_tasks: 0,
+          busy_count: 0,
+          idle_count: 0,
+          error_count: 0,
+          utilization_rate: 0.0,
+          avg_tasks_per_agent: 0.0,
+          most_active_agents: []
+        })
+        |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
+      end
 
     {:ok, socket}
   end

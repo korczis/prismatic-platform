@@ -178,7 +178,7 @@ defmodule Test.Support.BlackboardGenerators do
         constant({:ok, %{
           output_frames: output_frames,
           execution_time_ms: :rand.uniform(1000),
-          memory_used_kb: :rand.uniform(10000)
+          memory_used_kb: :rand.uniform(10_000)
         }})
       end),
       # Errors
@@ -324,7 +324,7 @@ defmodule Test.Support.BlackboardGenerators do
       enabled: boolean(),
       salience: salience(),
       max_retries: integer(min: 0, max: 5),
-      timeout_ms: integer(min: 1000, max: 30000),
+      timeout_ms: integer(min: 1000, max: 30_000),
       priority: one_of([:low, :normal, :high, :critical])
     })
   end

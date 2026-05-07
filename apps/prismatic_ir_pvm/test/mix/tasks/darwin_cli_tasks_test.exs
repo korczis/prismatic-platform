@@ -65,10 +65,10 @@ defmodule Mix.Tasks.DarwinCLITasksTest do
     })
 
     # Store lineages
-    :ok = GenServer.call(storage_pid, {:put_lineage, active_lineage})
-    :ok = GenServer.call(storage_pid, {:put_lineage, experimental_good})
-    :ok = GenServer.call(storage_pid, {:put_lineage, experimental_poor})
-    :ok = GenServer.call(storage_pid, {:put_lineage, deprecated_lineage})
+    :ok = GenServer.call(storage_pid, {:put_lineage, active_lineage}, 5_000)
+    :ok = GenServer.call(storage_pid, {:put_lineage, experimental_good}, 5_000)
+    :ok = GenServer.call(storage_pid, {:put_lineage, experimental_poor}, 5_000)
+    :ok = GenServer.call(storage_pid, {:put_lineage, deprecated_lineage}, 5_000)
 
     # Create fitness stats
     active_stats = %FitnessStats{
@@ -110,10 +110,10 @@ defmodule Mix.Tasks.DarwinCLITasksTest do
     }
 
     # Store fitness stats
-    :ok = GenServer.call(storage_pid, {:put_fitness_stats, active_lineage.id, active_stats})
-    :ok = GenServer.call(storage_pid, {:put_fitness_stats, experimental_good.id, good_experimental_stats})
-    :ok = GenServer.call(storage_pid, {:put_fitness_stats, experimental_poor.id, poor_experimental_stats})
-    :ok = GenServer.call(storage_pid, {:put_fitness_stats, deprecated_lineage.id, deprecated_stats})
+    :ok = GenServer.call(storage_pid, {:put_fitness_stats, active_lineage.id, active_stats}, 5_000)
+    :ok = GenServer.call(storage_pid, {:put_fitness_stats, experimental_good.id, good_experimental_stats}, 5_000)
+    :ok = GenServer.call(storage_pid, {:put_fitness_stats, experimental_poor.id, poor_experimental_stats}, 5_000)
+    :ok = GenServer.call(storage_pid, {:put_fitness_stats, deprecated_lineage.id, deprecated_stats}, 5_000)
 
     %{
       active: {active_lineage, active_stats},

@@ -138,7 +138,7 @@ defmodule PrismaticKernel.Application do
   # / `mix credo --strict` / `mix sobelow` / `mix hex.outdated` / `mix hex.audit`
   # via System.cmd/2 (see PrismaticKernel.Health.Diagnostics). Each subprocess
   # holds the `_build/<env>` lock for seconds-to-minutes; combined with Phoenix's
-  # CodeReloader.Server (GenServer.call(..., :infinity)) this deadlocks every
+  # CodeReloader.Server (GenServer.call(..., :infinity, 5_000)) this deadlocks every
   # dynamic HTTP request in dev. Default true so prod/staging keep the full
   # self-healing kernel feature; set `:health_monitor_enabled, false` in
   # config/dev.exs and config/test.exs.

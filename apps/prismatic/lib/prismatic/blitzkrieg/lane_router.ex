@@ -240,7 +240,7 @@ defmodule Prismatic.Blitzkrieg.LaneRouter do
   """
   @spec register_lane(lane_id(), map()) :: :ok | {:error, term()}
   def register_lane(lane_id, definition) when is_atom(lane_id) and is_map(definition) do
-    GenServer.call(__MODULE__, {:register_lane, lane_id, definition})
+    GenServer.call(__MODULE__, {:register_lane, lane_id, definition}, 5_000)
   end
 
   @doc """
@@ -252,7 +252,7 @@ defmodule Prismatic.Blitzkrieg.LaneRouter do
   """
   @spec unregister_lane(lane_id()) :: :ok | {:error, :not_found}
   def unregister_lane(lane_id) when is_atom(lane_id) do
-    GenServer.call(__MODULE__, {:unregister_lane, lane_id})
+    GenServer.call(__MODULE__, {:unregister_lane, lane_id}, 5_000)
   end
 
   @doc """
@@ -270,7 +270,7 @@ defmodule Prismatic.Blitzkrieg.LaneRouter do
   """
   @spec list_lanes(keyword()) :: [lane_definition()]
   def list_lanes(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_lanes, opts})
+    GenServer.call(__MODULE__, {:list_lanes, opts}, 5_000)
   end
 
   @doc """
@@ -282,7 +282,7 @@ defmodule Prismatic.Blitzkrieg.LaneRouter do
   """
   @spec get_lane(lane_id()) :: {:ok, lane_definition()} | {:error, :not_found}
   def get_lane(lane_id) when is_atom(lane_id) do
-    GenServer.call(__MODULE__, {:get_lane, lane_id})
+    GenServer.call(__MODULE__, {:get_lane, lane_id}, 5_000)
   end
 
   @doc """
@@ -297,7 +297,7 @@ defmodule Prismatic.Blitzkrieg.LaneRouter do
   """
   @spec parse_intent(String.t()) :: {:ok, parsed_intent()} | {:error, :no_match}
   def parse_intent(intent) when is_binary(intent) do
-    GenServer.call(__MODULE__, {:parse_intent, intent})
+    GenServer.call(__MODULE__, {:parse_intent, intent}, 5_000)
   end
 
   @doc """
@@ -310,7 +310,7 @@ defmodule Prismatic.Blitzkrieg.LaneRouter do
   """
   @spec get_metrics() :: {:ok, map()}
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   @doc """
@@ -322,7 +322,7 @@ defmodule Prismatic.Blitzkrieg.LaneRouter do
   """
   @spec health_check() :: :healthy | :degraded | :unhealthy
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 5_000)
   end
 
   ## GenServer Callbacks

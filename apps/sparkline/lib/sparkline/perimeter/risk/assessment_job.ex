@@ -385,7 +385,7 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
   end
 
   defp calculate_next_run(:hourly), do: DateTime.add(DateTime.utc_now(), 3600, :second)
-  defp calculate_next_run(:daily), do: DateTime.add(DateTime.utc_now(), 86400, :second)
+  defp calculate_next_run(:daily), do: DateTime.add(DateTime.utc_now(), 86_400, :second)
   defp calculate_next_run(:weekly), do: DateTime.add(DateTime.utc_now(), 604_800, :second)
 
   defp calculate_next_run({:cron, _expression}) do

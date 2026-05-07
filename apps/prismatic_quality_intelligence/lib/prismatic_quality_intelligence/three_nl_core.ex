@@ -115,7 +115,7 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   """
   @spec analyze_l1(analysis_context()) :: {:ok, map()} | {:error, term()}
   def analyze_l1(context) do
-    GenServer.call(__MODULE__, {:analyze_layer, :l1, context})
+    GenServer.call(__MODULE__, {:analyze_layer, :l1, context}, 5_000)
   end
 
   @doc """
@@ -123,7 +123,7 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   """
   @spec analyze_l2(analysis_context()) :: {:ok, map()} | {:error, term()}
   def analyze_l2(context) do
-    GenServer.call(__MODULE__, {:analyze_layer, :l2, context})
+    GenServer.call(__MODULE__, {:analyze_layer, :l2, context}, 5_000)
   end
 
   @doc """
@@ -131,7 +131,7 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   """
   @spec analyze_l3(analysis_context()) :: {:ok, map()} | {:error, term()}
   def analyze_l3(context) do
-    GenServer.call(__MODULE__, {:analyze_layer, :l3, context})
+    GenServer.call(__MODULE__, {:analyze_layer, :l3, context}, 5_000)
   end
 
   @doc """
@@ -139,7 +139,7 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   """
   @spec assert_quality_rule(atom(), list(), list()) :: :ok | {:error, term()}
   def assert_quality_rule(predicate, args, body \\ []) do
-    GenServer.call(__MODULE__, {:assert_rule, predicate, args, body})
+    GenServer.call(__MODULE__, {:assert_rule, predicate, args, body}, 5_000)
   end
 
   @doc """
@@ -147,7 +147,7 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   """
   @spec query_kb(atom(), list()) :: {:ok, [map()]} | {:error, term()}
   def query_kb(predicate, args) do
-    GenServer.call(__MODULE__, {:query_kb, predicate, args})
+    GenServer.call(__MODULE__, {:query_kb, predicate, args}, 5_000)
   end
 
   @doc """
@@ -163,7 +163,7 @@ defmodule PrismaticQualityIntelligence.ThreeNLCore do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   # ===========================================================================

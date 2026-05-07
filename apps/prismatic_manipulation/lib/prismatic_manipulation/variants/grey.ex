@@ -365,7 +365,7 @@ defmodule PrismaticManipulation.Variants.Gray do
       :analyze -> %{max_depth: :comprehensive, include_raw_patterns: true}
       :model_technique -> %{sandbox_required: true}
       :simulate_controlled -> %{sandbox_required: true, no_external_effects: true}
-      :correlate_patterns -> %{max_detections: 10000}
+      :correlate_patterns -> %{max_detections: 10_000}
       :export_research_data -> %{sanitize_pii: true}
       _ -> %{}
     end

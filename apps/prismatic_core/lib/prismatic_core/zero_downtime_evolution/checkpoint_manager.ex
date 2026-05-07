@@ -100,7 +100,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.CheckpointManager do
   """
   @spec create_checkpoint(checkpoint_data()) :: {:ok, checkpoint_id()} | {:error, term()}
   def create_checkpoint(checkpoint_data) do
-    GenServer.call(__MODULE__, {:create_checkpoint, checkpoint_data})
+    GenServer.call(__MODULE__, {:create_checkpoint, checkpoint_data}, 5_000)
   end
 
   @doc """
@@ -139,7 +139,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.CheckpointManager do
   """
   @spec get_checkpoint_metadata(checkpoint_id()) :: {:ok, checkpoint_metadata()} | {:error, term()}
   def get_checkpoint_metadata(checkpoint_id) do
-    GenServer.call(__MODULE__, {:get_checkpoint_metadata, checkpoint_id})
+    GenServer.call(__MODULE__, {:get_checkpoint_metadata, checkpoint_id}, 5_000)
   end
 
   @doc """
@@ -157,7 +157,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.CheckpointManager do
   """
   @spec list_checkpoints() :: {:ok, [checkpoint_metadata()]} | {:error, term()}
   def list_checkpoints do
-    GenServer.call(__MODULE__, :list_checkpoints)
+    GenServer.call(__MODULE__, :list_checkpoints, 5_000)
   end
 
   @doc """
@@ -173,7 +173,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.CheckpointManager do
   """
   @spec validate_checkpoint(checkpoint_id()) :: {:ok, :valid} | {:error, term()}
   def validate_checkpoint(checkpoint_id) do
-    GenServer.call(__MODULE__, {:validate_checkpoint, checkpoint_id})
+    GenServer.call(__MODULE__, {:validate_checkpoint, checkpoint_id}, 5_000)
   end
 
   @doc """
@@ -186,7 +186,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.CheckpointManager do
   """
   @spec cleanup_checkpoint(checkpoint_id()) :: :ok | {:error, term()}
   def cleanup_checkpoint(checkpoint_id) do
-    GenServer.call(__MODULE__, {:cleanup_checkpoint, checkpoint_id})
+    GenServer.call(__MODULE__, {:cleanup_checkpoint, checkpoint_id}, 5_000)
   end
 
   @doc """
@@ -240,7 +240,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.CheckpointManager do
   """
   @spec get_pre_evolution_snapshot(String.t()) :: {:ok, checkpoint_data()} | {:error, term()}
   def get_pre_evolution_snapshot(evolution_id) do
-    GenServer.call(__MODULE__, {:get_pre_evolution_snapshot, evolution_id})
+    GenServer.call(__MODULE__, {:get_pre_evolution_snapshot, evolution_id}, 5_000)
   end
 
   ## GenServer Implementation
@@ -696,7 +696,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.CheckpointManager do
 
   @spec cleanup_expired_checkpoints(map()) :: :ok
   defp cleanup_expired_checkpoints(state) do
-    expiry_time = DateTime.add(DateTime.utc_now(), -86400, :second)  # 24 hours ago
+    expiry_time = DateTime.add(DateTime.utc_now(), -86_400, :second)  # 24 hours ago
 
     expired_checkpoints = :ets.tab2list(state.checkpoints)
     |> Enum.filter(fn {_id, metadata} ->

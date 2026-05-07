@@ -185,7 +185,7 @@ defmodule PrismaticCore.Integration.UnifiedTelemetry do
   """
   @spec domain_metrics(domain()) :: domain_summary()
   def domain_metrics(domain) do
-    GenServer.call(__MODULE__, {:domain_metrics, domain})
+    GenServer.call(__MODULE__, {:domain_metrics, domain}, 5_000)
   end
 
   @doc """
@@ -193,7 +193,7 @@ defmodule PrismaticCore.Integration.UnifiedTelemetry do
   """
   @spec platform_summary() :: map()
   def platform_summary do
-    GenServer.call(__MODULE__, :platform_summary)
+    GenServer.call(__MODULE__, :platform_summary, 5_000)
   end
 
   @doc """
@@ -216,7 +216,7 @@ defmodule PrismaticCore.Integration.UnifiedTelemetry do
   """
   @spec metric_history(event_name(), keyword()) :: [aggregated_metric()]
   def metric_history(event_name, opts \\ []) do
-    GenServer.call(__MODULE__, {:metric_history, event_name, opts})
+    GenServer.call(__MODULE__, {:metric_history, event_name, opts}, 5_000)
   end
 
   @doc """
@@ -226,7 +226,7 @@ defmodule PrismaticCore.Integration.UnifiedTelemetry do
   """
   @spec register_handler(atom(), (event_name(), map(), map() -> any())) :: :ok
   def register_handler(handler_id, handler_fn) do
-    GenServer.call(__MODULE__, {:register_handler, handler_id, handler_fn})
+    GenServer.call(__MODULE__, {:register_handler, handler_id, handler_fn}, 5_000)
   end
 
   @doc """
@@ -234,7 +234,7 @@ defmodule PrismaticCore.Integration.UnifiedTelemetry do
   """
   @spec unregister_handler(atom()) :: :ok
   def unregister_handler(handler_id) do
-    GenServer.call(__MODULE__, {:unregister_handler, handler_id})
+    GenServer.call(__MODULE__, {:unregister_handler, handler_id}, 5_000)
   end
 
   @doc """
@@ -242,7 +242,7 @@ defmodule PrismaticCore.Integration.UnifiedTelemetry do
   """
   @spec observed_events() :: [event_name()]
   def observed_events do
-    GenServer.call(__MODULE__, :observed_events)
+    GenServer.call(__MODULE__, :observed_events, 5_000)
   end
 
   @doc """
@@ -250,7 +250,7 @@ defmodule PrismaticCore.Integration.UnifiedTelemetry do
   """
   @spec export() :: map()
   def export do
-    GenServer.call(__MODULE__, :export)
+    GenServer.call(__MODULE__, :export, 5_000)
   end
 
   # -------------------------------------------------------------------

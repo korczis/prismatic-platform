@@ -21,7 +21,7 @@ defmodule PrismaticAcademy.ProgressTracker do
   end
 
   def get_user_progress(user_id) do
-    GenServer.call(@name, {:get_user_progress, user_id})
+    GenServer.call(@name, {:get_user_progress, user_id}, 5_000)
   end
 
   # Server Callbacks

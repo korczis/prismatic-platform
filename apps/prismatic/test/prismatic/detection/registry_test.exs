@@ -21,10 +21,10 @@ defmodule Prismatic.Detection.RegistryTest do
         enabled: true
       }
 
-      assert :ok = GenServer.call(registry, {:register_source, :test_source, config})
+      assert :ok = GenServer.call(registry, {:register_source, :test_source, config}, 5_000)
 
       # Verify source is registered
-      sources = GenServer.call(registry, :get_sources)
+      sources = GenServer.call(registry, :get_sources, 5_000)
       assert :test_source in sources
     end
 
@@ -53,7 +53,7 @@ defmodule Prismatic.Detection.RegistryTest do
 
   describe "default sources" do
     test "includes built-in sources", %{registry: registry} do
-      sources = GenServer.call(registry, :get_sources)
+      sources = GenServer.call(registry, :get_sources, 5_000)
 
       assert :haveibeenpwned in sources
       assert :reputation_api in sources
@@ -80,7 +80,7 @@ defmodule Prismatic.Detection.RegistryTest do
 
   describe "source queries" do
     test "gets source configuration", %{registry: registry} do
-      {:ok, config} = GenServer.call(registry, {:get_source_config, :haveibeenpwned})
+      {:ok, config} = GenServer.call(registry, {:get_source_config, :haveibeenpwned}, 5_000)
 
       assert config.types == [:email]
       assert config.signals == [:threat]
@@ -88,18 +88,18 @@ defmodule Prismatic.Detection.RegistryTest do
     end
 
     test "returns error for non-existent source", %{registry: registry} do
-      assert {:error, :not_found} = GenServer.call(registry, {:get_source_config, :nonexistent})
+      assert {:error, :not_found} = GenServer.call(registry, {:get_source_config, :nonexistent}, 5_000)
     end
 
     test "gets sources for investigation type", %{registry: registry} do
-      email_sources = GenServer.call(registry, {:get_sources_for_type, :email})
+      email_sources = GenServer.call(registry, {:get_sources_for_type, :email}, 5_000)
 
       assert :haveibeenpwned in email_sources
       assert :reputation_api in email_sources
     end
 
     test "gets sources for signal type", %{registry: registry} do
-      threat_sources = GenServer.call(registry, {:get_sources_for_signal, :threat})
+      threat_sources = GenServer.call(registry, {:get_sources_for_signal, :threat}, 5_000)
 
       assert :haveibeenpwned in threat_sources
       assert :reputation_api in threat_sources
@@ -124,27 +124,27 @@ defmodule Prismatic.Detection.RegistryTest do
   describe "source enable/disable" do
     test "enables source", %{registry: registry} do
       # Disable first
-      :ok = GenServer.call(registry, {:update_source_status, :haveibeenpwned, false})
+      :ok = GenServer.call(registry, {:update_source_status, :haveibeenpwned, false}, 5_000)
 
       # Then enable
-      :ok = GenServer.call(registry, {:update_source_status, :haveibeenpwned, true})
+      :ok = GenServer.call(registry, {:update_source_status, :haveibeenpwned, true}, 5_000)
 
-      {:ok, config} = GenServer.call(registry, {:get_source_config, :haveibeenpwned})
+      {:ok, config} = GenServer.call(registry, {:get_source_config, :haveibeenpwned}, 5_000)
       assert config.enabled == true
     end
 
     test "disables source", %{registry: registry} do
-      :ok = GenServer.call(registry, {:update_source_status, :haveibeenpwned, false})
+      :ok = GenServer.call(registry, {:update_source_status, :haveibeenpwned, false}, 5_000)
 
-      {:ok, config} = GenServer.call(registry, {:get_source_config, :haveibeenpwned})
+      {:ok, config} = GenServer.call(registry, {:get_source_config, :haveibeenpwned}, 5_000)
       assert config.enabled == false
     end
 
     test "gets only enabled sources", %{registry: registry} do
       # Disable one source
-      :ok = GenServer.call(registry, {:update_source_status, :haveibeenpwned, false})
+      :ok = GenServer.call(registry, {:update_source_status, :haveibeenpwned, false}, 5_000)
 
-      enabled = GenServer.call(registry, :get_enabled_sources)
+      enabled = GenServer.call(registry, :get_enabled_sources, 5_000)
 
       refute :haveibeenpwned in enabled
       assert :reputation_api in enabled
@@ -152,7 +152,7 @@ defmodule Prismatic.Detection.RegistryTest do
 
     test "returns error for non-existent source on enable/disable", %{registry: registry} do
       assert {:error, :not_found} =
-               GenServer.call(registry, {:update_source_status, :nonexistent, true})
+               GenServer.call(registry, {:update_source_status, :nonexistent, true}, 5_000)
     end
   end
 
@@ -167,22 +167,22 @@ defmodule Prismatic.Detection.RegistryTest do
         enabled: true
       }
 
-      :ok = GenServer.call(registry, {:register_source, :test_source, config})
+      :ok = GenServer.call(registry, {:register_source, :test_source, config}, 5_000)
 
       # Verify it's registered
-      sources_before = GenServer.call(registry, :get_sources)
+      sources_before = GenServer.call(registry, :get_sources, 5_000)
       assert :test_source in sources_before
 
       # Unregister
-      :ok = GenServer.call(registry, {:unregister_source, :test_source})
+      :ok = GenServer.call(registry, {:unregister_source, :test_source}, 5_000)
 
       # Verify it's gone
-      sources_after = GenServer.call(registry, :get_sources)
+      sources_after = GenServer.call(registry, :get_sources, 5_000)
       refute :test_source in sources_after
     end
 
     test "returns error when unregistering non-existent source", %{registry: registry} do
-      assert {:error, :not_found} = GenServer.call(registry, {:unregister_source, :nonexistent})
+      assert {:error, :not_found} = GenServer.call(registry, {:unregister_source, :nonexistent}, 5_000)
     end
   end
 
@@ -196,9 +196,9 @@ defmodule Prismatic.Detection.RegistryTest do
         enabled: true
       }
 
-      :ok = GenServer.call(registry, {:register_source, :phone_validator, config})
+      :ok = GenServer.call(registry, {:register_source, :phone_validator, config}, 5_000)
 
-      phone_sources = GenServer.call(registry, {:get_sources_for_type, :phone})
+      phone_sources = GenServer.call(registry, {:get_sources_for_type, :phone}, 5_000)
       assert :phone_validator in phone_sources
     end
 
@@ -211,22 +211,22 @@ defmodule Prismatic.Detection.RegistryTest do
         enabled: true
       }
 
-      :ok = GenServer.call(registry, {:register_source, :correlator, config})
+      :ok = GenServer.call(registry, {:register_source, :correlator, config}, 5_000)
 
-      correlation_sources = GenServer.call(registry, {:get_sources_for_signal, :correlation})
+      correlation_sources = GenServer.call(registry, {:get_sources_for_signal, :correlation}, 5_000)
       assert :correlator in correlation_sources
     end
 
     test "updates indexes after unregistration", %{registry: registry} do
       # Email sources before
-      email_sources_before = GenServer.call(registry, {:get_sources_for_type, :email})
+      email_sources_before = GenServer.call(registry, {:get_sources_for_type, :email}, 5_000)
       assert :haveibeenpwned in email_sources_before
 
       # Unregister haveibeenpwned
-      :ok = GenServer.call(registry, {:unregister_source, :haveibeenpwned})
+      :ok = GenServer.call(registry, {:unregister_source, :haveibeenpwned}, 5_000)
 
       # Email sources after
-      email_sources_after = GenServer.call(registry, {:get_sources_for_type, :email})
+      email_sources_after = GenServer.call(registry, {:get_sources_for_type, :email}, 5_000)
       refute :haveibeenpwned in email_sources_after
     end
   end

@@ -699,7 +699,7 @@ defmodule PrismaticOsintSources.Bench.OsintAdaptersBench do
   end
 
   defp assess_port_risk(port, has_vulns) do
-    dangerous_ports = [21, 23, 25, 110, 143, 445, 1433, 3306, 3389, 5432, 6379, 27017]
+    dangerous_ports = [21, 23, 25, 110, 143, 445, 1433, 3306, 3389, 5432, 6379, 27_017]
     sensitive_ports = [22, 80, 443, 8080, 8443, 9200]
 
     cond do
@@ -724,7 +724,7 @@ defmodule PrismaticOsintSources.Bench.OsintAdaptersBench do
   defp assess_detection_risk(_, _, _), do: :low
 
   defp dangerous_port?(port) do
-    port in [21, 23, 25, 110, 143, 445, 1433, 3306, 3389, 5432, 6379, 27017]
+    port in [21, 23, 25, 110, 143, 445, 1433, 3306, 3389, 5432, 6379, 27_017]
   end
 
   # Error handling

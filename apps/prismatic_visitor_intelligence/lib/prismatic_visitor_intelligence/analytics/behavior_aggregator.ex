@@ -53,7 +53,7 @@ defmodule PrismaticVisitorIntelligence.Analytics.BehaviorAggregator do
   """
   @spec get_realtime_summary(keyword()) :: {:ok, map()} | {:error, term()}
   def get_realtime_summary(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_summary, opts})
+    GenServer.call(__MODULE__, {:get_summary, opts}, 5_000)
   catch
     :exit, _ ->
       # Fallback when GenServer not running
@@ -65,7 +65,7 @@ defmodule PrismaticVisitorIntelligence.Analytics.BehaviorAggregator do
   """
   @spec get_company_analytics(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def get_company_analytics(domain, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_company_analytics, domain, opts})
+    GenServer.call(__MODULE__, {:get_company_analytics, domain, opts}, 5_000)
   catch
     :exit, _ ->
       calculate_company_analytics_direct(domain, opts)
@@ -76,7 +76,7 @@ defmodule PrismaticVisitorIntelligence.Analytics.BehaviorAggregator do
   """
   @spec get_time_patterns(keyword()) :: {:ok, map()} | {:error, term()}
   def get_time_patterns(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_time_patterns, opts})
+    GenServer.call(__MODULE__, {:get_time_patterns, opts}, 5_000)
   catch
     :exit, _ ->
       calculate_time_patterns_direct(opts)
@@ -87,7 +87,7 @@ defmodule PrismaticVisitorIntelligence.Analytics.BehaviorAggregator do
   """
   @spec get_engagement_trends(keyword()) :: {:ok, map()} | {:error, term()}
   def get_engagement_trends(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_engagement_trends, opts})
+    GenServer.call(__MODULE__, {:get_engagement_trends, opts}, 5_000)
   catch
     :exit, _ ->
       calculate_engagement_trends_direct(opts)
@@ -98,7 +98,7 @@ defmodule PrismaticVisitorIntelligence.Analytics.BehaviorAggregator do
   """
   @spec get_intent_distribution(keyword()) :: {:ok, map()} | {:error, term()}
   def get_intent_distribution(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_intent_distribution, opts})
+    GenServer.call(__MODULE__, {:get_intent_distribution, opts}, 5_000)
   catch
     :exit, _ ->
       calculate_intent_distribution_direct(opts)
@@ -109,7 +109,7 @@ defmodule PrismaticVisitorIntelligence.Analytics.BehaviorAggregator do
   """
   @spec get_page_flow_analytics(keyword()) :: {:ok, map()} | {:error, term()}
   def get_page_flow_analytics(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_page_flow, opts})
+    GenServer.call(__MODULE__, {:get_page_flow, opts}, 5_000)
   catch
     :exit, _ ->
       calculate_page_flow_direct(opts)
@@ -208,7 +208,7 @@ defmodule PrismaticVisitorIntelligence.Analytics.BehaviorAggregator do
   defp calculate_summary_direct(opts) do
     try do
       time_window = Keyword.get(opts, :time_window, :timer.minutes(30))
-      sessions = Context.list_active_sessions(limit: 10000)
+      sessions = Context.list_active_sessions(limit: 10_000)
       cutoff = calculate_cutoff(time_window)
 
       active_sessions =
@@ -270,7 +270,7 @@ defmodule PrismaticVisitorIntelligence.Analytics.BehaviorAggregator do
   defp calculate_time_patterns_direct(opts) do
     try do
       hours = Keyword.get(opts, :last_hours, 24)
-      sessions = Context.list_active_sessions(limit: 10000)
+      sessions = Context.list_active_sessions(limit: 10_000)
 
       # Group sessions by hour
       hourly_data =
@@ -339,7 +339,7 @@ defmodule PrismaticVisitorIntelligence.Analytics.BehaviorAggregator do
 
   defp calculate_engagement_trends_direct(opts) do
     try do
-      sessions = Context.list_active_sessions(limit: Keyword.get(opts, :limit, 10000))
+      sessions = Context.list_active_sessions(limit: Keyword.get(opts, :limit, 10_000))
 
       # Calculate engagement distribution
       engagement_distribution =
@@ -395,7 +395,7 @@ defmodule PrismaticVisitorIntelligence.Analytics.BehaviorAggregator do
 
   defp calculate_intent_distribution_direct(opts) do
     try do
-      sessions = Context.list_active_sessions(limit: Keyword.get(opts, :limit, 10000))
+      sessions = Context.list_active_sessions(limit: Keyword.get(opts, :limit, 10_000))
 
       # Intent level distribution
       intent_levels =
@@ -440,7 +440,7 @@ defmodule PrismaticVisitorIntelligence.Analytics.BehaviorAggregator do
 
   defp calculate_page_flow_direct(opts) do
     try do
-      sessions = Context.list_active_sessions(limit: Keyword.get(opts, :limit, 10000))
+      sessions = Context.list_active_sessions(limit: Keyword.get(opts, :limit, 10_000))
 
       # Get all page transitions
       transitions =

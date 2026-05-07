@@ -113,10 +113,10 @@ defmodule PrismaticApi.Security.JWTManagerComprehensiveTest do
     test "generates token with very long TTL" do
       claims = %{"sub" => "user123"}
 
-      {:ok, token} = JWTManager.generate_token(claims, ttl: 86400 * 30)
+      {:ok, token} = JWTManager.generate_token(claims, ttl: 86_400 * 30)
       {:ok, decoded} = JWTManager.verify_token(token)
 
-      assert decoded["exp"] - decoded["iat"] == 86400 * 30
+      assert decoded["exp"] - decoded["iat"] == 86_400 * 30
     end
   end
 

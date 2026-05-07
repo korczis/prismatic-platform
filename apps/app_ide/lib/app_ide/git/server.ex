@@ -16,7 +16,7 @@ defmodule AppIde.Git.Server do
   end
 
   def get_status(repo_path) do
-    GenServer.call(__MODULE__, {:get_status, repo_path})
+    GenServer.call(__MODULE__, {:get_status, repo_path}, 5_000)
   end
 
   def refresh(repo_path) do

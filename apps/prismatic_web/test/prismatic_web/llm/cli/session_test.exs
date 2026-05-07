@@ -176,10 +176,10 @@ defmodule PrismaticWeb.LLM.CLI.SessionTest do
       capture_io(fn ->
         {:ok, _pid} = Session.start(@base_config)
 
-        result = GenServer.call(Session, {:process_input, ""})
+        result = GenServer.call(Session, {:process_input, ""}, 5_000)
         assert result == :continue
 
-        result = GenServer.call(Session, {:process_input, "   "})
+        result = GenServer.call(Session, {:process_input, "   "}, 5_000)
         assert result == :continue
 
         GenServer.stop(Session)

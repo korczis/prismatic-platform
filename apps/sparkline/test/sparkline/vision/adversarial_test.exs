@@ -384,7 +384,7 @@ defmodule Sparkline.Vision.AdversarialTest do
           end)
         end
 
-      results = Task.await_many(tasks, 30000)
+      results = Task.await_many(tasks, 30_000)
 
       # Should handle gracefully with some rejections
       rejected =

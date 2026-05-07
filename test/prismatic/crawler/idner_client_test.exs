@@ -246,7 +246,7 @@ defmodule Prismatic.Crawler.IdnerClientTest do
 
     test "handles 404 responses for pages" do
       # Very high page number should 404
-      result = IdnerClient.fetch_articles_page(99999)
+      result = IdnerClient.fetch_articles_page(99_999)
 
       assert {:ok, []} = result  # Returns empty list on 404
     end

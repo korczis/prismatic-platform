@@ -87,7 +87,7 @@ defmodule PrismaticPerimeter.Discovery.DNSDiscovery do
   """
   @spec monitor_dns_changes(String.t(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def monitor_dns_changes(domain, opts \\ []) do
-    GenServer.call(__MODULE__, {:monitor_changes, domain, opts})
+    GenServer.call(__MODULE__, {:monitor_changes, domain, opts}, 5_000)
   end
 
   @doc """
@@ -95,7 +95,7 @@ defmodule PrismaticPerimeter.Discovery.DNSDiscovery do
   """
   @spec get_cached_results(String.t()) :: {:ok, discovery_result()} | {:error, :not_found}
   def get_cached_results(domain) do
-    GenServer.call(__MODULE__, {:get_cached, domain})
+    GenServer.call(__MODULE__, {:get_cached, domain}, 5_000)
   end
 
   # Server Callbacks
@@ -210,7 +210,7 @@ defmodule PrismaticPerimeter.Discovery.DNSDiscovery do
   @impl true
   def handle_info(:cleanup_cache, state) do
     # Remove entries older than 24 hours
-    cutoff = DateTime.add(DateTime.utc_now(), -86400, :second)
+    cutoff = DateTime.add(DateTime.utc_now(), -86_400, :second)
 
     new_cache = state.cache
                 |> Enum.filter(fn {_, result} ->

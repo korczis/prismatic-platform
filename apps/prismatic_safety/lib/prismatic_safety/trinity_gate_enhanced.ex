@@ -157,7 +157,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   """
   @spec get_gate_status() :: map()
   def get_gate_status do
-    GenServer.call(__MODULE__, :get_gate_status)
+    GenServer.call(__MODULE__, :get_gate_status, 5_000)
   end
 
   @doc """
@@ -165,7 +165,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   """
   @spec activate_emergency_lockdown(String.t()) :: :ok | {:error, term()}
   def activate_emergency_lockdown(reason) do
-    GenServer.call(__MODULE__, {:activate_emergency_lockdown, reason})
+    GenServer.call(__MODULE__, {:activate_emergency_lockdown, reason}, 5_000)
   end
 
   @doc """
@@ -173,7 +173,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   """
   @spec get_layer_analysis() :: map()
   def get_layer_analysis do
-    GenServer.call(__MODULE__, :get_layer_analysis)
+    GenServer.call(__MODULE__, :get_layer_analysis, 5_000)
   end
 
   @doc """
@@ -181,7 +181,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   """
   @spec reset_gate() :: :ok | {:error, term()}
   def reset_gate do
-    GenServer.call(__MODULE__, :reset_gate)
+    GenServer.call(__MODULE__, :reset_gate, 5_000)
   end
 
   ## GenServer Implementation
@@ -1034,7 +1034,7 @@ defmodule Prismatic.Safety.TrinityGateEnhanced do
   defp determine_cache_validity(cache_result) do
     cond do
       Map.get(cache_result, :warning_cache_status) == :inconsistent -> :invalid
-      Map.get(cache_result, :beam_file_count, 0) > 60000 -> :questionable
+      Map.get(cache_result, :beam_file_count, 0) > 60_000 -> :questionable
       Map.get(cache_result, :dependency_integrity) == :compromised -> :corrupted
       true -> :valid
     end

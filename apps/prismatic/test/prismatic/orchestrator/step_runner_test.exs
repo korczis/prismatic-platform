@@ -89,7 +89,7 @@ defmodule Prismatic.Orchestrator.StepRunnerTest do
 
   describe "get_metrics/0" do
     test "returns initial metrics after startup", %{runner: runner} do
-      assert {:ok, metrics} = GenServer.call(runner, :get_metrics)
+      assert {:ok, metrics} = GenServer.call(runner, :get_metrics, 5_000)
 
       assert metrics.total_executed == 0
       assert metrics.total_succeeded == 0
@@ -105,7 +105,7 @@ defmodule Prismatic.Orchestrator.StepRunnerTest do
       {:ok, _result} = GenServer.call(runner, {:execute_job, job, session, []}, :infinity)
 
       # Check metrics
-      {:ok, metrics} = GenServer.call(runner, :get_metrics)
+      {:ok, metrics} = GenServer.call(runner, :get_metrics, 5_000)
 
       assert metrics.total_executed == 1
       assert metrics.total_succeeded == 1
@@ -120,7 +120,7 @@ defmodule Prismatic.Orchestrator.StepRunnerTest do
         {:ok, _result} = GenServer.call(runner, {:execute_job, job, session, []}, :infinity)
       end
 
-      {:ok, metrics} = GenServer.call(runner, :get_metrics)
+      {:ok, metrics} = GenServer.call(runner, :get_metrics, 5_000)
 
       assert metrics.total_executed == 5
       assert metrics.total_succeeded == 5
@@ -134,7 +134,7 @@ defmodule Prismatic.Orchestrator.StepRunnerTest do
 
   describe "list_active_jobs/0" do
     test "returns empty list initially", %{runner: runner} do
-      assert {:ok, jobs} = GenServer.call(runner, :list_active_jobs)
+      assert {:ok, jobs} = GenServer.call(runner, :list_active_jobs, 5_000)
       assert jobs == []
     end
   end
@@ -166,7 +166,7 @@ defmodule Prismatic.Orchestrator.StepRunnerTest do
              end)
 
       # Metrics should reflect 10 executions
-      {:ok, metrics} = GenServer.call(runner, :get_metrics)
+      {:ok, metrics} = GenServer.call(runner, :get_metrics, 5_000)
       assert metrics.total_executed == 10
     end
   end
@@ -259,7 +259,7 @@ defmodule Prismatic.Orchestrator.StepRunnerTest do
         {:ok, _result} = GenServer.call(runner, {:execute_job, job, session, []}, :infinity)
       end
 
-      {:ok, metrics} = GenServer.call(runner, :get_metrics)
+      {:ok, metrics} = GenServer.call(runner, :get_metrics, 5_000)
       assert metrics.total_executed == 20
     end
   end

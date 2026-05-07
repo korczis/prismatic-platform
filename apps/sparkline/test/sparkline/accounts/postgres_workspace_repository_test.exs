@@ -126,7 +126,7 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
           PostgresWorkspaceRepository.create(attrs)
         end)
 
-      assert time < 15000, "Query took #{time}μs, expected <15000μs (15ms)"
+      assert time < 15_000, "Query took #{time}μs, expected <15000μs (15ms)"
     end
   end
 

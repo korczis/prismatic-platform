@@ -55,7 +55,7 @@ defmodule Prismatic.Registries.CzechRegistryPropertyTest do
       name: one_of([constant(nil), company_name()]),
       active_only: boolean(),
       include_history: boolean(),
-      timeout_ms: integer(5000..60000)
+      timeout_ms: integer(5000..60_000)
     })
   end
 
@@ -89,7 +89,7 @@ defmodule Prismatic.Registries.CzechRegistryPropertyTest do
       spisova_znacka:
         gen all(
               prefix <- member_of(["C", "B", "A"]),
-              num <- integer(1..99999)
+              num <- integer(1..99_999)
             ) do
           "#{prefix} #{num}"
         end,

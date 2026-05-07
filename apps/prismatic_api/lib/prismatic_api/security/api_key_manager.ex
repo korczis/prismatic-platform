@@ -131,7 +131,7 @@ defmodule PrismaticApi.Security.ApiKeyManager do
   """
   @spec rotate_key(String.t(), pos_integer()) ::
           {:ok, %{key: String.t(), id: String.t()}} | {:error, term()}
-  def rotate_key(current_key, grace_period_seconds \\ 86400) do
+  def rotate_key(current_key, grace_period_seconds \\ 86_400) do
     GenServer.call(__MODULE__, {:rotate_key, current_key, grace_period_seconds}, 15_000)
   end
 

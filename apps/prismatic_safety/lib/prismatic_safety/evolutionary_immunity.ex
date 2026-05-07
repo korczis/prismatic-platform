@@ -212,7 +212,7 @@ defmodule Prismatic.Safety.EvolutionaryImmunity do
   """
   @spec learn_violation(map()) :: :ok | {:error, term()}
   def learn_violation(violation) when is_map(violation) do
-    GenServer.call(__MODULE__, {:learn_violation, violation})
+    GenServer.call(__MODULE__, {:learn_violation, violation}, 5_000)
   end
 
   @doc """
@@ -221,7 +221,7 @@ defmodule Prismatic.Safety.EvolutionaryImmunity do
   @spec register_antibody(atom(), String.t()) :: :ok | {:error, term()}
   def register_antibody(pattern_id, fix_template)
       when is_atom(pattern_id) and is_binary(fix_template) do
-    GenServer.call(__MODULE__, {:register_antibody, pattern_id, fix_template})
+    GenServer.call(__MODULE__, {:register_antibody, pattern_id, fix_template}, 5_000)
   end
 
   @doc """
@@ -229,7 +229,7 @@ defmodule Prismatic.Safety.EvolutionaryImmunity do
   """
   @spec add_vaccination_rule(map()) :: :ok | {:error, term()}
   def add_vaccination_rule(rule) when is_map(rule) do
-    GenServer.call(__MODULE__, {:add_vaccination_rule, rule})
+    GenServer.call(__MODULE__, {:add_vaccination_rule, rule}, 5_000)
   end
 
   @doc """
@@ -237,7 +237,7 @@ defmodule Prismatic.Safety.EvolutionaryImmunity do
   """
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """
@@ -245,7 +245,7 @@ defmodule Prismatic.Safety.EvolutionaryImmunity do
   """
   @spec get_immunity_db() :: map()
   def get_immunity_db do
-    GenServer.call(__MODULE__, :get_immunity_db)
+    GenServer.call(__MODULE__, :get_immunity_db, 5_000)
   end
 
   @doc """
@@ -253,7 +253,7 @@ defmodule Prismatic.Safety.EvolutionaryImmunity do
   """
   @spec emergency_quarantine(String.t()) :: :ok
   def emergency_quarantine(reason) when is_binary(reason) do
-    GenServer.call(__MODULE__, {:emergency_quarantine, reason})
+    GenServer.call(__MODULE__, {:emergency_quarantine, reason}, 5_000)
   end
 
   @doc """
@@ -261,7 +261,7 @@ defmodule Prismatic.Safety.EvolutionaryImmunity do
   """
   @spec clear_quarantine() :: :ok
   def clear_quarantine do
-    GenServer.call(__MODULE__, :clear_quarantine)
+    GenServer.call(__MODULE__, :clear_quarantine, 5_000)
   end
 
   ## GenServer Implementation

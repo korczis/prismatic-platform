@@ -132,7 +132,7 @@ defmodule Prismatic.LLM.RouterV2.ABTesting do
   @spec create_experiment(Genome.t(), Genome.t(), {float(), float()}) ::
           {:ok, String.t()} | {:error, term()}
   def create_experiment(control, variant, traffic_split \\ {0.9, 0.1}) do
-    GenServer.call(__MODULE__, {:create_experiment, control, variant, traffic_split})
+    GenServer.call(__MODULE__, {:create_experiment, control, variant, traffic_split}, 5_000)
   end
 
   @doc """
@@ -148,7 +148,7 @@ defmodule Prismatic.LLM.RouterV2.ABTesting do
   @spec assign_variant(String.t()) ::
           {:control, Genome.t()} | {:variant, Genome.t()} | :no_experiment
   def assign_variant(request_id) do
-    GenServer.call(__MODULE__, {:assign_variant, request_id})
+    GenServer.call(__MODULE__, {:assign_variant, request_id}, 5_000)
   end
 
   @doc """
@@ -176,7 +176,7 @@ defmodule Prismatic.LLM.RouterV2.ABTesting do
   @spec check_experiment_status() ::
           {:running, map()} | {:completed, atom()} | {:rolled_back, term()} | :no_experiment
   def check_experiment_status do
-    GenServer.call(__MODULE__, :check_status)
+    GenServer.call(__MODULE__, :check_status, 5_000)
   end
 
   @doc """
@@ -187,7 +187,7 @@ defmodule Prismatic.LLM.RouterV2.ABTesting do
   """
   @spec emergency_rollback(String.t()) :: :ok | {:error, term()}
   def emergency_rollback(reason) do
-    GenServer.call(__MODULE__, {:emergency_rollback, reason})
+    GenServer.call(__MODULE__, {:emergency_rollback, reason}, 5_000)
   end
 
   @doc """
@@ -195,7 +195,7 @@ defmodule Prismatic.LLM.RouterV2.ABTesting do
   """
   @spec get_experiment_details() :: {:ok, map()} | :no_experiment
   def get_experiment_details do
-    GenServer.call(__MODULE__, :get_details)
+    GenServer.call(__MODULE__, :get_details, 5_000)
   end
 
   ## GenServer Callbacks

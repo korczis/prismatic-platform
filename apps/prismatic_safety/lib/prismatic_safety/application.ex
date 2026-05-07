@@ -34,7 +34,7 @@ defmodule PrismaticSafety.Application do
     # Guardian children: periodically spawn `mix quality.gates` / `mix compile` /
     # `mix credo` / `mix autoevolve` via System.cmd/2. Each subprocess holds
     # `_build/<env>` lock for seconds-to-minutes; combined with Phoenix's
-    # CodeReloader.Server (GenServer.call(..., :infinity)) this deadlocks every
+    # CodeReloader.Server (GenServer.call(..., :infinity, 5_000)) this deadlocks every
     # dynamic HTTP request in dev. Gated off in dev/test via
     # `config :prismatic_safety, :guardians_enabled, false` (see config/dev.exs,
     # config/test.exs). Default true so prod/staging keep the full safety net.

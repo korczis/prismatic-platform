@@ -225,7 +225,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.ChangeDetector do
 
   defp calculate_service_severity({_host, port, _protocol}) do
     # High-risk ports
-    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27017, 6379]
+    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27_017, 6379]
     critical_ports = [23, 135, 139]
 
     cond do

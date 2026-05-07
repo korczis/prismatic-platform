@@ -33,7 +33,7 @@ defmodule PrismaticMonteCarlo.Distributions.CauchyTest do
 
     test "samples are distributed around location" do
       dist = Cauchy.new(location: 10.0, scale: 1.0)
-      samples = Cauchy.sample_n(dist, 10000)
+      samples = Cauchy.sample_n(dist, 10_000)
       sorted = Enum.sort(samples)
       median = Enum.at(sorted, 5000)
       # Median should be close to location

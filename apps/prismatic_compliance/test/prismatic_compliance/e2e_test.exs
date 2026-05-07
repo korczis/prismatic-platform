@@ -343,7 +343,7 @@ defmodule PrismaticCompliance.E2ETest do
     @tag :e2e
     test "track compliance changes over time" do
       # Simulate compliance monitoring over time
-      timestamp1 = DateTime.utc_now() |> DateTime.add(-86400, :second) |> DateTime.truncate(:second)
+      timestamp1 = DateTime.utc_now() |> DateTime.add(-86_400, :second) |> DateTime.truncate(:second)
       timestamp2 = DateTime.utc_now() |> DateTime.truncate(:second)
 
       # Day 1: Partial compliance

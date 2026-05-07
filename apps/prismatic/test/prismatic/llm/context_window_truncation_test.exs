@@ -143,8 +143,8 @@ defmodule Prismatic.LLM.ContextWindowTruncationTest do
       valid_configs = [
         %{max_context_tokens: 4000},
         %{max_context_tokens: 8000},
-        %{max_context_tokens: 16000},
-        %{max_context_tokens: 32000}
+        %{max_context_tokens: 16_000},
+        %{max_context_tokens: 32_000}
       ]
 
       for config <- valid_configs do

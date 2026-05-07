@@ -133,7 +133,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.HealthMonitor do
   """
   @spec start_evolution_monitoring(evolution_id(), map()) :: :ok | {:error, term()}
   def start_evolution_monitoring(evolution_id, config \\ %{}) do
-    GenServer.call(__MODULE__, {:start_evolution_monitoring, evolution_id, config})
+    GenServer.call(__MODULE__, {:start_evolution_monitoring, evolution_id, config}, 5_000)
   end
 
   @doc """
@@ -146,7 +146,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.HealthMonitor do
   """
   @spec stop_evolution_monitoring(evolution_id()) :: :ok | {:error, term()}
   def stop_evolution_monitoring(evolution_id) do
-    GenServer.call(__MODULE__, {:stop_evolution_monitoring, evolution_id})
+    GenServer.call(__MODULE__, {:stop_evolution_monitoring, evolution_id}, 5_000)
   end
 
   @doc """
@@ -177,7 +177,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.HealthMonitor do
   """
   @spec get_evolution_health(pid(), evolution_id()) :: {:ok, health_report()} | {:error, term()}
   def get_evolution_health(monitor_pid \\ __MODULE__, evolution_id) do
-    GenServer.call(monitor_pid, {:get_evolution_health, evolution_id})
+    GenServer.call(monitor_pid, {:get_evolution_health, evolution_id}, 5_000)
   end
 
   @doc """
@@ -219,7 +219,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.HealthMonitor do
   """
   @spec capture_health_baseline() :: {:ok, map()} | {:error, term()}
   def capture_health_baseline do
-    GenServer.call(__MODULE__, :capture_health_baseline)
+    GenServer.call(__MODULE__, :capture_health_baseline, 5_000)
   end
 
   @doc """
@@ -236,7 +236,7 @@ defmodule PrismaticCore.ZeroDowntimeEvolution.HealthMonitor do
   """
   @spec check_evolution_readiness() :: {:ok, :ready} | {:error, term()}
   def check_evolution_readiness do
-    GenServer.call(__MODULE__, :check_evolution_readiness)
+    GenServer.call(__MODULE__, :check_evolution_readiness, 5_000)
   end
 
   ## GenServer Implementation

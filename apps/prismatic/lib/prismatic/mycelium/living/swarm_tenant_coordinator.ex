@@ -62,7 +62,7 @@ defmodule Prismatic.Mycelium.Living.SwarmTenantCoordinator do
   """
   @spec deploy_issue_tracking_swarm(Ref.t(), map()) :: {:ok, map()} | {:error, term()}
   def deploy_issue_tracking_swarm(%Ref{} = evidence_ref, operation_params) do
-    GenServer.call(__MODULE__, {:deploy_issue_tracking, evidence_ref, operation_params})
+    GenServer.call(__MODULE__, {:deploy_issue_tracking, evidence_ref, operation_params}, 5_000)
   end
 
   @doc """
@@ -78,7 +78,7 @@ defmodule Prismatic.Mycelium.Living.SwarmTenantCoordinator do
   """
   @spec validate_swarm_security(String.t(), [atom()]) :: :ok | {:error, term()}
   def validate_swarm_security(tenant_id, agent_types) do
-    GenServer.call(__MODULE__, {:validate_security, tenant_id, agent_types})
+    GenServer.call(__MODULE__, {:validate_security, tenant_id, agent_types}, 5_000)
   end
 
   @doc """
@@ -86,7 +86,7 @@ defmodule Prismatic.Mycelium.Living.SwarmTenantCoordinator do
   """
   @spec get_swarm_status(String.t()) :: map()
   def get_swarm_status(tenant_id) do
-    GenServer.call(__MODULE__, {:get_status, tenant_id})
+    GenServer.call(__MODULE__, {:get_status, tenant_id}, 5_000)
   end
 
   @doc """

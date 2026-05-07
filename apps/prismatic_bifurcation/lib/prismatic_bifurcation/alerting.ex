@@ -392,7 +392,7 @@ defmodule PrismaticBifurcation.Alerting do
   @spec get_users_affected_modifier(non_neg_integer()) :: float()
   defp get_users_affected_modifier(users) when users < 100, do: 1.0
   defp get_users_affected_modifier(users) when users < 1000, do: 1.1
-  defp get_users_affected_modifier(users) when users < 10000, do: 1.2
+  defp get_users_affected_modifier(users) when users < 10_000, do: 1.2
   defp get_users_affected_modifier(_), do: 1.3
 
   @spec get_system_load_modifier(float()) :: float()

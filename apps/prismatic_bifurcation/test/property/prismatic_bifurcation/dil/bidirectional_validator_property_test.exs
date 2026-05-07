@@ -94,7 +94,7 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidatorPropertyTest do
   defp execution_outcome_gen do
     gen all(
           success <- boolean(),
-          duration_ms <- integer(10..10000),
+          duration_ms <- integer(10..10_000),
           confidence_actual <- float(min: 0.0, max: 1.0)
         ) do
       %{

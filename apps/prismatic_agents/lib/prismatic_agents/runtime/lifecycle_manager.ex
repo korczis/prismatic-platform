@@ -114,7 +114,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
   """
   @spec scale_pool(String.t(), pos_integer()) :: {:ok, :scaled} | {:error, term()}
   def scale_pool(agent_type, target_size) do
-    GenServer.call(@lifecycle_manager_name, {:scale_pool, agent_type, target_size})
+    GenServer.call(@lifecycle_manager_name, {:scale_pool, agent_type, target_size}, 5_000)
   end
 
   @doc """
@@ -128,7 +128,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
   """
   @spec update_configuration(String.t(), map()) :: {:ok, :updated} | {:error, term()}
   def update_configuration(agent_id, config) do
-    GenServer.call(@lifecycle_manager_name, {:update_configuration, agent_id, config})
+    GenServer.call(@lifecycle_manager_name, {:update_configuration, agent_id, config}, 5_000)
   end
 
   @doc """
@@ -136,7 +136,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
   """
   @spec get_lifecycle_status() :: {:ok, map()}
   def get_lifecycle_status do
-    GenServer.call(@lifecycle_manager_name, :get_lifecycle_status)
+    GenServer.call(@lifecycle_manager_name, :get_lifecycle_status, 5_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
   """
   @spec get_agent_lifecycle_status(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_agent_lifecycle_status(agent_id) do
-    GenServer.call(@lifecycle_manager_name, {:get_agent_lifecycle_status, agent_id})
+    GenServer.call(@lifecycle_manager_name, {:get_agent_lifecycle_status, agent_id}, 5_000)
   end
 
   @doc """
@@ -168,7 +168,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
   """
   @spec auto_scale() :: {:ok, map()}
   def auto_scale do
-    GenServer.call(@lifecycle_manager_name, :auto_scale)
+    GenServer.call(@lifecycle_manager_name, :auto_scale, 5_000)
   end
 
   @doc """
@@ -176,7 +176,7 @@ defmodule PrismaticAgents.Runtime.LifecycleManager do
   """
   @spec optimize_resources() :: {:ok, map()}
   def optimize_resources do
-    GenServer.call(@lifecycle_manager_name, :optimize_resources)
+    GenServer.call(@lifecycle_manager_name, :optimize_resources, 5_000)
   end
 
   ## GenServer Implementation

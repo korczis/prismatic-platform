@@ -57,7 +57,7 @@ defmodule PrismaticWeb.RevenueEngine do
   """
   @spec get_revenue_dashboard() :: {:ok, map()} | {:error, term()}
   def get_revenue_dashboard do
-    GenServer.call(__MODULE__, :get_revenue_dashboard)
+    GenServer.call(__MODULE__, :get_revenue_dashboard, 5_000)
   end
 
   @doc """
@@ -75,7 +75,7 @@ defmodule PrismaticWeb.RevenueEngine do
   """
   @spec get_revenue_forecast(integer()) :: {:ok, map()} | {:error, term()}
   def get_revenue_forecast(months \\ 12) do
-    GenServer.call(__MODULE__, {:get_revenue_forecast, months})
+    GenServer.call(__MODULE__, {:get_revenue_forecast, months}, 5_000)
   end
 
   @doc """
@@ -83,7 +83,7 @@ defmodule PrismaticWeb.RevenueEngine do
   """
   @spec analyze_conversion_funnel() :: {:ok, map()} | {:error, term()}
   def analyze_conversion_funnel do
-    GenServer.call(__MODULE__, :analyze_conversion_funnel)
+    GenServer.call(__MODULE__, :analyze_conversion_funnel, 5_000)
   end
 
   @doc """
@@ -91,7 +91,7 @@ defmodule PrismaticWeb.RevenueEngine do
   """
   @spec analyze_customer_health(binary()) :: {:ok, map()} | {:error, term()}
   def analyze_customer_health(customer_id) do
-    GenServer.call(__MODULE__, {:analyze_customer_health, customer_id})
+    GenServer.call(__MODULE__, {:analyze_customer_health, customer_id}, 5_000)
   end
 
   ## GenServer Implementation

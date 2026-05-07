@@ -605,7 +605,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
       total_coordinations: 0
     }
 
-    case PrismaticKernel.MCPSafe.blackboard_put("agents", orchestrator_id, orchestrator_data, ttl: 86400) do
+    case PrismaticKernel.MCPSafe.blackboard_put("agents", orchestrator_id, orchestrator_data, ttl: 86_400) do
       {:ok, _entry} ->
         Logger.debug("Orchestrator registered in MCP Blackboard: #{orchestrator_id}")
 

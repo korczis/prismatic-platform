@@ -273,7 +273,7 @@ defmodule Prismatic.GitLab.WebhookHandlerTest do
         "object_kind" => "pipeline",
         "event_name" => "pipeline",
         "object_attributes" => %{
-          "id" => 123456,
+          "id" => 123_456,
           "ref" => "main",
           "tag" => nil,
           "sha" => "commit_sha_123",
@@ -322,7 +322,7 @@ defmodule Prismatic.GitLab.WebhookHandlerTest do
       processed_data = WebhookHandler.get_last_processed_webhook()
 
       assert processed_data.event_type == :pipeline
-      assert processed_data.pipeline_id == 123456
+      assert processed_data.pipeline_id == 123_456
       assert processed_data.status == "success"
       assert processed_data.duration == 300
       assert length(processed_data.stages) == 3
@@ -557,7 +557,7 @@ defmodule Prismatic.GitLab.WebhookHandlerTest do
         {"35.231.145.151", %{"object_kind" => "push", "sql_injection" => "'; DROP TABLE users; --"}, "SQL injection attempt"},
 
         # Oversized payload attempts
-        {"35.231.145.151", %{"object_kind" => "push", "large_data" => String.duplicate("A", 100000)}, "Oversized payload"}
+        {"35.231.145.151", %{"object_kind" => "push", "large_data" => String.duplicate("A", 100_000)}, "Oversized payload"}
       ]
 
       security_violations = 0

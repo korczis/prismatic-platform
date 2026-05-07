@@ -148,7 +148,7 @@ defmodule Prismatic.MCP.SemanticRouter do
   """
   @spec get_recommendations(pid() | atom(), map()) :: {:ok, [map()]} | {:error, term()}
   def get_recommendations(router, task_criteria) do
-    GenServer.call(router, {:get_recommendations, task_criteria})
+    GenServer.call(router, {:get_recommendations, task_criteria}, 5_000)
   end
 
   @doc """
@@ -172,7 +172,7 @@ defmodule Prismatic.MCP.SemanticRouter do
   """
   @spec get_metrics(pid() | atom()) :: {:ok, map()}
   def get_metrics(router) do
-    GenServer.call(router, :get_metrics)
+    GenServer.call(router, :get_metrics, 5_000)
   end
 
   @doc """

@@ -55,30 +55,28 @@ defmodule PrismaticWeb.DdStaticCasesApiController do
            required: [:ok, :data, :count],
            properties: %{
              ok: %Schema{type: :boolean, example: true},
-             data:
-               %Schema{
-                 type: :array,
-                 items: %Schema{
-                   type: :object,
-                   properties: %{
-                     slug: %Schema{type: :string, example: "DD-AK-REDACTED-Brno-2026-05-03"},
-                     title: %Schema{type: :string},
-                     status: %Schema{type: :string, example: "ready_for_client_action"},
-                     risk_level: %Schema{type: :string, example: "low"},
-                     risk_grade: %Schema{type: :string, example: "B"},
-                     source_format:
-                       %Schema{
-                         type: :string,
-                         enum: ["static_manifest", "stub_manifest"],
-                         example: "static_manifest"
-                       },
-                     entity_count: %Schema{type: :integer, example: 193},
-                     graph_depth: %Schema{type: :integer, example: 4},
-                     updated_at: %Schema{type: :string, example: "2026-05-03"},
-                     tags: %Schema{type: :array, items: %Schema{type: :string}}
-                   }
+             data: %Schema{
+               type: :array,
+               items: %Schema{
+                 type: :object,
+                 properties: %{
+                   slug: %Schema{type: :string, example: "DD-AK-REDACTED-Brno-2026-05-03"},
+                   title: %Schema{type: :string},
+                   status: %Schema{type: :string, example: "ready_for_client_action"},
+                   risk_level: %Schema{type: :string, example: "low"},
+                   risk_grade: %Schema{type: :string, example: "B"},
+                   source_format: %Schema{
+                     type: :string,
+                     enum: ["static_manifest", "stub_manifest"],
+                     example: "static_manifest"
+                   },
+                   entity_count: %Schema{type: :integer, example: 193},
+                   graph_depth: %Schema{type: :integer, example: 4},
+                   updated_at: %Schema{type: :string, example: "2026-05-03"},
+                   tags: %Schema{type: :array, items: %Schema{type: :string}}
                  }
-               },
+               }
+             },
              count: %Schema{type: :integer, example: 6}
            }
          }}

@@ -44,8 +44,8 @@ defmodule Prismatic.Orchestrator.JobDistributorTest do
         state: :healthy,
         capabilities: %{
           cpu_available: 8.0,
-          memory_available_mb: 16384,
-          network_bandwidth_mbps: 10000,
+          memory_available_mb: 16_384,
+          network_bandwidth_mbps: 10_000,
           gpu_units: 2
         },
         last_heartbeat: DateTime.utc_now()
@@ -74,8 +74,8 @@ defmodule Prismatic.Orchestrator.JobDistributorTest do
         state: :healthy,
         capabilities: %{
           cpu_available: 8.0,
-          memory_available_mb: 16384,
-          network_bandwidth_mbps: 10000,
+          memory_available_mb: 16_384,
+          network_bandwidth_mbps: 10_000,
           gpu_units: 2
         },
         last_heartbeat: DateTime.utc_now()
@@ -101,7 +101,7 @@ defmodule Prismatic.Orchestrator.JobDistributorTest do
         last_heartbeat: DateTime.utc_now()
       }
 
-      requirements = %{cpu_cores: 8.0, memory_mb: 16384, gpu_units: 4}
+      requirements = %{cpu_cores: 8.0, memory_mb: 16_384, gpu_units: 4}
 
       assert {:error, :insufficient_resources} =
                JobDistributor.select_node([node1], requirements, :normal, nil)
@@ -125,8 +125,8 @@ defmodule Prismatic.Orchestrator.JobDistributorTest do
         state: :healthy,
         capabilities: %{
           cpu_available: 8.0,
-          memory_available_mb: 16384,
-          network_bandwidth_mbps: 10000,
+          memory_available_mb: 16_384,
+          network_bandwidth_mbps: 10_000,
           gpu_units: 2
         },
         last_heartbeat: DateTime.utc_now()
@@ -146,7 +146,7 @@ defmodule Prismatic.Orchestrator.JobDistributorTest do
         node: :node1@localhost,
         capabilities: %{
           cpu_available: 8.0,
-          memory_available_mb: 16384,
+          memory_available_mb: 16_384,
           network_bandwidth_mbps: 2000,
           gpu_units: 4
         }
@@ -250,7 +250,7 @@ defmodule Prismatic.Orchestrator.JobDistributorTest do
         node: :node2@localhost,
         capabilities: %{
           cpu_available: 2.0,
-          memory_available_mb: 32768,
+          memory_available_mb: 32_768,
           network_bandwidth_mbps: 1000,
           gpu_units: 0
         }
@@ -274,8 +274,8 @@ defmodule Prismatic.Orchestrator.JobDistributorTest do
         node: :node1@localhost,
         capabilities: %{
           cpu_available: 8.0,
-          memory_available_mb: 16384,
-          network_bandwidth_mbps: 10000,
+          memory_available_mb: 16_384,
+          network_bandwidth_mbps: 10_000,
           gpu_units: 2
         }
       }
@@ -309,7 +309,7 @@ defmodule Prismatic.Orchestrator.JobDistributorTest do
         }
       }
 
-      requirements = %{cpu_cores: 8.0, memory_mb: 16384}
+      requirements = %{cpu_cores: 8.0, memory_mb: 16_384}
 
       assert {:error, :insufficient_resources} =
                JobDistributor.filter_qualified_nodes([node1], requirements)
@@ -350,7 +350,7 @@ defmodule Prismatic.Orchestrator.JobDistributorTest do
       nodes = [
         %{node: :node1@localhost, capabilities: %{memory_available_mb: 2048}},
         %{node: :node2@localhost, capabilities: %{memory_available_mb: 8192}},
-        %{node: :node3@localhost, capabilities: %{memory_available_mb: 16384}}
+        %{node: :node3@localhost, capabilities: %{memory_available_mb: 16_384}}
       ]
 
       requirements = %{memory_mb: 8192}
@@ -435,8 +435,8 @@ defmodule Prismatic.Orchestrator.JobDistributorTest do
           state: :healthy,
           capabilities: %{
             cpu_available: 8.0,
-            memory_available_mb: 16384,
-            network_bandwidth_mbps: 10000,
+            memory_available_mb: 16_384,
+            network_bandwidth_mbps: 10_000,
             gpu_units: 2
           },
           last_heartbeat: DateTime.utc_now()
@@ -446,8 +446,8 @@ defmodule Prismatic.Orchestrator.JobDistributorTest do
           state: :healthy,
           capabilities: %{
             cpu_available: 8.0,
-            memory_available_mb: 16384,
-            network_bandwidth_mbps: 10000,
+            memory_available_mb: 16_384,
+            network_bandwidth_mbps: 10_000,
             gpu_units: 2
           },
           last_heartbeat: DateTime.utc_now()

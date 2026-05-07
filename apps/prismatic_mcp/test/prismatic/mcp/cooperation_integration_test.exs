@@ -549,7 +549,7 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
 
       assert response["jsonrpc"] == "2.0"
       # Parse error
-      assert response["error"]["code"] == -32700
+      assert response["error"]["code"] == -32_700
       assert response["error"]["message"] == "Parse error"
 
       :gen_tcp.close(socket)
@@ -573,7 +573,7 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
 
       assert response["jsonrpc"] == "2.0"
       # Invalid Request
-      assert response["error"]["code"] == -32600
+      assert response["error"]["code"] == -32_600
       assert String.contains?(response["error"]["message"], "Invalid Request")
 
       :gen_tcp.close(socket)
@@ -597,7 +597,7 @@ defmodule Prismatic.MCP.CooperationIntegrationTest do
       assert response["jsonrpc"] == "2.0"
       assert response["id"] == 17
       # Method not found
-      assert response["error"]["code"] == -32601
+      assert response["error"]["code"] == -32_601
       assert response["error"]["message"] == "Method not found"
 
       :gen_tcp.close(socket)

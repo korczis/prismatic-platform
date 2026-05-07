@@ -45,14 +45,14 @@ defmodule Prismatic.DataIntelligenceValidator do
   Assess actual vs claimed data intelligence capabilities.
   """
   def assess_implementation_reality do
-    GenServer.call(__MODULE__, :assess_reality)
+    GenServer.call(__MODULE__, :assess_reality, 5_000)
   end
 
   @doc """
   Calculate Data Intelligence evidence ratio.
   """
   def calculate_evidence_ratio do
-    GenServer.call(__MODULE__, :calculate_evidence_ratio)
+    GenServer.call(__MODULE__, :calculate_evidence_ratio, 5_000)
   end
 
   ## GenServer Implementation

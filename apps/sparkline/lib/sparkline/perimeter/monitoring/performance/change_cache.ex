@@ -49,14 +49,14 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
   Stores a snapshot with automatic tiering and compression.
   """
   def put(key, value, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:put, key, value, metadata})
+    GenServer.call(__MODULE__, {:put, key, value, metadata}, 5_000)
   end
 
   @doc """
   Retrieves a value from cache, promoting between tiers as needed.
   """
   def get(key) do
-    GenServer.call(__MODULE__, {:get, key})
+    GenServer.call(__MODULE__, {:get, key}, 5_000)
   end
 
   @doc """
@@ -70,14 +70,14 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
   Retrieves multiple items in a single operation.
   """
   def get_batch(keys) when is_list(keys) do
-    GenServer.call(__MODULE__, {:get_batch, keys})
+    GenServer.call(__MODULE__, {:get_batch, keys}, 5_000)
   end
 
   @doc """
   Returns cache statistics and performance metrics.
   """
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """

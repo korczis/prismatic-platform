@@ -852,7 +852,7 @@ defmodule Mix.Tasks.SessionContext.Compress do
     now = DateTime.utc_now() |> DateTime.to_naive()
     file_time = mtime |> NaiveDateTime.from_erl!()
     diff_seconds = NaiveDateTime.diff(now, file_time, :second)
-    div(diff_seconds, 86400)
+    div(diff_seconds, 86_400)
   end
 
   # Find the umbrella project root (where mix.exs has apps_path: "apps")

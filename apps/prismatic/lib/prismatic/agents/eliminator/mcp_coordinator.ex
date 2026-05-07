@@ -99,7 +99,7 @@ defmodule Prismatic.Agents.Eliminator.MCPCoordinator do
   """
   @spec register_with_mcp(GenServer.server(), [String.t()]) :: :ok | {:error, term()}
   def register_with_mcp(coordinator, additional_capabilities \\ []) do
-    GenServer.call(coordinator, {:register_with_mcp, additional_capabilities})
+    GenServer.call(coordinator, {:register_with_mcp, additional_capabilities}, 5_000)
   end
 
   @doc """
@@ -119,7 +119,7 @@ defmodule Prismatic.Agents.Eliminator.MCPCoordinator do
           {:ok, [map()]} | {:error, term()}
   @spec get_shared_artifacts(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_shared_artifacts(coordinator, artifact_type, filters \\ %{}) do
-    GenServer.call(coordinator, {:get_artifacts, artifact_type, filters})
+    GenServer.call(coordinator, {:get_artifacts, artifact_type, filters}, 5_000)
   end
 
   @doc """

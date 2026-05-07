@@ -145,7 +145,7 @@ defmodule PrismaticHealth.IncidentManager do
   """
   @spec create_incident(map()) :: {:ok, String.t()} | {:error, term()}
   def create_incident(alert_data) do
-    GenServer.call(__MODULE__, {:create_incident, alert_data})
+    GenServer.call(__MODULE__, {:create_incident, alert_data}, 5_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule PrismaticHealth.IncidentManager do
   """
   @spec update_incident(String.t(), incident_status(), map()) :: :ok | {:error, term()}
   def update_incident(incident_id, status, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:update_incident, incident_id, status, metadata})
+    GenServer.call(__MODULE__, {:update_incident, incident_id, status, metadata}, 5_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule PrismaticHealth.IncidentManager do
   """
   @spec close_incident(String.t(), String.t()) :: :ok | {:error, term()}
   def close_incident(incident_id, resolution) do
-    GenServer.call(__MODULE__, {:close_incident, incident_id, resolution})
+    GenServer.call(__MODULE__, {:close_incident, incident_id, resolution}, 5_000)
   end
 
   @doc """
@@ -169,7 +169,7 @@ defmodule PrismaticHealth.IncidentManager do
   """
   @spec get_incident(String.t()) :: {:ok, incident()} | {:error, :not_found}
   def get_incident(incident_id) do
-    GenServer.call(__MODULE__, {:get_incident, incident_id})
+    GenServer.call(__MODULE__, {:get_incident, incident_id}, 5_000)
   end
 
   @doc """
@@ -177,7 +177,7 @@ defmodule PrismaticHealth.IncidentManager do
   """
   @spec list_active_incidents() :: [incident()]
   def list_active_incidents do
-    GenServer.call(__MODULE__, :list_active_incidents)
+    GenServer.call(__MODULE__, :list_active_incidents, 5_000)
   end
 
   @doc """
@@ -185,7 +185,7 @@ defmodule PrismaticHealth.IncidentManager do
   """
   @spec list_incidents(keyword()) :: [incident()]
   def list_incidents(filters \\ []) do
-    GenServer.call(__MODULE__, {:list_incidents, filters})
+    GenServer.call(__MODULE__, {:list_incidents, filters}, 5_000)
   end
 
   @doc """
@@ -193,7 +193,7 @@ defmodule PrismaticHealth.IncidentManager do
   """
   @spec get_incident_stats() :: map()
   def get_incident_stats do
-    GenServer.call(__MODULE__, :get_incident_stats)
+    GenServer.call(__MODULE__, :get_incident_stats, 5_000)
   end
 
   @doc """
@@ -201,7 +201,7 @@ defmodule PrismaticHealth.IncidentManager do
   """
   @spec configure_escalation_policies([escalation_policy()]) :: :ok
   def configure_escalation_policies(policies) do
-    GenServer.call(__MODULE__, {:configure_escalation_policies, policies})
+    GenServer.call(__MODULE__, {:configure_escalation_policies, policies}, 5_000)
   end
 
   @doc """
@@ -209,7 +209,7 @@ defmodule PrismaticHealth.IncidentManager do
   """
   @spec escalate_incident(String.t(), String.t()) :: :ok | {:error, term()}
   def escalate_incident(incident_id, reason) do
-    GenServer.call(__MODULE__, {:escalate_incident, incident_id, reason})
+    GenServer.call(__MODULE__, {:escalate_incident, incident_id, reason}, 5_000)
   end
 
   @doc """
@@ -217,7 +217,7 @@ defmodule PrismaticHealth.IncidentManager do
   """
   @spec assign_incident(String.t(), String.t()) :: :ok | {:error, term()}
   def assign_incident(incident_id, assignee) do
-    GenServer.call(__MODULE__, {:assign_incident, incident_id, assignee})
+    GenServer.call(__MODULE__, {:assign_incident, incident_id, assignee}, 5_000)
   end
 
   # ============================================================================

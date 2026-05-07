@@ -124,11 +124,11 @@ defmodule PrismaticOsintSources.Adapters.Global.CensysTest do
 
   describe "risk assessment" do
     test "identifies dangerous ports" do
-      dangerous_ports = [21, 23, 25, 110, 143, 445, 1433, 3306, 3389, 5432, 6379, 27017, 11211]
+      dangerous_ports = [21, 23, 25, 110, 143, 445, 1433, 3306, 3389, 5432, 6379, 27_017, 11_211]
 
       # All should be considered dangerous
       for port <- dangerous_ports do
-        assert port in [21, 23, 25, 110, 143, 445, 1433, 3306, 3389, 5432, 6379, 27017, 11211]
+        assert port in [21, 23, 25, 110, 143, 445, 1433, 3306, 3389, 5432, 6379, 27_017, 11_211]
       end
     end
 

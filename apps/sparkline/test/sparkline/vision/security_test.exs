@@ -295,7 +295,7 @@ defmodule Sparkline.Vision.SecurityTest do
           end)
         end
 
-      results = Task.await_many(tasks, 10000)
+      results = Task.await_many(tasks, 10_000)
 
       # Some should be rejected due to concurrency limits
       rejected_count =

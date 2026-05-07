@@ -617,7 +617,7 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14Test do
       classical_bits_security: 384,
       quantum_bits_security: 192,
       key_size_bytes: 32,
-      signature_size_bytes: 17088,
+      signature_size_bytes: 17_088,
       performance_class: "slow"
     }
   end
@@ -628,7 +628,7 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14Test do
       assert Process.alive?(pid)
 
       # Should start with idle status, but may transition to failed due to auto-validation
-      initial_status = GenServer.call(:test_layer14, :status)
+      initial_status = GenServer.call(:test_layer14, :status, 5_000)
       assert initial_status in [:idle, :failed]
 
       # Should clean up on termination
@@ -660,7 +660,7 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14Test do
       assert result == nil or is_map(result)
 
       # For test process, just check status
-      status = GenServer.call(:test_layer14_ets, :status)
+      status = GenServer.call(:test_layer14_ets, :status, 5_000)
       assert status in [:idle, :validating, :passed, :failed, :degraded]
     end
 

@@ -398,7 +398,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
   end
 
   defp project_roi(platform_analysis, platforms, metadata) do
-    follower_base = Map.get(metadata, :total_followers, 10000)
+    follower_base = Map.get(metadata, :total_followers, 10_000)
 
     # Calculate reach projections
     platform_projections =
@@ -999,7 +999,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
 
     start_date
     |> DateTime.new!(~T[00:00:00])
-    |> DateTime.add(days_offset * 86400 + hour * 3600)
+    |> DateTime.add(days_offset * 86_400 + hour * 3600)
   end
 
   defp get_platform_dependencies(platform, all_platforms) do
@@ -1041,7 +1041,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
 
     start_date
     |> DateTime.new!(~T[00:00:00])
-    |> DateTime.add(days_offset * 86400 - prep_hours * 3600)
+    |> DateTime.add(days_offset * 86_400 - prep_hours * 3600)
   end
 
   defp get_base_production_time(platform) do
@@ -1198,10 +1198,10 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
 
   defp assess_brand_impact(platforms, reach) do
     cond do
-      :linkedin in platforms and reach > 50000 -> "High professional authority"
+      :linkedin in platforms and reach > 50_000 -> "High professional authority"
       reach > 100_000 -> "Significant brand awareness"
-      reach > 50000 -> "Growing brand presence"
-      reach > 10000 -> "Emerging brand visibility"
+      reach > 50_000 -> "Growing brand presence"
+      reach > 10_000 -> "Emerging brand visibility"
       true -> "Foundation building"
     end
   end

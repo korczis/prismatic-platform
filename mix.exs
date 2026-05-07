@@ -458,6 +458,28 @@ defmodule Prismatic.Umbrella.MixProject do
       snapshot: ["hawkeye.snapshot"],
       "snapshot.verify": ["hawkeye.snapshot.verify"],
 
+      # ========================================================================
+      # ASSETS (Umbrella-Level — bypasses auto-recursion)
+      # ========================================================================
+      # Defined here so `mix assets.*` from umbrella root runs in umbrella
+      # context (where `prismatic_web` tailwind profile from config/config.exs
+      # is loaded). Without this, Mix's recur_umbrella_children_alias also
+      # enters apps/sparkline/mix.exs, which references a `sparkline` tailwind
+      # profile that lives only in dead code at apps/sparkline/config/config.exs
+      # (sparkline's mix.exs sets config_path: "../../config/config.exs", so
+      # that local config is never loaded). Sparkline also targets Tailwind v4
+      # (`@import "tailwindcss"`, `@source`, `@plugin`) while the umbrella
+      # pins v3.4.13, so it cannot be merged into the umbrella profile.
+      # Sparkline assets must be built independently when the v3/v4 split is
+      # resolved.
+      "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
+      "assets.build": ["compile", "tailwind prismatic_web", "esbuild prismatic_web"],
+      "assets.deploy": [
+        "tailwind prismatic_web --minify",
+        "esbuild prismatic_web --minify",
+        "phx.digest"
+      ],
+
       # Quick checks while coding - fast feedback loop (~30s)
       # Usage: mix check.fast
       "check.fast": [

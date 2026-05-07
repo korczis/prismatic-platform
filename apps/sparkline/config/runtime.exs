@@ -244,7 +244,7 @@ if config_env() == :prod do
       pool_size: String.to_integer(System.get_env("POOL_SIZE") || "5"),
       # Connection pool configuration for pgbouncer
       queue_target: 5000,
-      queue_interval: 10000,
+      queue_interval: 10_000,
       socket_options: maybe_ipv6
     ]
 

@@ -71,7 +71,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       assert {:ok, monitor_id} = result
       assert String.starts_with?(monitor_id, "monitor-")
@@ -90,7 +90,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 1,
         next_run: DateTime.utc_now() |> DateTime.add(7 * 24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       assert {:ok, _monitor_id} = result
     end
@@ -108,7 +108,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 3,
         next_run: DateTime.utc_now() |> DateTime.add(30 * 24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       assert {:ok, _monitor_id} = result
     end
@@ -126,7 +126,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       assert {:ok, _monitor_id} = result
     end
@@ -138,7 +138,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
 
   describe "get_status/1" do
     test "returns error for unmonitored workspace", %{pid: pid} do
-      result = GenServer.call(pid, {:get_status, "nonexistent-workspace"})
+      result = GenServer.call(pid, {:get_status, "nonexistent-workspace"}, 5_000)
 
       assert result == {:error, :not_monitored}
     end
@@ -157,9 +157,9 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
-      result = GenServer.call(pid, {:get_status, workspace_id})
+      result = GenServer.call(pid, {:get_status, workspace_id}, 5_000)
 
       assert {:ok, status} = result
       assert status.workspace_id == workspace_id
@@ -182,9 +182,9 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
-      result = GenServer.call(pid, {:get_status, workspace_id})
+      result = GenServer.call(pid, {:get_status, workspace_id}, 5_000)
 
       assert {:ok, status} = result
       assert status.status == :paused
@@ -197,7 +197,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
 
   describe "force_scan/2" do
     test "returns error for unmonitored workspace", %{pid: pid} do
-      result = GenServer.call(pid, {:force_scan, "nonexistent-workspace", :full})
+      result = GenServer.call(pid, {:force_scan, "nonexistent-workspace", :full}, 5_000)
 
       assert result == {:error, :not_monitored}
     end
@@ -216,7 +216,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       result = GenServer.call(pid, {:force_scan, workspace_id, :full}, 120_000)
 
@@ -242,7 +242,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       result = GenServer.call(pid, {:force_scan, workspace_id, :incremental}, 120_000)
 
@@ -265,17 +265,17 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       # Get status before scan
-      {:ok, status_before} = GenServer.call(pid, {:get_status, workspace_id})
+      {:ok, status_before} = GenServer.call(pid, {:get_status, workspace_id}, 5_000)
       assert status_before.last_run == nil
 
       # Perform scan
       {:ok, _} = GenServer.call(pid, {:force_scan, workspace_id, :full}, 120_000)
 
       # Get status after scan
-      {:ok, status_after} = GenServer.call(pid, {:get_status, workspace_id})
+      {:ok, status_after} = GenServer.call(pid, {:get_status, workspace_id}, 5_000)
       assert status_after.last_run != nil
     end
   end
@@ -288,7 +288,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
     test "returns empty list for workspace with no deltas", %{pid: pid} do
       workspace_id = "workspace-#{:rand.uniform(100_000)}"
 
-      result = GenServer.call(pid, {:get_deltas, workspace_id, DateTime.utc_now()})
+      result = GenServer.call(pid, {:get_deltas, workspace_id, DateTime.utc_now()}, 5_000)
 
       assert {:ok, deltas} = result
       assert deltas == []
@@ -308,14 +308,14 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       # Force a scan to generate deltas
       GenServer.call(pid, {:force_scan, workspace_id, :incremental}, 120_000)
 
       # Get deltas from yesterday
       yesterday = DateTime.utc_now() |> DateTime.add(-24 * 60 * 60, :second)
-      result = GenServer.call(pid, {:get_deltas, workspace_id, yesterday})
+      result = GenServer.call(pid, {:get_deltas, workspace_id, yesterday}, 5_000)
 
       assert {:ok, deltas} = result
       # All deltas should be after yesterday
@@ -331,7 +331,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
 
   describe "update_config/2" do
     test "returns error for unmonitored workspace", %{pid: pid} do
-      result = GenServer.call(pid, {:update_config, "nonexistent-workspace", %{enabled: false}})
+      result = GenServer.call(pid, {:update_config, "nonexistent-workspace", %{enabled: false}}, 5_000)
 
       assert result == {:error, :not_monitored}
     end
@@ -350,15 +350,15 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       # Update configuration
-      result = GenServer.call(pid, {:update_config, workspace_id, [enabled: false]})
+      result = GenServer.call(pid, {:update_config, workspace_id, [enabled: false]}, 5_000)
 
       assert result == :ok
 
       # Verify update
-      {:ok, status} = GenServer.call(pid, {:get_status, workspace_id})
+      {:ok, status} = GenServer.call(pid, {:get_status, workspace_id}, 5_000)
       assert status.status == :paused
     end
   end
@@ -382,7 +382,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       # Stop monitoring
       GenServer.cast(pid, {:stop_monitoring, workspace_id})
@@ -391,7 +391,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
       :timer.sleep(100)
 
       # Verify workspace is no longer monitored
-      result = GenServer.call(pid, {:get_status, workspace_id})
+      result = GenServer.call(pid, {:get_status, workspace_id}, 5_000)
       assert result == {:error, :not_monitored}
     end
   end
@@ -402,7 +402,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
 
   describe "get_supply_chain_risk/1" do
     test "returns error for unmonitored workspace", %{pid: pid} do
-      result = GenServer.call(pid, {:get_supply_chain_risk, "nonexistent-workspace"})
+      result = GenServer.call(pid, {:get_supply_chain_risk, "nonexistent-workspace"}, 5_000)
 
       assert result == {:error, :not_monitored}
     end
@@ -421,9 +421,9 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
-      result = GenServer.call(pid, {:get_supply_chain_risk, workspace_id})
+      result = GenServer.call(pid, {:get_supply_chain_risk, workspace_id}, 5_000)
 
       assert {:ok, risk} = result
       assert is_integer(risk.total_vendors)
@@ -446,9 +446,9 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
-      result = GenServer.call(pid, {:get_supply_chain_risk, workspace_id})
+      result = GenServer.call(pid, {:get_supply_chain_risk, workspace_id}, 5_000)
 
       assert {:ok, risk} = result
       assert risk.monitoring_disabled == true
@@ -486,7 +486,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(-1, :second),  # In the past
         last_run: nil
-      }})
+      }}, 5_000)
 
       # Trigger check
       send(pid, :check_monitoring)
@@ -495,7 +495,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
       :timer.sleep(500)
 
       # Verify last_run was updated
-      {:ok, status} = GenServer.call(pid, {:get_status, workspace_id})
+      {:ok, status} = GenServer.call(pid, {:get_status, workspace_id}, 5_000)
       # Might or might not have run depending on timing
       assert status.workspace_id == workspace_id
     end
@@ -519,7 +519,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       {:ok, scan_result} = GenServer.call(pid, {:force_scan, workspace_id, :full}, 120_000)
 
@@ -542,7 +542,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       {:ok, scan_result} = GenServer.call(pid, {:force_scan, workspace_id, :full}, 120_000)
 
@@ -573,12 +573,12 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
           supply_chain_depth: 2,
           next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
           last_run: nil
-        }})
+        }}, 5_000)
       end)
 
       # Verify all workspaces are monitored
       Enum.each(workspace_ids, fn workspace_id ->
-        {:ok, status} = GenServer.call(pid, {:get_status, workspace_id})
+        {:ok, status} = GenServer.call(pid, {:get_status, workspace_id}, 5_000)
         assert status.workspace_id == workspace_id
       end)
     end
@@ -596,7 +596,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       # Perform multiple scans rapidly
       results = Enum.map(1..3, fn _ ->
@@ -621,9 +621,9 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
-      {:ok, status} = GenServer.call(pid, {:get_status, ""})
+      {:ok, status} = GenServer.call(pid, {:get_status, ""}, 5_000)
       assert status.workspace_id == ""
     end
 
@@ -640,7 +640,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       # Perform multiple scans
       Enum.each(1..3, fn _ ->
@@ -648,7 +648,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
       end)
 
       # Status should reflect scans
-      {:ok, status} = GenServer.call(pid, {:get_status, workspace_id})
+      {:ok, status} = GenServer.call(pid, {:get_status, workspace_id}, 5_000)
       assert status.last_run != nil
     end
   end
@@ -684,7 +684,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       assert_receive {:telemetry, :monitoring_scheduled, metadata}, 1000
       assert metadata.workspace_id == workspace_id
@@ -719,7 +719,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.ContinuousMonitorTest do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       GenServer.call(pid, {:force_scan, workspace_id, :full}, 120_000)
 

@@ -114,7 +114,7 @@ defmodule PVM.MemoryAnalyzer do
   """
   @spec take_snapshot(GenServer.server(), keyword()) :: memory_snapshot()
   def take_snapshot(analyzer \\ __MODULE__, opts \\ []) do
-    GenServer.call(analyzer, {:take_snapshot, opts})
+    GenServer.call(analyzer, {:take_snapshot, opts}, 5_000)
   end
 
   @doc """
@@ -273,7 +273,7 @@ defmodule PVM.MemoryAnalyzer do
   """
   @spec generate_report(GenServer.server()) :: memory_report()
   def generate_report(analyzer \\ __MODULE__) do
-    GenServer.call(analyzer, :generate_report)
+    GenServer.call(analyzer, :generate_report, 5_000)
   end
 
   @doc """
@@ -306,7 +306,7 @@ defmodule PVM.MemoryAnalyzer do
   """
   @spec reset(GenServer.server()) :: :ok
   def reset(analyzer \\ __MODULE__) do
-    GenServer.call(analyzer, :reset)
+    GenServer.call(analyzer, :reset, 5_000)
   end
 
   @doc """

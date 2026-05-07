@@ -29,12 +29,12 @@ defmodule PrismaticAgents.Pool do
 
       # Checkout a worker, do work, return it
       {:ok, worker} = PrismaticAgents.Pool.checkout(:osint_agents)
-      result = GenServer.call(worker, {:analyze, target})
+      result = GenServer.call(worker, {:analyze, target}, 5_000)
       :ok = PrismaticAgents.Pool.checkin(:osint_agents, worker)
 
       # Using the transaction helper
       result = PrismaticAgents.Pool.transaction(:osint_agents, fn worker ->
-        GenServer.call(worker, {:analyze, target})
+        GenServer.call(worker, {:analyze, target}, 5_000)
       end)
 
   ## Pool Configuration
@@ -168,7 +168,7 @@ defmodule PrismaticAgents.Pool do
   ## Examples
 
       result = PrismaticAgents.Pool.transaction(:my_pool, fn worker ->
-        GenServer.call(worker, :do_work)
+        GenServer.call(worker, :do_work, 5_000)
       end)
 
       result = PrismaticAgents.Pool.transaction(:my_pool, fn worker ->

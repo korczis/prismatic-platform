@@ -193,7 +193,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   """
   @spec get_trend(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def get_trend(domain, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_trend, domain, opts})
+    GenServer.call(__MODULE__, {:get_trend, domain, opts}, 5_000)
   end
 
   @doc """
@@ -478,7 +478,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
 
   @spec service_to_evidence(map()) :: [map()]
   defp service_to_evidence(%{port: port} = service) do
-    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27017, 6379]
+    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27_017, 6379]
     critical_ports = [23, 135, 139]
 
     cond do
@@ -1121,7 +1121,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
 
   defp analyze_service_risk(%{port: port, protocol: _protocol}) do
     # High-risk ports
-    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27017, 6379]
+    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27_017, 6379]
     critical_ports = [23, 135, 139]
 
     cond do

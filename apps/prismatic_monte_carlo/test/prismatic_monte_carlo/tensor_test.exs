@@ -57,9 +57,9 @@ defmodule PrismaticMonteCarlo.TensorTest do
     end
 
     test "samples from normal distribution" do
-      {:ok, tensor} = Tensor.sample_tensor(:normal, {10000}, mean: 100, std: 15)
+      {:ok, tensor} = Tensor.sample_tensor(:normal, {10_000}, mean: 100, std: 15)
 
-      assert Nx.shape(tensor) == {10000}
+      assert Nx.shape(tensor) == {10_000}
 
       # Mean should be close to 100
       mean = Nx.to_number(Nx.mean(tensor))
@@ -111,9 +111,9 @@ defmodule PrismaticMonteCarlo.TensorTest do
     end
 
     test "samples from bernoulli distribution" do
-      {:ok, tensor} = Tensor.sample_tensor(:bernoulli, {10000}, p: 0.3)
+      {:ok, tensor} = Tensor.sample_tensor(:bernoulli, {10_000}, p: 0.3)
 
-      assert Nx.shape(tensor) == {10000}
+      assert Nx.shape(tensor) == {10_000}
 
       # Mean should be approximately p = 0.3
       mean = Nx.to_number(Nx.mean(tensor))
@@ -241,7 +241,7 @@ defmodule PrismaticMonteCarlo.TensorTest do
     end
 
     test "includes custom percentiles" do
-      {:ok, tensor} = Tensor.sample_tensor(:normal, {10000})
+      {:ok, tensor} = Tensor.sample_tensor(:normal, {10_000})
       stats = Tensor.tensor_statistics(tensor, percentiles: [1, 5, 10, 25, 50, 75, 90, 95, 99])
 
       assert Map.has_key?(stats.percentiles, :p1)
@@ -370,7 +370,7 @@ defmodule PrismaticMonteCarlo.TensorTest do
     test "tensor_var/2 computes Value at Risk" do
       # Generate negative returns (losses)
       key = Nx.Random.key(42)
-      {returns, _key} = Nx.Random.normal(key, -0.01, 0.02, shape: {10000})
+      {returns, _key} = Nx.Random.normal(key, -0.01, 0.02, shape: {10_000})
       var = Tensor.tensor_var(returns, 0.95)
 
       # VaR should be negative (loss) and less than mean
@@ -380,7 +380,7 @@ defmodule PrismaticMonteCarlo.TensorTest do
 
     test "tensor_cvar/2 computes Expected Shortfall" do
       key = Nx.Random.key(42)
-      {returns, _key} = Nx.Random.normal(key, -0.01, 0.02, shape: {10000})
+      {returns, _key} = Nx.Random.normal(key, -0.01, 0.02, shape: {10_000})
       var = Tensor.tensor_var(returns, 0.95)
       cvar = Tensor.tensor_cvar(returns, 0.95)
 

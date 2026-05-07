@@ -59,7 +59,7 @@ defmodule PrismaticWeb.Osint.ToolboxLiveTest do
     test "catches noproc" do
       assert {:error, :registry_not_running} =
                PrismaticWeb.Osint.ToolboxLive.safe_call_for_test(fn ->
-                 GenServer.call(:nonexistent_server, :ping)
+                 GenServer.call(:nonexistent_server, :ping, 5_000)
                end)
     end
   end

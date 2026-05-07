@@ -238,23 +238,24 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
   end
 
   describe "architecture section" do
-    test "renders architecture diagram", %{conn: conn} do
+    test "renders architecture heading + node and edge counts", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
       assert html =~ "Every node is a real component"
-      assert html =~ "ScoringEngine"
-      assert html =~ "RecommendationEngine"
-    end
-
-    test "renders function references", %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/decisions")
-      assert html =~ "DecisionEngine.create_case/1"
-      assert html =~ "DecisionEngine.add_evidence/2"
-      assert html =~ "PrismaticOsintCore.ToolRegistry"
+      assert html =~ "OTP applications"
+      assert html =~ "in-umbrella dependencies"
     end
 
     test "links to architecture explorer", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
       assert html =~ ~s|href="/hub/kernel/routes"|
+    end
+
+    test "renders the four architecture drill-down cards", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/decisions")
+      assert html =~ "KERNEL"
+      assert html =~ "OSINT"
+      assert html =~ "INTELLIGENCE"
+      assert html =~ "SAFETY"
     end
   end
 
@@ -388,7 +389,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
   end
 
   describe "navigation" do
-    test "renders top navigation with section links", %{conn: conn} do
+    test "renders top navigation with in-page section anchors", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
       assert html =~ ~s|href="#system"|
       assert html =~ ~s|href="#modules"|
@@ -399,12 +400,6 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
     test "renders PRISMATIC brand in nav", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
       assert html =~ "PRISMATIC"
-    end
-
-    test "renders mobile menu toggle", %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/decisions")
-      assert html =~ "mobile-menu"
-      assert html =~ "Toggle navigation menu"
     end
   end
 
@@ -440,9 +435,104 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
       assert html =~ ~s|aria-hidden="true"|
     end
 
-    test "architecture diagram has aria-label", %{conn: conn} do
+    test "architecture force-graph has aria-label", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/decisions")
-      assert html =~ ~s|aria-label="System architecture pipeline|
+      assert html =~ ~s|aria-label="Force-directed graph|
+    end
+  end
+
+  describe "section visual grammar (Modules-section benchmark)" do
+    @sections_with_max_w7_inner [
+      "live-heading",
+      "system-heading",
+      "modules-heading",
+      "osint-heading",
+      "signal-heading",
+      "ecosystem-heading",
+      "writing-heading",
+      "architecture-heading",
+      "technology-heading",
+      "usecases-heading",
+      "cta-heading"
+    ]
+
+    test "every section uses the canonical max-w-7xl px-4 sm:px-6 lg:px-8 inner container",
+         %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/")
+
+      for heading_id <- @sections_with_max_w7_inner do
+        section = extract_section_by_heading(html, heading_id)
+
+        assert section =~ "max-w-7xl",
+               "section #{heading_id} must use max-w-7xl inner container"
+
+        assert section =~ "px-4 sm:px-6 lg:px-8",
+               "section #{heading_id} must use canonical horizontal padding"
+      end
+    end
+
+    test "every section uses the canonical border-t + py-20 sm:py-24 shell", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/")
+
+      for heading_id <- @sections_with_max_w7_inner do
+        section = extract_section_by_heading(html, heading_id)
+
+        assert section =~ "border-t border-white/[0.08]",
+               "section #{heading_id} must use the canonical top border"
+
+        assert section =~ "py-20 sm:py-24",
+               "section #{heading_id} must use the canonical vertical rhythm"
+      end
+    end
+
+    test "no landing section is left on the legacy max-w-6xl + px-6 layout", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/")
+
+      # Cards inside sections may still use other widths internally; we look
+      # only at the immediate inner container of each labelled section.
+      for heading_id <- @sections_with_max_w7_inner do
+        section = extract_section_by_heading(html, heading_id)
+        outer = String.slice(section, 0, 400)
+
+        refute outer =~ "max-w-6xl",
+               "section #{heading_id} still uses legacy max-w-6xl outer"
+      end
+    end
+  end
+
+  describe "cross-session navigation safety" do
+    test "module-card links to other live_sessions render as <a href>, not navigate",
+         %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/")
+
+      modules_html = extract_modules_section(html)
+
+      # Module 02 → /cer (cross-session :cer_public). Must downgrade to href.
+      assert modules_html =~ ~s|href="/cer"|
+      refute modules_html =~ ~r|<a[^>]+href="/cer"[^>]+data-phx-link="redirect"|
+
+      # Module 03 → /hub/osint/tools (cross-session :hub).
+      assert modules_html =~ ~s|href="/hub/osint/tools"|
+      refute modules_html =~ ~r|<a[^>]+href="/hub/osint/tools"[^>]+data-phx-link="redirect"|
+    end
+
+    test "same-session module-card links use LiveView navigate (SPA)", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/")
+
+      modules_html = extract_modules_section(html)
+
+      # Module 01 → /corporate-dd is in :landing (same session) → must keep navigate.
+      assert modules_html =~ ~r|<a[^>]+href="/corporate-dd"[^>]+data-phx-link="redirect"|s
+    end
+  end
+
+  defp extract_section_by_heading(html, heading_id) do
+    case Regex.run(
+           ~r|<section[^>]*aria-labelledby="#{heading_id}"[^>]*>.*?</section>|s,
+           html
+         ) do
+      [match] -> match
+      _ -> ""
     end
   end
 

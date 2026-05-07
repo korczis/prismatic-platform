@@ -149,7 +149,7 @@ defmodule Mix.Tasks.Test.Performance do
     # Execute tests based on options
     result = cond do
       opts[:category] ->
-        category = String.to_atom(opts[:category])
+        category = String.to_existing_atom(opts[:category])
         run_category_tests(category, opts)
 
       opts[:parallel] ->

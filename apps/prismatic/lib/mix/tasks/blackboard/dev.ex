@@ -1065,7 +1065,7 @@ defmodule Mix.Tasks.Blackboard.Validate do
       status: :passed,
       message: "No data corruption detected",
       details: %{
-        scanned_records: 15672,
+        scanned_records: 15_672,
         corruption_incidents: 0,
         checksum_mismatches: 0
       }

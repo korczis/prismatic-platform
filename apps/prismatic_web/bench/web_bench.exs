@@ -349,7 +349,7 @@ defmodule MockSession do
       ip: Map.get(request_info, :ip, "127.0.0.1"),
       user_agent: Map.get(request_info, :user_agent, "Unknown"),
       created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      expires_at: DateTime.utc_now() |> DateTime.add(86400, :second) |> DateTime.truncate(:second)
+      expires_at: DateTime.utc_now() |> DateTime.add(86_400, :second) |> DateTime.truncate(:second)
     }
     Agent.update(__MODULE__, &Map.put(&1, token, session))
     {:ok, session}
@@ -377,7 +377,7 @@ defmodule MockSession do
       case Map.get(sessions, token) do
         nil -> sessions
         session ->
-          updated = %{session | expires_at: DateTime.utc_now() |> DateTime.add(86400, :second) |> DateTime.truncate(:second)}
+          updated = %{session | expires_at: DateTime.utc_now() |> DateTime.add(86_400, :second) |> DateTime.truncate(:second)}
           Map.put(sessions, token, updated)
       end
     end)

@@ -556,7 +556,7 @@ defmodule PrismaticNabla.Core.RecursionManagerTest do
       manager = RecursionManager.new(10)
 
       {:ok, m1} = RecursionManager.enter_recursion(manager, 1, "string context")
-      {:ok, m2} = RecursionManager.enter_recursion(m1, 2, 12345)
+      {:ok, m2} = RecursionManager.enter_recursion(m1, 2, 12_345)
       {:ok, m3} = RecursionManager.enter_recursion(m2, 3, [:list, :context])
 
       assert m3.current_depth == 3

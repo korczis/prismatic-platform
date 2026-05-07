@@ -812,7 +812,7 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
 
     # Create large time-series dataset
     # 10k data points
-    large_dataset = generate_large_neural_dataset(node_size, 10000)
+    large_dataset = generate_large_neural_dataset(node_size, 10_000)
 
     {large_analysis_time, _} =
       :timer.tc(fn ->
@@ -1238,7 +1238,7 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
             status: Enum.random([:healthy, :degraded, :failed]),
             cpu: :rand.uniform(),
             memory: :rand.uniform(),
-            uptime: :rand.uniform(86400)
+            uptime: :rand.uniform(86_400)
           })
         end),
       connectivity_matrix: generate_connectivity_matrix(nodes),
@@ -1302,7 +1302,7 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
         0 -> {:min_nodes, 2 + rem(i, 10)}
         1 -> {:max_cpu_usage, 0.5 + :rand.uniform() * 0.4}
         2 -> {:max_memory_usage, 0.6 + :rand.uniform() * 0.3}
-        3 -> {:min_uptime, 3600 + :rand.uniform(86400)}
+        3 -> {:min_uptime, 3600 + :rand.uniform(86_400)}
         4 -> {:max_error_rate, :rand.uniform() * 0.1}
       end
     end
@@ -1316,7 +1316,7 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
         0 -> {:node_status, node, Enum.random([:healthy, :degraded, :failed])}
         1 -> {:cpu_usage, node, :rand.uniform()}
         2 -> {:memory_usage, node, :rand.uniform()}
-        3 -> {:uptime, node, :rand.uniform(86400)}
+        3 -> {:uptime, node, :rand.uniform(86_400)}
         4 -> {:error_rate, node, :rand.uniform() * 0.2}
         5 -> {:last_heartbeat, node, System.system_time(:second)}
       end
@@ -2090,7 +2090,7 @@ defmodule Mix.Tasks.Benchmark.ThreeNlDistributed do
             i <- 1..complexity_factor,
             do: %{
               node: :"analysis_node#{i}@localhost",
-              uptime: :rand.uniform(86400),
+              uptime: :rand.uniform(86_400),
               load_average: :rand.uniform() * 4,
               disk_usage: 0.3 + :rand.uniform() * 0.6
             }

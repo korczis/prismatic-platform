@@ -38,7 +38,7 @@ defmodule Prismatic.Consciousness.ConsciousnessCoordinatorTest do
 
       assert Process.alive?(pid)
 
-      {:ok, state} = GenServer.call(pid, :get_consciousness_state)
+      {:ok, state} = GenServer.call(pid, :get_consciousness_state, 5_000)
       assert state.self_healing_enabled == true
 
       GenServer.stop(pid)
@@ -52,7 +52,7 @@ defmodule Prismatic.Consciousness.ConsciousnessCoordinatorTest do
 
     test "initial consciousness level is awakening" do
       {:ok, pid} = ConsciousnessCoordinator.start_link()
-      {:ok, state} = GenServer.call(pid, :get_consciousness_state)
+      {:ok, state} = GenServer.call(pid, :get_consciousness_state, 5_000)
       assert state.consciousness_level == :awakening
       GenServer.stop(pid)
     end

@@ -169,7 +169,7 @@ defmodule PrismaticTracking.Fingerprint.Behavioral do
       is_list(mouse_patterns) and
         Enum.any?(mouse_patterns, fn p ->
           velocity = Map.get(p, :velocity)
-          is_number(velocity) and velocity > 10000
+          is_number(velocity) and velocity > 10_000
         end) -> true
 
       true -> false
@@ -234,7 +234,7 @@ defmodule PrismaticTracking.Fingerprint.Behavioral do
       min_interval: base_interval - 30,
       max_interval: base_interval + 100,
       rhythm_variance: 15.0 + :rand.uniform() * 20,
-      typing_speed_wpm: round(60000 / (base_interval * 5))  # Assuming 5 chars per word
+      typing_speed_wpm: round(60_000 / (base_interval * 5))  # Assuming 5 chars per word
     }
   end
 
@@ -354,7 +354,7 @@ defmodule PrismaticTracking.Fingerprint.Behavioral do
   defp calculate_wpm(intervals) do
     avg_interval = safe_average(intervals)
     if avg_interval > 0 do
-      round(60000 / (avg_interval * 5))  # 5 chars per word average
+      round(60_000 / (avg_interval * 5))  # 5 chars per word average
     else
       0
     end

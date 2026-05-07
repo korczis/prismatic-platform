@@ -31,8 +31,8 @@ if Mix.env() in [:test, :dev] do
       capabilities: [:ip, :domain, :company, :person],
       rate_limits: %{
         requests_per_second: 1000,
-        requests_per_minute: 10000,
-        requests_per_hour: 100000,
+        requests_per_minute: 10_000,
+        requests_per_hour: 100_000,
         concurrent_requests: 100
       }
 

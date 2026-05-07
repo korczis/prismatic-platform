@@ -75,7 +75,7 @@ defmodule Prismatic.MCP.StdioTransport do
       {:error, _decode_error} ->
         error = %{
           "jsonrpc" => "2.0",
-          "error" => %{"code" => -32700, "message" => "Parse error"},
+          "error" => %{"code" => -32_700, "message" => "Parse error"},
           "id" => nil
         }
 

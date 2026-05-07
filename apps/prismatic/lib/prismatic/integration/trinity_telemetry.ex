@@ -182,7 +182,7 @@ defmodule Prismatic.Integration.TrinityTelemetry do
   """
   @spec get_metrics() :: {:ok, map()}
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   @doc """
@@ -195,7 +195,7 @@ defmodule Prismatic.Integration.TrinityTelemetry do
   """
   @spec get_events(non_neg_integer()) :: {:ok, [map()]}
   def get_events(limit \\ 100) do
-    GenServer.call(__MODULE__, {:get_events, limit})
+    GenServer.call(__MODULE__, {:get_events, limit}, 5_000)
   end
 
   @doc """
@@ -208,7 +208,7 @@ defmodule Prismatic.Integration.TrinityTelemetry do
   """
   @spec get_report() :: {:ok, map()}
   def get_report do
-    GenServer.call(__MODULE__, :get_report)
+    GenServer.call(__MODULE__, :get_report, 5_000)
   end
 
   @doc """
@@ -216,7 +216,7 @@ defmodule Prismatic.Integration.TrinityTelemetry do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 5_000)
   end
 
   @doc """

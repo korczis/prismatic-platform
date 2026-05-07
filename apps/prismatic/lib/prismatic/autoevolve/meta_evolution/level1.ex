@@ -125,7 +125,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
   """
   @spec status(GenServer.server()) :: map()
   def status(server \\ __MODULE__) do
-    GenServer.call(server, :status)
+    GenServer.call(server, :status, 5_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
   """
   @spec evaluate_components(GenServer.server(), list()) :: {:ok, map()} | {:error, term()}
   def evaluate_components(server \\ __MODULE__, component_types) do
-    GenServer.call(server, {:evaluate_components, component_types})
+    GenServer.call(server, {:evaluate_components, component_types}, 5_000)
   end
 
   @doc """
@@ -141,7 +141,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
   """
   @spec check_convergence(GenServer.server()) :: {:converged | :not_converged, map()}
   def check_convergence(server \\ __MODULE__) do
-    GenServer.call(server, :check_convergence)
+    GenServer.call(server, :check_convergence, 5_000)
   end
 
   # GenServer Callbacks

@@ -968,7 +968,7 @@ defmodule SparklineWeb.Api.V1.BillingPurchasesControllerTest do
           internal_package_id: "enterprise",
           name: "Enterprise Package",
           credits: 100,
-          price_cents: 10000,
+          price_cents: 10_000,
           currency: "USD",
           workspace_id: workspace.id
         })

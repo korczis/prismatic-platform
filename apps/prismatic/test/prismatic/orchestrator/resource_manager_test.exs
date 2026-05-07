@@ -11,7 +11,7 @@ defmodule Prismatic.Orchestrator.ResourceManagerTest do
       ResourceManager.start_link(
         name: name,
         cpu_cores: 8.0,
-        memory_mb: 16384,
+        memory_mb: 16_384,
         network_bandwidth_mbps: 1000,
         gpu_units: 2
       )
@@ -52,7 +52,7 @@ defmodule Prismatic.Orchestrator.ResourceManagerTest do
       {:ok, available} = ResourceManager.available()
 
       assert available.cpu_cores == 6.0
-      assert available.memory_mb == 12288
+      assert available.memory_mb == 12_288
       assert available.network_bandwidth_mbps == 900
       assert available.gpu_units == 2
     end
@@ -74,7 +74,7 @@ defmodule Prismatic.Orchestrator.ResourceManagerTest do
     test "returns error when insufficient resources", %{manager: manager} do
       requirements = %{
         cpu_cores: 10.0,
-        memory_mb: 20000,
+        memory_mb: 20_000,
         network_bandwidth_mbps: 2000,
         gpu_units: 5
       }
@@ -144,7 +144,7 @@ defmodule Prismatic.Orchestrator.ResourceManagerTest do
     test "returns false when resources insufficient", %{manager: manager} do
       requirements = %{
         cpu_cores: 10.0,
-        memory_mb: 20000,
+        memory_mb: 20_000,
         network_bandwidth_mbps: 2000,
         gpu_units: 5
       }
@@ -182,7 +182,7 @@ defmodule Prismatic.Orchestrator.ResourceManagerTest do
       # Allocate most resources
       ResourceManager.allocate("job-1", %{
         cpu_cores: 7.0,
-        memory_mb: 15000,
+        memory_mb: 15_000,
         network_bandwidth_mbps: 900,
         gpu_units: 2
       })

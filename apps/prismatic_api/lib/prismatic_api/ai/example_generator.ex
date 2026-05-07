@@ -629,7 +629,7 @@ defmodule PrismaticApi.AI.ExampleGenerator do
       "name" => "Example #{String.capitalize(subject)}",
       "status" => Enum.random(["active", "pending", "completed"]),
       "created_at" =>
-        DateTime.utc_now() |> DateTime.add(-86400, :second) |> DateTime.to_iso8601(),
+        DateTime.utc_now() |> DateTime.add(-86_400, :second) |> DateTime.to_iso8601(),
       "updated_at" => DateTime.utc_now() |> DateTime.to_iso8601()
     }
   end

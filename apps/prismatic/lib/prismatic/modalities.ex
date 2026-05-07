@@ -1471,7 +1471,7 @@ defmodule Prismatic.Modalities do
 
   defp duration_to_seconds(:minute), do: 60
   defp duration_to_seconds(:hour), do: 3600
-  defp duration_to_seconds(:day), do: 86400
+  defp duration_to_seconds(:day), do: 86_400
   defp duration_to_seconds(:week), do: 604_800
   defp duration_to_seconds(seconds) when is_integer(seconds), do: seconds
 

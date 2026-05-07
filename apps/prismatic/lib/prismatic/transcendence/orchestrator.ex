@@ -285,7 +285,7 @@ defmodule Prismatic.Transcendence.Orchestrator do
     # Initialize safety coordinator with full authority
     case Prismatic.Transcendence.SafetyCoordinator.initialize_supreme_safety() do
       {:ok, safety_pid} ->
-        GenServer.call(__MODULE__, {:register_component, :safety_coordinator, safety_pid})
+        GenServer.call(__MODULE__, {:register_component, :safety_coordinator, safety_pid}, 5_000)
         {:ok, %{safety_coordinator: safety_pid, authority: :supreme}}
 
       {:error, reason} ->

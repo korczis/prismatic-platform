@@ -22,7 +22,7 @@ defmodule PrismaticLabs.SandboxManager do
   """
   @spec create_sandbox(LabSession.t(), map()) :: {:ok, pid()} | {:error, term()}
   def create_sandbox(session, config) do
-    GenServer.call(__MODULE__, {:create_sandbox, session, config})
+    GenServer.call(__MODULE__, {:create_sandbox, session, config}, 5_000)
   end
 
   @doc """
@@ -80,7 +80,7 @@ defmodule PrismaticLabs.SandboxManager do
   """
   @spec list_active_sandboxes() :: [map()]
   def list_active_sandboxes do
-    GenServer.call(__MODULE__, :list_active_sandboxes)
+    GenServer.call(__MODULE__, :list_active_sandboxes, 5_000)
   end
 
   # GenServer implementation

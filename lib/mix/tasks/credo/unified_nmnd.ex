@@ -175,7 +175,7 @@ defmodule Mix.Tasks.Credo.UnifiedNmnd do
       single_file: 500,
       small_batch: 2000,
       medium_batch: 8000,
-      large_batch: 15000
+      large_batch: 15_000
     }
 
     for result <- results do
@@ -194,7 +194,7 @@ defmodule Mix.Tasks.Credo.UnifiedNmnd do
     total_performance = Enum.sum(for r <- results, do: r.avg_ms)
     Mix.shell().info("\n💡 RECOMMENDATIONS")
 
-    if total_performance < 20000 do
+    if total_performance < 20_000 do
       Mix.shell().info("🎉 Performance is excellent - ready for production use")
     else
       Mix.shell().info("⚠️ Consider additional optimizations:")

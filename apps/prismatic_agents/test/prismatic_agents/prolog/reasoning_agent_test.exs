@@ -341,7 +341,7 @@ defmodule PrismaticAgents.Prolog.ReasoningAgentTest do
   defp get_agent_state(agent_pid) do
     # For testing, we need to get the actual state
     # In production, this would be handled by GenServer
-    {:ok, state} = GenServer.call(agent_pid, :get_state)
+    {:ok, state} = GenServer.call(agent_pid, :get_state, 5_000)
     state
   end
 end

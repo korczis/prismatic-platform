@@ -90,37 +90,37 @@ defmodule Hawkeye.Billing.EntitlementsTest do
       expect_subscription_tier("pro")
 
       # Test Case 1: limit-1 (19,999 visitors)
-      setup_usage(19999)
+      setup_usage(19_999)
 
       assert {:ok, :within_limit, metadata} =
                Entitlements.entitlement_status(@workspace_id, "2025-12")
 
-      assert metadata.used == 19999
-      assert metadata.limit == 20000
+      assert metadata.used == 19_999
+      assert metadata.limit == 20_000
       assert metadata.remaining == 1
       assert metadata.exceeded_by == 0
       assert metadata.percentage_used == 99.995
 
       # Test Case 2: exactly at limit (20,000 visitors)
-      setup_usage(20000)
+      setup_usage(20_000)
 
       assert {:ok, :within_limit, metadata} =
                Entitlements.entitlement_status(@workspace_id, "2025-12")
 
-      assert metadata.used == 20000
-      assert metadata.limit == 20000
+      assert metadata.used == 20_000
+      assert metadata.limit == 20_000
       assert metadata.remaining == 0
       assert metadata.exceeded_by == 0
       assert metadata.percentage_used == 100.0
 
       # Test Case 3: limit+1 (20,001 visitors)
-      setup_usage(20001)
+      setup_usage(20_001)
 
       assert {:warn, :limit_exceeded, metadata} =
                Entitlements.entitlement_status(@workspace_id, "2025-12")
 
-      assert metadata.used == 20001
-      assert metadata.limit == 20000
+      assert metadata.used == 20_001
+      assert metadata.limit == 20_000
       assert metadata.remaining == 0
       assert metadata.exceeded_by == 1
       assert metadata.percentage_used == 100.005
@@ -130,33 +130,33 @@ defmodule Hawkeye.Billing.EntitlementsTest do
       expect_subscription_tier("business")
 
       # Test Case 1: limit-1 (79,999 visitors)
-      setup_usage(79999)
+      setup_usage(79_999)
 
       assert {:ok, :within_limit, metadata} =
                Entitlements.entitlement_status(@workspace_id, "2025-12")
 
-      assert metadata.used == 79999
-      assert metadata.limit == 80000
+      assert metadata.used == 79_999
+      assert metadata.limit == 80_000
       assert metadata.remaining == 1
 
       # Test Case 2: exactly at limit (80,000 visitors)
-      setup_usage(80000)
+      setup_usage(80_000)
 
       assert {:ok, :within_limit, metadata} =
                Entitlements.entitlement_status(@workspace_id, "2025-12")
 
-      assert metadata.used == 80000
-      assert metadata.limit == 80000
+      assert metadata.used == 80_000
+      assert metadata.limit == 80_000
       assert metadata.remaining == 0
 
       # Test Case 3: limit+1 (80,001 visitors)
-      setup_usage(80001)
+      setup_usage(80_001)
 
       assert {:warn, :limit_exceeded, metadata} =
                Entitlements.entitlement_status(@workspace_id, "2025-12")
 
-      assert metadata.used == 80001
-      assert metadata.limit == 80000
+      assert metadata.used == 80_001
+      assert metadata.limit == 80_000
       assert metadata.exceeded_by == 1
     end
 
@@ -247,11 +247,11 @@ defmodule Hawkeye.Billing.EntitlementsTest do
       expect_subscription_tier("pro")
 
       # 79.995%
-      setup_usage(15999)
+      setup_usage(15_999)
       assert {:ok, :within_safe_range, _metadata} = Entitlements.approaching_limit?(@workspace_id)
 
       # 80%
-      setup_usage(16000)
+      setup_usage(16_000)
       assert {:ok, :approaching_limit, _metadata} = Entitlements.approaching_limit?(@workspace_id)
     end
   end
@@ -371,7 +371,7 @@ defmodule Hawkeye.Billing.EntitlementsTest do
   describe "metadata completeness" do
     test "metadata contains all required fields" do
       expect_subscription_tier("pro")
-      setup_usage(15000)
+      setup_usage(15_000)
 
       assert {:ok, :within_limit, metadata} =
                Entitlements.entitlement_status(@workspace_id, "2025-12")

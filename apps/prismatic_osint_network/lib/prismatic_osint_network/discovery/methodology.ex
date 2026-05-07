@@ -120,7 +120,7 @@ defmodule PrismaticOsintNetwork.Discovery.Methodology do
   """
   @spec passive_dns_enum(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def passive_dns_enum(domain, opts \\ []) do
-    GenServer.call(__MODULE__, {:passive_dns, domain, opts})
+    GenServer.call(__MODULE__, {:passive_dns, domain, opts}, 5_000)
   end
 
   @doc """
@@ -128,7 +128,7 @@ defmodule PrismaticOsintNetwork.Discovery.Methodology do
   """
   @spec fingerprint_services([String.t()], keyword()) :: {:ok, [service_info()]} | {:error, term()}
   def fingerprint_services(hosts, opts \\ []) do
-    GenServer.call(__MODULE__, {:fingerprint, hosts, opts})
+    GenServer.call(__MODULE__, {:fingerprint, hosts, opts}, 5_000)
   end
 
   @doc """
@@ -136,7 +136,7 @@ defmodule PrismaticOsintNetwork.Discovery.Methodology do
   """
   @spec calculate_attack_surface(discovery_result()) :: attack_surface_score()
   def calculate_attack_surface(discovery_result) do
-    GenServer.call(__MODULE__, {:calculate_surface, discovery_result})
+    GenServer.call(__MODULE__, {:calculate_surface, discovery_result}, 5_000)
   end
 
   # Server Callbacks

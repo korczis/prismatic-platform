@@ -38,7 +38,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ResTest do
     end
 
     test "rejects non-binary input" do
-      refute @adapter.valid_ico?(12345)
+      refute @adapter.valid_ico?(12_345)
     end
   end
 

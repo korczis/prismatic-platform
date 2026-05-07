@@ -253,7 +253,7 @@ defmodule Prismatic.Chaos.ResilienceScore do
           85.0 - (mttr - @good_mttr) / (@acceptable_mttr - @good_mttr) * 25
 
         true ->
-          max(0.0, 60.0 - (mttr - @acceptable_mttr) / 10000 * 60)
+          max(0.0, 60.0 - (mttr - @acceptable_mttr) / 10_000 * 60)
       end
 
     # Penalize manual intervention

@@ -105,7 +105,7 @@ defmodule PrismaticPerimeterCore.WorkspaceManager do
   """
   @spec create(workspace_config()) :: {:ok, workspace_id()} | {:error, term()}
   def create(config) when is_map(config) do
-    GenServer.call(@name, {:create_workspace, config})
+    GenServer.call(@name, {:create_workspace, config}, 5_000)
   end
 
   @doc """
@@ -121,7 +121,7 @@ defmodule PrismaticPerimeterCore.WorkspaceManager do
     {:ok, result}
   """
   def get_status(workspace_id) when is_binary(workspace_id) do
-    GenServer.call(@name, {:get_status, workspace_id})
+    GenServer.call(@name, {:get_status, workspace_id}, 5_000)
   end
 
   @doc """
@@ -129,7 +129,7 @@ defmodule PrismaticPerimeterCore.WorkspaceManager do
   """
   @spec list_active() :: {:ok, [workspace_status()]}
   def list_active do
-    GenServer.call(@name, :list_active)
+    GenServer.call(@name, :list_active, 5_000)
   end
 
   @doc """
@@ -145,7 +145,7 @@ defmodule PrismaticPerimeterCore.WorkspaceManager do
     result
   """
   def suspend(workspace_id) when is_binary(workspace_id) do
-    GenServer.call(@name, {:suspend_workspace, workspace_id})
+    GenServer.call(@name, {:suspend_workspace, workspace_id}, 5_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule PrismaticPerimeterCore.WorkspaceManager do
     result
   """
   def resume(workspace_id) when is_binary(workspace_id) do
-    GenServer.call(@name, {:resume_workspace, workspace_id})
+    GenServer.call(@name, {:resume_workspace, workspace_id}, 5_000)
   end
 
   @doc """
@@ -177,7 +177,7 @@ defmodule PrismaticPerimeterCore.WorkspaceManager do
     result
   """
   def destroy(workspace_id) when is_binary(workspace_id) do
-    GenServer.call(@name, {:destroy_workspace, workspace_id})
+    GenServer.call(@name, {:destroy_workspace, workspace_id}, 5_000)
   end
 
   @doc """
@@ -185,7 +185,7 @@ defmodule PrismaticPerimeterCore.WorkspaceManager do
   """
   @spec get_system_status() :: {:ok, map()}
   def get_system_status do
-    GenServer.call(@name, :get_system_status)
+    GenServer.call(@name, :get_system_status, 5_000)
   end
 
   @doc """
@@ -193,7 +193,7 @@ defmodule PrismaticPerimeterCore.WorkspaceManager do
   """
   @spec health_check() :: :ok | {:error, term()}
   def health_check do
-    GenServer.call(@name, :health_check)
+    GenServer.call(@name, :health_check, 5_000)
   end
 
   @doc """
@@ -209,7 +209,7 @@ defmodule PrismaticPerimeterCore.WorkspaceManager do
     result
   """
   def start_replay_recording(workspace_id) when is_binary(workspace_id) do
-    GenServer.call(@name, {:start_replay_recording, workspace_id})
+    GenServer.call(@name, {:start_replay_recording, workspace_id}, 5_000)
   end
 
   @doc """
@@ -225,11 +225,11 @@ defmodule PrismaticPerimeterCore.WorkspaceManager do
     result
   """
   def stop_replay_recording(workspace_id) when is_binary(workspace_id) do
-    GenServer.call(@name, {:stop_replay_recording, workspace_id})
+    GenServer.call(@name, {:stop_replay_recording, workspace_id}, 5_000)
   end
 
   def replay_session(replay_id, opts \\ %{}) when is_binary(replay_id) do
-    GenServer.call(@name, {:replay_session, replay_id, opts})
+    GenServer.call(@name, {:replay_session, replay_id, opts}, 5_000)
   end
 
   ## GenServer Implementation

@@ -309,7 +309,7 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocal do
   @spec convert_to_float32(binary(), atom()) :: [float()]
   defp convert_to_float32(audio_data, :pcm16) do
     # PCM16 little-endian signed
-    for <<sample::signed-little-16 <- audio_data>>, do: sample / 32768.0
+    for <<sample::signed-little-16 <- audio_data>>, do: sample / 32_768.0
   end
 
   defp convert_to_float32(audio_data, :pcm32) do

@@ -35,7 +35,7 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
   """
   @spec get_entity(Entity.entity_id()) :: {:ok, Entity.entity()} | {:error, term()}
   def get_entity(entity_id) do
-    GenServer.call(__MODULE__, {:get_entity, entity_id})
+    GenServer.call(__MODULE__, {:get_entity, entity_id}, 5_000)
   end
 
   @doc """
@@ -43,7 +43,7 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
   """
   @spec put_entity(Entity.entity_id(), Entity.entity()) :: {:ok, String.t()} | {:error, term()}
   def put_entity(entity_id, entity_data) do
-    GenServer.call(__MODULE__, {:put_entity, entity_id, entity_data})
+    GenServer.call(__MODULE__, {:put_entity, entity_id, entity_data}, 5_000)
   end
 
   @doc """
@@ -52,7 +52,7 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
   @spec update_entity(Entity.entity_id(), keyword()) ::
           {:ok, {String.t(), Entity.entity()}} | {:error, term()}
   def update_entity(entity_id, updates) do
-    GenServer.call(__MODULE__, {:update_entity, entity_id, updates})
+    GenServer.call(__MODULE__, {:update_entity, entity_id, updates}, 5_000)
   end
 
   @doc """
@@ -61,7 +61,7 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
   @spec list_entities_by_type(Entity.entity_type()) ::
           {:ok, [Entity.entity_id()]} | {:error, term()}
   def list_entities_by_type(entity_type) do
-    GenServer.call(__MODULE__, {:list_entities_by_type, entity_type})
+    GenServer.call(__MODULE__, {:list_entities_by_type, entity_type}, 5_000)
   end
 
   @doc """
@@ -69,7 +69,7 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
   """
   @spec get_statistics() :: {:ok, map()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 5_000)
   end
 
   @doc """
@@ -77,7 +77,7 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
   """
   @spec cleanup_idle_stores() :: :ok
   def cleanup_idle_stores do
-    GenServer.call(__MODULE__, :cleanup_idle_stores)
+    GenServer.call(__MODULE__, :cleanup_idle_stores, 5_000)
   end
 
   @doc """
@@ -110,7 +110,7 @@ defmodule PrismaticPowerGraph.VersionedStore.Coordinator do
   """
   @spec discover_entities() :: {:ok, map()} | {:error, term()}
   def discover_entities do
-    GenServer.call(__MODULE__, :discover_entities)
+    GenServer.call(__MODULE__, :discover_entities, 5_000)
   end
 
   # GenServer callbacks

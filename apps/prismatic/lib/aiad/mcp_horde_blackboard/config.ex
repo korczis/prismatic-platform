@@ -146,7 +146,7 @@ defmodule AIAD.MCPHordeBlackboard.Config do
         description: "Distributed consensus state tracking",
         persistence: :ephemeral,
         ttl: :timer.hours(24),
-        max_entries: 10000,
+        max_entries: 10_000,
         sync_priority: :high,
         human_approval_required: false
       },

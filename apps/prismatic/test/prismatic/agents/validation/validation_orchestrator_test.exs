@@ -214,7 +214,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
         findings: [
           %{type: "person", name: "alice", confidence: 0.9},
           %{type: "person", name: "bob", confidence: 0.85},
-          %{type: "transaction", from: "alice", to: "bob", amount: 10000}
+          %{type: "transaction", from: "alice", to: "bob", amount: 10_000}
         ],
         validation_requirements: %{}
       }
@@ -1468,7 +1468,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
         investigation_id: "inv_e2e_financial",
         validation_type: "comprehensive",
         findings: [
-          %{type: "transaction", from: "alice", to: "bob", amount: 50000, confidence: 0.95}
+          %{type: "transaction", from: "alice", to: "bob", amount: 50_000, confidence: 0.95}
         ],
         validation_requirements: %{
           "min_confidence" => 0.85,

@@ -206,7 +206,7 @@ defmodule SparklineWeb.Api.V1.CanonicalParityTest do
     "distribution_simulation" => %{
       "viral_probability" => 0.62,
       "expected_reach" => 5000,
-      "confidence_interval" => [2000, 10000]
+      "confidence_interval" => [2000, 10_000]
     },
     "audience_resonance" => %{
       "score" => 0.68,

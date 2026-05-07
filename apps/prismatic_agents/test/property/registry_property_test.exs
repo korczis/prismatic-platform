@@ -16,7 +16,7 @@ defmodule PrismaticAgents.RegistryPropertyTest do
   defp agent_id do
     gen all(
           prefix <- member_of(["agent", "specialist", "coordinator", "worker"]),
-          num <- integer(1..10000)
+          num <- integer(1..10_000)
         ) do
       "#{prefix}_#{num}"
     end
@@ -81,8 +81,8 @@ defmodule PrismaticAgents.RegistryPropertyTest do
   # Generator for agent metrics
   defp agent_metrics do
     fixed_map(%{
-      task_count: integer(0..10000),
-      success_count: integer(0..10000),
+      task_count: integer(0..10_000),
+      success_count: integer(0..10_000),
       error_count: integer(0..1000),
       total_duration: integer(0..1_000_000),
       last_heartbeat: constant(DateTime.utc_now())

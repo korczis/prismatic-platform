@@ -156,4 +156,57 @@ defmodule PrismaticWeb.Landing.LiveDataTest do
       assert LiveData.bundle_agent_total(bundle) == "100,000"
     end
   end
+
+  describe "NCLB regression: stats backed by PlatformTruth (filesystem)" do
+    @moduletag :nclb
+
+    test "agent count matches PlatformTruth.compute_agents/0 (no hardcoded vanity)" do
+      truth = Prismatic.NCLB.PlatformTruth.compute_agents()
+      bundle = LiveData.bundle()
+
+      assert is_integer(truth.count)
+      assert truth.count > 100, "PlatformTruth must find >100 .agent.md files; got #{truth.count}"
+
+      assert bundle.agents.total == truth.count,
+             "LiveData.agents.total (#{bundle.agents.total}) must match " <>
+               "PlatformTruth.compute_agents/0 (#{truth.count}). " <>
+               "If they differ, LiveData has drifted from filesystem reality (NCLB violation)."
+    end
+
+    test "command count matches PlatformTruth.compute_commands/0 (no hardcoded vanity)" do
+      truth = Prismatic.NCLB.PlatformTruth.compute_commands()
+      bundle = LiveData.bundle()
+
+      assert is_integer(truth.count)
+      assert truth.count > 100, "PlatformTruth must find >100 .cmd.md files; got #{truth.count}"
+
+      assert bundle.platform.commands == truth.count,
+             "LiveData.platform.commands (#{bundle.platform.commands}) must match " <>
+               "PlatformTruth.compute_commands/0 (#{truth.count}). " <>
+               "If they differ, LiveData has drifted from filesystem reality (NCLB violation)."
+    end
+
+    test "app count matches PlatformTruth.compute_apps/0 (filesystem reality)" do
+      truth = Prismatic.NCLB.PlatformTruth.compute_apps()
+      bundle = LiveData.bundle()
+
+      assert is_integer(truth.count)
+      assert truth.count > 50, "PlatformTruth must find >50 umbrella apps; got #{truth.count}"
+
+      assert bundle.platform.apps == truth.count,
+             "LiveData.platform.apps (#{bundle.platform.apps}) must match " <>
+               "PlatformTruth.compute_apps/0 (#{truth.count})."
+    end
+
+    test "source_files count matches PlatformTruth.compute_source_files/0" do
+      truth = Prismatic.NCLB.PlatformTruth.compute_source_files()
+      bundle = LiveData.bundle()
+
+      assert is_integer(truth.count)
+
+      assert bundle.platform.source_files == truth.count,
+             "LiveData.platform.source_files (#{bundle.platform.source_files}) must match " <>
+               "PlatformTruth.compute_source_files/0 (#{truth.count})."
+    end
+  end
 end

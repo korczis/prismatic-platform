@@ -28,14 +28,14 @@ defmodule Prismatic.LLM.Bridges.ChatGPTStateTest do
 
   describe "circuit breaker" do
     test "starts in closed state", %{name: name} do
-      assert :ok == GenServer.call(name, :check_circuit)
+      assert :ok == GenServer.call(name, :check_circuit, 5_000)
     end
 
     test "records success and stays closed", %{name: name} do
       GenServer.cast(name, :record_success)
-      assert :ok == GenServer.call(name, :check_circuit)
+      assert :ok == GenServer.call(name, :check_circuit, 5_000)
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
       assert metrics.successful_requests == 1
       assert metrics.circuit_state == :closed
     end
@@ -50,9 +50,9 @@ defmodule Prismatic.LLM.Bridges.ChatGPTStateTest do
       Process.sleep(50)
 
       # Circuit should be open
-      assert {:error, :circuit_open} == GenServer.call(name, :check_circuit)
+      assert {:error, :circuit_open} == GenServer.call(name, :check_circuit, 5_000)
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
       assert metrics.circuit_state == :open
       assert metrics.failed_requests == 5
     end
@@ -64,7 +64,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPTStateTest do
       end
 
       Process.sleep(50)
-      assert {:error, :circuit_open} == GenServer.call(name, :check_circuit)
+      assert {:error, :circuit_open} == GenServer.call(name, :check_circuit, 5_000)
 
       # Manually set last_failure_time to simulate timeout passing
       # Note: In production, you'd wait for the actual timeout
@@ -73,23 +73,23 @@ defmodule Prismatic.LLM.Bridges.ChatGPTStateTest do
       end)
 
       # Now check_circuit should transition to half-open
-      assert :ok == GenServer.call(name, :check_circuit)
+      assert :ok == GenServer.call(name, :check_circuit, 5_000)
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
       assert metrics.circuit_state == :half_open
     end
   end
 
   describe "cache operations" do
     test "cache miss returns :miss", %{name: name} do
-      assert :miss == GenServer.call(name, {:cache_get, "nonexistent"})
+      assert :miss == GenServer.call(name, {:cache_get, "nonexistent"}, 5_000)
     end
 
     test "cache put and get work correctly", %{name: name} do
       GenServer.cast(name, {:cache_put, "test_key", "test_value", 300})
       Process.sleep(10)
 
-      assert {:ok, "test_value"} == GenServer.call(name, {:cache_get, "test_key"})
+      assert {:ok, "test_value"} == GenServer.call(name, {:cache_get, "test_key"}, 5_000)
     end
 
     test "expired entries return miss", %{name: name} do
@@ -97,7 +97,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPTStateTest do
       GenServer.cast(name, {:cache_put, "expired_key", "value", -1})
       Process.sleep(10)
 
-      assert :miss == GenServer.call(name, {:cache_get, "expired_key"})
+      assert :miss == GenServer.call(name, {:cache_get, "expired_key"}, 5_000)
     end
 
     test "cache_clear removes all entries", %{name: name} do
@@ -108,8 +108,8 @@ defmodule Prismatic.LLM.Bridges.ChatGPTStateTest do
       GenServer.cast(name, :cache_clear)
       Process.sleep(10)
 
-      assert :miss == GenServer.call(name, {:cache_get, "key1"})
-      assert :miss == GenServer.call(name, {:cache_get, "key2"})
+      assert :miss == GenServer.call(name, {:cache_get, "key1"}, 5_000)
+      assert :miss == GenServer.call(name, {:cache_get, "key2"}, 5_000)
     end
 
     test "tracks cache hit rate", %{name: name} do
@@ -117,13 +117,13 @@ defmodule Prismatic.LLM.Bridges.ChatGPTStateTest do
       Process.sleep(10)
 
       # Hit
-      GenServer.call(name, {:cache_get, "key"})
+      GenServer.call(name, {:cache_get, "key"}, 5_000)
       # Miss
-      GenServer.call(name, {:cache_get, "nonexistent"})
+      GenServer.call(name, {:cache_get, "nonexistent"}, 5_000)
       # Hit
-      GenServer.call(name, {:cache_get, "key"})
+      GenServer.call(name, {:cache_get, "key"}, 5_000)
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
       # 2 hits / 3 total = 66.67%
       assert_in_delta metrics.cache_hit_rate, 66.67, 0.1
     end
@@ -131,7 +131,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPTStateTest do
 
   describe "budget management" do
     test "check_budget returns remaining when available", %{name: name} do
-      assert {:ok, remaining} = GenServer.call(name, {:check_budget, 1.0})
+      assert {:ok, remaining} = GenServer.call(name, {:check_budget, 1.0}, 5_000)
       assert remaining == 10.0
     end
 
@@ -139,7 +139,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPTStateTest do
       GenServer.cast(name, {:record_cost, 9.5})
       Process.sleep(10)
 
-      assert {:error, :budget_exceeded} = GenServer.call(name, {:check_budget, 1.0})
+      assert {:error, :budget_exceeded} = GenServer.call(name, {:check_budget, 1.0}, 5_000)
     end
 
     test "record_cost updates daily_spent", %{name: name} do
@@ -147,15 +147,15 @@ defmodule Prismatic.LLM.Bridges.ChatGPTStateTest do
       GenServer.cast(name, {:record_cost, 0.03})
       Process.sleep(10)
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
       assert_in_delta metrics.daily_spent, 0.08, 0.001
       assert_in_delta metrics.daily_remaining, 9.92, 0.001
     end
 
     test "set_budget updates limit", %{name: name} do
-      GenServer.call(name, {:set_budget, 50.0})
+      GenServer.call(name, {:set_budget, 50.0}, 5_000)
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
       assert metrics.daily_budget == 50.0
     end
   end
@@ -167,7 +167,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPTStateTest do
       GenServer.cast(name, {:record_failure, :timeout})
       Process.sleep(10)
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
       assert metrics.total_requests == 3
       assert metrics.successful_requests == 2
       assert metrics.failed_requests == 1
@@ -180,7 +180,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPTStateTest do
       GenServer.cast(name, {:record_failure, :timeout})
       Process.sleep(10)
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
       assert_in_delta metrics.success_rate, 75.0, 0.1
     end
 
@@ -190,7 +190,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPTStateTest do
       GenServer.cast(name, {:record_failure, :rate_limit})
       Process.sleep(10)
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
       assert metrics.errors_by_type.timeout == 2
       assert metrics.errors_by_type.rate_limit == 1
     end
@@ -201,9 +201,9 @@ defmodule Prismatic.LLM.Bridges.ChatGPTStateTest do
       GenServer.cast(name, {:record_cost, 1.0})
       Process.sleep(10)
 
-      GenServer.call(name, :reset_metrics)
+      GenServer.call(name, :reset_metrics, 5_000)
 
-      metrics = GenServer.call(name, :get_metrics)
+      metrics = GenServer.call(name, :get_metrics, 5_000)
       assert metrics.total_requests == 0
       assert metrics.successful_requests == 0
       assert metrics.failed_requests == 0

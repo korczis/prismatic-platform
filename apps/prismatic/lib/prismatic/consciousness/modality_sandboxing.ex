@@ -92,7 +92,8 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   def check_modality_crossing(emotion, source_modality, target_modality, opts \\ []) do
     GenServer.call(
       __MODULE__,
-      {:check_modality_crossing, emotion, source_modality, target_modality, opts}
+      {:check_modality_crossing, emotion, source_modality, target_modality, opts},
+      5_000
     )
   end
 

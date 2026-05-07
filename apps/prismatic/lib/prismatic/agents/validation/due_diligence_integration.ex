@@ -99,7 +99,8 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
   def register_investigation(investigation_id, investigation_type, opts \\ []) do
     GenServer.call(
       __MODULE__,
-      {:register_investigation, investigation_id, investigation_type, opts}
+      {:register_investigation, investigation_id, investigation_type, opts},
+      5_000
     )
   end
 
@@ -112,7 +113,8 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
   def validate_investigation_findings(investigation_id, findings, opts \\ []) do
     GenServer.call(
       __MODULE__,
-      {:validate_investigation_findings, investigation_id, findings, opts}
+      {:validate_investigation_findings, investigation_id, findings, opts},
+      5_000
     )
   end
 

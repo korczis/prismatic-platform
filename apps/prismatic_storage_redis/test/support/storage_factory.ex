@@ -100,7 +100,7 @@ defmodule PrismaticStorageRedis.Test.StorageFactory do
         properties: %{
           page: "/test/page/#{:rand.uniform(100)}",
           referrer: "https://test.com",
-          duration_ms: :rand.uniform(10000),
+          duration_ms: :rand.uniform(10_000),
           value: :rand.uniform(1000) / 100
         }
       }

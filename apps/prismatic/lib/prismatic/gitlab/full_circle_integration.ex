@@ -146,7 +146,7 @@ defmodule Prismatic.GitLab.FullCircleIntegration do
   """
   @spec trigger_aiad_coordination(atom(), map()) :: {:ok, term()} | {:error, term()}
   def trigger_aiad_coordination(operation, context) do
-    GenServer.call(__MODULE__, {:aiad_coordination, operation, context})
+    GenServer.call(__MODULE__, {:aiad_coordination, operation, context}, 5_000)
   end
 
   @doc """
@@ -154,7 +154,7 @@ defmodule Prismatic.GitLab.FullCircleIntegration do
   """
   @spec analyze_3nl(map()) :: {:ok, map()} | {:error, term()}
   def analyze_3nl(data) do
-    GenServer.call(__MODULE__, {:three_nl_analysis, data})
+    GenServer.call(__MODULE__, {:three_nl_analysis, data}, 5_000)
   end
 
   @doc """
@@ -162,7 +162,7 @@ defmodule Prismatic.GitLab.FullCircleIntegration do
   """
   @spec propagate_mycelial(map()) :: {:ok, map()} | {:error, term()}
   def propagate_mycelial(state) do
-    GenServer.call(__MODULE__, {:mycelial_propagation, state})
+    GenServer.call(__MODULE__, {:mycelial_propagation, state}, 5_000)
   end
 
   @doc """
@@ -178,7 +178,7 @@ defmodule Prismatic.GitLab.FullCircleIntegration do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   # ===========================================================================

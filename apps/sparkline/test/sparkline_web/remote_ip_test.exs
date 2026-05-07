@@ -13,7 +13,7 @@ defmodule SparklineWeb.RemoteIPTest do
     test "parses valid IPv6 addresses" do
       assert RemoteIP.parse_ip("::1") == {0, 0, 0, 0, 0, 0, 0, 1}
       assert RemoteIP.parse_ip("2001:db8::1") == {8193, 3512, 0, 0, 0, 0, 0, 1}
-      assert RemoteIP.parse_ip("fe80::1") == {65152, 0, 0, 0, 0, 0, 0, 1}
+      assert RemoteIP.parse_ip("fe80::1") == {65_152, 0, 0, 0, 0, 0, 0, 1}
     end
 
     test "handles whitespace" do

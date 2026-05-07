@@ -122,21 +122,21 @@ defmodule Prismatic.NCLB.ValidationPipeline do
   Get pipeline statistics and status.
   """
   def get_pipeline_stats do
-    GenServer.call(__MODULE__, :get_pipeline_stats)
+    GenServer.call(__MODULE__, :get_pipeline_stats, 5_000)
   end
 
   @doc """
   Get status of all active validation jobs.
   """
   def get_active_jobs do
-    GenServer.call(__MODULE__, :get_active_jobs)
+    GenServer.call(__MODULE__, :get_active_jobs, 5_000)
   end
 
   @doc """
   Get validation history for a specific claim.
   """
   def get_claim_validation_history(claim_id) do
-    GenServer.call(__MODULE__, {:get_validation_history, claim_id})
+    GenServer.call(__MODULE__, {:get_validation_history, claim_id}, 5_000)
   end
 
   @doc """

@@ -308,7 +308,7 @@ defmodule Mix.Tasks.Blackboard.Status do
   defp format_uptime(seconds) when seconds < 60, do: "#{seconds}s"
   defp format_uptime(seconds) when seconds < 3600, do: "#{div(seconds, 60)}m"
 
-  defp format_uptime(seconds) when seconds < 86400,
+  defp format_uptime(seconds) when seconds < 86_400,
     do: "#{div(seconds, 3600)}h #{div(rem(seconds, 3600), 60)}m"
 
   defp format_uptime(seconds), do: "#{div(seconds, 86400)}d #{div(rem(seconds, 86400), 3600)}h"

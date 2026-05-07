@@ -251,7 +251,7 @@ defmodule PrismaticApi.Spec.IntelligenceFusionSchema do
         "average_completion_time" => %Schema{
           type: :number,
           description: "Average time to complete workflow (milliseconds)",
-          example: 45000.5,
+          example: 45_000.5,
           minimum: 0
         },
         "success_rate" => %Schema{
@@ -278,7 +278,7 @@ defmodule PrismaticApi.Spec.IntelligenceFusionSchema do
           "person" => 60,
           "domain" => 10
         },
-        "average_completion_time" => 45000.5,
+        "average_completion_time" => 45_000.5,
         "success_rate" => 95.5
       }
     }

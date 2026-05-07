@@ -48,7 +48,7 @@ defmodule PrismaticMonteCarlo.Distributions.BernoulliTest do
 
     test "samples have approximately correct mean" do
       dist = Bernoulli.new(0.7)
-      samples = Bernoulli.sample_n(dist, 10000)
+      samples = Bernoulli.sample_n(dist, 10_000)
       mean = Enum.sum(samples) / length(samples)
       assert_in_delta mean, 0.7, 0.05
     end

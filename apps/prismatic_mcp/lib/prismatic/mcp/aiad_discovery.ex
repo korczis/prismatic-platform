@@ -351,6 +351,15 @@ defmodule Prismatic.MCP.AIADDiscovery do
         "last_modified" => get_file_mtime(file_path)
       }
     rescue
+      e in File.Error ->
+        # Broken symlink → :enoent. Optional agent missing, skip silently.
+        if e.reason == :enoent do
+          nil
+        else
+          Logger.warning("Failed to parse agent file #{file_path}: #{inspect(e)}")
+          nil
+        end
+
       e ->
         Logger.warning("Failed to parse agent file #{file_path}: #{inspect(e)}")
         nil

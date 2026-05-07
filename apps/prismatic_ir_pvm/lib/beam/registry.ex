@@ -72,7 +72,7 @@ defmodule Prismatic.IR.BEAM.Registry do
   """
   @spec register(Capability.t()) :: :ok | {:error, term()}
   def register(%Capability{} = capability) do
-    GenServer.call(__MODULE__, {:register, capability})
+    GenServer.call(__MODULE__, {:register, capability}, 5_000)
   end
 
   @doc """
@@ -80,7 +80,7 @@ defmodule Prismatic.IR.BEAM.Registry do
   """
   @spec register_batch([Capability.t()]) :: :ok | {:error, term()}
   def register_batch(capabilities) when is_list(capabilities) do
-    GenServer.call(__MODULE__, {:register_batch, capabilities})
+    GenServer.call(__MODULE__, {:register_batch, capabilities}, 5_000)
   end
 
   @doc """
@@ -198,7 +198,7 @@ defmodule Prismatic.IR.BEAM.Registry do
   """
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 5_000)
   end
 
   # GenServer Callbacks

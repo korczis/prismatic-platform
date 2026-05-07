@@ -38,7 +38,7 @@ defmodule Hawkeye.Enrichment.Providers.Registry do
   """
   @spec register_provider(module(), keyword()) :: :ok | {:error, term()}
   def register_provider(provider_module, opts \\ []) do
-    GenServer.call(__MODULE__, {:register_provider, provider_module, opts})
+    GenServer.call(__MODULE__, {:register_provider, provider_module, opts}, 5_000)
   end
 
   @doc """
@@ -46,7 +46,7 @@ defmodule Hawkeye.Enrichment.Providers.Registry do
   """
   @spec unregister_provider(module()) :: :ok
   def unregister_provider(provider_module) do
-    GenServer.call(__MODULE__, {:unregister_provider, provider_module})
+    GenServer.call(__MODULE__, {:unregister_provider, provider_module}, 5_000)
   end
 
   @doc """
@@ -54,7 +54,7 @@ defmodule Hawkeye.Enrichment.Providers.Registry do
   """
   @spec get_provider(atom(), keyword()) :: {:ok, module()} | {:error, :no_provider}
   def get_provider(capability, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_provider, capability, opts})
+    GenServer.call(__MODULE__, {:get_provider, capability, opts}, 5_000)
   end
 
   @doc """
@@ -62,7 +62,7 @@ defmodule Hawkeye.Enrichment.Providers.Registry do
   """
   @spec get_providers(atom()) :: list(module())
   def get_providers(capability) do
-    GenServer.call(__MODULE__, {:get_providers, capability})
+    GenServer.call(__MODULE__, {:get_providers, capability}, 5_000)
   end
 
   @doc """
@@ -78,7 +78,7 @@ defmodule Hawkeye.Enrichment.Providers.Registry do
   """
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 5_000)
   end
 
   @doc """
@@ -86,7 +86,7 @@ defmodule Hawkeye.Enrichment.Providers.Registry do
   """
   @spec set_fallback_chain(atom(), list(module())) :: :ok
   def set_fallback_chain(capability, provider_modules) do
-    GenServer.call(__MODULE__, {:set_fallback_chain, capability, provider_modules})
+    GenServer.call(__MODULE__, {:set_fallback_chain, capability, provider_modules}, 5_000)
   end
 
   # Server callbacks

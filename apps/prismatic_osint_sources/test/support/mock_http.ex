@@ -64,7 +64,7 @@ defmodule PrismaticOsintSources.MockHTTP do
   """
   @spec expect(atom(), String.t() | Regex.t(), function()) :: :ok
   def expect(method, url_pattern, response_fn) when is_function(response_fn, 1) do
-    GenServer.call(__MODULE__, {:expect, method, url_pattern, response_fn})
+    GenServer.call(__MODULE__, {:expect, method, url_pattern, response_fn}, 5_000)
   end
 
   @doc """
@@ -80,7 +80,7 @@ defmodule PrismaticOsintSources.MockHTTP do
   """
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 5_000)
   end
 
   @doc """
@@ -88,7 +88,7 @@ defmodule PrismaticOsintSources.MockHTTP do
   """
   @spec verify!() :: :ok
   def verify! do
-    GenServer.call(__MODULE__, :verify)
+    GenServer.call(__MODULE__, :verify, 5_000)
   end
 
   @doc """
@@ -96,7 +96,7 @@ defmodule PrismaticOsintSources.MockHTTP do
   """
   @spec request(atom(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def request(method, url, opts \\ []) do
-    GenServer.call(__MODULE__, {:request, method, url, opts})
+    GenServer.call(__MODULE__, {:request, method, url, opts}, 5_000)
   end
 
   @doc """

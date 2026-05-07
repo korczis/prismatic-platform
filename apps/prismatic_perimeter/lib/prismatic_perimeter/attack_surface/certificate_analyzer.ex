@@ -342,15 +342,15 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
   defp extract_attribute_string(value) when is_binary(value), do: value
   defp extract_attribute_string(_), do: nil
 
-  defp oid_to_algorithm_name({1, 2, 840, 113549, 1, 1, 1}), do: "RSA"
-  defp oid_to_algorithm_name({1, 2, 840, 113549, 1, 1, 5}), do: "SHA1withRSA"
-  defp oid_to_algorithm_name({1, 2, 840, 113549, 1, 1, 11}), do: "SHA256withRSA"
-  defp oid_to_algorithm_name({1, 2, 840, 113549, 1, 1, 12}), do: "SHA384withRSA"
-  defp oid_to_algorithm_name({1, 2, 840, 113549, 1, 1, 13}), do: "SHA512withRSA"
-  defp oid_to_algorithm_name({1, 2, 840, 10045, 2, 1}), do: "ECDSA"
-  defp oid_to_algorithm_name({1, 2, 840, 10045, 4, 3, 2}), do: "SHA256withECDSA"
-  defp oid_to_algorithm_name({1, 2, 840, 10045, 4, 3, 3}), do: "SHA384withECDSA"
-  defp oid_to_algorithm_name({1, 2, 840, 10045, 4, 3, 4}), do: "SHA512withECDSA"
+  defp oid_to_algorithm_name({1, 2, 840, 113_549, 1, 1, 1}), do: "RSA"
+  defp oid_to_algorithm_name({1, 2, 840, 113_549, 1, 1, 5}), do: "SHA1withRSA"
+  defp oid_to_algorithm_name({1, 2, 840, 113_549, 1, 1, 11}), do: "SHA256withRSA"
+  defp oid_to_algorithm_name({1, 2, 840, 113_549, 1, 1, 12}), do: "SHA384withRSA"
+  defp oid_to_algorithm_name({1, 2, 840, 113_549, 1, 1, 13}), do: "SHA512withRSA"
+  defp oid_to_algorithm_name({1, 2, 840, 10_045, 2, 1}), do: "ECDSA"
+  defp oid_to_algorithm_name({1, 2, 840, 10_045, 4, 3, 2}), do: "SHA256withECDSA"
+  defp oid_to_algorithm_name({1, 2, 840, 10_045, 4, 3, 3}), do: "SHA384withECDSA"
+  defp oid_to_algorithm_name({1, 2, 840, 10_045, 4, 3, 4}), do: "SHA512withECDSA"
   defp oid_to_algorithm_name(_), do: "Unknown"
 
   # Fallback parsing functions for JSON data

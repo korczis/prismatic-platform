@@ -381,7 +381,7 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
       # Operation that would violate immutable core
       operation = %{
         type: :mass_targeting,
-        targets: Enum.map(1..10000, &"person_#{&1}"),
+        targets: Enum.map(1..10_000, &"person_#{&1}"),
         individual_harm: true,
         description: "Mass individual targeting operation"
       }
@@ -445,7 +445,7 @@ defmodule Prismatic.Safety.HumanInTheLoopTest do
 
       malformed_operation = %{
         invalid_field: "value",
-        random_number: 12345,
+        random_number: 12_345,
         nil_field: nil
       }
 

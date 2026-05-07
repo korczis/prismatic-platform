@@ -449,7 +449,7 @@ defmodule Mix.Tasks.GenerateTests do
           # Example:
           # test "handles :get_state call" do
           #   {:ok, pid} = #{inspect(metadata.module)}.start_link([])
-          #   result = GenServer.call(pid, :get_state)
+          #   result = GenServer.call(pid, :get_state, 5_000)
           #   assert is_map(result)
           #   GenServer.stop(pid)
           # end

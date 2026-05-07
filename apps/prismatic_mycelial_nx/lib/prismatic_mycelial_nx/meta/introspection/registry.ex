@@ -93,7 +93,7 @@ defmodule PrismaticMycelialNx.Meta.Introspection.Registry do
   """
   @spec register(registry_name(), component_type(), component_id(), component_meta()) :: :ok
   def register(registry \\ __MODULE__, type, id, metadata \\ %{}) do
-    GenServer.call(registry, {:register, type, id, metadata})
+    GenServer.call(registry, {:register, type, id, metadata}, 5_000)
   end
 
   @doc """
@@ -110,7 +110,7 @@ defmodule PrismaticMycelialNx.Meta.Introspection.Registry do
   """
   @spec unregister(registry_name(), component_id()) :: :ok
   def unregister(registry \\ __MODULE__, id) do
-    GenServer.call(registry, {:unregister, id})
+    GenServer.call(registry, {:unregister, id}, 5_000)
   end
 
   @doc """
@@ -123,7 +123,7 @@ defmodule PrismaticMycelialNx.Meta.Introspection.Registry do
   """
   @spec lookup(registry_name(), component_id()) :: {:ok, map()} | {:error, :not_found}
   def lookup(registry \\ __MODULE__, id) do
-    GenServer.call(registry, {:lookup, id})
+    GenServer.call(registry, {:lookup, id}, 5_000)
   end
 
   @doc """
@@ -135,7 +135,7 @@ defmodule PrismaticMycelialNx.Meta.Introspection.Registry do
   """
   @spec lookup_by_type(registry_name(), component_type()) :: [map()]
   def lookup_by_type(registry \\ __MODULE__, type) do
-    GenServer.call(registry, {:lookup_by_type, type})
+    GenServer.call(registry, {:lookup_by_type, type}, 5_000)
   end
 
   @doc """
@@ -147,7 +147,7 @@ defmodule PrismaticMycelialNx.Meta.Introspection.Registry do
   """
   @spec lookup_by_capability(registry_name(), atom()) :: [map()]
   def lookup_by_capability(registry \\ __MODULE__, capability) do
-    GenServer.call(registry, {:lookup_by_capability, capability})
+    GenServer.call(registry, {:lookup_by_capability, capability}, 5_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule PrismaticMycelialNx.Meta.Introspection.Registry do
   """
   @spec list(registry_name()) :: [map()]
   def list(registry \\ __MODULE__) do
-    GenServer.call(registry, :list)
+    GenServer.call(registry, :list, 5_000)
   end
 
   @doc """
@@ -171,7 +171,7 @@ defmodule PrismaticMycelialNx.Meta.Introspection.Registry do
   """
   @spec stats(registry_name()) :: map()
   def stats(registry \\ __MODULE__) do
-    GenServer.call(registry, :stats)
+    GenServer.call(registry, :stats, 5_000)
   end
 
   @doc """
@@ -190,7 +190,7 @@ defmodule PrismaticMycelialNx.Meta.Introspection.Registry do
   """
   @spec update_metadata(registry_name(), component_id(), map()) :: :ok | {:error, :not_found}
   def update_metadata(registry \\ __MODULE__, id, updates) do
-    GenServer.call(registry, {:update_metadata, id, updates})
+    GenServer.call(registry, {:update_metadata, id, updates}, 5_000)
   end
 
   # ============================================================================

@@ -149,7 +149,7 @@ defmodule Prismatic.Collective.CollectiveMemory do
   """
   @spec remember(map()) :: {:ok, memory_id()} | {:error, term()}
   def remember(memory_data) do
-    GenServer.call(__MODULE__, {:remember, memory_data})
+    GenServer.call(__MODULE__, {:remember, memory_data}, 5_000)
   end
 
   @doc """
@@ -166,7 +166,7 @@ defmodule Prismatic.Collective.CollectiveMemory do
   """
   @spec recall(map()) :: {:ok, list(memory())} | {:error, term()}
   def recall(criteria) do
-    GenServer.call(__MODULE__, {:recall, criteria})
+    GenServer.call(__MODULE__, {:recall, criteria}, 5_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule Prismatic.Collective.CollectiveMemory do
   """
   @spec get(memory_id()) :: {:ok, memory()} | {:error, :not_found}
   def get(memory_id) do
-    GenServer.call(__MODULE__, {:get, memory_id})
+    GenServer.call(__MODULE__, {:get, memory_id}, 5_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule Prismatic.Collective.CollectiveMemory do
   """
   @spec update(memory_id(), map()) :: :ok | {:error, term()}
   def update(memory_id, updates) do
-    GenServer.call(__MODULE__, {:update, memory_id, updates})
+    GenServer.call(__MODULE__, {:update, memory_id, updates}, 5_000)
   end
 
   @doc """
@@ -190,7 +190,7 @@ defmodule Prismatic.Collective.CollectiveMemory do
   """
   @spec forget(memory_id()) :: :ok | {:error, :not_found}
   def forget(memory_id) do
-    GenServer.call(__MODULE__, {:forget, memory_id})
+    GenServer.call(__MODULE__, {:forget, memory_id}, 5_000)
   end
 
   @doc """
@@ -198,7 +198,7 @@ defmodule Prismatic.Collective.CollectiveMemory do
   """
   @spec associate(memory_id(), memory_id()) :: :ok | {:error, term()}
   def associate(memory_id_1, memory_id_2) do
-    GenServer.call(__MODULE__, {:associate, memory_id_1, memory_id_2})
+    GenServer.call(__MODULE__, {:associate, memory_id_1, memory_id_2}, 5_000)
   end
 
   @doc """
@@ -220,7 +220,7 @@ defmodule Prismatic.Collective.CollectiveMemory do
   """
   @spec share(agent_id(), agent_id(), keyword()) :: :ok | {:error, term()}
   def share(from_agent, to_agent, opts \\ []) do
-    GenServer.call(__MODULE__, {:share, from_agent, to_agent, opts})
+    GenServer.call(__MODULE__, {:share, from_agent, to_agent, opts}, 5_000)
   end
 
   @doc """
@@ -228,7 +228,7 @@ defmodule Prismatic.Collective.CollectiveMemory do
   """
   @spec agent_memories(agent_id()) :: {:ok, list(memory())} | {:error, term()}
   def agent_memories(agent_id) do
-    GenServer.call(__MODULE__, {:agent_memories, agent_id})
+    GenServer.call(__MODULE__, {:agent_memories, agent_id}, 5_000)
   end
 
   @doc """
@@ -236,7 +236,7 @@ defmodule Prismatic.Collective.CollectiveMemory do
   """
   @spec search(String.t(), keyword()) :: {:ok, list(memory())} | {:error, term()}
   def search(query, opts \\ []) do
-    GenServer.call(__MODULE__, {:search, query, opts})
+    GenServer.call(__MODULE__, {:search, query, opts}, 5_000)
   end
 
   @doc """

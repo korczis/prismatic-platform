@@ -421,7 +421,7 @@ defmodule Prismatic.Modalities.Definitions.L12Transcendent do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.3},
     decay: :exponential,
     # 720 minutes (12 hours - slow decay due to lasting impact)
-    decay_params: %{half_life: 43200},
+    decay_params: %{half_life: 43_200},
     unit: "normalized",
     tags: ["peak_experience", "maslow", "self_actualization", "transcendence"],
     metadata: %{
@@ -826,7 +826,7 @@ defmodule Prismatic.Modalities.Definitions.L12Transcendent do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.2},
     decay: :exponential,
     # 720 minutes (12 hours - slow decay, lasting impact)
-    decay_params: %{half_life: 43200},
+    decay_params: %{half_life: 43_200},
     unit: "normalized",
     tags: ["cosmic_consciousness", "unity", "universal_awareness", "psychedelics"],
     metadata: %{
@@ -1303,7 +1303,7 @@ defmodule Prismatic.Modalities.Definitions.L12Transcendent do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.2},
     decay: :exponential,
     # 720 minutes (12 hours - slow decay, lasting perspective shift)
-    decay_params: %{half_life: 43200},
+    decay_params: %{half_life: 43_200},
     unit: "normalized",
     tags: ["unity_consciousness", "oneness", "nondual", "stace", "advaita"],
     metadata: %{
@@ -1588,7 +1588,7 @@ defmodule Prismatic.Modalities.Definitions.L12Transcendent do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.2},
     decay: :exponential,
     # 720 minutes (12 hours - slow decay, lasting impact)
-    decay_params: %{half_life: 43200},
+    decay_params: %{half_life: 43_200},
     unit: "normalized",
     tags: ["mystical_experience", "sacred", "ineffable", "noetic", "james", "stace"],
     metadata: %{
@@ -1877,7 +1877,7 @@ defmodule Prismatic.Modalities.Definitions.L12Transcendent do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.3},
     decay: :exponential,
     # 720 minutes (12 hours - slow decay, lasting transformation)
-    decay_params: %{half_life: 43200},
+    decay_params: %{half_life: 43_200},
     unit: "normalized",
     tags: ["spiritual_experience", "divine", "sacred", "awakening", "prayer"],
     metadata: %{

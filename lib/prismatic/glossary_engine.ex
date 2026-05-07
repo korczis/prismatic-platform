@@ -42,7 +42,7 @@ defmodule Prismatic.GlossaryEngine do
   Get current glossary statistics.
   """
   def get_glossary_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 5_000)
   end
 
   @doc """
@@ -56,7 +56,7 @@ defmodule Prismatic.GlossaryEngine do
   Validate glossary cross-references.
   """
   def validate_cross_references do
-    GenServer.call(__MODULE__, :validate_cross_references)
+    GenServer.call(__MODULE__, :validate_cross_references, 5_000)
   end
 
   @doc """
@@ -73,7 +73,7 @@ defmodule Prismatic.GlossaryEngine do
   Get evidence-based glossary counts.
   """
   def get_evidence_based_counts do
-    GenServer.call(__MODULE__, :get_evidence_counts)
+    GenServer.call(__MODULE__, :get_evidence_counts, 5_000)
   end
 
   ## GenServer Implementation
@@ -153,7 +153,7 @@ defmodule Prismatic.GlossaryEngine do
   def handle_info(:trigger_discovery, state) do
     # Async discovery
     spawn(fn ->
-      GenServer.call(__MODULE__, :discover_all_terms)
+      GenServer.call(__MODULE__, :discover_all_terms, 5_000)
     end)
 
     {:noreply, state}

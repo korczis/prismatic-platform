@@ -77,7 +77,7 @@ defmodule PrismaticPerimeterWeb.Evidence.Manager do
   """
   @spec collect(Types.collection_request()) :: {:ok, Types.evidence_item()} | {:error, term()}
   def collect(request) do
-    GenServer.call(__MODULE__, {:collect, request})
+    GenServer.call(__MODULE__, {:collect, request}, 5_000)
   end
 
   @doc """
@@ -85,7 +85,7 @@ defmodule PrismaticPerimeterWeb.Evidence.Manager do
   """
   @spec get(Types.evidence_id()) :: {:ok, Types.evidence_item()} | {:error, :not_found}
   def get(evidence_id) do
-    GenServer.call(__MODULE__, {:get, evidence_id})
+    GenServer.call(__MODULE__, {:get, evidence_id}, 5_000)
   end
 
   @doc """
@@ -93,7 +93,7 @@ defmodule PrismaticPerimeterWeb.Evidence.Manager do
   """
   @spec query(Types.evidence_query()) :: {:ok, [Types.evidence_item()]}
   def query(query \\ %{}) do
-    GenServer.call(__MODULE__, {:query, query})
+    GenServer.call(__MODULE__, {:query, query}, 5_000)
   end
 
   @doc """
@@ -101,7 +101,7 @@ defmodule PrismaticPerimeterWeb.Evidence.Manager do
   """
   @spec verify(Types.evidence_id()) :: {:ok, Types.verification_result()} | {:error, term()}
   def verify(evidence_id) do
-    GenServer.call(__MODULE__, {:verify, evidence_id})
+    GenServer.call(__MODULE__, {:verify, evidence_id}, 5_000)
   end
 
   @doc """
@@ -109,7 +109,7 @@ defmodule PrismaticPerimeterWeb.Evidence.Manager do
   """
   @spec seal(Types.evidence_id(), String.t()) :: {:ok, Types.evidence_item()} | {:error, term()}
   def seal(evidence_id, actor) do
-    GenServer.call(__MODULE__, {:seal, evidence_id, actor})
+    GenServer.call(__MODULE__, {:seal, evidence_id, actor}, 5_000)
   end
 
   @doc """
@@ -117,7 +117,7 @@ defmodule PrismaticPerimeterWeb.Evidence.Manager do
   """
   @spec archive(Types.evidence_id(), String.t()) :: {:ok, Types.evidence_item()} | {:error, term()}
   def archive(evidence_id, actor) do
-    GenServer.call(__MODULE__, {:archive, evidence_id, actor})
+    GenServer.call(__MODULE__, {:archive, evidence_id, actor}, 5_000)
   end
 
   @doc """
@@ -134,7 +134,7 @@ defmodule PrismaticPerimeterWeb.Evidence.Manager do
   """
   @spec stats() :: {:ok, map()}
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """
@@ -142,7 +142,7 @@ defmodule PrismaticPerimeterWeb.Evidence.Manager do
   """
   @spec health_check() :: :ok | {:error, term()}
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 5_000)
   end
 
   # ============================================================================

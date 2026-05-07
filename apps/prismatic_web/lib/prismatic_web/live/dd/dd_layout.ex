@@ -47,26 +47,14 @@ defmodule PrismaticWeb.DD.DDLayout do
 
   use Phoenix.Component
 
-  import PrismaticWeb.Components.PageChrome, only: [page_chrome: 1]
-  import PrismaticWeb.Components.Tabs, only: [tab_nav_links: 1]
-
-  @dd_tabs [
-    %{id: "dashboard", label: "Dashboard", path: "/hub/dd", icon: "hero-chart-bar"},
-    %{id: "cases", label: "Cases", path: "/hub/dd/cases", icon: "hero-briefcase"},
-    %{id: "entities", label: "Entities", path: "/hub/dd/entities", icon: "hero-users"},
-    %{id: "graph", label: "Graph", path: "/hub/dd/graph", icon: "hero-share"},
-    %{id: "decisions", label: "Decisions", path: "/hub/dd/decisions", icon: "hero-scale"},
-    %{id: "dataroom", label: "Dataroom", path: "/hub/dd/dataroom", icon: "hero-archive-box"},
-    %{id: "pipeline", label: "Pipeline", path: "/hub/dd/pipeline", icon: "hero-arrow-path"},
-    %{id: "capital", label: "Capital", path: "/hub/dd/capital", icon: "hero-building-library"}
-  ]
+  import PrismaticWeb.Components.HubLayout, only: [hub_layout: 1]
 
   @doc """
   Renders the DD layout with breadcrumb navigation and tab bar.
 
-  Delegates to `page_chrome/1` with `:translucent` header style, providing
-  a full-width translucent header band containing breadcrumbs, title, and
-  link-based tab navigation.
+  Thin wrapper around `PrismaticWeb.Components.HubLayout.hub_layout/1` with
+  `section: :dd`. Kept as a stable import path for existing DD LiveViews
+  while the unified hub layout is the single source of truth for tab config.
 
   ## Assigns
 
@@ -81,32 +69,19 @@ defmodule PrismaticWeb.DD.DDLayout do
       </.dd_layout>
   """
   attr :current_tab, :string, required: true
-  attr :page_title, :string, default: "Due Diligence"
+  attr :page_title, :string, default: nil
   slot :inner_block, required: true
 
   @spec dd_layout(map()) :: Phoenix.LiveView.Rendered.t()
   def dd_layout(assigns) do
-    assigns =
-      assigns
-      |> assign(:breadcrumbs, [
-        %{label: "Dashboard", href: "/hub/dashboard"},
-        %{label: "Due Diligence", href: "/hub/dd"},
-        %{label: String.capitalize(assigns.current_tab)}
-      ])
-      |> assign(:tabs, @dd_tabs)
-
     ~H"""
-    <.page_chrome
-      title={@page_title}
-      subtitle="Entity-centric investigations with graph exploration"
-      breadcrumbs={@breadcrumbs}
-      header_style={:translucent}
+    <.hub_layout
+      section={:dd}
+      current_tab={@current_tab}
+      page_title={@page_title}
     >
-      <:tab_bar>
-        <.tab_nav_links tabs={@tabs} active_tab={@current_tab} />
-      </:tab_bar>
       {render_slot(@inner_block)}
-    </.page_chrome>
+    </.hub_layout>
     """
   end
 end

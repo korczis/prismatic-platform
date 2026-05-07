@@ -33,7 +33,7 @@ defmodule PrismaticDd.Entity.EntityTypeRegressionTest do
     end
 
     test "accepts all valid entity types" do
-      for type <- ~w(person company domain asset document individual_business) do
+      for type <- ~w(person company domain asset document individual_business organization) do
         data = %{
           "id" => "test_#{type}",
           "type" => type,
@@ -48,6 +48,28 @@ defmodule PrismaticDd.Entity.EntityTypeRegressionTest do
         entity = Entity.from_map(data)
         assert entity.type == String.to_existing_atom(type)
       end
+    end
+
+    test "loads the obec-zelenec municipality manifest without crashing the EntityStore" do
+      # Regression: this fixture (real Czech municipality entry stored under
+      # entities/company/) used type "organization", which was previously not
+      # in the allowlist. EntityStore logged
+      # `[EntityStore] Skipping corrupt entity file ...: Invalid entity type:
+      # organization` on every dev/test boot until the type was added.
+      data = %{
+        "id" => "organization-obec-zelenec",
+        "type" => "organization",
+        "name" => "Obec Zeleneč",
+        "identifiers" => %{"domain" => "obec-zelenec.cz"},
+        "attributes" => %{"country" => "CZ"},
+        "documents" => [],
+        "analysis" => %{},
+        "metadata" => %{}
+      }
+
+      entity = Entity.from_map(data)
+      assert entity.type == :organization
+      assert entity.name == "Obec Zeleneč"
     end
 
     test "raises ArgumentError for truly invalid types" do

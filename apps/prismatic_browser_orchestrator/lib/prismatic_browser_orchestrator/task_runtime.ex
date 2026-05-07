@@ -57,7 +57,7 @@ defmodule PrismaticBrowserOrchestrator.TaskRuntime do
   @spec get_task(String.t()) :: {:ok, TaskState.t()} | {:error, :not_found}
   def get_task(task_id) do
     case Registry.lookup(@registry, task_id) do
-      [{pid, _}] -> {:ok, GenServer.call(pid, :get_state)}
+      [{pid, _}] -> {:ok, GenServer.call(pid, :get_state, 5_000)}
       [] -> {:error, :not_found}
     end
   end

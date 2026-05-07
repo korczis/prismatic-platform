@@ -157,7 +157,7 @@ defmodule Hawkeye.Enrichment.Providers.Base do
       end
 
       defp cache_get(key) do
-        GenServer.call(__MODULE__, {:cache_get, key})
+        GenServer.call(__MODULE__, {:cache_get, key}, 5_000)
       end
 
       defp cache_put(key, value, ttl \\ nil) do

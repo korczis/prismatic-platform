@@ -39,17 +39,17 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
 
   @spec get_stats(pid() | atom()) :: pool_stats()
   def get_stats(pool) do
-    GenServer.call(pool, :get_stats)
+    GenServer.call(pool, :get_stats, 5_000)
   end
 
   @spec get_utilization(pid() | atom()) :: float()
   def get_utilization(pool) do
-    GenServer.call(pool, :get_utilization)
+    GenServer.call(pool, :get_utilization, 5_000)
   end
 
   @spec health_check(pid() | atom()) :: :healthy | :degraded | :unhealthy
   def health_check(pool) do
-    GenServer.call(pool, :health_check)
+    GenServer.call(pool, :health_check, 5_000)
   end
 
   @spec stop(pid() | atom()) :: :ok

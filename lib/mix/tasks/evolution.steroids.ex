@@ -506,7 +506,7 @@ defmodule Mix.Tasks.Evolution.Steroids do
     end_time = System.monotonic_time(:microsecond)
     %{
       duration_microseconds: end_time - start_time,
-      operations_per_second: 10000
+      operations_per_second: 10_000
     }
   end
 
@@ -516,11 +516,11 @@ defmodule Mix.Tasks.Evolution.Steroids do
     # ETS cache operations benchmark
     table = :ets.new(:benchmark, [:set])
 
-    Enum.each(1..10000, fn i ->
+    Enum.each(1..10_000, fn i ->
       :ets.insert(table, {i, "value_#{i}"})
     end)
 
-    Enum.each(1..10000, fn i ->
+    Enum.each(1..10_000, fn i ->
       :ets.lookup(table, i)
     end)
 
@@ -529,7 +529,7 @@ defmodule Mix.Tasks.Evolution.Steroids do
     end_time = System.monotonic_time(:microsecond)
     %{
       duration_microseconds: end_time - start_time,
-      operations_per_second: 20000 / ((end_time - start_time) / 1_000_000)
+      operations_per_second: 20_000 / ((end_time - start_time) / 1_000_000)
     }
   end
 
@@ -537,7 +537,7 @@ defmodule Mix.Tasks.Evolution.Steroids do
     memory_before = :erlang.memory(:total)
 
     # Simulate memory-intensive operations
-    large_list = Enum.map(1..10000, fn i -> %{id: i, data: String.duplicate("x", 100)} end)
+    large_list = Enum.map(1..10_000, fn i -> %{id: i, data: String.duplicate("x", 100)} end)
     _processed = Enum.map(large_list, & &1.id)
 
     memory_after = :erlang.memory(:total)

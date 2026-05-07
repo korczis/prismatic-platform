@@ -162,7 +162,7 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
   """
   @spec get_active_responses(String.t()) :: {:ok, map()} | {:error, term()}
   def get_active_responses(responder_id \\ default_responder_id()) do
-    GenServer.call(via_registry(responder_id), :get_active_responses)
+    GenServer.call(via_registry(responder_id), :get_active_responses, 5_000)
   end
 
   @doc """
@@ -170,7 +170,7 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
   """
   @spec get_statistics(String.t()) :: {:ok, map()} | {:error, term()}
   def get_statistics(responder_id \\ default_responder_id()) do
-    GenServer.call(via_registry(responder_id), :get_statistics)
+    GenServer.call(via_registry(responder_id), :get_statistics, 5_000)
   end
 
   @doc """
@@ -178,7 +178,7 @@ defmodule Prismatic.OSINT.AutomaticTacticalResponder do
   """
   @spec emergency_stop(String.t()) :: :ok
   def emergency_stop(responder_id \\ default_responder_id()) do
-    GenServer.call(via_registry(responder_id), :emergency_stop)
+    GenServer.call(via_registry(responder_id), :emergency_stop, 5_000)
   end
 
   # GenServer Implementation

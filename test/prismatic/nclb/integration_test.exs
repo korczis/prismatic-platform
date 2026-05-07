@@ -24,7 +24,7 @@ defmodule Prismatic.NCLB.IntegrationTest do
       {:ok, registry_pid} = ClaimRegistry.start_link()
       {:ok, evidence_pid} = EvidenceCollector.start_link(collection_interval_ms: 3000)
       {:ok, pipeline_pid} = ValidationPipeline.start_link(pipeline_interval_ms: 5000)
-      {:ok, updater_pid} = DocUpdater.start_link(update_interval_ms: 10000)
+      {:ok, updater_pid} = DocUpdater.start_link(update_interval_ms: 10_000)
 
       on_exit(fn ->
         for pid <- [metrics_pid, registry_pid, evidence_pid, pipeline_pid, updater_pid] do
@@ -156,7 +156,7 @@ defmodule Prismatic.NCLB.IntegrationTest do
       ValidationPipeline.run_pipeline()
 
       # Wait for pipeline to process claims
-      Process.sleep(10000)
+      Process.sleep(10_000)
 
       # Verify pipeline processed claims
       final_stats = ValidationPipeline.get_pipeline_stats()
@@ -260,7 +260,7 @@ defmodule Prismatic.NCLB.IntegrationTest do
       ValidationPipeline.validate_claim(claim_id)
 
       # Should receive validation event
-      assert_receive {:validation_complete, ^claim_id, _result}, 10000
+      assert_receive {:validation_complete, ^claim_id, _result}, 10_000
     end
 
     test "documentation update integration works", %{} do
@@ -336,7 +336,7 @@ defmodule Prismatic.NCLB.IntegrationTest do
       end)
 
       # Let the stress test run
-      Process.sleep(10000)
+      Process.sleep(10_000)
 
       # Verify system is still responsive
       assert {:ok, _metrics} = PlatformMetrics.get_metrics()

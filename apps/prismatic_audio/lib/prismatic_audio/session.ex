@@ -105,7 +105,7 @@ defmodule PrismaticAudio.Session do
     channel_pid = Keyword.fetch!(opts, :channel_pid)
 
     config = %{
-      sample_rate: 16000,
+      sample_rate: 16_000,
       encoding: :opus,
       # Czech by default
       language: "cs"
@@ -262,7 +262,7 @@ defmodule PrismaticAudio.Session do
     # Calculate chunk size based on sample rate and chunk duration
     # Opus frame size is typically 20ms at 48kHz = 960 samples
     # For 512ms at 16kHz: 8192 samples * 2 bytes/sample = 16384 bytes
-    sample_rate = Map.get(config, :sample_rate, 16000)
+    sample_rate = Map.get(config, :sample_rate, 16_000)
     div(sample_rate * @chunk_duration_ms * 2, 1000)
   end
 

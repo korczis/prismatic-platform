@@ -60,7 +60,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
 
   @spec predict(prediction_request()) :: {:ok, prediction_result()} | {:error, term()}
   def predict(request) do
-    GenServer.call(__MODULE__, {:predict, request})
+    GenServer.call(__MODULE__, {:predict, request}, 5_000)
   end
 
   @spec learn_from_execution(prediction_request(), map()) :: :ok
@@ -70,12 +70,12 @@ defmodule Prismatic.Formal.Acceleration.TrinityPredictor do
 
   @spec get_error_patterns() :: [error_pattern()]
   def get_error_patterns do
-    GenServer.call(__MODULE__, :get_error_patterns)
+    GenServer.call(__MODULE__, :get_error_patterns, 5_000)
   end
 
   @spec get_model_stats() :: map()
   def get_model_stats do
-    GenServer.call(__MODULE__, :get_model_stats)
+    GenServer.call(__MODULE__, :get_model_stats, 5_000)
   end
 
   ## GenServer Implementation

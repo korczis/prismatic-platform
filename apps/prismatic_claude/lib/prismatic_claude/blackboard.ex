@@ -781,10 +781,10 @@ defmodule PrismaticClaude.Blackboard do
 
     cutoff = case time_range do
       :last_hour -> DateTime.add(now, -3600, :second)
-      :last_24h -> DateTime.add(now, -86400, :second)
+      :last_24h -> DateTime.add(now, -86_400, :second)
       :last_week -> DateTime.add(now, -604_800, :second)
       :all -> DateTime.add(now, -31_536_000, :second)  # Last year
-      _ -> DateTime.add(now, -86400, :second)
+      _ -> DateTime.add(now, -86_400, :second)
     end
 
     :ets.tab2list(table)

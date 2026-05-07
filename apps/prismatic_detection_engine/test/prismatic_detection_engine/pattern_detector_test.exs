@@ -433,7 +433,7 @@ defmodule PrismaticDetectionEngine.PatternDetectorTest do
         transactions: [
           %{amount: 100},
           %{amount: 1000},
-          %{amount: 10000}
+          %{amount: 10_000}
         ]
       }
 
@@ -500,7 +500,7 @@ defmodule PrismaticDetectionEngine.PatternDetectorTest do
   describe "edge cases" do
     test "handles very large datasets efficiently" do
       # Create dataset with 1000 values
-      values = Enum.to_list(1..1000) ++ [10000]
+      values = Enum.to_list(1..1000) ++ [10_000]
       data = %{values: values}
 
       {time_us, {:ok, anomalies}} =

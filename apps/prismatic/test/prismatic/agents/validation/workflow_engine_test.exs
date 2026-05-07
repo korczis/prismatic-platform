@@ -2455,7 +2455,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngineTest do
         WorkflowEngine.execute_workflow(
           workflow,
           "session_e2e_financial",
-          [%{type: "transaction", amount: 50000}],
+          [%{type: "transaction", amount: 50_000}],
           %{"prolog_validation" => true, "lean4_proofs" => true, "nabla_confidence" => true}
         )
 

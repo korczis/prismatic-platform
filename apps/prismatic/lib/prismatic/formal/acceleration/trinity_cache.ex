@@ -48,7 +48,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
 
   @spec get(verification_request()) :: cache_result()
   def get(request) do
-    GenServer.call(__MODULE__, {:get, request})
+    GenServer.call(__MODULE__, {:get, request}, 5_000)
   end
 
   @spec put(verification_request(), cache_value()) :: :ok
@@ -63,7 +63,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
 
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @spec warm_cache(list()) :: :ok

@@ -221,7 +221,7 @@ defmodule Prismatic.OrchestratorBenchmarksTest do
         # 5000 events, 1250 jobs
         "large_session" => {5000, 1250},
         # 10000 events, 2500 jobs
-        "xlarge_session" => {10000, 2500}
+        "xlarge_session" => {10_000, 2500}
       }
 
       benchmark_functions =

@@ -537,7 +537,7 @@ defmodule PrismaticApi.Integration.HttpIntegrationTest do
           end)
         end
 
-      results = Task.await_many(tasks, 10000)
+      results = Task.await_many(tasks, 10_000)
 
       for conn <- results do
         assert conn.status in [200, 404]

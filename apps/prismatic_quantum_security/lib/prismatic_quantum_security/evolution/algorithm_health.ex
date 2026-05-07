@@ -206,7 +206,7 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
   """
   @spec get_health_score(atom()) :: {:ok, non_neg_integer()} | {:error, term()}
   def get_health_score(algorithm) do
-    GenServer.call(__MODULE__, {:get_health_score, algorithm})
+    GenServer.call(__MODULE__, {:get_health_score, algorithm}, 5_000)
   end
 
   @doc """
@@ -219,7 +219,7 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
   """
   @spec get_metrics(atom()) :: {:ok, map()} | {:error, term()}
   def get_metrics(algorithm) do
-    GenServer.call(__MODULE__, {:get_metrics, algorithm})
+    GenServer.call(__MODULE__, {:get_metrics, algorithm}, 5_000)
   end
 
   @doc """
@@ -237,7 +237,7 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
   """
   @spec health_summary() :: map()
   def health_summary do
-    GenServer.call(__MODULE__, :health_summary)
+    GenServer.call(__MODULE__, :health_summary, 5_000)
   end
 
   @doc """
@@ -252,7 +252,7 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
   """
   @spec get_trends(atom(), keyword()) :: {:ok, [map()]} | {:error, term()}
   def get_trends(algorithm, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_trends, algorithm, opts})
+    GenServer.call(__MODULE__, {:get_trends, algorithm, opts}, 5_000)
   end
 
   # GenServer Callbacks
@@ -424,7 +424,7 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
   def handle_info(:run_benchmarks, state) do
     # Run benchmarks asynchronously to avoid blocking
     Task.start(fn ->
-      GenServer.call(__MODULE__, :run_benchmarks)
+      GenServer.call(__MODULE__, :run_benchmarks, 5_000)
     end)
 
     # Schedule next benchmark
@@ -753,7 +753,7 @@ defmodule PrismaticQuantumSecurity.Evolution.AlgorithmHealth do
     error_rate = Map.get(metrics, :error_rate, 0)
 
     # 0% error rate = 100 score, 1% error rate = 0 score
-    max(0, 100 - error_rate * 10000)
+    max(0, 100 - error_rate * 10_000)
   end
 
   defp calculate_memory_score(metrics) do

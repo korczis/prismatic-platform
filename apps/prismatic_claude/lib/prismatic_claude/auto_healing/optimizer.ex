@@ -1080,7 +1080,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
 
             # Fallback: Generate optimization recommendations based on system metrics
             heuristic_improvements = case {total_queries, slow_queries_count} do
-              {tq, _} when tq > 10000 ->
+              {tq, _} when tq > 10_000 ->
                 [%{
                   action: "analyze_query_patterns",
                   reason: "High query volume detected (#{tq} total), recommend analysis",

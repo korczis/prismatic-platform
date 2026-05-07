@@ -100,7 +100,7 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         metrics: %{
           # Integer metrics
-          page_views: 15432,
+          page_views: 15_432,
           unique_visitors: 8901,
           bounces: 1234,
 
@@ -332,9 +332,9 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
         report_id: "json_analytics_001",
         nested_metrics: %{
           user_segments: %{
-            "premium" => %{count: 1500, revenue: 45000.0, churn_rate: 0.02},
-            "standard" => %{count: 8500, revenue: 85000.0, churn_rate: 0.05},
-            "free" => %{count: 15000, revenue: 0.0, churn_rate: 0.12}
+            "premium" => %{count: 1500, revenue: 45_000.0, churn_rate: 0.02},
+            "standard" => %{count: 8500, revenue: 85_000.0, churn_rate: 0.05},
+            "free" => %{count: 15_000, revenue: 0.0, churn_rate: 0.12}
           },
           feature_usage: [
             %{feature: "dashboard", usage_pct: 0.85},
@@ -558,7 +558,7 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
         metrics: %{
           revenue: :rand.uniform(1000) + 0.0,
           visitors: Enum.random(100..5000),
-          page_views: Enum.random(500..25000),
+          page_views: Enum.random(500..25_000),
           conversion_rate: :rand.uniform() * 0.1,  # 0-10%
           bounce_rate: :rand.uniform() * 0.6,      # 0-60%
           session_duration: :rand.uniform(600) + 30.0  # 30-630 seconds
@@ -585,7 +585,7 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
         date: date,
         timestamp: DateTime.new!(date, ~T[00:00:00]),
         daily_metrics: %{
-          revenue: (:rand.uniform(10000) + 5000.0),  # $5k-$15k daily
+          revenue: (:rand.uniform(10_000) + 5000.0),  # $5k-$15k daily
           orders: Enum.random(50..500),
           customers: Enum.random(40..400),
           avg_order_value: :rand.uniform(200) + 50.0,
@@ -694,8 +694,8 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
   defp calculate_daily_aggregations(_adapter) do
     # Mock daily aggregation results
     [
-      %{date: ~D[2024-01-01], total_revenue: 12000.0, orders: 45},
-      %{date: ~D[2024-01-02], total_revenue: 15500.0, orders: 62}
+      %{date: ~D[2024-01-01], total_revenue: 12_000.0, orders: 45},
+      %{date: ~D[2024-01-02], total_revenue: 15_500.0, orders: 62}
     ]
   end
 
@@ -703,8 +703,8 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
     window = Keyword.get(opts, :window, 7)
     # Mock moving average calculation
     [
-      %{date: ~D[2024-01-07], moving_avg: 13750.0, window_size: window},
-      %{date: ~D[2024-01-08], moving_avg: 14200.0, window_size: window}
+      %{date: ~D[2024-01-07], moving_avg: 13_750.0, window_size: window},
+      %{date: ~D[2024-01-08], moving_avg: 14_200.0, window_size: window}
     ]
   end
 
@@ -751,32 +751,32 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
 
   defp calculate_running_totals(_adapter) do
     [
-      %{date: ~D[2024-01-01], daily_revenue: 12000.0, cumulative_revenue: 12000.0},
-      %{date: ~D[2024-01-02], daily_revenue: 15500.0, cumulative_revenue: 27500.0}
+      %{date: ~D[2024-01-01], daily_revenue: 12_000.0, cumulative_revenue: 12_000.0},
+      %{date: ~D[2024-01-02], daily_revenue: 15_500.0, cumulative_revenue: 27_500.0}
     ]
   end
 
   defp calculate_period_comparisons(_adapter) do
     [
-      %{date: ~D[2024-01-02], current: 15500.0, previous: 12000.0, growth_rate: 0.292}
+      %{date: ~D[2024-01-02], current: 15_500.0, previous: 12_000.0, growth_rate: 0.292}
     ]
   end
 
   defp calculate_revenue_percentiles(_adapter) do
     %{
       p25: 8500.0,
-      p50: 12000.0,  # median
-      p75: 17500.0,
-      p90: 22000.0,
-      p95: 25500.0
+      p50: 12_000.0,  # median
+      p75: 17_500.0,
+      p90: 22_000.0,
+      p95: 25_500.0
     }
   end
 
   defp calculate_rolling_windows(_adapter, opts) do
     window_size = Keyword.get(opts, :window_size, 30)
     [
-      %{date: ~D[2024-01-30], rolling_avg: 14250.0, window_size: window_size},
-      %{date: ~D[2024-01-31], rolling_avg: 14680.0, window_size: window_size}
+      %{date: ~D[2024-01-30], rolling_avg: 14_250.0, window_size: window_size},
+      %{date: ~D[2024-01-31], rolling_avg: 14_680.0, window_size: window_size}
     ]
   end
 
@@ -790,7 +790,7 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
   defp roll_up_to_quarterly(_adapter) do
     %{
       total_revenue: 1_450_000.0,
-      total_units: 45680,
+      total_units: 45_680,
       avg_profit_margin: 0.267
     }
   end
@@ -805,21 +805,21 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
   defp dice_cube(_adapter, opts) do
     filters = Keyword.get(opts, :filters, %{})
     [
-      %{region: filters[:region], quarter: filters[:quarter], total_sales: 85000.0}
+      %{region: filters[:region], quarter: filters[:quarter], total_sales: 85_000.0}
     ]
   end
 
   defp pivot_by_dimensions(_adapter, opts) do
     %{
-      "Product A" => %{"North" => 60000.0, "South" => 45000.0},
-      "Product B" => %{"North" => 65000.0, "South" => 38000.0}
+      "Product A" => %{"North" => 60_000.0, "South" => 45_000.0},
+      "Product B" => %{"North" => 65_000.0, "South" => 38_000.0}
     }
   end
 
   defp group_by_multiple_dimensions(_adapter) do
     [
-      %{region: "North", product: "Product A", quarter: "Q1", total_sales: 60000.0},
-      %{region: "South", product: "Product B", quarter: "Q2", total_sales: 45000.0}
+      %{region: "North", product: "Product A", quarter: "Q1", total_sales: 60_000.0},
+      %{region: "South", product: "Product B", quarter: "Q2", total_sales: 45_000.0}
     ]
   end
 

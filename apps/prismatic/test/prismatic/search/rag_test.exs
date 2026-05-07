@@ -108,7 +108,7 @@ defmodule Prismatic.Search.RAGTest do
         )
 
       # Verify all results are within time window
-      cutoff = DateTime.add(DateTime.utc_now(), -7 * 86400, :second)
+      cutoff = DateTime.add(DateTime.utc_now(), -7 * 86_400, :second)
 
       assert Enum.all?(recent, fn item ->
                timestamp = item.metadata.timestamp
@@ -431,7 +431,7 @@ defmodule Prismatic.Search.RAGTest do
     @tag :external_api
     test "handles embedding generation failures" do
       # Very long query that might fail
-      long_query = String.duplicate("word ", 10000)
+      long_query = String.duplicate("word ", 10_000)
 
       user_context = %{
         user_id: "test",

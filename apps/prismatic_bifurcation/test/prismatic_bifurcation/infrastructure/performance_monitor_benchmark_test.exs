@@ -422,7 +422,7 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitorBenchmarkTest do
           end
         end,
         "10000 metrics recorded" => fn ->
-          for _ <- 1..10000 do
+          for _ <- 1..10_000 do
             PerformanceMonitor.record_metric(:memory_test, :rand.uniform(1000), server: monitor)
           end
         end

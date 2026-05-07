@@ -130,7 +130,7 @@ defmodule Prismatic.AIAD.GitLabCoordination do
   @spec coordinate_operation(gitlab_operation(), map()) ::
           {:ok, String.t()} | {:error, String.t()}
   def coordinate_operation(operation, context \\ %{}) do
-    GenServer.call(__MODULE__, {:coordinate_operation, operation, context})
+    GenServer.call(__MODULE__, {:coordinate_operation, operation, context}, 5_000)
   end
 
   @doc """
@@ -138,7 +138,7 @@ defmodule Prismatic.AIAD.GitLabCoordination do
   """
   @spec get_operation_status(String.t()) :: {:ok, map()} | {:error, String.t()}
   def get_operation_status(operation_id) do
-    GenServer.call(__MODULE__, {:get_operation_status, operation_id})
+    GenServer.call(__MODULE__, {:get_operation_status, operation_id}, 5_000)
   end
 
   @doc """
@@ -146,7 +146,7 @@ defmodule Prismatic.AIAD.GitLabCoordination do
   """
   @spec get_active_operations() :: {:ok, [map()]}
   def get_active_operations do
-    GenServer.call(__MODULE__, :get_active_operations)
+    GenServer.call(__MODULE__, :get_active_operations, 5_000)
   end
 
   @doc """
@@ -154,7 +154,7 @@ defmodule Prismatic.AIAD.GitLabCoordination do
   """
   @spec stop_operation(String.t()) :: :ok
   def stop_operation(operation_id) do
-    GenServer.call(__MODULE__, {:stop_operation, operation_id})
+    GenServer.call(__MODULE__, {:stop_operation, operation_id}, 5_000)
   end
 
   @doc """
@@ -162,7 +162,7 @@ defmodule Prismatic.AIAD.GitLabCoordination do
   """
   @spec get_performance_metrics() :: {:ok, map()}
   def get_performance_metrics do
-    GenServer.call(__MODULE__, :get_performance_metrics)
+    GenServer.call(__MODULE__, :get_performance_metrics, 5_000)
   end
 
   @doc """
@@ -170,7 +170,7 @@ defmodule Prismatic.AIAD.GitLabCoordination do
   """
   @spec archer_supreme_override(String.t(), map()) :: {:ok, String.t()}
   def archer_supreme_override(operation_id, override_context) do
-    GenServer.call(__MODULE__, {:archer_supreme_override, operation_id, override_context})
+    GenServer.call(__MODULE__, {:archer_supreme_override, operation_id, override_context}, 5_000)
   end
 
   # GenServer Implementation

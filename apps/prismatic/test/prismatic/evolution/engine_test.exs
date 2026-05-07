@@ -291,7 +291,7 @@ defmodule Prismatic.Evolution.EngineTest do
     end
 
     test "returns status", %{pid: pid} do
-      assert {:ok, status} = GenServer.call(pid, :status)
+      assert {:ok, status} = GenServer.call(pid, :status, 5_000)
       assert status.status == :idle
     end
   end

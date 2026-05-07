@@ -315,7 +315,7 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   """
   @spec get_consciousness_status() :: map()
   def get_consciousness_status do
-    GenServer.call(__MODULE__, :get_consciousness_status)
+    GenServer.call(__MODULE__, :get_consciousness_status, 5_000)
   end
 
   @doc """
@@ -323,7 +323,7 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   """
   @spec get_quantum_consciousness_status() :: map()
   def get_quantum_consciousness_status do
-    GenServer.call(__MODULE__, :get_quantum_consciousness_status)
+    GenServer.call(__MODULE__, :get_quantum_consciousness_status, 5_000)
   end
 
   @doc """
@@ -331,7 +331,7 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   """
   @spec get_meta_cognitive_status() :: map()
   def get_meta_cognitive_status do
-    GenServer.call(__MODULE__, :get_meta_cognitive_status)
+    GenServer.call(__MODULE__, :get_meta_cognitive_status, 5_000)
   end
 
   @doc """
@@ -339,7 +339,7 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   """
   @spec get_emergence_status() :: map()
   def get_emergence_status do
-    GenServer.call(__MODULE__, :get_emergence_status)
+    GenServer.call(__MODULE__, :get_emergence_status, 5_000)
   end
 
   @doc """
@@ -368,7 +368,7 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   """
   @spec emergency_halt(String.t(), map()) :: :ok
   def emergency_halt(reason, context \\ %{}) do
-    GenServer.call(__MODULE__, {:emergency_halt, reason, context})
+    GenServer.call(__MODULE__, {:emergency_halt, reason, context}, 5_000)
   end
 
   @doc """
@@ -376,7 +376,7 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   """
   @spec requires_human_oversight?(map()) :: {:required, list()} | {:not_required, nil}
   def requires_human_oversight?(operation) do
-    GenServer.call(__MODULE__, {:check_human_oversight, operation})
+    GenServer.call(__MODULE__, {:check_human_oversight, operation}, 5_000)
   end
 
   @doc """
@@ -384,7 +384,7 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   """
   @spec get_gate_status() :: map()
   def get_gate_status do
-    GenServer.call(__MODULE__, :get_gate_status)
+    GenServer.call(__MODULE__, :get_gate_status, 5_000)
   end
 
   @doc """
@@ -392,7 +392,7 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   """
   @spec get_fitness_metrics() :: map()
   def get_fitness_metrics do
-    GenServer.call(__MODULE__, :get_fitness_metrics)
+    GenServer.call(__MODULE__, :get_fitness_metrics, 5_000)
   end
 
   ## GenServer Implementation

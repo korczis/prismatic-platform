@@ -283,9 +283,9 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitorTest do
       capabilities = %{
         cpu_cores: 8.0,
         cpu_available: 7.0,
-        memory_mb: 16384,
-        memory_available_mb: 12000,
-        network_bandwidth_mbps: 10000,
+        memory_mb: 16_384,
+        memory_available_mb: 12_000,
+        network_bandwidth_mbps: 10_000,
         gpu_units: 2
       }
 

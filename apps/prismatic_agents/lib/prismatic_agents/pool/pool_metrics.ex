@@ -84,7 +84,7 @@ defmodule PrismaticAgents.Pool.PoolMetrics do
   """
   @spec attach(atom()) :: :ok
   def attach(pool_name) do
-    GenServer.call(__MODULE__, {:attach, pool_name})
+    GenServer.call(__MODULE__, {:attach, pool_name}, 5_000)
   end
 
   @doc """
@@ -96,7 +96,7 @@ defmodule PrismaticAgents.Pool.PoolMetrics do
   """
   @spec detach(atom()) :: :ok
   def detach(pool_name) do
-    GenServer.call(__MODULE__, {:detach, pool_name})
+    GenServer.call(__MODULE__, {:detach, pool_name}, 5_000)
   end
 
   @doc """
@@ -117,7 +117,7 @@ defmodule PrismaticAgents.Pool.PoolMetrics do
   """
   @spec get_metrics(atom()) :: {:ok, map()} | {:error, :not_found}
   def get_metrics(pool_name) do
-    GenServer.call(__MODULE__, {:get_metrics, pool_name})
+    GenServer.call(__MODULE__, {:get_metrics, pool_name}, 5_000)
   end
 
   @doc """
@@ -129,7 +129,7 @@ defmodule PrismaticAgents.Pool.PoolMetrics do
   """
   @spec get_all_metrics() :: {:ok, map()}
   def get_all_metrics do
-    GenServer.call(__MODULE__, :get_all_metrics)
+    GenServer.call(__MODULE__, :get_all_metrics, 5_000)
   end
 
   @doc """
@@ -146,7 +146,7 @@ defmodule PrismaticAgents.Pool.PoolMetrics do
   """
   @spec get_history(atom(), keyword()) :: {:ok, [map()]} | {:error, :not_found}
   def get_history(pool_name, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_history, pool_name, opts})
+    GenServer.call(__MODULE__, {:get_history, pool_name, opts}, 5_000)
   end
 
   @doc """
@@ -380,7 +380,7 @@ defmodule PrismaticAgents.Pool.PoolMetrics do
     case period do
       :last_minute -> DateTime.add(now, -60, :second)
       :last_hour -> DateTime.add(now, -3600, :second)
-      :last_day -> DateTime.add(now, -86400, :second)
+      :last_day -> DateTime.add(now, -86_400, :second)
       _ -> DateTime.add(now, -3600, :second)
     end
   end

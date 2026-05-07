@@ -597,7 +597,7 @@ defmodule Prismatic.Turbo.TrendAnalyzerTest do
         name: "Phoenix Blog",
         category: "phoenix",
         url: "https://phoenixframework.org",
-        refresh_interval: 86400,
+        refresh_interval: 86_400,
         priority: 3
       }
     ]

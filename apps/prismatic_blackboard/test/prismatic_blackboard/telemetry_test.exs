@@ -33,11 +33,11 @@ defmodule PrismaticBlackboard.TelemetryTest do
     end
 
     def get_events do
-      GenServer.call(__MODULE__, :get_events)
+      GenServer.call(__MODULE__, :get_events, 5_000)
     end
 
     def clear_events do
-      GenServer.call(__MODULE__, :clear_events)
+      GenServer.call(__MODULE__, :clear_events, 5_000)
     end
 
     @impl true
@@ -108,7 +108,7 @@ defmodule PrismaticBlackboard.TelemetryTest do
       {:ok, telemetry} = Telemetry.start_link(sampling_rate: 0.5, name: nil)
 
       # Verify sampling rate is set
-      sampling_rate = GenServer.call(telemetry, :get_sampling_rate)
+      sampling_rate = GenServer.call(telemetry, :get_sampling_rate, 5_000)
       assert sampling_rate == 0.5
 
       GenServer.stop(telemetry)
@@ -204,7 +204,7 @@ defmodule PrismaticBlackboard.TelemetryTest do
 
     test "returns :ok regardless of sampling", %{telemetry: telemetry} do
       # Set very low sampling rate
-      GenServer.call(telemetry, {:set_sampling_rate, 0.0})
+      GenServer.call(telemetry, {:set_sampling_rate, 0.0}, 5_000)
 
       # Should still return :ok even if not sampled
       assert :ok = Telemetry.execute([:blackboard, :test])
@@ -308,7 +308,7 @@ defmodule PrismaticBlackboard.TelemetryTest do
   describe "handler management" do
     test "attaches telemetry handler successfully" do
       handler_fun = fn event, measurements, metadata, _config ->
-        GenServer.call(TestEventCollector, {:record_event, event, measurements, metadata})
+        GenServer.call(TestEventCollector, {:record_event, event, measurements, metadata}, 5_000)
       end
 
       result = Telemetry.attach_handler(:test_handler, [[:blackboard, :test]], handler_fun)
@@ -321,7 +321,7 @@ defmodule PrismaticBlackboard.TelemetryTest do
     test "handles events with attached handler" do
       # Set up handler to collect events
       handler_fun = fn event, measurements, metadata, _config ->
-        GenServer.call(TestEventCollector, {:record_event, event, measurements, metadata})
+        GenServer.call(TestEventCollector, {:record_event, event, measurements, metadata}, 5_000)
       end
 
       :ok = Telemetry.attach_handler(:test_handler, [[:blackboard, :test, :event]], handler_fun)
@@ -356,7 +356,8 @@ defmodule PrismaticBlackboard.TelemetryTest do
       handler1 = fn event, measurements, metadata, _config ->
         GenServer.call(
           TestEventCollector,
-          {:record_event, {:handler1, event}, measurements, metadata}
+          {:record_event, {:handler1, event}, measurements, metadata},
+          5_000
         )
       end
 
@@ -364,7 +365,8 @@ defmodule PrismaticBlackboard.TelemetryTest do
       handler2 = fn event, measurements, metadata, _config ->
         GenServer.call(
           TestEventCollector,
-          {:record_event, {:handler2, event}, measurements, metadata}
+          {:record_event, {:handler2, event}, measurements, metadata},
+          5_000
         )
       end
 
@@ -400,7 +402,8 @@ defmodule PrismaticBlackboard.TelemetryTest do
         # Store config for verification
         GenServer.call(
           TestEventCollector,
-          {:record_event, :config_test, %{}, %{config: received_config}}
+          {:record_event, :config_test, %{}, %{config: received_config}},
+          5_000
         )
       end
 
@@ -647,35 +650,35 @@ defmodule PrismaticBlackboard.TelemetryTest do
 
   describe "sampling rate management" do
     test "gets current sampling rate", %{telemetry: telemetry} do
-      sampling_rate = GenServer.call(telemetry, :get_sampling_rate)
+      sampling_rate = GenServer.call(telemetry, :get_sampling_rate, 5_000)
       # Default
       assert sampling_rate == 1.0
     end
 
     test "sets valid sampling rate", %{telemetry: telemetry} do
-      :ok = GenServer.call(telemetry, {:set_sampling_rate, 0.5})
+      :ok = GenServer.call(telemetry, {:set_sampling_rate, 0.5}, 5_000)
 
-      new_rate = GenServer.call(telemetry, :get_sampling_rate)
+      new_rate = GenServer.call(telemetry, :get_sampling_rate, 5_000)
       assert new_rate == 0.5
     end
 
     test "rejects invalid sampling rates", %{telemetry: telemetry} do
       # Rate too high
-      result1 = GenServer.call(telemetry, {:set_sampling_rate, 1.5})
+      result1 = GenServer.call(telemetry, {:set_sampling_rate, 1.5}, 5_000)
       assert {:error, _} = result1
 
       # Negative rate
-      result2 = GenServer.call(telemetry, {:set_sampling_rate, -0.1})
+      result2 = GenServer.call(telemetry, {:set_sampling_rate, -0.1}, 5_000)
       assert {:error, _} = result2
 
       # Should still have original rate
-      current_rate = GenServer.call(telemetry, :get_sampling_rate)
+      current_rate = GenServer.call(telemetry, :get_sampling_rate, 5_000)
       assert current_rate == 1.0
     end
 
     test "sampling affects event processing", %{telemetry: telemetry} do
       # Set very low sampling rate
-      :ok = GenServer.call(telemetry, {:set_sampling_rate, 0.01})
+      :ok = GenServer.call(telemetry, {:set_sampling_rate, 0.01}, 5_000)
 
       # Execute many events
       Enum.each(1..100, fn _ ->
@@ -690,7 +693,7 @@ defmodule PrismaticBlackboard.TelemetryTest do
     end
 
     test "100% sampling processes all events", %{telemetry: telemetry} do
-      :ok = GenServer.call(telemetry, {:set_sampling_rate, 1.0})
+      :ok = GenServer.call(telemetry, {:set_sampling_rate, 1.0}, 5_000)
 
       # Execute events
       Enum.each(1..10, fn _ ->

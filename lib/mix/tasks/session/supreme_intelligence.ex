@@ -258,7 +258,7 @@ defmodule Mix.Tasks.Session.SupremeIntelligence do
     tuning_optimizations = []
 
     # Performance tuning based on patterns
-    tuning_optimizations = if session_state.performance.total_session_overhead > 30000 do
+    tuning_optimizations = if session_state.performance.total_session_overhead > 30_000 do
       [apply_performance_tuning(session_state.performance) | tuning_optimizations]
     else
       tuning_optimizations

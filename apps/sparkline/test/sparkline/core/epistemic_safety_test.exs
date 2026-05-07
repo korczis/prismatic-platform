@@ -248,7 +248,7 @@ defmodule Sparkline.Core.EpistemicSafetyTest do
 
   describe "deterministic operation validation" do
     test "validates presence of deterministic seed" do
-      params_with_seed = %{deterministic_seed: 12345, other: "data"}
+      params_with_seed = %{deterministic_seed: 12_345, other: "data"}
       assert {:ok, _} = EpistemicSafety.validate_deterministic_operations(params_with_seed)
 
       params_without_seed = %{other: "data"}
@@ -257,7 +257,7 @@ defmodule Sparkline.Core.EpistemicSafetyTest do
 
     test "rejects time-dependent operations" do
       params = %{
-        deterministic_seed: 12345,
+        deterministic_seed: 12_345,
         use_current_time: true
       }
 

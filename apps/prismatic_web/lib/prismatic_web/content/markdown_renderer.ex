@@ -327,13 +327,10 @@ defmodule PrismaticWeb.Content.MarkdownRenderer do
   # Private implementation functions
 
   defp process_markdown(content, opts) do
-    math_enabled = Keyword.get(opts, :math, false)
     breaks_enabled = Keyword.get(opts, :breaks, true)
 
     Earmark.as_html!(content,
-      math: math_enabled,
       breaks: breaks_enabled,
-      pure_html: true,
       gfm: true,
       escape: false
     )

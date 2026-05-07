@@ -235,7 +235,7 @@ defmodule PrismaticAudio.Native do
   """
   @spec pcm16_to_float32([integer()]) :: [float()]
   def pcm16_to_float32(pcm_data) when is_list(pcm_data) do
-    Enum.map(pcm_data, fn sample -> sample / 32768.0 end)
+    Enum.map(pcm_data, fn sample -> sample / 32_768.0 end)
   end
 
   @doc """

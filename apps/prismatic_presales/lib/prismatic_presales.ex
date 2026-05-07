@@ -34,7 +34,7 @@ defmodule PrismaticPresales do
   - AIAD agent ecosystem
   """
 
-  alias PrismaticPresales.{OpportunityScorer, CompetitiveIntelligence, CaseManager, PricingEngine}
+  alias PrismaticPresales.{CaseManager, CompetitiveIntelligence, OpportunityScorer, PricingEngine}
 
   @doc """
   Score an opportunity based on provided attributes.

@@ -134,7 +134,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.TransparencyTracker do
       """
       @spec track(GenServer.server(), term(), keyword()) :: term()
       def track(server \\ __MODULE__, data_item, opts \\ []) do
-        GenServer.call(server, {:track, data_item, opts})
+        GenServer.call(server, {:track, data_item, opts}, 5_000)
       end
 
       @doc """
@@ -146,7 +146,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.TransparencyTracker do
       """
       @spec report(GenServer.server(), term(), keyword()) :: term()
       def report(server \\ __MODULE__, subject, opts \\ []) do
-        GenServer.call(server, {:report, subject, opts})
+        GenServer.call(server, {:report, subject, opts}, 5_000)
       end
 
       defoverridable start_link: 0, start_link: 1

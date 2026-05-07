@@ -175,7 +175,7 @@ defmodule Prismatic.Integration.FullCircle3NLAIADGitLabIntegrationTest do
       gitlab_event = %{
         type: :pipeline_failure,
         project: "korczis/prismatic-platform",
-        pipeline_id: 12345,
+        pipeline_id: 12_345,
         failure_stage: "test",
         error_logs: ["Test failed: expected true, got false"]
       }
@@ -503,7 +503,7 @@ defmodule Prismatic.Integration.FullCircle3NLAIADGitLabIntegrationTest do
       # Step 1: Pipeline failure event
       pipeline_event = %{
         type: :pipeline_failure,
-        pipeline_id: 12345,
+        pipeline_id: 12_345,
         stage: "test",
         job: "unit_tests",
         error: "Test assertion failed"

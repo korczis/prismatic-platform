@@ -145,7 +145,7 @@ defmodule AiDrift.Production.MonitoringDashboard do
   """
   @spec get_dashboard_data() :: {:ok, map()}
   def get_dashboard_data do
-    GenServer.call(__MODULE__, :get_dashboard_data)
+    GenServer.call(__MODULE__, :get_dashboard_data, 5_000)
   end
 
   @doc """
@@ -169,7 +169,7 @@ defmodule AiDrift.Production.MonitoringDashboard do
   """
   @spec get_alert_config() :: {:ok, map()}
   def get_alert_config do
-    GenServer.call(__MODULE__, :get_alert_config)
+    GenServer.call(__MODULE__, :get_alert_config, 5_000)
   end
 
   @doc """
@@ -826,7 +826,7 @@ defmodule AiDrift.Production.MonitoringDashboard do
     }
   end
 
-  defp get_cost_reduction_metrics, do: %{reduction_percent: 15.5, monthly_savings: 12500}
+  defp get_cost_reduction_metrics, do: %{reduction_percent: 15.5, monthly_savings: 12_500}
   defp get_roi_analysis, do: %{monthly_roi: 2.3, break_even_months: 4.2}
   defp get_cost_per_decision, do: 0.0025  # $0.0025 per decision
   defp get_efficiency_trends, do: %{trend: :improving, efficiency_score: 0.87}
@@ -965,7 +965,7 @@ defmodule AiDrift.Production.MonitoringDashboard do
   defp get_rollback_frequency, do: 0.02  # 2%
 
   defp get_scheduler_utilization, do: 0.65
-  defp get_gc_stats, do: %{collections: 1000, words_reclaimed: 50000}
+  defp get_gc_stats, do: %{collections: 1000, words_reclaimed: 50_000}
 
   defp calculate_average_latency(metrics) do
     if metrics == [] do

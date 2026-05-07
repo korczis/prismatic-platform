@@ -34,7 +34,7 @@ defmodule PrismaticMonteCarlo.Distributions.LogNormalTest do
 
     test "samples have approximately correct median" do
       dist = LogNormal.new(mu: 0.0, sigma: 1.0)
-      samples = LogNormal.sample_n(dist, 10000)
+      samples = LogNormal.sample_n(dist, 10_000)
       sorted = Enum.sort(samples)
       median = Enum.at(sorted, 5000)
       # Expected median is exp(mu) = exp(0) = 1.0

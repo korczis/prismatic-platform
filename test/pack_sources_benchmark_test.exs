@@ -288,7 +288,7 @@ defmodule Scripts.PackSourcesBenchmarkTest do
       IO.puts("Compression ratio: #{compression_ratio}%")
       IO.puts("=" |> String.duplicate(50))
 
-      assert file_count > 10000, "Should contain many files"
+      assert file_count > 10_000, "Should contain many files"
       assert compression_ratio > 0, "Should achieve positive compression"
     end
   end

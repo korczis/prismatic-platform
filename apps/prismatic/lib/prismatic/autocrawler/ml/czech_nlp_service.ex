@@ -313,7 +313,7 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
   """
   @spec normalize_text(String.t(), keyword()) :: {:ok, String.t()}
   def normalize_text(text, opts \\ []) do
-    GenServer.call(__MODULE__, {:normalize_text, text, opts})
+    GenServer.call(__MODULE__, {:normalize_text, text, opts}, 5_000)
   end
 
   @doc """
@@ -334,7 +334,7 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
   """
   @spec extract_entities(String.t()) :: {:ok, [entity()]}
   def extract_entities(text) do
-    GenServer.call(__MODULE__, {:extract_entities, text})
+    GenServer.call(__MODULE__, {:extract_entities, text}, 5_000)
   end
 
   @doc """
@@ -344,7 +344,7 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
   """
   @spec validate_ico(String.t()) :: {:ok, boolean()} | {:error, :invalid_format}
   def validate_ico(ico) do
-    GenServer.call(__MODULE__, {:validate_ico, ico})
+    GenServer.call(__MODULE__, {:validate_ico, ico}, 5_000)
   end
 
   @doc """
@@ -352,7 +352,7 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
   """
   @spec validate_dic(String.t()) :: {:ok, boolean()} | {:error, :invalid_format}
   def validate_dic(dic) do
-    GenServer.call(__MODULE__, {:validate_dic, dic})
+    GenServer.call(__MODULE__, {:validate_dic, dic}, 5_000)
   end
 
   @doc """
@@ -367,7 +367,7 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
   """
   @spec assess_text_quality(String.t()) :: {:ok, quality_score()}
   def assess_text_quality(text) do
-    GenServer.call(__MODULE__, {:assess_text_quality, text})
+    GenServer.call(__MODULE__, {:assess_text_quality, text}, 5_000)
   end
 
   @doc """
@@ -378,7 +378,7 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
   @spec extract_keywords(String.t(), keyword()) ::
           {:ok, [%{keyword: String.t(), frequency: integer(), relevance: float()}]}
   def extract_keywords(text, opts \\ []) do
-    GenServer.call(__MODULE__, {:extract_keywords, text, opts})
+    GenServer.call(__MODULE__, {:extract_keywords, text, opts}, 5_000)
   end
 
   @doc """
@@ -388,7 +388,7 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
   """
   @spec normalize_company_name(String.t()) :: {:ok, String.t()}
   def normalize_company_name(name) do
-    GenServer.call(__MODULE__, {:normalize_company_name, name})
+    GenServer.call(__MODULE__, {:normalize_company_name, name}, 5_000)
   end
 
   @doc """
@@ -398,7 +398,7 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
   """
   @spec detect_czech(String.t()) :: {:ok, %{is_czech: boolean(), confidence: float()}}
   def detect_czech(text) do
-    GenServer.call(__MODULE__, {:detect_czech, text})
+    GenServer.call(__MODULE__, {:detect_czech, text}, 5_000)
   end
 
   @doc """
@@ -406,7 +406,7 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
   """
   @spec tokenize(String.t(), keyword()) :: {:ok, [String.t()]}
   def tokenize(text, opts \\ []) do
-    GenServer.call(__MODULE__, {:tokenize, text, opts})
+    GenServer.call(__MODULE__, {:tokenize, text, opts}, 5_000)
   end
 
   @doc """
@@ -414,7 +414,7 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
   """
   @spec remove_stopwords([String.t()]) :: {:ok, [String.t()]}
   def remove_stopwords(tokens) do
-    GenServer.call(__MODULE__, {:remove_stopwords, tokens})
+    GenServer.call(__MODULE__, {:remove_stopwords, tokens}, 5_000)
   end
 
   ## GenServer Callbacks

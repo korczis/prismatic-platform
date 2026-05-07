@@ -122,7 +122,7 @@ defmodule Sparkline.Vision.Safety.TruthLaunderingTest do
         sources: ["Nature Journal", "University Study", "Government Database"],
         methodology: %{
           described: true,
-          sample_size: 10000,
+          sample_size: 10_000,
           limitations_noted: true,
           statistical_methods: true
         },

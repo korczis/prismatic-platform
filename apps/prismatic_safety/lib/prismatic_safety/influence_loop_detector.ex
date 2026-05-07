@@ -987,9 +987,9 @@ defmodule Prismatic.Safety.InfluenceLoopDetector do
   end
 
   defp calculate_cutoff_time(:last_1h), do: DateTime.add(DateTime.utc_now(), -3600, :second)
-  defp calculate_cutoff_time(:last_24h), do: DateTime.add(DateTime.utc_now(), -86400, :second)
+  defp calculate_cutoff_time(:last_24h), do: DateTime.add(DateTime.utc_now(), -86_400, :second)
   defp calculate_cutoff_time(:last_week), do: DateTime.add(DateTime.utc_now(), -604_800, :second)
-  defp calculate_cutoff_time(_), do: DateTime.add(DateTime.utc_now(), -86400, :second)
+  defp calculate_cutoff_time(_), do: DateTime.add(DateTime.utc_now(), -86_400, :second)
 
   defp update_statistics(stats, analysis_result) do
     base_stats = %{stats | operations_analyzed: stats.operations_analyzed + 1}

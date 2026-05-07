@@ -84,7 +84,7 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
   """
   @spec assign_mission(pid(), String.t()) :: :ok | {:error, term()}
   def assign_mission(commander_pid, mission_id) do
-    GenServer.call(commander_pid, {:assign_mission, mission_id})
+    GenServer.call(commander_pid, {:assign_mission, mission_id}, 5_000)
   end
 
   @doc """
@@ -92,7 +92,7 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
   """
   @spec get_status(pid()) :: {:ok, map()}
   def get_status(commander_pid) do
-    GenServer.call(commander_pid, :get_status)
+    GenServer.call(commander_pid, :get_status, 5_000)
   end
 
   @doc """
@@ -100,7 +100,7 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
   """
   @spec get_metrics(pid()) :: {:ok, map()}
   def get_metrics(commander_pid) do
-    GenServer.call(commander_pid, :get_metrics)
+    GenServer.call(commander_pid, :get_metrics, 5_000)
   end
 
   @doc """

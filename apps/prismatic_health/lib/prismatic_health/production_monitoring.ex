@@ -123,7 +123,7 @@ defmodule PrismaticHealth.ProductionMonitoring do
   """
   @spec get_stats() :: {:ok, map()} | {:error, term()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @doc """
@@ -147,7 +147,7 @@ defmodule PrismaticHealth.ProductionMonitoring do
   """
   @spec get_alert_status() :: {:ok, map()} | {:error, term()}
   def get_alert_status do
-    GenServer.call(__MODULE__, :get_alert_status)
+    GenServer.call(__MODULE__, :get_alert_status, 5_000)
   end
 
   ## GenServer Callbacks

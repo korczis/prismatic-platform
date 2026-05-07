@@ -158,7 +158,7 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
   """
   @spec register(map()) :: {:ok, workflow_id()} | {:error, term()}
   def register(workflow_data) do
-    GenServer.call(__MODULE__, {:register, workflow_data})
+    GenServer.call(__MODULE__, {:register, workflow_data}, 5_000)
   end
 
   @doc """
@@ -166,7 +166,7 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
   """
   @spec get(workflow_id()) :: {:ok, workflow()} | {:error, :not_found}
   def get(workflow_id) do
-    GenServer.call(__MODULE__, {:get, workflow_id})
+    GenServer.call(__MODULE__, {:get, workflow_id}, 5_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
   """
   @spec update(workflow_id(), map()) :: :ok | {:error, term()}
   def update(workflow_id, updates) do
-    GenServer.call(__MODULE__, {:update, workflow_id, updates})
+    GenServer.call(__MODULE__, {:update, workflow_id, updates}, 5_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
   """
   @spec delete(workflow_id()) :: :ok | {:error, :not_found}
   def delete(workflow_id) do
-    GenServer.call(__MODULE__, {:delete, workflow_id})
+    GenServer.call(__MODULE__, {:delete, workflow_id}, 5_000)
   end
 
   @doc """
@@ -196,7 +196,7 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
   """
   @spec share(workflow_id(), keyword()) :: {:ok, share_id()} | {:error, term()}
   def share(workflow_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:share, workflow_id, opts})
+    GenServer.call(__MODULE__, {:share, workflow_id, opts}, 5_000)
   end
 
   @doc """
@@ -204,7 +204,7 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
   """
   @spec unshare(share_id()) :: :ok | {:error, :not_found}
   def unshare(share_id) do
-    GenServer.call(__MODULE__, {:unshare, share_id})
+    GenServer.call(__MODULE__, {:unshare, share_id}, 5_000)
   end
 
   @doc """
@@ -212,7 +212,7 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
   """
   @spec import_workflow(share_id()) :: {:ok, workflow_id()} | {:error, term()}
   def import_workflow(share_id) do
-    GenServer.call(__MODULE__, {:import, share_id})
+    GenServer.call(__MODULE__, {:import, share_id}, 5_000)
   end
 
   @doc """
@@ -228,7 +228,7 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
   """
   @spec search(keyword()) :: {:ok, list(map())} | {:error, term()}
   def search(opts \\ []) do
-    GenServer.call(__MODULE__, {:search, opts})
+    GenServer.call(__MODULE__, {:search, opts}, 5_000)
   end
 
   @doc """
@@ -252,7 +252,7 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
   """
   @spec get_execution(execution_id()) :: {:ok, execution()} | {:error, :not_found}
   def get_execution(execution_id) do
-    GenServer.call(__MODULE__, {:get_execution, execution_id})
+    GenServer.call(__MODULE__, {:get_execution, execution_id}, 5_000)
   end
 
   @doc """
@@ -260,7 +260,7 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
   """
   @spec list_executions(workflow_id(), keyword()) :: {:ok, list(execution())} | {:error, term()}
   def list_executions(workflow_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:list_executions, workflow_id, opts})
+    GenServer.call(__MODULE__, {:list_executions, workflow_id, opts}, 5_000)
   end
 
   @doc """
@@ -268,7 +268,7 @@ defmodule Prismatic.AIAD.Hub.WorkflowSharing do
   """
   @spec export(workflow_id(), atom()) :: {:ok, map()} | {:error, term()}
   def export(workflow_id, format \\ :json) do
-    GenServer.call(__MODULE__, {:export, workflow_id, format})
+    GenServer.call(__MODULE__, {:export, workflow_id, format}, 5_000)
   end
 
   @doc """

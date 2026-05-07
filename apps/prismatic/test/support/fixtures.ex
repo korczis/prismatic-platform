@@ -90,7 +90,7 @@ defmodule PrismaticTest.Fixtures do
       id: id,
       name: "Test Product #{id}",
       sku: "SKU-#{id}",
-      price: Enum.random(100..10000) / 100,
+      price: Enum.random(100..10_000) / 100,
       category: Enum.random(["electronics", "books", "clothing", "food"]),
       stock: Enum.random(0..1000)
     }
@@ -182,7 +182,7 @@ defmodule PrismaticTest.Fixtures do
       description: "High-quality product with excellent features and performance",
       category: Enum.random(["electronics", "books", "clothing", "food", "toys"]),
       brand: Enum.random(["BrandX", "BrandY", "BrandZ", "Generic"]),
-      price: Enum.random(1000..50000) / 100,
+      price: Enum.random(1000..50_000) / 100,
       stock: Enum.random(0..500),
       rating: Enum.random(10..50) / 10,
       tags:
@@ -239,7 +239,7 @@ defmodule PrismaticTest.Fixtures do
         |> DateTime.truncate(:second)
         |> DateTime.add(-Enum.random(1..365), :day)
         |> DateTime.to_unix(),
-      view_count: Enum.random(0..10000),
+      view_count: Enum.random(0..10_000),
       is_featured: Enum.random([true, false])
     }
 
@@ -449,7 +449,7 @@ defmodule PrismaticTest.Fixtures do
         size: Enum.random(["startup", "small", "medium", "large", "enterprise"]),
         founded: Enum.random(1990..2023),
         revenue: Enum.random(1_000_000..100_000_000),
-        employees: Enum.random(10..10000)
+        employees: Enum.random(10..10_000)
       }
     }
 

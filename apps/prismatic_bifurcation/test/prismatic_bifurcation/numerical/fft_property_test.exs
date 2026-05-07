@@ -263,7 +263,7 @@ defmodule PrismaticBifurcation.Numerical.FFTMathematicalPropertyTest do
     @tag :property
     property "bin_to_frequency is linear" do
       check all fft_size <- StreamData.member_of([64, 128, 256, 512]),
-                sample_rate <- StreamData.float(min: 100.0, max: 48000.0),
+                sample_rate <- StreamData.float(min: 100.0, max: 48_000.0),
                 max_runs: 20 do
         # Frequency should increase linearly with bin
         freq_0 = FFT.bin_to_frequency(0, fft_size, sample_rate)

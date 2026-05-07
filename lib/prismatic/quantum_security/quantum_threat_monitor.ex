@@ -99,7 +99,7 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
   """
   @spec check_threats() :: {:ok, map()} | {:error, term()}
   def check_threats do
-    GenServer.call(__MODULE__, :check_threats)
+    GenServer.call(__MODULE__, :check_threats, 5_000)
   end
 
   @doc """
@@ -115,7 +115,7 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
   """
   @spec get_threat_landscape() :: map()
   def get_threat_landscape do
-    GenServer.call(__MODULE__, :get_threat_landscape)
+    GenServer.call(__MODULE__, :get_threat_landscape, 5_000)
   end
 
   @doc """
@@ -131,7 +131,7 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
   """
   @spec add_threat_intelligence(threat_source(), map()) :: :ok | {:error, term()}
   def add_threat_intelligence(source, intelligence_data) do
-    GenServer.call(__MODULE__, {:add_threat_intelligence, source, intelligence_data})
+    GenServer.call(__MODULE__, {:add_threat_intelligence, source, intelligence_data}, 5_000)
   end
 
   @doc """
@@ -139,7 +139,7 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
   """
   @spec get_threat_history(integer()) :: {:ok, list()} | {:error, term()}
   def get_threat_history(days_back \\ 30) do
-    GenServer.call(__MODULE__, {:get_threat_history, days_back})
+    GenServer.call(__MODULE__, {:get_threat_history, days_back}, 5_000)
   end
 
   @doc """
@@ -147,7 +147,7 @@ defmodule Prismatic.QuantumSecurity.QuantumThreatMonitor do
   """
   @spec subscribe_to_alerts(pid()) :: :ok
   def subscribe_to_alerts(subscriber_pid) do
-    GenServer.call(__MODULE__, {:subscribe_to_alerts, subscriber_pid})
+    GenServer.call(__MODULE__, {:subscribe_to_alerts, subscriber_pid}, 5_000)
   end
 
   # --- GenServer Callbacks ---

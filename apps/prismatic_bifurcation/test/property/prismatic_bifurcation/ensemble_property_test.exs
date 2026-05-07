@@ -44,7 +44,7 @@ defmodule PrismaticBifurcation.EnsemblePropertyTest do
               constant(:period_doubling)
             ]),
             confidence <- float(min: 0.3, max: 1.0),
-            execution_time <- integer(100..10000) do
+            execution_time <- integer(100..10_000) do
       %{
         detector: detector_name,
         bifurcation_type: bifurcation_type,
@@ -101,7 +101,7 @@ defmodule PrismaticBifurcation.EnsemblePropertyTest do
     property "new/1 always produces valid configuration" do
       check all min_agreement <- float(min: 0.0, max: 1.0),
                 confidence_threshold <- float(min: 0.0, max: 1.0),
-                timeout <- integer(100..60000) do
+                timeout <- integer(100..60_000) do
         config =
           Ensemble.new(
             min_agreement: min_agreement,

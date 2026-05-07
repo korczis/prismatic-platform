@@ -77,7 +77,7 @@ defmodule Prismatic.Benchmarks.Suites.MyceliumCommander do
       "mycelium_event_dispatch" => %{target: 200, warning: 500, critical: 1000},
       "mycelium_task_coordinate" => %{target: 1500, warning: 3000, critical: 6000},
       "mycelium_state_snapshot" => %{target: 2000, warning: 4000, critical: 8000},
-      "mycelium_recovery" => %{target: 5000, warning: 10000, critical: 20000},
+      "mycelium_recovery" => %{target: 5000, warning: 10_000, critical: 20_000},
       "mycelium_broadcast" => %{target: 100, warning: 300, critical: 800},
       "mycelium_subscription" => %{target: 50, warning: 150, critical: 500},
       # New 16 benchmarks
@@ -87,14 +87,14 @@ defmodule Prismatic.Benchmarks.Suites.MyceliumCommander do
       "mycelium_node_discovery" => %{target: 1000, warning: 2000, critical: 5000},
       "mycelium_route_calculate" => %{target: 600, warning: 1200, critical: 3000},
       "mycelium_load_balance" => %{target: 200, warning: 500, critical: 1200},
-      "mycelium_failover" => %{target: 3000, warning: 6000, critical: 12000},
-      "mycelium_consensus" => %{target: 2000, warning: 4000, critical: 10000},
+      "mycelium_failover" => %{target: 3000, warning: 6000, critical: 12_000},
+      "mycelium_consensus" => %{target: 2000, warning: 4000, critical: 10_000},
       "mycelium_partition_detect" => %{target: 500, warning: 1000, critical: 2500},
-      "mycelium_heal_network" => %{target: 4000, warning: 8000, critical: 15000},
+      "mycelium_heal_network" => %{target: 4000, warning: 8000, critical: 15_000},
       "mycelium_priority_queue" => %{target: 100, warning: 250, critical: 600},
       "mycelium_pattern_dedupe" => %{target: 400, warning: 800, critical: 2000},
       "mycelium_signal_compress" => %{target: 150, warning: 400, critical: 1000},
-      "mycelium_state_sync" => %{target: 2500, warning: 5000, critical: 10000},
+      "mycelium_state_sync" => %{target: 2500, warning: 5000, critical: 10_000},
       "mycelium_metric_aggregate" => %{target: 300, warning: 700, critical: 1800},
       "mycelium_threshold_check" => %{target: 100, warning: 200, critical: 500}
     }

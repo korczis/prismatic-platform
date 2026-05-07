@@ -58,7 +58,6 @@ defmodule PrismaticWeb.Assets.TailwindGrayscaleRegressionTest do
 
   defp format_violations(list) do
     list
-    |> Enum.map(fn {file, line, content} -> "  #{file}:#{line}  #{content}" end)
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", fn {file, line, content} -> "  #{file}:#{line}  #{content}" end)
   end
 end

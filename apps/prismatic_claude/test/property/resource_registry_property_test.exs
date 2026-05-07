@@ -339,7 +339,7 @@ defmodule PrismaticClaude.ResourceRegistryPropertyTest do
       # Control characters
       "# Test\n\0\x01\x02content",
       # Very long lines
-      "# " <> String.duplicate("x", 10000),
+      "# " <> String.duplicate("x", 10_000),
       # Mixed line endings
       "# Test\r\nContent\nMore\r\nContent"
     ]) do

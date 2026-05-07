@@ -241,7 +241,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
   defp validate_scan_interval(%{scan_interval: interval}) when is_integer(interval) do
     cond do
       interval < 60 -> {:error, :scan_interval_too_short}
-      interval > 86400 -> {:error, :scan_interval_too_long}
+      interval > 86_400 -> {:error, :scan_interval_too_long}
       true -> :ok
     end
   end
@@ -402,7 +402,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
 
   defp identify_stale_monitors do
     # Monitors that haven't reported in over 24 hours
-    _cutoff = DateTime.add(DateTime.utc_now(), -86400, :second)
+    _cutoff = DateTime.add(DateTime.utc_now(), -86_400, :second)
 
     # In production, query from database
     stale = []

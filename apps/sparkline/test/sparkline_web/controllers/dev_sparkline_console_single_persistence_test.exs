@@ -107,7 +107,7 @@ defmodule SparklineWeb.DevSparklineConsoleSinglePersistenceTest do
 
         # Verify processing time is reasonable (should be quick for dev console)
         assert analysis.processing_time_ms >= 0, "Processing time should be non-negative"
-        assert analysis.processing_time_ms < 10000, "Processing time should be under 10 seconds"
+        assert analysis.processing_time_ms < 10_000, "Processing time should be under 10 seconds"
 
         # CRITICAL: Verify no duplicate updates by checking logs or audit trail
         # In a real system, we'd check an audit log. Here we verify the state is consistent

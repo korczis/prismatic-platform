@@ -123,7 +123,7 @@ defmodule PrismaticOsintCore.ToolExecutionGuaranteesTest do
         %{query: "", description: "empty query"},
         %{query: nil, description: "null query"},
         %{invalid_field: "test", description: "invalid field"},
-        %{query: String.duplicate("x", 10000), description: "oversized query"}
+        %{query: String.duplicate("x", 10_000), description: "oversized query"}
       ]
 
       for {_module, config} <- test_tools do

@@ -194,7 +194,7 @@ defmodule PrismaticPerimeterWeb.ThreatIntelligence.Aggregator do
   """
   @spec feed_status() :: {:ok, map()}
   def feed_status do
-    GenServer.call(__MODULE__, :feed_status)
+    GenServer.call(__MODULE__, :feed_status, 5_000)
   end
 
   @doc """

@@ -196,15 +196,15 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
             </div>
           </div>
         </div>
-        <div class="mt-5 flex lg:ml-4 lg:mt-0 gap-3">
+        <div class="mt-5 flex gap-3 lg:mt-0 lg:ml-4">
           <button
             phx-click="execute"
             disabled={@executing}
-            class="inline-flex items-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="inline-flex items-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <%= if @executing do %>
               <svg
-                class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                class="mr-2 -ml-1 h-4 w-4 animate-spin text-white"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
@@ -258,7 +258,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
     <!-- Workflow details -->
       <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <!-- Description -->
-        <div class="bg-white dark:bg-gray-800 shadow sm:rounded-lg">
+        <div class="bg-white shadow dark:bg-gray-800 sm:rounded-lg">
           <div class="px-4 py-5 sm:p-6">
             <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">
               Description
@@ -270,7 +270,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
         </div>
         
     <!-- Metadata -->
-        <div class="bg-white dark:bg-gray-800 shadow sm:rounded-lg">
+        <div class="bg-white shadow dark:bg-gray-800 sm:rounded-lg">
           <div class="px-4 py-5 sm:p-6">
             <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">
               Metadata
@@ -283,7 +283,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
       </div>
       
     <!-- Workflow structure -->
-      <div class="mt-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
+      <div class="mt-8 bg-white shadow dark:bg-gray-800 sm:rounded-lg">
         <div class="px-4 py-5 sm:p-6">
           <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">
             Workflow Structure
@@ -296,7 +296,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
             </h4>
             <div class="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <%= for node <- @workflow.nodes do %>
-                <div class="relative rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-6 py-5 shadow-sm">
+                <div class="relative rounded-lg border border-gray-300 bg-white px-6 py-5 shadow-sm dark:border-gray-600 dark:bg-gray-700">
                   <div class="text-sm font-medium text-gray-900 dark:text-white">
                     {Map.get(node, "id") || Map.get(node, :id)}
                   </div>
@@ -319,7 +319,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
                   <tr>
                     <th
                       scope="col"
-                      class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 dark:text-white sm:pl-6"
+                      class="py-3.5 pr-3 pl-4 text-left text-sm font-semibold text-gray-900 dark:text-white sm:pl-6"
                     >
                       From
                     </th>
@@ -337,10 +337,10 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
                     </th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-900">
+                <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
                   <%= for edge <- @workflow.edges do %>
                     <tr>
-                      <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 dark:text-white sm:pl-6">
+                      <td class="whitespace-nowrap py-4 pr-3 pl-4 text-sm font-medium text-gray-900 dark:text-white sm:pl-6">
                         {Map.get(edge, "from") || Map.get(edge, :from)}
                       </td>
                       <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400">
@@ -362,9 +362,9 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
               Outputs ({length(@workflow.outputs)})
             </h4>
             <div class="mt-2">
-              <ul class="divide-y divide-gray-200 dark:divide-gray-700 rounded-md border border-gray-200 dark:border-gray-700">
+              <ul class="divide-y divide-gray-200 rounded-md border border-gray-200 dark:divide-gray-700 dark:border-gray-700">
                 <%= for output <- @workflow.outputs do %>
-                  <li class="flex items-center justify-between py-3 pl-3 pr-4 text-sm">
+                  <li class="flex items-center justify-between py-3 pr-4 pl-3 text-sm">
                     <div class="flex w-0 flex-1 items-center">
                       <span class="ml-2 w-0 flex-1 truncate text-gray-900 dark:text-white">
                         {Map.get(output, "name") || Map.get(output, :name, "Unnamed output")}
@@ -383,10 +383,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
 
   defp workflow_status_badge(assigns) do
     ~H"""
-    <span class={[
-      "inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset",
-      status_color(@status)
-    ]}>
+    <span class={["inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset", status_color(@status)]}>
       {@status}
     </span>
     """
@@ -417,7 +414,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
 
   defp execution_status_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow sm:rounded-lg border-l-4 border-blue-500">
+    <div class="border-l-4 border-blue-500 bg-white shadow dark:bg-gray-800 sm:rounded-lg">
       <div class="px-4 py-5 sm:p-6">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">
@@ -441,7 +438,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
           <div class="mt-4">
             <dt class="font-medium text-gray-500 dark:text-gray-400">Runtime State</dt>
             <dd class="mt-1">
-              <pre class="text-xs bg-gray-50 dark:bg-gray-900 p-2 rounded overflow-auto max-h-40 text-gray-900 dark:text-white"><%= Jason.encode!(@execution.runtime_state, pretty: true) %></pre>
+              <pre class="max-h-40 overflow-auto rounded bg-gray-50 p-2 text-xs text-gray-900 dark:bg-gray-900 dark:text-white"><%= Jason.encode!(@execution.runtime_state, pretty: true) %></pre>
             </dd>
           </div>
         <% end %>
@@ -452,10 +449,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
 
   defp execution_status_badge(assigns) do
     ~H"""
-    <span class={[
-      "inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset",
-      execution_status_color(@status)
-    ]}>
+    <span class={["inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset", execution_status_color(@status)]}>
       {@status}
     </span>
     """
@@ -508,36 +502,38 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
   end
 
   defp execute_workflow(workflow, execution, _tenant_id) do
-    try do
-      # Broadcast execution started
+    # Broadcast execution started
+    Phoenix.PubSub.broadcast(
+      PrismaticIrPvmWeb.PubSub,
+      "workflow:#{workflow.id}",
+      {:execution_update, execution.execution_id, "running", %{}}
+    )
+
+    # Simulate execution (PVM integration will be completed later)
+    # For now, we'll simulate a successful execution
+    # Non-blocking event-driven simulation with PubSub progress events
+    Process.send_after(
+      self(),
+      {:simulate_completion, execution.execution_id, workflow.id, workflow.outputs, execution.id},
+      1000
+    )
+  rescue
+    error ->
+      Logger.error("Execution failed: #{inspect(error)}")
+
+      # Update execution in store
+      ExecutionStore.update_execution(execution.id, %{
+        status: "failed",
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        runtime_state: %{error: Exception.message(error)}
+      })
+
+      # Broadcast failure
       Phoenix.PubSub.broadcast(
         PrismaticIrPvmWeb.PubSub,
         "workflow:#{workflow.id}",
-        {:execution_update, execution.execution_id, "running", %{}}
+        {:execution_failed, execution.execution_id, Exception.message(error)}
       )
-
-      # Simulate execution (PVM integration will be completed later)
-      # For now, we'll simulate a successful execution
-      # Non-blocking event-driven simulation with PubSub progress events
-      Process.send_after(self(), {:simulate_completion, execution.execution_id, workflow.id, workflow.outputs, execution.id}, 1000)
-    rescue
-      error ->
-        Logger.error("Execution failed: #{inspect(error)}")
-
-        # Update execution in store
-        ExecutionStore.update_execution(execution.id, %{
-          status: "failed",
-          completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          runtime_state: %{error: Exception.message(error)}
-        })
-
-        # Broadcast failure
-        Phoenix.PubSub.broadcast(
-          PrismaticIrPvmWeb.PubSub,
-          "workflow:#{workflow.id}",
-          {:execution_failed, execution.execution_id, Exception.message(error)}
-        )
-    end
   end
 
   defp load_recent_executions(socket) do

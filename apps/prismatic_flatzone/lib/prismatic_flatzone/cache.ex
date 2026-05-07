@@ -73,7 +73,7 @@ defmodule PrismaticFlatzone.Cache do
   @doc "Smaže všechna data, resetuje statistiky."
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 5_000)
   end
 
   @impl true

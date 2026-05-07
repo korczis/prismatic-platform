@@ -190,7 +190,7 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendence do
           predictive_operational: true,
           real_time_operational: true,
           supremacy_operational: true,
-          processing_rate: 15000,
+          processing_rate: 15_000,
           intelligence_rate: 250,
           fully_transcendent: true
       }
@@ -415,7 +415,7 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendence do
 
     result = %{
       processing_latency: 85,
-      throughput_capacity: 15000,
+      throughput_capacity: 15_000,
       real_time_accuracy: 99.2,
       stream_efficiency: 97.8,
       dashboard_response: 45

@@ -222,7 +222,7 @@ defmodule PrismaticAcademy.LabsIntegrationTest do
           "confidence" => 0.0,
           "findings" => %{
             "error" => "execution_timeout",
-            "timeout_duration_ms" => 30000,
+            "timeout_duration_ms" => 30_000,
             "partial_results" => %{"status" => "incomplete"}
           },
           "metadata" => %{

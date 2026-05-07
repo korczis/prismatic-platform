@@ -115,7 +115,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.ProofSynthesizer do
           {:ok, map()} | {:error, term()}
   @spec synthesize_proof(term(), term(), term()) :: term()
   def synthesize_proof(synthesizer, proposition, opts \\ []) do
-    GenServer.call(synthesizer, {:synthesize_proof, proposition, opts})
+    GenServer.call(synthesizer, {:synthesize_proof, proposition, opts}, 5_000)
   end
 
   @doc """
@@ -165,7 +165,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.ProofSynthesizer do
   def handle_call({:synthesize_proof, proposition, opts}, _from, state) do
     domain = Keyword.get(opts, :domain, "general")
     max_depth = Keyword.get(opts, :max_depth, 10)
-    timeout = Keyword.get(opts, :timeout, 30000)
+    timeout = Keyword.get(opts, :timeout, 30_000)
     custom_tactics = Keyword.get(opts, :tactics)
 
     # Check cache first

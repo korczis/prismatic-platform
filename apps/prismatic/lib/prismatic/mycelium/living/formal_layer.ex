@@ -107,7 +107,7 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
   """
   @spec generate_specification(term()) :: {:ok, specification()} | {:error, term()}
   def generate_specification(subject) do
-    GenServer.call(__MODULE__, {:generate_spec, subject})
+    GenServer.call(__MODULE__, {:generate_spec, subject}, 5_000)
   end
 
   @doc """
@@ -115,7 +115,7 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
   """
   @spec verify_property(atom(), term()) :: {:ok, :holds | :violated} | {:error, term()}
   def verify_property(property, state) do
-    GenServer.call(__MODULE__, {:verify_property, property, state})
+    GenServer.call(__MODULE__, {:verify_property, property, state}, 5_000)
   end
 
   @doc """
@@ -131,7 +131,7 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
   """
   @spec lean4_available?() :: boolean()
   def lean4_available? do
-    GenServer.call(__MODULE__, :lean4_available?)
+    GenServer.call(__MODULE__, :lean4_available?, 5_000)
   end
 
   @doc """
@@ -139,7 +139,7 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
   """
   @spec prolog_available?() :: boolean()
   def prolog_available? do
-    GenServer.call(__MODULE__, :prolog_available?)
+    GenServer.call(__MODULE__, :prolog_available?, 5_000)
   end
 
   @doc """

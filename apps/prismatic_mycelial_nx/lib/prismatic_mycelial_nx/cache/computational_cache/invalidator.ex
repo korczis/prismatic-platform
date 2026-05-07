@@ -113,7 +113,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.Invalidator do
   @spec register(GenServer.server(), cache_key(), keyword()) :: :ok
   def register(invalidator, cache_key, opts \\ []) do
     deps = Keyword.get(opts, :deps, [])
-    GenServer.call(invalidator, {:register, cache_key, deps})
+    GenServer.call(invalidator, {:register, cache_key, deps}, 5_000)
   end
 
   @doc """
@@ -130,7 +130,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.Invalidator do
   """
   @spec unregister(GenServer.server(), cache_key()) :: :ok
   def unregister(invalidator, cache_key) do
-    GenServer.call(invalidator, {:unregister, cache_key})
+    GenServer.call(invalidator, {:unregister, cache_key}, 5_000)
   end
 
   @doc """
@@ -156,7 +156,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.Invalidator do
   """
   @spec invalidate(GenServer.server(), dependency_id(), keyword()) :: non_neg_integer()
   def invalidate(invalidator, dependency_id, opts \\ []) do
-    GenServer.call(invalidator, {:invalidate, dependency_id, opts})
+    GenServer.call(invalidator, {:invalidate, dependency_id, opts}, 5_000)
   end
 
   @doc """
@@ -178,7 +178,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.Invalidator do
   """
   @spec invalidate_pattern(GenServer.server(), String.t(), keyword()) :: {:ok, non_neg_integer()}
   def invalidate_pattern(invalidator, pattern, opts \\ []) do
-    GenServer.call(invalidator, {:invalidate_pattern, pattern, opts})
+    GenServer.call(invalidator, {:invalidate_pattern, pattern, opts}, 5_000)
   end
 
   @doc """
@@ -196,7 +196,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.Invalidator do
   """
   @spec invalidate_key(GenServer.server(), cache_key(), keyword()) :: :ok
   def invalidate_key(invalidator, cache_key, opts \\ []) do
-    GenServer.call(invalidator, {:invalidate_key, cache_key, opts})
+    GenServer.call(invalidator, {:invalidate_key, cache_key, opts}, 5_000)
   end
 
   @doc """
@@ -208,7 +208,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.Invalidator do
   """
   @spec get_deps(GenServer.server(), cache_key()) :: {:ok, [dependency_id()]}
   def get_deps(invalidator, cache_key) do
-    GenServer.call(invalidator, {:get_deps, cache_key})
+    GenServer.call(invalidator, {:get_deps, cache_key}, 5_000)
   end
 
   @doc """
@@ -220,7 +220,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.Invalidator do
   """
   @spec get_dependents(GenServer.server(), dependency_id()) :: {:ok, [cache_key()]}
   def get_dependents(invalidator, dependency_id) do
-    GenServer.call(invalidator, {:get_dependents, dependency_id})
+    GenServer.call(invalidator, {:get_dependents, dependency_id}, 5_000)
   end
 
   @doc """
@@ -233,7 +233,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.Invalidator do
   """
   @spec stats(GenServer.server()) :: {:ok, map()}
   def stats(invalidator) do
-    GenServer.call(invalidator, :stats)
+    GenServer.call(invalidator, :stats, 5_000)
   end
 
   @doc """
@@ -245,7 +245,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.Invalidator do
   """
   @spec clear(GenServer.server()) :: :ok
   def clear(invalidator) do
-    GenServer.call(invalidator, :clear)
+    GenServer.call(invalidator, :clear, 5_000)
   end
 
   # ============================================================================

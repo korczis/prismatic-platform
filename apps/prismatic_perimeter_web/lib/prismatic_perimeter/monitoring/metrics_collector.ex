@@ -101,7 +101,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.MetricsCollector do
   """
   @spec export() :: String.t()
   def export do
-    GenServer.call(__MODULE__, :export)
+    GenServer.call(__MODULE__, :export, 5_000)
   end
 
   @doc """
@@ -109,7 +109,7 @@ defmodule PrismaticPerimeterWeb.Monitoring.MetricsCollector do
   """
   @spec get_metrics() :: map()
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   @doc """

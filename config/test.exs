@@ -2,33 +2,6 @@ import Config
 
 alias Ecto.Adapters.SQL.Sandbox
 
-# PrismaticSafety guardians spawn `mix` subprocesses that would hold
-# `_build/test` locks and interfere with `mix test`. Off in test; prod
-# default in PrismaticSafety.Application.guardians_enabled?/0 keeps them on.
-config :prismatic_safety, :guardians_enabled, false
-
-# PrismaticKernel.Health.Monitor spawns `mix test` / `mix compile` / `mix credo`
-# / `mix sobelow` etc. as subprocesses — would recursively spawn tests inside
-# tests. Off in test; prod default keeps full self-healing kernel.
-config :prismatic_kernel, :health_monitor_enabled, false
-
-# ============================================================================
-# AI DRIFT TEST CONFIGURATION - DISABLED (cutover to ai_drift_standalone)
-# ============================================================================
-# config :app_ai_drift, AppAiDrift.Repo,
-#   username: "postgres",
-#   password: "postgres",
-#   hostname: System.get_env("POSTGRES_HOST") || "localhost",
-#   database: "ai_drift_test#{System.get_env("MIX_TEST_PARTITION")}",
-#   pool: Sandbox,
-#   pool_size: System.schedulers_online() * 2,
-#   ownership_timeout: 120_000,
-#   timeout: 60_000
-
-# Configure AI Drift with ecto_repos for migrations
-# config :app_ai_drift,
-#   ecto_repos: [AppAiDrift.Repo]
-
 # ============================================================================
 # APP IDE TEST CONFIGURATION
 # ============================================================================
@@ -39,19 +12,36 @@ config :app_ide, AppIdeWeb.Endpoint,
 
 config :app_ide,
   workspace_allowlist: ["/tmp/test_workspace"],
+  # ============================================================================
+  # AI DRIFT TEST CONFIGURATION - DISABLED (cutover to ai_drift_standalone)
+  # ============================================================================
+  # config :app_ai_drift, AppAiDrift.Repo,
+  #   username: "postgres",
+  #   password: "postgres",
   max_sessions: 10,
   session_timeout_ms: 60_000,
   audit_enabled: false
 
 # Configure ChromicPDF for test environment (disable or use test-friendly config)
+#   hostname: System.get_env("POSTGRES_HOST") || "localhost",
+#   database: "ai_drift_test#{System.get_env("MIX_TEST_PARTITION")}",
+#   pool: Sandbox,
+#   pool_size: System.schedulers_online() * 2,
+#   ownership_timeout: 120_000,
+#   timeout: 60_000
+
 config :chromic_pdf,
   on_demand: true,
   discard: true
 
 # ============================================================================
 # JOKEN JWT CONFIGURATION FOR PRISMATIC PERIMETER
+# Configure AI Drift with ecto_repos for migrations
 # ============================================================================
+# config :app_ai_drift,
 # Configure Joken for JWT token generation and validation
+#   ecto_repos: [AppAiDrift.Repo]
+
 config :joken, default_signer: "test-jwt-secret-key-for-deterministic-testing-results"
 
 config :logger, :console, level: :warning
@@ -92,9 +82,6 @@ config :prismatic, Prismatic.Embeddings.Providers.Ollama,
   dimensions: 1024,
   timeout: 30_000
 
-# =============================================================================
-# DATABASE CONFIGURATION FOR PARALLEL TESTS (ARCHER SUPREME Optimization)
-
 # In test we don't send emails
 # =============================================================================
 # The MIX_TEST_PARTITION environment variable provides built-in test
@@ -123,6 +110,9 @@ config :prismatic, Prismatic.Repo,
 
 config :prismatic, :chaos,
   # Enabled for automated testing
+  # =============================================================================
+  # DATABASE CONFIGURATION FOR PARALLEL TESTS (ARCHER SUPREME Optimization)
+
   enabled?: true,
   default_profile: :test,
 
@@ -158,8 +148,6 @@ config :prismatic, :chaos,
 # Set environment to :test for conditional worker supervision
 config :prismatic, :env, :test
 
-# 1 second for overall health check in tests
-
 # MCP (Model Context Protocol) configuration for testing
 config :prismatic, :mcp,
   # Enable MCP endpoints in test environment
@@ -191,8 +179,9 @@ config :prismatic, :meilisearch,
   # Use localhost for local testing and GitHub Actions services
   host: System.get_env("MEILISEARCH_HOST") || "http://localhost:7700",
   # Test master key (matches GitHub Actions and docker-compose)
-  api_key: System.get_env("MEILISEARCH_API_KEY") || "test-master-key",
+  # 1 second for overall health check in tests
   # Test index name
+  api_key: System.get_env("MEILISEARCH_API_KEY") || "test-master-key",
   index: "test_documents",
   # Fast settings for testing
   batch_size: 100,
@@ -268,6 +257,11 @@ config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
 # Configure IR/PVM environment for testing (used by Application module)
 config :prismatic_ir_pvm, :env, :test
 
+# PrismaticKernel.Health.Monitor spawns `mix test` / `mix compile` / `mix credo`
+# / `mix sobelow` etc. as subprocesses — would recursively spawn tests inside
+# tests. Off in test; prod default keeps full self-healing kernel.
+config :prismatic_kernel, :health_monitor_enabled, false
+
 # PrismaticOllama - Use mock HTTP client in tests
 config :prismatic_ollama,
   http_client: PrismaticOllama.HttpClient.Mock,
@@ -278,7 +272,12 @@ config :prismatic_ollama,
 config :prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4106],
   server: false,
+  # PrismaticSafety guardians spawn `mix` subprocesses that would hold
+  # `_build/test` locks and interfere with `mix test`. Off in test; prod
+  # default in PrismaticSafety.Application.guardians_enabled?/0 keeps them on.
   secret_key_base: "perimeter-web-test-secret-key-base-must-be-at-least-64-bytes-long-for-phoenix-security"
+
+config :prismatic_safety, :guardians_enabled, false
 
 # Disable SystemCollector in test environment to prevent spawn loop issues
 config :prismatic_storage, PrismaticStorage.Telemetry.SystemCollector,

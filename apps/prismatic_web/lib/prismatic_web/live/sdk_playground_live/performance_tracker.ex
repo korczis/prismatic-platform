@@ -70,7 +70,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
   """
   @spec record_request(global_metrics(), map(), atom(), term()) :: global_metrics()
   def record_request(current_metrics, endpoint, status, response_data) do
-    GenServer.call(__MODULE__, {:record_request, current_metrics, endpoint, status, response_data})
+    GenServer.call(__MODULE__, {:record_request, current_metrics, endpoint, status, response_data}, 5_000)
   end
 
   @doc """
@@ -78,7 +78,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
   """
   @spec get_current_metrics() :: global_metrics()
   def get_current_metrics do
-    GenServer.call(__MODULE__, :get_current_metrics)
+    GenServer.call(__MODULE__, :get_current_metrics, 5_000)
   end
 
   @doc """
@@ -86,7 +86,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
   """
   @spec get_endpoint_metrics(String.t(), String.t()) :: {:ok, endpoint_metrics()} | {:error, String.t()}
   def get_endpoint_metrics(method, path) do
-    GenServer.call(__MODULE__, {:get_endpoint_metrics, method, path})
+    GenServer.call(__MODULE__, {:get_endpoint_metrics, method, path}, 5_000)
   end
 
   @doc """
@@ -94,7 +94,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
   """
   @spec list_endpoint_metrics() :: list(endpoint_metrics())
   def list_endpoint_metrics do
-    GenServer.call(__MODULE__, :list_endpoint_metrics)
+    GenServer.call(__MODULE__, :list_endpoint_metrics, 5_000)
   end
 
   @doc """
@@ -102,7 +102,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.PerformanceTracker do
   """
   @spec get_request_history(keyword()) :: list(request_record())
   def get_request_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_request_history, opts})
+    GenServer.call(__MODULE__, {:get_request_history, opts}, 5_000)
   end
 
   @doc """

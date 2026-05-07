@@ -394,7 +394,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       },
       content_filters: %{
         exclude_patterns: ["password", "secret", "key"],
-        max_content_length: 10000
+        max_content_length: 10_000
       }
     }
   end
@@ -888,7 +888,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp apply_content_filters(evidence_list, filters) do
     exclude_patterns = filters.exclude_patterns || []
-    max_length = filters.max_content_length || 10000
+    max_length = filters.max_content_length || 10_000
 
     Enum.filter(evidence_list, fn item ->
       content = item.content || ""
@@ -1267,7 +1267,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
           time_diff = DateTime.diff(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), timestamp, :second)
           cond do
             time_diff < 0 -> {:temporal, :failed}  # Future timestamp
-            time_diff > 86400 -> {:temporal, :warning}  # Very old
+            time_diff > 86_400 -> {:temporal, :warning}  # Very old
             true -> {:temporal, :passed}
           end
       end

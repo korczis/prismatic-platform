@@ -105,7 +105,7 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
   """
   @spec form_swarm(swarm_config()) :: {:ok, swarm()} | {:error, term()}
   def form_swarm(config) do
-    GenServer.call(__MODULE__, {:form_swarm, config})
+    GenServer.call(__MODULE__, {:form_swarm, config}, 5_000)
   end
 
   @doc """
@@ -121,7 +121,7 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
   """
   @spec detect_emergence(swarm_id()) :: {:ok, [map()]} | {:error, term()}
   def detect_emergence(swarm_id) do
-    GenServer.call(__MODULE__, {:detect_emergence, swarm_id})
+    GenServer.call(__MODULE__, {:detect_emergence, swarm_id}, 5_000)
   end
 
   @doc """
@@ -129,7 +129,7 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
   """
   @spec swarm_learning(swarm_id(), map()) :: :ok | {:error, term()}
   def swarm_learning(swarm_id, experience) do
-    GenServer.call(__MODULE__, {:swarm_learning, swarm_id, experience})
+    GenServer.call(__MODULE__, {:swarm_learning, swarm_id, experience}, 5_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
   """
   @spec get_swarm_status(swarm_id()) :: {:ok, map()} | {:error, :not_found}
   def get_swarm_status(swarm_id) do
-    GenServer.call(__MODULE__, {:get_swarm_status, swarm_id})
+    GenServer.call(__MODULE__, {:get_swarm_status, swarm_id}, 5_000)
   end
 
   @doc """

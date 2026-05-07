@@ -494,7 +494,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Censys do
 
   @spec dangerous_port?(integer()) :: boolean()
   defp dangerous_port?(port) do
-    port in [21, 23, 25, 110, 143, 445, 1433, 3306, 3389, 5432, 6379, 27017, 11211]
+    port in [21, 23, 25, 110, 143, 445, 1433, 3306, 3389, 5432, 6379, 27_017, 11_211]
   end
 
   @spec unencrypted_service?(map()) :: boolean()

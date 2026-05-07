@@ -263,7 +263,7 @@ defmodule PrismaticWeb.Live.Regression.Route500RegressionTest do
       # Fix: use `catch :exit, _` pattern
       result =
         try do
-          GenServer.call(:nonexistent_process, :get_state)
+          GenServer.call(:nonexistent_process, :get_state, 5_000)
         catch
           :exit, _ -> {:error, :process_unavailable}
         end
@@ -274,7 +274,7 @@ defmodule PrismaticWeb.Live.Regression.Route500RegressionTest do
     test "catch handles noproc exit" do
       result =
         try do
-          GenServer.call(:nonexistent_analytics_engine, :get_platform_health)
+          GenServer.call(:nonexistent_analytics_engine, :get_platform_health, 5_000)
         catch
           kind, reason ->
             assert kind == :exit
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.Live.Regression.Route500RegressionTest do
       # Bug: Initial fallback map was missing :network_health_score key
       fallback =
         try do
-          GenServer.call(:nonexistent_organic_coordinator, :network_health)
+          GenServer.call(:nonexistent_organic_coordinator, :network_health, 5_000)
         catch
           :exit, _ ->
             %{

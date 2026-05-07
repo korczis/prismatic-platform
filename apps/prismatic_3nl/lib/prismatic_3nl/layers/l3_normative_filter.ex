@@ -111,7 +111,7 @@ defmodule Prismatic3NL.Layers.L3NormativeFilter do
   """
   @spec scan_and_filter_output(String.t()) :: {:ok, String.t()} | {:violation, String.t(), String.t(), list()}
   def scan_and_filter_output(text) when is_binary(text) do
-    GenServer.call(@name, {:scan_and_filter, text})
+    GenServer.call(@name, {:scan_and_filter, text}, 5_000)
   end
 
   @doc """
@@ -119,7 +119,7 @@ defmodule Prismatic3NL.Layers.L3NormativeFilter do
   """
   @spec detect_normative_patterns(String.t()) :: {:clean, list()} | {:violations, list()}
   def detect_normative_patterns(text) when is_binary(text) do
-    GenServer.call(@name, {:detect_patterns, text})
+    GenServer.call(@name, {:detect_patterns, text}, 5_000)
   end
 
   @doc """
@@ -127,7 +127,7 @@ defmodule Prismatic3NL.Layers.L3NormativeFilter do
   """
   @spec reframe_normative_text(String.t()) :: String.t()
   def reframe_normative_text(text) when is_binary(text) do
-    GenServer.call(@name, {:reframe_text, text})
+    GenServer.call(@name, {:reframe_text, text}, 5_000)
   end
 
   @doc """
@@ -135,7 +135,7 @@ defmodule Prismatic3NL.Layers.L3NormativeFilter do
   """
   @spec analyze_tone(String.t()) :: map()
   def analyze_tone(text) when is_binary(text) do
-    GenServer.call(@name, {:analyze_tone, text})
+    GenServer.call(@name, {:analyze_tone, text}, 5_000)
   end
 
   @doc """
@@ -143,7 +143,7 @@ defmodule Prismatic3NL.Layers.L3NormativeFilter do
   """
   @spec get_statistics() :: map()
   def get_statistics do
-    GenServer.call(@name, :get_statistics)
+    GenServer.call(@name, :get_statistics, 5_000)
   end
 
   ## GenServer Implementation

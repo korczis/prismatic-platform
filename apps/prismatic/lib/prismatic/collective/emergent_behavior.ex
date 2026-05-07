@@ -163,7 +163,7 @@ defmodule Prismatic.Collective.EmergentBehavior do
   """
   @spec detect_patterns(keyword()) :: {:ok, list(pattern())} | {:error, term()}
   def detect_patterns(opts \\ []) do
-    GenServer.call(__MODULE__, {:detect_patterns, opts})
+    GenServer.call(__MODULE__, {:detect_patterns, opts}, 5_000)
   end
 
   @doc """
@@ -171,7 +171,7 @@ defmodule Prismatic.Collective.EmergentBehavior do
   """
   @spec get_pattern(pattern_id()) :: {:ok, pattern()} | {:error, :not_found}
   def get_pattern(pattern_id) do
-    GenServer.call(__MODULE__, {:get_pattern, pattern_id})
+    GenServer.call(__MODULE__, {:get_pattern, pattern_id}, 5_000)
   end
 
   @doc """
@@ -179,7 +179,7 @@ defmodule Prismatic.Collective.EmergentBehavior do
   """
   @spec classify_pattern(pattern_id(), atom()) :: :ok | {:error, term()}
   def classify_pattern(pattern_id, classification) when classification in @classifications do
-    GenServer.call(__MODULE__, {:classify_pattern, pattern_id, classification})
+    GenServer.call(__MODULE__, {:classify_pattern, pattern_id, classification}, 5_000)
   end
 
   @doc """
@@ -192,7 +192,7 @@ defmodule Prismatic.Collective.EmergentBehavior do
   """
   @spec amplify(pattern_id(), keyword()) :: :ok | {:error, term()}
   def amplify(pattern_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:amplify, pattern_id, opts})
+    GenServer.call(__MODULE__, {:amplify, pattern_id, opts}, 5_000)
   end
 
   @doc """
@@ -205,7 +205,7 @@ defmodule Prismatic.Collective.EmergentBehavior do
   """
   @spec dampen(pattern_id(), keyword()) :: :ok | {:error, term()}
   def dampen(pattern_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:dampen, pattern_id, opts})
+    GenServer.call(__MODULE__, {:dampen, pattern_id, opts}, 5_000)
   end
 
   @doc """
@@ -221,7 +221,7 @@ defmodule Prismatic.Collective.EmergentBehavior do
   """
   @spec steer(keyword()) :: :ok | {:error, term()}
   def steer(opts) do
-    GenServer.call(__MODULE__, {:steer, opts})
+    GenServer.call(__MODULE__, {:steer, opts}, 5_000)
   end
 
   @doc """
@@ -245,7 +245,7 @@ defmodule Prismatic.Collective.EmergentBehavior do
   """
   @spec clear_steering(atom()) :: :ok
   def clear_steering(direction) do
-    GenServer.call(__MODULE__, {:clear_steering, direction})
+    GenServer.call(__MODULE__, {:clear_steering, direction}, 5_000)
   end
 
   @doc """

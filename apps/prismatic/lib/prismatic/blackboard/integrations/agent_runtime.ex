@@ -185,8 +185,7 @@ defmodule Prismatic.Blackboard.Integrations.AgentRuntime do
           trace_id: Map.get(metadata, :trace_id),
           model: Map.get(metadata, :model),
           task_type: Map.get(metadata, :task_type),
-          confidence:
-            Map.get(metadata, :confidence) || Map.get(measurements, :confidence)
+          confidence: Map.get(metadata, :confidence) || Map.get(measurements, :confidence)
         )
         |> case do
           {:ok, _entry} ->
@@ -232,7 +231,8 @@ defmodule Prismatic.Blackboard.Integrations.AgentRuntime do
 
   defp result_to_body(:claim, %{} = result) do
     %{
-      "statement" => first_present(result, ["statement", :statement, "summary", :summary]) || "(unspecified)",
+      "statement" =>
+        first_present(result, ["statement", :statement, "summary", :summary]) || "(unspecified)",
       "domain" => first_present(result, ["domain", :domain]) || "agent"
     }
   end
@@ -248,7 +248,8 @@ defmodule Prismatic.Blackboard.Integrations.AgentRuntime do
 
   defp result_to_body(:hypothesis, %{} = result) do
     %{
-      "statement" => first_present(result, ["statement", :statement, "summary", :summary]) || "(unspecified)",
+      "statement" =>
+        first_present(result, ["statement", :statement, "summary", :summary]) || "(unspecified)",
       "prior" => maybe_float(first_present(result, ["prior", :prior]))
     }
     |> drop_nils()
@@ -263,7 +264,8 @@ defmodule Prismatic.Blackboard.Integrations.AgentRuntime do
 
   defp result_to_body(:decision, %{} = result) do
     %{
-      "verdict" => first_present(result, ["verdict", :verdict, "summary", :summary]) || "(unspecified)",
+      "verdict" =>
+        first_present(result, ["verdict", :verdict, "summary", :summary]) || "(unspecified)",
       "rationale" => first_present(result, ["rationale", :rationale]) || "(no rationale)"
     }
   end
@@ -309,6 +311,7 @@ defmodule Prismatic.Blackboard.Integrations.AgentRuntime do
   defp maybe_float(nil), do: nil
   defp maybe_float(v) when is_float(v), do: v
   defp maybe_float(v) when is_integer(v), do: v * 1.0
+
   defp maybe_float(v) when is_binary(v) do
     case Float.parse(v) do
       {f, _} -> f

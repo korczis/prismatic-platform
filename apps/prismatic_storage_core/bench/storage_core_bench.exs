@@ -569,7 +569,7 @@ long_string_key = String.duplicate("a", 200)
 short_string_key = "k"
 unicode_key = "***REMOVED***"
 atom_key = :user_profile_12345
-integer_key = 12345
+integer_key = 12_345
 mixed_case_key = "UsEr:PrOfIlE:12345"
 
 Benchee.run(

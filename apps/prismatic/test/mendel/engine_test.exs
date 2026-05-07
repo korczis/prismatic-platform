@@ -88,7 +88,7 @@ defmodule Prismatic.Mendel.EngineTest do
     test "generates plan from simple backlog", %{engine_name: engine_name} do
       backlog = build_backlog(task_count: 3, complexity: :medium)
 
-      assert {:ok, plan} = GenServer.call(engine_name, {:plan, backlog})
+      assert {:ok, plan} = GenServer.call(engine_name, {:plan, backlog}, 5_000)
 
       # Validate plan structure
       assert_valid_plan(plan)
@@ -105,7 +105,7 @@ defmodule Prismatic.Mendel.EngineTest do
         build_task(id: "task_3", dependencies: ["task_1", "task_2"])
       ]
 
-      assert {:ok, plan} = GenServer.call(engine_name, {:plan, tasks})
+      assert {:ok, plan} = GenServer.call(engine_name, {:plan, tasks}, 5_000)
 
       # Validate DAG structure
       assert_valid_plan(plan)
@@ -122,7 +122,7 @@ defmodule Prismatic.Mendel.EngineTest do
     end
 
     test "handles empty backlog gracefully", %{engine_name: engine_name} do
-      assert {:ok, plan} = GenServer.call(engine_name, {:plan, []})
+      assert {:ok, plan} = GenServer.call(engine_name, {:plan, []}, 5_000)
 
       assert plan.tasks == []
       assert plan.execution_order == []
@@ -136,7 +136,7 @@ defmodule Prismatic.Mendel.EngineTest do
         build_task(id: "task_2", dependencies: ["task_1"])
       ]
 
-      assert {:error, reason} = GenServer.call(engine_name, {:plan, tasks})
+      assert {:error, reason} = GenServer.call(engine_name, {:plan, tasks}, 5_000)
       assert reason == :circular_dependencies
     end
   end
@@ -160,9 +160,9 @@ defmodule Prismatic.Mendel.EngineTest do
           }
         )
 
-      options = [priority: :high, timeout_ms: 30000]
+      options = [priority: :high, timeout_ms: 30_000]
 
-      assert {:ok, assignment} = GenServer.call(engine_name, {:assign, task, options})
+      assert {:ok, assignment} = GenServer.call(engine_name, {:assign, task, options}, 5_000)
 
       assert is_map(assignment)
       assert Map.has_key?(assignment, :executor_id)
@@ -182,7 +182,7 @@ defmodule Prismatic.Mendel.EngineTest do
           }
         )
 
-      case GenServer.call(engine_name, {:assign, task, []}) do
+      case GenServer.call(engine_name, {:assign, task, []}, 5_000) do
         {:ok, assignment} ->
           # If assignment succeeds, verify it's a fallback assignment
           assert assignment.executor_type == :fallback
@@ -199,7 +199,7 @@ defmodule Prismatic.Mendel.EngineTest do
       # Make multiple assignments to see learning in action
       assignments =
         Enum.map(1..5, fn _ ->
-          {:ok, assignment} = GenServer.call(engine_name, {:assign, task, []})
+          {:ok, assignment} = GenServer.call(engine_name, {:assign, task, []}, 5_000)
           assignment
         end)
 
@@ -235,7 +235,7 @@ defmodule Prismatic.Mendel.EngineTest do
         resource_usage: %{cpu: 0.25, memory: 256}
       }
 
-      assert :ok = GenServer.call(engine_name, {:observe, execution_result})
+      assert :ok = GenServer.call(engine_name, {:observe, execution_result}, 5_000)
 
       # Verify learning engine updated
       state = :sys.get_state(engine_name)
@@ -248,7 +248,7 @@ defmodule Prismatic.Mendel.EngineTest do
             [:mendel, :engine, :execution, :observed]
           ],
           fn ->
-            GenServer.call(engine_name, {:observe, execution_result})
+            GenServer.call(engine_name, {:observe, execution_result}, 5_000)
           end
         )
 
@@ -266,7 +266,7 @@ defmodule Prismatic.Mendel.EngineTest do
         retry_count: 2
       }
 
-      assert :ok = GenServer.call(engine_name, {:observe, execution_result})
+      assert :ok = GenServer.call(engine_name, {:observe, execution_result}, 5_000)
 
       # Verify statistics updated
       state = :sys.get_state(engine_name)
@@ -287,7 +287,7 @@ defmodule Prismatic.Mendel.EngineTest do
 
       # Process all results
       Enum.each(results, fn result ->
-        GenServer.call(engine_name, {:observe, result})
+        GenServer.call(engine_name, {:observe, result}, 5_000)
       end)
 
       # Verify learning engine state updated
@@ -306,7 +306,7 @@ defmodule Prismatic.Mendel.EngineTest do
     end
 
     test "reports current status", %{engine_name: engine_name} do
-      assert report = GenServer.call(engine_name, :report)
+      assert report = GenServer.call(engine_name, :report, 5_000)
 
       assert is_map(report)
       assert Map.has_key?(report, :execution_state)
@@ -321,7 +321,7 @@ defmodule Prismatic.Mendel.EngineTest do
     end
 
     test "reports health status", %{engine_name: engine_name} do
-      assert health = GenServer.call(engine_name, :health)
+      assert health = GenServer.call(engine_name, :health, 5_000)
 
       assert is_map(health)
       assert Map.has_key?(health, :status)
@@ -331,15 +331,15 @@ defmodule Prismatic.Mendel.EngineTest do
 
     test "health status reflects actual engine state", %{engine_name: engine_name} do
       # Engine should start healthy
-      health = GenServer.call(engine_name, :health)
+      health = GenServer.call(engine_name, :health, 5_000)
       assert health.status in [:ready, :healthy]
 
       # Generate some load to potentially change health
       backlog = build_backlog(task_count: 10, complexity: :high)
-      {:ok, _plan} = GenServer.call(engine_name, {:plan, backlog})
+      {:ok, _plan} = GenServer.call(engine_name, {:plan, backlog}, 5_000)
 
       # Health should still be reasonable
-      updated_health = GenServer.call(engine_name, :health)
+      updated_health = GenServer.call(engine_name, :health, 5_000)
       assert updated_health.status in [:ready, :executing, :planning, :degraded]
     end
   end
@@ -359,16 +359,16 @@ defmodule Prismatic.Mendel.EngineTest do
     end
 
     test "handles tick when no plan exists", %{engine_name: engine_name} do
-      assert :no_plan = GenServer.call(engine_name, :tick)
+      assert :no_plan = GenServer.call(engine_name, :tick, 5_000)
     end
 
     test "processes tasks when plan exists", %{engine_name: engine_name} do
       # Create a plan first
       backlog = build_backlog(task_count: 2, complexity: :low)
-      {:ok, _plan} = GenServer.call(engine_name, {:plan, backlog})
+      {:ok, _plan} = GenServer.call(engine_name, {:plan, backlog}, 5_000)
 
       # Execute tick
-      assert :ok = GenServer.call(engine_name, :tick)
+      assert :ok = GenServer.call(engine_name, :tick, 5_000)
 
       # Verify state updated
       state = :sys.get_state(engine_name)
@@ -378,7 +378,7 @@ defmodule Prismatic.Mendel.EngineTest do
     test "automatic ticks execute periodically", %{engine_name: engine_name} do
       # Create a plan
       backlog = build_backlog(task_count: 3, complexity: :low)
-      {:ok, _plan} = GenServer.call(engine_name, {:plan, backlog})
+      {:ok, _plan} = GenServer.call(engine_name, {:plan, backlog}, 5_000)
 
       # Wait for a few automatic ticks
       # Allow 3+ ticks at 100ms interval
@@ -405,7 +405,7 @@ defmodule Prismatic.Mendel.EngineTest do
         nil
       ]
 
-      assert {:error, _reason} = GenServer.call(engine_name, {:plan, invalid_backlog})
+      assert {:error, _reason} = GenServer.call(engine_name, {:plan, invalid_backlog}, 5_000)
 
       # Engine should still be responsive
       assert_process_healthy(engine_name)
@@ -415,7 +415,7 @@ defmodule Prismatic.Mendel.EngineTest do
       # Send invalid task
       invalid_task = %{invalid: "task structure"}
 
-      assert {:error, _reason} = GenServer.call(engine_name, {:assign, invalid_task, []})
+      assert {:error, _reason} = GenServer.call(engine_name, {:assign, invalid_task, []}, 5_000)
 
       # Engine should still be responsive
       assert_process_healthy(engine_name)
@@ -426,7 +426,7 @@ defmodule Prismatic.Mendel.EngineTest do
       invalid_result = %{incomplete: "result"}
 
       # Should not crash even with invalid data
-      assert :ok = GenServer.call(engine_name, {:observe, invalid_result})
+      assert :ok = GenServer.call(engine_name, {:observe, invalid_result}, 5_000)
 
       # Engine should still be responsive
       assert_process_healthy(engine_name)
@@ -438,10 +438,10 @@ defmodule Prismatic.Mendel.EngineTest do
 
       # Give it time to process
       # Engine should recover and remain functional
-      assert_process_healthy(engine_name, 10000)
+      assert_process_healthy(engine_name, 10_000)
 
       # Verify still functional
-      assert report = GenServer.call(engine_name, :report)
+      assert report = GenServer.call(engine_name, :report, 5_000)
       assert is_map(report)
     end
   end
@@ -467,16 +467,16 @@ defmodule Prismatic.Mendel.EngineTest do
       {_plan, duration} =
         assert_execution_time(
           fn ->
-            {:ok, plan} = GenServer.call(engine_name, {:plan, large_backlog}, 30000)
+            {:ok, plan} = GenServer.call(engine_name, {:plan, large_backlog}, 30_000)
             plan
           end,
           # Should complete within 10 seconds
-          10000
+          10_000
         )
 
       # Verify plan quality isn't compromised by volume
       assert_valid_plan(_plan)
-      assert duration < 10000
+      assert duration < 10_000
     end
 
     test "maintains performance under concurrent load", %{engine_name: engine_name} do
@@ -485,14 +485,14 @@ defmodule Prismatic.Mendel.EngineTest do
         Enum.map(1..10, fn i ->
           Task.async(fn ->
             backlog = build_backlog(task_count: 5, complexity: :low)
-            {:ok, plan} = GenServer.call(engine_name, {:plan, backlog}, 15000)
+            {:ok, plan} = GenServer.call(engine_name, {:plan, backlog}, 15_000)
             assert_valid_plan(plan)
             plan
           end)
         end)
 
       # Wait for all tasks to complete
-      results = Task.await_many(tasks, 20000)
+      results = Task.await_many(tasks, 20_000)
 
       # All should succeed
       assert length(results) == 10
@@ -512,7 +512,7 @@ defmodule Prismatic.Mendel.EngineTest do
       {_assignment, duration} =
         assert_execution_time(
           fn ->
-            {:ok, assignment} = GenServer.call(engine_name, {:assign, task, []})
+            {:ok, assignment} = GenServer.call(engine_name, {:assign, task, []}, 5_000)
             assignment
           end,
           # Should complete within 1 second
@@ -545,7 +545,7 @@ defmodule Prismatic.Mendel.EngineTest do
         )
 
       # Assignment should handle MCP integration gracefully
-      result = GenServer.call(engine_name, {:assign, task, []})
+      result = GenServer.call(engine_name, {:assign, task, []}, 5_000)
 
       case result do
         {:ok, assignment} ->
@@ -571,7 +571,7 @@ defmodule Prismatic.Mendel.EngineTest do
 
       # Feed results to learning engine
       Enum.each(execution_results, fn result ->
-        GenServer.call(engine_name, {:observe, result})
+        GenServer.call(engine_name, {:observe, result}, 5_000)
       end)
 
       # Verify learning engine state updated
@@ -580,7 +580,7 @@ defmodule Prismatic.Mendel.EngineTest do
 
       # Future assignments should benefit from learning
       task = build_task(type: :processing)
-      {:ok, assignment} = GenServer.call(engine_name, {:assign, task, []})
+      {:ok, assignment} = GenServer.call(engine_name, {:assign, task, []}, 5_000)
       assert is_map(assignment)
     end
   end
@@ -606,7 +606,7 @@ defmodule Prismatic.Mendel.EngineTest do
       initial_evolution_time = initial_state.learning_engine.last_evolution
 
       # Force evolution cycle
-      assert :ok = GenServer.call(engine_name, :evolve)
+      assert :ok = GenServer.call(engine_name, :evolve, 5_000)
 
       # Verify evolution occurred
       updated_state = :sys.get_state(engine_name)
@@ -619,7 +619,7 @@ defmodule Prismatic.Mendel.EngineTest do
       task = build_task(type: :analysis)
 
       # Get initial assignment
-      {:ok, initial_assignment} = GenServer.call(engine_name, {:assign, task, []})
+      {:ok, initial_assignment} = GenServer.call(engine_name, {:assign, task, []}, 5_000)
 
       # Simulate learning through multiple execution observations
       good_results =
@@ -644,14 +644,14 @@ defmodule Prismatic.Mendel.EngineTest do
 
       # Feed learning data
       Enum.each(good_results ++ bad_results, fn result ->
-        GenServer.call(engine_name, {:observe, result})
+        GenServer.call(engine_name, {:observe, result}, 5_000)
       end)
 
       # Force evolution to apply learning
-      GenServer.call(engine_name, :evolve)
+      GenServer.call(engine_name, :evolve, 5_000)
 
       # Get new assignment - should prefer the successful executor
-      {:ok, evolved_assignment} = GenServer.call(engine_name, {:assign, task, []})
+      {:ok, evolved_assignment} = GenServer.call(engine_name, {:assign, task, []}, 5_000)
 
       # Assignment should show learning (higher score or same executor)
       assert evolved_assignment.score >= initial_assignment.score ||

@@ -104,7 +104,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
   def generate_deletion_token(visitor_fingerprint) do
     data = %{
       visitor_fingerprint: visitor_fingerprint,
-      expires_at: DateTime.add(DateTime.utc_now(), 86400, :second), # 24 hours
+      expires_at: DateTime.add(DateTime.utc_now(), 86_400, :second), # 24 hours
       purpose: "gdpr_deletion"
     }
 
@@ -286,7 +286,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
     secret = get_deletion_secret()
 
     if Code.ensure_loaded?(@phoenix_token_module) do
-      case apply(@phoenix_token_module, :verify, [@endpoint_module, secret, token, [max_age: 86400]]) do
+      case apply(@phoenix_token_module, :verify, [@endpoint_module, secret, token, [max_age: 86_400]]) do
         {:ok, data} -> {:ok, data}
         {:error, _} -> {:error, :invalid}
       end

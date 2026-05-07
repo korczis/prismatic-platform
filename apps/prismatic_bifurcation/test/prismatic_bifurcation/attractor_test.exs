@@ -161,7 +161,7 @@ defmodule PrismaticBifurcation.AttractorTest do
 
     test "higher trajectory length increases confidence" do
       short_traj = generate_trajectory(1500)
-      long_traj = generate_trajectory(15000)
+      long_traj = generate_trajectory(15_000)
 
       {:ok, short_attractor} = Attractor.analyze(short_traj)
       {:ok, long_attractor} = Attractor.analyze(long_traj)

@@ -503,7 +503,7 @@ defmodule PVM.Scheduler.AdaptiveTest do
       {:ok, scheduler} = start_supervised({Adaptive, [name: :invalid_call_handler]}, id: :invalid_call_handler)
 
       # Invalid call should not crash the server, returns error tuple
-      result = GenServer.call(scheduler, :invalid_call)
+      result = GenServer.call(scheduler, :invalid_call, 5_000)
       assert result == {:error, :unknown_call}
 
       # Server should still be functional after invalid call

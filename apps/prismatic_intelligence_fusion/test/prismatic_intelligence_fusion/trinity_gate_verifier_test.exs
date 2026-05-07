@@ -268,7 +268,7 @@ defmodule PrismaticIntelligenceFusion.TrinityGateVerifierTest do
             p
         end
 
-      assert {:ok, health} = GenServer.call(pid, :health_check)
+      assert {:ok, health} = GenServer.call(pid, :health_check, 5_000)
       assert health.status == :healthy
       assert is_integer(health.uptime_seconds)
     end

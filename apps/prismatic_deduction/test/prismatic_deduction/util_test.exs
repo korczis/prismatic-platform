@@ -460,7 +460,7 @@ defmodule PrismaticDeduction.UtilTest do
     end
 
     test "deterministic output for same inputs" do
-      opts = [session_id: "test", timestamp: 12345]
+      opts = [session_id: "test", timestamp: 12_345]
       id1 = Util.generate_finding_id(:rule, "src", "tgt", opts)
       id2 = Util.generate_finding_id(:rule, "src", "tgt", opts)
       assert id1 == id2

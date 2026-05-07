@@ -202,7 +202,7 @@ defmodule Darwinization.Mendel.GeneticIREngine do
   """
   @spec crossover(genome(), genome(), atom()) :: {:ok, {genome(), genome()}} | {:error, term()}
   def crossover(parent1, parent2, strategy \\ :uniform) do
-    GenServer.call(__MODULE__, {:crossover, parent1, parent2, strategy})
+    GenServer.call(__MODULE__, {:crossover, parent1, parent2, strategy}, 5_000)
   end
 
   @doc """
@@ -219,7 +219,7 @@ defmodule Darwinization.Mendel.GeneticIREngine do
   """
   @spec mutate(genome(), float()) :: {:ok, genome()} | {:error, term()}
   def mutate(genome, mutation_rate \\ 0.15) do
-    GenServer.call(__MODULE__, {:mutate, genome, mutation_rate})
+    GenServer.call(__MODULE__, {:mutate, genome, mutation_rate}, 5_000)
   end
 
   @doc """
@@ -227,7 +227,7 @@ defmodule Darwinization.Mendel.GeneticIREngine do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @doc """
@@ -235,7 +235,7 @@ defmodule Darwinization.Mendel.GeneticIREngine do
   """
   @spec get_history(String.t()) :: {:ok, [generation_result()]}
   def get_history(task_type) do
-    GenServer.call(__MODULE__, {:get_history, task_type})
+    GenServer.call(__MODULE__, {:get_history, task_type}, 5_000)
   end
 
   # ===== GenServer Implementation =====

@@ -78,7 +78,7 @@ defmodule Prismatic.UniversalAi.ConsciousnessBridge do
       consciousness_level: calculate_consciousness_level(tasks)
     }
 
-    GenServer.call(__MODULE__, {:start_session, session_id, consciousness_context})
+    GenServer.call(__MODULE__, {:start_session, session_id, consciousness_context}, 5_000)
 
     Logger.info("Consciousness session started",
                 session_id: session_id,
@@ -95,7 +95,7 @@ defmodule Prismatic.UniversalAi.ConsciousnessBridge do
   """
   @spec end_collaborative_session(binary()) :: :ok
   def end_collaborative_session(session_id) do
-    GenServer.call(__MODULE__, {:end_session, session_id})
+    GenServer.call(__MODULE__, {:end_session, session_id}, 5_000)
     Logger.info("Consciousness session completed", session_id: session_id)
     :ok
   end
@@ -156,7 +156,7 @@ defmodule Prismatic.UniversalAi.ConsciousnessBridge do
   """
   @spec get_session_context(binary()) :: map()
   def get_session_context(session_id) do
-    GenServer.call(__MODULE__, {:get_context, session_id})
+    GenServer.call(__MODULE__, {:get_context, session_id}, 5_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule Prismatic.UniversalAi.ConsciousnessBridge do
   """
   @spec synthesize_collaborative_insights(binary()) :: map()
   def synthesize_collaborative_insights(session_id) do
-    GenServer.call(__MODULE__, {:synthesize_insights, session_id})
+    GenServer.call(__MODULE__, {:synthesize_insights, session_id}, 5_000)
   end
 
   @doc """
@@ -199,7 +199,7 @@ defmodule Prismatic.UniversalAi.ConsciousnessBridge do
   """
   @spec health_metrics() :: map()
   def health_metrics do
-    GenServer.call(__MODULE__, :health_metrics)
+    GenServer.call(__MODULE__, :health_metrics, 5_000)
   end
 
   @doc """
@@ -207,7 +207,7 @@ defmodule Prismatic.UniversalAi.ConsciousnessBridge do
   """
   @spec active_sessions_count() :: non_neg_integer()
   def active_sessions_count do
-    GenServer.call(__MODULE__, :active_sessions_count)
+    GenServer.call(__MODULE__, :active_sessions_count, 5_000)
   end
 
   @doc """
@@ -215,7 +215,7 @@ defmodule Prismatic.UniversalAi.ConsciousnessBridge do
   """
   @spec execution_count() :: non_neg_integer()
   def execution_count do
-    GenServer.call(__MODULE__, :execution_count)
+    GenServer.call(__MODULE__, :execution_count, 5_000)
   end
 
   @doc """
@@ -223,7 +223,7 @@ defmodule Prismatic.UniversalAi.ConsciousnessBridge do
   """
   @spec insights_count() :: non_neg_integer()
   def insights_count do
-    GenServer.call(__MODULE__, :insights_count)
+    GenServer.call(__MODULE__, :insights_count, 5_000)
   end
 
   # ═══════════════════════════════════════════════════════════════════════════

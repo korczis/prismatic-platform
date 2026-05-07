@@ -51,7 +51,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
   """
   @spec get_progress(term()) :: {:ok, term()} | {:error, term()}
   def get_progress(company_name) do
-    GenServer.call(via_tuple(company_name), :get_progress)
+    GenServer.call(via_tuple(company_name), :get_progress, 5_000)
   end
 
   @doc """
@@ -59,7 +59,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
   """
   @spec get_companies(term()) :: {:ok, term()} | {:error, term()}
   def get_companies(company_name) do
-    GenServer.call(via_tuple(company_name), :get_companies)
+    GenServer.call(via_tuple(company_name), :get_companies, 5_000)
   end
 
   @doc """
@@ -67,7 +67,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
   """
   @spec pause_search(term()) :: term()
   def pause_search(company_name) do
-    GenServer.call(via_tuple(company_name), :pause)
+    GenServer.call(via_tuple(company_name), :pause, 5_000)
   end
 
   @doc """
@@ -75,7 +75,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
   """
   @spec resume_search(term()) :: term()
   def resume_search(company_name) do
-    GenServer.call(via_tuple(company_name), :resume)
+    GenServer.call(via_tuple(company_name), :resume, 5_000)
   end
 
   ## Server Implementation

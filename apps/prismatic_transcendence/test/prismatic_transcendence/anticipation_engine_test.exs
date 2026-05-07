@@ -43,7 +43,7 @@ defmodule PrismaticTranscendence.AnticipationEngineTest do
       {:ok, pid} = AnticipationEngine.start_link([])
 
       # Regression: background_pattern_analysis previously called
-      # GenServer.call(__MODULE__, :analyze_historical_patterns) which
+      # GenServer.call(__MODULE__, :analyze_historical_patterns, 5_000) which
       # caused self-deadlock. The cast should complete without timeout.
       GenServer.cast(pid, :background_pattern_analysis)
 

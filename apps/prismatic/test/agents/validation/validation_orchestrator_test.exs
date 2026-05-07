@@ -70,7 +70,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
         validation_type: "comprehensive",
         findings: [
           %{type: "person", name: "alice", evidence: ["email", "social_media"]},
-          %{type: "transaction", from: "alice", to: "bob", amount: 10000}
+          %{type: "transaction", from: "alice", to: "bob", amount: 10_000}
         ],
         validation_requirements: %{
           "prolog_validation" => true,

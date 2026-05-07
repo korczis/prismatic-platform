@@ -137,7 +137,7 @@ defmodule PrismaticClaude.Bridges.IrcBridgeTest do
         enabled: true,
         channels: ["#new-channel"],
         users: ["newuser"],
-        rate_limit: %{window: 60000, count: 10},
+        rate_limit: %{window: 60_000, count: 10},
         summary_template: "NEW: {{status}}",
         authorized_commands: ["new_cmd"]
       }

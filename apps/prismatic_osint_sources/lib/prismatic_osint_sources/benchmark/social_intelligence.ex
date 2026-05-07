@@ -153,7 +153,7 @@ defmodule PrismaticOsintSources.Benchmark.SocialIntelligence do
            username: username,
            found: true,
            display_name: "Test User #{:rand.uniform(1000)}",
-           followers: :rand.uniform(10000),
+           followers: :rand.uniform(10_000),
            following: :rand.uniform(1000),
            posts_count: :rand.uniform(5000),
            verified: Enum.random([true, false]),
@@ -175,12 +175,12 @@ defmodule PrismaticOsintSources.Benchmark.SocialIntelligence do
                  id: "post_#{:rand.uniform(1_000_000)}",
                  content: "Sample content #{i} with #{query}",
                  author: Enum.random(@sample_usernames),
-                 likes: :rand.uniform(10000),
+                 likes: :rand.uniform(10_000),
                  shares: :rand.uniform(1000),
                  timestamp: DateTime.utc_now() |> DateTime.add(-:rand.uniform(30), :day)
                }
              end),
-           total_count: :rand.uniform(10000)
+           total_count: :rand.uniform(10_000)
          }
        end},
 

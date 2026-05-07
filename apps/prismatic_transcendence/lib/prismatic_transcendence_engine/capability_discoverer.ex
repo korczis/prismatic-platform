@@ -15,7 +15,7 @@ defmodule PrismaticTranscendenceEngine.CapabilityDiscoverer do
 
   @spec get_capabilities() :: {:ok, map()} | {:error, term()}
   def get_capabilities do
-    GenServer.call(__MODULE__, :get_capabilities)
+    GenServer.call(__MODULE__, :get_capabilities, 5_000)
   end
 
   @spec trigger_discovery() :: {:ok, map()} | {:error, term()}

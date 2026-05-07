@@ -142,7 +142,7 @@ defmodule Prismatic.Integration.AIADSupremeCoordinator do
   @spec assign_agents_to_issue(String.t(), [String.t()], keyword()) ::
           {:ok, map()} | {:error, term()}
   def assign_agents_to_issue(issue_id, agent_names, opts \\ []) do
-    GenServer.call(__MODULE__, {:assign_agents_to_issue, issue_id, agent_names, opts})
+    GenServer.call(__MODULE__, {:assign_agents_to_issue, issue_id, agent_names, opts}, 5_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule Prismatic.Integration.AIADSupremeCoordinator do
   @spec sync_workflow_with_gitlab(String.t(), String.t(), keyword()) ::
           {:ok, map()} | {:error, term()}
   def sync_workflow_with_gitlab(workflow_id, issue_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:sync_workflow_with_gitlab, workflow_id, issue_id, opts})
+    GenServer.call(__MODULE__, {:sync_workflow_with_gitlab, workflow_id, issue_id, opts}, 5_000)
   end
 
   @doc """
@@ -172,7 +172,7 @@ defmodule Prismatic.Integration.AIADSupremeCoordinator do
   """
   @spec trigger_aiad_self_healing(map(), keyword()) :: {:ok, map()} | {:error, term()}
   def trigger_aiad_self_healing(healing_context, opts \\ []) do
-    GenServer.call(__MODULE__, {:trigger_aiad_self_healing, healing_context, opts})
+    GenServer.call(__MODULE__, {:trigger_aiad_self_healing, healing_context, opts}, 5_000)
   end
 
   @doc """
@@ -180,7 +180,7 @@ defmodule Prismatic.Integration.AIADSupremeCoordinator do
   """
   @spec trigger_aiad_evolution(map(), keyword()) :: {:ok, map()} | {:error, term()}
   def trigger_aiad_evolution(evolution_context, opts \\ []) do
-    GenServer.call(__MODULE__, {:trigger_aiad_evolution, evolution_context, opts})
+    GenServer.call(__MODULE__, {:trigger_aiad_evolution, evolution_context, opts}, 5_000)
   end
 
   @doc """
@@ -188,7 +188,7 @@ defmodule Prismatic.Integration.AIADSupremeCoordinator do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """
@@ -196,7 +196,7 @@ defmodule Prismatic.Integration.AIADSupremeCoordinator do
   """
   @spec validate_and_repair_rigidity() :: {:ok, map()} | {:error, term()}
   def validate_and_repair_rigidity do
-    GenServer.call(__MODULE__, :validate_and_repair_rigidity)
+    GenServer.call(__MODULE__, :validate_and_repair_rigidity, 5_000)
   end
 
   # ===========================================================================

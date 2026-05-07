@@ -74,7 +74,7 @@ defmodule PrismaticBifurcation.Mycelial.DistributedConsensus do
   """
   @spec initiate_consensus([number()], keyword()) :: {:ok, binary()}
   def initiate_consensus(signal, opts \\ []) do
-    GenServer.call(__MODULE__, {:initiate, signal, opts})
+    GenServer.call(__MODULE__, {:initiate, signal, opts}, 5_000)
   end
 
   @doc """
@@ -82,7 +82,7 @@ defmodule PrismaticBifurcation.Mycelial.DistributedConsensus do
   """
   @spec submit_vote(binary(), atom(), map()) :: :ok | {:error, term()}
   def submit_vote(consensus_id, detector, result) do
-    GenServer.call(__MODULE__, {:vote, consensus_id, detector, result})
+    GenServer.call(__MODULE__, {:vote, consensus_id, detector, result}, 5_000)
   end
 
   @doc """
@@ -90,7 +90,7 @@ defmodule PrismaticBifurcation.Mycelial.DistributedConsensus do
   """
   @spec get_consensus_state(binary()) :: {:ok, consensus_state()} | {:error, :not_found}
   def get_consensus_state(consensus_id) do
-    GenServer.call(__MODULE__, {:get_state, consensus_id})
+    GenServer.call(__MODULE__, {:get_state, consensus_id}, 5_000)
   end
 
   @doc """
@@ -98,7 +98,7 @@ defmodule PrismaticBifurcation.Mycelial.DistributedConsensus do
   """
   @spec force_complete(binary()) :: {:ok, consensus_state()} | {:error, term()}
   def force_complete(consensus_id) do
-    GenServer.call(__MODULE__, {:force_complete, consensus_id})
+    GenServer.call(__MODULE__, {:force_complete, consensus_id}, 5_000)
   end
 
   @doc """

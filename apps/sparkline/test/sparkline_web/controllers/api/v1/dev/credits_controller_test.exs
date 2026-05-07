@@ -106,7 +106,7 @@ defmodule SparklineWeb.Api.V1.Dev.CreditsControllerTest do
         build_conn()
         |> put_req_header("authorization", "Bearer #{token}")
         |> post("/api/v1/dev/credits/grant", %{
-          "amount" => 10001
+          "amount" => 10_001
         })
 
       assert %{"error" => %{"code" => "invalid_amount", "message" => message}} =
@@ -128,10 +128,10 @@ defmodule SparklineWeb.Api.V1.Dev.CreditsControllerTest do
         build_conn()
         |> put_req_header("authorization", "Bearer #{token}")
         |> post("/api/v1/dev/credits/grant", %{
-          "amount" => 10000
+          "amount" => 10_000
         })
 
-      assert %{"data" => %{"granted" => 10000}} = json_response(conn, 200)
+      assert %{"data" => %{"granted" => 10_000}} = json_response(conn, 200)
     end
 
     test "requires authentication", %{conn: conn} do

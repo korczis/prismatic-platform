@@ -59,7 +59,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
 
   @spec get_pool_status() :: map()
   def get_pool_status do
-    GenServer.call(__MODULE__, :get_pool_status)
+    GenServer.call(__MODULE__, :get_pool_status, 5_000)
   end
 
   ## GenServer Implementation
@@ -274,7 +274,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
     |> Enum.map(fn query ->
       Task.async(fn ->
         :poolboy.transaction(pool, fn worker ->
-          GenServer.call(worker, {:execute_kuzu, query, context})
+          GenServer.call(worker, {:execute_kuzu, query, context}, 5_000)
         end)
       end)
     end)
@@ -286,7 +286,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
     |> Enum.map(fn goal ->
       Task.async(fn ->
         :poolboy.transaction(pool, fn worker ->
-          GenServer.call(worker, {:execute_prolog, goal, context})
+          GenServer.call(worker, {:execute_prolog, goal, context}, 5_000)
         end)
       end)
     end)
@@ -298,7 +298,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityParallelExecutor do
     |> Enum.map(fn proof ->
       Task.async(fn ->
         :poolboy.transaction(pool, fn worker ->
-          GenServer.call(worker, {:execute_lean4, proof, context})
+          GenServer.call(worker, {:execute_lean4, proof, context}, 5_000)
         end)
       end)
     end)

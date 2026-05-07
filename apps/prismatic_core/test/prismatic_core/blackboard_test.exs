@@ -433,11 +433,11 @@ defmodule Prismatic.BlackboardTest do
 
   describe "handle_call/3 - GenServer callbacks" do
     test "handle_call returns not_implemented for unknown requests", %{pid: pid} do
-      assert {:error, :not_implemented} = GenServer.call(pid, :unknown_request)
+      assert {:error, :not_implemented} = GenServer.call(pid, :unknown_request, 5_000)
     end
 
     test "handle_call with custom request returns not_implemented", %{pid: pid} do
-      assert {:error, :not_implemented} = GenServer.call(pid, {:custom, :request})
+      assert {:error, :not_implemented} = GenServer.call(pid, {:custom, :request}, 5_000)
     end
   end
 

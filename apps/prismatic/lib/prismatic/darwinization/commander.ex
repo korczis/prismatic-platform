@@ -274,7 +274,7 @@ defmodule Prismatic.Darwinization.Commander do
   """
   @spec get_history(String.t()) :: {:ok, [map()]}
   def get_history(task_type) do
-    GenServer.call(__MODULE__, {:get_history, task_type})
+    GenServer.call(__MODULE__, {:get_history, task_type}, 5_000)
   end
 
   # ============================================================================

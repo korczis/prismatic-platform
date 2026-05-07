@@ -75,7 +75,7 @@ defmodule PrismaticAgents.MissionOrchestrator do
   """
   @spec execute_impossible_mission(map()) :: {:ok, mission_id()} | {:error, term()}
   def execute_impossible_mission(mission_spec) do
-    GenServer.call(__MODULE__, {:execute_impossible_mission, mission_spec})
+    GenServer.call(__MODULE__, {:execute_impossible_mission, mission_spec}, 5_000)
   end
 
   @doc """
@@ -83,7 +83,7 @@ defmodule PrismaticAgents.MissionOrchestrator do
   """
   @spec get_mission_status(mission_id()) :: {:ok, map()} | {:error, term()}
   def get_mission_status(mission_id) do
-    GenServer.call(__MODULE__, {:get_mission_status, mission_id})
+    GenServer.call(__MODULE__, {:get_mission_status, mission_id}, 5_000)
   end
 
   # =========================================================================

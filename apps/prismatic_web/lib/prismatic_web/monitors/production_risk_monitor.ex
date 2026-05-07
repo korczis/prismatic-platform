@@ -87,14 +87,14 @@ defmodule PrismaticWeb.Monitors.ProductionRiskMonitor do
   Get current risk dashboard data.
   """
   def get_risk_dashboard do
-    GenServer.call(__MODULE__, :get_risk_dashboard)
+    GenServer.call(__MODULE__, :get_risk_dashboard, 5_000)
   end
 
   @doc """
   Get detailed risk history for a specific risk type.
   """
   def get_risk_history(risk_type, hours_back \\ 24) do
-    GenServer.call(__MODULE__, {:get_risk_history, risk_type, hours_back})
+    GenServer.call(__MODULE__, {:get_risk_history, risk_type, hours_back}, 5_000)
   end
 
   ## GenServer Implementation

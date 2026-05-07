@@ -49,11 +49,13 @@ defmodule Mix.Tasks.Investigation.Status do
   """
 
   use Mix.Task
-  require Logger
+
   import Ecto.Query
 
   alias Prismatic.Investigations
   alias Prismatic.Repo
+
+  require Logger
 
   @switches [
     all: :boolean,
@@ -173,23 +175,22 @@ defmodule Mix.Tasks.Investigation.Status do
   end
 
   defp find_case_in_db(identifier) do
-    try do
-      # Try by ID first
-      case Repo.get(Prismatic.Investigations.Case, identifier) do
-        nil ->
-          # Try by identifier field
-          query = from(c in Prismatic.Investigations.Case, where: c.identifier == ^identifier)
-          case Repo.one(query) do
-            nil -> nil
-            case_record -> convert_db_case_to_status(case_record)
-          end
+    # Try by ID first
+    case Repo.get(Prismatic.Investigations.Case, identifier) do
+      nil ->
+        # Try by identifier field
+        query = from(c in Prismatic.Investigations.Case, where: c.identifier == ^identifier)
 
-        case_record ->
-          convert_db_case_to_status(case_record)
-      end
-    rescue
-      _ -> nil
+        case Repo.one(query) do
+          nil -> nil
+          case_record -> convert_db_case_to_status(case_record)
+        end
+
+      case_record ->
+        convert_db_case_to_status(case_record)
     end
+  rescue
+    _ -> nil
   end
 
   defp convert_db_case_to_status(db_case) do
@@ -220,6 +221,7 @@ defmodule Mix.Tasks.Investigation.Status do
   end
 
   defp calculate_progress(nil), do: %{phase: "initialization", completion: 0, details: "No active run"}
+
   defp calculate_progress(run) do
     %{
       phase: run.status,
@@ -252,13 +254,9 @@ defmodule Mix.Tasks.Investigation.Status do
         |> Enum.find_value(fn dir_name ->
           if String.contains?(dir_name, identifier) or String.contains?(identifier, dir_name) do
             load_case_from_directory(Path.join(case_dir, dir_name))
-          else
-            nil
           end
         end)
       end
-    else
-      nil
     end
   end
 
@@ -269,16 +267,17 @@ defmodule Mix.Tasks.Investigation.Status do
     evidence_file = Path.join(case_path, "evidence-chain.md")
     technical_file = Path.join(case_path, "technical-analysis.md")
 
-    case_data = cond do
-      File.exists?(case_data_file) ->
-        load_case_from_json(case_data_file, case_path)
+    case_data =
+      cond do
+        File.exists?(case_data_file) ->
+          load_case_from_json(case_data_file, case_path)
 
-      File.exists?(readme_file) ->
-        load_case_from_readme(readme_file, case_path)
+        File.exists?(readme_file) ->
+          load_case_from_readme(readme_file, case_path)
 
-      true ->
-        nil
-    end
+        true ->
+          nil
+      end
 
     if case_data do
       # Enhance with additional file data
@@ -287,69 +286,63 @@ defmodule Mix.Tasks.Investigation.Status do
       |> Map.put(:evidence_data, load_evidence_data(evidence_file))
       |> Map.put(:technical_data, load_technical_data(technical_file))
       |> Map.put(:files_status, analyze_files_status(case_path))
-    else
-      nil
     end
   end
 
   defp load_case_from_json(json_file, case_path) do
-    try do
-      json_data = json_file |> File.read!() |> Jason.decode!()
-      slug = Path.basename(case_path)
+    json_data = json_file |> File.read!() |> Jason.decode!()
+    slug = Path.basename(case_path)
 
-      %{
-        id: json_data["identifier"],
-        case_id: json_data["metadata"]["case_id"] || "FILE-#{slug}",
-        slug: slug,
-        identifier: json_data["identifier"],
-        title: json_data["metadata"]["title"] || "Investigation: #{slug}",
-        type: json_data["metadata"]["type"] || "unknown",
-        priority: String.to_atom(json_data["priority"] || "medium"),
-        status: String.to_atom(json_data["status"] || "pending"),
-        classification: json_data["metadata"]["classification"] || "internal",
-        analyst: json_data["metadata"]["analyst"] || "Unknown",
-        tags: json_data["tags"] || [],
-        created_at: parse_datetime(json_data["metadata"]["created_at"]),
-        updated_at: parse_datetime(json_data["metadata"]["created_at"]),
-        metadata: json_data["metadata"] || %{},
-        case_path: case_path,
-        source: :file_json
-      }
-    rescue
-      _ -> nil
-    end
+    %{
+      id: json_data["identifier"],
+      case_id: json_data["metadata"]["case_id"] || "FILE-#{slug}",
+      slug: slug,
+      identifier: json_data["identifier"],
+      title: json_data["metadata"]["title"] || "Investigation: #{slug}",
+      type: json_data["metadata"]["type"] || "unknown",
+      priority: String.to_existing_atom(json_data["priority"] || "medium"),
+      status: String.to_existing_atom(json_data["status"] || "pending"),
+      classification: json_data["metadata"]["classification"] || "internal",
+      analyst: json_data["metadata"]["analyst"] || "Unknown",
+      tags: json_data["tags"] || [],
+      created_at: parse_datetime(json_data["metadata"]["created_at"]),
+      updated_at: parse_datetime(json_data["metadata"]["created_at"]),
+      metadata: json_data["metadata"] || %{},
+      case_path: case_path,
+      source: :file_json
+    }
+  rescue
+    _ -> nil
   end
 
   defp load_case_from_readme(readme_file, case_path) do
-    try do
-      content = File.read!(readme_file)
-      slug = Path.basename(case_path)
+    content = File.read!(readme_file)
+    slug = Path.basename(case_path)
 
-      # Extract frontmatter
-      frontmatter = extract_frontmatter(content)
+    # Extract frontmatter
+    frontmatter = extract_frontmatter(content)
 
-      %{
-        id: slug,
-        case_id: frontmatter["case_id"] || "FILE-#{slug}",
-        slug: slug,
-        identifier: slug,
-        title: frontmatter["title"] || "Investigation: #{slug}",
-        type: frontmatter["investigation_type"] || "unknown",
-        priority: String.to_atom(frontmatter["priority"] || "medium"),
-        status: String.to_atom(frontmatter["status"] || "pending"),
-        classification: String.downcase(frontmatter["classification"] || "internal"),
-        analyst: frontmatter["lead_analyst"] || "Unknown",
-        tags: parse_frontmatter_tags(frontmatter["tags"]),
-        created_at: parse_frontmatter_date(frontmatter["created"]),
-        updated_at: parse_frontmatter_date(frontmatter["last_updated"]),
-        confidence_level: frontmatter["confidence_level"] || "0%",
-        metadata: frontmatter,
-        case_path: case_path,
-        source: :file_readme
-      }
-    rescue
-      _ -> nil
-    end
+    %{
+      id: slug,
+      case_id: frontmatter["case_id"] || "FILE-#{slug}",
+      slug: slug,
+      identifier: slug,
+      title: frontmatter["title"] || "Investigation: #{slug}",
+      type: frontmatter["investigation_type"] || "unknown",
+      priority: String.to_existing_atom(frontmatter["priority"] || "medium"),
+      status: String.to_existing_atom(frontmatter["status"] || "pending"),
+      classification: String.downcase(frontmatter["classification"] || "internal"),
+      analyst: frontmatter["lead_analyst"] || "Unknown",
+      tags: parse_frontmatter_tags(frontmatter["tags"]),
+      created_at: parse_frontmatter_date(frontmatter["created"]),
+      updated_at: parse_frontmatter_date(frontmatter["last_updated"]),
+      confidence_level: frontmatter["confidence_level"] || "0%",
+      metadata: frontmatter,
+      case_path: case_path,
+      source: :file_readme
+    }
+  rescue
+    _ -> nil
   end
 
   defp extract_frontmatter(content) do
@@ -379,6 +372,7 @@ defmodule Mix.Tasks.Investigation.Status do
   end
 
   defp parse_frontmatter_tags(nil), do: []
+
   defp parse_frontmatter_tags(tags_string) when is_binary(tags_string) do
     # Handle both ["tag1", "tag2"] and "tag1,tag2" formats
     cond do
@@ -393,9 +387,11 @@ defmodule Mix.Tasks.Investigation.Status do
         [String.trim(tags_string)]
     end
   end
+
   defp parse_frontmatter_tags(_), do: []
 
   defp parse_frontmatter_date(nil), do: DateTime.utc_now()
+
   defp parse_frontmatter_date(date_string) do
     case Date.from_iso8601(date_string) do
       {:ok, date} -> DateTime.new!(date, ~T[00:00:00])
@@ -404,18 +400,21 @@ defmodule Mix.Tasks.Investigation.Status do
   end
 
   defp parse_datetime(nil), do: DateTime.utc_now()
+
   defp parse_datetime(datetime_string) when is_binary(datetime_string) do
     case DateTime.from_iso8601(datetime_string) do
       {:ok, datetime, _} -> datetime
       {:error, _} -> DateTime.utc_now()
     end
   end
+
   defp parse_datetime(%DateTime{} = datetime), do: datetime
   defp parse_datetime(_), do: DateTime.utc_now()
 
   defp load_timeline_data(timeline_file) do
     if File.exists?(timeline_file) do
       content = File.read!(timeline_file)
+
       %{
         exists: true,
         size: byte_size(content),
@@ -431,6 +430,7 @@ defmodule Mix.Tasks.Investigation.Status do
   defp load_evidence_data(evidence_file) do
     if File.exists?(evidence_file) do
       content = File.read!(evidence_file)
+
       %{
         exists: true,
         size: byte_size(content),
@@ -446,6 +446,7 @@ defmodule Mix.Tasks.Investigation.Status do
   defp load_technical_data(technical_file) do
     if File.exists?(technical_file) do
       content = File.read!(technical_file)
+
       %{
         exists: true,
         size: byte_size(content),
@@ -502,8 +503,9 @@ defmodule Mix.Tasks.Investigation.Status do
 
   defp extract_tools_used(content) do
     # Extract checked items from tool lists
-    checked_tools = Regex.scan(~r/- \[x\] (.+)/i, content)
-                   |> Enum.map(fn [_, tool] -> String.trim(tool) end)
+    checked_tools =
+      Regex.scan(~r/- \[x\] (.+)/i, content)
+      |> Enum.map(fn [_, tool] -> String.trim(tool) end)
 
     length(checked_tools)
   end
@@ -516,19 +518,21 @@ defmodule Mix.Tasks.Investigation.Status do
       "technical-analysis.md"
     ]
 
-    files_status = Enum.map(required_files, fn filename ->
-      file_path = Path.join(case_path, filename)
-      exists = File.exists?(file_path)
+    files_status =
+      Enum.map(required_files, fn filename ->
+        file_path = Path.join(case_path, filename)
+        exists = File.exists?(file_path)
 
-      status = if exists do
-        stat = File.stat!(file_path)
-        %{exists: true, size: stat.size, modified: stat.mtime}
-      else
-        %{exists: false}
-      end
+        status =
+          if exists do
+            stat = File.stat!(file_path)
+            %{exists: true, size: stat.size, modified: stat.mtime}
+          else
+            %{exists: false}
+          end
 
-      {filename, status}
-    end)
+        {filename, status}
+      end)
 
     %{
       files: files_status,
@@ -693,6 +697,7 @@ defmodule Mix.Tasks.Investigation.Status do
 
     if case_data[:runs] do
       Mix.shell().info("\nEpistemic Runs:")
+
       Enum.each(case_data.runs, fn run ->
         Mix.shell().info("    ID: #{run.id}, Status: #{run.status}, Progress: #{run.progress["completion_pct"] || 0}%")
       end)
@@ -701,11 +706,12 @@ defmodule Mix.Tasks.Investigation.Status do
 
   defp show_all_cases_status(opts) do
     # Get all active cases or all cases based on options
-    cases = if opts[:all] do
-      fetch_all_cases()
-    else
-      fetch_active_cases()
-    end
+    cases =
+      if opts[:all] do
+        fetch_all_cases()
+      else
+        fetch_active_cases()
+      end
 
     if Enum.empty?(cases) do
       Mix.shell().info("📋 No investigation cases found")
@@ -726,14 +732,15 @@ defmodule Mix.Tasks.Investigation.Status do
       Mix.shell().info(String.duplicate("─", 50))
 
       Enum.each(group_cases, fn case_data ->
-        priority_indicator = case case_data.priority do
-          :critical -> "🔴"
-          :high -> "🟠"
-          :medium -> "🟡"
-          :normal -> "🟡"
-          :low -> "🟢"
-          _ -> "⚫"
-        end
+        priority_indicator =
+          case case_data.priority do
+            :critical -> "🔴"
+            :high -> "🟠"
+            :medium -> "🟡"
+            :normal -> "🟡"
+            :low -> "🟢"
+            _ -> "⚫"
+          end
 
         Mix.shell().info("    #{priority_indicator} #{case_data.case_id} - #{case_data.title}")
         Mix.shell().info("      Target: #{case_data.identifier} | Analyst: #{case_data.analyst}")
@@ -836,13 +843,15 @@ defmodule Mix.Tasks.Investigation.Status do
   defp show_investigation_statistics do
     cases = fetch_all_cases()
 
-    status_counts = cases
-                   |> Enum.group_by(& &1.status)
-                   |> Enum.map(fn {status, list} -> {status, length(list)} end)
+    status_counts =
+      cases
+      |> Enum.group_by(& &1.status)
+      |> Enum.map(fn {status, list} -> {status, length(list)} end)
 
-    priority_counts = cases
-                     |> Enum.group_by(& &1.priority)
-                     |> Enum.map(fn {priority, list} -> {priority, length(list)} end)
+    priority_counts =
+      cases
+      |> Enum.group_by(& &1.priority)
+      |> Enum.map(fn {priority, list} -> {priority, length(list)} end)
 
     Mix.shell().info("""
 
@@ -860,8 +869,7 @@ defmodule Mix.Tasks.Investigation.Status do
 
   defp format_stat_counts(counts) do
     counts
-    |> Enum.map(fn {key, count} -> "    #{key}: #{count}" end)
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", fn {key, count} -> "    #{key}: #{count}" end)
   end
 
   defp show_system_resources do
@@ -896,7 +904,10 @@ defmodule Mix.Tasks.Investigation.Status do
     else
       Enum.each(active_cases, fn case_data ->
         Mix.shell().info("✅ #{case_data.case_id} - #{case_data.title}")
-        Mix.shell().info("    Status: #{format_status(case_data.status)} | Priority: #{format_priority(case_data.priority)}")
+
+        Mix.shell().info(
+          "    Status: #{format_status(case_data.status)} | Priority: #{format_priority(case_data.priority)}"
+        )
 
         if case_data[:progress] do
           Mix.shell().info("    Progress: #{case_data.progress.completion}%")
@@ -955,22 +966,19 @@ defmodule Mix.Tasks.Investigation.Status do
   end
 
   defp calculate_average_completion_time(completed_cases) do
-    if Enum.empty?(completed_cases) do
-      nil
-    else
-      total_days = Enum.reduce(completed_cases, 0, fn case_data, acc ->
-        duration_days = DateTime.diff(case_data.updated_at, case_data.created_at, :day)
-        acc + max(duration_days, 0)
-      end)
+    if !Enum.empty?(completed_cases) do
+      total_days =
+        Enum.reduce(completed_cases, 0, fn case_data, acc ->
+          duration_days = DateTime.diff(case_data.updated_at, case_data.created_at, :day)
+          acc + max(duration_days, 0)
+        end)
 
       Float.round(total_days / length(completed_cases), 1)
     end
   end
 
   defp calculate_case_creation_rate(all_cases) do
-    if length(all_cases) < 2 do
-      nil
-    else
+    if !(length(all_cases) < 2) do
       sorted_cases = Enum.sort_by(all_cases, & &1.created_at, DateTime)
       oldest = List.first(sorted_cases)
       newest = List.last(sorted_cases)
@@ -983,12 +991,13 @@ defmodule Mix.Tasks.Investigation.Status do
   defp suggest_similar_cases(identifier) do
     all_cases = fetch_all_cases()
 
-    similar = all_cases
-             |> Enum.filter(fn case_data ->
-               String.jaro_distance(String.downcase(identifier), String.downcase(case_data.slug)) > 0.6 or
-               String.jaro_distance(String.downcase(identifier), String.downcase(case_data.identifier)) > 0.6
-             end)
-             |> Enum.take(3)
+    similar =
+      all_cases
+      |> Enum.filter(fn case_data ->
+        String.jaro_distance(String.downcase(identifier), String.downcase(case_data.slug)) > 0.6 or
+          String.jaro_distance(String.downcase(identifier), String.downcase(case_data.identifier)) > 0.6
+      end)
+      |> Enum.take(3)
 
     if not Enum.empty?(similar) do
       Mix.shell().info("\n💡 Similar cases found:")

@@ -72,7 +72,7 @@ defmodule Prismatic.E2E.SocietyDueDiligenceE2ETest do
             "capabilities" => ["coordination", "aggregation"]
           }
         ],
-        "configuration" => %{"max_concurrent" => 5, "timeout_ms" => 30000}
+        "configuration" => %{"max_concurrent" => 5, "timeout_ms" => 30_000}
       }
 
       assert {:ok, result} = Exec.execute("society.create", society_args)
@@ -288,7 +288,7 @@ defmodule Prismatic.E2E.SocietyDueDiligenceE2ETest do
                case_id: ^case_id,
                plan: plan,
                steps_count: 3,
-               estimated_duration_ms: 16000,
+               estimated_duration_ms: 16_000,
                plan_created_at: plan_created_at
              } = result
 
@@ -299,7 +299,7 @@ defmodule Prismatic.E2E.SocietyDueDiligenceE2ETest do
                case_id: ^case_id,
                subject: ^subject,
                steps: steps,
-               estimated_total_duration_ms: 16000,
+               estimated_total_duration_ms: 16_000,
                execution_order: ["step_1", "step_2", "step_3"]
              } = plan
 

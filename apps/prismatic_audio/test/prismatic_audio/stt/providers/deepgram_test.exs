@@ -41,7 +41,7 @@ defmodule PrismaticAudio.STT.Providers.DeepgramTest do
       System.delete_env("DEEPGRAM_API_KEY")
 
       audio_data = :crypto.strong_rand_bytes(1024)
-      config = %{sample_rate: 16000, encoding: :opus, language: "cs"}
+      config = %{sample_rate: 16_000, encoding: :opus, language: "cs"}
 
       assert {:error, :missing_api_key} = Deepgram.transcribe(audio_data, config)
     end

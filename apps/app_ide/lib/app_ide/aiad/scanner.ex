@@ -229,6 +229,12 @@ defmodule AppIde.AIAD.Scanner do
           scanned_at: DateTime.utc_now()
         }
 
+      {:error, :enoent} ->
+        # Optional/transient files (e.g. session-context/LATEST_SESSION.md created lazily)
+        # don't deserve a warning — debug-level so an operator can opt in if needed.
+        Logger.debug("[AppIde.AIAD.Scanner] Missing #{file_path}")
+        nil
+
       {:error, reason} ->
         Logger.warning("[AppIde.AIAD.Scanner] Failed to read #{file_path}: #{inspect(reason)}")
 

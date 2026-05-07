@@ -116,7 +116,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   """
   @spec create_issue(map()) :: {:ok, map()} | {:error, term()}
   def create_issue(violation) do
-    GenServer.call(__MODULE__, {:create_issue, violation})
+    GenServer.call(__MODULE__, {:create_issue, violation}, 5_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   """
   @spec update_issue(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
   def update_issue(issue_id, updates) do
-    GenServer.call(__MODULE__, {:update_issue, issue_id, updates})
+    GenServer.call(__MODULE__, {:update_issue, issue_id, updates}, 5_000)
   end
 
   @doc """
@@ -150,12 +150,12 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   """
   @spec close_issue(String.t() | integer()) :: term()
   def close_issue(issue_id) do
-    GenServer.call(__MODULE__, {:close_issue, issue_id})
+    GenServer.call(__MODULE__, {:close_issue, issue_id}, 5_000)
   end
 
   @spec comment_on_mr(term(), term()) :: term()
   def comment_on_mr(mr_iid, comment) do
-    GenServer.call(__MODULE__, {:comment_on_mr, mr_iid, comment})
+    GenServer.call(__MODULE__, {:comment_on_mr, mr_iid, comment}, 5_000)
   end
 
   @doc """
@@ -163,7 +163,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   """
   @spec get_quality_issues(keyword()) :: {:ok, [map()]} | {:error, term()}
   def get_quality_issues(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_quality_issues, opts})
+    GenServer.call(__MODULE__, {:get_quality_issues, opts}, 5_000)
   end
 
   @doc """
@@ -171,7 +171,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """
@@ -179,7 +179,7 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   """
   @spec trigger_pipeline(keyword()) :: {:ok, map()} | {:error, term()}
   def trigger_pipeline(opts \\ []) do
-    GenServer.call(__MODULE__, {:trigger_pipeline, opts})
+    GenServer.call(__MODULE__, {:trigger_pipeline, opts}, 5_000)
   end
 
   # ===========================================================================

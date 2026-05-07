@@ -66,7 +66,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeDetector do
   Returns current performance metrics and bottleneck analysis.
   """
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   @doc """

@@ -33,40 +33,40 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.State do
 
   @spec save_state(GenServer.server(), map()) :: :ok | {:error, term()}
   def save_state(server \\ __MODULE__, state) do
-    GenServer.call(server, {:save_state, state})
+    GenServer.call(server, {:save_state, state}, 5_000)
   end
 
   @spec load_state(GenServer.server()) :: {:ok, map()} | {:error, term()}
   def load_state(server \\ __MODULE__) do
-    GenServer.call(server, :load_state)
+    GenServer.call(server, :load_state, 5_000)
   end
 
   @spec create_checkpoint(GenServer.server(), String.t() | nil) ::
           {:ok, String.t()} | {:error, term()}
   def create_checkpoint(server \\ __MODULE__, name \\ nil) do
-    GenServer.call(server, {:create_checkpoint, name})
+    GenServer.call(server, {:create_checkpoint, name}, 5_000)
   end
 
   @spec create_system_checkpoint(GenServer.server(), String.t(), map()) ::
           {:ok, String.t()} | {:error, term()}
   def create_system_checkpoint(server \\ __MODULE__, name, system_state) do
-    GenServer.call(server, {:create_system_checkpoint, name, system_state})
+    GenServer.call(server, {:create_system_checkpoint, name, system_state}, 5_000)
   end
 
   @spec restore_checkpoint(GenServer.server(), String.t()) :: {:ok, map()} | {:error, term()}
   def restore_checkpoint(server \\ __MODULE__, checkpoint_id) do
-    GenServer.call(server, {:restore_checkpoint, checkpoint_id})
+    GenServer.call(server, {:restore_checkpoint, checkpoint_id}, 5_000)
   end
 
   @spec restore_system_checkpoint(GenServer.server(), String.t()) ::
           {:ok, map()} | {:error, term()}
   def restore_system_checkpoint(server \\ __MODULE__, checkpoint_id) do
-    GenServer.call(server, {:restore_system_checkpoint, checkpoint_id})
+    GenServer.call(server, {:restore_system_checkpoint, checkpoint_id}, 5_000)
   end
 
   @spec list_checkpoints(GenServer.server()) :: list(map())
   def list_checkpoints(server \\ __MODULE__) do
-    GenServer.call(server, :list_checkpoints)
+    GenServer.call(server, :list_checkpoints, 5_000)
   end
 
   # GenServer Callbacks

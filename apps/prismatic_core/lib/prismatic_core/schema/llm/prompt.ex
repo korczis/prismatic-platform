@@ -121,7 +121,7 @@ defmodule PrismaticCore.Schema.LLM.Prompt do
     |> validate_length(:slug, min: 3, max: 100)
     |> validate_length(:name, min: 1, max: 255)
     |> validate_length(:description, max: 1000)
-    |> validate_length(:template, min: 10, max: 20000)
+    |> validate_length(:template, min: 10, max: 20_000)
     |> validate_format(:slug, ~r/^[a-z0-9][a-z0-9\-]*[a-z0-9]$/)
     |> validate_number(:version, greater_than: 0)
     |> validate_template_variables()

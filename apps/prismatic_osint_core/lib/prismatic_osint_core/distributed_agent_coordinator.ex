@@ -172,7 +172,7 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
   """
   @spec register_agent(agent_info()) :: :ok
   def register_agent(agent_info) do
-    GenServer.call(__MODULE__, {:register_agent, agent_info})
+    GenServer.call(__MODULE__, {:register_agent, agent_info}, 5_000)
   end
 
   @doc """
@@ -180,7 +180,7 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
   """
   @spec unregister_agent(String.t()) :: :ok
   def unregister_agent(agent_id) do
-    GenServer.call(__MODULE__, {:unregister_agent, agent_id})
+    GenServer.call(__MODULE__, {:unregister_agent, agent_id}, 5_000)
   end
 
   @doc """
@@ -232,7 +232,7 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
   @spec get_coordination_status(String.t()) ::
           {:ok, coordination_session()} | {:error, :not_found}
   def get_coordination_status(coordination_id) do
-    GenServer.call(__MODULE__, {:get_coordination_status, coordination_id})
+    GenServer.call(__MODULE__, {:get_coordination_status, coordination_id}, 5_000)
   end
 
   @doc """
@@ -240,7 +240,7 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
   """
   @spec cancel_coordination(String.t()) :: :ok | {:error, term()}
   def cancel_coordination(coordination_id) do
-    GenServer.call(__MODULE__, {:cancel_coordination, coordination_id})
+    GenServer.call(__MODULE__, {:cancel_coordination, coordination_id}, 5_000)
   end
 
   @doc """
@@ -248,7 +248,7 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
   """
   @spec list_agents() :: {:ok, [agent_info()]}
   def list_agents do
-    GenServer.call(__MODULE__, :list_agents)
+    GenServer.call(__MODULE__, :list_agents, 5_000)
   end
 
   @doc """
@@ -256,7 +256,7 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
   """
   @spec get_coordination_stats() :: {:ok, map()}
   def get_coordination_stats do
-    GenServer.call(__MODULE__, :get_coordination_stats)
+    GenServer.call(__MODULE__, :get_coordination_stats, 5_000)
   end
 
   @doc """
@@ -266,7 +266,7 @@ defmodule PrismaticOsintCore.DistributedAgentCoordinator do
   """
   @spec assign_task(String.t(), String.t()) :: :ok | {:error, term()}
   def assign_task(task_id, agent_id) do
-    GenServer.call(__MODULE__, {:assign_task, task_id, agent_id})
+    GenServer.call(__MODULE__, {:assign_task, task_id, agent_id}, 5_000)
   end
 
   ## GenServer Implementation

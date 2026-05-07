@@ -218,7 +218,7 @@ defmodule Sparkline.Analysis.CoreEngineDeterminismTest do
       platform: metadata["platform"] || "x",
       analysis_type: "core",
       # Will be overridden by safety module
-      deterministic_seed: 12345,
+      deterministic_seed: 12_345,
       target_audience: metadata["target_audience"] || "general",
       content_goal: metadata["content_goal"] || "engagement",
       # Reduced for testing

@@ -192,7 +192,7 @@ defmodule Prismatic.Safety.Gen16ConsciousnessPipeline do
   """
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """
@@ -200,7 +200,7 @@ defmodule Prismatic.Safety.Gen16ConsciousnessPipeline do
   """
   @spec get_level_metrics() :: map()
   def get_level_metrics do
-    GenServer.call(__MODULE__, :get_level_metrics)
+    GenServer.call(__MODULE__, :get_level_metrics, 5_000)
   end
 
   @doc """
@@ -208,7 +208,7 @@ defmodule Prismatic.Safety.Gen16ConsciousnessPipeline do
   """
   @spec get_consciousness_level() :: map()
   def get_consciousness_level do
-    GenServer.call(__MODULE__, :get_consciousness_level)
+    GenServer.call(__MODULE__, :get_consciousness_level, 5_000)
   end
 
   @doc """
@@ -216,7 +216,7 @@ defmodule Prismatic.Safety.Gen16ConsciousnessPipeline do
   """
   @spec get_omega_state() :: map()
   def get_omega_state do
-    GenServer.call(__MODULE__, :get_omega_state)
+    GenServer.call(__MODULE__, :get_omega_state, 5_000)
   end
 
   ## GenServer Implementation

@@ -216,7 +216,7 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
             description: "Number of Monte Carlo samples",
             minimum: 1000,
             maximum: 100_000,
-            default: 10000
+            default: 10_000
           }
         },
         required: ["findings"]
@@ -348,7 +348,7 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
             type: "integer",
             description: "Bootstrap samples for reliability estimation",
             minimum: 100,
-            maximum: 10000,
+            maximum: 10_000,
             default: 1000
           }
         },
@@ -785,7 +785,8 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
     # This would integrate with the actual MCP server implementation
     case GenServer.call(
            mcp_server,
-           {:register_tool, tool.name, tool.description, tool.input_schema}
+           {:register_tool, tool.name, tool.description, tool.input_schema},
+           5_000
          ) do
       :ok ->
         # Register handler
@@ -794,7 +795,8 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
           {:register_handler, tool.name,
            fn params ->
              tool.handler.(params, nabla_agent)
-           end}
+           end},
+          5_000
         )
 
       {:error, reason} ->

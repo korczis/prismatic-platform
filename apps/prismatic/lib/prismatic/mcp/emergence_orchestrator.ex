@@ -905,7 +905,7 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
       :last_15_minutes -> {DateTime.add(current_time, -900, :second), current_time}
       :last_30_minutes -> {DateTime.add(current_time, -1800, :second), current_time}
       :last_hour -> {DateTime.add(current_time, -3600, :second), current_time}
-      :last_4_hours -> {DateTime.add(current_time, -14400, :second), current_time}
+      :last_4_hours -> {DateTime.add(current_time, -14_400, :second), current_time}
       _ -> {DateTime.add(current_time, -3600, :second), current_time}
     end
   end

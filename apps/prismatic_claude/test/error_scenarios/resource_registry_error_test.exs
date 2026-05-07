@@ -165,7 +165,7 @@ defmodule PrismaticClaude.ResourceRegistryErrorTest do
         "\t",
         "   \n  \t  \r\n  ",
         "\0",
-        String.duplicate(" ", 10000)
+        String.duplicate(" ", 10_000)
       ]
 
       for content <- test_cases do
@@ -624,7 +624,7 @@ defmodule PrismaticClaude.ResourceRegistryErrorTest do
       end
 
       # Should handle high concurrency
-      results = Task.await_many(tasks, 10000)
+      results = Task.await_many(tasks, 10_000)
       assert length(results) == 1000
       assert Enum.all?(results, &is_map/1)
     end
@@ -643,7 +643,7 @@ defmodule PrismaticClaude.ResourceRegistryErrorTest do
       :timer.sleep(100)
 
       # Operations should fail gracefully without process
-      assert catch_exit(GenServer.call(pid, :stats))
+      assert catch_exit(GenServer.call(pid, :stats, 5_000))
     end
   end
 end

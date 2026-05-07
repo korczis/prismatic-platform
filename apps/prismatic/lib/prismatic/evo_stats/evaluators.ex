@@ -231,7 +231,7 @@ defmodule Prismatic.EvoStats.Evaluators do
     def evaluate(params, opts \\ []) do
       with :ok <- validate_params(params) do
         simulation_fn = Keyword.get(opts, :simulation_fn)
-        mc_iterations = Keyword.get(opts, :mc_iterations, 10000)
+        mc_iterations = Keyword.get(opts, :mc_iterations, 10_000)
 
         # Generate returns using Monte Carlo
         returns = run_mc_simulation(params, simulation_fn, mc_iterations)

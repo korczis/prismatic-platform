@@ -52,7 +52,7 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
     performance_sla: %{
       avg_response_time: 2000,    # 2 seconds
       p95_response_time: 5000,    # 5 seconds
-      p99_response_time: 10000    # 10 seconds
+      p99_response_time: 10_000    # 10 seconds
     },
     error_rate_threshold: 0.05,   # 5%
     availability_threshold: 0.99  # 99%
@@ -416,7 +416,7 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
       performance_score: Map.get(academy_labs_data, :performance_score, 0.85),
       data_consistency_score: Map.get(academy_labs_data, :data_consistency_score, 0.95),
       error_rate: Map.get(academy_labs_data, :error_rate, 0.02),
-      execution_time: Map.get(academy_labs_data, :total_execution_time, 45000),
+      execution_time: Map.get(academy_labs_data, :total_execution_time, 45_000),
       critical_issues: Map.get(academy_labs_data, :critical_issues, []),
       recommendations: Map.get(academy_labs_data, :recommendations, [])
     }
@@ -430,7 +430,7 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
       performance_score: 0.82,
       data_consistency_score: 0.91,
       error_rate: 0.03,
-      execution_time: 52000,
+      execution_time: 52_000,
       critical_issues: [],
       recommendations: ["Optimize OSINT tool selection", "Improve data pipeline efficiency"]
     }
@@ -445,7 +445,7 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
       performance_score: Map.get(osint_glossary_data, :performance_score, 0.88),
       data_consistency_score: Map.get(osint_glossary_data, :knowledge_consistency_score, 0.93),
       error_rate: Map.get(osint_glossary_data, :error_rate, 0.015),
-      execution_time: Map.get(osint_glossary_data, :total_execution_time, 38000),
+      execution_time: Map.get(osint_glossary_data, :total_execution_time, 38_000),
       critical_issues: Map.get(osint_glossary_data, :critical_issues, []),
       recommendations: Map.get(osint_glossary_data, :recommendations, [])
     }
@@ -460,7 +460,7 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
       performance_score: Map.get(api_type_data, :performance_score, 0.91),
       data_consistency_score: Map.get(api_type_data, :type_consistency_score, 0.98),
       error_rate: Map.get(api_type_data, :error_rate, 0.01),
-      execution_time: Map.get(api_type_data, :total_execution_time, 32000),
+      execution_time: Map.get(api_type_data, :total_execution_time, 32_000),
       critical_issues: Map.get(api_type_data, :critical_issues, []),
       recommendations: Map.get(api_type_data, :recommendations, [])
     }
@@ -474,7 +474,7 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
       performance_score: 0.86,
       data_consistency_score: 0.92,
       error_rate: 0.025,
-      execution_time: 41000,
+      execution_time: 41_000,
       critical_issues: [],
       recommendations: ["Improve entity analysis speed", "Enhance learning feedback loop"]
     }
@@ -494,7 +494,7 @@ defmodule PrismaticPlatform.IntegrationTestReporter do
 
   defp calculate_total_execution_time(test_results) do
     Enum.reduce(test_results, 0, fn {_suite, suite_data}, acc ->
-      execution_time = Map.get(suite_data, :total_execution_time, 30000)
+      execution_time = Map.get(suite_data, :total_execution_time, 30_000)
       acc + execution_time
     end)
   end

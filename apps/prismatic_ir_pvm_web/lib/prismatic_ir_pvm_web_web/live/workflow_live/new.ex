@@ -11,8 +11,8 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.New do
 
   use PrismaticIrPvmWebWeb, :live_view
 
-  alias PrismaticIrPvm.Stores.CaseStore
   alias LLM.IRGenerator
+  alias PrismaticIrPvm.Stores.CaseStore
 
   require Logger
 
@@ -136,7 +136,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.New do
         </.link>
       </div>
 
-      <h1 class="text-2xl font-semibold leading-6 text-gray-900 dark:text-white mb-8">
+      <h1 class="mb-8 text-2xl font-semibold leading-6 text-gray-900 dark:text-white">
         Create New Workflow
       </h1>
 
@@ -155,7 +155,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.New do
               rows="6"
               placeholder="Describe what you want the workflow to do..."
               disabled={@generating}
-              class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6 dark:bg-gray-700 dark:text-white dark:ring-gray-600 disabled:opacity-50"
+              class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 disabled:opacity-50 dark:bg-gray-700 dark:text-white dark:ring-gray-600 sm:text-sm sm:leading-6"
             ><%= @description %></textarea>
           </div>
         </div>
@@ -172,7 +172,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.New do
               id="llm_client"
               name="workflow[llm_client]"
               disabled={@generating}
-              class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6 dark:bg-gray-700 dark:text-white dark:ring-gray-600 disabled:opacity-50"
+              class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-blue-600 disabled:opacity-50 dark:bg-gray-700 dark:text-white dark:ring-gray-600 sm:text-sm sm:leading-6"
             >
               <option value="claude" selected={@llm_client == "claude"}>Claude (Anthropic)</option>
               <option value="gpt4" selected={@llm_client == "gpt4"}>GPT-4 (OpenAI)</option>
@@ -189,7 +189,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.New do
             <div class="flex">
               <div class="flex-shrink-0">
                 <svg
-                  class="animate-spin h-5 w-5 text-blue-600"
+                  class="h-5 w-5 animate-spin text-blue-600"
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
@@ -239,13 +239,13 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.New do
           <button
             type="submit"
             disabled={@generating or @description == ""}
-            class="rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Generate Workflow
           </button>
           <.link
             navigate={~p"/workflows"}
-            class="text-sm font-semibold leading-6 text-gray-900 dark:text-white hover:text-gray-700 dark:hover:text-gray-300"
+            class="text-sm font-semibold leading-6 text-gray-900 hover:text-gray-700 dark:text-white dark:hover:text-gray-300"
           >
             Cancel
           </.link>

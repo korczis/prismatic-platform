@@ -49,7 +49,10 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
   @spec call(term(), term()) :: term()
   @impl true
   def call(conn, opts) do
-    csp = if Keyword.get(opts, :csp_enabled), do: csp_header()
+    csp =
+      if Keyword.get(opts, :csp_enabled) do
+        csp_header(conn.assigns[:csp_nonce])
+      end
 
     conn
     |> maybe_put_header("content-security-policy", csp)
@@ -73,18 +76,19 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
     end
   end
 
-  # Use dynamic CSP manager if available, fallback to static configuration.
-  # Using catch instead of rescue because GenServer.call raises :exit (not an exception)
-  # when the process is not alive.
-  defp csp_header do
-    PrismaticWeb.Security.ContentSecurityPolicy.generate_csp_header()
+  # CSP is generated per-request because it embeds a per-request nonce.
+  # The base config (host/env allowlists) is environment-static, so the
+  # ContentSecurityPolicy GenServer caches the parsed config; only the
+  # header string assembly + nonce splice happens per request.
+  defp csp_header(nonce) do
+    PrismaticWeb.Security.ContentSecurityPolicy.generate_csp_header(nonce)
   catch
     _kind, _reason ->
-      fallback_csp_header()
+      fallback_csp_header(nonce)
   end
 
   # Fallback CSP for when dynamic ContentSecurityPolicy GenServer is not available
-  defp fallback_csp_header do
+  defp fallback_csp_header(nonce) do
     # Use HTTPS URLs - CSP doesn't support protocol-relative URLs.
     # Sanitize the host to prevent CSP directive injection via PHX_HOST.
     raw_host = System.get_env("PHX_HOST", "localhost")
@@ -94,6 +98,8 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
     # Build domain-specific source entries
     domain_sources = Enum.join(fallback_domain_https_sources(host, fly_host), " ")
     ws_sources = Enum.join(fallback_domain_ws_sources(host, fly_host), " ")
+    # Phase 1: nonce is accepted but not emitted (see ContentSecurityPolicy).
+    _ = nonce
 
     """
     default-src 'self';

@@ -369,7 +369,7 @@ defmodule PrismaticWeb.Metrics.PerformanceRegressionTest do
         Enum.map(1..num_samples, fn _ ->
           {time, _} =
             :timer.tc(fn ->
-              GenServer.call(collector, :get_all_metrics)
+              GenServer.call(collector, :get_all_metrics, 5_000)
             end)
 
           time

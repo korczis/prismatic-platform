@@ -762,7 +762,7 @@ defmodule Prismatic.LLM.PipelineTest do
 
   describe "edge cases" do
     test "handles very long prompts" do
-      very_long_prompt = String.duplicate("word ", 10000)
+      very_long_prompt = String.duplicate("word ", 10_000)
 
       opts = [
         prompt: very_long_prompt,

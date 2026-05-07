@@ -103,8 +103,8 @@ defmodule PrismaticCore.ThreeInnovationsIntegrationTest do
       {:noreply, new_state}
     end
 
-    def get_state(worker), do: GenServer.call(worker, :get_state)
-    def get_metrics(worker), do: GenServer.call(worker, :get_metrics)
+    def get_state(worker), do: GenServer.call(worker, :get_state, 5_000)
+    def get_metrics(worker), do: GenServer.call(worker, :get_metrics, 5_000)
     def simulate_load(worker, level), do: GenServer.cast(worker, {:simulate_load, level})
     def apply_optimization(worker, result), do: GenServer.cast(worker, {:apply_optimization, result})
   end

@@ -129,7 +129,7 @@ defmodule Prismatic.EvoStats.Coordinator do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule Prismatic.EvoStats.Coordinator do
   """
   @spec get_pheromone_trails() :: %{String.t() => pheromone_trail()}
   def get_pheromone_trails do
-    GenServer.call(__MODULE__, :get_pheromone_trails)
+    GenServer.call(__MODULE__, :get_pheromone_trails, 5_000)
   end
 
   @doc """

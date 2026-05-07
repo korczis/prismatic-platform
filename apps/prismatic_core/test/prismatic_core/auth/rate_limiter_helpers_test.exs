@@ -422,7 +422,7 @@ defmodule PrismaticCore.Auth.RateLimiterHelpersTest do
     end
 
     test "handles IPv6 addresses" do
-      conn = build_conn(remote_ip: {8193, 3512, 34211, 0, 0, 35374, 880, 29492})
+      conn = build_conn(remote_ip: {8193, 3512, 34_211, 0, 0, 35_374, 880, 29_492})
 
       opts = [max_requests: 1, window_ms: 60_000]
 

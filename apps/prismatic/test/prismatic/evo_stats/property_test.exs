@@ -309,7 +309,7 @@ defmodule Prismatic.EvoStats.PropertyTest do
         # Basic sanity checks
         assert recommendations.mutation_rate >= 0 and recommendations.mutation_rate <= 1
         assert recommendations.population_size >= 10 and recommendations.population_size <= 1000
-        assert recommendations.mc_iterations >= 100 and recommendations.mc_iterations <= 10000
+        assert recommendations.mc_iterations >= 100 and recommendations.mc_iterations <= 10_000
         assert is_boolean(recommendations.diversity_injection)
 
         # Logical relationships
@@ -397,7 +397,7 @@ defmodule Prismatic.EvoStats.PropertyTest do
   defp parameter_map do
     map(%{
       search_depth: integer(1..10),
-      timeout_ms: integer(1000..10000),
+      timeout_ms: integer(1000..10_000),
       accuracy_threshold: float(min: 0.0, max: 1.0)
     })
   end

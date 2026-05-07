@@ -21,7 +21,7 @@ defmodule PrismaticHawkeyeWeb.Endpoint do
   ]
 
   # WebSocket for real-time visitor analytics
-  socket "/live", Phoenix.LiveView.Socket,
+  socket("/live", Phoenix.LiveView.Socket,
     websocket: [
       connect_info: [session: @session_options],
       timeout: 45_000,
@@ -29,34 +29,37 @@ defmodule PrismaticHawkeyeWeb.Endpoint do
       check_origin: false,
       compress: true
     ]
+  )
 
   # Static assets serving (minimal for Hawkeye)
-  plug Plug.Static,
+  plug(Plug.Static,
     at: "/",
     from: :prismatic_hawkeye_web,
     gzip: false,
     only: ~w(assets fonts images favicon.ico robots.txt)
+  )
 
   # Code reloading in development
   if Code.ensure_loaded?(Phoenix.LiveReloader) and
-     Application.compile_env(:prismatic_hawkeye_web, :code_reloader, false) do
-    socket "/phoenix/live_reload/socket", Phoenix.LiveReloader.Socket
-    plug Phoenix.LiveReloader
-    plug Phoenix.CodeReloader
+       Application.compile_env(:prismatic_hawkeye_web, :code_reloader, false) do
+    socket("/phoenix/live_reload/socket", Phoenix.LiveReloader.Socket)
+    plug(Phoenix.LiveReloader)
+    plug(Phoenix.CodeReloader)
   end
 
   # Request processing
-  plug Plug.RequestId
-  plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
+  plug(Plug.RequestId)
+  plug(Plug.Telemetry, event_prefix: [:phoenix, :endpoint])
 
   # Request parsing
-  plug Plug.Parsers,
+  plug(Plug.Parsers,
     parsers: [:urlencoded, :multipart, :json],
     pass: ["*/*"],
     json_decoder: Phoenix.json_library()
+  )
 
-  plug Plug.MethodOverride
-  plug Plug.Head
-  plug Plug.Session, @session_options
-  plug PrismaticHawkeyeWeb.Router
+  plug(Plug.MethodOverride)
+  plug(Plug.Head)
+  plug(Plug.Session, @session_options)
+  plug(PrismaticHawkeyeWeb.Router)
 end

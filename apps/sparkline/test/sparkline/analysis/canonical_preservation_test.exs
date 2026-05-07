@@ -14,7 +14,7 @@ defmodule Sparkline.Analysis.CanonicalPreservationTest do
       canonical_result_data = %{
         "api_version" => "1.0.0",
         "analysis_mode" => "core",
-        "deterministic_seed" => 12345,
+        "deterministic_seed" => 12_345,
         "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
         "confidence_score" => 0.75,
         "viral_potential" => 0.62,

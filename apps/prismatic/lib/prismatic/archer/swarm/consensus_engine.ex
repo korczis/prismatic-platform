@@ -127,7 +127,7 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
   """
   @spec propose_mission(pid(), Mission.t()) :: {:ok, consensus_id()} | {:error, term()}
   def propose_mission(engine_pid, %Mission{} = mission) do
-    GenServer.call(engine_pid, {:propose_mission, mission})
+    GenServer.call(engine_pid, {:propose_mission, mission}, 5_000)
   end
 
   @doc """
@@ -143,7 +143,7 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
   """
   @spec get_status(pid()) :: {:ok, map()}
   def get_status(engine_pid) do
-    GenServer.call(engine_pid, :get_status)
+    GenServer.call(engine_pid, :get_status, 5_000)
   end
 
   @doc """

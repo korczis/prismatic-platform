@@ -482,7 +482,7 @@ defmodule Mix.Tasks.Quality.Monitor do
         Mix.shell().info("💡 Start with: mix quality.monitor --daemon")
 
       pid ->
-        status = GenServer.call(pid, :get_status)
+        status = GenServer.call(pid, :get_status, 5_000)
 
         Mix.shell().info("📊 QUALITY MONITORING STATUS")
         Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")

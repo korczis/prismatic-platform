@@ -203,7 +203,7 @@ defmodule Prismatic.Modalities.Definitions.L11Existential do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.7},
     decay: :exponential,
     # 180 minutes (slow decay, long-term stable)
-    decay_params: %{half_life: 10800},
+    decay_params: %{half_life: 10_800},
     unit: "normalized",
     tags: ["meaning_in_life", "purpose", "frankl", "MLQ"],
     metadata: %{
@@ -800,7 +800,7 @@ defmodule Prismatic.Modalities.Definitions.L11Existential do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.75},
     decay: :exponential,
     # 180 minutes (very slow decay, trait-like stability)
-    decay_params: %{half_life: 10800},
+    decay_params: %{half_life: 10_800},
     unit: "normalized",
     tags: ["personal_values", "schwartz", "moral_values", "vmPFC"],
     metadata: %{

@@ -65,7 +65,7 @@ defmodule Prismatic.CrossDomain.AgentBridgeTest do
   describe "execute_agent/3 - timeout handling" do
     test "handles agent execution timeout" do
       agent_id = "slow-agent"
-      inputs = %{delay: 10000}
+      inputs = %{delay: 10_000}
 
       result = AgentBridge.execute_agent(agent_id, inputs, timeout: 100)
 

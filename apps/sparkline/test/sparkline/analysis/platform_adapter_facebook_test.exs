@@ -50,7 +50,7 @@ defmodule Sparkline.Analysis.PlatformAdapterFacebookTest do
 
       # Limits should be identical
       assert threads_result.limits == facebook_result.limits
-      assert threads_result.limits.char_limit == 63206
+      assert threads_result.limits.char_limit == 63_206
     end
 
     test "facebook best practices are used for threads", %{epistemic_result: epistemic_result} do

@@ -156,7 +156,7 @@ defmodule Prismatic.TestPerformanceTest do
   describe "Error Handling" do
     test "handles GenServer errors gracefully" do
       # Test with invalid input
-      result = GenServer.call(TestPerformance, {:invalid_message, :invalid})
+      result = GenServer.call(TestPerformance, {:invalid_message, :invalid}, 5_000)
 
       # GenServer should still be alive and return appropriate error
       assert Process.alive?(Process.whereis(TestPerformance))

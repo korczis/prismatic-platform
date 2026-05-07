@@ -249,7 +249,7 @@ defmodule PrismaticOSINTTest do
       slug = "test-facade-tool"
       query = "parameter test"
       params = %{"custom" => "value", "number" => 42}
-      opts = [user_id: "param_user", timeout: 10000]
+      opts = [user_id: "param_user", timeout: 10_000]
 
       {:ok, run} = PrismaticOSINT.execute_tool(slug, query, params, opts)
 

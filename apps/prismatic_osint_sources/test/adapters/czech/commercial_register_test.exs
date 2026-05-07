@@ -572,9 +572,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
     end
 
     test "parses monetary value correctly" do
-      assert 40000 == CommercialRegister.parse_monetary_value("40 000 Kč")
+      assert 40_000 == CommercialRegister.parse_monetary_value("40 000 Kč")
       assert 200_000 == CommercialRegister.parse_monetary_value("200000 CZK")
-      assert 50000 == CommercialRegister.parse_monetary_value("50000,-")
+      assert 50_000 == CommercialRegister.parse_monetary_value("50000,-")
       assert nil == CommercialRegister.parse_monetary_value("no amount")
       assert nil == CommercialRegister.parse_monetary_value(nil)
     end
@@ -601,7 +601,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
     test "parses owner text with value" do
       result = CommercialRegister.parse_owner_text("Petr Dvořák - vklad: 40 000 Kč")
       assert result.name == "Petr Dvořák"
-      assert result.share_value == 40000
+      assert result.share_value == 40_000
     end
 
     test "parses owner text with percentage" do
@@ -614,7 +614,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
       high_confidence = %{
         ownership_pct: 100.0,
         shares: 5,
-        share_value: 40000
+        share_value: 40_000
       }
 
       assert :high == CommercialRegister.determine_confidence(high_confidence)
@@ -654,16 +654,16 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
       assert owner.name == "Jan Novák"
       assert owner.role == "společník"
       assert owner.shares == 5
-      assert owner.share_value == 40000
+      assert owner.share_value == 40_000
       assert owner.ownership_pct == 100.0
       assert owner.appointment_date == ~D[2016-03-15]
     end
 
     test "calculates final ownership percentages" do
       owners = [
-        %{name: "Owner 1", share_value: 30000, ownership_pct: nil},
-        %{name: "Owner 2", share_value: 20000, ownership_pct: nil},
-        %{name: "Owner 3", share_value: 50000, ownership_pct: nil}
+        %{name: "Owner 1", share_value: 30_000, ownership_pct: nil},
+        %{name: "Owner 2", share_value: 20_000, ownership_pct: nil},
+        %{name: "Owner 3", share_value: 50_000, ownership_pct: nil}
       ]
 
       share_capital = Decimal.new("100000")

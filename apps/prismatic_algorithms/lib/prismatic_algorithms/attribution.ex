@@ -1163,7 +1163,7 @@ defmodule PrismaticAlgorithms.Attribution do
         end
 
         def explain_prediction(model_id, input, explanation_type \\ :integrated_gradients) do
-          GenServer.call(__MODULE__, {:explain, model_id, input, explanation_type})
+          GenServer.call(__MODULE__, {:explain, model_id, input, explanation_type}, 5_000)
         end
 
         def handle_call({:explain, model_id, input, explanation_type}, _from, state) do
@@ -3254,7 +3254,7 @@ defmodule PrismaticAlgorithms.Attribution do
     end
 
     def compute_attribution(model_id, input, opts \\ []) do
-      GenServer.call(__MODULE__, {:compute, model_id, input, opts})
+      GenServer.call(__MODULE__, {:compute, model_id, input, opts}, 5_000)
     end
 
     def handle_call({:compute, model_id, input, opts}, _from, state) do

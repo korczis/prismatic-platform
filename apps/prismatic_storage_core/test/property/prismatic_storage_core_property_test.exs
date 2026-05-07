@@ -22,7 +22,7 @@ defmodule PrismaticStorageCorePropertyTest do
         StreamData.member_of([:adapter, :pool_size, :timeout, :name, :max_connections]),
         StreamData.one_of([
           StreamData.atom(:alphanumeric),
-          StreamData.integer(1..10000),
+          StreamData.integer(1..10_000),
           StreamData.string(:alphanumeric, max_length: 20)
         ])
       }),

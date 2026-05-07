@@ -26,23 +26,23 @@ defmodule PrismaticCore.Auth.RateLimiterTest do
 
   # Helper functions to call the test-specific RateLimiter instance
   defp test_check_rate_limit(process_name, identifier, category, opts \\ []) do
-    GenServer.call(process_name, {:check_rate_limit, identifier, category, opts})
+    GenServer.call(process_name, {:check_rate_limit, identifier, category, opts}, 5_000)
   end
 
   defp test_get_rate_limit_status(process_name, identifier, category, opts \\ []) do
-    GenServer.call(process_name, {:get_status, identifier, category, opts})
+    GenServer.call(process_name, {:get_status, identifier, category, opts}, 5_000)
   end
 
   defp test_clear_rate_limit(process_name, identifier, category \\ nil) do
-    GenServer.call(process_name, {:clear_rate_limit, identifier, category})
+    GenServer.call(process_name, {:clear_rate_limit, identifier, category}, 5_000)
   end
 
   defp test_get_stats(process_name) do
-    GenServer.call(process_name, :get_stats)
+    GenServer.call(process_name, :get_stats, 5_000)
   end
 
   defp test_reset(process_name) do
-    GenServer.call(process_name, :reset)
+    GenServer.call(process_name, :reset, 5_000)
   end
 
   describe "start_link/1" do
@@ -572,7 +572,7 @@ defmodule PrismaticCore.Auth.RateLimiterTest do
       assert :ok = test_check_rate_limit(limiter, user_id, category, opts)
 
       # Get initial stats
-      stats_before = GenServer.call(limiter, :get_stats)
+      stats_before = GenServer.call(limiter, :get_stats, 5_000)
       initial_entries = stats_before.total_entries
 
       # Wait for entry to expire
@@ -583,7 +583,7 @@ defmodule PrismaticCore.Auth.RateLimiterTest do
       :timer.sleep(10)
 
       # Stats should show fewer entries (cleanup removes expired)
-      stats_after = GenServer.call(limiter, :get_stats)
+      stats_after = GenServer.call(limiter, :get_stats, 5_000)
       # Note: Exact count depends on other tests, but expired entries should be cleaned
       assert stats_after.total_entries <= initial_entries
     end

@@ -405,14 +405,14 @@ defmodule Mix.Tasks.MemoryTranscendence.Validate do
       end)
 
     %{
-      endpoint: "GenServer.call(#{server}, #{message})",
+      endpoint: "GenServer.call(#{server}, #{message}, 5_000)",
       response_time_ms: time_us / 1000,
       success: true
     }
   rescue
     _ ->
       %{
-        endpoint: "GenServer.call(#{server}, #{message})",
+        endpoint: "GenServer.call(#{server}, #{message}, 5_000)",
         response_time_ms: nil,
         success: false
       }

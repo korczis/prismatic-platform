@@ -356,7 +356,7 @@ defmodule Prismatic.QuantumSecurity.Algorithms do
       sphincs: %{
         public_key: 32,
         secret_key: 64,
-        signature: 17088  # Fixed size for SHA2-256f variant
+        signature: 17_088  # Fixed size for SHA2-256f variant
       }
     }
   end

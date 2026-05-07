@@ -118,7 +118,7 @@ defmodule PrismaticQuantumSecurity.KeyManager do
   """
   @spec generate_keypair(atom(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def generate_keypair(use_case, opts \\ []) do
-    GenServer.call(__MODULE__, {:generate_keypair, use_case, opts})
+    GenServer.call(__MODULE__, {:generate_keypair, use_case, opts}, 5_000)
   end
 
   @doc """
@@ -142,7 +142,7 @@ defmodule PrismaticQuantumSecurity.KeyManager do
   """
   @spec sign_with(String.t(), binary()) :: {:ok, binary()} | {:error, term()}
   def sign_with(key_id, message) when is_binary(key_id) and is_binary(message) do
-    GenServer.call(__MODULE__, {:sign_with, key_id, message})
+    GenServer.call(__MODULE__, {:sign_with, key_id, message}, 5_000)
   end
 
   @doc """
@@ -156,7 +156,7 @@ defmodule PrismaticQuantumSecurity.KeyManager do
   @spec verify_with(binary(), binary(), binary()) :: :ok | {:error, term()}
   def verify_with(public_key, message, signature)
       when is_binary(public_key) and is_binary(message) and is_binary(signature) do
-    GenServer.call(__MODULE__, {:verify_with, public_key, message, signature})
+    GenServer.call(__MODULE__, {:verify_with, public_key, message, signature}, 5_000)
   end
 
   @doc """
@@ -168,7 +168,7 @@ defmodule PrismaticQuantumSecurity.KeyManager do
   """
   @spec encapsulate(binary()) :: {:ok, {binary(), binary()}} | {:error, term()}
   def encapsulate(public_key) when is_binary(public_key) do
-    GenServer.call(__MODULE__, {:encapsulate, public_key})
+    GenServer.call(__MODULE__, {:encapsulate, public_key}, 5_000)
   end
 
   @doc """
@@ -180,7 +180,7 @@ defmodule PrismaticQuantumSecurity.KeyManager do
   """
   @spec decapsulate(String.t(), binary()) :: {:ok, binary()} | {:error, term()}
   def decapsulate(key_id, ciphertext) when is_binary(key_id) and is_binary(ciphertext) do
-    GenServer.call(__MODULE__, {:decapsulate, key_id, ciphertext})
+    GenServer.call(__MODULE__, {:decapsulate, key_id, ciphertext}, 5_000)
   end
 
   @doc """
@@ -194,7 +194,7 @@ defmodule PrismaticQuantumSecurity.KeyManager do
   """
   @spec rotate_key(String.t()) :: {:ok, String.t()} | {:error, term()}
   def rotate_key(key_id) when is_binary(key_id) do
-    GenServer.call(__MODULE__, {:rotate_key, key_id})
+    GenServer.call(__MODULE__, {:rotate_key, key_id}, 5_000)
   end
 
   @doc """
@@ -209,7 +209,7 @@ defmodule PrismaticQuantumSecurity.KeyManager do
   """
   @spec list_active_keys() :: [map()]
   def list_active_keys do
-    GenServer.call(__MODULE__, :list_active_keys)
+    GenServer.call(__MODULE__, :list_active_keys, 5_000)
   end
 
   @doc """
@@ -227,7 +227,7 @@ defmodule PrismaticQuantumSecurity.KeyManager do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """
@@ -241,7 +241,7 @@ defmodule PrismaticQuantumSecurity.KeyManager do
   """
   @spec check_rotations() :: {:ok, non_neg_integer()}
   def check_rotations do
-    GenServer.call(__MODULE__, :check_rotations)
+    GenServer.call(__MODULE__, :check_rotations, 5_000)
   end
 
   # GenServer Callbacks

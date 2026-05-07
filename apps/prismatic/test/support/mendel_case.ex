@@ -334,14 +334,14 @@ defmodule Prismatic.MendelCase do
         tool_name: "data_analyzer",
         arguments: %{"dataset" => "user_sessions", "algorithm" => "clustering"},
         priority: :high,
-        timeout_ms: 30000
+        timeout_ms: 30_000
       },
       %{
         id: "exec_2",
         tool_name: "llm_summarizer",
         arguments: %{"text" => "Long analysis results...", "max_length" => 200},
         priority: :normal,
-        timeout_ms: 15000
+        timeout_ms: 15_000
       }
     ]
   end

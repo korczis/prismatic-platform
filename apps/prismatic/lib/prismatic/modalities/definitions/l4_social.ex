@@ -250,7 +250,7 @@ defmodule Prismatic.Modalities.Definitions.L4Social do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.5},
     decay: :exponential,
     # 4 hours (very slow - trust is stable)
-    decay_params: %{half_life: 14400},
+    decay_params: %{half_life: 14_400},
     unit: "normalized",
     tags: ["trust", "relationship", "oxytocin"],
     metadata: %{
@@ -431,7 +431,7 @@ defmodule Prismatic.Modalities.Definitions.L4Social do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.3},
     decay: :exponential,
     # 6 hours (very slow - bonds persist)
-    decay_params: %{half_life: 21600},
+    decay_params: %{half_life: 21_600},
     unit: "normalized",
     tags: ["connection", "intimacy", "bonding", "oxytocin"],
     metadata: %{

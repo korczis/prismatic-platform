@@ -15,47 +15,47 @@ defmodule PrismaticTranscendenceEngine.TranscendenceEngine do
 
   @spec start_evolution() :: {:ok, pid()} | {:error, term()}
   def start_evolution do
-    GenServer.call(__MODULE__, :start_evolution)
+    GenServer.call(__MODULE__, :start_evolution, 5_000)
   end
 
   @spec pause_evolution() :: {:ok, map()} | {:error, term()}
   def pause_evolution do
-    GenServer.call(__MODULE__, :pause_evolution)
+    GenServer.call(__MODULE__, :pause_evolution, 5_000)
   end
 
   @spec stop_evolution() :: {:ok, map()} | {:error, term()}
   def stop_evolution do
-    GenServer.call(__MODULE__, :stop_evolution)
+    GenServer.call(__MODULE__, :stop_evolution, 5_000)
   end
 
   @spec get_evolution_status() :: {:ok, map()} | {:error, term()}
   def get_evolution_status do
-    GenServer.call(__MODULE__, :get_evolution_status)
+    GenServer.call(__MODULE__, :get_evolution_status, 5_000)
   end
 
   @spec emergency_stop() :: {:ok, map()} | {:error, term()}
   def emergency_stop do
-    GenServer.call(__MODULE__, :emergency_stop)
+    GenServer.call(__MODULE__, :emergency_stop, 5_000)
   end
 
   @spec get_autonomous_mode() :: {:ok, boolean()} | {:error, term()}
   def get_autonomous_mode do
-    GenServer.call(__MODULE__, :get_autonomous_mode)
+    GenServer.call(__MODULE__, :get_autonomous_mode, 5_000)
   end
 
   @spec set_autonomous_mode(boolean()) :: {:ok, boolean()} | {:error, term()}
   def set_autonomous_mode(mode) when is_boolean(mode) do
-    GenServer.call(__MODULE__, {:set_autonomous_mode, mode})
+    GenServer.call(__MODULE__, {:set_autonomous_mode, mode}, 5_000)
   end
 
   @spec get_safety_level() :: {:ok, String.t()} | {:error, term()}
   def get_safety_level do
-    GenServer.call(__MODULE__, :get_safety_level)
+    GenServer.call(__MODULE__, :get_safety_level, 5_000)
   end
 
   @spec set_safety_level(String.t()) :: {:ok, String.t()} | {:error, term()}
   def set_safety_level(level) when level in ["strict", "moderate", "minimal"] do
-    GenServer.call(__MODULE__, {:set_safety_level, level})
+    GenServer.call(__MODULE__, {:set_safety_level, level}, 5_000)
   end
 
   # Server callbacks

@@ -84,7 +84,7 @@ defmodule PrismaticPerimeterWeb.CVE.Inference do
 
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 5_000)
   end
 
   # GenServer Callbacks

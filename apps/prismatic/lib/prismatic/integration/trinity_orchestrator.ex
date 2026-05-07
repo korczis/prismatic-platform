@@ -158,7 +158,7 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
   """
   @spec sync_gitlab(keyword()) :: {:ok, map()} | {:error, term()}
   def sync_gitlab(opts \\ []) do
-    GenServer.call(__MODULE__, {:sync_gitlab, opts})
+    GenServer.call(__MODULE__, {:sync_gitlab, opts}, 5_000)
   end
 
   @doc """
@@ -166,7 +166,7 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
   """
   @spec trigger_aiad(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def trigger_aiad(command, opts \\ []) do
-    GenServer.call(__MODULE__, {:trigger_aiad, command, opts})
+    GenServer.call(__MODULE__, {:trigger_aiad, command, opts}, 5_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
   """
   @spec activate_self_healing(keyword()) :: {:ok, map()} | {:error, term()}
   def activate_self_healing(opts \\ []) do
-    GenServer.call(__MODULE__, {:activate_self_healing, opts})
+    GenServer.call(__MODULE__, {:activate_self_healing, opts}, 5_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """
@@ -190,7 +190,7 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
   """
   @spec setup_git_hooks() :: {:ok, map()} | {:error, term()}
   def setup_git_hooks do
-    GenServer.call(__MODULE__, :setup_git_hooks)
+    GenServer.call(__MODULE__, :setup_git_hooks, 5_000)
   end
 
   # ===========================================================================

@@ -7,5 +7,5 @@ defmodule PrismaticHawkeyeWeb.Layouts do
 
   use PrismaticHawkeyeWeb, :html
 
-  embed_templates "layouts/*"
+  embed_templates("layouts/*")
 end

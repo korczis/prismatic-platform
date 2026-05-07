@@ -118,7 +118,7 @@ defmodule Prismatic.Orchestrator.DistributedIntegrationTest do
           state: :healthy,
           capabilities: %{
             cpu_available: 8.0,
-            memory_available_mb: 16384,
+            memory_available_mb: 16_384,
             network_bandwidth_mbps: 1000,
             gpu_units: 2
           }
@@ -155,7 +155,7 @@ defmodule Prismatic.Orchestrator.DistributedIntegrationTest do
           state: :healthy,
           capabilities: %{
             cpu_available: 8.0,
-            memory_available_mb: 16384,
+            memory_available_mb: 16_384,
             network_bandwidth_mbps: 1000,
             gpu_units: 0
           }
@@ -198,7 +198,7 @@ defmodule Prismatic.Orchestrator.DistributedIntegrationTest do
           state: :healthy,
           capabilities: %{
             cpu_available: 8.0,
-            memory_available_mb: 16384,
+            memory_available_mb: 16_384,
             network_bandwidth_mbps: 1000,
             gpu_units: 0
           }
@@ -229,7 +229,7 @@ defmodule Prismatic.Orchestrator.DistributedIntegrationTest do
       ]
 
       # Requirements too high
-      requirements = %{cpu_cores: 8.0, memory_mb: 32768}
+      requirements = %{cpu_cores: 8.0, memory_mb: 32_768}
 
       assert {:error, :insufficient_resources} =
                JobDistributor.select_node(nodes, requirements, :normal, nil)
@@ -240,7 +240,7 @@ defmodule Prismatic.Orchestrator.DistributedIntegrationTest do
         node: :test@host,
         capabilities: %{
           cpu_available: 8.0,
-          memory_available_mb: 16384,
+          memory_available_mb: 16_384,
           network_bandwidth_mbps: 1000,
           gpu_units: 2
         }

@@ -52,11 +52,11 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsTest do
     end
 
     test "parses value with CZK" do
-      assert {:ok, 50000} = CzechParsingUtils.parse_monetary_value("50000 CZK")
+      assert {:ok, 50_000} = CzechParsingUtils.parse_monetary_value("50000 CZK")
     end
 
     test "parses value without currency symbol" do
-      assert {:ok, 12345} = CzechParsingUtils.parse_monetary_value("12345")
+      assert {:ok, 12_345} = CzechParsingUtils.parse_monetary_value("12345")
     end
 
     test "returns error for nil" do

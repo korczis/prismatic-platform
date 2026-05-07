@@ -58,7 +58,7 @@ defmodule PrismaticQuantumSecurity.AlgorithmRegistry do
   """
   @spec register(module(), map()) :: :ok
   def register(module, config) when is_atom(module) and is_map(config) do
-    GenServer.call(__MODULE__, {:register, module, config})
+    GenServer.call(__MODULE__, {:register, module, config}, 5_000)
   end
 
   @doc """
@@ -188,7 +188,7 @@ defmodule PrismaticQuantumSecurity.AlgorithmRegistry do
   @spec update_benchmark(String.t(), map()) :: :ok
   def update_benchmark(slug, benchmark_results)
       when is_binary(slug) and is_map(benchmark_results) do
-    GenServer.call(__MODULE__, {:update_benchmark, slug, benchmark_results})
+    GenServer.call(__MODULE__, {:update_benchmark, slug, benchmark_results}, 5_000)
   end
 
   @doc """

@@ -144,7 +144,7 @@ IO.puts("\n=== MEMORY USAGE ANALYSIS ===")
 inputs = [
   {"small", "test"},
   {"medium", String.duplicate("a", 1000)},
-  {"large", String.duplicate("test ", 10000)}
+  {"large", String.duplicate("test ", 10_000)}
 ]
 
 for {label, input} <- inputs do

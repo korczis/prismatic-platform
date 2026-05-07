@@ -229,7 +229,7 @@ defmodule PrismaticAgents.SwarmRegistry do
   @spec create_formation(formation_type(), mission_context(), keyword()) ::
     {:ok, formation_id()} | {:error, term()}
   def create_formation(formation_type, mission_context, opts \\ []) do
-    GenServer.call(@swarm_registry_name, {:create_formation, formation_type, mission_context, opts})
+    GenServer.call(@swarm_registry_name, {:create_formation, formation_type, mission_context, opts}, 5_000)
   end
 
   @doc """
@@ -251,7 +251,7 @@ defmodule PrismaticAgents.SwarmRegistry do
   """
   @spec deploy_swarm(formation_id(), map()) :: {:ok, String.t()} | {:error, term()}
   def deploy_swarm(formation_id, mission_data) do
-    GenServer.call(@swarm_registry_name, {:deploy_swarm, formation_id, mission_data})
+    GenServer.call(@swarm_registry_name, {:deploy_swarm, formation_id, mission_data}, 5_000)
   end
 
   @doc """
@@ -273,7 +273,7 @@ defmodule PrismaticAgents.SwarmRegistry do
   """
   @spec adapt_formation(formation_id(), map()) :: {:ok, map()} | {:error, term()}
   def adapt_formation(formation_id, adaptation_context) do
-    GenServer.call(@swarm_registry_name, {:adapt_formation, formation_id, adaptation_context})
+    GenServer.call(@swarm_registry_name, {:adapt_formation, formation_id, adaptation_context}, 5_000)
   end
 
   @doc """
@@ -290,7 +290,7 @@ defmodule PrismaticAgents.SwarmRegistry do
   """
   @spec get_swarm_intelligence(formation_id()) :: {:ok, map()} | {:error, term()}
   def get_swarm_intelligence(formation_id) do
-    GenServer.call(@swarm_registry_name, {:get_swarm_intelligence, formation_id})
+    GenServer.call(@swarm_registry_name, {:get_swarm_intelligence, formation_id}, 5_000)
   end
 
   @doc """
@@ -303,7 +303,7 @@ defmodule PrismaticAgents.SwarmRegistry do
   """
   @spec list_active_formations() :: {:ok, [swarm_formation()]}
   def list_active_formations do
-    GenServer.call(@swarm_registry_name, :list_active_formations)
+    GenServer.call(@swarm_registry_name, :list_active_formations, 5_000)
   end
 
   @doc """
@@ -320,7 +320,7 @@ defmodule PrismaticAgents.SwarmRegistry do
   """
   @spec dissolve_formation(formation_id(), boolean()) :: :ok | {:error, term()}
   def dissolve_formation(formation_id, preserve_learnings \\ true) do
-    GenServer.call(@swarm_registry_name, {:dissolve_formation, formation_id, preserve_learnings})
+    GenServer.call(@swarm_registry_name, {:dissolve_formation, formation_id, preserve_learnings}, 5_000)
   end
 
   # =========================================================================

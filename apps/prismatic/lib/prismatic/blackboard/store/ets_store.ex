@@ -230,7 +230,9 @@ defmodule Prismatic.Blackboard.Store.ETS do
     entry_id = Ecto.UUID.generate()
     now = DateTime.utc_now()
     entry = build_entry_struct(board.id, entry_id, type, attrs, idempotency_key, now)
-    event = build_entry_appended_event(board.id, entry, actor, idempotency_key, next_sequence, now)
+
+    event =
+      build_entry_appended_event(board.id, entry, actor, idempotency_key, next_sequence, now)
 
     :ets.insert(@entries_table, {{board.id, entry_id}, entry})
     :ets.insert(@events_table, {{board.id, next_sequence}, event})
@@ -296,7 +298,8 @@ defmodule Prismatic.Blackboard.Store.ETS do
   end
 
   defp do_update_entry(board_id, entry_id, attrs, actor) do
-    with [{_, entry}] when entry.status == :open <- :ets.lookup(@entries_table, {board_id, entry_id}),
+    with [{_, entry}] when entry.status == :open <-
+           :ets.lookup(@entries_table, {board_id, entry_id}),
          [{_, board}] <- :ets.lookup(@boards_table, board_id) do
       apply_entry_update(board, entry, board_id, entry_id, attrs, actor)
     else
@@ -345,8 +348,11 @@ defmodule Prismatic.Blackboard.Store.ETS do
     init_tables()
 
     case parse_target_status(resolution) do
-      nil -> {:error, :invalid_status_transition}
-      target -> with_lock(board_id, fn -> do_resolve_entry(board_id, entry_id, resolution, target) end)
+      nil ->
+        {:error, :invalid_status_transition}
+
+      target ->
+        with_lock(board_id, fn -> do_resolve_entry(board_id, entry_id, resolution, target) end)
     end
   end
 
@@ -358,7 +364,8 @@ defmodule Prismatic.Blackboard.Store.ETS do
   end
 
   defp do_resolve_entry(board_id, entry_id, resolution, target_status) do
-    with [{_, entry}] when entry.status == :open <- :ets.lookup(@entries_table, {board_id, entry_id}),
+    with [{_, entry}] when entry.status == :open <-
+           :ets.lookup(@entries_table, {board_id, entry_id}),
          [{_, board}] <- :ets.lookup(@boards_table, board_id) do
       apply_entry_resolution(board, entry, board_id, entry_id, resolution, target_status)
     else
@@ -372,7 +379,17 @@ defmodule Prismatic.Blackboard.Store.ETS do
     now = DateTime.utc_now()
     updated_entry = build_resolved_entry(entry, target_status, resolution, actor, now)
     next_sequence = board.last_event_sequence + 1
-    event = build_entry_resolved_event(board_id, entry_id, target_status, resolution, actor, next_sequence, now)
+
+    event =
+      build_entry_resolved_event(
+        board_id,
+        entry_id,
+        target_status,
+        resolution,
+        actor,
+        next_sequence,
+        now
+      )
 
     :ets.insert(@entries_table, {{board_id, entry_id}, updated_entry})
     :ets.insert(@events_table, {{board_id, next_sequence}, event})
@@ -396,7 +413,15 @@ defmodule Prismatic.Blackboard.Store.ETS do
     }
   end
 
-  defp build_entry_resolved_event(board_id, entry_id, target_status, resolution, actor, sequence, now) do
+  defp build_entry_resolved_event(
+         board_id,
+         entry_id,
+         target_status,
+         resolution,
+         actor,
+         sequence,
+         now
+       ) do
     %Event{
       id: Ecto.UUID.generate(),
       board_id: board_id,

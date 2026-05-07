@@ -49,7 +49,7 @@ defmodule Prismatic.Orchestrator.WorkflowPropertyTest do
   # Generator for step configuration
   defp step_config do
     fixed_map(%{
-      timeout_ms: integer(1000..60000),
+      timeout_ms: integer(1000..60_000),
       retry_count: integer(0..5),
       retry_delay_ms: integer(100..5000),
       allow_failure: boolean()
@@ -87,7 +87,7 @@ defmodule Prismatic.Orchestrator.WorkflowPropertyTest do
   defp execution_context do
     fixed_map(%{
       started_at: constant(DateTime.utc_now()),
-      timeout_ms: integer(60000..3_600_000),
+      timeout_ms: integer(60_000..3_600_000),
       max_parallel: integer(1..10),
       retry_failed: boolean(),
       variables:
@@ -251,7 +251,7 @@ defmodule Prismatic.Orchestrator.WorkflowPropertyTest do
           end
 
         workflow = create_workflow("test_wf", steps)
-        context = %{max_parallel: max_parallel, timeout_ms: 60000}
+        context = %{max_parallel: max_parallel, timeout_ms: 60_000}
 
         {:ok, execution_trace} = execute_workflow_with_trace(workflow, context)
 
@@ -279,11 +279,11 @@ defmodule Prismatic.Orchestrator.WorkflowPropertyTest do
         workflow = create_workflow("test_wf", steps)
 
         # Sequential execution
-        sequential_context = %{max_parallel: 1, timeout_ms: 60000}
+        sequential_context = %{max_parallel: 1, timeout_ms: 60_000}
         {:ok, sequential_time} = estimate_execution_time(workflow, sequential_context)
 
         # Parallel execution
-        parallel_context = %{max_parallel: step_count, timeout_ms: 60000}
+        parallel_context = %{max_parallel: step_count, timeout_ms: 60_000}
         {:ok, parallel_time} = estimate_execution_time(workflow, parallel_context)
 
         assert parallel_time <= sequential_time
@@ -351,7 +351,7 @@ defmodule Prismatic.Orchestrator.WorkflowPropertyTest do
           |> Enum.map(fn {s, i} -> %{s | id: "step_#{i}", dependencies: []} end)
 
         workflow = create_workflow("test_wf", unique_steps)
-        context = %{variables: variables, max_parallel: 5, timeout_ms: 60000}
+        context = %{variables: variables, max_parallel: 5, timeout_ms: 60_000}
 
         {:ok, execution_context} = execute_workflow_with_context(workflow, context)
 
@@ -482,7 +482,7 @@ defmodule Prismatic.Orchestrator.WorkflowPropertyTest do
             %{
               id: "step_#{i}",
               type: :transform,
-              config: %{timeout_ms: 60000},
+              config: %{timeout_ms: 60_000},
               dependencies: if(i > 1, do: ["step_#{i - 1}"], else: []),
               inputs: %{},
               outputs: [:result],

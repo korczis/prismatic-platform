@@ -241,7 +241,7 @@ defmodule Prismatic.Safety.AuthorizedWeaponizationTest do
         requestor: "security@company.com",
         # High-risk factors
         automated: true,
-        reach: 10000,
+        reach: 10_000,
         emotional_triggers: true,
         personal_data: true
       }

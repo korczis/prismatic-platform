@@ -105,7 +105,7 @@ defmodule PrismaticPerimeterCore.EvidenceManager do
   """
   @spec init_chain(workspace_id(), map()) :: {:ok, evidence_id()} | {:error, term()}
   def init_chain(workspace_id, metadata) when is_binary(workspace_id) and is_map(metadata) do
-    GenServer.call(@name, {:init_chain, workspace_id, metadata})
+    GenServer.call(@name, {:init_chain, workspace_id, metadata}, 5_000)
   end
 
   @doc """
@@ -123,7 +123,7 @@ defmodule PrismaticPerimeterCore.EvidenceManager do
   @spec add_evidence(evidence_id(), any(), map()) :: {:ok, String.t()} | {:error, term()}
   def add_evidence(evidence_id, data, metadata \\ %{})
       when is_binary(evidence_id) and is_map(metadata) do
-    GenServer.call(@name, {:add_evidence, evidence_id, data, metadata})
+    GenServer.call(@name, {:add_evidence, evidence_id, data, metadata}, 5_000)
   end
 
   @doc """
@@ -139,7 +139,7 @@ defmodule PrismaticPerimeterCore.EvidenceManager do
     {:ok, validated}
   """
   def validate_chain(evidence_id) when is_binary(evidence_id) do
-    GenServer.call(@name, {:validate_chain, evidence_id})
+    GenServer.call(@name, {:validate_chain, evidence_id}, 5_000)
   end
 
   @doc """
@@ -155,7 +155,7 @@ defmodule PrismaticPerimeterCore.EvidenceManager do
     {:ok, result}
   """
   def get_chain(evidence_id) when is_binary(evidence_id) do
-    GenServer.call(@name, {:get_chain, evidence_id})
+    GenServer.call(@name, {:get_chain, evidence_id}, 5_000)
   end
 
   @doc """
@@ -171,7 +171,7 @@ defmodule PrismaticPerimeterCore.EvidenceManager do
     {:ok, result}
   """
   def get_entry(evidence_id, entry_id) when is_binary(evidence_id) and is_binary(entry_id) do
-    GenServer.call(@name, {:get_entry, evidence_id, entry_id})
+    GenServer.call(@name, {:get_entry, evidence_id, entry_id}, 5_000)
   end
 
   @doc """
@@ -187,7 +187,7 @@ defmodule PrismaticPerimeterCore.EvidenceManager do
     result
   """
   def seal_chain(evidence_id) when is_binary(evidence_id) do
-    GenServer.call(@name, {:seal_chain, evidence_id})
+    GenServer.call(@name, {:seal_chain, evidence_id}, 5_000)
   end
 
   @doc """
@@ -203,7 +203,7 @@ defmodule PrismaticPerimeterCore.EvidenceManager do
     [...]
   """
   def list_workspace_chains(workspace_id) when is_binary(workspace_id) do
-    GenServer.call(@name, {:list_workspace_chains, workspace_id})
+    GenServer.call(@name, {:list_workspace_chains, workspace_id}, 5_000)
   end
 
   @doc """
@@ -211,7 +211,7 @@ defmodule PrismaticPerimeterCore.EvidenceManager do
   """
   @spec get_system_status() :: {:ok, map()}
   def get_system_status do
-    GenServer.call(@name, :get_system_status)
+    GenServer.call(@name, :get_system_status, 5_000)
   end
 
   @doc """
@@ -219,7 +219,7 @@ defmodule PrismaticPerimeterCore.EvidenceManager do
   """
   @spec health_check() :: :ok | {:error, term()}
   def health_check do
-    GenServer.call(@name, :health_check)
+    GenServer.call(@name, :health_check, 5_000)
   end
 
   ## GenServer Implementation

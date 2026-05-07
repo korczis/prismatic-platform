@@ -234,7 +234,7 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
   """
   @spec get_federation_status(node_id()) :: map()
   def get_federation_status(node_id) do
-    GenServer.call(via_tuple(node_id), :get_federation_status)
+    GenServer.call(via_tuple(node_id), :get_federation_status, 5_000)
   end
 
   @doc """
@@ -242,7 +242,7 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
   """
   @spec get_node_metrics(node_id()) :: map()
   def get_node_metrics(node_id) do
-    GenServer.call(via_tuple(node_id), :get_node_metrics)
+    GenServer.call(via_tuple(node_id), :get_node_metrics, 5_000)
   end
 
   @doc """
@@ -260,7 +260,7 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
   """
   @spec request_human_intervention(node_id(), String.t(), map()) :: {:ok, map()}
   def request_human_intervention(node_id, reason, context) do
-    GenServer.call(via_tuple(node_id), {:request_human_intervention, reason, context})
+    GenServer.call(via_tuple(node_id), {:request_human_intervention, reason, context}, 5_000)
   end
 
   @doc """

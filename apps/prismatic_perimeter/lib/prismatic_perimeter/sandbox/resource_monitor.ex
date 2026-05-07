@@ -72,7 +72,7 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
         :ok
 
       _pid ->
-        GenServer.call(__MODULE__, {:reinitialize, opts})
+        GenServer.call(__MODULE__, {:reinitialize, opts}, 5_000)
     end
   end
 
@@ -83,7 +83,7 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
   """
   @spec check_limits() :: :ok | {:error, atom()}
   def check_limits do
-    GenServer.call(__MODULE__, :check_limits)
+    GenServer.call(__MODULE__, :check_limits, 5_000)
   catch
     :exit, _ -> :ok
   end
@@ -98,7 +98,7 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
   """
   @spec track_operation(String.t(), operation_status()) :: :ok | {:error, atom()}
   def track_operation(operation_id, status) when is_binary(operation_id) do
-    GenServer.call(__MODULE__, {:track_operation, operation_id, status})
+    GenServer.call(__MODULE__, {:track_operation, operation_id, status}, 5_000)
   catch
     :exit, _ -> :ok
   end
@@ -106,7 +106,7 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
   @doc "Gets current resource metrics"
   @spec get_metrics() :: map()
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   catch
     :exit, _ -> %{}
   end
@@ -114,7 +114,7 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
   @doc "Gets current resource limits"
   @spec get_limits() :: map()
   def get_limits do
-    GenServer.call(__MODULE__, :get_limits)
+    GenServer.call(__MODULE__, :get_limits, 5_000)
   catch
     :exit, _ -> %{}
   end
@@ -122,7 +122,7 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
   @doc "Updates resource limits"
   @spec set_limits(keyword()) :: :ok
   def set_limits(limits) when is_list(limits) do
-    GenServer.call(__MODULE__, {:set_limits, limits})
+    GenServer.call(__MODULE__, {:set_limits, limits}, 5_000)
   catch
     :exit, _ -> :ok
   end
@@ -130,7 +130,7 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
   @doc "Triggers emergency lockdown"
   @spec lockdown() :: :ok
   def lockdown do
-    GenServer.call(__MODULE__, :lockdown)
+    GenServer.call(__MODULE__, :lockdown, 5_000)
   catch
     :exit, _ -> :ok
   end
@@ -138,7 +138,7 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
   @doc "Resets all metrics counters"
   @spec reset_metrics() :: :ok
   def reset_metrics do
-    GenServer.call(__MODULE__, :reset_metrics)
+    GenServer.call(__MODULE__, :reset_metrics, 5_000)
   catch
     :exit, _ -> :ok
   end

@@ -32,7 +32,7 @@ defmodule PrismaticQualityIntelligence.PerformanceOptimizerTest do
 
       assert Process.alive?(pid)
 
-      {:ok, status} = GenServer.call(pid, :get_optimization_status)
+      {:ok, status} = GenServer.call(pid, :get_optimization_status, 5_000)
 
       assert status.total_optimizations == 0
       assert status.active_optimizations == []

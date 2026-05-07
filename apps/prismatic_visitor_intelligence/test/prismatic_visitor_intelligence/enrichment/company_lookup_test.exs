@@ -52,7 +52,7 @@ defmodule PrismaticVisitorIntelligence.Enrichment.CompanyLookupTest do
     end
 
     test "rejects non-string input" do
-      assert {:error, :invalid_ip} = CompanyLookup.lookup(12345)
+      assert {:error, :invalid_ip} = CompanyLookup.lookup(12_345)
       assert {:error, :invalid_ip} = CompanyLookup.lookup(%{ip: "8.8.8.8"})
       assert {:error, :invalid_ip} = CompanyLookup.lookup(["8.8.8.8"])
     end

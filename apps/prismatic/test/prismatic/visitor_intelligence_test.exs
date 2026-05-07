@@ -213,7 +213,7 @@ defmodule Prismatic.VisitorIntelligenceTest do
 
     test "returns visitor activity timeline for workspace", %{workspace: workspace, now: now} do
       # 24 hours ago
-      from = DateTime.add(now, -86400, :second)
+      from = DateTime.add(now, -86_400, :second)
       to = now
 
       {:ok, results} = VisitorIntelligence.get_visitors_over_time(workspace, from, to, "hour")
@@ -241,7 +241,7 @@ defmodule Prismatic.VisitorIntelligenceTest do
         last_activity_at: DateTime.add(now, -600, :second)
       })
 
-      from = DateTime.add(now, -86400, :second)
+      from = DateTime.add(now, -86_400, :second)
       to = now
 
       {:ok, results_1} = VisitorIntelligence.get_visitors_over_time(workspace, from, to, "hour")
@@ -310,7 +310,7 @@ defmodule Prismatic.VisitorIntelligenceTest do
       last_activity_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{},
       page_views: :rand.uniform(10),
-      total_duration_ms: :rand.uniform(60000),
+      total_duration_ms: :rand.uniform(60_000),
       engagement_score: :rand.uniform() * 1.0,
       intent_score: :rand.uniform() * 1.0
     }

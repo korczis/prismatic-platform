@@ -47,7 +47,7 @@ defmodule AppIde.AIAD.QualityDNATest do
 
   describe "current_state/0" do
     test "returns the quality state", %{pid: pid} do
-      state = GenServer.call(pid, :current_state)
+      state = GenServer.call(pid, :current_state, 5_000)
 
       assert state.quality_score == 100
       assert state.enforcement_level == "optimal"
@@ -59,7 +59,7 @@ defmodule AppIde.AIAD.QualityDNATest do
     end
 
     test "returns parsed last_check datetime", %{pid: pid} do
-      state = GenServer.call(pid, :current_state)
+      state = GenServer.call(pid, :current_state, 5_000)
       assert %DateTime{} = state.last_check
       assert state.last_check.year == 2026
     end
@@ -67,7 +67,7 @@ defmodule AppIde.AIAD.QualityDNATest do
 
   describe "quality_score" do
     test "returns quality score from state", %{pid: pid} do
-      state = GenServer.call(pid, :current_state)
+      state = GenServer.call(pid, :current_state, 5_000)
       assert state.quality_score == 100
       assert is_integer(state.quality_score)
     end
@@ -75,7 +75,7 @@ defmodule AppIde.AIAD.QualityDNATest do
 
   describe "at_risk check" do
     test "quality at 100 is not at risk", %{pid: pid} do
-      state = GenServer.call(pid, :current_state)
+      state = GenServer.call(pid, :current_state, 5_000)
       refute state.quality_score < 98
     end
   end
@@ -101,7 +101,7 @@ defmodule AppIde.AIAD.QualityDNATest do
       # Wait for cast to process
       Process.sleep(100)
 
-      state = GenServer.call(pid, :current_state)
+      state = GenServer.call(pid, :current_state, 5_000)
       assert state.quality_score == 95
       assert state.enforcement_level == "warning"
     end
@@ -115,7 +115,7 @@ defmodule AppIde.AIAD.QualityDNATest do
       test_name = :"quality_dna_empty_#{:rand.uniform(100_000)}"
       {:ok, pid2} = QualityDNA.start_link(project_root: empty_root, name: test_name)
 
-      state = GenServer.call(pid2, :current_state)
+      state = GenServer.call(pid2, :current_state, 5_000)
       assert state.quality_score == 0
       assert state.enforcement_level == "unknown"
 
@@ -137,7 +137,7 @@ defmodule AppIde.AIAD.QualityDNATest do
       Process.sleep(100)
 
       # Should retain previous valid state
-      state = GenServer.call(pid, :current_state)
+      state = GenServer.call(pid, :current_state, 5_000)
       assert is_integer(state.quality_score)
     end
   end

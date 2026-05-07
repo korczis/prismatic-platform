@@ -74,7 +74,7 @@ defmodule Prismatic.NCLB.EvidenceCollector do
   Collect evidence for a specific claim.
   """
   def collect_evidence_for_claim(claim_id) do
-    GenServer.call(__MODULE__, {:collect_evidence, claim_id})
+    GenServer.call(__MODULE__, {:collect_evidence, claim_id}, 5_000)
   end
 
   @doc """
@@ -88,14 +88,14 @@ defmodule Prismatic.NCLB.EvidenceCollector do
   Get the latest evidence report for a claim.
   """
   def get_evidence_report(claim_id) do
-    GenServer.call(__MODULE__, {:get_evidence_report, claim_id})
+    GenServer.call(__MODULE__, {:get_evidence_report, claim_id}, 5_000)
   end
 
   @doc """
   Get evidence collection statistics.
   """
   def get_collection_stats do
-    GenServer.call(__MODULE__, :get_collection_stats)
+    GenServer.call(__MODULE__, :get_collection_stats, 5_000)
   end
 
   @doc """

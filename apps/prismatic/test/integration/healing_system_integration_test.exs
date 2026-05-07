@@ -264,7 +264,7 @@ defmodule Prismatic.Healing.SystemIntegrationTest do
       assert stats_before_cleanup.total_warnings >= 110
 
       # Trigger cleanup manually (normally done automatically)
-      GenServer.call(WarningAggregator, :trigger_cleanup)
+      GenServer.call(WarningAggregator, :trigger_cleanup, 5_000)
 
       Process.sleep(100)
 

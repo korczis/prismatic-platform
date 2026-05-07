@@ -46,28 +46,52 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       |> assign(:evolution_running, false)
       |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
+    # fetch_evolution_data/1 hits external systems (filesystem scans + GenServer
+    # calls). In dead-render this blocks the initial HTTP response (~8.7s
+    # observed). Defer to connected mount; refresh_data tick at line 36
+    # picks up the real values once the LV channel joins.
     socket =
-      try do
-        socket
-        |> fetch_evolution_data()
-        |> assign(:loading, false)
-      rescue
-        e ->
-          Logger.warning("AutoEvolve mount data load failed: #{inspect(e)}")
-
+      if connected?(socket) do
+        try do
           socket
+          |> fetch_evolution_data()
           |> assign(:loading, false)
-          |> assign(:status, default_evolution_status())
-          |> assign(:agent_stats, %{total: 0, active: 0, categories: %{}})
-          |> assign(:trinity, %{
-            prolog: %{files: 0, valid: false},
-            lean4: %{files: 0, valid: false},
-            kuzudb: %{files: 0, valid: false}
-          })
-          |> assign_new(:event_log, fn -> [] end)
+        rescue
+          e ->
+            Logger.warning("AutoEvolve mount data load failed: #{inspect(e)}")
+            assign_evolution_defaults(socket)
+        end
+      else
+        assign_evolution_defaults(socket)
       end
 
     {:ok, socket}
+  end
+
+  defp assign_evolution_defaults(socket) do
+    socket
+    |> assign(:loading, false)
+    |> assign(:status, default_evolution_status())
+    # Template overview_tab/1 reads these keys directly (`@agent_stats.<key>`).
+    # All must be present in dead-render to avoid HEEx KeyError.
+    |> assign(:agent_stats, %{
+      total: 0,
+      active: 0,
+      connected: 0,
+      unconnected: 0,
+      coverage: 0.0,
+      tactical: 0,
+      strategic: 0,
+      elite: 0,
+      domain: %{},
+      categories: %{}
+    })
+    |> assign(:trinity, %{
+      prolog: %{files: 0, valid: false},
+      lean4: %{files: 0, valid: false},
+      kuzudb: %{files: 0, valid: false}
+    })
+    |> assign_new(:event_log, fn -> [] end)
   end
 
   @impl true
@@ -240,7 +264,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
             <button
               type="button"
               phx-click="refresh_data"
-              class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
+              class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5"
             >
               🔄 Refresh
             </button>
@@ -250,7 +274,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+        <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="mendelize" active_tab={@active_tab} label="Mendelize" icon="🧬" />
@@ -348,7 +372,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Quick Actions</h3>
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <button
@@ -391,12 +415,12 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       </div>
       
     <!-- Trinity Status -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           🔱 Holy Trinity Status
         </h3>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="p-4 bg-white/[0.03] rounded-lg">
+          <div class="p-4 bg-white/5 rounded-lg">
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium text-gray-300">Prolog</span>
               <span class="text-green-400">✓ Valid</span>
@@ -405,7 +429,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
               {@trinity.prolog.files} files
             </p>
           </div>
-          <div class="p-4 bg-white/[0.03] rounded-lg">
+          <div class="p-4 bg-white/5 rounded-lg">
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium text-gray-300">Lean4</span>
               <span class="text-green-400">✓ Valid</span>
@@ -414,7 +438,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
               {@trinity.lean4.files} files
             </p>
           </div>
-          <div class="p-4 bg-white/[0.03] rounded-lg">
+          <div class="p-4 bg-white/5 rounded-lg">
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium text-gray-300">KuzuDB</span>
               <span class="text-green-400">✓ Valid</span>
@@ -427,7 +451,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       </div>
       
     <!-- Event Log -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Recent Events</h3>
         <div class="space-y-2 max-h-64 overflow-y-auto">
           <%= for event <- Enum.take(@event_log, 10) do %>
@@ -435,8 +459,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
               "p-3 rounded-lg text-sm",
               case event.level do
                 :success -> "bg-green-50 bg-green-500/20 text-green-300"
-                :error -> "bg-red-50 bg-red-500/20 text-red-300"
-                _ -> "bg-white/[0.03] text-gray-300"
+                :error -> "bg-indigo-50 bg-indigo-500/20 text-indigo-300"
+                _ -> "bg-white/5 text-gray-300"
               end
             ]}>
               <span class="font-medium">{format_timestamp(event.timestamp)}</span>
@@ -453,7 +477,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
   defp mendelize_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           🧬 Genetic Algorithm Evolution
         </h3>
@@ -495,7 +519,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       </div>
       
     <!-- Agent Tiers -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Agent Population Tiers</h3>
         <div class="space-y-4">
           <div class="flex items-center justify-between p-4 bg-yellow-50 bg-yellow-500/20 rounded-lg">
@@ -519,7 +543,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
             </div>
             <span class="text-2xl font-bold text-blue-300">{@agent_stats.tactical}</span>
           </div>
-          <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
             <div>
               <span class="font-medium text-gray-300">🔧 Domain (Remaining)</span>
               <p class="text-sm text-gray-400">Specialists, full mutation</p>
@@ -536,7 +560,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
   defp mycelialize_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           🍄 Mycelial Network Propagation
         </h3>
@@ -578,7 +602,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       </div>
       
     <!-- Network Visualization -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Network Health</h3>
         <div class="w-full bg-white/10 rounded-full h-6">
           <div
@@ -597,7 +621,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
   defp mega_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           🚀 MEGA-EVOLVE Unified Cycle
         </h3>
@@ -627,9 +651,9 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
             <span class="text-2xl">✨</span>
             <p class="mt-2 text-sm font-medium text-yellow-300">5. META-EVOLVE</p>
           </div>
-          <div class="p-4 bg-red-50 bg-red-500/20 rounded-lg text-center">
+          <div class="p-4 bg-indigo-50 bg-indigo-500/20 rounded-lg text-center">
             <span class="text-2xl">⚡</span>
-            <p class="mt-2 text-sm font-medium text-red-300">6. EXECUTE</p>
+            <p class="mt-2 text-sm font-medium text-indigo-300">6. EXECUTE</p>
           </div>
         </div>
         
@@ -645,7 +669,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       </div>
       
     <!-- Transcendence Metrics -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Transcendence Metrics</h3>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <.evolution_stat_card title="Transcendence Score" value={@status.transcendence_score} icon="🎯" color="purple" />
@@ -666,7 +690,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
   defp agents_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           🤖 AIAD Agent Registry
         </h3>
@@ -685,13 +709,13 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
   defp history_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           📜 Evolution History
         </h3>
         <div class="space-y-3">
           <%= for event <- @event_log do %>
-            <div class="p-4 bg-white/[0.03] rounded-lg">
+            <div class="p-4 bg-white/5 rounded-lg">
               <div class="flex items-center justify-between">
                 <span class="font-medium text-white">{event.message}</span>
                 <span class="text-sm text-gray-400">{format_timestamp(event.timestamp)}</span>
@@ -707,7 +731,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
   # Stat Card Component - Local version to avoid conflict with CoreComponents
   defp evolution_stat_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg border border-white/5">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -724,7 +748,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
                   "purple" -> "text-purple-400"
                   "yellow" -> "text-yellow-400"
                   "indigo" -> "text-indigo-400"
-                  "red" -> "text-red-400"
+                  "red" -> "text-indigo-400"
                   _ -> "text-white"
                 end
               ]}>
@@ -789,7 +813,13 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       fitness: 0.0,
       status: :unavailable,
       last_evolution: nil,
-      metrics: %{}
+      metrics: %{},
+      # Template (line 333+) reads these directly with `@status.<key>` — must
+      # be present even on the dead-render path or HEEx KeyError crashes the LV.
+      quality_score: 0,
+      success_rate: 0.0,
+      amplification_factor: 0.0,
+      transcendence_score: 0.0
     }
   end
 

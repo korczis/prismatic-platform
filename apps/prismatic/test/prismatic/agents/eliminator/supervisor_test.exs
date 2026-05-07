@@ -85,7 +85,7 @@ defmodule Prismatic.Agents.Eliminator.SupervisorTest do
 
       # Wait for process to fully terminate
       # Supervisor uses 30 second shutdown timeout, give it time
-      assert wait_until(fn -> not Process.alive?(pid) end, 31000),
+      assert wait_until(fn -> not Process.alive?(pid) end, 31_000),
              "Process #{inspect(pid)} should have terminated after stop_agent"
     end
 

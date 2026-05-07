@@ -35,22 +35,55 @@ defmodule PrismaticWeb.Landing.LiveData do
 
   @doc """
   Platform-wide stats: apps, LOC, commands, mix tasks.
+
+  NCLB-compliant: counts come from `Prismatic.NCLB.PlatformTruth`, which
+  scans the filesystem deterministically (no hardcoded vanity numbers).
+  Falls back to defaults only when PlatformTruth itself is unavailable.
   """
   @spec platform_stats() :: map()
   def platform_stats do
-    with true <- Code.ensure_loaded?(Prismatic.DynamicStatisticsEngine),
-         {:ok, stats} <- safe_call(Prismatic.DynamicStatisticsEngine, :get_platform_statistics, []) do
-      %{
-        ok?: true,
-        apps: stats[:total_apps] || stats[:prismatic_apps] || @default_app_count,
-        loc: stats[:total_loc] || stats[:total_source_lines] || 0,
-        commands: stats[:total_commands] || stats[:aiad_commands] || 0,
-        mix_tasks: stats[:mix_tasks] || 0,
-        source_files: stats[:source_files] || stats[:total_source_files] || 0,
-        test_files: stats[:test_files] || stats[:total_test_files] || 0
-      }
+    truth = compute_platform_truth()
+
+    %{
+      ok?: truth != nil,
+      apps: get_in(truth, [:apps, :count]) || @default_app_count,
+      loc: 0,
+      commands: get_in(truth, [:commands, :count]) || 0,
+      mix_tasks: 0,
+      source_files: get_in(truth, [:source_files, :count]) || 0,
+      test_files: get_in(truth, [:test_files, :count]) || 0
+    }
+  end
+
+  # Reads cached PlatformTruth snapshot from ETS (sub-microsecond) instead
+  # of walking the filesystem on every mount. The cache is warmed
+  # asynchronously at startup; the very first request after boot may
+  # synchronously prime the cache, subsequent reads are O(1).
+  @spec compute_platform_truth() :: map() | nil
+  defp compute_platform_truth do
+    if Code.ensure_loaded?(PrismaticWeb.Landing.PlatformTruthCache) do
+      try do
+        PrismaticWeb.Landing.PlatformTruthCache.get()
+      rescue
+        _ -> direct_platform_truth()
+      catch
+        _, _ -> direct_platform_truth()
+      end
     else
-      _ -> %{ok?: false, apps: @default_app_count, loc: 0, commands: 0, mix_tasks: 0, source_files: 0, test_files: 0}
+      direct_platform_truth()
+    end
+  end
+
+  @spec direct_platform_truth() :: map() | nil
+  defp direct_platform_truth do
+    if Code.ensure_loaded?(Prismatic.NCLB.PlatformTruth) do
+      try do
+        Prismatic.NCLB.PlatformTruth.compute_all()
+      rescue
+        _ -> nil
+      catch
+        _, _ -> nil
+      end
     end
   end
 
@@ -110,26 +143,39 @@ defmodule PrismaticWeb.Landing.LiveData do
 
   @doc """
   Agent registry stats.
+
+  `total` is the filesystem count from `PlatformTruth.compute_agents/0` —
+  the same source of truth used by `mix prismatic.stats.validate` and
+  enforced by NCLB pillar. Runtime metrics (`active`, `healthy`,
+  `status`) come from `PrismaticAgents.system_health/0` when the
+  in-memory ETS registry is populated; absent that, they degrade to 0
+  but `total` still reflects the real filesystem inventory.
   """
   @spec agent_stats() :: map()
   def agent_stats do
-    if Code.ensure_loaded?(PrismaticAgents) and function_exported?(PrismaticAgents, :system_health, 0) do
-      case safe_call(PrismaticAgents, :system_health, []) do
-        {:ok, %{} = health} ->
-          %{
-            ok?: true,
-            total: Map.get(health, :total_agents, @default_agent_count),
-            active: Map.get(health, :active_agents, 0),
-            healthy: Map.get(health, :healthy, 0),
-            status: Map.get(health, :overall_status, :unknown)
-          }
-
-        _ ->
-          %{ok?: false, total: @default_agent_count, active: 0, healthy: 0, status: :unknown}
+    truth_count =
+      case compute_platform_truth() do
+        %{agents: %{count: n}} when is_integer(n) and n > 0 -> n
+        _ -> @default_agent_count
       end
-    else
-      %{ok?: false, total: @default_agent_count, active: 0, healthy: 0, status: :unknown}
-    end
+
+    health =
+      if Code.ensure_loaded?(PrismaticAgents) and function_exported?(PrismaticAgents, :system_health, 0) do
+        case safe_call(PrismaticAgents, :system_health, []) do
+          {:ok, %{} = h} -> h
+          _ -> %{}
+        end
+      else
+        %{}
+      end
+
+    %{
+      ok?: truth_count > 0,
+      total: truth_count,
+      active: Map.get(health, :active_agents, 0),
+      healthy: Map.get(health, :healthy, 0),
+      status: Map.get(health, :overall_status, :unknown)
+    }
   end
 
   @doc """

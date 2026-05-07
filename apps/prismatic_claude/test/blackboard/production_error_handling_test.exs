@@ -39,7 +39,7 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
       {:ok, pid} = ProductionErrorHandling.start_circuit_breaker(:test_circuit)
 
       assert Process.alive?(pid)
-      assert GenServer.call(pid, :check_state) == :closed
+      assert GenServer.call(pid, :check_state, 5_000) == :closed
     end
 
     test "starts circuit breaker with custom configuration" do
@@ -53,7 +53,7 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
       {:ok, pid} = ProductionErrorHandling.start_circuit_breaker(:custom_circuit, config)
 
       assert Process.alive?(pid)
-      assert GenServer.call(pid, :check_state) == :closed
+      assert GenServer.call(pid, :check_state, 5_000) == :closed
     end
 
     test "circuit breaker opens after threshold failures" do
@@ -63,13 +63,13 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
       ProductionErrorHandling.call_with_circuit_breaker(pid, fn ->
         raise "test error"
       end)
-      assert GenServer.call(pid, :check_state) == :closed
+      assert GenServer.call(pid, :check_state, 5_000) == :closed
 
       # Second failure - circuit opens
       ProductionErrorHandling.call_with_circuit_breaker(pid, fn ->
         raise "test error"
       end)
-      assert GenServer.call(pid, :check_state) == :open
+      assert GenServer.call(pid, :check_state, 5_000) == :open
     end
 
     test "circuit breaker blocks calls when open" do
@@ -99,11 +99,11 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
       ProductionErrorHandling.call_with_circuit_breaker(pid, fn ->
         raise "test error"
       end)
-      assert GenServer.call(pid, :check_state) == :open
+      assert GenServer.call(pid, :check_state, 5_000) == :open
 
       # Wait for recovery time
       # Circuit should now allow attempts (half-open)
-      assert GenServer.call(pid, :check_state) == :half_open
+      assert GenServer.call(pid, :check_state, 5_000) == :half_open
     end
 
     test "successful call closes half-open circuit" do
@@ -117,7 +117,7 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
       result = ProductionErrorHandling.call_with_circuit_breaker(pid, fn -> :success end)
 
       assert result == {:ok, :success}
-      assert GenServer.call(pid, :check_state) == :closed
+      assert GenServer.call(pid, :check_state, 5_000) == :closed
     end
 
     test "circuit breaker handles timeouts" do

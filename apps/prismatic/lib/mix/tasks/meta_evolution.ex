@@ -311,7 +311,7 @@ defmodule Mix.Tasks.MetaEvolution do
 
   defp enable_continuous_evolution(opts) do
     # 6 hours default
-    interval = opts[:interval] || 21600
+    interval = opts[:interval] || 21_600
 
     Mix.shell().info("🔄 ARCHER SUPREME - Enable Continuous Evolution")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")

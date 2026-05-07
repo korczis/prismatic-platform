@@ -519,7 +519,7 @@ defmodule IR.Engine do
         %{
           timestamp:
             DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-            |> DateTime.add(-86400, :second)
+            |> DateTime.add(-86_400, :second)
             |> DateTime.to_iso8601(),
           event_type: :similar_pattern_detected,
           confidence: 0.73
@@ -590,7 +590,7 @@ defmodule IR.Engine do
     %{
       creation_date:
         DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-        |> DateTime.add(-86400 * 30, :second)
+        |> DateTime.add(-86_400 * 30, :second)
         |> DateTime.to_iso8601(),
       geographic_location: "Czech Republic",
       reputation_score: 0.75

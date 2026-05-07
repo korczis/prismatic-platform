@@ -95,7 +95,7 @@ defmodule Prismatic3NL.L2Learning.Core.ModelRegistry do
   """
   @spec register(term(), term(), keyword()) :: {:ok, Types.model_id()} | {:error, term()}
   def register(model, params, opts \\ []) do
-    GenServer.call(__MODULE__, {:register, model, params, opts})
+    GenServer.call(__MODULE__, {:register, model, params, opts}, 5_000)
   end
 
   @doc """
@@ -112,7 +112,7 @@ defmodule Prismatic3NL.L2Learning.Core.ModelRegistry do
   """
   @spec get(Types.model_id(), keyword()) :: {:ok, {term(), term()}} | {:error, :not_found}
   def get(model_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:get, model_id, opts})
+    GenServer.call(__MODULE__, {:get, model_id, opts}, 5_000)
   end
 
   @doc """
@@ -120,7 +120,7 @@ defmodule Prismatic3NL.L2Learning.Core.ModelRegistry do
   """
   @spec get_version(Types.model_id()) :: {:ok, Types.model_version()} | {:error, :not_found}
   def get_version(model_id) do
-    GenServer.call(__MODULE__, {:get_version, model_id})
+    GenServer.call(__MODULE__, {:get_version, model_id}, 5_000)
   end
 
   @doc """
@@ -128,7 +128,7 @@ defmodule Prismatic3NL.L2Learning.Core.ModelRegistry do
   """
   @spec list_versions(Types.model_id()) :: {:ok, [version_entry()]} | {:error, :not_found}
   def list_versions(model_id) do
-    GenServer.call(__MODULE__, {:list_versions, model_id})
+    GenServer.call(__MODULE__, {:list_versions, model_id}, 5_000)
   end
 
   @doc """
@@ -142,7 +142,7 @@ defmodule Prismatic3NL.L2Learning.Core.ModelRegistry do
   """
   @spec update(Types.model_id(), term(), keyword()) :: {:ok, Types.model_version()} | {:error, term()}
   def update(model_id, new_params, opts \\ []) do
-    GenServer.call(__MODULE__, {:update, model_id, new_params, opts})
+    GenServer.call(__MODULE__, {:update, model_id, new_params, opts}, 5_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule Prismatic3NL.L2Learning.Core.ModelRegistry do
   """
   @spec hot_swap(Types.model_id(), Types.model_id()) :: :ok | {:error, term()}
   def hot_swap(old_model_id, new_model_id) do
-    GenServer.call(__MODULE__, {:hot_swap, old_model_id, new_model_id})
+    GenServer.call(__MODULE__, {:hot_swap, old_model_id, new_model_id}, 5_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule Prismatic3NL.L2Learning.Core.ModelRegistry do
   """
   @spec activate_version(Types.model_id(), Types.model_version()) :: :ok | {:error, term()}
   def activate_version(model_id, version) do
-    GenServer.call(__MODULE__, {:activate_version, model_id, version})
+    GenServer.call(__MODULE__, {:activate_version, model_id, version}, 5_000)
   end
 
   @doc """
@@ -169,7 +169,7 @@ defmodule Prismatic3NL.L2Learning.Core.ModelRegistry do
   """
   @spec unregister(Types.model_id()) :: :ok | {:error, :not_found}
   def unregister(model_id) do
-    GenServer.call(__MODULE__, {:unregister, model_id})
+    GenServer.call(__MODULE__, {:unregister, model_id}, 5_000)
   end
 
   @doc """
@@ -183,7 +183,7 @@ defmodule Prismatic3NL.L2Learning.Core.ModelRegistry do
   """
   @spec list(keyword()) :: [map()]
   def list(opts \\ []) do
-    GenServer.call(__MODULE__, {:list, opts})
+    GenServer.call(__MODULE__, {:list, opts}, 5_000)
   end
 
   @doc """
@@ -191,7 +191,7 @@ defmodule Prismatic3NL.L2Learning.Core.ModelRegistry do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """
@@ -199,7 +199,7 @@ defmodule Prismatic3NL.L2Learning.Core.ModelRegistry do
   """
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 5_000)
   end
 
   # ============================================================================

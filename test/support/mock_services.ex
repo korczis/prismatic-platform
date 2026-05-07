@@ -140,7 +140,7 @@ defmodule PrismaticPlatform.MockServices do
       MockServices.configure(:ares, scenario: :success, response_data: %{...})
   """
   def configure(service, opts \\ []) when is_atom(service) do
-    GenServer.call(__MODULE__, {:configure, service, opts})
+    GenServer.call(__MODULE__, {:configure, service, opts}, 5_000)
   end
 
   @doc """
@@ -152,7 +152,7 @@ defmodule PrismaticPlatform.MockServices do
       assert length(requests) == 3
   """
   def get_requests(service) when is_atom(service) do
-    GenServer.call(__MODULE__, {:get_requests, service})
+    GenServer.call(__MODULE__, {:get_requests, service}, 5_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule PrismaticPlatform.MockServices do
       MockServices.clear_requests(:all)
   """
   def clear_requests(service \\ :all) do
-    GenServer.call(__MODULE__, {:clear_requests, service})
+    GenServer.call(__MODULE__, {:clear_requests, service}, 5_000)
   end
 
   @doc """
@@ -178,7 +178,7 @@ defmodule PrismaticPlatform.MockServices do
       assert response.status == 200
   """
   def request(service, path, params \\ %{}, opts \\ []) do
-    GenServer.call(__MODULE__, {:request, service, path, params, opts})
+    GenServer.call(__MODULE__, {:request, service, path, params, opts}, 5_000)
   end
 
   ## GenServer Callbacks

@@ -84,7 +84,7 @@ defmodule Sparkline.Analysis.CoreContract do
       |> validate_inclusion(:content_goal, ["engagement", "education", "conversion", "awareness"])
       |> validate_number(:simulation_iterations,
         greater_than_or_equal_to: 100,
-        less_than_or_equal_to: 10000
+        less_than_or_equal_to: 10_000
       )
       |> validate_number(:counterfactual_depth,
         greater_than_or_equal_to: 1,
@@ -100,7 +100,7 @@ defmodule Sparkline.Analysis.CoreContract do
           changeset
 
         content when is_binary(content) ->
-          if String.length(content) > 10000 do
+          if String.length(content) > 10_000 do
             add_error(changeset, :content, "content too long (max 10000 chars)")
           else
             changeset
@@ -207,7 +207,7 @@ defmodule Sparkline.Analysis.CoreContract do
           "type" => "string",
           "description" => "Content to analyze",
           "minLength" => 1,
-          "maxLength" => 10000
+          "maxLength" => 10_000
         },
         "platform" => %{
           "type" => "string",
@@ -240,7 +240,7 @@ defmodule Sparkline.Analysis.CoreContract do
         "simulation_iterations" => %{
           "type" => "integer",
           "minimum" => 100,
-          "maximum" => 10000,
+          "maximum" => 10_000,
           "default" => 1000,
           "description" => "Number of Monte Carlo simulation iterations"
         },

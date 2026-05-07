@@ -350,354 +350,354 @@ defmodule PrismaticWeb.DD.PipelineLive do
         </:actions>
 
         <.inner_container variant={:app}>
-        <%!-- Summary Strip --%>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2 mb-4">
-          <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
-            <div class="text-[10px] uppercase tracking-wider text-gray-500">Entities</div>
-            <div class="text-lg font-bold text-white">{format_number(@total_entities)}</div>
-          </div>
-          <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
-            <div class="text-[10px] uppercase tracking-wider text-gray-500">Sources</div>
-            <div class="text-lg font-bold text-white">{@total_sources}</div>
-          </div>
-          <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
-            <div class="text-[10px] uppercase tracking-wider text-gray-500">Groups</div>
-            <div class="text-lg font-bold text-white">{length(@source_groups)}</div>
-          </div>
-          <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
-            <div class="text-[10px] uppercase tracking-wider text-gray-500">Scheduler</div>
-            <div class={"text-lg font-bold #{if @scheduler_paused, do: "text-amber-400", else: if(@scheduler_enabled, do: "text-emerald-400", else: "text-gray-500")}"}>
-              {cond do
-                @scheduler_paused -> "Paused"
-                @scheduler_enabled -> "Active"
-                true -> "Disabled"
-              end}
+          <%!-- Summary Strip --%>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2 mb-4">
+            <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
+              <div class="text-[10px] uppercase tracking-wider text-gray-500">Entities</div>
+              <div class="text-lg font-bold text-white">{format_number(@total_entities)}</div>
             </div>
-          </div>
-          <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
-            <div class="text-[10px] uppercase tracking-wider text-gray-500">Running</div>
-            <div class={"text-lg font-bold #{if MapSet.size(@active_operations) > 0, do: "text-blue-400", else: "text-gray-500"}"}>
-              {MapSet.size(@active_operations)}
+            <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
+              <div class="text-[10px] uppercase tracking-wider text-gray-500">Sources</div>
+              <div class="text-lg font-bold text-white">{@total_sources}</div>
             </div>
-          </div>
-        </div>
-
-        <%!-- Active Operations Banner --%>
-        <%= if MapSet.size(@active_operations) > 0 do %>
-          <div class="mb-3 bg-blue-500/5 border border-blue-500/20 rounded-lg px-3 py-2 flex items-center gap-3">
-            <div class="animate-spin"><.icon name="hero-arrow-path-solid" class="w-4 h-4 text-blue-400" /></div>
-            <div class="flex flex-wrap gap-1.5">
-              <%= for op <- MapSet.to_list(@active_operations) do %>
-                <span class="px-2 py-0.5 text-[10px] font-medium bg-blue-500/20 text-blue-300 rounded-full">{op}</span>
-              <% end %>
+            <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
+              <div class="text-[10px] uppercase tracking-wider text-gray-500">Groups</div>
+              <div class="text-lg font-bold text-white">{length(@source_groups)}</div>
             </div>
-          </div>
-        <% end %>
-
-        <%!-- Source Group Grid --%>
-        <%= if @view_mode == :grid do %>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-4">
-            <%= for group <- @group_data do %>
-              <div
-                class={"relative bg-white/5 border rounded-lg p-3 transition-all cursor-pointer hover:bg-white/5 #{if @selected_group == group.key, do: "border-blue-500/40 ring-1 ring-blue-500/20", else: "border-white/5 hover:border-white/10"}"}
-                phx-click="select_group"
-                phx-value-group={group.key}
-              >
-                <%!-- Active indicator --%>
-                <%= if group.is_active do %>
-                  <div class="absolute top-1.5 right-1.5">
-                    <span class="relative flex h-2 w-2">
-                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75">
-                      </span>
-                      <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-                    </span>
-                  </div>
-                <% end %>
-
-                <%!-- Icon + Label --%>
-                <div class="flex items-center gap-2 mb-2">
-                  <div class={"w-7 h-7 rounded flex items-center justify-center #{icon_bg(group.color)}"}>
-                    <.icon
-                      name={group.icon}
-                      class={"w-4 h-4 #{String.split(color_class(group.color), " ") |> List.first()}"}
-                    />
-                  </div>
-                  <div>
-                    <div class="text-xs font-semibold text-white leading-tight">{group.label}</div>
-                    <div class="text-[10px] text-gray-500">{group.sources_count} sources</div>
-                  </div>
-                </div>
-
-                <%!-- Entity Count --%>
-                <div class="text-xl font-bold text-white mb-1">{format_number(group.count)}</div>
-
-                <%!-- Schedule Info --%>
-                <div class="flex items-center justify-between text-[10px] text-gray-500">
-                  <span>every {group.interval_hours}h</span>
-                  <span>{format_relative(group.next_run)}</span>
-                </div>
-
-                <%!-- Last Run Status --%>
-                <%= if group.last_run do %>
-                  <div class="mt-1.5 flex items-center gap-1 text-[10px]">
-                    <% result = Map.get(group.last_run, :result) %>
-                    <%= case result do %>
-                      <% {:ok, _} -> %>
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                        <span class="text-emerald-400">OK</span>
-                      <% {:error, _} -> %>
-                        <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>
-                        <span class="text-red-400">Error</span>
-                      <% _ -> %>
-                        <span class="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
-                        <span class="text-gray-500">Unknown</span>
-                    <% end %>
-                    <span class="text-gray-600 ml-auto">{format_relative(Map.get(group.last_run, :completed_at))}</span>
-                  </div>
-                <% end %>
+            <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
+              <div class="text-[10px] uppercase tracking-wider text-gray-500">Scheduler</div>
+              <div class={"text-lg font-bold #{if @scheduler_paused, do: "text-amber-400", else: if(@scheduler_enabled, do: "text-emerald-400", else: "text-gray-500")}"}>
+                {cond do
+                  @scheduler_paused -> "Paused"
+                  @scheduler_enabled -> "Active"
+                  true -> "Disabled"
+                end}
               </div>
-            <% end %>
-          </div>
-        <% else %>
-          <%!-- Table View --%>
-          <div class="bg-white/5 border border-white/5 rounded-lg overflow-hidden mb-4">
-            <table class="w-full text-left">
-              <thead>
-                <tr class="border-b border-white/5">
-                  <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium">Group</th>
-                  <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium text-right">
-                    Entities
-                  </th>
-                  <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium text-right">
-                    Sources
-                  </th>
-                  <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium">Interval</th>
-                  <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium">Next Run</th>
-                  <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium">Last Run</th>
-                  <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium">Status</th>
-                  <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium text-right">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-white/5">
-                <%= for group <- @group_data do %>
-                  <tr class="hover:bg-white/5 transition-colors">
-                    <td class="px-3 py-2">
-                      <div class="flex items-center gap-2">
-                        <div class={"w-6 h-6 rounded flex items-center justify-center #{icon_bg(group.color)}"}>
-                          <.icon
-                            name={group.icon}
-                            class={"w-3.5 h-3.5 #{String.split(color_class(group.color), " ") |> List.first()}"}
-                          />
-                        </div>
-                        <span class="text-xs font-medium text-white">{group.label}</span>
-                      </div>
-                    </td>
-                    <td class="px-3 py-2 text-xs text-white text-right font-mono">{format_number(group.count)}</td>
-                    <td class="px-3 py-2 text-xs text-gray-400 text-right">{group.sources_count}</td>
-                    <td class="px-3 py-2 text-xs text-gray-400">{group.interval_hours}h</td>
-                    <td class="px-3 py-2 text-xs text-gray-400">{format_relative(group.next_run)}</td>
-                    <td class="px-3 py-2 text-xs text-gray-400">
-                      <%= if group.last_run do %>
-                        {format_relative(Map.get(group.last_run, :completed_at))}
-                      <% else %>
-                        <span class="text-gray-600">never</span>
-                      <% end %>
-                    </td>
-                    <td class="px-3 py-2">
-                      <%= if group.is_active do %>
-                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium bg-blue-500/20 text-blue-300 rounded">
-                          <span class="animate-pulse w-1 h-1 rounded-full bg-blue-400"></span> Running
-                        </span>
-                      <% else %>
-                        <%= if group.count > 0 do %>
-                          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium bg-emerald-500/10 text-emerald-400 rounded">
-                            Ready
-                          </span>
-                        <% else %>
-                          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium bg-gray-500/10 text-gray-500 rounded">
-                            Pending
-                          </span>
-                        <% end %>
-                      <% end %>
-                    </td>
-                    <td class="px-3 py-2 text-right">
-                      <div class="flex items-center justify-end gap-1">
-                        <button
-                          phx-click="fetch_group"
-                          phx-value-group={group.key}
-                          disabled={group.is_active}
-                          class="p-1 text-gray-400 hover:text-blue-400 disabled:opacity-30 disabled:cursor-not-allowed"
-                          title="Fetch"
-                        >
-                          <.icon name="hero-cloud-arrow-down-mini" class="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          phx-click="load_group"
-                          phx-value-group={group.key}
-                          disabled={group.is_active}
-                          class="p-1 text-gray-400 hover:text-emerald-400 disabled:opacity-30 disabled:cursor-not-allowed"
-                          title="Load"
-                        >
-                          <.icon name="hero-arrow-down-on-square-mini" class="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          phx-click="run_pipeline"
-                          phx-value-group={group.key}
-                          disabled={group.is_active}
-                          class="p-1 text-gray-400 hover:text-amber-400 disabled:opacity-30 disabled:cursor-not-allowed"
-                          title="Full Pipeline"
-                        >
-                          <.icon name="hero-bolt-mini" class="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                <% end %>
-              </tbody>
-            </table>
-          </div>
-        <% end %>
-
-        <%!-- Selected Group Detail Panel --%>
-        <%= if @selected_group do %>
-          <% group = Enum.find(@group_data, &(&1.key == @selected_group)) %>
-          <%= if group do %>
-            <div class={"bg-white/5 border rounded-lg p-4 mb-4 #{color_class(group.color)}"}>
-              <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-3">
-                  <div class={"w-10 h-10 rounded-lg flex items-center justify-center #{icon_bg(group.color)}"}>
-                    <.icon name={group.icon} class="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h2 class="text-lg font-bold text-white">{group.label}</h2>
-                    <p class="text-xs text-gray-400">
-                      {group.sources_count} registered sources | {group.interval_hours}h refresh interval
-                    </p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button
-                    phx-click="fetch_group"
-                    phx-value-group={group.key}
-                    disabled={group.is_active}
-                    class="px-3 py-1.5 text-xs font-medium text-blue-400 border border-blue-500/30 rounded hover:bg-blue-500/10 disabled:opacity-40 flex items-center gap-1.5"
-                  >
-                    <.icon name="hero-cloud-arrow-down-solid" class="w-3.5 h-3.5" /> Fetch
-                  </button>
-                  <button
-                    phx-click="load_group"
-                    phx-value-group={group.key}
-                    disabled={group.is_active}
-                    class="px-3 py-1.5 text-xs font-medium text-emerald-400 border border-emerald-500/30 rounded hover:bg-emerald-500/10 disabled:opacity-40 flex items-center gap-1.5"
-                  >
-                    <.icon name="hero-arrow-down-on-square-solid" class="w-3.5 h-3.5" /> Load
-                  </button>
-                  <button
-                    phx-click="run_pipeline"
-                    phx-value-group={group.key}
-                    disabled={group.is_active}
-                    class="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded hover:bg-blue-700 disabled:opacity-40 flex items-center gap-1.5"
-                  >
-                    <.icon name="hero-bolt-solid" class="w-3.5 h-3.5" /> Full Pipeline
-                  </button>
-                </div>
+            </div>
+            <div class="bg-white/5 border border-white/5 rounded-lg px-3 py-2">
+              <div class="text-[10px] uppercase tracking-wider text-gray-500">Running</div>
+              <div class={"text-lg font-bold #{if MapSet.size(@active_operations) > 0, do: "text-blue-400", else: "text-gray-500"}"}>
+                {MapSet.size(@active_operations)}
               </div>
+            </div>
+          </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                <div class="bg-black/20 rounded-lg p-3">
-                  <div class="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Entities</div>
-                  <div class="text-2xl font-bold text-white">{format_number(group.count)}</div>
-                </div>
-                <div class="bg-black/20 rounded-lg p-3">
-                  <div class="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Next Run</div>
-                  <div class="text-sm font-medium text-white">{format_relative(group.next_run)}</div>
-                  <div class="text-[10px] text-gray-500">{format_time(group.next_run)}</div>
-                </div>
-                <div class="bg-black/20 rounded-lg p-3">
-                  <div class="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Last Run</div>
-                  <%= if group.last_run do %>
-                    <div class="text-sm font-medium text-white">
-                      {format_relative(Map.get(group.last_run, :completed_at))}
-                    </div>
-                    <% result = Map.get(group.last_run, :result) %>
-                    <%= case result do %>
-                      <% {:ok, stats} -> %>
-                        <div class="text-[10px] text-emerald-400">OK — {inspect(stats)}</div>
-                      <% {:error, reason} -> %>
-                        <div class="text-[10px] text-red-400">Error: {inspect(reason)}</div>
-                      <% _ -> %>
-                        <div class="text-[10px] text-gray-500">No result</div>
-                    <% end %>
-                  <% else %>
-                    <div class="text-sm font-medium text-gray-500">Never run</div>
-                  <% end %>
-                </div>
-                <div class="bg-black/20 rounded-lg p-3">
-                  <div class="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Status</div>
-                  <%= if group.is_active do %>
-                    <div class="flex items-center gap-1.5">
-                      <div class="animate-spin"><.icon name="hero-arrow-path-solid" class="w-4 h-4 text-blue-400" /></div>
-                      <span class="text-sm font-medium text-blue-400">Running</span>
-                    </div>
-                  <% else %>
-                    <%= if group.count > 0 do %>
-                      <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                        <span class="text-sm font-medium text-emerald-400">Ready</span>
-                      </div>
-                    <% else %>
-                      <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-gray-500"></span>
-                        <span class="text-sm font-medium text-gray-500">Pending</span>
-                      </div>
-                    <% end %>
-                  <% end %>
-                </div>
+          <%!-- Active Operations Banner --%>
+          <%= if MapSet.size(@active_operations) > 0 do %>
+            <div class="mb-3 bg-blue-500/5 border border-blue-500/20 rounded-lg px-3 py-2 flex items-center gap-3">
+              <div class="animate-spin"><.icon name="hero-arrow-path-solid" class="w-4 h-4 text-blue-400" /></div>
+              <div class="flex flex-wrap gap-1.5">
+                <%= for op <- MapSet.to_list(@active_operations) do %>
+                  <span class="px-2 py-0.5 text-[10px] font-medium bg-blue-500/20 text-blue-300 rounded-full">{op}</span>
+                <% end %>
               </div>
             </div>
           <% end %>
-        <% end %>
 
-        <%!-- DD Navigation Tabs --%>
-        <div class="border-t border-white/5 pt-4 mt-4">
-          <div class="flex items-center gap-3 flex-wrap">
-            <.link
-              navigate={~p"/hub/dd"}
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors"
-            >
-              <.icon name="hero-home-mini" class="w-3.5 h-3.5" /> Dashboard
-            </.link>
-            <.link
-              navigate={~p"/hub/dd/entities"}
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors"
-            >
-              <.icon name="hero-users-mini" class="w-3.5 h-3.5" /> Entities
-            </.link>
-            <.link
-              navigate={~p"/hub/dd/cases"}
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors"
-            >
-              <.icon name="hero-document-text-mini" class="w-3.5 h-3.5" /> Cases
-            </.link>
-            <.link
-              navigate={~p"/hub/dd/graph"}
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors"
-            >
-              <.icon name="hero-share-mini" class="w-3.5 h-3.5" /> Graph
-            </.link>
-            <.link
-              navigate={~p"/hub/dd/bulk"}
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors"
-            >
-              <.icon name="hero-circle-stack-mini" class="w-3.5 h-3.5" /> Legacy Bulk
-            </.link>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-400 bg-blue-500/10 border border-blue-500/30 rounded">
-              <.icon name="hero-bolt-mini" class="w-3.5 h-3.5" /> Pipeline
-            </span>
+          <%!-- Source Group Grid --%>
+          <%= if @view_mode == :grid do %>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-4">
+              <%= for group <- @group_data do %>
+                <div
+                  class={"relative bg-white/5 border rounded-lg p-3 transition-all cursor-pointer hover:bg-white/5 #{if @selected_group == group.key, do: "border-blue-500/40 ring-1 ring-blue-500/20", else: "border-white/5 hover:border-white/10"}"}
+                  phx-click="select_group"
+                  phx-value-group={group.key}
+                >
+                  <%!-- Active indicator --%>
+                  <%= if group.is_active do %>
+                    <div class="absolute top-1.5 right-1.5">
+                      <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75">
+                        </span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                      </span>
+                    </div>
+                  <% end %>
+
+                  <%!-- Icon + Label --%>
+                  <div class="flex items-center gap-2 mb-2">
+                    <div class={"w-7 h-7 rounded flex items-center justify-center #{icon_bg(group.color)}"}>
+                      <.icon
+                        name={group.icon}
+                        class={"w-4 h-4 #{String.split(color_class(group.color), " ") |> List.first()}"}
+                      />
+                    </div>
+                    <div>
+                      <div class="text-xs font-semibold text-white leading-tight">{group.label}</div>
+                      <div class="text-[10px] text-gray-500">{group.sources_count} sources</div>
+                    </div>
+                  </div>
+
+                  <%!-- Entity Count --%>
+                  <div class="text-xl font-bold text-white mb-1">{format_number(group.count)}</div>
+
+                  <%!-- Schedule Info --%>
+                  <div class="flex items-center justify-between text-[10px] text-gray-500">
+                    <span>every {group.interval_hours}h</span>
+                    <span>{format_relative(group.next_run)}</span>
+                  </div>
+
+                  <%!-- Last Run Status --%>
+                  <%= if group.last_run do %>
+                    <div class="mt-1.5 flex items-center gap-1 text-[10px]">
+                      <% result = Map.get(group.last_run, :result) %>
+                      <%= case result do %>
+                        <% {:ok, _} -> %>
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                          <span class="text-emerald-400">OK</span>
+                        <% {:error, _} -> %>
+                          <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>
+                          <span class="text-red-400">Error</span>
+                        <% _ -> %>
+                          <span class="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
+                          <span class="text-gray-500">Unknown</span>
+                      <% end %>
+                      <span class="text-gray-600 ml-auto">{format_relative(Map.get(group.last_run, :completed_at))}</span>
+                    </div>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <%!-- Table View --%>
+            <div class="bg-white/5 border border-white/5 rounded-lg overflow-hidden mb-4">
+              <table class="w-full text-left">
+                <thead>
+                  <tr class="border-b border-white/5">
+                    <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium">Group</th>
+                    <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium text-right">
+                      Entities
+                    </th>
+                    <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium text-right">
+                      Sources
+                    </th>
+                    <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium">Interval</th>
+                    <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium">Next Run</th>
+                    <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium">Last Run</th>
+                    <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium">Status</th>
+                    <th class="px-3 py-2 text-[10px] uppercase tracking-wider text-gray-500 font-medium text-right">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                  <%= for group <- @group_data do %>
+                    <tr class="hover:bg-white/5 transition-colors">
+                      <td class="px-3 py-2">
+                        <div class="flex items-center gap-2">
+                          <div class={"w-6 h-6 rounded flex items-center justify-center #{icon_bg(group.color)}"}>
+                            <.icon
+                              name={group.icon}
+                              class={"w-3.5 h-3.5 #{String.split(color_class(group.color), " ") |> List.first()}"}
+                            />
+                          </div>
+                          <span class="text-xs font-medium text-white">{group.label}</span>
+                        </div>
+                      </td>
+                      <td class="px-3 py-2 text-xs text-white text-right font-mono">{format_number(group.count)}</td>
+                      <td class="px-3 py-2 text-xs text-gray-400 text-right">{group.sources_count}</td>
+                      <td class="px-3 py-2 text-xs text-gray-400">{group.interval_hours}h</td>
+                      <td class="px-3 py-2 text-xs text-gray-400">{format_relative(group.next_run)}</td>
+                      <td class="px-3 py-2 text-xs text-gray-400">
+                        <%= if group.last_run do %>
+                          {format_relative(Map.get(group.last_run, :completed_at))}
+                        <% else %>
+                          <span class="text-gray-600">never</span>
+                        <% end %>
+                      </td>
+                      <td class="px-3 py-2">
+                        <%= if group.is_active do %>
+                          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium bg-blue-500/20 text-blue-300 rounded">
+                            <span class="animate-pulse w-1 h-1 rounded-full bg-blue-400"></span> Running
+                          </span>
+                        <% else %>
+                          <%= if group.count > 0 do %>
+                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium bg-emerald-500/10 text-emerald-400 rounded">
+                              Ready
+                            </span>
+                          <% else %>
+                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium bg-gray-500/10 text-gray-500 rounded">
+                              Pending
+                            </span>
+                          <% end %>
+                        <% end %>
+                      </td>
+                      <td class="px-3 py-2 text-right">
+                        <div class="flex items-center justify-end gap-1">
+                          <button
+                            phx-click="fetch_group"
+                            phx-value-group={group.key}
+                            disabled={group.is_active}
+                            class="p-1 text-gray-400 hover:text-blue-400 disabled:opacity-30 disabled:cursor-not-allowed"
+                            title="Fetch"
+                          >
+                            <.icon name="hero-cloud-arrow-down-mini" class="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            phx-click="load_group"
+                            phx-value-group={group.key}
+                            disabled={group.is_active}
+                            class="p-1 text-gray-400 hover:text-emerald-400 disabled:opacity-30 disabled:cursor-not-allowed"
+                            title="Load"
+                          >
+                            <.icon name="hero-arrow-down-on-square-mini" class="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            phx-click="run_pipeline"
+                            phx-value-group={group.key}
+                            disabled={group.is_active}
+                            class="p-1 text-gray-400 hover:text-amber-400 disabled:opacity-30 disabled:cursor-not-allowed"
+                            title="Full Pipeline"
+                          >
+                            <.icon name="hero-bolt-mini" class="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% end %>
+
+          <%!-- Selected Group Detail Panel --%>
+          <%= if @selected_group do %>
+            <% group = Enum.find(@group_data, &(&1.key == @selected_group)) %>
+            <%= if group do %>
+              <div class={"bg-white/5 border rounded-lg p-4 mb-4 #{color_class(group.color)}"}>
+                <div class="flex items-center justify-between mb-3">
+                  <div class="flex items-center gap-3">
+                    <div class={"w-10 h-10 rounded-lg flex items-center justify-center #{icon_bg(group.color)}"}>
+                      <.icon name={group.icon} class="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 class="text-lg font-bold text-white">{group.label}</h2>
+                      <p class="text-xs text-gray-400">
+                        {group.sources_count} registered sources | {group.interval_hours}h refresh interval
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button
+                      phx-click="fetch_group"
+                      phx-value-group={group.key}
+                      disabled={group.is_active}
+                      class="px-3 py-1.5 text-xs font-medium text-blue-400 border border-blue-500/30 rounded hover:bg-blue-500/10 disabled:opacity-40 flex items-center gap-1.5"
+                    >
+                      <.icon name="hero-cloud-arrow-down-solid" class="w-3.5 h-3.5" /> Fetch
+                    </button>
+                    <button
+                      phx-click="load_group"
+                      phx-value-group={group.key}
+                      disabled={group.is_active}
+                      class="px-3 py-1.5 text-xs font-medium text-emerald-400 border border-emerald-500/30 rounded hover:bg-emerald-500/10 disabled:opacity-40 flex items-center gap-1.5"
+                    >
+                      <.icon name="hero-arrow-down-on-square-solid" class="w-3.5 h-3.5" /> Load
+                    </button>
+                    <button
+                      phx-click="run_pipeline"
+                      phx-value-group={group.key}
+                      disabled={group.is_active}
+                      class="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded hover:bg-blue-700 disabled:opacity-40 flex items-center gap-1.5"
+                    >
+                      <.icon name="hero-bolt-solid" class="w-3.5 h-3.5" /> Full Pipeline
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                  <div class="bg-black/20 rounded-lg p-3">
+                    <div class="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Entities</div>
+                    <div class="text-2xl font-bold text-white">{format_number(group.count)}</div>
+                  </div>
+                  <div class="bg-black/20 rounded-lg p-3">
+                    <div class="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Next Run</div>
+                    <div class="text-sm font-medium text-white">{format_relative(group.next_run)}</div>
+                    <div class="text-[10px] text-gray-500">{format_time(group.next_run)}</div>
+                  </div>
+                  <div class="bg-black/20 rounded-lg p-3">
+                    <div class="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Last Run</div>
+                    <%= if group.last_run do %>
+                      <div class="text-sm font-medium text-white">
+                        {format_relative(Map.get(group.last_run, :completed_at))}
+                      </div>
+                      <% result = Map.get(group.last_run, :result) %>
+                      <%= case result do %>
+                        <% {:ok, stats} -> %>
+                          <div class="text-[10px] text-emerald-400">OK — {inspect(stats)}</div>
+                        <% {:error, reason} -> %>
+                          <div class="text-[10px] text-red-400">Error: {inspect(reason)}</div>
+                        <% _ -> %>
+                          <div class="text-[10px] text-gray-500">No result</div>
+                      <% end %>
+                    <% else %>
+                      <div class="text-sm font-medium text-gray-500">Never run</div>
+                    <% end %>
+                  </div>
+                  <div class="bg-black/20 rounded-lg p-3">
+                    <div class="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Status</div>
+                    <%= if group.is_active do %>
+                      <div class="flex items-center gap-1.5">
+                        <div class="animate-spin"><.icon name="hero-arrow-path-solid" class="w-4 h-4 text-blue-400" /></div>
+                        <span class="text-sm font-medium text-blue-400">Running</span>
+                      </div>
+                    <% else %>
+                      <%= if group.count > 0 do %>
+                        <div class="flex items-center gap-1.5">
+                          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                          <span class="text-sm font-medium text-emerald-400">Ready</span>
+                        </div>
+                      <% else %>
+                        <div class="flex items-center gap-1.5">
+                          <span class="w-2 h-2 rounded-full bg-gray-500"></span>
+                          <span class="text-sm font-medium text-gray-500">Pending</span>
+                        </div>
+                      <% end %>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          <% end %>
+
+          <%!-- DD Navigation Tabs --%>
+          <div class="border-t border-white/5 pt-4 mt-4">
+            <div class="flex items-center gap-3 flex-wrap">
+              <.link
+                navigate={~p"/hub/dd"}
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors"
+              >
+                <.icon name="hero-home-mini" class="w-3.5 h-3.5" /> Dashboard
+              </.link>
+              <.link
+                navigate={~p"/hub/dd/entities"}
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors"
+              >
+                <.icon name="hero-users-mini" class="w-3.5 h-3.5" /> Entities
+              </.link>
+              <.link
+                navigate={~p"/hub/dd/cases"}
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors"
+              >
+                <.icon name="hero-document-text-mini" class="w-3.5 h-3.5" /> Cases
+              </.link>
+              <.link
+                navigate={~p"/hub/dd/graph"}
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors"
+              >
+                <.icon name="hero-share-mini" class="w-3.5 h-3.5" /> Graph
+              </.link>
+              <.link
+                navigate={~p"/hub/dd/bulk"}
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 border border-white/5 rounded hover:bg-white/5 hover:text-white transition-colors"
+              >
+                <.icon name="hero-circle-stack-mini" class="w-3.5 h-3.5" /> Legacy Bulk
+              </.link>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-400 bg-blue-500/10 border border-blue-500/30 rounded">
+                <.icon name="hero-bolt-mini" class="w-3.5 h-3.5" /> Pipeline
+              </span>
+            </div>
           </div>
-        </div>
         </.inner_container>
       </.page_chrome>
     </div>

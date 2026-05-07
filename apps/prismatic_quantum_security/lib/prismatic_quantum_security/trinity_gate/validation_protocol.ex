@@ -417,7 +417,7 @@ defmodule PrismaticQuantumSecurity.TrinityGate.ValidationProtocol do
 
     cond do
       key_size != 32 -> {:error, {:invalid_sphincs_key_size, key_size}}
-      sig_size < 10000 -> {:error, {:invalid_sphincs_signature_size, sig_size}}
+      sig_size < 10_000 -> {:error, {:invalid_sphincs_signature_size, sig_size}}
       true -> :ok
     end
   end

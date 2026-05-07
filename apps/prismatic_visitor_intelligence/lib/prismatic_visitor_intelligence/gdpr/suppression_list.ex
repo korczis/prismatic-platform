@@ -30,7 +30,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.SuppressionList do
   @doc "Add visitor to permanent suppression list"
   @spec add_permanent(visitor_id()) :: :ok
   def add_permanent(visitor_id) do
-    GenServer.call(__MODULE__, {:add, visitor_id})
+    GenServer.call(__MODULE__, {:add, visitor_id}, 5_000)
   end
 
   @doc "Get count of suppressed visitors"

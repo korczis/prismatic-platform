@@ -112,7 +112,7 @@ defmodule PrismaticAgents.Runtime.Factory do
   """
   @spec get_spawn_status() :: {:ok, map()}
   def get_spawn_status do
-    GenServer.call(@factory_name, :get_spawn_status)
+    GenServer.call(@factory_name, :get_spawn_status, 5_000)
   end
 
   @doc """
@@ -120,7 +120,7 @@ defmodule PrismaticAgents.Runtime.Factory do
   """
   @spec get_agent_status(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_agent_status(agent_id) do
-    GenServer.call(@factory_name, {:get_agent_status, agent_id})
+    GenServer.call(@factory_name, {:get_agent_status, agent_id}, 5_000)
   end
 
   @doc """
@@ -128,7 +128,7 @@ defmodule PrismaticAgents.Runtime.Factory do
   """
   @spec scale_agent_pool(String.t(), pos_integer()) :: {:ok, :scaled} | {:error, term()}
   def scale_agent_pool(agent_type, target_size) do
-    GenServer.call(@factory_name, {:scale_agent_pool, agent_type, target_size})
+    GenServer.call(@factory_name, {:scale_agent_pool, agent_type, target_size}, 5_000)
   end
 
   @doc """
@@ -136,7 +136,7 @@ defmodule PrismaticAgents.Runtime.Factory do
   """
   @spec restart_agent(String.t()) :: {:ok, pid()} | {:error, term()}
   def restart_agent(agent_id) do
-    GenServer.call(@factory_name, {:restart_agent, agent_id})
+    GenServer.call(@factory_name, {:restart_agent, agent_id}, 5_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule PrismaticAgents.Runtime.Factory do
   """
   @spec reload_agent(String.t()) :: {:ok, :reloaded} | {:error, term()}
   def reload_agent(agent_id) do
-    GenServer.call(@factory_name, {:reload_agent, agent_id})
+    GenServer.call(@factory_name, {:reload_agent, agent_id}, 5_000)
   end
 
   ## GenServer Implementation

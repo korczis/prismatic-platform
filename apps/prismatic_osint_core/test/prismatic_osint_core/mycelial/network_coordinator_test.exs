@@ -530,8 +530,8 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinatorTest do
     end
 
     test "returns nil for unknown ports" do
-      assert NetworkCoordinator.service_for_port(12345) == nil
-      assert NetworkCoordinator.service_for_port(65535) == nil
+      assert NetworkCoordinator.service_for_port(12_345) == nil
+      assert NetworkCoordinator.service_for_port(65_535) == nil
     end
   end
 

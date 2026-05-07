@@ -44,28 +44,28 @@ defmodule Prismatic.NclbComplianceCertifier do
   Get current compliance certification status.
   """
   def get_certification_status do
-    GenServer.call(__MODULE__, :get_certification_status)
+    GenServer.call(__MODULE__, :get_certification_status, 5_000)
   end
 
   @doc """
   Validate specific claim against evidence.
   """
   def validate_claim(claim_id) do
-    GenServer.call(__MODULE__, {:validate_claim, claim_id})
+    GenServer.call(__MODULE__, {:validate_claim, claim_id}, 5_000)
   end
 
   @doc """
   Register new claim for validation.
   """
   def register_claim(claim) do
-    GenServer.call(__MODULE__, {:register_claim, claim})
+    GenServer.call(__MODULE__, {:register_claim, claim}, 5_000)
   end
 
   @doc """
   Register evidence for claims.
   """
   def register_evidence(evidence) do
-    GenServer.call(__MODULE__, {:register_evidence, evidence})
+    GenServer.call(__MODULE__, {:register_evidence, evidence}, 5_000)
   end
 
   @doc """

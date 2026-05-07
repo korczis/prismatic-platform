@@ -878,7 +878,7 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
           assert true
 
         cb_pid ->
-          status = GenServer.call(cb_pid, :get_status)
+          status = GenServer.call(cb_pid, :get_status, 5_000)
           assert status.status == :closed
       end
     end
@@ -896,7 +896,7 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
         50 -> :ok
       end
 
-      status = GenServer.call(cb_pid, :get_status)
+      status = GenServer.call(cb_pid, :get_status, 5_000)
       assert status.failure_count == 2
 
       GenServer.stop(cb_pid)
@@ -916,7 +916,7 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
         100 -> :ok
       end
 
-      status = GenServer.call(cb_pid, :get_status)
+      status = GenServer.call(cb_pid, :get_status, 5_000)
       assert status.status == :open
 
       GenServer.stop(cb_pid)
@@ -936,7 +936,7 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
         100 -> :ok
       end
 
-      result = GenServer.call(cb_pid, :check)
+      result = GenServer.call(cb_pid, :check, 5_000)
       assert result == :reject
 
       GenServer.stop(cb_pid)
@@ -957,14 +957,14 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
       end
 
       # Verify open
-      status = GenServer.call(cb_pid, :get_status)
+      status = GenServer.call(cb_pid, :get_status, 5_000)
       assert status.status == :open
 
       # Reset
-      :ok = GenServer.call(cb_pid, :reset)
+      :ok = GenServer.call(cb_pid, :reset, 5_000)
 
       # Verify closed
-      status = GenServer.call(cb_pid, :get_status)
+      status = GenServer.call(cb_pid, :get_status, 5_000)
       assert status.status == :closed
       assert status.failure_count == 0
 
@@ -984,7 +984,7 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
         50 -> :ok
       end
 
-      status = GenServer.call(cb_pid, :get_status)
+      status = GenServer.call(cb_pid, :get_status, 5_000)
       assert status.failure_count == 2
 
       # Record success
@@ -996,7 +996,7 @@ defmodule Prismatic.Investigations.RunCoordinatorTest do
         50 -> :ok
       end
 
-      status = GenServer.call(cb_pid, :get_status)
+      status = GenServer.call(cb_pid, :get_status, 5_000)
       assert status.failure_count == 0
 
       GenServer.stop(cb_pid)

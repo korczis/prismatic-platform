@@ -606,7 +606,7 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
           end)
         end
 
-      responses = Task.await_many(rapid_requests, 10000)
+      responses = Task.await_many(rapid_requests, 10_000)
 
       # Most should succeed, but rate limiting might kick in
       successful_responses =
@@ -712,7 +712,7 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
           end)
         end
 
-      responses = Task.await_many(concurrent_session_tasks, 10000)
+      responses = Task.await_many(concurrent_session_tasks, 10_000)
 
       # Count successful responses
       successful_sessions =
@@ -759,7 +759,7 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
             end)
           end
 
-        responses = Task.await_many(concurrent_evidence_tasks, 10000)
+        responses = Task.await_many(concurrent_evidence_tasks, 10_000)
 
         successful_evidence =
           Enum.count(responses, fn
@@ -787,7 +787,7 @@ defmodule PrismaticAcademy.Integration.AcademyApiIntegrationTest do
           end)
         end
 
-      results = Task.await_many(load_tasks, 15000)
+      results = Task.await_many(load_tasks, 15_000)
 
       successful_results = Enum.filter(results, fn {status, _duration} -> status == 200 end)
       durations = Enum.map(successful_results, fn {_status, duration} -> duration end)

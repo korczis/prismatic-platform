@@ -68,7 +68,7 @@ defmodule Prismatic3NL.Layers.L1AuthorityGuard do
   """
   @spec validate_output(String.t()) :: {:ok, String.t()} | {:violation, atom(), String.t()}
   def validate_output(output) when is_binary(output) do
-    GenServer.call(@name, {:validate_output, output})
+    GenServer.call(@name, {:validate_output, output}, 5_000)
   end
 
   @doc """
@@ -76,7 +76,7 @@ defmodule Prismatic3NL.Layers.L1AuthorityGuard do
   """
   @spec detect_authority_creep(map()) :: {:ok, :compliant} | {:violation, atom(), String.t()}
   def detect_authority_creep(system_behavior) when is_map(system_behavior) do
-    GenServer.call(@name, {:detect_authority_creep, system_behavior})
+    GenServer.call(@name, {:detect_authority_creep, system_behavior}, 5_000)
   end
 
   @doc """
@@ -84,7 +84,7 @@ defmodule Prismatic3NL.Layers.L1AuthorityGuard do
   """
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(@name, :get_status)
+    GenServer.call(@name, :get_status, 5_000)
   end
 
   @doc """

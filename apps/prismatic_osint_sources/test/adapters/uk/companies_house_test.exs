@@ -333,7 +333,7 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouseTest do
       assert is_integer(ttl)
       assert ttl > 0
       # Default is 6 hours = 21600 seconds
-      assert ttl == 21600
+      assert ttl == 21_600
     end
 
     test "timeout/0 returns default value" do
@@ -341,7 +341,7 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouseTest do
       assert is_integer(timeout)
       assert timeout > 0
       # Default is 15 seconds = 15000 ms
-      assert timeout == 15000
+      assert timeout == 15_000
     end
   end
 

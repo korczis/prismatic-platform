@@ -336,7 +336,7 @@ defmodule Prismatic.Orchestrator.ReplayValidationTest do
         {:artifact_created, "artifact", "artifact-1", %{type: "ir_result", confidence: 0.87}},
         {:job_started, "job", "job-2", %{task: "pvm_workflow", workflow_id: "threat_analysis"}},
         {:artifact_created, "artifact", "artifact-2", %{type: "pvm_output", status: "completed"}},
-        {:session_completed, "session", session_id, %{duration_ms: 15000, success: true}}
+        {:session_completed, "session", session_id, %{duration_ms: 15_000, success: true}}
       ]
 
       Enum.each(test_events, fn {event_type, entity_type, entity_id, data} ->

@@ -354,7 +354,7 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
         5432,
         6379,
         9200,
-        27017,
+        27_017,
         # Remote access
         3389,
         5900,

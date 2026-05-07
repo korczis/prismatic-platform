@@ -86,17 +86,17 @@ defmodule CrisisTraining.VoiceNegotiation do
 
   @doc "Start a voice negotiation session with specified scenario"
   def start_session(user_id, scenario_id, opts \\ []) do
-    GenServer.call(via_tuple(user_id), {:start_session, scenario_id, opts})
+    GenServer.call(via_tuple(user_id), {:start_session, scenario_id, opts}, 5_000)
   end
 
   @doc "Process user speech input and return analysis"
   def process_speech(user_id, audio_data, context \\ %{}) do
-    GenServer.call(via_tuple(user_id), {:process_speech, audio_data, context})
+    GenServer.call(via_tuple(user_id), {:process_speech, audio_data, context}, 5_000)
   end
 
   @doc "Get AI character response to user input"
   def get_character_response(user_id, opts \\ []) do
-    GenServer.call(via_tuple(user_id), {:get_character_response, opts})
+    GenServer.call(via_tuple(user_id), {:get_character_response, opts}, 5_000)
   end
 
   @doc "Update character emotional state based on interaction"
@@ -106,17 +106,17 @@ defmodule CrisisTraining.VoiceNegotiation do
 
   @doc "Get current negotiation session state"
   def get_session_state(user_id) do
-    GenServer.call(via_tuple(user_id), :get_session_state)
+    GenServer.call(via_tuple(user_id), :get_session_state, 5_000)
   end
 
   @doc "Get real-time coaching recommendations"
   def get_coaching(user_id) do
-    GenServer.call(via_tuple(user_id), :get_coaching)
+    GenServer.call(via_tuple(user_id), :get_coaching, 5_000)
   end
 
   @doc "Complete the negotiation session and generate assessment"
   def complete_session(user_id) do
-    GenServer.call(via_tuple(user_id), :complete_session)
+    GenServer.call(via_tuple(user_id), :complete_session, 5_000)
   end
 
   @doc "Record negotiation event for analytics"

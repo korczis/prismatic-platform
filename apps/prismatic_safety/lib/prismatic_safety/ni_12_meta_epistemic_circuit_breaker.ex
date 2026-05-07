@@ -463,7 +463,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   """
   @spec get_system_status() :: {:ok, map()} | {:error, atom()}
   def get_system_status do
-    GenServer.call(__MODULE__, :get_system_status)
+    GenServer.call(__MODULE__, :get_system_status, 5_000)
   end
 
   @doc """
@@ -487,7 +487,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   """
   @spec configure_circuit(map(), boolean()) :: :ok | {:error, atom()}
   def configure_circuit(config_updates, temporary \\ false) do
-    GenServer.call(__MODULE__, {:configure_circuit, config_updates, temporary})
+    GenServer.call(__MODULE__, {:configure_circuit, config_updates, temporary}, 5_000)
   end
 
   @doc """
@@ -518,7 +518,8 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   def emergency_shutdown(emergency_reason, authority_contact, override_code) do
     GenServer.call(
       __MODULE__,
-      {:emergency_shutdown, emergency_reason, authority_contact, override_code}
+      {:emergency_shutdown, emergency_reason, authority_contact, override_code},
+      5_000
     )
   end
 
@@ -544,7 +545,7 @@ defmodule PrismaticSafety.NI12MetaEpistemicCircuitBreaker do
   @spec subscribe_threat_alerts(pid() | nil, [atom()] | nil) :: :ok | {:error, atom()}
   def subscribe_threat_alerts(subscriber_pid \\ nil, alert_types \\ nil) do
     pid = subscriber_pid || self()
-    GenServer.call(__MODULE__, {:subscribe_alerts, pid, alert_types})
+    GenServer.call(__MODULE__, {:subscribe_alerts, pid, alert_types}, 5_000)
   end
 
   @doc """

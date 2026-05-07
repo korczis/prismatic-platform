@@ -279,7 +279,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.ContextOptimizerTest do
   describe "optimize/2 with :summarize strategy" do
     test "returns error requiring API call" do
       messages = [
-        %{role: "user", content: String.duplicate("test ", 10000)}
+        %{role: "user", content: String.duplicate("test ", 10_000)}
       ]
 
       result =

@@ -190,7 +190,7 @@ defmodule Prismatic.IntegrationTestCase do
   Assert service health maintained throughout integration test.
   """
   def assert_service_health_maintained(health_monitor) do
-    health_report = GenServer.call(health_monitor, :get_health_report)
+    health_report = GenServer.call(health_monitor, :get_health_report, 5_000)
 
     # Check for any service degradation
     degraded_services = Enum.filter(health_report.service_checks, fn {_service, health} ->

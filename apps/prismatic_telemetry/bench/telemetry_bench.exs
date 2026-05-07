@@ -106,7 +106,7 @@ defmodule TelemetryBench.MockMetricsAggregator do
   end
 
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   def reset do

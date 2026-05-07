@@ -28,7 +28,7 @@ defmodule PrismaticPerimeterCore.FullSystemE2ETest do
         max_sandboxes: 20,
         max_chain_length: 1000,
         retention_days: 365,
-        buffer_size: 10000,
+        buffer_size: 10_000,
         flush_interval_ms: 50
       )
 
@@ -335,7 +335,7 @@ defmodule PrismaticPerimeterCore.FullSystemE2ETest do
 
                 :resource_abuse ->
                   # Simulate resource abuse
-                  large_data = String.duplicate("x", 10000)
+                  large_data = String.duplicate("x", 10_000)
                   {:error, :resource_limit_exceeded}
 
                 :timeout_violation ->

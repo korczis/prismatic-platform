@@ -127,7 +127,7 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServerTest do
         end
 
         def get_company(domain) do
-          GenServer.call(via_tuple(), {:get_company, domain})
+          GenServer.call(via_tuple(), {:get_company, domain}, 5_000)
         catch
           :exit, {:noproc, _} ->
             {:error, :service_unavailable}

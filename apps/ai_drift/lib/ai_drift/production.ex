@@ -118,7 +118,7 @@ defmodule AiDrift.Production do
   """
   @spec deploy_policy(Policy.t(), map()) :: {:ok, String.t()} | {:error, String.t()}
   def deploy_policy(policy, opts \\ %{}) do
-    GenServer.call(__MODULE__, {:deploy_policy, policy, opts})
+    GenServer.call(__MODULE__, {:deploy_policy, policy, opts}, 5_000)
   end
 
   @doc """
@@ -126,7 +126,7 @@ defmodule AiDrift.Production do
   """
   @spec deployment_status(String.t()) :: {:ok, map()} | {:error, String.t()}
   def deployment_status(deployment_id) do
-    GenServer.call(__MODULE__, {:deployment_status, deployment_id})
+    GenServer.call(__MODULE__, {:deployment_status, deployment_id}, 5_000)
   end
 
   @doc """
@@ -134,7 +134,7 @@ defmodule AiDrift.Production do
   """
   @spec ab_test_results(String.t()) :: {:ok, map()} | {:error, String.t()}
   def ab_test_results(deployment_id) do
-    GenServer.call(__MODULE__, {:ab_test_results, deployment_id})
+    GenServer.call(__MODULE__, {:ab_test_results, deployment_id}, 5_000)
   end
 
   @doc """
@@ -143,7 +143,7 @@ defmodule AiDrift.Production do
   @spec detect_production([number()], [number()], String.t(), keyword()) ::
     {:ok, Decision.t()} | {:error, String.t()}
   def detect_production(reference, observed, policy_version \\ "latest", opts \\ []) do
-    GenServer.call(__MODULE__, {:detect_production, reference, observed, policy_version, opts})
+    GenServer.call(__MODULE__, {:detect_production, reference, observed, policy_version, opts}, 5_000)
   end
 
   @doc """
@@ -151,7 +151,7 @@ defmodule AiDrift.Production do
   """
   @spec update_configuration(map()) :: {:ok, :updated} | {:error, String.t()}
   def update_configuration(new_config) do
-    GenServer.call(__MODULE__, {:update_configuration, new_config})
+    GenServer.call(__MODULE__, {:update_configuration, new_config}, 5_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule AiDrift.Production do
   """
   @spec monitoring_metrics() :: {:ok, map()}
   def monitoring_metrics do
-    GenServer.call(__MODULE__, :monitoring_metrics)
+    GenServer.call(__MODULE__, :monitoring_metrics, 5_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule AiDrift.Production do
   """
   @spec rollback_deployment(String.t()) :: {:ok, :rolled_back} | {:error, String.t()}
   def rollback_deployment(deployment_id) do
-    GenServer.call(__MODULE__, {:rollback_deployment, deployment_id})
+    GenServer.call(__MODULE__, {:rollback_deployment, deployment_id}, 5_000)
   end
 
   # GenServer Implementation

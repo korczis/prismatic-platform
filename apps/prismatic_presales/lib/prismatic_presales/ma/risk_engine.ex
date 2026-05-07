@@ -19,10 +19,9 @@ defmodule PrismaticPresales.MA.RiskEngine do
   def calculate_deal_risk(deal_data) do
     category_scores =
       @risk_categories
-      |> Enum.map(fn category ->
+      |> Map.new(fn category ->
         {category, assess_risk_category(deal_data, category)}
       end)
-      |> Enum.into(%{})
 
     overall_score = calculate_overall_score(category_scores)
     risk_level = determine_risk_level(overall_score)

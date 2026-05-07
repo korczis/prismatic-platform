@@ -28,7 +28,7 @@ defmodule Prismatic.Societies.Runtime.RouterTest do
 
     test "initializes with default routing rules" do
       {:ok, pid} = Router.start_link([])
-      stats = GenServer.call(pid, :get_stats)
+      stats = GenServer.call(pid, :get_stats, 5_000)
 
       # Default rules should be loaded
       assert stats.events_routed == 0

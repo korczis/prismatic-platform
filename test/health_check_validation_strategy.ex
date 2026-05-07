@@ -83,7 +83,7 @@ defmodule HealthCheckValidationStrategy do
         health_check = %HealthCheck{}
         memory = apply(HealthCheck, :get_proc_meminfo, [])
 
-        expected = 16777216 * 1024  # 16GB in bytes
+        expected = 16_777_216 * 1024  # 16GB in bytes
         assert memory == expected
       end
     end

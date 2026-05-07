@@ -75,7 +75,7 @@ defmodule PrismaticCore.AdaptiveSupervisorTest do
     end
 
     def get_state(worker_pid) do
-      GenServer.call(worker_pid, :get_state)
+      GenServer.call(worker_pid, :get_state, 5_000)
     end
   end
 

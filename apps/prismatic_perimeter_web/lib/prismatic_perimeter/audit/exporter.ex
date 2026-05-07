@@ -85,7 +85,7 @@ defmodule PrismaticPerimeterWeb.Audit.Exporter do
 
   @spec verify_integrity(String.t()) :: {:ok, boolean()} | {:error, term()}
   def verify_integrity(hash) do
-    GenServer.call(__MODULE__, {:verify_integrity, hash})
+    GenServer.call(__MODULE__, {:verify_integrity, hash}, 5_000)
   end
 
   @spec replay(workspace_id(), DateTime.t(), DateTime.t()) :: {:ok, [audit_record()]} | {:error, term()}
@@ -95,12 +95,12 @@ defmodule PrismaticPerimeterWeb.Audit.Exporter do
 
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 5_000)
   end
 
   @spec get_history(String.t()) :: {:ok, [map()]} | {:error, term()}
   def get_history(workspace_id) do
-    GenServer.call(__MODULE__, {:get_history, workspace_id})
+    GenServer.call(__MODULE__, {:get_history, workspace_id}, 5_000)
   end
 
   @spec create_snapshot(String.t(), map()) :: {:ok, map()} | {:error, term()}

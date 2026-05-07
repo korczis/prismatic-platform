@@ -593,7 +593,7 @@ defmodule PrismaticVisitorIntelligence.Heuristics.AbstentionEngine do
             _ -> 0
           end
 
-        div(age_seconds, 86400)
+        div(age_seconds, 86_400)
     end
   end
 

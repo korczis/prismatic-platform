@@ -303,7 +303,7 @@ defmodule Sparkline.Vision.ImagePreflightVixIntegrationTest do
 
     test "handles image with extreme aspect ratio" do
       # 10000x100 image (100:1 ratio)
-      extreme_png = create_test_png(10000, 100)
+      extreme_png = create_test_png(10_000, 100)
 
       result = ImagePreflight.normalize_for_vision(extreme_png)
 

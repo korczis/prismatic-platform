@@ -22,7 +22,18 @@ defmodule PrismaticWeb.ErrorController do
         ArgumentError -> nil
       end
 
-    Logger.warning("[404] Route not found",
+    # Demote known-noisy probes (Chrome DevTools, robots, favicon) to debug.
+    # Real 404s in app routes still surface as warning.
+    log_level =
+      cond do
+        String.starts_with?(conn.request_path, "/.well-known/") -> :debug
+        conn.request_path == "/robots.txt" -> :debug
+        conn.request_path == "/favicon.ico" -> :debug
+        conn.request_path == "/apple-touch-icon.png" -> :debug
+        true -> :warning
+      end
+
+    Logger.log(log_level, "[404] Route not found",
       method: conn.method,
       path: conn.request_path,
       user_id: user_id,

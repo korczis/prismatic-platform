@@ -163,7 +163,7 @@ defmodule PrismaticOsintNetwork.Discovery.PerimeterMapper do
   """
   @spec get_current_map(String.t()) :: {:ok, perimeter_map()} | {:error, :not_found}
   def get_current_map(organization) do
-    GenServer.call(__MODULE__, {:get_map, organization})
+    GenServer.call(__MODULE__, {:get_map, organization}, 5_000)
   end
 
   @doc """
@@ -171,7 +171,7 @@ defmodule PrismaticOsintNetwork.Discovery.PerimeterMapper do
   """
   @spec compare_maps(perimeter_map(), perimeter_map()) :: {:ok, map()} | {:error, term()}
   def compare_maps(old_map, new_map) do
-    GenServer.call(__MODULE__, {:compare, old_map, new_map})
+    GenServer.call(__MODULE__, {:compare, old_map, new_map}, 5_000)
   end
 
   @doc """
@@ -179,7 +179,7 @@ defmodule PrismaticOsintNetwork.Discovery.PerimeterMapper do
   """
   @spec export_map(perimeter_map(), atom()) :: {:ok, binary()} | {:error, term()}
   def export_map(perimeter_map, format \\ :json) do
-    GenServer.call(__MODULE__, {:export, perimeter_map, format})
+    GenServer.call(__MODULE__, {:export, perimeter_map, format}, 5_000)
   end
 
   # Server Callbacks

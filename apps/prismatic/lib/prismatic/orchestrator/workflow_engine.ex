@@ -134,7 +134,8 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
   def submit_workflow(workflow_definition, metadata \\ %{}, execution_context \\ %{}) do
     GenServer.call(
       __MODULE__,
-      {:submit_workflow, workflow_definition, metadata, execution_context}
+      {:submit_workflow, workflow_definition, metadata, execution_context},
+      5_000
     )
   end
 

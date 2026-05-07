@@ -69,8 +69,8 @@ defmodule Darwinization.StorageTest do
         status: :active
       })
 
-      assert :ok = GenServer.call(storage, {:put_lineage, lineage})
-      assert {:ok, retrieved} = GenServer.call(storage, {:get_lineage, lineage.id})
+      assert :ok = GenServer.call(storage, {:put_lineage, lineage}, 5_000)
+      assert {:ok, retrieved} = GenServer.call(storage, {:get_lineage, lineage.id}, 5_000)
 
       assert retrieved.id == lineage.id
       assert retrieved.name == lineage.name
@@ -78,7 +78,7 @@ defmodule Darwinization.StorageTest do
     end
 
     test "returns error for non-existent lineage", %{storage: storage} do
-      assert {:error, :not_found} = GenServer.call(storage, {:get_lineage, "non_existent"})
+      assert {:error, :not_found} = GenServer.call(storage, {:get_lineage, "non_existent"}, 5_000)
     end
   end
 end

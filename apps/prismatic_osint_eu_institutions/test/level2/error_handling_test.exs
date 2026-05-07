@@ -145,7 +145,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.ErrorHandlingTest do
     test "analyze_voting_patterns handles empty topics list" do
       assert {:ok, analysis} =
                VotingAnalyzer.analyze_voting_patterns(
-                 mep_id: 12345,
+                 mep_id: 12_345,
                  topics: []
                )
 
@@ -153,7 +153,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.ErrorHandlingTest do
     end
 
     test "find_similar_voters handles any MEP ID" do
-      assert {:ok, similar} = VotingAnalyzer.find_similar_voters(99999)
+      assert {:ok, similar} = VotingAnalyzer.find_similar_voters(99_999)
       assert is_list(similar)
     end
   end

@@ -69,7 +69,7 @@ defmodule Credo.Check.Prismatic.MCPToolUsageTest do
       source = """
       defmodule MyApp.Client do
         def call_mcp(request) do
-          GenServer.call(Prismatic.MCP.Server, request)
+          GenServer.call(Prismatic.MCP.Server, request, 5_000)
         end
       end
       """

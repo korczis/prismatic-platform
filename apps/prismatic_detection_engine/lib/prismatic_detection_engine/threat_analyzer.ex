@@ -1484,8 +1484,8 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @spec generate_aaaa_records(integer()) :: list(String.t())
   defp generate_aaaa_records(hash) do
     if rem(hash, 2) == 0 do
-      hex1 = Integer.to_string(rem(hash, 65535), 16)
-      hex2 = Integer.to_string(rem(hash * 7, 65535), 16)
+      hex1 = Integer.to_string(rem(hash, 65_535), 16)
+      hex2 = Integer.to_string(rem(hash * 7, 65_535), 16)
       ["2001:db8:#{hex1}::#{hex2}"]
     else
       []
@@ -2688,7 +2688,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @spec determine_event_severity(map()) :: atom()
   defp determine_event_severity(event) do
     port = Map.get(event, :port, 0)
-    suspicious_ports = [4444, 5555, 9001, 8080, 31337]
+    suspicious_ports = [4444, 5555, 9001, 8080, 31_337]
 
     cond do
       port in suspicious_ports -> :high
@@ -3213,7 +3213,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       port in [80, 443, 8080] and protocol in ["HTTP", "HTTPS"] -> :http_c2
       port == 22 -> :ssh_c2
       String.contains?(value, ".onion") -> :tor_c2
-      port in [4444, 5555, 9001, 31337] -> :direct_c2
+      port in [4444, 5555, 9001, 31_337] -> :direct_c2
       true -> :unknown_c2
     end
   end
@@ -3231,7 +3231,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
     # Adjust based on port
     port = Map.get(indicator, :port, 0)
-    port_adjustment = if port in [4444, 5555, 31337], do: 0.1, else: 0.0
+    port_adjustment = if port in [4444, 5555, 31_337], do: 0.1, else: 0.0
 
     min(base_confidence + port_adjustment, 1.0)
   end
@@ -3526,7 +3526,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     reasons = []
 
     # Check for suspicious ports
-    suspicious_ports = [4444, 5555, 9001, 31337, 6666, 6667, 8888]
+    suspicious_ports = [4444, 5555, 9001, 31_337, 6666, 6667, 8888]
 
     reasons =
       if port in suspicious_ports, do: ["suspicious_port_#{port}" | reasons], else: reasons
@@ -3886,7 +3886,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @spec detect_known_c2_patterns(list()) :: list(map())
   defp detect_known_c2_patterns(logs) do
     # Known suspicious ports commonly used by C2 frameworks
-    c2_ports = [4444, 5555, 8080, 8443, 9001, 31337, 1337]
+    c2_ports = [4444, 5555, 8080, 8443, 9001, 31_337, 1337]
 
     logs
     |> Enum.filter(fn log ->

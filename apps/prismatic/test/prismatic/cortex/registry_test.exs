@@ -22,7 +22,7 @@ defmodule Prismatic.Cortex.RegistryTest do
 
     test "initializes with core agents" do
       {:ok, _pid} = Registry.start_link(name: :test_registry)
-      agents = GenServer.call(:test_registry, :all)
+      agents = GenServer.call(:test_registry, :all, 5_000)
 
       agent_ids = Enum.map(agents, & &1.id)
       assert :decider in agent_ids

@@ -274,19 +274,19 @@ defmodule Prismatic.Audio.STT.WhisperLocal do
 
   defp prepare_audio(data) when is_binary(data) do
     # Assume PCM16 16kHz mono
-    float32 = for <<sample::signed-little-16 <- data>>, do: sample / 32768.0
+    float32 = for <<sample::signed-little-16 <- data>>, do: sample / 32_768.0
     {:ok, float32}
   end
 
   @spec convert_to_float32(binary(), atom()) :: [float()]
   defp convert_to_float32(data, :wav) do
     # WAV files are typically PCM16
-    for <<sample::signed-little-16 <- data>>, do: sample / 32768.0
+    for <<sample::signed-little-16 <- data>>, do: sample / 32_768.0
   end
 
   defp convert_to_float32(data, _format) do
     # Default: assume PCM16
-    for <<sample::signed-little-16 <- data>>, do: sample / 32768.0
+    for <<sample::signed-little-16 <- data>>, do: sample / 32_768.0
   end
 
   @spec maybe_resample([float()], integer()) :: [float()]

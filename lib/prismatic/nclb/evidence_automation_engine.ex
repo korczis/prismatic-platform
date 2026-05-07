@@ -89,28 +89,28 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
   Get current evidence automation status and gaps.
   """
   def get_automation_status do
-    GenServer.call(__MODULE__, :get_automation_status)
+    GenServer.call(__MODULE__, :get_automation_status, 5_000)
   end
 
   @doc """
   Get evidence freshness status across all sources.
   """
   def get_evidence_freshness_status do
-    GenServer.call(__MODULE__, :get_evidence_freshness_status)
+    GenServer.call(__MODULE__, :get_evidence_freshness_status, 5_000)
   end
 
   @doc """
   Get cross-platform consistency validation results.
   """
   def get_cross_platform_consistency do
-    GenServer.call(__MODULE__, :get_cross_platform_consistency)
+    GenServer.call(__MODULE__, :get_cross_platform_consistency, 5_000)
   end
 
   @doc """
   Get performance optimization metrics for evidence collection.
   """
   def get_performance_metrics do
-    GenServer.call(__MODULE__, :get_performance_metrics)
+    GenServer.call(__MODULE__, :get_performance_metrics, 5_000)
   end
 
   ## GenServer Implementation

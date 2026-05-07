@@ -150,7 +150,7 @@ defmodule Prismatic.MCP.PerformanceTest do
       memory_measurements =
         Enum.map(data_sizes, fn size ->
           # Clear blackboard
-          for i <- 1..10000 do
+          for i <- 1..10_000 do
             Blackboard.delete(blackboard_pid, "mem_test_#{i}")
           end
 
@@ -204,7 +204,7 @@ defmodule Prismatic.MCP.PerformanceTest do
       :timer.sleep(100)
 
       # Verify client is responsive
-      case GenServer.call(client_pid, :ping) do
+      case GenServer.call(client_pid, :ping, 5_000) do
         :pong -> :ok
         # Client might not implement ping
         _ -> :ok

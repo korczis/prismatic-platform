@@ -199,7 +199,7 @@ defmodule Prismatic.MCP.ServerTest do
 
       response = Jason.decode!(response_json)
       assert Map.has_key?(response, "error")
-      assert response["error"]["code"] == -32600
+      assert response["error"]["code"] == -32_600
     end
 
     test "returns error for unknown method" do
@@ -215,7 +215,7 @@ defmodule Prismatic.MCP.ServerTest do
 
       response = Jason.decode!(response_json)
       assert Map.has_key?(response, "error")
-      assert response["error"]["code"] == -32601
+      assert response["error"]["code"] == -32_601
     end
   end
 
@@ -283,7 +283,7 @@ defmodule Prismatic.MCP.ServerTest do
       response = Jason.decode!(response_json)
       assert Map.has_key?(response, "error")
       # Parse error
-      assert response["error"]["code"] == -32700
+      assert response["error"]["code"] == -32_700
     end
 
     test "handles empty message" do

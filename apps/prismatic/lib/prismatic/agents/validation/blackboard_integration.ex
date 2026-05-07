@@ -83,7 +83,8 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
   def register_agent(agent_id, agent_type, capabilities, consciousness_level) do
     GenServer.call(
       __MODULE__,
-      {:register_agent, agent_id, agent_type, capabilities, consciousness_level}
+      {:register_agent, agent_id, agent_type, capabilities, consciousness_level},
+      5_000
     )
   end
 

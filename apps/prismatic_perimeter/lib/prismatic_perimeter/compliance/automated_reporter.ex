@@ -49,7 +49,7 @@ defmodule PrismaticPerimeter.Compliance.AutomatedReporter do
   """
   @spec generate_nis2_report(map(), keyword()) :: {:ok, map()} | {:error, term()}
   def generate_nis2_report(incident, opts \\ []) do
-    GenServer.call(__MODULE__, {:generate_nis2_report, incident, opts})
+    GenServer.call(__MODULE__, {:generate_nis2_report, incident, opts}, 5_000)
   end
 
   @doc """
@@ -57,7 +57,7 @@ defmodule PrismaticPerimeter.Compliance.AutomatedReporter do
   """
   @spec generate_nukib_report(map(), keyword()) :: {:ok, map()} | {:error, term()}
   def generate_nukib_report(incident, opts \\ []) do
-    GenServer.call(__MODULE__, {:generate_nukib_report, incident, opts})
+    GenServer.call(__MODULE__, {:generate_nukib_report, incident, opts}, 5_000)
   end
 
   @doc """
@@ -65,7 +65,7 @@ defmodule PrismaticPerimeter.Compliance.AutomatedReporter do
   """
   @spec submit_report(map(), atom()) :: {:ok, map()} | {:error, term()}
   def submit_report(report, authority) do
-    GenServer.call(__MODULE__, {:submit_report, report, authority})
+    GenServer.call(__MODULE__, {:submit_report, report, authority}, 5_000)
   end
 
   @doc """
@@ -73,7 +73,7 @@ defmodule PrismaticPerimeter.Compliance.AutomatedReporter do
   """
   @spec schedule_reports(String.t(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def schedule_reports(organization, opts \\ []) do
-    GenServer.call(__MODULE__, {:schedule_reports, organization, opts})
+    GenServer.call(__MODULE__, {:schedule_reports, organization, opts}, 5_000)
   end
 
   @doc """
@@ -81,7 +81,7 @@ defmodule PrismaticPerimeter.Compliance.AutomatedReporter do
   """
   @spec executive_summary(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def executive_summary(organization, opts \\ []) do
-    GenServer.call(__MODULE__, {:executive_summary, organization, opts})
+    GenServer.call(__MODULE__, {:executive_summary, organization, opts}, 5_000)
   end
 
   # Server Callbacks

@@ -260,7 +260,7 @@ defmodule PrismaticAiAlignmentCore.Traits.Configurable do
   @spec associated_constants(module()) :: map()
   def associated_constants(_adapter_module) do
     %{
-      max_config_size: 65536,
+      max_config_size: 65_536,
       config_format: :map,
       default_config: %{
         confidence_threshold: 0.8,
@@ -271,7 +271,7 @@ defmodule PrismaticAiAlignmentCore.Traits.Configurable do
         sync_interval_ms: 5000,
         merge_strategy: :lww,
         max_iterations: 100,
-        timeout_ms: 30000,
+        timeout_ms: 30_000,
         batch_size: 100,
         enable_safety_checks: true,
         halt_on_violation: false,

@@ -20,7 +20,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
   @medium_dataset_size 500
   @large_dataset_size 1000
   @huge_dataset_size 5000
-  @enterprise_dataset_size 10000
+  @enterprise_dataset_size 10_000
 
   @doc """
   Runs the complete benchmark suite and generates a performance report.
@@ -367,7 +367,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
 
     {:ok, _pid} = ChangeDetector.start_link()
 
-    max_size = Keyword.get(opts, :max_size, 50000)
+    max_size = Keyword.get(opts, :max_size, 50_000)
     step = Keyword.get(opts, :step, 5000)
 
     results = find_breaking_point(step, max_size, [])

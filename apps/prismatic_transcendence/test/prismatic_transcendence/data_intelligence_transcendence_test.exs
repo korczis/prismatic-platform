@@ -115,7 +115,7 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
 
       assert result.processing_latency <= 100
       # Events per second
-      assert result.throughput_capacity >= 10000
+      assert result.throughput_capacity >= 10_000
       assert result.real_time_accuracy >= 99.0
       assert result.stream_efficiency >= 95.0
       # Milliseconds
@@ -131,7 +131,7 @@ defmodule PrismaticTranscendence.DataIntelligenceTranscendenceTest do
       # Transcendent accuracy
       assert result.real_time_accuracy > 99.0
       # High throughput
-      assert result.throughput_capacity >= 10000
+      assert result.throughput_capacity >= 10_000
     end
   end
 

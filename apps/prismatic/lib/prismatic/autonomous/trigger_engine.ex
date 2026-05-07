@@ -134,7 +134,7 @@ defmodule Prismatic.Autonomous.TriggerEngine do
   """
   @spec list_triggers() :: {:ok, [trigger()]} | {:error, term()}
   def list_triggers do
-    GenServer.call(__MODULE__, :list_triggers)
+    GenServer.call(__MODULE__, :list_triggers, 5_000)
   catch
     :exit, _ -> {:error, :engine_not_available}
   end
@@ -144,7 +144,7 @@ defmodule Prismatic.Autonomous.TriggerEngine do
   """
   @spec get_trigger_status(trigger_id()) :: {:ok, trigger()} | {:error, :not_found}
   def get_trigger_status(trigger_id) do
-    GenServer.call(__MODULE__, {:get_trigger, trigger_id})
+    GenServer.call(__MODULE__, {:get_trigger, trigger_id}, 5_000)
   catch
     :exit, _ -> {:error, :engine_not_available}
   end
@@ -154,7 +154,7 @@ defmodule Prismatic.Autonomous.TriggerEngine do
   """
   @spec register_trigger(map()) :: {:ok, trigger_id()} | {:error, term()}
   def register_trigger(trigger_spec) do
-    GenServer.call(__MODULE__, {:register_trigger, trigger_spec})
+    GenServer.call(__MODULE__, {:register_trigger, trigger_spec}, 5_000)
   catch
     :exit, _ -> {:error, :engine_not_available}
   end
@@ -164,7 +164,7 @@ defmodule Prismatic.Autonomous.TriggerEngine do
   """
   @spec unregister_trigger(trigger_id()) :: :ok | {:error, :not_found}
   def unregister_trigger(trigger_id) do
-    GenServer.call(__MODULE__, {:unregister_trigger, trigger_id})
+    GenServer.call(__MODULE__, {:unregister_trigger, trigger_id}, 5_000)
   catch
     :exit, _ -> {:error, :engine_not_available}
   end
@@ -174,7 +174,7 @@ defmodule Prismatic.Autonomous.TriggerEngine do
   """
   @spec set_trigger_enabled(trigger_id(), boolean()) :: :ok | {:error, :not_found}
   def set_trigger_enabled(trigger_id, enabled) do
-    GenServer.call(__MODULE__, {:set_enabled, trigger_id, enabled})
+    GenServer.call(__MODULE__, {:set_enabled, trigger_id, enabled}, 5_000)
   catch
     :exit, _ -> {:error, :engine_not_available}
   end
@@ -210,7 +210,7 @@ defmodule Prismatic.Autonomous.TriggerEngine do
   """
   @spec get_metrics() :: {:ok, map()} | {:error, term()}
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   catch
     :exit, _ -> {:error, :engine_not_available}
   end

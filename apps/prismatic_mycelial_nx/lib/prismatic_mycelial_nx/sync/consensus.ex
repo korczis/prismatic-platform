@@ -200,7 +200,7 @@ defmodule PrismaticMycelialNx.Sync.Consensus do
   @spec read(GenServer.server(), keyword()) :: {:ok, term()}
   def read(consensus, opts \\ []) do
     consistency = Keyword.get(opts, :consistency, :strong)
-    GenServer.call(consensus, {:read, consistency})
+    GenServer.call(consensus, {:read, consistency}, 5_000)
   end
 
   @doc """
@@ -213,7 +213,7 @@ defmodule PrismaticMycelialNx.Sync.Consensus do
   """
   @spec is_leader?(GenServer.server()) :: boolean()
   def is_leader?(consensus) do
-    GenServer.call(consensus, :is_leader)
+    GenServer.call(consensus, :is_leader, 5_000)
   end
 
   @doc """
@@ -226,7 +226,7 @@ defmodule PrismaticMycelialNx.Sync.Consensus do
   """
   @spec leader(GenServer.server()) :: node_id() | nil
   def leader(consensus) do
-    GenServer.call(consensus, :leader)
+    GenServer.call(consensus, :leader, 5_000)
   end
 
   @doc """
@@ -238,7 +238,7 @@ defmodule PrismaticMycelialNx.Sync.Consensus do
   """
   @spec stats(GenServer.server()) :: map()
   def stats(consensus) do
-    GenServer.call(consensus, :stats)
+    GenServer.call(consensus, :stats, 5_000)
   end
 
   @doc """

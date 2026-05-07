@@ -57,12 +57,12 @@ defmodule PrismaticAcademy.CoverageBoostTest do
       # Give cast time to process
       Process.sleep(20)
 
-      result = GenServer.call(pid, {:get_session, "session_1"})
+      result = GenServer.call(pid, {:get_session, "session_1"}, 5_000)
       assert {:ok, ^session_info} = result
     end
 
     test "get_session/1 returns {:error, :not_found} for missing session", %{pid: pid} do
-      result = GenServer.call(pid, {:get_session, "nonexistent"})
+      result = GenServer.call(pid, {:get_session, "nonexistent"}, 5_000)
       assert {:error, :not_found} = result
     end
 
@@ -76,7 +76,7 @@ defmodule PrismaticAcademy.CoverageBoostTest do
       GenServer.cast(pid, {:register_session, "sess_abc", session_info})
       Process.sleep(20)
 
-      assert {:ok, stored} = GenServer.call(pid, {:get_session, "sess_abc"})
+      assert {:ok, stored} = GenServer.call(pid, {:get_session, "sess_abc"}, 5_000)
       assert stored.case_slug == "osint-signal"
     end
 
@@ -97,13 +97,13 @@ defmodule PrismaticAcademy.CoverageBoostTest do
       GenServer.cast(pid, {:register_session, "s2", completed_session})
       Process.sleep(20)
 
-      {:ok, active_list} = GenServer.call(pid, :list_active_sessions)
+      {:ok, active_list} = GenServer.call(pid, :list_active_sessions, 5_000)
       assert length(active_list) == 1
       assert hd(active_list).case_slug == "active-case"
     end
 
     test "list_active_sessions/0 returns empty list when no active sessions", %{pid: pid} do
-      {:ok, active_list} = GenServer.call(pid, :list_active_sessions)
+      {:ok, active_list} = GenServer.call(pid, :list_active_sessions, 5_000)
       assert active_list == []
     end
 
@@ -120,7 +120,7 @@ defmodule PrismaticAcademy.CoverageBoostTest do
       GenServer.cast(pid, {:update_status, "s_update", :completed})
       Process.sleep(20)
 
-      {:ok, updated} = GenServer.call(pid, {:get_session, "s_update"})
+      {:ok, updated} = GenServer.call(pid, {:get_session, "s_update"}, 5_000)
       assert updated.status == :completed
       assert %DateTime{} = updated.last_activity_at
     end
@@ -129,7 +129,7 @@ defmodule PrismaticAcademy.CoverageBoostTest do
       GenServer.cast(pid, {:update_status, "unknown_session", :paused})
       Process.sleep(20)
 
-      {:ok, result} = GenServer.call(pid, {:get_session, "unknown_session"})
+      {:ok, result} = GenServer.call(pid, {:get_session, "unknown_session"}, 5_000)
       assert is_map(result)
     end
 
@@ -157,9 +157,9 @@ defmodule PrismaticAcademy.CoverageBoostTest do
       Process.sleep(50)
 
       # Old session should be cleaned up
-      assert {:error, :not_found} = GenServer.call(pid, {:get_session, "old_s"})
+      assert {:error, :not_found} = GenServer.call(pid, {:get_session, "old_s"}, 5_000)
       # Recent session should still exist
-      assert {:ok, _} = GenServer.call(pid, {:get_session, "recent_s"})
+      assert {:ok, _} = GenServer.call(pid, {:get_session, "recent_s"}, 5_000)
     end
 
     test "register_session/2 emits telemetry event", %{pid: pid} do
@@ -373,7 +373,7 @@ defmodule PrismaticAcademy.CoverageBoostTest do
     end
 
     test "get_user_progress/1 returns empty map for unknown user", %{pid: pid} do
-      result = GenServer.call(pid, {:get_user_progress, "unknown_user"})
+      result = GenServer.call(pid, {:get_user_progress, "unknown_user"}, 5_000)
       assert {:ok, %{}} = result
     end
 
@@ -386,7 +386,7 @@ defmodule PrismaticAcademy.CoverageBoostTest do
       GenServer.cast(pid, {:track_progress, "user1", "osint-case", progress_data})
       Process.sleep(20)
 
-      {:ok, progress} = GenServer.call(pid, {:get_user_progress, "user1"})
+      {:ok, progress} = GenServer.call(pid, {:get_user_progress, "user1"}, 5_000)
       assert Map.has_key?(progress, "osint-case")
 
       case_progress = progress["osint-case"]
@@ -402,7 +402,7 @@ defmodule PrismaticAcademy.CoverageBoostTest do
       GenServer.cast(pid, {:track_progress, "user1", "case1", %{score: 90}})
       Process.sleep(20)
 
-      {:ok, progress} = GenServer.call(pid, {:get_user_progress, "user1"})
+      {:ok, progress} = GenServer.call(pid, {:get_user_progress, "user1"}, 5_000)
       case_progress = progress["case1"]
       assert case_progress.score == 90
     end
@@ -412,8 +412,8 @@ defmodule PrismaticAcademy.CoverageBoostTest do
       GenServer.cast(pid, {:track_progress, "user2", "case1", %{score: 70}})
       Process.sleep(20)
 
-      {:ok, user1_progress} = GenServer.call(pid, {:get_user_progress, "user1"})
-      {:ok, user2_progress} = GenServer.call(pid, {:get_user_progress, "user2"})
+      {:ok, user1_progress} = GenServer.call(pid, {:get_user_progress, "user1"}, 5_000)
+      {:ok, user2_progress} = GenServer.call(pid, {:get_user_progress, "user2"}, 5_000)
 
       assert user1_progress["case1"].score == 80
       assert user2_progress["case1"].score == 70
@@ -424,7 +424,7 @@ defmodule PrismaticAcademy.CoverageBoostTest do
       GenServer.cast(pid, {:track_progress, "user1", "case2", %{score: 90}})
       Process.sleep(20)
 
-      {:ok, progress} = GenServer.call(pid, {:get_user_progress, "user1"})
+      {:ok, progress} = GenServer.call(pid, {:get_user_progress, "user1"}, 5_000)
       assert Map.has_key?(progress, "case1")
       assert Map.has_key?(progress, "case2")
     end
@@ -647,7 +647,7 @@ defmodule PrismaticAcademy.CoverageBoostTest do
       assert health.labs_integration == :ok
       assert health.evidence_processing == :ok
       assert health.progress_tracking == :ok
-      assert health.uptime_seconds == 86400
+      assert health.uptime_seconds == 86_400
       assert health.memory_usage_mb == 145
     end
   end
@@ -1310,13 +1310,13 @@ defmodule PrismaticAcademy.CoverageBoostTest do
 
     test "periodic scan updates last_scan_at", %{pid: pid} do
       # Add some tracked content to state first
-      GenServer.call(pid, {:run_pipeline, "scan-content"})
+      GenServer.call(pid, {:run_pipeline, "scan-content"}, 5_000)
 
       # Trigger periodic scan
       send(pid, :periodic_scan)
       Process.sleep(50)
 
-      {:ok, overview} = GenServer.call(pid, :get_health_overview)
+      {:ok, overview} = GenServer.call(pid, :get_health_overview, 5_000)
       assert overview.last_scan_at != nil
     end
 
@@ -1324,7 +1324,7 @@ defmodule PrismaticAcademy.CoverageBoostTest do
       # Delete the ETS table to force an error
       :ets.delete(@ets_table)
 
-      result = GenServer.call(pid, {:run_pipeline, "error-content"})
+      result = GenServer.call(pid, {:run_pipeline, "error-content"}, 5_000)
       assert {:error, :not_initialized} = result
     end
 

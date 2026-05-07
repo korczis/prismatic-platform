@@ -376,7 +376,7 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapseTest do
     test "single cascade completes in <50ms (target: 10x faster than 200ms linear)" do
       insight_data = %{
         domain: :osint,
-        insight: %{pattern: "performance_test", data: :rand.uniform(10000)},
+        insight: %{pattern: "performance_test", data: :rand.uniform(10_000)},
         confidence: 0.9
       }
 

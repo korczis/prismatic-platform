@@ -264,7 +264,7 @@ defmodule PrismaticOsintCore.RealTimeSync do
   """
   @spec get_session_state(String.t(), String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_session_state(session_id, component) do
-    GenServer.call(__MODULE__, {:get_session_state, session_id, component})
+    GenServer.call(__MODULE__, {:get_session_state, session_id, component}, 5_000)
   end
 
   @doc """
@@ -272,7 +272,7 @@ defmodule PrismaticOsintCore.RealTimeSync do
   """
   @spec get_sync_stats() :: {:ok, map()}
   def get_sync_stats do
-    GenServer.call(__MODULE__, :get_sync_stats)
+    GenServer.call(__MODULE__, :get_sync_stats, 5_000)
   end
 
   ## GenServer Implementation

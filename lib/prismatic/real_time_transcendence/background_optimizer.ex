@@ -61,7 +61,7 @@ defmodule Prismatic.RealTimeTranscendence.BackgroundOptimizer do
   """
   @spec get_job_metrics() :: job_metrics()
   def get_job_metrics do
-    GenServer.call(__MODULE__, :get_job_metrics)
+    GenServer.call(__MODULE__, :get_job_metrics, 5_000)
   end
 
   @doc """
@@ -306,7 +306,7 @@ defmodule Prismatic.RealTimeTranscendence.BackgroundOptimizer do
       :discovery -> %{base_config | batch_size: 5, batch_timeout_ms: 2000}
       :extraction -> %{base_config | batch_size: 20, parallel_batches: 4}
       :processing -> %{base_config | batch_size: 15, batch_timeout_ms: 8000}
-      :cleanup -> %{base_config | batch_size: 50, batch_timeout_ms: 15000}
+      :cleanup -> %{base_config | batch_size: 50, batch_timeout_ms: 15_000}
       _ -> base_config
     end
   end
@@ -390,7 +390,7 @@ defmodule Prismatic.RealTimeTranscendence.BackgroundOptimizer do
       max_attempts: 3,
       backoff_type: :exponential,
       base_delay_ms: 1000,
-      max_delay_ms: 60000,
+      max_delay_ms: 60_000,
       jitter: true
     }
 
@@ -677,7 +677,7 @@ defmodule Prismatic.RealTimeTranscendence.BackgroundOptimizer do
       current_workers: :rand.uniform(16),
       worker_utilization: :rand.uniform() * 0.8,
       avg_processing_time_ms: 1000 + :rand.uniform(5000),
-      avg_queue_latency_ms: :rand.uniform(10000),
+      avg_queue_latency_ms: :rand.uniform(10_000),
       success_rate: 0.8 + :rand.uniform() * 0.2
     }
   end
@@ -997,8 +997,8 @@ defmodule Prismatic.RealTimeTranscendence.BackgroundOptimizer do
       discovery: %{workers: 1, poll_interval_ms: 5000},
       extraction: %{workers: 2, poll_interval_ms: 5000},
       processing: %{workers: 1, poll_interval_ms: 5000},
-      cleanup: %{workers: 1, poll_interval_ms: 10000},
-      reporting: %{workers: 1, poll_interval_ms: 10000}
+      cleanup: %{workers: 1, poll_interval_ms: 10_000},
+      reporting: %{workers: 1, poll_interval_ms: 10_000}
     }
   end
 

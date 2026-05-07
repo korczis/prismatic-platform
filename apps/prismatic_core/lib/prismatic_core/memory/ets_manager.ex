@@ -128,7 +128,7 @@ defmodule PrismaticCore.Memory.EtsManager do
   """
   @spec register_table(atom(), table_config()) :: :ok | {:error, term()}
   def register_table(table_name, config) when is_atom(table_name) and is_map(config) do
-    GenServer.call(__MODULE__, {:register_table, table_name, config})
+    GenServer.call(__MODULE__, {:register_table, table_name, config}, 5_000)
   end
 
   @doc """
@@ -136,7 +136,7 @@ defmodule PrismaticCore.Memory.EtsManager do
   """
   @spec create_managed_table(atom(), [term()], table_config()) :: atom() | {:error, term()}
   def create_managed_table(table_name, ets_opts, config \\ %{}) do
-    GenServer.call(__MODULE__, {:create_managed_table, table_name, ets_opts, config})
+    GenServer.call(__MODULE__, {:create_managed_table, table_name, ets_opts, config}, 5_000)
   end
 
   @doc """
@@ -212,7 +212,7 @@ defmodule PrismaticCore.Memory.EtsManager do
   """
   @spec cleanup_expired(atom()) :: {:ok, non_neg_integer()} | {:error, term()}
   def cleanup_expired(table_name) do
-    GenServer.call(__MODULE__, {:cleanup_expired, table_name})
+    GenServer.call(__MODULE__, {:cleanup_expired, table_name}, 5_000)
   end
 
   @doc """
@@ -220,7 +220,7 @@ defmodule PrismaticCore.Memory.EtsManager do
   """
   @spec enforce_size_limit(atom()) :: {:ok, non_neg_integer()} | {:error, term()}
   def enforce_size_limit(table_name) do
-    GenServer.call(__MODULE__, {:enforce_size_limit, table_name})
+    GenServer.call(__MODULE__, {:enforce_size_limit, table_name}, 5_000)
   end
 
   @doc """
@@ -228,7 +228,7 @@ defmodule PrismaticCore.Memory.EtsManager do
   """
   @spec memory_stats() :: memory_stats()
   def memory_stats do
-    GenServer.call(__MODULE__, :memory_stats)
+    GenServer.call(__MODULE__, :memory_stats, 5_000)
   end
 
   @doc """
@@ -253,7 +253,7 @@ defmodule PrismaticCore.Memory.EtsManager do
   """
   @spec list_managed_tables() :: [table_info()]
   def list_managed_tables do
-    GenServer.call(__MODULE__, :list_managed_tables)
+    GenServer.call(__MODULE__, :list_managed_tables, 5_000)
   end
 
   @doc """
@@ -263,7 +263,7 @@ defmodule PrismaticCore.Memory.EtsManager do
   """
   @spec migrate_table(atom(), table_config()) :: :ok | {:error, term()}
   def migrate_table(table_name, config) do
-    GenServer.call(__MODULE__, {:migrate_table, table_name, config})
+    GenServer.call(__MODULE__, {:migrate_table, table_name, config}, 5_000)
   end
 
   ## GenServer Implementation
@@ -793,11 +793,11 @@ defmodule PrismaticCore.Memory.EtsManager do
       {:prismatic_api_l2_cache, %{max_size: 100_000, ttl_seconds: 7200}},
       {:prismatic_api_l2_cache_meta, %{max_size: 100_000, ttl_seconds: 7200}},
       {:prismatic_api_registry, %{max_size: 50_000, ttl_seconds: 3600}},
-      {:academy_topics, %{max_size: 10_000, ttl_seconds: 86400}},
-      {:academy_interconnections, %{max_size: 50_000, ttl_seconds: 86400}},
-      {:academy_search_index, %{max_size: 100_000, ttl_seconds: 86400}},
-      {:dd_sources, %{max_size: 1000, ttl_seconds: 86400}},
-      {:dd_source_groups, %{max_size: 1000, ttl_seconds: 86400}}
+      {:academy_topics, %{max_size: 10_000, ttl_seconds: 86_400}},
+      {:academy_interconnections, %{max_size: 50_000, ttl_seconds: 86_400}},
+      {:academy_search_index, %{max_size: 100_000, ttl_seconds: 86_400}},
+      {:dd_sources, %{max_size: 1000, ttl_seconds: 86_400}},
+      {:dd_source_groups, %{max_size: 1000, ttl_seconds: 86_400}}
     ]
 
     Enum.each(critical_tables, fn {table_name, config} ->

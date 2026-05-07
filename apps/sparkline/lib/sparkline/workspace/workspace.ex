@@ -25,7 +25,7 @@ defmodule Sparkline.Workspace.Workspace do
     # Usage limits
     field :max_users, :integer, default: 5
     field :max_analyses_per_month, :integer, default: 100
-    field :max_api_calls_per_month, :integer, default: 10000
+    field :max_api_calls_per_month, :integer, default: 10_000
     field :features, {:array, :string}, default: []
 
     # Relations

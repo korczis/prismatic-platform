@@ -451,7 +451,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
         # REAL:DOCTEST_OK - documentation/test example
         domain: "example.com",
         description: "TXT record updated",
-        detected_at: DateTime.utc_now() |> DateTime.add(-10800, :second),
+        detected_at: DateTime.utc_now() |> DateTime.add(-10_800, :second),
         before_value: "v=spf1 include:_spf.google.com ~all",
         after_value: "v=spf1 include:_spf.google.com include:sendgrid.net ~all"
       },
@@ -473,9 +473,9 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
         # REAL:DOCTEST_OK - documentation/test example
         domain: "example.com",
         description: "Homepage content updated",
-        detected_at: DateTime.utc_now() |> DateTime.add(-21600, :second),
-        before_value: %{hash: "sha256:oldHash", size: 45678},
-        after_value: %{hash: "sha256:newHash", size: 46234}
+        detected_at: DateTime.utc_now() |> DateTime.add(-21_600, :second),
+        before_value: %{hash: "sha256:oldHash", size: 45_678},
+        after_value: %{hash: "sha256:newHash", size: 46_234}
       }
     ]
   end
@@ -908,7 +908,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
     cond do
       diff < 60 -> "#{diff}s ago"
       diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff < 86400 -> "#{div(diff, 3600)}h ago"
+      diff < 86_400 -> "#{div(diff, 3600)}h ago"
       true -> "#{div(diff, 86400)}d ago"
     end
   end

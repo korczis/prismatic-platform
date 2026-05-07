@@ -13,11 +13,19 @@ defmodule PrismaticWeb.ApiDashboardLive do
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
+    # check_api_status/0 probes the API gateway. Defer to connected mount.
+    api_status =
+      if connected?(socket) do
+        check_api_status()
+      else
+        %{status: :loading}
+      end
+
     socket =
       socket
       |> assign(:page_title, "API Dashboard")
       |> assign(:current_page, :api)
-      |> assign(:api_status, check_api_status())
+      |> assign(:api_status, api_status)
 
     {:ok, socket}
   end

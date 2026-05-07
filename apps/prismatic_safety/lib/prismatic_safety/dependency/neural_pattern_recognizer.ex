@@ -191,7 +191,7 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
   """
   @spec explain_assessment(dependency_assessment()) :: {:ok, map()} | {:error, atom()}
   def explain_assessment(assessment) do
-    GenServer.call(__MODULE__, {:explain_assessment, assessment})
+    GenServer.call(__MODULE__, {:explain_assessment, assessment}, 5_000)
   end
 
   @doc """
@@ -199,7 +199,7 @@ defmodule PrismaticSafety.Dependency.NeuralPatternRecognizer do
   """
   @spec get_model_status() :: {:ok, map()}
   def get_model_status do
-    GenServer.call(__MODULE__, :get_model_status)
+    GenServer.call(__MODULE__, :get_model_status, 5_000)
   end
 
   @doc """

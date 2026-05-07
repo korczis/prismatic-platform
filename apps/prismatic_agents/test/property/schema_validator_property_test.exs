@@ -128,7 +128,7 @@ defmodule PrismaticAgents.Schema.ValidatorPropertyTest do
     property "integer values are parsed correctly" do
       check all(
               key <- string(:alphanumeric, min_length: 1, max_length: 20),
-              int_val <- integer(0..10000),
+              int_val <- integer(0..10_000),
               max_runs: 50
             ) do
         yaml_line = "#{key}: #{int_val}"

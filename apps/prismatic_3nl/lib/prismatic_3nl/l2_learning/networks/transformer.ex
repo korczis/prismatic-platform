@@ -52,7 +52,7 @@ defmodule Prismatic3NL.L2Learning.Networks.Transformer do
     num_layers: 4,
     d_ff: 1024,
     max_seq_len: 512,
-    vocab_size: 10000,
+    vocab_size: 10_000,
     dropout: 0.1,
     output_size: 10,
     encoder_only: true

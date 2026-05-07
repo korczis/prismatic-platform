@@ -63,7 +63,7 @@ defmodule AuditBench.Helpers do
 
   @doc "Generate random past datetime"
   def random_past_datetime do
-    seconds_ago = :rand.uniform(86400 * 30)  # Up to 30 days ago
+    seconds_ago = :rand.uniform(86_400 * 30)  # Up to 30 days ago
     DateTime.add(DateTime.utc_now(), -seconds_ago, :second) |> DateTime.truncate(:second)
   end
 
@@ -126,31 +126,31 @@ defmodule AuditBench.MockVersionStore do
   end
 
   def insert_version(version) do
-    GenServer.call(__MODULE__, {:insert_version, version})
+    GenServer.call(__MODULE__, {:insert_version, version}, 5_000)
   end
 
   def get_version(id) do
-    GenServer.call(__MODULE__, {:get_version, id})
+    GenServer.call(__MODULE__, {:get_version, id}, 5_000)
   end
 
   def get_versions_for_item(item_type, item_id) do
-    GenServer.call(__MODULE__, {:get_versions_for_item, item_type, item_id})
+    GenServer.call(__MODULE__, {:get_versions_for_item, item_type, item_id}, 5_000)
   end
 
   def get_versions_by_originator(originator_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_versions_by_originator, originator_id, opts})
+    GenServer.call(__MODULE__, {:get_versions_by_originator, originator_id, opts}, 5_000)
   end
 
   def query_versions(opts) do
-    GenServer.call(__MODULE__, {:query_versions, opts})
+    GenServer.call(__MODULE__, {:query_versions, opts}, 5_000)
   end
 
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 5_000)
   end
 
   def handle_call({:insert_version, version}, _from, state) do
@@ -545,7 +545,7 @@ item_version_sequence = Enum.map(1..20, fn i ->
   %{version |
     item_type: fixed_item_type,
     item_id: fixed_item_id,
-    inserted_at: DateTime.add(DateTime.utc_now(), -86400 + (i * 3600), :second)
+    inserted_at: DateTime.add(DateTime.utc_now(), -86_400 + (i * 3600), :second)
   }
 end)
 
@@ -697,11 +697,11 @@ Benchee.run(
       MockVersionStore.query_versions(origin: "api", limit: 50)
     end,
     "prismatic_audit/VersionStore.query/by_time_range" => fn ->
-      since = DateTime.add(DateTime.utc_now(), -86400, :second)
+      since = DateTime.add(DateTime.utc_now(), -86_400, :second)
       MockVersionStore.query_versions(since: since, limit: 50)
     end,
     "prismatic_audit/VersionStore.query/combined_filters" => fn ->
-      since = DateTime.add(DateTime.utc_now(), -86400 * 7, :second)
+      since = DateTime.add(DateTime.utc_now(), -86_400 * 7, :second)
       MockVersionStore.query_versions(
         event: :update,
         origin: "api",
@@ -807,7 +807,7 @@ non_compliant_versions = [
 # Create versions with gaps
 versions_with_gaps = Enum.map(1..5, fn i ->
   version = Helpers.random_version()
-  %{version | inserted_at: DateTime.add(DateTime.utc_now(), -86400 * 3 * i, :second)}
+  %{version | inserted_at: DateTime.add(DateTime.utc_now(), -86_400 * 3 * i, :second)}
 end)
 
 Benchee.run(
@@ -863,7 +863,7 @@ Benchee.run(
       MockVersionStore.query_versions(event: :update, origin: "api")
     end,
     "prismatic_audit/VersionStore.query/time_bounded" => fn ->
-      since = DateTime.add(DateTime.utc_now(), -86400, :second)
+      since = DateTime.add(DateTime.utc_now(), -86_400, :second)
       until_time = DateTime.utc_now()
       MockVersionStore.query_versions(since: since, until: until_time)
     end,
@@ -1041,7 +1041,7 @@ Benchee.run(
   %{
     "prismatic_audit/Restore.find/version_for_restore" => fn ->
       versions = item_version_sequence
-      target_time = DateTime.add(DateTime.utc_now(), -43200, :second)
+      target_time = DateTime.add(DateTime.utc_now(), -43_200, :second)
 
       Enum.find(versions, fn v ->
         DateTime.compare(v.inserted_at, target_time) in [:lt, :eq]
@@ -1065,7 +1065,7 @@ Benchee.run(
     end,
     "prismatic_audit/Restore.compute/point_in_time_state" => fn ->
       versions = item_version_sequence
-      target_time = DateTime.add(DateTime.utc_now(), -43200, :second)
+      target_time = DateTime.add(DateTime.utc_now(), -43_200, :second)
 
       applicable = Enum.filter(versions, fn v ->
         DateTime.compare(v.inserted_at, target_time) in [:lt, :eq]

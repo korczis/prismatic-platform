@@ -165,7 +165,7 @@ defmodule PrismaticClaude.SessionContext.TransparentLoader do
   """
   @spec clear_cache() :: :ok
   def clear_cache do
-    GenServer.call(__MODULE__, :clear_cache)
+    GenServer.call(__MODULE__, :clear_cache, 5_000)
   end
 
   @doc """
@@ -179,7 +179,7 @@ defmodule PrismaticClaude.SessionContext.TransparentLoader do
   """
   @spec cache_stats() :: {:ok, map()}
   def cache_stats do
-    GenServer.call(__MODULE__, :cache_stats)
+    GenServer.call(__MODULE__, :cache_stats, 5_000)
   end
 
   @doc """

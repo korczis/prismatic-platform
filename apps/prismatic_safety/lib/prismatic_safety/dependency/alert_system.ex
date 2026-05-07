@@ -323,7 +323,7 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
   """
   @spec configure_user_alerts(String.t(), alert_config()) :: :ok | {:error, atom()}
   def configure_user_alerts(user_id, config) do
-    GenServer.call(__MODULE__, {:configure_user, user_id, config})
+    GenServer.call(__MODULE__, {:configure_user, user_id, config}, 5_000)
   end
 
   @doc """
@@ -343,7 +343,7 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
   @spec get_effectiveness_metrics(String.t() | :system, non_neg_integer()) ::
           {:ok, map()} | {:error, atom()}
   def get_effectiveness_metrics(user_id, time_window_hours \\ 24) do
-    GenServer.call(__MODULE__, {:get_metrics, user_id, time_window_hours})
+    GenServer.call(__MODULE__, {:get_metrics, user_id, time_window_hours}, 5_000)
   end
 
   @doc """
@@ -367,7 +367,8 @@ defmodule PrismaticSafety.Dependency.AlertSystem do
   def trigger_manual_alert(user_id, category, message_override \\ %{}, bypass_limits \\ false) do
     GenServer.call(
       __MODULE__,
-      {:trigger_manual, user_id, category, message_override, bypass_limits}
+      {:trigger_manual, user_id, category, message_override, bypass_limits},
+      5_000
     )
   end
 

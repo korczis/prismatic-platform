@@ -89,7 +89,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Index do
           <%= if map_size(@online_users) > 0 do %>
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
               <span class="inline-flex items-center">
-                <span class="h-2 w-2 rounded-full bg-green-400 animate-pulse mr-1"></span>
+                <span class="mr-1 h-2 w-2 animate-pulse rounded-full bg-green-400"></span>
                 {map_size(@online_users)} {if map_size(@online_users) == 1,
                   do: "user",
                   else: "users"} online
@@ -97,7 +97,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Index do
             </p>
           <% end %>
         </div>
-        <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+        <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
           <.link
             navigate={~p"/workflows/new"}
             class="block rounded-md bg-blue-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -117,7 +117,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Index do
                   <tr>
                     <th
                       scope="col"
-                      class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 dark:text-white sm:pl-6"
+                      class="py-3.5 pr-3 pl-4 text-left text-sm font-semibold text-gray-900 dark:text-white sm:pl-6"
                     >
                       Case ID
                     </th>
@@ -145,7 +145,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Index do
                     >
                       Created
                     </th>
-                    <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                    <th scope="col" class="relative py-3.5 pr-4 pl-3 sm:pr-6">
                       <span class="sr-only">Actions</span>
                     </th>
                   </tr>
@@ -153,10 +153,10 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Index do
                 <tbody
                   id="workflows"
                   phx-update="stream"
-                  class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-900"
+                  class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900"
                 >
                   <tr :for={{dom_id, workflow} <- @streams.workflows} id={dom_id}>
-                    <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 dark:text-white sm:pl-6">
+                    <td class="whitespace-nowrap py-4 pr-3 pl-4 text-sm font-medium text-gray-900 dark:text-white sm:pl-6">
                       {workflow.case_id}
                     </td>
                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400">
@@ -171,7 +171,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Index do
                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400">
                       {Calendar.strftime(workflow.inserted_at, "%Y-%m-%d %H:%M")}
                     </td>
-                    <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                    <td class="relative whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm font-medium sm:pr-6">
                       <.link
                         navigate={~p"/workflows/#{workflow.id}"}
                         class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300"
@@ -198,10 +198,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Index do
 
   defp workflow_status_badge(assigns) do
     ~H"""
-    <span class={[
-      "inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset",
-      status_color(@status)
-    ]}>
+    <span class={["inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset", status_color(@status)]}>
       {@status}
     </span>
     """

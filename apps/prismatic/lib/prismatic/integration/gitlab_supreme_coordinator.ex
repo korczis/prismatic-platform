@@ -143,7 +143,7 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
   """
   @spec create_issue_with_integration(map(), keyword()) :: {:ok, map()} | {:error, term()}
   def create_issue_with_integration(issue_data, opts \\ []) do
-    GenServer.call(__MODULE__, {:create_issue_with_integration, issue_data, opts})
+    GenServer.call(__MODULE__, {:create_issue_with_integration, issue_data, opts}, 5_000)
   end
 
   @doc """
@@ -152,7 +152,7 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
   @spec update_mr_with_integration(String.t(), map(), keyword()) ::
           {:ok, map()} | {:error, term()}
   def update_mr_with_integration(mr_iid, updates, opts \\ []) do
-    GenServer.call(__MODULE__, {:update_mr_with_integration, mr_iid, updates, opts})
+    GenServer.call(__MODULE__, {:update_mr_with_integration, mr_iid, updates, opts}, 5_000)
   end
 
   @doc """
@@ -160,7 +160,7 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
   """
   @spec trigger_integrated_pipeline(keyword()) :: {:ok, map()} | {:error, term()}
   def trigger_integrated_pipeline(opts \\ []) do
-    GenServer.call(__MODULE__, {:trigger_integrated_pipeline, opts})
+    GenServer.call(__MODULE__, {:trigger_integrated_pipeline, opts}, 5_000)
   end
 
   @doc """
@@ -168,7 +168,7 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
   """
   @spec process_webhook(map()) :: {:ok, map()} | {:error, term()}
   def process_webhook(webhook_data) do
-    GenServer.call(__MODULE__, {:process_webhook, webhook_data})
+    GenServer.call(__MODULE__, {:process_webhook, webhook_data}, 5_000)
   end
 
   @doc """
@@ -176,7 +176,7 @@ defmodule Prismatic.Integration.GitLabSupremeCoordinator do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """

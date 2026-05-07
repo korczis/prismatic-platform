@@ -799,8 +799,8 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
           end: "2025-01-31T23:59:59Z"
         },
         summary: %{
-          total_charges: 29700,
-          total_payments: 29700,
+          total_charges: 29_700,
+          total_payments: 29_700,
           outstanding_balance: 0,
           currency: "usd"
         },

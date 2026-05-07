@@ -129,7 +129,7 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
   """
   @spec record(atom(), map(), keyword()) :: {:ok, String.t()}
   def record(event_type, data \\ %{}, opts \\ []) do
-    GenServer.call(__MODULE__, {:record, event_type, data, opts})
+    GenServer.call(__MODULE__, {:record, event_type, data, opts}, 5_000)
   end
 
   @doc """
@@ -163,7 +163,7 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
   """
   @spec predict_next([atom()], keyword()) :: {:ok, prediction()} | {:error, term()}
   def predict_next(prefix, opts \\ []) do
-    GenServer.call(__MODULE__, {:predict_next, prefix, opts})
+    GenServer.call(__MODULE__, {:predict_next, prefix, opts}, 5_000)
   end
 
   @doc """
@@ -196,7 +196,7 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
   """
   @spec get_events_in_window(pos_integer(), keyword()) :: {:ok, [event()]}
   def get_events_in_window(window_hours, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_events_in_window, window_hours, opts})
+    GenServer.call(__MODULE__, {:get_events_in_window, window_hours, opts}, 5_000)
   end
 
   @doc """
@@ -212,7 +212,7 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
   """
   @spec cleanup(pos_integer()) :: {:ok, non_neg_integer()}
   def cleanup(retention_hours \\ 72) do
-    GenServer.call(__MODULE__, {:cleanup, retention_hours})
+    GenServer.call(__MODULE__, {:cleanup, retention_hours}, 5_000)
   end
 
   @doc """
@@ -220,7 +220,7 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
   """
   @spec get_sequence([atom()]) :: {:ok, sequence() | nil}
   def get_sequence(prefix) do
-    GenServer.call(__MODULE__, {:get_sequence, prefix})
+    GenServer.call(__MODULE__, {:get_sequence, prefix}, 5_000)
   end
 
   # ============================================================================

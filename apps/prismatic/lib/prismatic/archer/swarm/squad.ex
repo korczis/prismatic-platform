@@ -130,7 +130,7 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
   """
   @spec execute_mission(pid(), Mission.t()) :: :ok | {:error, term()}
   def execute_mission(squad_pid, %Mission{} = mission) do
-    GenServer.call(squad_pid, {:execute_mission, mission})
+    GenServer.call(squad_pid, {:execute_mission, mission}, 5_000)
   end
 
   @doc """
@@ -138,7 +138,7 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
   """
   @spec get_status(pid()) :: {:ok, map()}
   def get_status(squad_pid) do
-    GenServer.call(squad_pid, :get_status)
+    GenServer.call(squad_pid, :get_status, 5_000)
   end
 
   @doc """
@@ -146,7 +146,7 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
   """
   @spec get_metrics(pid()) :: {:ok, map()}
   def get_metrics(squad_pid) do
-    GenServer.call(squad_pid, :get_metrics)
+    GenServer.call(squad_pid, :get_metrics, 5_000)
   end
 
   @doc """

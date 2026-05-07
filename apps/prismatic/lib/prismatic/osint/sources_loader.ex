@@ -871,8 +871,8 @@ defmodule Prismatic.OSINT.SourcesLoader do
     end
   end
 
-  # Original function kept for backward compatibility
-  # @doc false
+  # load_country_sources/2 — sync wrapper kept for backward compatibility;
+  # delegates to load_country_sources_stream/2 and materialises to a list.
   defp load_country_sources(country_code, show_progress) do
     load_country_sources_stream(country_code, show_progress) |> Enum.to_list()
   end

@@ -833,7 +833,7 @@ defmodule PrismaticApi.Security.ApiKeyManagerSecurityTest do
         domain_restrictions: ["secure1.test.com", "secure2.test.com"],
         rate_limits: %{
           "requests_per_minute" => 1000,
-          "requests_per_hour" => 50000
+          "requests_per_hour" => 50_000
         }
       }
 

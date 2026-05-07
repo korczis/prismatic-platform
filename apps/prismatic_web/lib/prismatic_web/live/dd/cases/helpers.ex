@@ -420,7 +420,100 @@ defmodule PrismaticWeb.DD.Cases.Helpers do
     """
 
     alias PrismaticDd.Graph.Relationship
+    alias PrismaticWeb.DD.Cases.Components.TabHeader
     alias PrismaticWeb.DD.Cases.Helpers.Formatting
+
+    @doc """
+    Builds tab-specific export payload + filename + mime triple for a
+    given tab + format combination. Reads the LiveView assigns map.
+    """
+    @spec export_tab_data(atom(), atom(), map()) :: {String.t(), String.t(), String.t()}
+    def export_tab_data(:overview, format, assigns) do
+      data = %{
+        case: serialize_case(assigns.case_data),
+        entity_count: length(assigns.case_entities),
+        relationship_count: length(assigns.case_graph),
+        summary: TabHeader.tab_summary(:overview, assigns)
+      }
+
+      case_name = Formatting.slug(assigns.case_data.name)
+      format_export(data, "#{case_name}-overview", format)
+    end
+
+    def export_tab_data(:entities, format, assigns) do
+      data = Enum.map(assigns.case_entities, &serialize_entity/1)
+      case_name = Formatting.slug(assigns.case_data.name)
+      format_export(data, "#{case_name}-entities", format)
+    end
+
+    def export_tab_data(:graph, format, assigns) do
+      data =
+        Enum.map(assigns.case_graph, fn rel ->
+          from = Enum.find(assigns.case_entities, &(&1.id == rel.from_id))
+          to = Enum.find(assigns.case_entities, &(&1.id == rel.to_id))
+
+          %{
+            from_id: rel.from_id,
+            from_name: (from && from.name) || rel.from_id,
+            to_id: rel.to_id,
+            to_name: (to && to.name) || rel.to_id,
+            type: rel.type,
+            label: Relationship.label(rel.type),
+            attributes: rel.attributes
+          }
+        end)
+
+      case_name = Formatting.slug(assigns.case_data.name)
+      format_export(data, "#{case_name}-graph", format)
+    end
+
+    def export_tab_data(:readme, format, assigns) do
+      case_name = Formatting.slug(assigns.case_data.name)
+
+      case format do
+        :markdown ->
+          {assigns.readme, "#{case_name}-readme.md", "text/markdown"}
+
+        :json ->
+          content = Jason.encode!(%{title: "README.md", content: assigns.readme}, pretty: true)
+          {content, "#{case_name}-readme.json", "application/json"}
+
+        :csv ->
+          {assigns.readme, "#{case_name}-readme.txt", "text/plain"}
+      end
+    end
+
+    def export_tab_data(:timeline, format, assigns) do
+      entries = Map.get(assigns, :timeline_entries, [])
+
+      data =
+        Enum.map(entries, fn entry ->
+          %{
+            timestamp: entry.timestamp,
+            type: entry.type,
+            description: entry.description
+          }
+        end)
+
+      case_name = Formatting.slug(assigns.case_data.name)
+      format_export(data, "#{case_name}-timeline", format)
+    end
+
+    def export_tab_data(:agents, format, assigns) do
+      case_name = Formatting.slug(assigns.case_data.name)
+
+      case format do
+        :markdown ->
+          {assigns.agents_md, "#{case_name}-agents.md", "text/markdown"}
+
+        :json ->
+          content = Jason.encode!(%{title: "AGENTS.md", content: assigns.agents_md}, pretty: true)
+          {content, "#{case_name}-agents.json", "application/json"}
+
+        :csv ->
+          {assigns.agents_md, "#{case_name}-agents.txt", "text/plain"}
+      end
+    end
 
     @spec serialize_case(map()) :: map()
     def serialize_case(case_data) do

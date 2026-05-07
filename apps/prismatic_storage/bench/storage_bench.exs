@@ -837,7 +837,7 @@ defmodule MockAnalytics do
 
   def get_aggregates(_time_period) do
     {:ok, %{
-      operations: %{total: 50000, avg_per_second: 500},
+      operations: %{total: 50_000, avg_per_second: 500},
       latency: %{avg: 2.5, p95: 5.0, p99: 10.0},
       errors: %{total: 50, rate: 0.1}
     }}

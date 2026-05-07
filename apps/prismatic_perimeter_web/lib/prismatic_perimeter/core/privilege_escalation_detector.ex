@@ -90,7 +90,7 @@ defmodule PrismaticPerimeterWeb.Core.PrivilegeEscalationDetector do
   @spec check_access(user_id(), role(), resource(), action(), map()) ::
           {:ok, :allowed} | {:error, escalation_event()}
   def check_access(user_id, role, resource, action, context \\ %{}) do
-    GenServer.call(__MODULE__, {:check_access, user_id, role, resource, action, context})
+    GenServer.call(__MODULE__, {:check_access, user_id, role, resource, action, context}, 5_000)
   end
 
   @doc """
@@ -106,7 +106,7 @@ defmodule PrismaticPerimeterWeb.Core.PrivilegeEscalationDetector do
   """
   @spec break_glass(user_id(), String.t()) :: {:ok, String.t()} | {:error, :unauthorized}
   def break_glass(user_id, reason) do
-    GenServer.call(__MODULE__, {:break_glass, user_id, reason})
+    GenServer.call(__MODULE__, {:break_glass, user_id, reason}, 5_000)
   end
 
   @doc """
@@ -114,7 +114,7 @@ defmodule PrismaticPerimeterWeb.Core.PrivilegeEscalationDetector do
   """
   @spec get_escalations(user_id(), keyword()) :: list(escalation_event())
   def get_escalations(user_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_escalations, user_id, opts})
+    GenServer.call(__MODULE__, {:get_escalations, user_id, opts}, 5_000)
   end
 
   @doc """
@@ -130,7 +130,7 @@ defmodule PrismaticPerimeterWeb.Core.PrivilegeEscalationDetector do
   """
   @spec get_risk_score(user_id()) :: float()
   def get_risk_score(user_id) do
-    GenServer.call(__MODULE__, {:get_risk_score, user_id})
+    GenServer.call(__MODULE__, {:get_risk_score, user_id}, 5_000)
   end
 
   # Server Callbacks

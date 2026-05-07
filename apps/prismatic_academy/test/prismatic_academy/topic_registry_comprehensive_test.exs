@@ -563,7 +563,7 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
   describe "error handling and recovery" do
     test "handles malformed GenServer calls gracefully" do
       # Send invalid message to GenServer
-      result = GenServer.call(TopicRegistry, {:invalid_call, "bad data"})
+      result = GenServer.call(TopicRegistry, {:invalid_call, "bad data"}, 5_000)
 
       # Should handle gracefully without crashing
       # Exact behavior depends on implementation
@@ -585,7 +585,7 @@ defmodule PrismaticAcademy.TopicRegistryComprehensiveTest do
       ]
 
       for query <- invalid_queries do
-        result = GenServer.call(TopicRegistry, query)
+        result = GenServer.call(TopicRegistry, query, 5_000)
         # Should handle gracefully
         assert match?({:error, _}, result) or match?({:ok, _}, result)
       end

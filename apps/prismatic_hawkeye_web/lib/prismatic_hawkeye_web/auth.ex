@@ -6,8 +6,8 @@ defmodule PrismaticHawkeyeWeb.Auth do
   for the Hawkeye visitor intelligence system.
   """
 
-  import Plug.Conn
   import Phoenix.Controller
+  import Plug.Conn
 
   alias PrismaticHawkeye.Accounts
 

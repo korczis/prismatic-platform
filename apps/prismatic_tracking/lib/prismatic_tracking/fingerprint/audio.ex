@@ -99,7 +99,7 @@ defmodule PrismaticTracking.Fingerprint.Audio do
 
       # Invalid sample rates
       is_integer(Map.get(audio_data, :sample_rate)) and Map.get(audio_data, :sample_rate) < 8000 -> true
-      is_integer(Map.get(audio_data, :sample_rate)) and Map.get(audio_data, :sample_rate) > 192000 -> true
+      is_integer(Map.get(audio_data, :sample_rate)) and Map.get(audio_data, :sample_rate) > 192_000 -> true
 
       true -> false
     end
@@ -159,7 +159,7 @@ defmodule PrismaticTracking.Fingerprint.Audio do
 
     case os do
       :windows ->
-        sample_rates = [44100, 48000, 96000]
+        sample_rates = [44_100, 48_000, 96_000]
         Map.merge(base_profile, %{
           sample_rate: Enum.at(sample_rates, rem(ua_hash, length(sample_rates))),
           channel_count: 2
@@ -167,12 +167,12 @@ defmodule PrismaticTracking.Fingerprint.Audio do
 
       :macos ->
         Map.merge(base_profile, %{
-          sample_rate: 44100,
+          sample_rate: 44_100,
           channel_count: 2
         })
 
       :linux ->
-        sample_rates = [44100, 48000]
+        sample_rates = [44_100, 48_000]
         Map.merge(base_profile, %{
           sample_rate: Enum.at(sample_rates, rem(ua_hash, length(sample_rates))),
           channel_count: 2
@@ -180,19 +180,19 @@ defmodule PrismaticTracking.Fingerprint.Audio do
 
       :android ->
         Map.merge(base_profile, %{
-          sample_rate: 48000,
+          sample_rate: 48_000,
           channel_count: 2
         })
 
       :ios ->
         Map.merge(base_profile, %{
-          sample_rate: 44100,
+          sample_rate: 44_100,
           channel_count: 2
         })
 
       _ ->
         Map.merge(base_profile, %{
-          sample_rate: 44100,
+          sample_rate: 44_100,
           channel_count: 2
         })
     end
@@ -205,9 +205,9 @@ defmodule PrismaticTracking.Fingerprint.Audio do
 
     # Sample rate variations add entropy
     sample_rate_entropy = case audio_profile.sample_rate do
-      44100 -> 0.5
-      48000 -> 0.5
-      96000 -> 1.0
+      44_100 -> 0.5
+      48_000 -> 0.5
+      96_000 -> 1.0
       _ -> 0.3
     end
 

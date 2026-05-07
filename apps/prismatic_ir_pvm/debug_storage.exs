@@ -21,7 +21,7 @@ IO.puts("Starting storage with name: #{inspect(unique_name)}, table: #{inspect(u
 IO.puts("Storage PID: #{inspect(storage_pid)}")
 
 # Get storage info
-storage_info = GenServer.call(storage_pid, :info)
+storage_info = GenServer.call(storage_pid, :info, 5_000)
 IO.puts("Storage info: #{inspect(storage_info, pretty: true)}")
 
 # Create a lineage
@@ -38,7 +38,7 @@ IO.puts("Created lineage with ID: #{lineage.id}")
 
 # Put lineage
 IO.puts("Putting lineage...")
-put_result = GenServer.call(storage_pid, {:put_lineage, lineage})
+put_result = GenServer.call(storage_pid, {:put_lineage, lineage}, 5_000)
 IO.puts("Put result: #{inspect(put_result)}")
 
 # Check ETS table directly
@@ -48,7 +48,7 @@ IO.puts("ETS contents: #{inspect(ets_contents, pretty: true)}")
 
 # Try to get lineage
 IO.puts("Getting lineage...")
-get_result = GenServer.call(storage_pid, {:get_lineage, lineage.id})
+get_result = GenServer.call(storage_pid, {:get_lineage, lineage.id}, 5_000)
 IO.puts("Get result: #{inspect(get_result)}")
 
 # Check direct ETS lookup

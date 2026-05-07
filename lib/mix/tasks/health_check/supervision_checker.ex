@@ -292,7 +292,7 @@ defmodule Mix.Tasks.Health.Check.SupervisionChecker do
     # Approximate process creation time using reductions
     # This is not perfect but gives us a rough idea
     case Process.info(pid, :reductions) do
-      {:reductions, reductions} when reductions < 10000 ->
+      {:reductions, reductions} when reductions < 10_000 ->
         System.system_time(:second) - 60  # Assume recent if low reductions
 
       _ ->

@@ -62,7 +62,7 @@ defmodule PrismaticWeb.Components.Enterprise do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <!-- Page Header - Flowbite Style -->
-      <div class="bg-white/[0.03] shadow-lg border-b border-white/5">
+      <div class="bg-white/5 shadow-lg border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center py-6">
             <div class="flex items-center space-x-4">
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.Components.Enterprise do
               <div class="flex space-x-3">
                 <button
                   phx-click={@refresh_event}
-                  class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-100 bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 focus:ring-white/10"
+                  class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-100 bg-white/5 text-gray-400 border-white/5 hover:bg-white/5 focus:ring-white/10"
                 >
                   <svg
                     class="-ml-1 mr-2 h-4 w-4"
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.Components.Enterprise do
   def enterprise_card(assigns) do
     ~H"""
     <div class={[
-      "bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5 transition-all duration-200 hover:shadow-xl",
+      "bg-white/5-lg rounded-lg border border-white/5 bg-white/5 border-white/5 transition-all duration-200 hover:shadow-xl",
       @class
     ]}>
       <!-- Card Header -->
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.Components.Enterprise do
       <label class="block mb-2 text-sm font-medium text-white">
         {@label}
         <%= if @required do %>
-          <span class="text-red-500">*</span>
+          <span class="text-indigo-500">*</span>
         <% end %>
       </label>
       <input
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.Components.Enterprise do
         name={@field.name}
         value={Phoenix.HTML.Form.normalize_value(@type, @field.value)}
         placeholder={@placeholder}
-        class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
+        class="bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
         required={@required}
       />
       <%= if @help_text do %>
@@ -423,7 +423,7 @@ defmodule PrismaticWeb.Components.Enterprise do
         </p>
       <% end %>
       <%= if @field.errors != [] do %>
-        <p class="mt-2 text-sm text-red-400">
+        <p class="mt-2 text-sm text-indigo-400">
           {translate_error(hd(@field.errors))}
         </p>
       <% end %>
@@ -435,13 +435,13 @@ defmodule PrismaticWeb.Components.Enterprise do
   defp status_color(:active), do: "bg-green-500"
   defp status_color(:ready), do: "bg-blue-500"
   defp status_color(:processing), do: "bg-yellow-500"
-  defp status_color(:error), do: "bg-red-500"
+  defp status_color(:error), do: "bg-indigo-500"
   defp status_color(_), do: "bg-gray-500"
 
   defp status_text_color(:active), do: "text-green-400"
   defp status_text_color(:ready), do: "text-blue-400"
   defp status_text_color(:processing), do: "text-yellow-400"
-  defp status_text_color(:error), do: "text-red-400"
+  defp status_text_color(:error), do: "text-indigo-400"
   defp status_text_color(_), do: "text-gray-400"
 
   defp status_label(:active), do: "ACTIVE"

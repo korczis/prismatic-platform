@@ -132,7 +132,7 @@ defmodule PrismaticCore.LiveTelemetry do
   """
   @spec get_metrics(telemetry_domain(), keyword()) :: map()
   def get_metrics(domain, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_metrics, domain, opts})
+    GenServer.call(__MODULE__, {:get_metrics, domain, opts}, 5_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule PrismaticCore.LiveTelemetry do
   """
   @spec start_stream(telemetry_domain(), map()) :: {:ok, stream_id()} | {:error, term()}
   def start_stream(domain, config) when is_map(config) do
-    GenServer.call(__MODULE__, {:start_stream, domain, config})
+    GenServer.call(__MODULE__, {:start_stream, domain, config}, 5_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule PrismaticCore.LiveTelemetry do
   """
   @spec subscribe_to_stream(stream_id()) :: :ok | {:error, term()}
   def subscribe_to_stream(stream_id) do
-    GenServer.call(__MODULE__, {:subscribe_stream, stream_id, self()})
+    GenServer.call(__MODULE__, {:subscribe_stream, stream_id, self()}, 5_000)
   end
 
   @doc """
@@ -175,7 +175,7 @@ defmodule PrismaticCore.LiveTelemetry do
   """
   @spec stop_stream(stream_id()) :: :ok
   def stop_stream(stream_id) do
-    GenServer.call(__MODULE__, {:stop_stream, stream_id})
+    GenServer.call(__MODULE__, {:stop_stream, stream_id}, 5_000)
   end
 
   @doc """
@@ -185,7 +185,7 @@ defmodule PrismaticCore.LiveTelemetry do
   """
   @spec get_system_performance() :: map()
   def get_system_performance do
-    GenServer.call(__MODULE__, :get_system_performance)
+    GenServer.call(__MODULE__, :get_system_performance, 5_000)
   end
 
   @doc """
@@ -206,7 +206,7 @@ defmodule PrismaticCore.LiveTelemetry do
   """
   @spec create_aggregation(telemetry_domain(), [atom()], map()) :: {:ok, String.t()} | {:error, term()}
   def create_aggregation(domain, metrics, config) do
-    GenServer.call(__MODULE__, {:create_aggregation, domain, metrics, config})
+    GenServer.call(__MODULE__, {:create_aggregation, domain, metrics, config}, 5_000)
   end
 
   @doc """
@@ -217,7 +217,7 @@ defmodule PrismaticCore.LiveTelemetry do
   """
   @spec get_telemetry_health() :: map()
   def get_telemetry_health do
-    GenServer.call(__MODULE__, :get_telemetry_health)
+    GenServer.call(__MODULE__, :get_telemetry_health, 5_000)
   end
 
   ## GenServer Implementation

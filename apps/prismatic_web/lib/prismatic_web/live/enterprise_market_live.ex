@@ -17,8 +17,15 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(params, _session, socket) do
-    # Load real agent market intelligence data
-    market_intelligence = EnterpriseAgents.get_market_intelligence()
+    # `EnterpriseAgents.get_market_intelligence/0` aggregates GenServer.calls
+    # across the agent fleet — ~3.8s in dead-render path. Defer to connected
+    # mount so initial HTTP ships under 100ms; the LV channel join repopulates.
+    market_intelligence =
+      if connected?(socket) do
+        EnterpriseAgents.get_market_intelligence()
+      else
+        %{}
+      end
 
     socket =
       socket
@@ -845,7 +852,7 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
         <.enterprise_card title="Key Players" subtitle="Market leaders in this segment">
           <div class="space-y-3">
             <%= for player <- @segment.key_players do %>
-              <div class="flex items-center p-3 bg-white/[0.03] rounded-lg">
+              <div class="flex items-center p-3 bg-white/5 rounded-lg">
                 <div class="flex-shrink-0 w-8 h-8 bg-indigo-500/10 rounded-full flex items-center justify-center">
                   <span class="text-sm font-medium text-indigo-400">
                     {String.first(player)}
@@ -998,7 +1005,7 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
         <%= if @detail_view do %>
           {render_detail_view(assigns)}
         <% else %>
-          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <div class="bg-white/5 rounded-lg shadow-sm border border-white/5 p-6">
             <p class="text-gray-400">
               Market intelligence dashboard - Full implementation pending
             </p>

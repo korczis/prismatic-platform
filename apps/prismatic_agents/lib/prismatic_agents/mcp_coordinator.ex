@@ -426,7 +426,7 @@ defmodule PrismaticAgents.McpCoordinator do
   # MCP Blackboard Helper Functions
 
   defp store_in_mcp_blackboard(frame, key, data) do
-    case PrismaticKernel.MCPSafe.blackboard_put(frame, key, data, ttl: 86400) do
+    case PrismaticKernel.MCPSafe.blackboard_put(frame, key, data, ttl: 86_400) do
       {:ok, _entry} -> :ok
       {:error, :mcp_disabled} -> {:error, :mcp_disabled}
       {:error, :blackboard_not_running} -> {:error, :blackboard_not_running}

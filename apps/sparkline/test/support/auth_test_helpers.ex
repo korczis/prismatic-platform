@@ -307,7 +307,7 @@ defmodule SparklineWeb.AuthTestHelpers do
         %{"content" => "test", "platform" => "invalid"}
 
       :content_too_long ->
-        %{"content" => String.duplicate("A", 10001), "platform" => "linkedin"}
+        %{"content" => String.duplicate("A", 10_001), "platform" => "linkedin"}
 
       :invalid_image_url ->
         %{"image_url" => "invalid-url", "platform" => "instagram"}

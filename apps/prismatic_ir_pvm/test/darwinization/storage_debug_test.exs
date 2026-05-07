@@ -34,7 +34,7 @@ defmodule Darwinization.StorageDebugTest do
 
     # Put lineage
     IO.puts("Putting lineage...")
-    put_result = GenServer.call(storage_pid, {:put_lineage, lineage})
+    put_result = GenServer.call(storage_pid, {:put_lineage, lineage}, 5_000)
     IO.puts("Put result: #{inspect(put_result)}")
 
     # Check ETS table directly
@@ -44,7 +44,7 @@ defmodule Darwinization.StorageDebugTest do
 
     # Get lineage
     IO.puts("Getting lineage...")
-    get_result = GenServer.call(storage_pid, {:get_lineage, lineage.id})
+    get_result = GenServer.call(storage_pid, {:get_lineage, lineage.id}, 5_000)
     IO.puts("Get result: #{inspect(get_result)}")
 
     # Check direct ETS lookup with more debugging

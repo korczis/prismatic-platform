@@ -107,12 +107,12 @@ defmodule PrismaticPerimeterWeb.AttackSurface.MockScanner do
 
   defp generate_asn do
     asns = [
-      %{number: 15169, name: "Google LLC"},
-      %{number: 16509, name: "Amazon.com Inc."},
+      %{number: 15_169, name: "Google LLC"},
+      %{number: 16_509, name: "Amazon.com Inc."},
       %{number: 8075, name: "Microsoft Corporation"},
-      %{number: 13335, name: "Cloudflare Inc."},
-      %{number: 24940, name: "Hetzner Online GmbH"},
-      %{number: 20473, name: "Vultr Holdings LLC"}
+      %{number: 13_335, name: "Cloudflare Inc."},
+      %{number: 24_940, name: "Hetzner Online GmbH"},
+      %{number: 20_473, name: "Vultr Holdings LLC"}
     ]
     Enum.random(asns)
   end
@@ -250,7 +250,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.MockScanner do
     [
       %{type: "DNS Zone", name: domain, proxied: true},
       %{type: "WAF", name: "Web Application Firewall", rules: 25, status: "active"},
-      %{type: "Workers", name: "edge-worker", requests_per_day: 10000}
+      %{type: "Workers", name: "edge-worker", requests_per_day: 10_000}
     ]
   end
 
@@ -276,7 +276,7 @@ defmodule PrismaticPerimeterWeb.AttackSurface.MockScanner do
       %{type: "PostgreSQL", version: "14.2", exposed: false, port: 5432},
       %{type: "MySQL", version: "8.0.28", exposed: false, port: 3306},
       %{type: "Redis", version: "6.2.6", exposed: false, port: 6379},
-      %{type: "MongoDB", version: "5.0.6", exposed: true, port: 27017}
+      %{type: "MongoDB", version: "5.0.6", exposed: true, port: 27_017}
     ]
 
     Enum.shuffle(dbs) |> Enum.take(:rand.uniform(2))

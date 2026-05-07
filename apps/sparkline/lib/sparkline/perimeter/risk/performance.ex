@@ -115,28 +115,28 @@ defmodule Sparkline.Perimeter.Risk.Performance do
   Get performance metrics summary.
   """
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   @doc """
   Get metrics for a specific operation.
   """
   def get_metrics(metric_name) do
-    GenServer.call(__MODULE__, {:get_metrics, metric_name})
+    GenServer.call(__MODULE__, {:get_metrics, metric_name}, 5_000)
   end
 
   @doc """
   Get the last recorded metrics.
   """
   def get_last_metrics do
-    GenServer.call(__MODULE__, :get_last_metrics)
+    GenServer.call(__MODULE__, :get_last_metrics, 5_000)
   end
 
   @doc """
   Get pool-specific metrics.
   """
   def get_pool_metrics do
-    GenServer.call(__MODULE__, :get_pool_metrics)
+    GenServer.call(__MODULE__, :get_pool_metrics, 5_000)
   end
 
   @doc """

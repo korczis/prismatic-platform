@@ -44,7 +44,7 @@ defmodule PrismaticPowerGraph.KuzuSync do
   """
   @spec sync_entity(Entity.entity_id()) :: sync_result()
   def sync_entity(entity_id) do
-    GenServer.call(__MODULE__, {:sync_entity, entity_id})
+    GenServer.call(__MODULE__, {:sync_entity, entity_id}, 5_000)
   end
 
   @doc """
@@ -60,7 +60,7 @@ defmodule PrismaticPowerGraph.KuzuSync do
   """
   @spec sync_relationship(Relationship.relationship_id()) :: sync_result()
   def sync_relationship(relationship_id) do
-    GenServer.call(__MODULE__, {:sync_relationship, relationship_id})
+    GenServer.call(__MODULE__, {:sync_relationship, relationship_id}, 5_000)
   end
 
   @doc """
@@ -85,7 +85,7 @@ defmodule PrismaticPowerGraph.KuzuSync do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """
@@ -94,7 +94,7 @@ defmodule PrismaticPowerGraph.KuzuSync do
   """
   @spec get_adapter() :: PrismaticStorageKuzudb.t() | nil
   def get_adapter do
-    GenServer.call(__MODULE__, :get_adapter)
+    GenServer.call(__MODULE__, :get_adapter, 5_000)
   end
 
   @doc """
@@ -102,7 +102,7 @@ defmodule PrismaticPowerGraph.KuzuSync do
   """
   @spec refresh_schema() :: :ok | {:error, term()}
   def refresh_schema do
-    GenServer.call(__MODULE__, :refresh_schema)
+    GenServer.call(__MODULE__, :refresh_schema, 5_000)
   end
 
   @doc """
@@ -110,7 +110,7 @@ defmodule PrismaticPowerGraph.KuzuSync do
   """
   @spec validate_schema() :: :ok | {:error, term()}
   def validate_schema do
-    GenServer.call(__MODULE__, :validate_schema)
+    GenServer.call(__MODULE__, :validate_schema, 5_000)
   end
 
   # GenServer callbacks

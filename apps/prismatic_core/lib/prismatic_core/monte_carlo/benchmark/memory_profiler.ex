@@ -225,11 +225,11 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
   """
   @spec stop_monitor(String.t() | pid()) :: {:ok, map()}
   def stop_monitor(name) when is_binary(name) do
-    GenServer.call(via_tuple(name), :stop_and_report)
+    GenServer.call(via_tuple(name), :stop_and_report, 5_000)
   end
 
   def stop_monitor(pid) when is_pid(pid) do
-    GenServer.call(pid, :stop_and_report)
+    GenServer.call(pid, :stop_and_report, 5_000)
   end
 
   @doc """
@@ -238,7 +238,7 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.MemoryProfiler do
   @spec get_monitor_stats(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_monitor_stats(name) do
     try do
-      GenServer.call(via_tuple(name), :get_stats)
+      GenServer.call(via_tuple(name), :get_stats, 5_000)
     catch
       :exit, _ -> {:error, :not_found}
     end

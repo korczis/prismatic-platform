@@ -71,11 +71,11 @@ defmodule Prismatic.TestPerformance do
   end
 
   def get_performance_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   def configure_for_category(category) do
-    GenServer.call(__MODULE__, {:configure_category, category})
+    GenServer.call(__MODULE__, {:configure_category, category}, 5_000)
   end
 
   # GenServer Callbacks

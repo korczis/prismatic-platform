@@ -974,8 +974,8 @@ defmodule PrismaticCore.QuantumOptimizerPropertyTest do
       check all(
         app_count <- integer(2..8),
         cpu_total <- integer(100..1000),
-        memory_total <- integer(1000..10000),
-        disk_total <- integer(10000..100000),
+        memory_total <- integer(1000..10_000),
+        disk_total <- integer(10_000..100_000),
         network_total <- integer(100..1000)
       ) do
         apps = for i <- 1..app_count, do: :"app#{i}"

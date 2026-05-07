@@ -235,7 +235,7 @@ defmodule Prismatic.Healing.WarningSystemEdgeCasesTest do
     end
 
     test "handles integer message" do
-      WarningAggregator.capture_warning(:warning, 12345, %{})
+      WarningAggregator.capture_warning(:warning, 12_345, %{})
       Process.sleep(50)
 
       assert Process.alive?(Process.whereis(WarningAggregator))

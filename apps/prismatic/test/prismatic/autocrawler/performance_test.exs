@@ -732,7 +732,7 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
 
         # Response features (11)
         response_time: Enum.random(100..3000),
-        content_length: Enum.random(1000..50000),
+        content_length: Enum.random(1000..50_000),
         compression_ratio: 0.3 + :rand.uniform() * 0.4,
         cache_headers: Enum.random(0..5),
         security_headers: Enum.random(0..8),

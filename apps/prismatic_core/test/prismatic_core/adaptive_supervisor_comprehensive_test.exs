@@ -202,12 +202,12 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
     def simulate_load(worker, load_type) do
       case worker do
         pid when is_pid(pid) ->
-          GenServer.call(pid, {:simulate_load, load_type})
+          GenServer.call(pid, {:simulate_load, load_type}, 5_000)
 
         name when is_atom(name) ->
           case Process.whereis(name) do
             nil -> {:error, :not_found}
-            pid -> GenServer.call(pid, {:simulate_load, load_type})
+            pid -> GenServer.call(pid, {:simulate_load, load_type}, 5_000)
           end
       end
     end
@@ -215,12 +215,12 @@ defmodule PrismaticCore.AdaptiveSupervisorComprehensiveTest do
     def simulate_failure(worker, failure_type) do
       case worker do
         pid when is_pid(pid) ->
-          GenServer.call(pid, {:simulate_failure, failure_type})
+          GenServer.call(pid, {:simulate_failure, failure_type}, 5_000)
 
         name when is_atom(name) ->
           case Process.whereis(name) do
             nil -> {:error, :not_found}
-            pid -> GenServer.call(pid, {:simulate_failure, failure_type})
+            pid -> GenServer.call(pid, {:simulate_failure, failure_type}, 5_000)
           end
       end
     end

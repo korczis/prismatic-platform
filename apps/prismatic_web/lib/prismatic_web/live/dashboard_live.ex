@@ -712,7 +712,7 @@ defmodule PrismaticWeb.DashboardLive do
           </div>
         </div>
       </:actions>
-
+      
     <!-- 3. ENHANCED MAIN CONTENT WITH CROSS-LINKS -->
       <.inner_container variant={:dashboard} class="pb-12">
         <!-- Quick Navigation Bar -->

@@ -30,7 +30,7 @@ defmodule PrismaticAgents.Pool.AgentPool do
       {:ok, worker} = AgentPool.checkout(:osint_pool)
 
       # Use the worker
-      result = GenServer.call(worker, :do_work)
+      result = GenServer.call(worker, :do_work, 5_000)
 
       # Return the worker
       :ok = AgentPool.checkin(:osint_pool, worker)
@@ -198,7 +198,7 @@ defmodule PrismaticAgents.Pool.AgentPool do
   """
   @spec status(pool_name()) :: map()
   def status(pool) do
-    GenServer.call(pool, :status)
+    GenServer.call(pool, :status, 5_000)
   end
 
   @doc """
@@ -213,7 +213,7 @@ defmodule PrismaticAgents.Pool.AgentPool do
   """
   @spec resize(pool_name(), pos_integer()) :: :ok
   def resize(pool, new_size) when is_integer(new_size) and new_size > 0 do
-    GenServer.call(pool, {:resize, new_size})
+    GenServer.call(pool, {:resize, new_size}, 5_000)
   end
 
   @doc """

@@ -86,7 +86,7 @@ defmodule TrackingBench.Helpers do
       },
       audio: %{
         hash: :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower),
-        sample_rate: Enum.random([44100, 48000])
+        sample_rate: Enum.random([44_100, 48_000])
       },
       fonts: %{
         installed_fonts: Enum.take_random(@fonts, :rand.uniform(10) + 5),
@@ -178,15 +178,15 @@ defmodule TrackingBench.MockDetectionEngine do
   end
 
   def start_session do
-    GenServer.call(__MODULE__, :start_session)
+    GenServer.call(__MODULE__, :start_session, 5_000)
   end
 
   def analyze_fingerprint(session_id, browser_data) do
-    GenServer.call(__MODULE__, {:analyze_fingerprint, session_id, browser_data})
+    GenServer.call(__MODULE__, {:analyze_fingerprint, session_id, browser_data}, 5_000)
   end
 
   def analyze_trackers(session_id, url) do
-    GenServer.call(__MODULE__, {:analyze_trackers, session_id, url})
+    GenServer.call(__MODULE__, {:analyze_trackers, session_id, url}, 5_000)
   end
 
   def comprehensive_analysis(session_id, browser_data, url) do
@@ -194,7 +194,7 @@ defmodule TrackingBench.MockDetectionEngine do
   end
 
   def get_comprehensive_results(session_id) do
-    GenServer.call(__MODULE__, {:get_results, session_id})
+    GenServer.call(__MODULE__, {:get_results, session_id}, 5_000)
   end
 
   def stop_session(session_id) do
@@ -562,7 +562,7 @@ Benchee.run(
       FingerprintCalculator.webgl_fingerprint("NVIDIA Corporation", "NVIDIA GeForce RTX 4090")
     end,
     "prismatic_tracking/FingerprintCalculator.audio_fingerprint/simple" => fn ->
-      FingerprintCalculator.audio_fingerprint(48000, 2)
+      FingerprintCalculator.audio_fingerprint(48_000, 2)
     end,
     "prismatic_tracking/FingerprintCalculator.font_fingerprint/simple" => fn ->
       FingerprintCalculator.font_fingerprint(fonts_list)

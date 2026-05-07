@@ -430,7 +430,7 @@ defmodule PrismaticBifurcation.Attractor do
   @spec compute_analysis_confidence(attractor_info(), trajectory()) :: float()
   defp compute_analysis_confidence(info, trajectory) do
     base_confidence = 0.5
-    trajectory_length_factor = min(length(trajectory) / 10000, 1.0) * 0.3
+    trajectory_length_factor = min(length(trajectory) / 10_000, 1.0) * 0.3
 
     type_confidence = case info.type do
       :fixed_point -> 0.2

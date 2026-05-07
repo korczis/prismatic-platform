@@ -283,7 +283,7 @@ defmodule Mix.Tasks.TrackingKeys.Manage do
     cond do
       diff_seconds < 60 -> "#{diff_seconds}s ago"
       diff_seconds < 3600 -> "#{div(diff_seconds, 60)}m ago"
-      diff_seconds < 86400 -> "#{div(diff_seconds, 3600)}h ago"
+      diff_seconds < 86_400 -> "#{div(diff_seconds, 3600)}h ago"
       true -> "#{div(diff_seconds, 86400)}d ago"
     end
   end

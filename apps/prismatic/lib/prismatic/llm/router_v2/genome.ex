@@ -111,7 +111,7 @@ defmodule Prismatic.LLM.RouterV2.Genome do
     # Backoff Domain
     max_backoff: %{
       default: 5000,
-      bounds: {2000, 15000},
+      bounds: {2000, 15_000},
       mutation_rate: 0.10,
       type: :integer,
       domain: :backoff

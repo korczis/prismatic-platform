@@ -4,7 +4,7 @@ defmodule Prismatic.Credo.Check.GenServerTimeout do
 
   ## Problem
 
-  `GenServer.call(server, message)` uses a default 5-second timeout which can cause
+  `GenServer.call(server, message, 5_000)` uses a default 5-second timeout which can cause
   deadlocks under load. This is especially problematic for:
   - Heavy operations that may take longer than 5 seconds
   - Cascading GenServer calls
@@ -31,7 +31,7 @@ defmodule Prismatic.Credo.Check.GenServerTimeout do
 
   ```elixir
   # Bad - uses default 5000ms timeout
-  GenServer.call(server, :get_state)
+  GenServer.call(server, :get_state, 5_000)
 
   # Good - explicit timeout
   GenServer.call(server, :get_state, 1_000)  # Quick operation

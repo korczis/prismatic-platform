@@ -648,7 +648,7 @@ defmodule Prismatic.Transcendence.Metrics do
 
   defp calculate_innovation_velocity_score(events) do
     # Get recent events (last 24 hours)
-    cutoff = DateTime.utc_now() |> DateTime.add(-86400, :second)
+    cutoff = DateTime.utc_now() |> DateTime.add(-86_400, :second)
 
     recent_events =
       events
@@ -789,7 +789,7 @@ defmodule Prismatic.Transcendence.Metrics do
   # ============================================================================
 
   defp calculate_innovation_velocity_detailed(events) do
-    cutoff_24h = DateTime.utc_now() |> DateTime.add(-86400, :second)
+    cutoff_24h = DateTime.utc_now() |> DateTime.add(-86_400, :second)
     cutoff_7d = DateTime.utc_now() |> DateTime.add(-604_800, :second)
 
     recent_24h = Enum.filter(events, fn e -> DateTime.compare(e.timestamp, cutoff_24h) == :gt end)
@@ -969,7 +969,7 @@ defmodule Prismatic.Transcendence.Metrics do
   defp calculate_innovation_trend([_]), do: :insufficient_data
 
   defp calculate_innovation_trend(events) do
-    cutoff = DateTime.utc_now() |> DateTime.add(-86400, :second)
+    cutoff = DateTime.utc_now() |> DateTime.add(-86_400, :second)
     recent = Enum.filter(events, fn e -> DateTime.compare(e.timestamp, cutoff) == :gt end)
 
     cond do

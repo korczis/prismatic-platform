@@ -193,7 +193,7 @@ defmodule Darwinization.Evolution.Pipeline do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """
@@ -209,7 +209,7 @@ defmodule Darwinization.Evolution.Pipeline do
   """
   @spec history(keyword()) :: [generation_result()]
   def history(opts \\ []) do
-    GenServer.call(__MODULE__, {:history, opts})
+    GenServer.call(__MODULE__, {:history, opts}, 5_000)
   end
 
   @doc """
@@ -217,7 +217,7 @@ defmodule Darwinization.Evolution.Pipeline do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 5_000)
   end
 
   # GenServer Implementation

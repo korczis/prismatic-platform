@@ -31,7 +31,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorTest do
     end
 
     test "returns similar adapters for justice ministry group", %{coordinator: name} do
-      result = GenServer.call(name, {:get_similar_adapters, :justice})
+      result = GenServer.call(name, {:get_similar_adapters, :justice}, 5_000)
 
       # Justice should return other justice ministry adapters
       assert is_list(result)
@@ -43,7 +43,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorTest do
     end
 
     test "returns similar adapters for government registry group", %{coordinator: name} do
-      result = GenServer.call(name, {:get_similar_adapters, :ares})
+      result = GenServer.call(name, {:get_similar_adapters, :ares}, 5_000)
 
       assert is_list(result)
       assert :cnb in result
@@ -52,7 +52,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorTest do
     end
 
     test "returns similar adapters for third party group", %{coordinator: name} do
-      result = GenServer.call(name, {:get_similar_adapters, :hlidac_statu})
+      result = GenServer.call(name, {:get_similar_adapters, :hlidac_statu}, 5_000)
 
       assert is_list(result)
       assert :rejstrik_firem in result
@@ -60,7 +60,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorTest do
     end
 
     test "returns empty list for unknown adapter", %{coordinator: name} do
-      result = GenServer.call(name, {:get_similar_adapters, :unknown_adapter})
+      result = GenServer.call(name, {:get_similar_adapters, :unknown_adapter}, 5_000)
       assert result == []
     end
   end
@@ -78,7 +78,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorTest do
     end
 
     test "returns health report structure", %{coordinator: name} do
-      {:ok, health} = GenServer.call(name, :get_domain_health)
+      {:ok, health} = GenServer.call(name, :get_domain_health, 5_000)
 
       assert health.domain == :czech_legal
       assert health.overall_health in [:healthy, :degraded, :unhealthy]
@@ -91,7 +91,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorTest do
     end
 
     test "includes all configured adapters in health report", %{coordinator: name} do
-      {:ok, health} = GenServer.call(name, :get_domain_health)
+      {:ok, health} = GenServer.call(name, :get_domain_health, 5_000)
 
       expected_adapters = [
         :ares,
@@ -125,7 +125,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorTest do
     end
 
     test "returns adapter status for valid adapter", %{coordinator: name} do
-      {:ok, status} = GenServer.call(name, {:get_adapter_status, :ares})
+      {:ok, status} = GenServer.call(name, {:get_adapter_status, :ares}, 5_000)
 
       assert is_map(status)
       assert Map.has_key?(status, :config)
@@ -138,7 +138,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorTest do
     end
 
     test "returns error for unknown adapter", %{coordinator: name} do
-      result = GenServer.call(name, {:get_adapter_status, :unknown_adapter})
+      result = GenServer.call(name, {:get_adapter_status, :unknown_adapter}, 5_000)
       assert result == {:error, :not_found}
     end
   end
@@ -167,7 +167,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorTest do
       Process.sleep(50)
 
       # Check the health report shows drift
-      {:ok, health} = GenServer.call(name, :get_domain_health)
+      {:ok, health} = GenServer.call(name, :get_domain_health, 5_000)
 
       assert health.drift_status.active_drifts >= 0
     end
@@ -190,7 +190,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorTest do
       assert Process.alive?(pid), "Coordinator crashed during health check (regression)"
 
       # Verify health report is accessible (proves health check completed)
-      {:ok, health} = GenServer.call(name, :get_domain_health)
+      {:ok, health} = GenServer.call(name, :get_domain_health, 5_000)
       assert health.domain == :czech_legal
       assert is_map(health.adapters)
 

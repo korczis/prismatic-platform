@@ -143,7 +143,7 @@ defmodule PrismaticBifurcation.Numerical.FFTBenchmarkTest do
   @tag :benchmark
   @tag timeout: 120_000
   test "benchmark Welch method" do
-    long_signal = random_signal(10000)
+    long_signal = random_signal(10_000)
 
     Benchee.run(
       %{
@@ -254,7 +254,7 @@ defmodule PrismaticBifurcation.Numerical.FFTBenchmarkTest do
           FFT.find_peaks(psd)
         end,
         "bin_to_frequency" => fn ->
-          for bin <- 0..512, do: FFT.bin_to_frequency(bin, 1024, 44100.0)
+          for bin <- 0..512, do: FFT.bin_to_frequency(bin, 1024, 44_100.0)
         end
       },
       title: "Spectral Analysis Operations Performance",

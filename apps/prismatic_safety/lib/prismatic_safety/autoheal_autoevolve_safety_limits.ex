@@ -824,7 +824,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
     status = %{
       current_minute: count_modifications_in_window(state, 60),
       current_hour: count_modifications_in_window(state, 3600),
-      current_day: count_modifications_in_window(state, 86400),
+      current_day: count_modifications_in_window(state, 86_400),
       limits: %{
         per_minute: state.configuration.frequency_limits.per_minute,
         per_hour: state.configuration.frequency_limits.per_hour,
@@ -916,7 +916,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
           limit: state.configuration.frequency_limits.per_hour
         },
         day: %{
-          used: count_modifications_in_window(state, 86400),
+          used: count_modifications_in_window(state, 86_400),
           limit: state.configuration.frequency_limits.per_day
         }
       },
@@ -1199,7 +1199,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
         {:error, :hour_limit_exceeded}
 
       # Check per-day limit
-      count_modifications_in_window(state, 86400) >= config.per_day ->
+      count_modifications_in_window(state, 86_400) >= config.per_day ->
         {:error, :day_limit_exceeded}
 
       # Check burst status
@@ -1739,7 +1739,7 @@ defmodule Prismatic.Safety.AutohealAutoevolveSafetyLimits do
   defp deep_merge(_original, override), do: override
 
   defp trim_audit_trail(audit_trail, retention_days) do
-    cutoff_time = DateTime.add(DateTime.utc_now(), -retention_days * 86400, :second)
+    cutoff_time = DateTime.add(DateTime.utc_now(), -retention_days * 86_400, :second)
 
     Enum.filter(audit_trail, fn entry ->
       DateTime.compare(entry.timestamp, cutoff_time) == :gt

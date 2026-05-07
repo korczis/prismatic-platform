@@ -71,17 +71,17 @@ defmodule PrismaticPerimeterWeb.Breach.Detector do
 
   @spec has_breaches?(domain()) :: boolean()
   def has_breaches?(domain) do
-    GenServer.call(__MODULE__, {:has_breaches, domain})
+    GenServer.call(__MODULE__, {:has_breaches, domain}, 5_000)
   end
 
   @spec breach_count(domain()) :: integer()
   def breach_count(domain) do
-    GenServer.call(__MODULE__, {:breach_count, domain})
+    GenServer.call(__MODULE__, {:breach_count, domain}, 5_000)
   end
 
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 5_000)
   end
 
   # GenServer Callbacks

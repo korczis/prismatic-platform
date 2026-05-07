@@ -151,7 +151,7 @@ defmodule MetricsSessionContextBenchmark do
     data_100 = generate_session_data(100)
     data_1000 = generate_session_data(1000)
     data_5000 = generate_session_data(5000)
-    data_10000 = generate_session_data(10000)
+    data_10000 = generate_session_data(10_000)
 
     single_entry = %{
       "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
@@ -196,7 +196,7 @@ defmodule MetricsSessionContextBenchmark do
     # Calculate encoding throughput
     IO.puts("\n--- Encoding Throughput Analysis ---\n")
 
-    Enum.each([100, 1000, 5000, 10000], fn count ->
+    Enum.each([100, 1000, 5000, 10_000], fn count ->
       data = generate_session_data(count)
 
       {time_us, json} = :timer.tc(fn -> Jason.encode!(data) end)
@@ -223,7 +223,7 @@ defmodule MetricsSessionContextBenchmark do
     json_100 = Jason.encode!(generate_session_data(100))
     json_1000 = Jason.encode!(generate_session_data(1000))
     json_5000 = Jason.encode!(generate_session_data(5000))
-    json_10000 = Jason.encode!(generate_session_data(10000))
+    json_10000 = Jason.encode!(generate_session_data(10_000))
 
     single_json = Jason.encode!(%{"value" => 42.5, "timestamp" => DateTime.to_iso8601(DateTime.utc_now())})
 
@@ -260,7 +260,7 @@ defmodule MetricsSessionContextBenchmark do
     # Calculate decoding throughput
     IO.puts("\n--- Decoding Throughput Analysis ---\n")
 
-    Enum.each([{100, json_100}, {1000, json_1000}, {5000, json_5000}, {10000, json_10000}], fn {count, json} ->
+    Enum.each([{100, json_100}, {1000, json_1000}, {5000, json_5000}, {10_000, json_10000}], fn {count, json} ->
       {time_us, _data} = :timer.tc(fn -> Jason.decode!(json) end)
       time_ms = time_us / 1000
 
@@ -284,7 +284,7 @@ defmodule MetricsSessionContextBenchmark do
     # Pre-generate JSON strings
     json_small = Jason.encode!(generate_session_data(100))  # ~50KB
     json_medium = Jason.encode!(generate_session_data(1000))  # ~500KB
-    json_large = Jason.encode!(generate_session_data(10000))  # ~5MB
+    json_large = Jason.encode!(generate_session_data(10_000))  # ~5MB
 
     Benchee.run(
       %{
@@ -357,7 +357,7 @@ defmodule MetricsSessionContextBenchmark do
 
     json_small = Jason.encode!(generate_session_data(100))
     json_medium = Jason.encode!(generate_session_data(1000))
-    json_large = Jason.encode!(generate_session_data(10000))
+    json_large = Jason.encode!(generate_session_data(10_000))
 
     File.write!(path_small, json_small)
     File.write!(path_medium, json_medium)
@@ -375,7 +375,7 @@ defmodule MetricsSessionContextBenchmark do
           File.read!(path_large)
         end,
         "read_stream_large" => fn ->
-          File.stream!(path_large, [], 65536) |> Enum.to_list()
+          File.stream!(path_large, [], 65_536) |> Enum.to_list()
         end,
         "read_and_decode_medium" => fn ->
           json = File.read!(path_medium)
@@ -452,7 +452,7 @@ defmodule MetricsSessionContextBenchmark do
           File.rm!(path)
         end,
         "full_cycle_10000_entries" => fn ->
-          data = generate_session_data(10000)
+          data = generate_session_data(10_000)
           json = Jason.encode!(data, pretty: true)
           path = Path.join(@session_dir, "cycle_10000_#{:rand.uniform(10000)}.json")
           File.write!(path, json)
@@ -461,7 +461,7 @@ defmodule MetricsSessionContextBenchmark do
           File.rm!(path)
         end,
         "save_only_10000" => fn ->
-          data = generate_session_data(10000)
+          data = generate_session_data(10_000)
           json = Jason.encode!(data, pretty: true)
           path = Path.join(@session_dir, "save_only_#{:rand.uniform(10000)}.json")
           File.write!(path, json)
@@ -473,7 +473,7 @@ defmodule MetricsSessionContextBenchmark do
             Jason.decode!(loaded_json)
           end,
           before_scenario: fn _ ->
-            data = generate_session_data(10000)
+            data = generate_session_data(10_000)
             json = Jason.encode!(data, pretty: true)
             path = Path.join(@session_dir, "load_only_persistent.json")
             File.write!(path, json)
@@ -504,7 +504,7 @@ defmodule MetricsSessionContextBenchmark do
     IO.puts("\n=== BENCHMARK 6: Data Size Scaling ===\n")
 
     # Test how performance scales with data size
-    sizes = [100, 500, 1000, 2000, 5000, 10000, 20000]
+    sizes = [100, 500, 1000, 2000, 5000, 10_000, 20_000]
 
     IO.puts("Scaling analysis (encode + write + read + decode):\n")
 

@@ -49,7 +49,7 @@ defmodule PrismaticStorageEts.Test.StorageFactory do
                 timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
                 metrics: %{
                   active_users: Enum.random(100..5000),
-                  api_requests: Enum.random(1000..50000)
+                  api_requests: Enum.random(1000..50_000)
                 }
               }
             }

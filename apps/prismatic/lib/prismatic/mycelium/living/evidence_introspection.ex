@@ -81,7 +81,7 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   """
   @spec monitor_evidence_ref(Ref.t()) :: {:ok, reference()} | {:error, term()}
   def monitor_evidence_ref(%Ref{} = evidence_ref) do
-    GenServer.call(__MODULE__, {:monitor_ref, evidence_ref})
+    GenServer.call(__MODULE__, {:monitor_ref, evidence_ref}, 5_000)
   end
 
   @doc """
@@ -114,7 +114,7 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   @spec verify_determinism(String.t(), String.t(), DateTime.t()) ::
           {:ok, :deterministic} | {:error, :non_deterministic}
   def verify_determinism(source, tenant_id, timestamp) do
-    GenServer.call(__MODULE__, {:verify_determinism, source, tenant_id, timestamp})
+    GenServer.call(__MODULE__, {:verify_determinism, source, tenant_id, timestamp}, 5_000)
   end
 
   # === GenServer Callbacks ===
@@ -583,7 +583,7 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   end
 
   defp maybe_add_expiration_suggestion(areas, state) do
-    if map_size(state.evidence_refs) > 10000 do
+    if map_size(state.evidence_refs) > 10_000 do
       ["Consider implementing evidence ref expiration" | areas]
     else
       areas

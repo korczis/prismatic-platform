@@ -87,7 +87,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.PerformanceTest do
 
     test "VotingAnalyzer.analyze_voting_patterns completes within 10 seconds" do
       {time_us, {:ok, analysis}} =
-        :timer.tc(fn -> VotingAnalyzer.analyze_voting_patterns(mep_id: 12345) end)
+        :timer.tc(fn -> VotingAnalyzer.analyze_voting_patterns(mep_id: 12_345) end)
 
       assert is_integer(analysis.total_votes)
 

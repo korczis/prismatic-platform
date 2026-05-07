@@ -136,7 +136,7 @@ defmodule Prismatic.MCP.CollaborationStream do
   """
   @spec subscribe(pid(), pid()) :: :ok
   def subscribe(stream_pid, subscriber_pid) do
-    GenServer.call(stream_pid, {:subscribe, subscriber_pid})
+    GenServer.call(stream_pid, {:subscribe, subscriber_pid}, 5_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule Prismatic.MCP.CollaborationStream do
   """
   @spec unsubscribe(pid(), pid()) :: :ok
   def unsubscribe(stream_pid, subscriber_pid) do
-    GenServer.call(stream_pid, {:unsubscribe, subscriber_pid})
+    GenServer.call(stream_pid, {:unsubscribe, subscriber_pid}, 5_000)
   end
 
   @doc """
@@ -152,7 +152,7 @@ defmodule Prismatic.MCP.CollaborationStream do
   """
   @spec send_event(pid(), map()) :: {:ok, String.t()} | {:error, term()}
   def send_event(stream_pid, event_data) do
-    GenServer.call(stream_pid, {:send_event, event_data})
+    GenServer.call(stream_pid, {:send_event, event_data}, 5_000)
   end
 
   @doc """
@@ -160,7 +160,7 @@ defmodule Prismatic.MCP.CollaborationStream do
   """
   @spec get_metrics(pid()) :: {:ok, map()}
   def get_metrics(stream_pid) do
-    GenServer.call(stream_pid, :get_metrics)
+    GenServer.call(stream_pid, :get_metrics, 5_000)
   end
 
   @doc """
@@ -176,7 +176,7 @@ defmodule Prismatic.MCP.CollaborationStream do
   """
   @spec get_info(pid()) :: {:ok, map()} | {:error, term()}
   def get_info(stream_pid) do
-    GenServer.call(stream_pid, :get_info)
+    GenServer.call(stream_pid, :get_info, 5_000)
   catch
     :exit, _ -> {:error, :stream_not_available}
   end
@@ -186,7 +186,7 @@ defmodule Prismatic.MCP.CollaborationStream do
   """
   @spec health_check(pid()) :: {:ok, :healthy} | {:ok, :degraded} | {:error, term()}
   def health_check(stream_pid) do
-    GenServer.call(stream_pid, :health_check)
+    GenServer.call(stream_pid, :health_check, 5_000)
   catch
     :exit, _ -> {:error, :stream_not_available}
   end
@@ -207,7 +207,7 @@ defmodule Prismatic.MCP.CollaborationStream do
   """
   @spec configure_real_time_mode(pid(), map()) :: :ok | {:error, term()}
   def configure_real_time_mode(stream_pid, config) do
-    GenServer.call(stream_pid, {:configure_real_time_mode, config})
+    GenServer.call(stream_pid, {:configure_real_time_mode, config}, 5_000)
   catch
     :exit, _ -> {:error, :stream_not_available}
   end

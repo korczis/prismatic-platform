@@ -260,7 +260,7 @@ defmodule PrismaticCore.Integration.EventBus do
   """
   @spec replay(domain(), replay_opts()) :: [envelope()]
   def replay(domain, opts \\ []) do
-    GenServer.call(__MODULE__, {:replay, domain, opts})
+    GenServer.call(__MODULE__, {:replay, domain, opts}, 5_000)
   end
 
   @doc """
@@ -268,7 +268,7 @@ defmodule PrismaticCore.Integration.EventBus do
   """
   @spec dead_letters(keyword()) :: [map()]
   def dead_letters(opts \\ []) do
-    GenServer.call(__MODULE__, {:dead_letters, opts})
+    GenServer.call(__MODULE__, {:dead_letters, opts}, 5_000)
   end
 
   @doc """
@@ -286,7 +286,7 @@ defmodule PrismaticCore.Integration.EventBus do
   """
   @spec metrics() :: map()
   def metrics do
-    GenServer.call(__MODULE__, :metrics)
+    GenServer.call(__MODULE__, :metrics, 5_000)
   end
 
   @doc """

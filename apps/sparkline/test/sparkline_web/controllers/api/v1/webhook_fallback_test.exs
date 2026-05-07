@@ -102,7 +102,7 @@ defmodule SparklineWeb.Api.V1.WebhookFallbackTest do
           external_product_id: "prod_only_789",
           internal_package_id: "enterprise",
           credits: 100,
-          price_cents: 10000
+          price_cents: 10_000
         })
 
       webhook_payload = %{

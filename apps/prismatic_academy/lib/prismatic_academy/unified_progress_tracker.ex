@@ -107,7 +107,7 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
   """
   @spec get_unified_progress(String.t(), keyword()) :: {:ok, map()} | {:error, atom()}
   def get_unified_progress(user_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_unified_progress, user_id, opts})
+    GenServer.call(__MODULE__, {:get_unified_progress, user_id, opts}, 5_000)
   end
 
   @doc """
@@ -130,7 +130,7 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
   @spec analyze_learning_effectiveness(String.t(), keyword()) ::
           {:ok, learning_effectiveness()} | {:error, atom()}
   def analyze_learning_effectiveness(user_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:analyze_effectiveness, user_id, opts})
+    GenServer.call(__MODULE__, {:analyze_effectiveness, user_id, opts}, 5_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
   """
   @spec record_cross_evidence(String.t(), map(), atom()) :: :ok | {:error, atom()}
   def record_cross_evidence(session_id, evidence, source) do
-    GenServer.call(__MODULE__, {:record_cross_evidence, session_id, evidence, source})
+    GenServer.call(__MODULE__, {:record_cross_evidence, session_id, evidence, source}, 5_000)
   end
 
   @doc """
@@ -180,7 +180,7 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
   @spec get_adaptive_recommendations(String.t(), keyword()) ::
           {:ok, [adaptive_recommendation()]} | {:error, atom()}
   def get_adaptive_recommendations(user_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_adaptive_recommendations, user_id, opts})
+    GenServer.call(__MODULE__, {:get_adaptive_recommendations, user_id, opts}, 5_000)
   end
 
   @doc """
@@ -208,7 +208,7 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
   @spec create_unified_session(String.t(), keyword()) ::
           {:ok, unified_session()} | {:error, atom()}
   def create_unified_session(user_id, options) do
-    GenServer.call(__MODULE__, {:create_unified_session, user_id, options})
+    GenServer.call(__MODULE__, {:create_unified_session, user_id, options}, 5_000)
   end
 
   @doc """
@@ -229,7 +229,7 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
   """
   @spec get_live_correlation_metrics(String.t()) :: {:ok, map()} | {:error, atom()}
   def get_live_correlation_metrics(session_id) do
-    GenServer.call(__MODULE__, {:get_live_metrics, session_id})
+    GenServer.call(__MODULE__, {:get_live_metrics, session_id}, 5_000)
   end
 
   @doc """
@@ -246,7 +246,7 @@ defmodule PrismaticAcademy.UnifiedProgressTracker do
   """
   @spec get_dashboard_analytics() :: {:ok, map()} | {:error, atom()}
   def get_dashboard_analytics do
-    GenServer.call(__MODULE__, :get_dashboard_analytics)
+    GenServer.call(__MODULE__, :get_dashboard_analytics, 5_000)
   end
 
   ## GenServer Implementation

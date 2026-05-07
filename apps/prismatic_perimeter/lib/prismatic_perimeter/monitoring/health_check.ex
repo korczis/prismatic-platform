@@ -68,7 +68,7 @@ defmodule PrismaticPerimeter.Monitoring.HealthCheck do
   """
   @spec startup() :: {:ok | :error, map()}
   def startup do
-    GenServer.call(__MODULE__, :startup)
+    GenServer.call(__MODULE__, :startup, 5_000)
   end
 
   @doc """
@@ -84,7 +84,7 @@ defmodule PrismaticPerimeter.Monitoring.HealthCheck do
   """
   @spec status() :: health_status()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 5_000)
   end
 
   @doc """
@@ -100,7 +100,7 @@ defmodule PrismaticPerimeter.Monitoring.HealthCheck do
   """
   @spec register_check(atom(), fun()) :: :ok
   def register_check(name, check_fn) when is_atom(name) and is_function(check_fn, 0) do
-    GenServer.call(__MODULE__, {:register_check, name, check_fn})
+    GenServer.call(__MODULE__, {:register_check, name, check_fn}, 5_000)
   end
 
   # --- GenServer Callbacks ---

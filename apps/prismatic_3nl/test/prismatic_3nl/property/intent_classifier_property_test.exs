@@ -566,7 +566,7 @@ defmodule Prismatic3NL.L3Language.IntentClassifier.PropertyTest do
     end
 
     property "numeric inputs are handled" do
-      check all(number <- integer(1..10000)) do
+      check all(number <- integer(1..10_000)) do
         input = Integer.to_string(number)
 
         {:ok, result} = IntentClassifier.classify(input)

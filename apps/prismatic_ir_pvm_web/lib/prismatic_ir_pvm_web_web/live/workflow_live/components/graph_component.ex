@@ -10,20 +10,20 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.GraphComponent do
   def render(assigns) do
     ~H"""
     <div class="workflow-graph-container">
-      <div class="mb-4 flex justify-between items-center">
+      <div class="mb-4 flex items-center justify-between">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Workflow Graph</h3>
         <div class="flex gap-2">
           <button
             phx-click="reset_view"
             phx-target={@myself}
-            class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded text-gray-700 dark:text-gray-300"
+            class="rounded bg-gray-100 px-3 py-1 text-sm text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
           >
             Reset View
           </button>
           <button
             phx-click="export_graph"
             phx-target={@myself}
-            class="px-3 py-1 text-sm bg-blue-600 text-white hover:bg-blue-700 rounded"
+            class="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700"
           >
             Export PNG
           </button>
@@ -34,19 +34,21 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.GraphComponent do
         id={"workflow-graph-#{@id}"}
         phx-hook="WorkflowGraph"
         data-workflow={Jason.encode!(@graph_data)}
-        class="border rounded-lg bg-white dark:bg-gray-800 min-h-[600px]"
+        class="min-h-[600px] rounded-lg border bg-white dark:bg-gray-800"
         phx-update="ignore"
       >
       </div>
 
       <%= if @selected_node do %>
-        <div class="mt-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-          <h4 class="font-semibold mb-2 text-gray-900 dark:text-white">
+        <div class="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800">
+          <h4 class="mb-2 font-semibold text-gray-900 dark:text-white">
             Node Details: {Map.get(@selected_node, "id", "unknown")}
           </h4>
           <dl class="grid grid-cols-2 gap-2 text-sm">
             <dt class="font-medium text-gray-500 dark:text-gray-400">Type:</dt>
-            <dd class="text-gray-900 dark:text-white">{Map.get(@selected_node, "kind", "unknown")}</dd>
+            <dd class="text-gray-900 dark:text-white">
+              {Map.get(@selected_node, "kind", "unknown")}
+            </dd>
 
             <%= if Map.get(@selected_node, "op") do %>
               <dt class="font-medium text-gray-500 dark:text-gray-400">Operation:</dt>
@@ -70,31 +72,31 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.GraphComponent do
         </div>
       <% end %>
 
-      <div class="mt-4 p-4 bg-blue-50 dark:bg-gray-800 rounded-lg border border-blue-200 dark:border-gray-700">
-        <h4 class="font-semibold mb-2 text-gray-900 dark:text-white">Legend</h4>
+      <div class="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-gray-700 dark:bg-gray-800">
+        <h4 class="mb-2 font-semibold text-gray-900 dark:text-white">Legend</h4>
         <div class="grid grid-cols-3 gap-2 text-sm">
           <div class="flex items-center gap-2">
-            <div class="w-4 h-4 rounded-full bg-blue-500"></div>
+            <div class="h-4 w-4 rounded-full bg-blue-500"></div>
             <span class="text-gray-700 dark:text-gray-300">Input</span>
           </div>
           <div class="flex items-center gap-2">
-            <div class="w-4 h-4 rounded-full bg-purple-500"></div>
+            <div class="h-4 w-4 rounded-full bg-purple-500"></div>
             <span class="text-gray-700 dark:text-gray-300">Transform</span>
           </div>
           <div class="flex items-center gap-2">
-            <div class="w-4 h-4 rounded-full bg-red-500"></div>
+            <div class="h-4 w-4 rounded-full bg-red-500"></div>
             <span class="text-gray-700 dark:text-gray-300">Side Effect</span>
           </div>
           <div class="flex items-center gap-2">
-            <div class="w-4 h-4 rounded-full bg-amber-500"></div>
+            <div class="h-4 w-4 rounded-full bg-amber-500"></div>
             <span class="text-gray-700 dark:text-gray-300">Decision</span>
           </div>
           <div class="flex items-center gap-2">
-            <div class="w-4 h-4 rounded-full bg-green-500"></div>
+            <div class="h-4 w-4 rounded-full bg-green-500"></div>
             <span class="text-gray-700 dark:text-gray-300">Aggregate</span>
           </div>
           <div class="flex items-center gap-2">
-            <div class="w-4 h-4 rounded-full bg-cyan-500"></div>
+            <div class="h-4 w-4 rounded-full bg-cyan-500"></div>
             <span class="text-gray-700 dark:text-gray-300">MCP Call</span>
           </div>
         </div>

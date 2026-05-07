@@ -150,7 +150,7 @@ defmodule Mix.Tasks.Mcp.Vector.Vacuum do
       if older_than_days do
         DateTime.add(
           DateTime.utc_now() |> DateTime.truncate(:second),
-          -older_than_days * 86400,
+          -older_than_days * 86_400,
           :second
         )
       else

@@ -110,7 +110,7 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
   """
   @spec optimize_table(atom()) :: :ok | {:error, term()}
   def optimize_table(table) when is_atom(table) do
-    GenServer.call(__MODULE__, {:optimize_table, table})
+    GenServer.call(__MODULE__, {:optimize_table, table}, 5_000)
   end
 
   @doc """
@@ -118,7 +118,7 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
   """
   @spec defragment_table(atom()) :: :ok | {:error, term()}
   def defragment_table(table) when is_atom(table) do
-    GenServer.call(__MODULE__, {:defragment_table, table})
+    GenServer.call(__MODULE__, {:defragment_table, table}, 5_000)
   end
 
   @doc """
@@ -126,7 +126,7 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
   """
   @spec get_optimization_stats() :: optimization_stats()
   def get_optimization_stats do
-    GenServer.call(__MODULE__, :get_optimization_stats)
+    GenServer.call(__MODULE__, :get_optimization_stats, 5_000)
   end
 
   @doc """
@@ -150,7 +150,7 @@ defmodule Prismatic.MemoryTranscendence.EtsOptimizer do
   """
   @spec analyze_table_performance(atom()) :: map()
   def analyze_table_performance(table) when is_atom(table) do
-    GenServer.call(__MODULE__, {:analyze_performance, table})
+    GenServer.call(__MODULE__, {:analyze_performance, table}, 5_000)
   end
 
   @doc """

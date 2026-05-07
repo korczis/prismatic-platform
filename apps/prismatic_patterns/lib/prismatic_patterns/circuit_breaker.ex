@@ -46,7 +46,7 @@ defmodule PrismaticPatterns.CircuitBreaker do
   """
   @spec call(atom(), function()) :: call_result()
   def call(circuit_breaker, fun) when is_function(fun, 0) do
-    GenServer.call(circuit_breaker, {:call, fun})
+    GenServer.call(circuit_breaker, {:call, fun}, 5_000)
   end
 
   @doc """
@@ -54,7 +54,7 @@ defmodule PrismaticPatterns.CircuitBreaker do
   """
   @spec get_state(atom()) :: state()
   def get_state(circuit_breaker) do
-    GenServer.call(circuit_breaker, :get_state)
+    GenServer.call(circuit_breaker, :get_state, 5_000)
   end
 
   # GenServer implementation

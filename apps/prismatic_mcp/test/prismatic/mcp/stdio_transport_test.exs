@@ -91,7 +91,7 @@ defmodule Prismatic.MCP.StdioTransportTest do
         end)
 
       response = Jason.decode!(String.trim(output))
-      assert response["error"]["code"] == -32700
+      assert response["error"]["code"] == -32_700
       assert response["error"]["message"] == "Parse error"
       assert response["id"] == nil
     end
@@ -167,7 +167,7 @@ defmodule Prismatic.MCP.StdioTransportTest do
 
     test "returns parse error for non-map input" do
       response = Prismatic.MCP.Server.handle_request("not a map")
-      assert response["error"]["code"] == -32700
+      assert response["error"]["code"] == -32_700
       assert response["error"]["message"] == "Parse error"
     end
 
@@ -183,7 +183,7 @@ defmodule Prismatic.MCP.StdioTransportTest do
       request = %{"jsonrpc" => "2.0", "method" => "nonexistent_method", "id" => 1}
       response = Prismatic.MCP.Server.handle_request(request)
 
-      assert response["error"]["code"] == -32601
+      assert response["error"]["code"] == -32_601
       assert response["error"]["message"] == "Method not found"
     end
 
@@ -191,7 +191,7 @@ defmodule Prismatic.MCP.StdioTransportTest do
       request = %{"method" => "ping", "id" => 1}
       response = Prismatic.MCP.Server.handle_request(request)
 
-      assert response["error"]["code"] == -32600
+      assert response["error"]["code"] == -32_600
     end
 
     test "accepts string id" do

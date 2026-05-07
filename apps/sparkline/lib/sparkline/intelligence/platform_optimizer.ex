@@ -1417,7 +1417,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     # Simplified reach estimation
     base_reach =
       case platform do
-        :tiktok -> 10000
+        :tiktok -> 10_000
         :instagram -> 5000
         :x -> 3000
         :linkedin -> 2000

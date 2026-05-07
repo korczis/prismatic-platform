@@ -60,7 +60,7 @@ defmodule E2E.SelfEvolveGitLabIntegrationTest do
         "object_kind" => "issue",
         "event_name" => "issue",
         "object_attributes" => %{
-          "id" => 12345,
+          "id" => 12_345,
           "iid" => 100,
           "title" => "E2E Test: Implement self-healing cache invalidation",
           "description" => """
@@ -302,7 +302,7 @@ defmodule E2E.SelfEvolveGitLabIntegrationTest do
 
       # Simulate GitLab API response (in real implementation, this would post to GitLab)
       gitlab_comment_response = %{
-        issue_id: 12345,
+        issue_id: 12_345,
         comment_added: true,
         comment_content: """
         🤖 **ARCHER SUPREME Self-Evolve Response**
@@ -418,7 +418,7 @@ defmodule E2E.SelfEvolveGitLabIntegrationTest do
       security_issue_payload = %{
         "object_kind" => "issue",
         "object_attributes" => %{
-          "id" => 99999,
+          "id" => 99_999,
           "title" => "CRITICAL SECURITY: SQL Injection vulnerability in user authentication",
           "description" => """
           **CRITICAL SECURITY VULNERABILITY**
@@ -494,7 +494,7 @@ defmodule E2E.SelfEvolveGitLabIntegrationTest do
       mr_payload = %{
         "object_kind" => "merge_request",
         "object_attributes" => %{
-          "id" => 54321,
+          "id" => 54_321,
           "title" => "feat: Add advanced caching layer with Redis integration",
           "source_branch" => "feature/advanced-caching",
           "target_branch" => "main",
@@ -653,7 +653,7 @@ defmodule E2E.SelfEvolveGitLabIntegrationTest do
       normal_payload = %{
         "object_kind" => "issue",
         "object_attributes" => %{
-          "id" => 77777,
+          "id" => 77_777,
           "title" => "Post-recovery validation test",
           "state" => "opened"
         }

@@ -123,7 +123,7 @@ defmodule BenchmarkHelpers do
   def generate_adr_result(success \\ true) do
     %{
       success: success,
-      duration_ms: :rand.uniform(10000),
+      duration_ms: :rand.uniform(10_000),
       changes_count: :rand.uniform(10),
       error: if(success, do: nil, else: "Test error")
     }
@@ -843,11 +843,11 @@ Benchee.run(
         changes: BenchmarkHelpers.generate_implementation_steps(3),
         commands_executed: [
           %{command: "mix compile", exit_code: 0, success: true, duration_ms: 5000},
-          %{command: "mix test", exit_code: 0, success: true, duration_ms: 10000}
+          %{command: "mix test", exit_code: 0, success: true, duration_ms: 10_000}
         ],
         backup_created: true,
         git_commit: "abc123def456",
-        duration_ms: 15000,
+        duration_ms: 15_000,
         errors: []
       }
     end
@@ -1420,7 +1420,7 @@ Benchee.run(
         ],
         backup_created: true,
         git_commit: "abc123",
-        duration_ms: 10000,
+        duration_ms: 10_000,
         errors: []
       }
     end,

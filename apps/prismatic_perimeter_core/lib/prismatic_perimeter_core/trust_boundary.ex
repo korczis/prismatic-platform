@@ -182,12 +182,12 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
   @spec create_sandbox(String.t(), trust_level(), keyword()) :: {:ok, sandbox_id()} | {:error, term()}
   def create_sandbox(workspace_id, trust_level, opts \\ [])
       when is_binary(workspace_id) and trust_level in @trust_levels do
-    GenServer.call(@name, {:create_sandbox, workspace_id, trust_level, opts})
+    GenServer.call(@name, {:create_sandbox, workspace_id, trust_level, opts}, 5_000)
   end
 
   def execute_in_sandbox(sandbox_id, fun, opts \\ [])
       when is_binary(sandbox_id) and is_function(fun) do
-    GenServer.call(@name, {:execute_in_sandbox, sandbox_id, fun, opts})
+    GenServer.call(@name, {:execute_in_sandbox, sandbox_id, fun, opts}, 5_000)
   end
 
   @doc """
@@ -203,7 +203,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
     {:ok, result}
   """
   def get_sandbox_status(sandbox_id) when is_binary(sandbox_id) do
-    GenServer.call(@name, {:get_sandbox_status, sandbox_id})
+    GenServer.call(@name, {:get_sandbox_status, sandbox_id}, 5_000)
   end
 
   @doc """
@@ -219,7 +219,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
     result
   """
   def destroy_sandbox(sandbox_id) when is_binary(sandbox_id) do
-    GenServer.call(@name, {:destroy_sandbox, sandbox_id})
+    GenServer.call(@name, {:destroy_sandbox, sandbox_id}, 5_000)
   end
 
   @doc """
@@ -245,7 +245,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
   """
   @spec list_sandboxes() :: {:ok, [sandbox_state()]}
   def list_sandboxes do
-    GenServer.call(@name, :list_sandboxes)
+    GenServer.call(@name, :list_sandboxes, 5_000)
   end
 
   @doc """
@@ -258,7 +258,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
   """
   @spec get_system_status() :: {:ok, map()}
   def get_system_status do
-    GenServer.call(@name, :get_system_status)
+    GenServer.call(@name, :get_system_status, 5_000)
   end
 
   @doc """
@@ -271,7 +271,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
   """
   @spec health_check() :: :ok | {:error, [term()]}
   def health_check do
-    GenServer.call(@name, :health_check)
+    GenServer.call(@name, :health_check, 5_000)
   end
 
   @doc """
@@ -284,7 +284,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
   """
   @spec get_config() :: map()
   def get_config do
-    GenServer.call(@name, :get_config)
+    GenServer.call(@name, :get_config, 5_000)
   end
 
   @doc """
@@ -300,7 +300,7 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
     {:ok, updated}
   """
   def update_config(new_config) when is_map(new_config) do
-    GenServer.call(@name, {:update_config, new_config})
+    GenServer.call(@name, {:update_config, new_config}, 5_000)
   end
 
   ## GenServer Implementation

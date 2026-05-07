@@ -36,14 +36,14 @@ defmodule Prismatic.GitLab.SecureSessionStore do
   Store session association with TTL and size limits.
   """
   def store_session(session_id, gitlab_issue_data) when is_binary(session_id) do
-    GenServer.call(__MODULE__, {:store_session, session_id, gitlab_issue_data})
+    GenServer.call(__MODULE__, {:store_session, session_id, gitlab_issue_data}, 5_000)
   end
 
   @doc """
   Retrieve session association.
   """
   def get_session(session_id) when is_binary(session_id) do
-    GenServer.call(__MODULE__, {:get_session, session_id})
+    GenServer.call(__MODULE__, {:get_session, session_id}, 5_000)
   end
 
   @doc """

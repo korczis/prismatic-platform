@@ -147,7 +147,7 @@ defmodule Prismatic.MemoryTranscendence.HibernationEnforcer do
   """
   @spec force_hibernate(pid()) :: :ok | {:error, term()}
   def force_hibernate(pid) when is_pid(pid) do
-    GenServer.call(__MODULE__, {:force_hibernate, pid})
+    GenServer.call(__MODULE__, {:force_hibernate, pid}, 5_000)
   end
 
   @doc """
@@ -155,7 +155,7 @@ defmodule Prismatic.MemoryTranscendence.HibernationEnforcer do
   """
   @spec hibernation_status(pid()) :: %{status: atom(), last_hibernation: DateTime.t() | nil}
   def hibernation_status(pid) when is_pid(pid) do
-    GenServer.call(__MODULE__, {:hibernation_status, pid})
+    GenServer.call(__MODULE__, {:hibernation_status, pid}, 5_000)
   end
 
   @doc """
@@ -163,7 +163,7 @@ defmodule Prismatic.MemoryTranscendence.HibernationEnforcer do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @doc """

@@ -110,7 +110,7 @@ defmodule Prismatic.Adapters.DashboardCache do
   """
   @spec get_cache_stats() :: map()
   def get_cache_stats do
-    GenServer.call(__MODULE__, :get_cache_stats)
+    GenServer.call(__MODULE__, :get_cache_stats, 5_000)
   end
 
   ## Private Functions

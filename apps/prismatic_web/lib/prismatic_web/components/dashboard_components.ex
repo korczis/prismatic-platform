@@ -88,7 +88,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
   def stat_card(assigns) do
     ~H"""
     <div class={[
-      "p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow-sm bg-white/[0.03] border-white/5",
+      "p-6 bg-white/5 border border-white/5 rounded-lg shadow-sm bg-white/5 border-white/5",
       @class
     ]}>
       <div class="flex items-center justify-between mb-2">
@@ -108,8 +108,8 @@ defmodule PrismaticWeb.Components.DashboardComponents do
               <.icon name="hero-arrow-trending-up" class="w-4 h-4 text-green-500 mr-1" />
               <span class="text-green-400 font-medium">{@trend_value}</span>
             <% :down -> %>
-              <.icon name="hero-arrow-trending-down" class="w-4 h-4 text-red-500 mr-1" />
-              <span class="text-red-400 font-medium">{@trend_value}</span>
+              <.icon name="hero-arrow-trending-down" class="w-4 h-4 text-indigo-500 mr-1" />
+              <span class="text-indigo-400 font-medium">{@trend_value}</span>
             <% :neutral -> %>
               <span class="text-gray-400 font-medium">{@trend_value}</span>
           <% end %>
@@ -171,9 +171,9 @@ defmodule PrismaticWeb.Components.DashboardComponents do
     assigns = assign_new(assigns, :label, fn -> "Unhealthy" end)
 
     ~H"""
-    <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-medium text-red-800 bg-red-100 rounded-full bg-red-500/10 text-red-300">
+    <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-medium text-indigo-800 bg-indigo-100 rounded-full bg-indigo-500/10 text-indigo-300">
       <%= if @show_dot do %>
-        <span class="w-2 h-2 mr-1.5 bg-red-500 rounded-full"></span>
+        <span class="w-2 h-2 mr-1.5 bg-indigo-500 rounded-full"></span>
       <% end %>
       {@label}
     </span>
@@ -352,7 +352,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
         "inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors",
         if(@active,
           do: "bg-indigo-600 text-white",
-          else: "text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5"
+          else: "text-gray-300 bg-white/5 border border-white/10 hover:bg-white/5"
         )
       ]}
     >
@@ -412,7 +412,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
         name={@name}
         value={@value}
         phx-change={@phx_change}
-        class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-transparent sm:text-sm"
+        class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg bg-white/5 text-white placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:border-transparent sm:text-sm"
         placeholder={@placeholder}
         aria-label={@placeholder}
       />

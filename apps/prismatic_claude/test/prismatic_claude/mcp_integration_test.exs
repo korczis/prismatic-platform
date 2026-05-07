@@ -44,8 +44,8 @@ defmodule PrismaticClaude.MCPIntegrationTest do
           config: %{
             enabled: true,
             tool_whitelist: ["search", "agents"],
-            size_limits: %{max_items_per_request: 10, max_item_size: 1024, max_total_size: 10240},
-            rate_limits: %{window: 60000, count: 50},
+            size_limits: %{max_items_per_request: 10, max_item_size: 1024, max_total_size: 10_240},
+            rate_limits: %{window: 60_000, count: 50},
             content_filters: %{exclude_patterns: [], max_content_length: 1000}
           },
           connections: %{

@@ -125,7 +125,7 @@ defmodule Prismatic.NCLB.PlatformMetrics do
   """
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """

@@ -224,7 +224,7 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
   """
   @spec get_strategies() :: {:ok, [strategy()]} | {:error, term()}
   def get_strategies do
-    GenServer.call(__MODULE__, :get_strategies)
+    GenServer.call(__MODULE__, :get_strategies, 5_000)
   end
 
   @doc """
@@ -232,7 +232,7 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
   """
   @spec get_active_healings() :: {:ok, [map()]} | {:error, term()}
   def get_active_healings do
-    GenServer.call(__MODULE__, :get_active_healings)
+    GenServer.call(__MODULE__, :get_active_healings, 5_000)
   end
 
   @doc """
@@ -240,7 +240,7 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
   """
   @spec cancel_healing(String.t()) :: :ok | {:error, term()}
   def cancel_healing(plan_id) do
-    GenServer.call(__MODULE__, {:cancel_healing, plan_id})
+    GenServer.call(__MODULE__, {:cancel_healing, plan_id}, 5_000)
   end
 
   @doc """
@@ -248,7 +248,7 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
   """
   @spec get_healing_history(keyword()) :: {:ok, [healing_result()]} | {:error, term()}
   def get_healing_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_healing_history, opts})
+    GenServer.call(__MODULE__, {:get_healing_history, opts}, 5_000)
   end
 
   @doc """
@@ -256,7 +256,7 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
   """
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """
@@ -264,7 +264,7 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
   """
   @spec register_strategy(strategy()) :: :ok | {:error, term()}
   def register_strategy(strategy) do
-    GenServer.call(__MODULE__, {:register_strategy, strategy})
+    GenServer.call(__MODULE__, {:register_strategy, strategy}, 5_000)
   end
 
   @doc """
@@ -272,7 +272,7 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
   """
   @spec validate_action(action(), map()) :: {:ok, :safe} | {:error, term()}
   def validate_action(action, system_state) do
-    GenServer.call(__MODULE__, {:validate_action, action, system_state})
+    GenServer.call(__MODULE__, {:validate_action, action, system_state}, 5_000)
   end
 
   # ==========================================================================

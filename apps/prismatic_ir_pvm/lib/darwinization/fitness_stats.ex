@@ -335,7 +335,7 @@ defmodule Darwinization.FitnessStats do
     # Normalize cost to 0-1 score (lower cost = higher score)
     # Using exponential decay: score = e^(-cost/10000)
     if stats.average_cost_units > 0 do
-      :math.exp(-stats.average_cost_units / 10000.0)
+      :math.exp(-stats.average_cost_units / 10_000.0)
     else
       1.0
     end

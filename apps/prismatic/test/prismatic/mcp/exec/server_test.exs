@@ -34,7 +34,7 @@ defmodule Prismatic.MCP.Exec.ServerTest do
       {:ok, pid} = Server.start_link(max_concurrent: 8)
       on_exit(fn -> if Process.alive?(pid), do: GenServer.stop(pid) end)
 
-      stats = GenServer.call(pid, :stats)
+      stats = GenServer.call(pid, :stats, 5_000)
       assert stats.max_concurrent == 8
       assert stats.available_slots == 8
     end
@@ -99,7 +99,7 @@ defmodule Prismatic.MCP.Exec.ServerTest do
       _result1 = GenServer.call(pid, {:execute, "tool1", %{}, []}, 5000)
 
       # Check queue stats after first execution attempt
-      stats = GenServer.call(pid, :stats)
+      stats = GenServer.call(pid, :stats, 5_000)
 
       # Either in-flight (1) or completed (0) depending on tool validity
       assert stats.in_flight_count in [0, 1]
@@ -129,7 +129,7 @@ defmodule Prismatic.MCP.Exec.ServerTest do
 
       # Wait a bit for processing
       # Check that queue is being processed
-      stats = GenServer.call(pid, :stats)
+      stats = GenServer.call(pid, :stats, 5_000)
       # All requests should have been attempted
       assert stats.queue_length + stats.in_flight_count <= 3
     end
@@ -350,7 +350,7 @@ defmodule Prismatic.MCP.Exec.ServerTest do
         end)
       end
 
-      stats = GenServer.call(pid, :stats)
+      stats = GenServer.call(pid, :stats, 5_000)
 
       # Should never exceed max_concurrent
       assert stats.in_flight_count <= 2
@@ -367,10 +367,10 @@ defmodule Prismatic.MCP.Exec.ServerTest do
         end)
       end
 
-      initial_stats = GenServer.call(pid, :stats)
+      initial_stats = GenServer.call(pid, :stats, 5_000)
 
       # Wait for some processing
-      final_stats = GenServer.call(pid, :stats)
+      final_stats = GenServer.call(pid, :stats, 5_000)
 
       # Queue should be reducing over time
       assert final_stats.queue_length <= initial_stats.queue_length

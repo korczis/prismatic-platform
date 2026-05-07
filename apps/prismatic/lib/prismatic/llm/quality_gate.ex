@@ -735,7 +735,7 @@ defmodule Prismatic.LLM.QualityGate do
       length < 100 -> 0.5
       length < 500 -> 0.7
       length < 2000 -> 0.9
-      length < 10000 -> 1.0
+      length < 10_000 -> 1.0
       true -> 0.8
     end
   end
@@ -779,7 +779,7 @@ defmodule Prismatic.LLM.QualityGate do
       latency_ms < 1000 -> 0.95
       latency_ms < 2000 -> 0.85
       latency_ms < 5000 -> 0.7
-      latency_ms < 10000 -> 0.5
+      latency_ms < 10_000 -> 0.5
       true -> 0.3
     end
   end

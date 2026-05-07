@@ -481,7 +481,7 @@ defmodule LoadTest do
   defp check_compliance(avg_time, p99, throughput, success_rate) do
     checks = [
       {"Employee Screening <5s", avg_time < 5000, avg_time},
-      {"P99 Latency <15s", p99 < 15000, p99},
+      {"P99 Latency <15s", p99 < 15_000, p99},
       {"Throughput >1 req/sec", throughput > 1.0, throughput},
       {"Success Rate >95%", success_rate > 95.0, success_rate}
     ]

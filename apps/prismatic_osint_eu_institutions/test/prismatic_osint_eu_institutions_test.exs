@@ -45,7 +45,7 @@ defmodule PrismaticOsintEuInstitutionsTest do
     end
 
     test "get_mep_profile/1 returns MEP details" do
-      {:ok, mep} = EUOSINT.get_mep_profile(mep_id: 12345)
+      {:ok, mep} = EUOSINT.get_mep_profile(mep_id: 12_345)
 
       assert mep.mep_id == "12345"
       assert is_binary(mep.name)
@@ -98,7 +98,7 @@ defmodule PrismaticOsintEuInstitutionsTest do
 
   describe "domain layer functions" do
     test "analyze_voting_patterns/1 analyzes MEP votes" do
-      {:ok, analysis} = EUOSINT.analyze_voting_patterns(mep_id: 12345)
+      {:ok, analysis} = EUOSINT.analyze_voting_patterns(mep_id: 12_345)
 
       assert is_integer(analysis.total_votes)
       assert is_float(analysis.consistency_score)

@@ -523,7 +523,7 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
                 end)
               end
 
-            Task.await_many(tasks, 10000)
+            Task.await_many(tasks, 10_000)
           end,
           "Sustained telemetry throughput (500 events)" => fn ->
             for i <- 1..500 do

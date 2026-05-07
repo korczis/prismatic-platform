@@ -988,7 +988,7 @@ defmodule PrismaticWeb.DevTools.DocBrowserTest do
           cleanup_tables()
 
           # Create fresh tables and insert data
-          GenServer.call(DocBrowser, :init_tables)
+          GenServer.call(DocBrowser, :init_tables, 5_000)
 
           # Insert test data
           Enum.each(1..size, fn i ->

@@ -203,9 +203,9 @@ defmodule Mix.Tasks.Performance.CredoNmndBenchmark do
 
     target_times = %{
       single_file: 2000,    # 2s target for single file
-      staged_files: 10000,  # 10s target for pre-commit
+      staged_files: 10_000,  # 10s target for pre-commit
       ci_analysis: 4000,    # 4s target for CI
-      standalone_comparison: 25000  # Current baseline ~23-25s
+      standalone_comparison: 25_000  # Current baseline ~23-25s
     }
 
     for {scenario, result} <- results do
@@ -256,7 +256,7 @@ defmodule Mix.Tasks.Performance.CredoNmndBenchmark do
       results: results,
       performance_targets: %{
         single_file_ms: 2000,
-        staged_files_ms: 10000,
+        staged_files_ms: 10_000,
         ci_analysis_ms: 4000
       }
     }
@@ -292,7 +292,7 @@ defmodule Mix.Tasks.Performance.CredoNmndBenchmark do
     end
 
     staged_result = results[:staged_files]
-    if staged_result && staged_result.avg_ms > 10000 do
+    if staged_result && staged_result.avg_ms > 10_000 do
       Mix.shell().info("🔸 Staged files analysis exceeds 10s target")
       Mix.shell().info("  Consider: File-level caching, early termination")
     end

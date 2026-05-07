@@ -601,7 +601,7 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationTest do
           {:ok, result} ->
             # Computation time should be positive and reasonable
             assert result.computation_time_ms >= 0
-            assert result.computation_time_ms < 10000  # Less than 10 seconds
+            assert result.computation_time_ms < 10_000  # Less than 10 seconds
 
           {:error, _} ->
             true

@@ -16,7 +16,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
                  :emit_event,
                  :ir_graph_stored,
                  %{graph_id: "graph-123", complexity: :moderate}
-               })
+               }, 5_000)
     end
 
     test "adds event to history", %{substrate: substrate} do
@@ -24,9 +24,9 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
         :emit_event,
         :ir_graph_stored,
         %{graph_id: "graph-123", complexity: :moderate}
-      })
+      }, 5_000)
 
-      {:ok, stats} = GenServer.call(substrate, :get_stats)
+      {:ok, stats} = GenServer.call(substrate, :get_stats, 5_000)
       assert stats.total_events == 1
       assert stats.events_by_type[:ir_graph_stored] == 1
     end
@@ -36,9 +36,9 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
         :emit_event,
         :ir_graph_stored,
         %{graph_id: "graph-123", complexity: :moderate}
-      })
+      }, 5_000)
 
-      {:ok, stats} = GenServer.call(substrate, :get_stats)
+      {:ok, stats} = GenServer.call(substrate, :get_stats, 5_000)
       assert stats.routing_decisions > 0
     end
 
@@ -49,17 +49,17 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
           :emit_event,
           :ir_graph_stored,
           %{graph_id: "graph-#{i}", complexity: :moderate}
-        })
+        }, 5_000)
       end
 
-      {:ok, stats} = GenServer.call(substrate, :get_stats)
+      {:ok, stats} = GenServer.call(substrate, :get_stats, 5_000)
       assert stats.event_history_size <= 1000
     end
   end
 
   describe "subscribe/1" do
     test "subscribes to single event type", %{substrate: substrate} do
-      assert :ok = GenServer.call(substrate, {:subscribe, [:ir_graph_stored], self()})
+      assert :ok = GenServer.call(substrate, {:subscribe, [:ir_graph_stored], self()}, 5_000)
     end
 
     test "subscribes to multiple event types", %{substrate: substrate} do
@@ -68,17 +68,17 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
                  :subscribe,
                  [:ir_graph_stored, :osint_signal_detected],
                  self()
-               })
+               }, 5_000)
     end
 
     test "receives events after subscription", %{substrate: substrate} do
-      GenServer.call(substrate, {:subscribe, [:ir_graph_stored], self()})
+      GenServer.call(substrate, {:subscribe, [:ir_graph_stored], self()}, 5_000)
 
       GenServer.call(substrate, {
         :emit_event,
         :ir_graph_stored,
         %{graph_id: "graph-123", complexity: :moderate}
-      })
+      }, 5_000)
 
       assert_receive {:substrate_event, event}, 100
       assert event.type == :ir_graph_stored
@@ -86,13 +86,13 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
     end
 
     test "does not receive events for unsubscribed types", %{substrate: substrate} do
-      GenServer.call(substrate, {:subscribe, [:ir_graph_stored], self()})
+      GenServer.call(substrate, {:subscribe, [:ir_graph_stored], self()}, 5_000)
 
       GenServer.call(substrate, {
         :emit_event,
         :osint_signal_detected,
         %{signal_count: 5}
-      })
+      }, 5_000)
 
       refute_receive {:substrate_event, _event}, 100
     end
@@ -100,33 +100,33 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
 
   describe "unsubscribe/1" do
     test "unsubscribes from specific event type", %{substrate: substrate} do
-      GenServer.call(substrate, {:subscribe, [:ir_graph_stored, :osint_signal_detected], self()})
-      assert :ok = GenServer.call(substrate, {:unsubscribe, [:ir_graph_stored], self()})
+      GenServer.call(substrate, {:subscribe, [:ir_graph_stored, :osint_signal_detected], self()}, 5_000)
+      assert :ok = GenServer.call(substrate, {:unsubscribe, [:ir_graph_stored], self()}, 5_000)
 
       GenServer.call(substrate, {
         :emit_event,
         :ir_graph_stored,
         %{graph_id: "graph-123"}
-      })
+      }, 5_000)
 
       refute_receive {:substrate_event, _event}, 100
     end
 
     test "unsubscribes from all event types", %{substrate: substrate} do
-      GenServer.call(substrate, {:subscribe, [:ir_graph_stored, :osint_signal_detected], self()})
-      assert :ok = GenServer.call(substrate, {:unsubscribe, :all, self()})
+      GenServer.call(substrate, {:subscribe, [:ir_graph_stored, :osint_signal_detected], self()}, 5_000)
+      assert :ok = GenServer.call(substrate, {:unsubscribe, :all, self()}, 5_000)
 
       GenServer.call(substrate, {
         :emit_event,
         :ir_graph_stored,
         %{graph_id: "graph-123"}
-      })
+      }, 5_000)
 
       GenServer.call(substrate, {
         :emit_event,
         :osint_signal_detected,
         %{signal_count: 5}
-      })
+      }, 5_000)
 
       refute_receive {:substrate_event, _event}, 100
     end
@@ -142,7 +142,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
         correlation_id: nil
       }
 
-      assert {:ok, decisions} = GenServer.call(substrate, {:route_event, event})
+      assert {:ok, decisions} = GenServer.call(substrate, {:route_event, event}, 5_000)
       assert is_list(decisions)
       assert decisions != []
     end
@@ -156,7 +156,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
         correlation_id: nil
       }
 
-      assert {:ok, decisions} = GenServer.call(substrate, {:route_event, event})
+      assert {:ok, decisions} = GenServer.call(substrate, {:route_event, event}, 5_000)
       assert is_list(decisions)
       assert decisions != []
     end
@@ -170,7 +170,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
         correlation_id: nil
       }
 
-      assert {:ok, decisions} = GenServer.call(substrate, {:route_event, event})
+      assert {:ok, decisions} = GenServer.call(substrate, {:route_event, event}, 5_000)
       assert is_list(decisions)
 
       # Should route to all domains
@@ -188,7 +188,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
         correlation_id: nil
       }
 
-      assert {:ok, []} = GenServer.call(substrate, {:route_event, event})
+      assert {:ok, []} = GenServer.call(substrate, {:route_event, event}, 5_000)
     end
   end
 
@@ -204,7 +204,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
             complexity: :moderate,
             node_count: 20 + rem(i, 5)
           }
-        })
+        }, 5_000)
 
         GenServer.call(substrate, {
           :emit_event,
@@ -213,11 +213,11 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
             signal_count: 15 + rem(i, 5),
             session_id: "session-#{i}"
           }
-        })
+        }, 5_000)
       end
 
       assert {:ok, patterns} =
-               GenServer.call(substrate, {:detect_emergent_intelligence, :last_hour})
+               GenServer.call(substrate, {:detect_emergent_intelligence, :last_hour}, 5_000)
 
       assert is_list(patterns)
     end
@@ -228,16 +228,16 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
         :emit_event,
         :ir_graph_stored,
         %{graph_id: "graph-1", complexity: :moderate}
-      })
+      }, 5_000)
 
       GenServer.call(substrate, {
         :emit_event,
         :osint_signal_detected,
         %{signal_count: 5}
-      })
+      }, 5_000)
 
       assert {:ok, patterns} =
-               GenServer.call(substrate, {:detect_emergent_intelligence, :last_hour})
+               GenServer.call(substrate, {:detect_emergent_intelligence, :last_hour}, 5_000)
 
       # May have patterns or empty depending on analyzer logic
       assert is_list(patterns)
@@ -246,17 +246,17 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
     test "filters events by time window", %{substrate: substrate} do
       # This tests the time filtering logic
       assert {:ok, patterns} =
-               GenServer.call(substrate, {:detect_emergent_intelligence, :last_minute})
+               GenServer.call(substrate, {:detect_emergent_intelligence, :last_minute}, 5_000)
 
       assert is_list(patterns)
 
       assert {:ok, patterns} =
-               GenServer.call(substrate, {:detect_emergent_intelligence, :last_hour})
+               GenServer.call(substrate, {:detect_emergent_intelligence, :last_hour}, 5_000)
 
       assert is_list(patterns)
 
       assert {:ok, patterns} =
-               GenServer.call(substrate, {:detect_emergent_intelligence, :last_day})
+               GenServer.call(substrate, {:detect_emergent_intelligence, :last_day}, 5_000)
 
       assert is_list(patterns)
     end
@@ -270,10 +270,10 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
           :emit_event,
           :ir_graph_stored,
           %{graph_id: "graph-repeated", complexity: :moderate, node_count: 25}
-        })
+        }, 5_000)
       end
 
-      assert {:ok, optimizations} = GenServer.call(substrate, :check_optimization_opportunities)
+      assert {:ok, optimizations} = GenServer.call(substrate, :check_optimization_opportunities, 5_000)
       assert is_list(optimizations)
     end
 
@@ -283,15 +283,15 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
         :emit_event,
         :ir_graph_stored,
         %{graph_id: "graph-1", complexity: :simple}
-      })
+      }, 5_000)
 
       GenServer.call(substrate, {
         :emit_event,
         :osint_signal_detected,
         %{signal_count: 3}
-      })
+      }, 5_000)
 
-      assert {:ok, optimizations} = GenServer.call(substrate, :check_optimization_opportunities)
+      assert {:ok, optimizations} = GenServer.call(substrate, :check_optimization_opportunities, 5_000)
       assert is_list(optimizations)
     end
   end
@@ -303,15 +303,15 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
         :emit_event,
         :ir_graph_stored,
         %{graph_id: "graph-1", complexity: :moderate}
-      })
+      }, 5_000)
 
       GenServer.call(substrate, {
         :emit_event,
         :osint_signal_detected,
         %{signal_count: 5}
-      })
+      }, 5_000)
 
-      assert {:ok, stats} = GenServer.call(substrate, :get_stats)
+      assert {:ok, stats} = GenServer.call(substrate, :get_stats, 5_000)
 
       assert stats.total_events == 2
       assert is_map(stats.events_by_type)
@@ -327,21 +327,21 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
         :emit_event,
         :ir_graph_stored,
         %{graph_id: "graph-1"}
-      })
+      }, 5_000)
 
       GenServer.call(substrate, {
         :emit_event,
         :ir_graph_stored,
         %{graph_id: "graph-2"}
-      })
+      }, 5_000)
 
       GenServer.call(substrate, {
         :emit_event,
         :osint_signal_detected,
         %{signal_count: 5}
-      })
+      }, 5_000)
 
-      {:ok, stats} = GenServer.call(substrate, :get_stats)
+      {:ok, stats} = GenServer.call(substrate, :get_stats, 5_000)
 
       assert stats.events_by_type[:ir_graph_stored] == 2
       assert stats.events_by_type[:osint_signal_detected] == 1
@@ -351,7 +351,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
   describe "cross-domain integration" do
     test "IR → OSINT event flow", %{substrate: substrate} do
       # Subscribe to routing results
-      GenServer.call(substrate, {:subscribe, [:ir_graph_stored], self()})
+      GenServer.call(substrate, {:subscribe, [:ir_graph_stored], self()}, 5_000)
 
       # Emit IR graph stored event
       GenServer.call(substrate, {
@@ -363,19 +363,19 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
           node_count: 50,
           session_id: "session-123"
         }
-      })
+      }, 5_000)
 
       # Verify event received
       assert_receive {:substrate_event, event}, 100
       assert event.type == :ir_graph_stored
 
       # Verify routing occurred
-      {:ok, stats} = GenServer.call(substrate, :get_stats)
+      {:ok, stats} = GenServer.call(substrate, :get_stats, 5_000)
       assert stats.routing_decisions > 0
     end
 
     test "OSINT → IR event flow", %{substrate: substrate} do
-      GenServer.call(substrate, {:subscribe, [:osint_signal_detected], self()})
+      GenServer.call(substrate, {:subscribe, [:osint_signal_detected], self()}, 5_000)
 
       GenServer.call(substrate, {
         :emit_event,
@@ -386,7 +386,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
           confidence: 0.92,
           session_id: "session-456"
         }
-      })
+      }, 5_000)
 
       assert_receive {:substrate_event, event}, 100
       assert event.type == :osint_signal_detected
@@ -394,7 +394,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
     end
 
     test "Blackboard → All Domains event flow", %{substrate: substrate} do
-      GenServer.call(substrate, {:subscribe, [:graph_similarity_found], self()})
+      GenServer.call(substrate, {:subscribe, [:graph_similarity_found], self()}, 5_000)
 
       GenServer.call(substrate, {
         :emit_event,
@@ -404,7 +404,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
           graph_id_1: "graph-a",
           graph_id_2: "graph-b"
         }
-      })
+      }, 5_000)
 
       assert_receive {:substrate_event, event}, 100
       assert event.type == :graph_similarity_found
@@ -421,12 +421,12 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
           :emit_event,
           :ir_graph_stored,
           %{graph_id: "graph-#{i}", complexity: :moderate}
-        })
+        }, 5_000)
       end
 
       duration_ms = System.monotonic_time(:millisecond) - start_time
 
-      {:ok, stats} = GenServer.call(substrate, :get_stats)
+      {:ok, stats} = GenServer.call(substrate, :get_stats, 5_000)
       assert stats.total_events == 1000
 
       # Performance target: <1000ms for 1000 events (< 1ms per event)
@@ -441,10 +441,10 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
           :emit_event,
           :ir_graph_stored,
           %{graph_id: "graph-#{i}"}
-        })
+        }, 5_000)
       end
 
-      {:ok, stats} = GenServer.call(substrate, :get_stats)
+      {:ok, stats} = GenServer.call(substrate, :get_stats, 5_000)
 
       # Should maintain window limit
       assert stats.event_history_size <= 1000
@@ -459,7 +459,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
           :emit_event,
           :invalid_event_type_12345,
           %{data: "test"}
-        })
+        }, 5_000)
 
       assert result == :ok
     end
@@ -470,7 +470,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
           :emit_event,
           :ir_graph_stored,
           %{}
-        })
+        }, 5_000)
 
       assert result == :ok
     end
@@ -480,7 +480,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrateTest do
       tasks =
         for _i <- 1..10 do
           Task.async(fn ->
-            GenServer.call(substrate, {:subscribe, [:ir_graph_stored], self()})
+            GenServer.call(substrate, {:subscribe, [:ir_graph_stored], self()}, 5_000)
           end)
         end
 

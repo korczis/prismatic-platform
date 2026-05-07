@@ -27,15 +27,15 @@ defmodule PrismaticStorageCore.ContractTestComprehensiveTest do
     end
 
     def get(adapter, key) do
-      GenServer.call(adapter.pid, {:get, key})
+      GenServer.call(adapter.pid, {:get, key}, 5_000)
     end
 
     def put(adapter, key, value) do
-      GenServer.call(adapter.pid, {:put, key, value})
+      GenServer.call(adapter.pid, {:put, key, value}, 5_000)
     end
 
     def delete(adapter, key) do
-      GenServer.call(adapter.pid, {:delete, key})
+      GenServer.call(adapter.pid, {:delete, key}, 5_000)
     end
 
     # GenServer implementation
@@ -118,15 +118,15 @@ defmodule PrismaticStorageCore.ContractTestComprehensiveTest do
 
     # Storable trait
     def get(adapter, key) do
-      GenServer.call(adapter.pid, {:get, key})
+      GenServer.call(adapter.pid, {:get, key}, 5_000)
     end
 
     def put(adapter, key, value) do
-      GenServer.call(adapter.pid, {:put, key, value})
+      GenServer.call(adapter.pid, {:put, key, value}, 5_000)
     end
 
     def delete(adapter, key) do
-      GenServer.call(adapter.pid, {:delete, key})
+      GenServer.call(adapter.pid, {:delete, key}, 5_000)
     end
 
     # Identifiable trait

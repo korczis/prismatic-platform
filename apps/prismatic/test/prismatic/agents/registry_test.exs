@@ -529,7 +529,7 @@ defmodule Prismatic.Agents.RegistryTest do
       # The issue was FunctionClauseError in handle_call/3 for :get_agent_count
 
       # Test direct GenServer call (what was failing before)
-      count_result = GenServer.call(Registry, :get_agent_count)
+      count_result = GenServer.call(Registry, :get_agent_count, 5_000)
       assert is_integer(count_result)
       assert count_result >= 0
 

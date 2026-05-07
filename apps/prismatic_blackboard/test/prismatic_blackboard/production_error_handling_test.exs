@@ -54,7 +54,7 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
     test "initializes in closed state" do
       {:ok, pid} = ErrorHandling.start_circuit_breaker(:init_test, @default_opts)
 
-      state = GenServer.call(pid, :check_state)
+      state = GenServer.call(pid, :check_state, 5_000)
       assert state == :closed
 
       GenServer.stop(pid)
@@ -65,7 +65,7 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       {:ok, pid} = ErrorHandling.start_circuit_breaker(:config_test, opts)
 
       # The configuration is used internally; we can verify by testing state transitions
-      state = GenServer.call(pid, :check_state)
+      state = GenServer.call(pid, :check_state, 5_000)
       assert state == :closed
 
       GenServer.stop(pid)
@@ -77,16 +77,16 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       {:ok, pid} = ErrorHandling.start_circuit_breaker(:state_test, @default_opts)
 
       # Initially closed
-      assert GenServer.call(pid, :check_state) == :closed
+      assert GenServer.call(pid, :check_state, 5_000) == :closed
 
       # Record failures below threshold
-      GenServer.call(pid, {:record_failure})
-      GenServer.call(pid, {:record_failure})
-      assert GenServer.call(pid, :check_state) == :closed
+      GenServer.call(pid, {:record_failure}, 5_000)
+      GenServer.call(pid, {:record_failure}, 5_000)
+      assert GenServer.call(pid, :check_state, 5_000) == :closed
 
       # Record failure that exceeds threshold
-      GenServer.call(pid, {:record_failure})
-      assert GenServer.call(pid, :check_state) == :open
+      GenServer.call(pid, {:record_failure}, 5_000)
+      assert GenServer.call(pid, :check_state, 5_000) == :open
 
       GenServer.stop(pid)
     end
@@ -95,9 +95,9 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       {:ok, pid} = ErrorHandling.start_circuit_breaker(:recovery_test, @fast_opts)
 
       # Force circuit to open state
-      GenServer.call(pid, {:record_failure})
-      GenServer.call(pid, {:record_failure})
-      assert GenServer.call(pid, :check_state) == :open
+      GenServer.call(pid, {:record_failure}, 5_000)
+      GenServer.call(pid, {:record_failure}, 5_000)
+      assert GenServer.call(pid, :check_state, 5_000) == :open
 
       # Wait for recovery time to pass
       # Slightly longer than recovery_time_ms
@@ -108,7 +108,7 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       end
 
       # Should transition to half-open
-      assert GenServer.call(pid, :check_state) == :half_open
+      assert GenServer.call(pid, :check_state, 5_000) == :half_open
 
       GenServer.stop(pid)
     end
@@ -117,8 +117,8 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       {:ok, pid} = ErrorHandling.start_circuit_breaker(:half_open_test, @fast_opts)
 
       # Force to half-open state
-      GenServer.call(pid, {:record_failure})
-      GenServer.call(pid, {:record_failure})
+      GenServer.call(pid, {:record_failure}, 5_000)
+      GenServer.call(pid, {:record_failure}, 5_000)
 
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
@@ -126,11 +126,11 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
         150 -> :ok
       end
 
-      assert GenServer.call(pid, :check_state) == :half_open
+      assert GenServer.call(pid, :check_state, 5_000) == :half_open
 
       # Record success - should close circuit
-      GenServer.call(pid, {:record_success})
-      assert GenServer.call(pid, :check_state) == :closed
+      GenServer.call(pid, {:record_success}, 5_000)
+      assert GenServer.call(pid, :check_state, 5_000) == :closed
 
       GenServer.stop(pid)
     end
@@ -139,8 +139,8 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       {:ok, pid} = ErrorHandling.start_circuit_breaker(:half_open_fail_test, @fast_opts)
 
       # Force to half-open state
-      GenServer.call(pid, {:record_failure})
-      GenServer.call(pid, {:record_failure})
+      GenServer.call(pid, {:record_failure}, 5_000)
+      GenServer.call(pid, {:record_failure}, 5_000)
 
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
@@ -148,11 +148,11 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
         150 -> :ok
       end
 
-      assert GenServer.call(pid, :check_state) == :half_open
+      assert GenServer.call(pid, :check_state, 5_000) == :half_open
 
       # Record failure - should open circuit again
-      GenServer.call(pid, {:record_failure})
-      assert GenServer.call(pid, :check_state) == :open
+      GenServer.call(pid, {:record_failure}, 5_000)
+      assert GenServer.call(pid, :check_state, 5_000) == :open
 
       GenServer.stop(pid)
     end
@@ -161,20 +161,20 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       {:ok, pid} = ErrorHandling.start_circuit_breaker(:reset_test, @default_opts)
 
       # Record some failures
-      GenServer.call(pid, {:record_failure})
-      GenServer.call(pid, {:record_failure})
+      GenServer.call(pid, {:record_failure}, 5_000)
+      GenServer.call(pid, {:record_failure}, 5_000)
 
       # Record success - should reset count
-      GenServer.call(pid, {:record_success})
+      GenServer.call(pid, {:record_success}, 5_000)
 
       # Should be able to handle more failures before opening
-      GenServer.call(pid, {:record_failure})
-      GenServer.call(pid, {:record_failure})
-      assert GenServer.call(pid, :check_state) == :closed
+      GenServer.call(pid, {:record_failure}, 5_000)
+      GenServer.call(pid, {:record_failure}, 5_000)
+      assert GenServer.call(pid, :check_state, 5_000) == :closed
 
       # One more to reach threshold again
-      GenServer.call(pid, {:record_failure})
-      assert GenServer.call(pid, :check_state) == :open
+      GenServer.call(pid, {:record_failure}, 5_000)
+      assert GenServer.call(pid, :check_state, 5_000) == :open
 
       GenServer.stop(pid)
     end
@@ -183,13 +183,13 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       {:ok, pid} = ErrorHandling.start_circuit_breaker(:timing_test, @default_opts)
 
       # Force circuit to open
-      GenServer.call(pid, {:record_failure})
-      GenServer.call(pid, {:record_failure})
-      GenServer.call(pid, {:record_failure})
-      assert GenServer.call(pid, :check_state) == :open
+      GenServer.call(pid, {:record_failure}, 5_000)
+      GenServer.call(pid, {:record_failure}, 5_000)
+      GenServer.call(pid, {:record_failure}, 5_000)
+      assert GenServer.call(pid, :check_state, 5_000) == :open
 
       # Check immediately - should still be open
-      assert GenServer.call(pid, :check_state) == :open
+      assert GenServer.call(pid, :check_state, 5_000) == :open
 
       # Check again after short time - should still be open
       receive do
@@ -198,7 +198,7 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
         50 -> :ok
       end
 
-      assert GenServer.call(pid, :check_state) == :open
+      assert GenServer.call(pid, :check_state, 5_000) == :open
 
       GenServer.stop(pid)
     end
@@ -221,8 +221,8 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       {:ok, pid} = ErrorHandling.start_circuit_breaker(:half_open_exec_test, @fast_opts)
 
       # Force to half-open state
-      GenServer.call(pid, {:record_failure})
-      GenServer.call(pid, {:record_failure})
+      GenServer.call(pid, {:record_failure}, 5_000)
+      GenServer.call(pid, {:record_failure}, 5_000)
 
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
@@ -243,9 +243,9 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       {:ok, pid} = ErrorHandling.start_circuit_breaker(:open_reject_test, @default_opts)
 
       # Force circuit to open
-      GenServer.call(pid, {:record_failure})
-      GenServer.call(pid, {:record_failure})
-      GenServer.call(pid, {:record_failure})
+      GenServer.call(pid, {:record_failure}, 5_000)
+      GenServer.call(pid, {:record_failure}, 5_000)
+      GenServer.call(pid, {:record_failure}, 5_000)
 
       result =
         ErrorHandling.call_with_circuit_breaker(pid, fn ->
@@ -297,16 +297,16 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       {:ok, pid} = ErrorHandling.start_circuit_breaker(:success_test, @default_opts)
 
       # Add some failures first
-      GenServer.call(pid, {:record_failure})
-      GenServer.call(pid, {:record_failure})
+      GenServer.call(pid, {:record_failure}, 5_000)
+      GenServer.call(pid, {:record_failure}, 5_000)
 
       # Execute successful function
       {:ok, _} = ErrorHandling.call_with_circuit_breaker(pid, fn -> :ok end)
 
       # Should reset failure count
-      GenServer.call(pid, {:record_failure})
-      GenServer.call(pid, {:record_failure})
-      assert GenServer.call(pid, :check_state) == :closed
+      GenServer.call(pid, {:record_failure}, 5_000)
+      GenServer.call(pid, {:record_failure}, 5_000)
+      assert GenServer.call(pid, :check_state, 5_000) == :closed
 
       GenServer.stop(pid)
     end
@@ -323,7 +323,7 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       end)
 
       # Circuit should now be open
-      assert GenServer.call(pid, :check_state) == :open
+      assert GenServer.call(pid, :check_state, 5_000) == :open
 
       GenServer.stop(pid)
     end
@@ -675,7 +675,7 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       end)
 
       # 2. Circuit opens
-      assert GenServer.call(pid, :check_state) == :open
+      assert GenServer.call(pid, :check_state, 5_000) == :open
 
       # 3. Enable degraded mode in response
       :ok = ErrorHandling.enable_degraded_mode(:external_service, :circuit_open)
@@ -756,12 +756,12 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       {:ok, pid2} = ErrorHandling.start_circuit_breaker(:service2, @fast_opts)
 
       # Fail first circuit breaker
-      GenServer.call(pid1, {:record_failure})
-      GenServer.call(pid1, {:record_failure})
-      assert GenServer.call(pid1, :check_state) == :open
+      GenServer.call(pid1, {:record_failure}, 5_000)
+      GenServer.call(pid1, {:record_failure}, 5_000)
+      assert GenServer.call(pid1, :check_state, 5_000) == :open
 
       # Second should remain closed
-      assert GenServer.call(pid2, :check_state) == :closed
+      assert GenServer.call(pid2, :check_state, 5_000) == :closed
 
       # Operations on second circuit should work
       {:ok, result} =
@@ -826,8 +826,8 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       {:ok, pid} = ErrorHandling.start_circuit_breaker(:shutdown_test, @default_opts)
 
       # Record some state
-      GenServer.call(pid, {:record_failure})
-      assert GenServer.call(pid, :check_state) == :closed
+      GenServer.call(pid, {:record_failure}, 5_000)
+      assert GenServer.call(pid, :check_state, 5_000) == :closed
 
       # Shutdown should not raise
       :ok = GenServer.stop(pid)
@@ -872,8 +872,8 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
         )
 
       # Single failure should open circuit
-      GenServer.call(pid, {:record_failure})
-      assert GenServer.call(pid, :check_state) == :open
+      GenServer.call(pid, {:record_failure}, 5_000)
+      assert GenServer.call(pid, :check_state, 5_000) == :open
 
       GenServer.stop(pid)
     end
@@ -898,9 +898,9 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       # The actual telemetry testing is handled in telemetry_test.exs
 
       # State transitions should call Telemetry.execute
-      GenServer.call(pid, {:record_failure})
+      GenServer.call(pid, {:record_failure}, 5_000)
       # Should open circuit
-      GenServer.call(pid, {:record_failure})
+      GenServer.call(pid, {:record_failure}, 5_000)
 
       # Wait for half-open transition
       receive do
@@ -910,10 +910,10 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
       end
 
       # Trigger half-open
-      GenServer.call(pid, :check_state)
+      GenServer.call(pid, :check_state, 5_000)
 
       # Should close circuit
-      GenServer.call(pid, {:record_success})
+      GenServer.call(pid, {:record_success}, 5_000)
 
       # If we reach here without errors, telemetry integration is working
       GenServer.stop(pid)

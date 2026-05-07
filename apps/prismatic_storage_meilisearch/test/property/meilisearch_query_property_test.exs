@@ -293,7 +293,7 @@ defmodule PrismaticStorageMeilisearch.Property.QueryPropertyTest do
     end
 
     property "max limit is enforced" do
-      check all(requested_limit <- integer(100..10000), max_runs: 30) do
+      check all(requested_limit <- integer(100..10_000), max_runs: 30) do
         max_limit = 1000
         pagination = enforce_max_limit(%{offset: 0, limit: requested_limit}, max_limit)
 

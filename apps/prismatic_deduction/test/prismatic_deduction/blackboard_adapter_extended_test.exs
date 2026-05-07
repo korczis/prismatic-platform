@@ -927,7 +927,7 @@ defmodule PrismaticDeduction.BlackboardAdapterExtendedTest do
 
       # Call buffer_findings directly (since blackboard not available, this is what gets called)
       result =
-        GenServer.call(pid, {:buffer_findings, findings, [session_id: "s1", graph_id: "g1"]})
+        GenServer.call(pid, {:buffer_findings, findings, [session_id: "s1", graph_id: "g1"]}, 5_000)
 
       assert result == :ok
     end
@@ -949,7 +949,7 @@ defmodule PrismaticDeduction.BlackboardAdapterExtendedTest do
 
       # This will attempt to publish but blackboard is not available
       # The GenServer will still process the call
-      result = GenServer.call(pid, {:publish_contradiction, contradiction, []})
+      result = GenServer.call(pid, {:publish_contradiction, contradiction, []}, 5_000)
       # Result depends on whether blackboard functions exist
       assert is_atom(result) or is_tuple(result)
     end
@@ -960,14 +960,14 @@ defmodule PrismaticDeduction.BlackboardAdapterExtendedTest do
       {:ok, claim} = Claim.new(%{id: "c1", subject: :test, predicate: :val, object: 1})
       graph = Graph.new() |> Graph.put_claim(claim)
 
-      result = GenServer.call(pid, {:publish_graph_state, "test_graph", graph, []})
+      result = GenServer.call(pid, {:publish_graph_state, "test_graph", graph, []}, 5_000)
       assert is_atom(result) or is_tuple(result)
     end
 
     test "handle_call :subscribe_to_contradictions directly" do
       pid = start_fresh_adapter()
 
-      result = GenServer.call(pid, :subscribe_to_contradictions)
+      result = GenServer.call(pid, :subscribe_to_contradictions, 5_000)
       # Will return :ok (mocked) or error
       assert is_atom(result) or is_tuple(result)
     end
@@ -975,14 +975,14 @@ defmodule PrismaticDeduction.BlackboardAdapterExtendedTest do
     test "handle_call :subscribe_to_all directly" do
       pid = start_fresh_adapter()
 
-      result = GenServer.call(pid, :subscribe_to_all)
+      result = GenServer.call(pid, :subscribe_to_all, 5_000)
       assert is_atom(result) or is_tuple(result)
     end
 
     test "handle_call {:read_findings, opts} directly" do
       pid = start_fresh_adapter()
 
-      result = GenServer.call(pid, {:read_findings, [time_window: 300]})
+      result = GenServer.call(pid, {:read_findings, [time_window: 300]}, 5_000)
       # Will return error since blackboard not available
       assert is_tuple(result)
     end
@@ -1026,7 +1026,7 @@ defmodule PrismaticDeduction.BlackboardAdapterExtendedTest do
         meta: %{}
       }
 
-      result = GenServer.call(pid, {:buffer_findings, findings, []})
+      result = GenServer.call(pid, {:buffer_findings, findings, []}, 5_000)
       assert result == :ok
     end
 
@@ -1065,7 +1065,7 @@ defmodule PrismaticDeduction.BlackboardAdapterExtendedTest do
         meta: %{}
       }
 
-      result = GenServer.call(pid, {:buffer_findings, findings, []})
+      result = GenServer.call(pid, {:buffer_findings, findings, []}, 5_000)
       assert result == :ok
     end
   end

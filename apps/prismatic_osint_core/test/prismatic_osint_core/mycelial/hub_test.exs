@@ -39,7 +39,7 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
 
       assert Process.alive?(pid)
 
-      health = GenServer.call(name, :get_network_health)
+      health = GenServer.call(name, :get_network_health, 5_000)
       assert {:ok, health_map} = health
       assert health_map.domain_count == 2
       assert Map.has_key?(health_map.domains, :czech_legal)
@@ -59,29 +59,30 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
              priority: :high,
              sources: 9,
              module: nil
-           }}
+           }},
+          5_000
         )
 
       assert result == :ok
 
-      {:ok, health} = GenServer.call(name, :get_network_health)
+      {:ok, health} = GenServer.call(name, :get_network_health, 5_000)
       assert health.domain_count == 1
       assert Map.has_key?(health.domains, :czech_legal)
     end
 
     test "registers multiple domains", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}})
-      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}})
-      GenServer.call(name, {:register_domain, :visitor, %{priority: :high, sources: 48}})
+      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
+      GenServer.call(name, {:register_domain, :visitor, %{priority: :high, sources: 48}}, 5_000)
 
-      {:ok, health} = GenServer.call(name, :get_network_health)
+      {:ok, health} = GenServer.call(name, :get_network_health, 5_000)
       assert health.domain_count == 3
     end
 
     test "domain config has correct defaults", %{name: name} do
-      GenServer.call(name, {:register_domain, :test_domain, %{sources: 5}})
+      GenServer.call(name, {:register_domain, :test_domain, %{sources: 5}}, 5_000)
 
-      {:ok, health} = GenServer.call(name, :get_network_health)
+      {:ok, health} = GenServer.call(name, :get_network_health, 5_000)
       domain = health.domains[:test_domain]
 
       assert domain.score == 1.0
@@ -93,9 +94,9 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
 
   describe "propagate_signal/2" do
     setup %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}})
-      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}})
-      GenServer.call(name, {:register_domain, :visitor, %{priority: :high, sources: 48}})
+      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
+      GenServer.call(name, {:register_domain, :visitor, %{priority: :high, sources: 48}}, 5_000)
       :ok
     end
 
@@ -108,7 +109,8 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
              origin_domain: :czech_legal,
              source_id: :ares,
              severity: :warning
-           }}
+           }},
+          5_000
         )
 
       assert result.signal_id =~ "sig_"
@@ -125,10 +127,11 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
          %{
            origin_domain: :network,
            drift_type: :html_structure_change
-         }}
+         }},
+        5_000
       )
 
-      {:ok, health} = GenServer.call(name, :get_network_health)
+      {:ok, health} = GenServer.call(name, :get_network_health, 5_000)
       assert health.total_signals_processed >= 1
     end
 
@@ -150,7 +153,8 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
              %{
                origin_domain: :czech_legal,
                details: %{test: true}
-             }}
+             }},
+            5_000
           )
 
         assert result.signal_id =~ "sig_"
@@ -161,25 +165,25 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
 
   describe "detect_cross_domain_drift/0" do
     test "returns empty list when no drift patterns exist", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}})
-      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}})
+      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
 
-      {:ok, drifts} = GenServer.call(name, :detect_cross_domain_drift)
+      {:ok, drifts} = GenServer.call(name, :detect_cross_domain_drift, 5_000)
       assert is_list(drifts)
     end
 
     test "returns results as list of maps", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}})
+      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
 
-      {:ok, drifts} = GenServer.call(name, :detect_cross_domain_drift)
+      {:ok, drifts} = GenServer.call(name, :detect_cross_domain_drift, 5_000)
       assert is_list(drifts)
     end
   end
 
   describe "apply_cross_domain_fix/2" do
     setup %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}})
-      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}})
+      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
       :ok
     end
 
@@ -192,7 +196,8 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
              origin_domain: :czech_legal,
              strategy: :exponential_backoff,
              parameters: %{base_delay_ms: 1000}
-           }}
+           }},
+          5_000
         )
 
       assert result.fix_type == :rate_limit_adjustment
@@ -203,7 +208,7 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
 
   describe "get_network_health/0" do
     test "returns health when no domains registered", %{name: name} do
-      {:ok, health} = GenServer.call(name, :get_network_health)
+      {:ok, health} = GenServer.call(name, :get_network_health, 5_000)
 
       assert health.overall_score == 0.0
       assert health.overall_status == :critical
@@ -212,10 +217,10 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "returns correct health with registered domains", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}})
-      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}})
+      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
 
-      {:ok, health} = GenServer.call(name, :get_network_health)
+      {:ok, health} = GenServer.call(name, :get_network_health, 5_000)
 
       assert health.overall_score == 1.0
       assert health.overall_status == :healthy
@@ -225,7 +230,7 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "includes learned patterns count", %{name: name} do
-      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}})
+      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
 
       GenServer.call(
         name,
@@ -233,17 +238,18 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
          %{
            type: :test_pattern,
            effectiveness: 0.9
-         }}
+         }},
+        5_000
       )
 
-      {:ok, health} = GenServer.call(name, :get_network_health)
+      {:ok, health} = GenServer.call(name, :get_network_health, 5_000)
       assert health.learned_patterns[:network] == 1
     end
   end
 
   describe "get_topology/0" do
     test "returns topology with hub node", %{name: name} do
-      {:ok, topology} = GenServer.call(name, :get_topology)
+      {:ok, topology} = GenServer.call(name, :get_topology, 5_000)
 
       assert is_list(topology.nodes)
       assert Enum.any?(topology.nodes, &(&1.id == :hub))
@@ -251,10 +257,10 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "includes registered domains as nodes", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}})
-      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}})
+      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
 
-      {:ok, topology} = GenServer.call(name, :get_topology)
+      {:ok, topology} = GenServer.call(name, :get_topology, 5_000)
 
       domain_ids = Enum.map(topology.nodes, & &1.id)
       assert :hub in domain_ids
@@ -264,17 +270,17 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "includes hub-to-domain edges", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}})
+      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
 
-      {:ok, topology} = GenServer.call(name, :get_topology)
+      {:ok, topology} = GenServer.call(name, :get_topology, 5_000)
 
       hub_edges = Enum.filter(topology.edges, &(&1.from == :hub))
       assert hub_edges != []
     end
 
     test "includes signal flow edges after propagation", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}})
-      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}})
+      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
 
       GenServer.call(
         name,
@@ -282,20 +288,21 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
          %{
            origin_domain: :czech_legal,
            source_id: :ares
-         }}
+         }},
+        5_000
       )
 
-      {:ok, topology} = GenServer.call(name, :get_topology)
+      {:ok, topology} = GenServer.call(name, :get_topology, 5_000)
 
       signal_edges = Enum.filter(topology.edges, &(&1.type == :signal_flow))
       assert signal_edges != []
     end
 
     test "calculates network density", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}})
-      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}})
+      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
 
-      {:ok, topology} = GenServer.call(name, :get_topology)
+      {:ok, topology} = GenServer.call(name, :get_topology, 5_000)
 
       assert is_float(topology.density)
       assert topology.density >= 0.0
@@ -305,7 +312,7 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
 
   describe "learn_pattern/2" do
     setup %{name: name} do
-      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}})
+      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
       :ok
     end
 
@@ -318,12 +325,13 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
              type: :scan_optimization,
              strategy: :parallel_port_scan,
              effectiveness: 0.92
-           }}
+           }},
+          5_000
         )
 
       assert result == :ok
 
-      {:ok, patterns} = GenServer.call(name, {:get_learned_patterns, :network})
+      {:ok, patterns} = GenServer.call(name, {:get_learned_patterns, :network}, 5_000)
       assert length(patterns) == 1
       assert hd(patterns).type == :scan_optimization
     end
@@ -336,50 +344,51 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
            %{
              type: :test,
              effectiveness: 0.5
-           }}
+           }},
+          5_000
         )
 
       assert result == {:error, :domain_not_registered}
     end
 
     test "stores multiple patterns", %{name: name} do
-      GenServer.call(name, {:learn_pattern, :network, %{type: :pattern_1}})
-      GenServer.call(name, {:learn_pattern, :network, %{type: :pattern_2}})
-      GenServer.call(name, {:learn_pattern, :network, %{type: :pattern_3}})
+      GenServer.call(name, {:learn_pattern, :network, %{type: :pattern_1}}, 5_000)
+      GenServer.call(name, {:learn_pattern, :network, %{type: :pattern_2}}, 5_000)
+      GenServer.call(name, {:learn_pattern, :network, %{type: :pattern_3}}, 5_000)
 
-      {:ok, patterns} = GenServer.call(name, {:get_learned_patterns, :network})
+      {:ok, patterns} = GenServer.call(name, {:get_learned_patterns, :network}, 5_000)
       assert length(patterns) == 3
     end
 
     test "adds timestamp to learned patterns", %{name: name} do
-      GenServer.call(name, {:learn_pattern, :network, %{type: :test_pattern}})
+      GenServer.call(name, {:learn_pattern, :network, %{type: :test_pattern}}, 5_000)
 
-      {:ok, [pattern | _]} = GenServer.call(name, {:get_learned_patterns, :network})
+      {:ok, [pattern | _]} = GenServer.call(name, {:get_learned_patterns, :network}, 5_000)
       assert %DateTime{} = pattern.learned_at
     end
   end
 
   describe "get_learned_patterns/1" do
     setup %{name: name} do
-      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}})
-      GenServer.call(name, {:register_domain, :visitor, %{priority: :high, sources: 48}})
+      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
+      GenServer.call(name, {:register_domain, :visitor, %{priority: :high, sources: 48}}, 5_000)
       :ok
     end
 
     test "returns patterns for specific domain", %{name: name} do
-      GenServer.call(name, {:learn_pattern, :network, %{type: :net_pattern}})
-      GenServer.call(name, {:learn_pattern, :visitor, %{type: :vis_pattern}})
+      GenServer.call(name, {:learn_pattern, :network, %{type: :net_pattern}}, 5_000)
+      GenServer.call(name, {:learn_pattern, :visitor, %{type: :vis_pattern}}, 5_000)
 
-      {:ok, network_patterns} = GenServer.call(name, {:get_learned_patterns, :network})
+      {:ok, network_patterns} = GenServer.call(name, {:get_learned_patterns, :network}, 5_000)
       assert length(network_patterns) == 1
       assert hd(network_patterns).type == :net_pattern
     end
 
     test "returns all patterns across domains", %{name: name} do
-      GenServer.call(name, {:learn_pattern, :network, %{type: :net_pattern}})
-      GenServer.call(name, {:learn_pattern, :visitor, %{type: :vis_pattern}})
+      GenServer.call(name, {:learn_pattern, :network, %{type: :net_pattern}}, 5_000)
+      GenServer.call(name, {:learn_pattern, :visitor, %{type: :vis_pattern}}, 5_000)
 
-      {:ok, all_patterns} = GenServer.call(name, {:get_learned_patterns, :all})
+      {:ok, all_patterns} = GenServer.call(name, {:get_learned_patterns, :all}, 5_000)
       assert length(all_patterns) == 2
 
       domains = Enum.map(all_patterns, & &1.domain)
@@ -388,15 +397,15 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "returns empty list for domain with no patterns", %{name: name} do
-      {:ok, patterns} = GenServer.call(name, {:get_learned_patterns, :network})
+      {:ok, patterns} = GenServer.call(name, {:get_learned_patterns, :network}, 5_000)
       assert patterns == []
     end
   end
 
   describe "signal invariants" do
     setup %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}})
-      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}})
+      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
       :ok
     end
 
@@ -407,7 +416,8 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
           {:propagate_signal, :source_degraded,
            %{
              origin_domain: :czech_legal
-           }}
+           }},
+          5_000
         )
 
       {:ok, r2} =
@@ -416,7 +426,8 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
           {:propagate_signal, :source_degraded,
            %{
              origin_domain: :czech_legal
-           }}
+           }},
+          5_000
         )
 
       assert r1.signal_id != r2.signal_id
@@ -430,7 +441,8 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
            %{
              origin_domain: :network,
              drift_type: :response_change
-           }}
+           }},
+          5_000
         )
 
       refute :network in result.propagated_to
@@ -444,7 +456,8 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
            %{
              origin_domain: :czech_legal,
              threat_level: :high
-           }}
+           }},
+          5_000
         )
 
       assert length(result.propagated_to) + length(result.failed) == result.total_targets

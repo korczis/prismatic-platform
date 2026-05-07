@@ -69,12 +69,12 @@ defmodule Prismatic.MCP.Server do
         process_request(request)
 
       {:error, reason} ->
-        error_response(request["id"], -32600, "Invalid Request", reason)
+        error_response(request["id"], -32_600, "Invalid Request", reason)
     end
   end
 
   def handle_request(_invalid) do
-    error_response(nil, -32700, "Parse error", "Invalid JSON")
+    error_response(nil, -32_700, "Parse error", "Invalid JSON")
   end
 
   defp validate_request(%{"jsonrpc" => "2.0", "method" => _method} = request) do
@@ -168,7 +168,7 @@ defmodule Prismatic.MCP.Server do
         tool_name = if is_map(params), do: params["name"], else: nil
 
         if is_nil(tool_name) do
-          error_response(id, -32602, "Invalid params", "Missing required parameter: name")
+          error_response(id, -32_602, "Invalid params", "Missing required parameter: name")
         else
           tool_params = if(is_map(params), do: params["arguments"], else: nil) || %{}
 
@@ -183,12 +183,12 @@ defmodule Prismatic.MCP.Server do
                   _ -> "Unknown error"
                 end
 
-              error_response(id, -32000, "Tool execution failed", error_msg)
+              error_response(id, -32_000, "Tool execution failed", error_msg)
           end
         end
 
       _ ->
-        error_response(id, -32601, "Method not found", "Unknown method: #{method}")
+        error_response(id, -32_601, "Method not found", "Unknown method: #{method}")
     end
   end
 

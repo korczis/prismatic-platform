@@ -215,7 +215,7 @@ defmodule PrismaticDd.Entity do
     end
   end
 
-  @valid_entity_types ~w(person company domain asset document individual_business)a
+  @valid_entity_types ~w(person company domain asset document individual_business organization)a
 
   defp parse_atom(nil), do: nil
   defp parse_atom(atom) when is_atom(atom), do: atom

@@ -228,7 +228,7 @@ defmodule Prismatic.Safety.Gen20.ConsciousnessPipeline do
         }
 
       _pid ->
-        GenServer.call(__MODULE__, :get_status)
+        GenServer.call(__MODULE__, :get_status, 5_000)
     end
   end
 

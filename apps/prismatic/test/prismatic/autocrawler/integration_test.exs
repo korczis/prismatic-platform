@@ -548,7 +548,7 @@ defmodule Prismatic.AutoCrawler.IntegrationTest do
 
     # Rough approximation
     reductions_delta = reductions_after - reductions_before
-    min(reductions_delta / 10000.0 * 100, 100.0)
+    min(reductions_delta / 10_000.0 * 100, 100.0)
   end
 
   defp generate_product_page(name, price) do

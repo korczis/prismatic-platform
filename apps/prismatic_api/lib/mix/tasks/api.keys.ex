@@ -387,7 +387,7 @@ defmodule Mix.Tasks.Api.Keys do
 
       String.ends_with?(duration_str, "d") ->
         {days, _} = Integer.parse(String.trim_trailing(duration_str, "d"))
-        days * 86400
+        days * 86_400
 
       String.ends_with?(duration_str, "w") ->
         {weeks, _} = Integer.parse(String.trim_trailing(duration_str, "w"))

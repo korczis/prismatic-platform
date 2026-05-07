@@ -73,7 +73,7 @@ defmodule PrismaticBifurcation.EngineTest do
       name = :"max_monitors_engine_#{:erlang.unique_integer([:positive])}"
       assert {:ok, pid} = Engine.start_link(name: name, max_monitors: 50)
 
-      status = GenServer.call(pid, :status)
+      status = GenServer.call(pid, :status, 5_000)
       assert status.max_monitors == 50
 
       GenServer.stop(pid)
@@ -164,7 +164,7 @@ defmodule PrismaticBifurcation.EngineTest do
       name = :"list_monitors_engine_#{:erlang.unique_integer([:positive])}"
       {:ok, pid} = Engine.start_link(name: name)
 
-      monitors = GenServer.call(pid, :list_monitors)
+      monitors = GenServer.call(pid, :list_monitors, 5_000)
       assert monitors == []
 
       GenServer.stop(pid)
@@ -278,7 +278,7 @@ defmodule PrismaticBifurcation.EngineTest do
       detector = TestDetector.new()
       data_source = TestDataSource.new()
 
-      result = GenServer.call(engine_pid, {:start_monitor, detector, data_source, []})
+      result = GenServer.call(engine_pid, {:start_monitor, detector, data_source, []}, 5_000)
 
       assert {:error, :max_monitors_reached} = result
 
@@ -341,10 +341,10 @@ defmodule PrismaticBifurcation.EngineTest do
       name = :"config_engine_#{:erlang.unique_integer([:positive])}"
       {:ok, pid} = Engine.start_link(name: name)
 
-      result = GenServer.call(pid, {:configure, %{max_monitors: 200}})
+      result = GenServer.call(pid, {:configure, %{max_monitors: 200}}, 5_000)
       assert result == :ok
 
-      status = GenServer.call(pid, :status)
+      status = GenServer.call(pid, :status, 5_000)
       assert status.max_monitors == 200
 
       GenServer.stop(pid)
@@ -355,9 +355,9 @@ defmodule PrismaticBifurcation.EngineTest do
       {:ok, pid} = Engine.start_link(name: name, max_monitors: 50)
 
       # Configure only telemetry, max_monitors should remain
-      GenServer.call(pid, {:configure, %{telemetry: false}})
+      GenServer.call(pid, {:configure, %{telemetry: false}}, 5_000)
 
-      status = GenServer.call(pid, :status)
+      status = GenServer.call(pid, :status, 5_000)
       assert status.max_monitors == 50
 
       GenServer.stop(pid)
@@ -367,7 +367,7 @@ defmodule PrismaticBifurcation.EngineTest do
       name = :"keyword_config_engine_#{:erlang.unique_integer([:positive])}"
       {:ok, pid} = Engine.start_link(name: name)
 
-      result = GenServer.call(pid, {:configure, [max_monitors: 75]})
+      result = GenServer.call(pid, {:configure, [max_monitors: 75]}, 5_000)
       assert result == :ok
 
       GenServer.stop(pid)
@@ -377,7 +377,7 @@ defmodule PrismaticBifurcation.EngineTest do
       name = :"empty_config_engine_#{:erlang.unique_integer([:positive])}"
       {:ok, pid} = Engine.start_link(name: name)
 
-      result = GenServer.call(pid, {:configure, %{}})
+      result = GenServer.call(pid, {:configure, %{}}, 5_000)
       assert result == :ok
 
       GenServer.stop(pid)
@@ -403,7 +403,7 @@ defmodule PrismaticBifurcation.EngineTest do
       {:ok, pid} = Engine.start_link(name: name)
 
       # Get initial status
-      initial_status = GenServer.call(pid, :status)
+      initial_status = GenServer.call(pid, :status, 5_000)
       initial_last_updated = initial_status.resource_usage.last_updated
 
       # Send maintenance message manually
@@ -411,7 +411,7 @@ defmodule PrismaticBifurcation.EngineTest do
       Process.sleep(50)
 
       # Get updated status
-      updated_status = GenServer.call(pid, :status)
+      updated_status = GenServer.call(pid, :status, 5_000)
       updated_last_updated = updated_status.resource_usage.last_updated
 
       # last_updated should have changed
@@ -427,7 +427,7 @@ defmodule PrismaticBifurcation.EngineTest do
       detector = TestDetector.new()
       data_source = TestDataSource.new()
 
-      case GenServer.call(engine_pid, {:start_monitor, detector, data_source, []}) do
+      case GenServer.call(engine_pid, {:start_monitor, detector, data_source, []}, 5_000) do
         {:ok, monitor_pid} ->
           # Kill the monitor externally
           Process.exit(monitor_pid, :kill)
@@ -438,7 +438,7 @@ defmodule PrismaticBifurcation.EngineTest do
           Process.sleep(50)
 
           # Monitor should be removed from the list
-          monitors = GenServer.call(engine_pid, :list_monitors)
+          monitors = GenServer.call(engine_pid, :list_monitors, 5_000)
           monitor_pids = Enum.map(monitors, & &1.pid)
           refute monitor_pid in monitor_pids
 
@@ -455,7 +455,7 @@ defmodule PrismaticBifurcation.EngineTest do
       name = :"detection_engine_#{:erlang.unique_integer([:positive])}"
       {:ok, pid} = Engine.start_link(name: name)
 
-      initial_status = GenServer.call(pid, :status)
+      initial_status = GenServer.call(pid, :status, 5_000)
       initial_detections = initial_status.total_detections
 
       # Send detection message
@@ -467,7 +467,7 @@ defmodule PrismaticBifurcation.EngineTest do
       send(pid, {:monitor_detection, self(), detection_result})
       Process.sleep(50)
 
-      updated_status = GenServer.call(pid, :status)
+      updated_status = GenServer.call(pid, :status, 5_000)
       assert updated_status.total_detections == initial_detections + 1
 
       GenServer.stop(pid)
@@ -502,10 +502,10 @@ defmodule PrismaticBifurcation.EngineTest do
       detector = TestDetector.new()
       data_source = TestDataSource.new()
 
-      case GenServer.call(engine_pid, {:start_monitor, detector, data_source, []}) do
+      case GenServer.call(engine_pid, {:start_monitor, detector, data_source, []}, 5_000) do
         {:ok, monitor_pid} ->
           # Get monitor count before
-          monitors_before = GenServer.call(engine_pid, :list_monitors)
+          monitors_before = GenServer.call(engine_pid, :list_monitors, 5_000)
           count_before = length(monitors_before)
 
           # Kill the monitor to trigger DOWN
@@ -513,7 +513,7 @@ defmodule PrismaticBifurcation.EngineTest do
           Process.sleep(100)
 
           # Monitor should be removed
-          monitors_after = GenServer.call(engine_pid, :list_monitors)
+          monitors_after = GenServer.call(engine_pid, :list_monitors, 5_000)
           count_after = length(monitors_after)
 
           # Count should decrease or stay same if cleanup already happened
@@ -652,7 +652,7 @@ defmodule PrismaticBifurcation.EngineTest do
 
       tasks = for i <- 1..10 do
         Task.async(fn ->
-          GenServer.call(pid, {:configure, %{max_monitors: 100 + i}})
+          GenServer.call(pid, {:configure, %{max_monitors: 100 + i}}, 5_000)
         end)
       end
 
@@ -671,12 +671,12 @@ defmodule PrismaticBifurcation.EngineTest do
       name = :"uptime_engine_#{:erlang.unique_integer([:positive])}"
       {:ok, pid} = Engine.start_link(name: name)
 
-      status1 = GenServer.call(pid, :status)
+      status1 = GenServer.call(pid, :status, 5_000)
       uptime1 = status1.uptime
 
       Process.sleep(1100)
 
-      status2 = GenServer.call(pid, :status)
+      status2 = GenServer.call(pid, :status, 5_000)
       uptime2 = status2.uptime
 
       assert uptime2 > uptime1
@@ -693,10 +693,10 @@ defmodule PrismaticBifurcation.EngineTest do
       detector = TestDetector.new()
       data_source = TestDataSource.new()
 
-      case GenServer.call(engine_pid, {:start_monitor, detector, data_source, []}) do
+      case GenServer.call(engine_pid, {:start_monitor, detector, data_source, []}, 5_000) do
         {:ok, monitor_pid} ->
           # At least one monitor was started
-          status = GenServer.call(engine_pid, :status)
+          status = GenServer.call(engine_pid, :status, 5_000)
           assert status.active_monitors >= 1
 
           Engine.stop_monitor(monitor_pid)

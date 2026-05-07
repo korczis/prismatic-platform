@@ -74,7 +74,7 @@ defmodule Prismatic3NL.PerformanceMonitor do
   """
   @spec get_metrics :: {:ok, map()}
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   @doc """
@@ -82,7 +82,7 @@ defmodule Prismatic3NL.PerformanceMonitor do
   """
   @spec get_layer_metrics(layer()) :: {:ok, map()}
   def get_layer_metrics(layer) do
-    GenServer.call(__MODULE__, {:get_layer_metrics, layer})
+    GenServer.call(__MODULE__, {:get_layer_metrics, layer}, 5_000)
   end
 
   @doc """
@@ -128,7 +128,7 @@ defmodule Prismatic3NL.PerformanceMonitor do
   """
   @spec get_trends(keyword()) :: {:ok, map()}
   def get_trends(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_trends, opts})
+    GenServer.call(__MODULE__, {:get_trends, opts}, 5_000)
   end
 
   @doc """

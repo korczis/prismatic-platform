@@ -69,7 +69,7 @@ defmodule PrismaticAgents.McpCoordinatorTest do
     defp safe_frame_atom(frame), do: frame
 
     def put(frame, key, data, opts \\ []) do
-      ttl = Keyword.get(opts, :ttl, 86400)
+      ttl = Keyword.get(opts, :ttl, 86_400)
       entry = %{
         value: data,
         key: key,

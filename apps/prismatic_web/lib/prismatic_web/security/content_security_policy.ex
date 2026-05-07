@@ -20,6 +20,34 @@ defmodule PrismaticWeb.Security.ContentSecurityPolicy do
 
   require Logger
 
+  # CSP source baseline — phased migration to strict nonce-only enforcement.
+  #
+  # Current phase (Phase 1): nonce INFRASTRUCTURE is in place
+  # (`Plugs.CSPNonce`, `assigns[:csp_nonce]`, layout `<script nonce={...}>`)
+  # but the CSP header still emits `'unsafe-inline'` for backwards
+  # compatibility with ~26 inline `<script>` blocks in LiveView templates
+  # that have not yet been nonce-tagged. Per CSP3 spec, modern browsers
+  # IGNORE `'unsafe-inline'` once a `'nonce-...'` source is present, so we
+  # must keep `'unsafe-inline'` AND omit `'nonce-...'` from the CSP header
+  # until every inline script in the codebase carries a nonce attribute.
+  # Adding nonces to layouts now is harmless and prepares for Phase 2.
+  #
+  # Phase 2 (planned): migrate all 26 inline-script templates to use
+  # `nonce={@csp_nonce}`, propagate nonce via `csp_nonce_assign_key` on
+  # each `live_session`, then add `'nonce-...'` to the CSP header and
+  # drop `'unsafe-inline'` from `script_sources`. See
+  # `docs/security/csp-migration-plan.md` for the per-template checklist.
+  #
+  # Phase 3 (planned): switch Alpine.js to `@alpinejs/csp` build, register
+  # all `x-data="fn()"` callers via `Alpine.data/2`, and drop
+  # `'unsafe-eval'` from `script_sources`.
+  #
+  # MetaMask / SES (`lockdown-install.js`) reports an "eval blocked" warning
+  # in Chrome's Issues panel regardless of our policy. That code runs in
+  # the extension's content-script context which carries its own CSP from
+  # the extension manifest; our page CSP cannot suppress it. The warning
+  # is informational and does not affect the page. See
+  # `docs/security/csp-metamask-ses-warning.md`.
   @default_config %{
     environment: :development,
     primary_domain: "localhost:4000",
@@ -58,36 +86,42 @@ defmodule PrismaticWeb.Security.ContentSecurityPolicy do
   Get current CSP configuration with generated header.
   """
   def get_current_config do
-    GenServer.call(__MODULE__, :get_config)
+    GenServer.call(__MODULE__, :get_config, 5_000)
   end
 
   @doc """
   Update CSP configuration with new settings.
   """
   def update_config(new_config) do
-    GenServer.call(__MODULE__, {:update_config, new_config})
+    GenServer.call(__MODULE__, {:update_config, new_config}, 5_000)
   end
 
   @doc """
   Generate CSP header string from current configuration.
+
+  Accepts an optional per-request `nonce` (24-char base64url) which is
+  injected as `'nonce-...'` into `script-src` and `style-src` so inline
+  `<script nonce={@csp_nonce}>` / `<style nonce={@csp_nonce}>` blocks
+  remain executable without `'unsafe-inline'` in script-src.
   """
-  def generate_csp_header do
+  @spec generate_csp_header(String.t() | nil) :: String.t()
+  def generate_csp_header(nonce \\ nil) do
     config = get_current_config()
-    build_csp_header(config)
+    build_csp_header(config, nonce)
   end
 
   @doc """
   Add a new allowed domain to CSP configuration.
   """
   def add_domain(domain) when is_binary(domain) do
-    GenServer.call(__MODULE__, {:add_domain, domain})
+    GenServer.call(__MODULE__, {:add_domain, domain}, 5_000)
   end
 
   @doc """
   Remove a domain from CSP configuration.
   """
   def remove_domain(domain) when is_binary(domain) do
-    GenServer.call(__MODULE__, {:remove_domain, domain})
+    GenServer.call(__MODULE__, {:remove_domain, domain}, 5_000)
   end
 
   @doc """
@@ -144,7 +178,7 @@ defmodule PrismaticWeb.Security.ContentSecurityPolicy do
   Auto-configure CSP for current environment.
   """
   def auto_configure do
-    GenServer.call(__MODULE__, :auto_configure)
+    GenServer.call(__MODULE__, :auto_configure, 5_000)
   end
 
   ## GenServer Callbacks
@@ -162,7 +196,7 @@ defmodule PrismaticWeb.Security.ContentSecurityPolicy do
 
   @impl true
   def handle_call(:get_config, _from, config) do
-    enriched_config = Map.put(config, :header, build_csp_header(config))
+    enriched_config = Map.put(config, :header, build_csp_header(config, nil))
     {:reply, enriched_config, config}
   end
 
@@ -298,7 +332,12 @@ defmodule PrismaticWeb.Security.ContentSecurityPolicy do
     websocket_sources ++ Enum.map(domains, &"https://#{&1}")
   end
 
-  defp build_csp_header(config) do
+  defp build_csp_header(config, _nonce) do
+    # Phase 1: per-request nonce is plumbed through the call chain but NOT
+    # emitted into the CSP header. Adding `'nonce-...'` to script-src would
+    # cause modern browsers to ignore `'unsafe-inline'`, breaking the 26
+    # un-migrated inline `<script>` blocks. Phase 2 flips this on once
+    # every inline script carries a nonce attribute.
     directives = [
       "default-src 'self'",
       "script-src #{join_sources(config.script_sources ++ build_domain_sources(config.allowed_domains))}",

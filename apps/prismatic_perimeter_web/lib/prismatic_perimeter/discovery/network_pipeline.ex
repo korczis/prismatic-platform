@@ -383,7 +383,7 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkPipeline do
   """
   @spec build_topology(discovery_result()) :: {:ok, network_topology()} | {:error, term()}
   def build_topology(discovery_result) do
-    GenServer.call(__MODULE__, {:build_topology, discovery_result})
+    GenServer.call(__MODULE__, {:build_topology, discovery_result}, 5_000)
   end
 
   @doc """
@@ -391,7 +391,7 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkPipeline do
   """
   @spec stats() :: {:ok, map()}
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """

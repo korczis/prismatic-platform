@@ -157,7 +157,7 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
   """
   @spec get_performance_metrics() :: {:ok, map()}
   def get_performance_metrics do
-    GenServer.call(@execution_engine_name, :get_performance_metrics)
+    GenServer.call(@execution_engine_name, :get_performance_metrics, 5_000)
   end
 
   @doc """
@@ -165,7 +165,7 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
   """
   @spec get_engine_status() :: {:ok, map()}
   def get_engine_status do
-    GenServer.call(@execution_engine_name, :get_engine_status)
+    GenServer.call(@execution_engine_name, :get_engine_status, 5_000)
   end
 
   @doc """
@@ -173,7 +173,7 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
   """
   @spec cancel_execution(String.t()) :: :ok | {:error, :not_found}
   def cancel_execution(execution_id) do
-    GenServer.call(@execution_engine_name, {:cancel_execution, execution_id})
+    GenServer.call(@execution_engine_name, {:cancel_execution, execution_id}, 5_000)
   end
 
   @doc """
@@ -181,7 +181,7 @@ defmodule PrismaticAgents.Runtime.ExecutionEngine do
   """
   @spec configure_engine(map()) :: :ok
   def configure_engine(config) do
-    GenServer.call(@execution_engine_name, {:configure_engine, config})
+    GenServer.call(@execution_engine_name, {:configure_engine, config}, 5_000)
   end
 
   ## GenServer Implementation

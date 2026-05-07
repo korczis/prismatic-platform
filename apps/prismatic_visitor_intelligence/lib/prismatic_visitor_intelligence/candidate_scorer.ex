@@ -381,7 +381,7 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
 
   defp months_between(date1, date2) do
     diff_seconds = DateTime.diff(date2, date1)
-    diff_days = div(diff_seconds, 86400)
+    diff_days = div(diff_seconds, 86_400)
     div(diff_days, 30)  # Approximate months
   end
 

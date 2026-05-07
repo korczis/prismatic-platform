@@ -64,7 +64,7 @@ defmodule PrismaticAuth.Enforcer.Server do
   """
   @spec enforce(GenServer.server(), list(), map()) :: boolean()
   def enforce(server, request, context \\ %{}) do
-    GenServer.call(server, {:enforce, request, context})
+    GenServer.call(server, {:enforce, request, context}, 5_000)
   end
 
   @doc """
@@ -72,7 +72,7 @@ defmodule PrismaticAuth.Enforcer.Server do
   """
   @spec add_policy(GenServer.server(), atom(), list()) :: :ok | {:error, term()}
   def add_policy(server, policy_type, rule) do
-    GenServer.call(server, {:add_policy, policy_type, rule})
+    GenServer.call(server, {:add_policy, policy_type, rule}, 5_000)
   end
 
   @doc """
@@ -80,7 +80,7 @@ defmodule PrismaticAuth.Enforcer.Server do
   """
   @spec remove_policy(GenServer.server(), atom(), list()) :: :ok | {:error, term()}
   def remove_policy(server, policy_type, rule) do
-    GenServer.call(server, {:remove_policy, policy_type, rule})
+    GenServer.call(server, {:remove_policy, policy_type, rule}, 5_000)
   end
 
   @doc """
@@ -88,7 +88,7 @@ defmodule PrismaticAuth.Enforcer.Server do
   """
   @spec get_policies(GenServer.server(), atom()) :: [[String.t()]]
   def get_policies(server, policy_type) do
-    GenServer.call(server, {:get_policies, policy_type})
+    GenServer.call(server, {:get_policies, policy_type}, 5_000)
   end
 
   @doc """
@@ -96,7 +96,7 @@ defmodule PrismaticAuth.Enforcer.Server do
   """
   @spec clear_policies(GenServer.server()) :: :ok
   def clear_policies(server) do
-    GenServer.call(server, :clear_policies)
+    GenServer.call(server, :clear_policies, 5_000)
   end
 
   @doc """
@@ -104,7 +104,7 @@ defmodule PrismaticAuth.Enforcer.Server do
   """
   @spec add_grouping(GenServer.server(), atom(), list()) :: :ok | {:error, term()}
   def add_grouping(server, group_type, members) do
-    GenServer.call(server, {:add_grouping, group_type, members})
+    GenServer.call(server, {:add_grouping, group_type, members}, 5_000)
   end
 
   @doc """
@@ -112,7 +112,7 @@ defmodule PrismaticAuth.Enforcer.Server do
   """
   @spec remove_grouping(GenServer.server(), atom(), list()) :: :ok | {:error, term()}
   def remove_grouping(server, group_type, members) do
-    GenServer.call(server, {:remove_grouping, group_type, members})
+    GenServer.call(server, {:remove_grouping, group_type, members}, 5_000)
   end
 
   @doc """
@@ -120,7 +120,7 @@ defmodule PrismaticAuth.Enforcer.Server do
   """
   @spec has_grouping(GenServer.server(), atom(), list()) :: boolean()
   def has_grouping(server, group_type, members) do
-    GenServer.call(server, {:has_grouping, group_type, members})
+    GenServer.call(server, {:has_grouping, group_type, members}, 5_000)
   end
 
   @doc """
@@ -128,7 +128,7 @@ defmodule PrismaticAuth.Enforcer.Server do
   """
   @spec get_groupings(GenServer.server(), atom(), String.t()) :: [String.t()]
   def get_groupings(server, group_type, subject) do
-    GenServer.call(server, {:get_groupings, group_type, subject})
+    GenServer.call(server, {:get_groupings, group_type, subject}, 5_000)
   end
 
   @doc """
@@ -136,7 +136,7 @@ defmodule PrismaticAuth.Enforcer.Server do
   """
   @spec set_model(GenServer.server(), Model.t()) :: :ok
   def set_model(server, model) do
-    GenServer.call(server, {:set_model, model})
+    GenServer.call(server, {:set_model, model}, 5_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule PrismaticAuth.Enforcer.Server do
   """
   @spec add_function(GenServer.server(), {atom(), function()}) :: :ok
   def add_function(server, {name, fun}) do
-    GenServer.call(server, {:add_function, name, fun})
+    GenServer.call(server, {:add_function, name, fun}, 5_000)
   end
 
   # ============================================================================

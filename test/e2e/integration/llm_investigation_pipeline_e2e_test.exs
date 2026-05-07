@@ -300,7 +300,7 @@ defmodule PrismaticPlatform.E2E.Integration.LLMInvestigationPipelineTest do
     session
     |> wait_for(css(".stream-content", text: "Analysis"), timeout: 5000)
     |> wait_for(css(".stream-content", text: "Findings"), timeout: 5000)
-    |> wait_for(css(".stream-content", text: "Risk: LOW"), timeout: 10000)
+    |> wait_for(css(".stream-content", text: "Risk: LOW"), timeout: 10_000)
 
     # Verify streaming completes
     session

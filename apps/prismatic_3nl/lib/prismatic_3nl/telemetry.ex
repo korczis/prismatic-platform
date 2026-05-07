@@ -59,7 +59,7 @@ defmodule Prismatic3NL.Telemetry do
   """
   @spec metrics() :: map()
   def metrics do
-    GenServer.call(__MODULE__, :metrics)
+    GenServer.call(__MODULE__, :metrics, 5_000)
   end
 
   @doc """
@@ -67,7 +67,7 @@ defmodule Prismatic3NL.Telemetry do
   """
   @spec component_metrics(atom()) :: map()
   def component_metrics(component) do
-    GenServer.call(__MODULE__, {:component_metrics, component})
+    GenServer.call(__MODULE__, {:component_metrics, component}, 5_000)
   end
 
   @doc """

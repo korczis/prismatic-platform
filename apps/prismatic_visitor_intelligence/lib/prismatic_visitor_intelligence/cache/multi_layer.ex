@@ -200,7 +200,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """
@@ -208,7 +208,7 @@ defmodule PrismaticVisitorIntelligence.Cache.MultiLayer do
   """
   @spec redis_available?() :: boolean()
   def redis_available? do
-    GenServer.call(__MODULE__, :redis_available?)
+    GenServer.call(__MODULE__, :redis_available?, 5_000)
   end
 
   # ========== Server Callbacks ==========

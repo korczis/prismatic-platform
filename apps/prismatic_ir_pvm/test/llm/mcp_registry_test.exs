@@ -138,7 +138,7 @@ defmodule LLM.MCPRegistryTest do
       {:ok, pid} =
         start_supervised({MCPRegistry, [config_path: config_path, name: :test_registry_disabled]})
 
-      enabled = GenServer.call(:test_registry_disabled, :list_enabled_servers)
+      enabled = GenServer.call(:test_registry_disabled, :list_enabled_servers, 5_000)
       assert enabled == []
 
       # Cleanup
@@ -188,7 +188,7 @@ defmodule LLM.MCPRegistryTest do
       {:ok, pid} =
         start_supervised({MCPRegistry, [config_path: config_path, name: :test_registry_priority]})
 
-      sorted = GenServer.call(:test_registry_priority, :list_by_priority)
+      sorted = GenServer.call(:test_registry_priority, :list_by_priority, 5_000)
 
       # Server with priority should come first
       [{first_name, _}, {second_name, _}] = sorted
@@ -288,10 +288,10 @@ defmodule LLM.MCPRegistryTest do
         start_supervised({MCPRegistry, [config_path: config_path, name: :test_registry_missing]})
 
       # Registry should start with empty server list
-      servers = GenServer.call(:test_registry_missing, :list_servers)
+      servers = GenServer.call(:test_registry_missing, :list_servers, 5_000)
       assert servers == []
 
-      stats = GenServer.call(:test_registry_missing, :stats)
+      stats = GenServer.call(:test_registry_missing, :stats, 5_000)
       assert stats.total_servers == 0
 
       # Cleanup
@@ -307,7 +307,7 @@ defmodule LLM.MCPRegistryTest do
         start_supervised({MCPRegistry, [config_path: config_path, name: :test_registry_malformed]})
 
       # Should start with empty server list
-      servers = GenServer.call(:test_registry_malformed, :list_servers)
+      servers = GenServer.call(:test_registry_malformed, :list_servers, 5_000)
       assert servers == []
 
       # Cleanup
@@ -326,7 +326,7 @@ defmodule LLM.MCPRegistryTest do
         )
 
       # Should start with empty server list
-      servers = GenServer.call(:test_registry_missing_key, :list_servers)
+      servers = GenServer.call(:test_registry_missing_key, :list_servers, 5_000)
       assert servers == []
 
       # Cleanup
@@ -354,7 +354,7 @@ defmodule LLM.MCPRegistryTest do
       {:ok, pid} =
         start_supervised({MCPRegistry, [config_path: config_path, name: :test_registry_valid_http]})
 
-      assert {:ok, server_config} = GenServer.call(:test_registry_valid_http, {:lookup, "valid-http"})
+      assert {:ok, server_config} = GenServer.call(:test_registry_valid_http, {:lookup, "valid-http"}, 5_000)
       assert server_config["type"] == "http"
       assert server_config["baseUrl"] == "http://localhost:4000"
 
@@ -384,7 +384,7 @@ defmodule LLM.MCPRegistryTest do
           {MCPRegistry, [config_path: config_path, name: :test_registry_valid_stdio]}
         )
 
-      assert {:ok, server_config} = GenServer.call(:test_registry_valid_stdio, {:lookup, "valid-stdio"})
+      assert {:ok, server_config} = GenServer.call(:test_registry_valid_stdio, {:lookup, "valid-stdio"}, 5_000)
       assert server_config["type"] == "stdio"
       assert server_config["command"] == "npx"
 

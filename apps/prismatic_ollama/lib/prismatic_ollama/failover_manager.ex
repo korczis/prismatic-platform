@@ -88,7 +88,7 @@ defmodule PrismaticOllama.FailoverManager do
   """
   @spec get_failover_status() :: map()
   def get_failover_status do
-    GenServer.call(__MODULE__, :get_failover_status)
+    GenServer.call(__MODULE__, :get_failover_status, 5_000)
   end
 
   @doc """
@@ -130,7 +130,7 @@ defmodule PrismaticOllama.FailoverManager do
       },
       config: %{
         local_timeout_ms: Keyword.get(opts, :local_timeout_ms, 5000),
-        failover_timeout_ms: Keyword.get(opts, :failover_timeout_ms, 10000),
+        failover_timeout_ms: Keyword.get(opts, :failover_timeout_ms, 10_000),
         quality_threshold: Keyword.get(opts, :quality_threshold, 0.8),
         cost_budget_daily: Keyword.get(opts, :cost_budget_daily, 10.0),
         prefer_anthropic: Keyword.get(opts, :prefer_anthropic, true)

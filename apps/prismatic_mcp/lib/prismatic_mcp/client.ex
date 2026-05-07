@@ -138,7 +138,7 @@ defmodule PrismaticMcp.Client do
   """
   @spec discover(term()) :: term()
   def discover(client \\ __MODULE__) do
-    GenServer.call(client, :discover)
+    GenServer.call(client, :discover, 5_000)
   end
 
   @doc """
@@ -187,7 +187,7 @@ defmodule PrismaticMcp.Client do
   """
   @spec subscribe_events(term()) :: term()
   def subscribe_events(client \\ __MODULE__, subscriber_pid \\ self()) do
-    GenServer.call(client, {:subscribe_events, subscriber_pid})
+    GenServer.call(client, {:subscribe_events, subscriber_pid}, 5_000)
   end
 
   @doc """
@@ -227,7 +227,7 @@ defmodule PrismaticMcp.Client do
   """
   @spec register_command(term()) :: term()
   def register_command(client \\ __MODULE__, command_spec) do
-    GenServer.call(client, {:register_command, command_spec})
+    GenServer.call(client, {:register_command, command_spec}, 5_000)
   end
 
   @doc """
@@ -241,7 +241,7 @@ defmodule PrismaticMcp.Client do
   """
   @spec list_commands(term()) :: list()
   def list_commands(client \\ __MODULE__) do
-    GenServer.call(client, :list_commands)
+    GenServer.call(client, :list_commands, 5_000)
   end
 
   @doc """
@@ -265,7 +265,7 @@ defmodule PrismaticMcp.Client do
   """
   @spec status(term()) :: term()
   def status(client \\ __MODULE__) do
-    GenServer.call(client, :status)
+    GenServer.call(client, :status, 5_000)
   end
 
   # Server Callbacks

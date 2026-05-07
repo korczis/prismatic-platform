@@ -667,10 +667,10 @@ defmodule PrismaticHealth.AlertChannels do
 
   defp build_discord_embed(alert_data) do
     color = case alert_data.level do
-      :emergency -> 16711680  # Red
-      :critical -> 16737280   # Orange
-      :warning -> 16776960    # Yellow
-      :info -> 65280          # Green
+      :emergency -> 16_711_680  # Red
+      :critical -> 16_737_280   # Orange
+      :warning -> 16_776_960    # Yellow
+      :info -> 65_280          # Green
     end
 
     %{

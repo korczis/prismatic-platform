@@ -1083,7 +1083,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
       # Less than 1 hour: perfect
       age_seconds < 3600 -> 1.0
       # Less than 1 day: good
-      age_seconds < 86400 -> 0.8
+      age_seconds < 86_400 -> 0.8
       # Less than 1 week: acceptable
       age_seconds < 604_800 -> 0.6
       # Less than 1 month: poor
@@ -1954,7 +1954,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   defp calculate_freshness_result(timestamp, thresholds) do
     now = DateTime.utc_now()
     age_seconds = DateTime.diff(now, timestamp, :second)
-    age_days = div(age_seconds, 86400)
+    age_days = div(age_seconds, 86_400)
 
     recommendation =
       cond do

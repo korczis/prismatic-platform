@@ -186,7 +186,7 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseIPDB do
   @spec get_blacklist(state(), keyword()) :: {:ok, list()} | {:error, term()}
   def get_blacklist(state, opts \\ []) do
     confidence_minimum = Keyword.get(opts, :confidence_minimum, 90)
-    limit = Keyword.get(opts, :limit, 10000)
+    limit = Keyword.get(opts, :limit, 10_000)
 
     url =
       "#{state.base_url}/blacklist?confidenceMinimum=#{confidence_minimum}&limit=#{limit}"

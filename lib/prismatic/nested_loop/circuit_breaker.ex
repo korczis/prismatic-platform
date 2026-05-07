@@ -204,7 +204,7 @@ defmodule Prismatic.NestedLoop.CircuitBreaker do
               end
 
               # Alert if stack size suggests deep nesting
-              if stack_size > 10000 do
+              if stack_size > 10_000 do
                 Logger.warning("Nested loop task has large stack: #{stack_size}")
               end
             end
@@ -221,15 +221,15 @@ defmodule Prismatic.NestedLoop.CircuitBreaker do
   end
 
   defp get_state(breaker) do
-    GenServer.call(breaker, :get_state)
+    GenServer.call(breaker, :get_state, 5_000)
   end
 
   defp record_success(breaker) do
-    GenServer.call(breaker, :record_success)
+    GenServer.call(breaker, :record_success, 5_000)
   end
 
   defp record_failure(breaker, reason) do
-    GenServer.call(breaker, {:record_failure, reason})
+    GenServer.call(breaker, {:record_failure, reason}, 5_000)
   end
 
   defp determine_current_state(state) do

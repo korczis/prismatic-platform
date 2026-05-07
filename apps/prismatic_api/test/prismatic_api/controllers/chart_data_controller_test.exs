@@ -371,7 +371,7 @@ defmodule PrismaticApi.Controllers.ChartDataControllerTest do
       response = json_response(conn, 200)
 
       assert response["jsonrpc"] == "2.0"
-      assert response["error"]["code"] == -32601
+      assert response["error"]["code"] == -32_601
       assert response["error"]["message"] == "Method not found"
       assert response["id"] == 1
     end
@@ -390,7 +390,7 @@ defmodule PrismaticApi.Controllers.ChartDataControllerTest do
       response = json_response(conn, 200)
 
       assert response["jsonrpc"] == "2.0"
-      assert response["error"]["code"] == -32600
+      assert response["error"]["code"] == -32_600
       assert response["error"]["message"] == "Invalid Request"
     end
   end

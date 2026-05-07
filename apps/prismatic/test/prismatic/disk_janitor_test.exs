@@ -27,7 +27,7 @@ defmodule Prismatic.DiskJanitorTest do
     test "starts and responds to status", %{root: root, name: name} do
       pid = start_janitor(root, name)
 
-      status = GenServer.call(pid, :status)
+      status = GenServer.call(pid, :status, 5_000)
       assert status.project_root == root
       assert status.total_cleaned == 0
 
@@ -40,7 +40,7 @@ defmodule Prismatic.DiskJanitorTest do
       File.write!(Path.join(root, ":memory:_99999.wal"), "")
 
       pid = start_janitor(root, name)
-      {:ok, details} = GenServer.call(pid, :clean_now)
+      {:ok, details} = GenServer.call(pid, :clean_now, 5_000)
 
       assert details.memory_files == 3
       refute File.exists?(Path.join(root, ":memory:_12345"))
@@ -53,7 +53,7 @@ defmodule Prismatic.DiskJanitorTest do
       File.write!(Path.join([root, "apps", "my_app", "erl_crash.dump"]), "crash data")
 
       pid = start_janitor(root, name)
-      {:ok, details} = GenServer.call(pid, :clean_now)
+      {:ok, details} = GenServer.call(pid, :clean_now, 5_000)
 
       assert details.crash_dumps == 2
       refute File.exists?(Path.join(root, "erl_crash.dump"))
@@ -66,7 +66,7 @@ defmodule Prismatic.DiskJanitorTest do
       File.write!(Path.join(root, "Elixir.Other.beam"), "")
 
       pid = start_janitor(root, name)
-      {:ok, details} = GenServer.call(pid, :clean_now)
+      {:ok, details} = GenServer.call(pid, :clean_now, 5_000)
 
       assert details.stray_beams == 2
       refute File.exists?(Path.join(root, "Elixir.SomeModule.beam"))
@@ -83,7 +83,7 @@ defmodule Prismatic.DiskJanitorTest do
       File.write!(Path.join(cover_app, "report.html"), "<html>coverage</html>")
 
       pid = start_janitor(root, name)
-      {:ok, details} = GenServer.call(pid, :clean_now)
+      {:ok, details} = GenServer.call(pid, :clean_now, 5_000)
 
       assert details.cover_dirs == 2
       refute File.dir?(cover_root)
@@ -96,12 +96,12 @@ defmodule Prismatic.DiskJanitorTest do
       pid = start_janitor(root, name)
 
       File.write!(Path.join(root, ":memory:_1"), "")
-      {:ok, _} = GenServer.call(pid, :clean_now)
+      {:ok, _} = GenServer.call(pid, :clean_now, 5_000)
 
       File.write!(Path.join(root, ":memory:_2"), "")
-      {:ok, _} = GenServer.call(pid, :clean_now)
+      {:ok, _} = GenServer.call(pid, :clean_now, 5_000)
 
-      status = GenServer.call(pid, :status)
+      status = GenServer.call(pid, :status, 5_000)
       assert status.total_cleaned == 2
 
       GenServer.stop(pid)
@@ -109,7 +109,7 @@ defmodule Prismatic.DiskJanitorTest do
 
     test "no-op when nothing to clean", %{root: root, name: name} do
       pid = start_janitor(root, name)
-      {:ok, details} = GenServer.call(pid, :clean_now)
+      {:ok, details} = GenServer.call(pid, :clean_now, 5_000)
 
       assert details.total == 0
 

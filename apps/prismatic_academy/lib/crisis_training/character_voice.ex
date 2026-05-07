@@ -869,7 +869,7 @@ defmodule CrisisTraining.CharacterVoice do
       emotional_tone: emotional_tone,
       duration_estimate: estimate_speech_duration(text, voice_settings.speech_rate),
       audio_format: "wav",
-      sample_rate: 22050,
+      sample_rate: 22_050,
       channels: 1,
       bit_depth: 16
     }

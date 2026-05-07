@@ -23,7 +23,7 @@ defmodule Prismatic.Societies.Runtime.SocietySupervisorTest do
     end
 
     def get_state(pid) do
-      GenServer.call(pid, :get_state)
+      GenServer.call(pid, :get_state, 5_000)
     end
   end
 

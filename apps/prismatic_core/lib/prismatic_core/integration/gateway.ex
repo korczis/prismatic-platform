@@ -203,7 +203,7 @@ defmodule PrismaticCore.Integration.Gateway do
   """
   @spec domain_health(domain()) :: {:ok, domain_config()} | {:error, :unknown_domain}
   def domain_health(domain) do
-    GenServer.call(__MODULE__, {:domain_health, domain})
+    GenServer.call(__MODULE__, {:domain_health, domain}, 5_000)
   end
 
   @doc """
@@ -211,7 +211,7 @@ defmodule PrismaticCore.Integration.Gateway do
   """
   @spec health() :: gateway_health()
   def health do
-    GenServer.call(__MODULE__, :health)
+    GenServer.call(__MODULE__, :health, 5_000)
   end
 
   @doc """
@@ -227,7 +227,7 @@ defmodule PrismaticCore.Integration.Gateway do
   """
   @spec register_domain(domain(), [module()], keyword()) :: :ok
   def register_domain(domain, modules, opts \\ []) do
-    GenServer.call(__MODULE__, {:register_domain, domain, modules, opts})
+    GenServer.call(__MODULE__, {:register_domain, domain, modules, opts}, 5_000)
   end
 
   @doc """
@@ -236,7 +236,7 @@ defmodule PrismaticCore.Integration.Gateway do
   """
   @spec reset_circuit(domain()) :: :ok | {:error, :unknown_domain}
   def reset_circuit(domain) do
-    GenServer.call(__MODULE__, {:reset_circuit, domain})
+    GenServer.call(__MODULE__, {:reset_circuit, domain}, 5_000)
   end
 
   @doc """
@@ -244,7 +244,7 @@ defmodule PrismaticCore.Integration.Gateway do
   """
   @spec metrics() :: map()
   def metrics do
-    GenServer.call(__MODULE__, :metrics)
+    GenServer.call(__MODULE__, :metrics, 5_000)
   end
 
   # -------------------------------------------------------------------
@@ -531,7 +531,7 @@ defmodule PrismaticCore.Integration.Gateway do
   end
 
   defp check_circuit(domain) do
-    case GenServer.call(__MODULE__, {:domain_health, domain}) do
+    case GenServer.call(__MODULE__, {:domain_health, domain}, 5_000) do
       {:ok, %{circuit_state: :open}} -> {:error, :circuit_open}
       {:ok, _} -> :ok
       {:error, :unknown_domain} -> :ok

@@ -98,7 +98,7 @@ defmodule Chaos.Scenario4EventBurstBackpressureTest do
       wait_for_processing(burst_size, 5000)
 
       # Get final stats
-      {processed, max_queue} = GenServer.call(consumer_pid, :get_stats)
+      {processed, max_queue} = GenServer.call(consumer_pid, :get_stats, 5_000)
 
       assert processed == burst_size, "All events should be processed"
       assert max_queue < burst_size, "Queue should be bounded (max: #{max_queue})"
@@ -141,7 +141,7 @@ defmodule Chaos.Scenario4EventBurstBackpressureTest do
       # Check each consumer processed some events
       results =
         Enum.map(consumers, fn {_name, pid} ->
-          GenServer.call(pid, :get_count)
+          GenServer.call(pid, :get_count, 5_000)
         end)
 
       total_processed = Enum.sum(results)
@@ -246,7 +246,7 @@ defmodule Chaos.Scenario4EventBurstBackpressureTest do
       assert_receive :queue_filled, 200
 
       # Check dropped count
-      dropped = GenServer.call(consumer_pid, :get_dropped)
+      dropped = GenServer.call(consumer_pid, :get_dropped, 5_000)
       assert dropped > 0, "Some events should be dropped (dropped: #{dropped})"
 
       Logger.info("Dropped #{dropped} events out of #{burst_size} (backpressure working)")
@@ -362,7 +362,7 @@ defmodule Chaos.Scenario4EventBurstBackpressureTest do
       refute_receive {:processing, _}, 100
 
       # Request demand
-      {:ok, processed} = GenServer.call(processor_pid, :request_demand)
+      {:ok, processed} = GenServer.call(processor_pid, :request_demand, 5_000)
       assert processed > 0, "Should process events when demand requested"
 
       # Cleanup
@@ -432,7 +432,7 @@ defmodule Chaos.Scenario4EventBurstBackpressureTest do
       assert_receive :check_timers, 300
 
       # Check timer count is bounded
-      timer_count = GenServer.call(consumer_pid, :get_timer_count)
+      timer_count = GenServer.call(consumer_pid, :get_timer_count, 5_000)
       assert timer_count <= 5, "Timer count should be bounded (got: #{timer_count})"
 
       # Should have dropped some timer creation attempts
@@ -501,7 +501,7 @@ defmodule Chaos.Scenario4EventBurstBackpressureTest do
       assert_receive :check_multi_complete, 1100
 
       # Verify all events received
-      event_count = GenServer.call(consumer_pid, :get_count)
+      event_count = GenServer.call(consumer_pid, :get_count, 5_000)
       expected_count = producer_count * events_per_producer
 
       assert event_count == expected_count,

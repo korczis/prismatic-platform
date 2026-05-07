@@ -134,10 +134,10 @@ defmodule Darwinization.IntegrationTest do
       })
 
       # Store lineage
-      :ok = GenServer.call(storage, {:put_lineage, lineage})
+      :ok = GenServer.call(storage, {:put_lineage, lineage}, 5_000)
 
       # Retrieve lineage
-      {:ok, retrieved} = GenServer.call(storage, {:get_lineage, lineage.id})
+      {:ok, retrieved} = GenServer.call(storage, {:get_lineage, lineage.id}, 5_000)
 
       assert retrieved.id == lineage.id
       assert retrieved.name == lineage.name
@@ -153,10 +153,10 @@ defmodule Darwinization.IntegrationTest do
       |> Map.put(:fitness_score, 0.85)
 
       # Store stats
-      :ok = GenServer.call(storage, {:put_fitness_stats, "test_lineage_id", stats})
+      :ok = GenServer.call(storage, {:put_fitness_stats, "test_lineage_id", stats}, 5_000)
 
       # Retrieve stats
-      {:ok, retrieved_stats} = GenServer.call(storage, {:get_fitness_stats, "test_lineage_id"})
+      {:ok, retrieved_stats} = GenServer.call(storage, {:get_fitness_stats, "test_lineage_id"}, 5_000)
 
       assert retrieved_stats.success_count == 10
       assert retrieved_stats.failure_count == 2
@@ -191,17 +191,17 @@ defmodule Darwinization.IntegrationTest do
       })
 
       # Store all lineages
-      :ok = GenServer.call(storage, {:put_lineage, lineage1})
-      :ok = GenServer.call(storage, {:put_lineage, lineage2})
-      :ok = GenServer.call(storage, {:put_lineage, lineage3})
+      :ok = GenServer.call(storage, {:put_lineage, lineage1}, 5_000)
+      :ok = GenServer.call(storage, {:put_lineage, lineage2}, 5_000)
+      :ok = GenServer.call(storage, {:put_lineage, lineage3}, 5_000)
 
       # Filter by status
-      active_lineages = GenServer.call(storage, {:list_lineages, [status: :active]})
+      active_lineages = GenServer.call(storage, {:list_lineages, [status: :active]}, 5_000)
       assert length(active_lineages) >= 2
       assert Enum.all?(active_lineages, &(&1.status == :active))
 
       # Filter by task type
-      email_lineages = GenServer.call(storage, {:list_lineages, [task_type: "email_investigation"]})
+      email_lineages = GenServer.call(storage, {:list_lineages, [task_type: "email_investigation"]}, 5_000)
       assert length(email_lineages) >= 2
       assert Enum.all?(email_lineages, &(&1.task_type == "email_investigation"))
 
@@ -209,7 +209,7 @@ defmodule Darwinization.IntegrationTest do
       active_email = GenServer.call(storage, {:list_lineages, [
         status: :active,
         task_type: "email_investigation"
-      ]})
+      ]}, 5_000)
       assert active_email != []
       assert Enum.all?(active_email, &(&1.status == :active and &1.task_type == "email_investigation"))
     end
@@ -278,7 +278,7 @@ defmodule Darwinization.IntegrationTest do
         status: :active
       })
 
-      :ok = GenServer.call(:test_storage, {:put_lineage, lineage})
+      :ok = GenServer.call(:test_storage, {:put_lineage, lineage}, 5_000)
 
       # Create outcome sample
       {:ok, sample} = FitnessSample.success(lineage.id, "outcome_test", 1000.0,
@@ -287,10 +287,10 @@ defmodule Darwinization.IntegrationTest do
       )
 
       # Record outcome
-      :ok = GenServer.call(engine, {:record_outcome, sample})
+      :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
 
       # Verify fitness stats were updated
-      {:ok, stats} = GenServer.call(:test_storage, {:get_fitness_stats, lineage.id})
+      {:ok, stats} = GenServer.call(:test_storage, {:get_fitness_stats, lineage.id}, 5_000)
 
       assert stats.sample_count == 1
       assert stats.success_count == 1
@@ -317,28 +317,28 @@ defmodule Darwinization.IntegrationTest do
       })
 
       # Store lineages
-      :ok = GenServer.call(:test_storage, {:put_lineage, good_lineage})
-      :ok = GenServer.call(:test_storage, {:put_lineage, poor_lineage})
+      :ok = GenServer.call(:test_storage, {:put_lineage, good_lineage}, 5_000)
+      :ok = GenServer.call(:test_storage, {:put_lineage, poor_lineage}, 5_000)
 
       # Record good performance for first lineage
       for _i <- 1..10 do
         {:ok, sample} = FitnessSample.success(good_lineage.id, "selection_test", 500.0)
-        :ok = GenServer.call(engine, {:record_outcome, sample})
+        :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
       end
 
       # Record poor performance for second lineage
       for _i <- 1..5 do
         {:ok, sample} = FitnessSample.success(poor_lineage.id, "selection_test", 5000.0)
-        :ok = GenServer.call(engine, {:record_outcome, sample})
+        :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
       end
 
       for _i <- 1..5 do
         {:ok, sample} = FitnessSample.failure(poor_lineage.id, "selection_test", 3000.0)
-        :ok = GenServer.call(engine, {:record_outcome, sample})
+        :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
       end
 
       # Selection should prefer the good performer
-      {:ok, selected} = GenServer.call(engine, {:select_lineage, "selection_test", []})
+      {:ok, selected} = GenServer.call(engine, {:select_lineage, "selection_test", []}, 5_000)
 
       # Note: Selection has randomness for experimental traffic, so we can't guarantee
       # which lineage is selected every time. Instead, verify that selection works
@@ -357,11 +357,11 @@ defmodule Darwinization.IntegrationTest do
         status: :active
       })
 
-      :ok = GenServer.call(:test_storage, {:put_lineage, parent})
+      :ok = GenServer.call(:test_storage, {:put_lineage, parent}, 5_000)
 
       # Derive experimental lineage
       overrides = %{name: "derived-lineage"}
-      {:ok, derived} = GenServer.call(engine, {:derive_lineage, parent.id, overrides, "1.1.0"})
+      {:ok, derived} = GenServer.call(engine, {:derive_lineage, parent.id, overrides, "1.1.0"}, 5_000)
 
       assert derived.status == :experimental
       assert derived.origin == parent.id
@@ -370,14 +370,14 @@ defmodule Darwinization.IntegrationTest do
       # Record enough good outcomes for promotion eligibility
       for _i <- 1..10 do
         {:ok, sample} = FitnessSample.success(derived.id, "promotion_test", 300.0)
-        :ok = GenServer.call(engine, {:record_outcome, sample})
+        :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
       end
 
       # Promote lineage
-      :ok = GenServer.call(engine, {:promote_lineage, derived.id})
+      :ok = GenServer.call(engine, {:promote_lineage, derived.id}, 5_000)
 
       # Verify promotion
-      {:ok, promoted} = GenServer.call(:test_storage, {:get_lineage, derived.id})
+      {:ok, promoted} = GenServer.call(:test_storage, {:get_lineage, derived.id}, 5_000)
       assert promoted.status == :active
     end
 
@@ -391,14 +391,14 @@ defmodule Darwinization.IntegrationTest do
         status: :active
       })
 
-      :ok = GenServer.call(:test_storage, {:put_lineage, lineage})
+      :ok = GenServer.call(:test_storage, {:put_lineage, lineage}, 5_000)
 
       # Record some outcomes
       {:ok, sample} = FitnessSample.success(lineage.id, "stats_test", 800.0)
-      :ok = GenServer.call(engine, {:record_outcome, sample})
+      :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
 
       # Get stats
-      stats = GenServer.call(engine, :stats)
+      stats = GenServer.call(engine, :stats, 5_000)
 
       assert is_map(stats)
       assert Map.has_key?(stats, :total_lineages)
@@ -424,55 +424,55 @@ defmodule Darwinization.IntegrationTest do
         status: :active
       })
 
-      :ok = GenServer.call(:test_storage, {:put_lineage, baseline})
+      :ok = GenServer.call(:test_storage, {:put_lineage, baseline}, 5_000)
 
       # 2. Record baseline performance
       for _i <- 1..8 do
         {:ok, sample} = FitnessSample.success(baseline.id, task_type, 1000.0, cost_units: 1000)
-        :ok = GenServer.call(engine, {:record_outcome, sample})
+        :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
       end
 
       for _i <- 1..2 do
         {:ok, sample} = FitnessSample.failure(baseline.id, task_type, 2000.0)
-        :ok = GenServer.call(engine, {:record_outcome, sample})
+        :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
       end
 
       # 3. Derive experimental improvement
       {:ok, experimental} = GenServer.call(engine, {:derive_lineage, baseline.id, %{
         name: "experimental-improvement",
         pvm_strategy: :optimized
-      }, "1.1.0"})
+      }, "1.1.0"}, 5_000)
 
       assert experimental.status == :experimental
 
       # 4. Test experimental lineage with better performance
       for _i <- 1..9 do
         {:ok, sample} = FitnessSample.success(experimental.id, task_type, 600.0, cost_units: 800)
-        :ok = GenServer.call(engine, {:record_outcome, sample})
+        :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
       end
 
       for _i <- 1..1 do
         {:ok, sample} = FitnessSample.failure(experimental.id, task_type, 800.0)
-        :ok = GenServer.call(engine, {:record_outcome, sample})
+        :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
       end
 
       # 5. Verify experimental has better fitness
-      {:ok, baseline_stats} = GenServer.call(:test_storage, {:get_fitness_stats, baseline.id})
-      {:ok, experimental_stats} = GenServer.call(:test_storage, {:get_fitness_stats, experimental.id})
+      {:ok, baseline_stats} = GenServer.call(:test_storage, {:get_fitness_stats, baseline.id}, 5_000)
+      {:ok, experimental_stats} = GenServer.call(:test_storage, {:get_fitness_stats, experimental.id}, 5_000)
 
       assert experimental_stats.fitness_score > baseline_stats.fitness_score
       assert experimental_stats.average_latency_ms < baseline_stats.average_latency_ms
 
       # 6. Promote experimental to active
-      :ok = GenServer.call(engine, {:promote_lineage, experimental.id})
+      :ok = GenServer.call(engine, {:promote_lineage, experimental.id}, 5_000)
 
       # 7. Verify both lineages are now active and available for selection
-      {:ok, selected} = GenServer.call(engine, {:select_lineage, task_type, []})
+      {:ok, selected} = GenServer.call(engine, {:select_lineage, task_type, []}, 5_000)
       assert selected.task_type == task_type
       assert selected.status == :active
 
       # 8. Get comprehensive stats
-      stats = GenServer.call(engine, :stats)
+      stats = GenServer.call(engine, :stats, 5_000)
       assert stats.active_lineages >= 2
       assert stats.total_outcomes_recorded >= 20
     end
@@ -481,15 +481,15 @@ defmodule Darwinization.IntegrationTest do
   describe "safety and error handling" do
     test "handles missing lineages gracefully", %{engine: engine} do
       # Try to select lineage for non-existent task type
-      assert {:error, :no_lineages_available} = GenServer.call(engine, {:select_lineage, "nonexistent_task", []})
+      assert {:error, :no_lineages_available} = GenServer.call(engine, {:select_lineage, "nonexistent_task", []}, 5_000)
 
       # Try to record outcome for non-existent lineage
       {:ok, sample} = FitnessSample.success("nonexistent_lineage", "test_task", 1000.0)
       # This should still work (creates empty fitness stats)
-      assert :ok = GenServer.call(engine, {:record_outcome, sample})
+      assert :ok = GenServer.call(engine, {:record_outcome, sample}, 5_000)
 
       # Try to promote non-existent lineage
-      assert {:error, :not_found} = GenServer.call(engine, {:promote_lineage, "nonexistent_lineage"})
+      assert {:error, :not_found} = GenServer.call(engine, {:promote_lineage, "nonexistent_lineage"}, 5_000)
     end
 
     test "validates fitness samples", %{engine: engine} do
@@ -505,7 +505,7 @@ defmodule Darwinization.IntegrationTest do
         timestamp: nil
       }
 
-      assert {:error, _reason} = GenServer.call(engine, {:record_outcome, invalid_sample})
+      assert {:error, _reason} = GenServer.call(engine, {:record_outcome, invalid_sample}, 5_000)
     end
 
     test "maintains data consistency", %{engine: engine} do
@@ -518,13 +518,13 @@ defmodule Darwinization.IntegrationTest do
         status: :active
       })
 
-      :ok = GenServer.call(:test_storage, {:put_lineage, lineage})
+      :ok = GenServer.call(:test_storage, {:put_lineage, lineage}, 5_000)
 
       # Record multiple outcomes concurrently
       tasks = for i <- 1..10 do
         Task.async(fn ->
           {:ok, sample} = FitnessSample.success(lineage.id, "consistency_test", 500.0 + i * 10)
-          GenServer.call(engine, {:record_outcome, sample})
+          GenServer.call(engine, {:record_outcome, sample}, 5_000)
         end)
       end
 
@@ -532,7 +532,7 @@ defmodule Darwinization.IntegrationTest do
       Enum.each(tasks, &Task.await/1)
 
       # Verify final state is consistent
-      {:ok, final_stats} = GenServer.call(:test_storage, {:get_fitness_stats, lineage.id})
+      {:ok, final_stats} = GenServer.call(:test_storage, {:get_fitness_stats, lineage.id}, 5_000)
 
       assert final_stats.sample_count == 10
       assert final_stats.success_count == 10

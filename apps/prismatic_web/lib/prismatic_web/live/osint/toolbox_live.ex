@@ -29,6 +29,8 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.HubLayout, only: [hub_layout: 1]
+
   alias Phoenix.LiveView.Socket
   alias PrismaticOsintCore.ToolRegistry
 

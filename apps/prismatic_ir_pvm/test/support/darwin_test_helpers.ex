@@ -29,14 +29,14 @@ defmodule PrismaticIrPvm.DarwinTestHelpers do
       ir_case_ref: "test_ir_case_#{:rand.uniform(1000)}",
       pvm_strategy: %{
         execution_mode: :standard,
-        timeout_ms: 30000,
+        timeout_ms: 30_000,
         retry_count: 3
       },
       metadata: %{
         test_created: true,
         created_by: "test_helper"
       },
-      created_at: DateTime.utc_now() |> DateTime.add(-:rand.uniform(86400), :second),
+      created_at: DateTime.utc_now() |> DateTime.add(-:rand.uniform(86_400), :second),
       updated_at: DateTime.utc_now()
     }
 
@@ -361,14 +361,14 @@ defmodule PrismaticIrPvm.DarwinTestHelpers do
       latency_ms = case :rand.uniform(4) do
         1 -> :rand.uniform(100)          # Very fast
         2 -> :rand.uniform(5000) + 1000  # Normal range
-        3 -> :rand.uniform(30000) + 5000 # Slow
-        4 -> :rand.uniform(60000) + 30000 # Very slow
+        3 -> :rand.uniform(30_000) + 5000 # Slow
+        4 -> :rand.uniform(60_000) + 30_000 # Very slow
       end
 
       cost_units = case :rand.uniform(3) do
         1 -> :rand.uniform(50)           # Low cost
         2 -> :rand.uniform(2000) + 100   # Normal cost
-        3 -> :rand.uniform(10000) + 2000 # High cost
+        3 -> :rand.uniform(10_000) + 2000 # High cost
       end
 
       %{

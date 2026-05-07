@@ -131,205 +131,209 @@ defmodule PrismaticWeb.GlossaryLive do
     ~H"""
     <.unified_page_wrapper>
       <.inner_container variant={:app}>
-      <%!-- Header Section (using UnifiedTable component) --%>
-      <.unified_page_header
-        title="Glossary"
-        subtitle="Platform terminology, concepts, and definitions. Browse, search, and explore the complete knowledge base across all domains and complexity levels."
-        count={@total_count}
-        count_label="terms"
-        stats={glossary_stats(assigns)}
-      />
+        <%!-- Header Section (using UnifiedTable component) --%>
+        <.unified_page_header
+          title="Glossary"
+          subtitle="Platform terminology, concepts, and definitions. Browse, search, and explore the complete knowledge base across all domains and complexity levels."
+          count={@total_count}
+          count_label="terms"
+          stats={glossary_stats(assigns)}
+        />
 
-      <%!-- Toolbar (using UnifiedTable component) --%>
-      <.unified_toolbar
-        search_value={@search}
-        search_placeholder="Search terms, definitions, tags..."
-        search_event="search"
-        filters={[
-          %{name: "domain", label: "All Domains", event: "filter_domain", options: @domains, selected: @domain_filter},
-          %{
-            name: "complexity",
-            label: "All Levels",
-            event: "filter_complexity",
-            options: @complexity_levels,
-            selected: @complexity_filter
-          }
-        ]}
-        view_mode={@view_mode}
-        view_mode_event="set_view_mode"
-        sort_fields={[
-          %{value: "title", label: "Title"},
-          %{value: "domain", label: "Domain"},
-          %{value: "complexity", label: "Complexity"},
-          %{value: "date_updated", label: "Updated"}
-        ]}
-        sort_field={@sort_field}
-        sort_direction={@sort_direction}
-        sort_field_event="change_sort_field"
-        sort_direction_event="toggle_sort_direction"
-        per_page={@per_page}
-        per_page_event="change_per_page"
-        total_count={@total_count}
-        page={@page}
-        has_active_filters={@search != "" || @domain_filter != "" || @complexity_filter != ""}
-        clear_event="clear_filters"
-      />
+        <%!-- Toolbar (using UnifiedTable component) --%>
+        <.unified_toolbar
+          search_value={@search}
+          search_placeholder="Search terms, definitions, tags..."
+          search_event="search"
+          filters={[
+            %{name: "domain", label: "All Domains", event: "filter_domain", options: @domains, selected: @domain_filter},
+            %{
+              name: "complexity",
+              label: "All Levels",
+              event: "filter_complexity",
+              options: @complexity_levels,
+              selected: @complexity_filter
+            }
+          ]}
+          view_mode={@view_mode}
+          view_mode_event="set_view_mode"
+          sort_fields={[
+            %{value: "title", label: "Title"},
+            %{value: "domain", label: "Domain"},
+            %{value: "complexity", label: "Complexity"},
+            %{value: "date_updated", label: "Updated"}
+          ]}
+          sort_field={@sort_field}
+          sort_direction={@sort_direction}
+          sort_field_event="change_sort_field"
+          sort_direction_event="toggle_sort_direction"
+          per_page={@per_page}
+          per_page_event="change_per_page"
+          total_count={@total_count}
+          page={@page}
+          has_active_filters={@search != "" || @domain_filter != "" || @complexity_filter != ""}
+          clear_event="clear_filters"
+        />
 
-      <%!-- Active Filter Chips --%>
-      <.active_filter_chips
-        filters={[
-          %{name: "search", label: "Search", value: if(@search != "", do: @search, else: nil)},
-          %{name: "domain", label: "Domain", value: if(@domain_filter != "", do: @domain_filter, else: nil)},
-          %{name: "complexity", label: "Complexity", value: if(@complexity_filter != "", do: @complexity_filter, else: nil)}
-        ]}
-        remove_filter_event="remove_filter"
-        clear_event="clear_filters"
-      />
+        <%!-- Active Filter Chips --%>
+        <.active_filter_chips
+          filters={[
+            %{name: "search", label: "Search", value: if(@search != "", do: @search, else: nil)},
+            %{name: "domain", label: "Domain", value: if(@domain_filter != "", do: @domain_filter, else: nil)},
+            %{
+              name: "complexity",
+              label: "Complexity",
+              value: if(@complexity_filter != "", do: @complexity_filter, else: nil)
+            }
+          ]}
+          remove_filter_event="remove_filter"
+          clear_event="clear_filters"
+        />
 
-      <%!-- Mobile Sidebar Toggle --%>
-      <div class="lg:hidden mb-4">
-        <button
-          phx-click="toggle_mobile_sidebar"
-          class="w-full px-4 py-2.5 flex items-center justify-between text-white bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 transition-colors"
-        >
-          <div class="flex items-center gap-2">
-            <.icon name="hero-bars-3" class="w-4 h-4" />
-            <span class="text-sm font-medium">Filters &amp; Info</span>
-          </div>
-          <.icon
-            name={if @mobile_sidebar_open, do: "hero-chevron-up", else: "hero-chevron-down"}
-            class="w-4 h-4"
-          />
-        </button>
-      </div>
+        <%!-- Mobile Sidebar Toggle --%>
+        <div class="lg:hidden mb-4">
+          <button
+            phx-click="toggle_mobile_sidebar"
+            class="w-full px-4 py-2.5 flex items-center justify-between text-white bg-white/5 border border-white/10 rounded-lg hover:bg-white/5 transition-colors"
+          >
+            <div class="flex items-center gap-2">
+              <.icon name="hero-bars-3" class="w-4 h-4" />
+              <span class="text-sm font-medium">Filters &amp; Info</span>
+            </div>
+            <.icon
+              name={if @mobile_sidebar_open, do: "hero-chevron-up", else: "hero-chevron-down"}
+              class="w-4 h-4"
+            />
+          </button>
+        </div>
 
-      <%!-- Main Content with Sidebar --%>
-      <.unified_sidebar_layout>
-        <:main>
-          <%!-- Content Area --%>
-          <%= if @terms == [] do %>
-            <.glossary_empty_state search={@search} db_empty={@db_empty} />
-          <% else %>
-            <%= case @view_mode do %>
-              <% "table" -> %>
-                <.table_view
-                  terms={@terms}
-                  sort_field={@sort_field}
-                  sort_direction={@sort_direction}
-                  expanded_term_id={@expanded_term_id}
-                  expanded_term={@expanded_term}
-                />
-              <% "grid" -> %>
-                <.grid_view
-                  terms={@terms}
-                  expanded_term_id={@expanded_term_id}
-                  expanded_term={@expanded_term}
-                />
-              <% "list" -> %>
-                <.list_view
-                  terms={@terms}
-                  expanded_term_id={@expanded_term_id}
-                  expanded_term={@expanded_term}
-                />
-              <% _ -> %>
-                <.table_view
-                  terms={@terms}
-                  sort_field={@sort_field}
-                  sort_direction={@sort_direction}
-                  expanded_term_id={@expanded_term_id}
-                  expanded_term={@expanded_term}
-                />
+        <%!-- Main Content with Sidebar --%>
+        <.unified_sidebar_layout>
+          <:main>
+            <%!-- Content Area --%>
+            <%= if @terms == [] do %>
+              <.glossary_empty_state search={@search} db_empty={@db_empty} />
+            <% else %>
+              <%= case @view_mode do %>
+                <% "table" -> %>
+                  <.table_view
+                    terms={@terms}
+                    sort_field={@sort_field}
+                    sort_direction={@sort_direction}
+                    expanded_term_id={@expanded_term_id}
+                    expanded_term={@expanded_term}
+                  />
+                <% "grid" -> %>
+                  <.grid_view
+                    terms={@terms}
+                    expanded_term_id={@expanded_term_id}
+                    expanded_term={@expanded_term}
+                  />
+                <% "list" -> %>
+                  <.list_view
+                    terms={@terms}
+                    expanded_term_id={@expanded_term_id}
+                    expanded_term={@expanded_term}
+                  />
+                <% _ -> %>
+                  <.table_view
+                    terms={@terms}
+                    sort_field={@sort_field}
+                    sort_direction={@sort_direction}
+                    expanded_term_id={@expanded_term_id}
+                    expanded_term={@expanded_term}
+                  />
+              <% end %>
             <% end %>
-          <% end %>
 
-          <%!-- Pagination (using UnifiedTable component) --%>
-          <.unified_pagination page={@page} total_pages={@total_pages} page_event="change_page" />
-        </:main>
+            <%!-- Pagination (using UnifiedTable component) --%>
+            <.unified_pagination page={@page} total_pages={@total_pages} page_event="change_page" />
+          </:main>
 
-        <:sidebar>
-          <div class={["space-y-4", unless(@mobile_sidebar_open, do: "hidden lg:block")]}>
-            <%!-- Quick Links --%>
-            <.sidebar_card title="Quick Links" icon="hero-link">
-              <div class="space-y-1">
-                <UnifiedTable.sidebar_link navigate={~p"/hub/agents"} icon="hero-user-group" label="Agent Registry" />
-                <UnifiedTable.sidebar_link navigate={~p"/labs"} icon="hero-beaker" label="Labs" />
-                <UnifiedTable.sidebar_link navigate={~p"/academy"} icon="hero-academic-cap" label="Academy" />
-                <UnifiedTable.sidebar_link
-                  navigate={~p"/osint/toolbox"}
-                  icon="hero-wrench-screwdriver"
-                  label="OSINT Toolbox"
-                />
-              </div>
-            </.sidebar_card>
+          <:sidebar>
+            <div class={["space-y-4", unless(@mobile_sidebar_open, do: "hidden lg:block")]}>
+              <%!-- Quick Links --%>
+              <.sidebar_card title="Quick Links" icon="hero-link">
+                <div class="space-y-1">
+                  <UnifiedTable.sidebar_link navigate={~p"/hub/agents"} icon="hero-user-group" label="Agent Registry" />
+                  <UnifiedTable.sidebar_link navigate={~p"/labs"} icon="hero-beaker" label="Labs" />
+                  <UnifiedTable.sidebar_link navigate={~p"/academy"} icon="hero-academic-cap" label="Academy" />
+                  <UnifiedTable.sidebar_link
+                    navigate={~p"/osint/toolbox"}
+                    icon="hero-wrench-screwdriver"
+                    label="OSINT Toolbox"
+                  />
+                </div>
+              </.sidebar_card>
 
-            <%!-- Domain Distribution --%>
-            <.sidebar_card title="Domains" icon="hero-rectangle-group">
-              <div class="space-y-2">
-                <%= for domain <- Enum.take(@domains, 10) do %>
-                  <button
-                    phx-click="filter_domain"
-                    phx-value-domain={domain}
-                    class={[
-                      "w-full flex items-center justify-between px-3 py-2 text-sm rounded transition-colors",
-                      if(@domain_filter == domain,
-                        do: "bg-indigo-500/20 text-indigo-300",
-                        else: "text-gray-400 hover:text-white hover:bg-white/5"
-                      )
-                    ]}
-                  >
-                    <span class="truncate">{humanize_domain(domain)}</span>
-                    <span class="px-1.5 py-0.5 text-[10px] font-medium bg-white/5 rounded-full">
-                      {Enum.count(@all_terms, &(&1.domain == domain))}
-                    </span>
-                  </button>
-                <% end %>
-                <%= if length(@domains) > 10 do %>
-                  <p class="text-xs text-gray-600 text-center">+{length(@domains) - 10} more domains</p>
-                <% end %>
-              </div>
-            </.sidebar_card>
+              <%!-- Domain Distribution --%>
+              <.sidebar_card title="Domains" icon="hero-rectangle-group">
+                <div class="space-y-2">
+                  <%= for domain <- Enum.take(@domains, 10) do %>
+                    <button
+                      phx-click="filter_domain"
+                      phx-value-domain={domain}
+                      class={[
+                        "w-full flex items-center justify-between px-3 py-2 text-sm rounded transition-colors",
+                        if(@domain_filter == domain,
+                          do: "bg-indigo-500/20 text-indigo-300",
+                          else: "text-gray-400 hover:text-white hover:bg-white/5"
+                        )
+                      ]}
+                    >
+                      <span class="truncate">{humanize_domain(domain)}</span>
+                      <span class="px-1.5 py-0.5 text-[10px] font-medium bg-white/5 rounded-full">
+                        {Enum.count(@all_terms, &(&1.domain == domain))}
+                      </span>
+                    </button>
+                  <% end %>
+                  <%= if length(@domains) > 10 do %>
+                    <p class="text-xs text-gray-600 text-center">+{length(@domains) - 10} more domains</p>
+                  <% end %>
+                </div>
+              </.sidebar_card>
 
-            <%!-- Complexity Overview --%>
-            <.sidebar_card title="Complexity" icon="hero-chart-bar">
-              <div class="space-y-2">
-                <%= for {level, count} <- @complexity_stats do %>
-                  <button
-                    phx-click="filter_complexity"
-                    phx-value-complexity={level}
-                    class={[
-                      "w-full flex items-center justify-between px-3 py-2 text-sm rounded transition-colors",
-                      if(@complexity_filter == level,
-                        do: "bg-indigo-500/20 text-indigo-300",
-                        else: "text-gray-400 hover:text-white hover:bg-white/5"
-                      )
-                    ]}
-                  >
-                    <div class="flex items-center gap-2">
-                      <span class={["w-2 h-2 rounded-full", complexity_dot_class(level)]}></span>
-                      <span class="capitalize">{level}</span>
-                    </div>
-                    <span class="px-1.5 py-0.5 text-[10px] font-medium bg-white/5 rounded-full">{count}</span>
-                  </button>
-                <% end %>
-              </div>
-            </.sidebar_card>
+              <%!-- Complexity Overview --%>
+              <.sidebar_card title="Complexity" icon="hero-chart-bar">
+                <div class="space-y-2">
+                  <%= for {level, count} <- @complexity_stats do %>
+                    <button
+                      phx-click="filter_complexity"
+                      phx-value-complexity={level}
+                      class={[
+                        "w-full flex items-center justify-between px-3 py-2 text-sm rounded transition-colors",
+                        if(@complexity_filter == level,
+                          do: "bg-indigo-500/20 text-indigo-300",
+                          else: "text-gray-400 hover:text-white hover:bg-white/5"
+                        )
+                      ]}
+                    >
+                      <div class="flex items-center gap-2">
+                        <span class={["w-2 h-2 rounded-full", complexity_dot_class(level)]}></span>
+                        <span class="capitalize">{level}</span>
+                      </div>
+                      <span class="px-1.5 py-0.5 text-[10px] font-medium bg-white/5 rounded-full">{count}</span>
+                    </button>
+                  <% end %>
+                </div>
+              </.sidebar_card>
 
-            <%!-- Related Resources --%>
-            <.sidebar_card title="Related" icon="hero-squares-2x2">
-              <div class="flex flex-wrap gap-1.5">
-                <%= for {label, slug} <- [{"AIAD", "aiad"}, {"OSINT", "osint"}, {"NM/ND", "no-mercy-no-doubts"}, {"Trinity Gate", "trinity-gate"}, {"Elixir", "elixir"}] do %>
-                  <.link
-                    navigate={~p"/glossary/#{slug}"}
-                    class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
-                  >
-                    {label}
-                  </.link>
-                <% end %>
-              </div>
-            </.sidebar_card>
-          </div>
-        </:sidebar>
-      </.unified_sidebar_layout>
+              <%!-- Related Resources --%>
+              <.sidebar_card title="Related" icon="hero-squares-2x2">
+                <div class="flex flex-wrap gap-1.5">
+                  <%= for {label, slug} <- [{"AIAD", "aiad"}, {"OSINT", "osint"}, {"NM/ND", "no-mercy-no-doubts"}, {"Trinity Gate", "trinity-gate"}, {"Elixir", "elixir"}] do %>
+                    <.link
+                      navigate={~p"/glossary/#{slug}"}
+                      class="px-2 py-0.5 text-xs bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+                    >
+                      {label}
+                    </.link>
+                  <% end %>
+                </div>
+              </.sidebar_card>
+            </div>
+          </:sidebar>
+        </.unified_sidebar_layout>
       </.inner_container>
     </.unified_page_wrapper>
     """

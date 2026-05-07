@@ -715,7 +715,7 @@ defmodule PrismaticSupervisor.Tier2HealthChecks do
   defp check_ollama_connection do
     try do
       # Quick connection test to Ollama service
-      case :gen_tcp.connect(~c"localhost", 11434, [], 1000) do
+      case :gen_tcp.connect(~c"localhost", 11_434, [], 1000) do
         {:ok, socket} ->
           :gen_tcp.close(socket)
           :ok

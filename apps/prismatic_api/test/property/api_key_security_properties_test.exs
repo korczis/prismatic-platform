@@ -410,7 +410,7 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
       constant("%s%s%s%s"),
 
       # Buffer overflow attempts
-      string(:alphanumeric, min_length: 1000, max_length: 10000),
+      string(:alphanumeric, min_length: 1000, max_length: 10_000),
 
       # Null byte injection
       constant("test\x00malicious"),
@@ -430,7 +430,7 @@ defmodule PrismaticApi.Property.ApiKeySecurityPropertiesTest do
       constant("\n\r\t"),
 
       # Very long strings
-      string(:printable, min_length: 1000, max_length: 10000)
+      string(:printable, min_length: 1000, max_length: 10_000)
     ])
   end
 

@@ -107,7 +107,7 @@ defmodule PrismaticTracking.Fingerprint.Hardware do
       is_number(memory_gb) and memory_gb < 0.5 -> true
 
       # Impossible screen dimensions
-      is_integer(screen_width) and screen_width > 15360 -> true
+      is_integer(screen_width) and screen_width > 15_360 -> true
       is_integer(screen_height) and screen_height > 8640 -> true
 
       true -> false

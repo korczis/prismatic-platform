@@ -216,7 +216,7 @@ defmodule PrismaticOsintSources.Adapters.Global.ShodanTest do
 
   describe "port risk assessment" do
     test "dangerous ports are identified" do
-      dangerous_ports = [21, 23, 25, 110, 143, 445, 1433, 3306, 3389, 5432, 6379, 27017]
+      dangerous_ports = [21, 23, 25, 110, 143, 445, 1433, 3306, 3389, 5432, 6379, 27_017]
 
       # These should all be considered dangerous
       assert length(dangerous_ports) == 12

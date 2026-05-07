@@ -25,7 +25,7 @@ defmodule Mix.Tasks.Quality.GenserverTimeoutEnforcer do
 
   ## Detection Patterns
 
-  - `GenServer.call(server, message)` → Missing timeout
+  - `GenServer.call(server, message, 5_000)` → Missing timeout
   - `GenServer.call(server, message, :infinity)` → Dangerous infinite timeout
   - Process operations without defensive timeouts
 
@@ -165,7 +165,7 @@ defmodule Mix.Tasks.Quality.GenserverTimeoutEnforcer do
   end
 
   defp find_calls_without_timeout(line, file_path, line_num) do
-    # Pattern: GenServer.call(server, message) - no timeout
+    # Pattern: GenServer.call(server, message, 5_000) - no timeout
     case Regex.run(~r/GenServer\.call\(([^,)]+),\s*([^,)]+)\)/, line) do
       [full_match, server, message] ->
         message_text = String.trim(message)
@@ -223,7 +223,7 @@ defmodule Mix.Tasks.Quality.GenserverTimeoutEnforcer do
             severity: :warning,
             process_name: String.trim(process_name),
             current_pattern: full_match,
-            suggested_fix: "Add defensive check: if pid = Process.whereis(#{process_name}), do: GenServer.call(pid, ...)"
+            suggested_fix: "Add defensive check: if pid = Process.whereis(#{process_name}), do: GenServer.call(pid, ..., 5_000)"
           }]
         else
           []

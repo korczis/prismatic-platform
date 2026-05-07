@@ -155,7 +155,7 @@ defmodule Darwinization.Mycelial.IRPropagator do
   """
   @spec propagate_pattern(map()) :: :ok | {:error, term()}
   def propagate_pattern(pattern_spec) do
-    GenServer.call(__MODULE__, {:propagate_pattern, pattern_spec})
+    GenServer.call(__MODULE__, {:propagate_pattern, pattern_spec}, 5_000)
   end
 
   @doc """
@@ -188,7 +188,7 @@ defmodule Darwinization.Mycelial.IRPropagator do
   """
   @spec get_patterns_for_task(String.t(), keyword()) :: {:ok, [pattern()]}
   def get_patterns_for_task(task_type, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_patterns, task_type, opts})
+    GenServer.call(__MODULE__, {:get_patterns, task_type, opts}, 5_000)
   end
 
   @doc """
@@ -206,7 +206,7 @@ defmodule Darwinization.Mycelial.IRPropagator do
   """
   @spec apply_pattern(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def apply_pattern(pattern_id, lineage_id) do
-    GenServer.call(__MODULE__, {:apply_pattern, pattern_id, lineage_id})
+    GenServer.call(__MODULE__, {:apply_pattern, pattern_id, lineage_id}, 5_000)
   end
 
   @doc """
@@ -230,7 +230,7 @@ defmodule Darwinization.Mycelial.IRPropagator do
   """
   @spec get_metrics() :: {:ok, map()}
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   @doc """
@@ -246,7 +246,7 @@ defmodule Darwinization.Mycelial.IRPropagator do
   """
   @spec get_evolution_trajectory(String.t()) :: {:ok, map()}
   def get_evolution_trajectory(task_type) do
-    GenServer.call(__MODULE__, {:get_trajectory, task_type})
+    GenServer.call(__MODULE__, {:get_trajectory, task_type}, 5_000)
   end
 
   # ===== GenServer Implementation =====

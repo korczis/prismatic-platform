@@ -174,7 +174,7 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
             deterministic_seed: %Schema{
               type: :integer,
               description: "Seed used for deterministic analysis",
-              example: 12345
+              example: 12_345
             },
             input_type: %Schema{
               type: :string,
@@ -826,7 +826,7 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
           deterministic: true,
           timestamp: "2025-01-01T12:00:00Z",
           processing_time_ms: 8234,
-          deterministic_seed: 12345,
+          deterministic_seed: 12_345,
           input_type: "combined",
           vision_analyzed: true,
           vision: %{

@@ -135,30 +135,28 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   defp provider_button_classes(:claude, true), do: "bg-purple-600 text-white hover:bg-purple-700 focus:ring-purple-500"
 
   defp provider_button_classes(:claude, false),
-    do:
-      "bg-white text-purple-600 hover:bg-purple-50 bg-white/[0.03] text-purple-400 hover:bg-white/5 focus:ring-purple-500"
+    do: "bg-white text-purple-600 hover:bg-purple-50 bg-white/5 text-purple-400 hover:bg-white/5 focus:ring-purple-500"
 
   defp provider_button_classes(:chatgpt, true), do: "bg-green-600 text-white hover:bg-green-700 focus:ring-green-500"
 
   defp provider_button_classes(:chatgpt, false),
-    do: "bg-white text-green-600 hover:bg-green-50 bg-white/[0.03] text-green-400 hover:bg-white/5 focus:ring-green-500"
+    do: "bg-white text-green-600 hover:bg-green-50 bg-white/5 text-green-400 hover:bg-white/5 focus:ring-green-500"
 
   defp provider_button_classes(:ollama, true), do: "bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500"
 
   defp provider_button_classes(:ollama, false),
-    do: "bg-white text-blue-600 hover:bg-blue-50 bg-white/[0.03] text-blue-400 hover:bg-white/5 focus:ring-blue-500"
+    do: "bg-white text-blue-600 hover:bg-blue-50 bg-white/5 text-blue-400 hover:bg-white/5 focus:ring-blue-500"
 
   defp provider_button_classes(:lm_studio, true),
     do: "bg-orange-600 text-white hover:bg-orange-700 focus:ring-orange-500"
 
   defp provider_button_classes(:lm_studio, false),
-    do:
-      "bg-white text-orange-600 hover:bg-orange-50 bg-white/[0.03] text-orange-400 hover:bg-white/5 focus:ring-orange-500"
+    do: "bg-white text-orange-600 hover:bg-orange-50 bg-white/5 text-orange-400 hover:bg-white/5 focus:ring-orange-500"
 
   defp provider_button_classes(_, true), do: "bg-gray-600 text-white hover:bg-gray-700 focus:ring-gray-500"
 
   defp provider_button_classes(_, false),
-    do: "bg-white text-gray-600 hover:bg-white/[0.03] text-gray-400 hover:bg-white/5 focus:ring-gray-500"
+    do: "bg-white text-gray-600 hover:bg-white/5 text-gray-400 hover:bg-white/5 focus:ring-gray-500"
 
   defp provider_icon(:claude), do: "hero-sparkles"
   defp provider_icon(:chatgpt), do: "hero-chat-bubble-left-right"
@@ -214,7 +212,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   @spec society_list(term()) :: term()
   def society_list(assigns) do
     ~H"""
-    <div class={["flex flex-col h-full bg-white/[0.03]", @class]}>
+    <div class={["flex flex-col h-full bg-white/5", @class]}>
       <!-- Search header -->
       <div class="p-4 border-b border-white/5">
         <label for="society-search" class="sr-only">Search societies</label>
@@ -295,15 +293,15 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
     if society.id == current_society.id do
       "bg-blue-50 bg-blue-500/20 border-2 border-blue-500"
     else
-      "bg-white/[0.03] border border-white/5"
+      "bg-white/5 border border-white/5"
     end
   end
 
-  defp society_item_classes(_, _), do: "bg-white/[0.03] border border-white/5"
+  defp society_item_classes(_, _), do: "bg-white/5 border border-white/5"
 
   defp society_skeleton(assigns) do
     ~H"""
-    <div class="p-3 bg-white/[0.03] border border-white/5 rounded-lg animate-pulse">
+    <div class="p-3 bg-white/5 border border-white/5 rounded-lg animate-pulse">
       <div class="flex items-center gap-2">
         <div class="h-4 bg-white/10 rounded w-32"></div>
         <div class="h-5 w-8 bg-white/10 rounded-full"></div>
@@ -350,7 +348,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   @spec channel_list(term()) :: term()
   def channel_list(assigns) do
     ~H"""
-    <div class={["bg-white/[0.03] border-t border-white/5", @class]}>
+    <div class={["bg-white/5 border-t border-white/5", @class]}>
       <div class="p-4 space-y-1">
         <%= if @channels == [] do %>
           <p class="text-sm text-gray-400 text-center py-4">
@@ -590,7 +588,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   def input_bar(assigns) do
     ~H"""
     <div class={[
-      "bg-white/[0.03] border-t border-white/5 p-4",
+      "bg-white/5 border-t border-white/5 p-4",
       @class
     ]}>
       <form phx-submit={@on_submit} class="flex flex-col gap-2">
@@ -602,7 +600,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
             disabled={@disabled}
             phx-change={@on_change}
             class={[
-              "block w-full px-4 py-3 text-sm text-white bg-white/[0.03] rounded-lg border border-white/10",
+              "block w-full px-4 py-3 text-sm text-white bg-white/5 rounded-lg border border-white/10",
               "focus:ring-blue-500 focus:border-blue-500",
               "bg-white/5 border-white/5 text-white placeholder-gray-500",
               "resize-none",
@@ -837,7 +835,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
               <button
                 type="button"
                 phx-click={JS.push("load_topic", value: %{topic_id: topic.id})}
-                class="w-full text-left px-4 py-2 text-sm text-gray-300 bg-white/[0.03] border border-white/5 rounded-lg hover:bg-white/[0.03] border-white/5 text-gray-300 hover:bg-white/5"
+                class="w-full text-left px-4 py-2 text-sm text-gray-300 bg-white/5 border border-white/5 rounded-lg hover:bg-white/5 border-white/5 text-gray-300 hover:bg-white/5"
               >
                 {topic.title}
               </button>

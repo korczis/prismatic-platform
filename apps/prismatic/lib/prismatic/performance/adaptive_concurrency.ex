@@ -207,7 +207,7 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
         {:ok, @default_min_concurrency}
 
       pid ->
-        GenServer.call(pid, :get_current_concurrency)
+        GenServer.call(pid, :get_current_concurrency, 5_000)
     end
   end
 
@@ -264,7 +264,7 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
   def get_stats(manager_name) do
     case GenServer.whereis(via_tuple(manager_name)) do
       nil -> {:error, :manager_not_found}
-      pid -> GenServer.call(pid, :get_stats)
+      pid -> GenServer.call(pid, :get_stats, 5_000)
     end
   end
 
@@ -283,7 +283,7 @@ defmodule Prismatic.Performance.AdaptiveConcurrency do
       when is_integer(new_concurrency) and new_concurrency > 0 do
     case GenServer.whereis(via_tuple(manager_name)) do
       nil -> {:error, :manager_not_found}
-      pid -> GenServer.call(pid, {:set_concurrency, new_concurrency})
+      pid -> GenServer.call(pid, {:set_concurrency, new_concurrency}, 5_000)
     end
   end
 

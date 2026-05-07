@@ -74,7 +74,7 @@ case Repo.one(from u in User, where: u.email == ^operator_email) do
       name: "Operator Test Key",
       description: "Production operator testing key",
       rate_limit_per_minute: 1000,
-      rate_limit_per_hour: 10000
+      rate_limit_per_hour: 10_000
     }) do
       {:ok, api_key, raw_key} ->
         IO.puts("\n✅ API Key created:")

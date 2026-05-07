@@ -171,7 +171,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   """
   @spec get_health_status() :: {:ok, health_status()} | {:error, term()}
   def get_health_status do
-    GenServer.call(__MODULE__, :get_health_status)
+    GenServer.call(__MODULE__, :get_health_status, 5_000)
   end
 
   @doc """
@@ -202,7 +202,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   """
   @spec get_healing_mode() :: {:ok, healing_mode()} | {:error, term()}
   def get_healing_mode do
-    GenServer.call(__MODULE__, :get_healing_mode)
+    GenServer.call(__MODULE__, :get_healing_mode, 5_000)
   end
 
   @doc """
@@ -217,7 +217,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   """
   @spec set_healing_mode(healing_mode()) :: :ok | {:error, term()}
   def set_healing_mode(mode) when mode in [:autonomous, :supervised, :manual, :emergency] do
-    GenServer.call(__MODULE__, {:set_healing_mode, mode})
+    GenServer.call(__MODULE__, {:set_healing_mode, mode}, 5_000)
   end
 
   @doc """
@@ -227,7 +227,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   """
   @spec activate_emergency_mode(String.t()) :: :ok | {:error, term()}
   def activate_emergency_mode(reason) do
-    GenServer.call(__MODULE__, {:activate_emergency, reason})
+    GenServer.call(__MODULE__, {:activate_emergency, reason}, 5_000)
   end
 
   @doc """
@@ -235,7 +235,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   """
   @spec deactivate_emergency_mode() :: :ok | {:error, term()}
   def deactivate_emergency_mode do
-    GenServer.call(__MODULE__, :deactivate_emergency)
+    GenServer.call(__MODULE__, :deactivate_emergency, 5_000)
   end
 
   @doc """
@@ -243,7 +243,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   """
   @spec get_pending_issues() :: {:ok, [map()]} | {:error, term()}
   def get_pending_issues do
-    GenServer.call(__MODULE__, :get_pending_issues)
+    GenServer.call(__MODULE__, :get_pending_issues, 5_000)
   end
 
   @doc """
@@ -251,7 +251,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   """
   @spec acknowledge_issue(String.t()) :: :ok | {:error, term()}
   def acknowledge_issue(issue_id) do
-    GenServer.call(__MODULE__, {:acknowledge_issue, issue_id})
+    GenServer.call(__MODULE__, {:acknowledge_issue, issue_id}, 5_000)
   end
 
   @doc """
@@ -259,7 +259,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   """
   @spec get_healing_history(keyword()) :: {:ok, [healing_event()]} | {:error, term()}
   def get_healing_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_healing_history, opts})
+    GenServer.call(__MODULE__, {:get_healing_history, opts}, 5_000)
   end
 
   @doc """
@@ -267,7 +267,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   """
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """
@@ -283,7 +283,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   """
   @spec get_component_health(atom()) :: {:ok, map()} | {:error, term()}
   def get_component_health(component) do
-    GenServer.call(__MODULE__, {:get_component_health, component})
+    GenServer.call(__MODULE__, {:get_component_health, component}, 5_000)
   end
 
   @doc """
@@ -291,7 +291,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   """
   @spec register_component(atom(), keyword()) :: :ok | {:error, term()}
   def register_component(component, opts \\ []) do
-    GenServer.call(__MODULE__, {:register_component, component, opts})
+    GenServer.call(__MODULE__, {:register_component, component, opts}, 5_000)
   end
 
   # ==========================================================================

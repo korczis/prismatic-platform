@@ -489,8 +489,8 @@ defmodule Prismatic.Blackboard.ComprehensiveTest do
 
       {:ok, board} = Blackboard.create_board(%{name: "telem-board"})
 
-      assert_receive {:telemetry_event,
-                      [:prismatic, :blackboard, :board, :created], measurements, metadata}
+      assert_receive {:telemetry_event, [:prismatic, :blackboard, :board, :created], measurements,
+                      metadata}
 
       assert measurements.count == 1
       assert metadata.board_id == board.id
@@ -510,8 +510,8 @@ defmodule Prismatic.Blackboard.ComprehensiveTest do
           body: %{"statement" => "x"}
         })
 
-      assert_receive {:telemetry_event,
-                      [:prismatic, :blackboard, :entry, :appended], _meas, metadata}
+      assert_receive {:telemetry_event, [:prismatic, :blackboard, :entry, :appended], _meas,
+                      metadata}
 
       assert metadata.entry_id == entry.id
 
@@ -532,8 +532,8 @@ defmodule Prismatic.Blackboard.ComprehensiveTest do
 
       Blackboard.resolve_entry(board.id, entry.id, %{status: "resolved", reason: "ok"})
 
-      assert_receive {:telemetry_event,
-                      [:prismatic, :blackboard, :entry, :resolved], _meas, metadata}
+      assert_receive {:telemetry_event, [:prismatic, :blackboard, :entry, :resolved], _meas,
+                      metadata}
 
       assert metadata.entry_id == entry.id
 
@@ -548,8 +548,8 @@ defmodule Prismatic.Blackboard.ComprehensiveTest do
 
       Blackboard.snapshot(board.id)
 
-      assert_receive {:telemetry_event,
-                      [:prismatic, :blackboard, :snapshot, :created], _meas, metadata}
+      assert_receive {:telemetry_event, [:prismatic, :blackboard, :snapshot, :created], _meas,
+                      metadata}
 
       assert metadata.board_id == board.id
 
@@ -564,8 +564,8 @@ defmodule Prismatic.Blackboard.ComprehensiveTest do
 
       Blackboard.archive(board.id)
 
-      assert_receive {:telemetry_event,
-                      [:prismatic, :blackboard, :board, :archived], _meas, metadata}
+      assert_receive {:telemetry_event, [:prismatic, :blackboard, :board, :archived], _meas,
+                      metadata}
 
       assert metadata.board_id == board.id
 
@@ -599,7 +599,9 @@ defmodule Prismatic.Blackboard.ComprehensiveTest do
 
     test "guest role is denied every action" do
       actor = %{kind: :human, role: :guest}
-      for action <- @actions, do: assert(Policy.authorize(actor, action) == {:error, :unauthorized})
+
+      for action <- @actions,
+          do: assert(Policy.authorize(actor, action) == {:error, :unauthorized})
     end
 
     test "viewer can read_board and subscribe but not mutate" do

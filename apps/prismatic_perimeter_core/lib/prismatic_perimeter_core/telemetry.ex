@@ -151,7 +151,7 @@ defmodule PrismaticPerimeterCore.Telemetry do
   """
   @spec register_metric(metric_config()) :: :ok | {:error, term()}
   def register_metric(metric_config) when is_map(metric_config) do
-    GenServer.call(@name, {:register_metric, metric_config})
+    GenServer.call(@name, {:register_metric, metric_config}, 5_000)
   end
 
   @doc """
@@ -223,7 +223,7 @@ defmodule PrismaticPerimeterCore.Telemetry do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(@name, :get_stats)
+    GenServer.call(@name, :get_stats, 5_000)
   end
 
   @doc """
@@ -236,7 +236,7 @@ defmodule PrismaticPerimeterCore.Telemetry do
   """
   @spec get_metrics(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_metrics(metric_name) when is_binary(metric_name) do
-    GenServer.call(@name, {:get_metrics, metric_name})
+    GenServer.call(@name, {:get_metrics, metric_name}, 5_000)
   end
 
   @doc """
@@ -249,7 +249,7 @@ defmodule PrismaticPerimeterCore.Telemetry do
   """
   @spec get_aggregated_stats() :: {:ok, map()}
   def get_aggregated_stats do
-    GenServer.call(@name, :get_aggregated_stats)
+    GenServer.call(@name, :get_aggregated_stats, 5_000)
   end
 
   @doc """
@@ -262,7 +262,7 @@ defmodule PrismaticPerimeterCore.Telemetry do
   """
   @spec export_prometheus() :: {:ok, String.t()} | {:error, term()}
   def export_prometheus do
-    GenServer.call(@name, :export_prometheus)
+    GenServer.call(@name, :export_prometheus, 5_000)
   end
 
   @doc """
@@ -278,7 +278,7 @@ defmodule PrismaticPerimeterCore.Telemetry do
   @spec register_handler(String.t(), event_name(), function()) :: :ok | {:error, term()}
   def register_handler(handler_id, event_pattern, handler_function)
       when is_binary(handler_id) and is_list(event_pattern) and is_function(handler_function) do
-    GenServer.call(@name, {:register_handler, handler_id, event_pattern, handler_function})
+    GenServer.call(@name, {:register_handler, handler_id, event_pattern, handler_function}, 5_000)
   end
 
   @doc """
@@ -291,7 +291,7 @@ defmodule PrismaticPerimeterCore.Telemetry do
   """
   @spec unregister_handler(String.t()) :: :ok
   def unregister_handler(handler_id) when is_binary(handler_id) do
-    GenServer.call(@name, {:unregister_handler, handler_id})
+    GenServer.call(@name, {:unregister_handler, handler_id}, 5_000)
   end
 
   @doc """
@@ -304,7 +304,7 @@ defmodule PrismaticPerimeterCore.Telemetry do
   """
   @spec flush() :: :ok
   def flush do
-    GenServer.call(@name, :flush)
+    GenServer.call(@name, :flush, 5_000)
   end
 
   @doc """
@@ -317,7 +317,7 @@ defmodule PrismaticPerimeterCore.Telemetry do
   """
   @spec health_check() :: :ok | {:error, [term()]}
   def health_check do
-    GenServer.call(@name, :health_check)
+    GenServer.call(@name, :health_check, 5_000)
   end
 
   ## GenServer Implementation

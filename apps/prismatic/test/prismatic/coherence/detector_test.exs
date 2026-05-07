@@ -266,7 +266,7 @@ defmodule Prismatic.Coherence.DetectorTest do
       frame2 =
         Frame.new(:analysis, :raw, %{})
         |> Map.put(:meta, %{
-          created_at: DateTime.add(now, -28800, :second),
+          created_at: DateTime.add(now, -28_800, :second),
           version: 1,
           source: "test",
           provenance: %{}

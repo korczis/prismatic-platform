@@ -985,17 +985,17 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
 
       PrismaticLogicProlog.assert(
         kb,
-        {:compound, :transaction, [{:atom, :acc1}, {:atom, :acc2}, {:number, 50000}]}
+        {:compound, :transaction, [{:atom, :acc1}, {:atom, :acc2}, {:number, 50_000}]}
       )
 
       PrismaticLogicProlog.assert(
         kb,
-        {:compound, :transaction, [{:atom, :acc2}, {:atom, :acc3}, {:number, 49500}]}
+        {:compound, :transaction, [{:atom, :acc2}, {:atom, :acc3}, {:number, 49_500}]}
       )
 
       PrismaticLogicProlog.assert(
         kb,
-        {:compound, :transaction, [{:atom, :acc3}, {:atom, :acc1}, {:number, 49000}]}
+        {:compound, :transaction, [{:atom, :acc3}, {:atom, :acc1}, {:number, 49_000}]}
       )
 
       request = %{
@@ -1003,14 +1003,14 @@ defmodule Prismatic.Formal.TrinityBridgeComprehensiveTest do
         context: %{
           entities: [
             %{id: "account:1", number: "acc1", balance: 100_000},
-            %{id: "account:2", number: "acc2", balance: 50000},
-            %{id: "account:3", number: "acc3", balance: 25000}
+            %{id: "account:2", number: "acc2", balance: 50_000},
+            %{id: "account:3", number: "acc3", balance: 25_000}
           ],
           relationships: [
-            %{from: "account:1", to: "account:2", type: "transfer", amount: 50000},
-            %{from: "account:2", to: "account:3", type: "transfer", amount: 49500},
+            %{from: "account:1", to: "account:2", type: "transfer", amount: 50_000},
+            %{from: "account:2", to: "account:3", type: "transfer", amount: 49_500},
             # Circular!
-            %{from: "account:3", to: "account:1", type: "transfer", amount: 49000}
+            %{from: "account:3", to: "account:1", type: "transfer", amount: 49_000}
           ],
           constraints: [
             %{type: "transaction_limit", max: 100_000}

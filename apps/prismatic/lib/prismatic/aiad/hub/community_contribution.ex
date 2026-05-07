@@ -167,7 +167,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
   """
   @spec submit(map()) :: {:ok, contribution_id()} | {:error, term()}
   def submit(contribution_data) do
-    GenServer.call(__MODULE__, {:submit, contribution_data})
+    GenServer.call(__MODULE__, {:submit, contribution_data}, 5_000)
   end
 
   @doc """
@@ -175,7 +175,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
   """
   @spec get(contribution_id()) :: {:ok, contribution()} | {:error, :not_found}
   def get(contribution_id) do
-    GenServer.call(__MODULE__, {:get, contribution_id})
+    GenServer.call(__MODULE__, {:get, contribution_id}, 5_000)
   end
 
   @doc """
@@ -183,7 +183,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
   """
   @spec update(contribution_id(), map()) :: :ok | {:error, term()}
   def update(contribution_id, updates) do
-    GenServer.call(__MODULE__, {:update, contribution_id, updates})
+    GenServer.call(__MODULE__, {:update, contribution_id, updates}, 5_000)
   end
 
   @doc """
@@ -191,7 +191,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
   """
   @spec withdraw(contribution_id()) :: :ok | {:error, term()}
   def withdraw(contribution_id) do
-    GenServer.call(__MODULE__, {:withdraw, contribution_id})
+    GenServer.call(__MODULE__, {:withdraw, contribution_id}, 5_000)
   end
 
   @doc """
@@ -206,7 +206,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
   """
   @spec review(contribution_id(), map()) :: {:ok, review()} | {:error, term()}
   def review(contribution_id, review_data) do
-    GenServer.call(__MODULE__, {:review, contribution_id, review_data})
+    GenServer.call(__MODULE__, {:review, contribution_id, review_data}, 5_000)
   end
 
   @doc """
@@ -214,7 +214,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
   """
   @spec get_reviews(contribution_id()) :: {:ok, list(review())} | {:error, term()}
   def get_reviews(contribution_id) do
-    GenServer.call(__MODULE__, {:get_reviews, contribution_id})
+    GenServer.call(__MODULE__, {:get_reviews, contribution_id}, 5_000)
   end
 
   @doc """
@@ -222,7 +222,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
   """
   @spec publish(contribution_id()) :: :ok | {:error, term()}
   def publish(contribution_id) do
-    GenServer.call(__MODULE__, {:publish, contribution_id})
+    GenServer.call(__MODULE__, {:publish, contribution_id}, 5_000)
   end
 
   @doc """
@@ -230,7 +230,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
   """
   @spec register_contributor(map()) :: {:ok, contributor_id()} | {:error, term()}
   def register_contributor(contributor_data) do
-    GenServer.call(__MODULE__, {:register_contributor, contributor_data})
+    GenServer.call(__MODULE__, {:register_contributor, contributor_data}, 5_000)
   end
 
   @doc """
@@ -238,7 +238,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
   """
   @spec get_contributor(contributor_id()) :: {:ok, contributor()} | {:error, :not_found}
   def get_contributor(contributor_id) do
-    GenServer.call(__MODULE__, {:get_contributor, contributor_id})
+    GenServer.call(__MODULE__, {:get_contributor, contributor_id}, 5_000)
   end
 
   @doc """
@@ -246,7 +246,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
   """
   @spec award_karma(contributor_id(), non_neg_integer(), String.t()) :: :ok | {:error, term()}
   def award_karma(contributor_id, amount, reason) do
-    GenServer.call(__MODULE__, {:award_karma, contributor_id, amount, reason})
+    GenServer.call(__MODULE__, {:award_karma, contributor_id, amount, reason}, 5_000)
   end
 
   @doc """
@@ -254,7 +254,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
   """
   @spec award_badge(contributor_id(), atom()) :: :ok | {:error, term()}
   def award_badge(contributor_id, badge) do
-    GenServer.call(__MODULE__, {:award_badge, contributor_id, badge})
+    GenServer.call(__MODULE__, {:award_badge, contributor_id, badge}, 5_000)
   end
 
   @doc """
@@ -270,7 +270,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
   """
   @spec list(keyword()) :: {:ok, list(contribution())} | {:error, term()}
   def list(opts \\ []) do
-    GenServer.call(__MODULE__, {:list, opts})
+    GenServer.call(__MODULE__, {:list, opts}, 5_000)
   end
 
   @doc """
@@ -278,7 +278,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
   """
   @spec leaderboard(keyword()) :: {:ok, list(map())} | {:error, term()}
   def leaderboard(opts \\ []) do
-    GenServer.call(__MODULE__, {:leaderboard, opts})
+    GenServer.call(__MODULE__, {:leaderboard, opts}, 5_000)
   end
 
   @doc """
@@ -286,7 +286,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
   """
   @spec run_checks(contribution_id()) :: {:ok, map()} | {:error, term()}
   def run_checks(contribution_id) do
-    GenServer.call(__MODULE__, {:run_checks, contribution_id})
+    GenServer.call(__MODULE__, {:run_checks, contribution_id}, 5_000)
   end
 
   @doc """

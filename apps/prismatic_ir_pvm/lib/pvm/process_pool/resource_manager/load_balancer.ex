@@ -48,7 +48,7 @@ defmodule PVM.ProcessPool.ResourceManager.LoadBalancer do
 
   @spec select_resource(pid() | atom(), [atom()]) :: atom() | nil
   def select_resource(balancer, available_resources) do
-    GenServer.call(balancer, {:select_resource, available_resources})
+    GenServer.call(balancer, {:select_resource, available_resources}, 5_000)
   end
 
   @spec record_response_time(pid() | atom(), atom(), non_neg_integer()) :: :ok
@@ -68,7 +68,7 @@ defmodule PVM.ProcessPool.ResourceManager.LoadBalancer do
 
   @spec get_stats(pid() | atom()) :: map()
   def get_stats(balancer) do
-    GenServer.call(balancer, :get_stats)
+    GenServer.call(balancer, :get_stats, 5_000)
   end
 
   # GenServer Callbacks

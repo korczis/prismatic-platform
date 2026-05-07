@@ -152,7 +152,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
               },
               timeout_ms: %{
                 type: "integer",
-                minimum: 30000,
+                minimum: 30_000,
                 maximum: 3_600_000,
                 description: "Validation timeout in milliseconds",
                 default: 900_000
@@ -676,7 +676,8 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
     # This would integrate with the actual MCP server implementation
     case GenServer.call(
            mcp_server,
-           {:register_tool, tool.name, tool.description, tool.input_schema}
+           {:register_tool, tool.name, tool.description, tool.input_schema},
+           5_000
          ) do
       :ok ->
         # Register handler
@@ -685,7 +686,8 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
           {:register_handler, tool.name,
            fn params ->
              tool.handler.(params, orchestrator_agent)
-           end}
+           end},
+          5_000
         )
 
       {:error, reason} ->

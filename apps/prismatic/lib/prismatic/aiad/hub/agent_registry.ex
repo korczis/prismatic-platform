@@ -181,7 +181,7 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
   """
   @spec get_spec(String.t(), keyword()) :: {:ok, agent_spec()} | {:error, :not_found}
   def get_spec(agent_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_spec, agent_id, opts})
+    GenServer.call(__MODULE__, {:get_spec, agent_id, opts}, 5_000)
   end
 
   @doc """
@@ -197,7 +197,7 @@ defmodule Prismatic.AIAD.Hub.AgentRegistry do
   """
   @spec list_agents(keyword()) :: {:ok, [agent_spec()]}
   def list_agents(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_agents, opts})
+    GenServer.call(__MODULE__, {:list_agents, opts}, 5_000)
   end
 
   @doc """

@@ -133,12 +133,12 @@ defmodule PrismaticMCP.ProtocolMessagePropertyTest do
   # Generator for error codes
   defp error_code do
     member_of([
-      -32700,
-      -32600,
-      -32601,
-      -32602,
-      -32603,
-      -32000
+      -32_700,
+      -32_600,
+      -32_601,
+      -32_602,
+      -32_603,
+      -32_000
     ])
   end
 
@@ -276,8 +276,8 @@ defmodule PrismaticMCP.ProtocolMessagePropertyTest do
         code = msg.error.code
 
         # JSON-RPC standard errors or MCP-specific
-        assert (code >= -32700 and code <= -32600) or
-                 (code >= -32099 and code <= -32000)
+        assert (code >= -32_700 and code <= -32_600) or
+                 (code >= -32_099 and code <= -32_000)
       end
     end
   end

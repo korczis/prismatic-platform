@@ -414,7 +414,7 @@ defmodule PrismaticLogicProlog.MonteCarlo.RandomizedPrologTest do
       end
 
       # Check unknown values don't exist
-      unknown = 10000
+      unknown = 10_000
       refute PrismaticLogicProlog.exists?(kb, {:compound, :known, [{:number, unknown}]})
 
       GenServer.stop(kb)

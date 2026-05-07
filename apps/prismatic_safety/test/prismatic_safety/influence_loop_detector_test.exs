@@ -380,7 +380,7 @@ defmodule Prismatic.Safety.InfluenceLoopDetectorTest do
 
       malformed_operation = %{
         invalid_field: "value",
-        random_data: 12345
+        random_data: 12_345
       }
 
       result = InfluenceLoopDetector.analyze_operation(malformed_operation)

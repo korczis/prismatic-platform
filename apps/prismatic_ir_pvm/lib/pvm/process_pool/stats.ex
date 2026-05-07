@@ -68,19 +68,19 @@ defmodule PVM.ProcessPool.Stats do
   @spec get_stats(atom()) :: map()
   def get_stats(pool_name) do
     stats_server = :"#{pool_name}.Stats"
-    GenServer.call(stats_server, :get_stats)
+    GenServer.call(stats_server, :get_stats, 5_000)
   end
 
   @spec get_performance_summary(atom()) :: map()
   def get_performance_summary(pool_name) do
     stats_server = :"#{pool_name}.Stats"
-    GenServer.call(stats_server, :get_performance_summary)
+    GenServer.call(stats_server, :get_performance_summary, 5_000)
   end
 
   @spec get_performance_history(atom()) :: list()
   def get_performance_history(pool_name) do
     stats_server = :"#{pool_name}.Stats"
-    GenServer.call(stats_server, :get_performance_history)
+    GenServer.call(stats_server, :get_performance_history, 5_000)
   end
 
   @spec reset_stats(atom()) :: :ok

@@ -352,7 +352,7 @@ defmodule IntegrationTest.ProductionScenarioIntegrationTest do
       assert result.files_scanned == 5000
 
       duration_ms = div(duration_us, 1000)
-      assert duration_ms < 15000, "Scan took #{duration_ms}ms, exceeds 15s limit"
+      assert duration_ms < 15_000, "Scan took #{duration_ms}ms, exceeds 15s limit"
 
       IO.puts("")
       IO.puts("  Large-Scale TODO Scan (5000 files)")

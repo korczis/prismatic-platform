@@ -31,7 +31,7 @@ defmodule PrismaticPerimeterWeb.Risk.ScoringEnginePropertyTest do
 
   defp service_generator do
     gen all(
-          port <- StreamData.integer(1..65535),
+          port <- StreamData.integer(1..65_535),
           state <- StreamData.member_of([:open, :closed, :filtered])
         ) do
       %{

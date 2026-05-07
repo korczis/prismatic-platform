@@ -13,9 +13,9 @@ defmodule Prismatic.Prompts.PromptQueueTest do
 
       _pid ->
         # Clear the queue before each test
-        GenServer.call(PromptQueue, :list)
+        GenServer.call(PromptQueue, :list, 5_000)
         |> Enum.each(fn item ->
-          GenServer.call(PromptQueue, {:complete, item.run_id})
+          GenServer.call(PromptQueue, {:complete, item.run_id}, 5_000)
         end)
 
         :ok

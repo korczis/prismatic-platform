@@ -144,7 +144,7 @@ defmodule Prismatic.EvoStats.FitnessLandscape do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """
@@ -152,7 +152,7 @@ defmodule Prismatic.EvoStats.FitnessLandscape do
   """
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 5_000)
   end
 
   @doc """
@@ -162,7 +162,7 @@ defmodule Prismatic.EvoStats.FitnessLandscape do
   """
   @spec add_to_pareto(map(), %{atom() => float()}) :: :ok | :dominated
   def add_to_pareto(params, objectives) do
-    GenServer.call(__MODULE__, {:add_to_pareto, params, objectives})
+    GenServer.call(__MODULE__, {:add_to_pareto, params, objectives}, 5_000)
   end
 
   @doc """

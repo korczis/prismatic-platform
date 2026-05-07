@@ -110,7 +110,7 @@ defmodule Prismatic.Agents.AgentTest do
     test "executes simple task successfully", %{pid: pid} do
       task = %{id: "task-1", type: :simple, payload: "test data"}
 
-      assert {:ok, result} = GenServer.call(pid, {:execute_task, task})
+      assert {:ok, result} = GenServer.call(pid, {:execute_task, task}, 5_000)
       assert result.result == "processed: test data"
     end
 
@@ -209,7 +209,7 @@ defmodule Prismatic.Agents.AgentTest do
     end
 
     test "returns agent capabilities", %{pid: pid} do
-      capabilities = GenServer.call(pid, :get_capabilities)
+      capabilities = GenServer.call(pid, :get_capabilities, 5_000)
 
       assert "testing" in capabilities
       assert "example" in capabilities

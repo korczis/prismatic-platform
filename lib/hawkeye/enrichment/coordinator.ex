@@ -61,7 +61,7 @@ defmodule Hawkeye.Enrichment.Coordinator do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   # Server callbacks

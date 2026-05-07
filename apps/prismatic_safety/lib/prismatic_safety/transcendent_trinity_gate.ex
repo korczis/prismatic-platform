@@ -219,7 +219,7 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
   """
   @spec get_singularity_status() :: map()
   def get_singularity_status do
-    GenServer.call(__MODULE__, :get_singularity_status)
+    GenServer.call(__MODULE__, :get_singularity_status, 5_000)
   end
 
   @doc """
@@ -227,7 +227,7 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
   """
   @spec get_layer_statistics() :: map()
   def get_layer_statistics do
-    GenServer.call(__MODULE__, :get_layer_statistics)
+    GenServer.call(__MODULE__, :get_layer_statistics, 5_000)
   end
 
   @doc """
@@ -247,7 +247,7 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
   """
   @spec emergency_halt(String.t(), map()) :: :ok
   def emergency_halt(reason, context \\ %{}) do
-    GenServer.call(__MODULE__, {:emergency_halt, reason, context})
+    GenServer.call(__MODULE__, {:emergency_halt, reason, context}, 5_000)
   end
 
   @doc """
@@ -262,7 +262,7 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
   """
   @spec requires_human_oversight?(map()) :: {:required, list()} | {:not_required, nil}
   def requires_human_oversight?(operation) do
-    GenServer.call(__MODULE__, {:check_human_oversight, operation})
+    GenServer.call(__MODULE__, {:check_human_oversight, operation}, 5_000)
   end
 
   @doc """
@@ -270,7 +270,7 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
   """
   @spec get_gate_status() :: map()
   def get_gate_status do
-    GenServer.call(__MODULE__, :get_gate_status)
+    GenServer.call(__MODULE__, :get_gate_status, 5_000)
   end
 
   ## GenServer Implementation

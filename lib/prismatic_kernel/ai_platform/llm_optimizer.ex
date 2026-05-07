@@ -333,7 +333,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
         },
         rate_limits: %{
           requests_per_minute: 3500,
-          tokens_per_minute: 90000
+          tokens_per_minute: 90_000
         },
         capabilities: ["chat", "completion", "analysis", "creative"],
         reliability_score: 0.98,
@@ -350,7 +350,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
         },
         rate_limits: %{
           requests_per_minute: 1000,
-          tokens_per_minute: 40000
+          tokens_per_minute: 40_000
         },
         capabilities: ["reasoning", "analysis", "coding", "creative"],
         reliability_score: 0.97,
@@ -367,7 +367,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
         },
         rate_limits: %{
           requests_per_minute: 100,
-          tokens_per_minute: 10000
+          tokens_per_minute: 10_000
         },
         capabilities: ["local", "privacy", "coding"],
         reliability_score: 0.85,
@@ -913,8 +913,8 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     # Get usage data for provider
     %{
       requests: :rand.uniform(1000),
-      input_tokens: :rand.uniform(50000),
-      output_tokens: :rand.uniform(25000)
+      input_tokens: :rand.uniform(50_000),
+      output_tokens: :rand.uniform(25_000)
     }
   end
 

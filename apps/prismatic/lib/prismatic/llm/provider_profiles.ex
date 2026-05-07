@@ -141,7 +141,7 @@ defmodule Prismatic.LLM.ProviderProfiles do
       ],
       default_model: "llama3.1:70b",
       fallback_model: "anthropic/claude-3-opus",
-      params: %{temperature: 0.3, max_tokens: 16384}
+      params: %{temperature: 0.3, max_tokens: 16_384}
     }
   }
 

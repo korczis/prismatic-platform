@@ -33,8 +33,8 @@ defmodule Sparkline.Analysis.MonteCarloEngineTest do
       }
 
       # Run simulation twice with same seed
-      result1 = MonteCarloEngine.simulate(features, seed: 12345)
-      result2 = MonteCarloEngine.simulate(features, seed: 12345)
+      result1 = MonteCarloEngine.simulate(features, seed: 12_345)
+      result2 = MonteCarloEngine.simulate(features, seed: 12_345)
 
       # Results should be identical
       assert result1.viral_probability == result2.viral_probability
@@ -51,8 +51,8 @@ defmodule Sparkline.Analysis.MonteCarloEngineTest do
         emoji_count: 5
       }
 
-      result1 = MonteCarloEngine.simulate(features, seed: 12345)
-      result2 = MonteCarloEngine.simulate(features, seed: 67890)
+      result1 = MonteCarloEngine.simulate(features, seed: 12_345)
+      result2 = MonteCarloEngine.simulate(features, seed: 67_890)
 
       # Results should differ (with very high probability)
       assert result1.viral_probability != result2.viral_probability or

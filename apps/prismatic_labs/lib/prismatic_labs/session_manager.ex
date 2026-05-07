@@ -26,7 +26,7 @@ defmodule PrismaticLabs.SessionManager do
   """
   @spec create_session(map()) :: {:ok, LabSession.t()} | {:error, term()}
   def create_session(attrs) do
-    GenServer.call(__MODULE__, {:create_session, attrs})
+    GenServer.call(__MODULE__, {:create_session, attrs}, 5_000)
   end
 
   @doc """
@@ -34,7 +34,7 @@ defmodule PrismaticLabs.SessionManager do
   """
   @spec get_session(binary()) :: {:ok, map()} | {:error, :not_found}
   def get_session(session_id) do
-    GenServer.call(__MODULE__, {:get_session, session_id})
+    GenServer.call(__MODULE__, {:get_session, session_id}, 5_000)
   end
 
   @doc """
@@ -42,7 +42,7 @@ defmodule PrismaticLabs.SessionManager do
   """
   @spec execute_in_session(binary(), map()) :: {:ok, LabExecution.t()} | {:error, term()}
   def execute_in_session(session_id, execution_data) do
-    GenServer.call(__MODULE__, {:execute_in_session, session_id, execution_data})
+    GenServer.call(__MODULE__, {:execute_in_session, session_id, execution_data}, 5_000)
   end
 
   @doc """
@@ -50,7 +50,7 @@ defmodule PrismaticLabs.SessionManager do
   """
   @spec terminate_session(binary(), binary()) :: :ok | {:error, term()}
   def terminate_session(session_id, reason \\ "manual") do
-    GenServer.call(__MODULE__, {:terminate_session, session_id, reason})
+    GenServer.call(__MODULE__, {:terminate_session, session_id, reason}, 5_000)
   end
 
   @doc """
@@ -58,7 +58,7 @@ defmodule PrismaticLabs.SessionManager do
   """
   @spec list_active_sessions() :: [map()]
   def list_active_sessions do
-    GenServer.call(__MODULE__, :list_active_sessions)
+    GenServer.call(__MODULE__, :list_active_sessions, 5_000)
   end
 
   @doc """
@@ -66,7 +66,7 @@ defmodule PrismaticLabs.SessionManager do
   """
   @spec update_session_state(binary(), map()) :: {:ok, LabSession.t()} | {:error, term()}
   def update_session_state(session_id, state_updates) do
-    GenServer.call(__MODULE__, {:update_session_state, session_id, state_updates})
+    GenServer.call(__MODULE__, {:update_session_state, session_id, state_updates}, 5_000)
   end
 
   # GenServer implementation

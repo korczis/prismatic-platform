@@ -774,7 +774,7 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   defp run_performance_benchmark(:simulate_10000) do
     sim_fn = fn _i, _p -> :rand.uniform() end
     {_result, time} = :timer.tc(fn ->
-      MonteCarlo.simulate(sim_fn, %{}, iterations: 10000)
+      MonteCarlo.simulate(sim_fn, %{}, iterations: 10_000)
     end)
     time / 1000
   end
@@ -798,7 +798,7 @@ defmodule PrismaticCore.MonteCarlo.TestSuite do
   defp run_performance_benchmark(:flow_10000) do
     sim_fn = fn _i, _p -> :rand.uniform() end
     {_result, time} = :timer.tc(fn ->
-      PrismaticCore.MonteCarlo.Flow.simulate(sim_fn, %{}, iterations: 10000)
+      PrismaticCore.MonteCarlo.Flow.simulate(sim_fn, %{}, iterations: 10_000)
     end)
     time / 1000
   end

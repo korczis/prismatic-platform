@@ -50,7 +50,7 @@ defmodule SparklineWeb.Api.V1.CanonicalOutputTest do
       canonical_engine_output = %{
         "api_version" => "1.0.0",
         "analysis_mode" => "core",
-        "deterministic_seed" => 12345,
+        "deterministic_seed" => 12_345,
         "timestamp" => DateTime.utc_now(),
 
         # Core fields

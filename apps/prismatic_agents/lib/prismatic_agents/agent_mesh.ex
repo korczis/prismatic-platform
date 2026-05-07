@@ -344,7 +344,7 @@ defmodule PrismaticAgents.AgentMesh do
   def get_mesh_metrics(formation_id) do
     case lookup_mesh(formation_id) do
       {:ok, mesh_pid} ->
-        GenServer.call(mesh_pid, :get_metrics)
+        GenServer.call(mesh_pid, :get_metrics, 5_000)
 
       {:error, reason} ->
         {:error, reason}
@@ -362,7 +362,7 @@ defmodule PrismaticAgents.AgentMesh do
   def discover_emergent_patterns(formation_id) do
     case lookup_mesh(formation_id) do
       {:ok, mesh_pid} ->
-        GenServer.call(mesh_pid, :discover_patterns)
+        GenServer.call(mesh_pid, :discover_patterns, 5_000)
 
       {:error, reason} ->
         {:error, reason}

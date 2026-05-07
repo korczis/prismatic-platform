@@ -161,7 +161,7 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
       Process.sleep(100)
 
       # Collector should still be responsive
-      metrics = GenServer.call(collector, :get_all_metrics)
+      metrics = GenServer.call(collector, :get_all_metrics, 5_000)
       assert is_map(metrics)
     end
 
@@ -174,7 +174,7 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
       end)
 
       # Collector should track violation count
-      metrics = GenServer.call(collector, :get_all_metrics)
+      metrics = GenServer.call(collector, :get_all_metrics, 5_000)
       assert is_map(metrics)
     end
   end
@@ -192,7 +192,7 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
       Process.sleep(200)
 
       # Get from both components
-      collector_metrics = GenServer.call(collector, :get_latency_metrics)
+      collector_metrics = GenServer.call(collector, :get_latency_metrics, 5_000)
       {:ok, history} = HistoryManager.get_recent_history(:"latency_#{operation}", limit: 10)
 
       # Values should be present in HistoryManager
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
       Process.sleep(100)
 
       # Collector should still be responsive even if HistoryManager has issues
-      metrics = GenServer.call(collector, :get_all_metrics)
+      metrics = GenServer.call(collector, :get_all_metrics, 5_000)
       assert is_map(metrics)
     end
 
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.Metrics.CollectorIntegrationTest do
       assert result == :ok
 
       # Collector should still be responsive
-      metrics = GenServer.call(collector, :get_all_metrics)
+      metrics = GenServer.call(collector, :get_all_metrics, 5_000)
       assert is_map(metrics)
     end
   end

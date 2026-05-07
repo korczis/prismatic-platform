@@ -111,7 +111,7 @@ defmodule Prismatic.UniversalAi.Coordinator do
   """
   @spec select_platform(Task.t()) :: {:ok, atom()} | {:error, term()}
   def select_platform(%Task{} = task) do
-    GenServer.call(__MODULE__, {:select_platform, task})
+    GenServer.call(__MODULE__, {:select_platform, task}, 5_000)
   end
 
   @doc """
@@ -166,7 +166,7 @@ defmodule Prismatic.UniversalAi.Coordinator do
   """
   @spec platform_health() :: map()
   def platform_health do
-    GenServer.call(__MODULE__, :platform_health)
+    GenServer.call(__MODULE__, :platform_health, 5_000)
   end
 
   # ═══════════════════════════════════════════════════════════════════════════

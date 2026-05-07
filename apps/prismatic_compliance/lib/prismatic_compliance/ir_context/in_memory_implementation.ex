@@ -45,7 +45,7 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
   """
   @spec seed_test_data(GenServer.server(), list() | map()) :: :ok
   def seed_test_data(server \\ __MODULE__, data) do
-    GenServer.call(server, {:seed_test_data, data})
+    GenServer.call(server, {:seed_test_data, data}, 5_000)
   end
 
   @doc """
@@ -53,7 +53,7 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
   """
   @spec reset(term()) :: term()
   def reset(server \\ __MODULE__) do
-    GenServer.call(server, :reset)
+    GenServer.call(server, :reset, 5_000)
   end
 
   # IRContext implementation
@@ -73,7 +73,7 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
   @spec get_investigation(GenServer.server(), String.t()) ::
           {:ok, map()} | {:error, :not_found}
   def get_investigation(server, investigation_id) do
-    GenServer.call(server, {:get_investigation, investigation_id})
+    GenServer.call(server, {:get_investigation, investigation_id}, 5_000)
   end
 
   @impl true
@@ -87,7 +87,7 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
   """
   @spec list_investigations(GenServer.server(), term()) :: list()
   def list_investigations(server, criteria) do
-    GenServer.call(server, {:list_investigations, criteria})
+    GenServer.call(server, {:list_investigations, criteria}, 5_000)
   end
 
   @impl true
@@ -102,7 +102,7 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
   @spec get_investigation_artifacts(GenServer.server(), String.t() | integer()) ::
           {:ok, term()} | {:error, term()}
   def get_investigation_artifacts(server, investigation_id) do
-    GenServer.call(server, {:get_investigation_artifacts, investigation_id})
+    GenServer.call(server, {:get_investigation_artifacts, investigation_id}, 5_000)
   end
 
   @impl true
@@ -117,7 +117,7 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
   @spec get_pvm_execution_data(GenServer.server(), String.t() | integer()) ::
           {:ok, term()} | {:error, term()}
   def get_pvm_execution_data(server, investigation_id) do
-    GenServer.call(server, {:get_pvm_execution_data, investigation_id})
+    GenServer.call(server, {:get_pvm_execution_data, investigation_id}, 5_000)
   end
 
   @impl true
@@ -131,7 +131,7 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
   """
   @spec get_system_health(GenServer.server()) :: {:ok, term()} | {:error, term()}
   def get_system_health(server) do
-    GenServer.call(server, :get_system_health)
+    GenServer.call(server, :get_system_health, 5_000)
   end
 
   @impl true
@@ -146,7 +146,7 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
   @spec get_compliance_events(GenServer.server(), term(), list()) ::
           {:ok, term()} | {:error, term()}
   def get_compliance_events(server, since, filters) do
-    GenServer.call(server, {:get_compliance_events, since, filters})
+    GenServer.call(server, {:get_compliance_events, since, filters}, 5_000)
   end
 
   @impl true
@@ -161,7 +161,7 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
   @spec search_investigations(GenServer.server(), Ecto.Query.t() | String.t() | map(), list()) ::
           term()
   def search_investigations(server, query, opts) do
-    GenServer.call(server, {:search_investigations, query, opts})
+    GenServer.call(server, {:search_investigations, query, opts}, 5_000)
   end
 
   # GenServer implementation

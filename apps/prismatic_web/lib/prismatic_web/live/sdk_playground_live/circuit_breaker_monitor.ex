@@ -55,7 +55,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor do
   """
   @spec get_status_all() :: map()
   def get_status_all do
-    GenServer.call(__MODULE__, :get_status_all)
+    GenServer.call(__MODULE__, :get_status_all, 5_000)
   end
 
   @doc """
@@ -63,7 +63,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor do
   """
   @spec get_status(service_name()) :: {:ok, circuit_status()} | {:error, String.t()}
   def get_status(service) do
-    GenServer.call(__MODULE__, {:get_status, service})
+    GenServer.call(__MODULE__, {:get_status, service}, 5_000)
   end
 
   @doc """
@@ -103,7 +103,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CircuitBreakerMonitor do
   """
   @spec call_allowed?(service_name()) :: boolean()
   def call_allowed?(service) do
-    GenServer.call(__MODULE__, {:call_allowed, service})
+    GenServer.call(__MODULE__, {:call_allowed, service}, 5_000)
   end
 
   # GenServer Implementation

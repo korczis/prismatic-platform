@@ -75,12 +75,6 @@ config :logger,
   # Disable console output except for critical errors
   backends: []
 
-# Disable PDF generation in tests
-config :pdf_generator,
-  raise_on_missing_wkhtmltopdf_binary: false,
-  # Disable actual PDF generation
-  disable_pdf_generation: true
-
 # Disable Phoenix request logging
 config :phoenix,
   logger: false
@@ -120,20 +114,6 @@ config :prismatic,
   external_apis_enabled: false,
   # Enable test mode optimizations
   test_mode_optimizations: true
-
-# Customer Success Database
-config :prismatic_customer_success, PrismaticCustomerSuccess.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: System.get_env("POSTGRES_HOST") || "localhost",
-  database: "prismatic_customer_success_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Sandbox,
-  pool_size: optimized_pool_size,
-  ownership_timeout: optimized_ownership_timeout,
-  queue_target: 2_000,
-  queue_interval: 500,
-  log: false,
-  timeout: 30_000
 
 # Hawkeye Database
 config :prismatic_hawkeye, PrismaticHawkeye.Repo,

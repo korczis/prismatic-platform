@@ -8,6 +8,7 @@ defmodule PrismaticMetaRegistry.Application do
   """
 
   use Application
+
   require Logger
 
   @impl true

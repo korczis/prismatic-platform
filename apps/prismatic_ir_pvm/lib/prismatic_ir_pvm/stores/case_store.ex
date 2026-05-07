@@ -339,7 +339,7 @@ defmodule PrismaticIrPvm.Stores.CaseStore do
 
   @spec count_recent(Ecto.UUID.t(), keyword()) :: integer()
   defp count_recent(tenant_id, days: days) do
-    cutoff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days * 86400, :second)
+    cutoff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days * 86_400, :second)
 
     query =
       from c in IRCase,

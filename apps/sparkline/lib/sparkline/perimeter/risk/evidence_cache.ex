@@ -191,28 +191,28 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCache do
   Store evidence in cache with TTL.
   """
   def put(domain, data, ttl_seconds \\ @default_ttl_seconds) do
-    GenServer.call(__MODULE__, {:put, domain, data, ttl_seconds})
+    GenServer.call(__MODULE__, {:put, domain, data, ttl_seconds}, 5_000)
   end
 
   @doc """
   Clear specific domain from cache.
   """
   def delete(domain) do
-    GenServer.call(__MODULE__, {:delete, domain})
+    GenServer.call(__MODULE__, {:delete, domain}, 5_000)
   end
 
   @doc """
   Clear all cached evidence.
   """
   def clear_all do
-    GenServer.call(__MODULE__, :clear_all)
+    GenServer.call(__MODULE__, :clear_all, 5_000)
   end
 
   @doc """
   Get cache statistics.
   """
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """

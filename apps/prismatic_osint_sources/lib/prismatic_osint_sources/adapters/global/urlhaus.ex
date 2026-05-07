@@ -198,6 +198,10 @@ defmodule PrismaticOsintSources.Adapters.Global.URLhaus do
       {:ok, {{_, 429, _}, _, _}} ->
         {:error, :rate_limited}
 
+      {:ok, {{_, status, _}, _, _body}} when status in [401, 403] ->
+        Logger.debug("URLhaus auth required (HTTP #{status}); set URLHAUS_API_KEY")
+        {:error, {:api_error, status}}
+
       {:ok, {{_, status, _}, _, body}} ->
         Logger.warning("URLhaus API error: #{status} - #{body}")
         {:error, {:api_error, status}}

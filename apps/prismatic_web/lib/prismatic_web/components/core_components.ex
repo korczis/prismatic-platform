@@ -60,11 +60,11 @@ defmodule PrismaticWeb.CoreComponents do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class="fixed top-4 right-4 z-50 flex flex-col gap-2"
+      class="fixed top-20 right-4 z-50 flex flex-col gap-2"
       {@rest}
     >
       <div class={[
-        "w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap rounded-lg border px-4 py-3 shadow-lg",
+        "w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap rounded-lg border px-4 py-3 shadow-lg flex items-start gap-3",
         @kind == :info && "bg-blue-900/20 border-blue-800 text-blue-300",
         @kind == :error && "bg-red-900/20 border-red-800 text-red-300"
       ]}>
@@ -690,7 +690,7 @@ defmodule PrismaticWeb.CoreComponents do
               phx-window-keydown={JS.exec("data-cancel", to: "##{@id}")}
               phx-key="escape"
               phx-click-away={JS.exec("data-cancel", to: "##{@id}")}
-              class="shadow-gray-700/10 ring-gray-700/10 relative hidden bg-white/[0.03] p-8 shadow-lg ring-1 transition rounded-2xl"
+              class="shadow-gray-700/10 ring-gray-700/10 relative hidden bg-white/5 p-8 shadow-lg ring-1 transition rounded-2xl"
             >
               <div class="absolute top-6 right-5">
                 <button

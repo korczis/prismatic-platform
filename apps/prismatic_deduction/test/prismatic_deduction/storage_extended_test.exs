@@ -513,7 +513,7 @@ defmodule PrismaticDeduction.StorageExtendedTest do
 
     test "returns false for integer adapter value" do
       # Integer adapter should return false (fallback case)
-      assert Storage.graph_exists?("test", adapter: 12345) == false
+      assert Storage.graph_exists?("test", adapter: 12_345) == false
     end
   end
 end

@@ -8,5 +8,5 @@ defmodule PrismaticHawkeyeWeb.HawkeyeDashboardHTML do
 
   use PrismaticHawkeyeWeb, :html
 
-  embed_templates "hawkeye_dashboard_html/*"
+  embed_templates("hawkeye_dashboard_html/*")
 end

@@ -623,7 +623,7 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerTest do
         throughput: StreamData.integer(100..1000),
         error_rate: StreamData.float(min: 0.0, max: 0.5),
         quality_score: StreamData.float(min: 0.1, max: 1.0),
-        response_time: StreamData.integer(500..10000)
+        response_time: StreamData.integer(500..10_000)
       })
 
     check all(performance <- performance_generator, max_runs: 20) do

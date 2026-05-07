@@ -89,7 +89,7 @@ unless Code.ensure_loaded?(Prismatic.Agents.Mendel) do
           apply(PrismaticClaude.Mendel.Agent, :get_state, [])
 
         Process.whereis(__MODULE__) != nil ->
-          GenServer.call(__MODULE__, :get_state)
+          GenServer.call(__MODULE__, :get_state, 5_000)
 
         true ->
           get_state_from_ets()
@@ -123,7 +123,7 @@ unless Code.ensure_loaded?(Prismatic.Agents.Mendel) do
           apply(PrismaticClaude.Mendel.Agent, :get_config, [])
 
         Process.whereis(__MODULE__) != nil ->
-          GenServer.call(__MODULE__, :get_config)
+          GenServer.call(__MODULE__, :get_config, 5_000)
 
         true ->
           get_config_from_ets()
@@ -151,7 +151,7 @@ unless Code.ensure_loaded?(Prismatic.Agents.Mendel) do
           apply(PrismaticAgents.Mendel, :update_config, [config])
 
         Process.whereis(__MODULE__) != nil ->
-          GenServer.call(__MODULE__, {:update_config, config})
+          GenServer.call(__MODULE__, {:update_config, config}, 5_000)
 
         true ->
           update_config_in_ets(config)

@@ -147,7 +147,7 @@ defmodule PrismaticQuantumSecurity.TrinityGate.Layer14 do
   """
   @spec status() :: atom()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 5_000)
   end
 
   @doc """

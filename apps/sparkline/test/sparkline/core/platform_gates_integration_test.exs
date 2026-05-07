@@ -7,7 +7,7 @@ defmodule Sparkline.Core.PlatformGatesIntegrationTest do
       # Simulate high-confidence content
       confidence = 0.85
       platform = "instagram"
-      seed = 12345
+      seed = 12_345
       followers = 5000
 
       # Run distribution simulation
@@ -49,25 +49,25 @@ defmodule Sparkline.Core.PlatformGatesIntegrationTest do
         confidence_factors: %{base_confidence: 0.95},
         engagement_distribution: %{
           p10: 5000,
-          p25: 10000,
-          p50: 25000,
-          p75: 50000,
+          p25: 10_000,
+          p50: 25_000,
+          p75: 50_000,
           p90: 100_000
         },
         early_hours_performance: %{
-          hour_0_1: 20000,
-          hour_1_2: 15000,
-          hour_2_3: 10000,
+          hour_0_1: 20_000,
+          hour_1_2: 15_000,
+          hour_2_3: 10_000,
           hour_3_4: 7000,
           hour_4_5: 5000,
           hour_5_6: 3000,
-          cumulative_6h: 60000,
+          cumulative_6h: 60_000,
           percentage_of_24h: 75.0
         },
         viral_probability: 0.45
       }
 
-      gate_result = PlatformGates.evaluate_gates(viral_sim, follower_count: 10000)
+      gate_result = PlatformGates.evaluate_gates(viral_sim, follower_count: 10_000)
 
       # Should detect viral potential
       assert gate_result.summary.viral_potential_detected == true

@@ -902,7 +902,7 @@ defmodule PrismaticDd.Bulk.PowerGraphBridgeTest do
       entity = build_person("Jan Novak", analysis: employment_analysis([
         %{
           "target_entity_id" => "c1",
-          "start_date" => 12345,
+          "start_date" => 12_345,
           "end_date" => true
         }
       ]))

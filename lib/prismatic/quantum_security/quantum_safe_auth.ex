@@ -90,7 +90,7 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
   """
   @spec authenticate_quantum_safe(String.t(), binary(), keyword()) :: {:ok, auth_result()} | {:error, term()}
   def authenticate_quantum_safe(user_id, credential_data, opts \\ []) do
-    GenServer.call(__MODULE__, {:authenticate_quantum_safe, user_id, credential_data, opts})
+    GenServer.call(__MODULE__, {:authenticate_quantum_safe, user_id, credential_data, opts}, 5_000)
   end
 
   @doc """
@@ -98,7 +98,7 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
   """
   @spec generate_quantum_token(String.t(), keyword()) :: {:ok, quantum_token()} | {:error, term()}
   def generate_quantum_token(user_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:generate_quantum_token, user_id, opts})
+    GenServer.call(__MODULE__, {:generate_quantum_token, user_id, opts}, 5_000)
   end
 
   @doc """
@@ -106,7 +106,7 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
   """
   @spec verify_quantum_token(String.t()) :: {:ok, auth_result()} | {:error, term()}
   def verify_quantum_token(token) do
-    GenServer.call(__MODULE__, {:verify_quantum_token, token})
+    GenServer.call(__MODULE__, {:verify_quantum_token, token}, 5_000)
   end
 
   @doc """
@@ -114,7 +114,7 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
   """
   @spec quantum_key_exchange(String.t(), binary()) :: {:ok, map()} | {:error, term()}
   def quantum_key_exchange(user_id, client_public_key) do
-    GenServer.call(__MODULE__, {:quantum_key_exchange, user_id, client_public_key})
+    GenServer.call(__MODULE__, {:quantum_key_exchange, user_id, client_public_key}, 5_000)
   end
 
   @doc """
@@ -122,7 +122,7 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
   """
   @spec create_quantum_session(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def create_quantum_session(user_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:create_quantum_session, user_id, opts})
+    GenServer.call(__MODULE__, {:create_quantum_session, user_id, opts}, 5_000)
   end
 
   @doc """
@@ -130,7 +130,7 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
   """
   @spec validate_quantum_session(String.t()) :: {:ok, map()} | {:error, term()}
   def validate_quantum_session(session_id) do
-    GenServer.call(__MODULE__, {:validate_quantum_session, session_id})
+    GenServer.call(__MODULE__, {:validate_quantum_session, session_id}, 5_000)
   end
 
   @doc """
@@ -138,7 +138,7 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
   """
   @spec revoke_quantum_auth(String.t(), atom()) :: :ok | {:error, term()}
   def revoke_quantum_auth(identifier, type) when type in [:token, :session] do
-    GenServer.call(__MODULE__, {:revoke_quantum_auth, identifier, type})
+    GenServer.call(__MODULE__, {:revoke_quantum_auth, identifier, type}, 5_000)
   end
 
   @doc """
@@ -146,7 +146,7 @@ defmodule Prismatic.QuantumSecurity.QuantumSafeAuth do
   """
   @spec get_auth_status() :: {:ok, map()} | {:error, term()}
   def get_auth_status do
-    GenServer.call(__MODULE__, :get_auth_status)
+    GenServer.call(__MODULE__, :get_auth_status, 5_000)
   end
 
   # --- GenServer Callbacks ---

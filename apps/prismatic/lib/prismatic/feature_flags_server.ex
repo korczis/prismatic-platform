@@ -17,7 +17,7 @@ defmodule Prismatic.FeatureFlagsServer do
   end
 
   def ensure_table_exists do
-    GenServer.call(__MODULE__, :ensure_table_exists)
+    GenServer.call(__MODULE__, :ensure_table_exists, 5_000)
   end
 
   ## Server Callbacks

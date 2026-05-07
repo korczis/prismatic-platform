@@ -60,7 +60,7 @@ defmodule Prismatic.Devcode.MyceliumWorkerTest do
     end
 
     test "returns worker status when idle", %{worker_name: name} do
-      {:ok, status} = GenServer.call(name, :get_status)
+      {:ok, status} = GenServer.call(name, :get_status, 5_000)
 
       assert status.status == :idle
       assert is_binary(status.id)
@@ -116,7 +116,7 @@ defmodule Prismatic.Devcode.MyceliumWorkerTest do
 
     test "increments task count after execution", %{worker_name: name} do
       # Get initial status
-      {:ok, initial_status} = GenServer.call(name, :get_status)
+      {:ok, initial_status} = GenServer.call(name, :get_status, 5_000)
       assert initial_status.task_count == 0
 
       # Execute a task
@@ -129,7 +129,7 @@ defmodule Prismatic.Devcode.MyceliumWorkerTest do
       GenServer.call(name, {:execute_task, task_params}, 10_000)
 
       # Get updated status
-      {:ok, updated_status} = GenServer.call(name, :get_status)
+      {:ok, updated_status} = GenServer.call(name, :get_status, 5_000)
       assert updated_status.task_count == 1
     end
 
@@ -143,7 +143,7 @@ defmodule Prismatic.Devcode.MyceliumWorkerTest do
       GenServer.call(name, {:execute_task, task_params}, 10_000)
 
       # Verify worker returns to idle
-      {:ok, status} = GenServer.call(name, :get_status)
+      {:ok, status} = GenServer.call(name, :get_status, 5_000)
       assert status.status == :idle
       assert status.current_task == nil
     end
@@ -164,7 +164,7 @@ defmodule Prismatic.Devcode.MyceliumWorkerTest do
     test "attempts registration with Mycelium on startup", %{worker_name: name} do
       # The worker should have attempted registration
       # Even if Mycelium is not available, the worker should be running
-      {:ok, status} = GenServer.call(name, :get_status)
+      {:ok, status} = GenServer.call(name, :get_status, 5_000)
       assert status.status == :idle
     end
 
@@ -174,14 +174,14 @@ defmodule Prismatic.Devcode.MyceliumWorkerTest do
       {:ok, pid} = MyceliumWorker.start_link(name: name, heartbeat_interval: 100)
 
       # Get initial heartbeat time
-      {:ok, status1} = GenServer.call(name, :get_status)
+      {:ok, status1} = GenServer.call(name, :get_status, 5_000)
       initial_heartbeat = status1.last_heartbeat
 
       # Wait for heartbeat
       Process.sleep(200)
 
       # Get updated heartbeat time
-      {:ok, status2} = GenServer.call(name, :get_status)
+      {:ok, status2} = GenServer.call(name, :get_status, 5_000)
 
       # Heartbeat should have been updated (or at least not crashed)
       assert status2.last_heartbeat >= initial_heartbeat
@@ -191,7 +191,7 @@ defmodule Prismatic.Devcode.MyceliumWorkerTest do
 
     test "worker can be discovered via Mycelium if available", %{worker_name: name} do
       # Get worker status to confirm it's registered
-      {:ok, status} = GenServer.call(name, :get_status)
+      {:ok, status} = GenServer.call(name, :get_status, 5_000)
       _worker_id = status.id
 
       # If Mycelium is available, try to find the worker
@@ -335,7 +335,7 @@ defmodule Prismatic.Devcode.MyceliumWorkerTest do
 
       # Even after error, worker should recover or be running
       if Process.alive?(Process.whereis(name)) do
-        {:ok, status} = GenServer.call(name, :get_status)
+        {:ok, status} = GenServer.call(name, :get_status, 5_000)
         assert status.status == :idle
       end
     end

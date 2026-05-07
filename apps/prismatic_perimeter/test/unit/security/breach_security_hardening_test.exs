@@ -333,7 +333,7 @@ defmodule PrismaticPerimeter.Security.BreachSecurityHardeningTest do
       BreachSecurityHardening.validate_domain_input(@valid_domain, client_ip: "192.168.1.20")
       BreachSecurityHardening.encrypt_breach_data(@breach_data)
 
-      {:ok, stats} = GenServer.call(BreachSecurityHardening, :get_stats)
+      {:ok, stats} = GenServer.call(BreachSecurityHardening, :get_stats, 5_000)
 
       assert stats.events_logged >= 0
       assert is_integer(stats.uptime_seconds)
@@ -364,7 +364,7 @@ defmodule PrismaticPerimeter.Security.BreachSecurityHardeningTest do
 
     test "prevents timing attacks on encryption" do
       data1 = %{"small" => "data"}
-      data2 = %{"large" => String.duplicate("x", 10000)}
+      data2 = %{"large" => String.duplicate("x", 10_000)}
 
       {time1, {:ok, _}} = :timer.tc(fn ->
         BreachSecurityHardening.encrypt_breach_data(data1)

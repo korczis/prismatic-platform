@@ -117,7 +117,7 @@ defmodule Mix.Tasks.Session.Monitor do
         %{running: false}
 
       pid ->
-        state = GenServer.call(pid, :get_state)
+        state = GenServer.call(pid, :get_state, 5_000)
         uptime = System.system_time(:second) - state.start_time
 
         Mix.shell().info("🟢 Status: RUNNING")
@@ -128,7 +128,7 @@ defmodule Mix.Tasks.Session.Monitor do
         Mix.shell().info("   Auto-evolution: #{state.auto_evolve}")
 
         # Get current session stats
-        session_stats = GenServer.call(pid, :get_session_stats)
+        session_stats = GenServer.call(pid, :get_session_stats, 5_000)
 
         Mix.shell().info("\n📈 Session Statistics:")
         Mix.shell().info("   Total checks: #{session_stats.total_checks}")

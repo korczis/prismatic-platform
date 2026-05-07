@@ -127,14 +127,14 @@ defmodule Prismatic.Evolution.AutonomousEngine do
   Configure evolution trigger thresholds.
   """
   def configure_thresholds(new_thresholds) do
-    GenServer.call(__MODULE__, {:configure_thresholds, new_thresholds})
+    GenServer.call(__MODULE__, {:configure_thresholds, new_thresholds}, 5_000)
   end
 
   @doc """
   Enable or disable autonomous evolution mode.
   """
   def set_autonomous_mode(enabled) do
-    GenServer.call(__MODULE__, {:set_autonomous_mode, enabled})
+    GenServer.call(__MODULE__, {:set_autonomous_mode, enabled}, 5_000)
   end
 
   @doc """

@@ -203,7 +203,7 @@ defmodule Prismatic.Consciousness.ConsciousnessCoordinator do
   """
   @spec set_consciousness_threshold(float()) :: :ok
   def set_consciousness_threshold(threshold) when threshold >= 0.0 and threshold <= 1.0 do
-    GenServer.call(__MODULE__, {:set_threshold, threshold})
+    GenServer.call(__MODULE__, {:set_threshold, threshold}, 5_000)
   end
 
   # ============================================================================

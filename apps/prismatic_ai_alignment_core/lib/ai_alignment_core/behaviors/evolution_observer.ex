@@ -132,7 +132,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.EvolutionObserver do
       """
       @spec track_evolution(GenServer.server(), term(), keyword()) :: term()
       def track_evolution(server \\ __MODULE__, subject, opts \\ []) do
-        GenServer.call(server, {:track, subject, opts})
+        GenServer.call(server, {:track, subject, opts}, 5_000)
       end
 
       @doc """
@@ -142,7 +142,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.EvolutionObserver do
       """
       @spec detect_drift(GenServer.server(), term(), keyword()) :: term()
       def detect_drift(server \\ __MODULE__, subject, opts \\ []) do
-        GenServer.call(server, {:detect_drift, subject, opts})
+        GenServer.call(server, {:detect_drift, subject, opts}, 5_000)
       end
 
       defoverridable start_link: 0, start_link: 1

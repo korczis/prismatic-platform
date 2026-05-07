@@ -63,7 +63,7 @@ defmodule PrismaticCore.AdaptiveSupervisorBencheeTest do
     end
 
     def simulate_work(pid), do: GenServer.cast(pid, :simulate_work)
-    def get_state(pid), do: GenServer.call(pid, :get_state)
+    def get_state(pid), do: GenServer.call(pid, :get_state, 5_000)
   end
 
   ## Setup
@@ -179,8 +179,8 @@ defmodule PrismaticCore.AdaptiveSupervisorBencheeTest do
     test "benchmark telemetry learning with various event volumes" do
       small_events = generate_telemetry_events(100)
       medium_events = generate_telemetry_events(1000)
-      large_events = generate_telemetry_events(10000)
-      huge_events = generate_telemetry_events(50000)
+      large_events = generate_telemetry_events(10_000)
+      huge_events = generate_telemetry_events(50_000)
 
       Benchee.run(
         %{

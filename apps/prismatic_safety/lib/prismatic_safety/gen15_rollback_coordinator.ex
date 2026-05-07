@@ -171,7 +171,7 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
   """
   @spec commit_checkpoint(String.t()) :: :ok | {:error, term()}
   def commit_checkpoint(checkpoint_id) do
-    GenServer.call(__MODULE__, {:commit, checkpoint_id})
+    GenServer.call(__MODULE__, {:commit, checkpoint_id}, 5_000)
   end
 
   @doc """
@@ -244,7 +244,7 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
   """
   @spec list_checkpoints(keyword()) :: list(map())
   def list_checkpoints(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_checkpoints, opts})
+    GenServer.call(__MODULE__, {:list_checkpoints, opts}, 5_000)
   end
 
   @doc """
@@ -252,7 +252,7 @@ defmodule Prismatic.Safety.Gen15RollbackCoordinator do
   """
   @spec get_statistics() :: map()
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 5_000)
   end
 
   @doc """

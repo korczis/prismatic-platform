@@ -50,7 +50,7 @@ defmodule Prismatic.Agents.Examples.EchoAgentTest do
         payload: %{message: "Hello, World!"}
       }
 
-      assert {:ok, result} = GenServer.call(pid, {:execute_task, task})
+      assert {:ok, result} = GenServer.call(pid, {:execute_task, task}, 5_000)
       assert result.echoed == task.payload
       assert result.timestamp
     end
@@ -58,11 +58,11 @@ defmodule Prismatic.Agents.Examples.EchoAgentTest do
     test "increments echo count", %{agent_id: agent_id, pid: pid} do
       task = %{id: "task-1", type: :echo, payload: %{data: "test"}}
 
-      GenServer.call(pid, {:execute_task, task})
+      GenServer.call(pid, {:execute_task, task}, 5_000)
       {:ok, status} = Supervisor.agent_status(agent_id)
       assert status.echo_count == 1
 
-      GenServer.call(pid, {:execute_task, task})
+      GenServer.call(pid, {:execute_task, task}, 5_000)
       {:ok, status} = Supervisor.agent_status(agent_id)
       assert status.echo_count == 2
     end

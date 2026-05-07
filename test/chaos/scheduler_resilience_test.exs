@@ -257,10 +257,10 @@ defmodule Chaos.SchedulerResilienceTest do
       assert_receive {:retry_attempt, 2}, 5000
       time_2 = System.monotonic_time(:millisecond)
 
-      assert_receive {:retry_attempt, 3}, 10000
+      assert_receive {:retry_attempt, 3}, 10_000
       time_3 = System.monotonic_time(:millisecond)
 
-      assert_receive {:retry_attempt, 4}, 20000
+      assert_receive {:retry_attempt, 4}, 20_000
       time_4 = System.monotonic_time(:millisecond)
 
       # Verify exponential growth pattern (roughly 2x between each)

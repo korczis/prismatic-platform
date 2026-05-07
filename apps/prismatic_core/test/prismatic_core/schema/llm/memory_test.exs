@@ -30,7 +30,7 @@ defmodule PrismaticCore.Schema.LLM.MemoryTest do
       refute changeset.valid?
 
       # Too long (> 10000 chars)
-      long_content = String.duplicate("a", 10001)
+      long_content = String.duplicate("a", 10_001)
       changeset = Memory.changeset(%Memory{}, %{@valid_attrs | content: long_content})
       refute changeset.valid?
     end

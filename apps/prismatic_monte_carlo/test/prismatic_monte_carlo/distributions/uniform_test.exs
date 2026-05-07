@@ -49,7 +49,7 @@ defmodule PrismaticMonteCarlo.Distributions.UniformTest do
 
     test "samples are uniformly distributed" do
       dist = Uniform.new(0.0, 10.0)
-      samples = Uniform.sample_n(dist, 10000)
+      samples = Uniform.sample_n(dist, 10_000)
       mean = Enum.sum(samples) / length(samples)
       # Expected mean is 5.0
       assert_in_delta mean, 5.0, 0.2

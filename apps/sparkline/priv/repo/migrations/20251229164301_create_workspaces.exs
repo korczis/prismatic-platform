@@ -17,7 +17,7 @@ defmodule Sparkline.Repo.Migrations.CreateWorkspaces do
       add :archived_at, :utc_datetime_usec
       add :max_users, :integer, default: 5
       add :max_analyses_per_month, :integer, default: 100
-      add :max_api_calls_per_month, :integer, default: 10000
+      add :max_api_calls_per_month, :integer, default: 10_000
       add :features, {:array, :string}, default: []
 
       timestamps(type: :utc_datetime_usec)

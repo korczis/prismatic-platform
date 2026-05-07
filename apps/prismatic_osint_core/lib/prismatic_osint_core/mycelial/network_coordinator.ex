@@ -130,7 +130,7 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinator do
     8080,
     8443,
     9200,
-    27017
+    27_017
   ]
 
   @common_service_ports %{
@@ -156,7 +156,7 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinator do
     8080 => "http-proxy",
     8443 => "https-alt",
     9200 => "elasticsearch",
-    27017 => "mongodb"
+    27_017 => "mongodb"
   }
 
   @dns_record_types [:a, :aaaa, :mx, :ns, :txt, :cname, :soa, :ptr, :srv]

@@ -23,18 +23,18 @@ defmodule PrismaticAcademy.CrossSystemIntegrationTest do
     Application.ensure_all_started(:prismatic_web)
 
     # Clear any existing state
-    GenServer.call(TopicRegistry, :clear_all)
-    GenServer.call(InterconnectionEngine, :clear_graph)
-    GenServer.call(InterconnectionEngine, :clear_user_interactions)
+    GenServer.call(TopicRegistry, :clear_all, 5_000)
+    GenServer.call(InterconnectionEngine, :clear_graph, 5_000)
+    GenServer.call(InterconnectionEngine, :clear_user_interactions, 5_000)
 
     :ok
   end
 
   setup do
     # Clear state before each test
-    GenServer.call(TopicRegistry, :clear_all)
-    GenServer.call(InterconnectionEngine, :clear_graph)
-    GenServer.call(InterconnectionEngine, :clear_user_interactions)
+    GenServer.call(TopicRegistry, :clear_all, 5_000)
+    GenServer.call(InterconnectionEngine, :clear_graph, 5_000)
+    GenServer.call(InterconnectionEngine, :clear_user_interactions, 5_000)
 
     # Register test topics for integration tests
     register_test_content()

@@ -277,7 +277,7 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
   """
   @spec get_prediction_confidence(prediction_metric()) :: float()
   def get_prediction_confidence(metric) when metric in @prediction_metrics do
-    GenServer.call(__MODULE__, {:get_confidence, metric})
+    GenServer.call(__MODULE__, {:get_confidence, metric}, 5_000)
   end
 
   @doc """
@@ -334,7 +334,7 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
   """
   @spec get_model_status(prediction_metric()) :: prediction_model()
   def get_model_status(model) when model in @prediction_metrics do
-    GenServer.call(__MODULE__, {:get_model_status, model})
+    GenServer.call(__MODULE__, {:get_model_status, model}, 5_000)
   end
 
   @doc """
@@ -407,7 +407,7 @@ defmodule Prismatic.MetaEvolution.QualityPredictor do
   """
   @spec get_predictor_status() :: map()
   def get_predictor_status do
-    GenServer.call(__MODULE__, :get_predictor_status)
+    GenServer.call(__MODULE__, :get_predictor_status, 5_000)
   end
 
   @doc """

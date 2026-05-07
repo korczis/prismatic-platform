@@ -542,7 +542,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
 
   defp get_timeframe_window(:day) do
     now = System.system_time(:millisecond)
-    {now - :timer.hours(24), 86400}
+    {now - :timer.hours(24), 86_400}
   end
 
   defp get_events_in_window(start_time) do

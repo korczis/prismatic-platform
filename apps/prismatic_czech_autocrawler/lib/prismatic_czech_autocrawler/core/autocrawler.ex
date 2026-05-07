@@ -88,33 +88,33 @@ defmodule PrismaticCzechAutocrawler.Core.Autocrawler do
 
   @spec start_crawl(crawl_config()) :: {:ok, crawl_id()} | {:error, term()}
   def start_crawl(config) do
-    GenServer.call(__MODULE__, {:start_crawl, config})
+    GenServer.call(__MODULE__, {:start_crawl, config}, 5_000)
   end
 
   @spec get_status(crawl_id()) ::
           {:ok, %{status: crawl_status(), stats: crawl_stats()}} | {:error, term()}
   def get_status(crawl_id) do
-    GenServer.call(__MODULE__, {:get_status, crawl_id})
+    GenServer.call(__MODULE__, {:get_status, crawl_id}, 5_000)
   end
 
   @spec pause_crawl(crawl_id()) :: :ok | {:error, term()}
   def pause_crawl(crawl_id) do
-    GenServer.call(__MODULE__, {:pause_crawl, crawl_id})
+    GenServer.call(__MODULE__, {:pause_crawl, crawl_id}, 5_000)
   end
 
   @spec resume_crawl(crawl_id()) :: :ok | {:error, term()}
   def resume_crawl(crawl_id) do
-    GenServer.call(__MODULE__, {:resume_crawl, crawl_id})
+    GenServer.call(__MODULE__, {:resume_crawl, crawl_id}, 5_000)
   end
 
   @spec stop_crawl(crawl_id()) :: :ok | {:error, term()}
   def stop_crawl(crawl_id) do
-    GenServer.call(__MODULE__, {:stop_crawl, crawl_id})
+    GenServer.call(__MODULE__, {:stop_crawl, crawl_id}, 5_000)
   end
 
   @spec get_current_stats() :: crawl_stats()
   def get_current_stats do
-    GenServer.call(__MODULE__, :get_current_stats)
+    GenServer.call(__MODULE__, :get_current_stats, 5_000)
   end
 
   @spec optimize_strategy() :: :ok

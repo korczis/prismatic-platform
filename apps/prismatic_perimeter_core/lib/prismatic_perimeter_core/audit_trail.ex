@@ -123,7 +123,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
     GenServer.call(@name, {:log_event, :workspace_creation, workspace_id, "workspace.create", %{
       workspace_id: workspace_id,
       config: config
-    }})
+    }}, 5_000)
   end
 
   @doc """
@@ -138,19 +138,19 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   def log_workspace_destruction(workspace_id) when is_binary(workspace_id) do
     GenServer.call(@name, {:log_event, :workspace_destruction, workspace_id, "workspace.destroy", %{
       workspace_id: workspace_id
-    }})
+    }}, 5_000)
   end
 
   def log_workspace_suspension(workspace_id, metadata \\ %{}) when is_binary(workspace_id) do
     GenServer.call(@name, {:log_event, :workspace_suspension, workspace_id, "workspace.suspend", Map.merge(%{
       workspace_id: workspace_id
-    }, metadata)})
+    }, metadata)}, 5_000)
   end
 
   def log_workspace_resume(workspace_id, metadata \\ %{}) when is_binary(workspace_id) do
     GenServer.call(@name, {:log_event, :workspace_resume, workspace_id, "workspace.resume", Map.merge(%{
       workspace_id: workspace_id
-    }, metadata)})
+    }, metadata)}, 5_000)
   end
 
   @doc """
@@ -170,19 +170,19 @@ defmodule PrismaticPerimeterCore.AuditTrail do
     GenServer.call(@name, {:log_event, :evidence_init, evidence_id, "evidence.init", Map.merge(%{
       workspace_id: workspace_id,
       evidence_id: evidence_id
-    }, metadata)})
+    }, metadata)}, 5_000)
   end
 
   def log_evidence_addition(evidence_id, metadata) when is_binary(evidence_id) and is_map(metadata) do
     GenServer.call(@name, {:log_event, :evidence_addition, evidence_id, "evidence.add", Map.merge(%{
       evidence_id: evidence_id
-    }, metadata)})
+    }, metadata)}, 5_000)
   end
 
   def log_evidence_sealing(evidence_id, metadata) when is_binary(evidence_id) and is_map(metadata) do
     GenServer.call(@name, {:log_event, :evidence_sealing, evidence_id, "evidence.seal", Map.merge(%{
       evidence_id: evidence_id
-    }, metadata)})
+    }, metadata)}, 5_000)
   end
 
   @doc """
@@ -202,7 +202,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
       when is_binary(workspace_id) and is_map(execution_data) do
     GenServer.call(@name, {:log_event, :trust_boundary_execution, workspace_id, "trust_boundary.execute", Map.merge(%{
       workspace_id: workspace_id
-    }, execution_data)})
+    }, execution_data)}, 5_000)
   end
 
   def log_sandbox_creation(sandbox_id, workspace_id, trust_level, opts)
@@ -212,19 +212,19 @@ defmodule PrismaticPerimeterCore.AuditTrail do
       workspace_id: workspace_id,
       trust_level: trust_level,
       opts: opts
-    }})
+    }}, 5_000)
   end
 
   def log_sandbox_execution(sandbox_id, execution_data) when is_binary(sandbox_id) and is_map(execution_data) do
     GenServer.call(@name, {:log_event, :trust_boundary_execution, sandbox_id, "sandbox.execute", Map.merge(%{
       sandbox_id: sandbox_id
-    }, execution_data)})
+    }, execution_data)}, 5_000)
   end
 
   def log_sandbox_destruction(sandbox_id, metadata) when is_binary(sandbox_id) and is_map(metadata) do
     GenServer.call(@name, {:log_event, :sandbox_destruction, sandbox_id, "sandbox.destroy", Map.merge(%{
       sandbox_id: sandbox_id
-    }, metadata)})
+    }, metadata)}, 5_000)
   end
 
   def log_emergency_shutdown(sandbox_id, reason) when is_binary(sandbox_id) and is_binary(reason) do
@@ -232,7 +232,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
       sandbox_id: sandbox_id,
       reason: reason,
       severity: :critical
-    }})
+    }}, 5_000)
   end
 
   def log_security_violation(resource_id, violation_type, details)
@@ -241,7 +241,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
       resource_id: resource_id,
       violation_type: violation_type,
       severity: :high
-    }, details)})
+    }, details)}, 5_000)
   end
 
   @doc """
@@ -255,7 +255,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
       old_config: old_config,
       new_config: new_config,
       changes: find_config_changes(old_config, new_config)
-    }})
+    }}, 5_000)
   end
 
   @doc """
@@ -283,7 +283,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   """
   @spec query(keyword()) :: {:ok, [audit_entry()]} | {:error, term()}
   def query(filters \\ []) do
-    GenServer.call(@name, {:query, filters})
+    GenServer.call(@name, {:query, filters}, 5_000)
   end
 
   @doc """
@@ -296,7 +296,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   """
   @spec get_entry(event_id()) :: {:ok, audit_entry()} | {:error, :not_found}
   def get_entry(entry_id) when is_binary(entry_id) do
-    GenServer.call(@name, {:get_entry, entry_id})
+    GenServer.call(@name, {:get_entry, entry_id}, 5_000)
   end
 
   @doc """
@@ -310,7 +310,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   """
   @spec verify_integrity() :: {:ok, :valid} | {:error, term()}
   def verify_integrity do
-    GenServer.call(@name, :verify_integrity)
+    GenServer.call(@name, :verify_integrity, 5_000)
   end
 
   @doc """
@@ -334,7 +334,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   """
   @spec export_compliance(keyword()) :: {:ok, binary()} | {:error, term()}
   def export_compliance(opts \\ []) do
-    GenServer.call(@name, {:export_compliance, opts})
+    GenServer.call(@name, {:export_compliance, opts}, 5_000)
   end
 
   @doc """
@@ -347,7 +347,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   """
   @spec get_system_status() :: {:ok, map()}
   def get_system_status do
-    GenServer.call(@name, :get_system_status)
+    GenServer.call(@name, :get_system_status, 5_000)
   end
 
   @doc """
@@ -360,7 +360,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   """
   @spec health_check() :: :ok | {:error, [term()]}
   def health_check do
-    GenServer.call(@name, :health_check)
+    GenServer.call(@name, :health_check, 5_000)
   end
 
   @doc """
@@ -373,7 +373,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   """
   @spec get_config() :: map()
   def get_config do
-    GenServer.call(@name, :get_config)
+    GenServer.call(@name, :get_config, 5_000)
   end
 
   @doc """
@@ -389,7 +389,7 @@ defmodule PrismaticPerimeterCore.AuditTrail do
     {:ok, updated}
   """
   def update_config(new_config) when is_map(new_config) do
-    GenServer.call(@name, {:update_config, new_config})
+    GenServer.call(@name, {:update_config, new_config}, 5_000)
   end
 
   ## GenServer Implementation

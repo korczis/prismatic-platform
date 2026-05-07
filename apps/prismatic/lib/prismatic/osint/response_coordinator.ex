@@ -166,7 +166,7 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
   """
   @spec get_coordination_status(String.t()) :: {:ok, map()} | {:error, term()}
   def get_coordination_status(coordinator_id \\ default_coordinator_id()) do
-    GenServer.call(via_registry(coordinator_id), :get_coordination_status)
+    GenServer.call(via_registry(coordinator_id), :get_coordination_status, 5_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
   """
   @spec get_response_metrics(String.t()) :: {:ok, map()} | {:error, term()}
   def get_response_metrics(coordinator_id \\ default_coordinator_id()) do
-    GenServer.call(via_registry(coordinator_id), :get_response_metrics)
+    GenServer.call(via_registry(coordinator_id), :get_response_metrics, 5_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule Prismatic.OSINT.ResponseCoordinator do
   """
   @spec emergency_stop_all(String.t()) :: :ok
   def emergency_stop_all(coordinator_id \\ default_coordinator_id()) do
-    GenServer.call(via_registry(coordinator_id), :emergency_stop_all)
+    GenServer.call(via_registry(coordinator_id), :emergency_stop_all, 5_000)
   end
 
   # GenServer Implementation

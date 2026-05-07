@@ -419,7 +419,7 @@ defmodule PrismaticClaude.API.Replay do
       case replay.duration_ms do
         ms when ms <= 1000 -> 0.2
         ms when ms <= 3000 -> 0.1
-        ms when ms <= 10000 -> 0.0
+        ms when ms <= 10_000 -> 0.0
         _ -> -0.1
       end
 

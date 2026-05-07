@@ -252,7 +252,7 @@ defmodule PrismaticAgents.SwarmIntelligence do
   def detect_emergent_patterns(formation_id) do
     case lookup_intelligence(formation_id) do
       {:ok, intel_pid} ->
-        GenServer.call(intel_pid, :detect_patterns)
+        GenServer.call(intel_pid, :detect_patterns, 5_000)
 
       {:error, reason} ->
         {:error, reason}
@@ -360,7 +360,7 @@ defmodule PrismaticAgents.SwarmIntelligence do
   def get_intelligence_metrics(formation_id) do
     case lookup_intelligence(formation_id) do
       {:ok, intel_pid} ->
-        GenServer.call(intel_pid, :get_metrics)
+        GenServer.call(intel_pid, :get_metrics, 5_000)
 
       {:error, reason} ->
         {:error, reason}

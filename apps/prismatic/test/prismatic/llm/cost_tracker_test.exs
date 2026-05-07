@@ -118,7 +118,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
       # Allow cast to process
       Process.sleep(50)
 
-      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :all_time})
+      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :all_time}, 5_000)
 
       assert usage.request_count == 1
       assert usage.prompt_tokens == 100
@@ -143,7 +143,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       Process.sleep(100)
 
-      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :all_time})
+      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :all_time}, 5_000)
 
       assert usage.request_count == 5
       assert usage.prompt_tokens == 500
@@ -174,7 +174,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       Process.sleep(100)
 
-      {:ok, breakdown} = GenServer.call(pid, {:get_usage_breakdown, tenant})
+      {:ok, breakdown} = GenServer.call(pid, {:get_usage_breakdown, tenant}, 5_000)
 
       assert Map.has_key?(breakdown, :openai)
       assert Map.has_key?(breakdown, :anthropic)
@@ -185,7 +185,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
   describe "get_usage/2" do
     test "returns error for unknown tenant", %{pid: pid} do
-      result = GenServer.call(pid, {:get_usage, "unknown_tenant", :all_time})
+      result = GenServer.call(pid, {:get_usage, "unknown_tenant", :all_time}, 5_000)
       assert result == {:error, :tenant_not_found}
     end
 
@@ -203,7 +203,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       Process.sleep(50)
 
-      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :all_time})
+      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :all_time}, 5_000)
 
       assert usage.request_count == 1
       assert usage.total_tokens == 200
@@ -223,7 +223,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       Process.sleep(50)
 
-      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :daily})
+      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :daily}, 5_000)
 
       assert usage.request_count == 1
     end
@@ -242,7 +242,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       Process.sleep(50)
 
-      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :monthly})
+      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :monthly}, 5_000)
 
       assert usage.request_count == 1
     end
@@ -263,7 +263,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       Process.sleep(50)
 
-      {:ok, remaining} = GenServer.call(pid, {:check_quota, tenant})
+      {:ok, remaining} = GenServer.call(pid, {:check_quota, tenant}, 5_000)
 
       assert remaining.daily.requests == 99
       assert remaining.daily.tokens == 9800
@@ -287,7 +287,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       Process.sleep(200)
 
-      result = GenServer.call(pid, {:check_quota, tenant})
+      result = GenServer.call(pid, {:check_quota, tenant}, 5_000)
       assert result == {:error, :quota_exceeded}
     end
 
@@ -308,7 +308,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       Process.sleep(200)
 
-      result = GenServer.call(pid, {:check_quota, tenant})
+      result = GenServer.call(pid, {:check_quota, tenant}, 5_000)
       assert result == {:error, :approaching_limit}
     end
   end
@@ -326,7 +326,8 @@ defmodule Prismatic.LLM.CostTrackerTest do
              daily_requests: 1000,
              daily_tokens: 100_000,
              daily_cost: 100.0
-           }}
+           }},
+          5_000
         )
 
       # Use more than default daily limit
@@ -344,7 +345,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
       Process.sleep(300)
 
       # Should still be within custom quota
-      {:ok, _remaining} = GenServer.call(pid, {:check_quota, tenant})
+      {:ok, _remaining} = GenServer.call(pid, {:check_quota, tenant}, 5_000)
     end
   end
 
@@ -363,9 +364,9 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       Process.sleep(50)
 
-      :ok = GenServer.call(pid, {:reset_usage, tenant, :daily})
+      :ok = GenServer.call(pid, {:reset_usage, tenant, :daily}, 5_000)
 
-      result = GenServer.call(pid, {:get_usage, tenant, :daily})
+      result = GenServer.call(pid, {:get_usage, tenant, :daily}, 5_000)
       assert result == {:error, :tenant_not_found}
     end
 
@@ -383,9 +384,9 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       Process.sleep(50)
 
-      :ok = GenServer.call(pid, {:reset_usage, tenant, :daily})
+      :ok = GenServer.call(pid, {:reset_usage, tenant, :daily}, 5_000)
 
-      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :all_time})
+      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :all_time}, 5_000)
       assert usage.request_count == 1
     end
   end
@@ -415,7 +416,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       Process.sleep(100)
 
-      data = GenServer.call(pid, :export_billing_data)
+      data = GenServer.call(pid, :export_billing_data, 5_000)
 
       assert length(data) == 2
 
@@ -455,14 +456,14 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       Process.sleep(100)
 
-      {:ok, tenant1_usage} = GenServer.call(pid, {:get_usage, tenant1, :all_time})
-      {:ok, tenant2_usage} = GenServer.call(pid, {:get_usage, tenant2, :all_time})
+      {:ok, tenant1_usage} = GenServer.call(pid, {:get_usage, tenant1, :all_time}, 5_000)
+      {:ok, tenant2_usage} = GenServer.call(pid, {:get_usage, tenant2, :all_time}, 5_000)
 
       assert tenant1_usage.total_tokens == 2000
       assert tenant2_usage.total_tokens == 1000
 
-      {:ok, tenant1_breakdown} = GenServer.call(pid, {:get_usage_breakdown, tenant1})
-      {:ok, tenant2_breakdown} = GenServer.call(pid, {:get_usage_breakdown, tenant2})
+      {:ok, tenant1_breakdown} = GenServer.call(pid, {:get_usage_breakdown, tenant1}, 5_000)
+      {:ok, tenant2_breakdown} = GenServer.call(pid, {:get_usage_breakdown, tenant2}, 5_000)
 
       assert Map.has_key?(tenant1_breakdown, :openai)
       refute Map.has_key?(tenant1_breakdown, :anthropic)
@@ -501,7 +502,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       Process.sleep(150)
 
-      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :all_time})
+      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :all_time}, 5_000)
 
       assert_in_delta usage.total_cost, expected_cost, 0.000001
     end
@@ -522,7 +523,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       Process.sleep(50)
 
-      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :all_time})
+      {:ok, usage} = GenServer.call(pid, {:get_usage, tenant, :all_time}, 5_000)
 
       assert Map.has_key?(usage, :request_count)
       assert Map.has_key?(usage, :prompt_tokens)
@@ -555,7 +556,7 @@ defmodule Prismatic.LLM.CostTrackerTest do
 
       Process.sleep(100)
 
-      {:ok, breakdown} = GenServer.call(pid, {:get_usage_breakdown, tenant})
+      {:ok, breakdown} = GenServer.call(pid, {:get_usage_breakdown, tenant}, 5_000)
 
       assert Map.has_key?(breakdown, :openai)
       assert Map.has_key?(breakdown.openai, "gpt-4")

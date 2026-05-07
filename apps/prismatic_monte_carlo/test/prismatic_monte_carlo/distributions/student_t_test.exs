@@ -31,7 +31,7 @@ defmodule PrismaticMonteCarlo.Distributions.StudentTTest do
 
     test "samples are centered around 0" do
       dist = StudentT.new(nu: 30.0)
-      samples = StudentT.sample_n(dist, 10000)
+      samples = StudentT.sample_n(dist, 10_000)
       mean = Enum.sum(samples) / length(samples)
       # Should be close to 0
       assert_in_delta mean, 0.0, 0.2

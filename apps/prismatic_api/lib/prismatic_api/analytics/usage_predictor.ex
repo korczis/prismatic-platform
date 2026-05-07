@@ -52,7 +52,7 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
   # @long_window: 10080 minutes (7 days) - used for week-over-week predictions
   @short_window 60
   @medium_window 1440
-  @long_window 10080
+  @long_window 10_080
 
   # Client API
 

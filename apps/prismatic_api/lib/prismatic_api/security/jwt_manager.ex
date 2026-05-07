@@ -159,7 +159,7 @@ defmodule PrismaticApi.Security.JWTManager do
   Rotates the signing key, creating a new key while keeping the old one valid for a grace period.
   """
   @spec rotate_key(pos_integer()) :: {:ok, String.t()} | {:error, term()}
-  def rotate_key(grace_period_seconds \\ 86400) do
+  def rotate_key(grace_period_seconds \\ 86_400) do
     GenServer.call(__MODULE__, {:rotate_key, grace_period_seconds}, 15_000)
   end
 
@@ -444,7 +444,7 @@ defmodule PrismaticApi.Security.JWTManager do
 
       jti ->
         # Store with expiration time for cleanup
-        exp = extract_exp(token) || System.system_time(:second) + 86400
+        exp = extract_exp(token) || System.system_time(:second) + 86_400
         :ets.insert(@revocation_table, {jti, exp})
         :ok
     end

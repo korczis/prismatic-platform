@@ -72,7 +72,7 @@ defmodule PrismaticAgents.Organism do
   def get_state(organism_id) do
     case PrismaticAgents.Ecosystem.DistributedRegistry.find_organism(organism_id) do
       {:ok, pid, _metadata} ->
-        {:ok, GenServer.call(pid, :get_state)}
+        {:ok, GenServer.call(pid, :get_state, 5_000)}
 
       {:error, :not_found} ->
         {:error, :not_found}

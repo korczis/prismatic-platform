@@ -63,7 +63,7 @@ defmodule MemoryTranscendenceTest do
       {memory_before, _} = Process.info(pid, [:memory, :status])
 
       # Trigger memory allocation
-      GenServer.call(pid, {:allocate_memory, 10 * 1024 * 1024}) # 10MB
+      GenServer.call(pid, {:allocate_memory, 10 * 1024 * 1024}, 5_000) # 10MB
 
       # Wait for hibernation timeout
       Process.sleep(16_000) # Slightly over 15s hibernation timeout
@@ -73,7 +73,7 @@ defmodule MemoryTranscendenceTest do
       assert status_after == :hibernating, "Process should be hibernating"
 
       # Validate memory reduction after hibernation
-      GenServer.call(pid, :ping) # Wake up process
+      GenServer.call(pid, :ping, 5_000) # Wake up process
       {memory_after, _} = Process.info(pid, [:memory, :status])
 
       memory_reduction_ratio = memory_before[:memory] / memory_after[:memory]
@@ -245,7 +245,7 @@ defmodule MemoryTranscendenceTest do
 
       # Send a message and measure response time
       {response_time_us, response} = :timer.tc(fn ->
-        GenServer.call(pid, {:send_message, "test message", %{}})
+        GenServer.call(pid, {:send_message, "test message", %{}}, 5_000)
       end)
 
       # Validate response time is under threshold
@@ -316,7 +316,7 @@ defmodule MemoryTranscendenceTest do
 
       # Gradually increase memory usage
       for i <- 1..10 do
-        GenServer.call(pid, {:allocate, 1024 * 1024}) # 1MB per call
+        GenServer.call(pid, {:allocate, 1024 * 1024}, 5_000) # 1MB per call
         Process.sleep(100)
       end
 
@@ -329,7 +329,7 @@ defmodule MemoryTranscendenceTest do
       assert memory_growth < 20 * 1024 * 1024, "Excessive memory usage"
 
       # Trigger cleanup
-      GenServer.call(pid, :cleanup)
+      GenServer.call(pid, :cleanup, 5_000)
       :erlang.garbage_collect(pid)
 
       # Validate memory cleanup
@@ -425,22 +425,22 @@ defmodule MemoryTranscendenceTest do
       cache_items = for i <- 1..500 do
         key = "cache_key_#{i}"
         value = %{data: String.duplicate("test", 100), timestamp: DateTime.utc_now()}
-        GenServer.call(cache_pid, {:put, key, value})
+        GenServer.call(cache_pid, {:put, key, value}, 5_000)
         {key, value}
       end
 
       # Validate cache size limit
-      cache_size = GenServer.call(cache_pid, :size)
+      cache_size = GenServer.call(cache_pid, :size, 5_000)
       assert cache_size <= 500, "Cache exceeded size limit: #{cache_size}"
 
       # Wait for TTL expiration
       Process.sleep(4000) # 3+ minutes for default TTL
 
       # Trigger cleanup
-      GenServer.call(cache_pid, :cleanup)
+      GenServer.call(cache_pid, :cleanup, 5_000)
 
       # Validate cache cleanup
-      cache_size_after = GenServer.call(cache_pid, :size)
+      cache_size_after = GenServer.call(cache_pid, :size, 5_000)
       cleanup_ratio = cache_size_after / cache_size
 
       assert cleanup_ratio < 0.5, "Insufficient cache cleanup: #{cleanup_ratio}"
@@ -456,12 +456,12 @@ defmodule MemoryTranscendenceTest do
         key = "large_key_#{i}"
         # 10KB values to trigger memory pressure
         value = %{data: :crypto.strong_rand_bytes(10 * 1024)}
-        GenServer.call(cache_pid, {:put, key, value})
+        GenServer.call(cache_pid, {:put, key, value}, 5_000)
       end
 
       # Check if memory pressure eviction occurred
-      final_size = GenServer.call(cache_pid, :size)
-      memory_usage = GenServer.call(cache_pid, :memory_usage)
+      final_size = GenServer.call(cache_pid, :size, 5_000)
+      memory_usage = GenServer.call(cache_pid, :memory_usage, 5_000)
 
       # Validate eviction based on memory pressure
       assert final_size < 200, "Cache didn't evict under memory pressure"

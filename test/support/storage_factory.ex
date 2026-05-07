@@ -124,7 +124,7 @@ defmodule PrismaticStorage.Test.StorageFactory do
         metrics: %{
           active_users: Enum.random(100..5000),
           investigations_created: Enum.random(10..100),
-          api_requests: Enum.random(1000..50000),
+          api_requests: Enum.random(1000..50_000),
           response_time_ms: Enum.random(50..500),
           error_rate: Enum.random(0..5) / 100
         },

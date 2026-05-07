@@ -51,35 +51,35 @@ defmodule Prismatic.EnhancedCrossSystemValidator do
   Validate specific system integration.
   """
   def validate_system_integration(system) do
-    GenServer.call(__MODULE__, {:validate_system_integration, system})
+    GenServer.call(__MODULE__, {:validate_system_integration, system}, 5_000)
   end
 
   @doc """
   Get cross-system validation status.
   """
   def get_validation_status do
-    GenServer.call(__MODULE__, :get_validation_status)
+    GenServer.call(__MODULE__, :get_validation_status, 5_000)
   end
 
   @doc """
   Get system dependency map.
   """
   def get_system_dependencies do
-    GenServer.call(__MODULE__, :get_system_dependencies)
+    GenServer.call(__MODULE__, :get_system_dependencies, 5_000)
   end
 
   @doc """
   Register validation rule between systems.
   """
   def register_validation_rule(rule) do
-    GenServer.call(__MODULE__, {:register_validation_rule, rule})
+    GenServer.call(__MODULE__, {:register_validation_rule, rule}, 5_000)
   end
 
   @doc """
   Trigger cross-system healing.
   """
   def trigger_healing(system, issue_type) do
-    GenServer.call(__MODULE__, {:trigger_healing, system, issue_type})
+    GenServer.call(__MODULE__, {:trigger_healing, system, issue_type}, 5_000)
   end
 
   ## GenServer Implementation

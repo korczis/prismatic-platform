@@ -365,7 +365,7 @@ defmodule PrismaticWeb.Metrics.LoadTest do
           Process.sleep(500)
         end)
 
-      metrics = GenServer.call(collector, :get_latency_metrics)
+      metrics = GenServer.call(collector, :get_latency_metrics, 5_000)
 
       IO.puts("\n[LOAD TEST] Collector Latency Recording:")
       IO.puts("  - Records: #{num_records}")
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.Metrics.LoadTest do
           Process.sleep(500)
         end)
 
-      metrics = GenServer.call(collector, :get_all_metrics)
+      metrics = GenServer.call(collector, :get_all_metrics, 5_000)
 
       IO.puts("\n[LOAD TEST] Mixed Operations:")
       IO.puts("  - Operations: #{num_operations}")

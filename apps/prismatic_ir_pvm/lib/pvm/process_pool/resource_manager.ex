@@ -126,7 +126,7 @@ defmodule PVM.ProcessPool.ResourceManager do
   @spec get_usage(atom()) :: map()
   def get_usage(pool_name) do
     manager = :"#{pool_name}.ResourceManager"
-    GenServer.call(manager, :get_usage)
+    GenServer.call(manager, :get_usage, 5_000)
   end
 
   @doc """
@@ -135,7 +135,7 @@ defmodule PVM.ProcessPool.ResourceManager do
   @spec get_health(atom()) :: map()
   def get_health(pool_name) do
     manager = :"#{pool_name}.ResourceManager"
-    GenServer.call(manager, :get_health)
+    GenServer.call(manager, :get_health, 5_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule PVM.ProcessPool.ResourceManager do
   @spec add_resource_pool(atom(), resource_type(), resource_config()) :: :ok | {:error, term()}
   def add_resource_pool(pool_name, resource_type, config) do
     manager = :"#{pool_name}.ResourceManager"
-    GenServer.call(manager, {:add_resource_pool, resource_type, config})
+    GenServer.call(manager, {:add_resource_pool, resource_type, config}, 5_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule PVM.ProcessPool.ResourceManager do
   @spec remove_resource_pool(atom(), resource_type()) :: :ok | {:error, term()}
   def remove_resource_pool(pool_name, resource_type) do
     manager = :"#{pool_name}.ResourceManager"
-    GenServer.call(manager, {:remove_resource_pool, resource_type})
+    GenServer.call(manager, {:remove_resource_pool, resource_type}, 5_000)
   end
 
   @doc """

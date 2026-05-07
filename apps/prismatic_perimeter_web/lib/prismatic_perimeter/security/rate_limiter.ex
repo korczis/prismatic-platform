@@ -126,7 +126,7 @@ defmodule PrismaticPerimeterWeb.Security.RateLimiter do
   """
   @spec configure(String.t(), keyword()) :: :ok
   def configure(key, opts) do
-    GenServer.call(__MODULE__, {:configure, key, opts})
+    GenServer.call(__MODULE__, {:configure, key, opts}, 5_000)
   end
 
   # --- GenServer Callbacks ---

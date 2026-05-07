@@ -490,7 +490,7 @@ defmodule PrismaticAcademy.ContentEnhancerTest do
 
   describe "get_health_overview/0 via GenServer" do
     test "returns initial empty overview", %{pid: pid} do
-      {:ok, overview} = GenServer.call(pid, :get_health_overview)
+      {:ok, overview} = GenServer.call(pid, :get_health_overview, 5_000)
 
       assert overview.tracked_content_count == 0
       assert overview.total_pipeline_runs == 0
@@ -504,7 +504,7 @@ defmodule PrismaticAcademy.ContentEnhancerTest do
 
   describe "get_enhancement_history via GenServer" do
     test "returns empty list for unknown content", %{pid: pid} do
-      {:ok, history} = GenServer.call(pid, {:get_history, "nonexistent"})
+      {:ok, history} = GenServer.call(pid, {:get_history, "nonexistent"}, 5_000)
       assert history == []
     end
   end
@@ -535,17 +535,17 @@ defmodule PrismaticAcademy.ContentEnhancerTest do
     end
 
     test "pipeline increments pipeline_runs counter", %{pid: pid} do
-      {:ok, before} = GenServer.call(pid, :get_health_overview)
+      {:ok, before} = GenServer.call(pid, :get_health_overview, 5_000)
       assert before.total_pipeline_runs == 0
 
-      GenServer.call(pid, {:run_pipeline, "content-x"})
-      {:ok, after_run} = GenServer.call(pid, :get_health_overview)
+      GenServer.call(pid, {:run_pipeline, "content-x"}, 5_000)
+      {:ok, after_run} = GenServer.call(pid, :get_health_overview, 5_000)
       assert after_run.total_pipeline_runs == 1
     end
 
     test "pipeline stores health score", %{pid: pid} do
-      GenServer.call(pid, {:run_pipeline, "content-y"})
-      {:ok, overview} = GenServer.call(pid, :get_health_overview)
+      GenServer.call(pid, {:run_pipeline, "content-y"}, 5_000)
+      {:ok, overview} = GenServer.call(pid, :get_health_overview, 5_000)
 
       assert Map.has_key?(overview.content_health, "content-y")
       score = overview.content_health["content-y"]
@@ -555,9 +555,9 @@ defmodule PrismaticAcademy.ContentEnhancerTest do
 
     test "pipeline stores enhancement history", %{pid: pid} do
       setup_problematic_content("history-content")
-      GenServer.call(pid, {:run_pipeline, "history-content"})
+      GenServer.call(pid, {:run_pipeline, "history-content"}, 5_000)
 
-      {:ok, history} = GenServer.call(pid, {:get_history, "history-content"})
+      {:ok, history} = GenServer.call(pid, {:get_history, "history-content"}, 5_000)
       assert history != []
     end
 
@@ -576,7 +576,7 @@ defmodule PrismaticAcademy.ContentEnhancerTest do
         updated_at: DateTime.utc_now()
       })
 
-      {:ok, enhancements} = GenServer.call(pid, {:run_pipeline, "auto-apply-test"})
+      {:ok, enhancements} = GenServer.call(pid, {:run_pipeline, "auto-apply-test"}, 5_000)
 
       applied = Enum.filter(enhancements, &(&1.status == :applied))
       testing = Enum.filter(enhancements, &(&1.status == :testing))
@@ -655,8 +655,8 @@ defmodule PrismaticAcademy.ContentEnhancerTest do
   end
 
   defp run_pipeline_direct(pid, content_id) do
-    result = GenServer.call(pid, {:run_pipeline, content_id})
-    overview = GenServer.call(pid, :get_health_overview)
+    result = GenServer.call(pid, {:run_pipeline, content_id}, 5_000)
+    overview = GenServer.call(pid, :get_health_overview, 5_000)
     {result, overview}
   end
 end

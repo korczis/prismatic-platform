@@ -128,7 +128,7 @@ defmodule Mix.Tasks.Monitor.ProductionHealth do
   defp validate_component(component) do
     valid_components = ["osint", "academy", "platform"]
     if component in valid_components do
-      String.to_atom(component)
+      String.to_existing_atom(component)
     else
       Mix.shell().error("Invalid component: #{component}. Valid: #{Enum.join(valid_components, ", ")}")
       System.halt(1)
@@ -138,7 +138,7 @@ defmodule Mix.Tasks.Monitor.ProductionHealth do
   defp validate_threshold(threshold) do
     valid_thresholds = ["low", "medium", "high", "critical"]
     if threshold in valid_thresholds do
-      String.to_atom(threshold)
+      String.to_existing_atom(threshold)
     else
       Mix.shell().error("Invalid threshold: #{threshold}. Valid: #{Enum.join(valid_thresholds, ", ")}")
       System.halt(1)

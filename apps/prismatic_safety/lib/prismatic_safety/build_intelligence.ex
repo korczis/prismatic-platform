@@ -170,7 +170,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
   """
   @spec get_build_intelligence() :: map()
   def get_build_intelligence do
-    GenServer.call(__MODULE__, :get_build_intelligence)
+    GenServer.call(__MODULE__, :get_build_intelligence, 5_000)
   end
 
   @doc """
@@ -188,7 +188,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
   """
   @spec get_performance_analytics() :: map()
   def get_performance_analytics do
-    GenServer.call(__MODULE__, :get_performance_analytics)
+    GenServer.call(__MODULE__, :get_performance_analytics, 5_000)
   end
 
   ## GenServer Implementation
@@ -224,8 +224,8 @@ defmodule Prismatic.Safety.BuildIntelligence do
     new_state = initialize_dependency_graph(state)
 
     # Schedule periodic analysis
-    Process.send_after(self(), :dependency_scan, 10000)
-    Process.send_after(self(), :performance_analysis, 15000)
+    Process.send_after(self(), :dependency_scan, 10_000)
+    Process.send_after(self(), :performance_analysis, 15_000)
 
     Logger.info("Build Intelligence started - Intelligent compilation active")
 
@@ -559,7 +559,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
     base_time = length(affected_apps) * 5000
     parallelization_savings = div(base_time, @max_parallel_jobs)
     # Minimum 10 seconds
-    max(base_time - parallelization_savings, 10000)
+    max(base_time - parallelization_savings, 10_000)
   end
 
   ## Selective Compilation Functions
@@ -824,7 +824,7 @@ defmodule Prismatic.Safety.BuildIntelligence do
     # Age-based suggestions
     # > 1 day
     suggestions =
-      if cache_analysis.age > 86400 do
+      if cache_analysis.age > 86_400 do
         [
           %{
             type: :cache_refresh,

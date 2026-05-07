@@ -37,7 +37,7 @@ defmodule Sparkline.Core.PlatformCanonicalizationTest do
     end
 
     test "threads character limit returns facebook limit" do
-      assert PlatformLimits.get_character_limit("threads") == 63206
+      assert PlatformLimits.get_character_limit("threads") == 63_206
 
       assert PlatformLimits.get_character_limit("threads") ==
                PlatformLimits.get_character_limit("facebook")

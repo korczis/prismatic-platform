@@ -31,7 +31,7 @@ defmodule Prismatic.Storage.Core.PatternStore do
   """
   @spec store_pattern(pattern_id(), pattern_type(), pattern_data()) :: :ok | {:error, term()}
   def store_pattern(pattern_id, pattern_type, pattern_data) do
-    GenServer.call(__MODULE__, {:store_pattern, pattern_id, pattern_type, pattern_data})
+    GenServer.call(__MODULE__, {:store_pattern, pattern_id, pattern_type, pattern_data}, 5_000)
   end
 
   @doc """
@@ -39,7 +39,7 @@ defmodule Prismatic.Storage.Core.PatternStore do
   """
   @spec get_pattern(pattern_id()) :: {:ok, pattern_data()} | {:error, :not_found}
   def get_pattern(pattern_id) do
-    GenServer.call(__MODULE__, {:get_pattern, pattern_id})
+    GenServer.call(__MODULE__, {:get_pattern, pattern_id}, 5_000)
   end
 
   @doc """
@@ -47,7 +47,7 @@ defmodule Prismatic.Storage.Core.PatternStore do
   """
   @spec list_patterns(pattern_type(), search_options()) :: {:ok, [pattern_data()]} | {:error, term()}
   def list_patterns(pattern_type, opts \\ []) do
-    GenServer.call(__MODULE__, {:list_patterns, pattern_type, opts})
+    GenServer.call(__MODULE__, {:list_patterns, pattern_type, opts}, 5_000)
   end
 
   @doc """
@@ -55,7 +55,7 @@ defmodule Prismatic.Storage.Core.PatternStore do
   """
   @spec search_patterns(map(), search_options()) :: {:ok, [pattern_data()]} | {:error, term()}
   def search_patterns(criteria, opts \\ []) do
-    GenServer.call(__MODULE__, {:search_patterns, criteria, opts})
+    GenServer.call(__MODULE__, {:search_patterns, criteria, opts}, 5_000)
   end
 
   @doc """
@@ -63,7 +63,7 @@ defmodule Prismatic.Storage.Core.PatternStore do
   """
   @spec delete_pattern(pattern_id()) :: :ok | {:error, :not_found}
   def delete_pattern(pattern_id) do
-    GenServer.call(__MODULE__, {:delete_pattern, pattern_id})
+    GenServer.call(__MODULE__, {:delete_pattern, pattern_id}, 5_000)
   end
 
   @doc """
@@ -71,7 +71,7 @@ defmodule Prismatic.Storage.Core.PatternStore do
   """
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   # Server Callbacks

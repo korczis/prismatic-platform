@@ -159,7 +159,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticeTest do
     end
 
     test "parses monetary value correctly" do
-      assert 40000 == Justice.parse_monetary_value("40 000 Kč")
+      assert 40_000 == Justice.parse_monetary_value("40 000 Kč")
       assert 200_000 == Justice.parse_monetary_value("200000 CZK")
       assert nil == Justice.parse_monetary_value("no amount")
       assert nil == Justice.parse_monetary_value(nil)
@@ -291,7 +291,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticeTest do
       assert owner.name == "Jan Novák"
       assert owner.role == "společník"
       assert owner.shares == 5
-      assert owner.share_value == 40000
+      assert owner.share_value == 40_000
       assert owner.ownership_pct == 100.0
       assert owner.verified == true
       assert owner.verification_sources == [:justice_cz]
@@ -300,8 +300,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticeTest do
 
     test "calculates ownership percentages when missing" do
       owners = [
-        %{name: "Owner 1", share_value: 30000, ownership_pct: nil},
-        %{name: "Owner 2", share_value: 70000, ownership_pct: nil}
+        %{name: "Owner 1", share_value: 30_000, ownership_pct: nil},
+        %{name: "Owner 2", share_value: 70_000, ownership_pct: nil}
       ]
 
       result = Justice.calculate_ownership_percentages(owners, Decimal.new("100000"))
@@ -312,8 +312,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticeTest do
 
     test "preserves existing ownership percentages" do
       owners = [
-        %{name: "Owner 1", share_value: 30000, ownership_pct: 35.0},
-        %{name: "Owner 2", share_value: 70000, ownership_pct: 65.0}
+        %{name: "Owner 1", share_value: 30_000, ownership_pct: 35.0},
+        %{name: "Owner 2", share_value: 70_000, ownership_pct: 65.0}
       ]
 
       result = Justice.calculate_ownership_percentages(owners, Decimal.new("100000"))

@@ -160,7 +160,7 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
   """
   @spec trigger_evolution(evolution_trigger(), map()) :: :ok | {:error, term()}
   def trigger_evolution(trigger, trigger_data \\ %{}) do
-    GenServer.call(__MODULE__, {:trigger_evolution, trigger, trigger_data})
+    GenServer.call(__MODULE__, {:trigger_evolution, trigger, trigger_data}, 5_000)
   end
 
   @doc """
@@ -168,7 +168,7 @@ defmodule Prismatic.Autonomous.SelfEvolveOrchestrator do
   """
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """

@@ -268,7 +268,7 @@ defmodule AppIde.Tunnel.Config do
   end
 
   @spec validate_port(term(), atom()) :: {:ok, pos_integer()} | {:error, String.t()}
-  defp validate_port(port, _name) when is_integer(port) and port > 0 and port <= 65535 do
+  defp validate_port(port, _name) when is_integer(port) and port > 0 and port <= 65_535 do
     {:ok, port}
   end
 

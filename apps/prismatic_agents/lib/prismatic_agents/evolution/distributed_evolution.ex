@@ -69,7 +69,7 @@ defmodule PrismaticAgents.Evolution.DistributedEvolution do
   """
   @spec get_evolution_metrics() :: {:ok, map()} | {:error, term()}
   def get_evolution_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   # =============================================================================

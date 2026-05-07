@@ -226,8 +226,8 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
 
     # Schedule initial checks
     Process.send_after(self(), :cache_validation, 5000)
-    Process.send_after(self(), :pattern_detection, 10000)
-    Process.send_after(self(), :predictive_check, 15000)
+    Process.send_after(self(), :pattern_detection, 10_000)
+    Process.send_after(self(), :predictive_check, 15_000)
 
     Logger.info("Enhanced Quality Guardian started - Crisis-informed protection active")
 
@@ -379,7 +379,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
 
     # Check for stale beam files
     discrepancies =
-      if cache_result.beam_file_count > 50000 do
+      if cache_result.beam_file_count > 50_000 do
         [%{type: :excessive_beam_files, count: cache_result.beam_file_count} | discrepancies]
       else
         discrepancies
@@ -774,7 +774,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
 
   @spec calculate_cache_risk(map()) :: float()
   defp calculate_cache_risk(%{warning_cache_status: :inconsistent}), do: 0.8
-  defp calculate_cache_risk(%{beam_file_count: count}) when count > 50000, do: 0.6
+  defp calculate_cache_risk(%{beam_file_count: count}) when count > 50_000, do: 0.6
   defp calculate_cache_risk(_), do: 0.0
 
   @spec calculate_trend_risk(map()) :: float()
@@ -904,7 +904,7 @@ defmodule Prismatic.Safety.EnhancedQualityGuardian do
   defp determine_integrity_status(%{warning_cache_status: :inconsistent}), do: :compromised
   defp determine_integrity_status(%{dependency_integrity: :compromised}), do: :compromised
   defp determine_integrity_status(%{dependency_integrity: :degraded}), do: :degraded
-  defp determine_integrity_status(%{beam_file_count: count}) when count > 50000, do: :degraded
+  defp determine_integrity_status(%{beam_file_count: count}) when count > 50_000, do: :degraded
   defp determine_integrity_status(_), do: :healthy
 
   @spec handle_cache_discrepancies(t(), [map()]) :: t()

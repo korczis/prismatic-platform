@@ -159,7 +159,7 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
   """
   @spec rollback(pos_integer()) :: {:ok, [fix_result()]} | {:error, term()}
   def rollback(count \\ 1) do
-    GenServer.call(__MODULE__, {:rollback, count})
+    GenServer.call(__MODULE__, {:rollback, count}, 5_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """
@@ -175,7 +175,7 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
   """
   @spec get_history(keyword()) :: {:ok, [map()]}
   def get_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_history, opts})
+    GenServer.call(__MODULE__, {:get_history, opts}, 5_000)
   end
 
   @spec register_fix_template(String.t(), term()) :: term()

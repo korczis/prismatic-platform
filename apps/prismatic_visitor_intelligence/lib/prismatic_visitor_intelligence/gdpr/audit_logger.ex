@@ -150,7 +150,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.AuditLogger do
   """
   @spec get_audit_log(String.t(), keyword()) :: {:ok, list(audit_entry())} | {:error, term()}
   def get_audit_log(visitor_fingerprint, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_log, visitor_fingerprint, opts})
+    GenServer.call(__MODULE__, {:get_log, visitor_fingerprint, opts}, 5_000)
   end
 
   @doc """
@@ -158,7 +158,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.AuditLogger do
   """
   @spec get_by_operation(operation(), keyword()) :: {:ok, list(audit_entry())} | {:error, term()}
   def get_by_operation(operation, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_by_operation, operation, opts})
+    GenServer.call(__MODULE__, {:get_by_operation, operation, opts}, 5_000)
   end
 
   @doc """
@@ -166,7 +166,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.AuditLogger do
   """
   @spec get_statistics(keyword()) :: {:ok, map()}
   def get_statistics(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_statistics, opts})
+    GenServer.call(__MODULE__, {:get_statistics, opts}, 5_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.AuditLogger do
   """
   @spec export_audit_log(keyword()) :: {:ok, binary()} | {:error, term()}
   def export_audit_log(opts \\ []) do
-    GenServer.call(__MODULE__, {:export, opts})
+    GenServer.call(__MODULE__, {:export, opts}, 5_000)
   end
 
   # Server Callbacks
@@ -303,7 +303,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.AuditLogger do
       gdpr_article: gdpr_articles
     }
 
-    GenServer.call(__MODULE__, {:log, entry})
+    GenServer.call(__MODULE__, {:log, entry}, 5_000)
   end
 
   defp generate_entry_id do

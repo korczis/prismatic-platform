@@ -100,7 +100,7 @@ defmodule PrismaticCore.LiveInspector do
     safety_status: map()
   }
   def get_adaptive_state do
-    GenServer.call(__MODULE__, {:inspect, :adaptive_supervisor})
+    GenServer.call(__MODULE__, {:inspect, :adaptive_supervisor}, 5_000)
   end
 
   @doc """
@@ -128,7 +128,7 @@ defmodule PrismaticCore.LiveInspector do
     performance_impact: map()
   }
   def get_evolution_state do
-    GenServer.call(__MODULE__, {:inspect, :zero_downtime_evolution})
+    GenServer.call(__MODULE__, {:inspect, :zero_downtime_evolution}, 5_000)
   end
 
   @doc """
@@ -156,7 +156,7 @@ defmodule PrismaticCore.LiveInspector do
     hamiltonian_evolution: map()
   }
   def get_quantum_state do
-    GenServer.call(__MODULE__, {:inspect, :quantum_optimizer})
+    GenServer.call(__MODULE__, {:inspect, :quantum_optimizer}, 5_000)
   end
 
   @doc """
@@ -183,7 +183,7 @@ defmodule PrismaticCore.LiveInspector do
     configuration_status: map()
   }
   def get_system_health do
-    GenServer.call(__MODULE__, {:inspect, :system})
+    GenServer.call(__MODULE__, {:inspect, :system}, 5_000)
   end
 
   @doc """
@@ -213,7 +213,7 @@ defmodule PrismaticCore.LiveInspector do
   """
   @spec start_stream(stream_config()) :: {:ok, inspector_id()} | {:error, term()}
   def start_stream(config) when is_map(config) do
-    GenServer.call(__MODULE__, {:start_stream, config})
+    GenServer.call(__MODULE__, {:start_stream, config}, 5_000)
   end
 
   @doc """
@@ -221,7 +221,7 @@ defmodule PrismaticCore.LiveInspector do
   """
   @spec subscribe_to_stream(inspector_id()) :: :ok | {:error, term()}
   def subscribe_to_stream(stream_id) do
-    GenServer.call(__MODULE__, {:subscribe_stream, stream_id, self()})
+    GenServer.call(__MODULE__, {:subscribe_stream, stream_id, self()}, 5_000)
   end
 
   @doc """
@@ -229,7 +229,7 @@ defmodule PrismaticCore.LiveInspector do
   """
   @spec stop_stream(inspector_id()) :: :ok
   def stop_stream(stream_id) do
-    GenServer.call(__MODULE__, {:stop_stream, stream_id})
+    GenServer.call(__MODULE__, {:stop_stream, stream_id}, 5_000)
   end
 
   @doc """
@@ -246,7 +246,7 @@ defmodule PrismaticCore.LiveInspector do
     overhead_percentage: float()
   }
   def get_inspector_performance do
-    GenServer.call(__MODULE__, :get_inspector_performance)
+    GenServer.call(__MODULE__, :get_inspector_performance, 5_000)
   end
 
   ## GenServer Implementation
@@ -765,7 +765,7 @@ defmodule PrismaticCore.LiveInspector do
   defp extract_learning_progress(_supervisor_states), do: %{accuracy: 0.85, iterations: 100}
   defp extract_pattern_recognition(_supervisor_states), do: %{patterns_detected: 3, confidence: 0.9}
   defp aggregate_performance_metrics(_supervisor_states), do: %{avg_response_time: 45.2}
-  defp predict_next_adaptation(_supervisor_states), do: %{predicted_time: System.system_time(:millisecond) + 30000}
+  defp predict_next_adaptation(_supervisor_states), do: %{predicted_time: System.system_time(:millisecond) + 30_000}
   defp extract_adaptation_history(_supervisor_states), do: []
   defp assess_safety_status(_supervisor_states), do: %{status: :safe, violations: 0}
 

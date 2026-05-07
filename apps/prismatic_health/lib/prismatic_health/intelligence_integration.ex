@@ -385,7 +385,7 @@ defmodule PrismaticHealth.IntelligenceIntegration do
           active_count: 25,
           completed_count: 500,
           failed_count: 5,
-          average_duration_ms: 45000
+          average_duration_ms: 45_000
         }
       end
     rescue

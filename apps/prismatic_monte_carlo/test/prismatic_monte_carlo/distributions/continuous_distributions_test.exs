@@ -61,7 +61,7 @@ defmodule PrismaticMonteCarlo.Distributions.ContinuousDistributionsTest do
 
     test "mean matches theoretical value" do
       dist = FDistribution.new(d1: 5.0, d2: 10.0)
-      samples = FDistribution.sample_n(dist, 10000)
+      samples = FDistribution.sample_n(dist, 10_000)
 
       sample_mean = Enum.sum(samples) / length(samples)
       theoretical_mean = FDistribution.mean(dist)

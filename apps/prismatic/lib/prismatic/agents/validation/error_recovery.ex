@@ -68,7 +68,7 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
     strategy = Keyword.get(opts, :strategy, :exponential_backoff)
     max_retries = Keyword.get(opts, :max_retries, 3)
     backoff_base_ms = Keyword.get(opts, :backoff_base_ms, 1000)
-    backoff_max_ms = Keyword.get(opts, :backoff_max_ms, 30000)
+    backoff_max_ms = Keyword.get(opts, :backoff_max_ms, 30_000)
     circuit_breaker_enabled = Keyword.get(opts, :circuit_breaker_enabled, true)
     consciousness_level = Keyword.get(opts, :consciousness_level, :l6_abstraction)
 

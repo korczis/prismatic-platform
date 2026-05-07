@@ -261,7 +261,7 @@ defmodule Prismatic.MCP.BlackboardPropertyTest do
                   constant(%{}),
                   constant([]),
                   # Very long key
-                  string(:printable, max_length: 10000)
+                  string(:printable, max_length: 10_000)
                 ]),
               max_runs: 100
             ) do

@@ -102,20 +102,20 @@ defmodule Prismatic.MCP.Protocol do
   @jsonrpc_version "2.0"
 
   # Error codes (JSON-RPC 2.0 standard)
-  @error_parse_error -32700
-  @error_invalid_request -32600
-  @error_method_not_found -32601
-  @error_invalid_params -32602
-  @error_internal_error -32603
+  @error_parse_error -32_700
+  @error_invalid_request -32_600
+  @error_method_not_found -32_601
+  @error_invalid_params -32_602
+  @error_internal_error -32_603
 
   # MCP-specific error codes
-  @error_tool_execution_failed -32000
-  @error_resource_not_found -32001
-  @error_resource_read_failed -32002
-  @error_sampling_failed -32003
-  @error_rate_limit_exceeded -32004
-  @error_authentication_required -32005
-  @error_permission_denied -32006
+  @error_tool_execution_failed -32_000
+  @error_resource_not_found -32_001
+  @error_resource_read_failed -32_002
+  @error_sampling_failed -32_003
+  @error_rate_limit_exceeded -32_004
+  @error_authentication_required -32_005
+  @error_permission_denied -32_006
 
   # Type definitions
   @type request_id :: String.t() | integer() | nil

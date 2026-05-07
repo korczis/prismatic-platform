@@ -78,7 +78,7 @@ defmodule Prismatic.RealTimeTranscendence.StreamingOptimizer do
   """
   @spec get_metrics() :: performance_metrics()
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   @doc """

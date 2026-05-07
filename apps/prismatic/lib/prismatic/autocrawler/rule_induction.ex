@@ -164,7 +164,7 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
   @spec induce_rules(GenServer.server(), map(), atom()) ::
           {:ok, [extraction_rule()]} | {:error, atom()}
   def induce_rules(engine, feature_vector, page_type) do
-    GenServer.call(engine, {:induce_rules, feature_vector, page_type})
+    GenServer.call(engine, {:induce_rules, feature_vector, page_type}, 5_000)
   end
 
   @doc """
@@ -181,7 +181,7 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
   @spec apply_rules(GenServer.server(), String.t(), [extraction_rule()]) ::
           {:ok, extraction_result()} | {:error, atom()}
   def apply_rules(engine, html_content, rules) do
-    GenServer.call(engine, {:apply_rules, html_content, rules})
+    GenServer.call(engine, {:apply_rules, html_content, rules}, 5_000)
   end
 
   @doc """
@@ -190,7 +190,7 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
   @spec get_site_profile(GenServer.server(), String.t()) ::
           {:ok, site_profile()} | {:error, :not_found}
   def get_site_profile(engine, domain) do
-    GenServer.call(engine, {:get_site_profile, domain})
+    GenServer.call(engine, {:get_site_profile, domain}, 5_000)
   end
 
   @doc """

@@ -72,7 +72,7 @@ defmodule AiDrift.Production.ConfigurationManager do
   """
   @spec update_hot_config(map(), keyword()) :: {:ok, String.t()} | {:error, String.t()}
   def update_hot_config(new_config, opts \\ []) do
-    GenServer.call(__MODULE__, {:update_hot_config, new_config, opts})
+    GenServer.call(__MODULE__, {:update_hot_config, new_config, opts}, 5_000)
   end
 
   @doc """
@@ -104,7 +104,7 @@ defmodule AiDrift.Production.ConfigurationManager do
   """
   @spec rollback_to_version(String.t()) :: {:ok, String.t()} | {:error, String.t()}
   def rollback_to_version(version) do
-    GenServer.call(__MODULE__, {:rollback_to_version, version})
+    GenServer.call(__MODULE__, {:rollback_to_version, version}, 5_000)
   end
 
   @doc """
@@ -120,7 +120,7 @@ defmodule AiDrift.Production.ConfigurationManager do
   """
   @spec list_versions() :: {:ok, list()}
   def list_versions do
-    GenServer.call(__MODULE__, :list_versions)
+    GenServer.call(__MODULE__, :list_versions, 5_000)
   end
 
   @doc """
@@ -128,7 +128,7 @@ defmodule AiDrift.Production.ConfigurationManager do
   """
   @spec validate_config(map()) :: :ok | {:error, String.t()}
   def validate_config(config) do
-    GenServer.call(__MODULE__, {:validate_config, config})
+    GenServer.call(__MODULE__, {:validate_config, config}, 5_000)
   end
 
   @doc """
@@ -136,7 +136,7 @@ defmodule AiDrift.Production.ConfigurationManager do
   """
   @spec get_update_stats() :: {:ok, map()}
   def get_update_stats do
-    GenServer.call(__MODULE__, :get_update_stats)
+    GenServer.call(__MODULE__, :get_update_stats, 5_000)
   end
 
   @doc """

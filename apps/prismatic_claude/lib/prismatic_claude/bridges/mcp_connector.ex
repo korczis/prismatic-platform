@@ -103,8 +103,9 @@ defmodule PrismaticClaude.Bridges.McpConnector do
   def init(_opts) do
     Logger.info("[McpConnector] Initializing MCP bridge to Prismatic server...")
 
-    # Attempt initial connection
-    send(self(), :connect)
+    # Attempt initial connection — delay 3s so Phoenix endpoint binds first
+    # (avoids "[MCP] ✗ Server failed: econnrefused" boot-race noise).
+    Process.send_after(self(), :connect, 3_000)
 
     state = %{
       connected: false,

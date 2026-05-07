@@ -399,7 +399,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
         end
 
         def get_state do
-          GenServer.call(__MODULE__, :get)
+          GenServer.call(__MODULE__, :get, 5_000)
         end
 
         def set_state(value) do
@@ -755,11 +755,11 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
         end
 
         def increment do
-          GenServer.call(__MODULE__, :increment)
+          GenServer.call(__MODULE__, :increment, 5_000)
         end
 
         def get do
-          GenServer.call(__MODULE__, :get)
+          GenServer.call(__MODULE__, :get, 5_000)
         end
 
         # Callbacks without @impl

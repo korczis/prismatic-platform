@@ -308,6 +308,7 @@ defmodule Prismatic.Blackboard.Integrations.DecisionPipeline do
   defp sanitize_metadata(_), do: %{}
 
   defp sanitize_value(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
+
   defp sanitize_value(v) when is_atom(v) and not is_nil(v) and not is_boolean(v),
     do: Atom.to_string(v)
 

@@ -43,7 +43,7 @@ defmodule Sparkline.Vision.AnalyzerCrashPreventionTest do
     end
 
     test "handles non-binary, non-string input without crashing" do
-      result = Analyzer.analyze(12345)
+      result = Analyzer.analyze(12_345)
       assert match?({:error, _}, result)
     end
 

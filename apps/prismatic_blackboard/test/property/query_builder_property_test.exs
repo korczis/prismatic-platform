@@ -468,7 +468,7 @@ defmodule PrismaticBlackboard.Query.BuilderPropertyTest do
     end
 
     property "limit sets limit value" do
-      check all(limit_val <- integer(1..10000), max_runs: 50) do
+      check all(limit_val <- integer(1..10_000), max_runs: 50) do
         builder = Builder.new() |> Builder.limit(limit_val)
 
         assert builder.limit == limit_val
@@ -476,7 +476,7 @@ defmodule PrismaticBlackboard.Query.BuilderPropertyTest do
     end
 
     property "skip sets skip value" do
-      check all(skip_val <- integer(0..10000), max_runs: 50) do
+      check all(skip_val <- integer(0..10_000), max_runs: 50) do
         builder = Builder.new() |> Builder.skip(skip_val)
 
         assert builder.skip == skip_val

@@ -91,7 +91,7 @@ defmodule Prismatic.IR.BEAM.TelemetryAdapter do
   """
   @spec get_metrics() :: map()
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   @doc """
@@ -99,7 +99,7 @@ defmodule Prismatic.IR.BEAM.TelemetryAdapter do
   """
   @spec force_update() :: :ok
   def force_update do
-    GenServer.call(__MODULE__, :force_update)
+    GenServer.call(__MODULE__, :force_update, 5_000)
   end
 
   @doc """
@@ -107,7 +107,7 @@ defmodule Prismatic.IR.BEAM.TelemetryAdapter do
   """
   @spec set_enabled(boolean()) :: :ok
   def set_enabled(enabled) when is_boolean(enabled) do
-    GenServer.call(__MODULE__, {:set_enabled, enabled})
+    GenServer.call(__MODULE__, {:set_enabled, enabled}, 5_000)
   end
 
   @doc """
@@ -115,7 +115,7 @@ defmodule Prismatic.IR.BEAM.TelemetryAdapter do
   """
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 5_000)
   end
 
   # GenServer Callbacks

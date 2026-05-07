@@ -212,7 +212,7 @@ defmodule Mix.Tasks.Pack.Status do
     cond do
       diff < 60 -> "just now"
       diff < 3600 -> "#{div(diff, 60)} minutes ago"
-      diff < 86400 -> "#{div(diff, 3600)} hours ago"
+      diff < 86_400 -> "#{div(diff, 3600)} hours ago"
       diff < 604_800 -> "#{div(diff, 86400)} days ago"
       true -> Calendar.strftime(datetime, "%Y-%m-%d")
     end

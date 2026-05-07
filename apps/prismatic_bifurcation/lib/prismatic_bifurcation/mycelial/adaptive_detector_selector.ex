@@ -71,7 +71,7 @@ defmodule PrismaticBifurcation.Mycelial.AdaptiveDetectorSelector do
   """
   @spec get_pattern_stats() :: map()
   def get_pattern_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   ## Server Callbacks

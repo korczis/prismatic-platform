@@ -168,7 +168,7 @@ defmodule PrismaticMycelialNx.Sync.Coordinator do
   """
   @spec propagate(GenServer.server(), KnowledgeState.t(), keyword()) :: :ok | {:error, term()}
   def propagate(coordinator, %KnowledgeState{} = state, opts \\ []) do
-    GenServer.call(coordinator, {:propagate, state, opts})
+    GenServer.call(coordinator, {:propagate, state, opts}, 5_000)
   end
 
   @doc """
@@ -209,7 +209,7 @@ defmodule PrismaticMycelialNx.Sync.Coordinator do
   """
   @spec register_node(GenServer.server(), node_id(), [domain()]) :: :ok
   def register_node(coordinator, node_id, domains \\ []) do
-    GenServer.call(coordinator, {:register_node, node_id, domains})
+    GenServer.call(coordinator, {:register_node, node_id, domains}, 5_000)
   end
 
   @doc """
@@ -221,7 +221,7 @@ defmodule PrismaticMycelialNx.Sync.Coordinator do
   """
   @spec unregister_node(GenServer.server(), node_id()) :: :ok
   def unregister_node(coordinator, node_id) do
-    GenServer.call(coordinator, {:unregister_node, node_id})
+    GenServer.call(coordinator, {:unregister_node, node_id}, 5_000)
   end
 
   @doc """
@@ -233,7 +233,7 @@ defmodule PrismaticMycelialNx.Sync.Coordinator do
   """
   @spec status(GenServer.server()) :: map()
   def status(coordinator) do
-    GenServer.call(coordinator, :status)
+    GenServer.call(coordinator, :status, 5_000)
   end
 
   @doc """
@@ -245,7 +245,7 @@ defmodule PrismaticMycelialNx.Sync.Coordinator do
   """
   @spec stats(GenServer.server()) :: map()
   def stats(coordinator) do
-    GenServer.call(coordinator, :stats)
+    GenServer.call(coordinator, :stats, 5_000)
   end
 
   @doc """
@@ -269,7 +269,7 @@ defmodule PrismaticMycelialNx.Sync.Coordinator do
   """
   @spec create_sync_flow(GenServer.server(), domain(), keyword()) :: Flow.t()
   def create_sync_flow(coordinator, domain, opts \\ []) do
-    {:ok, producer} = GenServer.call(coordinator, {:get_producer, domain})
+    {:ok, producer} = GenServer.call(coordinator, {:get_producer, domain}, 5_000)
 
     stages = Keyword.get(opts, :stages, System.schedulers_online())
     max_demand = Keyword.get(opts, :max_demand, 100)
@@ -296,7 +296,7 @@ defmodule PrismaticMycelialNx.Sync.Coordinator do
   @spec start_broadway_pipeline(GenServer.server(), domain(), keyword()) ::
           {:ok, pid()} | {:error, term()}
   def start_broadway_pipeline(coordinator, domain, opts \\ []) do
-    GenServer.call(coordinator, {:start_broadway, domain, opts})
+    GenServer.call(coordinator, {:start_broadway, domain, opts}, 5_000)
   end
 
   @doc """

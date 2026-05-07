@@ -73,9 +73,9 @@ defmodule PrismaticStorageDuckdb.Test.StorageFactory do
       key: "analytics_#{:rand.uniform(100000)}",
       value: %{
         event_id: "event_#{:rand.uniform(100000)}",
-        timestamp: DateTime.add(base_timestamp, -:rand.uniform(86400), :second),
+        timestamp: DateTime.add(base_timestamp, -:rand.uniform(86_400), :second),
         metrics: %{
-          page_views: Enum.random(100..10000),
+          page_views: Enum.random(100..10_000),
           unique_visitors: Enum.random(50..5000),
           bounce_rate: :rand.uniform() * 0.8,  # 0-80%
           conversion_rate: :rand.uniform() * 0.1,  # 0-10%
@@ -299,7 +299,7 @@ defmodule PrismaticStorageDuckdb.Test.StorageFactory do
   end
 
   defp build_generic do
-    key_id = :rand.uniform(100000)
+    key_id = :rand.uniform(100_000)
 
     %{
       key: "generic_#{key_id}",
@@ -310,7 +310,7 @@ defmodule PrismaticStorageDuckdb.Test.StorageFactory do
         description: "Generic test data for storage adapter testing",
         properties: %{
           string_prop: "test_string_#{:rand.uniform(1000)}",
-          integer_prop: :rand.uniform(10000),
+          integer_prop: :rand.uniform(10_000),
           float_prop: :rand.uniform() * 1000,
           boolean_prop: Enum.random([true, false]),
           list_prop: [

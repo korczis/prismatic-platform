@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
   def metric_card(assigns) do
     ~H"""
     <div class={[
-      "bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl hover:scale-[1.02] transform",
+      "bg-white/5 rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl hover:scale-[1.02] transform",
       @class
     ]}>
       <!-- Header with icon and title -->
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
       grid_columns_class(@columns)
     ]}>
       <%= for {stat, index} <- Enum.with_index(@stats) do %>
-        <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 p-6 transition-all duration-300 hover:shadow-lg">
+        <div class="bg-white/5 rounded-xl shadow-md border border-white/5 p-6 transition-all duration-300 hover:shadow-lg">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm font-medium text-gray-400 mb-1">
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
   @spec activity_feed(term()) :: term()
   def activity_feed(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5">
+    <div class="bg-white/5 rounded-xl shadow-lg border border-white/5">
       <div class="p-6 border-b border-white/5">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-semibold text-white">{@title}</h3>
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
     assigns = assign(assigns, :percentage, round(assigns.value / assigns.max_value * 100))
 
     ~H"""
-    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
+    <div class="bg-white/5 rounded-xl shadow-lg border border-white/5 p-6">
       <h3 class="text-lg font-semibold text-white mb-6">{@title}</h3>
 
       <div class="relative h-48 flex items-center justify-center">
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
       "flex items-center space-x-1 px-2 py-1 rounded-full text-xs font-medium",
       case @trend do
         "up" -> "bg-green-500/10 text-green-300"
-        "down" -> "bg-red-500/10 text-red-300"
+        "down" -> "bg-indigo-500/10 text-indigo-300"
         _ -> "bg-white/5 text-gray-300"
       end
     ]}>
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
       case @status do
         "success" -> "bg-green-500/10 text-green-300"
         "warning" -> "bg-yellow-500/10 text-yellow-300"
-        "error" -> "bg-red-500/10 text-red-300"
+        "error" -> "bg-indigo-500/10 text-indigo-300"
         "info" -> "bg-blue-500/10 text-blue-300"
         _ -> "bg-white/5 text-gray-300"
       end
@@ -382,7 +382,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
         @percentage >= 90 -> "bg-green-500/10 text-green-300"
         @percentage >= 70 -> "bg-yellow-500/10 text-yellow-300"
         @percentage >= 50 -> "bg-orange-500/10 text-orange-300"
-        true -> "bg-red-500/10 text-red-300"
+        true -> "bg-indigo-500/10 text-indigo-300"
       end
     ]}>
       <%= cond do %>
@@ -423,12 +423,12 @@ defmodule PrismaticWeb.Components.DashboardCards do
 
       "red" ->
         %{
-          text: "text-red-400",
-          icon_bg: "bg-red-500/10",
-          icon_text: "text-red-400",
-          button_text: "text-red-300",
-          button_bg: "bg-red-50 bg-red-500/50",
-          button_hover: "bg-red-500/10"
+          text: "text-indigo-400",
+          icon_bg: "bg-indigo-500/10",
+          icon_text: "text-indigo-400",
+          button_text: "text-indigo-300",
+          button_bg: "bg-indigo-50 bg-indigo-500/50",
+          button_hover: "bg-indigo-500/10"
         }
 
       "purple" ->
@@ -460,7 +460,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
     case type do
       "success" -> "bg-green-500"
       "warning" -> "bg-yellow-500"
-      "error" -> "bg-red-500"
+      "error" -> "bg-indigo-500"
       "info" -> "bg-blue-500"
       _ -> "bg-gray-500"
     end

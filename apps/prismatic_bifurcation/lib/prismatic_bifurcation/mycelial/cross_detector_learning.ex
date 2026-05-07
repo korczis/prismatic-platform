@@ -119,7 +119,7 @@ defmodule PrismaticBifurcation.Mycelial.CrossDetectorLearning do
   """
   @spec get_consensus([{detector_type(), map()}]) :: {:ok, consensus_result()}
   def get_consensus(detector_results) do
-    GenServer.call(__MODULE__, {:get_consensus, detector_results})
+    GenServer.call(__MODULE__, {:get_consensus, detector_results}, 5_000)
   end
 
   @doc """
@@ -127,7 +127,7 @@ defmodule PrismaticBifurcation.Mycelial.CrossDetectorLearning do
   """
   @spec get_adaptive_thresholds(detector_type()) :: {:ok, map()}
   def get_adaptive_thresholds(detector) do
-    GenServer.call(__MODULE__, {:get_thresholds, detector})
+    GenServer.call(__MODULE__, {:get_thresholds, detector}, 5_000)
   end
 
   @doc """
@@ -143,7 +143,7 @@ defmodule PrismaticBifurcation.Mycelial.CrossDetectorLearning do
   """
   @spec find_similar_patterns(map(), keyword()) :: {:ok, [map()]}
   def find_similar_patterns(signal_features, opts \\ []) do
-    GenServer.call(__MODULE__, {:find_similar, signal_features, opts})
+    GenServer.call(__MODULE__, {:find_similar, signal_features, opts}, 5_000)
   end
 
   @doc """
@@ -151,7 +151,7 @@ defmodule PrismaticBifurcation.Mycelial.CrossDetectorLearning do
   """
   @spec get_network_stats() :: {:ok, map()}
   def get_network_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule PrismaticBifurcation.Mycelial.CrossDetectorLearning do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 5_000)
   end
 
   # ============================================================================

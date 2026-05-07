@@ -240,7 +240,7 @@ defmodule MetricsIntegrationBenchmark do
           end
         end,
         "verify_metadata_preservation" => fn ->
-          metadata = %{test_id: :rand.uniform(10000), source: "benchmark"}
+          metadata = %{test_id: :rand.uniform(10_000), source: "benchmark"}
           Collector.record_latency(:meta_test, 100.0, metadata)
           Process.sleep(2)
 

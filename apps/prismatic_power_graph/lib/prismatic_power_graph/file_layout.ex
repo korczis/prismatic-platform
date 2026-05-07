@@ -233,7 +233,7 @@ defmodule PrismaticPowerGraph.FileLayout do
         ) ::
           entity_path_result()
   def entity_path(entity_id, type) do
-    GenServer.call(__MODULE__, {:entity_path, entity_id, type})
+    GenServer.call(__MODULE__, {:entity_path, entity_id, type}, 5_000)
   end
 
   @doc """
@@ -245,7 +245,7 @@ defmodule PrismaticPowerGraph.FileLayout do
         ) ::
           relationship_path_result()
   def relationship_path(relationship_id, type) do
-    GenServer.call(__MODULE__, {:relationship_path, relationship_id, type})
+    GenServer.call(__MODULE__, {:relationship_path, relationship_id, type}, 5_000)
   end
 
   @doc """
@@ -253,7 +253,7 @@ defmodule PrismaticPowerGraph.FileLayout do
   """
   @spec ensure_entity_directory(Entity.entity_id()) :: :ok | {:error, term()}
   def ensure_entity_directory(entity_id) do
-    GenServer.call(__MODULE__, {:ensure_entity_directory, entity_id})
+    GenServer.call(__MODULE__, {:ensure_entity_directory, entity_id}, 5_000)
   end
 
   @doc """
@@ -261,7 +261,7 @@ defmodule PrismaticPowerGraph.FileLayout do
   """
   @spec ensure_relationship_directory(Relationship.relationship_id()) :: :ok | {:error, term()}
   def ensure_relationship_directory(relationship_id) do
-    GenServer.call(__MODULE__, {:ensure_relationship_directory, relationship_id})
+    GenServer.call(__MODULE__, {:ensure_relationship_directory, relationship_id}, 5_000)
   end
 
   @doc """
@@ -269,7 +269,7 @@ defmodule PrismaticPowerGraph.FileLayout do
   """
   @spec list_entities(Entity.entity_type()) :: {:ok, [Entity.entity_id()]} | {:error, term()}
   def list_entities(entity_type) do
-    GenServer.call(__MODULE__, {:list_entities, entity_type})
+    GenServer.call(__MODULE__, {:list_entities, entity_type}, 5_000)
   end
 
   @doc """
@@ -277,7 +277,7 @@ defmodule PrismaticPowerGraph.FileLayout do
   """
   @spec list_entity_versions(Entity.entity_id()) :: {:ok, [String.t()]} | {:error, term()}
   def list_entity_versions(entity_id) do
-    GenServer.call(__MODULE__, {:list_entity_versions, entity_id})
+    GenServer.call(__MODULE__, {:list_entity_versions, entity_id}, 5_000)
   end
 
   @doc """
@@ -285,7 +285,7 @@ defmodule PrismaticPowerGraph.FileLayout do
   """
   @spec get_statistics() :: {:ok, map()} | {:error, term()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 5_000)
   end
 
   @doc """

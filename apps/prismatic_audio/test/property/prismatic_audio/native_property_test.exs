@@ -72,7 +72,7 @@ defmodule PrismaticAudio.NativePropertyTest do
     check all(
             pcm_samples <-
               StreamData.list_of(
-                StreamData.integer(-32768..32767),
+                StreamData.integer(-32_768..32_767),
                 min_length: 0,
                 max_length: 1000
               ),
@@ -95,12 +95,12 @@ defmodule PrismaticAudio.NativePropertyTest do
         assert 0.0 in float_samples
       end
 
-      if 32767 in pcm_samples do
+      if 32_767 in pcm_samples do
         # 32767 / 32768.0 ≈ 0.999969482421875
         assert_in_delta(Enum.max(float_samples), 0.999969482421875, 0.001)
       end
 
-      if -32768 in pcm_samples do
+      if -32_768 in pcm_samples do
         assert -1.0 in float_samples
       end
     end
@@ -111,7 +111,7 @@ defmodule PrismaticAudio.NativePropertyTest do
     check all(
             samples <-
               StreamData.list_of(
-                StreamData.integer(0..32767),
+                StreamData.integer(0..32_767),
                 min_length: 2,
                 max_length: 100
               ),
@@ -121,7 +121,7 @@ defmodule PrismaticAudio.NativePropertyTest do
 
       # For positive PCM16 values, larger input should produce larger output
       for {pcm, float_val} <- Enum.zip(samples, float_samples) do
-        expected = pcm / 32768.0
+        expected = pcm / 32_768.0
         assert_in_delta(float_val, expected, 0.0001)
       end
     end
@@ -130,7 +130,7 @@ defmodule PrismaticAudio.NativePropertyTest do
   @tag :property
   property "pcm16_to_float32 handles empty and singleton lists" do
     check all(
-            sample <- StreamData.integer(-32768..32767),
+            sample <- StreamData.integer(-32_768..32_767),
             max_runs: 20
           ) do
       # Empty list
@@ -139,7 +139,7 @@ defmodule PrismaticAudio.NativePropertyTest do
       # Single sample
       result = Native.pcm16_to_float32([sample])
       assert length(result) == 1
-      expected = sample / 32768.0
+      expected = sample / 32_768.0
       assert_in_delta(hd(result), expected, 0.0001)
     end
   end
@@ -341,7 +341,7 @@ defmodule PrismaticAudio.NativePropertyTest do
     check all(
             pcm_samples <-
               StreamData.list_of(
-                StreamData.integer(-32768..32767),
+                StreamData.integer(-32_768..32_767),
                 min_length: 0,
                 max_length: 200
               ),

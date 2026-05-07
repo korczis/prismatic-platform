@@ -150,7 +150,7 @@ defmodule Mix.Tasks.Quality.CosmicDimensions do
     pattern_extraction = :rand.uniform(50) + 25
     executable_ratio = 0.40 + (:rand.uniform(30) / 100)
 
-    base_score = min(doc_count / 10000 * 40, 40)
+    base_score = min(doc_count / 10_000 * 40, 40)
     accuracy_score = doc_accuracy * 30
     pattern_score = min(pattern_extraction / 75 * 20, 20)
     executable_score = executable_ratio * 10

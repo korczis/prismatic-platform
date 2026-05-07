@@ -126,7 +126,7 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
   """
   @spec get_emergency_status() :: {:ok, map()} | {:error, term()}
   def get_emergency_status do
-    GenServer.call(__MODULE__, :get_emergency_status)
+    GenServer.call(__MODULE__, :get_emergency_status, 5_000)
   end
 
   @doc """
@@ -142,7 +142,7 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
   """
   @spec deactivate_emergency(String.t()) :: :ok | {:error, term()}
   def deactivate_emergency(deactivation_reason) do
-    GenServer.call(__MODULE__, {:deactivate_emergency, deactivation_reason})
+    GenServer.call(__MODULE__, {:deactivate_emergency, deactivation_reason}, 5_000)
   end
 
   @doc """
@@ -150,7 +150,7 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
   """
   @spec escalate_authority(authority_level(), String.t()) :: :ok | {:error, term()}
   def escalate_authority(new_level, justification) do
-    GenServer.call(__MODULE__, {:escalate_authority, new_level, justification})
+    GenServer.call(__MODULE__, {:escalate_authority, new_level, justification}, 5_000)
   end
 
   @doc """
@@ -158,7 +158,7 @@ defmodule Prismatic.QuantumSecurity.EmergencyResponse do
   """
   @spec send_emergency_notification(String.t(), map()) :: :ok
   def send_emergency_notification(message, context) do
-    GenServer.call(__MODULE__, {:send_emergency_notification, message, context})
+    GenServer.call(__MODULE__, {:send_emergency_notification, message, context}, 5_000)
   end
 
   # --- GenServer Callbacks ---

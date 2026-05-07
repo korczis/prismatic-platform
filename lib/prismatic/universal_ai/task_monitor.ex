@@ -65,7 +65,7 @@ defmodule Prismatic.UniversalAi.TaskMonitor do
   Register a new task for monitoring.
   """
   def register_task(%Task{} = task) do
-    GenServer.call(__MODULE__, {:register_task, task, System.monotonic_time(:millisecond)})
+    GenServer.call(__MODULE__, {:register_task, task, System.monotonic_time(:millisecond)}, 5_000)
   end
 
   @doc """
@@ -79,28 +79,28 @@ defmodule Prismatic.UniversalAi.TaskMonitor do
   Complete task monitoring with final results.
   """
   def complete_task(task_id, %Result{} = result) when is_binary(task_id) do
-    GenServer.call(__MODULE__, {:complete_task, task_id, result, System.monotonic_time(:millisecond)})
+    GenServer.call(__MODULE__, {:complete_task, task_id, result, System.monotonic_time(:millisecond)}, 5_000)
   end
 
   @doc """
   Get comprehensive monitoring status.
   """
   def get_monitoring_status do
-    GenServer.call(__MODULE__, :get_monitoring_status)
+    GenServer.call(__MODULE__, :get_monitoring_status, 5_000)
   end
 
   @doc """
   Get performance analytics for a specific platform.
   """
   def get_platform_analytics(platform) when platform in [:claude_code, :gemini, :chatgpt, :local_llm] do
-    GenServer.call(__MODULE__, {:get_platform_analytics, platform})
+    GenServer.call(__MODULE__, {:get_platform_analytics, platform}, 5_000)
   end
 
   @doc """
   Get active task monitoring data.
   """
   def get_active_tasks do
-    GenServer.call(__MODULE__, :get_active_tasks)
+    GenServer.call(__MODULE__, :get_active_tasks, 5_000)
   end
 
   ## GenServer Implementation

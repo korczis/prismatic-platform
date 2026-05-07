@@ -211,7 +211,7 @@ defmodule Prismatic.Performance.Patterns.TokenBucketRateLimiter do
     tokens_needed = Keyword.get(opts, :tokens, 1)
     priority = Keyword.get(opts, :priority, :normal)
 
-    GenServer.call(via_tuple(name), {:check, tokens_needed, priority})
+    GenServer.call(via_tuple(name), {:check, tokens_needed, priority}, 5_000)
   end
 
   @doc """

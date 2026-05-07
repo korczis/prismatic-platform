@@ -98,7 +98,7 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
   """
   @spec send_notification(String.t(), keyword()) :: :ok | {:error, term()}
   def send_notification(text, opts \\ []) do
-    GenServer.call(__MODULE__, {:send_notification, text, opts})
+    GenServer.call(__MODULE__, {:send_notification, text, opts}, 5_000)
   end
 
   @doc """
@@ -106,7 +106,7 @@ defmodule PrismaticVisitorIntelligence.Notifications.SlackClient do
   """
   @spec circuit_status() :: :open | :closed | :half_open
   def circuit_status do
-    GenServer.call(__MODULE__, :circuit_status)
+    GenServer.call(__MODULE__, :circuit_status, 5_000)
   end
 
   # Server Callbacks

@@ -192,7 +192,7 @@ defmodule Prismatic.Collective.SwarmCoordinator do
   """
   @spec iterate(String.t()) :: {:ok, swarm()} | {:error, term()}
   def iterate(swarm_id) do
-    GenServer.call(__MODULE__, {:iterate, swarm_id})
+    GenServer.call(__MODULE__, {:iterate, swarm_id}, 5_000)
   end
 
   @doc """
@@ -240,7 +240,7 @@ defmodule Prismatic.Collective.SwarmCoordinator do
   """
   @spec get_swarm(String.t()) :: {:ok, swarm()} | {:error, :not_found}
   def get_swarm(swarm_id) do
-    GenServer.call(__MODULE__, {:get_swarm, swarm_id})
+    GenServer.call(__MODULE__, {:get_swarm, swarm_id}, 5_000)
   end
 
   @doc """

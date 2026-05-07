@@ -27,7 +27,7 @@ defmodule Prismatic.Utils.DeterministicUUIDTest do
     end
 
     test "long string produces valid UUID" do
-      long_string = String.duplicate("a", 10000)
+      long_string = String.duplicate("a", 10_000)
       uuid = DeterministicUUID.from_string(long_string)
 
       assert DeterministicUUID.valid_uuid?(uuid)

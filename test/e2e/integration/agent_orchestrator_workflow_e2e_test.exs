@@ -377,8 +377,8 @@ defmodule PrismaticPlatform.E2E.Integration.AgentOrchestratorWorkflowTest do
     # Parse timestamp from UI format (e.g., "12:34:56.789")
     case Regex.run(~r/(\d+):(\d+):(\d+)\.?(\d*)/, time_string) do
       [_, h, m, s, ms] ->
-        String.to_integer(h) * 3600000 +
-        String.to_integer(m) * 60000 +
+        String.to_integer(h) * 3_600_000 +
+        String.to_integer(m) * 60_000 +
         String.to_integer(s) * 1000 +
         String.to_integer(String.pad_trailing(ms, 3, "0"))
       _ ->

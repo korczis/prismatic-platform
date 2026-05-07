@@ -87,7 +87,7 @@ defmodule Prismatic.NCLB.DocUpdater do
   Update a specific document with current metrics.
   """
   def update_document(document_path) do
-    GenServer.call(__MODULE__, {:update_document, document_path})
+    GenServer.call(__MODULE__, {:update_document, document_path}, 5_000)
   end
 
   @doc """
@@ -101,28 +101,28 @@ defmodule Prismatic.NCLB.DocUpdater do
   Get the status of the last update operation.
   """
   def get_update_status do
-    GenServer.call(__MODULE__, :get_update_status)
+    GenServer.call(__MODULE__, :get_update_status, 5_000)
   end
 
   @doc """
   Create or update document templates.
   """
   def create_template(document_path, template_content) do
-    GenServer.call(__MODULE__, {:create_template, document_path, template_content})
+    GenServer.call(__MODULE__, {:create_template, document_path, template_content}, 5_000)
   end
 
   @doc """
   Get available templates.
   """
   def list_templates do
-    GenServer.call(__MODULE__, :list_templates)
+    GenServer.call(__MODULE__, :list_templates, 5_000)
   end
 
   @doc """
   Rollback a document to its previous version.
   """
   def rollback_document(document_path) do
-    GenServer.call(__MODULE__, {:rollback_document, document_path})
+    GenServer.call(__MODULE__, {:rollback_document, document_path}, 5_000)
   end
 
   @doc """

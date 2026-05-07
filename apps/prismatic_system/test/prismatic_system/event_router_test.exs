@@ -879,7 +879,7 @@ defmodule PrismaticSystem.EventRouterTest do
         # Potentially problematic events
         {:error, self(),
          {Logger, "Error event with special data", System.system_time(:millisecond),
-          %{large_data: String.duplicate("x", 10000)}}},
+          %{large_data: String.duplicate("x", 10_000)}}},
         {:critical, self(),
          {Logger, "Critical system event", System.system_time(:millisecond), %{critical: true}}},
 

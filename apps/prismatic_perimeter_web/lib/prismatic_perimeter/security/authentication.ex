@@ -114,7 +114,7 @@ defmodule PrismaticPerimeterWeb.Security.Authentication do
   """
   @spec revoke(String.t()) :: :ok | {:error, atom()}
   def revoke(token) do
-    GenServer.call(__MODULE__, {:revoke, token})
+    GenServer.call(__MODULE__, {:revoke, token}, 5_000)
   end
 
   @doc """

@@ -688,7 +688,7 @@ defmodule PrismaticBifurcation.Decision do
         decision_trajectory: decision_state.trajectory || [],
         parameters: Map.merge(
           %{
-            samples: 10000,
+            samples: 10_000,
             time_horizon: 50,
             convergence_threshold: 0.01,
             max_iterations: 1000

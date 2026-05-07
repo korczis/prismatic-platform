@@ -259,7 +259,7 @@ defmodule PrismaticStorageCore.Canonical.OsintReportComprehensiveTest do
 
     test "intelligence_finding with very long strings" do
       now = DateTime.utc_now()
-      long_string = String.duplicate("x", 10000)
+      long_string = String.duplicate("x", 10_000)
 
       finding = %{
         id: long_string,
@@ -276,9 +276,9 @@ defmodule PrismaticStorageCore.Canonical.OsintReportComprehensiveTest do
         updated_at: now
       }
 
-      assert String.length(finding.id) == 10000
-      assert String.length(finding.title) == 10000
-      assert String.length(finding.description) == 10000
+      assert String.length(finding.id) == 10_000
+      assert String.length(finding.title) == 10_000
+      assert String.length(finding.description) == 10_000
     end
 
     test "source_info with unicode characters" do

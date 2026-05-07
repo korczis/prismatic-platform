@@ -49,7 +49,7 @@ defmodule PrismaticWeb.LandingAI.RateLimiter do
           {:ok, Socket.t()} | {:error, :rate_limited, Socket.t()}
   @spec check_rate_limit(term(), term()) :: term()
   def check_rate_limit(socket, session_id) do
-    case GenServer.call(__MODULE__, {:check_limit, session_id}) do
+    case GenServer.call(__MODULE__, {:check_limit, session_id}, 5_000) do
       :allowed ->
         {:ok, socket}
 

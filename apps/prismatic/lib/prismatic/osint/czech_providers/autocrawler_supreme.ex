@@ -1084,9 +1084,9 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     # Keep only the latest 10000 records
     all_keys = :ets.select(table, [{{:"$1", :_}, [], [:"$1"]}])
 
-    if Enum.count(all_keys) > 10000 do
+    if Enum.count(all_keys) > 10_000 do
       sorted_keys = Enum.sort(all_keys, :desc)
-      keys_to_delete = Enum.drop(sorted_keys, 10000)
+      keys_to_delete = Enum.drop(sorted_keys, 10_000)
 
       Enum.each(keys_to_delete, fn key ->
         :ets.delete(table, key)
@@ -1249,9 +1249,9 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       %{
         parameter: :cache_ttl,
         # 6 hours
-        current_value: 21600,
+        current_value: 21_600,
         # 8 hours
-        recommended_value: 28800,
+        recommended_value: 28_800,
         reasoning: "Data remains valid longer than expected",
         confidence: 0.65
       }
@@ -1878,7 +1878,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     # Reduce score based on resource usage
     # 1GB
     health_score = if memory_usage > 1_000_000_000, do: health_score - 0.2, else: health_score
-    health_score = if process_count > 10000, do: health_score - 0.1, else: health_score
+    health_score = if process_count > 10_000, do: health_score - 0.1, else: health_score
 
     # Check ETS table health
     table_health =

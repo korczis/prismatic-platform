@@ -406,7 +406,7 @@ defmodule AIAD.Bridge.ToolDetector do
       age_seconds =
         DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), stat.mtime, :second)
 
-      if age_seconds < 86400 do
+      if age_seconds < 86_400 do
         :healthy
       else
         :degraded

@@ -358,7 +358,7 @@ defmodule PrismaticPlatform.CrossSystemIntegrationTestingFramework do
       performance_metrics = get_performance_metrics()
 
       assert performance_metrics["labs_osint_session_setup"] < 3000
-      assert performance_metrics["osint_processing"] < 10000
+      assert performance_metrics["osint_processing"] < 10_000
       assert performance_metrics["result_integration"] < 2000
 
       # Update integration results
@@ -1105,7 +1105,7 @@ defmodule PrismaticPlatform.CrossSystemIntegrationTestingFramework do
       assert resource_results.peak_memory_usage_mb < 1000  # < 1GB
       assert resource_results.avg_cpu_utilization < 0.8   # < 80%
       assert resource_results.network_throughput_mbps > 10 # > 10 Mbps
-      assert resource_results.disk_io_operations < 10000  # Reasonable disk usage
+      assert resource_results.disk_io_operations < 10_000  # Reasonable disk usage
     end
   end
 

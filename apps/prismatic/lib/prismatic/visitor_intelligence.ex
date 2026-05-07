@@ -585,7 +585,7 @@ defmodule Prismatic.VisitorIntelligence do
     cond do
       seconds < 60 -> "#{seconds}s ago"
       seconds < 3600 -> "#{div(seconds, 60)}m ago"
-      seconds < 86400 -> "#{div(seconds, 3600)}h ago"
+      seconds < 86_400 -> "#{div(seconds, 3600)}h ago"
       seconds < 604_800 -> "#{div(seconds, 86400)}d ago"
       true -> "#{div(seconds, 604_800)}w ago"
     end

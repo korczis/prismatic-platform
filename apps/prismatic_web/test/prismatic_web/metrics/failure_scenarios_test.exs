@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
       Process.sleep(100)
 
       # Should still be responsive
-      metrics = GenServer.call(collector, :get_all_metrics)
+      metrics = GenServer.call(collector, :get_all_metrics, 5_000)
       assert is_map(metrics)
 
       GenServer.stop(collector)
@@ -341,7 +341,7 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
       Process.sleep(100)
 
       # Collector should still be responsive
-      metrics = GenServer.call(collector, :get_all_metrics)
+      metrics = GenServer.call(collector, :get_all_metrics, 5_000)
       assert is_map(metrics)
 
       GenServer.stop(collector)
@@ -365,7 +365,7 @@ defmodule PrismaticWeb.Metrics.FailureScenariosTest do
       Process.sleep(100)
 
       # Should still be responsive
-      metrics = GenServer.call(collector, :get_all_metrics)
+      metrics = GenServer.call(collector, :get_all_metrics, 5_000)
       assert is_map(metrics)
 
       GenServer.stop(collector)

@@ -325,7 +325,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
     test "respects rate limits", %{fetcher: fetcher} do
       # Temporarily reduce rate limit for testing
       # 2 requests per second
-      GenServer.call(fetcher, {:update_rate_limit, 2})
+      GenServer.call(fetcher, {:update_rate_limit, 2}, 5_000)
 
       urls = List.duplicate(Prismatic.Config.get_test_url("/success"), 5)
 
@@ -344,7 +344,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
 
     test "handles rate limit exhaustion gracefully", %{fetcher: fetcher} do
       # Set very low rate limit
-      GenServer.call(fetcher, {:update_rate_limit, 1})
+      GenServer.call(fetcher, {:update_rate_limit, 1}, 5_000)
 
       # Try to make many requests quickly
       tasks =

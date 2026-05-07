@@ -21,7 +21,7 @@ defmodule Prismatic.Agents.Examples.EchoAgent do
         id: "task-123",
         type: :echo,
         payload: %{message: "Hello, Agent!"}
-      }})
+      }}, 5_000)
 
       # Response:
       {:ok, %{echoed: %{message: "Hello, Agent!"}}, new_state}

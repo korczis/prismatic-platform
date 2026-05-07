@@ -172,7 +172,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
     component_type = Keyword.fetch!(opts, :component_type)
     size = Keyword.get(opts, :size, 50)
 
-    GenServer.call(__MODULE__, {:initialize_population, component_type, size})
+    GenServer.call(__MODULE__, {:initialize_population, component_type, size}, 5_000)
   end
 
   @spec evolve_population(GenServer.server(), population(), keyword()) ::
@@ -196,7 +196,8 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
 
     GenServer.call(
       __MODULE__,
-      {:breed_components, parent1, parent2, crossover_points, mutation_strategy}
+      {:breed_components, parent1, parent2, crossover_points, mutation_strategy},
+      5_000
     )
   end
 
@@ -206,7 +207,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
     criteria = Keyword.get(opts, :criteria, [:performance, :reliability, :adaptability])
     weights = Keyword.get(opts, :weights, [0.4, 0.3, 0.3])
 
-    GenServer.call(__MODULE__, {:evaluate_fitness, component, criteria, weights})
+    GenServer.call(__MODULE__, {:evaluate_fitness, component, criteria, weights}, 5_000)
   end
 
   @spec select_parents(population(), keyword()) ::
@@ -218,7 +219,8 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
 
     GenServer.call(
       __MODULE__,
-      {:select_parents, population, selection_method, selection_pressure, count}
+      {:select_parents, population, selection_method, selection_pressure, count},
+      5_000
     )
   end
 
@@ -228,17 +230,17 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
     mutation_rate = Keyword.get(opts, :rate, 0.05)
     strategy = Keyword.get(opts, :strategy, :standard)
 
-    GenServer.call(__MODULE__, {:mutate_component, component, mutation_rate, strategy})
+    GenServer.call(__MODULE__, {:mutate_component, component, mutation_rate, strategy}, 5_000)
   end
 
   @spec get_population_stats(population()) :: map()
   def get_population_stats(population) do
-    GenServer.call(__MODULE__, {:get_population_stats, population})
+    GenServer.call(__MODULE__, {:get_population_stats, population}, 5_000)
   end
 
   @spec get_evolution_history(GenServer.server()) :: map()
   def get_evolution_history(server \\ __MODULE__) do
-    GenServer.call(server, :get_evolution_history)
+    GenServer.call(server, :get_evolution_history, 5_000)
   end
 
   # GenServer Callbacks

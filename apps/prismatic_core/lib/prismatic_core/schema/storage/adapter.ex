@@ -428,7 +428,7 @@ defmodule PrismaticCore.Schema.Storage.Adapter do
     errors =
       case Map.get(config, :port) do
         nil -> errors  # Optional
-        port when is_integer(port) and port > 0 and port <= 65535 -> errors
+        port when is_integer(port) and port > 0 and port <= 65_535 -> errors
         _ -> ["port must be an integer between 1 and 65535" | errors]
       end
 

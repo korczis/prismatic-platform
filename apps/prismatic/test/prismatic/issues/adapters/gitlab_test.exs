@@ -45,7 +45,7 @@ defmodule Prismatic.Issues.Adapters.GitLabTest do
              status: 200,
              body: %{
                "iid" => 1,
-               "id" => 12345,
+               "id" => 12_345,
                "title" => "[L1.2.3] Test Issue",
                "description" => "Test description",
                "state" => "opened",
@@ -63,7 +63,7 @@ defmodule Prismatic.Issues.Adapters.GitLabTest do
              body: [
                %{
                  "iid" => 1,
-                 "id" => 12345,
+                 "id" => 12_345,
                  "title" => "Test Issue 1",
                  "state" => "opened",
                  "web_url" => "https://gitlab.com/test/project/-/issues/1",
@@ -71,7 +71,7 @@ defmodule Prismatic.Issues.Adapters.GitLabTest do
                },
                %{
                  "iid" => 2,
-                 "id" => 12346,
+                 "id" => 12_346,
                  "title" => "Test Issue 2",
                  "state" => "closed",
                  "web_url" => "https://gitlab.com/test/project/-/issues/2",
@@ -92,7 +92,7 @@ defmodule Prismatic.Issues.Adapters.GitLabTest do
            %{
              status: 201,
              body: %{
-               "id" => 99999,
+               "id" => 99_999,
                "body" => Map.get(body, :body, ""),
                "created_at" => "2025-12-11T10:00:00Z"
              }
@@ -104,7 +104,7 @@ defmodule Prismatic.Issues.Adapters.GitLabTest do
              status: 201,
              body: %{
                "iid" => 42,
-               "id" => 12347,
+               "id" => 12_347,
                "title" => Map.get(body, :title, "New Issue"),
                "web_url" => "https://gitlab.com/test/project/-/issues/42",
                "state" => "opened"
@@ -124,7 +124,7 @@ defmodule Prismatic.Issues.Adapters.GitLabTest do
              status: 200,
              body: %{
                "iid" => 1,
-               "id" => 12345,
+               "id" => 12_345,
                "title" => "Updated Issue",
                "state" => "opened",
                "web_url" => "https://gitlab.com/test/project/-/issues/1"

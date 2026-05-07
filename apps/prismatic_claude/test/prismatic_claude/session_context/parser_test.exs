@@ -748,7 +748,7 @@ defmodule PrismaticClaude.SessionContext.Compressor.ParserTest do
     end
 
     test "handles very long lines" do
-      long_line = String.duplicate("x", 10000)
+      long_line = String.duplicate("x", 10_000)
       content = "# Title\n\n#{long_line}"
 
       assert {:ok, sections} = Parser.parse(content)

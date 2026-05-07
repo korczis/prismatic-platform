@@ -132,7 +132,7 @@ defmodule PrismaticPerimeter.Test.PropertyGenerators do
   def safe_opts_generator do
     StreamData.one_of([
       StreamData.constant([]),
-      StreamData.fixed_map(%{timeout: StreamData.integer(1000..30000)}) |> StreamData.map(&Map.to_list/1),
+      StreamData.fixed_map(%{timeout: StreamData.integer(1000..30_000)}) |> StreamData.map(&Map.to_list/1),
       StreamData.fixed_map(%{depth: StreamData.member_of([:shallow, :standard, :deep])}) |> StreamData.map(&Map.to_list/1)
     ])
   end

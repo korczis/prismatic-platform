@@ -21,6 +21,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   import Phoenix.HTML, only: [raw: 1]
   import PrismaticWeb.CoreComponents, only: [icon: 1]
+  import PrismaticWeb.Nav, only: [smart_link: 1]
 
   alias Phoenix.LiveView.Rendered
   alias Prismatic.MCP.Blackboard
@@ -47,6 +48,10 @@ defmodule PrismaticWeb.Components.Navigation do
   attr :current_user, :map, default: nil
   attr :show_hamburger, :boolean, default: true
   attr :locale, :string, default: "en"
+
+  attr :live_session, :atom,
+    default: nil,
+    doc: "Current live_session atom; passed to smart_link/1 to avoid cross-session warnings."
 
   @topbar_link_base "flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium rounded-md transition-colors"
   @topbar_link_active "text-white bg-indigo-600/20 ring-1 ring-indigo-500/30"
@@ -95,14 +100,14 @@ defmodule PrismaticWeb.Components.Navigation do
           <% end %>
 
           <%!-- Brand (matches promo: white box + layered-lines SVG) --%>
-          <.link navigate={~p"/"} class="flex items-center space-x-3 group">
+          <.smart_link from={assigns[:live_session]} navigate={~p"/"} class="flex items-center space-x-3 group">
             <div class="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
               <svg class="w-5 h-5 text-gray-950" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
               </svg>
             </div>
             <span class="text-lg font-bold tracking-tight text-white">Prismatic</span>
-          </.link>
+          </.smart_link>
         </div>
 
         <%!-- Right side controls --%>
@@ -125,13 +130,14 @@ defmodule PrismaticWeb.Components.Navigation do
           </a>
 
           <%!-- Version Badge (links to changelog) --%>
-          <.link
+          <.smart_link
+            from={assigns[:live_session]}
             navigate={~p"/hub/commits"}
             class="hidden md:inline-flex items-center px-2.5 py-1 text-xs font-semibold text-emerald-400 bg-emerald-900/20 hover:bg-emerald-900/30 rounded-full border border-emerald-500/20 transition-colors"
             title="View changelog"
           >
             {Prismatic.Version.to_display()}
-          </.link>
+          </.smart_link>
 
           <%!-- Language Switcher --%>
           <.locale_switcher locale={@locale} />
@@ -144,21 +150,23 @@ defmodule PrismaticWeb.Components.Navigation do
                   {get_user_initials(@current_user)}
                 </span>
               </div>
-              <.link
+              <.smart_link
+                from={assigns[:live_session]}
                 href="/logout"
                 method="delete"
                 class="text-sm text-gray-400 hover:text-white transition-colors"
               >
                 Sign out
-              </.link>
+              </.smart_link>
             </div>
           <% else %>
-            <.link
+            <.smart_link
+              from={assigns[:live_session]}
               navigate={~p"/login"}
               class="inline-flex items-center px-3 py-1.5 text-sm font-semibold uppercase tracking-wider text-gray-950 bg-white hover:bg-gray-100 rounded-lg transition-colors"
             >
               Sign In
-            </.link>
+            </.smart_link>
           <% end %>
 
           <%!-- Mobile navbar menu button (hidden on phones where sidebar hamburger exists, visible sm→lg) --%>
@@ -240,7 +248,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 <div class="px-3 py-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                   Intelligence
                 </div>
-                <.link navigate={~p"/hub/dd"} class={@dropdown_item_classes}>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/dd"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-indigo-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -250,8 +258,8 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Due Diligence
-                </.link>
-                <.link navigate={~p"/hub/osint"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/osint"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -267,8 +275,8 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   OSINT
-                </.link>
-                <.link navigate={~p"/labs"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/labs"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -278,12 +286,12 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Interactive Labs
-                </.link>
+                </.smart_link>
                 <div class="my-1.5 border-t border-white/5"></div>
                 <div class="px-3 py-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                   Ecosystem
                 </div>
-                <.link navigate={~p"/hub/dashboard"} class={@dropdown_item_classes}>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/dashboard"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-sky-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -293,8 +301,8 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Apps
-                </.link>
-                <.link navigate={~p"/hub/perimeter"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/perimeter"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -304,12 +312,12 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Perimeter (EASM)
-                </.link>
+                </.smart_link>
                 <div class="my-1.5 border-t border-white/5"></div>
                 <div class="px-3 py-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                   Operations
                 </div>
-                <.link navigate={~p"/hub/mcp"} class={@dropdown_item_classes}>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/mcp"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -319,8 +327,8 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   MCP Dashboard
-                </.link>
-                <.link navigate={~p"/hub/ops/center"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/ops/center"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -336,8 +344,12 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Ops Center
-                </.link>
-                <.link navigate={~p"/hub/health-dashboard"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link
+                  from={assigns[:live_session]}
+                  navigate={~p"/hub/health-dashboard"}
+                  class={@dropdown_item_classes}
+                >
                   <svg class="w-4 h-4 text-rose-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -347,8 +359,12 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Health
-                </.link>
-                <.link navigate={~p"/hub/health/platform"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link
+                  from={assigns[:live_session]}
+                  navigate={~p"/hub/health/platform"}
+                  class={@dropdown_item_classes}
+                >
                   <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -358,7 +374,7 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Platform Health
-                </.link>
+                </.smart_link>
               </div>
             </li>
 
@@ -406,7 +422,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 class="absolute left-0 mt-2 w-52 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
                 x-cloak
               >
-                <.link navigate={~p"/hub/dashboard"} class={@dropdown_item_classes}>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/dashboard"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -416,8 +432,8 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Developer Hub
-                </.link>
-                <.link navigate={~p"/hub/agents"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/agents"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-violet-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -427,8 +443,8 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Agents
-                </.link>
-                <.link navigate={~p"/hub/api"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/api"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-teal-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -438,8 +454,8 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   API Reference
-                </.link>
-                <.link navigate={~p"/hub/ide-revamped"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/ide-revamped"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -449,9 +465,9 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   IDE
-                </.link>
+                </.smart_link>
                 <div class="my-1.5 border-t border-white/5"></div>
-                <.link navigate={~p"/hub/prompts"} class={@dropdown_item_classes}>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/prompts"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-blue-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -461,8 +477,8 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Prompts
-                </.link>
-                <.link navigate={~p"/hub/llm"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/llm"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-cyan-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -472,8 +488,12 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   LLM Tools
-                </.link>
-                <.link navigate={~p"/hub/analytics/dashboard"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link
+                  from={assigns[:live_session]}
+                  navigate={~p"/hub/analytics/dashboard"}
+                  class={@dropdown_item_classes}
+                >
                   <svg class="w-4 h-4 text-orange-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -483,7 +503,7 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Analytics
-                </.link>
+                </.smart_link>
               </div>
             </li>
 
@@ -531,7 +551,7 @@ defmodule PrismaticWeb.Components.Navigation do
                 class="absolute left-0 mt-2 w-52 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
                 x-cloak
               >
-                <.link navigate={~p"/hub/academy"} class={@dropdown_item_classes}>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/academy"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
                     <path
@@ -542,8 +562,8 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Academy
-                </.link>
-                <.link navigate={~p"/hub/glossary"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/glossary"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-teal-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -553,8 +573,8 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Glossary
-                </.link>
-                <.link navigate={~p"/blog"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/blog"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -564,8 +584,8 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Blog
-                </.link>
-                <.link navigate={~p"/hub/investigations"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/investigations"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -575,9 +595,9 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Investigations
-                </.link>
+                </.smart_link>
                 <div class="my-1.5 border-t border-white/5"></div>
-                <.link navigate={~p"/hub/blackboard"} class={@dropdown_item_classes}>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/blackboard"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-emerald-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -587,7 +607,7 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Blackboard
-                </.link>
+                </.smart_link>
               </div>
             </li>
 
@@ -635,13 +655,17 @@ defmodule PrismaticWeb.Components.Navigation do
                 class="absolute left-0 mt-2 w-52 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
                 x-cloak
               >
-                <.link navigate={~p"/hub/mycelial/living"} class={@dropdown_item_classes}>
+                <.smart_link
+                  from={assigns[:live_session]}
+                  navigate={~p"/hub/mycelial/living"}
+                  class={@dropdown_item_classes}
+                >
                   <svg class="w-4 h-4 text-violet-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
                   Living Intelligence
-                </.link>
-                <.link navigate={~p"/hub/system/cpu"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/system/cpu"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -651,8 +675,8 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   System CPU
-                </.link>
-                <.link navigate={~p"/hub/system/memory"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/system/memory"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -662,8 +686,8 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   System Memory
-                </.link>
-                <.link navigate={~p"/hub/system/storage"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link from={assigns[:live_session]} navigate={~p"/hub/system/storage"} class={@dropdown_item_classes}>
                   <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -673,9 +697,13 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   System Storage
-                </.link>
+                </.smart_link>
                 <div class="my-1.5 border-t border-white/5"></div>
-                <.link navigate={~p"/hub/analytics/operations"} class={@dropdown_item_classes}>
+                <.smart_link
+                  from={assigns[:live_session]}
+                  navigate={~p"/hub/analytics/operations"}
+                  class={@dropdown_item_classes}
+                >
                   <svg class="w-4 h-4 text-pink-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -685,8 +713,12 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Operations Analytics
-                </.link>
-                <.link navigate={~p"/hub/analytics/latency"} class={@dropdown_item_classes}>
+                </.smart_link>
+                <.smart_link
+                  from={assigns[:live_session]}
+                  navigate={~p"/hub/analytics/latency"}
+                  class={@dropdown_item_classes}
+                >
                   <svg class="w-4 h-4 text-yellow-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -696,7 +728,7 @@ defmodule PrismaticWeb.Components.Navigation do
                     />
                   </svg>
                   Latency Analytics
-                </.link>
+                </.smart_link>
               </div>
             </li>
           </ul>
@@ -725,7 +757,8 @@ defmodule PrismaticWeb.Components.Navigation do
       |> assign(:alert_count, count_mcp_alerts())
 
     ~H"""
-    <.link
+    <.smart_link
+      from={assigns[:live_session]}
       navigate={~p"/hub/mcp"}
       class="relative p-2 text-gray-400 hover:text-white rounded-lg hover:bg-white/5 transition-colors"
       title="MCP Dashboard"
@@ -742,7 +775,7 @@ defmodule PrismaticWeb.Components.Navigation do
       <%= if @instance_count > 0 || @agent_count > 0 || @alert_count > 0 do %>
         <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 rounded-full border border-gray-950"></span>
       <% end %>
-    </.link>
+    </.smart_link>
     """
   end
 
@@ -863,12 +896,12 @@ defmodule PrismaticWeb.Components.Navigation do
       <ol class="inline-flex items-center space-x-1 md:space-x-3" itemscope itemtype="https://schema.org/BreadcrumbList">
         <!-- Home breadcrumb -->
         <li class="inline-flex items-center" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-          <.link navigate={@home_href} class={@home_classes} itemprop="item">
+          <.smart_link from={assigns[:live_session]} navigate={@home_href} class={@home_classes} itemprop="item">
             <svg class="w-3 h-3 mr-2.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
               <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z" />
             </svg>
             <span itemprop="name">{@home_label}</span>
-          </.link>
+          </.smart_link>
           <meta itemprop="position" content="1" />
         </li>
         
@@ -893,9 +926,9 @@ defmodule PrismaticWeb.Components.Navigation do
                   {item.label}
                 </span>
               <% else %>
-                <.link navigate={item.href} class={@link_classes} itemprop="item">
+                <.smart_link from={assigns[:live_session]} navigate={item.href} class={@link_classes} itemprop="item">
                   <span itemprop="name">{item.label}</span>
-                </.link>
+                </.smart_link>
               <% end %>
             </div>
             <meta itemprop="position" content={index} />
@@ -1042,7 +1075,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
       <.fixed_sidebar id="main-nav" drawer_target="main-nav">
         <ul class="space-y-2 font-medium">
-          <li><.link navigate={~p"/hub/dashboard"}>Dashboard</.link></li>
+          <li><.smart_link from={assigns[:live_session]} navigate={~p"/hub/dashboard"}>Dashboard</.smart_link></li>
         </ul>
       </.fixed_sidebar>
 

@@ -47,14 +47,14 @@ defmodule Prismatic.UnifiedAgentRegistry do
   Register an agent in the unified registry.
   """
   def register_agent(module, config) do
-    GenServer.call(__MODULE__, {:register_agent, module, config})
+    GenServer.call(__MODULE__, {:register_agent, module, config}, 5_000)
   end
 
   @doc """
   Get all registered agents.
   """
   def list_all_agents do
-    GenServer.call(__MODULE__, :list_all_agents)
+    GenServer.call(__MODULE__, :list_all_agents, 5_000)
   end
 
   @doc """
@@ -243,7 +243,7 @@ defmodule Prismatic.UnifiedAgentRegistry do
   def handle_info(:trigger_discovery, state) do
     # Async discovery
     spawn(fn ->
-      GenServer.call(__MODULE__, :discover_all_agents)
+      GenServer.call(__MODULE__, :discover_all_agents, 5_000)
     end)
 
     {:noreply, state}
@@ -572,7 +572,7 @@ defmodule Prismatic.UnifiedAgentRegistry do
   # Statistics Helpers
 
   defp get_last_discovery do
-    GenServer.call(__MODULE__, :get_last_discovery)
+    GenServer.call(__MODULE__, :get_last_discovery, 5_000)
   rescue
     _ -> DateTime.utc_now()
   end

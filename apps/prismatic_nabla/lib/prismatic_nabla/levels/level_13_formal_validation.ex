@@ -485,7 +485,7 @@ defmodule PrismaticNabla.Levels.FormalValidation do
       case {Map.get(earlier, :timestamp), Map.get(later, :timestamp)} do
         {%DateTime{} = t1, %DateTime{} = t2} ->
           # More than 1 day gap
-          DateTime.diff(t2, t1, :second) > 86400
+          DateTime.diff(t2, t1, :second) > 86_400
 
         _ ->
           false

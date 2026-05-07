@@ -318,7 +318,7 @@ defmodule PrismaticMycelialNx.Evolution.Metrics do
   end
 
   defp calculate_cutoff(:last_hour), do: DateTime.add(DateTime.utc_now(), -3600, :second)
-  defp calculate_cutoff(:last_day), do: DateTime.add(DateTime.utc_now(), -86400, :second)
+  defp calculate_cutoff(:last_day), do: DateTime.add(DateTime.utc_now(), -86_400, :second)
   defp calculate_cutoff(:last_week), do: DateTime.add(DateTime.utc_now(), -604_800, :second)
   defp calculate_cutoff(_), do: calculate_cutoff(:last_day)
 

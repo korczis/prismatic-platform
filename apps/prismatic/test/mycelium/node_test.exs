@@ -30,7 +30,7 @@ defmodule Prismatic.Mycelium.NodeTest do
         }
       }
 
-      assert :ok = GenServer.call(pid, {:pattern_discovered, pattern})
+      assert :ok = GenServer.call(pid, {:pattern_discovered, pattern}, 5_000)
 
       # Verify pattern was stored
       state = :sys.get_state(pid)
@@ -43,7 +43,7 @@ defmodule Prismatic.Mycelium.NodeTest do
     test "gets network state" do
       {:ok, pid} = Node.start_link(name: :test_node_state)
 
-      network_state = GenServer.call(pid, :get_network_state)
+      network_state = GenServer.call(pid, :get_network_state, 5_000)
 
       assert %{
                patterns_count: _,
@@ -59,7 +59,7 @@ defmodule Prismatic.Mycelium.NodeTest do
     test "health check returns healthy" do
       {:ok, pid} = Node.start_link(name: :test_node_health)
 
-      assert :healthy = GenServer.call(pid, :health_check)
+      assert :healthy = GenServer.call(pid, :health_check, 5_000)
 
       GenServer.stop(pid)
     end

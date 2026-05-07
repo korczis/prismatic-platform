@@ -277,7 +277,7 @@ defmodule Prismatic.MCP.ToolsIntegrationTest do
       {:ok, response} = Jason.decode(response_json, keys: :atoms)
 
       assert %{error: %{code: code}} = response
-      assert code == "resource_not_found" or code == -32001
+      assert code == "resource_not_found" or code == -32_001
     end
   end
 

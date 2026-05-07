@@ -82,7 +82,7 @@ complex_simulation = fn _i, params ->
 
   portfolio_value = params.initial * (1 + market_return)
   credit_impact = credit_risk * portfolio_value * 0.1
-  op_impact = min(operational_loss * 10000, portfolio_value * 0.05)
+  op_impact = min(operational_loss * 10_000, portfolio_value * 0.05)
 
   portfolio_value - credit_impact - op_impact
 end

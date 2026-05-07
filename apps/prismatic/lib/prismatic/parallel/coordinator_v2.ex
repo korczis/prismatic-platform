@@ -258,7 +258,7 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
   @spec execute_async(task() | map(), execution_opts()) :: reference()
   def execute_async(task, opts \\ []) do
     server = Keyword.get(opts, :server, __MODULE__)
-    GenServer.call(server, {:execute_async, task, opts})
+    GenServer.call(server, {:execute_async, task, opts}, 5_000)
   end
 
   @doc """
@@ -303,7 +303,7 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
   """
   @spec get_stats(GenServer.server()) :: {:ok, coordinator_stats()}
   def get_stats(server \\ __MODULE__) do
-    GenServer.call(server, :get_stats)
+    GenServer.call(server, :get_stats, 5_000)
   end
 
   @doc """
@@ -317,7 +317,7 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
   """
   @spec get_circuit_state(GenServer.server()) :: :closed | :open | :half_open
   def get_circuit_state(server \\ __MODULE__) do
-    GenServer.call(server, :get_circuit_state)
+    GenServer.call(server, :get_circuit_state, 5_000)
   end
 
   @doc """
@@ -326,7 +326,7 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
   @spec set_circuit_state(GenServer.server(), :closed | :open | :half_open) :: :ok
   def set_circuit_state(server \\ __MODULE__, state)
       when state in [:closed, :open, :half_open] do
-    GenServer.call(server, {:set_circuit_state, state})
+    GenServer.call(server, {:set_circuit_state, state}, 5_000)
   end
 
   @doc """
@@ -344,7 +344,7 @@ defmodule Prismatic.Parallel.CoordinatorV2 do
   @spec scale_workers(GenServer.server(), pos_integer()) ::
           {:ok, pos_integer()} | {:error, term()}
   def scale_workers(server \\ __MODULE__, new_count) when new_count > 0 do
-    GenServer.call(server, {:scale_workers, new_count})
+    GenServer.call(server, {:scale_workers, new_count}, 5_000)
   end
 
   ## GenServer Implementation

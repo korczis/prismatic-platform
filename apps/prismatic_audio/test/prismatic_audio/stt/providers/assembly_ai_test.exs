@@ -30,7 +30,7 @@ defmodule PrismaticAudio.STT.Providers.AssemblyAITest do
       System.delete_env("ASSEMBLYAI_API_KEY")
 
       audio_data = :crypto.strong_rand_bytes(1024)
-      config = %{sample_rate: 16000, encoding: :opus, language: "cs"}
+      config = %{sample_rate: 16_000, encoding: :opus, language: "cs"}
 
       assert {:error, :missing_api_key} = AssemblyAI.transcribe(audio_data, config)
     end

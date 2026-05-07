@@ -466,7 +466,7 @@ defmodule Sparkline.Core.DistributionSimulator do
 
   defp validate_options(options) when is_list(options) do
     Enum.reduce_while(options, :ok, fn
-      {:iterations, n}, :ok when is_integer(n) and n >= 100 and n <= 10000 ->
+      {:iterations, n}, :ok when is_integer(n) and n >= 100 and n <= 10_000 ->
         {:cont, :ok}
 
       {:target_audience, a}, :ok when a in ["general", "professional", "technical", "creative"] ->

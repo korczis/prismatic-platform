@@ -207,7 +207,7 @@ defmodule PrismaticPerimeter.AttackSurface.ChangeDetectorTest do
     end
 
     test "assigns high severity to high-risk ports" do
-      high_risk_ports = [22, 3389, 445, 21, 5432, 3306, 27017, 6379]
+      high_risk_ports = [22, 3389, 445, 21, 5432, 3306, 27_017, 6379]
 
       old_surface = %{services: []}
 

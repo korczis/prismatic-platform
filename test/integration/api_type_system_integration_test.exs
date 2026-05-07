@@ -954,7 +954,7 @@ defmodule PrismaticPlatform.Integration.ApiTypeSystemIntegrationTest do
   defp generate_boundary_case_data(endpoint) do
     %{
       "edge_case" => true,
-      "boundary_value" => 999999,
+      "boundary_value" => 999_999,
       "optional_field" => nil
     }
   end

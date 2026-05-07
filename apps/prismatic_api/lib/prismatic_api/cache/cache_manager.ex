@@ -514,7 +514,7 @@ defmodule PrismaticApi.Cache.CacheManager do
 
     Enum.each(endpoints, fn endpoint ->
       key = {:endpoint_lookup, endpoint.app_name, endpoint.action_name}
-      put_l2(key, endpoint, ttl: 86400)
+      put_l2(key, endpoint, ttl: 86_400)
     end)
 
     Logger.debug("Warmed #{length(endpoints)} registry entries")

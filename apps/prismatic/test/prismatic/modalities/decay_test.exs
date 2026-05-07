@@ -33,7 +33,7 @@ defmodule Prismatic.Modalities.DecayTest do
     end
 
     test "long-term memory decay (1 day half-life)" do
-      one_day = 86400
+      one_day = 86_400
       assert_in_delta Decay.exponential(1.0, one_day, one_day), 0.5, 0.001
     end
   end
@@ -82,7 +82,7 @@ defmodule Prismatic.Modalities.DecayTest do
 
     test "multiple steps compound correctly" do
       # 5 steps of 10% drop each → 0.9^5
-      assert_in_delta Decay.step(1.0, 18000, 3600, 0.9), 0.59049, 0.001
+      assert_in_delta Decay.step(1.0, 18_000, 3600, 0.9), 0.59049, 0.001
     end
 
     test "works with different step factors" do
@@ -92,7 +92,7 @@ defmodule Prismatic.Modalities.DecayTest do
 
     test "circadian energy scenario (hourly 10% drop)" do
       # After 8 hours (simulating waking → tired)
-      assert_in_delta Decay.step(1.0, 28800, 3600, 0.9), 0.430, 0.001
+      assert_in_delta Decay.step(1.0, 28_800, 3600, 0.9), 0.430, 0.001
     end
   end
 

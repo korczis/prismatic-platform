@@ -247,7 +247,7 @@ defmodule PrismaticOsintSources.Adapters.Global.WalletExplorer do
       balance > 1000 -> :high
       Enum.any?(medium_risk_keywords, &String.contains?(entity_lower, &1)) -> :medium
       balance > 100 -> :medium
-      tx_count > 10000 -> :medium
+      tx_count > 10_000 -> :medium
       true -> :low
     end
   end

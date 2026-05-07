@@ -142,7 +142,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec register_agent(agent_id(), map()) :: :ok | {:error, term()}
   def register_agent(agent_id, opts \\ %{}) do
-    GenServer.call(__MODULE__, {:register_agent, agent_id, opts})
+    GenServer.call(__MODULE__, {:register_agent, agent_id, opts}, 5_000)
   end
 
   @doc """
@@ -150,7 +150,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec unregister_agent(agent_id()) :: :ok | {:error, :not_found}
   def unregister_agent(agent_id) do
-    GenServer.call(__MODULE__, {:unregister_agent, agent_id})
+    GenServer.call(__MODULE__, {:unregister_agent, agent_id}, 5_000)
   end
 
   @doc """
@@ -158,7 +158,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec get_agent(agent_id()) :: {:ok, agent()} | {:error, :not_found}
   def get_agent(agent_id) do
-    GenServer.call(__MODULE__, {:get_agent, agent_id})
+    GenServer.call(__MODULE__, {:get_agent, agent_id}, 5_000)
   end
 
   @doc """
@@ -166,7 +166,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec assign_role(agent_id()) :: {:ok, role()} | {:error, term()}
   def assign_role(agent_id) do
-    GenServer.call(__MODULE__, {:assign_role, agent_id})
+    GenServer.call(__MODULE__, {:assign_role, agent_id}, 5_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec set_role(agent_id(), role()) :: :ok | {:error, term()}
   def set_role(agent_id, role) when role in @roles do
-    GenServer.call(__MODULE__, {:set_role, agent_id, role})
+    GenServer.call(__MODULE__, {:set_role, agent_id, role}, 5_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec agents_by_role(role()) :: {:ok, list(agent())} | {:error, term()}
   def agents_by_role(role) when role in @roles do
-    GenServer.call(__MODULE__, {:agents_by_role, role})
+    GenServer.call(__MODULE__, {:agents_by_role, role}, 5_000)
   end
 
   @doc """
@@ -190,7 +190,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec cluster_agents(keyword()) :: {:ok, list(cluster())} | {:error, term()}
   def cluster_agents(opts \\ []) do
-    GenServer.call(__MODULE__, {:cluster_agents, opts})
+    GenServer.call(__MODULE__, {:cluster_agents, opts}, 5_000)
   end
 
   @doc """
@@ -198,7 +198,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec get_cluster(cluster_id()) :: {:ok, cluster()} | {:error, :not_found}
   def get_cluster(cluster_id) do
-    GenServer.call(__MODULE__, {:get_cluster, cluster_id})
+    GenServer.call(__MODULE__, {:get_cluster, cluster_id}, 5_000)
   end
 
   @doc """
@@ -206,7 +206,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec join_cluster(agent_id(), cluster_id()) :: :ok | {:error, term()}
   def join_cluster(agent_id, cluster_id) do
-    GenServer.call(__MODULE__, {:join_cluster, agent_id, cluster_id})
+    GenServer.call(__MODULE__, {:join_cluster, agent_id, cluster_id}, 5_000)
   end
 
   @doc """
@@ -214,7 +214,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec leave_cluster(agent_id()) :: :ok | {:error, term()}
   def leave_cluster(agent_id) do
-    GenServer.call(__MODULE__, {:leave_cluster, agent_id})
+    GenServer.call(__MODULE__, {:leave_cluster, agent_id}, 5_000)
   end
 
   @doc """
@@ -222,7 +222,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec update_load(agent_id(), non_neg_integer()) :: :ok | {:error, :not_found}
   def update_load(agent_id, load) do
-    GenServer.call(__MODULE__, {:update_load, agent_id, load})
+    GenServer.call(__MODULE__, {:update_load, agent_id, load}, 5_000)
   end
 
   @doc """
@@ -230,7 +230,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec rebalance(keyword()) :: {:ok, map()} | {:error, term()}
   def rebalance(opts \\ []) do
-    GenServer.call(__MODULE__, {:rebalance, opts})
+    GenServer.call(__MODULE__, {:rebalance, opts}, 5_000)
   end
 
   @doc """
@@ -238,7 +238,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   """
   @spec handle_failure(agent_id()) :: :ok | {:error, term()}
   def handle_failure(agent_id) do
-    GenServer.call(__MODULE__, {:handle_failure, agent_id})
+    GenServer.call(__MODULE__, {:handle_failure, agent_id}, 5_000)
   end
 
   @doc """

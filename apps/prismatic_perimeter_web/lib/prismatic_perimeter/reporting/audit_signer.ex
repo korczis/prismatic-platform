@@ -125,7 +125,7 @@ defmodule PrismaticPerimeterWeb.Reporting.AuditSigner do
         rotated_at: DateTime.utc_now(),
         previous_key_id: key_id,
         status: :active,
-        expires_at: DateTime.add(DateTime.utc_now(), @key_rotation_interval_days * 86400, :second)
+        expires_at: DateTime.add(DateTime.utc_now(), @key_rotation_interval_days * 86_400, :second)
       }
 
       {:ok, rotation_result}
@@ -650,7 +650,7 @@ defmodule PrismaticPerimeterWeb.Reporting.AuditSigner do
     # SECURITY FIX: Generate proper RSA key pair using :public_key
     try do
       # Generate RSA private key
-      private_key = :public_key.generate_key({:rsa, key_size, 65537})
+      private_key = :public_key.generate_key({:rsa, key_size, 65_537})
 
       # Extract public key from private key
       public_key = case private_key do

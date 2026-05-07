@@ -45,7 +45,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.WebSocketManager do
   """
   @spec connect(websocket_config()) :: {:ok, connection_id()} | {:error, String.t()}
   def connect(config) do
-    GenServer.call(__MODULE__, {:connect, config})
+    GenServer.call(__MODULE__, {:connect, config}, 5_000)
   end
 
   @doc """
@@ -61,7 +61,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.WebSocketManager do
   """
   @spec send_message(connection_id(), String.t()) :: :ok | {:error, String.t()}
   def send_message(connection_id, message) do
-    GenServer.call(__MODULE__, {:send_message, connection_id, message})
+    GenServer.call(__MODULE__, {:send_message, connection_id, message}, 5_000)
   end
 
   @doc """
@@ -69,7 +69,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.WebSocketManager do
   """
   @spec get_connection_status(connection_id()) :: {:ok, connection_status()} | {:error, String.t()}
   def get_connection_status(connection_id) do
-    GenServer.call(__MODULE__, {:get_status, connection_id})
+    GenServer.call(__MODULE__, {:get_status, connection_id}, 5_000)
   end
 
   @doc """
@@ -77,7 +77,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.WebSocketManager do
   """
   @spec list_connections() :: list(connection_status())
   def list_connections do
-    GenServer.call(__MODULE__, :list_connections)
+    GenServer.call(__MODULE__, :list_connections, 5_000)
   end
 
   # GenServer Implementation
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.SdkPlaygroundLive.WebSocketManager do
 
   @spec send_websocket_message(pid(), String.t()) :: :ok | {:error, term()}
   defp send_websocket_message(websocket_pid, message) do
-    GenServer.call(websocket_pid, {:send_message, message})
+    GenServer.call(websocket_pid, {:send_message, message}, 5_000)
   catch
     :exit, reason -> {:error, reason}
   end

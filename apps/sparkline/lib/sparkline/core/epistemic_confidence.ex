@@ -373,7 +373,7 @@ defmodule Sparkline.Core.EpistemicConfidence do
     # Check for unusual feature combinations
     unusual_score =
       cond do
-        Map.get(features, :length) && Map.get(features, :length) > 10000 -> 0.3
+        Map.get(features, :length) && Map.get(features, :length) > 10_000 -> 0.3
         Map.get(features, :length) && Map.get(features, :length) < 10 -> 0.3
         Enum.count(features[:hashtags] || []) > 30 -> 0.3
         true -> 0.0
@@ -601,7 +601,7 @@ defmodule Sparkline.Core.EpistemicConfidence do
         end)
       end,
       max_concurrency: max_concurrency,
-      timeout: 10000
+      timeout: 10_000
     )
     |> Enum.flat_map(fn {:ok, results} -> results end)
   end

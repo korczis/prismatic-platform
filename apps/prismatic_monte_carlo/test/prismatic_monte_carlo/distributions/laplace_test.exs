@@ -34,7 +34,7 @@ defmodule PrismaticMonteCarlo.Distributions.LaplaceTest do
 
     test "samples are centered around mu" do
       dist = Laplace.new(mu: 5.0, b: 2.0)
-      samples = Laplace.sample_n(dist, 10000)
+      samples = Laplace.sample_n(dist, 10_000)
       mean = Enum.sum(samples) / length(samples)
       assert_in_delta mean, 5.0, 0.3
     end

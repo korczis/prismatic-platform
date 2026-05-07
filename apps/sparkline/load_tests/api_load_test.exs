@@ -267,8 +267,8 @@ defmodule Sparkline.LoadTests.ApiLoadTest do
         {"x-api-key", api_key},
         {"content-type", "application/json"}
       ],
-      timeout: 10000,
-      recv_timeout: 10000
+      timeout: 10_000,
+      recv_timeout: 10_000
     ) do
       {:ok, %{status_code: code}} when code in 200..299 -> {:ok, :success}
       {:ok, %{status_code: 429}} -> {:ok, :rate_limited}

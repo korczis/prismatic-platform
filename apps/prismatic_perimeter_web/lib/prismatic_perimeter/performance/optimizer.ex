@@ -42,7 +42,7 @@ defmodule PrismaticPerimeterWeb.Performance.Optimizer do
   """
   @spec discover_optimized(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def discover_optimized(domain, opts \\ []) do
-    GenServer.call(__MODULE__, {:discover_optimized, domain, opts})
+    GenServer.call(__MODULE__, {:discover_optimized, domain, opts}, 5_000)
   end
 
   @doc """
@@ -66,7 +66,7 @@ defmodule PrismaticPerimeterWeb.Performance.Optimizer do
   """
   @spec cache_stats() :: map()
   def cache_stats do
-    GenServer.call(__MODULE__, :cache_stats)
+    GenServer.call(__MODULE__, :cache_stats, 5_000)
   end
 
   # Server Callbacks

@@ -81,7 +81,7 @@ defmodule Prismatic.MCP.Tools.Pack do
               "description" => "Git history depth (commits)",
               "default" => 5000,
               "minimum" => 10,
-              "maximum" => 10000
+              "maximum" => 10_000
             },
             "session" => %{
               "type" => "boolean",

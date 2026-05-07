@@ -87,8 +87,8 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       {:noreply, %{state | version: new_version}}
     end
 
-    def get_state(worker), do: GenServer.call(worker, :get_state)
-    def get_version(worker), do: GenServer.call(worker, :get_version)
+    def get_state(worker), do: GenServer.call(worker, :get_state, 5_000)
+    def get_version(worker), do: GenServer.call(worker, :get_version, 5_000)
     def update_version(worker, version), do: GenServer.cast(worker, {:update_version, version})
   end
 
@@ -120,9 +120,9 @@ defmodule PrismaticCore.ZeroDowntimeEvolutionTest do
       {:reply, {:new_feature_response, state.features}, state}
     end
 
-    def get_state(worker), do: GenServer.call(worker, :get_state)
-    def get_version(worker), do: GenServer.call(worker, :get_version)
-    def new_feature_call(worker), do: GenServer.call(worker, :new_feature_call)
+    def get_state(worker), do: GenServer.call(worker, :get_state, 5_000)
+    def get_version(worker), do: GenServer.call(worker, :get_version, 5_000)
+    def new_feature_call(worker), do: GenServer.call(worker, :new_feature_call, 5_000)
   end
 
   ## Setup and Teardown

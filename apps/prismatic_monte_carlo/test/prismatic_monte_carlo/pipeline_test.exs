@@ -133,7 +133,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         Producer.start_link(
           distribution: :normal,
           params: [mean: 0, std: 1],
-          seed: 12345,
+          seed: 12_345,
           max_iterations: 5,
           batch_size: 5
         )
@@ -152,7 +152,7 @@ defmodule PrismaticMonteCarlo.PipelineTest do
         Producer.start_link(
           distribution: :normal,
           params: [mean: 0, std: 1],
-          seed: 12345,
+          seed: 12_345,
           max_iterations: 5,
           batch_size: 5
         )

@@ -113,7 +113,7 @@ defmodule PrismaticCore.Schema.LLM.Memory do
       :expires_at
     ])
     |> validate_required([:agent_id, :memory_type, :content])
-    |> validate_length(:content, min: 1, max: 10000)
+    |> validate_length(:content, min: 1, max: 10_000)
     |> validate_length(:session_id, max: 255)
     |> validate_number(:score, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
     |> validate_embedding()

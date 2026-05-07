@@ -418,7 +418,7 @@ defmodule PrismaticMonteCarlo.Streaming do
 
   defp call_stream(stream_id, message) do
     case Registry.lookup(@registry_name, stream_id) do
-      [{pid, _}] -> GenServer.call(pid, message)
+      [{pid, _}] -> GenServer.call(pid, message, 5_000)
       [] -> {:error, :not_found}
     end
   end

@@ -136,7 +136,7 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
   """
   @spec trigger_healing_process(map(), keyword()) :: {:ok, map()} | {:error, term()}
   def trigger_healing_process(healing_context, opts \\ []) do
-    GenServer.call(__MODULE__, {:trigger_healing_process, healing_context, opts})
+    GenServer.call(__MODULE__, {:trigger_healing_process, healing_context, opts}, 5_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
   """
   @spec trigger_evolution_process(map(), keyword()) :: {:ok, map()} | {:error, term()}
   def trigger_evolution_process(evolution_context, opts \\ []) do
-    GenServer.call(__MODULE__, {:trigger_evolution_process, evolution_context, opts})
+    GenServer.call(__MODULE__, {:trigger_evolution_process, evolution_context, opts}, 5_000)
   end
 
   @doc """
@@ -152,7 +152,7 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
   """
   @spec coordinate_dependencies([String.t()]) :: {:ok, map()} | {:error, term()}
   def coordinate_dependencies(process_ids) do
-    GenServer.call(__MODULE__, {:coordinate_dependencies, process_ids})
+    GenServer.call(__MODULE__, {:coordinate_dependencies, process_ids}, 5_000)
   end
 
   @doc """
@@ -160,7 +160,7 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
   """
   @spec resolve_resource_conflicts(map()) :: {:ok, map()} | {:error, term()}
   def resolve_resource_conflicts(conflict_context) do
-    GenServer.call(__MODULE__, {:resolve_resource_conflicts, conflict_context})
+    GenServer.call(__MODULE__, {:resolve_resource_conflicts, conflict_context}, 5_000)
   end
 
   @doc """
@@ -168,7 +168,7 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
   """
   @spec sync_with_external_systems(keyword()) :: {:ok, map()} | {:error, term()}
   def sync_with_external_systems(opts \\ []) do
-    GenServer.call(__MODULE__, {:sync_with_external_systems, opts})
+    GenServer.call(__MODULE__, {:sync_with_external_systems, opts}, 5_000)
   end
 
   @doc """
@@ -176,7 +176,7 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """
@@ -184,7 +184,7 @@ defmodule Prismatic.Integration.SelfSupremeCoordinator do
   """
   @spec validate_and_repair_rigidity() :: {:ok, map()} | {:error, term()}
   def validate_and_repair_rigidity do
-    GenServer.call(__MODULE__, :validate_and_repair_rigidity)
+    GenServer.call(__MODULE__, :validate_and_repair_rigidity, 5_000)
   end
 
   # ===========================================================================

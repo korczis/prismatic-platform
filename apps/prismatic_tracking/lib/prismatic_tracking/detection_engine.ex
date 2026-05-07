@@ -93,7 +93,7 @@ defmodule PrismaticTracking.DetectionEngine do
   """
   @spec start_session() :: {:ok, session_id()}
   def start_session do
-    GenServer.call(__MODULE__, :start_session)
+    GenServer.call(__MODULE__, :start_session, 5_000)
   end
 
   @doc """
@@ -113,7 +113,7 @@ defmodule PrismaticTracking.DetectionEngine do
   """
   @spec analyze_fingerprint(session_id(), map()) :: {:ok, map()} | {:error, term()}
   def analyze_fingerprint(session_id, browser_data) do
-    GenServer.call(__MODULE__, {:analyze_fingerprint, session_id, browser_data})
+    GenServer.call(__MODULE__, {:analyze_fingerprint, session_id, browser_data}, 5_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule PrismaticTracking.DetectionEngine do
   """
   @spec get_comprehensive_results(session_id()) :: {:ok, map()} | {:error, term()}
   def get_comprehensive_results(session_id) do
-    GenServer.call(__MODULE__, {:get_results, session_id})
+    GenServer.call(__MODULE__, {:get_results, session_id}, 5_000)
   end
 
   @doc """

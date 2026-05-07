@@ -428,8 +428,8 @@ defmodule Hawkeye.Billing do
       # Handle unknown tier names gracefully
       %{
         starter: %{name: "Starter", limit: 2000, recommended: false},
-        pro: %{name: "Professional", limit: 20000, recommended: true},
-        business: %{name: "Business", limit: 80000, recommended: false}
+        pro: %{name: "Professional", limit: 20_000, recommended: true},
+        business: %{name: "Business", limit: 80_000, recommended: false}
       }
   end
 

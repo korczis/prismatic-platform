@@ -101,14 +101,14 @@ defmodule PrismaticPerimeterWeb.Sandbox.NetworkIsolation do
         :ok
 
       _pid ->
-        GenServer.call(__MODULE__, {:reinitialize, opts})
+        GenServer.call(__MODULE__, {:reinitialize, opts}, 5_000)
     end
   end
 
   @doc "Checks if a host is allowed by any whitelist"
   @spec is_host_allowed?(String.t()) :: boolean()
   def is_host_allowed?(host) when is_binary(host) do
-    GenServer.call(__MODULE__, {:is_allowed, host})
+    GenServer.call(__MODULE__, {:is_allowed, host}, 5_000)
   catch
     :exit, _ -> false
   end
@@ -116,7 +116,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.NetworkIsolation do
   @doc "Checks if a host is an allowed CT log"
   @spec is_ct_log_allowed?(String.t()) :: boolean()
   def is_ct_log_allowed?(host) when is_binary(host) do
-    GenServer.call(__MODULE__, {:is_ct_log_allowed, host})
+    GenServer.call(__MODULE__, {:is_ct_log_allowed, host}, 5_000)
   catch
     :exit, _ -> false
   end
@@ -124,7 +124,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.NetworkIsolation do
   @doc "Checks if a host is an allowed OSINT API"
   @spec is_osint_api_allowed?(String.t()) :: boolean()
   def is_osint_api_allowed?(host) when is_binary(host) do
-    GenServer.call(__MODULE__, {:is_osint_api_allowed, host})
+    GenServer.call(__MODULE__, {:is_osint_api_allowed, host}, 5_000)
   catch
     :exit, _ -> false
   end
@@ -132,13 +132,13 @@ defmodule PrismaticPerimeterWeb.Sandbox.NetworkIsolation do
   @doc "Adds a host to the specified whitelist category"
   @spec add_to_whitelist(atom(), String.t()) :: :ok
   def add_to_whitelist(category, host) when is_atom(category) and is_binary(host) do
-    GenServer.call(__MODULE__, {:add_to_whitelist, category, host})
+    GenServer.call(__MODULE__, {:add_to_whitelist, category, host}, 5_000)
   end
 
   @doc "Records a request for rate limiting"
   @spec record_request(String.t()) :: :ok | {:error, :rate_limited}
   def record_request(host) when is_binary(host) do
-    GenServer.call(__MODULE__, {:record_request, host})
+    GenServer.call(__MODULE__, {:record_request, host}, 5_000)
   catch
     :exit, _ -> {:error, :not_running}
   end
@@ -146,7 +146,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.NetworkIsolation do
   @doc "Sets the isolation mode"
   @spec set_mode(atom()) :: :ok
   def set_mode(mode) when mode in [:strict, :standard, :permissive] do
-    GenServer.call(__MODULE__, {:set_mode, mode})
+    GenServer.call(__MODULE__, {:set_mode, mode}, 5_000)
   catch
     :exit, _ -> :ok
   end
@@ -154,7 +154,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.NetworkIsolation do
   @doc "Triggers emergency lockdown"
   @spec lockdown() :: :ok
   def lockdown do
-    GenServer.call(__MODULE__, :lockdown)
+    GenServer.call(__MODULE__, :lockdown, 5_000)
   catch
     :exit, _ -> :ok
   end
@@ -162,7 +162,7 @@ defmodule PrismaticPerimeterWeb.Sandbox.NetworkIsolation do
   @doc "Gets current status"
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   catch
     :exit, _ -> %{mode: :strict, lockdown: true}
   end

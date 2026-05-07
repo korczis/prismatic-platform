@@ -218,8 +218,8 @@ defmodule PrismaticMonteCarloTest do
     test "uses seed for reproducibility" do
       simulation_fn = fn _i, _params -> MonteCarlo.sample(:uniform) end
 
-      {:ok, result1} = MonteCarlo.simulate(simulation_fn, %{}, iterations: 100, seed: 12345)
-      {:ok, result2} = MonteCarlo.simulate(simulation_fn, %{}, iterations: 100, seed: 12345)
+      {:ok, result1} = MonteCarlo.simulate(simulation_fn, %{}, iterations: 100, seed: 12_345)
+      {:ok, result2} = MonteCarlo.simulate(simulation_fn, %{}, iterations: 100, seed: 12_345)
 
       assert result1.samples == result2.samples
     end

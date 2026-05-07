@@ -422,6 +422,16 @@ defmodule Prismatic.MCP.Claude.Agents do
         file_path: file_path
       }
     rescue
+      error in File.Error ->
+        if error.reason == :enoent do
+          # Broken symlink in .claude/agents/ pointing at .aiad/agents/*.agent.md
+          # that's not on disk. Optional agent — skip silently.
+          nil
+        else
+          Logger.warning("Failed to parse agent file #{file_path}: #{inspect(error)}")
+          nil
+        end
+
       error ->
         Logger.warning("Failed to parse agent file #{file_path}: #{inspect(error)}")
         nil
@@ -623,6 +633,15 @@ defmodule Prismatic.MCP.Claude.Agents do
          raw_content: content
        })}
     rescue
+      error in File.Error ->
+        if error.reason == :enoent do
+          # Broken symlink — return :enoent so the caller filters out without logging.
+          {:error, :enoent}
+        else
+          Logger.error("Failed to parse agent file #{file_path}: #{inspect(error)}")
+          {:error, :parse_failed}
+        end
+
       error ->
         Logger.error("Failed to parse agent file #{file_path}: #{inspect(error)}")
         {:error, :parse_failed}

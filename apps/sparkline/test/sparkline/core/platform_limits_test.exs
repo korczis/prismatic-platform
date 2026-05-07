@@ -41,7 +41,7 @@ defmodule Sparkline.Core.PlatformLimitsTest do
       assert PlatformLimits.get_character_limit(:instagram) == 2200
       assert PlatformLimits.get_character_limit(:tiktok) == 2200
       assert PlatformLimits.get_character_limit(:threads) == 500
-      assert PlatformLimits.get_character_limit(:facebook) == 63206
+      assert PlatformLimits.get_character_limit(:facebook) == 63_206
     end
 
     test "returns 5000 default for unknown platforms" do

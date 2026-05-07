@@ -100,7 +100,7 @@ defmodule PrismaticPowerGraph.OsintIngestion do
   @doc "Get ingestion statistics."
   @spec get_stats() :: {:ok, ingestion_stats()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @doc "Enable or disable automatic PubSub ingestion."
@@ -112,7 +112,7 @@ defmodule PrismaticPowerGraph.OsintIngestion do
   @doc "Get current enabled status."
   @spec enabled?() :: boolean()
   def enabled? do
-    GenServer.call(__MODULE__, :enabled?)
+    GenServer.call(__MODULE__, :enabled?, 5_000)
   end
 
   ## GenServer Callbacks

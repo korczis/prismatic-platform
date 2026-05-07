@@ -110,7 +110,7 @@ defmodule Prismatic.Mycelium.Living.LiveAST do
   """
   @spec calculate_complexity(String.t() | ast()) :: {:ok, map()} | {:error, term()}
   def calculate_complexity(code) do
-    GenServer.call(__MODULE__, {:calculate_complexity, code})
+    GenServer.call(__MODULE__, {:calculate_complexity, code}, 5_000)
   end
 
   @doc """

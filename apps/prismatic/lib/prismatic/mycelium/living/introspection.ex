@@ -102,7 +102,7 @@ defmodule Prismatic.Mycelium.Living.Introspection do
   """
   @spec get_module_introspection(module()) :: {:ok, map()} | {:error, term()}
   def get_module_introspection(module) do
-    GenServer.call(__MODULE__, {:module_introspection, module})
+    GenServer.call(__MODULE__, {:module_introspection, module}, 5_000)
   end
 
   @doc """

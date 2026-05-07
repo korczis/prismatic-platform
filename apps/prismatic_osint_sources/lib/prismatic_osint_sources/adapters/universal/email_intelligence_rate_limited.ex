@@ -143,7 +143,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
 
       pid ->
         try do
-          status = GenServer.call(pid, :get_status)
+          status = GenServer.call(pid, :get_status, 5_000)
 
           %{
             source: @source_name,
@@ -252,7 +252,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
 
       pid ->
         # Execute with rate limiting using our simple rate limiter
-        GenServer.call(pid, {:execute, fun})
+        GenServer.call(pid, {:execute, fun}, 5_000)
     end
   end
 
@@ -340,7 +340,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
 
         pid ->
           try do
-            GenServer.call(pid, :get_status)
+            GenServer.call(pid, :get_status, 5_000)
           rescue
             e in [RuntimeError, ArgumentError, MatchError, FunctionClauseError] ->
               Logger.warning("get_comprehensive_status: #{Exception.message(e)}")

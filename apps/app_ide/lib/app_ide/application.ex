@@ -19,14 +19,16 @@ defmodule AppIde.Application do
         # PubSub for real-time updates between IDE sessions
         {Phoenix.PubSub, name: AppIde.PubSub},
 
-        # Telemetry supervisor
-        AppIde.Telemetry.Supervisor,
-
         # Session registry - tracks active IDE sessions
+        # MUST start before Telemetry.Supervisor — the periodic poller calls
+        # measure_running_jobs/0 which iterates the session ETS table.
         {AppIde.Session.Registry, []},
 
         # Job supervisor - manages execution of IDE commands
         {AppIde.Jobs.Supervisor, []},
+
+        # Telemetry supervisor (depends on Session.Registry + Jobs.Registry)
+        AppIde.Telemetry.Supervisor,
 
         # Claude Code relay infrastructure
         {AppIde.Claude.ProcessManager, []},

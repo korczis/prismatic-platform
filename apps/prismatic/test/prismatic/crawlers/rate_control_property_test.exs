@@ -29,7 +29,7 @@ defmodule Prismatic.Crawlers.RateControlPropertyTest do
       burst_size: integer(1..50),
       concurrent_limit: integer(1..20),
       backoff_base_ms: integer(100..5000),
-      backoff_max_ms: integer(5000..60000)
+      backoff_max_ms: integer(5000..60_000)
     })
   end
 
@@ -144,7 +144,7 @@ defmodule Prismatic.Crawlers.RateControlPropertyTest do
 
     property "jitter adds randomness within bounds" do
       check all(
-              base_delay <- integer(100..10000),
+              base_delay <- integer(100..10_000),
               jitter_factor <- float(min: 0.0, max: 0.5),
               max_runs: 50
             ) do

@@ -45,21 +45,21 @@ defmodule Prismatic.DocumentationEngine do
   Generate dynamic content for a documentation template.
   """
   def generate_content(template_id) do
-    GenServer.call(__MODULE__, {:generate_content, template_id})
+    GenServer.call(__MODULE__, {:generate_content, template_id}, 5_000)
   end
 
   @doc """
   Register a documentation template with dynamic variables.
   """
   def register_template(template_spec) do
-    GenServer.call(__MODULE__, {:register_template, template_spec})
+    GenServer.call(__MODULE__, {:register_template, template_spec}, 5_000)
   end
 
   @doc """
   Get all dynamic variables and their current values.
   """
   def get_dynamic_variables do
-    GenServer.call(__MODULE__, :get_dynamic_variables)
+    GenServer.call(__MODULE__, :get_dynamic_variables, 5_000)
   end
 
   @doc """
@@ -73,7 +73,7 @@ defmodule Prismatic.DocumentationEngine do
   Validate all claims in documentation against actual platform state.
   """
   def validate_claims do
-    GenServer.call(__MODULE__, :validate_claims)
+    GenServer.call(__MODULE__, :validate_claims, 5_000)
   end
 
   ## GenServer Implementation
@@ -144,7 +144,7 @@ defmodule Prismatic.DocumentationEngine do
   def handle_info(:periodic_update, state) do
     # Periodic update of documentation
     spawn(fn ->
-      GenServer.call(__MODULE__, :update_claude_md)
+      GenServer.call(__MODULE__, :update_claude_md, 5_000)
     end)
 
     # Schedule next update
@@ -181,7 +181,7 @@ defmodule Prismatic.DocumentationEngine do
       last_updated: DateTime.utc_now()
     }
 
-    GenServer.call(__MODULE__, {:register_template, claude_md_template})
+    GenServer.call(__MODULE__, {:register_template, claude_md_template}, 5_000)
   end
 
   defp extract_dynamic_variables(file_path) do

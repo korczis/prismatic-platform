@@ -87,7 +87,7 @@ defmodule PVM.ProcessPool.Worker do
   """
   @spec get_stats(pid()) :: map()
   def get_stats(worker) do
-    GenServer.call(worker, :get_stats)
+    GenServer.call(worker, :get_stats, 5_000)
   end
 
   @doc """
@@ -95,7 +95,7 @@ defmodule PVM.ProcessPool.Worker do
   """
   @spec warmup(pid()) :: :ok
   def warmup(worker) do
-    GenServer.call(worker, :warmup)
+    GenServer.call(worker, :warmup, 5_000)
   end
 
   @doc """
@@ -103,7 +103,7 @@ defmodule PVM.ProcessPool.Worker do
   """
   @spec reset(pid()) :: :ok
   def reset(worker) do
-    GenServer.call(worker, :reset)
+    GenServer.call(worker, :reset, 5_000)
   end
 
   # GenServer Callbacks

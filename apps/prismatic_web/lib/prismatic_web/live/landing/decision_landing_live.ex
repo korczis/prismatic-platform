@@ -38,11 +38,18 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
   use PrismaticWeb, :public_live_view
 
   import PrismaticWeb.Components.GlossaryTermLink
+  import PrismaticWeb.Components.LandingSection
   import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
+  import PrismaticWeb.Nav, only: [smart_link: 1]
 
   alias PrismaticWeb.Components.UnifiedTable
   alias PrismaticWeb.Landing.ArchitectureGraph
   alias PrismaticWeb.Landing.LiveData
+
+  # All routes mounted under live_session :landing share this source identifier;
+  # passing it to smart_link/1 lets cross-session targets (e.g. /hub/*) downgrade
+  # to <a href> automatically and avoid the LiveView cross-session warning.
+  @live_session :landing
 
   @impl true
   def mount(_params, _session, socket) do
@@ -65,7 +72,8 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
      |> assign(:surface_chart, LiveData.surface_chart(data))
      |> assign(:osint_chart, LiveData.osint_category_chart(data.osint))
      |> assign(:blog_chart, LiveData.blog_category_chart(data.blog))
-     |> assign(:arch_graph, safe_arch_graph())}
+     |> assign(:arch_graph, safe_arch_graph())
+     |> assign(:live_session, @live_session)}
   end
 
   # Mount must never block on filesystem IO. `ArchitectureGraph.build/0`
@@ -98,735 +106,813 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
     ~H"""
     <div class="min-h-screen bg-black text-white">
       <.inner_container variant={:marketing_full}>
-      <%!-- Skip Navigation (WCAG 2.1 AA) --%>
-      <a
-        href="#main-content"
-        class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:text-black focus:px-4 focus:py-2 focus:text-sm"
-      >
-        Skip to main content
-      </a>
+        <%!-- Skip Navigation (WCAG 2.1 AA) --%>
+        <a
+          href="#main-content"
+          class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:text-black focus:px-4 focus:py-2 focus:text-sm"
+        >
+          Skip to main content
+        </a>
 
-      <%!-- Global navbar is rendered by landing.html.heex layout (now that
+        <%!-- Global navbar is rendered by landing.html.heex layout (now that
            hide_navbar is no longer set). Inline anchor scroll is preserved
            via the "Jump:" strip in the hero section below. --%>
 
-      <main id="main-content">
-        <%!-- Hero w/ Three.js canvas --%>
-        <section class="relative overflow-hidden px-6 pt-24 pb-20 sm:pt-32 sm:pb-28" aria-labelledby="hero-heading">
-          <div
-            id="hero-3d"
-            phx-hook="LandingHero3D"
-            phx-update="ignore"
-            class="absolute inset-0 pointer-events-none opacity-[0.55]"
-            aria-hidden="true"
+        <main id="main-content">
+          <%!-- Hero w/ Three.js canvas --%>
+          <section
+            class="relative overflow-hidden pt-24 pb-20 sm:pt-32 sm:pb-28"
+            aria-labelledby="hero-heading"
           >
-          </div>
-          <div class="relative max-w-6xl mx-auto">
-            <div class="max-w-3xl">
-              <span class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-red-600">
-                <span class="w-2 h-2 bg-red-600 rounded-full animate-pulse" aria-hidden="true"></span>
-                Decision infrastructure
-              </span>
-              <h1 id="hero-heading" class="mt-6 text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-                Decisions under uncertainty.<br />
-                <span class="text-red-600">Without guessing.</span>
-              </h1>
-              <p class="mt-8 text-lg sm:text-xl text-gray-400 leading-relaxed max-w-2xl">
-                Prismatic builds traceable, auditable decision systems
-                for <.link
-                  navigate={~p"/corporate-dd"}
-                  class="text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition-colors"
-                >
-                  due diligence
-                </.link>, <.link
-                  navigate={~p"/hr-screening"}
-                  class="text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition-colors"
-                >
-                  HR screening
-                </.link>, and <.link
-                  navigate={~p"/osint-dossier"}
-                  class="text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition-colors"
-                >
-                  OSINT dossiers
-                </.link>.
-              </p>
-              <p class="mt-4 text-sm text-gray-500 font-mono">
-                <span class="text-red-600">{LiveData.bundle_osint_total(@data)}</span>
-                live OSINT sources · <span class="text-white">{LiveData.bundle_agent_total(@data)}</span>
-                agents · <span class="text-white">{LiveData.bundle_app_total(@data)}</span>
-                apps on the BEAM
-              </p>
-              <div class="mt-10 flex flex-col sm:flex-row gap-4">
-                <.link
-                  navigate={~p"/investigate"}
-                  class="inline-block bg-white text-black px-8 py-3 text-sm font-medium uppercase tracking-widest hover:bg-gray-200 transition-colors text-center"
-                >
-                  Run Free Assessment
-                </.link>
-                <a
-                  href="mailto:korczis@gmail.com?subject=Prismatic%20Pilot%20Call"
-                  class="inline-block border border-white/30 px-8 py-3 text-sm font-medium uppercase tracking-widest text-gray-300 hover:border-white hover:text-white transition-colors text-center"
-                >
-                  Book Pilot Call
-                </a>
-                <a
-                  href="#live"
-                  class="inline-block px-4 py-3 text-sm text-gray-500 hover:text-white transition-colors text-center"
-                >
-                  See what's running ↓
-                </a>
-              </div>
-              <div class="mt-10 flex flex-wrap gap-2 text-xs text-gray-500">
-                <span>Jump:</span>
-                <a href="#system" class="text-gray-400 hover:text-white underline decoration-white/20 underline-offset-4">
-                  System
-                </a>
-                <span>·</span>
-                <a href="#modules" class="text-gray-400 hover:text-white underline decoration-white/20 underline-offset-4">
-                  Modules
-                </a>
-                <span>·</span>
-                <a href="#signal" class="text-gray-400 hover:text-white underline decoration-white/20 underline-offset-4">
-                  Signal flow
-                </a>
-                <span>·</span>
-                <a href="#ecosystem" class="text-gray-400 hover:text-white underline decoration-white/20 underline-offset-4">
-                  Ecosystem
-                </a>
-                <span>·</span>
-                <a href="#writing" class="text-gray-400 hover:text-white underline decoration-white/20 underline-offset-4">
-                  Writing
-                </a>
-                <span>·</span>
-                <a
-                  href="#architecture"
-                  class="text-gray-400 hover:text-white underline decoration-white/20 underline-offset-4"
-                >
-                  Architecture
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <%!-- Live metrics headline --%>
-        <section id="live" class="px-6 py-20 border-t border-white/[0.08]" aria-labelledby="live-heading">
-          <div class="max-w-6xl mx-auto">
-            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
-              <div>
-                <span class="text-xs uppercase tracking-widest text-red-600">What's live right now</span>
-                <h2 id="live-heading" class="mt-3 text-3xl font-bold">
-                  Every number below is read from the running system.
-                </h2>
-                <p class="mt-2 text-sm text-gray-500">
-                  Resolved at page load from the platform truth registry. No static claims.
-                </p>
-              </div>
-              <div class="text-xs text-gray-600 font-mono">
-                Updated {Calendar.strftime(@data.updated_at, "%Y-%m-%d %H:%M:%S UTC")}
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-white/[0.08]">
-              <%= for {label, value, href, tint} <- @cards do %>
-                <.metric_card label={label} value={value} href={href} tint={tint} />
-              <% end %>
-            </div>
-
-            <div class="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-px bg-white/[0.08]">
-              <div class="bg-black p-6 lg:col-span-2">
-                <div class="flex items-center justify-between mb-4">
-                  <div>
-                    <span class="text-xs uppercase tracking-widest text-red-600">Surface area</span>
-                    <h3 class="mt-1 text-lg font-medium">Platform footprint (log scale)</h3>
-                  </div>
-                  <.link navigate={~p"/hub/kernel"} class="text-xs text-gray-500 hover:text-white transition-colors">
-                    Explore kernel →
-                  </.link>
-                </div>
-                <div class="h-64 relative">
-                  <canvas
-                    id="landing-surface-chart"
-                    phx-hook="LandingChart"
-                    phx-update="ignore"
-                    data-chart-spec={Jason.encode!(@surface_chart)}
-                    class="w-full h-full"
-                  >
-                  </canvas>
-                </div>
-                <div class="mt-3 text-xs text-gray-600 flex flex-wrap gap-3">
-                  <.link
-                    navigate={~p"/hub/kernel"}
-                    class="hover:text-white underline decoration-white/20 underline-offset-4"
-                  >
-                    apps
-                  </.link>
-                  <.link
-                    navigate={~p"/hub/agents"}
-                    class="hover:text-white underline decoration-white/20 underline-offset-4"
-                  >
-                    agents
-                  </.link>
-                  <.link
-                    navigate={~p"/hub/osint/tools"}
-                    class="hover:text-white underline decoration-white/20 underline-offset-4"
-                  >
-                    osint
-                  </.link>
-                  <.link navigate={~p"/commands"} class="hover:text-white underline decoration-white/20 underline-offset-4">
-                    commands
-                  </.link>
-                  <.link navigate={~p"/blog"} class="hover:text-white underline decoration-white/20 underline-offset-4">
-                    articles
-                  </.link>
-                  <.link
-                    navigate={~p"/developers"}
-                    class="hover:text-white underline decoration-white/20 underline-offset-4"
-                  >
-                    source
-                  </.link>
-                </div>
-              </div>
-
-              <div class="bg-black p-6">
-                <span class="text-xs uppercase tracking-widest text-red-600">Status</span>
-                <h3 class="mt-1 text-lg font-medium">System signals</h3>
-                <dl class="mt-4 space-y-3 text-sm">
-                  <div class="flex items-center justify-between">
-                    <dt class="text-gray-400">Platform truth</dt>
-                    <dd class={["font-mono text-xs", status_class(@data.platform.ok?)]}>
-                      {status_label(@data.platform.ok?)}
-                    </dd>
-                  </div>
-                  <div class="flex items-center justify-between">
-                    <dt class="text-gray-400">OSINT registry</dt>
-                    <dd class={["font-mono text-xs", status_class(@data.osint.ok?)]}>{status_label(@data.osint.ok?)}</dd>
-                  </div>
-                  <div class="flex items-center justify-between">
-                    <dt class="text-gray-400">Agent mesh</dt>
-                    <dd class={["font-mono text-xs", status_class(@data.agents.ok?)]}>{status_label(@data.agents.ok?)}</dd>
-                  </div>
-                  <div class="flex items-center justify-between">
-                    <dt class="text-gray-400">Blog registry</dt>
-                    <dd class={["font-mono text-xs", status_class(@data.blog.ok?)]}>{status_label(@data.blog.ok?)}</dd>
-                  </div>
-                </dl>
-                <.link
-                  navigate={~p"/hub/health-dashboard"}
-                  class="mt-6 inline-flex items-center text-xs text-gray-500 hover:text-white transition-colors"
-                >
-                  Health dashboard →
-                </.link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <%!-- System (4-stage pipeline) --%>
-        <section id="system" class="px-6 py-24 border-t border-white/[0.08]" aria-labelledby="system-heading">
-          <div class="max-w-6xl mx-auto">
-            <div class="max-w-xl mb-16">
-              <span class="text-xs uppercase tracking-widest text-red-600">The System</span>
-              <h2 id="system-heading" class="mt-4 text-3xl font-bold">
-                Decision infrastructure,<br />not another AI tool.
-              </h2>
-              <p class="mt-4 text-gray-400">
-                Evidence in. Hypotheses compete. Scores computed deterministically.
-                Recommendations traceable to source. Outcomes tracked. System calibrates.
-              </p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-white/[0.08]">
-              <.pipeline_card stage="Input" title="Evidence Collection" href={~p"/investigate"}>
-                Live OSINT registry · manual input · document ingestion. Every item tracked with provenance and reliability score.
-              </.pipeline_card>
-              <.pipeline_card stage="Analysis" title="Hypothesis Competition" href={~p"/corporate-dd"}>
-                Explicit competing hypotheses. Bayesian posterior updating. No hidden assumptions. Every hypothesis evaluated against evidence.
-              </.pipeline_card>
-              <.pipeline_card stage="Output" title="Deterministic Scoring" href={~p"/hr-screening"}>
-                Multi-dimension scorecard. Weighted contributions. Contradiction detection. Confidence derived from data, not vibes.
-              </.pipeline_card>
-              <.pipeline_card stage="Feedback" title="Outcome Tracking" href={~p"/osint-dossier"}>
-                Record actual outcomes. Compare against recommendations. Measure accuracy. System improves through calibration.
-              </.pipeline_card>
-            </div>
-          </div>
-        </section>
-
-        <%!-- Modules --%>
-        <section
-          id="modules"
-          class="border-t border-white/[0.08] py-20 sm:py-24"
-          aria-labelledby="modules-heading"
-          data-test="modules-section"
-        >
-          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div class="max-w-xl">
-                <span class="text-xs uppercase tracking-widest text-red-600">Modules</span>
-                <h2 id="modules-heading" class="mt-4 text-2xl sm:text-3xl font-bold">
-                  Four systems.<br />One decision authority.
-                </h2>
-              </div>
-              <.link
-                navigate={~p"/developers"}
-                class="inline-flex items-center text-xs text-gray-500 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm"
-              >
-                Developer docs →
-              </.link>
-            </div>
-
-            <ul role="list" class="mt-10 grid gap-6 md:grid-cols-2" data-test="modules-list">
-              <li>
-                <.module_card
-                  number="01"
-                  title="Due Diligence Engine"
-                  href={~p"/corporate-dd"}
-                  outcome="Proceed / Caution / Halt recommendation with confidence score and evidence trail."
-                  accent={true}
-                >
-                  <:blurb>
-                    Investment and M&amp;A due diligence with structured evidence,
-                    competing hypotheses, and deterministic risk scoring.
-                  </:blurb>
-                  <:bullet>Evidence collection from live OSINT registry with provenance</:bullet>
-                  <:bullet>Multi-dimension scoring: legal, financial, integrity, evidence completeness</:bullet>
-                  <:bullet>Competing hypothesis evaluation with Bayesian posterior updating</:bullet>
-                  <:related href={~p"/blog/complete-guide-to-prismatic-osint-adapters"} label="OSINT adapters guide" />
-                  <:related href={~p"/glossary"} label="Glossary" />
-                  <:related href={~p"/hub/dd/cases"} label="Case runner" />
-                </.module_card>
-              </li>
-
-              <li>
-                <.module_card
-                  number="02"
-                  title="Risk Intelligence System"
-                  href={~p"/cer"}
-                  outcome="Quantified risk scores, continuously updated. Every score traceable to source evidence."
-                >
-                  <:blurb>
-                    Continuous external risk monitoring with behavioral anomaly detection
-                    and board-grade reporting for critical infrastructure.
-                  </:blurb>
-                  <:bullet>Structured scoring pipeline across eight risk dimensions</:bullet>
-                  <:bullet>Statistical anomaly detection with drift monitoring</:bullet>
-                  <:bullet>NIS2, DORA, ZKB compliance mapping with evidence chains</:bullet>
-                  <:related href={~p"/cer"} label="CER / NIS2" />
-                  <:related href={~p"/hub/perimeter"} label="Perimeter (EASM)" />
-                  <:related href={~p"/blog"} label="Compliance writing" />
-                </.module_card>
-              </li>
-
-              <li>
-                <.module_card
-                  number="03"
-                  title="OSINT Investigation Platform"
-                  href={~p"/hub/osint/tools"}
-                  outcome="Comprehensive intelligence dossier. Cross-referenced. Source-attributed. Confidence-weighted."
-                >
-                  <:blurb>
-                    Multi-source intelligence gathering with entity resolution
-                    and relationship graph analysis across {LiveData.bundle_osint_total(@data)} adapters.
-                  </:blurb>
-                  <:bullet>Self-registering adapters (Czech, EU, UK, US, global, sanctions)</:bullet>
-                  <:bullet>Entity resolution with graph-based relationship mapping</:bullet>
-                  <:bullet>Real-time investigation session orchestration</:bullet>
-                  <:related href={~p"/hub/osint/tools"} label="Browse toolbox" />
-                  <:related href={~p"/osint/demo"} label="Public demo" />
-                  <:related href={~p"/osint/public/email"} label="Email check" />
-                </.module_card>
-              </li>
-
-              <li>
-                <.module_card
-                  number="04"
-                  title="Strategic Decision Layer"
-                  href={~p"/hub/dd/decisions"}
-                  outcome="Every decision traceable to evidence. Every recommendation auditable. System accuracy measurable."
-                >
-                  <:blurb>
-                    Decision infrastructure that separates evidence from opinion,
-                    tracks outcomes, and calibrates over time.
-                  </:blurb>
-                  <:bullet>Explicit hypothesis competition with evidence linking</:bullet>
-                  <:bullet>Confidence derived from evidence quantity, quality, consistency</:bullet>
-                  <:bullet>Outcome tracking with recommendation-vs-reality calibration</:bullet>
-                  <:related href={~p"/hub/dd/decisions/calibration"} label="Calibration" />
-                  <:related href={~p"/blog/meta-evolution-when-ai-evolves-ai"} label="Meta-evolution" />
-                  <:related href={~p"/glossary"} label="Key terms" />
-                </.module_card>
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        <%!-- OSINT breakdown chart --%>
-        <section class="px-6 py-24 border-t border-white/[0.08]" aria-labelledby="osint-heading">
-          <div class="max-w-6xl mx-auto">
-            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
-              <div class="max-w-xl">
-                <span class="text-xs uppercase tracking-widest text-red-600">OSINT breakdown</span>
-                <h2 id="osint-heading" class="mt-4 text-3xl font-bold">
-                  {LiveData.bundle_osint_total(@data)} adapters. Five source domains.
-                </h2>
-                <p class="mt-3 text-gray-400 text-sm">
-                  Self-registering at compile time. Each adapter is a typed, testable unit
-                  with a declared capability surface — clickable in the toolbox.
-                </p>
-              </div>
-              <.link navigate={~p"/hub/osint/tools"} class="text-xs text-gray-500 hover:text-white transition-colors">
-                Full toolbox →
-              </.link>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-px bg-white/[0.08]">
-              <div class="bg-black p-6 lg:col-span-2">
-                <div class="h-72 relative">
-                  <canvas
-                    id="landing-osint-chart"
-                    phx-hook="LandingChart"
-                    phx-update="ignore"
-                    data-chart-spec={Jason.encode!(@osint_chart)}
-                    class="w-full h-full"
-                  >
-                  </canvas>
-                </div>
-              </div>
-              <div class="bg-black p-6 flex flex-col">
-                <span class="text-xs uppercase tracking-widest text-red-600">Domains</span>
-                <h3 class="mt-1 text-lg font-medium">Categories</h3>
-                <ul class="mt-4 flex-1 space-y-2 text-sm" role="list">
-                  <%= for {cat, count} <- Enum.take(@data.osint.categories, 10) do %>
-                    <li>
-                      <.link
-                        navigate={~p"/osint/tools"}
-                        class="flex items-center justify-between py-1.5 px-2 -mx-2 rounded-sm hover:bg-white/[0.04] transition-colors group"
-                      >
-                        <span class="text-gray-300 group-hover:text-white capitalize">{to_string(cat)}</span>
-                        <span class="font-mono text-xs text-red-600">{count}</span>
-                      </.link>
-                    </li>
-                  <% end %>
-                </ul>
-                <div class="mt-6 pt-4 border-t border-white/[0.08] text-xs text-gray-600 space-x-3">
-                  <.link
-                    navigate={~p"/osint/demo"}
-                    class="hover:text-white underline decoration-white/20 underline-offset-4"
-                  >
-                    Public demo
-                  </.link>
-                  <.link
-                    navigate={~p"/osint/public/email"}
-                    class="hover:text-white underline decoration-white/20 underline-offset-4"
-                  >
-                    Email check
-                  </.link>
-                  <.link
-                    navigate={~p"/swaggerui"}
-                    class="hover:text-white underline decoration-white/20 underline-offset-4"
-                  >
-                    API
-                  </.link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <%!-- P5.js decision signal flow --%>
-        <section id="signal" class="px-6 py-24 border-t border-white/[0.08]" aria-labelledby="signal-heading">
-          <div class="max-w-6xl mx-auto">
-            <div class="max-w-xl mb-10">
-              <span class="text-xs uppercase tracking-widest text-red-600">Signal flow</span>
-              <h2 id="signal-heading" class="mt-4 text-3xl font-bold">
-                Watch evidence become a decision.
-              </h2>
-              <p class="mt-4 text-gray-400 text-sm">
-                Red pulses are contradictions. White pulses are consistent evidence.
-                Both flow through the same deterministic pipeline — nothing is discarded,
-                nothing is smoothed away.
-              </p>
-            </div>
-
             <div
-              id="landing-signal-flow"
-              phx-hook="LandingDecisionFlow"
+              id="hero-3d"
+              phx-hook="LandingHero3D"
               phx-update="ignore"
-              class="bg-gray-950 border border-white/[0.08] h-48 sm:h-56"
-              role="img"
-              aria-label="Animated pipeline showing evidence particles flowing from Evidence through Hypothesis and Scoring to Decision"
+              class="absolute inset-0 pointer-events-none opacity-[0.55]"
+              aria-hidden="true"
             >
             </div>
-
-            <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/[0.08]">
-              <.link navigate={~p"/hub/dd/cases"} class="bg-black p-5 hover:bg-white/[0.03] transition-colors group">
-                <span class="font-mono text-xs text-red-600">EVIDENCE</span>
-                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
-                  Register a case. Attach sources. Track provenance.
+            <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div class="max-w-3xl">
+                <span class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-red-600">
+                  <span class="w-2 h-2 bg-red-600 rounded-full animate-pulse" aria-hidden="true"></span>
+                  Decision infrastructure
+                </span>
+                <h1 id="hero-heading" class="mt-6 text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
+                  Decisions under uncertainty.<br />
+                  <span class="text-red-600">Without guessing.</span>
+                </h1>
+                <p class="mt-8 text-lg sm:text-xl text-gray-400 leading-relaxed max-w-2xl">
+                  Prismatic builds traceable, auditable decision systems
+                  for <.smart_link
+                    from={:landing}
+                    navigate={~p"/corporate-dd"}
+                    class="text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition-colors"
+                  >
+                  due diligence
+                </.smart_link>, <.smart_link
+                    from={:landing}
+                    navigate={~p"/hr-screening"}
+                    class="text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition-colors"
+                  >
+                  HR screening
+                </.smart_link>, and <.smart_link
+                    from={:landing}
+                    navigate={~p"/osint-dossier"}
+                    class="text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition-colors"
+                  >
+                  OSINT dossiers
+                </.smart_link>.
                 </p>
-              </.link>
-              <.link navigate={~p"/hub/dd/decisions"} class="bg-black p-5 hover:bg-white/[0.03] transition-colors group">
-                <span class="font-mono text-xs text-red-600">HYPOTHESIS</span>
-                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
-                  Competing hypotheses. Posterior updating per evidence unit.
+                <p class="mt-4 text-sm text-gray-500 font-mono">
+                  <span class="text-red-600">{LiveData.bundle_osint_total(@data)}</span>
+                  live OSINT sources · <span class="text-white">{LiveData.bundle_agent_total(@data)}</span>
+                  agents · <span class="text-white">{LiveData.bundle_app_total(@data)}</span>
+                  apps on the BEAM
                 </p>
-              </.link>
-              <.link
-                navigate={~p"/hub/dd/decisions/calibration"}
-                class="bg-black p-5 hover:bg-white/[0.03] transition-colors group"
-              >
-                <span class="font-mono text-xs text-red-600">SCORING</span>
-                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
-                  Brier &amp; ECE calibration. Reliability diagram. Drift alerts.
-                </p>
-              </.link>
-              <.link navigate={~p"/hub/dd/decisions"} class="bg-black p-5 hover:bg-white/[0.03] transition-colors group">
-                <span class="font-mono text-xs text-red-600">DECISION</span>
-                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
-                  Recommendation + confidence. Auditable chain back to source.
-                </p>
-              </.link>
-            </div>
-          </div>
-        </section>
-
-        <%!-- Ecosystem --%>
-        <section id="ecosystem" class="px-6 py-24 border-t border-white/[0.08]" aria-labelledby="ecosystem-heading">
-          <div class="max-w-6xl mx-auto">
-            <div class="max-w-xl mb-16">
-              <span class="text-xs uppercase tracking-widest text-red-600">Ecosystem</span>
-              <h2 id="ecosystem-heading" class="mt-4 text-3xl font-bold">Experiment. Learn. Integrate.</h2>
-              <p class="mt-4 text-gray-400">
-                Six interconnected surfaces for every stage of adoption and depth of understanding.
-              </p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-white/[0.08]">
-              <.ecosystem_card
-                kind="Read"
-                title="Blog"
-                href={~p"/blog"}
-                cta="Browse articles"
-              >
-                <span class="text-red-600 font-mono">{@data.blog.total}</span>
-                articles on intelligence operations, decision theory,
-                OSINT methodology, and platform engineering.
-              </.ecosystem_card>
-
-              <.ecosystem_card kind="Reference" title="Glossary" href={~p"/glossary"} cta="Explore terms">
-                Comprehensive terminology reference for OSINT, due diligence,
-                risk assessment, and intelligence concepts. Searchable and cross-linked.
-              </.ecosystem_card>
-
-              <.ecosystem_card kind="Learn" title="Academy" href={~p"/hub/academy"} cta="Start learning">
-                Structured learning paths for investigation workflows,
-                agent development, and decision frameworks.
-              </.ecosystem_card>
-
-              <.ecosystem_card kind="Experiment" title="Labs" href={~p"/labs"} cta="Enter labs">
-                Sandbox for prototyping intelligence pipelines, testing adapters,
-                and validating hypotheses before production.
-              </.ecosystem_card>
-
-              <.ecosystem_card kind="Integrate" title="REST API" href={~p"/swaggerui"} cta="View API docs">
-                Auto-introspecting OpenAPI 3.0 gateway. Every public function
-                exposed as a documented endpoint. SwaggerUI included.
-              </.ecosystem_card>
-
-              <.ecosystem_card kind="Discover" title="OSINT Toolbox" href={~p"/hub/osint/tools"} cta="Browse tools">
-                <span class="text-red-600 font-mono">{LiveData.bundle_osint_total(@data)}</span>
-                self-registering intelligence adapters — Czech business registers,
-                sanctions lists, EU/UK/US databases, global sources.
-              </.ecosystem_card>
-            </div>
-          </div>
-        </section>
-
-        <%!-- Writing / live blog feed --%>
-        <section id="writing" class="px-6 py-24 border-t border-white/[0.08]" aria-labelledby="writing-heading">
-          <div class="max-w-6xl mx-auto">
-            <div class="flex items-end justify-between mb-12">
-              <div class="max-w-xl">
-                <span class="text-xs uppercase tracking-widest text-red-600">From the Blog</span>
-                <h2 id="writing-heading" class="mt-4 text-3xl font-bold">Thinking in public.</h2>
-                <p class="mt-4 text-gray-400">
-                  <%= if @data.blog.ok? and @data.blog.total > 0 do %>
-                    {@data.blog.total} articles. Latest six below.
-                  <% else %>
-                    Essays on intelligence operations, decision theory, and platform engineering.
-                  <% end %>
-                </p>
-              </div>
-              <.link
-                navigate={~p"/blog"}
-                class="hidden sm:inline-flex items-center text-sm text-gray-500 hover:text-white transition-colors"
-              >
-                All articles
-                <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
-              </.link>
-            </div>
-
-            <%= if @data.blog.ok? and @data.blog.latest != [] do %>
-              <div class="grid grid-cols-1 lg:grid-cols-3 gap-px bg-white/[0.08]">
-                <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-px bg-white/[0.08]">
-                  <%= for article <- Enum.take(@data.blog.latest, 6) do %>
-                    <.link
-                      navigate={~p"/blog/#{article.slug}"}
-                      class="bg-black p-6 hover:bg-white/[0.03] transition-colors group"
-                    >
-                      <div class="flex items-center justify-between text-xs text-gray-600">
-                        <span class="uppercase tracking-widest">{to_string(article.category)}</span>
-                        <span>{article.reading_time_min} min</span>
-                      </div>
-                      <h3 class="mt-3 text-sm font-medium text-gray-200 group-hover:text-white transition-colors leading-snug">
-                        {article.title}
-                      </h3>
-                      <p class="mt-2 text-xs text-gray-500 leading-relaxed line-clamp-3">
-                        {article.summary}
-                      </p>
-                    </.link>
-                  <% end %>
+                <div class="mt-10 flex flex-col sm:flex-row gap-4">
+                  <.smart_link
+                    from={:landing}
+                    navigate={~p"/investigate"}
+                    class="inline-block bg-white text-black px-8 py-3 text-sm font-medium uppercase tracking-widest hover:bg-gray-200 transition-colors text-center"
+                  >
+                    Run Free Assessment
+                  </.smart_link>
+                  <a
+                    href="mailto:korczis@gmail.com?subject=Prismatic%20Pilot%20Call"
+                    class="inline-block border border-white/30 px-8 py-3 text-sm font-medium uppercase tracking-widest text-gray-300 hover:border-white hover:text-white transition-colors text-center"
+                  >
+                    Book Pilot Call
+                  </a>
+                  <a
+                    href="#live"
+                    class="inline-block px-4 py-3 text-sm text-gray-500 hover:text-white transition-colors text-center"
+                  >
+                    See what's running ↓
+                  </a>
                 </div>
+                <div class="mt-10 flex flex-wrap gap-2 text-xs text-gray-500">
+                  <span>Jump:</span>
+                  <a href="#system" class="text-gray-400 hover:text-white underline decoration-white/20 underline-offset-4">
+                    System
+                  </a>
+                  <span>·</span>
+                  <a href="#modules" class="text-gray-400 hover:text-white underline decoration-white/20 underline-offset-4">
+                    Modules
+                  </a>
+                  <span>·</span>
+                  <a href="#signal" class="text-gray-400 hover:text-white underline decoration-white/20 underline-offset-4">
+                    Signal flow
+                  </a>
+                  <span>·</span>
+                  <a
+                    href="#ecosystem"
+                    class="text-gray-400 hover:text-white underline decoration-white/20 underline-offset-4"
+                  >
+                    Ecosystem
+                  </a>
+                  <span>·</span>
+                  <a href="#writing" class="text-gray-400 hover:text-white underline decoration-white/20 underline-offset-4">
+                    Writing
+                  </a>
+                  <span>·</span>
+                  <a
+                    href="#architecture"
+                    class="text-gray-400 hover:text-white underline decoration-white/20 underline-offset-4"
+                  >
+                    Architecture
+                  </a>
+                </div>
+              </div>
+            </div>
+          </section>
 
-                <div class="bg-black p-6">
-                  <span class="text-xs uppercase tracking-widest text-red-600">Categories</span>
-                  <h3 class="mt-1 text-lg font-medium">Distribution</h3>
-                  <div class="h-56 mt-4">
+          <%!-- Live metrics headline --%>
+          <section id="live" class="border-t border-white/[0.08] py-20 sm:py-24" aria-labelledby="live-heading">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-10">
+                <div class="max-w-xl">
+                  <span class="text-xs uppercase tracking-widest text-red-600">What's live right now</span>
+                  <h2 id="live-heading" class="mt-3 text-2xl sm:text-3xl font-bold">
+                    Every number below is read from the running system.
+                  </h2>
+                  <p class="mt-2 text-sm text-gray-500">
+                    Resolved at page load from the platform truth registry. No static claims.
+                  </p>
+                </div>
+                <div class="text-xs text-gray-600 font-mono">
+                  Updated {Calendar.strftime(@data.updated_at, "%Y-%m-%d %H:%M:%S UTC")}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-white/[0.08]">
+                <%= for {label, value, href, tint} <- @cards do %>
+                  <.metric_card label={label} value={value} href={href} tint={tint} />
+                <% end %>
+              </div>
+
+              <div class="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-px bg-white/[0.08]">
+                <div class="bg-black p-6 lg:col-span-2">
+                  <div class="flex items-center justify-between mb-4">
+                    <div>
+                      <span class="text-xs uppercase tracking-widest text-red-600">Surface area</span>
+                      <h3 class="mt-1 text-lg font-medium">Platform footprint (log scale)</h3>
+                    </div>
+                    <.smart_link
+                      from={:landing}
+                      navigate={~p"/hub/kernel"}
+                      class="text-xs text-gray-500 hover:text-white transition-colors"
+                    >
+                      Explore kernel →
+                    </.smart_link>
+                  </div>
+                  <div class="h-64 relative">
                     <canvas
-                      id="landing-blog-chart"
+                      id="landing-surface-chart"
                       phx-hook="LandingChart"
                       phx-update="ignore"
-                      data-chart-spec={Jason.encode!(@blog_chart)}
+                      data-chart-spec={Jason.encode!(@surface_chart)}
                       class="w-full h-full"
                     >
                     </canvas>
                   </div>
-                  <ul class="mt-4 pt-4 border-t border-white/[0.08] space-y-1.5 text-xs" role="list">
-                    <%= for {cat, count} <- Enum.take(@data.blog.categories, 8) do %>
+                  <div class="mt-3 text-xs text-gray-600 flex flex-wrap gap-3">
+                    <.smart_link
+                      from={:landing}
+                      navigate={~p"/hub/kernel"}
+                      class="hover:text-white underline decoration-white/20 underline-offset-4"
+                    >
+                      apps
+                    </.smart_link>
+                    <.smart_link
+                      from={:landing}
+                      navigate={~p"/hub/agents"}
+                      class="hover:text-white underline decoration-white/20 underline-offset-4"
+                    >
+                      agents
+                    </.smart_link>
+                    <.smart_link
+                      from={:landing}
+                      navigate={~p"/hub/osint/tools"}
+                      class="hover:text-white underline decoration-white/20 underline-offset-4"
+                    >
+                      osint
+                    </.smart_link>
+                    <.smart_link
+                      from={:landing}
+                      navigate={~p"/commands"}
+                      class="hover:text-white underline decoration-white/20 underline-offset-4"
+                    >
+                      commands
+                    </.smart_link>
+                    <.smart_link
+                      from={:landing}
+                      navigate={~p"/blog"}
+                      class="hover:text-white underline decoration-white/20 underline-offset-4"
+                    >
+                      articles
+                    </.smart_link>
+                    <.smart_link
+                      from={:landing}
+                      navigate={~p"/developers"}
+                      class="hover:text-white underline decoration-white/20 underline-offset-4"
+                    >
+                      source
+                    </.smart_link>
+                  </div>
+                </div>
+
+                <div class="bg-black p-6">
+                  <span class="text-xs uppercase tracking-widest text-red-600">Status</span>
+                  <h3 class="mt-1 text-lg font-medium">System signals</h3>
+                  <dl class="mt-4 space-y-3 text-sm">
+                    <div class="flex items-center justify-between">
+                      <dt class="text-gray-400">Platform truth</dt>
+                      <dd class={["font-mono text-xs", status_class(@data.platform.ok?)]}>
+                        {status_label(@data.platform.ok?)}
+                      </dd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <dt class="text-gray-400">OSINT registry</dt>
+                      <dd class={["font-mono text-xs", status_class(@data.osint.ok?)]}>{status_label(@data.osint.ok?)}</dd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <dt class="text-gray-400">Agent mesh</dt>
+                      <dd class={["font-mono text-xs", status_class(@data.agents.ok?)]}>
+                        {status_label(@data.agents.ok?)}
+                      </dd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <dt class="text-gray-400">Blog registry</dt>
+                      <dd class={["font-mono text-xs", status_class(@data.blog.ok?)]}>{status_label(@data.blog.ok?)}</dd>
+                    </div>
+                  </dl>
+                  <.smart_link
+                    from={:landing}
+                    navigate={~p"/hub/health-dashboard"}
+                    class="mt-6 inline-flex items-center text-xs text-gray-500 hover:text-white transition-colors"
+                  >
+                    Health dashboard →
+                  </.smart_link>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <%!-- System (4-stage pipeline) --%>
+          <section id="system" class="border-t border-white/[0.08] py-20 sm:py-24" aria-labelledby="system-heading">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div class="max-w-xl mb-12 sm:mb-16">
+                <span class="text-xs uppercase tracking-widest text-red-600">The System</span>
+                <h2 id="system-heading" class="mt-4 text-2xl sm:text-3xl font-bold">
+                  Decision infrastructure,<br />not another AI tool.
+                </h2>
+                <p class="mt-4 text-gray-400">
+                  Evidence in. Hypotheses compete. Scores computed deterministically.
+                  Recommendations traceable to source. Outcomes tracked. System calibrates.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-white/[0.08]">
+                <.pipeline_card stage="Input" title="Evidence Collection" href={~p"/investigate"}>
+                  Live OSINT registry · manual input · document ingestion. Every item tracked with provenance and reliability score.
+                </.pipeline_card>
+                <.pipeline_card stage="Analysis" title="Hypothesis Competition" href={~p"/corporate-dd"}>
+                  Explicit competing hypotheses. Bayesian posterior updating. No hidden assumptions. Every hypothesis evaluated against evidence.
+                </.pipeline_card>
+                <.pipeline_card stage="Output" title="Deterministic Scoring" href={~p"/hr-screening"}>
+                  Multi-dimension scorecard. Weighted contributions. Contradiction detection. Confidence derived from data, not vibes.
+                </.pipeline_card>
+                <.pipeline_card stage="Feedback" title="Outcome Tracking" href={~p"/osint-dossier"}>
+                  Record actual outcomes. Compare against recommendations. Measure accuracy. System improves through calibration.
+                </.pipeline_card>
+              </div>
+            </div>
+          </section>
+
+          <%!-- Modules --%>
+          <section
+            id="modules"
+            class="border-t border-white/[0.08] py-20 sm:py-24"
+            aria-labelledby="modules-heading"
+            data-test="modules-section"
+          >
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div class="max-w-xl">
+                  <span class="text-xs uppercase tracking-widest text-red-600">Modules</span>
+                  <h2 id="modules-heading" class="mt-4 text-2xl sm:text-3xl font-bold">
+                    Four systems.<br />One decision authority.
+                  </h2>
+                </div>
+                <.smart_link
+                  from={:landing}
+                  navigate={~p"/developers"}
+                  class="inline-flex items-center text-xs text-gray-500 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm"
+                >
+                  Developer docs →
+                </.smart_link>
+              </div>
+
+              <ul role="list" class="mt-10 grid gap-6 md:grid-cols-2" data-test="modules-list">
+                <li>
+                  <.module_card
+                    number="01"
+                    title="Due Diligence Engine"
+                    href={~p"/corporate-dd"}
+                    outcome="Proceed / Caution / Halt recommendation with confidence score and evidence trail."
+                    accent={true}
+                  >
+                    <:blurb>
+                      Investment and M&amp;A due diligence with structured evidence,
+                      competing hypotheses, and deterministic risk scoring.
+                    </:blurb>
+                    <:bullet>Evidence collection from live OSINT registry with provenance</:bullet>
+                    <:bullet>Multi-dimension scoring: legal, financial, integrity, evidence completeness</:bullet>
+                    <:bullet>Competing hypothesis evaluation with Bayesian posterior updating</:bullet>
+                    <:related href={~p"/blog/complete-guide-to-prismatic-osint-adapters"} label="OSINT adapters guide" />
+                    <:related href={~p"/glossary"} label="Glossary" />
+                    <:related href={~p"/hub/dd/cases"} label="Case runner" />
+                  </.module_card>
+                </li>
+
+                <li>
+                  <.module_card
+                    number="02"
+                    title="Risk Intelligence System"
+                    href={~p"/cer"}
+                    outcome="Quantified risk scores, continuously updated. Every score traceable to source evidence."
+                  >
+                    <:blurb>
+                      Continuous external risk monitoring with behavioral anomaly detection
+                      and board-grade reporting for critical infrastructure.
+                    </:blurb>
+                    <:bullet>Structured scoring pipeline across eight risk dimensions</:bullet>
+                    <:bullet>Statistical anomaly detection with drift monitoring</:bullet>
+                    <:bullet>NIS2, DORA, ZKB compliance mapping with evidence chains</:bullet>
+                    <:related href={~p"/cer"} label="CER / NIS2" />
+                    <:related href={~p"/hub/perimeter"} label="Perimeter (EASM)" />
+                    <:related href={~p"/blog"} label="Compliance writing" />
+                  </.module_card>
+                </li>
+
+                <li>
+                  <.module_card
+                    number="03"
+                    title="OSINT Investigation Platform"
+                    href={~p"/hub/osint/tools"}
+                    outcome="Comprehensive intelligence dossier. Cross-referenced. Source-attributed. Confidence-weighted."
+                  >
+                    <:blurb>
+                      Multi-source intelligence gathering with entity resolution
+                      and relationship graph analysis across {LiveData.bundle_osint_total(@data)} adapters.
+                    </:blurb>
+                    <:bullet>Self-registering adapters (Czech, EU, UK, US, global, sanctions)</:bullet>
+                    <:bullet>Entity resolution with graph-based relationship mapping</:bullet>
+                    <:bullet>Real-time investigation session orchestration</:bullet>
+                    <:related href={~p"/hub/osint/tools"} label="Browse toolbox" />
+                    <:related href={~p"/osint/demo"} label="Public demo" />
+                    <:related href={~p"/osint/public/email"} label="Email check" />
+                  </.module_card>
+                </li>
+
+                <li>
+                  <.module_card
+                    number="04"
+                    title="Strategic Decision Layer"
+                    href={~p"/hub/dd/decisions"}
+                    outcome="Every decision traceable to evidence. Every recommendation auditable. System accuracy measurable."
+                  >
+                    <:blurb>
+                      Decision infrastructure that separates evidence from opinion,
+                      tracks outcomes, and calibrates over time.
+                    </:blurb>
+                    <:bullet>Explicit hypothesis competition with evidence linking</:bullet>
+                    <:bullet>Confidence derived from evidence quantity, quality, consistency</:bullet>
+                    <:bullet>Outcome tracking with recommendation-vs-reality calibration</:bullet>
+                    <:related href={~p"/hub/dd/decisions/calibration"} label="Calibration" />
+                    <:related href={~p"/blog/meta-evolution-when-ai-evolves-ai"} label="Meta-evolution" />
+                    <:related href={~p"/glossary"} label="Key terms" />
+                  </.module_card>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <%!-- OSINT breakdown chart --%>
+          <section class="border-t border-white/[0.08] py-20 sm:py-24" aria-labelledby="osint-heading">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-10">
+                <div class="max-w-xl">
+                  <span class="text-xs uppercase tracking-widest text-red-600">OSINT breakdown</span>
+                  <h2 id="osint-heading" class="mt-4 text-2xl sm:text-3xl font-bold">
+                    {LiveData.bundle_osint_total(@data)} adapters. Five source domains.
+                  </h2>
+                  <p class="mt-3 text-gray-400 text-sm">
+                    Self-registering at compile time. Each adapter is a typed, testable unit
+                    with a declared capability surface — clickable in the toolbox.
+                  </p>
+                </div>
+                <.smart_link
+                  from={:landing}
+                  navigate={~p"/hub/osint/tools"}
+                  class="text-xs text-gray-500 hover:text-white transition-colors"
+                >
+                  Full toolbox →
+                </.smart_link>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-px bg-white/[0.08]">
+                <div class="bg-black p-6 lg:col-span-2">
+                  <div class="h-72 relative">
+                    <canvas
+                      id="landing-osint-chart"
+                      phx-hook="LandingChart"
+                      phx-update="ignore"
+                      data-chart-spec={Jason.encode!(@osint_chart)}
+                      class="w-full h-full"
+                    >
+                    </canvas>
+                  </div>
+                </div>
+                <div class="bg-black p-6 flex flex-col">
+                  <span class="text-xs uppercase tracking-widest text-red-600">Domains</span>
+                  <h3 class="mt-1 text-lg font-medium">Categories</h3>
+                  <ul class="mt-4 flex-1 space-y-2 text-sm" role="list">
+                    <%= for {cat, count} <- Enum.take(@data.osint.categories, 10) do %>
                       <li>
-                        <.link
-                          navigate={~p"/blog"}
-                          class="flex justify-between text-gray-500 hover:text-white transition-colors"
+                        <.smart_link
+                          from={:landing}
+                          navigate={~p"/osint/tools"}
+                          class="flex items-center justify-between py-1.5 px-2 -mx-2 rounded-sm hover:bg-white/[0.04] transition-colors group"
                         >
-                          <span class="capitalize">{to_string(cat)}</span>
-                          <span class="font-mono text-gray-600">{count}</span>
-                        </.link>
+                          <span class="text-gray-300 group-hover:text-white capitalize">{to_string(cat)}</span>
+                          <span class="font-mono text-xs text-red-600">{count}</span>
+                        </.smart_link>
                       </li>
                     <% end %>
                   </ul>
+                  <div class="mt-6 pt-4 border-t border-white/[0.08] text-xs text-gray-600 space-x-3">
+                    <.smart_link
+                      from={:landing}
+                      navigate={~p"/osint/demo"}
+                      class="hover:text-white underline decoration-white/20 underline-offset-4"
+                    >
+                      Public demo
+                    </.smart_link>
+                    <.smart_link
+                      from={:landing}
+                      navigate={~p"/osint/public/email"}
+                      class="hover:text-white underline decoration-white/20 underline-offset-4"
+                    >
+                      Email check
+                    </.smart_link>
+                    <.smart_link
+                      from={:landing}
+                      navigate={~p"/swaggerui"}
+                      class="hover:text-white underline decoration-white/20 underline-offset-4"
+                    >
+                      API
+                    </.smart_link>
+                  </div>
                 </div>
               </div>
-            <% else %>
-              <p class="text-sm text-gray-500">
-                Blog registry is warming. <.link navigate={~p"/blog"} class="underline">visit the blog</.link> directly.
-              </p>
-            <% end %>
-          </div>
-        </section>
-
-        <%!-- Architecture — real OTP umbrella dependency graph (D3 force layout) --%>
-        <section id="architecture" class="px-6 py-24 border-t border-white/[0.08]" aria-labelledby="architecture-heading">
-          <div class="max-w-6xl mx-auto">
-            <div class="max-w-xl mb-10">
-              <span class="text-xs uppercase tracking-widest text-red-600">Architecture</span>
-              <h2 id="architecture-heading" class="mt-4 text-3xl font-bold">Every node is a real component.</h2>
-              <p class="mt-4 text-gray-400">
-                Not a diagram of aspirations. A map of running infrastructure —
-                <span class="text-white font-medium">{@arch_graph.stats.node_count}</span>
-                OTP applications, <span class="text-white font-medium">{@arch_graph.stats.edge_count}</span>
-                in-umbrella dependencies, parsed live from each <code class="text-gray-300 bg-white/[0.04] px-1 rounded">apps/*/mix.exs</code>. <.link
-                  navigate={~p"/hub/kernel/routes"}
-                  class="text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition-colors"
-                >
-                  Explore the kernel
-                </.link>.
-              </p>
             </div>
+          </section>
 
-            <%!-- Category legend (only shows categories that actually have nodes) --%>
-            <div class="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-xs">
-              <%= for cat <- @arch_graph.categories do %>
-                <button
-                  type="button"
-                  phx-update="ignore"
-                  id={"arch-legend-#{cat.id}"}
-                  data-category={cat.id}
-                  class="arch-legend-btn flex items-center gap-2 text-gray-500 hover:text-white transition-colors"
-                  aria-label={"Toggle highlight for #{cat.label} components"}
+          <%!-- P5.js decision signal flow --%>
+          <section id="signal" class="border-t border-white/[0.08] py-20 sm:py-24" aria-labelledby="signal-heading">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div class="max-w-xl mb-10">
+                <span class="text-xs uppercase tracking-widest text-red-600">Signal flow</span>
+                <h2 id="signal-heading" class="mt-4 text-2xl sm:text-3xl font-bold">
+                  Watch evidence become a decision.
+                </h2>
+                <p class="mt-4 text-gray-400 text-sm">
+                  Red pulses are contradictions. White pulses are consistent evidence.
+                  Both flow through the same deterministic pipeline — nothing is discarded,
+                  nothing is smoothed away.
+                </p>
+              </div>
+
+              <div
+                id="landing-signal-flow"
+                phx-hook="LandingDecisionFlow"
+                phx-update="ignore"
+                class="bg-gray-950 border border-white/[0.08] h-48 sm:h-56"
+                role="img"
+                aria-label="Animated pipeline showing evidence particles flowing from Evidence through Hypothesis and Scoring to Decision"
+              >
+              </div>
+
+              <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/[0.08]">
+                <.smart_link
+                  from={:landing}
+                  navigate={~p"/hub/dd/cases"}
+                  class="bg-black p-5 hover:bg-white/[0.03] transition-colors group"
                 >
-                  <span class="w-2 h-2 rounded-full" style={"background-color: #{cat.color}"}></span>
-                  <span class="uppercase tracking-widest">{cat.label}</span>
-                </button>
-              <% end %>
-            </div>
-
-            <div
-              id="landing-platform-graph"
-              phx-hook="LandingPlatformGraph"
-              phx-update="ignore"
-              data-graph={Jason.encode!(@arch_graph)}
-              class="relative bg-gray-950 border border-white/[0.08] h-[480px] sm:h-[560px] overflow-hidden"
-              role="img"
-              aria-label={"Force-directed graph of #{@arch_graph.stats.node_count} OTP applications and #{@arch_graph.stats.edge_count} dependencies, colored by domain"}
-            >
-              <noscript>
-                <pre class="text-gray-400 leading-relaxed font-mono text-xs p-6 overflow-x-auto">{Phoenix.HTML.raw(architecture_diagram())}</pre>
-              </noscript>
-              <div class="absolute bottom-3 right-3 text-[10px] font-mono text-gray-600 pointer-events-none select-none">
-                Drag · scroll · hover
+                  <span class="font-mono text-xs text-red-600">EVIDENCE</span>
+                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                    Register a case. Attach sources. Track provenance.
+                  </p>
+                </.smart_link>
+                <.smart_link
+                  from={:landing}
+                  navigate={~p"/hub/dd/decisions"}
+                  class="bg-black p-5 hover:bg-white/[0.03] transition-colors group"
+                >
+                  <span class="font-mono text-xs text-red-600">HYPOTHESIS</span>
+                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                    Competing hypotheses. Posterior updating per evidence unit.
+                  </p>
+                </.smart_link>
+                <.smart_link
+                  from={:landing}
+                  navigate={~p"/hub/dd/decisions/calibration"}
+                  class="bg-black p-5 hover:bg-white/[0.03] transition-colors group"
+                >
+                  <span class="font-mono text-xs text-red-600">SCORING</span>
+                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                    Brier &amp; ECE calibration. Reliability diagram. Drift alerts.
+                  </p>
+                </.smart_link>
+                <.smart_link
+                  from={:landing}
+                  navigate={~p"/hub/dd/decisions"}
+                  class="bg-black p-5 hover:bg-white/[0.03] transition-colors group"
+                >
+                  <span class="font-mono text-xs text-red-600">DECISION</span>
+                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                    Recommendation + confidence. Auditable chain back to source.
+                  </p>
+                </.smart_link>
               </div>
             </div>
-            <p class="mt-2 text-xs text-gray-600 font-mono">
-              D3 force layout · node size = dependency degree · edges = mix.exs deps · live at boot
-            </p>
+          </section>
 
-            <%!-- Per-category drill-down links (still real-component) --%>
-            <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/[0.08]">
-              <.link navigate={~p"/hub/kernel/routes"} class="bg-black p-6 hover:bg-white/[0.03] transition-colors group">
-                <span class="font-mono text-xs text-red-600">KERNEL</span>
-                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
-                  prismatic_kernel<br />supervision · health · ai_platform
+          <%!-- Ecosystem --%>
+          <section id="ecosystem" class="border-t border-white/[0.08] py-20 sm:py-24" aria-labelledby="ecosystem-heading">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div class="max-w-xl mb-12 sm:mb-16">
+                <span class="text-xs uppercase tracking-widest text-red-600">Ecosystem</span>
+                <h2 id="ecosystem-heading" class="mt-4 text-2xl sm:text-3xl font-bold">Experiment. Learn. Integrate.</h2>
+                <p class="mt-4 text-gray-400">
+                  Six interconnected surfaces for every stage of adoption and depth of understanding.
                 </p>
-              </.link>
-              <.link navigate={~p"/hub/osint/tools"} class="bg-black p-6 hover:bg-white/[0.03] transition-colors group">
-                <span class="font-mono text-xs text-red-600">OSINT</span>
-                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
-                  prismatic_osint_*<br />self-registering adapters
-                </p>
-              </.link>
-              <.link navigate={~p"/hub/dd/decisions"} class="bg-black p-6 hover:bg-white/[0.03] transition-colors group">
-                <span class="font-mono text-xs text-red-600">INTELLIGENCE</span>
-                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
-                  prismatic_intelligence · nabla · 3nl
-                </p>
-              </.link>
-              <.link
-                navigate={~p"/hub/dd/decisions/calibration"}
-                class="bg-black p-6 hover:bg-white/[0.03] transition-colors group"
-              >
-                <span class="font-mono text-xs text-red-600">SAFETY</span>
-                <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
-                  prismatic_safety · audit · quality_intelligence
-                </p>
-              </.link>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-white/[0.08]">
+                <.ecosystem_card
+                  kind="Read"
+                  title="Blog"
+                  href={~p"/blog"}
+                  cta="Browse articles"
+                >
+                  <span class="text-red-600 font-mono">{@data.blog.total}</span>
+                  articles on intelligence operations, decision theory,
+                  OSINT methodology, and platform engineering.
+                </.ecosystem_card>
+
+                <.ecosystem_card kind="Reference" title="Glossary" href={~p"/glossary"} cta="Explore terms">
+                  Comprehensive terminology reference for OSINT, due diligence,
+                  risk assessment, and intelligence concepts. Searchable and cross-linked.
+                </.ecosystem_card>
+
+                <.ecosystem_card kind="Learn" title="Academy" href={~p"/hub/academy"} cta="Start learning">
+                  Structured learning paths for investigation workflows,
+                  agent development, and decision frameworks.
+                </.ecosystem_card>
+
+                <.ecosystem_card kind="Experiment" title="Labs" href={~p"/labs"} cta="Enter labs">
+                  Sandbox for prototyping intelligence pipelines, testing adapters,
+                  and validating hypotheses before production.
+                </.ecosystem_card>
+
+                <.ecosystem_card kind="Integrate" title="REST API" href={~p"/swaggerui"} cta="View API docs">
+                  Auto-introspecting OpenAPI 3.0 gateway. Every public function
+                  exposed as a documented endpoint. SwaggerUI included.
+                </.ecosystem_card>
+
+                <.ecosystem_card kind="Discover" title="OSINT Toolbox" href={~p"/hub/osint/tools"} cta="Browse tools">
+                  <span class="text-red-600 font-mono">{LiveData.bundle_osint_total(@data)}</span>
+                  self-registering intelligence adapters — Czech business registers,
+                  sanctions lists, EU/UK/US databases, global sources.
+                </.ecosystem_card>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <%!-- Technology --%>
-        <section class="px-6 py-24 border-t border-white/[0.08]" aria-labelledby="technology-heading">
-          <div class="max-w-6xl mx-auto">
-            <div class="max-w-xl mb-16">
-              <span class="text-xs uppercase tracking-widest text-red-600">Technology</span>
-              <h2 id="technology-heading" class="mt-4 text-3xl font-bold">Built on battle-tested foundations.</h2>
+          <%!-- Writing / live blog feed --%>
+          <section id="writing" class="border-t border-white/[0.08] py-20 sm:py-24" aria-labelledby="writing-heading">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-12">
+                <div class="max-w-xl">
+                  <span class="text-xs uppercase tracking-widest text-red-600">From the Blog</span>
+                  <h2 id="writing-heading" class="mt-4 text-2xl sm:text-3xl font-bold">Thinking in public.</h2>
+                  <p class="mt-4 text-gray-400">
+                    <%= if @data.blog.ok? and @data.blog.total > 0 do %>
+                      {@data.blog.total} articles. Latest six below.
+                    <% else %>
+                      Essays on intelligence operations, decision theory, and platform engineering.
+                    <% end %>
+                  </p>
+                </div>
+                <.smart_link
+                  from={:landing}
+                  navigate={~p"/blog"}
+                  class="inline-flex items-center text-sm text-gray-500 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm"
+                >
+                  All articles
+                  <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                  </svg>
+                </.smart_link>
+              </div>
+
+              <%= if @data.blog.ok? and @data.blog.latest != [] do %>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-px bg-white/[0.08]">
+                  <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-px bg-white/[0.08]">
+                    <%= for article <- Enum.take(@data.blog.latest, 6) do %>
+                      <.smart_link
+                        from={:landing}
+                        navigate={~p"/blog/#{article.slug}"}
+                        class="bg-black p-6 hover:bg-white/[0.03] transition-colors group"
+                      >
+                        <div class="flex items-center justify-between text-xs text-gray-600">
+                          <span class="uppercase tracking-widest">{to_string(article.category)}</span>
+                          <span>{article.reading_time_min} min</span>
+                        </div>
+                        <h3 class="mt-3 text-sm font-medium text-gray-200 group-hover:text-white transition-colors leading-snug">
+                          {article.title}
+                        </h3>
+                        <p class="mt-2 text-xs text-gray-500 leading-relaxed line-clamp-3">
+                          {article.summary}
+                        </p>
+                      </.smart_link>
+                    <% end %>
+                  </div>
+
+                  <div class="bg-black p-6">
+                    <span class="text-xs uppercase tracking-widest text-red-600">Categories</span>
+                    <h3 class="mt-1 text-lg font-medium">Distribution</h3>
+                    <div class="h-56 mt-4">
+                      <canvas
+                        id="landing-blog-chart"
+                        phx-hook="LandingChart"
+                        phx-update="ignore"
+                        data-chart-spec={Jason.encode!(@blog_chart)}
+                        class="w-full h-full"
+                      >
+                      </canvas>
+                    </div>
+                    <ul class="mt-4 pt-4 border-t border-white/[0.08] space-y-1.5 text-xs" role="list">
+                      <%= for {cat, count} <- Enum.take(@data.blog.categories, 8) do %>
+                        <li>
+                          <.smart_link
+                            from={:landing}
+                            navigate={~p"/blog"}
+                            class="flex justify-between text-gray-500 hover:text-white transition-colors"
+                          >
+                            <span class="capitalize">{to_string(cat)}</span>
+                            <span class="font-mono text-gray-600">{count}</span>
+                          </.smart_link>
+                        </li>
+                      <% end %>
+                    </ul>
+                  </div>
+                </div>
+              <% else %>
+                <p class="text-sm text-gray-500">
+                  Blog registry is warming.
+                  <.smart_link from={:landing} navigate={~p"/blog"} class="underline">visit the blog</.smart_link>
+                  directly.
+                </p>
+              <% end %>
+            </div>
+          </section>
+
+          <%!-- Architecture — real OTP umbrella dependency graph (D3 force layout) --%>
+          <section
+            id="architecture"
+            class="border-t border-white/[0.08] py-20 sm:py-24"
+            aria-labelledby="architecture-heading"
+          >
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div class="max-w-xl mb-10">
+                <span class="text-xs uppercase tracking-widest text-red-600">Architecture</span>
+                <h2 id="architecture-heading" class="mt-4 text-2xl sm:text-3xl font-bold">
+                  Every node is a real component.
+                </h2>
+                <p class="mt-4 text-gray-400">
+                  Not a diagram of aspirations. A map of running infrastructure —
+                  <span class="text-white font-medium">{@arch_graph.stats.node_count}</span>
+                  OTP applications, <span class="text-white font-medium">{@arch_graph.stats.edge_count}</span>
+                  in-umbrella dependencies, parsed live from each <code class="text-gray-300 bg-white/[0.04] px-1 rounded">apps/*/mix.exs</code>. <.smart_link
+                    from={:landing}
+                    navigate={~p"/hub/kernel/routes"}
+                    class="text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition-colors"
+                  >
+                  Explore the kernel
+                </.smart_link>.
+                </p>
+              </div>
+
+              <%!-- Category legend (only shows categories that actually have nodes) --%>
+              <div class="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-xs">
+                <%= for cat <- @arch_graph.categories do %>
+                  <button
+                    type="button"
+                    phx-update="ignore"
+                    id={"arch-legend-#{cat.id}"}
+                    data-category={cat.id}
+                    class="arch-legend-btn flex items-center gap-2 text-gray-500 hover:text-white transition-colors"
+                    aria-label={"Toggle highlight for #{cat.label} components"}
+                  >
+                    <span class="w-2 h-2 rounded-full" style={"background-color: #{cat.color}"}></span>
+                    <span class="uppercase tracking-widest">{cat.label}</span>
+                  </button>
+                <% end %>
+              </div>
+
+              <div
+                id="landing-platform-graph"
+                phx-hook="LandingPlatformGraph"
+                phx-update="ignore"
+                data-graph={Jason.encode!(@arch_graph)}
+                class="relative bg-gray-950 border border-white/[0.08] h-[480px] sm:h-[560px] overflow-hidden"
+                role="img"
+                aria-label={"Force-directed graph of #{@arch_graph.stats.node_count} OTP applications and #{@arch_graph.stats.edge_count} dependencies, colored by domain"}
+              >
+                <noscript>
+                  <pre class="text-gray-400 leading-relaxed font-mono text-xs p-6 overflow-x-auto">{Phoenix.HTML.raw(architecture_diagram())}</pre>
+                </noscript>
+                <div class="absolute bottom-3 right-3 text-[10px] font-mono text-gray-600 pointer-events-none select-none">
+                  Drag · scroll · hover
+                </div>
+              </div>
+              <p class="mt-2 text-xs text-gray-600 font-mono">
+                D3 force layout · node size = dependency degree · edges = mix.exs deps · live at boot
+              </p>
+
+              <%!-- Per-category drill-down links (still real-component) --%>
+              <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/[0.08]">
+                <.smart_link
+                  from={:landing}
+                  navigate={~p"/hub/kernel/routes"}
+                  class="bg-black p-6 hover:bg-white/[0.03] transition-colors group"
+                >
+                  <span class="font-mono text-xs text-red-600">KERNEL</span>
+                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                    prismatic_kernel<br />supervision · health · ai_platform
+                  </p>
+                </.smart_link>
+                <.smart_link
+                  from={:landing}
+                  navigate={~p"/hub/osint/tools"}
+                  class="bg-black p-6 hover:bg-white/[0.03] transition-colors group"
+                >
+                  <span class="font-mono text-xs text-red-600">OSINT</span>
+                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                    prismatic_osint_*<br />self-registering adapters
+                  </p>
+                </.smart_link>
+                <.smart_link
+                  from={:landing}
+                  navigate={~p"/hub/dd/decisions"}
+                  class="bg-black p-6 hover:bg-white/[0.03] transition-colors group"
+                >
+                  <span class="font-mono text-xs text-red-600">INTELLIGENCE</span>
+                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                    prismatic_intelligence · nabla · 3nl
+                  </p>
+                </.smart_link>
+                <.smart_link
+                  from={:landing}
+                  navigate={~p"/hub/dd/decisions/calibration"}
+                  class="bg-black p-6 hover:bg-white/[0.03] transition-colors group"
+                >
+                  <span class="font-mono text-xs text-red-600">SAFETY</span>
+                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                    prismatic_safety · audit · quality_intelligence
+                  </p>
+                </.smart_link>
+              </div>
+            </div>
+          </section>
+
+          <%!-- Technology --%>
+          <.landing_section
+            eyebrow="Technology"
+            title="Built on battle-tested foundations."
+            heading_id="technology-heading"
+            variant={:flush}
+          >
+            <:heading_extra>
               <p class="mt-4 text-gray-400">
                 Erlang/OTP for fault tolerance. Elixir for productivity. Phoenix for real-time.
                 No microservices churn. One system that works.
               </p>
-            </div>
+            </:heading_extra>
 
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-white/[0.08]">
               <.tech_tile name="Elixir" desc="Functional. Concurrent." href={~p"/developers"} />
@@ -838,41 +924,55 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
             </div>
 
             <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-px bg-white/[0.08]">
-              <.link navigate={~p"/hub/kernel"} class="bg-black p-8 hover:bg-white/[0.03] transition-colors group">
+              <.smart_link
+                from={:landing}
+                navigate={~p"/hub/kernel"}
+                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+              >
                 <span class="font-mono text-xs text-red-600">RUNTIME</span>
                 <p class="mt-2 text-sm text-gray-500 group-hover:text-gray-300 leading-relaxed transition-colors">
                   <span class="text-white">{LiveData.bundle_app_total(@data)}</span>
                   umbrella apps on the BEAM. Supervision trees for self-healing. Sub-millisecond GenServer latency.
                 </p>
-              </.link>
-              <.link navigate={~p"/developers"} class="bg-black p-8 hover:bg-white/[0.03] transition-colors group">
+              </.smart_link>
+              <.smart_link
+                from={:landing}
+                navigate={~p"/developers"}
+                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+              >
                 <span class="font-mono text-xs text-red-600">QUALITY</span>
                 <p class="mt-2 text-sm text-gray-500 group-hover:text-gray-300 leading-relaxed transition-colors">
                   Typed error handling. Parameterized queries. Pre-commit security scanning.
                   Continuous test coverage enforcement.
                 </p>
-              </.link>
-              <.link navigate={~p"/hub/agents"} class="bg-black p-8 hover:bg-white/[0.03] transition-colors group">
+              </.smart_link>
+              <.smart_link
+                from={:landing}
+                navigate={~p"/hub/agents"}
+                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+              >
                 <span class="font-mono text-xs text-red-600">INTELLIGENCE</span>
                 <p class="mt-2 text-sm text-gray-500 group-hover:text-gray-300 leading-relaxed transition-colors">
                   <span class="text-white">{LiveData.bundle_agent_total(@data)}</span>
                   agents. Self-registering OSINT adapters. Epistemic confidence framework. Deterministic scoring.
                 </p>
-              </.link>
+              </.smart_link>
             </div>
-          </div>
-        </section>
+          </.landing_section>
 
-        <%!-- Use Cases --%>
-        <section class="px-6 py-24 border-t border-white/[0.08]" aria-labelledby="usecases-heading">
-          <div class="max-w-6xl mx-auto">
-            <div class="max-w-xl mb-16">
-              <span class="text-xs uppercase tracking-widest text-red-600">Use Cases</span>
-              <h2 id="usecases-heading" class="mt-4 text-3xl font-bold">Built for high-stakes decisions.</h2>
-            </div>
-
+          <%!-- Use Cases --%>
+          <.landing_section
+            eyebrow="Use Cases"
+            title="Built for high-stakes decisions."
+            heading_id="usecases-heading"
+            variant={:flush}
+          >
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-px bg-white/[0.08]">
-              <.link navigate={~p"/corporate-dd"} class="bg-black p-8 hover:bg-white/[0.03] transition-colors group">
+              <.smart_link
+                from={:landing}
+                navigate={~p"/corporate-dd"}
+                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+              >
                 <h3 class="text-lg font-medium group-hover:text-white transition-colors">M&amp;A Due Diligence</h3>
                 <p class="mt-3 text-sm text-gray-500 leading-relaxed">
                   Pre-acquisition target assessment. Entity ownership chains.
@@ -884,8 +984,12 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                   <span class="border border-white/10 px-2 py-0.5">UBO</span>
                   <span class="border border-white/10 px-2 py-0.5">Czech + EU</span>
                 </div>
-              </.link>
-              <.link navigate={~p"/hr-screening"} class="bg-black p-8 hover:bg-white/[0.03] transition-colors group">
+              </.smart_link>
+              <.smart_link
+                from={:landing}
+                navigate={~p"/hr-screening"}
+                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+              >
                 <h3 class="text-lg font-medium group-hover:text-white transition-colors">HR Screening</h3>
                 <p class="mt-3 text-sm text-gray-500 leading-relaxed">
                   Executive vetting and background verification.
@@ -897,8 +1001,12 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                   <span class="border border-white/10 px-2 py-0.5">PEP</span>
                   <span class="border border-white/10 px-2 py-0.5">Adverse media</span>
                 </div>
-              </.link>
-              <.link navigate={~p"/osint-dossier"} class="bg-black p-8 hover:bg-white/[0.03] transition-colors group">
+              </.smart_link>
+              <.smart_link
+                from={:landing}
+                navigate={~p"/osint-dossier"}
+                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+              >
                 <h3 class="text-lg font-medium group-hover:text-white transition-colors">OSINT Dossier</h3>
                 <p class="mt-3 text-sm text-gray-500 leading-relaxed">
                   Comprehensive open-source intelligence compilation.
@@ -910,160 +1018,255 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                   <span class="border border-white/10 px-2 py-0.5">Graph</span>
                   <span class="border border-white/10 px-2 py-0.5">Attribution</span>
                 </div>
-              </.link>
+              </.smart_link>
             </div>
-          </div>
-        </section>
+          </.landing_section>
 
-        <%!-- CTA --%>
-        <section class="px-6 py-24 border-t border-white/[0.08]" aria-labelledby="cta-heading">
-          <div class="max-w-6xl mx-auto text-center">
-            <h2 id="cta-heading" class="text-3xl font-bold">Ready to stop guessing.</h2>
-            <p class="mt-4 text-gray-400 max-w-lg mx-auto">
-              Run a free assessment, book a pilot call, or start in the public demo.
-            </p>
-            <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-              <.link
+          <%!-- CTA --%>
+          <.landing_section
+            title="Ready to stop guessing."
+            heading_id="cta-heading"
+            variant={:centered}
+          >
+            <:heading_extra>
+              <p class="mt-4 text-gray-400 max-w-lg mx-auto">
+                Run a free assessment, book a pilot call, or start in the public demo.
+              </p>
+            </:heading_extra>
+            <div class="mt-2 flex flex-col sm:flex-row gap-4 justify-center">
+              <.smart_link
+                from={:landing}
                 navigate={~p"/investigate"}
                 class="inline-block bg-white text-black px-8 py-3 text-sm font-medium uppercase tracking-widest hover:bg-gray-200 transition-colors"
               >
                 Run Free Assessment
-              </.link>
+              </.smart_link>
               <a
                 href="mailto:korczis@gmail.com?subject=Prismatic%20Pilot%20Call"
                 class="inline-block border border-white/30 px-8 py-3 text-sm font-medium uppercase tracking-widest text-gray-300 hover:border-white hover:text-white transition-colors"
               >
                 Book Pilot Call
               </a>
-              <.link
+              <.smart_link
+                from={:landing}
                 navigate={~p"/osint/demo"}
                 class="inline-block px-8 py-3 text-sm font-medium uppercase tracking-widest text-gray-400 hover:text-white transition-colors"
               >
                 Try OSINT Demo
-              </.link>
+              </.smart_link>
             </div>
-            <p class="mt-6 text-xs text-gray-600">
-              Or dig in via the <.link navigate={~p"/blog"} class="text-gray-400 hover:text-white transition-colors">blog</.link>, <.link
+            <p class="mt-6 text-xs text-gray-600 text-center">
+              Or dig in via the <.smart_link
+                from={:landing}
+                navigate={~p"/blog"}
+                class="text-gray-400 hover:text-white transition-colors"
+              >blog</.smart_link>, <.smart_link
+                from={:landing}
                 navigate={~p"/glossary"}
                 class="text-gray-400 hover:text-white transition-colors"
-              >glossary</.link>, <.link navigate={~p"/hub/academy"} class="text-gray-400 hover:text-white transition-colors">academy</.link>,
-              or <.link navigate={~p"/swaggerui"} class="text-gray-400 hover:text-white transition-colors">API docs</.link>.
+              >glossary</.smart_link>, <.smart_link
+                from={:landing}
+                navigate={~p"/hub/academy"}
+                class="text-gray-400 hover:text-white transition-colors"
+              >academy</.smart_link>,
+              or <.smart_link
+                from={:landing}
+                navigate={~p"/swaggerui"}
+                class="text-gray-400 hover:text-white transition-colors"
+              >API docs</.smart_link>.
             </p>
+          </.landing_section>
+        </main>
+
+        <%!-- Related glossary terms --%>
+        <section class="border-t border-white/[0.08] py-12 bg-black/40" aria-label="Related glossary terms">
+          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <h2 class="text-xs font-medium uppercase tracking-widest text-gray-500 mb-4">
+              Related concepts
+            </h2>
+            <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+              <.glossary_term_link slug="osint" />
+              <.glossary_term_link slug="due-diligence" />
+              <.glossary_term_link slug="entity-resolution" />
+              <.glossary_term_link slug="provenance" />
+              <.glossary_term_link slug="evidence" />
+              <.glossary_term_link slug="audit-trail" />
+              <.glossary_term_link slug="registry" />
+              <.glossary_term_link slug="threat-intelligence" />
+            </div>
           </div>
         </section>
-      </main>
 
-      <%!-- Related glossary terms --%>
-      <section class="px-6 py-12 border-t border-white/[0.08] bg-black/40" aria-label="Related glossary terms">
-        <div class="max-w-6xl mx-auto">
-          <h2 class="text-xs font-medium uppercase tracking-widest text-gray-500 mb-4">
-            Related concepts
-          </h2>
-          <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm">
-            <.glossary_term_link slug="osint" />
-            <.glossary_term_link slug="due-diligence" />
-            <.glossary_term_link slug="entity-resolution" />
-            <.glossary_term_link slug="provenance" />
-            <.glossary_term_link slug="evidence" />
-            <.glossary_term_link slug="audit-trail" />
-            <.glossary_term_link slug="registry" />
-            <.glossary_term_link slug="threat-intelligence" />
+        <%!-- Footer --%>
+        <footer class="border-t border-white/[0.08] py-16" aria-label="Site footer">
+          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-8 mb-12">
+              <div>
+                <h4 class="text-xs font-medium uppercase tracking-widest text-gray-500 mb-4">Products</h4>
+                <ul class="space-y-2 text-sm text-gray-600" role="list">
+                  <li>
+                    <.smart_link
+                      from={:landing}
+                      navigate={~p"/corporate-dd"}
+                      class="hover:text-white transition-colors"
+                    >
+                      M&amp;A Due Diligence
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <.smart_link
+                      from={:landing}
+                      navigate={~p"/hr-screening"}
+                      class="hover:text-white transition-colors"
+                    >
+                      HR Screening
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <.smart_link
+                      from={:landing}
+                      navigate={~p"/osint-dossier"}
+                      class="hover:text-white transition-colors"
+                    >
+                      OSINT Dossier
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <.smart_link from={:landing} navigate={~p"/cer"} class="hover:text-white transition-colors">
+                      CER / NIS2
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <.smart_link from={:landing} navigate={~p"/investigate"} class="hover:text-white transition-colors">
+                      Free Assessment
+                    </.smart_link>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="text-xs font-medium uppercase tracking-widest text-gray-500 mb-4">Developers</h4>
+                <ul class="space-y-2 text-sm text-gray-600" role="list">
+                  <li>
+                    <.smart_link from={:landing} navigate={~p"/developers"} class="hover:text-white transition-colors">
+                      Developer portal
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <.smart_link from={:landing} navigate={~p"/swaggerui"} class="hover:text-white transition-colors">
+                      API
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <.smart_link from={:landing} navigate={~p"/sdk"} class="hover:text-white transition-colors">
+                      SDK
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <.smart_link from={:landing} navigate={~p"/plugin-kit"} class="hover:text-white transition-colors">
+                      Plugin kit
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <.smart_link from={:landing} navigate={~p"/commands"} class="hover:text-white transition-colors">
+                      Commands
+                    </.smart_link>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="text-xs font-medium uppercase tracking-widest text-gray-500 mb-4">Ecosystem</h4>
+                <ul class="space-y-2 text-sm text-gray-600" role="list">
+                  <li>
+                    <.smart_link from={:landing} navigate={~p"/blog"} class="hover:text-white transition-colors">
+                      Blog
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <.smart_link from={:landing} navigate={~p"/glossary"} class="hover:text-white transition-colors">
+                      Glossary
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <.smart_link from={:landing} navigate={~p"/hub/academy"} class="hover:text-white transition-colors">
+                      Academy
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <.smart_link from={:landing} navigate={~p"/labs"} class="hover:text-white transition-colors">
+                      Labs
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <.smart_link from={:landing} navigate={~p"/osint/demo"} class="hover:text-white transition-colors">
+                      OSINT demo
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <.smart_link
+                      from={:landing}
+                      navigate={~p"/hub/osint/tools"}
+                      class="hover:text-white transition-colors"
+                    >
+                      OSINT toolbox
+                    </.smart_link>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="text-xs font-medium uppercase tracking-widest text-gray-500 mb-4">About</h4>
+                <ul class="space-y-2 text-sm text-gray-600" role="list">
+                  <li>
+                    <.smart_link from={:landing} navigate={~p"/developers"} class="hover:text-white transition-colors">
+                      Developer portal
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <.smart_link from={:landing} navigate={~p"/security"} class="hover:text-white transition-colors">
+                      Security
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <.smart_link from={:landing} navigate={~p"/commands"} class="hover:text-white transition-colors">
+                      Commands
+                    </.smart_link>
+                  </li>
+                  <li>
+                    <a href="https://github.com/korczis/prismatic-platform" class="hover:text-white transition-colors">
+                      GitHub
+                    </a>
+                  </li>
+                  <li>
+                    <a href="mailto:korczis@gmail.com" class="hover:text-white transition-colors">Contact</a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-white/[0.08]">
+              <div class="flex items-center gap-6">
+                <span class="text-sm font-medium tracking-wider">PRISMATIC</span>
+                <span class="text-xs text-gray-600">Decision Infrastructure under Uncertainty</span>
+              </div>
+              <div class="flex items-center gap-6 text-xs text-gray-600">
+                <a
+                  href="https://github.com/korczis/prismatic-platform"
+                  class="hover:text-gray-400 transition-colors"
+                  aria-label="GitHub repository"
+                >
+                  GitHub
+                </a>
+                <a
+                  href="https://gitlab.com/korczis/prismatic-platform"
+                  class="hover:text-gray-400 transition-colors"
+                  aria-label="GitLab repository"
+                >
+                  GitLab
+                </a>
+                <a href="mailto:korczis@gmail.com" class="hover:text-gray-400 transition-colors">Contact</a>
+                <span class="font-serif italic text-gray-700">SIG NIHL</span>
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
-
-      <%!-- Footer --%>
-      <footer class="px-6 py-16 border-t border-white/[0.08]" aria-label="Site footer">
-        <div class="max-w-6xl mx-auto">
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-8 mb-12">
-            <div>
-              <h4 class="text-xs font-medium uppercase tracking-widest text-gray-500 mb-4">Products</h4>
-              <ul class="space-y-2 text-sm text-gray-600" role="list">
-                <li>
-                  <.link navigate={~p"/corporate-dd"} class="hover:text-white transition-colors">
-                    M&amp;A Due Diligence
-                  </.link>
-                </li>
-                <li><.link navigate={~p"/hr-screening"} class="hover:text-white transition-colors">HR Screening</.link></li>
-                <li>
-                  <.link navigate={~p"/osint-dossier"} class="hover:text-white transition-colors">OSINT Dossier</.link>
-                </li>
-                <li><.link navigate={~p"/cer"} class="hover:text-white transition-colors">CER / NIS2</.link></li>
-                <li>
-                  <.link navigate={~p"/investigate"} class="hover:text-white transition-colors">Free Assessment</.link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4 class="text-xs font-medium uppercase tracking-widest text-gray-500 mb-4">Developers</h4>
-              <ul class="space-y-2 text-sm text-gray-600" role="list">
-                <li>
-                  <.link navigate={~p"/developers"} class="hover:text-white transition-colors">Developer portal</.link>
-                </li>
-                <li><.link navigate={~p"/swaggerui"} class="hover:text-white transition-colors">API</.link></li>
-                <li><.link navigate={~p"/sdk"} class="hover:text-white transition-colors">SDK</.link></li>
-                <li><.link navigate={~p"/plugin-kit"} class="hover:text-white transition-colors">Plugin kit</.link></li>
-                <li><.link navigate={~p"/commands"} class="hover:text-white transition-colors">Commands</.link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 class="text-xs font-medium uppercase tracking-widest text-gray-500 mb-4">Ecosystem</h4>
-              <ul class="space-y-2 text-sm text-gray-600" role="list">
-                <li><.link navigate={~p"/blog"} class="hover:text-white transition-colors">Blog</.link></li>
-                <li><.link navigate={~p"/glossary"} class="hover:text-white transition-colors">Glossary</.link></li>
-                <li><.link navigate={~p"/hub/academy"} class="hover:text-white transition-colors">Academy</.link></li>
-                <li><.link navigate={~p"/labs"} class="hover:text-white transition-colors">Labs</.link></li>
-                <li><.link navigate={~p"/osint/demo"} class="hover:text-white transition-colors">OSINT demo</.link></li>
-                <li>
-                  <.link navigate={~p"/hub/osint/tools"} class="hover:text-white transition-colors">OSINT toolbox</.link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4 class="text-xs font-medium uppercase tracking-widest text-gray-500 mb-4">About</h4>
-              <ul class="space-y-2 text-sm text-gray-600" role="list">
-                <li>
-                  <.link navigate={~p"/developers"} class="hover:text-white transition-colors">Developer portal</.link>
-                </li>
-                <li><.link navigate={~p"/security"} class="hover:text-white transition-colors">Security</.link></li>
-                <li><.link navigate={~p"/commands"} class="hover:text-white transition-colors">Commands</.link></li>
-                <li>
-                  <a href="https://github.com/korczis/prismatic-platform" class="hover:text-white transition-colors">
-                    GitHub
-                  </a>
-                </li>
-                <li>
-                  <a href="mailto:korczis@gmail.com" class="hover:text-white transition-colors">Contact</a>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-white/[0.08]">
-            <div class="flex items-center gap-6">
-              <span class="text-sm font-medium tracking-wider">PRISMATIC</span>
-              <span class="text-xs text-gray-600">Decision Infrastructure under Uncertainty</span>
-            </div>
-            <div class="flex items-center gap-6 text-xs text-gray-600">
-              <a
-                href="https://github.com/korczis/prismatic-platform"
-                class="hover:text-gray-400 transition-colors"
-                aria-label="GitHub repository"
-              >
-                GitHub
-              </a>
-              <a
-                href="https://gitlab.com/korczis/prismatic-platform"
-                class="hover:text-gray-400 transition-colors"
-                aria-label="GitLab repository"
-              >
-                GitLab
-              </a>
-              <a href="mailto:korczis@gmail.com" class="hover:text-gray-400 transition-colors">Contact</a>
-              <span class="font-serif italic text-gray-700">SIG NIHL</span>
-            </div>
-          </div>
-        </div>
-      </footer>
+        </footer>
       </.inner_container>
     </div>
     """
@@ -1081,7 +1284,8 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
   defp metric_card(assigns) do
     ~H"""
     <%= if @href do %>
-      <.link
+      <.smart_link
+        from={:landing}
         navigate={@href}
         class="bg-black p-6 hover:bg-white/[0.03] transition-colors group block"
       >
@@ -1091,7 +1295,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
         <span class="mt-2 block text-[11px] uppercase tracking-widest text-gray-500 group-hover:text-gray-300 transition-colors">
           {@label}
         </span>
-      </.link>
+      </.smart_link>
     <% else %>
       <div class="bg-black p-6">
         <span class={["block text-3xl sm:text-4xl font-bold", value_tint_class(@tint)]}>
@@ -1112,13 +1316,17 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
 
   defp pipeline_card(assigns) do
     ~H"""
-    <.link navigate={@href} class="bg-black p-8 hover:bg-white/[0.03] transition-colors group block">
+    <.smart_link
+      from={:landing}
+      navigate={@href}
+      class="bg-black p-8 hover:bg-white/[0.03] transition-colors group block"
+    >
       <span class="text-xs uppercase tracking-widest text-red-600">{@stage}</span>
       <h3 class="mt-3 text-lg font-medium group-hover:text-white transition-colors">{@title}</h3>
       <p class="mt-2 text-sm text-gray-500 leading-relaxed">
         {render_slot(@inner_block)}
       </p>
-    </.link>
+    </.smart_link>
     """
   end
 
@@ -1165,12 +1373,13 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
         </span>
         <h3 class="text-lg sm:text-xl font-bold leading-tight text-white">
           <span class="sr-only">Module {@number}:</span>
-          <.link
+          <.smart_link
+            from={:landing}
             navigate={@href}
             class="outline-none before:absolute before:inset-0 before:rounded-2xl focus-visible:before:ring-2 focus-visible:before:ring-red-600/60 focus-visible:before:ring-offset-2 focus-visible:before:ring-offset-black hover:text-red-500 transition-colors"
           >
             {@title}
-          </.link>
+          </.smart_link>
         </h3>
       </div>
 
@@ -1208,12 +1417,13 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
           data-test="module-card-related"
         >
           <%= for r <- @related do %>
-            <.link
+            <.smart_link
+              from={:landing}
               navigate={r.href}
               class="inline-flex items-center rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1 text-gray-300 transition-colors hover:border-white/30 hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               {r.label}
-            </.link>
+            </.smart_link>
           <% end %>
         </div>
       <% end %>
@@ -1240,7 +1450,11 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
 
   defp ecosystem_card(assigns) do
     ~H"""
-    <.link navigate={@href} class="bg-black p-8 hover:bg-white/[0.03] transition-colors group block">
+    <.smart_link
+      from={:landing}
+      navigate={@href}
+      class="bg-black p-8 hover:bg-white/[0.03] transition-colors group block"
+    >
       <span class="text-xs uppercase tracking-widest text-gray-500">{@kind}</span>
       <h3 class="mt-3 text-lg font-medium group-hover:text-white transition-colors">{@title}</h3>
       <p class="mt-2 text-sm text-gray-500 leading-relaxed">{render_slot(@inner_block)}</p>
@@ -1250,7 +1464,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
         </svg>
       </span>
-    </.link>
+    </.smart_link>
     """
   end
 
@@ -1261,10 +1475,14 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
   defp tech_tile(assigns) do
     ~H"""
     <%= if @href do %>
-      <.link navigate={@href} class="bg-black p-6 text-center hover:bg-white/[0.03] transition-colors group block">
+      <.smart_link
+        from={:landing}
+        navigate={@href}
+        class="bg-black p-6 text-center hover:bg-white/[0.03] transition-colors group block"
+      >
         <span class="text-lg font-bold text-white">{@name}</span>
         <p class="mt-1 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">{@desc}</p>
-      </.link>
+      </.smart_link>
     <% else %>
       <div class="bg-black p-6 text-center">
         <span class="text-lg font-bold text-white">{@name}</span>

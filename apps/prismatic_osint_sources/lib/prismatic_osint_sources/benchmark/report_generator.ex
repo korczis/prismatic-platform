@@ -367,6 +367,6 @@ defmodule PrismaticOsintSources.Benchmark.ReportGenerator do
   end
 
   defp format_duration(ms) when ms < 1000, do: "#{ms}ms"
-  defp format_duration(ms) when ms < 60000, do: "#{Float.round(ms / 1000, 2)}s"
+  defp format_duration(ms) when ms < 60_000, do: "#{Float.round(ms / 1000, 2)}s"
   defp format_duration(ms), do: "#{Float.round(ms / 60000, 2)}min"
 end

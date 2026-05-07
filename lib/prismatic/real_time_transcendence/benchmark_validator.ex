@@ -97,7 +97,7 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
   """
   @spec get_performance_baselines() :: list(performance_baseline())
   def get_performance_baselines do
-    GenServer.call(__MODULE__, :get_baselines)
+    GenServer.call(__MODULE__, :get_baselines, 5_000)
   end
 
   @doc """
@@ -105,7 +105,7 @@ defmodule Prismatic.RealTimeTranscendence.BenchmarkValidator do
   """
   @spec get_validation_status() :: map()
   def get_validation_status do
-    GenServer.call(__MODULE__, :get_validation_status)
+    GenServer.call(__MODULE__, :get_validation_status, 5_000)
   end
 
   @doc """

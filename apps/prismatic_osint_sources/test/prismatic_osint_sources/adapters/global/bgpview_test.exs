@@ -163,7 +163,7 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPViewTest do
           confidence: 0.90,
           source_type: :tech_analysis,
           source_ref: "https://bgpview.io/asn/15169",
-          metadata: %{provider: "bgpview", asn: 15169, name: "Google LLC"}
+          metadata: %{provider: "bgpview", asn: 15_169, name: "Google LLC"}
         )
 
       assert finding.category == :technical

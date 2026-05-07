@@ -99,7 +99,7 @@ defmodule Prismatic.RealTimeTranscendence.IntelligenceAccelerator do
   """
   @spec get_performance_stats() :: map()
   def get_performance_stats do
-    GenServer.call(__MODULE__, :get_performance_stats)
+    GenServer.call(__MODULE__, :get_performance_stats, 5_000)
   end
 
   @doc """

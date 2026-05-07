@@ -464,7 +464,7 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataExportService do
     secret = get_export_secret()
 
     if Code.ensure_loaded?(@phoenix_token_module) do
-      case apply(@phoenix_token_module, :verify, [@endpoint_module, secret, token, [max_age: 86400]]) do
+      case apply(@phoenix_token_module, :verify, [@endpoint_module, secret, token, [max_age: 86_400]]) do
         {:ok, data} -> {:ok, data}
         {:error, _} -> {:error, :invalid}
       end

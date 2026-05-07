@@ -288,7 +288,14 @@ defmodule Prismatic.Mycelium.Bootstrap do
 
   @spec ensure_telemetry_handlers() :: :ok | {:error, term()}
   defp ensure_telemetry_handlers do
-    # Define telemetry handlers for mycelial operations
+    # `:telemetry` is backed by a named gen_server (`:telemetry_handler_table`).
+    # In cold-start `mix mycelialize` paths (no Phoenix application), that
+    # gen_server is not running yet and `:telemetry.attach/4` exits via
+    # `:gen_server.call/2` with `:noproc` rather than raising. Start the OTP
+    # application explicitly so the handler table is available before we
+    # touch it. Idempotent — safe to call when already started.
+    _ = Application.ensure_all_started(:telemetry)
+
     handlers = [
       {[:prismatic, :mycelium, :propagation, :start], &handle_propagation_start/4,
        :mycelium_propagation_start},
@@ -312,8 +319,21 @@ defmodule Prismatic.Mycelium.Bootstrap do
     :ok
   rescue
     error ->
-      # Telemetry is optional - don't fail bootstrap
+      # Exception path — telemetry is optional, don't fail bootstrap
       Logger.warning("[MyceliumBootstrap] Telemetry setup warning: #{inspect(error)}")
+      :ok
+  catch
+    :exit, reason ->
+      # Exit path — `:telemetry.attach/4` and `:telemetry.list_handlers/1` both
+      # call into the named gen_server `:telemetry_handler_table`. If that
+      # process is unreachable (OTP app not started, or stopped mid-call), the
+      # gen_server.call exits rather than raising. Without this clause the
+      # whole Mix task crashes on cold-start.
+      Logger.warning(
+        "[MyceliumBootstrap] Telemetry handlers unavailable (exited): " <>
+          "#{inspect(reason)} — mycelial network continues without telemetry visibility."
+      )
+
       :ok
   end
 

@@ -172,7 +172,7 @@ defmodule Prismatic.Formal.TrinityGateV2 do
   """
   @spec get_weights() :: map()
   def get_weights do
-    GenServer.call(__MODULE__, :get_weights)
+    GenServer.call(__MODULE__, :get_weights, 5_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule Prismatic.Formal.TrinityGateV2 do
   """
   @spec set_weights(map()) :: :ok | {:error, :invalid_weights}
   def set_weights(weights) do
-    GenServer.call(__MODULE__, {:set_weights, weights})
+    GenServer.call(__MODULE__, {:set_weights, weights}, 5_000)
   end
 
   @doc """
@@ -190,7 +190,7 @@ defmodule Prismatic.Formal.TrinityGateV2 do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   # ============================================================================

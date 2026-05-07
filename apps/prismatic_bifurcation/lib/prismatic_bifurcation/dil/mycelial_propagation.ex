@@ -144,7 +144,7 @@ defmodule PrismaticBifurcation.DIL.MycelialPropagation do
   @spec broadcast_decision(DecisionEnvelope.t(), atom()) ::
           {:ok, propagation_result()} | {:error, term()}
   def broadcast_decision(envelope, mode \\ :all) do
-    GenServer.call(__MODULE__, {:broadcast, envelope, mode})
+    GenServer.call(__MODULE__, {:broadcast, envelope, mode}, 5_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule PrismaticBifurcation.DIL.MycelialPropagation do
   @spec propagate(DecisionEnvelope.t(), [domain()]) ::
           {:ok, propagation_result()} | {:error, term()}
   def propagate(envelope, target_domains) do
-    GenServer.call(__MODULE__, {:propagate, envelope, target_domains})
+    GenServer.call(__MODULE__, {:propagate, envelope, target_domains}, 5_000)
   end
 
   @doc """
@@ -223,7 +223,7 @@ defmodule PrismaticBifurcation.DIL.MycelialPropagation do
   """
   @spec network_status() :: map()
   def network_status do
-    GenServer.call(__MODULE__, :network_status)
+    GenServer.call(__MODULE__, :network_status, 5_000)
   end
 
   @doc """
@@ -236,7 +236,7 @@ defmodule PrismaticBifurcation.DIL.MycelialPropagation do
   """
   @spec propagation_history(non_neg_integer()) :: [propagation_result()]
   def propagation_history(limit \\ 100) do
-    GenServer.call(__MODULE__, {:history, limit})
+    GenServer.call(__MODULE__, {:history, limit}, 5_000)
   end
 
   # ---------------------------------------------------------------------------

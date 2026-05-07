@@ -228,7 +228,7 @@ defmodule Sparkline.Analysis.ResponseFormatterContractTest do
       weak_signals: [],
       failure_reasons: [],
       processing_time_ms: 150,
-      deterministic_seed: 12345
+      deterministic_seed: 12_345
     }
   end
 

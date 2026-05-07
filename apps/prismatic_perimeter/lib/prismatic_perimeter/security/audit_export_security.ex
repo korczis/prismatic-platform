@@ -111,7 +111,7 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
   """
   @spec verify_export_integrity(String.t(), binary()) :: {:ok, map()} | {:error, atom()}
   def verify_export_integrity(export_id, encrypted_data) do
-    GenServer.call(__MODULE__, {:verify_integrity, export_id, encrypted_data})
+    GenServer.call(__MODULE__, {:verify_integrity, export_id, encrypted_data}, 5_000)
   end
 
   @doc """
@@ -119,7 +119,7 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
   """
   @spec get_chain_of_custody(String.t()) :: {:ok, [chain_of_custody()]} | {:error, atom()}
   def get_chain_of_custody(export_id) do
-    GenServer.call(__MODULE__, {:get_chain_of_custody, export_id})
+    GenServer.call(__MODULE__, {:get_chain_of_custody, export_id}, 5_000)
   end
 
   @doc """
@@ -129,7 +129,7 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
   """
   @spec validate_deterministic_replay(String.t()) :: {:ok, map()} | {:error, atom()}
   def validate_deterministic_replay(export_id) do
-    GenServer.call(__MODULE__, {:validate_replay, export_id})
+    GenServer.call(__MODULE__, {:validate_replay, export_id}, 5_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
   """
   @spec generate_forensic_report(String.t()) :: {:ok, map()} | {:error, atom()}
   def generate_forensic_report(export_id) do
-    GenServer.call(__MODULE__, {:forensic_report, export_id})
+    GenServer.call(__MODULE__, {:forensic_report, export_id}, 5_000)
   end
 
   # GenServer Callbacks
@@ -704,7 +704,7 @@ defmodule PrismaticPerimeter.Security.AuditExportSecurity do
 
   defp generate_signing_keys do
     # In production, use proper key management (HSM, key rotation, etc.)
-    private_key = :public_key.generate_key({:rsa, @key_size, 65537})
+    private_key = :public_key.generate_key({:rsa, @key_size, 65_537})
 
     # RSA private key tuple: {:RSAPrivateKey, version, modulus, publicExponent, ...}
     # Extract modulus (index 2) and public exponent (index 3) to build public key

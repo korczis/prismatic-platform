@@ -150,7 +150,7 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
   """
   @spec get_network_status() :: {:ok, map()} | {:error, term()}
   def get_network_status do
-    GenServer.call(__MODULE__, :get_network_status)
+    GenServer.call(__MODULE__, :get_network_status, 5_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule Prismatic.Evolution.Gen15MycelialNetwork do
   """
   @spec activate_hub(atom()) :: {:ok, hub_state()} | {:error, term()}
   def activate_hub(domain) when domain in @hub_domains do
-    GenServer.call(__MODULE__, {:activate_hub, domain})
+    GenServer.call(__MODULE__, {:activate_hub, domain}, 5_000)
   end
 
   def activate_hub(domain) do

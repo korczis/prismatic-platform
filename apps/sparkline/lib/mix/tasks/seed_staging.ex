@@ -101,7 +101,7 @@ defmodule Mix.Tasks.SeedStaging do
                 features: [],
                 max_users: 5,
                 max_analyses_per_month: 100,
-                max_api_calls_per_month: 10000,
+                max_api_calls_per_month: 10_000,
                 inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
                 updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
               }

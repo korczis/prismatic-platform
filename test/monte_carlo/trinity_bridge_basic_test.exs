@@ -148,7 +148,7 @@ defmodule TrinityBridge.MonteCarloBasicTest do
       options: %{
         async: :rand.uniform(2) == 1,
         validate: :rand.uniform(2) == 1,
-        timeout: :rand.uniform(10000)
+        timeout: :rand.uniform(10_000)
       }
     }
   end

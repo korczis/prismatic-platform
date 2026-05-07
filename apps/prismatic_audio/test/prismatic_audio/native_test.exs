@@ -35,19 +35,19 @@ defmodule PrismaticAudio.NativeTest do
     test "pcm16_to_float32/1 converts single values correctly" do
       # Test edge values
       assert Native.pcm16_to_float32([0]) == [0.0]
-      assert Native.pcm16_to_float32([32767]) == [32767 / 32768.0]
-      assert Native.pcm16_to_float32([-32768]) == [-1.0]
+      assert Native.pcm16_to_float32([32_767]) == [32_767 / 32_768.0]
+      assert Native.pcm16_to_float32([-32_768]) == [-1.0]
     end
 
     test "pcm16_to_float32/1 converts multiple values" do
-      input = [0, 16384, -16384, 32767, -32768]
+      input = [0, 16_384, -16_384, 32_767, -32_768]
       result = Native.pcm16_to_float32(input)
 
       assert length(result) == 5
       assert Enum.at(result, 0) == 0.0
-      assert Enum.at(result, 1) == 16384 / 32768.0
-      assert Enum.at(result, 2) == -16384 / 32768.0
-      assert_in_delta(Enum.at(result, 3), 32767 / 32768.0, 0.001)
+      assert Enum.at(result, 1) == 16_384 / 32_768.0
+      assert Enum.at(result, 2) == -16_384 / 32_768.0
+      assert_in_delta(Enum.at(result, 3), 32_767 / 32_768.0, 0.001)
       assert Enum.at(result, 4) == -1.0
     end
 
@@ -59,7 +59,7 @@ defmodule PrismaticAudio.NativeTest do
       assert length(result) == length(input)
 
       for {original, converted} <- Enum.zip(input, result) do
-        expected = original / 32768.0
+        expected = original / 32_768.0
         assert_in_delta(converted, expected, 0.00001)
         assert converted >= -1.0
         assert converted <= 1.0
@@ -214,7 +214,7 @@ defmodule PrismaticAudio.NativeTest do
   describe "composition and integration" do
     test "pcm16_to_float32 + normalize_audio pipeline" do
       # Simulate a complete audio processing pipeline
-      pcm_samples = [0, 8192, 16384, -8192, -16384]
+      pcm_samples = [0, 8192, 16_384, -8192, -16_384]
       float_samples = Native.pcm16_to_float32(pcm_samples)
       normalized = Native.normalize_audio(float_samples)
 
@@ -250,7 +250,7 @@ defmodule PrismaticAudio.NativeTest do
       assert [] |> Native.pcm16_to_float32() |> Native.normalize_audio() == []
 
       # Single value pipeline
-      result = [16384] |> Native.pcm16_to_float32() |> Native.normalize_audio()
+      result = [16_384] |> Native.pcm16_to_float32() |> Native.normalize_audio()
       assert length(result) == 1
       assert_in_delta(hd(result), 0.95, 0.01)
 
@@ -265,9 +265,9 @@ defmodule PrismaticAudio.NativeTest do
       # Edge case values
       test_cases = [
         # Minimum value
-        [-32768],
+        [-32_768],
         # Maximum value
-        [32767],
+        [32_767],
         # Zero
         [0],
         # Small values
@@ -321,7 +321,7 @@ defmodule PrismaticAudio.NativeTest do
 
     test "functions don't crash with unusual inputs" do
       # These should not crash, even if results are not useful
-      assert is_list(Native.pcm16_to_float32([-32768, 32767, 0]))
+      assert is_list(Native.pcm16_to_float32([-32_768, 32_767, 0]))
       assert is_list(Native.normalize_audio([0.0001, -0.0001]))
 
       # NIF stub functions should always return errors

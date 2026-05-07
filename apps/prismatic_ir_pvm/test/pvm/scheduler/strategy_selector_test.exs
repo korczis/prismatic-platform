@@ -585,7 +585,7 @@ defmodule PVM.Scheduler.StrategySelectorTest do
         cost_accuracy: 0.0,
         throughput: 0.0,
         resource_utilization: 1.0,
-        average_latency_ms: 10000.0
+        average_latency_ms: 10_000.0
       }
 
       history = StrategySelector.new_history()

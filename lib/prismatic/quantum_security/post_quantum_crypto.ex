@@ -119,7 +119,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   """
   @spec get_available_algorithms() :: map()
   def get_available_algorithms do
-    GenServer.call(__MODULE__, :get_available_algorithms)
+    GenServer.call(__MODULE__, :get_available_algorithms, 5_000)
   end
 
   @doc """
@@ -127,7 +127,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   """
   @spec generate_keypair(algorithm_name(), security_level()) :: {:ok, key_pair()} | {:error, term()}
   def generate_keypair(algorithm, security_level \\ @default_security_level) do
-    GenServer.call(__MODULE__, {:generate_keypair, algorithm, security_level})
+    GenServer.call(__MODULE__, {:generate_keypair, algorithm, security_level}, 5_000)
   end
 
   @doc """
@@ -135,7 +135,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   """
   @spec sign(binary(), binary(), algorithm_name(), security_level()) :: {:ok, signature()} | {:error, term()}
   def sign(data, private_key, algorithm, security_level \\ @default_security_level) do
-    GenServer.call(__MODULE__, {:sign, data, private_key, algorithm, security_level})
+    GenServer.call(__MODULE__, {:sign, data, private_key, algorithm, security_level}, 5_000)
   end
 
   @doc """
@@ -143,7 +143,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   """
   @spec verify(binary(), signature(), binary(), algorithm_name(), security_level()) :: boolean()
   def verify(data, signature, public_key, algorithm, security_level \\ @default_security_level) do
-    GenServer.call(__MODULE__, {:verify, data, signature, public_key, algorithm, security_level})
+    GenServer.call(__MODULE__, {:verify, data, signature, public_key, algorithm, security_level}, 5_000)
   end
 
   @doc """
@@ -151,7 +151,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   """
   @spec encapsulate(binary(), security_level()) :: {:ok, {ciphertext(), shared_secret()}} | {:error, term()}
   def encapsulate(public_key, security_level \\ @default_security_level) do
-    GenServer.call(__MODULE__, {:encapsulate, public_key, security_level})
+    GenServer.call(__MODULE__, {:encapsulate, public_key, security_level}, 5_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   """
   @spec decapsulate(ciphertext(), binary(), security_level()) :: {:ok, shared_secret()} | {:error, term()}
   def decapsulate(ciphertext, private_key, security_level \\ @default_security_level) do
-    GenServer.call(__MODULE__, {:decapsulate, ciphertext, private_key, security_level})
+    GenServer.call(__MODULE__, {:decapsulate, ciphertext, private_key, security_level}, 5_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   """
   @spec validate_operation(binary(), map()) :: {:ok, map()} | {:error, term()}
   def validate_operation(operation_data, context) do
-    GenServer.call(__MODULE__, {:validate_operation, operation_data, context})
+    GenServer.call(__MODULE__, {:validate_operation, operation_data, context}, 5_000)
   end
 
   @doc """
@@ -175,7 +175,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   """
   @spec verify_mathematical_proofs() :: boolean()
   def verify_mathematical_proofs do
-    GenServer.call(__MODULE__, :verify_mathematical_proofs)
+    GenServer.call(__MODULE__, :verify_mathematical_proofs, 5_000)
   end
 
   @doc """
@@ -183,7 +183,7 @@ defmodule Prismatic.QuantumSecurity.PostQuantumCrypto do
   """
   @spec health_check() :: map()
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 5_000)
   end
 
   @doc """

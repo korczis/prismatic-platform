@@ -92,7 +92,7 @@ defmodule PrismaticPresales.PricingEngine do
   """
   @spec calculate_cost(map()) :: {:ok, map()}
   def calculate_cost(scope) do
-    GenServer.call(__MODULE__, {:calculate_cost, scope})
+    GenServer.call(__MODULE__, {:calculate_cost, scope}, 5_000)
   end
 
   @doc """
@@ -100,7 +100,7 @@ defmodule PrismaticPresales.PricingEngine do
   """
   @spec get_rate_card() :: {:ok, map()}
   def get_rate_card do
-    GenServer.call(__MODULE__, :get_rate_card)
+    GenServer.call(__MODULE__, :get_rate_card, 5_000)
   end
 
   # Server callbacks

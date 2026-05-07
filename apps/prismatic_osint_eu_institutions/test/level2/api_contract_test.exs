@@ -90,7 +90,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.ApiContractTest do
 
   describe "Domain.get_mep_profile contract" do
     test "returns MEP profile with voting record" do
-      assert {:ok, mep} = Domain.get_mep_profile(mep_id: 12345)
+      assert {:ok, mep} = Domain.get_mep_profile(mep_id: 12_345)
 
       assert Map.has_key?(mep, :mep_id)
       assert Map.has_key?(mep, :name)
@@ -200,7 +200,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.ApiContractTest do
 
   describe "VotingAnalyzer contract" do
     test "analyze_voting_patterns returns complete analysis" do
-      assert {:ok, analysis} = VotingAnalyzer.analyze_voting_patterns(mep_id: 12345)
+      assert {:ok, analysis} = VotingAnalyzer.analyze_voting_patterns(mep_id: 12_345)
 
       # Required numeric fields
       assert is_integer(analysis.total_votes)

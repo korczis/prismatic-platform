@@ -123,8 +123,8 @@ defmodule Sparkline.Core.EpistemicConfidenceTest do
     test "edge cases reduce model confidence" do
       features = %{
         # Very long repetitive content
-        content: String.duplicate("A", 10001),
-        length: 10001,
+        content: String.duplicate("A", 10_001),
+        length: 10_001,
         # Too many hashtags
         hashtags: Enum.map(1..35, fn i -> "hashtag#{i}" end)
       }

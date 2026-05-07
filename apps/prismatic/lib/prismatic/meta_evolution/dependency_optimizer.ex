@@ -393,7 +393,7 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
   """
   @spec analyze_dependency_conflicts() :: {:ok, [dependency_conflict()]} | {:error, term()}
   def analyze_dependency_conflicts do
-    GenServer.call(__MODULE__, :analyze_dependency_conflicts)
+    GenServer.call(__MODULE__, :analyze_dependency_conflicts, 5_000)
   end
 
   @doc """
@@ -410,7 +410,7 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
   """
   @spec recommend_dependency_updates() :: {:ok, [recommendation()]} | {:error, term()}
   def recommend_dependency_updates do
-    GenServer.call(__MODULE__, :recommend_dependency_updates)
+    GenServer.call(__MODULE__, :recommend_dependency_updates, 5_000)
   end
 
   @doc """
@@ -430,7 +430,7 @@ defmodule Prismatic.MetaEvolution.DependencyOptimizer do
   """
   @spec get_optimization_status() :: map()
   def get_optimization_status do
-    GenServer.call(__MODULE__, :get_optimization_status)
+    GenServer.call(__MODULE__, :get_optimization_status, 5_000)
   end
 
   @doc """

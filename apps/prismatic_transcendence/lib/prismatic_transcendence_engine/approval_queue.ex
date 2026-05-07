@@ -15,22 +15,22 @@ defmodule PrismaticTranscendenceEngine.ApprovalQueue do
 
   @spec list_pending() :: {:ok, list()} | {:error, term()}
   def list_pending do
-    GenServer.call(__MODULE__, :list_pending)
+    GenServer.call(__MODULE__, :list_pending, 5_000)
   end
 
   @spec approve(String.t()) :: {:ok, map()} | {:error, term()}
   def approve(approval_id) do
-    GenServer.call(__MODULE__, {:approve, approval_id})
+    GenServer.call(__MODULE__, {:approve, approval_id}, 5_000)
   end
 
   @spec reject(String.t()) :: {:ok, map()} | {:error, term()}
   def reject(approval_id) do
-    GenServer.call(__MODULE__, {:reject, approval_id})
+    GenServer.call(__MODULE__, {:reject, approval_id}, 5_000)
   end
 
   @spec submit(map()) :: {:ok, map()} | {:error, term()}
   def submit(modification) do
-    GenServer.call(__MODULE__, {:submit, modification})
+    GenServer.call(__MODULE__, {:submit, modification}, 5_000)
   end
 
   # Server callbacks

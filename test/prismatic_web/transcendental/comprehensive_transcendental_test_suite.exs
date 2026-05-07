@@ -1492,7 +1492,7 @@ defmodule PrismaticWebTest.Transcendental.ComprehensiveTranscendentalTestSuite d
   defp generate_temporal_event do
     %{
       event_id: "event_#{:rand.uniform(1000)}",
-      timestamp: DateTime.add(DateTime.utc_now(), -:rand.uniform(10000), :second),
+      timestamp: DateTime.add(DateTime.utc_now(), -:rand.uniform(10_000), :second),
       event_type: Enum.random([:consciousness_evolution, :reality_modification, :agent_coordination]),
       impact_level: :rand.uniform(),
       causality_links: Enum.map(1..Enum.random(0..3), fn _ -> "event_#{:rand.uniform(1000)}" end)
@@ -1573,14 +1573,14 @@ defmodule PrismaticWebTest.Transcendental.ComprehensiveTranscendentalTestSuite d
           system_level_emergence: Enum.random([true, false])
         }
       },
-      time_limit: Enum.random([1000, 2000, 5000, 10000]) # milliseconds
+      time_limit: Enum.random([1000, 2000, 5000, 10_000]) # milliseconds
     }
   end
 
   defp generate_wisdom_generation do
     %{
       generation_id: :rand.uniform(100),
-      generation_timestamp: DateTime.add(DateTime.utc_now(), -:rand.uniform(10000), :second),
+      generation_timestamp: DateTime.add(DateTime.utc_now(), -:rand.uniform(10_000), :second),
       consciousness_traits: generate_valid_trait_set(),
       wisdom_content: %{
         successful_patterns: Enum.map(1..Enum.random(1..5), fn _ -> generate_wisdom_pattern() end),

@@ -33,7 +33,7 @@ defmodule PrismaticMcp.ServerTest do
     test "returns error for unknown method" do
       request = %{"jsonrpc" => "2.0", "method" => "nonexistent", "id" => 3}
       result = Server.handle_request(request)
-      assert result["error"]["code"] == -32601
+      assert result["error"]["code"] == -32_601
       assert result["error"]["message"] == "Method not found"
     end
 
@@ -47,14 +47,14 @@ defmodule PrismaticMcp.ServerTest do
 
     test "returns parse error for non-map input" do
       result = Server.handle_request("not a map")
-      assert result["error"]["code"] == -32700
+      assert result["error"]["code"] == -32_700
       assert result["error"]["message"] == "Parse error"
     end
 
     test "returns error for invalid jsonrpc version" do
       request = %{"jsonrpc" => "1.0", "method" => "ping", "id" => 4}
       result = Server.handle_request(request)
-      assert result["error"]["code"] == -32600
+      assert result["error"]["code"] == -32_600
     end
   end
 end

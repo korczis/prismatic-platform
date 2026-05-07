@@ -28,7 +28,7 @@ defmodule PrismaticLabs.ResourceMonitor do
   """
   @spec get_process_usage(pid()) :: map()
   def get_process_usage(pid) do
-    GenServer.call(__MODULE__, {:get_process_usage, pid})
+    GenServer.call(__MODULE__, {:get_process_usage, pid}, 5_000)
   end
 
   @doc """
@@ -52,7 +52,7 @@ defmodule PrismaticLabs.ResourceMonitor do
   """
   @spec get_all_usage() :: map()
   def get_all_usage do
-    GenServer.call(__MODULE__, :get_all_usage)
+    GenServer.call(__MODULE__, :get_all_usage, 5_000)
   end
 
   # GenServer implementation

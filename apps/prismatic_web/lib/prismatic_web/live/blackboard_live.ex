@@ -592,65 +592,65 @@ defmodule PrismaticWeb.BlackboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-950">
       <.inner_container variant={:app}>
-      <!-- 1. BREADCRUMBS -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:blackboard}
-          current_path="/blackboard"
-          page_title="Blackboard Dashboard"
-        />
-      </div>
-      
-    <!-- 2. PAGE HEADER -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title="🧠 Blackboard Dashboard"
-          subtitle="Real-time monitoring and management of the Prismatic Blackboard system"
-        />
-      </div>
-      
-    <!-- Navigation Tabs - Styled to match page header -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
-          <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
-            <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
-            <.tab_button tab="frames" active_tab={@active_tab} label="Frames" icon="📄" />
-            <.tab_button
-              tab="knowledge_sources"
-              active_tab={@active_tab}
-              label="Knowledge Sources"
-              icon="🧩"
-            />
-            <.tab_button tab="activations" active_tab={@active_tab} label="Activations" icon="⚡" />
-            <.tab_button tab="performance" active_tab={@active_tab} label="Performance" icon="📊" />
-            <.tab_button tab="playground" active_tab={@active_tab} label="Playground" icon="🎮" />
-          </nav>
+        <!-- 1. BREADCRUMBS -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <.auto_breadcrumb
+            current_page={:blackboard}
+            current_path="/blackboard"
+            page_title="Blackboard Dashboard"
+          />
         </div>
-      </div>
-      
+        
+    <!-- 2. PAGE HEADER -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <.page_header
+            title="🧠 Blackboard Dashboard"
+            subtitle="Real-time monitoring and management of the Prismatic Blackboard system"
+          />
+        </div>
+        
+    <!-- Navigation Tabs - Styled to match page header -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
+            <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
+              <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
+              <.tab_button tab="frames" active_tab={@active_tab} label="Frames" icon="📄" />
+              <.tab_button
+                tab="knowledge_sources"
+                active_tab={@active_tab}
+                label="Knowledge Sources"
+                icon="🧩"
+              />
+              <.tab_button tab="activations" active_tab={@active_tab} label="Activations" icon="⚡" />
+              <.tab_button tab="performance" active_tab={@active_tab} label="Performance" icon="📊" />
+              <.tab_button tab="playground" active_tab={@active_tab} label="Playground" icon="🎮" />
+            </nav>
+          </div>
+        </div>
+        
     <!-- Main Content -->
-      <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-        <%= if @loading do %>
-          <.loading_spinner />
-        <% else %>
-          <%= case @active_tab do %>
-            <% "overview" -> %>
-              <.overview_tab {assigns} />
-            <% "frames" -> %>
-              <.frames_tab {assigns} />
-            <% "knowledge_sources" -> %>
-              <.knowledge_sources_tab {assigns} />
-            <% "activations" -> %>
-              <.activations_tab {assigns} />
-            <% "performance" -> %>
-              <.performance_tab {assigns} />
-            <% "playground" -> %>
-              <.playground_tab {assigns} />
-            <% _ -> %>
-              <.overview_tab {assigns} />
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+          <%= if @loading do %>
+            <.loading_spinner />
+          <% else %>
+            <%= case @active_tab do %>
+              <% "overview" -> %>
+                <.overview_tab {assigns} />
+              <% "frames" -> %>
+                <.frames_tab {assigns} />
+              <% "knowledge_sources" -> %>
+                <.knowledge_sources_tab {assigns} />
+              <% "activations" -> %>
+                <.activations_tab {assigns} />
+              <% "performance" -> %>
+                <.performance_tab {assigns} />
+              <% "playground" -> %>
+                <.playground_tab {assigns} />
+              <% _ -> %>
+                <.overview_tab {assigns} />
+            <% end %>
           <% end %>
-        <% end %>
-      </div>
+        </div>
       </.inner_container>
     </div>
     """

@@ -78,7 +78,7 @@ defmodule PVM.Scheduler do
 
   @default_config %{
     strategy: :priority_fair,
-    max_queue_size: 10000,
+    max_queue_size: 10_000,
     preemption_enabled: true,
     work_stealing_enabled: true,
     fair_scheduling_enabled: true,

@@ -133,7 +133,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.InterpretabilityAnalyzer do
       """
       @spec explain(GenServer.server(), term(), keyword()) :: term()
       def explain(server \\ __MODULE__, subject, opts \\ []) do
-        GenServer.call(server, {:explain, subject, opts})
+        GenServer.call(server, {:explain, subject, opts}, 5_000)
       end
 
       @doc """
@@ -145,7 +145,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.InterpretabilityAnalyzer do
       """
       @spec feature_importance(GenServer.server(), term(), keyword()) :: term()
       def feature_importance(server \\ __MODULE__, subject, opts \\ []) do
-        GenServer.call(server, {:features, subject, opts})
+        GenServer.call(server, {:features, subject, opts}, 5_000)
       end
 
       defoverridable start_link: 0, start_link: 1

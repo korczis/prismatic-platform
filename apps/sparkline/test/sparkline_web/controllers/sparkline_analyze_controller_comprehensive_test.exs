@@ -387,7 +387,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerComprehensiveTest do
         metadata: %{
           gate_models_version: "1.2.0",
           processing_time_us: 2345,
-          sample_size: 10000
+          sample_size: 10_000
         }
       },
       processing_time_ms: 75

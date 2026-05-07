@@ -28,7 +28,7 @@ defmodule Prismatic.ML.Core.FeatureExtractor do
   """
   @spec extract_features(map(), extraction_options()) :: {:ok, feature_map()} | {:error, term()}
   def extract_features(input_data, opts \\ []) do
-    GenServer.call(__MODULE__, {:extract_features, input_data, opts})
+    GenServer.call(__MODULE__, {:extract_features, input_data, opts}, 5_000)
   end
 
   @doc """
@@ -36,7 +36,7 @@ defmodule Prismatic.ML.Core.FeatureExtractor do
   """
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   # Server Callbacks

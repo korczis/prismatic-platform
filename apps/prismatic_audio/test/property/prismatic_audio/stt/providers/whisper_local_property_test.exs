@@ -24,7 +24,7 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalPropertyTest do
   end
 
   defp pcm16_audio(sample_count) do
-    StreamData.list_of(StreamData.integer(-32768..32767), length: sample_count)
+    StreamData.list_of(StreamData.integer(-32_768..32_767), length: sample_count)
     |> StreamData.map(fn samples ->
       for sample <- samples, do: <<sample::signed-little-16>>, into: ""
     end)
@@ -243,7 +243,7 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalPropertyTest do
     check all(
             audio_samples <-
               StreamData.list_of(
-                StreamData.integer(-32768..32767),
+                StreamData.integer(-32_768..32_767),
                 min_length: 0,
                 max_length: 1000
               ),
@@ -264,7 +264,7 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalPropertyTest do
     check all(
             audio_samples <-
               StreamData.list_of(
-                StreamData.integer(-32768..32767),
+                StreamData.integer(-32_768..32_767),
                 min_length: 1,
                 max_length: 100
               ),

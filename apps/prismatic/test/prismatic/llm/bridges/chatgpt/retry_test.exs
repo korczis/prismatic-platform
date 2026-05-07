@@ -158,7 +158,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.RetryTest do
     test "classifies rate limit errors as retryable" do
       assert {:retry, :rate_limit} = Retry.classify_error({:error, :rate_limit})
 
-      assert {:retry, :rate_limit, 60000} =
+      assert {:retry, :rate_limit, 60_000} =
                Retry.classify_error({:error, :rate_limit, %{retry_after: 60}})
     end
 
@@ -259,11 +259,11 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.RetryTest do
 
   describe "parse_retry_after/1" do
     test "parses integer seconds" do
-      assert {:ok, 60000} = Retry.parse_retry_after(60)
+      assert {:ok, 60_000} = Retry.parse_retry_after(60)
     end
 
     test "parses string seconds" do
-      assert {:ok, 30000} = Retry.parse_retry_after("30")
+      assert {:ok, 30_000} = Retry.parse_retry_after("30")
     end
 
     test "returns error for invalid format" do

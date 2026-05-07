@@ -323,7 +323,7 @@ defmodule PrismaticApi.Controllers.DdController do
         type: entity_type,
         source: Enum.random(["forbes_cz", "parliament", "senate", "local_gov"]),
         attributes: generate_entity_attributes(entity_type),
-        last_updated: DateTime.add(DateTime.utc_now(), -:rand.uniform(86400), :second)
+        last_updated: DateTime.add(DateTime.utc_now(), -:rand.uniform(86_400), :second)
       }
     end)
   end
@@ -417,7 +417,7 @@ defmodule PrismaticApi.Controllers.DdController do
         target_id: generate_uuid(),
         type: Enum.random(relationship_types),
         strength: :rand.uniform(),
-        created_at: DateTime.add(DateTime.utc_now(), -:rand.uniform(86400 * 30), :second)
+        created_at: DateTime.add(DateTime.utc_now(), -:rand.uniform(86_400 * 30), :second)
       }
     end)
   end
@@ -546,7 +546,7 @@ defmodule PrismaticApi.Controllers.DdController do
 
   defp get_entity_counts do
     %{
-      total: :rand.uniform(10000) + 5000,
+      total: :rand.uniform(10_000) + 5000,
       persons: :rand.uniform(3000) + 2000,
       companies: :rand.uniform(2000) + 1000,
       organizations: :rand.uniform(1500) + 500,

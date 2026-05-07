@@ -33,7 +33,7 @@ defmodule Prismatic.UniversalCase.Generators do
   """
   def random_ico do
     # Generate 8-digit ICO with valid checksum
-    base = Enum.random(10000000..99999999)
+    base = Enum.random(10_000_000..99_999_999)
     Integer.to_string(base)
   end
 

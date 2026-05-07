@@ -145,7 +145,7 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
   """
   @spec create_version(entity_id(), map()) :: {:ok, version_id()} | {:error, term()}
   def create_version(entity_id, version_data) do
-    GenServer.call(__MODULE__, {:create_version, entity_id, version_data})
+    GenServer.call(__MODULE__, {:create_version, entity_id, version_data}, 5_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
   """
   @spec get_version(version_id()) :: {:ok, version()} | {:error, :not_found}
   def get_version(version_id) do
-    GenServer.call(__MODULE__, {:get_version, version_id})
+    GenServer.call(__MODULE__, {:get_version, version_id}, 5_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
   """
   @spec get_version(entity_id(), version_string()) :: {:ok, version()} | {:error, :not_found}
   def get_version(entity_id, version_string) do
-    GenServer.call(__MODULE__, {:get_version_by_string, entity_id, version_string})
+    GenServer.call(__MODULE__, {:get_version_by_string, entity_id, version_string}, 5_000)
   end
 
   @doc """
@@ -169,7 +169,7 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
   """
   @spec get_latest(entity_id()) :: {:ok, version()} | {:error, :not_found}
   def get_latest(entity_id) do
-    GenServer.call(__MODULE__, {:get_latest, entity_id})
+    GenServer.call(__MODULE__, {:get_latest, entity_id}, 5_000)
   end
 
   @doc """
@@ -177,7 +177,7 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
   """
   @spec list_versions(entity_id(), keyword()) :: {:ok, list(version())} | {:error, term()}
   def list_versions(entity_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:list_versions, entity_id, opts})
+    GenServer.call(__MODULE__, {:list_versions, entity_id, opts}, 5_000)
   end
 
   @doc """
@@ -193,7 +193,7 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
   """
   @spec bump(entity_id(), atom(), map()) :: {:ok, version_id()} | {:error, term()}
   def bump(entity_id, bump_type, version_data) when bump_type in @bump_types do
-    GenServer.call(__MODULE__, {:bump, entity_id, bump_type, version_data})
+    GenServer.call(__MODULE__, {:bump, entity_id, bump_type, version_data}, 5_000)
   end
 
   @doc """
@@ -201,7 +201,7 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
   """
   @spec compare(version_string(), version_string()) :: :lt | :eq | :gt | {:error, term()}
   def compare(version1, version2) do
-    GenServer.call(__MODULE__, {:compare, version1, version2})
+    GenServer.call(__MODULE__, {:compare, version1, version2}, 5_000)
   end
 
   @doc """
@@ -209,7 +209,7 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
   """
   @spec diff(entity_id(), version_string(), version_string()) :: {:ok, map()} | {:error, term()}
   def diff(entity_id, from_version, to_version) do
-    GenServer.call(__MODULE__, {:diff, entity_id, from_version, to_version})
+    GenServer.call(__MODULE__, {:diff, entity_id, from_version, to_version}, 5_000)
   end
 
   @doc """
@@ -218,7 +218,7 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
   @spec check_compatibility(entity_id(), version_string(), version_string()) ::
           {:ok, map()} | {:error, term()}
   def check_compatibility(entity_id, from_version, to_version) do
-    GenServer.call(__MODULE__, {:check_compatibility, entity_id, from_version, to_version})
+    GenServer.call(__MODULE__, {:check_compatibility, entity_id, from_version, to_version}, 5_000)
   end
 
   @doc """
@@ -227,7 +227,7 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
   @spec generate_migration(entity_id(), version_string(), version_string()) ::
           {:ok, migration()} | {:error, term()}
   def generate_migration(entity_id, from_version, to_version) do
-    GenServer.call(__MODULE__, {:generate_migration, entity_id, from_version, to_version})
+    GenServer.call(__MODULE__, {:generate_migration, entity_id, from_version, to_version}, 5_000)
   end
 
   @doc """
@@ -235,7 +235,7 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
   """
   @spec apply_migration(String.t(), map()) :: {:ok, map()} | {:error, term()}
   def apply_migration(migration_id, context) do
-    GenServer.call(__MODULE__, {:apply_migration, migration_id, context})
+    GenServer.call(__MODULE__, {:apply_migration, migration_id, context}, 5_000)
   end
 
   @doc """
@@ -251,7 +251,7 @@ defmodule Prismatic.AIAD.Hub.VersionControl do
   """
   @spec satisfies?(version_string(), String.t()) :: boolean()
   def satisfies?(version, constraint) do
-    GenServer.call(__MODULE__, {:satisfies, version, constraint})
+    GenServer.call(__MODULE__, {:satisfies, version, constraint}, 5_000)
   end
 
   @doc """

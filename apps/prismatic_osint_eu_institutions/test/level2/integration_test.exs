@@ -133,7 +133,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.IntegrationTest do
     end
 
     test "MEP profile combines basic data with voting record" do
-      assert {:ok, mep} = Domain.get_mep_profile(mep_id: 12345)
+      assert {:ok, mep} = Domain.get_mep_profile(mep_id: 12_345)
 
       assert is_map(mep)
       assert mep.mep_id == "12345"
@@ -168,7 +168,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.IntegrationTest do
 
   describe "VotingAnalyzer integration" do
     test "analyze_voting_patterns returns complete analysis" do
-      assert {:ok, analysis} = VotingAnalyzer.analyze_voting_patterns(mep_id: 12345)
+      assert {:ok, analysis} = VotingAnalyzer.analyze_voting_patterns(mep_id: 12_345)
 
       assert is_integer(analysis.total_votes)
       assert is_integer(analysis.for_votes)
@@ -187,7 +187,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.IntegrationTest do
     test "analyze_voting_patterns with topic filter" do
       assert {:ok, analysis} =
                VotingAnalyzer.analyze_voting_patterns(
-                 mep_id: 12345,
+                 mep_id: 12_345,
                  topics: ["environment", "digital policy"]
                )
 
@@ -201,7 +201,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.IntegrationTest do
     end
 
     test "find_similar_voters returns list" do
-      assert {:ok, similar} = VotingAnalyzer.find_similar_voters(12345)
+      assert {:ok, similar} = VotingAnalyzer.find_similar_voters(12_345)
       assert is_list(similar)
     end
   end
@@ -313,7 +313,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.IntegrationTest do
       # Step 3: Analyze related voting
       assert {:ok, analysis} =
                VotingAnalyzer.analyze_voting_patterns(
-                 mep_id: 12345,
+                 mep_id: 12_345,
                  topics: ["AI regulation"]
                )
 

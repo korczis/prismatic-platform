@@ -155,8 +155,15 @@ defmodule Prismatic.UnifiedRegistry do
 
   defp extract_authority(content) do
     case Regex.run(~r/authority.*level.*:.*(\w+)/i, content) do
-      [_, level] -> level |> String.downcase() |> String.to_atom()
-      nil -> :standard
+      [_, level] ->
+        try do
+          level |> String.downcase() |> String.to_existing_atom()
+        rescue
+          ArgumentError -> :standard
+        end
+
+      nil ->
+        :standard
     end
   end
 

@@ -369,7 +369,7 @@ defmodule PrismaticPerimeter.Remediation.Recommender do
 
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 5_000)
   end
 
   @spec list_rules() :: [map()]
@@ -789,7 +789,7 @@ defmodule PrismaticPerimeter.Remediation.Recommender do
       # Sort by: priority (desc), ROI (cost vs impact), effort (asc)
       priority_score = priority_weight(rec) * 1000
       cost = rec.cost_estimate.total_eur
-      category_impact = Map.get(@category_score_impact, rec.category, 0.05) * 10000
+      category_impact = Map.get(@category_score_impact, rec.category, 0.05) * 10_000
 
       # Higher score = higher priority in roadmap
       priority_score + category_impact / max(cost, 1) * 100

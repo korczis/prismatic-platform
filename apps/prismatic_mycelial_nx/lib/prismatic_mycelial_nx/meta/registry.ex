@@ -15,15 +15,15 @@ defmodule PrismaticMycelialNx.Meta.Registry do
   end
 
   def register(component_id, metadata) do
-    GenServer.call(__MODULE__, {:register, component_id, metadata})
+    GenServer.call(__MODULE__, {:register, component_id, metadata}, 5_000)
   end
 
   def lookup(component_id) do
-    GenServer.call(__MODULE__, {:lookup, component_id})
+    GenServer.call(__MODULE__, {:lookup, component_id}, 5_000)
   end
 
   def list_all do
-    GenServer.call(__MODULE__, :list_all)
+    GenServer.call(__MODULE__, :list_all, 5_000)
   end
 
   # Server Callbacks

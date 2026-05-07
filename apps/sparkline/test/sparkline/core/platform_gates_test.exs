@@ -183,7 +183,7 @@ defmodule Sparkline.Core.PlatformGatesTest do
       # Test with specific scenarios to verify multipliers
       sim_results = %{
         confidence_factors: %{base_confidence: 0.9},
-        engagement_distribution: %{p50: 10000},
+        engagement_distribution: %{p50: 10_000},
         early_hours_performance: %{hour_0_1: 8000},
         viral_probability: 0.4
       }

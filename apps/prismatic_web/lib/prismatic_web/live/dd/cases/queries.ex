@@ -7,6 +7,8 @@ defmodule PrismaticWeb.DD.Cases.Queries do
   Extracted from `PrismaticWeb.DD.CasesLiveNew` (Phase 3).
   """
 
+  import Phoenix.Component, only: [assign: 3]
+
   alias PrismaticDd.Case
   alias PrismaticWeb.DD.Cases.Helpers.Formatting
 
@@ -91,6 +93,57 @@ defmodule PrismaticWeb.DD.Cases.Queries do
   def case_page_title(case_data, :agents), do: "AGENTS - #{case_data.name} - DD"
   def case_page_title(case_data, :timeline), do: "Timeline - #{case_data.name} - DD"
   def case_page_title(case_data, _), do: "#{case_data.name} - Due Diligence"
+
+  @doc """
+  Loads cases from `PrismaticDd` honoring `socket.assigns.search_query` /
+  `:filter_status`, then sorts by `:sort_by` / `:sort_dir`. Returns the
+  socket with `:cases` assigned. Defensive — failures yield an empty
+  list.
+  """
+  @spec load_cases(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
+  def load_cases(socket) do
+    cases =
+      try do
+        if socket.assigns.search_query == "" do
+          PrismaticDd.list_cases(socket.assigns.filter_status)
+        else
+          PrismaticDd.search_cases(socket.assigns.search_query)
+        end
+      rescue
+        # ZERO:RESCUE_OK — degrade list view to empty rather than crash mount.
+        e in [MatchError, ArgumentError, RuntimeError, ErlangError] ->
+          Logger.warning("[DD] Failed to load cases: #{Exception.message(e)}")
+          []
+      end
+
+    sort_by = socket.assigns.sort_by
+    sort_dir = socket.assigns.sort_dir
+
+    cases =
+      Enum.sort_by(
+        cases,
+        fn c ->
+          case sort_by do
+            :name -> String.downcase(c.name)
+            :status -> to_string(c.status)
+            :risk_level -> risk_order(c.risk_level)
+            :updated_at -> c.updated_at
+            _ -> c.updated_at
+          end
+        end,
+        if(sort_dir == :asc, do: :asc, else: :desc)
+      )
+
+    assign(socket, :cases, cases)
+  end
+
+  @spec risk_order(atom()) :: 0..4
+  def risk_order(:unknown), do: 0
+  def risk_order(:low), do: 1
+  def risk_order(:medium), do: 2
+  def risk_order(:high), do: 3
+  def risk_order(:critical), do: 4
+  def risk_order(_), do: 0
 
   @spec case_og_description(map(), [map()], any()) :: String.t()
   def case_og_description(case_data, entities, _tab) do

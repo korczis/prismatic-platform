@@ -276,7 +276,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
   """
   @spec extract_behavioral_fingerprint(String.t()) :: {:ok, map()} | {:error, term()}
   def extract_behavioral_fingerprint(user_id) do
-    GenServer.call(__MODULE__, {:extract_fingerprint, user_id})
+    GenServer.call(__MODULE__, {:extract_fingerprint, user_id}, 5_000)
   end
 
   @doc """
@@ -287,7 +287,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
   """
   @spec optimize_intervention_timing(String.t(), atom()) :: {:ok, map()} | {:error, term()}
   def optimize_intervention_timing(user_id, intervention_type) do
-    GenServer.call(__MODULE__, {:optimize_intervention, user_id, intervention_type})
+    GenServer.call(__MODULE__, {:optimize_intervention, user_id, intervention_type}, 5_000)
   end
 
   @doc """

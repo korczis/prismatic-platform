@@ -10,7 +10,7 @@ defmodule Sparkline.Analysis.EpistemicSplitIntegrationTest do
         content:
           "5 proven social media strategies: 1) Post consistently 2) Engage with followers 3) Use trending hashtags 4) Share visual content 5) Track analytics. Studies show 47% higher engagement. #marketing #socialmedia",
         platform: "linkedin",
-        deterministic_seed: 12345,
+        deterministic_seed: 12_345,
         target_audience: "professional",
         content_goal: "engagement",
         simulation_iterations: 1000,
@@ -83,7 +83,7 @@ defmodule Sparkline.Analysis.EpistemicSplitIntegrationTest do
         content:
           "Квантовые вычисления революционизируют криптографию через топологические кубиты",
         platform: "academic_platform_xyz",
-        deterministic_seed: 99999,
+        deterministic_seed: 99_999,
         target_audience: "general",
         content_goal: "education",
         simulation_iterations: 1000,
@@ -126,7 +126,7 @@ defmodule Sparkline.Analysis.EpistemicSplitIntegrationTest do
         content:
           "Boost your Instagram engagement with these proven strategies: Post during peak hours (7-9am, 5-7pm), use 5-7 relevant hashtags, engage with comments within the first hour, and share behind-the-scenes content. Our data shows 67% higher reach. #instagram #socialmedia #marketing #engagement #growth",
         platform: "instagram",
-        deterministic_seed: 55555,
+        deterministic_seed: 55_555,
         target_audience: "creative",
         content_goal: "engagement",
         simulation_iterations: 1000,
@@ -178,7 +178,7 @@ defmodule Sparkline.Analysis.EpistemicSplitIntegrationTest do
       input = %{
         content: "Test content for performance benchmarking",
         platform: "twitter",
-        deterministic_seed: 11111,
+        deterministic_seed: 11_111,
         target_audience: "general",
         content_goal: "engagement",
         simulation_iterations: 100,

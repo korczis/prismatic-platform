@@ -384,7 +384,7 @@ defmodule Prismatic.Agents.SupervisorTest do
       {:ok, pid} = Supervisor.start_agent(MockAgent, agent_id: agent_id)
 
       # Crash the agent
-      catch_exit(GenServer.call(pid, :crash))
+      catch_exit(GenServer.call(pid, :crash, 5_000))
 
       # Agent should be gone (transient restart means no restart on normal/crash)
       # Wait a bit for cleanup

@@ -39,7 +39,7 @@ defmodule PrismaticMonteCarlo.Distributions.WeibullTest do
 
     test "samples have approximately correct mean" do
       dist = Weibull.new(shape: 2.0, scale: 1.0)
-      samples = Weibull.sample_n(dist, 10000)
+      samples = Weibull.sample_n(dist, 10_000)
       mean = Enum.sum(samples) / length(samples)
       # Expected mean is approximately 0.8862
       assert_in_delta mean, 0.8862, 0.1

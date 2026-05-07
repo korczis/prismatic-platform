@@ -60,7 +60,7 @@ defmodule Prismatic.MCP.Tools.Reload do
             "timeout" => %{
               "type" => "integer",
               "description" => "Maximum reload time in milliseconds",
-              "default" => 30000,
+              "default" => 30_000,
               "minimum" => 5000,
               "maximum" => 120_000
             },
@@ -87,7 +87,7 @@ defmodule Prismatic.MCP.Tools.Reload do
             "timeout" => %{
               "type" => "integer",
               "description" => "Maximum reload time in milliseconds",
-              "default" => 15000
+              "default" => 15_000
             },
             "dry_run" => %{
               "type" => "boolean",
@@ -111,7 +111,7 @@ defmodule Prismatic.MCP.Tools.Reload do
             "timeout" => %{
               "type" => "integer",
               "description" => "Maximum reload time in milliseconds",
-              "default" => 10000
+              "default" => 10_000
             }
           }
         }

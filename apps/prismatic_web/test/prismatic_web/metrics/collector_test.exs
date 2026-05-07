@@ -24,7 +24,7 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
         10 -> :ok
       end
 
-      metrics = GenServer.call(collector, :get_latency_metrics)
+      metrics = GenServer.call(collector, :get_latency_metrics, 5_000)
       assert metrics.avg > 0
     end
 
@@ -44,7 +44,7 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
         50 -> :ok
       end
 
-      metrics = GenServer.call(collector, :get_latency_metrics)
+      metrics = GenServer.call(collector, :get_latency_metrics, 5_000)
 
       assert metrics.avg == 550.0
       assert metrics.p50 == 500
@@ -64,7 +64,7 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
         10 -> :ok
       end
 
-      metrics = GenServer.call(collector, :get_latency_metrics)
+      metrics = GenServer.call(collector, :get_latency_metrics, 5_000)
       refute Enum.empty?(metrics.history)
       assert Enum.all?(metrics.history, &(is_map(&1) and Map.has_key?(&1, :timestamp)))
     end
@@ -83,7 +83,7 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
         10 -> :ok
       end
 
-      metrics = GenServer.call(collector, :get_throughput_metrics)
+      metrics = GenServer.call(collector, :get_throughput_metrics, 5_000)
       assert metrics.current >= 0
       assert metrics.total >= count
     end
@@ -102,7 +102,7 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
         10 -> :ok
       end
 
-      metrics = GenServer.call(collector, :get_throughput_metrics)
+      metrics = GenServer.call(collector, :get_throughput_metrics, 5_000)
       assert metrics.current > 0
       assert metrics.total == 10
     end
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
       end
 
       # This should not crash with FunctionClauseError
-      metrics = GenServer.call(collector, :get_throughput_metrics)
+      metrics = GenServer.call(collector, :get_throughput_metrics, 5_000)
 
       # Verify the metrics are properly calculated with zero values
       # Should be float, not integer
@@ -143,7 +143,7 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
         10 -> :ok
       end
 
-      metrics = GenServer.call(collector, :get_error_metrics)
+      metrics = GenServer.call(collector, :get_error_metrics, 5_000)
       assert metrics.total >= 1
       refute Enum.empty?(metrics.breakdown)
     end
@@ -161,7 +161,7 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
         10 -> :ok
       end
 
-      metrics = GenServer.call(collector, :get_error_metrics)
+      metrics = GenServer.call(collector, :get_error_metrics, 5_000)
       assert metrics.rate >= 0
       assert is_list(metrics.breakdown)
     end
@@ -181,7 +181,7 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
         10 -> :ok
       end
 
-      status = GenServer.call(collector, :get_circuit_breaker_status)
+      status = GenServer.call(collector, :get_circuit_breaker_status, 5_000)
       assert status.total_count >= 1
 
       breaker = Enum.find(status.breakers, &(&1.name == breaker_name))
@@ -198,7 +198,7 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
         10 -> :ok
       end
 
-      status = GenServer.call(collector, :get_circuit_breaker_status)
+      status = GenServer.call(collector, :get_circuit_breaker_status, 5_000)
       assert status.healthy_count >= 1
       assert status.total_count >= 2
     end
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
         10 -> :ok
       end
 
-      metrics = GenServer.call(collector, :get_all_metrics)
+      metrics = GenServer.call(collector, :get_all_metrics, 5_000)
 
       assert Map.has_key?(metrics, :latency)
       assert Map.has_key?(metrics, :throughput)

@@ -525,7 +525,7 @@ defmodule PrismaticCompliance.MonitoringOrchestratorTest do
         timestamp: DateTime.utc_now(),
         overall_status: :unhealthy,
         adapters: %{
-          ir_context: %{status: :unhealthy, response_time_ms: 10000, error: "Timeout"},
+          ir_context: %{status: :unhealthy, response_time_ms: 10_000, error: "Timeout"},
           system_resources: %{status: :healthy, response_time_ms: 10}
         },
         summary: %{healthy_count: 1, degraded_count: 0, unhealthy_count: 1, total_adapters: 2}
@@ -1036,7 +1036,7 @@ defmodule PrismaticCompliance.MonitoringOrchestratorTest do
     test "rejects non-string URLs (nil, integers)", %{orchestrator: orch} do
       invalid_url_values = [
         {nil, "nil-url-test"},
-        {12345, "integer-url-test"},
+        {12_345, "integer-url-test"},
         {[], "list-url-test"},
         {%{}, "map-url-test"}
       ]

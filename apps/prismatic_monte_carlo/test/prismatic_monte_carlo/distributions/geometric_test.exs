@@ -38,7 +38,7 @@ defmodule PrismaticMonteCarlo.Distributions.GeometricTest do
 
     test "samples have approximately correct mean" do
       dist = Geometric.new(0.5)
-      samples = Geometric.sample_n(dist, 10000)
+      samples = Geometric.sample_n(dist, 10_000)
       mean = Enum.sum(samples) / length(samples)
       # Mean should be (1-p)/p = 0.5/0.5 = 1.0
       assert_in_delta mean, 1.0, 0.2

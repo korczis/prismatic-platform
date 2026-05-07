@@ -108,7 +108,7 @@ defmodule Prismatic.ARCHER.Swarm.Coordinator do
   """
   @spec submit_mission(Mission.t()) :: {:ok, String.t()} | {:error, term()}
   def submit_mission(%Mission{} = mission) do
-    GenServer.call(__MODULE__, {:submit_mission, mission})
+    GenServer.call(__MODULE__, {:submit_mission, mission}, 5_000)
   end
 
   @doc """
@@ -116,7 +116,7 @@ defmodule Prismatic.ARCHER.Swarm.Coordinator do
   """
   @spec get_mission_status(String.t()) :: {:ok, mission_status()} | {:error, :not_found}
   def get_mission_status(mission_id) do
-    GenServer.call(__MODULE__, {:get_mission_status, mission_id})
+    GenServer.call(__MODULE__, {:get_mission_status, mission_id}, 5_000)
   end
 
   @doc """
@@ -125,7 +125,7 @@ defmodule Prismatic.ARCHER.Swarm.Coordinator do
   """
   @spec get_swarm_status() :: {:ok, map()}
   def get_swarm_status do
-    GenServer.call(__MODULE__, :get_swarm_status)
+    GenServer.call(__MODULE__, :get_swarm_status, 5_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule Prismatic.ARCHER.Swarm.Coordinator do
   """
   @spec register_commander(CommanderNode.node_spec()) :: :ok | {:error, term()}
   def register_commander(node_spec) do
-    GenServer.call(__MODULE__, {:register_commander, node_spec})
+    GenServer.call(__MODULE__, {:register_commander, node_spec}, 5_000)
   end
 
   @doc """

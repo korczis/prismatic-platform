@@ -102,7 +102,7 @@ defmodule PrismaticWeb.Cache.RedisClientTest do
   describe "Circuit breaker - open state" do
     test "denies requests when circuit is open" do
       # Force circuit to open by recording failures
-      GenServer.call(RedisClient, {:check_circuit, :allow})
+      GenServer.call(RedisClient, {:check_circuit, :allow}, 5_000)
 
       for _ <- 1..5 do
         GenServer.cast(RedisClient, {:record_failure, :connection_refused})
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.Cache.RedisClientTest do
         end
 
         # Try to trigger half-open transition
-        GenServer.call(RedisClient, {:check_circuit, :allow})
+        GenServer.call(RedisClient, {:check_circuit, :allow}, 5_000)
 
         final_status = RedisClient.circuit_status()
         assert final_status in [:open, :half_open, :closed]
@@ -211,7 +211,7 @@ defmodule PrismaticWeb.Cache.RedisClientTest do
     test "successful test request closes circuit" do
       # Force circuit to half-open state (via internal state manipulation)
       # In real scenario, this happens after timeout
-      GenServer.call(RedisClient, {:check_circuit, :allow})
+      GenServer.call(RedisClient, {:check_circuit, :allow}, 5_000)
 
       # Record a success
       GenServer.cast(RedisClient, :record_success)
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Cache.RedisClientTest do
       )
 
       # Force transition (if possible)
-      GenServer.call(RedisClient, {:check_circuit, :allow})
+      GenServer.call(RedisClient, {:check_circuit, :allow}, 5_000)
 
       receive do
         {^ref, [:prismatic_web, :cache, :circuit_breaker, :half_open], _, _} ->

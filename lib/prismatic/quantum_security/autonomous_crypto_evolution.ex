@@ -119,7 +119,7 @@ defmodule Prismatic.QuantumSecurity.AutonomousCryptoEvolution do
   """
   @spec get_evolution_status() :: {:ok, map()} | {:error, term()}
   def get_evolution_status do
-    GenServer.call(__MODULE__, :get_evolution_status)
+    GenServer.call(__MODULE__, :get_evolution_status, 5_000)
   end
 
   @doc """
@@ -135,7 +135,7 @@ defmodule Prismatic.QuantumSecurity.AutonomousCryptoEvolution do
   """
   @spec update_threat_models(map()) :: :ok | {:error, term()}
   def update_threat_models(intelligence_data) do
-    GenServer.call(__MODULE__, {:update_threat_models, intelligence_data})
+    GenServer.call(__MODULE__, {:update_threat_models, intelligence_data}, 5_000)
   end
 
   @doc """
@@ -143,7 +143,7 @@ defmodule Prismatic.QuantumSecurity.AutonomousCryptoEvolution do
   """
   @spec get_threat_predictions() :: {:ok, map()} | {:error, term()}
   def get_threat_predictions do
-    GenServer.call(__MODULE__, :get_threat_predictions)
+    GenServer.call(__MODULE__, :get_threat_predictions, 5_000)
   end
 
   # --- GenServer Callbacks ---
@@ -647,7 +647,7 @@ defmodule Prismatic.QuantumSecurity.AutonomousCryptoEvolution do
         :compliance_risk,
         :performance_risk
       ],
-      monte_carlo_iterations: 10000,
+      monte_carlo_iterations: 10_000,
       confidence_interval: 0.95,
       last_updated: DateTime.utc_now()
     }

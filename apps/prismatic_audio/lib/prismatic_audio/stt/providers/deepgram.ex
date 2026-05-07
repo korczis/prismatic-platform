@@ -94,7 +94,7 @@ defmodule PrismaticAudio.STT.Providers.Deepgram do
       smart_format: true,
       diarize: false,
       utterances: false,
-      sample_rate: Map.get(config, :sample_rate, 16000),
+      sample_rate: Map.get(config, :sample_rate, 16_000),
       encoding: Map.get(config, :encoding) || "opus"
     }
   end

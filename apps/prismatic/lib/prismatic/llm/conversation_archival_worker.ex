@@ -93,7 +93,7 @@ defmodule Prismatic.LLM.ConversationArchivalWorker do
   """
   @spec trigger_archival() :: {:ok, :started | :already_running}
   def trigger_archival do
-    GenServer.call(__MODULE__, :trigger_archival)
+    GenServer.call(__MODULE__, :trigger_archival, 5_000)
   end
 
   @doc """
@@ -121,7 +121,7 @@ defmodule Prismatic.LLM.ConversationArchivalWorker do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @doc """
@@ -134,7 +134,7 @@ defmodule Prismatic.LLM.ConversationArchivalWorker do
   """
   @spec running?() :: boolean()
   def running? do
-    GenServer.call(__MODULE__, :running?)
+    GenServer.call(__MODULE__, :running?, 5_000)
   end
 
   @doc """

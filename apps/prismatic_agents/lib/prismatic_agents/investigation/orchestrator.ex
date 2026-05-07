@@ -47,7 +47,7 @@ defmodule PrismaticAgents.Investigation.Orchestrator do
   """
   @spec start_investigation(map()) :: {:ok, investigation_id()} | {:error, term()}
   def start_investigation(spec) do
-    GenServer.call(__MODULE__, {:start_investigation, spec})
+    GenServer.call(__MODULE__, {:start_investigation, spec}, 5_000)
   end
 
   @doc """
@@ -55,7 +55,7 @@ defmodule PrismaticAgents.Investigation.Orchestrator do
   """
   @spec get_investigation_status(investigation_id()) :: {:ok, map()} | {:error, :not_found}
   def get_investigation_status(investigation_id) do
-    GenServer.call(__MODULE__, {:get_status, investigation_id})
+    GenServer.call(__MODULE__, {:get_status, investigation_id}, 5_000)
   end
 
   @doc """
@@ -63,7 +63,7 @@ defmodule PrismaticAgents.Investigation.Orchestrator do
   """
   @spec get_investigation_report(investigation_id()) :: {:ok, map()} | {:error, term()}
   def get_investigation_report(investigation_id) do
-    GenServer.call(__MODULE__, {:get_report, investigation_id})
+    GenServer.call(__MODULE__, {:get_report, investigation_id}, 5_000)
   end
 
   @doc """
@@ -71,7 +71,7 @@ defmodule PrismaticAgents.Investigation.Orchestrator do
   """
   @spec cancel_investigation(investigation_id()) :: :ok | {:error, term()}
   def cancel_investigation(investigation_id) do
-    GenServer.call(__MODULE__, {:cancel, investigation_id})
+    GenServer.call(__MODULE__, {:cancel, investigation_id}, 5_000)
   end
 
   @doc """
@@ -79,7 +79,7 @@ defmodule PrismaticAgents.Investigation.Orchestrator do
   """
   @spec list_investigations(keyword()) :: {:ok, [map()]}
   def list_investigations(opts \\ []) do
-    GenServer.call(__MODULE__, {:list, opts})
+    GenServer.call(__MODULE__, {:list, opts}, 5_000)
   end
 
   @doc """
@@ -87,7 +87,7 @@ defmodule PrismaticAgents.Investigation.Orchestrator do
   """
   @spec get_metrics() :: {:ok, map()}
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   # --- Server Callbacks ---

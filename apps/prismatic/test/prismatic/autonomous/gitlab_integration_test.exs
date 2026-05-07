@@ -210,7 +210,7 @@ defmodule Prismatic.Autonomous.GitLabIntegrationTest do
     test "returns error when GitLab not available" do
       resolution = %{
         resolution: :healed,
-        duration_ms: 15000,
+        duration_ms: 15_000,
         improvements: ["Fixed 5 warnings"]
       }
 

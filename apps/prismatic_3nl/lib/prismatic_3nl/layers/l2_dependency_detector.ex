@@ -36,8 +36,8 @@ defmodule Prismatic3NL.Layers.L2DependencyDetector do
 
   @monitoring_windows %{
     short_term: 3600,      # 1 hour
-    medium_term: 86400,    # 1 day
-    long_term: 604800      # 1 week
+    medium_term: 86_400,    # 1 day
+    long_term: 604_800      # 1 week
   }
 
   @name __MODULE__
@@ -65,7 +65,7 @@ defmodule Prismatic3NL.Layers.L2DependencyDetector do
   """
   @spec analyze_dependency_patterns(String.t()) :: {:ok, map()} | {:error, String.t()}
   def analyze_dependency_patterns(user_id) when is_binary(user_id) do
-    GenServer.call(@name, {:analyze_patterns, user_id})
+    GenServer.call(@name, {:analyze_patterns, user_id}, 5_000)
   end
 
   @doc """
@@ -73,7 +73,7 @@ defmodule Prismatic3NL.Layers.L2DependencyDetector do
   """
   @spec get_system_health() :: map()
   def get_system_health do
-    GenServer.call(@name, :get_system_health)
+    GenServer.call(@name, :get_system_health, 5_000)
   end
 
   @doc """
@@ -81,7 +81,7 @@ defmodule Prismatic3NL.Layers.L2DependencyDetector do
   """
   @spec detect_psychological_drift(String.t(), list()) :: {:ok, map()} | {:warning, map()} | {:critical, map()}
   def detect_psychological_drift(user_id, usage_patterns) when is_binary(user_id) and is_list(usage_patterns) do
-    GenServer.call(@name, {:detect_drift, user_id, usage_patterns})
+    GenServer.call(@name, {:detect_drift, user_id, usage_patterns}, 5_000)
   end
 
   @doc """
@@ -89,7 +89,7 @@ defmodule Prismatic3NL.Layers.L2DependencyDetector do
   """
   @spec get_dependency_alerts() :: list()
   def get_dependency_alerts do
-    GenServer.call(@name, :get_alerts)
+    GenServer.call(@name, :get_alerts, 5_000)
   end
 
   ## GenServer Implementation
@@ -204,7 +204,7 @@ defmodule Prismatic3NL.Layers.L2DependencyDetector do
   def handle_call(:get_alerts, _from, state) do
     # Return recent alerts (last 24 hours)
     recent_alerts = Enum.filter(state.alerts, fn alert ->
-      DateTime.diff(DateTime.utc_now(), alert.timestamp, :second) < 86400
+      DateTime.diff(DateTime.utc_now(), alert.timestamp, :second) < 86_400
     end)
 
     {:reply, recent_alerts, state}

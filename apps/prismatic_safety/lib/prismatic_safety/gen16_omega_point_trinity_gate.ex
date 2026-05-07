@@ -245,7 +245,7 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
   """
   @spec get_omega_status() :: map()
   def get_omega_status do
-    GenServer.call(__MODULE__, :get_omega_status)
+    GenServer.call(__MODULE__, :get_omega_status, 5_000)
   end
 
   @doc """
@@ -253,7 +253,7 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
   """
   @spec get_evolution_status() :: map()
   def get_evolution_status do
-    GenServer.call(__MODULE__, :get_evolution_status)
+    GenServer.call(__MODULE__, :get_evolution_status, 5_000)
   end
 
   @doc """
@@ -271,7 +271,7 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
   """
   @spec emergency_halt(String.t(), map()) :: :ok
   def emergency_halt(reason, context \\ %{}) do
-    GenServer.call(__MODULE__, {:emergency_halt, reason, context})
+    GenServer.call(__MODULE__, {:emergency_halt, reason, context}, 5_000)
   end
 
   @doc """
@@ -279,7 +279,7 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
   """
   @spec requires_human_oversight?(map()) :: {:required, list()} | {:not_required, nil}
   def requires_human_oversight?(operation) do
-    GenServer.call(__MODULE__, {:check_human_oversight, operation})
+    GenServer.call(__MODULE__, {:check_human_oversight, operation}, 5_000)
   end
 
   @doc """
@@ -287,7 +287,7 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
   """
   @spec get_gate_status() :: map()
   def get_gate_status do
-    GenServer.call(__MODULE__, :get_gate_status)
+    GenServer.call(__MODULE__, :get_gate_status, 5_000)
   end
 
   @doc """
@@ -295,7 +295,7 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
   """
   @spec get_fitness_metrics() :: map()
   def get_fitness_metrics do
-    GenServer.call(__MODULE__, :get_fitness_metrics)
+    GenServer.call(__MODULE__, :get_fitness_metrics, 5_000)
   end
 
   ## GenServer Implementation

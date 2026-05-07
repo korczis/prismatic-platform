@@ -749,7 +749,7 @@ defmodule PrismaticBifurcation.Epistemic do
       :linear -> 7200        # 2 hours for linear systems
       :oscillatory -> 3600   # 1 hour for oscillatory
       :chaotic -> 300        # 5 minutes for chaotic (high sensitivity)
-      :statistical -> 86400  # 24 hours for statistical
+      :statistical -> 86_400  # 24 hours for statistical
       _ -> 3600             # Default 1 hour
     end
 

@@ -68,22 +68,22 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
 
   @spec get_health(pid() | atom(), atom()) :: health_status()
   def get_health(monitor, resource_type) do
-    GenServer.call(monitor, {:get_health, resource_type})
+    GenServer.call(monitor, {:get_health, resource_type}, 5_000)
   end
 
   @spec get_all_health(pid() | atom()) :: map()
   def get_all_health(monitor) do
-    GenServer.call(monitor, :get_all_health)
+    GenServer.call(monitor, :get_all_health, 5_000)
   end
 
   @spec get_health_history(pid() | atom(), atom()) :: health_history()
   def get_health_history(monitor, resource_type) do
-    GenServer.call(monitor, {:get_health_history, resource_type})
+    GenServer.call(monitor, {:get_health_history, resource_type}, 5_000)
   end
 
   @spec trigger_recovery(pid() | atom(), atom()) :: :ok | {:error, term()}
   def trigger_recovery(monitor, resource_type) do
-    GenServer.call(monitor, {:trigger_recovery, resource_type})
+    GenServer.call(monitor, {:trigger_recovery, resource_type}, 5_000)
   end
 
   @spec set_alert_threshold(pid() | atom(), atom(), float()) :: :ok

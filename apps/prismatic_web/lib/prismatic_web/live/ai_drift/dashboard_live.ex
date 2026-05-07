@@ -299,8 +299,18 @@ defmodule PrismaticWeb.AiDrift.DashboardLive do
       |> assign(:real_time_detections, dashboard_data.recent_detections)
       |> assign(:loading, false)
     rescue
-      e in [DBConnection.ConnectionError, Ecto.QueryError, ArgumentError, RuntimeError, KeyError] ->
-        Logger.warning("AI Drift dashboard data load failed: #{inspect(e)}")
+      # ZERO:RESCUE_OK — defensive mount hardening per ARCHER SUPREME pattern.
+      # Missing `ai_drift_policies` migration raises Postgrex.Error 42P01
+      # (undefined_table) which Ecto does NOT wrap — added explicitly so the
+      # LiveView falls back to empty assigns instead of crashing the channel
+      # and triggering "Attempting to reconnect" overlay.
+      e in [DBConnection.ConnectionError, Ecto.QueryError, ArgumentError, RuntimeError, KeyError, Postgrex.Error] ->
+        # Missing migration on AiDrift.Repo (separate ai_drift_dev DB) is the
+        # most common cause and is fully handled by the empty-state fallback
+        # below. Don't spam :warning level for an expected dev-environment
+        # condition — surface as :debug; flip to :warning only if someone
+        # actively investigates.
+        Logger.debug("AI Drift dashboard data load failed: #{inspect(e)}")
 
         empty_data = %{
           detection_accuracy: 0,

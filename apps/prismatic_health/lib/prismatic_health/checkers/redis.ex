@@ -404,13 +404,13 @@ defmodule PrismaticHealth.Checkers.Redis do
       # Simulate server info response
       %{
         version: "6.2.6",
-        uptime_seconds: :rand.uniform(86400) + 3600,
+        uptime_seconds: :rand.uniform(86_400) + 3600,
         connected_clients: :rand.uniform(20) + 1,
         used_cpu_sys: :rand.uniform(100) / 100,
         used_cpu_user: :rand.uniform(100) / 100,
         arch_bits: 64,
         multiplexing_api: "epoll",
-        process_id: :rand.uniform(32768) + 1000
+        process_id: :rand.uniform(32_768) + 1000
       }
     rescue
       error ->
@@ -450,13 +450,13 @@ defmodule PrismaticHealth.Checkers.Redis do
       db_count = :rand.uniform(3)
 
       keyspaces = for db_num <- 0..db_count do
-        keys = :rand.uniform(10000)
+        keys = :rand.uniform(10_000)
         expires = :rand.uniform(keys)
 
         {:"db#{db_num}", %{
           keys: keys,
           expires: expires,
-          avg_ttl: (if expires > 0, do: :rand.uniform(86400) + 3600, else: 0)
+          avg_ttl: (if expires > 0, do: :rand.uniform(86_400) + 3600, else: 0)
         }}
       end
 

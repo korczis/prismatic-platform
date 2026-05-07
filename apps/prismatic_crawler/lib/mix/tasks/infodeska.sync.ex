@@ -174,7 +174,7 @@ defmodule Mix.Tasks.Infodeska.Sync do
       Jason.encode!(%{
         q: "*",
         attributesToRetrieve: ["id"],
-        limit: 10000  # Large limit to get all
+        limit: 10_000  # Large limit to get all
       }),
       [{"Content-Type", "application/json"}]
     ) do

@@ -51,7 +51,7 @@ defmodule Prismatic.UWDS.MCPSync do
     case SessionSync.get_state() do
       {:ok, state} ->
         session_id = Map.get(state, :session_id)
-        GenServer.call(via_tuple(session_id), {:broadcast_update, updates})
+        GenServer.call(via_tuple(session_id), {:broadcast_update, updates}, 5_000)
 
       {:error, reason} ->
         {:error, reason}

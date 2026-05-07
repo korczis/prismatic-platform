@@ -128,7 +128,7 @@ defmodule Sparkline.Billing.CreditLedgerRepositoryTest do
           CreditLedgerRepository.deduct_credit(workspace.id, Decimal.new(10), "Usage")
         end)
 
-      assert time < 10000, "Query took #{time}μs, expected <10000μs (10ms)"
+      assert time < 10_000, "Query took #{time}μs, expected <10000μs (10ms)"
     end
   end
 
@@ -205,7 +205,7 @@ defmodule Sparkline.Billing.CreditLedgerRepositoryTest do
           CreditLedgerRepository.reconcile_ledger(workspace.id)
         end)
 
-      assert time < 50000, "Query took #{time}μs, expected <50000μs (50ms)"
+      assert time < 50_000, "Query took #{time}μs, expected <50000μs (50ms)"
     end
   end
 

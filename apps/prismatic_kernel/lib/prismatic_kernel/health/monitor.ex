@@ -287,8 +287,11 @@ defmodule PrismaticKernel.Health.Monitor do
     end
   end
 
-  @per_check_timeout 10_000
-  @slow_check_threshold 5_000
+  # Cold BEAM mix-driven health checks (test, dependencies, quality, build) take
+  # 8–60s on first run; tighter timeouts produce false-positive "timed out" /
+  # "is slow" warnings during boot. Bumped per-check budget to 60s.
+  @per_check_timeout 60_000
+  @slow_check_threshold 30_000
 
   defp run_diagnostic_checks(enabled_checks) do
     enabled_checks

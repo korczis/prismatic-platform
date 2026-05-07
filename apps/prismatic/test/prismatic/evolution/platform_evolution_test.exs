@@ -91,7 +91,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
 
   describe "assess_fitness/1" do
     test "returns fitness score for valid component", %{name: name} do
-      result = GenServer.call(name, {:assess_fitness, :algorithms})
+      result = GenServer.call(name, {:assess_fitness, :algorithms}, 5_000)
       assert {:ok, score} = result
 
       assert is_map(score)
@@ -104,7 +104,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
     end
 
     test "all scores are floats between 0.0 and 1.0", %{name: name} do
-      {:ok, score} = GenServer.call(name, {:assess_fitness, :bifurcation})
+      {:ok, score} = GenServer.call(name, {:assess_fitness, :bifurcation}, 5_000)
 
       for {key, value} <- score do
         assert is_float(value),
@@ -116,7 +116,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
     end
 
     test "overall score is weighted average of dimensions", %{name: name} do
-      {:ok, score} = GenServer.call(name, {:assess_fitness, :blackboard})
+      {:ok, score} = GenServer.call(name, {:assess_fitness, :blackboard}, 5_000)
       weights = PlatformEvolution.fitness_weights()
 
       expected_overall =
@@ -135,7 +135,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
 
     test "assesses all five components without error", %{name: name} do
       for comp <- PlatformEvolution.components() do
-        assert {:ok, score} = GenServer.call(name, {:assess_fitness, comp})
+        assert {:ok, score} = GenServer.call(name, {:assess_fitness, comp}, 5_000)
         assert is_float(score.overall)
       end
     end
@@ -200,7 +200,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
 
   describe "evolve_component/1" do
     test "returns evolution result for valid component", %{name: name} do
-      {:ok, result} = GenServer.call(name, {:evolve_component, :algorithms})
+      {:ok, result} = GenServer.call(name, {:evolve_component, :algorithms}, 5_000)
 
       assert result.component == :algorithms
       assert Map.has_key?(result, :fitness_current)
@@ -210,7 +210,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
     end
 
     test "includes recommendations list", %{name: name} do
-      {:ok, result} = GenServer.call(name, {:evolve_component, :logic})
+      {:ok, result} = GenServer.call(name, {:evolve_component, :logic}, 5_000)
 
       assert is_list(result.recommendations)
 
@@ -256,7 +256,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
       GenServer.call(name, :evolve_platform, 120_000)
       GenServer.call(name, :evolve_platform, 120_000)
 
-      {:ok, history} = GenServer.call(name, :get_evolution_history)
+      {:ok, history} = GenServer.call(name, :get_evolution_history, 5_000)
 
       assert length(history) == 2
       assert hd(history).generation == 2
@@ -283,13 +283,13 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
       # First evolve to populate scores
       GenServer.call(name, :evolve_platform, 120_000)
 
-      {:ok, recommendations} = GenServer.call(name, :get_recommendations)
+      {:ok, recommendations} = GenServer.call(name, :get_recommendations, 5_000)
       assert is_list(recommendations)
     end
 
     test "recommendations are sorted by priority", %{name: name} do
       GenServer.call(name, :evolve_platform, 120_000)
-      {:ok, recommendations} = GenServer.call(name, :get_recommendations)
+      {:ok, recommendations} = GenServer.call(name, :get_recommendations, 5_000)
 
       if length(recommendations) > 1 do
         priority_values = %{critical: 0, high: 1, medium: 2, low: 3}
@@ -305,7 +305,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
     end
 
     test "returns empty-ish recommendations for new state", %{name: name} do
-      {:ok, recommendations} = GenServer.call(name, :get_recommendations)
+      {:ok, recommendations} = GenServer.call(name, :get_recommendations, 5_000)
 
       # With no scores, should get at least the "no data" recommendation
       assert is_list(recommendations)
@@ -313,7 +313,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
 
     test "each recommendation has required fields", %{name: name} do
       GenServer.call(name, :evolve_platform, 120_000)
-      {:ok, recommendations} = GenServer.call(name, :get_recommendations)
+      {:ok, recommendations} = GenServer.call(name, :get_recommendations, 5_000)
 
       for rec <- recommendations do
         assert rec.priority in [:critical, :high, :medium, :low]
@@ -332,7 +332,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
 
   describe "get_evolution_history/0" do
     test "returns empty history initially", %{name: name} do
-      {:ok, history} = GenServer.call(name, :get_evolution_history)
+      {:ok, history} = GenServer.call(name, :get_evolution_history, 5_000)
       assert history == []
     end
 
@@ -341,7 +341,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
       GenServer.call(name, :evolve_platform, 120_000)
       GenServer.call(name, :evolve_platform, 120_000)
 
-      {:ok, history} = GenServer.call(name, :get_evolution_history)
+      {:ok, history} = GenServer.call(name, :get_evolution_history, 5_000)
       assert length(history) == 3
 
       # Most recent first
@@ -356,7 +356,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
 
   describe "get_mycelial_health/0" do
     test "returns mycelial health report", %{name: name} do
-      {:ok, health} = GenServer.call(name, :get_mycelial_health)
+      {:ok, health} = GenServer.call(name, :get_mycelial_health, 5_000)
 
       assert Map.has_key?(health, :hub_status)
       assert Map.has_key?(health, :per_component_connectivity)
@@ -366,12 +366,12 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
     end
 
     test "hub_status is :running or :stopped", %{name: name} do
-      {:ok, health} = GenServer.call(name, :get_mycelial_health)
+      {:ok, health} = GenServer.call(name, :get_mycelial_health, 5_000)
       assert health.hub_status in [:running, :stopped]
     end
 
     test "per_component_connectivity covers all components", %{name: name} do
-      {:ok, health} = GenServer.call(name, :get_mycelial_health)
+      {:ok, health} = GenServer.call(name, :get_mycelial_health, 5_000)
 
       for comp <- PlatformEvolution.components() do
         assert Map.has_key?(health.per_component_connectivity, comp),
@@ -380,14 +380,14 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
     end
 
     test "average connectivity is between 0.0 and 1.0", %{name: name} do
-      {:ok, health} = GenServer.call(name, :get_mycelial_health)
+      {:ok, health} = GenServer.call(name, :get_mycelial_health, 5_000)
 
       assert health.average_connectivity >= 0.0
       assert health.average_connectivity <= 1.0
     end
 
     test "overall health is valid status", %{name: name} do
-      {:ok, health} = GenServer.call(name, :get_mycelial_health)
+      {:ok, health} = GenServer.call(name, :get_mycelial_health, 5_000)
       assert health.overall_health in [:healthy, :degraded, :disconnected]
     end
   end
@@ -404,7 +404,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
         impact: 0.15
       }
 
-      {:ok, recorded} = GenServer.call(name, {:record_improvement, :algorithms, improvement})
+      {:ok, recorded} = GenServer.call(name, {:record_improvement, :algorithms, improvement}, 5_000)
 
       assert recorded.component == :algorithms
       assert recorded.description == "Optimized wavelet transform"
@@ -426,7 +426,8 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
            description: "Added Neimark-Sacker detector",
            category: :feature,
            impact: 0.2
-         }}
+         }},
+        5_000
       )
 
       {:ok, report} = GenServer.call(name, :generation_report, 30_000)
@@ -437,7 +438,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
     end
 
     test "handles missing optional fields with defaults", %{name: name} do
-      {:ok, recorded} = GenServer.call(name, {:record_improvement, :osint, %{}})
+      {:ok, recorded} = GenServer.call(name, {:record_improvement, :osint, %{}}, 5_000)
 
       assert recorded.component == :osint
       assert recorded.description == ""
@@ -492,7 +493,8 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
              description: "Improvement #{i}",
              category: :enhancement,
              impact: 0.1
-           }}
+           }},
+          5_000
         )
       end
 
@@ -527,7 +529,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
     test "assess after evolve returns consistent data", %{name: name} do
       GenServer.call(name, :evolve_platform, 120_000)
 
-      {:ok, score} = GenServer.call(name, {:assess_fitness, :algorithms})
+      {:ok, score} = GenServer.call(name, {:assess_fitness, :algorithms}, 5_000)
       assert is_float(score.overall)
       assert score.overall >= 0.0 and score.overall <= 1.0
     end
@@ -541,7 +543,7 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
         GenServer.call(name, :evolve_platform, 120_000)
       end
 
-      {:ok, history} = GenServer.call(name, :get_evolution_history)
+      {:ok, history} = GenServer.call(name, :get_evolution_history, 5_000)
       assert length(history) == 3
     end
 
@@ -554,7 +556,8 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
            %{
              description: "Improvement #{i}",
              impact: 0.01 * i
-           }}
+           }},
+          5_000
         )
       end
 

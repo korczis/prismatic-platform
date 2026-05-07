@@ -325,7 +325,7 @@ unless Code.ensure_loaded?(Prismatic.LLM.Client) do
 
     defp ollama_available? do
       # Check if Ollama is running on default port
-      case :gen_tcp.connect(~c"localhost", 11434, [], 1000) do
+      case :gen_tcp.connect(~c"localhost", 11_434, [], 1000) do
         {:ok, socket} ->
           :gen_tcp.close(socket)
           true
@@ -547,7 +547,7 @@ unless Code.ensure_loaded?(Prismatic.MCP.Exec.Server) do
     @spec stats() :: map()
     def stats do
       if Process.whereis(__MODULE__) do
-        GenServer.call(__MODULE__, :stats)
+        GenServer.call(__MODULE__, :stats, 5_000)
       else
         %{requests: 0, errors: 0, uptime: 0, avg_duration_ms: 0.0, queue_length: 0}
       end

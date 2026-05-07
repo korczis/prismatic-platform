@@ -46,7 +46,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
     test "rejects invalid population structure" do
       start_supervised!(MendelEvolutionConstraints)
 
-      invalid_population = ["not_a_map", 12345, nil]
+      invalid_population = ["not_a_map", 12_345, nil]
 
       result = MendelEvolutionConstraints.start_safe_evolution(invalid_population)
       assert {:error, :invalid_population_structure} = result
@@ -550,7 +550,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
 
       invalid_config = %{
         invalid_key: "invalid_value",
-        another_invalid_key: 12345
+        another_invalid_key: 12_345
       }
 
       assert {:error, {:invalid_configuration_keys, _keys}} =
@@ -573,7 +573,7 @@ defmodule Prismatic.Safety.MendelEvolutionConstraintsTest do
 
       malformed_mutation = %{
         invalid_field: "value",
-        random_number: 12345,
+        random_number: 12_345,
         nil_field: nil
       }
 

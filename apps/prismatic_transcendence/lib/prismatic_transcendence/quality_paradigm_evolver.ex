@@ -85,13 +85,13 @@ defmodule PrismaticTranscendence.QualityParadigmEvolver do
   @doc "Analyze temporal coherence of codebase evolution"
   @spec analyze_temporal_coherence() :: {:ok, float()} | {:error, term()}
   def analyze_temporal_coherence do
-    GenServer.call(__MODULE__, :analyze_temporal_coherence)
+    GenServer.call(__MODULE__, :analyze_temporal_coherence, 5_000)
   end
 
   @doc "Calculate semantic entropy for organizational clarity"
   @spec calculate_semantic_entropy() :: {:ok, float()} | {:error, term()}
   def calculate_semantic_entropy do
-    GenServer.call(__MODULE__, :calculate_semantic_entropy)
+    GenServer.call(__MODULE__, :calculate_semantic_entropy, 5_000)
   end
 
   @doc "Execute paradigm shift to new quality definition"
@@ -103,13 +103,13 @@ defmodule PrismaticTranscendence.QualityParadigmEvolver do
   @doc "Get current transcendence status"
   @spec get_transcendence_status() :: {:ok, map()} | {:error, term()}
   def get_transcendence_status do
-    GenServer.call(__MODULE__, :get_transcendence_status)
+    GenServer.call(__MODULE__, :get_transcendence_status, 5_000)
   end
 
   @doc "Check if paradigm shift is recommended"
   @spec check_paradigm_shift() :: {:ok, map()} | {:error, term()}
   def check_paradigm_shift do
-    GenServer.call(__MODULE__, :check_paradigm_shift)
+    GenServer.call(__MODULE__, :check_paradigm_shift, 5_000)
   end
 
   ## GenServer Implementation

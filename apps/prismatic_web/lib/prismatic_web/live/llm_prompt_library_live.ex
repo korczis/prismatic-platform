@@ -860,23 +860,16 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
   end
 
   defp search_meilisearch(params) do
-    config = Application.get_env(:prismatic, :meilisearch, [])
-
-    adapter =
-      PrismaticStorageMeilisearch.new(
-        host: Keyword.get(config, :host, "http://localhost:7700"),
-        api_key: Keyword.get(config, :api_key),
-        index_name: "prompt_library"
-      )
-
-    PrismaticStorageMeilisearch.search(adapter, params.q || "",
+    # Adapter.search/3 takes (index_name, query, opts) and reads base_url/api_key
+    # from app env internally (config :prismatic, :meilisearch, ...).
+    PrismaticStorageMeilisearch.search("prompt_library", params.q || "",
       limit: params.limit,
       offset: params.offset,
       filter: params.filter
     )
   rescue
     e ->
-      Logger.warning("[LlmPromptLibrary] Meilisearch unavailable: #{inspect(e)}")
+      Logger.warning("[LlmPromptLibrary] Meilisearch unavailable: #{Exception.message(e)}")
       {:error, :meilisearch_unavailable}
   end
 

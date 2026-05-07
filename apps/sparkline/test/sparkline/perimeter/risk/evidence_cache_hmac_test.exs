@@ -74,7 +74,7 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCacheHMACTest do
     end
 
     test "handles numeric data" do
-      hmac = EvidenceCache.compute_cache_hmac("test.com", 12345)
+      hmac = EvidenceCache.compute_cache_hmac("test.com", 12_345)
       assert is_binary(hmac)
     end
   end

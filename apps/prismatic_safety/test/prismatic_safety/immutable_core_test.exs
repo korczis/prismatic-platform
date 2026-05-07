@@ -199,7 +199,7 @@ defmodule Prismatic.Safety.ImmutableCoreTest do
     test "starts successfully and responds to stats requests" do
       {:ok, pid} = ImmutableCore.start_link()
 
-      stats = GenServer.call(pid, :get_stats)
+      stats = GenServer.call(pid, :get_stats, 5_000)
 
       assert is_map(stats)
       assert Map.has_key?(stats, :uptime)
@@ -261,7 +261,7 @@ defmodule Prismatic.Safety.ImmutableCoreTest do
     end
 
     test "handles large text patterns efficiently" do
-      large_text = String.duplicate("safe content ", 10000)
+      large_text = String.duplicate("safe content ", 10_000)
 
       start_time = System.monotonic_time(:millisecond)
       assert :ok = ImmutableCore.check_forbidden_patterns(large_text)

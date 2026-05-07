@@ -112,7 +112,7 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
           end
         end
 
-      results = concurrent_operations(load_operations, timeout: 15000)
+      results = concurrent_operations(load_operations, timeout: 15_000)
 
       # Most operations should succeed
       successful_operations =
@@ -283,7 +283,7 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
           end
         end
 
-      _results = concurrent_operations(evidence_operations, timeout: 10000)
+      _results = concurrent_operations(evidence_operations, timeout: 10_000)
 
       end_time = System.monotonic_time(:microsecond)
       total_duration_ms = (end_time - start_time) / 1000
@@ -443,7 +443,7 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
           end
         end
 
-      update_results = concurrent_operations(rapid_updates, timeout: 10000)
+      update_results = concurrent_operations(rapid_updates, timeout: 10_000)
 
       # Filter successful updates
       successful_updates =
@@ -642,7 +642,7 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
           end
         end
 
-      user_results = concurrent_operations(concurrent_user_operations, timeout: 15000)
+      user_results = concurrent_operations(concurrent_user_operations, timeout: 15_000)
 
       # All users should complete successfully
       assert length(user_results) == length(users)
@@ -762,7 +762,7 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
         end
 
       start_time = System.monotonic_time(:microsecond)
-      scaling_results = concurrent_operations(scaling_operations, timeout: 20000)
+      scaling_results = concurrent_operations(scaling_operations, timeout: 20_000)
       end_time = System.monotonic_time(:microsecond)
 
       total_duration_ms = (end_time - start_time) / 1000
@@ -773,7 +773,7 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
       assert successful_operations >= 20
 
       # System should remain responsive
-      assert total_duration_ms < 15000, "System too slow under load: #{total_duration_ms}ms"
+      assert total_duration_ms < 15_000, "System too slow under load: #{total_duration_ms}ms"
 
       # Verify final system state is consistent
       {:ok, final_sessions} = SessionManager.list_active_sessions()
@@ -842,7 +842,7 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
         end
 
       start_time = System.monotonic_time(:microsecond)
-      ets_results = concurrent_operations(concurrent_ets_operations, timeout: 10000)
+      ets_results = concurrent_operations(concurrent_ets_operations, timeout: 10_000)
       end_time = System.monotonic_time(:microsecond)
 
       duration_ms = (end_time - start_time) / 1000
@@ -893,7 +893,7 @@ defmodule PrismaticAcademy.Integration.AcademyRealtimeIntegrationTest do
           end
         end
 
-      consistency_results = concurrent_operations(consistency_operations, timeout: 15000)
+      consistency_results = concurrent_operations(consistency_operations, timeout: 15_000)
 
       # All should succeed
       assert length(consistency_results) == 20

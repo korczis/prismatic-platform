@@ -167,7 +167,7 @@ defmodule Prismatic.AutoCrawler.Planner do
     priority = Keyword.get(opts, :priority, :normal)
     discovered_from = Keyword.get(opts, :discovered_from)
 
-    GenServer.call(planner, {:add_url, url, priority, discovered_from})
+    GenServer.call(planner, {:add_url, url, priority, discovered_from}, 5_000)
   end
 
   @doc """

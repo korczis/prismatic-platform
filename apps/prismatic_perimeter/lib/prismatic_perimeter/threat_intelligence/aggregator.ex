@@ -193,7 +193,7 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
   """
   @spec feed_status() :: {:ok, map()}
   def feed_status do
-    GenServer.call(__MODULE__, :feed_status)
+    GenServer.call(__MODULE__, :feed_status, 5_000)
   end
 
   @doc """
@@ -437,6 +437,7 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
             {:ok, %{iocs: iocs, malware_samples: malware_samples}}
 
           {:error, {:api_error, status}} when status in [401, 403] ->
+            # SEAL:LOG_SENSITIVE_OK — only logs auth-failure status code, no credential value
             Logger.debug("[ThreatIntel] ThreatFox credentials not configured (#{status})")
             {:ok, %{iocs: [], malware_samples: []}}
 
@@ -463,6 +464,7 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
             {:ok, %{urls: urls, payloads: payloads}}
 
           {:error, {:api_error, status}} when status in [401, 403] ->
+            # SEAL:LOG_SENSITIVE_OK — only logs auth-failure status code, no credential value
             Logger.debug("[ThreatIntel] URLhaus credentials not configured (#{status})")
             {:ok, %{urls: [], payloads: []}}
 
@@ -489,6 +491,7 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
             {:ok, %{threats: threats, risk_score: risk_score}}
 
           {:error, {:api_error, status}} when status in [401, 403] ->
+            # SEAL:LOG_SENSITIVE_OK — only logs auth-failure status code, no credential value
             Logger.debug("[ThreatIntel] Pulsedive credentials not configured (#{status})")
             {:ok, %{threats: [], risk_score: 0}}
 

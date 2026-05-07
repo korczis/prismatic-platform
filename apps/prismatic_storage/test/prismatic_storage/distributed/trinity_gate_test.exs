@@ -13,7 +13,7 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
         health_status: %{
           "node1@localhost" => %{status: :healthy, cpu: 0.3, memory: 0.4, uptime: 3600},
           "node2@localhost" => %{status: :healthy, cpu: 0.4, memory: 0.5, uptime: 7200},
-          "node3@localhost" => %{status: :healthy, cpu: 0.2, memory: 0.3, uptime: 10800}
+          "node3@localhost" => %{status: :healthy, cpu: 0.2, memory: 0.3, uptime: 10_800}
         },
         connectivity_matrix: %{
           {[:node1@localhost, :node2@localhost]} => :connected,
@@ -622,7 +622,7 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
           end)
         end)
 
-      results = Task.await_many(tasks, 10000)
+      results = Task.await_many(tasks, 10_000)
 
       # Should handle all requests without errors
       assert length(results) == 100

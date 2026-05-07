@@ -145,7 +145,7 @@ defmodule Mix.Tasks.Aiad.Incidents do
       DateTime.utc_now()
       |> DateTime.add(-older_than * 24 * 3600, :second)
 
-    case IncidentTracker.list_incidents(limit: 10000) do
+    case IncidentTracker.list_incidents(limit: 10_000) do
       {:ok, incidents} ->
         old_incidents =
           Enum.filter(incidents, fn i ->

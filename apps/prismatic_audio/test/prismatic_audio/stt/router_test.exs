@@ -67,7 +67,7 @@ defmodule PrismaticAudio.STT.RouterTest do
   describe "transcription routing" do
     test "handles transcription request" do
       result =
-        Router.transcribe(<<1, 2, 3>>, %{sample_rate: 16000, encoding: :pcm16, language: "en"})
+        Router.transcribe(<<1, 2, 3>>, %{sample_rate: 16_000, encoding: :pcm16, language: "en"})
 
       # Should return error (no healthy providers) or success
       assert match?({:error, _}, result) or match?({:ok, _}, result)

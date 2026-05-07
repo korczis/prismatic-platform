@@ -135,7 +135,7 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   """
   @spec classify(GenServer.server(), map()) :: {:ok, classification_result()} | {:error, atom()}
   def classify(classifier, feature_vector) do
-    GenServer.call(classifier, {:classify, feature_vector})
+    GenServer.call(classifier, {:classify, feature_vector}, 5_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   @spec classify_batch(GenServer.server(), [map()]) ::
           {:ok, [classification_result()]} | {:error, atom()}
   def classify_batch(classifier, feature_vectors) do
-    GenServer.call(classifier, {:classify_batch, feature_vectors})
+    GenServer.call(classifier, {:classify_batch, feature_vectors}, 5_000)
   end
 
   @doc """
@@ -693,7 +693,7 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
       punctuation_ratio: %{mean: 0.1, std: 0.05},
 
       # Response features normalization
-      content_length: %{mean: 50000.0, std: 100_000.0},
+      content_length: %{mean: 50_000.0, std: 100_000.0},
       response_time_ms: %{mean: 800.0, std: 1200.0},
       header_count: %{mean: 12.0, std: 6.0}
     }
@@ -1050,7 +1050,7 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
     split_idx = trunc(total_samples * (1 - validation_split))
 
     # Shuffle data
-    key = Nx.Random.key(:rand.uniform(10000))
+    key = Nx.Random.key(:rand.uniform(10_000))
     indices = Enum.to_list(0..(total_samples - 1))
 
     {shuffled_indices, _} =
@@ -1156,7 +1156,7 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   @spec generate_synthetic_dataset(pos_integer()) :: map()
   defp generate_synthetic_dataset(count_per_class) do
     # Generate synthetic data for each page type
-    key = Nx.Random.key(:rand.uniform(10000))
+    key = Nx.Random.key(:rand.uniform(10_000))
 
     {all_features, all_labels, _final_key} =
       Enum.reduce(@page_types, {[], [], key}, fn page_type, {features_acc, labels_acc, k} ->

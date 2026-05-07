@@ -77,7 +77,7 @@ defmodule PrismaticAgents.Integration.UnifiedTelemetry do
   """
   @spec dashboard() :: {:ok, map()}
   def dashboard do
-    GenServer.call(__MODULE__, :dashboard)
+    GenServer.call(__MODULE__, :dashboard, 5_000)
   end
 
   @doc """
@@ -92,7 +92,7 @@ defmodule PrismaticAgents.Integration.UnifiedTelemetry do
   """
   @spec get_metric(metric_name()) :: {:ok, metric_value()} | {:error, :not_found}
   def get_metric(name) do
-    GenServer.call(__MODULE__, {:get_metric, name})
+    GenServer.call(__MODULE__, {:get_metric, name}, 5_000)
   end
 
   @doc """
@@ -129,7 +129,7 @@ defmodule PrismaticAgents.Integration.UnifiedTelemetry do
   """
   @spec otlp_export() :: {:ok, map()}
   def otlp_export do
-    GenServer.call(__MODULE__, :otlp_export)
+    GenServer.call(__MODULE__, :otlp_export, 5_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule PrismaticAgents.Integration.UnifiedTelemetry do
   """
   @spec windowed_stats(metric_name()) :: {:ok, map()} | {:error, :not_found}
   def windowed_stats(name) do
-    GenServer.call(__MODULE__, {:windowed_stats, name})
+    GenServer.call(__MODULE__, {:windowed_stats, name}, 5_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule PrismaticAgents.Integration.UnifiedTelemetry do
   """
   @spec health_score() :: {:ok, float()}
   def health_score do
-    GenServer.call(__MODULE__, :health_score)
+    GenServer.call(__MODULE__, :health_score, 5_000)
   end
 
   # GenServer callbacks

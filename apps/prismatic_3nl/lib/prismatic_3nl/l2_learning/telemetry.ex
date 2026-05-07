@@ -78,7 +78,7 @@ defmodule Prismatic3NL.L2Learning.Telemetry do
   """
   @spec get_metrics() :: map()
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   @doc """
@@ -86,7 +86,7 @@ defmodule Prismatic3NL.L2Learning.Telemetry do
   """
   @spec reset_metrics() :: :ok
   def reset_metrics do
-    GenServer.call(__MODULE__, :reset_metrics)
+    GenServer.call(__MODULE__, :reset_metrics, 5_000)
   end
 
   # ============================================================================

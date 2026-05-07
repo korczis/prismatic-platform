@@ -245,7 +245,7 @@ defmodule PrismaticBlackboard.IntegrationTest do
         # 1 hour ago
         DateTime.utc_now() |> DateTime.add(-3600, :second),
         # 1 day ago
-        DateTime.utc_now() |> DateTime.add(-86400, :second),
+        DateTime.utc_now() |> DateTime.add(-86_400, :second),
         # 1 week ago
         DateTime.utc_now() |> DateTime.add(-604_800, :second)
       ]

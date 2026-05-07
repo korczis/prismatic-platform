@@ -231,7 +231,7 @@ defmodule PrismaticPerimeter.Bench do
         supply_chain_depth: 2,
         next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
         last_run: nil
-      }})
+      }}, 5_000)
 
       Benchee.run(
         %{
@@ -247,16 +247,16 @@ defmodule PrismaticPerimeter.Bench do
               supply_chain_depth: 2,
               next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
               last_run: nil
-            }})
+            }}, 5_000)
           end,
           "get_status" => fn ->
-            GenServer.call(pid, {:get_status, workspace_id})
+            GenServer.call(pid, {:get_status, workspace_id}, 5_000)
           end,
           "get_deltas (empty)" => fn ->
-            GenServer.call(pid, {:get_deltas, workspace_id, DateTime.utc_now()})
+            GenServer.call(pid, {:get_deltas, workspace_id, DateTime.utc_now()}, 5_000)
           end,
           "get_supply_chain_risk" => fn ->
-            GenServer.call(pid, {:get_supply_chain_risk, workspace_id})
+            GenServer.call(pid, {:get_supply_chain_risk, workspace_id}, 5_000)
           end
         },
         warmup: 1,
@@ -294,7 +294,7 @@ defmodule PrismaticPerimeter.Bench do
           supply_chain_depth: 2,
           next_run: DateTime.utc_now() |> DateTime.add(24 * 60 * 60, :second),
           last_run: nil
-        }})
+        }}, 5_000)
       end)
 
       Benchee.run(

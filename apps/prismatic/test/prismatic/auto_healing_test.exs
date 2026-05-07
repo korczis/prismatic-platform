@@ -169,7 +169,7 @@ defmodule Prismatic.AutoHealingTest do
         AutoHealing.scan([])
       end)
 
-      assert_receive %{type: :scan_completed}, 10000
+      assert_receive %{type: :scan_completed}, 10_000
     end
   end
 
@@ -462,7 +462,7 @@ defmodule Prismatic.AutoHealingTest do
         AutoHealing.scan([])
       end)
 
-      assert_receive %{type: :scan_completed}, 10000
+      assert_receive %{type: :scan_completed}, 10_000
     end
   end
 

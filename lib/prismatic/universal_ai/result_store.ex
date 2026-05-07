@@ -59,49 +59,49 @@ defmodule Prismatic.UniversalAi.ResultStore do
   Store a Universal AI execution result.
   """
   def store_result(%Task{} = task, %Result{} = result, execution_metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:store_result, task, result, execution_metadata, System.monotonic_time(:millisecond)})
+    GenServer.call(__MODULE__, {:store_result, task, result, execution_metadata, System.monotonic_time(:millisecond)}, 5_000)
   end
 
   @doc """
   Get results for a specific platform.
   """
   def get_platform_results(platform, limit \\ 100) when platform in [:claude_code, :gemini, :chatgpt, :local_llm] do
-    GenServer.call(__MODULE__, {:get_platform_results, platform, limit})
+    GenServer.call(__MODULE__, {:get_platform_results, platform, limit}, 5_000)
   end
 
   @doc """
   Get analytics for platform comparison.
   """
   def get_platform_analytics do
-    GenServer.call(__MODULE__, :get_platform_analytics)
+    GenServer.call(__MODULE__, :get_platform_analytics, 5_000)
   end
 
   @doc """
   Get consciousness evolution insights.
   """
   def get_consciousness_insights do
-    GenServer.call(__MODULE__, :get_consciousness_insights)
+    GenServer.call(__MODULE__, :get_consciousness_insights, 5_000)
   end
 
   @doc """
   Query results by task type and complexity.
   """
   def query_results(query_params) do
-    GenServer.call(__MODULE__, {:query_results, query_params})
+    GenServer.call(__MODULE__, {:query_results, query_params}, 5_000)
   end
 
   @doc """
   Get comprehensive result store status.
   """
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """
   Generate optimization recommendations based on stored results.
   """
   def get_optimization_recommendations do
-    GenServer.call(__MODULE__, :get_optimization_recommendations)
+    GenServer.call(__MODULE__, :get_optimization_recommendations, 5_000)
   end
 
   ## GenServer Implementation

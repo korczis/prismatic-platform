@@ -62,7 +62,37 @@ defmodule PrismaticWeb do
 
       on_mount {PrismaticWeb.AuthHooks, :mount_current_user}
 
+      @before_compile PrismaticWeb
+
       unquote(html_helpers())
+    end
+  end
+
+  @spec public_live_view() :: term()
+  def public_live_view do
+    quote do
+      # `layout: false` because landing.html.heex is the *root* layout (set
+      # per live_session in router.ex:261) and is a full <!DOCTYPE><html><body>
+      # document. Setting it ALSO as the inner layout caused Phoenix to nest
+      # landing.html.heex inside itself, producing two <html><body> wrappers,
+      # double LiveSocket binding ("DOM element already bound to a view"),
+      # and Three.js/Chart.js hooks executing twice.
+      use Phoenix.LiveView,
+        layout: false
+
+      on_mount {PrismaticWeb.AuthHooks, :mount_current_user}
+
+      @before_compile PrismaticWeb
+
+      unquote(html_helpers())
+    end
+  end
+
+  # Global PagePerformance hook (app.html.heex) pushes RUM metrics from every page;
+  # appended last so concrete handle_event/3 clauses still match first.
+  defmacro __before_compile__(_env) do
+    quote do
+      def handle_event("page_performance", _params, socket), do: {:noreply, socket}
     end
   end
 

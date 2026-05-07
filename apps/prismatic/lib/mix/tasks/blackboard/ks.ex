@@ -255,7 +255,7 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
         config: %{
           enabled: true,
           max_retries: 2,
-          timeout_ms: 10000
+          timeout_ms: 10_000
         }
       },
       %{
@@ -370,7 +370,7 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
          ) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff when diff < 86400 -> "#{div(diff, 3600)}h ago"
+      diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"
       _ -> "#{DateTime.to_date(datetime)}"
     end
   end
@@ -1361,13 +1361,13 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
              first_execution:
                DateTime.add(
                  DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-                 -86400 * 30
+                 -86_400 * 30
                )
            },
            config: %{
              enabled: true,
              max_retries: 3,
-             timeout_ms: 10000,
+             timeout_ms: 10_000,
              weather_api_key: "***REDACTED***",
              default_units: "metric",
              cache_duration_seconds: 300
@@ -1376,7 +1376,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
              created_at:
                DateTime.add(
                  DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-                 -86400 * 30
+                 -86_400 * 30
                ),
              updated_at:
                DateTime.add(
@@ -1415,7 +1415,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
              first_execution:
                DateTime.add(
                  DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-                 -86400 * 7
+                 -86_400 * 7
                )
            },
            config: %{
@@ -1427,7 +1427,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
              created_at:
                DateTime.add(
                  DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
-                 -86400 * 7
+                 -86_400 * 7
                ),
              updated_at:
                DateTime.add(
@@ -1574,7 +1574,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
          ) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff when diff < 86400 -> "#{div(diff, 3600)}h ago"
+      diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"
       _ -> "#{DateTime.to_date(datetime)}"
     end
   end

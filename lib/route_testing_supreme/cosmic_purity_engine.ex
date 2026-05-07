@@ -73,7 +73,7 @@ defmodule RouteTestingSupreme.CosmicPurityEngine do
       quantum_entanglement: true,
       cosmic_purity: true,
       auto_healing: true
-    }})
+    }}, 5_000)
   end
 
   @doc """
@@ -87,7 +87,7 @@ defmodule RouteTestingSupreme.CosmicPurityEngine do
       pattern_level: :cosmic,
       abstraction_depth: :infinite,
       purity_requirement: @cosmic_purity_standard
-    }})
+    }}, 5_000)
   end
 
   @doc """
@@ -101,14 +101,14 @@ defmodule RouteTestingSupreme.CosmicPurityEngine do
       dimensions: [:functional, :security, :performance, :aesthetic, :quantum],
       purity_level: @cosmic_purity_standard,
       enforcement: :absolute
-    }})
+    }}, 5_000)
   end
 
   @doc """
   Generate comprehensive cosmic status report.
   """
   def cosmic_status_report do
-    GenServer.call(__MODULE__, :generate_cosmic_report)
+    GenServer.call(__MODULE__, :generate_cosmic_report, 5_000)
   end
 
   ## ============================================================================

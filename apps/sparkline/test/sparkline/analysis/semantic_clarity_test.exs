@@ -16,7 +16,7 @@ defmodule Sparkline.Analysis.SemanticClarityTest do
         content_goal: "engagement",
         simulation_iterations: 100,
         input_metadata: %{"test" => true},
-        deterministic_seed: 12345
+        deterministic_seed: 12_345
       }
 
       features = %{

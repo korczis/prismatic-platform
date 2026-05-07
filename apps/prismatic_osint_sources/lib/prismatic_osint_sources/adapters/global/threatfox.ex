@@ -194,6 +194,10 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatFox do
       {:ok, {{_, 429, _}, _, _}} ->
         {:error, :rate_limited}
 
+      {:ok, {{_, status, _}, _, _body}} when status in [401, 403] ->
+        Logger.debug("ThreatFox auth required (HTTP #{status}); set THREATFOX_API_KEY")
+        {:error, {:api_error, status}}
+
       {:ok, {{_, status, _}, _, body}} ->
         Logger.warning("ThreatFox API error: #{status} - #{body}")
         {:error, {:api_error, status}}

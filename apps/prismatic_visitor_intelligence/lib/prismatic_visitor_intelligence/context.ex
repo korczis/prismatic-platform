@@ -433,7 +433,7 @@ defmodule PrismaticVisitorIntelligence.Context do
     time_window = Keyword.get(opts, :time_window, :timer.minutes(30))
     cutoff = NaiveDateTime.add(NaiveDateTime.utc_now(), -div(time_window, 1000), :second)
 
-    sessions = list_active_sessions(limit: 10000)
+    sessions = list_active_sessions(limit: 10_000)
 
     active_sessions = Enum.filter(sessions, fn s ->
       NaiveDateTime.compare(s.last_activity_at, cutoff) == :gt

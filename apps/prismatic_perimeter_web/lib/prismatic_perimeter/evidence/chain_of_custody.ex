@@ -67,7 +67,7 @@ defmodule PrismaticPerimeterWeb.Evidence.ChainOfCustody do
   @spec record_action(Types.evidence_id(), Types.custody_action(), String.t(), map()) ::
           :ok | {:error, term()}
   def record_action(evidence_id, action, actor, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:record_action, evidence_id, action, actor, metadata})
+    GenServer.call(__MODULE__, {:record_action, evidence_id, action, actor, metadata}, 5_000)
   end
 
   @doc """
@@ -75,7 +75,7 @@ defmodule PrismaticPerimeterWeb.Evidence.ChainOfCustody do
   """
   @spec get_chain(Types.evidence_id()) :: [Types.custody_entry()]
   def get_chain(evidence_id) do
-    GenServer.call(__MODULE__, {:get_chain, evidence_id})
+    GenServer.call(__MODULE__, {:get_chain, evidence_id}, 5_000)
   end
 
   @doc """
@@ -83,7 +83,7 @@ defmodule PrismaticPerimeterWeb.Evidence.ChainOfCustody do
   """
   @spec verify_chain(Types.evidence_id()) :: boolean()
   def verify_chain(evidence_id) do
-    GenServer.call(__MODULE__, {:verify_chain, evidence_id})
+    GenServer.call(__MODULE__, {:verify_chain, evidence_id}, 5_000)
   end
 
   @doc """
@@ -91,7 +91,7 @@ defmodule PrismaticPerimeterWeb.Evidence.ChainOfCustody do
   """
   @spec get_last_entry(Types.evidence_id()) :: Types.custody_entry() | nil
   def get_last_entry(evidence_id) do
-    GenServer.call(__MODULE__, {:get_last_entry, evidence_id})
+    GenServer.call(__MODULE__, {:get_last_entry, evidence_id}, 5_000)
   end
 
   @doc """
@@ -99,7 +99,7 @@ defmodule PrismaticPerimeterWeb.Evidence.ChainOfCustody do
   """
   @spec stats() :: {:ok, map()}
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """
@@ -107,7 +107,7 @@ defmodule PrismaticPerimeterWeb.Evidence.ChainOfCustody do
   """
   @spec health_check() :: :ok
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 5_000)
   end
 
   # ============================================================================

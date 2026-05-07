@@ -112,7 +112,7 @@ defmodule PrismaticCore.Schema.LLM.Agent do
     |> validate_length(:name, min: 1, max: 255)
     |> validate_length(:description, max: 1000)
     |> validate_length(:model, max: 100)
-    |> validate_length(:system_prompt, max: 10000)
+    |> validate_length(:system_prompt, max: 10_000)
     |> validate_memory_policy()
     |> validate_provider_config()
     |> trim_fields()
@@ -149,7 +149,7 @@ defmodule PrismaticCore.Schema.LLM.Agent do
     |> validate_required([:name])
     |> validate_length(:name, min: 1, max: 255)
     |> validate_length(:description, max: 1000)
-    |> validate_length(:system_prompt, max: 10000)
+    |> validate_length(:system_prompt, max: 10_000)
     |> validate_memory_policy()
     |> validate_provider_config()
     |> trim_fields()
@@ -359,7 +359,7 @@ defmodule PrismaticCore.Schema.LLM.Agent do
         :long ->
           base_policy
           |> Map.put(:max_tokens, get_int_value(policy, :max_tokens, 8000))
-          |> Map.put(:context_window, get_int_value(policy, :context_window, 16000))
+          |> Map.put(:context_window, get_int_value(policy, :context_window, 16_000))
 
         :vector ->
           base_policy

@@ -91,7 +91,7 @@ defmodule PrismaticCore.AdaptiveSupervisorPerformanceTest do
     end
 
     def simulate_work(worker), do: GenServer.cast(worker, :simulate_work)
-    def get_metrics(worker), do: GenServer.call(worker, :get_metrics)
+    def get_metrics(worker), do: GenServer.call(worker, :get_metrics, 5_000)
   end
 
   # ==========================================
@@ -147,7 +147,7 @@ defmodule PrismaticCore.AdaptiveSupervisorPerformanceTest do
         measurements: %{
           duration: :rand.uniform(1000),
           count: 1,
-          bytes: :rand.uniform(10000)
+          bytes: :rand.uniform(10_000)
         },
         metadata: %{
           timestamp: System.system_time(:millisecond) - :rand.uniform(3600_000),
@@ -231,7 +231,7 @@ defmodule PrismaticCore.AdaptiveSupervisorPerformanceTest do
 
     @tag :micro_benchmark
     test "prediction algorithm performance scaling" do
-      load_data_sets = generate_performance_load_patterns([25, 100, 500, 2000, 10000])
+      load_data_sets = generate_performance_load_patterns([25, 100, 500, 2000, 10_000])
 
       benchmark_config = %{
         time: 10,
@@ -581,7 +581,7 @@ defmodule PrismaticCore.AdaptiveSupervisorPerformanceTest do
     @tag :memory_analysis
     test "memory usage with large datasets" do
       # Test memory usage with increasingly large datasets
-      dataset_sizes = [100, 500, 2000, 10000]
+      dataset_sizes = [100, 500, 2000, 10_000]
 
       for size <- dataset_sizes do
         # Measure memory before
@@ -604,7 +604,7 @@ defmodule PrismaticCore.AdaptiveSupervisorPerformanceTest do
 
         # Memory usage should scale reasonably with dataset size
         bytes_per_datapoint = memory_used / size
-        assert bytes_per_datapoint < 10000,
+        assert bytes_per_datapoint < 10_000,
                "Memory usage per datapoint too high for size #{size}: #{bytes_per_datapoint} bytes/point"
 
         IO.puts("Dataset size #{size}: #{memory_used} bytes total, #{Float.round(bytes_per_datapoint, 2)} bytes/point")

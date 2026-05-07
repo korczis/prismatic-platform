@@ -33,7 +33,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
           config: %{mutation_rate: 0.2, crossover_rate: 0.5}
         )
 
-      {:ok, config} = GenServer.call(name, :get_config)
+      {:ok, config} = GenServer.call(name, :get_config, 5_000)
       assert config.mutation_rate == 0.2
       assert config.crossover_rate == 0.5
 
@@ -85,7 +85,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
 
   describe "assess_fitness/1" do
     test "returns fitness assessment for a domain", %{name: name} do
-      {:ok, assessment} = GenServer.call(name, {:assess_fitness, :czech_legal})
+      {:ok, assessment} = GenServer.call(name, {:assess_fitness, :czech_legal}, 5_000)
 
       assert assessment.domain == :czech_legal
       assert is_float(assessment.overall_fitness)
@@ -95,7 +95,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
     end
 
     test "includes all fitness dimensions", %{name: name} do
-      {:ok, assessment} = GenServer.call(name, {:assess_fitness, :network})
+      {:ok, assessment} = GenServer.call(name, {:assess_fitness, :network}, 5_000)
 
       dimensions = assessment.dimensions
       assert Map.has_key?(dimensions, :reliability)
@@ -113,16 +113,16 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
     end
 
     test "produces consistent results for same domain", %{name: name} do
-      {:ok, a1} = GenServer.call(name, {:assess_fitness, :czech_legal})
-      {:ok, a2} = GenServer.call(name, {:assess_fitness, :czech_legal})
+      {:ok, a1} = GenServer.call(name, {:assess_fitness, :czech_legal}, 5_000)
+      {:ok, a2} = GenServer.call(name, {:assess_fitness, :czech_legal}, 5_000)
 
       assert a1.overall_fitness == a2.overall_fitness
       assert a1.dimensions == a2.dimensions
     end
 
     test "produces different results for different domains", %{name: name} do
-      {:ok, a1} = GenServer.call(name, {:assess_fitness, :czech_legal})
-      {:ok, a2} = GenServer.call(name, {:assess_fitness, :network})
+      {:ok, a1} = GenServer.call(name, {:assess_fitness, :czech_legal}, 5_000)
+      {:ok, a2} = GenServer.call(name, {:assess_fitness, :network}, 5_000)
 
       # Different domains should have different hash-based scores
       assert a1.domain != a2.domain
@@ -138,7 +138,8 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
            %{
              mutation_rate: 1.0,
              dimensions: [:rate_limit, :source_priority, :threshold]
-           }}
+           }},
+          5_000
         )
 
       assert result.domain == :network
@@ -155,7 +156,8 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
            %{
              mutation_rate: 1.0,
              dimensions: [:rate_limit, :source_priority, :threshold]
-           }}
+           }},
+          5_000
         )
 
       assert result.mutation_count == 3
@@ -176,7 +178,8 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
            %{
              mutation_rate: 0.0,
              dimensions: [:rate_limit]
-           }}
+           }},
+          5_000
         )
 
       assert result.mutation_count == 0
@@ -191,7 +194,8 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
            %{
              mutation_rate: 1.0,
              dimensions: [:rate_limit, :source_priority, :threshold]
-           }}
+           }},
+          5_000
         )
 
       change_types = Enum.map(result.mutations, & &1.change.type)
@@ -210,7 +214,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
         %{domain: :d, overall_fitness: 0.40, dimensions: %{}}
       ]
 
-      {:ok, survivors} = GenServer.call(name, {:select_survivors, assessments})
+      {:ok, survivors} = GenServer.call(name, {:select_survivors, assessments}, 5_000)
 
       assert is_list(survivors)
       assert survivors != []
@@ -227,7 +231,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
         %{domain: :worst, overall_fitness: 0.10, dimensions: %{}}
       ]
 
-      {:ok, survivors} = GenServer.call(name, {:select_survivors, assessments})
+      {:ok, survivors} = GenServer.call(name, {:select_survivors, assessments}, 5_000)
 
       survivor_domains = Enum.map(survivors, & &1.domain)
       assert :best in survivor_domains
@@ -239,7 +243,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
         %{domain: :a, overall_fitness: 0.90, dimensions: %{}}
       ]
 
-      {:ok, survivors} = GenServer.call(name, {:select_survivors, assessments})
+      {:ok, survivors} = GenServer.call(name, {:select_survivors, assessments}, 5_000)
 
       for survivor <- survivors do
         assert is_atom(survivor.domain)
@@ -252,7 +256,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
 
   describe "crossover_patterns/2" do
     test "combines patterns from two domains", %{name: name} do
-      {:ok, offspring} = GenServer.call(name, {:crossover_patterns, :czech_legal, :network})
+      {:ok, offspring} = GenServer.call(name, {:crossover_patterns, :czech_legal, :network}, 5_000)
 
       assert offspring.parents == [:czech_legal, :network]
       assert is_map(offspring.dimensions)
@@ -261,7 +265,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
     end
 
     test "offspring fitness is within parent range", %{name: name} do
-      {:ok, offspring} = GenServer.call(name, {:crossover_patterns, :czech_legal, :network})
+      {:ok, offspring} = GenServer.call(name, {:crossover_patterns, :czech_legal, :network}, 5_000)
 
       # Offspring should have reasonable fitness
       assert offspring.overall_fitness >= 0.0
@@ -269,7 +273,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
     end
 
     test "offspring has all fitness dimensions", %{name: name} do
-      {:ok, offspring} = GenServer.call(name, {:crossover_patterns, :visitor, :network})
+      {:ok, offspring} = GenServer.call(name, {:crossover_patterns, :visitor, :network}, 5_000)
 
       dimensions = offspring.dimensions
       assert Map.has_key?(dimensions, :reliability)
@@ -283,7 +287,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
 
   describe "generation_report/0" do
     test "returns report with generation 0 initially", %{name: name} do
-      {:ok, report} = GenServer.call(name, :generation_report)
+      {:ok, report} = GenServer.call(name, :generation_report, 5_000)
 
       assert report.current_generation == 0
       assert is_map(report.config)
@@ -292,7 +296,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
     end
 
     test "includes config in report", %{name: name} do
-      {:ok, report} = GenServer.call(name, :generation_report)
+      {:ok, report} = GenServer.call(name, :generation_report, 5_000)
 
       assert is_float(report.config.mutation_rate)
       assert is_float(report.config.crossover_rate)
@@ -302,7 +306,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
     test "updates after evolution cycle", %{name: name} do
       GenServer.call(name, :evolve_network, 30_000)
 
-      {:ok, report} = GenServer.call(name, :generation_report)
+      {:ok, report} = GenServer.call(name, :generation_report, 5_000)
 
       assert report.current_generation == 1
       assert report.fitness_trend != []
@@ -314,7 +318,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
       GenServer.call(name, :evolve_network, 30_000)
       GenServer.call(name, :evolve_network, 30_000)
 
-      {:ok, report} = GenServer.call(name, :generation_report)
+      {:ok, report} = GenServer.call(name, :generation_report, 5_000)
 
       assert report.current_generation == 3
       assert length(report.fitness_trend) == 3
@@ -323,7 +327,7 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
 
   describe "get_config/0 and update_config/1" do
     test "returns default config", %{name: name} do
-      {:ok, config} = GenServer.call(name, :get_config)
+      {:ok, config} = GenServer.call(name, :get_config, 5_000)
 
       assert config.mutation_rate == 0.1
       assert config.crossover_rate == 0.3
@@ -333,9 +337,9 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
     end
 
     test "updates config values", %{name: name} do
-      :ok = GenServer.call(name, {:update_config, %{mutation_rate: 0.5}})
+      :ok = GenServer.call(name, {:update_config, %{mutation_rate: 0.5}}, 5_000)
 
-      {:ok, config} = GenServer.call(name, :get_config)
+      {:ok, config} = GenServer.call(name, :get_config, 5_000)
       assert config.mutation_rate == 0.5
       # Other values unchanged
       assert config.crossover_rate == 0.3
@@ -366,10 +370,10 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
 
     test "mutations are logged", %{name: name} do
       # Force mutations
-      GenServer.call(name, {:update_config, %{mutation_rate: 1.0}})
+      GenServer.call(name, {:update_config, %{mutation_rate: 1.0}}, 5_000)
       GenServer.call(name, :evolve_network, 30_000)
 
-      {:ok, report} = GenServer.call(name, :generation_report)
+      {:ok, report} = GenServer.call(name, :generation_report, 5_000)
       assert report.total_mutations >= 0
     end
   end

@@ -399,7 +399,7 @@ defmodule Mix.Tasks.Nclb.Validate do
   end
 
   defp analyze_category_dry_run(category, opts) do
-    claims = ClaimRegistry.get_claims_by_category(String.to_atom(category))
+    claims = ClaimRegistry.get_claims_by_category(String.to_existing_atom(category))
     Mix.shell().info("  Found #{length(claims)} claims in category '#{category}'")
 
     if opts[:verbose] do
@@ -605,7 +605,7 @@ defmodule Mix.Tasks.Nclb.Validate do
   end
 
   defp validate_claims_by_category(category, config, opts) do
-    category_atom = String.to_atom(category)
+    category_atom = String.to_existing_atom(category)
     claims = ClaimRegistry.get_claims_by_category(category_atom)
 
     if opts[:verbose] do

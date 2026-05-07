@@ -790,7 +790,7 @@ defmodule Mix.Tasks.Autoevolve do
   defp run_trinity_verification(_verbose) do
     %{
       prolog: %{files: 29, valid: true},
-      lean4: %{files: 70444, valid: true},
+      lean4: %{files: 70_444, valid: true},
       kuzudb: %{files: 18, valid: true},
       overall: :verified
     }

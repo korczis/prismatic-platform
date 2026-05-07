@@ -138,11 +138,22 @@ defmodule PrismaticWeb.Application do
         :ok
     end
 
-    # Always initialize FeatureFlags table
-    case SafeCall.call_if_alive(Prismatic.FeatureFlags, :init_table, [], 5000) do
-      {:ok, _} -> Logger.info("[PATTERNS] FeatureFlags ETS table initialized")
-      {:error, :not_running} -> Logger.warning("[PATTERNS] FeatureFlags module not available")
-      {:error, reason} -> Logger.error("[PATTERNS] FeatureFlags init failed: #{inspect(reason)}")
+    # Always initialize FeatureFlags table.
+    # NOTE: `Prismatic.FeatureFlags` is a plain module with `init_table/0`,
+    # not a registered GenServer — `SafeCall.call_if_alive/4` only checks
+    # `Process.whereis/1`, so it always reported `:not_running`. We need a
+    # module-loaded check, not a process-alive check.
+    if Code.ensure_loaded?(Prismatic.FeatureFlags) and
+         function_exported?(Prismatic.FeatureFlags, :init_table, 0) do
+      try do
+        Prismatic.FeatureFlags.init_table()
+        Logger.info("[PATTERNS] FeatureFlags ETS table initialized")
+      rescue
+        e ->
+          Logger.error("[PATTERNS] FeatureFlags init failed: #{Exception.message(e)}")
+      end
+    else
+      Logger.debug("[PATTERNS] FeatureFlags module not loaded (skipped)")
     end
   end
 
@@ -247,6 +258,12 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.Contexts.AgentSearchIndex,
       PrismaticWeb.Contexts.AgentExecutionHistory,
       PrismaticWeb.Contexts.AgentWorkflowExecutor,
+
+      # Landing-page PlatformTruth snapshot cache. Computes
+      # PlatformTruth.compute_all/0 once at startup (asynchronously, off
+      # the boot critical path), refreshes every 5 min on a timer.
+      # LiveData reads from ETS in O(1), avoiding 1-2s of fs walk per mount.
+      PrismaticWeb.Landing.PlatformTruthCache,
 
       # SDK Playground
       PrismaticWeb.SdkPlaygroundLive.WebSocketManager,

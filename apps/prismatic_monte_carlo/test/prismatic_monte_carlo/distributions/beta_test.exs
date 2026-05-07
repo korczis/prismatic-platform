@@ -70,7 +70,7 @@ defmodule PrismaticMonteCarlo.Distributions.BetaTest do
 
     test "samples have approximately correct mean" do
       dist = Beta.new(2.0, 5.0)
-      samples = Beta.sample_n(dist, 10000)
+      samples = Beta.sample_n(dist, 10_000)
       mean = Enum.sum(samples) / length(samples)
       # Expected mean is alpha / (alpha + beta) = 2/7 ~ 0.2857
       assert_in_delta mean, 0.2857, 0.05

@@ -159,7 +159,7 @@ defmodule Prismatic.Collective.ConsensusEngine do
   """
   @spec vote(proposal_id(), :accept | :reject, keyword()) :: :ok | {:error, term()}
   def vote(proposal_id, vote, opts \\ []) do
-    GenServer.call(__MODULE__, {:vote, proposal_id, vote, opts})
+    GenServer.call(__MODULE__, {:vote, proposal_id, vote, opts}, 5_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule Prismatic.Collective.ConsensusEngine do
   """
   @spec status(proposal_id()) :: {:ok, atom()} | {:error, :not_found}
   def status(proposal_id) do
-    GenServer.call(__MODULE__, {:status, proposal_id})
+    GenServer.call(__MODULE__, {:status, proposal_id}, 5_000)
   end
 
   @doc """
@@ -175,7 +175,7 @@ defmodule Prismatic.Collective.ConsensusEngine do
   """
   @spec get_proposal(proposal_id()) :: {:ok, proposal()} | {:error, :not_found}
   def get_proposal(proposal_id) do
-    GenServer.call(__MODULE__, {:get_proposal, proposal_id})
+    GenServer.call(__MODULE__, {:get_proposal, proposal_id}, 5_000)
   end
 
   @doc """
@@ -207,7 +207,7 @@ defmodule Prismatic.Collective.ConsensusEngine do
   """
   @spec join_cluster(node_id()) :: :ok | {:error, term()}
   def join_cluster(node_id) do
-    GenServer.call(__MODULE__, {:join_cluster, node_id})
+    GenServer.call(__MODULE__, {:join_cluster, node_id}, 5_000)
   end
 
   @doc """
@@ -215,7 +215,7 @@ defmodule Prismatic.Collective.ConsensusEngine do
   """
   @spec leave_cluster(node_id()) :: :ok
   def leave_cluster(node_id) do
-    GenServer.call(__MODULE__, {:leave_cluster, node_id})
+    GenServer.call(__MODULE__, {:leave_cluster, node_id}, 5_000)
   end
 
   @doc """

@@ -21,11 +21,11 @@ defmodule PrismaticAcademy.SessionManager do
   end
 
   def get_session(session_id) do
-    GenServer.call(@name, {:get_session, session_id})
+    GenServer.call(@name, {:get_session, session_id}, 5_000)
   end
 
   def list_active_sessions do
-    GenServer.call(@name, :list_active_sessions)
+    GenServer.call(@name, :list_active_sessions, 5_000)
   end
 
   def update_session_status(session_id, status) do
@@ -86,7 +86,7 @@ defmodule PrismaticAcademy.SessionManager do
   @impl true
   def handle_info(:cleanup_expired_sessions, state) do
     # Clean up sessions older than 24 hours
-    cutoff_time = DateTime.utc_now() |> DateTime.add(-86400, :second)
+    cutoff_time = DateTime.utc_now() |> DateTime.add(-86_400, :second)
 
     active_sessions =
       state.sessions

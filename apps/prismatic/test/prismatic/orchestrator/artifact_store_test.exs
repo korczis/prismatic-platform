@@ -29,7 +29,7 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
     test "stores artifact successfully", %{store: store} do
       artifact = Artifact.new("job-123", 1, :ir_result, %{data: "test"}, %{source: "test"})
 
-      assert {:ok, stored} = GenServer.call(store, {:store, artifact})
+      assert {:ok, stored} = GenServer.call(store, {:store, artifact}, 5_000)
       assert stored.id == artifact.id
       assert stored.type == :ir_result
       assert stored.created_at != nil
@@ -38,7 +38,7 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
     test "auto-generates created_at if missing", %{store: store} do
       artifact = Artifact.new("job-123", 1, :ir_result, %{data: "test"}, %{})
 
-      assert {:ok, stored} = GenServer.call(store, {:store, artifact})
+      assert {:ok, stored} = GenServer.call(store, {:store, artifact}, 5_000)
       assert stored.created_at != nil
       assert is_struct(stored.created_at, DateTime)
     end
@@ -49,11 +49,11 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
       # Store 3 artifacts
       for seq <- 1..3 do
         artifact = Artifact.new(job_id, seq, :ir_result, %{seq: seq}, %{})
-        assert {:ok, _} = GenServer.call(store, {:store, artifact})
+        assert {:ok, _} = GenServer.call(store, {:store, artifact}, 5_000)
       end
 
       # Retrieve all
-      {:ok, artifacts} = GenServer.call(store, {:list_by_job, job_id, []})
+      {:ok, artifacts} = GenServer.call(store, {:list_by_job, job_id, []}, 5_000)
 
       assert length(artifacts) == 3
       assert Enum.all?(artifacts, fn a -> a.job_id == job_id end)
@@ -66,10 +66,10 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
 
       for {type, seq} <- Enum.with_index(types, 1) do
         artifact = Artifact.new(job_id, seq, type, %{type: type}, %{})
-        assert {:ok, _} = GenServer.call(store, {:store, artifact})
+        assert {:ok, _} = GenServer.call(store, {:store, artifact}, 5_000)
       end
 
-      {:ok, artifacts} = GenServer.call(store, {:list_by_job, job_id, []})
+      {:ok, artifacts} = GenServer.call(store, {:list_by_job, job_id, []}, 5_000)
       assert length(artifacts) == 4
 
       # Verify all types present
@@ -85,19 +85,19 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
   describe "get/1" do
     test "retrieves stored artifact", %{store: store} do
       artifact = Artifact.new("job-789", 1, :ir_result, %{data: "retrieve"}, %{})
-      {:ok, stored} = GenServer.call(store, {:store, artifact})
+      {:ok, stored} = GenServer.call(store, {:store, artifact}, 5_000)
 
-      assert {:ok, retrieved} = GenServer.call(store, {:get, stored.id})
+      assert {:ok, retrieved} = GenServer.call(store, {:get, stored.id}, 5_000)
       assert retrieved.id == stored.id
       assert retrieved.data == stored.data
     end
 
     test "returns error for non-existent artifact", %{store: store} do
-      assert {:error, :not_found} = GenServer.call(store, {:get, "non-existent-id"})
+      assert {:error, :not_found} = GenServer.call(store, {:get, "non-existent-id"}, 5_000)
     end
 
     test "returns error for nil artifact_id", %{store: store} do
-      assert {:error, :not_found} = GenServer.call(store, {:get, nil})
+      assert {:error, :not_found} = GenServer.call(store, {:get, nil}, 5_000)
     end
   end
 
@@ -112,10 +112,10 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
       # Store 5 artifacts
       for seq <- 1..5 do
         artifact = Artifact.new(job_id, seq, :ir_result, %{seq: seq}, %{})
-        GenServer.call(store, {:store, artifact})
+        GenServer.call(store, {:store, artifact}, 5_000)
       end
 
-      {:ok, artifacts} = GenServer.call(store, {:list_by_job, job_id, []})
+      {:ok, artifacts} = GenServer.call(store, {:list_by_job, job_id, []}, 5_000)
 
       assert length(artifacts) == 5
       assert Enum.all?(artifacts, fn a -> a.job_id == job_id end)
@@ -127,11 +127,11 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
       job_id = "job-filter-456"
 
       # Store mixed types
-      Artifact.new(job_id, 1, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}))
-      Artifact.new(job_id, 2, :pvm_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}))
-      Artifact.new(job_id, 3, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}))
+      Artifact.new(job_id, 1, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}, 5_000))
+      Artifact.new(job_id, 2, :pvm_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}, 5_000))
+      Artifact.new(job_id, 3, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}, 5_000))
 
-      {:ok, ir_only} = GenServer.call(store, {:list_by_job, job_id, [type: :ir_result]})
+      {:ok, ir_only} = GenServer.call(store, {:list_by_job, job_id, [type: :ir_result]}, 5_000)
 
       assert length(ir_only) == 2
       assert Enum.all?(ir_only, fn a -> a.type == :ir_result end)
@@ -143,22 +143,22 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
       # Store 10 artifacts
       for seq <- 1..10 do
         artifact = Artifact.new(job_id, seq, :ir_result, %{}, %{})
-        GenServer.call(store, {:store, artifact})
+        GenServer.call(store, {:store, artifact}, 5_000)
       end
 
       # Get first 3
-      {:ok, page1} = GenServer.call(store, {:list_by_job, job_id, [limit: 3, offset: 0]})
+      {:ok, page1} = GenServer.call(store, {:list_by_job, job_id, [limit: 3, offset: 0]}, 5_000)
       assert length(page1) == 3
       assert Enum.map(page1, & &1.seq) == [1, 2, 3]
 
       # Get next 3
-      {:ok, page2} = GenServer.call(store, {:list_by_job, job_id, [limit: 3, offset: 3]})
+      {:ok, page2} = GenServer.call(store, {:list_by_job, job_id, [limit: 3, offset: 3]}, 5_000)
       assert length(page2) == 3
       assert Enum.map(page2, & &1.seq) == [4, 5, 6]
     end
 
     test "returns empty list for non-existent job", %{store: store} do
-      {:ok, artifacts} = GenServer.call(store, {:list_by_job, "non-existent", []})
+      {:ok, artifacts} = GenServer.call(store, {:list_by_job, "non-existent", []}, 5_000)
       assert artifacts == []
     end
   end
@@ -174,10 +174,10 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
       # Store artifacts
       for seq <- 1..3 do
         artifact = Artifact.new(job_id, seq, :ir_result, %{}, %{})
-        GenServer.call(store, {:store, artifact})
+        GenServer.call(store, {:store, artifact}, 5_000)
       end
 
-      {:ok, results} = GenServer.call(store, {:query, %{job_id: job_id}})
+      {:ok, results} = GenServer.call(store, {:query, %{job_id: job_id}}, 5_000)
 
       assert length(results) == 3
       assert Enum.all?(results, fn a -> a.job_id == job_id end)
@@ -185,14 +185,14 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
 
     test "queries by type", %{store: store} do
       # Store different types across jobs
-      Artifact.new("job-1", 1, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}))
+      Artifact.new("job-1", 1, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}, 5_000))
 
       Artifact.new("job-2", 1, :pvm_result, %{}, %{})
-      |> then(&GenServer.call(store, {:store, &1}))
+      |> then(&GenServer.call(store, {:store, &1}, 5_000))
 
-      Artifact.new("job-3", 1, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}))
+      Artifact.new("job-3", 1, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}, 5_000))
 
-      {:ok, results} = GenServer.call(store, {:query, %{type: :ir_result}})
+      {:ok, results} = GenServer.call(store, {:query, %{type: :ir_result}}, 5_000)
 
       assert length(results) == 2
       assert Enum.all?(results, fn a -> a.type == :ir_result end)
@@ -207,15 +207,15 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
         Artifact.new("job-old", 1, :ir_result, %{}, %{})
         |> Map.put(:created_at, past)
 
-      GenServer.call(store, {:store, old_artifact})
+      GenServer.call(store, {:store, old_artifact}, 5_000)
 
       # Store new artifact
       new_artifact = Artifact.new("job-new", 1, :ir_result, %{}, %{})
-      GenServer.call(store, {:store, new_artifact})
+      GenServer.call(store, {:store, new_artifact}, 5_000)
 
       # Query for recent only
       cutoff = DateTime.add(now, -1800, :second)
-      {:ok, results} = GenServer.call(store, {:query, %{created_after: cutoff}})
+      {:ok, results} = GenServer.call(store, {:query, %{created_after: cutoff}}, 5_000)
 
       assert length(results) == 1
       assert hd(results).job_id == "job-new"
@@ -227,10 +227,10 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
 
       # Store artifact with current time
       artifact = Artifact.new("job-current", 1, :ir_result, %{}, %{})
-      GenServer.call(store, {:store, artifact})
+      GenServer.call(store, {:store, artifact}, 5_000)
 
       # Query for artifacts before future time
-      {:ok, results} = GenServer.call(store, {:query, %{created_before: future}})
+      {:ok, results} = GenServer.call(store, {:query, %{created_before: future}}, 5_000)
 
       assert length(results) == 1
     end
@@ -239,15 +239,15 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
       # Store 10 artifacts
       for i <- 1..10 do
         artifact = Artifact.new("job-#{i}", 1, :ir_result, %{}, %{})
-        GenServer.call(store, {:store, artifact})
+        GenServer.call(store, {:store, artifact}, 5_000)
       end
 
       # Get first 5
-      {:ok, page1} = GenServer.call(store, {:query, %{limit: 5, offset: 0}})
+      {:ok, page1} = GenServer.call(store, {:query, %{limit: 5, offset: 0}}, 5_000)
       assert length(page1) == 5
 
       # Get next 5
-      {:ok, page2} = GenServer.call(store, {:query, %{limit: 5, offset: 5}})
+      {:ok, page2} = GenServer.call(store, {:query, %{limit: 5, offset: 5}}, 5_000)
       assert length(page2) == 5
     end
 
@@ -256,16 +256,16 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
       job_id = "job-multi-filter"
 
       # Store artifacts
-      Artifact.new(job_id, 1, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}))
+      Artifact.new(job_id, 1, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}, 5_000))
 
       Artifact.new(job_id, 2, :pvm_result, %{}, %{})
-      |> then(&GenServer.call(store, {:store, &1}))
+      |> then(&GenServer.call(store, {:store, &1}, 5_000))
 
-      Artifact.new(job_id, 3, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}))
+      Artifact.new(job_id, 3, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}, 5_000))
 
       # Query: same job, ir_result type only
       {:ok, results} =
-        GenServer.call(store, {:query, %{job_id: job_id, type: :ir_result, limit: 10}})
+        GenServer.call(store, {:query, %{job_id: job_id, type: :ir_result, limit: 10}}, 5_000)
 
       assert length(results) == 2
       assert Enum.all?(results, fn a -> a.job_id == job_id && a.type == :ir_result end)
@@ -279,30 +279,30 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
   describe "delete/1" do
     test "deletes artifact successfully", %{store: store} do
       artifact = Artifact.new("job-delete-123", 1, :ir_result, %{}, %{})
-      {:ok, stored} = GenServer.call(store, {:store, artifact})
+      {:ok, stored} = GenServer.call(store, {:store, artifact}, 5_000)
 
-      assert :ok = GenServer.call(store, {:delete, stored.id})
+      assert :ok = GenServer.call(store, {:delete, stored.id}, 5_000)
 
       # Should be gone
-      assert {:error, :not_found} = GenServer.call(store, {:get, stored.id})
+      assert {:error, :not_found} = GenServer.call(store, {:get, stored.id}, 5_000)
     end
 
     test "returns error for non-existent artifact", %{store: store} do
-      assert {:error, :not_found} = GenServer.call(store, {:delete, "non-existent"})
+      assert {:error, :not_found} = GenServer.call(store, {:delete, "non-existent"}, 5_000)
     end
 
     test "deletion doesn't affect other artifacts", %{store: store} do
       artifact1 = Artifact.new("job-del-456", 1, :ir_result, %{}, %{})
       artifact2 = Artifact.new("job-del-456", 2, :ir_result, %{}, %{})
 
-      {:ok, stored1} = GenServer.call(store, {:store, artifact1})
-      {:ok, stored2} = GenServer.call(store, {:store, artifact2})
+      {:ok, stored1} = GenServer.call(store, {:store, artifact1}, 5_000)
+      {:ok, stored2} = GenServer.call(store, {:store, artifact2}, 5_000)
 
       # Delete first
-      GenServer.call(store, {:delete, stored1.id})
+      GenServer.call(store, {:delete, stored1.id}, 5_000)
 
       # Second should still exist
-      assert {:ok, retrieved} = GenServer.call(store, {:get, stored2.id})
+      assert {:ok, retrieved} = GenServer.call(store, {:get, stored2.id}, 5_000)
       assert retrieved.id == stored2.id
     end
   end
@@ -313,7 +313,7 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
 
   describe "get_metrics/0" do
     test "returns initial metrics", %{store: store} do
-      {:ok, metrics} = GenServer.call(store, :get_metrics)
+      {:ok, metrics} = GenServer.call(store, :get_metrics, 5_000)
 
       assert metrics.total_artifacts == 0
       assert metrics.cache_hits == 0
@@ -324,12 +324,12 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
 
     test "tracks cache hits", %{store: store} do
       artifact = Artifact.new("job-metrics-123", 1, :ir_result, %{}, %{})
-      {:ok, stored} = GenServer.call(store, {:store, artifact})
+      {:ok, stored} = GenServer.call(store, {:store, artifact}, 5_000)
 
       # First get (cache hit)
-      GenServer.call(store, {:get, stored.id})
+      GenServer.call(store, {:get, stored.id}, 5_000)
 
-      {:ok, metrics} = GenServer.call(store, :get_metrics)
+      {:ok, metrics} = GenServer.call(store, :get_metrics, 5_000)
 
       assert metrics.cache_hits == 1
       assert metrics.cache_hit_ratio == 1.0
@@ -337,9 +337,9 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
 
     test "tracks cache misses", %{store: store} do
       # Try to get non-existent artifact
-      GenServer.call(store, {:get, "missing-id"})
+      GenServer.call(store, {:get, "missing-id"}, 5_000)
 
-      {:ok, metrics} = GenServer.call(store, :get_metrics)
+      {:ok, metrics} = GenServer.call(store, :get_metrics, 5_000)
 
       assert metrics.cache_misses == 1
       assert metrics.cache_hit_ratio == 0.0
@@ -347,17 +347,17 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
 
     test "calculates cache hit ratio correctly", %{store: store} do
       artifact = Artifact.new("job-ratio-123", 1, :ir_result, %{}, %{})
-      {:ok, stored} = GenServer.call(store, {:store, artifact})
+      {:ok, stored} = GenServer.call(store, {:store, artifact}, 5_000)
 
       # 3 hits
       for _ <- 1..3 do
-        GenServer.call(store, {:get, stored.id})
+        GenServer.call(store, {:get, stored.id}, 5_000)
       end
 
       # 1 miss
-      GenServer.call(store, {:get, "missing"})
+      GenServer.call(store, {:get, "missing"}, 5_000)
 
-      {:ok, metrics} = GenServer.call(store, :get_metrics)
+      {:ok, metrics} = GenServer.call(store, :get_metrics, 5_000)
 
       assert metrics.cache_hits == 3
       assert metrics.cache_misses == 1
@@ -368,10 +368,10 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
       # Store 5 artifacts
       for i <- 1..5 do
         artifact = Artifact.new("job-count-#{i}", 1, :ir_result, %{}, %{})
-        GenServer.call(store, {:store, artifact})
+        GenServer.call(store, {:store, artifact}, 5_000)
       end
 
-      {:ok, metrics} = GenServer.call(store, :get_metrics)
+      {:ok, metrics} = GenServer.call(store, :get_metrics, 5_000)
 
       assert metrics.total_artifacts == 5
     end
@@ -388,7 +388,7 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
         for i <- 1..20 do
           Task.async(fn ->
             artifact = Artifact.new("job-concurrent-#{i}", 1, :ir_result, %{index: i}, %{})
-            GenServer.call(store, {:store, artifact})
+            GenServer.call(store, {:store, artifact}, 5_000)
           end)
         end
 
@@ -401,20 +401,20 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
                _ -> false
              end)
 
-      {:ok, metrics} = GenServer.call(store, :get_metrics)
+      {:ok, metrics} = GenServer.call(store, :get_metrics, 5_000)
       assert metrics.total_artifacts == 20
     end
 
     test "handles concurrent reads", %{store: store} do
       # Store artifact
       artifact = Artifact.new("job-read-concurrent", 1, :ir_result, %{}, %{})
-      {:ok, stored} = GenServer.call(store, {:store, artifact})
+      {:ok, stored} = GenServer.call(store, {:store, artifact}, 5_000)
 
       # Spawn 50 concurrent reads
       tasks =
         for _ <- 1..50 do
           Task.async(fn ->
-            GenServer.call(store, {:get, stored.id})
+            GenServer.call(store, {:get, stored.id}, 5_000)
           end)
         end
 
@@ -437,17 +437,17 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
       artifact = Artifact.new("job-nil-time", 1, :ir_result, %{}, %{})
       artifact = %{artifact | created_at: nil}
 
-      {:ok, stored} = GenServer.call(store, {:store, artifact})
+      {:ok, stored} = GenServer.call(store, {:store, artifact}, 5_000)
       assert stored.created_at != nil
     end
 
     test "handles empty query", %{store: store} do
-      {:ok, results} = GenServer.call(store, {:query, %{}})
+      {:ok, results} = GenServer.call(store, {:query, %{}}, 5_000)
       assert is_list(results)
     end
 
     test "handles query with nil values", %{store: store} do
-      {:ok, results} = GenServer.call(store, {:query, %{job_id: nil, type: nil}})
+      {:ok, results} = GenServer.call(store, {:query, %{job_id: nil, type: nil}}, 5_000)
       assert is_list(results)
     end
   end
@@ -463,7 +463,7 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
 
       for i <- 1..1000 do
         artifact = Artifact.new("job-perf-#{rem(i, 10)}", i, :ir_result, %{index: i}, %{})
-        GenServer.call(store, {:store, artifact})
+        GenServer.call(store, {:store, artifact}, 5_000)
       end
 
       duration_ms = System.monotonic_time(:millisecond) - start_time
@@ -473,7 +473,7 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
 
       IO.puts("Stored 1000 artifacts in #{duration_ms}ms (avg: #{div(duration_ms, 1000)}ms)")
 
-      {:ok, metrics} = GenServer.call(store, :get_metrics)
+      {:ok, metrics} = GenServer.call(store, :get_metrics, 5_000)
       assert metrics.total_artifacts == 1000
     end
 
@@ -483,18 +483,18 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
       artifacts =
         for i <- 1..100 do
           artifact = Artifact.new("job-cache-#{i}", 1, :ir_result, %{}, %{})
-          {:ok, stored} = GenServer.call(store, {:store, artifact})
+          {:ok, stored} = GenServer.call(store, {:store, artifact}, 5_000)
           stored
         end
 
       # Read each 10 times
       for artifact <- artifacts do
         for _ <- 1..10 do
-          GenServer.call(store, {:get, artifact.id})
+          GenServer.call(store, {:get, artifact.id}, 5_000)
         end
       end
 
-      {:ok, metrics} = GenServer.call(store, :get_metrics)
+      {:ok, metrics} = GenServer.call(store, :get_metrics, 5_000)
 
       # Should have 1000 hits, 0 misses
       assert metrics.cache_hits == 1000

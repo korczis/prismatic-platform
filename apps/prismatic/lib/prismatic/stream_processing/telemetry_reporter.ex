@@ -531,7 +531,7 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
     # 1000ms = 100% latency load
     latency_factor = min(avg_latency / 1000.0, 1.0)
     # 10k events/sec = 100% throughput load
-    throughput_factor = min(current_throughput / 10000.0, 1.0)
+    throughput_factor = min(current_throughput / 10_000.0, 1.0)
 
     (latency_factor + throughput_factor) / 2
   end

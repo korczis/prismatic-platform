@@ -52,7 +52,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
     test "starts successfully with default configuration" do
       assert {:ok, pid} = HistoryManager.start_link([])
       assert Process.alive?(pid)
-      assert GenServer.call(HistoryManager, :get_all_metrics_summary) == {:ok, %{}}
+      assert GenServer.call(HistoryManager, :get_all_metrics_summary, 5_000) == {:ok, %{}}
     end
 
     test "starts with custom configuration" do

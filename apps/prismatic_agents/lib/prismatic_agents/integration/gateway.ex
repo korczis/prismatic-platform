@@ -109,7 +109,7 @@ defmodule PrismaticAgents.Integration.Gateway do
   """
   @spec circuit_breaker_status() :: {:ok, map()}
   def circuit_breaker_status do
-    GenServer.call(__MODULE__, :circuit_breaker_status)
+    GenServer.call(__MODULE__, :circuit_breaker_status, 5_000)
   end
 
   @doc """
@@ -124,7 +124,7 @@ defmodule PrismaticAgents.Integration.Gateway do
   """
   @spec stats() :: {:ok, map()}
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """

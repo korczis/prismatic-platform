@@ -39,7 +39,7 @@ defmodule PrismaticStorageMeilisearchPropertyTest do
   end
 
   defp valid_host do
-    gen all(port <- integer(1024..65535)) do
+    gen all(port <- integer(1024..65_535)) do
       "http://localhost:#{port}"
     end
   end

@@ -101,7 +101,7 @@ defmodule Prismatic.Agents.Validation.Lean4MCPTools do
           timeout: %{
             type: "integer",
             description: "Verification timeout in milliseconds",
-            default: 60000
+            default: 60_000
           }
         },
         required: ["theorem"]
@@ -146,7 +146,7 @@ defmodule Prismatic.Agents.Validation.Lean4MCPTools do
           timeout: %{
             type: "integer",
             description: "Synthesis timeout in milliseconds",
-            default: 30000
+            default: 30_000
           }
         },
         required: ["proposition"]
@@ -173,7 +173,7 @@ defmodule Prismatic.Agents.Validation.Lean4MCPTools do
           timeout: %{
             type: "integer",
             description: "Type checking timeout in milliseconds",
-            default: 10000
+            default: 10_000
           }
         },
         required: ["expression"]
@@ -203,7 +203,7 @@ defmodule Prismatic.Agents.Validation.Lean4MCPTools do
           timeout: %{
             type: "integer",
             description: "Validation timeout in milliseconds",
-            default: 60000
+            default: 60_000
           }
         },
         required: ["assertions", "domain"]
@@ -260,7 +260,7 @@ defmodule Prismatic.Agents.Validation.Lean4MCPTools do
     domain = Map.get(params, "domain", "general")
     generate_certificate = Map.get(params, "generate_certificate", true)
     check_types = Map.get(params, "check_types", true)
-    timeout = Map.get(params, "timeout", 60000)
+    timeout = Map.get(params, "timeout", 60_000)
 
     task = %{
       type: "verify_theorem",
@@ -302,7 +302,7 @@ defmodule Prismatic.Agents.Validation.Lean4MCPTools do
     domain = Map.get(params, "domain", "general")
     tactics = Map.get(params, "tactics")
     max_depth = Map.get(params, "max_depth", 10)
-    timeout = Map.get(params, "timeout", 30000)
+    timeout = Map.get(params, "timeout", 30_000)
 
     task = %{
       type: "synthesize_proof",
@@ -339,7 +339,7 @@ defmodule Prismatic.Agents.Validation.Lean4MCPTools do
   defp handle_check_types(params, lean4_agent) do
     expression = Map.get(params, "expression")
     expected_type = Map.get(params, "expected_type")
-    timeout = Map.get(params, "timeout", 10000)
+    timeout = Map.get(params, "timeout", 10_000)
 
     task = %{
       type: "check_types",
@@ -374,7 +374,7 @@ defmodule Prismatic.Agents.Validation.Lean4MCPTools do
   defp handle_validate_compliance(params, lean4_agent) do
     assertions = Map.get(params, "assertions", [])
     domain = Map.get(params, "domain", "gdpr")
-    timeout = Map.get(params, "timeout", 60000)
+    timeout = Map.get(params, "timeout", 60_000)
 
     task = %{
       type: "validate_compliance",
@@ -420,7 +420,7 @@ defmodule Prismatic.Agents.Validation.Lean4MCPTools do
       force_reload: force_reload
     }
 
-    case GenServer.call(lean4_agent, {:execute_task, task}) do
+    case GenServer.call(lean4_agent, {:execute_task, task}, 5_000) do
       {:ok, result} ->
         {:ok,
          %{
@@ -478,7 +478,8 @@ defmodule Prismatic.Agents.Validation.Lean4MCPTools do
     # This would integrate with the actual MCP server implementation
     case GenServer.call(
            mcp_server,
-           {:register_tool, tool.name, tool.description, tool.input_schema}
+           {:register_tool, tool.name, tool.description, tool.input_schema},
+           5_000
          ) do
       :ok ->
         # Register handler
@@ -487,7 +488,8 @@ defmodule Prismatic.Agents.Validation.Lean4MCPTools do
           {:register_handler, tool.name,
            fn params ->
              tool.handler.(params, lean4_agent)
-           end}
+           end},
+          5_000
         )
 
       {:error, reason} ->

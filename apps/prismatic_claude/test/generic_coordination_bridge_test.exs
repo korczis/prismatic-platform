@@ -305,7 +305,7 @@ defmodule PrismaticClaude.GenericCoordinationBridgeTest do
       {3, nil},  # 30% chance of no constraints
       {7, map(%{  # 70% chance of having constraints
         "max_cost" => float(min: 0.01, max: 1.0),
-        "max_latency" => integer(1000, 30000),
+        "max_latency" => integer(1000, 30_000),
         "preferred_providers" => list(provider_generator(), min_length: 1, max_length: 3),
         "required_capabilities" => list(capability_generator(), max_length: 3)
       })}

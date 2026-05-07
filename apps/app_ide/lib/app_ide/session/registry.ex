@@ -82,20 +82,36 @@ defmodule AppIde.Session.Registry do
 
   @doc """
   Lists all active sessions.
+
+  Defensive: the ETS table only exists once `init/1` has run. Telemetry pollers
+  scheduled by sibling supervisors may invoke this before the registry boots,
+  in which case the table lookup is a `:badarg`. Treat that as "no sessions".
   """
   @spec list_sessions() :: [session_entry()]
   def list_sessions do
-    :ets.tab2list(@table_name)
-    |> Enum.map(fn {_id, entry} -> entry end)
-    |> Enum.sort_by(& &1.last_activity_at, {:desc, DateTime})
+    case :ets.whereis(@table_name) do
+      :undefined ->
+        []
+
+      _ref ->
+        @table_name
+        |> :ets.tab2list()
+        |> Enum.map(fn {_id, entry} -> entry end)
+        |> Enum.sort_by(& &1.last_activity_at, {:desc, DateTime})
+    end
   end
 
   @doc """
   Returns the count of active sessions.
+
+  Returns 0 when the ETS table has not yet been created (see `list_sessions/0`).
   """
   @spec active_count() :: non_neg_integer()
   def active_count do
-    :ets.info(@table_name, :size)
+    case :ets.whereis(@table_name) do
+      :undefined -> 0
+      _ref -> :ets.info(@table_name, :size)
+    end
   end
 
   # Server callbacks

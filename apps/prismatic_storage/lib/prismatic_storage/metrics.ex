@@ -726,7 +726,7 @@ defmodule PrismaticStorage.Metrics do
     # Cap at 2x multiplier
     load_factor = min(scheduler_usage / 50.0, 2.0)
     # Process count impact
-    process_factor = min(process_count / 10000.0, 1.5)
+    process_factor = min(process_count / 10_000.0, 1.5)
 
     # Base latency in ms
     base = 0.8

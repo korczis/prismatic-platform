@@ -89,7 +89,7 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreaker do
   """
   @spec monitor_epistemic_drift() :: {:ok, map()} | {:warning, map()} | {:critical, map()}
   def monitor_epistemic_drift do
-    GenServer.call(@name, :monitor_epistemic_drift)
+    GenServer.call(@name, :monitor_epistemic_drift, 5_000)
   end
 
   @doc """
@@ -105,7 +105,7 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreaker do
   """
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(@name, :get_status)
+    GenServer.call(@name, :get_status, 5_000)
   end
 
   @doc """
@@ -121,7 +121,7 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreaker do
   """
   @spec assess_meta_epistemic_health() :: map()
   def assess_meta_epistemic_health do
-    GenServer.call(@name, :assess_health)
+    GenServer.call(@name, :assess_health, 5_000)
   end
 
   @doc """
@@ -129,7 +129,7 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreaker do
   """
   @spec attempt_recovery() :: {:ok, :recovered} | {:error, String.t()}
   def attempt_recovery do
-    GenServer.call(@name, :attempt_recovery)
+    GenServer.call(@name, :attempt_recovery, 5_000)
   end
 
   ## GenServer Implementation
@@ -838,7 +838,7 @@ defmodule Prismatic3NL.Integration.NI12CircuitBreaker do
     {:ok, _} = monitor_epistemic_drift()
 
     # Clean up old indicators (older than 24 hours)
-    cutoff_time = DateTime.add(DateTime.utc_now(), -86400, :second)
+    cutoff_time = DateTime.add(DateTime.utc_now(), -86_400, :second)
 
     filtered_indicators = state.critical_indicators
     |> Enum.filter(fn {_key, data} ->

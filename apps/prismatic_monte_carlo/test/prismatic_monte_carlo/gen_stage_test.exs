@@ -57,17 +57,17 @@ defmodule PrismaticMonteCarlo.GenStageTest do
       {:ok, result1} =
         MCStage.pipeline(
           simulation_fn: sim_fn,
-          params: %{seed: 12345},
+          params: %{seed: 12_345},
           iterations: 10,
-          seed: 12345
+          seed: 12_345
         )
 
       {:ok, result2} =
         MCStage.pipeline(
           simulation_fn: sim_fn,
-          params: %{seed: 12345},
+          params: %{seed: 12_345},
           iterations: 10,
-          seed: 12345
+          seed: 12_345
         )
 
       # Both should produce the same number of samples

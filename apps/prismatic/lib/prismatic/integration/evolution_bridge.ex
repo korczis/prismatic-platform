@@ -143,7 +143,7 @@ defmodule Prismatic.Integration.EvolutionBridge do
   @spec register_contribution(squad(), map()) :: :ok | {:error, term()}
   def register_contribution(squad, contribution_data)
       when squad in [:alpha, :bravo, :charlie, :delta] do
-    GenServer.call(__MODULE__, {:register_contribution, squad, contribution_data})
+    GenServer.call(__MODULE__, {:register_contribution, squad, contribution_data}, 5_000)
   end
 
   @doc """
@@ -151,7 +151,7 @@ defmodule Prismatic.Integration.EvolutionBridge do
   """
   @spec validate_integration(squad(), squad()) :: {:ok, :validated} | {:error, term()}
   def validate_integration(from_squad, to_squad) do
-    GenServer.call(__MODULE__, {:validate_integration, from_squad, to_squad})
+    GenServer.call(__MODULE__, {:validate_integration, from_squad, to_squad}, 5_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule Prismatic.Integration.EvolutionBridge do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule Prismatic.Integration.EvolutionBridge do
   """
   @spec get_squad_status(squad()) :: {:ok, squad_status()} | {:error, :not_found}
   def get_squad_status(squad) do
-    GenServer.call(__MODULE__, {:get_squad_status, squad})
+    GenServer.call(__MODULE__, {:get_squad_status, squad}, 5_000)
   end
 
   @doc """
@@ -175,7 +175,7 @@ defmodule Prismatic.Integration.EvolutionBridge do
   """
   @spec trigger_validation_cycle() :: {:ok, map()} | {:error, term()}
   def trigger_validation_cycle do
-    GenServer.call(__MODULE__, :trigger_validation_cycle)
+    GenServer.call(__MODULE__, :trigger_validation_cycle, 5_000)
   end
 
   @doc """
@@ -191,7 +191,7 @@ defmodule Prismatic.Integration.EvolutionBridge do
   """
   @spec coordinate_atomic_commit(list()) :: {:ok, map()} | {:error, term()}
   def coordinate_atomic_commit(deliverables) when is_list(deliverables) do
-    GenServer.call(__MODULE__, {:coordinate_atomic_commit, deliverables})
+    GenServer.call(__MODULE__, {:coordinate_atomic_commit, deliverables}, 5_000)
   end
 
   @doc """
@@ -199,7 +199,7 @@ defmodule Prismatic.Integration.EvolutionBridge do
   """
   @spec get_integration_history(squad(), squad()) :: {:ok, [integration_record()]}
   def get_integration_history(from_squad, to_squad) do
-    GenServer.call(__MODULE__, {:get_integration_history, from_squad, to_squad})
+    GenServer.call(__MODULE__, {:get_integration_history, from_squad, to_squad}, 5_000)
   end
 
   # ===========================================================================

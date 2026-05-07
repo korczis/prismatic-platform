@@ -401,7 +401,7 @@ defmodule Prismatic.LLM.RouterV2.GenomeTest do
 
       check all(
               gene_name <- member_of(gene_names),
-              value <- float(min: -1000, max: 10000)
+              value <- float(min: -1000, max: 10_000)
             ) do
         genome = Genome.default()
         def_info = definitions[gene_name]

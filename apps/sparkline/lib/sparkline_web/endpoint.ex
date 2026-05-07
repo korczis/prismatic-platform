@@ -13,13 +13,21 @@ defmodule SparklineWeb.Endpoint do
     same_site: "Lax"
   ]
 
+  # Long-polling disabled in :dev/:test so any WebSocket failure surfaces
+  # immediately as a disconnect flash instead of being silently masked by a
+  # transport downgrade. Production keeps it as a corp-proxy safety net.
+  @longpoll_config (case Mix.env() do
+                      env when env in [:dev, :test] -> false
+                      _ -> [connect_info: [session: @session_options]]
+                    end)
+
   socket "/live", Phoenix.LiveView.Socket,
     websocket: [
       connect_info: [session: @session_options],
       compress: true,
       max_frame_size: 8_000_000
     ],
-    longpoll: [connect_info: [session: @session_options]]
+    longpoll: @longpoll_config
 
   # Serve at "/" the static files from "priv/static" directory.
   #

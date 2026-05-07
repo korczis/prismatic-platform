@@ -150,13 +150,13 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
 
   @spec summary(GenServer.server()) :: map()
   def summary(server \\ __MODULE__) do
-    GenServer.call(server, :summary)
+    GenServer.call(server, :summary, 5_000)
   end
 
   @spec export(GenServer.server(), export_format(), keyword()) ::
           {:ok, String.t() | map()} | {:error, term()}
   def export(server \\ __MODULE__, format, opts \\ []) do
-    GenServer.call(server, {:export, format, opts})
+    GenServer.call(server, {:export, format, opts}, 5_000)
   end
 
   @spec export_prometheus(GenServer.server()) :: String.t()
@@ -169,28 +169,28 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Metrics do
 
   @spec get_history(GenServer.server(), atom(), keyword()) :: list(metric())
   def get_history(server \\ __MODULE__, metric_name, opts \\ []) do
-    GenServer.call(server, {:get_history, metric_name, opts})
+    GenServer.call(server, {:get_history, metric_name, opts}, 5_000)
   end
 
   @spec get_statistics(GenServer.server(), atom(), keyword()) :: map() | {:error, term()}
   def get_statistics(server \\ __MODULE__, metric_name, opts \\ []) do
-    GenServer.call(server, {:get_statistics, metric_name, opts})
+    GenServer.call(server, {:get_statistics, metric_name, opts}, 5_000)
   end
 
   @spec set_alert_threshold(GenServer.server(), atom(), alert_condition(), number(), String.t()) ::
           :ok
   def set_alert_threshold(server \\ __MODULE__, metric_name, condition, value, message) do
-    GenServer.call(server, {:set_alert_threshold, metric_name, condition, value, message})
+    GenServer.call(server, {:set_alert_threshold, metric_name, condition, value, message}, 5_000)
   end
 
   @spec get_alert_status(GenServer.server()) :: list(map())
   def get_alert_status(server \\ __MODULE__) do
-    GenServer.call(server, :get_alert_status)
+    GenServer.call(server, :get_alert_status, 5_000)
   end
 
   @spec clear_metrics(GenServer.server()) :: :ok
   def clear_metrics(server \\ __MODULE__) do
-    GenServer.call(server, :clear_metrics)
+    GenServer.call(server, :clear_metrics, 5_000)
   end
 
   # GenServer Callbacks

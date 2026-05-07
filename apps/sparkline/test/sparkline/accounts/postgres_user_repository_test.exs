@@ -76,7 +76,7 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
           PostgresUserRepository.create(attrs)
         end)
 
-      assert time < 10000, "Query took #{time}μs, expected <10000μs (10ms)"
+      assert time < 10_000, "Query took #{time}μs, expected <10000μs (10ms)"
     end
   end
 
@@ -150,7 +150,7 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
           PostgresUserRepository.list(limit: 100)
         end)
 
-      assert time < 10000, "Query took #{time}μs, expected <10000μs (10ms)"
+      assert time < 10_000, "Query took #{time}μs, expected <10000μs (10ms)"
     end
   end
 

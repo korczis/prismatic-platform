@@ -40,7 +40,7 @@ defmodule PrismaticPatterns.ContentDiff.Manager do
   @spec check_and_update(GenServer.server(), source_id(), content()) ::
           {:changed, hash() | nil, hash()} | {:unchanged, hash()}
   def check_and_update(server \\ __MODULE__, source_id, content) do
-    GenServer.call(server, {:check_and_update, source_id, content})
+    GenServer.call(server, {:check_and_update, source_id, content}, 5_000)
   end
 
   @doc """
@@ -48,7 +48,7 @@ defmodule PrismaticPatterns.ContentDiff.Manager do
   """
   @spec get_hash(GenServer.server(), source_id()) :: hash() | nil
   def get_hash(server \\ __MODULE__, source_id) do
-    GenServer.call(server, {:get_hash, source_id})
+    GenServer.call(server, {:get_hash, source_id}, 5_000)
   end
 
   @doc """
@@ -56,7 +56,7 @@ defmodule PrismaticPatterns.ContentDiff.Manager do
   """
   @spec put_hash(GenServer.server(), source_id(), hash()) :: :ok
   def put_hash(server \\ __MODULE__, source_id, hash) do
-    GenServer.call(server, {:put_hash, source_id, hash})
+    GenServer.call(server, {:put_hash, source_id, hash}, 5_000)
   end
 
   @doc """
@@ -64,7 +64,7 @@ defmodule PrismaticPatterns.ContentDiff.Manager do
   """
   @spec get_all_hashes(GenServer.server()) :: %{source_id() => hash()}
   def get_all_hashes(server \\ __MODULE__) do
-    GenServer.call(server, :get_all_hashes)
+    GenServer.call(server, :get_all_hashes, 5_000)
   end
 
   @doc """
@@ -72,7 +72,7 @@ defmodule PrismaticPatterns.ContentDiff.Manager do
   """
   @spec clear_all(GenServer.server()) :: :ok
   def clear_all(server \\ __MODULE__) do
-    GenServer.call(server, :clear_all)
+    GenServer.call(server, :clear_all, 5_000)
   end
 
   @doc """
@@ -81,7 +81,7 @@ defmodule PrismaticPatterns.ContentDiff.Manager do
   @spec batch_check(GenServer.server(), [{source_id(), content()}]) ::
           [{source_id(), {:changed | :unchanged, hash() | nil, hash()}}]
   def batch_check(server \\ __MODULE__, sources) do
-    GenServer.call(server, {:batch_check, sources})
+    GenServer.call(server, {:batch_check, sources}, 5_000)
   end
 
   # GenServer implementation

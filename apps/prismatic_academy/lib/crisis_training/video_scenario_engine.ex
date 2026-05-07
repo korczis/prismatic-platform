@@ -353,10 +353,10 @@ defmodule CrisisTraining.VideoScenarioEngine do
            id: "intro",
            video_url: "/videos/scenarios/hostage_negotiation/01_intro.mp4",
            # 45 seconds
-           duration: 45000,
+           duration: 45_000,
            decision_point: %{
              # 43 seconds in
-             timestamp: 43000,
+             timestamp: 43_000,
              options: [
                %{
                  id: "establish_contact",
@@ -406,9 +406,9 @@ defmodule CrisisTraining.VideoScenarioEngine do
          %{
            id: "contact_established",
            video_url: "/videos/scenarios/hostage_negotiation/02_contact.mp4",
-           duration: 60000,
+           duration: 60_000,
            decision_point: %{
-             timestamp: 55000,
+             timestamp: 55_000,
              options: [
                %{
                  id: "empathy_approach",
@@ -458,9 +458,9 @@ defmodule CrisisTraining.VideoScenarioEngine do
          %{
            id: "intel_gathering",
            video_url: "/videos/scenarios/hostage_negotiation/03_intel.mp4",
-           duration: 90000,
+           duration: 90_000,
            decision_point: %{
-             timestamp: 85000,
+             timestamp: 85_000,
              options: [
                %{
                  id: "tactical_intel",

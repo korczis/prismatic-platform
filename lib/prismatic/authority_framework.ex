@@ -49,63 +49,63 @@ defmodule Prismatic.AuthorityFramework do
   Check if entity has required authority level.
   """
   def has_authority?(entity, required_level, scope \\ :platform) do
-    GenServer.call(__MODULE__, {:has_authority, entity, required_level, scope})
+    GenServer.call(__MODULE__, {:has_authority, entity, required_level, scope}, 5_000)
   end
 
   @doc """
   Grant authority level to entity.
   """
   def grant_authority(entity, level, scope, granted_by) do
-    GenServer.call(__MODULE__, {:grant_authority, entity, level, scope, granted_by})
+    GenServer.call(__MODULE__, {:grant_authority, entity, level, scope, granted_by}, 5_000)
   end
 
   @doc """
   Get current authority for entity.
   """
   def get_authority(entity) do
-    GenServer.call(__MODULE__, {:get_authority, entity})
+    GenServer.call(__MODULE__, {:get_authority, entity}, 5_000)
   end
 
   @doc """
   Validate authority hierarchy compliance.
   """
   def validate_authority_claims do
-    GenServer.call(__MODULE__, :validate_authority_claims)
+    GenServer.call(__MODULE__, :validate_authority_claims, 5_000)
   end
 
   @doc """
   Get authority statistics.
   """
   def get_authority_statistics do
-    GenServer.call(__MODULE__, :get_authority_statistics)
+    GenServer.call(__MODULE__, :get_authority_statistics, 5_000)
   end
 
   @doc """
   Validate cross-system authority consistency.
   """
   def validate_cross_system_consistency do
-    GenServer.call(__MODULE__, :validate_cross_system_consistency)
+    GenServer.call(__MODULE__, :validate_cross_system_consistency, 5_000)
   end
 
   @doc """
   Perform advanced authority pattern analysis.
   """
   def analyze_authority_patterns do
-    GenServer.call(__MODULE__, :analyze_authority_patterns)
+    GenServer.call(__MODULE__, :analyze_authority_patterns, 5_000)
   end
 
   @doc """
   Detect real-time authority violations.
   """
   def detect_authority_violations do
-    GenServer.call(__MODULE__, :detect_authority_violations)
+    GenServer.call(__MODULE__, :detect_authority_violations, 5_000)
   end
 
   @doc """
   Validate authority chain integrity.
   """
   def validate_authority_chains do
-    GenServer.call(__MODULE__, :validate_authority_chains)
+    GenServer.call(__MODULE__, :validate_authority_chains, 5_000)
   end
 
   ## GenServer Implementation

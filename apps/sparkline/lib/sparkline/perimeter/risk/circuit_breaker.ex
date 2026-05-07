@@ -46,7 +46,7 @@ defmodule Sparkline.Perimeter.Risk.CircuitBreaker do
   Execute function through circuit breaker.
   """
   def call(breaker_name) do
-    GenServer.call(breaker_name, :check_state)
+    GenServer.call(breaker_name, :check_state, 5_000)
   end
 
   @doc """
@@ -67,7 +67,7 @@ defmodule Sparkline.Perimeter.Risk.CircuitBreaker do
   Get current circuit breaker status.
   """
   def status(breaker_name) do
-    GenServer.call(breaker_name, :get_status)
+    GenServer.call(breaker_name, :get_status, 5_000)
   end
 
   # Server callbacks

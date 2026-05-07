@@ -136,7 +136,7 @@ defmodule Darwinization.Mendel.FitnessEvaluatorTest do
       task_type: task_type
     } do
       context = %{
-        population_hashes: [12345, 23456, 34567, 45678],
+        population_hashes: [12_345, 23_456, 34_567, 45_678],
         generation: 5,
         population_size: 20
       }

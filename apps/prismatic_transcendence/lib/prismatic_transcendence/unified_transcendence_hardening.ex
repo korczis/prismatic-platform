@@ -119,13 +119,13 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
   @doc "Add a system to protection monitoring"
   @spec protect_system(atom(), map()) :: {:ok, map()} | {:error, term()}
   def protect_system(system_name, protection_config) do
-    GenServer.call(__MODULE__, {:protect_system, system_name, protection_config})
+    GenServer.call(__MODULE__, {:protect_system, system_name, protection_config}, 5_000)
   end
 
   @doc "Remove a system from protection monitoring"
   @spec unprotect_system(atom()) :: {:ok, map()} | {:error, term()}
   def unprotect_system(system_name) do
-    GenServer.call(__MODULE__, {:unprotect_system, system_name})
+    GenServer.call(__MODULE__, {:unprotect_system, system_name}, 5_000)
   end
 
   @doc "Get detailed stability report"

@@ -56,7 +56,7 @@ defmodule Sparkline.FeatureFlags do
   """
   @spec enabled?(atom(), keyword()) :: boolean()
   def enabled?(flag_name, context \\ []) do
-    GenServer.call(__MODULE__, {:check_flag, flag_name, context})
+    GenServer.call(__MODULE__, {:check_flag, flag_name, context}, 5_000)
   rescue
     _ ->
       # Default to safe state if feature flag service is down
@@ -74,7 +74,7 @@ defmodule Sparkline.FeatureFlags do
   """
   @spec update(atom(), keyword()) :: :ok | {:error, term()}
   def update(flag_name, attrs) do
-    GenServer.call(__MODULE__, {:update_flag, flag_name, attrs})
+    GenServer.call(__MODULE__, {:update_flag, flag_name, attrs}, 5_000)
   end
 
   @doc """
@@ -82,7 +82,7 @@ defmodule Sparkline.FeatureFlags do
   """
   @spec emergency_disable_all() :: :ok
   def emergency_disable_all do
-    GenServer.call(__MODULE__, :emergency_disable_all)
+    GenServer.call(__MODULE__, :emergency_disable_all, 5_000)
   end
 
   @doc """
@@ -90,7 +90,7 @@ defmodule Sparkline.FeatureFlags do
   """
   @spec get_all() :: map()
   def get_all do
-    GenServer.call(__MODULE__, :get_all)
+    GenServer.call(__MODULE__, :get_all, 5_000)
   end
 
   @doc """

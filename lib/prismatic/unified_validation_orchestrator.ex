@@ -57,21 +57,21 @@ defmodule Prismatic.UnifiedValidationOrchestrator do
   Get integration health status.
   """
   def get_integration_health do
-    GenServer.call(__MODULE__, :get_integration_health)
+    GenServer.call(__MODULE__, :get_integration_health, 5_000)
   end
 
   @doc """
   Get unified NCLB compliance status.
   """
   def get_nclb_compliance_status do
-    GenServer.call(__MODULE__, :get_nclb_compliance_status)
+    GenServer.call(__MODULE__, :get_nclb_compliance_status, 5_000)
   end
 
   @doc """
   Get cross-system validation summary.
   """
   def get_validation_summary do
-    GenServer.call(__MODULE__, :get_validation_summary)
+    GenServer.call(__MODULE__, :get_validation_summary, 5_000)
   end
 
   ## GenServer Implementation
@@ -166,7 +166,7 @@ defmodule Prismatic.UnifiedValidationOrchestrator do
   def handle_info(:periodic_health_check, state) do
     # Periodic integration health monitoring
     spawn(fn ->
-      GenServer.call(__MODULE__, :get_integration_health)
+      GenServer.call(__MODULE__, :get_integration_health, 5_000)
     end)
 
     # Schedule next check
@@ -193,7 +193,7 @@ defmodule Prismatic.UnifiedValidationOrchestrator do
   defp initial_health_check do
     # Wait for all systems to start
     Process.sleep(3000)
-    GenServer.call(__MODULE__, :get_integration_health)
+    GenServer.call(__MODULE__, :get_integration_health, 5_000)
   end
 
   defp perform_comprehensive_validation do

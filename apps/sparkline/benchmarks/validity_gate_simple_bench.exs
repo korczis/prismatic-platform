@@ -144,7 +144,7 @@ test_sizes = [
   {"small (100 chars)", String.duplicate("test ", 20)},
   {"medium (1KB)", String.duplicate("test ", 200)},
   {"large (10KB)", String.duplicate("test ", 2000)},
-  {"huge (100KB)", String.duplicate("test ", 20000)}
+  {"huge (100KB)", String.duplicate("test ", 20_000)}
 ]
 
 for {label, input} <- test_sizes do

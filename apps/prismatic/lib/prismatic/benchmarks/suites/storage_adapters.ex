@@ -88,7 +88,7 @@ defmodule Prismatic.Benchmarks.Suites.StorageAdapters do
       # New 16 benchmarks
       "storage_batch_delete" => %{target: 80, warning: 250, critical: 600},
       "storage_count_all" => %{target: 200, warning: 600, critical: 1500},
-      "storage_stream_into" => %{target: 1500, warning: 4000, critical: 10000},
+      "storage_stream_into" => %{target: 1500, warning: 4000, critical: 10_000},
       "storage_concurrent_write" => %{target: 80, warning: 250, critical: 600},
       "storage_random_access" => %{target: 150, warning: 400, critical: 1000},
       "storage_ttl_check" => %{target: 20, warning: 60, critical: 150},

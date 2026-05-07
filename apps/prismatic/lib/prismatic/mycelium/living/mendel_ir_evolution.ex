@@ -79,7 +79,7 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
   """
   @spec get_best_params(atom()) :: {:ok, map()} | {:error, :not_found}
   def get_best_params(instruction_type) do
-    GenServer.call(__MODULE__, {:get_best, instruction_type})
+    GenServer.call(__MODULE__, {:get_best, instruction_type}, 5_000)
   end
 
   @doc """
@@ -238,7 +238,7 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
   defp generate_random_params(:external_issue_tracking) do
     %{
       retry_count: Enum.random(0..3),
-      timeout_ms: Enum.random([5000, 10000, 15000, 30000]),
+      timeout_ms: Enum.random([5000, 10_000, 15_000, 30_000]),
       batch_size: Enum.random([1, 5, 10, 20]),
       parallel_execution: Enum.random([true, false]),
       rate_limit_delay_ms: Enum.random([0, 100, 500, 1000]),
@@ -429,7 +429,7 @@ defmodule Prismatic.Mycelium.Living.MendelIREvolution do
   end
 
   defp mutate_value(:timeout_ms, value) when is_integer(value) do
-    max(1000, min(60000, value + Enum.random([-5000, -1000, 0, 1000, 5000])))
+    max(1000, min(60_000, value + Enum.random([-5000, -1000, 0, 1000, 5000])))
   end
 
   defp mutate_value(:batch_size, value) when is_integer(value) do

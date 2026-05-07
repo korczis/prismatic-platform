@@ -15,14 +15,14 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
   """
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.CaseBadges,
+    only: [status_badge_class: 1, priority_badge_class: 1]
+
   alias Prismatic.Investigations
   alias Prismatic.Investigations.RunCoordinator
 
   # CDUP doctrine: status_badge_class/1 + priority_badge_class/1 imported
   # from shared module (was byte-identical inline defp before).
-  import PrismaticWeb.Components.CaseBadges,
-    only: [status_badge_class: 1, priority_badge_class: 1]
-
   require Logger
 
   @impl true
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
           </div>
         <% else %>
           <!-- Case Header -->
-          <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
+          <div class="bg-white/5 shadow rounded-lg p-6 mb-6">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between">
               <div class="flex-1">
                 <div class="flex items-center gap-3 mb-2">
@@ -307,7 +307,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
                   <button
                     id="export-menu-button"
                     type="button"
-                    class="inline-flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
+                    class="inline-flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
                   >
                     <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
                 <button
                   phx-click="archive_case"
                   data-confirm="Are you sure you want to archive this case?"
-                  class="inline-flex items-center justify-center px-4 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none bg-white/[0.03] text-red-400 border-red-600 hover:bg-red-900"
+                  class="inline-flex items-center justify-center px-4 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none bg-white/5 text-red-400 border-red-600 hover:bg-red-900"
                 >
                   <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -341,7 +341,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
           </div>
           
     <!-- Runs Timeline -->
-          <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <div class="bg-white/5 shadow rounded-lg p-6">
             <h2 class="text-lg font-medium text-white mb-4">
               Epistemic Runs Timeline
             </h2>

@@ -131,7 +131,7 @@ defmodule PrismaticTracking.Fingerprint.WebGL do
       renderer == "Spoofed" -> true
 
       # Impossible capability combinations
-      is_integer(max_texture_size) and max_texture_size > 65536 -> true
+      is_integer(max_texture_size) and max_texture_size > 65_536 -> true
       is_integer(max_texture_size) and max_texture_size < 64 -> true
 
       true -> false
@@ -271,16 +271,16 @@ defmodule PrismaticTracking.Fingerprint.WebGL do
     vendor = extract_vendor(gpu_profile.vendor)
 
     base_caps = %{
-      max_texture_size: 16384,
+      max_texture_size: 16_384,
       max_vertex_attribs: 16,
-      max_viewport_dims: [16384, 16384],
+      max_viewport_dims: [16_384, 16_384],
       webgl2_available: true
     }
 
     case vendor do
-      :nvidia -> %{base_caps | max_texture_size: 32768}
-      :apple -> %{base_caps | max_texture_size: 16384}
-      :intel -> %{base_caps | max_texture_size: 16384}
+      :nvidia -> %{base_caps | max_texture_size: 32_768}
+      :apple -> %{base_caps | max_texture_size: 16_384}
+      :intel -> %{base_caps | max_texture_size: 16_384}
       :qualcomm -> %{base_caps | max_texture_size: 8192, max_viewport_dims: [8192, 8192]}
       _ -> base_caps
     end

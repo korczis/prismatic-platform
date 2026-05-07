@@ -4,7 +4,7 @@ defmodule AppAiInterpretability.AnalyzerTest do
   alias AppAiInterpretability.Analyzer
 
   @valid_subject %{
-    features: %{"age" => 35.0, "income" => 50000.0, "score" => 720.0},
+    features: %{"age" => 35.0, "income" => 50_000.0, "score" => 720.0},
     output: 0.85
   }
 

@@ -208,7 +208,7 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
   """
   @spec route(map(), keyword()) :: {:ok, provider()} | {:error, term()}
   def route(task_spec, opts \\ []) do
-    GenServer.call(__MODULE__, {:route, task_spec, opts})
+    GenServer.call(__MODULE__, {:route, task_spec, opts}, 5_000)
   end
 
   @doc """
@@ -227,7 +227,7 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
   @spec prepare_handoff(provider(), provider(), map()) ::
           {:ok, handoff_context()} | {:error, term()}
   def prepare_handoff(source, target, context) do
-    GenServer.call(__MODULE__, {:prepare_handoff, source, target, context})
+    GenServer.call(__MODULE__, {:prepare_handoff, source, target, context}, 5_000)
   end
 
   @doc """
@@ -244,7 +244,7 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
   """
   @spec complete_handoff(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def complete_handoff(handoff_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:complete_handoff, handoff_id, opts})
+    GenServer.call(__MODULE__, {:complete_handoff, handoff_id, opts}, 5_000)
   end
 
   @doc """
@@ -260,7 +260,7 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
   """
   @spec get_provider_status(provider() | nil) :: {:ok, map()}
   def get_provider_status(provider \\ nil) do
-    GenServer.call(__MODULE__, {:get_provider_status, provider})
+    GenServer.call(__MODULE__, {:get_provider_status, provider}, 5_000)
   end
 
   @doc """

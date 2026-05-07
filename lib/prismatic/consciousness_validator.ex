@@ -47,28 +47,28 @@ defmodule Prismatic.ConsciousnessValidator do
   Get consciousness implementation assessment.
   """
   def assess_consciousness_implementation do
-    GenServer.call(__MODULE__, :assess_implementation)
+    GenServer.call(__MODULE__, :assess_implementation, 5_000)
   end
 
   @doc """
   Calculate evidence-to-claim ratio for consciousness features.
   """
   def calculate_evidence_ratio do
-    GenServer.call(__MODULE__, :calculate_evidence_ratio)
+    GenServer.call(__MODULE__, :calculate_evidence_ratio, 5_000)
   end
 
   @doc """
   Get consciousness readiness status.
   """
   def get_consciousness_readiness do
-    GenServer.call(__MODULE__, :get_readiness)
+    GenServer.call(__MODULE__, :get_readiness, 5_000)
   end
 
   @doc """
   Discover all consciousness modules in the codebase.
   """
   def discover_consciousness_modules do
-    GenServer.call(__MODULE__, :discover_modules)
+    GenServer.call(__MODULE__, :discover_modules, 5_000)
   end
 
   ## GenServer Implementation
@@ -151,7 +151,7 @@ defmodule Prismatic.ConsciousnessValidator do
   def handle_info(:trigger_discovery, state) do
     # Async discovery
     spawn(fn ->
-      GenServer.call(__MODULE__, :discover_modules)
+      GenServer.call(__MODULE__, :discover_modules, 5_000)
     end)
 
     {:noreply, state}

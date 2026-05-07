@@ -233,7 +233,7 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
 
     # Get 24h stats
     now = DateTime.utc_now()
-    yesterday = DateTime.add(now, -86400, :second)
+    yesterday = DateTime.add(now, -86_400, :second)
 
     intents_24h =
       Repo.all(

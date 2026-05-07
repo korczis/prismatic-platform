@@ -87,7 +87,7 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
   }
 
   @exhaustion_config %{
-    max_concurrent: 10000,
+    max_concurrent: 10_000,
     timeout_seconds: 300,        # 5 minute timeout
     instruction_count: 50
   }

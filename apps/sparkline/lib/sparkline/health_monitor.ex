@@ -66,28 +66,28 @@ defmodule Sparkline.HealthMonitor do
   Get current health status
   """
   def health_status do
-    GenServer.call(__MODULE__, :health_status)
+    GenServer.call(__MODULE__, :health_status, 5_000)
   end
 
   @doc """
   Get detailed health report
   """
   def health_report do
-    GenServer.call(__MODULE__, :health_report)
+    GenServer.call(__MODULE__, :health_report, 5_000)
   end
 
   @doc """
   Check if a specific service is healthy
   """
   def service_healthy?(service) do
-    GenServer.call(__MODULE__, {:service_healthy?, service})
+    GenServer.call(__MODULE__, {:service_healthy?, service}, 5_000)
   end
 
   @doc """
   Execute function with circuit breaker protection
   """
   def with_circuit_breaker(service, fun) do
-    GenServer.call(__MODULE__, {:circuit_breaker_call, service, fun})
+    GenServer.call(__MODULE__, {:circuit_breaker_call, service, fun}, 5_000)
   end
 
   @doc """

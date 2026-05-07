@@ -34,7 +34,7 @@ defmodule PrismaticMonteCarlo.Distributions.GumbelTest do
 
     test "samples have approximately correct mean" do
       dist = Gumbel.new(mu: 0.0, beta: 1.0)
-      samples = Gumbel.sample_n(dist, 10000)
+      samples = Gumbel.sample_n(dist, 10_000)
       mean = Enum.sum(samples) / length(samples)
       # Expected mean is approximately 0.5772 (Euler-Mascheroni constant)
       assert_in_delta mean, 0.5772, 0.2

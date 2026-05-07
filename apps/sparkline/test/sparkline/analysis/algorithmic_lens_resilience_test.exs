@@ -138,7 +138,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensResilienceTest do
       result =
         AlgorithmicLens.analyze(%{
           # Very long content
-          content: String.duplicate("a", 10000),
+          content: String.duplicate("a", 10_000),
           platform_scores: %{"x" => 0.5},
           invalid_key: :crashes_somewhere
         })

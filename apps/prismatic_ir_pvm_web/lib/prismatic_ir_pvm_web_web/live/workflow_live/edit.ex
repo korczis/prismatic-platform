@@ -33,11 +33,11 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Edit do
         </.link>
       </div>
 
-      <h1 class="text-2xl font-semibold leading-6 text-gray-900 dark:text-white mb-8">
+      <h1 class="mb-8 text-2xl font-semibold leading-6 text-gray-900 dark:text-white">
         Edit Workflow: {@workflow.case_id}
       </h1>
 
-      <div class="bg-white dark:bg-gray-800 shadow sm:rounded-lg">
+      <div class="bg-white shadow dark:bg-gray-800 sm:rounded-lg">
         <div class="px-4 py-5 sm:p-6">
           <p class="text-sm text-gray-500 dark:text-gray-400">
             Workflow editing form coming soon.

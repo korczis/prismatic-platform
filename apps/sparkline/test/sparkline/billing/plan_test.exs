@@ -80,7 +80,7 @@ defmodule Sparkline.Billing.PlanTest do
 
     test "yearly_price/1 calculates annual pricing" do
       monthly_plan = %Plan{price_cents: 999, period: :monthly}
-      assert Plan.yearly_price(monthly_plan) == 11988
+      assert Plan.yearly_price(monthly_plan) == 11_988
 
       yearly_plan = %Plan{price_cents: 9999, period: :yearly}
       assert Plan.yearly_price(yearly_plan) == 9999

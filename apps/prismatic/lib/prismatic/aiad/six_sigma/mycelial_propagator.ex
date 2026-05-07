@@ -106,7 +106,7 @@ defmodule Prismatic.AIAD.SixSigma.MycelialPropagator do
   """
   @spec propagate(pattern_type(), map()) :: propagation_result()
   def propagate(pattern_type, payload) do
-    GenServer.call(__MODULE__, {:propagate, pattern_type, payload})
+    GenServer.call(__MODULE__, {:propagate, pattern_type, payload}, 5_000)
   end
 
   @doc """
@@ -114,7 +114,7 @@ defmodule Prismatic.AIAD.SixSigma.MycelialPropagator do
   """
   @spec propagate_to_channels([atom()], pattern_type(), map()) :: propagation_result()
   def propagate_to_channels(channel_keys, pattern_type, payload) do
-    GenServer.call(__MODULE__, {:propagate_channels, channel_keys, pattern_type, payload})
+    GenServer.call(__MODULE__, {:propagate_channels, channel_keys, pattern_type, payload}, 5_000)
   end
 
   @doc """
@@ -122,7 +122,7 @@ defmodule Prismatic.AIAD.SixSigma.MycelialPropagator do
   """
   @spec get_statistics() :: {:ok, map()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 5_000)
   end
 
   @doc """
@@ -130,7 +130,7 @@ defmodule Prismatic.AIAD.SixSigma.MycelialPropagator do
   """
   @spec network_health() :: :healthy | :degraded | :unhealthy
   def network_health do
-    GenServer.call(__MODULE__, :network_health)
+    GenServer.call(__MODULE__, :network_health, 5_000)
   end
 
   @doc """
@@ -138,7 +138,7 @@ defmodule Prismatic.AIAD.SixSigma.MycelialPropagator do
   """
   @spec get_collective_memory() :: {:ok, map()}
   def get_collective_memory do
-    GenServer.call(__MODULE__, :get_collective_memory)
+    GenServer.call(__MODULE__, :get_collective_memory, 5_000)
   end
 
   @doc """

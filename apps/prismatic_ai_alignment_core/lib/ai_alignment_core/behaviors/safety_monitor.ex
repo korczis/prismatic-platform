@@ -133,7 +133,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.SafetyMonitor do
       """
       @spec check_safety(GenServer.server(), term(), keyword()) :: term()
       def check_safety(server \\ __MODULE__, subject, opts \\ []) do
-        GenServer.call(server, {:check_safety, subject, opts})
+        GenServer.call(server, {:check_safety, subject, opts}, 5_000)
       end
 
       @doc """

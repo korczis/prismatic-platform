@@ -288,7 +288,7 @@ defmodule Prismatic.Modalities.Definitions.L6Motivational do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.6},
     decay: :exponential,
     # 6 hours (slow decay - relatively stable)
-    decay_params: %{half_life: 21600},
+    decay_params: %{half_life: 21_600},
     unit: "normalized",
     tags: ["intrinsic_motivation", "autonomy", "flow", "NAcc"],
     metadata: %{
@@ -454,7 +454,7 @@ defmodule Prismatic.Modalities.Definitions.L6Motivational do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.6},
     decay: :exponential,
     # 8 hours (slow decay - relatively stable trait)
-    decay_params: %{half_life: 28800},
+    decay_params: %{half_life: 28_800},
     unit: "normalized",
     tags: ["achievement_motivation", "nAch", "mastery_goals", "NAcc"],
     metadata: %{
@@ -614,7 +614,7 @@ defmodule Prismatic.Modalities.Definitions.L6Motivational do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.7},
     decay: :exponential,
     # 12 hours (slow decay - moderately stable)
-    decay_params: %{half_life: 43200},
+    decay_params: %{half_life: 43_200},
     unit: "normalized",
     tags: ["self_efficacy", "confidence", "agency", "vmPFC"],
     metadata: %{
@@ -770,7 +770,7 @@ defmodule Prismatic.Modalities.Definitions.L6Motivational do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.6},
     decay: :exponential,
     # 8 hours (moderate decay - context-dependent)
-    decay_params: %{half_life: 28800},
+    decay_params: %{half_life: 28_800},
     unit: "normalized",
     tags: ["autonomy", "self_determination", "volition", "NAcc"],
     metadata: %{
@@ -922,7 +922,7 @@ defmodule Prismatic.Modalities.Definitions.L6Motivational do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.6},
     decay: :exponential,
     # 6 hours (moderate decay - practice-dependent)
-    decay_params: %{half_life: 21600},
+    decay_params: %{half_life: 21_600},
     unit: "normalized",
     tags: ["competence", "mastery", "effectiveness", "NAcc"],
     metadata: %{
@@ -1080,7 +1080,7 @@ defmodule Prismatic.Modalities.Definitions.L6Motivational do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.6},
     decay: :exponential,
     # 12 hours (slow decay - relatively stable)
-    decay_params: %{half_life: 43200},
+    decay_params: %{half_life: 43_200},
     unit: "normalized",
     tags: ["relatedness", "belonging", "connection", "oxytocin"],
     metadata: %{
@@ -1250,7 +1250,7 @@ defmodule Prismatic.Modalities.Definitions.L6Motivational do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.6},
     decay: :exponential,
     # 24 hours (very slow decay - trait-like)
-    decay_params: %{half_life: 86400},
+    decay_params: %{half_life: 86_400},
     unit: "normalized",
     tags: ["grit", "perseverance", "passion", "long_term_goals"],
     metadata: %{
@@ -1405,7 +1405,7 @@ defmodule Prismatic.Modalities.Definitions.L6Motivational do
     domain: %{min: 0.0, max: 1.0, step: 0.05, default: 0.6},
     decay: :exponential,
     # 24 hours (very slow decay - belief system)
-    decay_params: %{half_life: 86400},
+    decay_params: %{half_life: 86_400},
     unit: "normalized",
     tags: ["growth_mindset", "incremental_theory", "learning_orientation", "ACC"],
     metadata: %{

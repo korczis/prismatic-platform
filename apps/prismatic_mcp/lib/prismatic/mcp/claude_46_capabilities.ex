@@ -77,7 +77,7 @@ defmodule Prismatic.MCP.Claude46Capabilities do
   """
   @spec init_session(claude_46_config()) :: {:ok, session_id()} | {:error, term()}
   def init_session(config) do
-    GenServer.call(__MODULE__, {:init_session, config})
+    GenServer.call(__MODULE__, {:init_session, config}, 5_000)
   end
 
   @doc """
@@ -93,7 +93,7 @@ defmodule Prismatic.MCP.Claude46Capabilities do
   """
   @spec stream_collaboration(session_id(), [String.t()]) :: {:ok, pid()} | {:error, term()}
   def stream_collaboration(session_id, agents) do
-    GenServer.call(__MODULE__, {:stream_collaboration, session_id, agents})
+    GenServer.call(__MODULE__, {:stream_collaboration, session_id, agents}, 5_000)
   end
 
   @doc """
@@ -109,7 +109,7 @@ defmodule Prismatic.MCP.Claude46Capabilities do
   """
   @spec optimize_tool_usage(session_id(), String.t(), map()) :: {:ok, map()} | {:error, term()}
   def optimize_tool_usage(session_id, agent_id, patterns) do
-    GenServer.call(__MODULE__, {:optimize_tool_usage, session_id, agent_id, patterns})
+    GenServer.call(__MODULE__, {:optimize_tool_usage, session_id, agent_id, patterns}, 5_000)
   end
 
   @doc """
@@ -117,7 +117,7 @@ defmodule Prismatic.MCP.Claude46Capabilities do
   """
   @spec manage_context(session_id(), map()) :: {:ok, map()} | {:error, term()}
   def manage_context(session_id, context_config) do
-    GenServer.call(__MODULE__, {:manage_context, session_id, context_config})
+    GenServer.call(__MODULE__, {:manage_context, session_id, context_config}, 5_000)
   end
 
   # ===========================================================================
@@ -413,7 +413,7 @@ defmodule Prismatic.MCP.Claude46Capabilities do
     do: %{steps: ["analyze", "optimize", "deploy"]}
 
   defp calculate_context_usage(_session),
-    do: %{used: 45000, available: 200_000, utilization: 0.225}
+    do: %{used: 45_000, available: 200_000, utilization: 0.225}
 
   defp create_context_optimization_plan(_session, _config),
     do: %{strategy: "sliding_window_with_compression"}

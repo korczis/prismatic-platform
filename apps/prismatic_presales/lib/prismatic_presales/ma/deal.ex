@@ -5,6 +5,7 @@ defmodule PrismaticPresales.MA.Deal do
   Manages the complete lifecycle of M&A deals from screening through integration.
   """
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @type t :: %__MODULE__{}
@@ -21,25 +22,25 @@ defmodule PrismaticPresales.MA.Deal do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "ma_deals" do
-    field :deal_id, :string
-    field :code_name, :string
-    field :target_company, :string
-    field :acquirer, :string
-    field :deal_value, :decimal
-    field :currency, :string, default: "USD"
-    field :status, Ecto.Enum, values: @deal_statuses
-    field :deal_type, Ecto.Enum, values: @deal_types
-    field :strategic_rationale, :string
-    field :expected_synergies, :decimal
-    field :closing_date, :date
-    field :team_members, {:array, :string}, default: []
-    field :confidentiality_level, Ecto.Enum, values: @confidentiality_levels
-    field :industry, :string
-    field :geography, :string
-    field :lead_advisor, :string
-    field :progress_percentage, :integer, default: 0
-    field :risk_level, Ecto.Enum, values: [:low, :medium, :high, :very_high]
-    field :metadata, :map, default: %{}
+    field(:deal_id, :string)
+    field(:code_name, :string)
+    field(:target_company, :string)
+    field(:acquirer, :string)
+    field(:deal_value, :decimal)
+    field(:currency, :string, default: "USD")
+    field(:status, Ecto.Enum, values: @deal_statuses)
+    field(:deal_type, Ecto.Enum, values: @deal_types)
+    field(:strategic_rationale, :string)
+    field(:expected_synergies, :decimal)
+    field(:closing_date, :date)
+    field(:team_members, {:array, :string}, default: [])
+    field(:confidentiality_level, Ecto.Enum, values: @confidentiality_levels)
+    field(:industry, :string)
+    field(:geography, :string)
+    field(:lead_advisor, :string)
+    field(:progress_percentage, :integer, default: 0)
+    field(:risk_level, Ecto.Enum, values: [:low, :medium, :high, :very_high])
+    field(:metadata, :map, default: %{})
 
     timestamps(type: :utc_datetime)
   end

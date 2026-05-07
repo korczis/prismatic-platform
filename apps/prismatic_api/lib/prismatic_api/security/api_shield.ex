@@ -539,7 +539,7 @@ defmodule PrismaticApi.Security.APIShield do
   end
 
   defp cleanup_old_logs do
-    cutoff = DateTime.add(DateTime.utc_now(), -86400, :second)
+    cutoff = DateTime.add(DateTime.utc_now(), -86_400, :second)
 
     :ets.foldl(
       fn {id, entry}, _acc ->

@@ -341,7 +341,7 @@ defmodule SparklineWeb.Schemas.DualAnalysisApi do
                 processing_time_ms: %Schema{
                   type: :number,
                   description: "Total processing time in milliseconds",
-                  example: 12450.5
+                  example: 12_450.5
                 },
                 timestamp: %Schema{
                   type: :string,

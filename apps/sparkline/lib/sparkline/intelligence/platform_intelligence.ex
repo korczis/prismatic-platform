@@ -883,7 +883,7 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
       end
 
     # Add follower-dependent methods
-    if follower_count > 10000 do
+    if follower_count > 10_000 do
       base_methods ++ ["sponsored content", "platform creator programs"]
     else
       base_methods

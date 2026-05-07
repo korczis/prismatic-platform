@@ -220,7 +220,7 @@ defmodule Prismatic.LLM.RuntimeReplayTest do
     test "handles invalid session_id gracefully" do
       invalid_ids = [
         "",
-        String.duplicate("x", 10000)
+        String.duplicate("x", 10_000)
       ]
 
       for id <- invalid_ids do

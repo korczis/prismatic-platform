@@ -369,7 +369,7 @@ defmodule Prismatic.Orchestrator.OrchestratorBenchmarkTest do
 
       # Benchmark
       times =
-        for i <- 1..10000 do
+        for i <- 1..10_000 do
           start = System.monotonic_time(:microsecond)
 
           DeterministicUUID.session_uuid(
@@ -402,7 +402,7 @@ defmodule Prismatic.Orchestrator.OrchestratorBenchmarkTest do
 
       # Benchmark
       times =
-        for i <- 1..10000 do
+        for i <- 1..10_000 do
           start = System.monotonic_time(:microsecond)
 
           DeterministicUUID.job_uuid(

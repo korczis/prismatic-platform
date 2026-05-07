@@ -477,7 +477,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceTest do
     end
 
     test "handles integer email gracefully" do
-      result = EmailIntelligence.search(12345)
+      result = EmailIntelligence.search(12_345)
 
       assert {:error, :invalid_email_type} = result
     end

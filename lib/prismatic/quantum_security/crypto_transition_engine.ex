@@ -120,7 +120,7 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
   """
   @spec get_transition_status() :: {:ok, map()} | {:error, term()}
   def get_transition_status do
-    GenServer.call(__MODULE__, :get_transition_status)
+    GenServer.call(__MODULE__, :get_transition_status, 5_000)
   end
 
   @doc """
@@ -128,7 +128,7 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
   """
   @spec get_transition_details(String.t()) :: {:ok, transition_state()} | {:error, term()}
   def get_transition_details(transition_id) do
-    GenServer.call(__MODULE__, {:get_transition_details, transition_id})
+    GenServer.call(__MODULE__, {:get_transition_details, transition_id}, 5_000)
   end
 
   @doc """
@@ -136,7 +136,7 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
   """
   @spec abort_transition(String.t()) :: :ok | {:error, term()}
   def abort_transition(transition_id) do
-    GenServer.call(__MODULE__, {:abort_transition, transition_id})
+    GenServer.call(__MODULE__, {:abort_transition, transition_id}, 5_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule Prismatic.QuantumSecurity.CryptoTransitionEngine do
   """
   @spec validate_transition_plan(transition_plan()) :: {:ok, map()} | {:error, term()}
   def validate_transition_plan(plan) do
-    GenServer.call(__MODULE__, {:validate_transition_plan, plan})
+    GenServer.call(__MODULE__, {:validate_transition_plan, plan}, 5_000)
   end
 
   # --- GenServer Callbacks ---

@@ -173,7 +173,7 @@ defmodule Prismatic.EvoStats.TelemetryBridge do
   """
   @spec get_metrics() :: metrics()
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 5_000)
   end
 
   @doc """
@@ -181,7 +181,7 @@ defmodule Prismatic.EvoStats.TelemetryBridge do
   """
   @spec reset_metrics() :: :ok
   def reset_metrics do
-    GenServer.call(__MODULE__, :reset_metrics)
+    GenServer.call(__MODULE__, :reset_metrics, 5_000)
   end
 
   @doc """

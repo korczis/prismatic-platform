@@ -115,7 +115,7 @@ defmodule PrismaticPerimeterWeb.Risk.ScoringEngine do
 
   # High-risk ports
   @critical_ports [22, 23, 3389, 445, 135, 139]
-  @high_risk_ports [21, 5432, 3306, 27017, 6379, 11211, 9200]
+  @high_risk_ports [21, 5432, 3306, 27_017, 6379, 11_211, 9200]
   @moderate_risk_ports [8080, 8443, 5900, 5901]
 
   # ============================================================================

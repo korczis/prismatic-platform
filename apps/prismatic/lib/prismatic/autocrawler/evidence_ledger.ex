@@ -165,7 +165,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   @spec record_evidence(GenServer.server(), evidence_type(), map(), keyword()) ::
           {:ok, String.t()} | {:error, atom()}
   def record_evidence(ledger, evidence_type, evidence_data, opts \\ []) do
-    GenServer.call(ledger, {:record_evidence, evidence_type, evidence_data, opts})
+    GenServer.call(ledger, {:record_evidence, evidence_type, evidence_data, opts}, 5_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   @spec get_evidence(GenServer.server(), String.t()) ::
           {:ok, evidence_object()} | {:error, :not_found | :integrity_failed}
   def get_evidence(ledger, evidence_id) do
-    GenServer.call(ledger, {:get_evidence, evidence_id})
+    GenServer.call(ledger, {:get_evidence, evidence_id}, 5_000)
   end
 
   @doc """
@@ -183,7 +183,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   @spec get_evidence_chain(GenServer.server(), String.t()) ::
           {:ok, evidence_chain()} | {:error, atom()}
   def get_evidence_chain(ledger, evidence_id) do
-    GenServer.call(ledger, {:get_evidence_chain, evidence_id})
+    GenServer.call(ledger, {:get_evidence_chain, evidence_id}, 5_000)
   end
 
   @doc """
@@ -192,7 +192,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   @spec verify_integrity(GenServer.server(), String.t()) ::
           {:ok, verification_result()} | {:error, atom()}
   def verify_integrity(ledger, evidence_id) do
-    GenServer.call(ledger, {:verify_integrity, evidence_id})
+    GenServer.call(ledger, {:verify_integrity, evidence_id}, 5_000)
   end
 
   @doc """
@@ -200,7 +200,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   """
   @spec search_evidence(GenServer.server(), map()) :: {:ok, [evidence_object()]}
   def search_evidence(ledger, criteria) do
-    GenServer.call(ledger, {:search_evidence, criteria})
+    GenServer.call(ledger, {:search_evidence, criteria}, 5_000)
   end
 
   @doc """
@@ -226,7 +226,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
   @spec detect_contradictions(GenServer.server(), String.t()) ::
           {:ok, [map()]} | {:error, atom()}
   def detect_contradictions(ledger, evidence_id) do
-    GenServer.call(ledger, {:detect_contradictions, evidence_id})
+    GenServer.call(ledger, {:detect_contradictions, evidence_id}, 5_000)
   end
 
   ## GenServer Implementation

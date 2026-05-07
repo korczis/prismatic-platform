@@ -68,7 +68,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.PatternEngine do
 
   @spec analyze_entity(pid(), entity_data()) :: {:ok, pattern_result()} | {:error, term()}
   def analyze_entity(pid \\ __MODULE__, entity_data) do
-    GenServer.call(pid, {:analyze_entity, entity_data})
+    GenServer.call(pid, {:analyze_entity, entity_data}, 5_000)
   end
 
   @spec validate_ico(String.t()) :: {:ok, boolean()} | {:error, term()}
@@ -98,7 +98,7 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.PatternEngine do
 
   @spec get_pattern_stats(pid()) :: map()
   def get_pattern_stats(pid \\ __MODULE__) do
-    GenServer.call(pid, :get_stats)
+    GenServer.call(pid, :get_stats, 5_000)
   end
 
   @spec reset_pattern_cache(pid()) :: :ok

@@ -295,7 +295,7 @@ defmodule Prismatic.Contract.IntelligenceFusionContractsTest do
           progress: 0.6,
           timestamp: DateTime.utc_now(),
           metadata: %{
-            phase_duration_ms: 45000,
+            phase_duration_ms: 45_000,
             artifacts_collected: 5
           }
         }

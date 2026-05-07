@@ -150,7 +150,7 @@ defmodule PrismaticQualityIntelligence.EvolutionEngine do
   """
   @spec get_best_rule() :: {:ok, quality_rule()} | {:error, term()}
   def get_best_rule do
-    GenServer.call(__MODULE__, :get_best_rule)
+    GenServer.call(__MODULE__, :get_best_rule, 5_000)
   end
 
   @doc """
@@ -158,7 +158,7 @@ defmodule PrismaticQualityIntelligence.EvolutionEngine do
   """
   @spec get_population() :: {:ok, [quality_rule()]}
   def get_population do
-    GenServer.call(__MODULE__, :get_population)
+    GenServer.call(__MODULE__, :get_population, 5_000)
   end
 
   @doc """
@@ -166,7 +166,7 @@ defmodule PrismaticQualityIntelligence.EvolutionEngine do
   """
   @spec get_history(keyword()) :: {:ok, [map()]}
   def get_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_history, opts})
+    GenServer.call(__MODULE__, {:get_history, opts}, 5_000)
   end
 
   @doc """
@@ -190,7 +190,7 @@ defmodule PrismaticQualityIntelligence.EvolutionEngine do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   # ===========================================================================

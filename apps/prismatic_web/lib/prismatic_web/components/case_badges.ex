@@ -132,7 +132,7 @@ defmodule PrismaticWeb.Components.CaseBadges do
   def status_badge(assigns) do
     ~H"""
     <span class={["inline-block px-2 py-0.5 text-xs font-semibold rounded", status_badge_class(@value), @class]}>
-      <%= render_slot(@inner_block) || to_string(@value) %>
+      {render_slot(@inner_block) || to_string(@value)}
     </span>
     """
   end
@@ -145,7 +145,7 @@ defmodule PrismaticWeb.Components.CaseBadges do
   def priority_badge(assigns) do
     ~H"""
     <span class={["inline-block px-2 py-0.5 text-xs font-semibold rounded", priority_badge_class(@value), @class]}>
-      <%= render_slot(@inner_block) || to_string(@value) %>
+      {render_slot(@inner_block) || to_string(@value)}
     </span>
     """
   end
@@ -154,11 +154,11 @@ defmodule PrismaticWeb.Components.CaseBadges do
   attr :class, :string, default: nil
   slot :inner_block
 
-  @doc "Risk-level badge — level can be atom (:low, :high, ...) or letter (\"A\"-\"E\")."
+  @doc ~s{Risk-level badge — level can be atom (:low, :high, ...) or letter ("A"-"E").}
   def risk_badge(assigns) do
     ~H"""
     <span class={["inline-block px-2 py-0.5 text-xs font-bold rounded tabular-nums", risk_badge_class(@level), @class]}>
-      <%= render_slot(@inner_block) || (is_atom(@level) && to_string(@level)) || @level %>
+      {render_slot(@inner_block) || (is_atom(@level) && to_string(@level)) || @level}
     </span>
     """
   end

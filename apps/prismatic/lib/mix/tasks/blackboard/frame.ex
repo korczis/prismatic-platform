@@ -622,7 +622,7 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
          ) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff when diff < 86400 -> "#{div(diff, 3600)}h ago"
+      diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"
       _ -> "#{DateTime.to_date(datetime)}"
     end
   end
@@ -1625,7 +1625,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
          ) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff when diff < 86400 -> "#{div(diff, 3600)}h ago"
+      diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"
       _ -> "#{DateTime.to_date(datetime)}"
     end
   end

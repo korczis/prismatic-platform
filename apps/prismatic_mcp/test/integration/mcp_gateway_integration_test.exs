@@ -89,7 +89,7 @@ defmodule Prismatic.MCP.Integration.GatewayTest do
             IO.puts("\n✅ Tool execution successful: #{inspect(result)}")
             assert is_map(result) or is_binary(result)
 
-          {:error, :jsonrpc_error, %{"code" => -32601}} ->
+          {:error, :jsonrpc_error, %{"code" => -32_601}} ->
             # Method not found is acceptable - means server responded correctly
             IO.puts("\n✅ Server responded with proper JSON-RPC error (method not found)")
             assert true

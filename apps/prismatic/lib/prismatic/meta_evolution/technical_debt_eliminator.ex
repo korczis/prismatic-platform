@@ -310,7 +310,7 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
   """
   @spec identify_debt_hotspots(keyword()) :: {:ok, list()} | {:error, term()}
   def identify_debt_hotspots(opts \\ []) do
-    GenServer.call(__MODULE__, {:identify_debt_hotspots, opts})
+    GenServer.call(__MODULE__, {:identify_debt_hotspots, opts}, 5_000)
   end
 
   @doc """
@@ -329,7 +329,7 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
   """
   @spec get_debt_metrics() :: debt_metrics()
   def get_debt_metrics do
-    GenServer.call(__MODULE__, :get_debt_metrics)
+    GenServer.call(__MODULE__, :get_debt_metrics, 5_000)
   end
 
   @doc """
@@ -379,7 +379,7 @@ defmodule Prismatic.MetaEvolution.TechnicalDebtEliminator do
   """
   @spec get_analysis_status() :: map()
   def get_analysis_status do
-    GenServer.call(__MODULE__, :get_analysis_status)
+    GenServer.call(__MODULE__, :get_analysis_status, 5_000)
   end
 
   # GenServer Callbacks

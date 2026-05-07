@@ -49,7 +49,7 @@ defmodule PrismaticPowerGraph.VersionedStore do
   @spec get_current(entity_id()) :: {:ok, entity_data()} | {:error, term()}
   def get_current(entity_id) do
     case ensure_started(entity_id) do
-      {:ok, pid} -> GenServer.call(pid, :get_current)
+      {:ok, pid} -> GenServer.call(pid, :get_current, 5_000)
       error -> error
     end
   end
@@ -60,7 +60,7 @@ defmodule PrismaticPowerGraph.VersionedStore do
   @spec get_version(entity_id(), version_id()) :: {:ok, entity_data()} | {:error, term()}
   def get_version(entity_id, version_id) do
     case ensure_started(entity_id) do
-      {:ok, pid} -> GenServer.call(pid, {:get_version, version_id})
+      {:ok, pid} -> GenServer.call(pid, {:get_version, version_id}, 5_000)
       error -> error
     end
   end
@@ -71,7 +71,7 @@ defmodule PrismaticPowerGraph.VersionedStore do
   @spec put_version(entity_id(), entity_data()) :: {:ok, version_id()} | {:error, term()}
   def put_version(entity_id, entity_data) do
     case ensure_started(entity_id) do
-      {:ok, pid} -> GenServer.call(pid, {:put_version, entity_data})
+      {:ok, pid} -> GenServer.call(pid, {:put_version, entity_data}, 5_000)
       error -> error
     end
   end
@@ -83,7 +83,7 @@ defmodule PrismaticPowerGraph.VersionedStore do
           {:ok, {version_id(), entity_data()}} | {:error, term()}
   def update_entity(entity_id, updates) do
     case ensure_started(entity_id) do
-      {:ok, pid} -> GenServer.call(pid, {:update_entity, updates})
+      {:ok, pid} -> GenServer.call(pid, {:update_entity, updates}, 5_000)
       error -> error
     end
   end
@@ -94,7 +94,7 @@ defmodule PrismaticPowerGraph.VersionedStore do
   @spec list_versions(entity_id()) :: {:ok, [version_id()]} | {:error, term()}
   def list_versions(entity_id) do
     case ensure_started(entity_id) do
-      {:ok, pid} -> GenServer.call(pid, :list_versions)
+      {:ok, pid} -> GenServer.call(pid, :list_versions, 5_000)
       error -> error
     end
   end
@@ -105,7 +105,7 @@ defmodule PrismaticPowerGraph.VersionedStore do
   @spec get_metadata(entity_id()) :: {:ok, map()} | {:error, term()}
   def get_metadata(entity_id) do
     case ensure_started(entity_id) do
-      {:ok, pid} -> GenServer.call(pid, :get_metadata)
+      {:ok, pid} -> GenServer.call(pid, :get_metadata, 5_000)
       error -> error
     end
   end
@@ -117,7 +117,7 @@ defmodule PrismaticPowerGraph.VersionedStore do
           {:ok, map()} | {:error, term()}
   def compare_versions(entity_id, version1, version2) do
     case ensure_started(entity_id) do
-      {:ok, pid} -> GenServer.call(pid, {:compare_versions, version1, version2})
+      {:ok, pid} -> GenServer.call(pid, {:compare_versions, version1, version2}, 5_000)
       error -> error
     end
   end
@@ -128,7 +128,7 @@ defmodule PrismaticPowerGraph.VersionedStore do
   @spec sync_to_disk(entity_id()) :: :ok | {:error, term()}
   def sync_to_disk(entity_id) do
     case ensure_started(entity_id) do
-      {:ok, pid} -> GenServer.call(pid, :sync_to_disk)
+      {:ok, pid} -> GenServer.call(pid, :sync_to_disk, 5_000)
       error -> error
     end
   end

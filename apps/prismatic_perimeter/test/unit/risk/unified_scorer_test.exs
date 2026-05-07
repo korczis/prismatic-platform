@@ -285,7 +285,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorerTest do
     end
 
     test "identifies high-risk ports" do
-      high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27017, 6379]
+      high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27_017, 6379]
 
       # SSH
       assert 22 in high_risk_ports
@@ -302,7 +302,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorerTest do
       # MySQL
       assert 3306 in high_risk_ports
       # MongoDB
-      assert 27017 in high_risk_ports
+      assert 27_017 in high_risk_ports
       # Redis
       assert 6379 in high_risk_ports
     end

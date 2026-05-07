@@ -15,7 +15,7 @@ defmodule PrismaticTranscendenceEngine.TranscendentIntegrator do
 
   @spec get_integrations() :: {:ok, map()} | {:error, term()}
   def get_integrations do
-    GenServer.call(__MODULE__, :get_integrations)
+    GenServer.call(__MODULE__, :get_integrations, 5_000)
   end
 
   # Server callbacks

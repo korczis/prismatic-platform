@@ -8,5 +8,5 @@ defmodule PrismaticHawkeyeWeb.HawkeyeAuthHTML do
 
   use PrismaticHawkeyeWeb, :html
 
-  embed_templates "hawkeye_auth_html/*"
+  embed_templates("hawkeye_auth_html/*")
 end

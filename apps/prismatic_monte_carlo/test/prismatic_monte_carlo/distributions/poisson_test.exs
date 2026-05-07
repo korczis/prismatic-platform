@@ -32,7 +32,7 @@ defmodule PrismaticMonteCarlo.Distributions.PoissonTest do
 
     test "samples have approximately correct mean" do
       dist = Poisson.new(5.0)
-      samples = Poisson.sample_n(dist, 10000)
+      samples = Poisson.sample_n(dist, 10_000)
       mean = Enum.sum(samples) / length(samples)
       assert_in_delta mean, 5.0, 0.3
     end

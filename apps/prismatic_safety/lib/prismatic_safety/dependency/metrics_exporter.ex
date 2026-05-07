@@ -307,7 +307,7 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   """
   @spec start_metrics_stream(map(), privacy_level()) :: {:ok, pid()} | {:error, atom()}
   def start_metrics_stream(stream_config, privacy_level \\ :aggregate) do
-    GenServer.call(__MODULE__, {:start_stream, stream_config, privacy_level})
+    GenServer.call(__MODULE__, {:start_stream, stream_config, privacy_level}, 5_000)
   end
 
   @doc """
@@ -336,7 +336,7 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   """
   @spec update_user_consent(String.t(), map(), DateTime.t() | nil) :: :ok | {:error, atom()}
   def update_user_consent(user_id, consent_updates, expiration \\ nil) do
-    GenServer.call(__MODULE__, {:update_consent, user_id, consent_updates, expiration})
+    GenServer.call(__MODULE__, {:update_consent, user_id, consent_updates, expiration}, 5_000)
   end
 
   @doc """
@@ -385,7 +385,7 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   """
   @spec configure_exporter(exporter_type(), map(), map() | nil) :: :ok | {:error, atom()}
   def configure_exporter(exporter_type, config_updates, credentials \\ nil) do
-    GenServer.call(__MODULE__, {:configure_exporter, exporter_type, config_updates, credentials})
+    GenServer.call(__MODULE__, {:configure_exporter, exporter_type, config_updates, credentials}, 5_000)
   end
 
   @doc """
@@ -400,7 +400,7 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   """
   @spec get_exporter_status() :: {:ok, map()} | {:error, atom()}
   def get_exporter_status do
-    GenServer.call(__MODULE__, :get_exporter_status)
+    GenServer.call(__MODULE__, :get_exporter_status, 5_000)
   end
 
   # GenServer Callbacks

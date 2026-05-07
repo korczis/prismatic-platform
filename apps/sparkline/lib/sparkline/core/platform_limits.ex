@@ -58,7 +58,7 @@ defmodule Sparkline.Core.PlatformLimits do
     },
     # threads removed - use facebook instead (backward compatibility via aliases)
     facebook: %{
-      characters: 63206,
+      characters: 63_206,
       images: :unlimited,
       videos: :unlimited,
       hashtags: 10,

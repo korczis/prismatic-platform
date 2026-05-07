@@ -125,7 +125,7 @@ defmodule Prismatic3NL.Coordinator do
   """
   @spec get_layer_status :: {:ok, map()} | {:error, term()}
   def get_layer_status do
-    GenServer.call(__MODULE__, :get_layer_status)
+    GenServer.call(__MODULE__, :get_layer_status, 5_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule Prismatic3NL.Coordinator do
   """
   @spec configure_layer(layer(), map()) :: :ok | {:error, term()}
   def configure_layer(layer, config) do
-    GenServer.call(__MODULE__, {:configure_layer, layer, config})
+    GenServer.call(__MODULE__, {:configure_layer, layer, config}, 5_000)
   end
 
   @doc """
@@ -141,7 +141,7 @@ defmodule Prismatic3NL.Coordinator do
   """
   @spec get_configuration :: {:ok, map()}
   def get_configuration do
-    GenServer.call(__MODULE__, :get_configuration)
+    GenServer.call(__MODULE__, :get_configuration, 5_000)
   end
 
   @doc """
@@ -149,7 +149,7 @@ defmodule Prismatic3NL.Coordinator do
   """
   @spec hot_reload(layer()) :: :ok | {:error, term()}
   def hot_reload(layer) do
-    GenServer.call(__MODULE__, {:hot_reload, layer})
+    GenServer.call(__MODULE__, {:hot_reload, layer}, 5_000)
   end
 
   @doc """
@@ -157,7 +157,7 @@ defmodule Prismatic3NL.Coordinator do
   """
   @spec health_check :: {:ok, map()}
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 5_000)
   end
 
   # ============================================================================

@@ -19,22 +19,18 @@ defmodule PrismaticHawkeyeWeb.CoreComponents do
   - `class` - Additional CSS classes.
   - `rest` - Any additional HTML attributes.
   """
-  attr :type, :string, default: "button"
-  attr :variant, :string, default: "primary"
-  attr :class, :string, default: ""
-  attr :rest, :global
+  attr(:type, :string, default: "button")
+  attr(:variant, :string, default: "primary")
+  attr(:class, :string, default: "")
+  attr(:rest, :global)
 
-  slot :inner_block, required: true
+  slot(:inner_block, required: true)
 
   def button(assigns) do
     ~H"""
     <button
       type={@type}
-      class={[
-        "inline-flex items-center px-4 py-2 text-sm font-medium rounded-md transition-colors",
-        variant_classes(@variant),
-        @class
-      ]}
+      class={["inline-flex items-center rounded-md px-4 py-2 text-sm font-medium transition-colors", variant_classes(@variant), @class]}
       {@rest}
     >
       {render_slot(@inner_block)}
@@ -50,15 +46,15 @@ defmodule PrismaticHawkeyeWeb.CoreComponents do
   - `kind` - Flash type: :info, :error, :warning. Required.
   - `flash` - The flash map from the connection/socket.
   """
-  attr :kind, :atom, required: true
-  attr :flash, :map, required: true
+  attr(:kind, :atom, required: true)
+  attr(:flash, :map, required: true)
 
   def flash_message(assigns) do
     ~H"""
-    <div :if={msg = Phoenix.Flash.get(@flash, @kind)} class={[
-      "rounded-md p-4 mb-4",
-      flash_classes(@kind)
-    ]}>
+    <div
+      :if={msg = Phoenix.Flash.get(@flash, @kind)}
+      class={["mb-4 rounded-md p-4", flash_classes(@kind)]}
+    >
       <p class="text-sm font-medium">{msg}</p>
     </div>
     """
@@ -67,9 +63,9 @@ defmodule PrismaticHawkeyeWeb.CoreComponents do
   @doc """
   Renders a section header with title and optional subtitle.
   """
-  attr :class, :string, default: ""
-  slot :inner_block, required: true
-  slot :subtitle
+  attr(:class, :string, default: "")
+  slot(:inner_block, required: true)
+  slot(:subtitle)
 
   def header(assigns) do
     ~H"""
@@ -91,14 +87,11 @@ defmodule PrismaticHawkeyeWeb.CoreComponents do
 
   - `status` - The status atom: :healthy, :degraded, :unhealthy, :unknown.
   """
-  attr :status, :atom, required: true
+  attr(:status, :atom, required: true)
 
   def status_badge(assigns) do
     ~H"""
-    <span class={[
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-      status_classes(@status)
-    ]}>
+    <span class={["inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", status_classes(@status)]}>
       {@status |> to_string() |> String.capitalize()}
     </span>
     """

@@ -328,7 +328,7 @@ defmodule Prismatic.Profiler do
   ## Examples
 
       Prismatic.Profiler.profile_genserver(MyGenServer, fn pid ->
-        GenServer.call(pid, :expensive_operation)
+        GenServer.call(pid, :expensive_operation, 5_000)
       end)
   """
   def profile_genserver(server_module, test_fun) when is_function(test_fun, 1) do

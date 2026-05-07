@@ -44,7 +44,7 @@ defmodule PrismaticMcp.BlackboardToolsPropertyTest do
     fixed_map(%{
       source: member_of(["agent", "system", "user", "external"]),
       priority: member_of([:low, :normal, :high]),
-      ttl_seconds: integer(60..86400)
+      ttl_seconds: integer(60..86_400)
     })
   end
 

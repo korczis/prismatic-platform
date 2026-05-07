@@ -342,7 +342,7 @@ defmodule HistoryManagerBenchmark do
     IO.puts("Initial memory: #{Float.round(initial_memory / 1_000_000, 2)} MB")
 
     # Test memory growth with increasing data sizes
-    memory_results = Enum.map([100, 500, 1000, 5000, 10000], fn size ->
+    memory_results = Enum.map([100, 500, 1000, 5000, 10_000], fn size ->
       clear_ets_table()
       :erlang.garbage_collect()
 

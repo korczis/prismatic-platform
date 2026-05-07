@@ -327,7 +327,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterHopaxTest do
       end
 
       # Populate cache with test data
-      for i <- 1..10000 do
+      for i <- 1..10_000 do
         :ets.insert(:or_cache, {"detail:#{i}", %{test: i}, System.monotonic_time(:millisecond)})
       end
 

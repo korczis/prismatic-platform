@@ -562,7 +562,7 @@ defmodule Prismatic.Safety.MycelialSafetyBrakeTest do
 
       malformed_operation = %{
         invalid_field: "value",
-        random_data: 12345,
+        random_data: 12_345,
         nil_field: nil
       }
 

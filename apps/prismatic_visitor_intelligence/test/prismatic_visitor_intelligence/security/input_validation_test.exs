@@ -156,7 +156,7 @@ defmodule PrismaticVisitorIntelligence.Security.InputValidationTest do
     test "validates required fields are present" do
       valid_event = %{
         "event_type" => "page_view",
-        "timestamp" => 1234567890,
+        "timestamp" => 1_234_567_890,
         "visitor_fingerprint" => "abc123"
       }
 

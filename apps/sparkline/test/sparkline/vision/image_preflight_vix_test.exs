@@ -33,7 +33,7 @@ defmodule Sparkline.Vision.ImagePreflightVixTest do
       {:ok, small_img} = create_test_image(800, 600)
       {:ok, medium_img} = create_test_image(2000, 1500)
       {:ok, large_img} = create_test_image(6000, 4500)
-      {:ok, huge_img} = create_test_image(10000, 7500)
+      {:ok, huge_img} = create_test_image(10_000, 7500)
 
       %{
         small_image: small_img,
@@ -93,7 +93,7 @@ defmodule Sparkline.Vision.ImagePreflightVixTest do
 
       assert {:ok, resized_data, metadata} = result
       assert metadata.status == :resized
-      assert metadata.original_dimensions == {10000, 7500}
+      assert metadata.original_dimensions == {10_000, 7500}
 
       # Check dimensions
       {width, height} = metadata.dimensions
@@ -101,7 +101,7 @@ defmodule Sparkline.Vision.ImagePreflightVixTest do
       # Landscape, so width should be max
       assert width == 4096
       # Proportional height
-      assert height == round(7500 * (4096 / 10000))
+      assert height == round(7500 * (4096 / 10_000))
 
       # Should have timing info
       assert is_integer(metadata.resize_duration_ms)
@@ -114,7 +114,7 @@ defmodule Sparkline.Vision.ImagePreflightVixTest do
 
     test "respects 100ms timeout for resize operations" do
       # Create an extremely large image that might take longer to process
-      {:ok, massive_img} = create_test_image(20000, 15000)
+      {:ok, massive_img} = create_test_image(20_000, 15_000)
 
       # The resize should still complete or timeout within bounds
       start_time = System.monotonic_time(:millisecond)

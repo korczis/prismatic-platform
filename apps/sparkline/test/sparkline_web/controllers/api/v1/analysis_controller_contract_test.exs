@@ -633,7 +633,7 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerContractTest do
               "workspace_id" => workspace.id,
               "api_key_id" => api_key.id,
               "status" => "completed",
-              "processing_time_ms" => Enum.random(5000..10000)
+              "processing_time_ms" => Enum.random(5000..10_000)
             })
 
       for _ <- 1..3,

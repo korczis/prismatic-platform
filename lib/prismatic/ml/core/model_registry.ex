@@ -30,7 +30,7 @@ defmodule Prismatic.ML.Core.ModelRegistry do
   """
   @spec load_model(model_type(), load_options()) :: {:ok, model_instance()} | {:error, term()}
   def load_model(model_type, opts \\ []) do
-    GenServer.call(__MODULE__, {:load_model, model_type, opts})
+    GenServer.call(__MODULE__, {:load_model, model_type, opts}, 5_000)
   end
 
   @doc """
@@ -38,7 +38,7 @@ defmodule Prismatic.ML.Core.ModelRegistry do
   """
   @spec get_model_info(model_type()) :: {:ok, model_config()} | {:error, :not_found}
   def get_model_info(model_type) do
-    GenServer.call(__MODULE__, {:get_model_info, model_type})
+    GenServer.call(__MODULE__, {:get_model_info, model_type}, 5_000)
   end
 
   @doc """
@@ -46,7 +46,7 @@ defmodule Prismatic.ML.Core.ModelRegistry do
   """
   @spec list_models() :: {:ok, [model_type()]} | {:error, term()}
   def list_models do
-    GenServer.call(__MODULE__, :list_models)
+    GenServer.call(__MODULE__, :list_models, 5_000)
   end
 
   @doc """
@@ -54,7 +54,7 @@ defmodule Prismatic.ML.Core.ModelRegistry do
   """
   @spec unload_model(model_type()) :: :ok | {:error, term()}
   def unload_model(model_type) do
-    GenServer.call(__MODULE__, {:unload_model, model_type})
+    GenServer.call(__MODULE__, {:unload_model, model_type}, 5_000)
   end
 
   @doc """
@@ -62,7 +62,7 @@ defmodule Prismatic.ML.Core.ModelRegistry do
   """
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   # Server Callbacks

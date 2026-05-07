@@ -114,7 +114,7 @@ defmodule PrismaticBifurcation.Detectors.PitchforkBenchmarkTest do
       {"500 samples", 500},
       {"1,000 samples", 1000},
       {"5,000 samples", 5000},
-      {"10,000 samples", 10000}
+      {"10,000 samples", 10_000}
     ]
 
     benchmark_data = for {name, length} <- signal_lengths do

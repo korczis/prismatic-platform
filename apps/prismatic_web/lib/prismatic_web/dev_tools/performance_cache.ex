@@ -101,7 +101,7 @@ defmodule PrismaticWeb.DevTools.PerformanceCache do
 
   @spec get_cache_stats() :: map()
   def get_cache_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 5_000)
   end
 
   @spec invalidate(cache_key() | :all) :: :ok

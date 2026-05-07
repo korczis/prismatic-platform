@@ -95,8 +95,8 @@ defmodule Chaos.Scenario3PubSubDeadlockPreventionTest do
       assert_receive {:message_processed, ^slow_consumer}, 600
 
       # Verify both received the message
-      assert GenServer.call(fast_consumer, :get_count) == 1
-      assert GenServer.call(slow_consumer, :get_count) == 1
+      assert GenServer.call(fast_consumer, :get_count, 5_000) == 1
+      assert GenServer.call(slow_consumer, :get_count, 5_000) == 1
 
       # Cleanup
       GenServer.stop(fast_consumer)

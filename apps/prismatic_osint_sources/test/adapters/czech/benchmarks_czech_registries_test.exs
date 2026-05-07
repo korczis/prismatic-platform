@@ -347,7 +347,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.BenchmarksCzechRegistriesTest do
       IO.puts("Iterations: #{iterations}")
 
       # Detail parsing should complete quickly
-      assert avg_time < 10000, "Detail parsing should be under 10ms"
+      assert avg_time < 10_000, "Detail parsing should be under 10ms"
     end
   end
 
@@ -459,8 +459,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.BenchmarksCzechRegistriesTest do
       IO.puts("Total operations: #{length(test_data) * 2}")
 
       # Assert minimum throughput
-      assert write_throughput > 10000, "Write throughput should exceed 10k ops/sec"
-      assert read_throughput > 50000, "Read throughput should exceed 50k ops/sec"
+      assert write_throughput > 10_000, "Write throughput should exceed 10k ops/sec"
+      assert read_throughput > 50_000, "Read throughput should exceed 50k ops/sec"
 
       # Cleanup
       for ico <- icos, do: :ets.delete(:ares_cache, ico)

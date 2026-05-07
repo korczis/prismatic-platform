@@ -485,7 +485,7 @@ defmodule PrismaticWeb.Metrics.StressTest do
       send(collector, :check_alerts)
 
       # Collector should still be responsive
-      metrics = GenServer.call(collector, :get_all_metrics)
+      metrics = GenServer.call(collector, :get_all_metrics, 5_000)
 
       assert is_map(metrics)
       assert Map.has_key?(metrics, :latency)

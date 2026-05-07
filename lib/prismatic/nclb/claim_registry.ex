@@ -74,7 +74,7 @@ defmodule Prismatic.NCLB.ClaimRegistry do
   Register a new claim with evidence sources.
   """
   def register_claim(%Claim{} = claim) do
-    GenServer.call(__MODULE__, {:register_claim, claim})
+    GenServer.call(__MODULE__, {:register_claim, claim}, 5_000)
   end
 
   @doc """
@@ -136,14 +136,14 @@ defmodule Prismatic.NCLB.ClaimRegistry do
   Get validation summary statistics.
   """
   def get_validation_summary do
-    GenServer.call(__MODULE__, :get_validation_summary)
+    GenServer.call(__MODULE__, :get_validation_summary, 5_000)
   end
 
   @doc """
   Update claim with new evidence or validation results.
   """
   def update_claim(id, updates) do
-    GenServer.call(__MODULE__, {:update_claim, id, updates})
+    GenServer.call(__MODULE__, {:update_claim, id, updates}, 5_000)
   end
 
   @doc """

@@ -156,7 +156,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedT
 
     test "deterministic testing with seed" do
       # Test with same seed should produce same results
-      seed = 12345
+      seed = 12_345
 
       results1 =
         TestMode.with_seed(seed, fn ->

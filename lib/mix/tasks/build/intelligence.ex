@@ -375,13 +375,13 @@ defmodule Mix.Tasks.Build.Intelligence do
 
     # Performance indicators
     cond do
-      result.compilation_time < 30000 ->
+      result.compilation_time < 30_000 ->
         Mix.shell().info("🚀 Excellent performance!")
 
-      result.compilation_time < 120000 ->
+      result.compilation_time < 120_000 ->
         Mix.shell().info("✅ Good performance")
 
-      result.compilation_time < 300000 ->
+      result.compilation_time < 300_000 ->
         Mix.shell().info("⚠️ Moderate performance - consider optimization")
 
       true ->
@@ -724,8 +724,8 @@ defmodule Mix.Tasks.Build.Intelligence do
   defp format_duration(milliseconds) when is_integer(milliseconds) do
     cond do
       milliseconds < 1000 -> "#{milliseconds}ms"
-      milliseconds < 60000 -> "#{Float.round(milliseconds / 1000, 1)}s"
-      milliseconds < 3600000 -> "#{Float.round(milliseconds / 60000, 1)}m"
+      milliseconds < 60_000 -> "#{Float.round(milliseconds / 1000, 1)}s"
+      milliseconds < 3_600_000 -> "#{Float.round(milliseconds / 60000, 1)}m"
       true -> "#{Float.round(milliseconds / 3600000, 1)}h"
     end
   end

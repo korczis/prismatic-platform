@@ -491,7 +491,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.CompressorTest do
     end
 
     test "respects speed preference" do
-      data = :binary.copy("test ", 10000)
+      data = :binary.copy("test ", 10_000)
       {algo, _} = Compressor.compress_auto(data, prefer: :speed)
       assert algo == :lz4
     end
@@ -500,12 +500,12 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.CompressorTest do
   describe "estimate_ratio/1" do
     test "estimates compression ratio" do
       # Highly compressible data
-      compressible = :binary.copy("aaaa", 10000)
+      compressible = :binary.copy("aaaa", 10_000)
       ratio = Compressor.estimate_ratio(compressible)
       assert ratio > 1.0
 
       # Random data (less compressible)
-      random = :crypto.strong_rand_bytes(10000)
+      random = :crypto.strong_rand_bytes(10_000)
       ratio = Compressor.estimate_ratio(random)
       assert ratio >= 0.9  # Might even expand slightly
     end

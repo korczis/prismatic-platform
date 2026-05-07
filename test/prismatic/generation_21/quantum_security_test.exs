@@ -131,7 +131,7 @@ defmodule Prismatic.Generation21.QuantumSecurityTest do
 
       # Test signing
       assert {:ok, signature} = Algorithms.sphincs_sign(@test_message, secret_key)
-      assert byte_size(signature) == 17088  # Fixed size for SHA2-256f
+      assert byte_size(signature) == 17_088  # Fixed size for SHA2-256f
 
       # Test verification
       assert {:ok, true} = Algorithms.sphincs_verify(signature, @test_message, public_key)

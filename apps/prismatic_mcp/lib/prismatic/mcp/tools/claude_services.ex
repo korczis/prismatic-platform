@@ -684,7 +684,7 @@ defmodule Prismatic.MCP.Tools.ClaudeServices do
   defp execute_osint_capabilities(_args) do
     try do
       capabilities = %{
-        "total_sources" => 27000,
+        "total_sources" => 27_000,
         "countries_covered" => ["CZ", "SK", "PL", "DE", "AT", "HU", "EU"],
         "categories" => [
           "business_registry",

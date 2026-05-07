@@ -23,7 +23,7 @@ defmodule Prismatic.Investigations.MCPClient.CircuitBreaker do
   ## Examples
 
       # Check if request allowed
-      GenServer.call(CircuitBreaker, :check)
+      GenServer.call(CircuitBreaker, :check, 5_000)
       # => :allow | :reject
 
       # Record successful request
@@ -33,7 +33,7 @@ defmodule Prismatic.Investigations.MCPClient.CircuitBreaker do
       GenServer.cast(CircuitBreaker, {:failure, :timeout})
 
       # Get current status
-      GenServer.call(CircuitBreaker, :get_status)
+      GenServer.call(CircuitBreaker, :get_status, 5_000)
       # => %{status: :closed, failure_count: 0, ...}
   """
 

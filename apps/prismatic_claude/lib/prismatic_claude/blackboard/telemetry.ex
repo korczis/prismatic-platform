@@ -346,7 +346,7 @@ defmodule PrismaticClaude.Blackboard.Telemetry do
     estimated_errors = round(gc_pressure * 10)
 
     # Error rate based on GC pressure
-    error_rate = Float.round(min(0.1, gc_pressure / 10000), 4)
+    error_rate = Float.round(min(0.1, gc_pressure / 10_000), 4)
 
     # Check for circuit breakers based on run queue
     run_queue = :erlang.statistics(:run_queue)

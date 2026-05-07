@@ -23,7 +23,7 @@ defmodule PrismaticPerimeterWeb.MemoryStore do
   """
   @spec store_discovery(String.t(), map()) :: :ok
   def store_discovery(discovery_id, data) do
-    GenServer.call(__MODULE__, {:store_discovery, discovery_id, data})
+    GenServer.call(__MODULE__, {:store_discovery, discovery_id, data}, 5_000)
   end
 
   @doc """
@@ -31,7 +31,7 @@ defmodule PrismaticPerimeterWeb.MemoryStore do
   """
   @spec get_discovery(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_discovery(discovery_id) do
-    GenServer.call(__MODULE__, {:get_discovery, discovery_id})
+    GenServer.call(__MODULE__, {:get_discovery, discovery_id}, 5_000)
   end
 
   @doc """
@@ -39,7 +39,7 @@ defmodule PrismaticPerimeterWeb.MemoryStore do
   """
   @spec list_discoveries() :: [String.t()]
   def list_discoveries do
-    GenServer.call(__MODULE__, :list_discoveries)
+    GenServer.call(__MODULE__, :list_discoveries, 5_000)
   end
 
   @doc """
@@ -47,7 +47,7 @@ defmodule PrismaticPerimeterWeb.MemoryStore do
   """
   @spec store_rating(String.t(), map()) :: :ok
   def store_rating(domain, rating) do
-    GenServer.call(__MODULE__, {:store_rating, domain, rating})
+    GenServer.call(__MODULE__, {:store_rating, domain, rating}, 5_000)
   end
 
   @doc """
@@ -55,7 +55,7 @@ defmodule PrismaticPerimeterWeb.MemoryStore do
   """
   @spec get_rating(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_rating(domain) do
-    GenServer.call(__MODULE__, {:get_rating, domain})
+    GenServer.call(__MODULE__, {:get_rating, domain}, 5_000)
   end
 
   @doc """
@@ -63,7 +63,7 @@ defmodule PrismaticPerimeterWeb.MemoryStore do
   """
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 5_000)
   end
 
   @doc """
@@ -71,7 +71,7 @@ defmodule PrismaticPerimeterWeb.MemoryStore do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   # Server Callbacks

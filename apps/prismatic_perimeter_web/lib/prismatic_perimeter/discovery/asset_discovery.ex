@@ -175,7 +175,7 @@ defmodule PrismaticPerimeterWeb.Discovery.AssetDiscovery do
   """
   @spec source_health() :: {:ok, map()}
   def source_health do
-    GenServer.call(__MODULE__, :source_health)
+    GenServer.call(__MODULE__, :source_health, 5_000)
   end
 
   @doc """
@@ -183,7 +183,7 @@ defmodule PrismaticPerimeterWeb.Discovery.AssetDiscovery do
   """
   @spec stats() :: {:ok, map()}
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   # ============================================================================

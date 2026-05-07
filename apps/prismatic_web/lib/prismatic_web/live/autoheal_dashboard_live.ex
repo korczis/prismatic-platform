@@ -46,24 +46,47 @@ defmodule PrismaticWeb.AutohealDashboardLive do
       |> assign(:healing_running, false)
       |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
+    # fetch_healing_data hits SEADF coordinator + scan systems (~6.9s in
+    # dead-render). Defer to connected mount; refresh_data tick at line 36
+    # populates real values once the LV channel joins.
     socket =
-      try do
-        socket
-        |> fetch_healing_data()
-        |> assign(:loading, false)
-      rescue
-        e ->
-          Logger.warning("AutoHeal mount data load failed: #{inspect(e)}")
-
+      if connected?(socket) do
+        try do
           socket
+          |> fetch_healing_data()
           |> assign(:loading, false)
-          |> assign(:health, %{status: :unavailable, score: 0, issues: [], last_check: nil})
-          |> assign(:seadf, %{status: :unavailable, coordinator: nil})
-          |> assign(:scan_results, %{compilation: 0, tests: 0, quality: 0, network: 0})
-          |> assign_new(:event_log, fn -> [] end)
+        rescue
+          e ->
+            Logger.warning("AutoHeal mount data load failed: #{inspect(e)}")
+            assign_healing_defaults(socket)
+        end
+      else
+        assign_healing_defaults(socket)
       end
 
     {:ok, socket}
+  end
+
+  defp assign_healing_defaults(socket) do
+    socket
+    |> assign(:loading, false)
+    |> assign(:health, %{
+      status: :unavailable,
+      score: 0,
+      issues: [],
+      last_check: nil,
+      # Template overview_tab/1 reads these directly with `@health.<key>`.
+      # All must be present in dead-render to avoid HEEx KeyError.
+      quality_score: 0,
+      success_rate: 0.0,
+      compilation: 0,
+      tests: 0,
+      quality_gates: 0,
+      network_coverage: 0
+    })
+    |> assign(:seadf, %{status: :unavailable, coordinator: nil})
+    |> assign(:scan_results, %{compilation: 0, tests: 0, quality: 0, network: 0})
+    |> assign_new(:event_log, fn -> [] end)
   end
 
   @impl true
@@ -236,7 +259,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             <button
               type="button"
               phx-click="refresh_data"
-              class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
+              class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5"
             >
               🔄 Refresh
             </button>
@@ -246,7 +269,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+        <div class="bg-white/5 shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="scan" active_tab={@active_tab} label="Scan" icon="🔍" />
@@ -344,7 +367,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Quick Actions</h3>
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <button
@@ -388,30 +411,30 @@ defmodule PrismaticWeb.AutohealDashboardLive do
       </div>
       
     <!-- Component Status -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           🛡️ Component Status
         </h3>
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          <div class="p-4 bg-white/[0.03] rounded-lg">
+          <div class="p-4 bg-white/5 rounded-lg">
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium text-gray-300">Compilation</span>
               <span class="text-green-400">✓ {@health.compilation}</span>
             </div>
           </div>
-          <div class="p-4 bg-white/[0.03] rounded-lg">
+          <div class="p-4 bg-white/5 rounded-lg">
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium text-gray-300">Tests</span>
               <span class="text-green-400">✓ {@health.tests}</span>
             </div>
           </div>
-          <div class="p-4 bg-white/[0.03] rounded-lg">
+          <div class="p-4 bg-white/5 rounded-lg">
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium text-gray-300">Quality Gates</span>
               <span class="text-green-400">✓ {@health.quality_gates}</span>
             </div>
           </div>
-          <div class="p-4 bg-white/[0.03] rounded-lg">
+          <div class="p-4 bg-white/5 rounded-lg">
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium text-gray-300">Network</span>
               <span class="text-green-400">✓ {@health.network_coverage}%</span>
@@ -421,7 +444,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
       </div>
       
     <!-- Event Log -->
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">Recent Events</h3>
         <div class="space-y-2 max-h-64 overflow-y-auto">
           <%= for event <- Enum.take(@event_log, 10) do %>
@@ -429,9 +452,9 @@ defmodule PrismaticWeb.AutohealDashboardLive do
               "p-3 rounded-lg text-sm",
               case event.level do
                 :success -> "bg-green-50 bg-green-500/20 text-green-300"
-                :error -> "bg-red-50 bg-red-500/20 text-red-300"
+                :error -> "bg-indigo-50 bg-indigo-500/20 text-indigo-300"
                 :warning -> "bg-yellow-50 bg-yellow-500/20 text-yellow-300"
-                _ -> "bg-white/[0.03] text-gray-300"
+                _ -> "bg-white/5 text-gray-300"
               end
             ]}>
               <span class="font-medium">{format_timestamp(event.timestamp)}</span>
@@ -448,7 +471,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   defp scan_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           🔍 Issue Detection Scanner
         </h3>
@@ -529,7 +552,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   defp fix_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           🔧 Automatic Repair
         </h3>
@@ -640,7 +663,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   defp levels_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           📊 Healing Levels Reference
         </h3>
@@ -713,7 +736,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   defp seadf_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-white mb-4">
           ⚙️ SEADF Integration
         </h3>
@@ -753,19 +776,19 @@ defmodule PrismaticWeb.AutohealDashboardLive do
         <div class="border-t border-white/5 pt-6">
           <h4 class="text-md font-medium text-white mb-4">Coordinator Capabilities</h4>
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div class="p-4 bg-white/[0.03] rounded-lg">
+            <div class="p-4 bg-white/5 rounded-lg">
               <h5 class="font-medium text-white">Issue Detection</h5>
               <p class="text-sm text-gray-400 mt-1">
                 Continuous monitoring of compilation, tests, quality gates, and network
               </p>
             </div>
-            <div class="p-4 bg-white/[0.03] rounded-lg">
+            <div class="p-4 bg-white/5 rounded-lg">
               <h5 class="font-medium text-white">Automatic Repair</h5>
               <p class="text-sm text-gray-400 mt-1">
                 5-level healing from reactive to fully autonomous
               </p>
             </div>
-            <div class="p-4 bg-white/[0.03] rounded-lg">
+            <div class="p-4 bg-white/5 rounded-lg">
               <h5 class="font-medium text-white">Quality Preservation</h5>
               <p class="text-sm text-gray-400 mt-1">
                 Maintains 100/100 quality score with rollback protection
@@ -782,7 +805,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   defp history_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <div class="bg-white/5 shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-medium text-white">
             📜 Healing History
@@ -790,21 +813,21 @@ defmodule PrismaticWeb.AutohealDashboardLive do
           <button
             type="button"
             phx-click="generate_report"
-            class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
+            class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5"
           >
             📊 Generate Report
           </button>
         </div>
         <div class="space-y-3">
           <%= for event <- @event_log do %>
-            <div class="p-4 bg-white/[0.03] rounded-lg">
+            <div class="p-4 bg-white/5 rounded-lg">
               <div class="flex items-center justify-between">
                 <div class="flex items-center">
                   <span class={[
                     "h-2 w-2 rounded-full mr-3",
                     case event.level do
                       :success -> "bg-green-500"
-                      :error -> "bg-red-500"
+                      :error -> "bg-indigo-500"
                       :warning -> "bg-yellow-500"
                       _ -> "bg-gray-500"
                     end
@@ -825,7 +848,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   # Stat Card Component
   defp healing_stat_card(assigns) do
     ~H"""
-    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5">
+    <div class="bg-white/5 overflow-hidden shadow rounded-lg border border-white/5">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -842,7 +865,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
                   "purple" -> "text-purple-400"
                   "yellow" -> "text-yellow-400"
                   "indigo" -> "text-indigo-400"
-                  "red" -> "text-red-400"
+                  "red" -> "text-indigo-400"
                   _ -> "text-white"
                 end
               ]}>

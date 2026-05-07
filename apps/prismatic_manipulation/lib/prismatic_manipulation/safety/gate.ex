@@ -181,7 +181,7 @@ defmodule PrismaticManipulation.Safety.Gate do
   @spec authorize(operation :: atom(), variant :: atom(), context :: map()) ::
           {:ok, Authorization.t()} | {:error, {atom(), term()}}
   def authorize(operation, variant, context) do
-    GenServer.call(__MODULE__, {:authorize, operation, variant, context})
+    GenServer.call(__MODULE__, {:authorize, operation, variant, context}, 5_000)
   end
 
   @doc """
@@ -202,7 +202,7 @@ defmodule PrismaticManipulation.Safety.Gate do
   """
   @spec health() :: map()
   def health do
-    GenServer.call(__MODULE__, :health)
+    GenServer.call(__MODULE__, :health, 5_000)
   end
 
   @doc """
@@ -210,7 +210,7 @@ defmodule PrismaticManipulation.Safety.Gate do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """
@@ -220,7 +220,7 @@ defmodule PrismaticManipulation.Safety.Gate do
   """
   @spec trip_circuit_breaker(reason :: term()) :: :ok | {:error, :unauthorized}
   def trip_circuit_breaker(reason) do
-    GenServer.call(__MODULE__, {:trip_circuit_breaker, reason})
+    GenServer.call(__MODULE__, {:trip_circuit_breaker, reason}, 5_000)
   end
 
   @doc """
@@ -230,7 +230,7 @@ defmodule PrismaticManipulation.Safety.Gate do
   """
   @spec reset_circuit_breaker() :: :ok | {:error, :unauthorized}
   def reset_circuit_breaker do
-    GenServer.call(__MODULE__, :reset_circuit_breaker)
+    GenServer.call(__MODULE__, :reset_circuit_breaker, 5_000)
   end
 
   # ============================================================================

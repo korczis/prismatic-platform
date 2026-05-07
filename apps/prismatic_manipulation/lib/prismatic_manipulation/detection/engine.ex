@@ -146,7 +146,7 @@ defmodule PrismaticManipulation.Detection.Engine do
   """
   @spec health() :: map()
   def health do
-    GenServer.call(__MODULE__, :health)
+    GenServer.call(__MODULE__, :health, 5_000)
   end
 
   @doc """
@@ -154,7 +154,7 @@ defmodule PrismaticManipulation.Detection.Engine do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   # ============================================================================

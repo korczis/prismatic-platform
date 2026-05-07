@@ -133,7 +133,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
   @spec get_status(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_status(job_id) do
     case Registry.lookup(CrawlerRegistry, job_id) do
-      [{pid, _}] -> {:ok, GenServer.call(pid, :get_status)}
+      [{pid, _}] -> {:ok, GenServer.call(pid, :get_status, 5_000)}
       [] -> {:error, :not_found}
     end
   end

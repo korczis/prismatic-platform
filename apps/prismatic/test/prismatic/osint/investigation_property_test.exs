@@ -80,7 +80,7 @@ defmodule Prismatic.OSINT.InvestigationPropertyTest do
       name: string(:alphanumeric, min_length: 5, max_length: 30),
       priority: integer(1..10),
       rate_limit: integer(1..100),
-      timeout_ms: integer(1000..30000),
+      timeout_ms: integer(1000..30_000),
       enabled: boolean()
     })
   end

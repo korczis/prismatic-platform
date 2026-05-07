@@ -79,14 +79,14 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
   Get final phase automation status and readiness metrics.
   """
   def get_final_phase_status do
-    GenServer.call(__MODULE__, :get_final_phase_status)
+    GenServer.call(__MODULE__, :get_final_phase_status, 5_000)
   end
 
   @doc """
   Generate external validation API endpoints and documentation.
   """
   def prepare_external_validation_api do
-    GenServer.call(__MODULE__, :prepare_external_validation_api)
+    GenServer.call(__MODULE__, :prepare_external_validation_api, 5_000)
   end
 
   ## GenServer Implementation

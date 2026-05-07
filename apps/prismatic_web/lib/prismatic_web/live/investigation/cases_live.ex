@@ -15,14 +15,14 @@ defmodule PrismaticWeb.Investigation.CasesLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.CaseBadges,
+    only: [status_badge_class: 1, priority_badge_class: 1]
+
   alias Prismatic.Investigations
   alias PrismaticWeb.Investigation.Components.CaseForm
 
   # CDUP doctrine: status_badge_class/1 + priority_badge_class/1 imported
   # from shared module (was byte-identical inline defp before).
-  import PrismaticWeb.Components.CaseBadges,
-    only: [status_badge_class: 1, priority_badge_class: 1]
-
   require Logger
 
   @impl true
@@ -234,7 +234,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
             id="status-filter"
             phx-change="filter_status"
             name="status"
-            class="block w-full rounded-md border-white/10 bg-white/[0.03] shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            class="block w-full rounded-md border-white/10 bg-white/5 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
           >
             <option value="">All Statuses</option>
             <option value="pending" selected={@filter_status == "pending"}>Pending</option>
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
             id="priority-filter"
             phx-change="filter_priority"
             name="priority"
-            class="block w-full rounded-md border-white/10 bg-white/[0.03] shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            class="block w-full rounded-md border-white/10 bg-white/5 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
           >
             <option value="">All Priorities</option>
             <option value="low" selected={@filter_priority == "low"}>Low</option>
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
           <div class="self-end">
             <button
               phx-click="clear_filters"
-              class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
+              class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5"
             >
               Clear Filters
             </button>
@@ -283,7 +283,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
       <% else %>
         <!-- Cases Table -->
         <%= if Enum.empty?(@cases) do %>
-          <div class="bg-white/[0.03] rounded-lg p-12 text-center">
+          <div class="bg-white/5 rounded-lg p-12 text-center">
             <svg
               class="mx-auto h-12 w-12 text-gray-400"
               fill="none"
@@ -316,7 +316,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
         <% else %>
           <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 rounded-lg">
             <table class="min-w-full divide-y divide-white/5">
-              <thead class="bg-white/[0.03]">
+              <thead class="bg-white/5">
                 <tr>
                   <th
                     scope="col"
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
                 phx-click="paginate"
                 phx-value-page={@page - 1}
                 disabled={@page == 1}
-                class="relative inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="relative inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Previous
               </button>
@@ -419,7 +419,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
                 phx-click="paginate"
                 phx-value-page={@page + 1}
                 disabled={@page * @page_size >= @total_cases}
-                class="relative inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="relative inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/5 hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Next
               </button>

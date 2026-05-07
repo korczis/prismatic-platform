@@ -152,7 +152,7 @@ defmodule PrismaticCore.LiveConfiguration do
   """
   @spec get(domain(), config_key()) :: config_value()
   def get(domain, key) do
-    GenServer.call(__MODULE__, {:get, domain, key})
+    GenServer.call(__MODULE__, {:get, domain, key}, 5_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule PrismaticCore.LiveConfiguration do
   """
   @spec get_domain(domain()) :: map()
   def get_domain(domain) do
-    GenServer.call(__MODULE__, {:get_domain, domain})
+    GenServer.call(__MODULE__, {:get_domain, domain}, 5_000)
   end
 
   @doc """
@@ -172,7 +172,7 @@ defmodule PrismaticCore.LiveConfiguration do
   """
   @spec get_all() :: map()
   def get_all do
-    GenServer.call(__MODULE__, :get_all)
+    GenServer.call(__MODULE__, :get_all, 5_000)
   end
 
   @doc """
@@ -194,7 +194,7 @@ defmodule PrismaticCore.LiveConfiguration do
   """
   @spec update(domain(), config_key(), config_value()) :: :ok | {:error, term()}
   def update(domain, key, value) do
-    GenServer.call(__MODULE__, {:update, domain, key, value})
+    GenServer.call(__MODULE__, {:update, domain, key, value}, 5_000)
   end
 
   @doc """
@@ -212,7 +212,7 @@ defmodule PrismaticCore.LiveConfiguration do
   """
   @spec bulk_update(domain(), config_update()) :: :ok | {:error, term()}
   def bulk_update(domain, updates) when is_map(updates) do
-    GenServer.call(__MODULE__, {:bulk_update, domain, updates})
+    GenServer.call(__MODULE__, {:bulk_update, domain, updates}, 5_000)
   end
 
   @doc """
@@ -232,7 +232,7 @@ defmodule PrismaticCore.LiveConfiguration do
   @spec subscribe(domain()) :: :ok
   @spec subscribe(domain(), config_key()) :: :ok
   def subscribe(domain, key \\ :all) do
-    GenServer.call(__MODULE__, {:subscribe, self(), domain, key})
+    GenServer.call(__MODULE__, {:subscribe, self(), domain, key}, 5_000)
   end
 
   @doc """
@@ -241,7 +241,7 @@ defmodule PrismaticCore.LiveConfiguration do
   @spec unsubscribe(domain()) :: :ok
   @spec unsubscribe(domain(), config_key()) :: :ok
   def unsubscribe(domain, key \\ :all) do
-    GenServer.call(__MODULE__, {:unsubscribe, self(), domain, key})
+    GenServer.call(__MODULE__, {:unsubscribe, self(), domain, key}, 5_000)
   end
 
   @doc """
@@ -257,12 +257,12 @@ defmodule PrismaticCore.LiveConfiguration do
   """
   @spec reset(domain()) :: :ok
   def reset(domain) do
-    GenServer.call(__MODULE__, {:reset, domain})
+    GenServer.call(__MODULE__, {:reset, domain}, 5_000)
   end
 
   @spec reset_all() :: :ok
   def reset_all do
-    GenServer.call(__MODULE__, :reset_all)
+    GenServer.call(__MODULE__, :reset_all, 5_000)
   end
 
   @doc """
@@ -270,7 +270,7 @@ defmodule PrismaticCore.LiveConfiguration do
   """
   @spec get_change_history(integer()) :: [map()]
   def get_change_history(limit \\ 100) do
-    GenServer.call(__MODULE__, {:get_change_history, limit})
+    GenServer.call(__MODULE__, {:get_change_history, limit}, 5_000)
   end
 
   @doc """
@@ -288,7 +288,7 @@ defmodule PrismaticCore.LiveConfiguration do
   """
   @spec add_validation_rule(domain(), config_key(), function()) :: :ok
   def add_validation_rule(domain, key, validation_fun) when is_function(validation_fun, 1) do
-    GenServer.call(__MODULE__, {:add_validation_rule, domain, key, validation_fun})
+    GenServer.call(__MODULE__, {:add_validation_rule, domain, key, validation_fun}, 5_000)
   end
 
   ## GenServer Implementation

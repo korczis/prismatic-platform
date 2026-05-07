@@ -19,7 +19,7 @@ defmodule SparklineWeb.Schemas.Dev do
         amount: %Schema{
           type: :integer,
           minimum: 1,
-          maximum: 10000,
+          maximum: 10_000,
           description: "Number of credits to grant (1-10000)",
           example: 100
         },

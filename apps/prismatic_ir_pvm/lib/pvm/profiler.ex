@@ -185,7 +185,7 @@ defmodule PVM.Profiler do
   """
   @spec profile_process(GenServer.server(), pid(), keyword()) :: :ok
   def profile_process(profiler \\ __MODULE__, pid, opts \\ []) do
-    GenServer.call(profiler, {:profile_process, pid, opts})
+    GenServer.call(profiler, {:profile_process, pid, opts}, 5_000)
   end
 
   @doc """
@@ -200,7 +200,7 @@ defmodule PVM.Profiler do
   """
   @spec profile_ets(GenServer.server(), atom(), keyword()) :: :ok
   def profile_ets(profiler \\ __MODULE__, table_name, opts \\ []) do
-    GenServer.call(profiler, {:profile_ets, table_name, opts})
+    GenServer.call(profiler, {:profile_ets, table_name, opts}, 5_000)
   end
 
   @doc """
@@ -235,7 +235,7 @@ defmodule PVM.Profiler do
   """
   @spec get_report(GenServer.server()) :: profiler_report()
   def get_report(profiler \\ __MODULE__) do
-    GenServer.call(profiler, :get_report)
+    GenServer.call(profiler, :get_report, 5_000)
   end
 
   @doc """
@@ -245,7 +245,7 @@ defmodule PVM.Profiler do
   """
   @spec reset(GenServer.server()) :: :ok
   def reset(profiler \\ __MODULE__) do
-    GenServer.call(profiler, :reset)
+    GenServer.call(profiler, :reset, 5_000)
   end
 
   @doc """
@@ -259,7 +259,7 @@ defmodule PVM.Profiler do
   """
   @spec generate_flame_graph(GenServer.server(), String.t()) :: :ok | {:error, term()}
   def generate_flame_graph(profiler \\ __MODULE__, output_path) do
-    GenServer.call(profiler, {:generate_flame_graph, output_path})
+    GenServer.call(profiler, {:generate_flame_graph, output_path}, 5_000)
   end
 
   @doc """
@@ -269,7 +269,7 @@ defmodule PVM.Profiler do
   """
   @spec get_stats(GenServer.server()) :: map()
   def get_stats(profiler \\ __MODULE__) do
-    GenServer.call(profiler, :get_stats)
+    GenServer.call(profiler, :get_stats, 5_000)
   end
 
   @doc """

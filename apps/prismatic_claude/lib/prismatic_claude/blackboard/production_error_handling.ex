@@ -444,20 +444,20 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
       result = Task.await(task, timeout)
 
       execution_time = System.monotonic_time(:millisecond) - start_time
-      GenServer.call(circuit_breaker, {:record_success})
+      GenServer.call(circuit_breaker, {:record_success}, 5_000)
 
       record_execution_success(circuit_breaker, execution_time)
       {:ok, result}
     rescue
       e ->
         execution_time = System.monotonic_time(:millisecond) - start_time
-        GenServer.call(circuit_breaker, {:record_failure, e})
+        GenServer.call(circuit_breaker, {:record_failure, e}, 5_000)
 
         record_execution_failure(circuit_breaker, e, execution_time)
         {:error, e}
     catch
       :exit, {:timeout, _} ->
-        GenServer.call(circuit_breaker, {:record_failure, :timeout})
+        GenServer.call(circuit_breaker, {:record_failure, :timeout}, 5_000)
         {:error, :timeout}
     end
   end

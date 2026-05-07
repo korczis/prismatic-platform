@@ -50,47 +50,47 @@ defmodule Prismatic.LLM.ConversationMemoryTest do
 
   # Helper to call the test-specific GenServer
   defp store_message(server, session_id, message) do
-    GenServer.call(server, {:store_message, session_id, message})
+    GenServer.call(server, {:store_message, session_id, message}, 5_000)
   end
 
   defp get_context(server, session_id, opts \\ []) do
-    GenServer.call(server, {:get_context, session_id, opts})
+    GenServer.call(server, {:get_context, session_id, opts}, 5_000)
   end
 
   defp get_messages(server, session_id) do
-    GenServer.call(server, {:get_messages, session_id})
+    GenServer.call(server, {:get_messages, session_id}, 5_000)
   end
 
   defp clear_session(server, session_id) do
-    GenServer.call(server, {:clear_session, session_id})
+    GenServer.call(server, {:clear_session, session_id}, 5_000)
   end
 
   defp update_relevance(server, session_id, index, score) do
-    GenServer.call(server, {:update_relevance, session_id, index, score})
+    GenServer.call(server, {:update_relevance, session_id, index, score}, 5_000)
   end
 
   defp get_stats(server) do
-    GenServer.call(server, :get_stats)
+    GenServer.call(server, :get_stats, 5_000)
   end
 
   defp list_sessions(server, opts \\ []) do
-    GenServer.call(server, {:list_sessions, opts})
+    GenServer.call(server, {:list_sessions, opts}, 5_000)
   end
 
   defp get_session_info(server, session_id) do
-    GenServer.call(server, {:get_session_info, session_id})
+    GenServer.call(server, {:get_session_info, session_id}, 5_000)
   end
 
   defp extend_ttl(server, session_id, hours) do
-    GenServer.call(server, {:extend_ttl, session_id, hours})
+    GenServer.call(server, {:extend_ttl, session_id, hours}, 5_000)
   end
 
   defp force_sync(server) do
-    GenServer.call(server, :force_sync)
+    GenServer.call(server, :force_sync, 5_000)
   end
 
   defp get_archival_candidates(server) do
-    GenServer.call(server, :get_archival_candidates)
+    GenServer.call(server, :get_archival_candidates, 5_000)
   end
 
   describe "store_message/2" do

@@ -230,7 +230,7 @@ defmodule MetricsStorageBenchmark do
     # Seed tables with data
     Enum.each([:bench_set, :bench_ordered_set, :bench_read_conc, :bench_full_conc], fn table ->
       clear_table(table)
-      Enum.each(1..10000, fn i ->
+      Enum.each(1..10_000, fn i ->
         :ets.insert(table, {{:lookup, i}, %{value: i}})
       end)
     end)
@@ -238,25 +238,25 @@ defmodule MetricsStorageBenchmark do
     Benchee.run(
       %{
         "lookup_single_set" => fn ->
-          :ets.lookup(:bench_set, {:lookup, :rand.uniform(10000)})
+          :ets.lookup(:bench_set, {:lookup, :rand.uniform(10_000)})
         end,
         "lookup_single_ordered_set" => fn ->
-          :ets.lookup(:bench_ordered_set, {:lookup, :rand.uniform(10000)})
+          :ets.lookup(:bench_ordered_set, {:lookup, :rand.uniform(10_000)})
         end,
         "lookup_with_read_concurrency" => fn ->
-          :ets.lookup(:bench_read_conc, {:lookup, :rand.uniform(10000)})
+          :ets.lookup(:bench_read_conc, {:lookup, :rand.uniform(10_000)})
         end,
         "lookup_with_full_concurrency" => fn ->
-          :ets.lookup(:bench_full_conc, {:lookup, :rand.uniform(10000)})
+          :ets.lookup(:bench_full_conc, {:lookup, :rand.uniform(10_000)})
         end,
         "lookup_nonexistent" => fn ->
-          :ets.lookup(:bench_set, {:nonexistent, :rand.uniform(10000)})
+          :ets.lookup(:bench_set, {:nonexistent, :rand.uniform(10_000)})
         end,
         "member_check" => fn ->
-          :ets.member(:bench_set, {:lookup, :rand.uniform(10000)})
+          :ets.member(:bench_set, {:lookup, :rand.uniform(10_000)})
         end,
         "lookup_element" => fn ->
-          key = {:lookup, :rand.uniform(10000)}
+          key = {:lookup, :rand.uniform(10_000)}
           case :ets.lookup(:bench_set, key) do
             [{^key, value}] -> value
             [] -> nil
@@ -268,7 +268,7 @@ defmodule MetricsStorageBenchmark do
         end,
         "batch_lookup_10" => fn ->
           Enum.map(1..10, fn _ ->
-            :ets.lookup(:bench_set, {:lookup, :rand.uniform(10000)})
+            :ets.lookup(:bench_set, {:lookup, :rand.uniform(10_000)})
           end)
         end
       },
@@ -293,21 +293,21 @@ defmodule MetricsStorageBenchmark do
 
     # Seed data
     clear_table(:bench_set)
-    Enum.each(1..10000, fn i ->
+    Enum.each(1..10_000, fn i ->
       :ets.insert(:bench_set, {{:update, i}, %{value: i, count: 0}})
     end)
 
     Benchee.run(
       %{
         "update_via_insert" => fn ->
-          key = {:update, :rand.uniform(10000)}
+          key = {:update, :rand.uniform(10_000)}
           :ets.insert(:bench_set, {key, %{value: :rand.uniform() * 100, count: 1}})
         end,
         "update_counter" => fn ->
-          :ets.update_counter(:bench_set, {:update, :rand.uniform(10000)}, {2, 1}, {{:update, 0}, %{count: 0}})
+          :ets.update_counter(:bench_set, {:update, :rand.uniform(10_000)}, {2, 1}, {{:update, 0}, %{count: 0}})
         end,
         "lookup_and_update" => fn ->
-          key = {:update, :rand.uniform(10000)}
+          key = {:update, :rand.uniform(10_000)}
           case :ets.lookup(:bench_set, key) do
             [{^key, value}] ->
               new_value = Map.update!(value, :count, &(&1 + 1))
@@ -323,7 +323,7 @@ defmodule MetricsStorageBenchmark do
           :ets.update_element(:bench_set, key, {2, :rand.uniform(100)})
         end,
         "conditional_update" => fn ->
-          key = {:update, :rand.uniform(10000)}
+          key = {:update, :rand.uniform(10_000)}
           case :ets.lookup(:bench_set, key) do
             [{^key, %{count: count} = value}] when count < 100 ->
               :ets.insert(:bench_set, {key, %{value | count: count + 1}})
@@ -354,15 +354,15 @@ defmodule MetricsStorageBenchmark do
     Benchee.run(
       %{
         "delete_single" => {
-          fn -> :ets.delete(:bench_set, {:delete, :rand.uniform(10000)}) end,
+          fn -> :ets.delete(:bench_set, {:delete, :rand.uniform(10_000)}) end,
           before_scenario: fn _ ->
             clear_table(:bench_set)
-            seed_table(:bench_set, 10000)
+            seed_table(:bench_set, 10_000)
           end
         },
         "delete_object" => {
           fn ->
-            key = {:delete, :rand.uniform(10000)}
+            key = {:delete, :rand.uniform(10_000)}
             case :ets.lookup(:bench_set, key) do
               [obj] -> :ets.delete_object(:bench_set, obj)
               [] -> :ok
@@ -370,7 +370,7 @@ defmodule MetricsStorageBenchmark do
           end,
           before_scenario: fn _ ->
             clear_table(:bench_set)
-            Enum.each(1..10000, fn i -> :ets.insert(:bench_set, {{:delete, i}, i}) end)
+            Enum.each(1..10_000, fn i -> :ets.insert(:bench_set, {{:delete, i}, i}) end)
           end
         },
         "delete_all_objects" => {
@@ -421,7 +421,7 @@ defmodule MetricsStorageBenchmark do
     # Seed data for queries
     clear_table(:bench_set)
     now = DateTime.utc_now()
-    Enum.each(1..10000, fn i ->
+    Enum.each(1..10_000, fn i ->
       key = {:metric, DateTime.add(now, -i)}
       value = %{
         timestamp: DateTime.add(now, -i),
@@ -487,7 +487,7 @@ defmodule MetricsStorageBenchmark do
     IO.puts("\n=== BENCHMARK 6: Memory Performance ===\n")
 
     # Test memory usage at different scales
-    scales = [100, 1000, 5000, 10000, 50000]
+    scales = [100, 1000, 5000, 10_000, 50_000]
 
     IO.puts("Memory growth analysis:")
     memory_results = Enum.map(scales, fn size ->
@@ -518,7 +518,7 @@ defmodule MetricsStorageBenchmark do
     IO.puts("\n--- Memory Operation Benchmarks ---\n")
 
     clear_table(:bench_set)
-    seed_table(:bench_set, 10000)
+    seed_table(:bench_set, 10_000)
 
     Benchee.run(
       %{
@@ -565,7 +565,7 @@ defmodule MetricsStorageBenchmark do
 
     Enum.each(tables, fn {table, desc} ->
       clear_table(table)
-      Enum.each(1..10000, fn i -> :ets.insert(table, {{:conc, i}, i}) end)
+      Enum.each(1..10_000, fn i -> :ets.insert(table, {{:conc, i}, i}) end)
     end)
 
     Benchee.run(
@@ -574,7 +574,7 @@ defmodule MetricsStorageBenchmark do
           tasks = for _ <- 1..50 do
             Task.async(fn ->
               Enum.each(1..100, fn _ ->
-                :ets.lookup(:bench_set, {:conc, :rand.uniform(10000)})
+                :ets.lookup(:bench_set, {:conc, :rand.uniform(10_000)})
               end)
             end)
           end
@@ -584,7 +584,7 @@ defmodule MetricsStorageBenchmark do
           tasks = for _ <- 1..50 do
             Task.async(fn ->
               Enum.each(1..100, fn _ ->
-                :ets.lookup(:bench_read_conc, {:conc, :rand.uniform(10000)})
+                :ets.lookup(:bench_read_conc, {:conc, :rand.uniform(10_000)})
               end)
             end)
           end
@@ -614,7 +614,7 @@ defmodule MetricsStorageBenchmark do
           tasks = for i <- 1..100 do
             Task.async(fn ->
               if rem(i, 2) == 0 do
-                :ets.lookup(:bench_set, {:conc, :rand.uniform(10000)})
+                :ets.lookup(:bench_set, {:conc, :rand.uniform(10_000)})
               else
                 :ets.insert(:bench_set, {{:mixed, i}, i})
               end
@@ -626,7 +626,7 @@ defmodule MetricsStorageBenchmark do
           tasks = for i <- 1..100 do
             Task.async(fn ->
               if rem(i, 2) == 0 do
-                :ets.lookup(:bench_full_conc, {:conc, :rand.uniform(10000)})
+                :ets.lookup(:bench_full_conc, {:conc, :rand.uniform(10_000)})
               else
                 :ets.insert(:bench_full_conc, {{:mixed, i}, i})
               end

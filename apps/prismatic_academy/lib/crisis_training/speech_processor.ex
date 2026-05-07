@@ -356,12 +356,12 @@ defmodule CrisisTraining.SpeechProcessor do
         # WAV header contains sample rate and data size
         # Simplified calculation
         # Assume 44.1kHz, 16-bit
-        byte_size(audio_data) / 44100.0 / 2.0
+        byte_size(audio_data) / 44_100.0 / 2.0
 
       _ ->
         # Rough estimate for other formats
         # Assume compressed
-        byte_size(audio_data) / 16000.0
+        byte_size(audio_data) / 16_000.0
     end
   end
 

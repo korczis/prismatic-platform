@@ -262,9 +262,9 @@ defmodule Mix.Tasks.Quantum.Gates do
     compile_time_ms = compile_time_us / 1000
 
     %{
-      status: if(compile_exit_code == 0 and compile_time_ms < 30000, do: :pass, else: :fail),
+      status: if(compile_exit_code == 0 and compile_time_ms < 30_000, do: :pass, else: :fail),
       compile_time_ms: compile_time_ms,
-      performance_acceptable: compile_time_ms < 30000,  # 30 second threshold
+      performance_acceptable: compile_time_ms < 30_000,  # 30 second threshold
       threshold_compliance: true,  # Placeholder
       score: calculate_performance_score(compile_time_ms)
     }
@@ -486,9 +486,9 @@ defmodule Mix.Tasks.Quantum.Gates do
 
   defp calculate_performance_score(compile_time_ms) do
     cond do
-      compile_time_ms <= 10000 -> 100   # Under 10s = excellent
-      compile_time_ms <= 30000 -> 80    # Under 30s = good
-      compile_time_ms <= 60000 -> 60    # Under 1m = acceptable
+      compile_time_ms <= 10_000 -> 100   # Under 10s = excellent
+      compile_time_ms <= 30_000 -> 80    # Under 30s = good
+      compile_time_ms <= 60_000 -> 60    # Under 1m = acceptable
       true -> 40                        # Over 1m = poor
     end
   end

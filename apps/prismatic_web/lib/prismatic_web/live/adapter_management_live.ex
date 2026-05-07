@@ -44,12 +44,17 @@ defmodule PrismaticWeb.AdapterManagementLive do
     start_time = System.monotonic_time()
 
     try do
+      # load_initial_data hits adapter registry GenServers (~3s in dead-render).
+      # Skip on dead-render path; real data arrives via setup_realtime_subscriptions
+      # PubSub stream once the LV channel joins.
       socket =
         socket
         |> assign_base_state()
         |> handle_route_action(Map.get(socket.assigns, :live_action, :index), params)
         |> setup_realtime_subscriptions()
-        |> load_initial_data()
+        |> then(fn s ->
+          if connected?(s), do: load_initial_data(s), else: s
+        end)
 
       # Log performance metrics
       duration = System.monotonic_time() - start_time
@@ -238,7 +243,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
           <div class="flex items-center space-x-3">
             <.link
               navigate={~p"/adapters/status"}
-              class="inline-flex items-center text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
+              class="inline-flex items-center text-gray-300 bg-white/5 border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
             >
               <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -303,7 +308,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
           <button
             type="button"
             phx-click="load_more_adapters"
-            class="inline-flex items-center text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-6 py-3 transition-all duration-200"
+            class="inline-flex items-center text-gray-300 bg-white/5 border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-6 py-3 transition-all duration-200"
           >
             Load More Adapters
           </button>
@@ -486,11 +491,11 @@ defmodule PrismaticWeb.AdapterManagementLive do
             type="text"
             placeholder="Search adapters..."
             value={@filters.search}
-            class="block w-full border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 bg-white/[0.03] text-white sm:text-sm"
+            class="block w-full border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white sm:text-sm"
           />
         </div>
 
-        <select class="border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 bg-white/[0.03] text-white sm:text-sm">
+        <select class="border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white sm:text-sm">
           <option value="">All Types</option>
           <option value="ets">In-Memory</option>
           <option value="ecto">Database</option>
@@ -498,7 +503,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
           <option value="kuzu">Graph</option>
         </select>
 
-        <select class="border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 bg-white/[0.03] text-white sm:text-sm">
+        <select class="border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white sm:text-sm">
           <option value="">All Statuses</option>
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>

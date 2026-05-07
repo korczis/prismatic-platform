@@ -15,7 +15,7 @@ defmodule PrismaticTranscendenceEngine.TranscendenceMonitor do
 
   @spec get_health_status() :: {:ok, map()} | {:error, term()}
   def get_health_status do
-    GenServer.call(__MODULE__, :get_health_status)
+    GenServer.call(__MODULE__, :get_health_status, 5_000)
   end
 
   # Server callbacks

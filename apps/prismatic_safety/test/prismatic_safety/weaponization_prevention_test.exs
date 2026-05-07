@@ -178,7 +178,7 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
     test "caps risk score at 100" do
       operation = %{
         type: :mass_manipulation,
-        targets: Enum.map(1..10000, fn i -> "user#{i}@example.com" end),
+        targets: Enum.map(1..10_000, fn i -> "user#{i}@example.com" end),
         automated: true,
         reach: 1_000_000,
         emotional_triggers: true,
@@ -352,7 +352,7 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
     test "starts successfully and tracks statistics" do
       {:ok, pid} = WeaponizationPrevention.start_link()
 
-      stats = GenServer.call(pid, :get_stats)
+      stats = GenServer.call(pid, :get_stats, 5_000)
 
       assert is_map(stats)
       assert Map.has_key?(stats, :uptime)
@@ -369,9 +369,9 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
       {:ok, pid} = WeaponizationPrevention.start_link()
 
       operation = %{type: :safe_operation}
-      GenServer.call(pid, {:analyze_operation, operation})
+      GenServer.call(pid, {:analyze_operation, operation}, 5_000)
 
-      stats = GenServer.call(pid, :get_stats)
+      stats = GenServer.call(pid, :get_stats, 5_000)
       assert stats.operations_analyzed == 1
 
       GenServer.stop(pid)
@@ -385,9 +385,9 @@ defmodule Prismatic.Safety.WeaponizationPreventionTest do
         description: "Mass target vulnerable individuals"
       }
 
-      GenServer.call(pid, {:analyze_operation, blocked_operation})
+      GenServer.call(pid, {:analyze_operation, blocked_operation}, 5_000)
 
-      stats = GenServer.call(pid, :get_stats)
+      stats = GenServer.call(pid, :get_stats, 5_000)
       assert stats.operations_blocked == 1
 
       GenServer.stop(pid)

@@ -15,12 +15,12 @@ defmodule PrismaticTranscendenceEngine.FitnessEvaluator do
 
   @spec get_current_fitness() :: {:ok, float()} | {:error, term()}
   def get_current_fitness do
-    GenServer.call(__MODULE__, :get_current_fitness)
+    GenServer.call(__MODULE__, :get_current_fitness, 5_000)
   end
 
   @spec get_fitness_history(pos_integer()) :: {:ok, list()} | {:error, term()}
   def get_fitness_history(limit \\ 100) do
-    GenServer.call(__MODULE__, {:get_fitness_history, limit})
+    GenServer.call(__MODULE__, {:get_fitness_history, limit}, 5_000)
   end
 
   @spec record_fitness(float()) :: :ok

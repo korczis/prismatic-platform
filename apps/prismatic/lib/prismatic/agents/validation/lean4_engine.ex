@@ -121,7 +121,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
           {:ok, map()} | {:error, term()}
   @spec verify_theorem(term(), term(), term()) :: term()
   def verify_theorem(engine, theorem, opts \\ []) do
-    GenServer.call(engine, {:verify_theorem, theorem, opts})
+    GenServer.call(engine, {:verify_theorem, theorem, opts}, 5_000)
   end
 
   @doc """
@@ -154,7 +154,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
           {:ok, map()} | {:error, term()}
   @spec synthesize_proof(term(), term(), term()) :: term()
   def synthesize_proof(engine, proposition, opts \\ []) do
-    GenServer.call(engine, {:synthesize_proof, proposition, opts})
+    GenServer.call(engine, {:synthesize_proof, proposition, opts}, 5_000)
   end
 
   @doc """
@@ -178,7 +178,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
   """
   @spec load_library(GenServer.server(), String.t(), keyword()) :: :ok | {:error, term()}
   def load_library(engine, library_name, opts \\ []) do
-    GenServer.call(engine, {:load_library, library_name, opts})
+    GenServer.call(engine, {:load_library, library_name, opts}, 5_000)
   end
 
   @doc """
@@ -202,7 +202,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
           {:ok, map()} | {:error, term()}
   @spec check_types(term(), term(), term()) :: term()
   def check_types(engine, expression, expected_type \\ nil) do
-    GenServer.call(engine, {:check_types, expression, expected_type})
+    GenServer.call(engine, {:check_types, expression, expected_type}, 5_000)
   end
 
   @doc """
@@ -227,7 +227,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
           {:ok, map()} | {:error, term()}
   @spec validate_compliance(term(), term(), term()) :: :ok | {:error, term()}
   def validate_compliance(engine, assertions, domain) do
-    GenServer.call(engine, {:validate_compliance, assertions, domain})
+    GenServer.call(engine, {:validate_compliance, assertions, domain}, 5_000)
   end
 
   @doc """

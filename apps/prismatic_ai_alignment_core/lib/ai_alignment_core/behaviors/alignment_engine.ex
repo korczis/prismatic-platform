@@ -131,7 +131,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.AlignmentEngine do
       """
       @spec assess(GenServer.server(), term(), keyword()) :: term()
       def assess(server \\ __MODULE__, subject, opts \\ []) do
-        GenServer.call(server, {:assess, subject, opts})
+        GenServer.call(server, {:assess, subject, opts}, 5_000)
       end
 
       @doc """
@@ -142,7 +142,7 @@ defmodule PrismaticAiAlignmentCore.Behaviors.AlignmentEngine do
       """
       @spec enforce(GenServer.server(), term(), keyword()) :: term()
       def enforce(server \\ __MODULE__, subject, opts \\ []) do
-        GenServer.call(server, {:enforce, subject, opts})
+        GenServer.call(server, {:enforce, subject, opts}, 5_000)
       end
 
       defoverridable start_link: 0, start_link: 1

@@ -404,7 +404,7 @@ defmodule EvolutionUltraPropertyTestingSuite do
 
   defp credo_analysis_generator do
     fixed_map(%{
-      total_issues: integer(0, 10000),
+      total_issues: integer(0, 10_000),
       by_priority: fixed_map(%{
         high: integer(0, 1000),
         normal: integer(0, 5000),
@@ -415,8 +415,8 @@ defmodule EvolutionUltraPropertyTestingSuite do
 
   defp test_analysis_generator do
     fixed_map(%{
-      total: integer(0, 10000),
-      passed: integer(0, 10000),
+      total: integer(0, 10_000),
+      passed: integer(0, 10_000),
       failed: integer(0, 100),
       status: oneof([:pass, :fail])
     })

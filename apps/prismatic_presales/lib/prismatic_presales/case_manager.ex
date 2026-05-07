@@ -72,7 +72,7 @@ defmodule PrismaticPresales.CaseManager do
   """
   @spec create(String.t(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def create(name, opts \\ []) do
-    GenServer.call(__MODULE__, {:create, name, opts})
+    GenServer.call(__MODULE__, {:create, name, opts}, 5_000)
   end
 
   @doc """
@@ -86,7 +86,7 @@ defmodule PrismaticPresales.CaseManager do
   """
   @spec list(keyword()) :: {:ok, list(map())} | {:error, term()}
   def list(opts \\ []) do
-    GenServer.call(__MODULE__, {:list, opts})
+    GenServer.call(__MODULE__, {:list, opts}, 5_000)
   end
 
   @doc """
@@ -94,7 +94,7 @@ defmodule PrismaticPresales.CaseManager do
   """
   @spec status(String.t()) :: {:ok, map()} | {:error, term()}
   def status(case_id) do
-    GenServer.call(__MODULE__, {:status, case_id})
+    GenServer.call(__MODULE__, {:status, case_id}, 5_000)
   end
 
   @doc """
@@ -115,7 +115,7 @@ defmodule PrismaticPresales.CaseManager do
   """
   @spec update(String.t(), map()) :: {:ok, map()} | {:error, term()}
   def update(case_id, updates) do
-    GenServer.call(__MODULE__, {:update, case_id, updates})
+    GenServer.call(__MODULE__, {:update, case_id, updates}, 5_000)
   end
 
   @doc """
@@ -129,7 +129,7 @@ defmodule PrismaticPresales.CaseManager do
   """
   @spec close(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def close(case_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:close, case_id, opts})
+    GenServer.call(__MODULE__, {:close, case_id, opts}, 5_000)
   end
 
   @doc """
@@ -151,7 +151,7 @@ defmodule PrismaticPresales.CaseManager do
   """
   @spec save_investigation(String.t(), String.t() | map(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def save_investigation(target, report, opts \\ []) do
-    GenServer.call(__MODULE__, {:save_investigation, target, report, opts})
+    GenServer.call(__MODULE__, {:save_investigation, target, report, opts}, 5_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule PrismaticPresales.CaseManager do
   """
   @spec list_investigations(keyword()) :: {:ok, list(map())} | {:error, term()}
   def list_investigations(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_investigations, opts})
+    GenServer.call(__MODULE__, {:list_investigations, opts}, 5_000)
   end
 
   @doc """

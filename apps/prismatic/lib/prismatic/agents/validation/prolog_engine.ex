@@ -114,7 +114,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
   """
   @spec assert_facts(GenServer.server(), [String.t() | tuple()]) :: :ok | {:error, term()}
   def assert_facts(engine, facts) when is_list(facts) do
-    GenServer.call(engine, {:assert_facts, facts})
+    GenServer.call(engine, {:assert_facts, facts}, 5_000)
   end
 
   @doc """
@@ -142,7 +142,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
   """
   @spec query(GenServer.server(), String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
   def query(engine, query_string, opts \\ []) do
-    GenServer.call(engine, {:query, query_string, opts})
+    GenServer.call(engine, {:query, query_string, opts}, 5_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
   """
   @spec load_rules(GenServer.server(), String.t(), :file | :string) :: :ok | {:error, term()}
   def load_rules(engine, source, type \\ :auto) do
-    GenServer.call(engine, {:load_rules, source, type})
+    GenServer.call(engine, {:load_rules, source, type}, 5_000)
   end
 
   @doc """
@@ -179,7 +179,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
   """
   @spec retract_facts(GenServer.server(), [String.t() | tuple()]) :: :ok | {:error, term()}
   def retract_facts(engine, facts) when is_list(facts) do
-    GenServer.call(engine, {:retract_facts, facts})
+    GenServer.call(engine, {:retract_facts, facts}, 5_000)
   end
 
   @doc """

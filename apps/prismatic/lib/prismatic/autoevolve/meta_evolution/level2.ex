@@ -88,7 +88,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level2 do
 
   @spec status(GenServer.server()) :: map()
   def status(server \\ __MODULE__) do
-    GenServer.call(server, :status)
+    GenServer.call(server, :status, 5_000)
   end
 
   # GenServer Callbacks

@@ -23,7 +23,7 @@ defmodule PrismaticWeb.Alerts.EngineTest do
         enabled: true
       }
 
-      assert {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params})
+      assert {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params}, 5_000)
       assert rule.name == "Test High Latency"
       assert rule.threshold == 1000
       assert rule.operator == :gt
@@ -41,7 +41,7 @@ defmodule PrismaticWeb.Alerts.EngineTest do
         operator: :invalid_operator
       }
 
-      assert {:error, _reason} = GenServer.call(engine, {:create_alert_rule, invalid_params})
+      assert {:error, _reason} = GenServer.call(engine, {:create_alert_rule, invalid_params}, 5_000)
     end
 
     test "updates existing alert rule", %{engine: engine} do
@@ -54,7 +54,7 @@ defmodule PrismaticWeb.Alerts.EngineTest do
         severity: :warning
       }
 
-      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params})
+      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params}, 5_000)
 
       # Update the rule
       update_params = %{
@@ -62,7 +62,7 @@ defmodule PrismaticWeb.Alerts.EngineTest do
         severity: :critical
       }
 
-      assert {:ok, updated_rule} = GenServer.call(engine, {:update_alert_rule, rule.id, update_params})
+      assert {:ok, updated_rule} = GenServer.call(engine, {:update_alert_rule, rule.id, update_params}, 5_000)
       assert updated_rule.threshold == 200
       assert updated_rule.severity == :critical
       # Unchanged
@@ -78,14 +78,14 @@ defmodule PrismaticWeb.Alerts.EngineTest do
         operator: :gt
       }
 
-      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params})
+      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params}, 5_000)
 
       # Delete rule
-      assert {:ok, deleted_rule} = GenServer.call(engine, {:delete_alert_rule, rule.id})
+      assert {:ok, deleted_rule} = GenServer.call(engine, {:delete_alert_rule, rule.id}, 5_000)
       assert deleted_rule.id == rule.id
 
       # Verify it's gone
-      assert {:error, :not_found} = GenServer.call(engine, {:delete_alert_rule, rule.id})
+      assert {:error, :not_found} = GenServer.call(engine, {:delete_alert_rule, rule.id}, 5_000)
     end
 
     test "lists alert rules", %{engine: engine} do
@@ -93,10 +93,10 @@ defmodule PrismaticWeb.Alerts.EngineTest do
       rule1_params = %{name: "Rule 1", metric_name: "metric1", threshold: 100, operator: :gt}
       rule2_params = %{name: "Rule 2", metric_name: "metric2", threshold: 200, operator: :lt}
 
-      {:ok, _rule1} = GenServer.call(engine, {:create_alert_rule, rule1_params})
-      {:ok, _rule2} = GenServer.call(engine, {:create_alert_rule, rule2_params})
+      {:ok, _rule1} = GenServer.call(engine, {:create_alert_rule, rule1_params}, 5_000)
+      {:ok, _rule2} = GenServer.call(engine, {:create_alert_rule, rule2_params}, 5_000)
 
-      rules = GenServer.call(engine, :list_alert_rules)
+      rules = GenServer.call(engine, :list_alert_rules, 5_000)
       assert length(rules) >= 2
       assert Enum.any?(rules, &(&1.name == "Rule 1"))
       assert Enum.any?(rules, &(&1.name == "Rule 2"))
@@ -113,7 +113,7 @@ defmodule PrismaticWeb.Alerts.EngineTest do
         operator: :gt
       }
 
-      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params})
+      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params}, 5_000)
 
       # Manually trigger alert for testing
       GenServer.cast(engine, {:trigger_test_alert, rule.id, 150})
@@ -121,14 +121,14 @@ defmodule PrismaticWeb.Alerts.EngineTest do
       :timer.sleep(10)
 
       # Get active alerts
-      alerts = GenServer.call(engine, :list_active_alerts)
+      alerts = GenServer.call(engine, :list_active_alerts, 5_000)
       assert alerts != []
 
       alert = hd(alerts)
       user_id = "test_user"
 
       # Acknowledge the alert
-      assert {:ok, ack_alert} = GenServer.call(engine, {:acknowledge_alert, alert.id, user_id})
+      assert {:ok, ack_alert} = GenServer.call(engine, {:acknowledge_alert, alert.id, user_id}, 5_000)
       assert ack_alert.status == :acknowledged
       assert ack_alert.acknowledged_by == user_id
       assert ack_alert.acknowledged_at
@@ -143,7 +143,7 @@ defmodule PrismaticWeb.Alerts.EngineTest do
         operator: :gt
       }
 
-      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params})
+      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params}, 5_000)
 
       # Manually trigger alert for testing
       GenServer.cast(engine, {:trigger_test_alert, rule.id, 150})
@@ -151,21 +151,21 @@ defmodule PrismaticWeb.Alerts.EngineTest do
       :timer.sleep(10)
 
       # Get active alerts
-      alerts = GenServer.call(engine, :list_active_alerts)
+      alerts = GenServer.call(engine, :list_active_alerts, 5_000)
       alert = hd(alerts)
 
       user_id = "test_user"
       resolution_note = "Issue resolved by restarting service"
 
       # Resolve the alert
-      assert {:ok, resolved_alert} = GenServer.call(engine, {:resolve_alert, alert.id, user_id, resolution_note})
+      assert {:ok, resolved_alert} = GenServer.call(engine, {:resolve_alert, alert.id, user_id, resolution_note}, 5_000)
       assert resolved_alert.status == :resolved
       assert resolved_alert.resolved_by == user_id
       assert resolved_alert.resolution_note == resolution_note
       assert resolved_alert.resolved_at
 
       # Verify it's no longer in active alerts
-      updated_alerts = GenServer.call(engine, :list_active_alerts)
+      updated_alerts = GenServer.call(engine, :list_active_alerts, 5_000)
       refute Enum.any?(updated_alerts, &(&1.id == alert.id))
     end
 
@@ -173,8 +173,8 @@ defmodule PrismaticWeb.Alerts.EngineTest do
       non_existent_id = "non_existent_alert"
       user_id = "test_user"
 
-      assert {:error, :not_found} = GenServer.call(engine, {:acknowledge_alert, non_existent_id, user_id})
-      assert {:error, :not_found} = GenServer.call(engine, {:resolve_alert, non_existent_id, user_id, nil})
+      assert {:error, :not_found} = GenServer.call(engine, {:acknowledge_alert, non_existent_id, user_id}, 5_000)
+      assert {:error, :not_found} = GenServer.call(engine, {:resolve_alert, non_existent_id, user_id, nil}, 5_000)
     end
   end
 
@@ -189,14 +189,14 @@ defmodule PrismaticWeb.Alerts.EngineTest do
         severity: :warning
       }
 
-      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params})
+      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params}, 5_000)
 
       # Simulate threshold violation
       send(engine, {:threshold_violation, "average_latency", 500, 750, %{source: "test"}})
 
       :timer.sleep(10)
 
-      alerts = GenServer.call(engine, :list_active_alerts)
+      alerts = GenServer.call(engine, :list_active_alerts, 5_000)
       assert alerts != []
 
       alert = Enum.find(alerts, &(&1.rule_id == rule.id))
@@ -214,9 +214,9 @@ defmodule PrismaticWeb.Alerts.EngineTest do
         operator: :gt
       }
 
-      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params})
+      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params}, 5_000)
 
-      initial_alerts = GenServer.call(engine, :list_active_alerts)
+      initial_alerts = GenServer.call(engine, :list_active_alerts, 5_000)
       initial_count = length(initial_alerts)
 
       # Simulate value below threshold
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.Alerts.EngineTest do
 
       :timer.sleep(10)
 
-      alerts = GenServer.call(engine, :list_active_alerts)
+      alerts = GenServer.call(engine, :list_active_alerts, 5_000)
       # Should not have triggered new alert
       assert length(alerts) == initial_count
     end
@@ -239,9 +239,9 @@ defmodule PrismaticWeb.Alerts.EngineTest do
         enabled: false
       }
 
-      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params})
+      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params}, 5_000)
 
-      initial_alerts = GenServer.call(engine, :list_active_alerts)
+      initial_alerts = GenServer.call(engine, :list_active_alerts, 5_000)
       initial_count = length(initial_alerts)
 
       # Simulate threshold violation
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.Alerts.EngineTest do
 
       :timer.sleep(10)
 
-      alerts = GenServer.call(engine, :list_active_alerts)
+      alerts = GenServer.call(engine, :list_active_alerts, 5_000)
       # Should not have triggered alert because rule is disabled
       assert length(alerts) == initial_count
     end
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.Alerts.EngineTest do
         operator: :gt
       }
 
-      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params})
+      {:ok, rule} = GenServer.call(engine, {:create_alert_rule, rule_params}, 5_000)
 
       # Trigger multiple alerts rapidly
       Enum.each(1..15, fn i ->
@@ -274,7 +274,7 @@ defmodule PrismaticWeb.Alerts.EngineTest do
 
       :timer.sleep(50)
 
-      alerts = GenServer.call(engine, :list_active_alerts)
+      alerts = GenServer.call(engine, :list_active_alerts, 5_000)
       # Should be rate limited to max 10 alerts per window
       assert length(alerts) <= 10
     end

@@ -158,7 +158,7 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
   """
   @spec get_status() :: map()
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 5_000)
   end
 
   @doc """
@@ -166,7 +166,7 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
   """
   @spec get_agent_fitness() :: map()
   def get_agent_fitness do
-    GenServer.call(__MODULE__, :get_agent_fitness)
+    GenServer.call(__MODULE__, :get_agent_fitness, 5_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
   """
   @spec get_evolution_history(integer()) :: list()
   def get_evolution_history(count \\ 20) do
-    GenServer.call(__MODULE__, {:get_history, count})
+    GenServer.call(__MODULE__, {:get_history, count}, 5_000)
   end
 
   @doc """

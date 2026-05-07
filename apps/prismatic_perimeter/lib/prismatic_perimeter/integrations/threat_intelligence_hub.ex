@@ -60,7 +60,7 @@ defmodule PrismaticPerimeter.Integrations.ThreatIntelligenceHub do
   """
   @spec threat_actors(String.t()) :: {:ok, [map()]} | {:error, term()}
   def threat_actors(organization) do
-    GenServer.call(__MODULE__, {:threat_actors, organization})
+    GenServer.call(__MODULE__, {:threat_actors, organization}, 5_000)
   end
 
   @doc """
@@ -68,7 +68,7 @@ defmodule PrismaticPerimeter.Integrations.ThreatIntelligenceHub do
   """
   @spec check_breaches(String.t()) :: {:ok, [map()]} | {:error, term()}
   def check_breaches(organization) do
-    GenServer.call(__MODULE__, {:check_breaches, organization})
+    GenServer.call(__MODULE__, {:check_breaches, organization}, 5_000)
   end
 
   @doc """
@@ -76,7 +76,7 @@ defmodule PrismaticPerimeter.Integrations.ThreatIntelligenceHub do
   """
   @spec dark_web_monitoring(String.t()) :: {:ok, map()} | {:error, term()}
   def dark_web_monitoring(organization) do
-    GenServer.call(__MODULE__, {:dark_web_monitoring, organization})
+    GenServer.call(__MODULE__, {:dark_web_monitoring, organization}, 5_000)
   end
 
   @doc """
@@ -360,7 +360,7 @@ defmodule PrismaticPerimeter.Integrations.ThreatIntelligenceHub do
       %{
         source: "DataBreach2024",
         date: ~D[2024-06-15],
-        exposed_records: 50000,
+        exposed_records: 50_000,
         data_types: ["emails", "passwords", "names"],
         severity: :high
       }

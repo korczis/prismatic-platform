@@ -332,13 +332,20 @@ defmodule Mix.Tasks.Quality.GatesFast do
                 {:ok, count} -> count
                 {:error, _} -> "ERROR"
               end,
-            result: result
+            result: encode_result(result)
           }
         end)
     }
 
     IO.puts(Jason.encode!(report, pretty: true))
   end
+
+  @doc false
+  # Public for tests: converts tuple results into Jason-encodable maps.
+  # Private callers stay internal; visibility lets us cover the encoder regression.
+  def encode_result({:ok, count}), do: %{ok: count}
+  def encode_result({:error, reason}), do: %{error: to_string(reason)}
+  def encode_result(other), do: %{unknown: inspect(other)}
 
   defp format_check_name(check_name) do
     check_name

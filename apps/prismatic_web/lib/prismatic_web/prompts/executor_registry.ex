@@ -66,7 +66,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   """
   @spec list_executors() :: list()
   def list_executors do
-    GenServer.call(@registry_name, :list_executors)
+    GenServer.call(@registry_name, :list_executors, 5_000)
   end
 
   @doc """
@@ -83,7 +83,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   """
   @spec find_executor(term(), term()) :: term() | nil
   def find_executor(type, required_capabilities \\ []) do
-    GenServer.call(@registry_name, {:find_executor, type, required_capabilities})
+    GenServer.call(@registry_name, {:find_executor, type, required_capabilities}, 5_000)
   end
 
   @doc """
@@ -107,7 +107,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   """
   @spec get_health_status() :: {:ok, term()} | {:error, term()}
   def get_health_status do
-    GenServer.call(@registry_name, :get_health_status)
+    GenServer.call(@registry_name, :get_health_status, 5_000)
   end
 
   @doc """
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   """
   @spec get_load_stats() :: {:ok, term()} | {:error, term()}
   def get_load_stats do
-    GenServer.call(@registry_name, :get_load_stats)
+    GenServer.call(@registry_name, :get_load_stats, 5_000)
   end
 
   @doc """

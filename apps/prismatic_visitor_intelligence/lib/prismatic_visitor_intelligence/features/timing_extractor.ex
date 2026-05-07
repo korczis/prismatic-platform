@@ -663,7 +663,7 @@ defmodule PrismaticVisitorIntelligence.Features.TimingExtractor do
 
     benchmarks
     |> Enum.find(fn {_name, {min, max}} ->
-      max_val = if max == :infinity, do: 999999, else: max
+      max_val = if max == :infinity, do: 999_999, else: max
       duration >= min && duration < max_val
     end)
     |> case do

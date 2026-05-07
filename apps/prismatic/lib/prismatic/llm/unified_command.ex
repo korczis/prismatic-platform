@@ -1068,7 +1068,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
   defp calculate_quality_score(response, _original_prompt) do
     # Simple quality scoring based on response characteristics
     content_length_score = min(String.length(response.content) / 1000, 1.0)
-    latency_score = max(0.0, 1.0 - response.latency_ms / 10000)
+    latency_score = max(0.0, 1.0 - response.latency_ms / 10_000)
 
     (content_length_score + latency_score) / 2
   end

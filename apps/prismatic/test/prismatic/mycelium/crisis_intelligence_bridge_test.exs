@@ -39,7 +39,7 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridgeTest do
         source: :test
       }
 
-      {:ok, crisis_id} = GenServer.call(name, {:register_crisis, crisis_data})
+      {:ok, crisis_id} = GenServer.call(name, {:register_crisis, crisis_data}, 5_000)
 
       assert is_binary(crisis_id)
       assert String.starts_with?(crisis_id, "crisis-")
@@ -49,22 +49,22 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridgeTest do
       crisis_data = %{type: :operational, severity: :medium}
 
       # Get initial metrics
-      {:ok, initial_status} = GenServer.call(name, :get_status)
+      {:ok, initial_status} = GenServer.call(name, :get_status, 5_000)
       initial_count = initial_status.metrics.crises_detected
 
       # Register a crisis
-      {:ok, _} = GenServer.call(name, {:register_crisis, crisis_data})
+      {:ok, _} = GenServer.call(name, {:register_crisis, crisis_data}, 5_000)
 
       # Verify metric incremented
-      {:ok, new_status} = GenServer.call(name, :get_status)
+      {:ok, new_status} = GenServer.call(name, :get_status, 5_000)
       assert new_status.metrics.crises_detected == initial_count + 1
     end
 
     test "adds crisis to active_crises list", %{name: name} do
       crisis_data = %{type: :financial, severity: :critical}
 
-      {:ok, crisis_id} = GenServer.call(name, {:register_crisis, crisis_data})
-      {:ok, status} = GenServer.call(name, :get_status)
+      {:ok, crisis_id} = GenServer.call(name, {:register_crisis, crisis_data}, 5_000)
+      {:ok, status} = GenServer.call(name, :get_status, 5_000)
 
       assert status.active_crises_count >= 1
     end
@@ -79,7 +79,7 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridgeTest do
     end
 
     test "returns bridge status with all required fields", %{name: name} do
-      {:ok, status} = GenServer.call(name, :get_status)
+      {:ok, status} = GenServer.call(name, :get_status, 5_000)
 
       assert is_binary(status.bridge_id)
       assert %DateTime{} = status.started_at
@@ -90,7 +90,7 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridgeTest do
     end
 
     test "returns integration state for all domains", %{name: name} do
-      {:ok, status} = GenServer.call(name, :get_status)
+      {:ok, status} = GenServer.call(name, :get_status, 5_000)
 
       assert Map.has_key?(status.integration_state, :osint)
       assert Map.has_key?(status.integration_state, :power_graph)
@@ -99,7 +99,7 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridgeTest do
     end
 
     test "returns metrics with expected counters", %{name: name} do
-      {:ok, status} = GenServer.call(name, :get_status)
+      {:ok, status} = GenServer.call(name, :get_status, 5_000)
 
       assert Map.has_key?(status.metrics, :total_propagations)
       assert Map.has_key?(status.metrics, :crises_detected)
@@ -149,7 +149,7 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridgeTest do
 
     test "updates integration state after propagation", %{name: name} do
       GenServer.call(name, {:propagate_to, :osint}, 30_000)
-      {:ok, status} = GenServer.call(name, :get_status)
+      {:ok, status} = GenServer.call(name, :get_status, 5_000)
 
       osint_state = status.integration_state.osint
       assert osint_state.status in [:success, :partial, :failed]
@@ -194,22 +194,22 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridgeTest do
     end
 
     test "increments total_propagations metric", %{name: name} do
-      {:ok, initial_status} = GenServer.call(name, :get_status)
+      {:ok, initial_status} = GenServer.call(name, :get_status, 5_000)
       initial_count = initial_status.metrics.total_propagations
 
       GenServer.call(name, :propagate_all, 120_000)
 
-      {:ok, new_status} = GenServer.call(name, :get_status)
+      {:ok, new_status} = GenServer.call(name, :get_status, 5_000)
       assert new_status.metrics.total_propagations == initial_count + 1
     end
 
     test "updates last_propagation timestamp", %{name: name} do
-      {:ok, initial_status} = GenServer.call(name, :get_status)
+      {:ok, initial_status} = GenServer.call(name, :get_status, 5_000)
       assert initial_status.last_propagation == nil
 
       GenServer.call(name, :propagate_all, 120_000)
 
-      {:ok, new_status} = GenServer.call(name, :get_status)
+      {:ok, new_status} = GenServer.call(name, :get_status, 5_000)
       assert %DateTime{} = new_status.last_propagation
     end
   end
@@ -268,28 +268,28 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridgeTest do
 
     test "handles critical severity crisis", %{name: name} do
       crisis_data = %{type: :cyber, severity: :critical}
-      {:ok, crisis_id} = GenServer.call(name, {:register_crisis, crisis_data})
+      {:ok, crisis_id} = GenServer.call(name, {:register_crisis, crisis_data}, 5_000)
 
       assert is_binary(crisis_id)
     end
 
     test "handles high severity crisis", %{name: name} do
       crisis_data = %{type: :financial, severity: :high}
-      {:ok, crisis_id} = GenServer.call(name, {:register_crisis, crisis_data})
+      {:ok, crisis_id} = GenServer.call(name, {:register_crisis, crisis_data}, 5_000)
 
       assert is_binary(crisis_id)
     end
 
     test "handles medium severity crisis", %{name: name} do
       crisis_data = %{type: :operational, severity: :medium}
-      {:ok, crisis_id} = GenServer.call(name, {:register_crisis, crisis_data})
+      {:ok, crisis_id} = GenServer.call(name, {:register_crisis, crisis_data}, 5_000)
 
       assert is_binary(crisis_id)
     end
 
     test "handles low severity crisis", %{name: name} do
       crisis_data = %{type: :unknown, severity: :low}
-      {:ok, crisis_id} = GenServer.call(name, {:register_crisis, crisis_data})
+      {:ok, crisis_id} = GenServer.call(name, {:register_crisis, crisis_data}, 5_000)
 
       assert is_binary(crisis_id)
     end
@@ -307,7 +307,7 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridgeTest do
       # Register multiple crises
       for i <- 1..5 do
         {:ok, _} =
-          GenServer.call(name, {:register_crisis, %{type: :test, severity: :medium, index: i}})
+          GenServer.call(name, {:register_crisis, %{type: :test, severity: :medium, index: i}}, 5_000)
       end
 
       # Propagate multiple times
@@ -316,7 +316,7 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridgeTest do
       end
 
       # Verify state consistency
-      {:ok, status} = GenServer.call(name, :get_status)
+      {:ok, status} = GenServer.call(name, :get_status, 5_000)
 
       assert status.metrics.crises_detected == 5
       assert status.metrics.total_propagations == 3
@@ -326,10 +326,10 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridgeTest do
     test "limits active_crises to 100", %{name: name} do
       # Register 110 crises
       for i <- 1..110 do
-        {:ok, _} = GenServer.call(name, {:register_crisis, %{type: :test, index: i}})
+        {:ok, _} = GenServer.call(name, {:register_crisis, %{type: :test, index: i}}, 5_000)
       end
 
-      {:ok, status} = GenServer.call(name, :get_status)
+      {:ok, status} = GenServer.call(name, :get_status, 5_000)
 
       # Should be limited to 100
       assert status.active_crises_count <= 100

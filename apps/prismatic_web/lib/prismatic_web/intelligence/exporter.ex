@@ -60,7 +60,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
       status: :pending
     }
 
-    case GenServer.call(__MODULE__, {:start_export, export_request}) do
+    case GenServer.call(__MODULE__, {:start_export, export_request}, 5_000) do
       :ok -> {:ok, export_id}
       {:error, reason} -> {:error, reason}
     end

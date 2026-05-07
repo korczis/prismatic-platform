@@ -156,7 +156,14 @@ defmodule Prismatic.Blackboard.Store.Ecto do
     entry_attrs = build_entry_attrs(board_row.id, attrs, idempotency_key)
 
     with {:ok, entry_row} <- insert_entry(entry_attrs),
-         event_attrs = build_entry_appended_event(board_row.id, entry_row, actor, idempotency_key, next_sequence),
+         event_attrs =
+           build_entry_appended_event(
+             board_row.id,
+             entry_row,
+             actor,
+             idempotency_key,
+             next_sequence
+           ),
          {:ok, event_row} <- insert_event(event_attrs),
          {:ok, _} <- bump_board_sequence(board_row.id, next_sequence) do
       {Prismatic.Blackboard.Entry.from_schema(entry_row),
@@ -214,7 +221,9 @@ defmodule Prismatic.Blackboard.Store.Ecto do
            entry_row |> Schemas.Entry.changeset(update_attrs) |> Repo.update(),
          next_sequence = (board_row.last_event_sequence || 0) + 1,
          {:ok, event_row} <-
-           insert_event(build_entry_updated_event(board_id, entry_id, update_attrs, actor, next_sequence)),
+           insert_event(
+             build_entry_updated_event(board_id, entry_id, update_attrs, actor, next_sequence)
+           ),
          {:ok, _} <- bump_board_sequence(board_id, next_sequence) do
       {Prismatic.Blackboard.Entry.from_schema(updated_row),
        Prismatic.Blackboard.Event.from_schema(event_row)}
@@ -264,7 +273,8 @@ defmodule Prismatic.Blackboard.Store.Ecto do
   defp do_resolve_entry(board_id, entry_id, actor, target_status_str, reason, replacement_id) do
     with {:ok, entry_row, board_row} <- fetch_entry_and_board(board_id, entry_id),
          :ok <- guard_status_for_resolve(entry_row.status, target_status_str),
-         resolution_attrs = build_resolution_attrs(target_status_str, reason, replacement_id, actor),
+         resolution_attrs =
+           build_resolution_attrs(target_status_str, reason, replacement_id, actor),
          {:ok, updated_row} <-
            entry_row |> Schemas.Entry.changeset(resolution_attrs) |> Repo.update(),
          next_sequence = (board_row.last_event_sequence || 0) + 1,
@@ -300,7 +310,15 @@ defmodule Prismatic.Blackboard.Store.Ecto do
     }
   end
 
-  defp build_entry_resolved_event(board_id, entry_id, status_str, reason, replacement_id, actor, sequence) do
+  defp build_entry_resolved_event(
+         board_id,
+         entry_id,
+         status_str,
+         reason,
+         replacement_id,
+         actor,
+         sequence
+       ) do
     %{
       board_id: board_id,
       entry_id: entry_id,

@@ -34,13 +34,13 @@ defmodule PrismaticLogicProlog.Integration.FinancialFraudDetectionTest do
 
     test "detects large transactions above threshold", %{kb: kb} do
       # Transaction threshold rule
-      threshold = 10000
+      threshold = 10_000
 
       transactions = [
         {:tx1, :acc1, :acc2, 5000},
-        {:tx2, :acc2, :acc3, 15000},
+        {:tx2, :acc2, :acc3, 15_000},
         {:tx3, :acc3, :acc4, 8000},
-        {:tx4, :acc4, :acc5, 50000},
+        {:tx4, :acc4, :acc5, 50_000},
         {:tx5, :acc5, :acc6, 3000}
       ]
 
@@ -123,7 +123,7 @@ defmodule PrismaticLogicProlog.Integration.FinancialFraudDetectionTest do
         {:tx3, 5000},
         {:tx4, 1200},
         # 15x average - very unusual
-        {:tx5, 15000}
+        {:tx5, 15_000}
       ]
 
       for {tx, amount} <- recent do
@@ -218,10 +218,10 @@ defmodule PrismaticLogicProlog.Integration.FinancialFraudDetectionTest do
     test "identifies round amount transactions", %{kb: kb} do
       # Round amounts are suspicious (exactly 10000, 50000, etc.)
       transactions = [
-        {:tx1, 10000},
+        {:tx1, 10_000},
         {:tx2, 9999},
-        {:tx3, 50000},
-        {:tx4, 12345},
+        {:tx3, 50_000},
+        {:tx4, 12_345},
         {:tx5, 100_000}
       ]
 
@@ -245,7 +245,7 @@ defmodule PrismaticLogicProlog.Integration.FinancialFraudDetectionTest do
       round_amounts =
         Enum.filter(solutions, fn sol ->
           case sol["A"] do
-            {:number, a} when rem(a, 10000) == 0 -> true
+            {:number, a} when rem(a, 10_000) == 0 -> true
             _ -> false
           end
         end)
@@ -284,7 +284,7 @@ defmodule PrismaticLogicProlog.Integration.FinancialFraudDetectionTest do
       just_below =
         Enum.filter(solutions, fn sol ->
           case sol["A"] do
-            {:number, a} when a >= 9500 and a < 10000 -> true
+            {:number, a} when a >= 9500 and a < 10_000 -> true
             _ -> false
           end
         end)
@@ -423,7 +423,7 @@ defmodule PrismaticLogicProlog.Integration.FinancialFraudDetectionTest do
     test "detects simple circular pattern A -> B -> A", %{kb: kb} do
       PrismaticLogicProlog.assert(
         kb,
-        {:compound, :transfer, [{:atom, :a}, {:atom, :b}, {:number, 10000}]}
+        {:compound, :transfer, [{:atom, :a}, {:atom, :b}, {:number, 10_000}]}
       )
 
       PrismaticLogicProlog.assert(
@@ -450,7 +450,7 @@ defmodule PrismaticLogicProlog.Integration.FinancialFraudDetectionTest do
     test "detects three-node circular pattern A -> B -> C -> A", %{kb: kb} do
       PrismaticLogicProlog.assert(
         kb,
-        {:compound, :transfer, [{:atom, :a}, {:atom, :b}, {:number, 10000}]}
+        {:compound, :transfer, [{:atom, :a}, {:atom, :b}, {:number, 10_000}]}
       )
 
       PrismaticLogicProlog.assert(
@@ -494,14 +494,14 @@ defmodule PrismaticLogicProlog.Integration.FinancialFraudDetectionTest do
       # Money flows: Source -> Layer1 -> Layer2 -> Layer3 -> Destination
       # With some return flows
       layers = [
-        {:source, :layer1_a, 50000},
-        {:source, :layer1_b, 30000},
-        {:layer1_a, :layer2_a, 25000},
-        {:layer1_a, :layer2_b, 24000},
-        {:layer1_b, :layer2_a, 15000},
-        {:layer1_b, :layer2_b, 14000},
-        {:layer2_a, :destination, 40000},
-        {:layer2_b, :destination, 37000}
+        {:source, :layer1_a, 50_000},
+        {:source, :layer1_b, 30_000},
+        {:layer1_a, :layer2_a, 25_000},
+        {:layer1_a, :layer2_b, 24_000},
+        {:layer1_b, :layer2_a, 15_000},
+        {:layer1_b, :layer2_b, 14_000},
+        {:layer2_a, :destination, 40_000},
+        {:layer2_b, :destination, 37_000}
       ]
 
       for {from, to, amount} <- layers do
@@ -530,13 +530,13 @@ defmodule PrismaticLogicProlog.Integration.FinancialFraudDetectionTest do
         end)
 
       # Total inflow should be close to total outflow from source (minus layering fees)
-      assert total_inflow >= 70000, "Layering detected with significant value preservation"
+      assert total_inflow >= 70_000, "Layering detected with significant value preservation"
     end
 
     test "identifies money mules in chain", %{kb: kb} do
       # Money mule: account that quickly receives and forwards money
       transfers = [
-        {:external, :mule1, 10000, 100},
+        {:external, :mule1, 10_000, 100},
         {:mule1, :mule2, 9800, 105},
         {:mule2, :mule3, 9600, 110},
         {:mule3, :offshore, 9400, 115}
@@ -682,11 +682,11 @@ defmodule PrismaticLogicProlog.Integration.FinancialFraudDetectionTest do
       layers = [
         {:source, :l1, 100_000},
         # 3% fee
-        {:l1, :l2, 97000},
+        {:l1, :l2, 97_000},
         # 3% fee
-        {:l2, :l3, 94000},
+        {:l2, :l3, 94_000},
         # 3% fee
-        {:l3, :destination, 91000}
+        {:l3, :destination, 91_000}
       ]
 
       for {from, to, amount} <- layers do
@@ -832,7 +832,7 @@ defmodule PrismaticLogicProlog.Integration.FinancialFraudDetectionTest do
       under_threshold =
         Enum.filter(deposits, fn sol ->
           case sol["A"] do
-            {:number, a} when a >= 9500 and a < 10000 -> true
+            {:number, a} when a >= 9500 and a < 10_000 -> true
             _ -> false
           end
         end)
@@ -844,7 +844,7 @@ defmodule PrismaticLogicProlog.Integration.FinancialFraudDetectionTest do
         end)
 
       assert length(under_threshold) == 5
-      assert total >= 49000, "Structuring detected: #{total} in sub-threshold deposits"
+      assert total >= 49_000, "Structuring detected: #{total} in sub-threshold deposits"
     end
 
     test "identifies split cash deposits", %{kb: kb} do
@@ -960,7 +960,7 @@ defmodule PrismaticLogicProlog.Integration.FinancialFraudDetectionTest do
           acc + a
         end)
 
-      assert total_exchanged >= 18000, "Currency exchange structuring: #{total_exchanged}"
+      assert total_exchanged >= 18_000, "Currency exchange structuring: #{total_exchanged}"
     end
 
     test "identifies smurf network", %{kb: kb} do
@@ -1021,7 +1021,7 @@ defmodule PrismaticLogicProlog.Integration.FinancialFraudDetectionTest do
           acc + a
         end)
 
-      assert total >= 10000, "Purchase structuring: #{total} total"
+      assert total >= 10_000, "Purchase structuring: #{total} total"
     end
 
     test "identifies geographic structuring", %{kb: kb} do

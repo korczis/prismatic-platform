@@ -32,7 +32,7 @@ defmodule PrismaticMonteCarlo.Distributions.ChiSquaredTest do
 
     test "samples have approximately correct mean" do
       dist = ChiSquared.new(df: 5)
-      samples = ChiSquared.sample_n(dist, 10000)
+      samples = ChiSquared.sample_n(dist, 10_000)
       mean = Enum.sum(samples) / length(samples)
       # Expected mean is df = 5
       assert_in_delta mean, 5.0, 0.5

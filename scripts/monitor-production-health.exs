@@ -81,8 +81,8 @@ defmodule ProductionHealthMonitor do
 
     %{
       mode: if(opts[:once], do: :once, else: :continuous),
-      component: opts[:component] && String.to_atom(opts[:component]),
-      threshold: opts[:threshold] && String.to_atom(opts[:threshold]) || :medium
+      component: opts[:component] && String.to_existing_atom(opts[:component]),
+      threshold: opts[:threshold] && String.to_existing_atom(opts[:threshold]) || :medium
     }
   end
 

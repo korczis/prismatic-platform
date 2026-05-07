@@ -42,7 +42,7 @@ defmodule PrismaticMycelialNx.Core.Behaviours.Orchestrator do
         @impl true
         def status(schedule_id) do
           case Registry.lookup(MyRegistry, schedule_id) do
-            [{pid, _}] -> GenServer.call(pid, :status)
+            [{pid, _}] -> GenServer.call(pid, :status, 5_000)
             [] -> {:error, :not_found}
           end
         end
@@ -50,7 +50,7 @@ defmodule PrismaticMycelialNx.Core.Behaviours.Orchestrator do
         @impl true
         def cancel(schedule_id) do
           case Registry.lookup(MyRegistry, schedule_id) do
-            [{pid, _}] -> GenServer.call(pid, :cancel)
+            [{pid, _}] -> GenServer.call(pid, :cancel, 5_000)
             [] -> {:error, :not_found}
           end
         end

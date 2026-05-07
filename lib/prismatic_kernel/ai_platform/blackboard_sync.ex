@@ -1092,7 +1092,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     old_buckets =
       temporal_dist
       |> Enum.filter(fn {bucket, _count} ->
-        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), bucket, :second) > 86400 * 7 # 1 week
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), bucket, :second) > 86_400 * 7 # 1 week
       end)
 
     old_buckets != []

@@ -86,7 +86,7 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
 
       # Registry must stay fast under load
       assert avg_time < 5000, "Average discovery time #{avg_time}μs > 5ms limit"
-      assert max_time < 15000, "Max discovery time #{max_time}μs > 15ms limit"
+      assert max_time < 15_000, "Max discovery time #{max_time}μs > 15ms limit"
       assert min_time < 2000, "Min discovery time #{min_time}μs > 2ms (caching issue?)"
 
       # Verify consistency
@@ -178,7 +178,7 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
         assert perf.avg_filter_time < 8000,
                "Category #{perf.category} avg filter time #{perf.avg_filter_time}μs > 8ms"
 
-        assert perf.max_filter_time < 20000,
+        assert perf.max_filter_time < 20_000,
                "Category #{perf.category} max filter time #{perf.max_filter_time}μs > 20ms"
       end
     end
@@ -553,19 +553,19 @@ defmodule PrismaticOsintCore.ToolIntegrationStressTest do
         case operation do
           :list_tools ->
             assert avg_time < 8000, "list_tools avg #{avg_time}μs > 8ms under high load"
-            assert max_time < 25000, "list_tools max #{max_time}μs > 25ms under high load"
+            assert max_time < 25_000, "list_tools max #{max_time}μs > 25ms under high load"
 
           :search_tools ->
-            assert avg_time < 15000, "search_tools avg #{avg_time}μs > 15ms under high load"
-            assert max_time < 50000, "search_tools max #{max_time}μs > 50ms under high load"
+            assert avg_time < 15_000, "search_tools avg #{avg_time}μs > 15ms under high load"
+            assert max_time < 50_000, "search_tools max #{max_time}μs > 50ms under high load"
 
           :get_tool ->
             assert avg_time < 3000, "get_tool avg #{avg_time}μs > 3ms under high load"
-            assert max_time < 10000, "get_tool max #{max_time}μs > 10ms under high load"
+            assert max_time < 10_000, "get_tool max #{max_time}μs > 10ms under high load"
 
           :filter_tools ->
-            assert avg_time < 10000, "filter_tools avg #{avg_time}μs > 10ms under high load"
-            assert max_time < 30000, "filter_tools max #{max_time}μs > 30ms under high load"
+            assert avg_time < 10_000, "filter_tools avg #{avg_time}μs > 10ms under high load"
+            assert max_time < 30_000, "filter_tools max #{max_time}μs > 30ms under high load"
         end
       end
     end

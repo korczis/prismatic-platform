@@ -64,7 +64,7 @@ defmodule Prismatic.LLM.RoutingPropertyTest do
     fixed_map(%{
       model: model_name(),
       priority: member_of([:low, :normal, :high, :critical]),
-      timeout_ms: integer(1000..60000),
+      timeout_ms: integer(1000..60_000),
       max_tokens: integer(100..4000)
     })
   end

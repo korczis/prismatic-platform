@@ -310,7 +310,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
 
       # Pagination settings
       pagination: %{
-        maxTotalHits: 10000
+        maxTotalHits: 10_000
       }
     }
   end

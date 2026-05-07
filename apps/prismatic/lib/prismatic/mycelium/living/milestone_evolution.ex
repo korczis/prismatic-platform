@@ -130,7 +130,7 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   """
   @spec predict_completion(milestone()) :: {:ok, prediction()} | {:error, term()}
   def predict_completion(milestone) do
-    GenServer.call(__MODULE__, {:predict_completion, milestone})
+    GenServer.call(__MODULE__, {:predict_completion, milestone}, 5_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   """
   @spec analyze_health(String.t()) :: {:ok, map()} | {:error, term()}
   def analyze_health(milestone_id) do
-    GenServer.call(__MODULE__, {:analyze_health, milestone_id})
+    GenServer.call(__MODULE__, {:analyze_health, milestone_id}, 5_000)
   end
 
   @doc """

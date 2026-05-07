@@ -25,4 +25,35 @@ defmodule Mix.Tasks.Quality.GatesFastTest do
       end
     end
   end
+
+  describe "encode_result/1 (--json tuple-encoder regression)" do
+    # Regression: When a sub-check timed out, output_json/3 shoved raw
+    # tuples like {:error, "timeout"} into the report and crashed with
+    # Protocol.UndefinedError (Jason.Encoder not implemented for Tuple).
+    # Fix: encode_result/1 converts tuples → JSON-encodable maps.
+
+    alias Mix.Tasks.Quality.GatesFast
+
+    test "wraps {:ok, count} into a map" do
+      assert %{ok: 0} = GatesFast.encode_result({:ok, 0})
+      assert %{ok: 42} = GatesFast.encode_result({:ok, 42})
+    end
+
+    test "wraps {:error, reason} into a map with stringified reason" do
+      assert %{error: "timeout"} = GatesFast.encode_result({:error, "timeout"})
+      assert %{error: "timeout"} = GatesFast.encode_result({:error, :timeout})
+      assert %{error: "exception: boom"} = GatesFast.encode_result({:error, "exception: boom"})
+    end
+
+    test "encoded results survive Jason.encode/1 (the original crash)" do
+      assert {:ok, _} = Jason.encode(GatesFast.encode_result({:ok, 5}))
+      assert {:ok, _} = Jason.encode(GatesFast.encode_result({:error, "timeout"}))
+      assert {:ok, _} = Jason.encode(GatesFast.encode_result({:error, :timeout}))
+    end
+
+    test "falls back to inspect/1 for unexpected shapes" do
+      assert %{unknown: ":weird"} = GatesFast.encode_result(:weird)
+      assert {:ok, _} = Jason.encode(GatesFast.encode_result(:weird))
+    end
+  end
 end

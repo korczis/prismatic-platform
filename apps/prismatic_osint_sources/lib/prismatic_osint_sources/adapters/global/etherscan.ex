@@ -509,7 +509,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Etherscan do
     cond do
       balance > 1000 -> :high
       balance > 100 -> :medium
-      tx_count > 10000 -> :medium
+      tx_count > 10_000 -> :medium
       true -> :low
     end
   end

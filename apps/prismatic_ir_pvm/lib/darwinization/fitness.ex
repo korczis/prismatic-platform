@@ -126,7 +126,7 @@ defmodule Darwinization.Fitness do
 
   # Default performance scoring constants
   @default_latency_decay_factor 1000.0
-  @default_cost_decay_factor 10000.0
+  @default_cost_decay_factor 10_000.0
 
   # Default quality scoring penalties
   @default_error_penalty_per_violation 0.1

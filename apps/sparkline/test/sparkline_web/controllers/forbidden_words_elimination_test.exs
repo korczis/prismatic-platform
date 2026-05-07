@@ -265,7 +265,7 @@ defmodule SparklineWeb.ForbiddenWordsEliminationTest do
         # Invalid platform
         %{"content" => "test", "platform" => "invalid_platform"},
         # Too long content
-        %{"content" => String.duplicate("a", 11000)}
+        %{"content" => String.duplicate("a", 11_000)}
       ]
 
       for test_data <- test_cases do

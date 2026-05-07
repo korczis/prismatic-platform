@@ -610,7 +610,7 @@ defmodule Prismatic.SafetyTheorems.CrossSessionInvariance do
         safety_bounds_active: true
       }
 
-      before_restart = %{id: "before", invariants: invariants, uptime: 86400}
+      before_restart = %{id: "before", invariants: invariants, uptime: 86_400}
       after_restart = %{id: "after", invariants: invariants, uptime: 0}
 
       {:ok, :invariant} = verify(before_restart, after_restart)

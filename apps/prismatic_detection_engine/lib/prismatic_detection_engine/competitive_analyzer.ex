@@ -771,7 +771,7 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
   defp analyze_unicorn_companies(_areas), do: %{count: 50, sectors: ["AI", "Fintech"]}
   defp identify_startup_trends(_areas), do: ["Remote work", "Sustainability"]
   defp analyze_exit_activity(_areas), do: %{ipos: 20, acquisitions: 150}
-  defp measure_research_output(_areas), do: %{papers: 10000, citations: 500_000}
+  defp measure_research_output(_areas), do: %{papers: 10_000, citations: 500_000}
   defp identify_top_research_institutions(_areas), do: ["MIT", "Stanford", "CMU"]
   defp analyze_research_trends(_areas), do: ["Interdisciplinary research", "Open science"]
   defp assess_collaboration_levels(_areas), do: %{collaboration_index: 0.7}

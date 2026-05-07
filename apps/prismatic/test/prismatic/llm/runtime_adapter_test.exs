@@ -828,7 +828,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
       session_id = "timeout_test_session"
 
       expect(Prismatic.LLM, :chat, fn _prompt, _context, _opts ->
-        {:error, {:timeout, 30000}}
+        {:error, {:timeout, 30_000}}
       end)
 
       opts = [
@@ -838,7 +838,7 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
         session_id: session_id
       ]
 
-      assert {:error, {:timeout, 30000}} = RuntimeAdapter.send_request(opts)
+      assert {:error, {:timeout, 30_000}} = RuntimeAdapter.send_request(opts)
 
       # Verify timeout is recorded in statistics
       stats = RuntimeAdapter.get_stats()

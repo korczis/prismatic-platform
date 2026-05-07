@@ -299,7 +299,7 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
             ],
             "limits" => %{
               "analyses_per_month" => 5000,
-              "api_calls_per_month" => 50000,
+              "api_calls_per_month" => 50_000,
               "team_members" => 5
             }
           }
@@ -320,11 +320,11 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
               DateTime.utc_now() |> DateTime.add(-15, :day) |> DateTime.to_iso8601(),
             "end_date" => DateTime.utc_now() |> DateTime.add(15, :day) |> DateTime.to_iso8601(),
             "analyses_used" => 234,
-            "api_calls_used" => 12567
+            "api_calls_used" => 12_567
           },
           "limits" => %{
             "analyses_per_month" => 5000,
-            "api_calls_per_month" => 50000
+            "api_calls_per_month" => 50_000
           },
           "usage_percentage" => %{
             "analyses" => 4.68,
@@ -408,7 +408,7 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
           "deterministic" => true,
           "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
           "processing_time_ms" => 100,
-          "deterministic_seed" => 12345
+          "deterministic_seed" => 12_345
         },
         "analysis" => %{
           "score" => 85.0,
@@ -559,7 +559,7 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
           "deterministic" => true,
           "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
           "processing_time_ms" => 100,
-          "deterministic_seed" => 12345
+          "deterministic_seed" => 12_345
         },
         "analysis" => %{
           "score" => 85.0,

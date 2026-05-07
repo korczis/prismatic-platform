@@ -106,9 +106,9 @@ defmodule Prismatic.Blackboard.TypesTest do
     end
 
     test "creates transcript with specific seed" do
-      transcript = Transcript.new("transcript-001", 12345)
+      transcript = Transcript.new("transcript-001", 12_345)
 
-      assert transcript.seed == 12345
+      assert transcript.seed == 12_345
     end
 
     test "adds steps to transcript" do
@@ -130,8 +130,8 @@ defmodule Prismatic.Blackboard.TypesTest do
     end
 
     test "calculates deterministic checksum" do
-      transcript1 = Transcript.new("transcript-001", 12345)
-      transcript2 = Transcript.new("transcript-001", 12345)
+      transcript1 = Transcript.new("transcript-001", 12_345)
+      transcript2 = Transcript.new("transcript-001", 12_345)
 
       checksum1 = Transcript.calculate_checksum(transcript1)
       checksum2 = Transcript.calculate_checksum(transcript2)

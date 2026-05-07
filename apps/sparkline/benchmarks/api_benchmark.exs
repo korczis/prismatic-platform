@@ -128,7 +128,7 @@ defmodule Sparkline.Benchmarks.ApiBenchmark do
     workspace = insert(:pro_workspace, owner: user)
 
     # Create API keys
-    api_key = insert(:api_key, workspace: workspace, rate_limit: 10000)
+    api_key = insert(:api_key, workspace: workspace, rate_limit: 10_000)
     rate_limited_key = insert(:api_key, workspace: workspace, rate_limit: 5)
 
     # Generate JWT token

@@ -131,7 +131,7 @@ defmodule PrismaticAcademy.Session do
       labs_integration: labs_status,
       evidence_processing: :ok,
       progress_tracking: :ok,
-      uptime_seconds: 86400,
+      uptime_seconds: 86_400,
       memory_usage_mb: 145
     }
 

@@ -43,7 +43,7 @@ defmodule AppIde.AIAD.WatcherTest do
 
   describe "status" do
     test "returns watcher status", %{pid: pid} do
-      status = GenServer.call(pid, :status)
+      status = GenServer.call(pid, :status, 5_000)
 
       assert status.project_root == @fixture_root
       assert is_list(status.watched_dirs)
@@ -68,14 +68,14 @@ defmodule AppIde.AIAD.WatcherTest do
       # Wait for processing
       Process.sleep(200)
 
-      status = GenServer.call(pid, :status)
+      status = GenServer.call(pid, :status, 5_000)
       assert status.last_check != nil
     end
   end
 
   describe "file change detection" do
     test "detects new files", %{pid: pid} do
-      initial_status = GenServer.call(pid, :status)
+      initial_status = GenServer.call(pid, :status, 5_000)
       initial_changes = initial_status.changes_detected
 
       # Add a new file
@@ -88,12 +88,12 @@ defmodule AppIde.AIAD.WatcherTest do
       GenServer.cast(pid, :check_now)
       Process.sleep(200)
 
-      status = GenServer.call(pid, :status)
+      status = GenServer.call(pid, :status, 5_000)
       assert status.changes_detected > initial_changes
     end
 
     test "detects modified files", %{pid: pid} do
-      initial_status = GenServer.call(pid, :status)
+      initial_status = GenServer.call(pid, :status, 5_000)
       initial_changes = initial_status.changes_detected
 
       # Wait a bit to ensure different mtime
@@ -108,7 +108,7 @@ defmodule AppIde.AIAD.WatcherTest do
       GenServer.cast(pid, :check_now)
       Process.sleep(200)
 
-      status = GenServer.call(pid, :status)
+      status = GenServer.call(pid, :status, 5_000)
       assert status.changes_detected > initial_changes
     end
   end
