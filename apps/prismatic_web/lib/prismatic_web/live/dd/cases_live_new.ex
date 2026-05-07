@@ -20,6 +20,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   import PrismaticWeb.Components.PrismaticLayout, only: [inner_container: 1]
   import PrismaticWeb.DD.Cases.Components.CaseTimeline, only: [case_timeline: 1]
   import PrismaticWeb.DD.Cases.Components.DigitalFootprintModal, only: [digital_footprint_modal: 1]
+  import PrismaticWeb.DD.Cases.Components.EntitiesAddModal, only: [entities_add_modal: 1]
+  import PrismaticWeb.DD.Cases.Components.EntitiesFilterBar, only: [entities_filter_bar: 1]
+  import PrismaticWeb.DD.Cases.Components.EntitiesTable, only: [entities_table: 1]
   import PrismaticWeb.DD.Cases.Components.GraphTab, only: [graph_tab: 1]
   import PrismaticWeb.DD.Cases.Components.InvestigationsTab, only: [investigations_tab: 1]
   import PrismaticWeb.DD.Cases.Components.MarkdownTab, only: [markdown_tab: 1]
@@ -2205,95 +2208,23 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   defp entities_tab(assigns) do
-    # Filter and search entities
     filtered_entities = filter_and_search_entities(assigns.entities, assigns.entity_filter, assigns.entity_search_query)
     assigns = assign(assigns, :filtered_entities, filtered_entities)
 
     ~H"""
-    <!-- Search and Filter Controls -->
-    <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 flex-1">
-        <!-- Search Input -->
-        <form phx-change="search_entities" class="flex-1 sm:max-w-md">
-          <div class="relative">
-            <svg
-              class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-            <input
-              type="text"
-              name="query"
-              value={@entity_search_query}
-              placeholder="Search entities by name..."
-              class="w-full pl-10 pr-4 py-2 text-base sm:text-sm rounded-lg border-white/10 bg-white/5 text-white placeholder-gray-400"
-              phx-debounce="300"
-            />
-          </div>
-        </form>
-        
-    <!-- Filter Dropdown -->
-        <div class="flex items-center gap-2 sm:gap-4">
-          <div class="relative">
-            <select
-              phx-change="filter_entities"
-              name="filter"
-              class="text-base sm:text-sm rounded-lg border-white/10 bg-white/5 text-white pr-8 appearance-none"
-            >
-              <option value="all" selected={@entity_filter == :all}>All Types</option>
-              <option value="person" selected={@entity_filter == :person}>Persons</option>
-              <option value="company" selected={@entity_filter == :company}>Companies</option>
-              <option value="domain" selected={@entity_filter == :domain}>Domains</option>
-              <option value="asset" selected={@entity_filter == :asset}>Assets</option>
-            </select>
-          </div>
-          
-    <!-- Results Count -->
-          <div class="text-xs sm:text-sm text-gray-400 whitespace-nowrap">
-            {length(@filtered_entities)} of {length(@entities)}
-          </div>
-        </div>
-      </div>
-      
-    <!-- Add Entity Button -->
-      <button
-        phx-click="toggle_add_entity"
-        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 w-full sm:w-auto"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-        </svg>
-        Add Entity
-      </button>
-    </div>
-    <%= if @show_add_entity do %>
-      <div class="mb-4 p-4 bg-blue-500/10 rounded-lg border border-blue-500/20">
-        <h4 class="text-sm font-medium text-white mb-3">Add Entity to Case</h4>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 max-h-60 overflow-y-auto">
-          <%= for entity <- @available_entities, entity.id not in @case_entity_ids do %>
-            <button
-              phx-click="add_entity_to_case"
-              phx-value-entity_id={entity.id}
-              class="flex items-center gap-2 p-2 text-left rounded-lg border border-white/5 hover:bg-blue-900/40 transition-colors"
-            >
-              <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
-              <div>
-                <div class="text-sm font-medium text-white">{entity.name}</div>
-                <div class="text-xs text-gray-400">{entity.type}</div>
-              </div>
-            </button>
-          <% end %>
-        </div>
-      </div>
-    <% end %>
+    <.entities_filter_bar
+      entity_search_query={@entity_search_query}
+      entity_filter={@entity_filter}
+      filtered_count={length(@filtered_entities)}
+      total_count={length(@entities)}
+    />
+
+    <.entities_add_modal
+      show_add_entity={@show_add_entity}
+      available_entities={@available_entities}
+      case_entity_ids={@case_entity_ids}
+    />
+
     <%= if Enum.empty?(@filtered_entities) do %>
       <%= if Enum.empty?(@entities) do %>
         <div class="p-12 text-center">
@@ -2336,161 +2267,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         </div>
       <% end %>
     <% else %>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
-        <%= for entity <- @filtered_entities do %>
-          <div class="border border-white/5 rounded-lg p-3 sm:p-4 hover:border-white/10 active:border-white/10 transition-all">
-            <!-- Entity Header -->
-            <div class="flex items-start justify-between mb-3">
-              <div class="flex items-center gap-3">
-                <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
-                <div>
-                  <.link
-                    navigate={~p"/hub/dd/entities/#{entity.id}"}
-                    class="font-medium text-white hover:text-blue-400"
-                  >
-                    {entity.name}
-                  </.link>
-                  <div class="text-xs text-gray-500">{String.capitalize(to_string(entity.type))}</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <%= if entity.analysis["risk_assessment"] do %>
-                  <% risk = get_in(entity.analysis, ["risk_assessment", "results", "overall_risk"]) %>
-                  <%= if risk do %>
-                    <span class={[
-                      "px-2 py-0.5 text-[10px] font-semibold rounded border",
-                      entity_risk_class(risk)
-                    ]}>
-                      {risk}
-                    </span>
-                  <% end %>
-                <% end %>
-                <button
-                  phx-click="remove_entity"
-                  phx-value-id={entity.id}
-                  class="p-1 text-gray-500 hover:text-indigo-400 rounded hover:bg-indigo-500/10"
-                  title="Remove from case"
-                >
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-            
-    <!-- Key Identifiers -->
-            <%= if map_size(entity.identifiers) > 0 do %>
-              <div class="space-y-1.5 mb-3">
-                <%= for {k, v} <- entity.identifiers, identifier_is_url?(v) do %>
-                  <a
-                    href={v}
-                    target="_blank"
-                    rel="noopener"
-                    class="flex items-center gap-2 text-xs text-gray-400 hover:text-blue-400 group"
-                  >
-                    <span class={[
-                      "flex items-center justify-center w-5 h-5 rounded text-[9px] font-bold flex-shrink-0",
-                      social_icon_class(k)
-                    ]}>
-                      {social_icon_letter(k)}
-                    </span>
-                    <span class="truncate group-hover:text-blue-400">{identifier_display_key(k)}</span>
-                    <svg
-                      class="w-3 h-3 flex-shrink-0 opacity-0 group-hover:opacity-100"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                      />
-                    </svg>
-                  </a>
-                <% end %>
-                <!-- Non-URL identifiers -->
-                <div class="flex flex-wrap gap-1.5 mt-1">
-                  <%= for {k, v} <- Enum.take(Enum.reject(entity.identifiers, fn {_k, v} -> identifier_is_url?(v) end), 4) do %>
-                    <span class="px-1.5 py-0.5 text-[10px] bg-white/5 rounded text-gray-400" title={"#{k}: #{v}"}>
-                      {identifier_display_key(k)}: <span class="text-gray-300">{String.slice(to_string(v), 0, 30)}</span>
-                    </span>
-                  <% end %>
-                </div>
-              </div>
-            <% end %>
-            
-    <!-- Analysis Summary -->
-            <%= if entity.analysis != %{} && map_size(entity.analysis) > 0 do %>
-              <div class="flex flex-wrap gap-1.5 mb-3">
-                <%= if entity.analysis["identity_verification"] do %>
-                  <% verification = get_in(entity.analysis, ["identity_verification", "results", "verification_status"]) %>
-                  <%= if verification do %>
-                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-green-500/10 text-green-400">
-                      ID: {verification}
-                    </span>
-                  <% end %>
-                <% end %>
-                <%= if entity.analysis["digital_footprint"] do %>
-                  <% score = get_in(entity.analysis, ["digital_footprint", "results", "footprint_score"]) %>
-                  <%= if score do %>
-                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-purple-500/10 text-purple-400">
-                      Footprint: {score}/10
-                    </span>
-                  <% end %>
-                <% end %>
-                <%= if entity.analysis["nabla_compliance"] do %>
-                  <% trinity = get_in(entity.analysis, ["nabla_compliance", "results", "trinity_gate"]) %>
-                  <%= if trinity do %>
-                    <span class={[
-                      "px-1.5 py-0.5 text-[10px] rounded",
-                      if(trinity == "PASS",
-                        do: "bg-emerald-500/10 text-emerald-400",
-                        else: "bg-indigo-500/10 text-indigo-400"
-                      )
-                    ]}>
-                      Trinity: {trinity}
-                    </span>
-                  <% end %>
-                <% end %>
-              </div>
-            <% end %>
-            
-    <!-- Stats & Actions Row -->
-            <div class="flex items-center justify-between pt-2 border-t border-white/5">
-              <div class="flex items-center gap-3 text-[10px] text-gray-500">
-                <span>{map_size(entity.identifiers)} IDs</span>
-                <span>{length(entity.documents)} docs</span>
-                <span>{map_size(entity.analysis)} analyses</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <.link
-                  navigate={~p"/hub/dd/entities/#{entity.id}"}
-                  class="px-2 py-1 text-[10px] text-blue-400 hover:bg-blue-500/10 rounded"
-                >
-                  Details
-                </.link>
-                <button
-                  phx-click="investigate_entity_labs"
-                  phx-value-entity_id={entity.id}
-                  class="px-2 py-1 text-[10px] text-purple-400 hover:bg-purple-500/10 rounded"
-                  title="Try in Labs"
-                >
-                  Labs
-                </button>
-                <button
-                  phx-click="quick_investigate_entity"
-                  phx-value-entity_id={entity.id}
-                  class="px-2 py-1 text-[10px] text-indigo-400 hover:bg-indigo-500/10 rounded"
-                >
-                  Investigate
-                </button>
-              </div>
-            </div>
-          </div>
-        <% end %>
-      </div>
+      <.entities_table filtered_entities={@filtered_entities} />
     <% end %>
     """
   end
