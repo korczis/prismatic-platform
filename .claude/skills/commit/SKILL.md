@@ -60,10 +60,18 @@ git add path/to/file1.ex path/to/file2.ex
 | `docs/`, `*.md` | `docs` |
 | Multiple apps | use the most significant one |
 
-**Derive GitLab issue reference**:
+**Derive GitLab issue reference** (MANDATORY — GITL v3.0.0 STRICT, hook BLOCKS):
 1. Check branch name for issue number (e.g., `feature/1234-thing` -> `#1234`)
 2. Check conversation context for mentioned issues
-3. If none found, omit the `Refs:` line (the commit-msg hook will warn but not block for `chore`/`refactor` types)
+3. If none found, **create one** before committing — the hook v3.0.0 BLOCKS unconditionally (no exemption for `chore`/`refactor`/`docs` etc., no `[skip-gitl]`, no `GITL:EXEMPT`):
+
+   ```bash
+   just gitl-create-issue --from-staged          # auto-derive title + rich body from staged diff
+   # or:
+   just gitl-create-issue "fix(scope): brief title"
+   ```
+
+   The script renders a 6-section rich body (Summary / Context / Impact / Technical Details / Acceptance Criteria / References — GITL v1.2.0 mandatory schema), auto-derives scope/type/priority/milestone, prints `#NNN` and copies `Refs: #NNN` to the clipboard. Paste it into the commit message footer.
 
 **Format** using HEREDOC. **MANDATORY**: every `git commit` invocation MUST be prefixed with the `CLAUDE_COMMIT_SKILL=1` sentinel — the `block-git-commit.sh` PreToolUse hook denies any `git commit` without this prefix (only the `/commit` skill is authorized to commit):
 

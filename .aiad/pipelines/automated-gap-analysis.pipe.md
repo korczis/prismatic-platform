@@ -98,8 +98,11 @@ elixir scripts/enrich-atomic-issues.exs tmp/
 
 ### Phase 3: GitLab Integration (5 minutes)
 ```bash
-# Create real GitLab issues
-elixir scripts/create-real-gitlab-issues.exs
+# Create real GitLab issues from atomic JSON via the unified entry point
+# (GITL v1.2.0 — single point of implementation, rich 6-section body)
+for f in tmp/atomic_issue_*.json; do
+  scripts/gitl-create-issue.sh --from-json "$f"
+done
 
 # Verify issue creation
 mix issues sync gitlab --verify-created
