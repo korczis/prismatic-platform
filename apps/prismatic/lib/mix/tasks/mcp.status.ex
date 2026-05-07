@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Mix task — MCP status monitoring and reporting.
 defmodule Mix.Tasks.Mcp.Status do
   @moduledoc """
   Shows comprehensive MCP infrastructure status.

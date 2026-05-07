@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: OSINT core runner is a CLI entry point, IO.puts is intentional output.
+#
 defmodule PrismaticOsintCore.Runner do
   @moduledoc """
   OSINT MVP Runner - Entry point for hypothesis-driven investigations.

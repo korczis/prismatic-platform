@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Stats mix task is a diagnostic CLI emitter — IO.puts is the entire UX.
+#
 defmodule Mix.Tasks.Stats do
   @moduledoc """
   Generate comprehensive codebase statistics.

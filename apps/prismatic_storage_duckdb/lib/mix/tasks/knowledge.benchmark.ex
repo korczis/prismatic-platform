@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Knowledge benchmark mix task reports timing/throughput tables to stdout.
+#
 defmodule Mix.Tasks.Knowledge.Benchmark do
   @moduledoc """
   Benchmark DuckDB knowledge management performance.

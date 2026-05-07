@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Healing status mix task emits CLI dashboard via IO.puts.
+#
 defmodule Mix.Tasks.Healing.Status do
   @moduledoc """
   Display status of the comprehensive warning aggregation and self-healing system.

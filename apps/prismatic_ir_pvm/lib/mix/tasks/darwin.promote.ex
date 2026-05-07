@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Mix task — promotion/deployment orchestration tooling.
 defmodule Mix.Tasks.Darwin.Promote do
   @shortdoc "Promotes experimental lineages to active status"
 

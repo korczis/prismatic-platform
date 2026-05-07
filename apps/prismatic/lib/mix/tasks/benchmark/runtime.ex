@@ -1,6 +1,8 @@
 # credo:disable-for-this-file Credo.Check.Warning.RandInProduction
 # credo:disable-for-this-file Credo.Check.Warning.EnumRandomInProduction
 # Why: Mix benchmark runtime task — synthetic BEAM load data.
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Benchmark task — runtime performance measurement output required.
 defmodule Mix.Tasks.Benchmark.Runtime do
   @moduledoc """
   Comprehensive runtime performance analysis for the BEAM VM.

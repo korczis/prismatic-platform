@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Mix task — knowledge base import with progress feedback.
 defmodule Mix.Tasks.Knowledge.Import do
   @moduledoc """
   Import existing markdown knowledge files into DuckDB.

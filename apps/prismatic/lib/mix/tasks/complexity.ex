@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Complexity audit mix task emits human-readable complexity report.
+#
 defmodule Mix.Tasks.Complexity do
   @moduledoc """
   Analyze code complexity across the codebase.

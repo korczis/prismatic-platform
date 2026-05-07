@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Mix task — OSINT reporting demonstration.
 defmodule Mix.Tasks.Demo.OsintReports do
   @shortdoc "Demonstrates the persistent OSINT reports system"
 

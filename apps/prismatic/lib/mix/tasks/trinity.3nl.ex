@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Mix task — interactive Trinity 3NL command interface.
 defmodule Mix.Tasks.Trinity.ThreeNl do
   @shortdoc "Trinity-3NL Fusion Enforcement System CLI"
 

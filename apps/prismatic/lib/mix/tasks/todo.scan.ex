@@ -2,6 +2,9 @@
 # TACH:EXEMPT - Infrastructure mix task
 # DOCS:NO_DOC_OK - Mix.Task callback
 # DOCS:NO_SPEC_OK - Mix.Task callback
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: TODO scan mix task reports findings via stdout (CLI is its only UI).
+#
 defmodule Mix.Tasks.Todo.Scan do
   @moduledoc """
   Scan codebase for TODO, FIXME, HACK, and other markers.

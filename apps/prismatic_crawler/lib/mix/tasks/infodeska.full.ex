@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Infodeska full-crawl CLI task streams progress + statistics to stdout.
+#
 defmodule Mix.Tasks.Infodeska.Full do
   @moduledoc """
   Full comprehensive crawl of all InfodeskaJustice courts and documents.

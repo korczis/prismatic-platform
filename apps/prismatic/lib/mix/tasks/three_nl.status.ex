@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Mix task — 3NL status and health monitoring interface.
 defmodule Mix.Tasks.ThreeNl.Status do
   @moduledoc """
   Shows comprehensive 3NL (Three-Layer Neural Learning) system status.

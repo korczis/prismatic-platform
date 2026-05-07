@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: CER audit task emits human-readable diagnostic report via stdout.
+#
 defmodule Mix.Tasks.Cer.Audit do
   @moduledoc """
   Local CER audit task for file-based report generation.

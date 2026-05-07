@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Mix task — intentional CLI output for deployment/orchestration.
 defmodule Mix.Tasks.Transcendence.Market do
   @shortdoc "Deploy OMEGA KILO Market Intelligence Transcendence"
 

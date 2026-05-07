@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Mix task — infrastructure verification tooling with user-facing output.
 defmodule Mix.Tasks.Aiad.TamperGuard do
   @shortdoc "AIAD SIX SIGMA Tamper Guard - Verify protected file integrity"
   @moduledoc """

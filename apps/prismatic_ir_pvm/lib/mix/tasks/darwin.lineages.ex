@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Mix task — Darwin lineage analysis with detailed output.
 defmodule Mix.Tasks.Darwin.Lineages do
   @shortdoc "Lists and manages Darwinization lineages"
 

@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Mix task — investigation workflow demonstration.
 defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
   @moduledoc """
   Comprehensive fraud investigation framework demonstration.

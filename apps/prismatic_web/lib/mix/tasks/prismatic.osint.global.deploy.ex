@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Global OSINT deploy mix task streams deploy progress + status to stdout.
+#
 defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
   @shortdoc "Deploy Global OSINT Source Coordinator network"
 

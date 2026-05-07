@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Czech business OSINT deploy mix task is a CLI diagnostic emitter.
+#
 defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
   @shortdoc "Czech business registry investigation"
 

@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Quality dashboard mix task emits structured CLI report via IO.puts.
+#
 defmodule Mix.Tasks.Quality.Dashboard do
   @moduledoc """
   Real-time Quality Dashboard for ARCHER SUPREME Quality Infrastructure.

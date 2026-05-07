@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Profiling task — startup diagnostics require detailed output.
 defmodule Mix.Tasks.Profile.Startup do
   @moduledoc """
   Profile application startup performance using built-in Erlang/Elixir profiling tools.

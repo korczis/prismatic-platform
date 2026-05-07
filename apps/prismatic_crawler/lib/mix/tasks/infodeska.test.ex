@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Mix task — test/validation tooling for registry testing.
 defmodule Mix.Tasks.Infodeska.Test do
   @moduledoc """
   Test task for InfodeskaJustice crawler functionality.

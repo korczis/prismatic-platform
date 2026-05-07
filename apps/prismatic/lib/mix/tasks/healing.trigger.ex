@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Healing trigger CLI task reports per-step progress to stdout.
+#
 defmodule Mix.Tasks.Healing.Trigger do
   @moduledoc """
   Manually trigger self-healing actions for the warning aggregation system.

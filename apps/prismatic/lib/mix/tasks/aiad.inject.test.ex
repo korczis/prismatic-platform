@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: AIAD test injection mix task prints injection plan + results to stdout.
+#
 defmodule Mix.Tasks.Aiad.Inject.Test do
   @moduledoc """
   Test AIAD injection system on real projects

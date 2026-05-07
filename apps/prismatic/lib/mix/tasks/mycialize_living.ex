@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Mix task — interactive system management interface.
 defmodule Mix.Tasks.MycializeLiving do
   @shortdoc "Execute Living Mycelial Intelligence operations"
 

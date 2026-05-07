@@ -1,5 +1,7 @@
 # REAL:SIMULATION_OK - Module contains demo/simulation functionality
 # TACH:EXEMPT - Pre-existing module, marker-only change
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Mix task — predictive quality command-line interface.
 defmodule Mix.Tasks.Quality.Predict do
   @moduledoc """
   Mix task for quality prediction management.

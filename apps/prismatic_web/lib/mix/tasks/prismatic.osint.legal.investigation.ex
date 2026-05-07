@@ -1,3 +1,5 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: Mix task — legal OSINT investigation workflow with progress tracking.
 defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   @shortdoc "Execute legal OSINT investigation with court-admissible evidence"
   @moduledoc """

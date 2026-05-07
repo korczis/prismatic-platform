@@ -1,3 +1,6 @@
+# credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
+# Why: MCP info mix task is a diagnostic CLI emitter (descriptive stdout).
+#
 defmodule Mix.Tasks.Mcp.Info do
   @moduledoc """
   Display MCP endpoint configuration and status.
