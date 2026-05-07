@@ -240,25 +240,39 @@ defmodule AppAiTransparency.Metrics do
 
   @spec validate_metric_spec(map()) :: :ok | {:error, term()}
   defp validate_metric_spec(spec) do
-    cond do
-      not Map.has_key?(spec, :name) ->
-        {:error, :missing_name}
+    with :ok <- check_has_key(spec, :name, :missing_name),
+         :ok <- check_is_atom(spec.name, :invalid_name),
+         :ok <- check_known_metric_name(spec.name),
+         :ok <- check_optional_threshold(spec) do
+      check_optional_weight(spec)
+    end
+  end
 
-      not is_atom(spec.name) ->
-        {:error, :invalid_name}
+  defp check_has_key(map, key, error) do
+    if Map.has_key?(map, key), do: :ok, else: {:error, error}
+  end
 
-      spec.name not in @metric_types ->
-        {:error, :unknown_metric_type}
+  defp check_is_atom(value, error) do
+    if is_atom(value), do: :ok, else: {:error, error}
+  end
 
-      Map.has_key?(spec, :threshold) and
-          (not is_number(spec.threshold) or spec.threshold < 0.0 or spec.threshold > 1.0) ->
-        {:error, :invalid_threshold}
+  defp check_known_metric_name(name) do
+    if name in @metric_types, do: :ok, else: {:error, :unknown_metric_type}
+  end
 
-      Map.has_key?(spec, :weight) and (not is_number(spec.weight) or spec.weight < 0.0) ->
-        {:error, :invalid_weight}
+  defp check_optional_threshold(spec) do
+    case Map.fetch(spec, :threshold) do
+      {:ok, t} when is_number(t) and t >= 0.0 and t <= 1.0 -> :ok
+      {:ok, _} -> {:error, :invalid_threshold}
+      :error -> :ok
+    end
+  end
 
-      true ->
-        :ok
+  defp check_optional_weight(spec) do
+    case Map.fetch(spec, :weight) do
+      {:ok, w} when is_number(w) and w >= 0.0 -> :ok
+      {:ok, _} -> {:error, :invalid_weight}
+      :error -> :ok
     end
   end
 end
