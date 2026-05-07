@@ -19,20 +19,20 @@ defmodule PrismaticCrawler.CLI do
   """
   @spec search_company(term(), term()) :: term()
   def search_company(query_string, opts \\ []) do
-    IO.puts("\n🔍 PRISMATIC BUSINESS INTELLIGENCE CRAWLER")
-    IO.puts("=" |> String.duplicate(50))
-    IO.puts("Query: #{query_string}")
-    IO.puts("Started at: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}")
-    IO.puts("")
+    Logger.info("\n🔍 PRISMATIC BUSINESS INTELLIGENCE CRAWLER")
+    Logger.info("=" |> String.duplicate(50))
+    Logger.info("Query: #{query_string}")
+    Logger.info("Started at: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}")
+    Logger.info("")
 
     # Parse and enhance the search query
     search_strategies = SearchStrategy.analyze_query(query_string)
 
-    IO.puts("🧠 INTELLIGENT QUERY ANALYSIS:")
-    IO.puts("  Detected components: #{inspect(search_strategies.components)}")
-    IO.puts("  Search strategies: #{length(search_strategies.strategies)} variants")
-    IO.puts("  Confidence level: #{search_strategies.confidence_level}%")
-    IO.puts("")
+    Logger.info("🧠 INTELLIGENT QUERY ANALYSIS:")
+    Logger.info("  Detected components: #{inspect(search_strategies.components)}")
+    Logger.info("  Search strategies: #{length(search_strategies.strategies)} variants")
+    Logger.info("  Confidence level: #{search_strategies.confidence_level}%")
+    Logger.info("")
 
     # Execute comprehensive search
     results = execute_comprehensive_search(search_strategies, opts)
@@ -50,21 +50,21 @@ defmodule PrismaticCrawler.CLI do
   def list_active_searches do
     sessions = StateManager.list_sessions()
 
-    IO.puts("\n📊 ACTIVE SEARCH SESSIONS:")
-    IO.puts("=" |> String.duplicate(30))
+    Logger.info("\n📊 ACTIVE SEARCH SESSIONS:")
+    Logger.info("=" |> String.duplicate(30))
 
     case sessions do
       [] ->
-        IO.puts("No active sessions found.")
+        Logger.info("No active sessions found.")
 
       _ ->
         Enum.each(sessions, fn session ->
-          IO.puts("#{session.session_id}")
-          IO.puts("  Site: #{session.site}")
-          IO.puts("  Status: #{session.status}")
-          IO.puts("  Progress: #{session.progress}%")
-          IO.puts("  Started: #{session.start_time |> DateTime.to_string()}")
-          IO.puts("")
+          Logger.info("#{session.session_id}")
+          Logger.info("  Site: #{session.site}")
+          Logger.info("  Status: #{session.status}")
+          Logger.info("  Progress: #{session.progress}%")
+          Logger.info("  Started: #{session.start_time |> DateTime.to_string()}")
+          Logger.info("")
         end)
     end
   end
@@ -74,24 +74,24 @@ defmodule PrismaticCrawler.CLI do
   defp execute_comprehensive_search(search_strategies, opts) do
     all_results = []
 
-    IO.puts("🚀 EXECUTING COMPREHENSIVE SEARCH:")
-    IO.puts("")
+    Logger.info("🚀 EXECUTING COMPREHENSIVE SEARCH:")
+    Logger.info("")
 
     Enum.with_index(search_strategies.strategies, 1)
     |> Enum.reduce(all_results, fn {strategy, index}, acc ->
-      IO.puts("Strategy #{index}/#{length(search_strategies.strategies)}: #{strategy.query}")
-      IO.puts("  Type: #{strategy.type}")
-      IO.puts("  Expected relevance: #{strategy.relevance}%")
+      Logger.info("Strategy #{index}/#{length(search_strategies.strategies)}: #{strategy.query}")
+      Logger.info("  Type: #{strategy.type}")
+      Logger.info("  Expected relevance: #{strategy.relevance}%")
 
       case execute_single_strategy(strategy, opts) do
         {:ok, results} ->
-          IO.puts("  ✅ Found #{length(results)} results")
-          IO.puts("")
+          Logger.info("  ✅ Found #{length(results)} results")
+          Logger.info("")
           acc ++ results
 
         {:error, reason} ->
-          IO.puts("  ❌ Failed: #{inspect(reason)}")
-          IO.puts("")
+          Logger.info("  ❌ Failed: #{inspect(reason)}")
+          Logger.info("")
           acc
       end
     end)
@@ -120,10 +120,10 @@ defmodule PrismaticCrawler.CLI do
       case PodnikatelCrawler.get_progress(query) do
         progress when is_map(progress) ->
           if progress.completion_percentage >= 100 do
-            IO.puts("    Completed: #{progress.companies_found} companies found")
+            Logger.info("    Completed: #{progress.companies_found} companies found")
             {:halt, :done}
           else
-            IO.puts("    Progress: #{progress.completion_percentage}% (Page #{progress.current_page}/#{progress.total_pages || "?"})")
+            Logger.info("    Progress: #{progress.completion_percentage}% (Page #{progress.current_page}/#{progress.total_pages || "?"})")
             # ARCHER SUPREME CHARLIE SQUAD FIX: Responsive monitoring with early termination
             receive do
               {:stop_monitoring} -> {:halt, :stopped}
@@ -144,22 +144,22 @@ defmodule PrismaticCrawler.CLI do
   end
 
   defp display_results(results, original_query) do
-    IO.puts("\n📋 COMPREHENSIVE BUSINESS INTELLIGENCE REPORT")
-    IO.puts("=" |> String.duplicate(50))
-    IO.puts("Original query: #{original_query}")
-    IO.puts("Total companies found: #{length(results)}")
-    IO.puts("Generated: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}")
-    IO.puts("")
+    Logger.info("\n📋 COMPREHENSIVE BUSINESS INTELLIGENCE REPORT")
+    Logger.info("=" |> String.duplicate(50))
+    Logger.info("Original query: #{original_query}")
+    Logger.info("Total companies found: #{length(results)}")
+    Logger.info("Generated: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}")
+    Logger.info("")
 
     if Enum.empty?(results) do
-      IO.puts("❌ No companies found matching the criteria.")
+      Logger.info("❌ No companies found matching the criteria.")
       suggest_alternative_searches(original_query)
     else
       # Group and rank results
       ranked_results = rank_results_by_relevance(results, original_query)
 
       # Display top matches
-      IO.puts("🏆 TOP MATCHES:")
+      Logger.info("🏆 TOP MATCHES:")
       ranked_results
       |> Enum.take(5)
       |> Enum.with_index(1)
@@ -209,32 +209,32 @@ defmodule PrismaticCrawler.CLI do
   end
 
   defp display_company_summary({company, index}, detail_level) do
-    IO.puts("#{index}. #{company.name}")
+    Logger.info("#{index}. #{company.name}")
 
     if detail_level == :detailed do
-      IO.puts("   📍 Location: #{company.preview_data.location || "Not specified"}")
-      IO.puts("   📞 Phone: #{company.preview_data.phone || "Not available"}")
-      IO.puts("   🌐 Website: #{company.preview_data.website || "Not available"}")
-      IO.puts("   ⭐ Rating: #{company.preview_data.rating || "Not rated"}")
+      Logger.info("   📍 Location: #{company.preview_data.location || "Not specified"}")
+      Logger.info("   📞 Phone: #{company.preview_data.phone || "Not available"}")
+      Logger.info("   🌐 Website: #{company.preview_data.website || "Not available"}")
+      Logger.info("   ⭐ Rating: #{company.preview_data.rating || "Not rated"}")
 
       if company.description && company.description != "" do
         description = String.slice(company.description, 0, 100)
-        IO.puts("   📝 Description: #{description}#{if String.length(company.description) > 100, do: "...", else: ""}")
+        Logger.info("   📝 Description: #{description}#{if String.length(company.description) > 100, do: "...", else: ""}")
       end
 
       if company.preview_data.tags && company.preview_data.tags != [] do
-        IO.puts("   🏷️  Tags: #{Enum.join(company.preview_data.tags, ", ")}")
+        Logger.info("   🏷️  Tags: #{Enum.join(company.preview_data.tags, ", ")}")
       end
 
-      IO.puts("   🔗 Source: #{company.url}")
-      IO.puts("   🎯 Relevance: #{company.relevance_score || 0}%")
+      Logger.info("   🔗 Source: #{company.url}")
+      Logger.info("   🎯 Relevance: #{company.relevance_score || 0}%")
     end
 
-    IO.puts("")
+    Logger.info("")
   end
 
   defp display_search_statistics(results) do
-    IO.puts("📊 SEARCH STATISTICS:")
+    Logger.info("📊 SEARCH STATISTICS:")
 
     # Location distribution
     locations =
@@ -246,9 +246,9 @@ defmodule PrismaticCrawler.CLI do
       |> Enum.take(5)
 
     if locations != [] do
-      IO.puts("  📍 Top locations:")
+      Logger.info("  📍 Top locations:")
       Enum.each(locations, fn {location, count} ->
-        IO.puts("    #{location}: #{count} companies")
+        Logger.info("    #{location}: #{count} companies")
       end)
     end
 
@@ -274,43 +274,43 @@ defmodule PrismaticCrawler.CLI do
 
     completion_rate = (complete_profiles / length(results) * 100) |> Float.round(1)
     IO.puts("  📈 Profile completeness: #{completion_rate}% (#{complete_profiles}/#{length(results)})")
-    IO.puts("")
+    Logger.info("")
   end
 
   defp suggest_alternative_searches(original_query) do
-    IO.puts("💡 SUGGESTIONS:")
+    Logger.info("💡 SUGGESTIONS:")
 
     # Extract potential components for alternative searches
     tokens = String.split(original_query, ~r/[,\s]+/)
 
-    IO.puts("  Try searching for individual components:")
+    Logger.info("  Try searching for individual components:")
     Enum.each(tokens, fn token ->
       if String.length(token) > 2 do
-        IO.puts("    - #{token}")
+        Logger.info("    - #{token}")
       end
     end)
 
-    IO.puts("  Try broader search terms:")
-    IO.puts("    - Use only the company/person name")
-    IO.puts("    - Use only the location")
-    IO.puts("    - Use only the business type")
-    IO.puts("")
+    Logger.info("  Try broader search terms:")
+    Logger.info("    - Use only the company/person name")
+    Logger.info("    - Use only the location")
+    Logger.info("    - Use only the business type")
+    Logger.info("")
   end
 
   defp offer_export_options(results, query) do
-    IO.puts("💾 EXPORT OPTIONS:")
-    IO.puts("  1. JSON export")
-    IO.puts("  2. CSV export")
-    IO.puts("  3. Detailed HTML report")
-    IO.puts("  4. Meilisearch index (already indexed)")
-    IO.puts("")
+    Logger.info("💾 EXPORT OPTIONS:")
+    Logger.info("  1. JSON export")
+    Logger.info("  2. CSV export")
+    Logger.info("  3. Detailed HTML report")
+    Logger.info("  4. Meilisearch index (already indexed)")
+    Logger.info("")
 
     case IO.gets("Select export option (1-4, or Enter to skip): ") |> String.trim() do
       "1" -> export_json(results, query)
       "2" -> export_csv(results, query)
       "3" -> export_html(results, query)
-      "4" -> IO.puts("Data already indexed in Meilisearch for semantic search!")
-      _ -> IO.puts("Export skipped.")
+      "4" -> Logger.info("Data already indexed in Meilisearch for semantic search!")
+      _ -> Logger.info("Export skipped.")
     end
   end
 
@@ -325,8 +325,8 @@ defmodule PrismaticCrawler.CLI do
     }
 
     case File.write(filename, Jason.encode!(export_data, pretty: true)) do
-      :ok -> IO.puts("✅ JSON exported to: #{filename}")
-      {:error, reason} -> IO.puts("❌ Export failed: #{inspect(reason)}")
+      :ok -> Logger.info("✅ JSON exported to: #{filename}")
+      {:error, reason} -> Logger.info("❌ Export failed: #{inspect(reason)}")
     end
   end
 
@@ -354,8 +354,8 @@ defmodule PrismaticCrawler.CLI do
     |> Enum.join("\n")
 
     case File.write(filename, csv_content) do
-      :ok -> IO.puts("✅ CSV exported to: #{filename}")
-      {:error, reason} -> IO.puts("❌ Export failed: #{inspect(reason)}")
+      :ok -> Logger.info("✅ CSV exported to: #{filename}")
+      {:error, reason} -> Logger.info("❌ Export failed: #{inspect(reason)}")
     end
   end
 
@@ -391,8 +391,8 @@ defmodule PrismaticCrawler.CLI do
     """
 
     case File.write(filename, html_content) do
-      :ok -> IO.puts("✅ HTML report exported to: #{filename}")
-      {:error, reason} -> IO.puts("❌ Export failed: #{inspect(reason)}")
+      :ok -> Logger.info("✅ HTML report exported to: #{filename}")
+      {:error, reason} -> Logger.info("❌ Export failed: #{inspect(reason)}")
     end
   end
 

@@ -81,12 +81,12 @@ defmodule PrismaticHawkeye.Enrichment.Monitor do
   def print_status do
     status = get_status()
 
-    IO.puts("\n=== Enrichment Services Status ===\n")
+    Logger.info("\n=== Enrichment Services Status ===\n")
 
     Enum.each(status, fn {service, info} ->
-      IO.puts("#{service}:")
+      Logger.info("#{service}:")
       print_service_info(info)
-      IO.puts("")
+      Logger.info("")
     end)
 
     :ok
@@ -139,7 +139,7 @@ defmodule PrismaticHawkeye.Enrichment.Monitor do
 
   defp print_service_info(info) when is_map(info) do
     Enum.each(info, fn {key, value} ->
-      IO.puts("  #{key}: #{inspect(value)}")
+      Logger.info("  #{key}: #{inspect(value)}")
     end)
   end
 

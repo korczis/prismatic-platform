@@ -296,11 +296,11 @@ defmodule Prismatic.Evolution do
   # ===========================================================================
 
   defp print_summary(result) do
-    IO.puts("")
-    IO.puts("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-    IO.puts("🧬 EVOLUTION COMPLETE")
-    IO.puts("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-    IO.puts("")
+    Logger.info("")
+    Logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+    Logger.info("🧬 EVOLUTION COMPLETE")
+    Logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+    Logger.info("")
 
     health_pct = Float.round(result.analysis.overall_health * 100, 1)
 
@@ -312,30 +312,30 @@ defmodule Prismatic.Evolution do
         true -> "🔴"
       end
 
-    IO.puts("#{health_emoji} Health Score: #{health_pct}%")
-    IO.puts("")
+    Logger.info("#{health_emoji} Health Score: #{health_pct}%")
+    Logger.info("")
 
-    IO.puts("📊 Analysis Results:")
-    IO.puts("   Compilation: #{result.analysis.compilation.warning_count} warnings")
+    Logger.info("📊 Analysis Results:")
+    Logger.info("   Compilation: #{result.analysis.compilation.warning_count} warnings")
 
     # Handle Credo timeout case
     credo_status = Map.get(result.analysis.credo, :status, :unknown)
 
     if credo_status == :timeout do
-      IO.puts("   Credo: analysis timed out")
+      Logger.info("   Credo: analysis timed out")
     else
       credo_issues = Map.get(result.analysis.credo, :total_issues, 0)
-      IO.puts("   Credo: #{credo_issues} issues")
+      Logger.info("   Credo: #{credo_issues} issues")
     end
 
     IO.puts(
       "   TODOs: #{result.analysis.todos.total} (#{result.analysis.todos.without_ticket} without ticket)"
     )
 
-    IO.puts("   Tests: #{result.analysis.tests.status}")
-    IO.puts("")
+    Logger.info("   Tests: #{result.analysis.tests.status}")
+    Logger.info("")
 
-    IO.puts("⚡ Execution:")
+    Logger.info("⚡ Execution:")
 
     Enum.each(result.execution, fn phase ->
       status_emoji =
@@ -346,13 +346,13 @@ defmodule Prismatic.Evolution do
           :skipped -> "⏭️"
         end
 
-      IO.puts("   #{status_emoji} #{phase.phase} (#{phase.duration_ms}ms)")
+      Logger.info("   #{status_emoji} #{phase.phase} (#{phase.duration_ms}ms)")
     end)
 
-    IO.puts("")
+    Logger.info("")
 
     if result.analysis.recommendations != [] do
-      IO.puts("💡 Recommendations:")
+      Logger.info("💡 Recommendations:")
 
       Enum.each(Enum.take(result.analysis.recommendations, 3), fn rec ->
         priority_emoji =
@@ -364,14 +364,14 @@ defmodule Prismatic.Evolution do
             _ -> "⚠️"
           end
 
-        IO.puts("   #{priority_emoji} #{rec.message}")
+        Logger.info("   #{priority_emoji} #{rec.message}")
       end)
 
-      IO.puts("")
+      Logger.info("")
     end
 
-    IO.puts("⏱️  Duration: #{result.summary.duration_ms}ms")
-    IO.puts("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-    IO.puts("")
+    Logger.info("⏱️  Duration: #{result.summary.duration_ms}ms")
+    Logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+    Logger.info("")
   end
 end

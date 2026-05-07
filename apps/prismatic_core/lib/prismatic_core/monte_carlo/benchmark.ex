@@ -1013,17 +1013,17 @@ defmodule PrismaticCore.MonteCarlo.Benchmark do
 
   defp output_ci_results(results, :console) do
     {:ok, report} = generate_performance_report(results)
-    IO.puts(report)
+    Logger.info(report)
   end
 
   defp output_ci_results(results, :json) do
-    IO.puts(Jason.encode!(results, pretty: true))
+    Logger.info(Jason.encode!(results, pretty: true))
   end
 
   defp output_ci_results(results, :junit) do
     # Generate JUnit XML format for CI systems
     xml = generate_junit_xml(results)
-    IO.puts(xml)
+    Logger.info(xml)
   end
 
   defp generate_junit_xml(results) do

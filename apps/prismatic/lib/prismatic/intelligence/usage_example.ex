@@ -1,4 +1,6 @@
 defmodule Prismatic.Intelligence.UsageExample do
+  require Logger
+
   @moduledoc """
   Usage examples for the Cross-Investigation Learning Engine.
 
@@ -37,7 +39,7 @@ defmodule Prismatic.Intelligence.UsageExample do
             30
       end)
 
-    IO.puts("Analyzing #{length(history)} historical investigations...")
+    Logger.info("Analyzing #{length(history)} historical investigations...")
 
     # Extract all patterns
     {:ok, patterns} =
@@ -54,21 +56,21 @@ defmodule Prismatic.Intelligence.UsageExample do
       )
 
     # Display results
-    IO.puts("\n=== Pattern Extraction Results ===")
+    Logger.info("\n=== Pattern Extraction Results ===")
 
     IO.puts("Workflow patterns: #{length(Map.get(patterns, :workflow, []))} patterns extracted")
 
-    IO.puts("Entity network: Built")
+    Logger.info("Entity network: Built")
 
     success_correlations = Map.get(patterns, :success_correlation, [])
 
     if success_correlations != [] do
       evidence = hd(hd(success_correlations).evidence)
-      IO.puts("\nSuccess Rates by Investigation Type:")
+      Logger.info("\nSuccess Rates by Investigation Type:")
 
       evidence.success_rate_by_type
       |> Enum.each(fn {type, rate} ->
-        IO.puts("  #{type}: #{trunc(rate * 100)}%")
+        Logger.info("  #{type}: #{trunc(rate * 100)}%")
       end)
     end
 
@@ -92,9 +94,9 @@ defmodule Prismatic.Intelligence.UsageExample do
     investigation_type = :email
     identifier = "new-target@example.com"
 
-    IO.puts("\n=== Predicting Outcome for New Investigation ===")
-    IO.puts("Type: #{investigation_type}")
-    IO.puts("Target: #{identifier}")
+    Logger.info("\n=== Predicting Outcome for New Investigation ===")
+    Logger.info("Type: #{investigation_type}")
+    Logger.info("Target: #{identifier}")
 
     # Get prediction
     {:ok, prediction} =
@@ -106,8 +108,8 @@ defmodule Prismatic.Intelligence.UsageExample do
       )
 
     # Display prediction
-    IO.puts("\nPrediction Results:")
-    IO.puts("  Success Probability: #{trunc(prediction.outcome_probability * 100)}%")
+    Logger.info("\nPrediction Results:")
+    Logger.info("  Success Probability: #{trunc(prediction.outcome_probability * 100)}%")
 
     IO.puts(
       "  Estimated Duration: #{Float.round(prediction.estimated_duration_ms / 1000, 1)}s (#{prediction.estimated_duration_range})"
@@ -117,21 +119,21 @@ defmodule Prismatic.Intelligence.UsageExample do
       "  Risk Score: #{Float.round(prediction.risk_score, 2)} (#{risk_level(prediction.risk_score)})"
     )
 
-    IO.puts("  Confidence: #{trunc(prediction.confidence * 100)}%")
+    Logger.info("  Confidence: #{trunc(prediction.confidence * 100)}%")
 
-    IO.puts("\n  Recommended Sources:")
+    Logger.info("\n  Recommended Sources:")
 
     prediction.recommended_sources
     |> Enum.take(5)
     |> Enum.each(fn source ->
-      IO.puts("    - #{source}")
+      Logger.info("    - #{source}")
     end)
 
-    IO.puts("\n  Reasoning:")
+    Logger.info("\n  Reasoning:")
 
     prediction.reasoning
     |> Enum.each(fn reason ->
-      IO.puts("    #{reason}")
+      Logger.info("    #{reason}")
     end)
 
     {:ok, prediction}
@@ -153,9 +155,9 @@ defmodule Prismatic.Intelligence.UsageExample do
     # Load historical investigations
     historical_contexts = SessionContext.list(status: :completed) |> Enum.take(100)
 
-    IO.puts("\n=== Discovering Cross-Investigation Correlations ===")
-    IO.puts("Current: #{current_ctx.investigation_type} - #{current_ctx.identifier}")
-    IO.puts("Analyzing against #{length(historical_contexts)} historical investigations...")
+    Logger.info("\n=== Discovering Cross-Investigation Correlations ===")
+    Logger.info("Current: #{current_ctx.investigation_type} - #{current_ctx.identifier}")
+    Logger.info("Analyzing against #{length(historical_contexts)} historical investigations...")
 
     # Find correlations
     {:ok, correlations} =
@@ -166,7 +168,7 @@ defmodule Prismatic.Intelligence.UsageExample do
         temporal_window_hours: 24
       )
 
-    IO.puts("\nDiscovered Correlations:")
+    Logger.info("\nDiscovered Correlations:")
 
     correlations
     |> Enum.take(5)
@@ -176,11 +178,11 @@ defmodule Prismatic.Intelligence.UsageExample do
       )
 
       if corr.temporal_proximity_hours do
-        IO.puts("    Temporal proximity: #{Float.round(corr.temporal_proximity_hours, 1)} hours")
+        Logger.info("    Temporal proximity: #{Float.round(corr.temporal_proximity_hours, 1)} hours")
       end
 
       if corr.evidence != [] do
-        IO.puts("    Evidence: #{length(corr.evidence)} items")
+        Logger.info("    Evidence: #{length(corr.evidence)} items")
       end
     end)
 
@@ -200,8 +202,8 @@ defmodule Prismatic.Intelligence.UsageExample do
     # Load all completed investigations
     investigations = SessionContext.list(status: :completed)
 
-    IO.puts("\n=== Building Cross-Investigation Knowledge Graph ===")
-    IO.puts("Processing #{length(investigations)} investigations...")
+    Logger.info("\n=== Building Cross-Investigation Knowledge Graph ===")
+    Logger.info("Processing #{length(investigations)} investigations...")
 
     # Build knowledge graph
     {:ok, graph} =
@@ -212,13 +214,13 @@ defmodule Prismatic.Intelligence.UsageExample do
       )
 
     # Display results
-    IO.puts("\nKnowledge Graph Statistics:")
-    IO.puts("  Total Entities: #{graph.metadata.total_nodes}")
-    IO.puts("  Total Relationships: #{graph.metadata.total_edges}")
-    IO.puts("  Entity Communities: #{graph.metadata.total_communities}")
+    Logger.info("\nKnowledge Graph Statistics:")
+    Logger.info("  Total Entities: #{graph.metadata.total_nodes}")
+    Logger.info("  Total Relationships: #{graph.metadata.total_edges}")
+    Logger.info("  Entity Communities: #{graph.metadata.total_communities}")
 
     if graph.metadata.total_communities > 0 do
-      IO.puts("\nTop Entity Communities:")
+      Logger.info("\nTop Entity Communities:")
 
       graph.communities
       |> Enum.sort_by(fn c -> c.cohesion end, :desc)
@@ -251,9 +253,9 @@ defmodule Prismatic.Intelligence.UsageExample do
     investigation_type = :email
     identifier = "advisory-target@example.com"
 
-    IO.puts("\n=== Intelligence Advisory ===")
-    IO.puts("Type: #{investigation_type}")
-    IO.puts("Target: #{identifier}")
+    Logger.info("\n=== Intelligence Advisory ===")
+    Logger.info("Type: #{investigation_type}")
+    Logger.info("Target: #{identifier}")
 
     # Get comprehensive advisory
     {:ok, advisory} =
@@ -267,51 +269,51 @@ defmodule Prismatic.Intelligence.UsageExample do
       )
 
     # Display advisory
-    IO.puts("\n--- Investigation Strategy ---")
-    IO.puts("Approach: #{advisory.investigation_strategy.recommended_approach}")
-    IO.puts("Effort: #{advisory.investigation_strategy.estimated_effort}")
+    Logger.info("\n--- Investigation Strategy ---")
+    Logger.info("Approach: #{advisory.investigation_strategy.recommended_approach}")
+    Logger.info("Effort: #{advisory.investigation_strategy.estimated_effort}")
 
     IO.puts(
       "Success Probability: #{trunc(advisory.investigation_strategy.success_probability * 100)}%"
     )
 
-    IO.puts("\nPriority Areas:")
+    Logger.info("\nPriority Areas:")
 
     advisory.investigation_strategy.priority_areas
     |> Enum.each(fn area ->
-      IO.puts("  - #{area}")
+      Logger.info("  - #{area}")
     end)
 
-    IO.puts("\n--- Recommended Sources ---")
+    Logger.info("\n--- Recommended Sources ---")
 
     advisory.recommended_sources
     |> Enum.each(fn source ->
-      IO.puts("  - #{source.source} (#{source.priority} priority)")
-      IO.puts("    #{source.rationale}")
+      Logger.info("  - #{source.source} (#{source.priority} priority)")
+      Logger.info("    #{source.rationale}")
     end)
 
-    IO.puts("\n--- Risk Assessment ---")
-    IO.puts("Overall Risk: #{advisory.risk_assessment.overall_risk}")
-    IO.puts("Risk Score: #{Float.round(advisory.risk_assessment.risk_score, 2)}")
+    Logger.info("\n--- Risk Assessment ---")
+    Logger.info("Overall Risk: #{advisory.risk_assessment.overall_risk}")
+    Logger.info("Risk Score: #{Float.round(advisory.risk_assessment.risk_score, 2)}")
 
     if advisory.risk_assessment.risk_factors != [] do
-      IO.puts("\nRisk Factors:")
+      Logger.info("\nRisk Factors:")
 
       advisory.risk_assessment.risk_factors
       |> Enum.each(fn factor ->
-        IO.puts("  - #{factor}")
+        Logger.info("  - #{factor}")
       end)
     end
 
-    IO.puts("\n--- Optimization Suggestions ---")
+    Logger.info("\n--- Optimization Suggestions ---")
 
     advisory.optimization_suggestions
     |> Enum.each(fn suggestion ->
-      IO.puts("  - #{suggestion}")
+      Logger.info("  - #{suggestion}")
     end)
 
-    IO.puts("\n--- Overall Confidence ---")
-    IO.puts("Advisory Confidence: #{trunc(advisory.confidence * 100)}%")
+    Logger.info("\n--- Overall Confidence ---")
+    Logger.info("Advisory Confidence: #{trunc(advisory.confidence * 100)}%")
 
     {:ok, advisory}
   end
@@ -349,41 +351,41 @@ defmodule Prismatic.Intelligence.UsageExample do
     # Extract patterns
     {:ok, patterns} = example1_extract_patterns()
 
-    IO.puts("\n=== Investigation Optimization ===")
-    IO.puts("Progress: #{ctx.progress_percentage}%")
-    IO.puts("Current Phase: #{ctx.current_phase}")
+    Logger.info("\n=== Investigation Optimization ===")
+    Logger.info("Progress: #{ctx.progress_percentage}%")
+    Logger.info("Current Phase: #{ctx.current_phase}")
 
     # Get optimization recommendations
     {:ok, optimization} = IntelligenceAdvisor.optimize_investigation(ctx, patterns)
 
-    IO.puts("\n--- Bottlenecks Detected ---")
+    Logger.info("\n--- Bottlenecks Detected ---")
 
     if optimization.bottlenecks != [] do
       optimization.bottlenecks
       |> Enum.each(fn bottleneck ->
-        IO.puts("  Phase: #{bottleneck.phase}")
-        IO.puts("  Issue: #{bottleneck.issue}")
-        IO.puts("  Impact: #{bottleneck.impact}\n")
+        Logger.info("  Phase: #{bottleneck.phase}")
+        Logger.info("  Issue: #{bottleneck.issue}")
+        Logger.info("  Impact: #{bottleneck.impact}\n")
       end)
     else
-      IO.puts("  No bottlenecks detected")
+      Logger.info("  No bottlenecks detected")
     end
 
-    IO.puts("--- Optimization Recommendations ---")
+    Logger.info("--- Optimization Recommendations ---")
 
     optimization.recommendations
     |> Enum.each(fn rec ->
-      IO.puts("  - #{rec.optimization}")
-      IO.puts("    Expected improvement: #{rec.expected_improvement}")
-      IO.puts("    Implementation: #{rec.implementation}\n")
+      Logger.info("  - #{rec.optimization}")
+      Logger.info("    Expected improvement: #{rec.expected_improvement}")
+      Logger.info("    Implementation: #{rec.implementation}\n")
     end)
 
     if optimization.priority_actions != [] do
-      IO.puts("--- Priority Actions ---")
+      Logger.info("--- Priority Actions ---")
 
       optimization.priority_actions
       |> Enum.each(fn action ->
-        IO.puts("  ! #{action}")
+        Logger.info("  ! #{action}")
       end)
     end
 
@@ -400,9 +402,9 @@ defmodule Prismatic.Intelligence.UsageExample do
   - `:ok`
   """
   def run_all_examples do
-    IO.puts("=" |> String.duplicate(60))
-    IO.puts("Cross-Investigation Learning Engine - Complete Demonstration")
-    IO.puts("=" |> String.duplicate(60))
+    Logger.info("=" |> String.duplicate(60))
+    Logger.info("Cross-Investigation Learning Engine - Complete Demonstration")
+    Logger.info("=" |> String.duplicate(60))
 
     # Example 1: Pattern Extraction
     example1_extract_patterns()
@@ -423,8 +425,8 @@ defmodule Prismatic.Intelligence.UsageExample do
     example6_optimize_investigation()
 
     IO.puts("\n" <> ("=" |> String.duplicate(60)))
-    IO.puts("All examples completed successfully!")
-    IO.puts("=" |> String.duplicate(60))
+    Logger.info("All examples completed successfully!")
+    Logger.info("=" |> String.duplicate(60))
 
     :ok
   end

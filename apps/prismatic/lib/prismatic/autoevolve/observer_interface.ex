@@ -656,29 +656,29 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
   # ============================================================================
 
   defp render_terminal_dashboard(dashboard) do
-    IO.puts("\n" <> String.duplicate("=", 80))
-    IO.puts("🤖 AUTONOMOUS EVOLUTION OBSERVER DASHBOARD")
-    IO.puts(String.duplicate("=", 80))
+    Logger.info("\n" <> String.duplicate("=", 80))
+    Logger.info("🤖 AUTONOMOUS EVOLUTION OBSERVER DASHBOARD")
+    Logger.info(String.duplicate("=", 80))
 
     # Status section
-    IO.puts("\n📊 CURRENT STATUS:")
-    IO.puts("  Engine Status: #{dashboard.current_status.engine_status}")
-    IO.puts("  Current Cycle: #{dashboard.current_status.current_cycle}")
-    IO.puts("  Quality Score: #{dashboard.current_status.last_quality_score}")
+    Logger.info("\n📊 CURRENT STATUS:")
+    Logger.info("  Engine Status: #{dashboard.current_status.engine_status}")
+    Logger.info("  Current Cycle: #{dashboard.current_status.current_cycle}")
+    Logger.info("  Quality Score: #{dashboard.current_status.last_quality_score}")
 
     if dashboard.current_status.paused_by_observer do
-      IO.puts("  ⚠️  PAUSED BY OBSERVER")
+      Logger.info("  ⚠️  PAUSED BY OBSERVER")
     end
 
     # Progress section
-    IO.puts("\n📈 CYCLE PROGRESS:")
-    IO.puts("  Total Cycles: #{dashboard.cycle_progress.total_cycles}")
-    IO.puts("  Success Rate: #{Float.round(dashboard.cycle_progress.success_rate * 100, 1)}%")
-    IO.puts("  Avg Cycle Time: #{format_duration(dashboard.cycle_progress.avg_cycle_time)}")
+    Logger.info("\n📈 CYCLE PROGRESS:")
+    Logger.info("  Total Cycles: #{dashboard.cycle_progress.total_cycles}")
+    Logger.info("  Success Rate: #{Float.round(dashboard.cycle_progress.success_rate * 100, 1)}%")
+    Logger.info("  Avg Cycle Time: #{format_duration(dashboard.cycle_progress.avg_cycle_time)}")
 
     # Alerts section
     if not Enum.empty?(dashboard.alerts) do
-      IO.puts("\n🚨 ACTIVE ALERTS:")
+      Logger.info("\n🚨 ACTIVE ALERTS:")
 
       for alert <- Enum.take(dashboard.alerts, 5) do
         severity_icon =
@@ -688,28 +688,28 @@ defmodule Prismatic.Autoevolve.ObserverInterface do
             :info -> "🔵"
           end
 
-        IO.puts("  #{severity_icon} #{alert.message}")
+        Logger.info("  #{severity_icon} #{alert.message}")
       end
     end
 
     # Recent activities
     if not Enum.empty?(dashboard.recent_activities) do
-      IO.puts("\n📝 RECENT ACTIVITIES:")
+      Logger.info("\n📝 RECENT ACTIVITIES:")
 
       for activity <- Enum.take(dashboard.recent_activities, 3) do
         time_str = DateTime.to_time(activity.timestamp) |> Time.to_string() |> String.slice(0, 8)
-        IO.puts("  #{time_str} - #{activity.event_type}")
+        Logger.info("  #{time_str} - #{activity.event_type}")
       end
     end
 
     # Controls
-    IO.puts("\n🎛️  AVAILABLE CONTROLS:")
-    IO.puts("  [K] Emergency Kill Switch")
-    IO.puts("  [P] Pause Evolution")
-    IO.puts("  [R] Resume Evolution")
-    IO.puts("  [Q] Quit Observer")
+    Logger.info("\n🎛️  AVAILABLE CONTROLS:")
+    Logger.info("  [K] Emergency Kill Switch")
+    Logger.info("  [P] Pause Evolution")
+    Logger.info("  [R] Resume Evolution")
+    Logger.info("  [Q] Quit Observer")
 
-    IO.puts(String.duplicate("=", 80))
+    Logger.info(String.duplicate("=", 80))
   end
 
   defp log_dashboard_summary(dashboard) do

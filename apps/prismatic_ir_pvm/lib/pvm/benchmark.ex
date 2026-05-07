@@ -806,10 +806,10 @@ defmodule PVM.Benchmark do
   """
   @spec generate_report([benchmark_result()]) :: :ok
   def generate_report(results) do
-    IO.puts("\n" <> String.duplicate("=", 80))
-    IO.puts("PVM COMPREHENSIVE BENCHMARK REPORT")
-    IO.puts(String.duplicate("=", 80))
-    IO.puts("")
+    Logger.info("\n" <> String.duplicate("=", 80))
+    Logger.info("PVM COMPREHENSIVE BENCHMARK REPORT")
+    Logger.info(String.duplicate("=", 80))
+    Logger.info("")
 
     # Group by category
     grouped = Enum.group_by(results, & &1.category)
@@ -820,26 +820,26 @@ defmodule PVM.Benchmark do
       end
     end)
 
-    IO.puts(String.duplicate("=", 80))
-    IO.puts("")
+    Logger.info(String.duplicate("=", 80))
+    Logger.info("")
   end
 
   defp print_category_report(category, results) do
-    IO.puts("\n#{format_category_name(category)}")
-    IO.puts(String.duplicate("-", 80))
+    Logger.info("\n#{format_category_name(category)}")
+    Logger.info(String.duplicate("-", 80))
 
     Enum.each(results, fn result ->
-      IO.puts("#{result.name}")
-      IO.puts("  Iterations: #{result.iterations}")
+      Logger.info("#{result.name}")
+      Logger.info("  Iterations: #{result.iterations}")
       IO.puts("  Avg: #{format_time(result.avg_time_us)} | " <>
               "Median: #{format_time(result.median_time_us)} | " <>
               "P95: #{format_time(result.p95_time_us)} | " <>
               "P99: #{format_time(result.p99_time_us)}")
       IO.puts("  Min: #{format_time(result.min_time_us)} | " <>
               "Max: #{format_time(result.max_time_us)}")
-      IO.puts("  Throughput: #{format_throughput(result.throughput_ops_sec)} ops/sec")
-      IO.puts("  Memory: #{result.memory_kb} KB")
-      IO.puts("")
+      Logger.info("  Throughput: #{format_throughput(result.throughput_ops_sec)} ops/sec")
+      Logger.info("  Memory: #{result.memory_kb} KB")
+      Logger.info("")
     end)
   end
 

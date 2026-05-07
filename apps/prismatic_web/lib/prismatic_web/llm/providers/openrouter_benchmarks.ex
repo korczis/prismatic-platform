@@ -1,6 +1,8 @@
 # Only compile this module when Benchee is available (dev/test environments)
 if Code.ensure_loaded?(Benchee) do
   defmodule PrismaticWeb.LLM.Providers.OpenRouterBenchmarks do
+    require Logger
+
     @moduledoc """
     Comprehensive performance benchmarks for OpenRouter adapter.
 
@@ -121,7 +123,7 @@ if Code.ensure_loaded?(Benchee) do
     Benchmark token estimation performance across different models and content sizes.
     """
     def benchmark_token_estimation do
-      IO.puts("\n📊 Token Estimation Performance Benchmarks\n")
+      Logger.info("\n📊 Token Estimation Performance Benchmarks\n")
 
       # Test data generation
       # ~50 chars
@@ -187,7 +189,7 @@ if Code.ensure_loaded?(Benchee) do
       ])
 
       # Multi-message benchmark
-      IO.puts("\n📈 Multi-message Token Estimation\n")
+      Logger.info("\n📈 Multi-message Token Estimation\n")
 
       conversation_1 = [small_message]
       conversation_5 = List.duplicate(small_message, 5)
@@ -221,7 +223,7 @@ if Code.ensure_loaded?(Benchee) do
     Benchmark message validation performance with varying message complexity.
     """
     def benchmark_message_validation do
-      IO.puts("\n✅ Message Validation Performance Benchmarks\n")
+      Logger.info("\n✅ Message Validation Performance Benchmarks\n")
 
       # Different message types and sizes
       simple_message = %{role: :user, content: "Hello"}
@@ -270,7 +272,7 @@ if Code.ensure_loaded?(Benchee) do
       ])
 
       # Batch validation benchmark
-      IO.puts("\n📦 Batch Message Validation\n")
+      Logger.info("\n📦 Batch Message Validation\n")
 
       batch_10 = List.duplicate(simple_message, 10)
       batch_100 = List.duplicate(simple_message, 100)
@@ -308,7 +310,7 @@ if Code.ensure_loaded?(Benchee) do
     Benchmark configuration loading and validation performance.
     """
     def benchmark_configuration do
-      IO.puts("\n⚙️  Configuration Performance Benchmarks\n")
+      Logger.info("\n⚙️  Configuration Performance Benchmarks\n")
 
       # Setup different configuration scenarios
       setup_minimal_config()
@@ -345,7 +347,7 @@ if Code.ensure_loaded?(Benchee) do
     Benchmark memory usage patterns and garbage collection impact.
     """
     def benchmark_memory_usage do
-      IO.puts("\n🧠 Memory Usage Benchmarks\n")
+      Logger.info("\n🧠 Memory Usage Benchmarks\n")
 
       # Force garbage collection before memory tests
       :erlang.garbage_collect()
@@ -403,7 +405,7 @@ if Code.ensure_loaded?(Benchee) do
     Benchmark error handling performance overhead.
     """
     def benchmark_error_handling do
-      IO.puts("\n❌ Error Handling Performance Benchmarks\n")
+      Logger.info("\n❌ Error Handling Performance Benchmarks\n")
 
       # Valid operations (baseline)
       valid_message = %{role: :user, content: "Valid message"}
@@ -459,7 +461,7 @@ if Code.ensure_loaded?(Benchee) do
     Benchmark concurrent performance characteristics.
     """
     def benchmark_concurrent_performance do
-      IO.puts("\n🚀 Concurrent Performance Benchmarks\n")
+      Logger.info("\n🚀 Concurrent Performance Benchmarks\n")
 
       message = %{role: :user, content: generate_content(500)}
       opts = %{model: "openai/gpt-4o"}

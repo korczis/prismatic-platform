@@ -30,8 +30,8 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
   """
   @spec quick_validation() :: term()
   def quick_validation do
-    IO.puts("\n🔍 CZECH CRAWLER QUICK VALIDATION")
-    IO.puts("=" |> String.duplicate(50))
+    Logger.info("\n🔍 CZECH CRAWLER QUICK VALIDATION")
+    Logger.info("=" |> String.duplicate(50))
 
     checks = [
       {"Sources module loaded", &check_sources/0},
@@ -46,11 +46,11 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
 
         case check_fn.() do
           :ok ->
-            IO.puts("✅")
+            Logger.info("✅")
             {:ok, name}
 
           {:error, reason} ->
-            IO.puts("❌ #{inspect(reason)}")
+            Logger.info("❌ #{inspect(reason)}")
             {:error, name, reason}
         end
       end)
@@ -58,13 +58,13 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
     passed = Enum.count(results, fn r -> match?({:ok, _}, r) end)
     total = length(results)
 
-    IO.puts("\n📊 Results: #{passed}/#{total} checks passed")
+    Logger.info("\n📊 Results: #{passed}/#{total} checks passed")
 
     if passed == total do
-      IO.puts("✅ All systems operational!\n")
+      Logger.info("✅ All systems operational!\n")
       :ok
     else
-      IO.puts("⚠️  Some checks failed - review errors above\n")
+      Logger.info("⚠️  Some checks failed - review errors above\n")
       {:error, :validation_failed}
     end
   end
@@ -76,26 +76,26 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
   """
   @spec run_e2e_test(term()) :: term()
   def run_e2e_test(source \\ "justice") do
-    IO.puts("\n🚀 CZECH CRAWLER END-TO-END TEST")
-    IO.puts("=" |> String.duplicate(50))
-    IO.puts("Source: #{source}\n")
+    Logger.info("\n🚀 CZECH CRAWLER END-TO-END TEST")
+    Logger.info("=" |> String.duplicate(50))
+    Logger.info("Source: #{source}\n")
 
     with {:ok, :sources_ok} <- verify_sources(),
          {:ok, :rate_limiter_ok} <- verify_rate_limiter(),
          {:ok, :discovery_ok} <- test_discovery(source),
          {:ok, :pipeline_ok} <- verify_pipeline_stats() do
-      IO.puts("\n✅ END-TO-END TEST PASSED")
-      IO.puts("=" |> String.duplicate(50))
-      IO.puts("\n📋 Next Steps:")
-      IO.puts("  1. Check Oban dashboard: http://localhost:4000/dev/dashboard/oban")
-      IO.puts("  2. View Czech Crawler UI: http://localhost:4000/czech-crawler")
-      IO.puts("  3. Monitor job execution")
+      Logger.info("\n✅ END-TO-END TEST PASSED")
+      Logger.info("=" |> String.duplicate(50))
+      Logger.info("\n📋 Next Steps:")
+      Logger.info("  1. Check Oban dashboard: http://localhost:4000/dev/dashboard/oban")
+      Logger.info("  2. View Czech Crawler UI: http://localhost:4000/czech-crawler")
+      Logger.info("  3. Monitor job execution")
 
       :ok
     else
       {:error, step, reason} ->
-        IO.puts("\n❌ END-TO-END TEST FAILED at step: #{step}")
-        IO.puts("Reason: #{inspect(reason)}\n")
+        Logger.info("\n❌ END-TO-END TEST FAILED at step: #{step}")
+        Logger.info("Reason: #{inspect(reason)}\n")
         {:error, step, reason}
     end
   end
@@ -107,8 +107,8 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
   """
   @spec check_health() :: term()
   def check_health do
-    IO.puts("\n🏥 CZECH CRAWLER HEALTH CHECK")
-    IO.puts("=" |> String.duplicate(50))
+    Logger.info("\n🏥 CZECH CRAWLER HEALTH CHECK")
+    Logger.info("=" |> String.duplicate(50))
 
     case Dashboard.get_dashboard_data() do
       {:ok, data} ->
@@ -116,7 +116,7 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
         :ok
 
       {:error, reason} ->
-        IO.puts("❌ Failed to get dashboard data: #{inspect(reason)}")
+        Logger.info("❌ Failed to get dashboard data: #{inspect(reason)}")
         {:error, reason}
     end
   end
@@ -126,8 +126,8 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
   """
   @spec show_stats() :: term()
   def show_stats do
-    IO.puts("\n📊 CZECH CRAWLER STATISTICS")
-    IO.puts("=" |> String.duplicate(50))
+    Logger.info("\n📊 CZECH CRAWLER STATISTICS")
+    Logger.info("=" |> String.duplicate(50))
 
     case Pipeline.get_pipeline_stats() do
       {:ok, stats} ->
@@ -135,7 +135,7 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
         :ok
 
       {:error, reason} ->
-        IO.puts("❌ Failed to get stats: #{inspect(reason)}")
+        Logger.info("❌ Failed to get stats: #{inspect(reason)}")
         {:error, reason}
     end
   end
@@ -145,18 +145,18 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
   """
   @spec trigger_source(term()) :: term()
   def trigger_source(source) do
-    IO.puts("\n🎯 TRIGGERING DISCOVERY: #{source}")
-    IO.puts("=" |> String.duplicate(50))
+    Logger.info("\n🎯 TRIGGERING DISCOVERY: #{source}")
+    Logger.info("=" |> String.duplicate(50))
 
     case Pipeline.trigger_source_discovery(source) do
       {:ok, :scheduled} ->
-        IO.puts("✅ Discovery job scheduled for #{source}")
-        IO.puts("\nCheck job status:")
-        IO.puts("  Pipeline.get_pipeline_stats()")
+        Logger.info("✅ Discovery job scheduled for #{source}")
+        Logger.info("\nCheck job status:")
+        Logger.info("  Pipeline.get_pipeline_stats()")
         :ok
 
       {:error, reason} ->
-        IO.puts("❌ Failed to schedule: #{inspect(reason)}")
+        Logger.info("❌ Failed to schedule: #{inspect(reason)}")
         {:error, reason}
     end
   end
@@ -166,16 +166,16 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
   """
   @spec trigger_all() :: term()
   def trigger_all do
-    IO.puts("\n🎯 TRIGGERING ALL SOURCE DISCOVERY")
-    IO.puts("=" |> String.duplicate(50))
+    Logger.info("\n🎯 TRIGGERING ALL SOURCE DISCOVERY")
+    Logger.info("=" |> String.duplicate(50))
 
     case Pipeline.trigger_discovery() do
       {:ok, count} ->
-        IO.puts("✅ Scheduled #{count} discovery jobs")
+        Logger.info("✅ Scheduled #{count} discovery jobs")
         :ok
 
       error ->
-        IO.puts("❌ Failed: #{inspect(error)}")
+        Logger.info("❌ Failed: #{inspect(error)}")
         {:error, error}
     end
   end
@@ -219,7 +219,7 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
         {:ok, :sources_ok}
 
       _ ->
-        IO.puts("❌")
+        Logger.info("❌")
         {:error, :sources, :no_sources_found}
     end
   end
@@ -230,11 +230,11 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
     case RateLimiter.get_status() do
       {:ok, status} ->
         source_count = map_size(status)
-        IO.puts("✅ (#{source_count} sources)")
+        Logger.info("✅ (#{source_count} sources)")
         {:ok, :rate_limiter_ok}
 
       error ->
-        IO.puts("❌")
+        Logger.info("❌")
         {:error, :rate_limiter, error}
     end
   end
@@ -244,11 +244,11 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
 
     case Pipeline.trigger_source_discovery(source) do
       {:ok, :scheduled} ->
-        IO.puts("✅")
+        Logger.info("✅")
         {:ok, :discovery_ok}
 
       error ->
-        IO.puts("❌")
+        Logger.info("❌")
         {:error, :discovery, error}
     end
   end
@@ -260,11 +260,11 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
       {:ok, stats} ->
         pipeline_health = Map.get(stats, :pipeline_health, %{})
         health = Map.get(pipeline_health, :status)
-        IO.puts("✅ (Health: #{health})")
+        Logger.info("✅ (Health: #{health})")
         {:ok, :pipeline_ok}
 
       error ->
-        IO.puts("❌")
+        Logger.info("❌")
         {:error, :pipeline, error}
     end
   end
@@ -273,16 +273,16 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
     pipeline = Map.get(data, :pipeline, %{})
     health = Map.get(pipeline, :pipeline_health, %{})
 
-    IO.puts("\n🏥 Pipeline Health")
+    Logger.info("\n🏥 Pipeline Health")
     IO.puts("  Status: #{format_status(Map.get(health, :status))}")
-    IO.puts("  Score: #{Map.get(health, :score)}/100")
+    Logger.info("  Score: #{Map.get(health, :score)}/100")
 
     summary = Map.get(data, :summary, %{})
-    IO.puts("\n📊 Summary")
-    IO.puts("  Total Sources: #{Map.get(summary, :total_sources)}")
-    IO.puts("  Active Jobs: #{Map.get(summary, :active_jobs)}")
+    Logger.info("\n📊 Summary")
+    Logger.info("  Total Sources: #{Map.get(summary, :total_sources)}")
+    Logger.info("  Active Jobs: #{Map.get(summary, :active_jobs)}")
 
-    IO.puts("\n🔧 Rate Limiting")
+    Logger.info("\n🔧 Rate Limiting")
 
     rate_limiting = Map.get(data, :rate_limiting, %{})
 
@@ -292,29 +292,29 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
       available_tokens = Map.get(rate_data, :available_tokens, 0)
       max_tokens = Map.get(rate_data, :max_tokens, 0)
 
-      IO.puts("  #{source}: #{status} (#{available_tokens}/#{max_tokens} tokens)")
+      Logger.info("  #{source}: #{status} (#{available_tokens}/#{max_tokens} tokens)")
     end)
 
     last_updated = Map.get(data, :last_updated)
-    IO.puts("\n⏰ Last Updated: #{Calendar.strftime(last_updated, "%Y-%m-%d %H:%M:%S")}")
+    Logger.info("\n⏰ Last Updated: #{Calendar.strftime(last_updated, "%Y-%m-%d %H:%M:%S")}")
   end
 
   defp display_stats(stats) do
-    IO.puts("\n📋 Queue Status")
+    Logger.info("\n📋 Queue Status")
 
     queues = Map.get(stats, :queues, %{})
 
     Enum.each(queues, fn {queue_type, queue_data} ->
-      IO.puts("  #{queue_type}:")
-      IO.puts("    Available: #{Map.get(queue_data, :available, 0)}")
-      IO.puts("    Executing: #{Map.get(queue_data, :executing, 0)}")
-      IO.puts("    Scheduled: #{Map.get(queue_data, :scheduled, 0)}")
+      Logger.info("  #{queue_type}:")
+      Logger.info("    Available: #{Map.get(queue_data, :available, 0)}")
+      Logger.info("    Executing: #{Map.get(queue_data, :executing, 0)}")
+      Logger.info("    Scheduled: #{Map.get(queue_data, :scheduled, 0)}")
     end)
 
     health = Map.get(stats, :pipeline_health, %{})
-    IO.puts("\n🏥 Pipeline Health")
+    Logger.info("\n🏥 Pipeline Health")
     IO.puts("  Status: #{format_status(Map.get(health, :status))}")
-    IO.puts("  Score: #{Map.get(health, :score)}/100")
+    Logger.info("  Score: #{Map.get(health, :score)}/100")
   end
 
   defp format_status(:healthy), do: "🟢 Healthy"

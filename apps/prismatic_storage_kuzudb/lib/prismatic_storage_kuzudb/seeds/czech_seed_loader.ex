@@ -1,4 +1,6 @@
 defmodule PrismaticStorageKuzudb.Seeds.CzechSeedLoader do
+  require Logger
+
   @moduledoc """
   Core JSONL-to-KuzuDB loading engine for Czech seed datasets.
 
@@ -105,7 +107,7 @@ defmodule PrismaticStorageKuzudb.Seeds.CzechSeedLoader do
       batches_failed: 0
     }
 
-    if verbose, do: IO.puts("[#{filename}] Starting #{record_type} loading...")
+    if verbose, do: Logger.info("[#{filename}] Starting #{record_type} loading...")
 
     final_result =
       file_path
@@ -122,7 +124,7 @@ defmodule PrismaticStorageKuzudb.Seeds.CzechSeedLoader do
     final_result = %{final_result | duration_ms: duration_ms}
 
     if verbose do
-      IO.puts("[#{filename}] Completed: #{final_result.loaded} loaded, #{length(final_result.errors)} errors, #{duration_ms}ms")
+      Logger.info("[#{filename}] Completed: #{final_result.loaded} loaded, #{length(final_result.errors)} errors, #{duration_ms}ms")
     end
 
     {:ok, final_result}

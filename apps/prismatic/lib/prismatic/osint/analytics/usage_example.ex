@@ -34,30 +34,30 @@ defmodule Prismatic.OSINT.Analytics.UsageExample do
   """
   @spec run_demo() :: :ok
   def run_demo do
-    IO.puts("\n" <> String.duplicate("=", 80))
-    IO.puts("OSINT ANALYTICS DASHBOARD - DEMO")
-    IO.puts(String.duplicate("=", 80) <> "\n")
+    Logger.info("\n" <> String.duplicate("=", 80))
+    Logger.info("OSINT ANALYTICS DASHBOARD - DEMO")
+    Logger.info(String.duplicate("=", 80) <> "\n")
 
     # Step 1: Initialize
-    IO.puts("Step 1: Initializing metrics store and telemetry collector...")
+    Logger.info("Step 1: Initializing metrics store and telemetry collector...")
     MetricsStore.init()
     {:ok, _pid} = start_telemetry_collector()
-    IO.puts("✅ Initialized\n")
+    Logger.info("✅ Initialized\n")
 
     # Step 2: Run sample investigations
-    IO.puts("Step 2: Running 5 sample OSINT investigations...")
+    Logger.info("Step 2: Running 5 sample OSINT investigations...")
     run_sample_investigations()
-    IO.puts("✅ Investigations complete\n")
+    Logger.info("✅ Investigations complete\n")
 
     # Step 3: Display analytics
-    IO.puts("Step 3: Current Analytics\n")
+    Logger.info("Step 3: Current Analytics\n")
     display_analytics()
 
     # Step 4: Dashboard URL
-    IO.puts("\n" <> String.duplicate("-", 80))
-    IO.puts("Dashboard URL: http://localhost:4000/admin/osint-analytics")
-    IO.puts("(Dashboard auto-refreshes every 5 seconds)")
-    IO.puts(String.duplicate("-", 80) <> "\n")
+    Logger.info("\n" <> String.duplicate("-", 80))
+    Logger.info("Dashboard URL: http://localhost:4000/admin/osint-analytics")
+    Logger.info("(Dashboard auto-refreshes every 5 seconds)")
+    Logger.info(String.duplicate("-", 80) <> "\n")
 
     :ok
   end
@@ -91,7 +91,7 @@ defmodule Prismatic.OSINT.Analytics.UsageExample do
     ]
 
     for {type, identifier} <- investigations do
-      IO.puts("  Running #{type} investigation: #{identifier}")
+      Logger.info("  Running #{type} investigation: #{identifier}")
 
       # Emit investigation telemetry (simulated)
       emit_investigation_telemetry(type, identifier)
@@ -107,41 +107,41 @@ defmodule Prismatic.OSINT.Analytics.UsageExample do
   def display_analytics do
     # Investigation stats
     inv_stats = TelemetryCollector.get_investigation_stats()
-    IO.puts("📊 Investigation Performance:")
-    IO.puts("   Active: #{inv_stats.active_count}")
-    IO.puts("   Avg Duration: #{inv_stats.avg_duration_ms}ms")
-    IO.puts("   Success Rate: #{format_percent(inv_stats.success_rate)}")
-    IO.puts("   Per Hour: #{inv_stats.investigations_per_hour}\n")
+    Logger.info("📊 Investigation Performance:")
+    Logger.info("   Active: #{inv_stats.active_count}")
+    Logger.info("   Avg Duration: #{inv_stats.avg_duration_ms}ms")
+    Logger.info("   Success Rate: #{format_percent(inv_stats.success_rate)}")
+    Logger.info("   Per Hour: #{inv_stats.investigations_per_hour}\n")
 
     # Signal processing stats
     sig_stats = TelemetryCollector.get_signal_processing_stats()
-    IO.puts("⚡ Signal Processing:")
-    IO.puts("   Signals/min: #{sig_stats.signals_per_minute}")
-    IO.puts("   Avg Latency: #{sig_stats.avg_latency_ms}ms")
-    IO.puts("   Batch Success: #{format_percent(sig_stats.batch_success_rate)}")
-    IO.puts("   Total Processed: #{sig_stats.total_signals_processed}\n")
+    Logger.info("⚡ Signal Processing:")
+    Logger.info("   Signals/min: #{sig_stats.signals_per_minute}")
+    Logger.info("   Avg Latency: #{sig_stats.avg_latency_ms}ms")
+    Logger.info("   Batch Success: #{format_percent(sig_stats.batch_success_rate)}")
+    Logger.info("   Total Processed: #{sig_stats.total_signals_processed}\n")
 
     # Detection stats
     det_stats = TelemetryCollector.get_detection_stats()
-    IO.puts("🔍 Detection Engine:")
-    IO.puts("   Detections/hour: #{det_stats.detections_per_hour}")
-    IO.puts("   High Confidence: #{det_stats.high_confidence_count}")
-    IO.puts("   Avg Confidence: #{format_percent(det_stats.avg_confidence)}")
-    IO.puts("   Total Detections: #{det_stats.total_detections}\n")
+    Logger.info("🔍 Detection Engine:")
+    Logger.info("   Detections/hour: #{det_stats.detections_per_hour}")
+    Logger.info("   High Confidence: #{det_stats.high_confidence_count}")
+    Logger.info("   Avg Confidence: #{format_percent(det_stats.avg_confidence)}")
+    Logger.info("   Total Detections: #{det_stats.total_detections}\n")
 
     # Coordination stats
     coord_stats = TelemetryCollector.get_coordination_stats()
-    IO.puts("🔄 Coordination:")
-    IO.puts("   Signals Propagated: #{coord_stats.signals_propagated}")
-    IO.puts("   Active Sessions: #{coord_stats.active_coordination_sessions}")
-    IO.puts("   Propagations/hour: #{coord_stats.propagations_per_hour}\n")
+    Logger.info("🔄 Coordination:")
+    Logger.info("   Signals Propagated: #{coord_stats.signals_propagated}")
+    Logger.info("   Active Sessions: #{coord_stats.active_coordination_sessions}")
+    Logger.info("   Propagations/hour: #{coord_stats.propagations_per_hour}\n")
 
     # Recent investigations
     recent = TelemetryCollector.get_recent_investigations(limit: 5)
-    IO.puts("📋 Recent Investigations (last 5):")
+    Logger.info("📋 Recent Investigations (last 5):")
 
     if Enum.empty?(recent) do
-      IO.puts("   No recent investigations")
+      Logger.info("   No recent investigations")
     else
       for inv <- recent do
         IO.puts(
