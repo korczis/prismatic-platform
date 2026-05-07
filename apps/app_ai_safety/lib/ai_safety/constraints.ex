@@ -153,37 +153,36 @@ defmodule AppAiSafety.Constraints do
   """
   @spec validate(map()) :: {:ok, map()} | {:error, term()}
   def validate(spec) do
-    cond do
-      not is_map(spec) ->
-        {:error, :invalid_spec}
-
-      not Map.has_key?(spec, :name) ->
-        {:error, :missing_name}
-
-      not Map.has_key?(spec, :type) ->
-        {:error, :missing_type}
-
-      spec.type not in [:hard, :soft] ->
-        {:error, :invalid_type}
-
-      not Map.has_key?(spec, :severity) ->
-        {:error, :missing_severity}
-
-      spec.severity not in [:critical, :high, :medium, :low] ->
-        {:error, :invalid_severity}
-
-      not Map.has_key?(spec, :threshold) ->
-        {:error, :missing_threshold}
-
-      not is_number(spec.threshold) ->
-        {:error, :invalid_threshold}
-
-      spec.threshold < 0.0 or spec.threshold > 1.0 ->
-        {:error, :threshold_out_of_range}
-
-      true ->
-        {:ok, spec}
+    with :ok <- check_is_map(spec),
+         :ok <- check_has_key(spec, :name, :missing_name),
+         :ok <- check_has_key(spec, :type, :missing_type),
+         :ok <- check_in(spec[:type], [:hard, :soft], :invalid_type),
+         :ok <- check_has_key(spec, :severity, :missing_severity),
+         :ok <-
+           check_in(spec[:severity], [:critical, :high, :medium, :low], :invalid_severity),
+         :ok <- check_has_key(spec, :threshold, :missing_threshold),
+         :ok <- check_is_number(spec[:threshold]),
+         :ok <- check_in_range(spec[:threshold], 0.0, 1.0, :threshold_out_of_range) do
+      {:ok, spec}
     end
+  end
+
+  defp check_is_map(spec) when is_map(spec), do: :ok
+  defp check_is_map(_), do: {:error, :invalid_spec}
+
+  defp check_has_key(map, key, error) do
+    if Map.has_key?(map, key), do: :ok, else: {:error, error}
+  end
+
+  defp check_in(value, allowed, error) do
+    if value in allowed, do: :ok, else: {:error, error}
+  end
+
+  defp check_is_number(value) when is_number(value), do: :ok
+  defp check_is_number(_), do: {:error, :invalid_threshold}
+
+  defp check_in_range(value, min, max, error) do
+    if value >= min and value <= max, do: :ok, else: {:error, error}
   end
 
   @spec extract_value(term(), constraint()) :: float()

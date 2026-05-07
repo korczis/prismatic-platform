@@ -230,4 +230,77 @@ defmodule AppAiSafety.ConstraintsTest do
       assert length(result.violations) == 1
     end
   end
+
+  # Regression tests for validate/1 — locks behaviour after the cyclomatic-12
+  # cond → with-chain refactor. Each test pins one of the 9 validation rules
+  # so any future drift is caught at fail location, not just the final spec.
+  describe "validate/1" do
+    test "accepts a fully-valid hard spec" do
+      spec = @valid_spec
+      assert {:ok, ^spec} = Constraints.validate(spec)
+    end
+
+    test "accepts a fully-valid soft spec" do
+      spec = %{name: "preference", type: :soft, severity: :low, threshold: 0.5}
+      assert {:ok, ^spec} = Constraints.validate(spec)
+    end
+
+    test "rejects non-map input" do
+      assert {:error, :invalid_spec} = Constraints.validate("not a map")
+      assert {:error, :invalid_spec} = Constraints.validate(nil)
+      assert {:error, :invalid_spec} = Constraints.validate([])
+    end
+
+    test "rejects spec missing :name" do
+      spec = Map.delete(@valid_spec, :name)
+      assert {:error, :missing_name} = Constraints.validate(spec)
+    end
+
+    test "rejects spec missing :type" do
+      spec = Map.delete(@valid_spec, :type)
+      assert {:error, :missing_type} = Constraints.validate(spec)
+    end
+
+    test "rejects unknown :type value" do
+      spec = %{@valid_spec | type: :unknown}
+      assert {:error, :invalid_type} = Constraints.validate(spec)
+    end
+
+    test "rejects spec missing :severity" do
+      spec = Map.delete(@valid_spec, :severity)
+      assert {:error, :missing_severity} = Constraints.validate(spec)
+    end
+
+    test "rejects unknown :severity value" do
+      spec = %{@valid_spec | severity: :unknown}
+      assert {:error, :invalid_severity} = Constraints.validate(spec)
+    end
+
+    test "rejects spec missing :threshold" do
+      spec = Map.delete(@valid_spec, :threshold)
+      assert {:error, :missing_threshold} = Constraints.validate(spec)
+    end
+
+    test "rejects non-numeric :threshold" do
+      spec = %{@valid_spec | threshold: "0.1"}
+      assert {:error, :invalid_threshold} = Constraints.validate(spec)
+    end
+
+    test "rejects :threshold below 0.0" do
+      spec = %{@valid_spec | threshold: -0.1}
+      assert {:error, :threshold_out_of_range} = Constraints.validate(spec)
+    end
+
+    test "rejects :threshold above 1.0" do
+      spec = %{@valid_spec | threshold: 1.1}
+      assert {:error, :threshold_out_of_range} = Constraints.validate(spec)
+    end
+
+    test "accepts boundary :threshold values 0.0 and 1.0" do
+      spec_low = %{@valid_spec | threshold: 0.0}
+      spec_high = %{@valid_spec | threshold: 1.0}
+      assert {:ok, ^spec_low} = Constraints.validate(spec_low)
+      assert {:ok, ^spec_high} = Constraints.validate(spec_high)
+    end
+  end
 end
