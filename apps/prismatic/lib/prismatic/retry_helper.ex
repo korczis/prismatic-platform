@@ -320,6 +320,8 @@ defmodule Prismatic.RetryHelper do
   defp add_jitter(delay, base_delay) do
     # Add random jitter: 0 to base_delay/2
     jitter_range = div(base_delay, 2)
+    # credo:disable-for-next-line Credo.Check.Warning.RandInProduction
+    # Why: Anti-thundering-herd jitter REQUIRES non-determinism. Seeded RNG defeats the purpose.
     jitter = :rand.uniform(jitter_range + 1) - 1
 
     delay + jitter

@@ -431,6 +431,8 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Retry do
 
   defp add_jitter(delay, factor) when factor > 0 do
     jitter_range = round(delay * factor)
+    # credo:disable-for-next-line Credo.Check.Warning.RandInProduction
+    # Why: Anti-thundering-herd jitter REQUIRES non-determinism. Seeded RNG defeats the purpose.
     jitter = :rand.uniform(jitter_range * 2) - jitter_range
     max(1, delay + jitter)
   end

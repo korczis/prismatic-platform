@@ -95,21 +95,21 @@ defmodule AiDrift.Enterprise.Policy do
 
     if cost_fp && cost_fn && Decimal.gt?(cost_fn, Decimal.new(0)) && Decimal.gt?(cost_fp, Decimal.new(0)) do
       ratio = Decimal.div(cost_fp, cost_fn) |> Decimal.to_float()
-
-      cond do
-        ratio > 100 ->
-          add_error(changeset, :cost_fp, "cost ratio should not exceed 100:1")
-
-        ratio < 0.01 ->
-          add_error(changeset, :cost_fn, "cost ratio should not be less than 1:100")
-
-        true ->
-          changeset
-      end
+      check_cost_ratio_bounds(changeset, ratio)
     else
       changeset
     end
   end
+
+  defp check_cost_ratio_bounds(changeset, ratio) when ratio > 100 do
+    add_error(changeset, :cost_fp, "cost ratio should not exceed 100:1")
+  end
+
+  defp check_cost_ratio_bounds(changeset, ratio) when ratio < 0.01 do
+    add_error(changeset, :cost_fn, "cost ratio should not be less than 1:100")
+  end
+
+  defp check_cost_ratio_bounds(changeset, _ratio), do: changeset
 
   defp validate_tests(changeset) do
     changeset

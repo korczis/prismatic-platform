@@ -243,6 +243,8 @@ defmodule PrismaticWeb.LLM.CircuitBreaker do
     capped_backoff = min(round(base_backoff), @max_backoff)
 
     # Add jitter to prevent thundering herd
+    # credo:disable-for-next-line Credo.Check.Warning.RandInProduction
+    # Why: Anti-thundering-herd jitter REQUIRES non-determinism. Seeded RNG defeats the purpose.
     jitter = :rand.uniform(div(capped_backoff, 4))
     capped_backoff + jitter
   end

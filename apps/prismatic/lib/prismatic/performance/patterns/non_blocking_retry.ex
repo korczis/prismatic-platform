@@ -258,6 +258,8 @@ defmodule Prismatic.Performance.Patterns.NonBlockingRetry do
     jitter_range = trunc(delay * 0.25)
     min_delay = delay - jitter_range
     _max_delay_with_jitter = delay + jitter_range
+    # credo:disable-for-next-line Credo.Check.Warning.RandInProduction
+    # Why: Anti-thundering-herd jitter REQUIRES non-determinism. Seeded RNG defeats the purpose.
     min_delay + :rand.uniform(jitter_range * 2 + 1) - 1
   end
 

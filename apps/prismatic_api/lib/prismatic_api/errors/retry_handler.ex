@@ -178,6 +178,8 @@ defmodule PrismaticApi.Errors.RetryHandler do
   def calculate_delay_with_jitter(attempt, strategy, base_delay, max_delay, jitter_factor) do
     base = calculate_delay(attempt, strategy, base_delay, max_delay)
     jitter_range = round(base * jitter_factor)
+    # credo:disable-for-next-line Credo.Check.Warning.RandInProduction
+    # Why: Anti-thundering-herd jitter REQUIRES non-determinism. Seeded RNG defeats the purpose.
     jitter = :rand.uniform(jitter_range * 2 + 1) - jitter_range - 1
     max(0, base + jitter)
   end

@@ -134,34 +134,27 @@ defmodule AppAiEvoMonitor.RollbackManager do
     bifurcation = Map.get(analysis, :bifurcation, %{})
     drift = Map.get(analysis, :drift, %{})
 
-    bif_detected = Map.get(bifurcation, :detected, false)
-    bif_confidence = Map.get(bifurcation, :confidence, 0.0)
-    bif_type = Map.get(bifurcation, :type, :none)
-
-    drift_detected = Map.get(drift, :detected, false)
-    drift_magnitude = Map.get(drift, :magnitude, 0.0)
-
-    unsafe = Map.get(analysis, :unsafe, false)
-
-    cond do
-      unsafe ->
-        true
-
-      bif_detected and bif_type in [:hopf, :saddle_node] and bif_confidence > 0.7 ->
-        true
-
-      drift_detected and drift_magnitude > 0.3 ->
-        true
-
-      bif_detected and drift_detected ->
-        true
-
-      true ->
-        false
-    end
+    Map.get(analysis, :unsafe, false) or
+      bifurcation_warrants_rollback?(bifurcation) or
+      drift_warrants_rollback?(drift) or
+      combined_signals_warrant_rollback?(bifurcation, drift)
   end
 
   def should_rollback?(_entity_id, _analysis), do: false
+
+  defp bifurcation_warrants_rollback?(bifurcation) do
+    Map.get(bifurcation, :detected, false) and
+      Map.get(bifurcation, :type, :none) in [:hopf, :saddle_node] and
+      Map.get(bifurcation, :confidence, 0.0) > 0.7
+  end
+
+  defp drift_warrants_rollback?(drift) do
+    Map.get(drift, :detected, false) and Map.get(drift, :magnitude, 0.0) > 0.3
+  end
+
+  defp combined_signals_warrant_rollback?(bifurcation, drift) do
+    Map.get(bifurcation, :detected, false) and Map.get(drift, :detected, false)
+  end
 
   @doc """
   Finds the most recent safe checkpoint for an entity.
