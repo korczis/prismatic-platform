@@ -28,6 +28,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   import PrismaticWeb.DD.Cases.Components.MarkdownTab, only: [markdown_tab: 1]
   import PrismaticWeb.DD.Cases.Components.Overview.DigitalFootprintPanel, only: [digital_footprint_panel: 1]
   import PrismaticWeb.DD.Cases.Components.Overview.FootprintCards, only: [footprint_cards: 1]
+
+  import PrismaticWeb.DD.Cases.Components.Overview.InvestigationIntelligence,
+    only: [investigation_intelligence: 1]
+
   import PrismaticWeb.DD.Cases.Components.Overview.StatsGrid, only: [stats_grid: 1]
   import PrismaticWeb.DD.Cases.Components.StatusWorkflowBar, only: [status_workflow_bar: 1]
   import PrismaticWeb.DD.Cases.Components.TabHeader, only: [section_header: 1]
@@ -40,19 +44,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       entity_risk_class: 1,
       entity_icon_class: 1,
       entity_icon: 1,
-      confidence_color_class: 1,
-      confidence_bar_class: 1,
-      confidence_label: 1,
-      osint_source_class: 1,
-      osint_source_dot: 1,
       identifier_icon_class: 1,
       identifier_icon_letter: 1,
       social_icon_class: 1,
-      social_icon_letter: 1,
-      metadata_subject_icon: 1,
-      metadata_subject_bg: 1,
-      metadata_subject_label: 1,
-      metadata_investigation_depth_label: 1
+      social_icon_letter: 1
     ]
 
   import PrismaticWeb.DD.Cases.Helpers.Calculations,
@@ -71,7 +66,6 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     only: [
       format_date: 1,
       identifier_display_key: 1,
-      format_osint_source: 1,
       platform_display_name: 1,
       platform_url: 2,
       relative_time: 1,
@@ -1657,153 +1651,13 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <p class="text-xs text-gray-500">No tags assigned.</p>
           <% end %>
         </div>
-        
+
         <.digital_footprint_panel
           digital_footprint_aggregate={@digital_footprint_aggregate}
           case_data={@case_data}
         />
-        
-    <!-- Investigation Intelligence -->
-        <%= if is_map(@case_data.metadata) && map_size(@case_data.metadata) > 0 do %>
-          <div class="bg-gray-950 rounded-lg border border-white/5 overflow-hidden">
-            <!-- Subject Header -->
-            <%= if @case_data.metadata["subject"] do %>
-              <div class="px-5 py-4 bg-gradient-to-r from-indigo-600/10 to-blue-600/10 border-b border-white/5">
-                <div class="flex items-center gap-3">
-                  <div class={"flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-lg #{metadata_subject_bg(@case_data.metadata["subject_type"])}"}>
-                    <span class="text-lg">{metadata_subject_icon(@case_data.metadata["subject_type"])}</span>
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <div class="text-sm font-semibold text-white truncate">{@case_data.metadata["subject"]}</div>
-                    <div class="text-[10px] text-gray-400 uppercase tracking-wider">
-                      {metadata_subject_label(@case_data.metadata["subject_type"])} Investigation
-                    </div>
-                  </div>
-                </div>
-              </div>
-            <% end %>
 
-            <div class="p-5 space-y-4">
-              <!-- Confidence Gauge -->
-              <%= if @case_data.metadata["confidence"] do %>
-                <% confidence_pct = Float.round((@case_data.metadata["confidence"] || 0) * 100, 0) %>
-                <div>
-                  <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-medium text-gray-400">Confidence Level</span>
-                    <span class={["text-sm font-bold", confidence_color_class(confidence_pct)]}>{confidence_pct}%</span>
-                  </div>
-                  <div class="w-full bg-white/5 rounded-full h-2">
-                    <div
-                      class={["h-2 rounded-full transition-all duration-700", confidence_bar_class(confidence_pct)]}
-                      style={"width: #{confidence_pct}%"}
-                    >
-                    </div>
-                  </div>
-                  <div class="flex items-center justify-between mt-1">
-                    <span class="text-[10px] text-gray-500">Low</span>
-                    <span class={["text-[10px] font-medium", confidence_color_class(confidence_pct)]}>
-                      {confidence_label(confidence_pct)}
-                    </span>
-                    <span class="text-[10px] text-gray-500">High</span>
-                  </div>
-                </div>
-              <% end %>
-              
-    <!-- Key Metrics Grid -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <%= if @case_data.metadata["findings_count"] do %>
-                  <div class="p-3 bg-white/5 rounded-lg border border-white/5 hover:border-blue-500/20 transition-colors group">
-                    <div class="text-xl font-bold text-white group-hover:text-blue-400 transition-colors">
-                      {@case_data.metadata["findings_count"]}
-                    </div>
-                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">Findings</div>
-                  </div>
-                <% end %>
-                <%= if @case_data.metadata["agents_deployed"] do %>
-                  <div class="p-3 bg-white/5 rounded-lg border border-white/5 hover:border-purple-500/20 transition-colors group">
-                    <div class="text-xl font-bold text-white group-hover:text-purple-400 transition-colors">
-                      {@case_data.metadata["agents_deployed"]}
-                    </div>
-                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">Agents</div>
-                  </div>
-                <% end %>
-                <%= if @case_data.metadata["entities_count"] do %>
-                  <div class="p-3 bg-white/5 rounded-lg border border-white/5 hover:border-emerald-500/20 transition-colors group">
-                    <div class="text-xl font-bold text-white group-hover:text-emerald-400 transition-colors">
-                      {@case_data.metadata["entities_count"]}
-                    </div>
-                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">Entities</div>
-                  </div>
-                <% end %>
-                <%= if @case_data.metadata["relationships_count"] do %>
-                  <div class="p-3 bg-white/5 rounded-lg border border-white/5 hover:border-yellow-500/20 transition-colors group">
-                    <div class="text-xl font-bold text-white group-hover:text-yellow-400 transition-colors">
-                      {@case_data.metadata["relationships_count"]}
-                    </div>
-                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">Relations</div>
-                  </div>
-                <% end %>
-              </div>
-              
-    <!-- Investigation Depth -->
-              <%= if @case_data.metadata["investigation_level"] || @case_data.metadata["execution_waves"] do %>
-                <div class="flex items-center gap-3">
-                  <%= if @case_data.metadata["investigation_level"] do %>
-                    <div class="flex-1 p-2.5 bg-white/5 rounded-lg border border-white/5">
-                      <div class="flex items-center gap-2">
-                        <div class="flex items-center justify-center w-7 h-7 rounded-md bg-blue-500/10">
-                          <span class="text-xs font-bold text-blue-400">L{@case_data.metadata["investigation_level"]}</span>
-                        </div>
-                        <div>
-                          <div class="text-xs font-medium text-white">
-                            Level {metadata_investigation_depth_label(@case_data.metadata["investigation_level"])}
-                          </div>
-                          <div class="text-[10px] text-gray-500">Investigation Depth</div>
-                        </div>
-                      </div>
-                    </div>
-                  <% end %>
-                  <%= if @case_data.metadata["execution_waves"] do %>
-                    <div class="flex-1 p-2.5 bg-white/5 rounded-lg border border-white/5">
-                      <div class="flex items-center gap-2">
-                        <div class="flex items-center justify-center w-7 h-7 rounded-md bg-purple-500/10">
-                          <span class="text-xs font-bold text-purple-400">{@case_data.metadata["execution_waves"]}</span>
-                        </div>
-                        <div>
-                          <div class="text-xs font-medium text-white">{@case_data.metadata["execution_waves"]} Waves</div>
-                          <div class="text-[10px] text-gray-500">Execution Rounds</div>
-                        </div>
-                      </div>
-                    </div>
-                  <% end %>
-                </div>
-              <% end %>
-              
-    <!-- OSINT Sources -->
-              <%= if is_list(@case_data.metadata["osint_sources_used"]) && @case_data.metadata["osint_sources_used"] != [] do %>
-                <div>
-                  <div class="flex items-center justify-between mb-2">
-                    <span class="text-[10px] font-medium text-gray-500 uppercase tracking-wider">OSINT Sources</span>
-                    <span class="px-1.5 py-0.5 text-[10px] font-medium bg-blue-500/10 text-blue-400 rounded-full">
-                      {length(@case_data.metadata["osint_sources_used"])}
-                    </span>
-                  </div>
-                  <div class="flex flex-wrap gap-1.5">
-                    <%= for source <- @case_data.metadata["osint_sources_used"] do %>
-                      <span class={[
-                        "inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium rounded-md border transition-colors cursor-default",
-                        osint_source_class(source)
-                      ]}>
-                        <span class={"w-1.5 h-1.5 rounded-full flex-shrink-0 " <> osint_source_dot(source)}></span>
-                        {format_osint_source(source)}
-                      </span>
-                    <% end %>
-                  </div>
-                </div>
-              <% end %>
-            </div>
-          </div>
-        <% end %>
+        <.investigation_intelligence metadata={@case_data.metadata} />
         
     <!-- Entity Identifiers & Links -->
         <%= if @entities != [] do %>
