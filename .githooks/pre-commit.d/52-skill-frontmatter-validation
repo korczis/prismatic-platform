@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Pre-commit hook: validate .claude/skills/*/SKILL.md and .claude/commands/*.md
+# frontmatter so Claude Code's loader doesn't silently corrupt skill descriptions.
+#
+# Refs: /fix 456 skill descriptions drop. The Claude Code loader silently
+# truncates descriptions when frontmatter YAML fails to parse — visible only via
+# `claude --debug-file ...`. We catch this at commit time. To bypass, run
+# `python3 scripts/fix_skill_frontmatter.py` (auto-repair).
+set -euo pipefail
+
+# Only run if frontmatter-bearing files are part of this commit. Avoids running
+# on every commit when no skills changed.
+mapfile -t staged < <(
+  git diff --cached --name-only --diff-filter=ACM \
+    | grep -E '^\.claude/(skills/[^/]+/SKILL\.md|commands/[^/]+\.md)$' || true
+)
+
+if [[ ${#staged[@]} -eq 0 ]]; then
+  exit 0
+fi
+
+repo_root=$(git rev-parse --show-toplevel)
+exec bash "$repo_root/scripts/test_skill_frontmatter.sh"
