@@ -1,8 +1,8 @@
 ---
-name: green-beret
-description: Unconventional OSINT warfare and irregular intelligence operations
-argument-hint: [unconventional-target] [irregular-tactics]
-allowed-tools: Task, WebFetch, Bash, Grep, Glob, Read
+"name": "green-beret"
+"description": "Unconventional OSINT warfare and irregular intelligence operations"
+"argument-hint": "[unconventional-target] [irregular-tactics]"
+"allowed-tools": "Task, WebFetch, Bash, Grep, Glob, Read"
 ---
 
 ---

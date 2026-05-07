@@ -1,8 +1,8 @@
 ---
-name: ma-report
-description: Generate M&A deal reports with comprehensive findings and recommendations
-argument-hint: [DEAL-ID] [report-type]
-allowed-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
+"name": "ma-report"
+"description": "Generate M&A deal reports with comprehensive findings and recommendations"
+"argument-hint": "[DEAL-ID] [report-type]"
+"allowed-tools": "Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob"
 ---
 
 ## Command Execution

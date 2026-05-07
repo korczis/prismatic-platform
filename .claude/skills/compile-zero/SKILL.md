@@ -1,10 +1,10 @@
 ---
-name: compile-zero
-description: Zero-warning compilation - detect, diagnose, and auto-fix all compilation warnings
-argument-hint: [APP-NAME] [--fix] [--force] [--dialyzer]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: dev-workflow
+"name": "compile-zero"
+"description": "Zero-warning compilation - detect, diagnose, and auto-fix all compilation warnings"
+"argument-hint": "[APP-NAME] [--fix] [--force] [--dialyzer]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "dev-workflow"
 ---
 
 ## Zero-Warning Compilation for Prismatic Platform

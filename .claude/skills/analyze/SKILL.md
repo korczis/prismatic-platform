@@ -1,25 +1,25 @@
 ---
-name: analyze
-description: Deep system analysis with repository archaeology, dependency mapping, and technical debt assessment for legacy system integration
-argument-hint: [REPOSITORY-PATH] [ANALYSIS-TYPE]
-allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
-version: 1.0.0
-category: strategic-analysis
-classification: REPOSITORY_ARCHAEOLOGY
-operational-authority: Multi-Agent Repository Analysis + Code Archaeology Authority
-mission-type: Deep System Analysis with Repository Investigation and Integration Planning
-auto-routing: INTELLIGENT EXPERT DISCOVERY
-output: ANALYSIS REPORT + DEPENDENCY MAPS + TECHNICAL DEBT ASSESSMENT + INTEGRATION RECOMMENDATIONS + MIGRATION STRATEGY
-requires-user-input: false
-interactive: false
-estimated-duration: 15-45 minutes
-success-metrics: Architecture discovered, dependencies mapped, valuable functionality identified, integration recommendations generated
-quality-gates: Analysis completeness, accuracy validation, dependency verification, recommendation feasibility
-agent-fallbacks: repository-analysis-expert, consolidation-architect, elixir-core-specialist
-emergency-escalation: prismatic-supreme-commander
-priority-handling: critical-dependencies-first
-batch-processing: true
-parallel-execution: true
+"name": "analyze"
+"description": "Deep system analysis with repository archaeology, dependency mapping, and technical debt assessment for legacy system integration"
+"argument-hint": "[REPOSITORY-PATH] [ANALYSIS-TYPE]"
+"allowed-tools": "Task, Read, Write, Edit, Grep, Glob, Bash"
+"version": "1.0.0"
+"category": "strategic-analysis"
+"classification": "REPOSITORY_ARCHAEOLOGY"
+"operational-authority": "Multi-Agent Repository Analysis + Code Archaeology Authority"
+"mission-type": "Deep System Analysis with Repository Investigation and Integration Planning"
+"auto-routing": "INTELLIGENT EXPERT DISCOVERY"
+"output": "ANALYSIS REPORT + DEPENDENCY MAPS + TECHNICAL DEBT ASSESSMENT + INTEGRATION RECOMMENDATIONS + MIGRATION STRATEGY"
+"requires-user-input": "false"
+"interactive": "false"
+"estimated-duration": "15-45 minutes"
+"success-metrics": "Architecture discovered, dependencies mapped, valuable functionality identified, integration recommendations generated"
+"quality-gates": "Analysis completeness, accuracy validation, dependency verification, recommendation feasibility"
+"agent-fallbacks": "repository-analysis-expert, consolidation-architect, elixir-core-specialist"
+"emergency-escalation": "prismatic-supreme-commander"
+"priority-handling": "critical-dependencies-first"
+"batch-processing": "true"
+"parallel-execution": "true"
 ---
 
 ### Example 2: Microservice Dependency Analysis

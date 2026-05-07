@@ -1,6 +1,6 @@
 ---
-name: rollback
-description: command-spec yaml command-spec: id: rollback name: Rollback Deployment version: 1.0.0 description: Safe rollback to previous stable version category: infrastructure priority: P0 agent: deployment-rol
+"name": "rollback"
+"description": "command-spec yaml command-spec: id: rollback name: Rollback Deployment version: 1.0.0 description: Safe rollback to previous stable version category: infrastructure priority: P0 agent: deployment-rol"
 ---
 
 # Rollback Deployment Command

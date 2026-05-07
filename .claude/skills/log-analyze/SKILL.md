@@ -1,10 +1,10 @@
 ---
-name: log-analyze
-description: Log analysis - parse errors, crashes, performance issues, pattern detection across application logs
-argument-hint: [--errors] [--crashes] [--slow-queries] [--app=name] [--timeframe=1h|24h|7d]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: infrastructure
+"name": "log-analyze"
+"description": "Log analysis - parse errors, crashes, performance issues, pattern detection across application logs"
+"argument-hint": "[--errors] [--crashes] [--slow-queries] [--app=name] [--timeframe=1h|24h|7d]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "infrastructure"
 ---
 
 ## Log Analysis for Prismatic Platform

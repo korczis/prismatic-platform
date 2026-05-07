@@ -1,8 +1,8 @@
 ---
-description: Launch and manage Livebook development environment
-argument-hint: [action] [livebook-name]
-model: claude-sonnet-4-20250514
-allowed-tools: Bash, Read, Write, Edit
+"description": "Launch and manage Livebook development environment"
+"argument-hint": "[action] [livebook-name]"
+"allowed-tools": "Bash, Read, Write, Edit"
+"model": "claude-sonnet-4-20250514"
 ---
 
 # 📓 Livebook Development Environment

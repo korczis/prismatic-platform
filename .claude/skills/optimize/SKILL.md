@@ -1,25 +1,25 @@
 ---
-name: optimize
-description: Performance analysis and optimization recommendations with bottleneck identification and systematic improvement strategies for high-performance system tuning
-argument-hint: [COMPONENT] [OPTIMIZATION-TYPE]
-allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
-version: 1.0.0
-category: performance-optimization
-classification: PERFORMANCE_OPTIMIZATION
-operational-authority: Multi-Agent Performance Engineering + Optimization Specialists
-mission-type: Systematic Performance Optimization with Bottleneck Resolution
-auto-routing: INTELLIGENT EXPERT DISCOVERY
-output: PERFORMANCE ANALYSIS + OPTIMIZATION PLAN + IMPLEMENTATION GUIDE + BENCHMARKS + MONITORING SETUP + REGRESSION PREVENTION
-requires-user-input: false
-interactive: false
-estimated-duration: 20-90 minutes
-success-metrics: Bottlenecks identified, optimization targets prioritized, performance improvements measured, monitoring established
-quality-gates: Performance baseline established, optimization impact validated, regression prevention implemented, monitoring coverage verified
-agent-fallbacks: backend-performance-engineer, database-core-specialist, performance-optimization-conductor
-emergency-escalation: prismatic-supreme-commander
-priority-handling: critical-performance-issues-first
-batch-processing: true
-parallel-execution: true
+"name": "optimize"
+"description": "Performance analysis and optimization recommendations with bottleneck identification and systematic improvement strategies for high-performance system tuning"
+"argument-hint": "[COMPONENT] [OPTIMIZATION-TYPE]"
+"allowed-tools": "Task, Read, Write, Edit, Grep, Glob, Bash"
+"version": "1.0.0"
+"category": "performance-optimization"
+"classification": "PERFORMANCE_OPTIMIZATION"
+"operational-authority": "Multi-Agent Performance Engineering + Optimization Specialists"
+"mission-type": "Systematic Performance Optimization with Bottleneck Resolution"
+"auto-routing": "INTELLIGENT EXPERT DISCOVERY"
+"output": "PERFORMANCE ANALYSIS + OPTIMIZATION PLAN + IMPLEMENTATION GUIDE + BENCHMARKS + MONITORING SETUP + REGRESSION PREVENTION"
+"requires-user-input": "false"
+"interactive": "false"
+"estimated-duration": "20-90 minutes"
+"success-metrics": "Bottlenecks identified, optimization targets prioritized, performance improvements measured, monitoring established"
+"quality-gates": "Performance baseline established, optimization impact validated, regression prevention implemented, monitoring coverage verified"
+"agent-fallbacks": "backend-performance-engineer, database-core-specialist, performance-optimization-conductor"
+"emergency-escalation": "prismatic-supreme-commander"
+"priority-handling": "critical-performance-issues-first"
+"batch-processing": "true"
+"parallel-execution": "true"
 ---
 
 ### 2. API Response Time Optimization

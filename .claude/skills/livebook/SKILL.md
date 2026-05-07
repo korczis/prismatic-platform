@@ -1,8 +1,8 @@
 ---
-name: livebook
-description: Launch and manage Livebook development environment
-argument-hint: [action] [livebook-name]
-allowed-tools: Bash, Read, Write, Edit
+"name": "livebook"
+"description": "Launch and manage Livebook development environment"
+"argument-hint": "[action] [livebook-name]"
+"allowed-tools": "Bash, Read, Write, Edit"
 ---
 
 ---

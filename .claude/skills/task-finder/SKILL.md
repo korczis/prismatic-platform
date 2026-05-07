@@ -1,20 +1,20 @@
 ---
-name: task-finder
-description: Intelligent mix task discovery and execution - search, explore, and run tasks across 344+ mix tasks
-argument-hint: [SEARCH-TERM] [--category=quality|deploy|test] [--app=specific-app] [--dry-run]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: task-management
-classification: MIX TASK INTELLIGENCE
-operational-authority: Task Discovery & Execution
-mission-type: Intelligent Task Management
-auto-routing: MIX TASK SPECIALIST
-output: TASK RECOMMENDATIONS + USAGE EXAMPLES + EXECUTION RESULTS
-requires-user-input: true
-interactive: true
-estimated-duration: 10s-2 minutes
-success-metrics: Relevant tasks found, successful execution, workflow optimization
-quality-gates: Task validation, parameter verification, safe execution
+"name": "task-finder"
+"description": "Intelligent mix task discovery and execution - search, explore, and run tasks across 344+ mix tasks"
+"argument-hint": "[SEARCH-TERM] [--category=quality|deploy|test] [--app=specific-app] [--dry-run]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "task-management"
+"classification": "MIX TASK INTELLIGENCE"
+"operational-authority": "Task Discovery & Execution"
+"mission-type": "Intelligent Task Management"
+"auto-routing": "MIX TASK SPECIALIST"
+"output": "TASK RECOMMENDATIONS + USAGE EXAMPLES + EXECUTION RESULTS"
+"requires-user-input": "true"
+"interactive": "true"
+"estimated-duration": "10s-2 minutes"
+"success-metrics": "Relevant tasks found, successful execution, workflow optimization"
+"quality-gates": "Task validation, parameter verification, safe execution"
 ---
 
 **Supreme Command Note**: TASK-FINDER solves the critical developer bottleneck identified in platform analysis: 344 mix tasks with no unified discovery interface. Developers currently run `mix help` and manually search through cryptic task names. This skill provides intelligent search, categorization, and safe execution.

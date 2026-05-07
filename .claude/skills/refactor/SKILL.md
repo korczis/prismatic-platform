@@ -1,20 +1,20 @@
 ---
-name: refactor
-description: Safe refactoring with multi-agent analysis, zero-downtime migration, and comprehensive safety guarantees
-argument-hint: [TARGET] [GOAL]
-allowed-tools: Task, Read, Write, Edit, MultiEdit, Grep, Glob, Bash
-version: 1.0.0
-category: developer-experience
-classification: CODE TRANSFORMATION & MIGRATION
-operational-authority: Multi-Agent Refactoring + Safety Validation
-mission-type: Safe Code Transformation with Zero-Downtime Migration
-auto-routing: INTELLIGENT EXPERT DISCOVERY
-output: REFACTORED CODE + MIGRATION GUIDE + ROLLBACK PLAN + TEST SUITE
-requires-user-input: true
-interactive: true
-estimated-duration: 10-60 minutes
-success-metrics: All tests passing, performance maintained or improved, zero regressions
-quality-gates: Impact analysis, safety validation, test coverage, performance comparison
+"name": "refactor"
+"description": "Safe refactoring with multi-agent analysis, zero-downtime migration, and comprehensive safety guarantees"
+"argument-hint": "[TARGET] [GOAL]"
+"allowed-tools": "Task, Read, Write, Edit, MultiEdit, Grep, Glob, Bash"
+"version": "1.0.0"
+"category": "developer-experience"
+"classification": "CODE TRANSFORMATION & MIGRATION"
+"operational-authority": "Multi-Agent Refactoring + Safety Validation"
+"mission-type": "Safe Code Transformation with Zero-Downtime Migration"
+"auto-routing": "INTELLIGENT EXPERT DISCOVERY"
+"output": "REFACTORED CODE + MIGRATION GUIDE + ROLLBACK PLAN + TEST SUITE"
+"requires-user-input": "true"
+"interactive": "true"
+"estimated-duration": "10-60 minutes"
+"success-metrics": "All tests passing, performance maintained or improved, zero regressions"
+"quality-gates": "Impact analysis, safety validation, test coverage, performance comparison"
 ---
 
 ## Core Workflow

@@ -1,20 +1,20 @@
 ---
-name: quality-sprint
-description: Ultra-fast quality gate sprint - comprehensive check, fix, and verify cycle across all apps
-argument-hint: [--apps=specific-apps] [--fix-mode=auto|interactive] [--depth=quick|full]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: quality-engineering
-classification: QUALITY DEBT ELIMINATION
-operational-authority: Cross-App Quality Coordination
-mission-type: Zero-Warning Zero-Violation Quality Assurance
-auto-routing: QUALITY GUARDIAN SYSTEM
-output: COMPREHENSIVE QUALITY REPORT + AUTOMATED FIXES
-requires-user-input: false
-interactive: optional
-estimated-duration: 2-8 minutes
-success-metrics: Zero quality violations, zero compilation warnings, all tests pass
-quality-gates: Pre-commit hooks pass, quality DNA updated, regression tests created
+"name": "quality-sprint"
+"description": "Ultra-fast quality gate sprint - comprehensive check, fix, and verify cycle across all apps"
+"argument-hint": "[--apps=specific-apps] [--fix-mode=auto|interactive] [--depth=quick|full]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "quality-engineering"
+"classification": "QUALITY DEBT ELIMINATION"
+"operational-authority": "Cross-App Quality Coordination"
+"mission-type": "Zero-Warning Zero-Violation Quality Assurance"
+"auto-routing": "QUALITY GUARDIAN SYSTEM"
+"output": "COMPREHENSIVE QUALITY REPORT + AUTOMATED FIXES"
+"requires-user-input": "false"
+"interactive": "optional"
+"estimated-duration": "2-8 minutes"
+"success-metrics": "Zero quality violations, zero compilation warnings, all tests pass"
+"quality-gates": "Pre-commit hooks pass, quality DNA updated, regression tests created"
 ---
 
 **Supreme Command Note**: QUALITY-SPRINT is designed for rapid quality assurance across the entire 99-app umbrella platform. It leverages the existing quality infrastructure (mix quality.gates, quality DNA, AIAD agents) to provide lightning-fast comprehensive quality validation and automated fixing.

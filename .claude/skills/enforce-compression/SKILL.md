@@ -1,6 +1,6 @@
 ---
-name: enforce-compression
-description: mandatory-enforcement Priority: SUPREME (P0) Authority: UNIVERSAL_ENFORCEMENT
+"name": "enforce-compression"
+"description": "mandatory-enforcement Priority: SUPREME (P0) Authority: UNIVERSAL_ENFORCEMENT"
 ---
 
 # /enforce-compression - MANDATORY Context Compression Command

@@ -1,20 +1,20 @@
 ---
-name: perf-gate
-description: Performance gate enforcement - verify page load <250ms, render <100ms, and event handling <50ms
-argument-hint: [PAGE-PATH] [--baseline] [--ci-mode] [--threshold=250ms]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: performance-engineering
-classification: PERFORMANCE GATE ENFORCEMENT
-operational-authority: Performance Validation
-mission-type: Real-Time Performance Verification
-auto-routing: PERFORMANCE SPECIALIST
-output: PERFORMANCE METRICS + PASS/FAIL STATUS + OPTIMIZATION RECOMMENDATIONS
-requires-user-input: false
-interactive: optional
-estimated-duration: 30s-2 minutes
-success-metrics: All pages <250ms, render <100ms, events <50ms, quality score updated
-quality-gates: Performance thresholds met, regression tests created, CI integration verified
+"name": "perf-gate"
+"description": "Performance gate enforcement - verify page load <250ms, render <100ms, and event handling <50ms"
+"argument-hint": "[PAGE-PATH] [--baseline] [--ci-mode] [--threshold=250ms]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "performance-engineering"
+"classification": "PERFORMANCE GATE ENFORCEMENT"
+"operational-authority": "Performance Validation"
+"mission-type": "Real-Time Performance Verification"
+"auto-routing": "PERFORMANCE SPECIALIST"
+"output": "PERFORMANCE METRICS + PASS/FAIL STATUS + OPTIMIZATION RECOMMENDATIONS"
+"requires-user-input": "false"
+"interactive": "optional"
+"estimated-duration": "30s-2 minutes"
+"success-metrics": "All pages <250ms, render <100ms, events <50ms, quality score updated"
+"quality-gates": "Performance thresholds met, regression tests created, CI integration verified"
 ---
 
 **Supreme Command Note**: PERF-GATE enforces the critical P0 performance requirements identified in platform analysis: ALL pages on prismatic-prod.fly.dev MUST load under 250ms. Currently this is specified but not enforced - causing performance regressions to slip into production.

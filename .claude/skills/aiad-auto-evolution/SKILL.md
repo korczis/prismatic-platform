@@ -1,6 +1,6 @@
 ---
-name: aiad-auto-evolution
-description: > SELF-REFERENTIAL EVOLUTION: This command can evolve itself. When invoked with
+"name": "aiad-auto-evolution"
+"description": "> SELF-REFERENTIAL EVOLUTION: This command can evolve itself. When invoked with"
 ---
 
 # /aiad-auto-evolution - Autonomous AIAD Evolution Command

@@ -1,8 +1,8 @@
 ---
-name: connect
-description: Connect to live Elixir/Phoenix systems for tactical operations
-argument-hint: [system] [connection-type]
-allowed-tools: Bash, Read, Write, Edit
+"name": "connect"
+"description": "Connect to live Elixir/Phoenix systems for tactical operations"
+"argument-hint": "[system] [connection-type]"
+"allowed-tools": "Bash, Read, Write, Edit"
 ---
 
 ---

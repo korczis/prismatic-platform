@@ -1,25 +1,25 @@
 ---
-name: migrate
-description: Legacy system migration operations and orchestration with comprehensive migration strategies and zero-downtime execution for seamless system transformation
-argument-hint: [SOURCE-SYSTEM] [TARGET-SYSTEM] [OPTIONS]
-allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
-version: 1.0.0
-category: system-migration
-classification: MIGRATION_ORCHESTRATION
-operational-authority: Multi-Agent Migration Specialists + System Orchestrators
-mission-type: Legacy System Migration with Zero-Downtime Orchestration
-auto-routing: INTELLIGENT EXPERT DISCOVERY
-output: MIGRATION PLAN + EXECUTION STRATEGY + DATA MIGRATION + ROLLBACK PROCEDURES + VALIDATION REPORTS + BUSINESS CONTINUITY PLAN
-requires-user-input: true
-interactive: true
-estimated-duration: 60-240 minutes
-success-metrics: Migration completed successfully, zero data loss, minimal downtime, rollback procedures validated
-quality-gates: Migration safety validation, data integrity verification, rollback testing, performance validation
-agent-fallbacks: migration-orchestration-specialist, legacy-integration-specialist, database-core-specialist
-emergency-escalation: prismatic-supreme-commander
-priority-handling: critical-data-first
-batch-processing: true
-parallel-execution: true
+"name": "migrate"
+"description": "Legacy system migration operations and orchestration with comprehensive migration strategies and zero-downtime execution for seamless system transformation"
+"argument-hint": "[SOURCE-SYSTEM] [TARGET-SYSTEM] [OPTIONS]"
+"allowed-tools": "Task, Read, Write, Edit, Grep, Glob, Bash"
+"version": "1.0.0"
+"category": "system-migration"
+"classification": "MIGRATION_ORCHESTRATION"
+"operational-authority": "Multi-Agent Migration Specialists + System Orchestrators"
+"mission-type": "Legacy System Migration with Zero-Downtime Orchestration"
+"auto-routing": "INTELLIGENT EXPERT DISCOVERY"
+"output": "MIGRATION PLAN + EXECUTION STRATEGY + DATA MIGRATION + ROLLBACK PROCEDURES + VALIDATION REPORTS + BUSINESS CONTINUITY PLAN"
+"requires-user-input": "true"
+"interactive": "true"
+"estimated-duration": "60-240 minutes"
+"success-metrics": "Migration completed successfully, zero data loss, minimal downtime, rollback procedures validated"
+"quality-gates": "Migration safety validation, data integrity verification, rollback testing, performance validation"
+"agent-fallbacks": "migration-orchestration-specialist, legacy-integration-specialist, database-core-specialist"
+"emergency-escalation": "prismatic-supreme-commander"
+"priority-handling": "critical-data-first"
+"batch-processing": "true"
+"parallel-execution": "true"
 ---
 
 ### 2. Gradual Migration (Strangler Fig)

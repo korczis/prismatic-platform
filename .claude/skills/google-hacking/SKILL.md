@@ -1,8 +1,8 @@
 ---
-name: google-hacking
-description: Advanced Google Hacking (Google Dorking) for comprehensive OSINT operations
-argument-hint: [target] [operation-type] [intensity]
-allowed-tools: Task, WebFetch, Bash, Read, Write
+"name": "google-hacking"
+"description": "Advanced Google Hacking (Google Dorking) for comprehensive OSINT operations"
+"argument-hint": "[target] [operation-type] [intensity]"
+"allowed-tools": "Task, WebFetch, Bash, Read, Write"
 ---
 
 ---

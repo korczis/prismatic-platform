@@ -1,8 +1,8 @@
 ---
-name: email-osint
-description: Comprehensive email-to-profile OSINT investigation with mesh expansion
-argument-hint: [target-email] [investigation-depth]
-allowed-tools: Task, WebFetch, Read, Write, Edit, Bash
+"name": "email-osint"
+"description": "Comprehensive email-to-profile OSINT investigation with mesh expansion"
+"argument-hint": "[target-email] [investigation-depth]"
+"allowed-tools": "Task, WebFetch, Read, Write, Edit, Bash"
 ---
 
 Engaging Email Intelligence Specialist for comprehensive digital profile construction with continuous mesh expansion and supervised learning integration...

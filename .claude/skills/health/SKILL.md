@@ -1,25 +1,25 @@
 ---
-name: health
-description: System health monitoring and diagnostic analysis with real-time dashboards and comprehensive health checks for proactive system maintenance
-argument-hint: [SYSTEM-COMPONENT] [CHECK-TYPE]
-allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
-version: 1.0.0
-category: system-monitoring
-classification: HEALTH_MONITORING
-operational-authority: Multi-Agent Health Assessment + Monitoring Specialists
-mission-type: Comprehensive System Health Monitoring with Diagnostic Analysis
-auto-routing: INTELLIGENT EXPERT DISCOVERY
-output: HEALTH REPORT + DIAGNOSTIC ANALYSIS + MONITORING DASHBOARDS + ALERT CONFIGURATION + PREVENTIVE RECOMMENDATIONS
-requires-user-input: false
-interactive: false
-estimated-duration: 5-20 minutes
-success-metrics: Health status determined, issues identified, monitoring configured, alerts established
-quality-gates: Health check accuracy, diagnostic completeness, monitoring coverage, alert relevance
-agent-fallbacks: storage-architecture-expert, backend-performance-engineer, database-core-specialist
-emergency-escalation: prismatic-supreme-commander
-priority-handling: critical-health-issues-first
-batch-processing: true
-parallel-execution: true
+"name": "health"
+"description": "System health monitoring and diagnostic analysis with real-time dashboards and comprehensive health checks for proactive system maintenance"
+"argument-hint": "[SYSTEM-COMPONENT] [CHECK-TYPE]"
+"allowed-tools": "Task, Read, Write, Edit, Grep, Glob, Bash"
+"version": "1.0.0"
+"category": "system-monitoring"
+"classification": "HEALTH_MONITORING"
+"operational-authority": "Multi-Agent Health Assessment + Monitoring Specialists"
+"mission-type": "Comprehensive System Health Monitoring with Diagnostic Analysis"
+"auto-routing": "INTELLIGENT EXPERT DISCOVERY"
+"output": "HEALTH REPORT + DIAGNOSTIC ANALYSIS + MONITORING DASHBOARDS + ALERT CONFIGURATION + PREVENTIVE RECOMMENDATIONS"
+"requires-user-input": "false"
+"interactive": "false"
+"estimated-duration": "5-20 minutes"
+"success-metrics": "Health status determined, issues identified, monitoring configured, alerts established"
+"quality-gates": "Health check accuracy, diagnostic completeness, monitoring coverage, alert relevance"
+"agent-fallbacks": "storage-architecture-expert, backend-performance-engineer, database-core-specialist"
+"emergency-escalation": "prismatic-supreme-commander"
+"priority-handling": "critical-health-issues-first"
+"batch-processing": "true"
+"parallel-execution": "true"
 ---
 
 ### 2. Performance Health

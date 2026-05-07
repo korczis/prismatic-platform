@@ -1,6 +1,6 @@
 ---
-name: performance-profile
-description: command-spec yaml command-spec: id: performance-profile name: Performance Profile version: 1.0.0 description: Analyze system performance and identify bottlenecks category: infrastructure priority: P1
+"name": "performance-profile"
+"description": "command-spec yaml command-spec: id: performance-profile name: Performance Profile version: 1.0.0 description: Analyze system performance and identify bottlenecks category: infrastructure priority: P1"
 ---
 
 # Performance Profile Command

@@ -1,8 +1,8 @@
 ---
-name: mycelialize-living
-description: Living mycelial intelligence with introspection, live AST, self-evolution, agents, MENDEL genetics, Lean4 proofs, Prolog reasoning
-argument-hint: [action] [--introspect=deep] [--ast=live] [--self-evolve=enabled] [--agents=swarm] [--mendel=genetic] [--lean4=proofs] [--prolog=logic]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
+"name": "mycelialize-living"
+"description": "Living mycelial intelligence with introspection, live AST, self-evolution, agents, MENDEL genetics, Lean4 proofs, Prolog reasoning"
+"argument-hint": "[action] [--introspect=deep] [--ast=live] [--self-evolve=enabled] [--agents=swarm] [--mendel=genetic] [--lean4=proofs] [--prolog=logic]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
 ---
 
 **Creation Date**: 2025-12-08

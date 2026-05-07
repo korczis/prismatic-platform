@@ -1,6 +1,6 @@
 ---
-name: pre-push
-description: local quality enforcement mirroring CI pipeline Problem Solved: Git hooks not installed leads to
+"name": "pre-push"
+"description": "local quality enforcement mirroring CI pipeline Problem Solved: Git hooks not installed leads to"
 ---
 
 # Pre-Push Command

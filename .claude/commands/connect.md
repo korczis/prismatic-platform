@@ -1,8 +1,8 @@
 ---
-description: Connect to live Elixir/Phoenix systems for tactical operations
-argument-hint: [system] [connection-type]
-model:claude-sonnet-4-20250514
-allowed-tools: Bash, Read, Write, Edit
+"description": "Connect to live Elixir/Phoenix systems for tactical operations"
+"argument-hint": "[system] [connection-type]"
+"allowed-tools": "Bash, Read, Write, Edit"
+"model": "claude-sonnet-4-20250514"
 ---
 
 # 🔗 System Connection Command

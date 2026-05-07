@@ -1,6 +1,6 @@
 ---
-name: mycelialize-enforced
-description: SUPREME Created: 2025-12-04
+"name": "mycelialize-enforced"
+"description": "SUPREME Created: 2025-12-04"
 ---
 
 # /mycelialize-enforced - QDP-Enforced Mycelial Operations

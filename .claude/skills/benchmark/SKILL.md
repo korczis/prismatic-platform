@@ -1,6 +1,6 @@
 ---
-name: benchmark
-description: 2025-12-28 (REVOLUTIONARY Benchee AIAD Integration) Pattern Source: Comprehensive benchmarking
+"name": "benchmark"
+"description": "2025-12-28 (REVOLUTIONARY Benchee AIAD Integration) Pattern Source: Comprehensive benchmarking"
 ---
 
 # Performance Benchmark Command

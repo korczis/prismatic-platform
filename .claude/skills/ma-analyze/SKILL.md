@@ -1,8 +1,8 @@
 ---
-name: ma-analyze
-description: Execute comprehensive M&A due diligence analysis across all domains
-argument-hint: [DEAL-ID] [scope]
-allowed-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
+"name": "ma-analyze"
+"description": "Execute comprehensive M&A due diligence analysis across all domains"
+"argument-hint": "[DEAL-ID] [scope]"
+"allowed-tools": "Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob"
 ---
 
 ## Command Execution

@@ -1,10 +1,10 @@
 ---
-name: docker-ops
-description: Container operations - Docker build, Fly.io deployment, release management, health checks
-argument-hint: [OPERATION] [--env=staging|production] [--build] [--deploy] [--health]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: infrastructure
+"name": "docker-ops"
+"description": "Container operations - Docker build, Fly.io deployment, release management, health checks"
+"argument-hint": "[OPERATION] [--env=staging|production] [--build] [--deploy] [--health]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "infrastructure"
 ---
 
 ## Container & Deployment Operations

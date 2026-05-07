@@ -1,6 +1,6 @@
 ---
-name: consolidate
-description: command-spec yaml command-spec: id: consolidate name: Consolidate version: 1.0.0 description: System consolidation planning and deduplication analysis category: consolidation priority: P1 agent: cons
+"name": "consolidate"
+"description": "command-spec yaml command-spec: id: consolidate name: Consolidate version: 1.0.0 description: System consolidation planning and deduplication analysis category: consolidation priority: P1 agent: cons"
 ---
 
 # Consolidate Command

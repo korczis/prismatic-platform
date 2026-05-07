@@ -1,8 +1,8 @@
 ---
-name: siege-master
-description: Long-term intelligence siege with systematic target analysis
-argument-hint: [fortress-target] [siege-duration]
-allowed-tools: Task, WebFetch, Bash, Grep, Glob, Read
+"name": "siege-master"
+"description": "Long-term intelligence siege with systematic target analysis"
+"argument-hint": "[fortress-target] [siege-duration]"
+"allowed-tools": "Task, WebFetch, Bash, Grep, Glob, Read"
 ---
 
 ---

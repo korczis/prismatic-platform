@@ -1,8 +1,8 @@
 ---
-name: quickstart
-description: Intelligent feature scaffolding with best practices and complete boilerplate generation
-argument-hint: [FEATURE-TYPE] [NAME]
-allowed-tools: Task, Read, Write, Edit, Bash, Grep, Glob
+"name": "quickstart"
+"description": "Intelligent feature scaffolding with best practices and complete boilerplate generation"
+"argument-hint": "[FEATURE-TYPE] [NAME]"
+"allowed-tools": "Task, Read, Write, Edit, Bash, Grep, Glob"
 ---
 
 ### 2. LiveView Dashboards

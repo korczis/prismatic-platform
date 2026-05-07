@@ -1,6 +1,6 @@
 ---
-name: backup
-description: command-spec yaml command-spec: id: backup name: Database Backup version: 1.0.0 description: Create database backup with verification category: infrastructure priority: P0 agent: backup-restore-speci
+"name": "backup"
+"description": "command-spec yaml command-spec: id: backup name: Database Backup version: 1.0.0 description: Create database backup with verification category: infrastructure priority: P0 agent: backup-restore-speci"
 ---
 
 # Database Backup Command

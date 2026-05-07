@@ -1,6 +1,6 @@
 ---
-name: orchestrate-enhanced
-description: Source: ECHO → QA → Performance sequential deployment achieving 100% success New Features:
+"name": "orchestrate-enhanced"
+"description": "Source: ECHO → QA → Performance sequential deployment achieving 100% success New Features:"
 ---
 
 # Enhanced Orchestrate Command

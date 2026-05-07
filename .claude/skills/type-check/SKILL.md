@@ -1,10 +1,10 @@
 ---
-name: type-check
-description: Dialyzer type analysis - PLT management, warning diagnosis, spec generation, auto-fix
-argument-hint: [APP-NAME] [--fix] [--rebuild-plt] [--specs-for=module]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: code-quality
+"name": "type-check"
+"description": "Dialyzer type analysis - PLT management, warning diagnosis, spec generation, auto-fix"
+"argument-hint": "[APP-NAME] [--fix] [--rebuild-plt] [--specs-for=module]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "code-quality"
 ---
 
 ## Dialyzer Type Analysis for Prismatic Platform

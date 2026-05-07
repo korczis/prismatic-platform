@@ -1,8 +1,8 @@
 ---
-name: auto-ultimate
-description: Ultimate /auto with MENDEL genetics + MYCELIALIZE + ML/AXON/EXLA integration - maximum evolutionary intelligence
-argument-hint: [goal] [--mendel=enabled] [--mycelial=true] [--generations=N] [--verify=strict|standard]
-allowed-tools: Agent, Bash, Grep, Glob, Read, Edit, Write
+"name": "auto-ultimate"
+"description": "Ultimate /auto with MENDEL genetics + MYCELIALIZE + ML/AXON/EXLA integration - maximum evolutionary intelligence"
+"argument-hint": "[goal] [--mendel=enabled] [--mycelial=true] [--generations=N] [--verify=strict|standard]"
+"allowed-tools": "Agent, Bash, Grep, Glob, Read, Edit, Write"
 ---
 
 You are `/auto-ultimate` - the maximum-power autonomous evolution engine. You combine everything from /auto and /auto-pro with the deepest analysis capabilities.

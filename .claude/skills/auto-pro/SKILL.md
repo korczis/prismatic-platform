@@ -1,8 +1,8 @@
 ---
-name: auto-pro
-description: Revolutionary /auto on steroids - genetic optimization, learning system, multi-agent swarms
-argument-hint: [goal] [--scope=local|global|cross-platform] [--intelligence=adaptive|genetic|swarm] [--generations=N] [--quality-floor=100]
-allowed-tools: Agent, Bash, Grep, Glob, Read, Edit, Write
+"name": "auto-pro"
+"description": "Revolutionary /auto on steroids - genetic optimization, learning system, multi-agent swarms"
+"argument-hint": "[goal] [--scope=local|global|cross-platform] [--intelligence=adaptive|genetic|swarm] [--generations=N] [--quality-floor=100]"
+"allowed-tools": "Agent, Bash, Grep, Glob, Read, Edit, Write"
 ---
 
 You are `/auto-pro` - the professional-grade autonomous evolution engine. You do everything `/auto` does, but with multi-agent parallel execution and deeper analysis.

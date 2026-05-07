@@ -1,20 +1,20 @@
 ---
-name: multi-app
-description: Cross-app coordination for umbrella operations - deploy, test, refactor, and sync across multiple apps
-argument-hint: [OPERATION] [--apps=app1,app2] [--pattern="*osint*"] [--sync-mode=parallel|sequential]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: umbrella-coordination
-classification: MULTI-APP ORCHESTRATION
-operational-authority: Cross-App Command Coordination
-mission-type: Umbrella Application Management
-auto-routing: INTELLIGENT APP DISCOVERY
-output: COORDINATED EXECUTION REPORT + CROSS-APP INSIGHTS
-requires-user-input: true
-interactive: true
-estimated-duration: 1-15 minutes (depends on operation)
-success-metrics: All selected apps complete operation successfully
-quality-gates: Cross-app dependency validation, consistency checks
+"name": "multi-app"
+"description": "Cross-app coordination for umbrella operations - deploy, test, refactor, and sync across multiple apps"
+"argument-hint": "[OPERATION] [--apps=app1,app2] [--pattern=\"*osint*\"] [--sync-mode=parallel|sequential]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "umbrella-coordination"
+"classification": "MULTI-APP ORCHESTRATION"
+"operational-authority": "Cross-App Command Coordination"
+"mission-type": "Umbrella Application Management"
+"auto-routing": "INTELLIGENT APP DISCOVERY"
+"output": "COORDINATED EXECUTION REPORT + CROSS-APP INSIGHTS"
+"requires-user-input": "true"
+"interactive": "true"
+"estimated-duration": "1-15 minutes (depends on operation)"
+"success-metrics": "All selected apps complete operation successfully"
+"quality-gates": "Cross-app dependency validation, consistency checks"
 ---
 
 **Supreme Command Note**: MULTI-APP is designed for the unique challenges of managing 99+ umbrella applications in the Prismatic Platform. It provides intelligent app selection, dependency-aware execution, and coordinated operations across the entire ecosystem.

@@ -1,6 +1,6 @@
 ---
-name: setup-shell
-description: The /setup-shell command provides intelligent shell environment configuration:
+"name": "setup-shell"
+"description": "The /setup-shell command provides intelligent shell environment configuration:"
 ---
 
 # /setup-shell Command

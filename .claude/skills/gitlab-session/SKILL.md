@@ -1,20 +1,20 @@
 ---
-name: gitlab-session
-description: Smart GitLab session management - auto-create issues, sync context, track progress programmatically
-argument-hint: [SESSION-OPERATION] [--issue-template=standard|quality|feature] [--sync-mode=auto|manual]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write, WebFetch
-version: 1.0.0
-category: session-management
-classification: GITLAB SESSION COORDINATION
-operational-authority: Session-GitLab Integration
-mission-type: Automated Session Context Management
-auto-routing: GITLAB API SPECIALIST
-output: GITLAB ISSUE + SESSION CONTEXT + PROGRESS TRACKING
-requires-user-input: false
-interactive: optional
-estimated-duration: 30s-2 minutes
-success-metrics: GitLab issue created/updated, context synchronized, progress tracked
-quality-gates: GitLab API validation, issue format compliance, context integrity
+"name": "gitlab-session"
+"description": "Smart GitLab session management - auto-create issues, sync context, track progress programmatically"
+"argument-hint": "[SESSION-OPERATION] [--issue-template=standard|quality|feature] [--sync-mode=auto|manual]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write, WebFetch"
+"version": "1.0.0"
+"category": "session-management"
+"classification": "GITLAB SESSION COORDINATION"
+"operational-authority": "Session-GitLab Integration"
+"mission-type": "Automated Session Context Management"
+"auto-routing": "GITLAB API SPECIALIST"
+"output": "GITLAB ISSUE + SESSION CONTEXT + PROGRESS TRACKING"
+"requires-user-input": "false"
+"interactive": "optional"
+"estimated-duration": "30s-2 minutes"
+"success-metrics": "GitLab issue created/updated, context synchronized, progress tracked"
+"quality-gates": "GitLab API validation, issue format compliance, context integrity"
 ---
 
 **Supreme Command Note**: GITLAB-SESSION addresses the critical bottleneck identified in platform analysis: manual GitLab workflow management. It provides programmatic GitLab API integration, eliminating the manual issue creation and progress tracking that blocks development workflows.

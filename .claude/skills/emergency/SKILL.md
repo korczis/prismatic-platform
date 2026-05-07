@@ -1,25 +1,25 @@
 ---
-name: emergency
-description: Emergency response for critical system issues with supreme command authority and immediate crisis resolution protocols for mission-critical incidents
-argument-hint: [CRISIS-TYPE] [SYSTEM-COMPONENT]
-allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
-version: 1.0.0
-category: crisis-management
-classification: EMERGENCY_RESPONSE
-operational-authority: Supreme Command Authority + Emergency Powers + Crisis Response Team
-mission-type: Critical System Crisis Resolution with Emergency Response Protocols
-auto-routing: EMERGENCY COMMAND HIERARCHY
-output: CRISIS ASSESSMENT + EMERGENCY RESPONSE PLAN + RECOVERY PROCEDURES + POST-INCIDENT ANALYSIS + PREVENTION STRATEGY
-requires-user-input: false
-interactive: true
-estimated-duration: 5-30 minutes (crisis dependent)
-success-metrics: System stabilized, service restored, incident contained, root cause identified
-quality-gates: Crisis severity assessment, response effectiveness, system stability, documentation completeness
-agent-fallbacks: prismatic-supreme-commander, migration-orchestration-specialist, backend-performance-engineer
-emergency-escalation: prismatic-supreme-commander
-priority-handling: critical-first-immediate-response
-batch-processing: false
-parallel-execution: true
+"name": "emergency"
+"description": "Emergency response for critical system issues with supreme command authority and immediate crisis resolution protocols for mission-critical incidents"
+"argument-hint": "[CRISIS-TYPE] [SYSTEM-COMPONENT]"
+"allowed-tools": "Task, Read, Write, Edit, Grep, Glob, Bash"
+"version": "1.0.0"
+"category": "crisis-management"
+"classification": "EMERGENCY_RESPONSE"
+"operational-authority": "Supreme Command Authority + Emergency Powers + Crisis Response Team"
+"mission-type": "Critical System Crisis Resolution with Emergency Response Protocols"
+"auto-routing": "EMERGENCY COMMAND HIERARCHY"
+"output": "CRISIS ASSESSMENT + EMERGENCY RESPONSE PLAN + RECOVERY PROCEDURES + POST-INCIDENT ANALYSIS + PREVENTION STRATEGY"
+"requires-user-input": "false"
+"interactive": "true"
+"estimated-duration": "5-30 minutes (crisis dependent)"
+"success-metrics": "System stabilized, service restored, incident contained, root cause identified"
+"quality-gates": "Crisis severity assessment, response effectiveness, system stability, documentation completeness"
+"agent-fallbacks": "prismatic-supreme-commander, migration-orchestration-specialist, backend-performance-engineer"
+"emergency-escalation": "prismatic-supreme-commander"
+"priority-handling": "critical-first-immediate-response"
+"batch-processing": "false"
+"parallel-execution": "true"
 ---
 
 ### Performance Crisis

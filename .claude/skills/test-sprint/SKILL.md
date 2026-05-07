@@ -1,10 +1,10 @@
 ---
-name: test-sprint
-description: Smart test execution - change detection, focused runs, coverage analysis, and test generation
-argument-hint: [APP-OR-FILE] [--cover] [--only=unit|integration|e2e] [--generate] [--watch]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: dev-workflow
+"name": "test-sprint"
+"description": "Smart test execution - change detection, focused runs, coverage analysis, and test generation"
+"argument-hint": "[APP-OR-FILE] [--cover] [--only=unit|integration|e2e] [--generate] [--watch]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "dev-workflow"
 ---
 
 ## Smart Test Execution for Prismatic Platform

@@ -1,10 +1,10 @@
 ---
-name: credo-sprint
-description: Credo strict compliance - priority-based fixing, auto-fix patterns, style enforcement
-argument-hint: [APP-NAME] [--fix] [--priority=high|normal|low] [--check=specific-check]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: code-quality
+"name": "credo-sprint"
+"description": "Credo strict compliance - priority-based fixing, auto-fix patterns, style enforcement"
+"argument-hint": "[APP-NAME] [--fix] [--priority=high|normal|low] [--check=specific-check]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "code-quality"
 ---
 
 ## Credo Strict Compliance for Prismatic Platform

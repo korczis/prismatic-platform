@@ -1,8 +1,8 @@
 ---
-name: web-crawler
-description: Assisted web crawler development with AI-powered analysis
-argument-hint: [target-url] [analysis-type]
-allowed-tools: Task, WebFetch, Read, Write, Edit
+"name": "web-crawler"
+"description": "Assisted web crawler development with AI-powered analysis"
+"argument-hint": "[target-url] [analysis-type]"
+"allowed-tools": "Task, WebFetch, Read, Write, Edit"
 ---
 
 ---

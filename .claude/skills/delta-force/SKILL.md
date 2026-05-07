@@ -1,8 +1,8 @@
 ---
-name: delta-force
-description: Precision OSINT operations with surgical accuracy
-argument-hint: [precise-target] [surgical-operation]
-allowed-tools: Task, WebFetch, Bash, Grep
+"name": "delta-force"
+"description": "Precision OSINT operations with surgical accuracy"
+"argument-hint": "[precise-target] [surgical-operation]"
+"allowed-tools": "Task, WebFetch, Bash, Grep"
 ---
 
 Engaging Intel OSINT Specialist with Elixir Core Specialist for maximum precision effectiveness...

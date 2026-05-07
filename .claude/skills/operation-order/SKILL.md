@@ -1,8 +1,8 @@
 ---
-name: operation-order
-description: Generate detailed operation orders for special operations
-argument-hint: [mission-type] [complexity-level]
-allowed-tools: Task, Read, Write, Edit
+"name": "operation-order"
+"description": "Generate detailed operation orders for special operations"
+"argument-hint": "[mission-type] [complexity-level]"
+"allowed-tools": "Task, Read, Write, Edit"
 ---
 
 ---

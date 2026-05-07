@@ -1,8 +1,8 @@
 ---
-name: ghost-recon
-description: Stealth OSINT reconnaissance with maximum operational security
-argument-hint: [target] [stealth-level]
-allowed-tools: Task, WebFetch, Bash
+"name": "ghost-recon"
+"description": "Stealth OSINT reconnaissance with maximum operational security"
+"argument-hint": "[target] [stealth-level]"
+"allowed-tools": "Task, WebFetch, Bash"
 ---
 
 ---

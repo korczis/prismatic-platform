@@ -1,8 +1,8 @@
 ---
-name: falcon-strike
-description: Rapid multi-vector intelligence assault on high-value targets
-argument-hint: [target-list] [assault-type]
-allowed-tools: Task, WebFetch, Bash, Grep
+"name": "falcon-strike"
+"description": "Rapid multi-vector intelligence assault on high-value targets"
+"argument-hint": "[target-list] [assault-type]"
+"allowed-tools": "Task, WebFetch, Bash, Grep"
 ---
 
 ---

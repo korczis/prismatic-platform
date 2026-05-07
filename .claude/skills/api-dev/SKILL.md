@@ -1,10 +1,10 @@
 ---
-name: api-dev
-description: REST API development - endpoint creation, OpenAPI specs, auto-discovery, testing for prismatic_api
-argument-hint: [OPERATION] [--endpoint=name] [--module=PrismaticModule] [--test]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: platform-ops
+"name": "api-dev"
+"description": "REST API development - endpoint creation, OpenAPI specs, auto-discovery, testing for prismatic_api"
+"argument-hint": "[OPERATION] [--endpoint=name] [--module=PrismaticModule] [--test]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "platform-ops"
 ---
 
 ## Prismatic API Development

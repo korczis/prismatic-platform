@@ -1,6 +1,6 @@
 ---
-name: chatgpt-workflow
-description: Execution Created: 2025-12-05 AIAD Compliance: v1.0
+"name": "chatgpt-workflow"
+"description": "Execution Created: 2025-12-05 AIAD Compliance: v1.0"
 ---
 
 # /chatgpt-workflow - ChatGPT Workflow Orchestration Command

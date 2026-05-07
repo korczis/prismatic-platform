@@ -1,6 +1,6 @@
 ---
-name: ma-enforce
-description: The /ma-enforce command provides comprehensive M&A platform enforcement capabilities:
+"name": "ma-enforce"
+"description": "The /ma-enforce command provides comprehensive M&A platform enforcement capabilities:"
 ---
 
 # /ma-enforce - M&A Platform Enforcement Command

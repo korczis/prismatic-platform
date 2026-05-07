@@ -1,6 +1,6 @@
 ---
-name: quality-gates
-description: Zero-warning compilation enforcement from Wave 3 orchestration Success Rate: 100% (proven in
+"name": "quality-gates"
+"description": "Zero-warning compilation enforcement from Wave 3 orchestration Success Rate: 100% (proven in"
 ---
 
 # Quality Gates Command

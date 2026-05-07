@@ -1,20 +1,20 @@
 ---
-name: promo-ops
-description: Promo site operations - content enhancement, build, deploy, and maintenance workflows
-argument-hint: [OPERATION] [--section=agents|apps|architecture] [--mode=enhance|build|deploy|fix]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: promo-site-management
-classification: PUBLIC SITE OPERATIONS
-operational-authority: Promo Site Coordination
-mission-type: Content Enhancement & Site Maintenance
-auto-routing: PROMO CONTENT SPECIALIST
-output: ENHANCED CONTENT + BUILD REPORT + DEPLOYMENT STATUS
-requires-user-input: false
-interactive: optional
-estimated-duration: 2-15 minutes (depends on operation)
-success-metrics: Site builds successfully, content meets quality standards, deployment successful
-quality-gates: Zola build validation, TailwindCSS rebuild, link verification
+"name": "promo-ops"
+"description": "Promo site operations - content enhancement, build, deploy, and maintenance workflows"
+"argument-hint": "[OPERATION] [--section=agents|apps|architecture] [--mode=enhance|build|deploy|fix]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "promo-site-management"
+"classification": "PUBLIC SITE OPERATIONS"
+"operational-authority": "Promo Site Coordination"
+"mission-type": "Content Enhancement & Site Maintenance"
+"auto-routing": "PROMO CONTENT SPECIALIST"
+"output": "ENHANCED CONTENT + BUILD REPORT + DEPLOYMENT STATUS"
+"requires-user-input": "false"
+"interactive": "optional"
+"estimated-duration": "2-15 minutes (depends on operation)"
+"success-metrics": "Site builds successfully, content meets quality standards, deployment successful"
+"quality-gates": "Zola build validation, TailwindCSS rebuild, link verification"
 ---
 
 **Supreme Command Note**: PROMO-OPS is designed for efficient management of the Prismatic Platform's public promotional site (https://korczis.github.io/prismatic-promo). It handles the unique challenges of managing 1,052+ markdown files across 12 sections with academic quality standards.

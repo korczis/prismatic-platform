@@ -1,6 +1,6 @@
 ---
-name: hooks
-description: git hook management addressing installation gap Problem Solved: Git hooks in .githooks/ not
+"name": "hooks"
+"description": "git hook management addressing installation gap Problem Solved: Git hooks in .githooks/ not"
 ---
 
 # Hooks Command

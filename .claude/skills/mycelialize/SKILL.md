@@ -1,8 +1,8 @@
 ---
-name: mycelialize
-description: Mycelial pattern propagation and network management for cross-domain coordination
-argument-hint: [ACTION] [SCOPE] [OPTIONS]
-allowed-tools: Agent, Task, Read, Write, Edit, Bash, Grep, Glob
+"name": "mycelialize"
+"description": "Mycelial pattern propagation and network management for cross-domain coordination"
+"argument-hint": "[ACTION] [SCOPE] [OPTIONS]"
+"allowed-tools": "Agent, Task, Read, Write, Edit, Bash, Grep, Glob"
 ---
 
 ## Mycelial Orchestration Protocol

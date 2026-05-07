@@ -1,6 +1,6 @@
 ---
-name: mega-evolve
-description: Maximum value evolution through complete system unification: MENDELIZE + MYCELIALIZE + META-EVOLVE + Holy Trinity + ARCHER + ALL AGENTS + ALL WORKFLOWS.
+"name": "mega-evolve"
+"description": "Maximum value evolution through complete system unification: MENDELIZE + MYCELIALIZE + META-EVOLVE + Holy Trinity + ARCHER + ALL AGENTS + ALL WORKFLOWS."
 ---
 
 # /mega-evolve - Unified Evolution Command

@@ -1,8 +1,8 @@
 ---
-name: mycelialize-formal
-description: Mycelial pattern propagation with Lean4 formal verification + Prolog logic programming
-argument-hint: [action] [scope] [--lean4=enabled] [--prolog=inference] [--proofs=verified] [--logic-depth=N]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
+"name": "mycelialize-formal"
+"description": "Mycelial pattern propagation with Lean4 formal verification + Prolog logic programming"
+"argument-hint": "[action] [scope] [--lean4=enabled] [--prolog=inference] [--proofs=verified] [--logic-depth=N]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
 ---
 
 **Creation Date**: 2025-12-08

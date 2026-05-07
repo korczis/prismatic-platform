@@ -1,10 +1,10 @@
 ---
-name: telemetry-ops
-description: Telemetry and observability - events, metrics, spans, dashboard configuration, alerting
-argument-hint: [OPERATION] [--events] [--metrics] [--app=name] [--dashboard]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: infrastructure
+"name": "telemetry-ops"
+"description": "Telemetry and observability - events, metrics, spans, dashboard configuration, alerting"
+"argument-hint": "[OPERATION] [--events] [--metrics] [--app=name] [--dashboard]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "infrastructure"
 ---
 
 ## Telemetry & Observability for Prismatic Platform

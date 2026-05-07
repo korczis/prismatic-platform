@@ -1,8 +1,8 @@
 ---
-name: osint-engines
-description: Multi-engine OSINT operations with specialized search platforms
-argument-hint: [target] [engine-category] [operation-type]
-allowed-tools: Task, WebFetch, Read, Write, Edit, Bash
+"name": "osint-engines"
+"description": "Multi-engine OSINT operations with specialized search platforms"
+"argument-hint": "[target] [engine-category] [operation-type]"
+"allowed-tools": "Task, WebFetch, Read, Write, Edit, Bash"
 ---
 
 Engaging Multi-Engine OSINT Specialist for comprehensive cross-platform intelligence operations with advanced orchestration and correlation...

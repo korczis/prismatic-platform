@@ -1,10 +1,10 @@
 ---
-name: supervisor-ops
-description: OTP supervision management - dependency graphs, domain supervisors, health monitoring, topology visualization
-argument-hint: [OPERATION] [--domain=name] [--deps] [--health] [--discover]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: intelligence
+"name": "supervisor-ops"
+"description": "OTP supervision management - dependency graphs, domain supervisors, health monitoring, topology visualization"
+"argument-hint": "[OPERATION] [--domain=name] [--deps] [--health] [--discover]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "intelligence"
 ---
 
 ## OTP Supervision Management via PrismaticSupervisor

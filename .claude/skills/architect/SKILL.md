@@ -1,25 +1,25 @@
 ---
-name: architect
-description: Strategic architecture decisions and design guidance with multi-agent architectural analysis and ADR generation for complex system design challenges
-argument-hint: [ARCHITECTURAL-CHALLENGE] [SCOPE]
-allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
-version: 1.0.0
-category: strategic-architecture
-classification: ARCHITECTURAL_DECISION
-operational-authority: Multi-Agent Architecture Council + Strategic Design Authority
-mission-type: Strategic Architecture Decisions with Design Guidance and ADR Generation
-auto-routing: INTELLIGENT EXPERT DISCOVERY
-output: ARCHITECTURE DECISION RECORD + DESIGN OPTIONS + IMPLEMENTATION GUIDANCE + RISK ASSESSMENT + TRADE-OFF ANALYSIS
-requires-user-input: true
-interactive: true
-estimated-duration: 20-60 minutes
-success-metrics: Architecture decision made, ADR documented, implementation plan created, risks mitigated
-quality-gates: Architecture feasibility, scalability validation, security assessment, maintainability review
-agent-fallbacks: prismatic-guru, storage-architecture-expert, consolidation-architect
-emergency-escalation: prismatic-supreme-commander
-priority-handling: critical-architectural-decisions-first
-batch-processing: false
-parallel-execution: true
+"name": "architect"
+"description": "Strategic architecture decisions and design guidance with multi-agent architectural analysis and ADR generation for complex system design challenges"
+"argument-hint": "[ARCHITECTURAL-CHALLENGE] [SCOPE]"
+"allowed-tools": "Task, Read, Write, Edit, Grep, Glob, Bash"
+"version": "1.0.0"
+"category": "strategic-architecture"
+"classification": "ARCHITECTURAL_DECISION"
+"operational-authority": "Multi-Agent Architecture Council + Strategic Design Authority"
+"mission-type": "Strategic Architecture Decisions with Design Guidance and ADR Generation"
+"auto-routing": "INTELLIGENT EXPERT DISCOVERY"
+"output": "ARCHITECTURE DECISION RECORD + DESIGN OPTIONS + IMPLEMENTATION GUIDANCE + RISK ASSESSMENT + TRADE-OFF ANALYSIS"
+"requires-user-input": "true"
+"interactive": "true"
+"estimated-duration": "20-60 minutes"
+"success-metrics": "Architecture decision made, ADR documented, implementation plan created, risks mitigated"
+"quality-gates": "Architecture feasibility, scalability validation, security assessment, maintainability review"
+"agent-fallbacks": "prismatic-guru, storage-architecture-expert, consolidation-architect"
+"emergency-escalation": "prismatic-supreme-commander"
+"priority-handling": "critical-architectural-decisions-first"
+"batch-processing": "false"
+"parallel-execution": "true"
 ---
 
 **Option 2: Row-Level Security (RLS)**

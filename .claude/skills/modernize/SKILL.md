@@ -1,6 +1,6 @@
 ---
-name: modernize
-description: command-spec yaml command-spec: id: modernize name: Modernize version: 1.0.0 description: Technology stack modernization and platform upgrade guidance category: modernization priority: P1 agent: mode
+"name": "modernize"
+"description": "command-spec yaml command-spec: id: modernize name: Modernize version: 1.0.0 description: Technology stack modernization and platform upgrade guidance category: modernization priority: P1 agent: mode"
 ---
 
 # Modernize Command

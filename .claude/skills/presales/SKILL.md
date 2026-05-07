@@ -1,8 +1,8 @@
 ---
-name: presales
-description: Presales intelligence command - Due diligence, competitive analysis, opportunity scoring
-argument-hint: [TARGET] [analysis-type]
-allowed-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
+"name": "presales"
+"description": "Presales intelligence command - Due diligence, competitive analysis, opportunity scoring"
+"argument-hint": "[TARGET] [analysis-type]"
+"allowed-tools": "Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob"
 ---
 
 ## Command Execution

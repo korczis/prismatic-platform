@@ -1,10 +1,10 @@
 ---
-name: env-check
-description: Environment validation - check services, dependencies, hooks, configs, and dev environment health
-argument-hint: [--services] [--deps] [--hooks] [--full] [--fix]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: infrastructure
+"name": "env-check"
+"description": "Environment validation - check services, dependencies, hooks, configs, and dev environment health"
+"argument-hint": "[--services] [--deps] [--hooks] [--full] [--fix]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "infrastructure"
 ---
 
 ## Environment Validation for Prismatic Platform

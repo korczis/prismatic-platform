@@ -1,6 +1,6 @@
 ---
-name: security-scan
-description: command-spec yaml command-spec: id: security-scan name: Security Scan version: 1.0.0 description: Execute comprehensive security vulnerability scan category: infrastructure priority: P0 agent: securi
+"name": "security-scan"
+"description": "command-spec yaml command-spec: id: security-scan name: Security Scan version: 1.0.0 description: Execute comprehensive security vulnerability scan category: infrastructure priority: P0 agent: securi"
 ---
 
 # Security Scan Command

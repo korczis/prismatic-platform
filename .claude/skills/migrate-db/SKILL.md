@@ -1,6 +1,6 @@
 ---
-name: migrate-db
-description: command-spec yaml command-spec: id: migrate-db name: Database Migration version: 1.0.0 description: Execute safe database schema migration category: infrastructure priority: P0 agent: database-migrat
+"name": "migrate-db"
+"description": "command-spec yaml command-spec: id: migrate-db name: Database Migration version: 1.0.0 description: Execute safe database schema migration category: infrastructure priority: P0 agent: database-migrat"
 ---
 
 # Database Migration Command

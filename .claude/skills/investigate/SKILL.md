@@ -1,8 +1,8 @@
 ---
-name: investigate
-description: Comprehensive multi-domain investigation command - Central investigation hub for any subject type
-argument-hint: [SUBJECT] [investigation-depth]
-allowed-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
+"name": "investigate"
+"description": "Comprehensive multi-domain investigation command - Central investigation hub for any subject type"
+"argument-hint": "[SUBJECT] [investigation-depth]"
+"allowed-tools": "Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob"
 ---
 
 ## Command Execution

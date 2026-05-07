@@ -1,6 +1,6 @@
 ---
-name: context-preserve
-description: Source: 60KB forensic-grade documentation enabling perfect restoration Success Rate: 100%
+"name": "context-preserve"
+"description": "Source: 60KB forensic-grade documentation enabling perfect restoration Success Rate: 100%"
 ---
 
 # Context Preserve Command

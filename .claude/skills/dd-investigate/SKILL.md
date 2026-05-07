@@ -1,10 +1,10 @@
 ---
-name: dd-investigate
-description: Bootstrap a complete pre-LOI Czech M&A due-diligence case (ARES + Sbírka listin + 13-wave OSINT + decision memo + distribution bundle) for a corporate target in minutes instead of hours.
-argument-hint: "<target name>" [ico=...] [thesis=...] [investor=...]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write, WebFetch
-version: 1.0.0
-category: intelligence
+"name": "dd-investigate"
+"description": "Bootstrap a complete pre-LOI Czech M&A due-diligence case (ARES + Sbírka listin + 13-wave OSINT + decision memo + distribution bundle) for a corporate target in minutes instead of hours."
+"argument-hint": "\"<target name>\" [ico=...] [thesis=...] [investor=...]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write, WebFetch"
+"version": "1.0.0"
+"category": "intelligence"
 ---
 
 ## Účel

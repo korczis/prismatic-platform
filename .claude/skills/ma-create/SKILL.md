@@ -1,8 +1,8 @@
 ---
-name: ma-create
-description: Create new M&A deal with complete initialization and workflow setup
-argument-hint: [TARGET-COMPANY] [deal-value] [strategic-rationale]
-allowed-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
+"name": "ma-create"
+"description": "Create new M&A deal with complete initialization and workflow setup"
+"argument-hint": "[TARGET-COMPANY] [deal-value] [strategic-rationale]"
+"allowed-tools": "Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob"
 ---
 
 ## Command Execution

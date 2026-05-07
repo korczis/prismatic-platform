@@ -1,8 +1,8 @@
 ---
-name: turbo
-description: Ultra-fast emergent self-improving intelligence engine with real-time trend analysis
-argument-hint: [target] [--speed=flash|rapid|normal] [--trends=live|cached|off] [--learn=on|off] [--chain=auto|evolve|both]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write, WebSearch, WebFetch
+"name": "turbo"
+"description": "Ultra-fast emergent self-improving intelligence engine with real-time trend analysis"
+"argument-hint": "[target] [--speed=flash|rapid|normal] [--trends=live|cached|off] [--learn=on|off] [--chain=auto|evolve|both]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write, WebSearch, WebFetch"
 ---
 
 **Authority**: ARCHER SUPREME - HYPERSONIC CLEARANCE

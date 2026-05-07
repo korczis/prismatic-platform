@@ -1,6 +1,6 @@
 ---
-name: session-track
-description: - Type: MANDATORY SESSION MANAGEMENT
+"name": "session-track"
+"description": "- Type: MANDATORY SESSION MANAGEMENT"
 ---
 
 # AIAD Command: session-track

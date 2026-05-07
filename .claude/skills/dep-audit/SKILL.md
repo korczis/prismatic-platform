@@ -1,10 +1,10 @@
 ---
-name: dep-audit
-description: Dependency health audit - security vulnerabilities, unused deps, version conflicts, update recommendations
-argument-hint: [--security] [--unused] [--outdated] [--app=name] [--fix]
-allowed-tools: Task, Bash, Grep, Glob, Read, Edit, Write
-version: 1.0.0
-category: dev-workflow
+"name": "dep-audit"
+"description": "Dependency health audit - security vulnerabilities, unused deps, version conflicts, update recommendations"
+"argument-hint": "[--security] [--unused] [--outdated] [--app=name] [--fix]"
+"allowed-tools": "Task, Bash, Grep, Glob, Read, Edit, Write"
+"version": "1.0.0"
+"category": "dev-workflow"
 ---
 
 ## Dependency Health Audit for Prismatic Platform

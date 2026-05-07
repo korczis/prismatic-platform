@@ -1,6 +1,6 @@
 ---
-name: session-compress
-description: session-management Priority: P0
+"name": "session-compress"
+"description": "session-management Priority: P0"
 ---
 
 # /session-compress - Command Specification

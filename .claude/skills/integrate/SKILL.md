@@ -1,25 +1,25 @@
 ---
-name: integrate
-description: Integration planning and execution for legacy systems with anti-corruption layers and migration strategies for seamless system modernization
-argument-hint: [LEGACY-COMPONENT] [INTEGRATION-STRATEGY]
-allowed-tools: Task, Read, Write, Edit, Grep, Glob, Bash
-version: 1.0.0
-category: system-integration
-classification: LEGACY_INTEGRATION
-operational-authority: Multi-Agent Integration Specialists + Legacy System Experts
-mission-type: Legacy System Integration with Strategic Migration Planning
-auto-routing: INTELLIGENT EXPERT DISCOVERY
-output: INTEGRATION PLAN + ANTI-CORRUPTION LAYERS + MIGRATION STRATEGY + IMPLEMENTATION ROADMAP + RISK MITIGATION
-requires-user-input: true
-interactive: true
-estimated-duration: 30-90 minutes
-success-metrics: Integration strategy defined, migration plan created, anti-corruption layers designed, implementation roadmap established
-quality-gates: Integration feasibility validation, migration safety assessment, anti-corruption layer design verification, implementation timeline verification
-agent-fallbacks: legacy-integration-specialist, elixir-core-specialist, consolidation-architect
-emergency-escalation: prismatic-supreme-commander
-priority-handling: critical-integrations-first
-batch-processing: false
-parallel-execution: true
+"name": "integrate"
+"description": "Integration planning and execution for legacy systems with anti-corruption layers and migration strategies for seamless system modernization"
+"argument-hint": "[LEGACY-COMPONENT] [INTEGRATION-STRATEGY]"
+"allowed-tools": "Task, Read, Write, Edit, Grep, Glob, Bash"
+"version": "1.0.0"
+"category": "system-integration"
+"classification": "LEGACY_INTEGRATION"
+"operational-authority": "Multi-Agent Integration Specialists + Legacy System Experts"
+"mission-type": "Legacy System Integration with Strategic Migration Planning"
+"auto-routing": "INTELLIGENT EXPERT DISCOVERY"
+"output": "INTEGRATION PLAN + ANTI-CORRUPTION LAYERS + MIGRATION STRATEGY + IMPLEMENTATION ROADMAP + RISK MITIGATION"
+"requires-user-input": "true"
+"interactive": "true"
+"estimated-duration": "30-90 minutes"
+"success-metrics": "Integration strategy defined, migration plan created, anti-corruption layers designed, implementation roadmap established"
+"quality-gates": "Integration feasibility validation, migration safety assessment, anti-corruption layer design verification, implementation timeline verification"
+"agent-fallbacks": "legacy-integration-specialist, elixir-core-specialist, consolidation-architect"
+"emergency-escalation": "prismatic-supreme-commander"
+"priority-handling": "critical-integrations-first"
+"batch-processing": "false"
+"parallel-execution": "true"
 ---
 
 ### 2. Strangler Fig Pattern

@@ -1,8 +1,8 @@
 ---
-name: archer-supreme
-description: Ultimate authority intelligence operation for impossible missions
-argument-hint: [impossible-mission] [unlimited-resources]
-allowed-tools: Agent, Task, WebFetch, Bash, Grep, Glob, Read, Edit, Write
+"name": "archer-supreme"
+"description": "Ultimate authority intelligence operation for impossible missions"
+"argument-hint": "[impossible-mission] [unlimited-resources]"
+"allowed-tools": "Agent, Task, WebFetch, Bash, Grep, Glob, Read, Edit, Write"
 ---
 
 ## MANDATORY: Parallel Agent Execution Protocol
