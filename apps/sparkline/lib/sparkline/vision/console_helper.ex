@@ -24,8 +24,8 @@ defmodule Sparkline.Vision.ConsoleHelper do
   def check_provider do
     debug_info = Debug.debug_provider()
 
-    Logger.info("\nVision Provider Status:")
-    Logger.info("=" |> String.duplicate(50))
+    IO.puts("\nVision Provider Status:")
+    IO.puts("=" |> String.duplicate(50))
 
     # Selected provider
     provider = debug_info.selected_provider
@@ -38,20 +38,20 @@ defmodule Sparkline.Vision.ConsoleHelper do
         _ -> :light_black
       end
 
-    Logger.info(IO.ANSI.format([provider_color, "Selected Provider: #{provider}"]))
+    IO.puts(IO.ANSI.format([provider_color, "Selected Provider: #{provider}"]))
 
     # Provider logic explanation
-    Logger.info(IO.ANSI.format([:light_black, "Selection Logic: #{debug_info.provider_logic}"]))
+    IO.puts(IO.ANSI.format([:light_black, "Selection Logic: #{debug_info.provider_logic}"]))
 
     # API Key Status
-    Logger.info("\nAPI Keys:")
+    IO.puts("\nAPI Keys:")
 
     if debug_info.runtime_checks.has_anthropic_from_env do
       IO.puts(
         IO.ANSI.format([:green, "✓ ANTHROPIC_API_KEY: #{debug_info.env_vars.anthropic_api_key}"])
       )
     else
-      Logger.info(IO.ANSI.format([:red, "✗ ANTHROPIC_API_KEY: not configured"]))
+      IO.puts(IO.ANSI.format([:red, "✗ ANTHROPIC_API_KEY: not configured"]))
     end
 
     if debug_info.runtime_checks.has_openai_from_env do
@@ -59,18 +59,18 @@ defmodule Sparkline.Vision.ConsoleHelper do
         IO.ANSI.format([:yellow, "✓ OPENAI_API_KEY: #{debug_info.env_vars.openai_api_key}"])
       )
     else
-      Logger.info(IO.ANSI.format([:light_black, "✗ OPENAI_API_KEY: not configured"]))
+      IO.puts(IO.ANSI.format([:light_black, "✗ OPENAI_API_KEY: not configured"]))
     end
 
     # Vision Provider Environment Variable
     vision_provider = debug_info.env_vars.vision_provider
 
     if vision_provider != "not set" do
-      Logger.info(IO.ANSI.format([:cyan, "VISION_PROVIDER override: #{vision_provider}"]))
+      IO.puts(IO.ANSI.format([:cyan, "VISION_PROVIDER override: #{vision_provider}"]))
     end
 
     # Available providers
-    Logger.info("\nAvailable Providers: #{inspect(debug_info.available_providers)}")
+    IO.puts("\nAvailable Providers: #{inspect(debug_info.available_providers)}")
 
     # Final status
     status_message =
@@ -100,7 +100,7 @@ defmodule Sparkline.Vision.ConsoleHelper do
           IO.ANSI.format([:red, "✗ Unknown provider state"])
       end
 
-    Logger.info("\n#{status_message}")
+    IO.puts("\n#{status_message}")
 
     debug_info
   end
@@ -109,34 +109,34 @@ defmodule Sparkline.Vision.ConsoleHelper do
   Test vision analysis with an image URL or file path.
   """
   def test_vision(image_url_or_path, opts \\ []) do
-    Logger.info("\nTesting Vision Analysis...")
-    Logger.info("=" |> String.duplicate(50))
+    IO.puts("\nTesting Vision Analysis...")
+    IO.puts("=" |> String.duplicate(50))
 
     # Check provider first
     provider = ProviderResolver.resolve_provider(opts)
-    Logger.info("Using provider: #{provider}")
+    IO.puts("Using provider: #{provider}")
 
     # Load image data
     image_data = load_image(image_url_or_path)
 
     # Test perception
-    Logger.info("Running perception analysis...")
+    IO.puts("Running perception analysis...")
 
     case Perception.perceive(image_data, opts) do
       {:ok, result} ->
-        Logger.info(IO.ANSI.format([:green, "✓ Success!"]))
-        Logger.info("\nExtracted Text:")
-        Logger.info(result.extracted_text || "No text extracted")
+        IO.puts(IO.ANSI.format([:green, "✓ Success!"]))
+        IO.puts("\nExtracted Text:")
+        IO.puts(result.extracted_text || "No text extracted")
 
-        Logger.info("\nScene Description:")
-        Logger.info(result.scene_description || "No description")
+        IO.puts("\nScene Description:")
+        IO.puts(result.scene_description || "No description")
 
-        Logger.info("\nConfidence:")
-        Logger.info("  OCR: #{Float.round(result.ocr_confidence, 2)}")
-        Logger.info("  Vision: #{Float.round(result.vision_confidence, 2)}")
+        IO.puts("\nConfidence:")
+        IO.puts("  OCR: #{Float.round(result.ocr_confidence, 2)}")
+        IO.puts("  Vision: #{Float.round(result.vision_confidence, 2)}")
 
-        Logger.info("\nCost:")
-        Logger.info("  Total: $#{result.cost_breakdown.total}")
+        IO.puts("\nCost:")
+        IO.puts("  Total: $#{result.cost_breakdown.total}")
 
         {:ok, result}
 
@@ -151,7 +151,7 @@ defmodule Sparkline.Vision.ConsoleHelper do
   """
   def force_provider(provider) when provider in [:anthropic, :openai, :mock] do
     System.put_env("VISION_PROVIDER", to_string(provider))
-    Logger.info(IO.ANSI.format([:cyan, "Set VISION_PROVIDER=#{provider}"]))
+    IO.puts(IO.ANSI.format([:cyan, "Set VISION_PROVIDER=#{provider}"]))
     check_provider()
   end
 
@@ -160,7 +160,7 @@ defmodule Sparkline.Vision.ConsoleHelper do
   """
   def auto_detect_provider do
     System.delete_env("VISION_PROVIDER")
-    Logger.info(IO.ANSI.format([:cyan, "Cleared VISION_PROVIDER - using auto-detection"]))
+    IO.puts(IO.ANSI.format([:cyan, "Cleared VISION_PROVIDER - using auto-detection"]))
     check_provider()
   end
 

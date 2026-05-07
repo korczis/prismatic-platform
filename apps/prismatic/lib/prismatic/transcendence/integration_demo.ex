@@ -338,17 +338,17 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
   # ============================================================================
 
   defp display_demo_summary(results) do
-    Logger.info("\n" <> String.duplicate("=", 80))
-    Logger.info("🏆 ARCHER SUPREME Mission Delta-001 Phase 2: Integration Demo Summary")
-    Logger.info(String.duplicate("=", 80))
+    IO.puts("\n" <> String.duplicate("=", 80))
+    IO.puts("🏆 ARCHER SUPREME Mission Delta-001 Phase 2: Integration Demo Summary")
+    IO.puts(String.duplicate("=", 80))
 
-    Logger.info("⏱️  Start Time: #{results.start_time}")
-    Logger.info("⏱️  Completion Time: #{results.completion_time}")
+    IO.puts("⏱️  Start Time: #{results.start_time}")
+    IO.puts("⏱️  Completion Time: #{results.completion_time}")
 
     execution_time = DateTime.diff(results.completion_time, results.start_time, :second)
-    Logger.info("🕒 Total Execution Time: #{execution_time} seconds")
+    IO.puts("🕒 Total Execution Time: #{execution_time} seconds")
 
-    Logger.info("\n📋 Scenario Results:")
+    IO.puts("\n📋 Scenario Results:")
 
     for scenario <- results.scenarios do
       status_icon =
@@ -358,39 +358,39 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
           _ -> "⏳"
         end
 
-      Logger.info("  #{status_icon} #{scenario.name}: #{scenario.status}")
+      IO.puts("  #{status_icon} #{scenario.name}: #{scenario.status}")
 
       case scenario.name do
         "Safe Meta-Evolution" ->
           if scenario.result.quality_preserved do
-            Logger.info("    🛡️  Quality Floor: PRESERVED (100/100)")
+            IO.puts("    🛡️  Quality Floor: PRESERVED (100/100)")
           end
 
           IO.puts(
             "    📊 Transcendence Score: #{Float.round(scenario.result.transcendence_score, 3)}"
           )
 
-          Logger.info("    ⚡ Integration Overhead: #{scenario.result.integration_overhead}%")
+          IO.puts("    ⚡ Integration Overhead: #{scenario.result.integration_overhead}%")
 
         "Emergency Intervention" ->
           fastest = scenario.result.fastest_response_ms
-          Logger.info("    🚨 Fastest Response: #{fastest}ms")
+          IO.puts("    🚨 Fastest Response: #{fastest}ms")
 
           if scenario.result.response_time_requirement_met do
-            Logger.info("    ⏱️  Response Time: MEETS REQUIREMENTS")
+            IO.puts("    ⏱️  Response Time: MEETS REQUIREMENTS")
           end
 
         "Performance Validation" ->
           overhead = scenario.result.average_integration_overhead_pct
-          Logger.info("    📈 Average Overhead: #{overhead}%")
+          IO.puts("    📈 Average Overhead: #{overhead}%")
 
           if scenario.result.overhead_requirement_met do
-            Logger.info("    🎯 Performance Target: ACHIEVED (<5%)")
+            IO.puts("    🎯 Performance Target: ACHIEVED (<5%)")
           end
 
         "Integration Monitoring" ->
           if scenario.result.real_time_updates do
-            Logger.info("    📡 Real-time Monitoring: FUNCTIONAL")
+            IO.puts("    📡 Real-time Monitoring: FUNCTIONAL")
           end
 
         _ ->
@@ -398,13 +398,13 @@ defmodule Prismatic.Transcendence.IntegrationDemo do
       end
     end
 
-    Logger.info("\n🎯 Integration Validation:")
-    Logger.info("  ✅ MetaEvolutionSafetyBridge: OPERATIONAL")
-    Logger.info("  ✅ Safety System Integration: COMPLETE")
-    Logger.info("  ✅ Performance Guarantees: VALIDATED")
-    Logger.info("  ✅ Emergency Response: TESTED")
+    IO.puts("\n🎯 Integration Validation:")
+    IO.puts("  ✅ MetaEvolutionSafetyBridge: OPERATIONAL")
+    IO.puts("  ✅ Safety System Integration: COMPLETE")
+    IO.puts("  ✅ Performance Guarantees: VALIDATED")
+    IO.puts("  ✅ Emergency Response: TESTED")
 
-    Logger.info("\n🏁 Phase 2 Status: INTEGRATION COMPLETE")
-    Logger.info(String.duplicate("=", 80) <> "\n")
+    IO.puts("\n🏁 Phase 2 Status: INTEGRATION COMPLETE")
+    IO.puts(String.duplicate("=", 80) <> "\n")
   end
 end

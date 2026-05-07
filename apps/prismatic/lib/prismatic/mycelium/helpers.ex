@@ -583,21 +583,21 @@ defmodule Prismatic.Mycelium.Helpers do
   """
   @spec print_status() :: :ok
   def print_status do
-    Logger.info("\n=== MYCELIUM STATUS ===")
+    IO.puts("\n=== MYCELIUM STATUS ===")
 
     case status() do
       {:ok, s} ->
-        Logger.info("MCP: #{s.mcp |> to_string() |> String.upcase()}")
-        Logger.info("Commander: #{s.commander |> to_string() |> String.upcase()}")
-        Logger.info("Uptime: #{s.uptime_seconds}s")
-        Logger.info("Generation: #{s.evolution_generation}")
+        IO.puts("MCP: #{s.mcp |> to_string() |> String.upcase()}")
+        IO.puts("Commander: #{s.commander |> to_string() |> String.upcase()}")
+        IO.puts("Uptime: #{s.uptime_seconds}s")
+        IO.puts("Generation: #{s.evolution_generation}")
 
         health = health_percent()
-        Logger.info("Health: #{health}%")
-        Logger.info("")
+        IO.puts("Health: #{health}%")
+        IO.puts("")
 
       {:error, reason} ->
-        Logger.info("ERROR: #{inspect(reason)}")
+        IO.puts("ERROR: #{inspect(reason)}")
     end
 
     :ok
@@ -618,27 +618,27 @@ defmodule Prismatic.Mycelium.Helpers do
   """
   @spec diagnose() :: :ok
   def diagnose do
-    Logger.info("\n=== MYCELIUM DIAGNOSTIC ===")
+    IO.puts("\n=== MYCELIUM DIAGNOSTIC ===")
 
     # MCP Check
     mcp = mcp_status()
     mcp_icon = if mcp == :healthy, do: "[OK]", else: "[!!]"
-    Logger.info("#{mcp_icon} MCP Server: #{mcp}")
+    IO.puts("#{mcp_icon} MCP Server: #{mcp}")
 
     # Commander Check
     cmd = commander_status()
     cmd_icon = if cmd.status == :active, do: "[OK]", else: "[!!]"
-    Logger.info("#{cmd_icon} Commander: #{cmd.status}")
+    IO.puts("#{cmd_icon} Commander: #{cmd.status}")
 
     # Health Check
     health = health_percent()
     health_icon = if health >= 80.0, do: "[OK]", else: "[!!]"
-    Logger.info("#{health_icon} Network Health: #{health}%")
+    IO.puts("#{health_icon} Network Health: #{health}%")
 
     # Overall
     overall = if ready?(), do: "[OK] READY", else: "[!!] NOT READY"
-    Logger.info("\n#{overall}")
-    Logger.info("")
+    IO.puts("\n#{overall}")
+    IO.puts("")
 
     :ok
   end

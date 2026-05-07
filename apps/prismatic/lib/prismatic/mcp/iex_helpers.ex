@@ -1,7 +1,5 @@
 if Mix.env() == :dev do
   defmodule Prismatic.MCP.IExHelpers do
-    require Logger
-
     @moduledoc """
     IEx helper functions for MCP development and testing.
 
@@ -55,10 +53,10 @@ if Mix.env() == :dev do
     def mcp_info do
       config = Application.get_env(:prismatic, :mcp, [])
 
-      Logger.info("\n#{IO.ANSI.cyan()}MCP Configuration#{IO.ANSI.reset()}")
+      IO.puts("\n#{IO.ANSI.cyan()}MCP Configuration#{IO.ANSI.reset()}")
       # credo:disable-for-next-line Credo.Check.Warning.IoInspect
       IO.inspect(config, pretty: true, width: 80)
-      Logger.info("")
+      IO.puts("")
     end
 
     @doc """
@@ -68,10 +66,10 @@ if Mix.env() == :dev do
     def mcp_manifest do
       manifest = Manifest.generate()
 
-      Logger.info("\n#{IO.ANSI.cyan()}System Manifest#{IO.ANSI.reset()}")
+      IO.puts("\n#{IO.ANSI.cyan()}System Manifest#{IO.ANSI.reset()}")
       # credo:disable-for-next-line Credo.Check.Warning.IoInspect
       IO.inspect(manifest, pretty: true, width: 80, limit: :infinity)
-      Logger.info("")
+      IO.puts("")
 
       manifest
     end
@@ -83,14 +81,14 @@ if Mix.env() == :dev do
     def mcp_state do
       case State.snapshot() do
         {:ok, state} ->
-          Logger.info("\n#{IO.ANSI.cyan()}Runtime State#{IO.ANSI.reset()}")
+          IO.puts("\n#{IO.ANSI.cyan()}Runtime State#{IO.ANSI.reset()}")
           # credo:disable-for-next-line Credo.Check.Warning.IoInspect
           IO.inspect(state, pretty: true, width: 80, limit: :infinity)
-          Logger.info("")
+          IO.puts("")
           state
 
         {:error, reason} ->
-          Logger.info("#{IO.ANSI.red()}Error: #{inspect(reason)}#{IO.ANSI.reset()}")
+          IO.puts("#{IO.ANSI.red()}Error: #{inspect(reason)}#{IO.ANSI.reset()}")
           {:error, reason}
       end
     end
@@ -116,14 +114,14 @@ if Mix.env() == :dev do
     def mcp_state(scope) when is_atom(scope) do
       case State.snapshot(scope: scope) do
         {:ok, state} ->
-          Logger.info("\n#{IO.ANSI.cyan()}Runtime State (#{scope})#{IO.ANSI.reset()}")
+          IO.puts("\n#{IO.ANSI.cyan()}Runtime State (#{scope})#{IO.ANSI.reset()}")
           # credo:disable-for-next-line Credo.Check.Warning.IoInspect
           IO.inspect(state, pretty: true, width: 80, limit: :infinity)
-          Logger.info("")
+          IO.puts("")
           state
 
         {:error, reason} ->
-          Logger.info("#{IO.ANSI.red()}Error: #{inspect(reason)}#{IO.ANSI.reset()}")
+          IO.puts("#{IO.ANSI.red()}Error: #{inspect(reason)}#{IO.ANSI.reset()}")
           {:error, reason}
       end
     end
@@ -140,16 +138,16 @@ if Mix.env() == :dev do
       by_category = Enum.group_by(tools, & &1.category)
 
       for {category, category_tools} <- Enum.sort(by_category) do
-        Logger.info("#{IO.ANSI.yellow()}#{String.capitalize(category)}:#{IO.ANSI.reset()}")
+        IO.puts("#{IO.ANSI.yellow()}#{String.capitalize(category)}:#{IO.ANSI.reset()}")
 
         for tool <- Enum.sort_by(category_tools, & &1.name) do
           auth = if tool.requires_auth, do: "🔒", else: "  "
           exec = if tool.requires_exec_permission, do: "⚡", else: "  "
-          Logger.info("  #{auth}#{exec} #{tool.name}")
-          Logger.info("      #{IO.ANSI.faint()}#{tool.description}#{IO.ANSI.reset()}")
+          IO.puts("  #{auth}#{exec} #{tool.name}")
+          IO.puts("      #{IO.ANSI.faint()}#{tool.description}#{IO.ANSI.reset()}")
         end
 
-        Logger.info("")
+        IO.puts("")
       end
 
       tools
@@ -167,14 +165,14 @@ if Mix.env() == :dev do
     def mcp_tool(tool_name) do
       case Tools.get_tool(tool_name) do
         {:ok, tool} ->
-          Logger.info("\n#{IO.ANSI.cyan()}Tool: #{tool_name}#{IO.ANSI.reset()}")
+          IO.puts("\n#{IO.ANSI.cyan()}Tool: #{tool_name}#{IO.ANSI.reset()}")
           # credo:disable-for-next-line Credo.Check.Warning.IoInspect
           IO.inspect(tool, pretty: true, width: 80, limit: :infinity)
-          Logger.info("")
+          IO.puts("")
           tool
 
         {:error, :not_found} ->
-          Logger.info("#{IO.ANSI.red()}Tool not found: #{tool_name}#{IO.ANSI.reset()}")
+          IO.puts("#{IO.ANSI.red()}Tool not found: #{tool_name}#{IO.ANSI.reset()}")
           {:error, :not_found}
       end
     end
@@ -190,18 +188,18 @@ if Mix.env() == :dev do
     """
     @spec mcp_exec(term(), term()) :: term()
     def mcp_exec(tool_name, args \\ %{}) do
-      Logger.info("\n#{IO.ANSI.cyan()}Executing: #{tool_name}#{IO.ANSI.reset()}")
-      Logger.info("Args: #{inspect(args)}\n")
+      IO.puts("\n#{IO.ANSI.cyan()}Executing: #{tool_name}#{IO.ANSI.reset()}")
+      IO.puts("Args: #{inspect(args)}\n")
 
       case Executor.execute(tool_name, args, source: :internal) do
         {:ok, envelope} ->
-          Logger.info("#{IO.ANSI.green()}✓ Success#{IO.ANSI.reset()}")
-          Logger.info("Duration: #{envelope.duration_ms}ms")
-          Logger.info("Audit ID: #{envelope.audit_id}\n")
-          Logger.info("Result:")
+          IO.puts("#{IO.ANSI.green()}✓ Success#{IO.ANSI.reset()}")
+          IO.puts("Duration: #{envelope.duration_ms}ms")
+          IO.puts("Audit ID: #{envelope.audit_id}\n")
+          IO.puts("Result:")
           # credo:disable-for-next-line Credo.Check.Warning.IoInspect
           IO.inspect(envelope.data, pretty: true, width: 80, limit: :infinity)
-          Logger.info("")
+          IO.puts("")
           envelope
 
         {:error, envelope} ->
@@ -211,7 +209,7 @@ if Mix.env() == :dev do
               _ -> inspect(envelope)
             end
 
-          Logger.info("#{IO.ANSI.red()}✗ Error: #{msg}#{IO.ANSI.reset()}")
+          IO.puts("#{IO.ANSI.red()}✗ Error: #{msg}#{IO.ANSI.reset()}")
           {:error, envelope}
       end
     end
@@ -225,15 +223,15 @@ if Mix.env() == :dev do
     """
     @spec mcp_exec_dry(term(), term()) :: term()
     def mcp_exec_dry(tool_name, args \\ %{}) do
-      Logger.info("\n#{IO.ANSI.cyan()}Dry Run: #{tool_name}#{IO.ANSI.reset()}")
-      Logger.info("Args: #{inspect(args)}\n")
+      IO.puts("\n#{IO.ANSI.cyan()}Dry Run: #{tool_name}#{IO.ANSI.reset()}")
+      IO.puts("Args: #{inspect(args)}\n")
 
       case Executor.execute(tool_name, args, source: :internal, dry_run: true) do
         {:ok, envelope} ->
-          Logger.info("#{IO.ANSI.yellow()}Dry run passed:#{IO.ANSI.reset()}")
+          IO.puts("#{IO.ANSI.yellow()}Dry run passed:#{IO.ANSI.reset()}")
           # credo:disable-for-next-line Credo.Check.Warning.IoInspect
           IO.inspect(envelope, pretty: true, width: 80, limit: :infinity)
-          Logger.info("")
+          IO.puts("")
           envelope
 
         {:error, envelope} ->
@@ -243,7 +241,7 @@ if Mix.env() == :dev do
               _ -> inspect(envelope)
             end
 
-          Logger.info("#{IO.ANSI.red()}✗ Error: #{msg}#{IO.ANSI.reset()}")
+          IO.puts("#{IO.ANSI.red()}✗ Error: #{msg}#{IO.ANSI.reset()}")
           {:error, envelope}
       end
     end
@@ -260,12 +258,12 @@ if Mix.env() == :dev do
     def mcp_reset_rate_limit(identifier) do
       case Process.whereis(RateLimiter) do
         nil ->
-          Logger.info("#{IO.ANSI.red()}Rate limiter not running#{IO.ANSI.reset()}")
+          IO.puts("#{IO.ANSI.red()}Rate limiter not running#{IO.ANSI.reset()}")
           {:error, :not_running}
 
         _pid ->
           RateLimiter.reset_rate_limit(identifier)
-          Logger.info("#{IO.ANSI.green()}✓ Rate limit reset for: #{identifier}#{IO.ANSI.reset()}")
+          IO.puts("#{IO.ANSI.green()}✓ Rate limit reset for: #{identifier}#{IO.ANSI.reset()}")
           :ok
       end
     end
@@ -277,16 +275,16 @@ if Mix.env() == :dev do
     def mcp_rate_stats do
       case Process.whereis(RateLimiter) do
         nil ->
-          Logger.info("#{IO.ANSI.red()}Rate limiter not running#{IO.ANSI.reset()}")
+          IO.puts("#{IO.ANSI.red()}Rate limiter not running#{IO.ANSI.reset()}")
           {:error, :not_running}
 
         _pid ->
           stats = RateLimiter.get_stats()
 
-          Logger.info("\n#{IO.ANSI.cyan()}Rate Limiter Statistics#{IO.ANSI.reset()}")
+          IO.puts("\n#{IO.ANSI.cyan()}Rate Limiter Statistics#{IO.ANSI.reset()}")
           # credo:disable-for-next-line Credo.Check.Warning.IoInspect
           IO.inspect(stats, pretty: true, width: 80)
-          Logger.info("")
+          IO.puts("")
 
           stats
       end

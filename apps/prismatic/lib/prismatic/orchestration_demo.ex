@@ -29,18 +29,18 @@ defmodule Prismatic.OrchestrationDemo do
   and shows querying capabilities.
   """
   def run_osint_investigation do
-    Logger.info("\n" <> String.duplicate("=", 70))
-    Logger.info("P0 ORCHESTRATION SKELETON - OSINT INVESTIGATION DEMO")
-    Logger.info(String.duplicate("=", 70) <> "\n")
+    IO.puts("\n" <> String.duplicate("=", 70))
+    IO.puts("P0 ORCHESTRATION SKELETON - OSINT INVESTIGATION DEMO")
+    IO.puts(String.duplicate("=", 70) <> "\n")
 
     # Step 1: Initialize storage
-    Logger.info("Step 1: Initializing ETS storage...")
+    IO.puts("Step 1: Initializing ETS storage...")
     Job.init_storage()
     Artifact.init_storage()
-    Logger.info("✅ Storage initialized\n")
+    IO.puts("✅ Storage initialized\n")
 
     # Step 2: Create and start session
-    Logger.info("Step 2: Creating investigation session...")
+    IO.puts("Step 2: Creating investigation session...")
     session_id = "osint-#{:erlang.unique_integer([:positive])}"
 
     session = %Session{
@@ -57,12 +57,12 @@ defmodule Prismatic.OrchestrationDemo do
     }
 
     {:ok, running_session} = Session.start(session)
-    Logger.info("✅ Session started: #{session_id}")
-    Logger.info("   Status: #{running_session.status}")
-    Logger.info("   Target: #{running_session.metadata.target}\n")
+    IO.puts("✅ Session started: #{session_id}")
+    IO.puts("   Status: #{running_session.status}")
+    IO.puts("   Target: #{running_session.metadata.target}\n")
 
     # Step 3: Execute OSINT collection jobs
-    Logger.info("Step 3: Executing OSINT collection jobs...")
+    IO.puts("Step 3: Executing OSINT collection jobs...")
 
     jobs = [
       {:dns_lookup, %{query_type: "A", nameservers: ["8.8.8.8"]}},
@@ -74,7 +74,7 @@ defmodule Prismatic.OrchestrationDemo do
     _executed_jobs =
       Enum.map(jobs, fn {job_type, spec} ->
         {:ok, job} = Job.enqueue(session_id, job_type, spec)
-        Logger.info("   Enqueued: #{job_type}")
+        IO.puts("   Enqueued: #{job_type}")
 
         {:ok, running_job} = Job.start(job)
 
@@ -93,30 +93,30 @@ defmodule Prismatic.OrchestrationDemo do
         {completed_job, artifacts}
       end)
 
-    Logger.info("")
+    IO.puts("")
 
     # Step 4: Query system state
-    Logger.info("Step 4: Querying orchestration state...")
+    IO.puts("Step 4: Querying orchestration state...")
 
     all_jobs = Job.list_for_session(session_id)
     all_artifacts = Artifact.list_for_session(session_id)
 
-    Logger.info("   Total jobs: #{length(all_jobs)}")
-    Logger.info("   Total artifacts: #{length(all_artifacts)}")
+    IO.puts("   Total jobs: #{length(all_jobs)}")
+    IO.puts("   Total artifacts: #{length(all_artifacts)}")
     IO.puts("   Completed jobs: #{Enum.count(all_jobs, &(&1.status == :completed))}")
 
     # Filter high-confidence artifacts
     high_confidence = Artifact.list(session_id, tags: ["high-confidence"])
-    Logger.info("   High-confidence artifacts: #{length(high_confidence)}\n")
+    IO.puts("   High-confidence artifacts: #{length(high_confidence)}\n")
 
     # Step 5: Generate investigation report
-    Logger.info("Step 5: Generating investigation report...")
+    IO.puts("Step 5: Generating investigation report...")
 
     report = generate_report(session_id, all_jobs, all_artifacts)
-    Logger.info(report)
+    IO.puts(report)
 
     # Step 6: Complete session
-    Logger.info("\nStep 6: Completing session...")
+    IO.puts("\nStep 6: Completing session...")
 
     {:ok, completed_session} =
       Session.complete(running_session, %{
@@ -126,19 +126,19 @@ defmodule Prismatic.OrchestrationDemo do
         success_rate: 1.0
       })
 
-    Logger.info("✅ Session completed: #{session_id}")
-    Logger.info("   Duration: #{calculate_duration(completed_session)}ms")
-    Logger.info("   Success rate: #{completed_session.metadata.success_rate * 100}%\n")
+    IO.puts("✅ Session completed: #{session_id}")
+    IO.puts("   Duration: #{calculate_duration(completed_session)}ms")
+    IO.puts("   Success rate: #{completed_session.metadata.success_rate * 100}%\n")
 
     # Step 7: Demonstrate cleanup
-    Logger.info("Step 7: Cleanup demonstration...")
+    IO.puts("Step 7: Cleanup demonstration...")
 
     cleanup_count = Artifact.clear_session_artifacts(session_id)
-    Logger.info("✅ Cleaned up #{cleanup_count} artifacts\n")
+    IO.puts("✅ Cleaned up #{cleanup_count} artifacts\n")
 
-    Logger.info(String.duplicate("=", 70))
-    Logger.info("DEMO COMPLETE")
-    Logger.info(String.duplicate("=", 70) <> "\n")
+    IO.puts(String.duplicate("=", 70))
+    IO.puts("DEMO COMPLETE")
+    IO.puts(String.duplicate("=", 70) <> "\n")
 
     {:ok,
      %{
@@ -155,9 +155,9 @@ defmodule Prismatic.OrchestrationDemo do
   Shows error handling and job failure workflow.
   """
   def run_failure_scenario do
-    Logger.info("\n" <> String.duplicate("=", 70))
-    Logger.info("P0 ORCHESTRATION SKELETON - FAILURE SCENARIO DEMO")
-    Logger.info(String.duplicate("=", 70) <> "\n")
+    IO.puts("\n" <> String.duplicate("=", 70))
+    IO.puts("P0 ORCHESTRATION SKELETON - FAILURE SCENARIO DEMO")
+    IO.puts(String.duplicate("=", 70) <> "\n")
 
     Job.init_storage()
     Artifact.init_storage()
@@ -172,13 +172,13 @@ defmodule Prismatic.OrchestrationDemo do
     }
 
     {:ok, running_session} = Session.start(session)
-    Logger.info("Session started: #{session_id}\n")
+    IO.puts("Session started: #{session_id}\n")
 
     # Job that will fail
     {:ok, job} = Job.enqueue(session_id, :risky_operation, %{timeout: 100})
     {:ok, running_job} = Job.start(job)
 
-    Logger.info("Job started: #{job.id}")
+    IO.puts("Job started: #{job.id}")
 
     # Simulate failure
     error_details = %{
@@ -199,8 +199,8 @@ defmodule Prismatic.OrchestrationDemo do
       )
 
     {:ok, failed_job} = Job.fail(running_job, error_details)
-    Logger.info("✅ Job failed gracefully: #{failed_job.id}")
-    Logger.info("   Error: #{failed_job.error.error_type}\n")
+    IO.puts("✅ Job failed gracefully: #{failed_job.id}")
+    IO.puts("   Error: #{failed_job.error.error_type}\n")
 
     # Fail session
     {:ok, failed_session} =
@@ -210,12 +210,12 @@ defmodule Prismatic.OrchestrationDemo do
         error: error_details
       })
 
-    Logger.info("✅ Session failed: #{session_id}")
-    Logger.info("   Reason: #{failed_session.metadata.error.reason}\n")
+    IO.puts("✅ Session failed: #{session_id}")
+    IO.puts("   Reason: #{failed_session.metadata.error.reason}\n")
 
-    Logger.info(String.duplicate("=", 70))
-    Logger.info("FAILURE SCENARIO COMPLETE")
-    Logger.info(String.duplicate("=", 70) <> "\n")
+    IO.puts(String.duplicate("=", 70))
+    IO.puts("FAILURE SCENARIO COMPLETE")
+    IO.puts(String.duplicate("=", 70) <> "\n")
 
     {:ok, %{session: failed_session, job: failed_job}}
   end
@@ -226,14 +226,14 @@ defmodule Prismatic.OrchestrationDemo do
   Shows thread-safe ETS operations with multiple sessions.
   """
   def run_concurrent_demo(num_sessions \\ 5) do
-    Logger.info("\n" <> String.duplicate("=", 70))
-    Logger.info("P0 ORCHESTRATION SKELETON - CONCURRENT OPERATIONS DEMO")
-    Logger.info(String.duplicate("=", 70) <> "\n")
+    IO.puts("\n" <> String.duplicate("=", 70))
+    IO.puts("P0 ORCHESTRATION SKELETON - CONCURRENT OPERATIONS DEMO")
+    IO.puts(String.duplicate("=", 70) <> "\n")
 
     Job.init_storage()
     Artifact.init_storage()
 
-    Logger.info("Spawning #{num_sessions} concurrent sessions...\n")
+    IO.puts("Spawning #{num_sessions} concurrent sessions...\n")
 
     tasks =
       for i <- 1..num_sessions do
@@ -274,7 +274,7 @@ defmodule Prismatic.OrchestrationDemo do
               jobs_count: length(jobs)
             })
 
-          Logger.info("✅ Session #{i} complete: #{length(jobs)} jobs")
+          IO.puts("✅ Session #{i} complete: #{length(jobs)} jobs")
 
           {session_id, completed_session, jobs}
         end)
@@ -291,15 +291,15 @@ defmodule Prismatic.OrchestrationDemo do
         end)
       )
 
-    Logger.info("\n📊 Concurrent Operations Summary:")
-    Logger.info("   Sessions: #{num_sessions}")
-    Logger.info("   Total jobs: #{total_jobs}")
-    Logger.info("   Total artifacts: #{total_artifacts}")
-    Logger.info("   ✅ All operations thread-safe\n")
+    IO.puts("\n📊 Concurrent Operations Summary:")
+    IO.puts("   Sessions: #{num_sessions}")
+    IO.puts("   Total jobs: #{total_jobs}")
+    IO.puts("   Total artifacts: #{total_artifacts}")
+    IO.puts("   ✅ All operations thread-safe\n")
 
-    Logger.info(String.duplicate("=", 70))
-    Logger.info("CONCURRENT DEMO COMPLETE")
-    Logger.info(String.duplicate("=", 70) <> "\n")
+    IO.puts(String.duplicate("=", 70))
+    IO.puts("CONCURRENT DEMO COMPLETE")
+    IO.puts(String.duplicate("=", 70) <> "\n")
 
     {:ok, results}
   end

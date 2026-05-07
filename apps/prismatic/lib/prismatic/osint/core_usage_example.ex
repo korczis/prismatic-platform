@@ -1,6 +1,4 @@
 defmodule Prismatic.OSINT.CoreUsageExample do
-  require Logger
-
   @moduledoc """
   Usage examples for the OSINT Core orchestrator.
 
@@ -169,14 +167,14 @@ defmodule Prismatic.OSINT.CoreUsageExample do
          ) do
       {:ok, ctx} ->
         # Success path
-        Logger.info("Investigation completed successfully")
-        Logger.info("Duration: #{ctx.duration_ms}ms")
+        IO.puts("Investigation completed successfully")
+        IO.puts("Duration: #{ctx.duration_ms}ms")
         IO.puts("Signal count: #{length(SessionContext.get_signals(ctx))}")
         {:ok, ctx}
 
       {:error, reason} ->
         # Error path
-        Logger.info("Investigation failed: #{inspect(reason)}")
+        IO.puts("Investigation failed: #{inspect(reason)}")
         {:error, reason}
     end
   end
@@ -220,18 +218,18 @@ defmodule Prismatic.OSINT.CoreUsageExample do
       {:ok, {:ok, ctx}} ->
         # Investigation completed
         status = Core.get_investigation_status(ctx)
-        Logger.info("Investigation completed: #{status.progress_percentage}%")
+        IO.puts("Investigation completed: #{status.progress_percentage}%")
         {:ok, status}
 
       {:ok, {:error, reason}} ->
         # Investigation failed
-        Logger.info("Investigation failed: #{inspect(reason)}")
+        IO.puts("Investigation failed: #{inspect(reason)}")
         {:error, reason}
 
       nil ->
         # Still running - this would require access to SessionContext
         # In practice, you'd poll using session_id
-        Logger.info("Investigation in progress...")
+        IO.puts("Investigation in progress...")
         monitor_progress(task)
     end
   end
@@ -246,10 +244,10 @@ defmodule Prismatic.OSINT.CoreUsageExample do
   - `{:ok, results}` - Investigation results with phase timings
   """
   def lifecycle_demonstration do
-    Logger.info("=== OSINT Investigation Lifecycle Demo ===\n")
+    IO.puts("=== OSINT Investigation Lifecycle Demo ===\n")
 
     # Phase 1: Initialization
-    Logger.info("Phase 1: Initializing investigation...")
+    IO.puts("Phase 1: Initializing investigation...")
     start_time = System.monotonic_time(:millisecond)
 
     {:ok, ctx} =
@@ -260,11 +258,11 @@ defmodule Prismatic.OSINT.CoreUsageExample do
       )
 
     init_duration = System.monotonic_time(:millisecond) - start_time
-    Logger.info("  ✓ Initialization complete (#{init_duration}ms)")
-    Logger.info("  Session ID: #{ctx.id}\n")
+    IO.puts("  ✓ Initialization complete (#{init_duration}ms)")
+    IO.puts("  Session ID: #{ctx.id}\n")
 
     # Phase 2: OSINT Collection
-    Logger.info("Phase 2: Collecting OSINT data...")
+    IO.puts("Phase 2: Collecting OSINT data...")
     osint_start = System.monotonic_time(:millisecond)
 
     {:ok, ctx} =
@@ -275,11 +273,11 @@ defmodule Prismatic.OSINT.CoreUsageExample do
 
     osint_duration = System.monotonic_time(:millisecond) - osint_start
     artifact_count = length(Map.get(ctx.detection_state, "artifacts", []))
-    Logger.info("  ✓ OSINT collection complete (#{osint_duration}ms)")
-    Logger.info("  Artifacts collected: #{artifact_count}\n")
+    IO.puts("  ✓ OSINT collection complete (#{osint_duration}ms)")
+    IO.puts("  Artifacts collected: #{artifact_count}\n")
 
     # Phase 3: Detection
-    Logger.info("Phase 3: Running detection engines...")
+    IO.puts("Phase 3: Running detection engines...")
     detection_start = System.monotonic_time(:millisecond)
 
     {:ok, ctx} =
@@ -289,11 +287,11 @@ defmodule Prismatic.OSINT.CoreUsageExample do
 
     detection_duration = System.monotonic_time(:millisecond) - detection_start
     signal_count = length(SessionContext.get_signals(ctx))
-    Logger.info("  ✓ Detection complete (#{detection_duration}ms)")
-    Logger.info("  Signals generated: #{signal_count}\n")
+    IO.puts("  ✓ Detection complete (#{detection_duration}ms)")
+    IO.puts("  Signals generated: #{signal_count}\n")
 
     # Phase 4: IR/PVM Reasoning
-    Logger.info("Phase 4: IR/PVM reasoning...")
+    IO.puts("Phase 4: IR/PVM reasoning...")
     reasoning_start = System.monotonic_time(:millisecond)
 
     {:ok, ctx} =
@@ -303,26 +301,26 @@ defmodule Prismatic.OSINT.CoreUsageExample do
 
     reasoning_duration = System.monotonic_time(:millisecond) - reasoning_start
     ir_state = SessionContext.get_ir_state(ctx)
-    Logger.info("  ✓ Reasoning complete (#{reasoning_duration}ms)")
-    Logger.info("  IR status: #{ir_state["status"]}\n")
+    IO.puts("  ✓ Reasoning complete (#{reasoning_duration}ms)")
+    IO.puts("  IR status: #{ir_state["status"]}\n")
 
     # Phase 5: Completion
-    Logger.info("Phase 5: Finalizing investigation...")
+    IO.puts("Phase 5: Finalizing investigation...")
     completion_start = System.monotonic_time(:millisecond)
 
     {:ok, ctx} = Core.complete_investigation(ctx)
 
     completion_duration = System.monotonic_time(:millisecond) - completion_start
-    Logger.info("  ✓ Investigation finalized (#{completion_duration}ms)\n")
+    IO.puts("  ✓ Investigation finalized (#{completion_duration}ms)\n")
 
     # Summary
     total_duration = ctx.duration_ms
-    Logger.info("=== Investigation Summary ===")
-    Logger.info("Total duration: #{total_duration}ms")
-    Logger.info("Status: #{ctx.status}")
-    Logger.info("Artifacts: #{artifact_count}")
-    Logger.info("Signals: #{signal_count}")
-    Logger.info("Progress: #{ctx.progress_percentage}%\n")
+    IO.puts("=== Investigation Summary ===")
+    IO.puts("Total duration: #{total_duration}ms")
+    IO.puts("Status: #{ctx.status}")
+    IO.puts("Artifacts: #{artifact_count}")
+    IO.puts("Signals: #{signal_count}")
+    IO.puts("Progress: #{ctx.progress_percentage}%\n")
 
     # Export results
     {:ok, export} = Core.synthesize_results(ctx)

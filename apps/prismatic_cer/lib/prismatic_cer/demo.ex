@@ -138,17 +138,17 @@ defmodule PrismaticCer.Demo do
     results =
       Enum.map(demo_steps, fn
         {:intro, title} ->
-          if verbose, do: Logger.info("\n=== #{title} ===\n")
+          if verbose, do: IO.puts("\n=== #{title} ===\n")
           {:intro, title}
 
         {:step, num, name, func} ->
-          if verbose, do: Logger.info("\n--- Step #{num}: #{name} ---\n")
+          if verbose, do: IO.puts("\n--- Step #{num}: #{name} ---\n")
           result = func.(opts)
-          if verbose, do: Logger.info("Result: #{inspect(result, pretty: true, limit: 5)}")
+          if verbose, do: IO.puts("Result: #{inspect(result, pretty: true, limit: 5)}")
           {:step, num, name, result}
 
         {:summary, title} ->
-          if verbose, do: Logger.info("\n=== #{title} ===\n")
+          if verbose, do: IO.puts("\n=== #{title} ===\n")
           {:summary, title}
       end)
 

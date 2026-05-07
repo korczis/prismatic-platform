@@ -227,7 +227,7 @@ defmodule Prismatic.CASCADE.Fixer do
       previews: Enum.map(fixable, &generate_diff/1)
     }
 
-    Logger.info("\n" <> Enum.join(summary.previews, "\n"))
+    IO.puts("\n" <> Enum.join(summary.previews, "\n"))
 
     IO.puts("""
 
@@ -302,8 +302,8 @@ defmodule Prismatic.CASCADE.Fixer do
     # Process each fix interactively
     results =
       Enum.map(fixable, fn fix ->
-        Logger.info(generate_diff(fix))
-        Logger.info("\nApply this fix? [y/n/q] ")
+        IO.puts(generate_diff(fix))
+        IO.puts("\nApply this fix? [y/n/q] ")
 
         case IO.gets("") |> String.trim() |> String.downcase() do
           "y" ->
@@ -337,7 +337,7 @@ defmodule Prismatic.CASCADE.Fixer do
     end
   catch
     :quit ->
-      Logger.info("\nFix session cancelled.")
+      IO.puts("\nFix session cancelled.")
 
       {:ok,
        %{

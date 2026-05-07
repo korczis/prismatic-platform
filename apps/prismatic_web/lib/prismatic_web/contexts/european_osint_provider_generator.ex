@@ -1,6 +1,4 @@
 defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
-  require Logger
-
   @moduledoc """
   European OSINT Provider Generator - Creates 27,000 European OSINT providers.
 
@@ -686,15 +684,15 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
 
   @spec generate_all_european_providers() :: term()
   def generate_all_european_providers do
-    Logger.info("🌍 Starting European OSINT Provider Generation...")
-    Logger.info("Target: 27,000 providers across 27 EU countries")
+    IO.puts("🌍 Starting European OSINT Provider Generation...")
+    IO.puts("Target: 27,000 providers across 27 EU countries")
 
     start_time = System.monotonic_time()
 
     providers =
       @eu_countries
       |> Enum.map(fn {country_key, country_data} ->
-        Logger.info("🚀 Generating 1,000 providers for #{country_data.name} #{country_data.flag}")
+        IO.puts("🚀 Generating 1,000 providers for #{country_data.name} #{country_data.flag}")
         generate_country_providers(country_key, country_data)
       end)
       |> List.flatten()
@@ -702,9 +700,9 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
     end_time = System.monotonic_time()
     duration = System.convert_time_unit(end_time - start_time, :native, :second)
 
-    Logger.info("✅ Generation Complete!")
-    Logger.info("📊 Generated: #{length(providers)} providers")
-    Logger.info("⏱️  Duration: #{duration} seconds")
+    IO.puts("✅ Generation Complete!")
+    IO.puts("📊 Generated: #{length(providers)} providers")
+    IO.puts("⏱️  Duration: #{duration} seconds")
     IO.puts("🚀 Rate: #{Float.round(length(providers) / duration, 2)} providers/second")
 
     providers
@@ -1149,7 +1147,7 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
 
   @spec save_providers_to_files(term()) :: term()
   def save_providers_to_files(providers) do
-    Logger.info("💾 Saving 27,000 providers to file system...")
+    IO.puts("💾 Saving 27,000 providers to file system...")
 
     # Create base directory
     base_dir = ".claude/osint_providers/eu_countries"
@@ -1183,8 +1181,8 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
       end)
     end)
 
-    Logger.info("✅ All 27,000 providers saved to file system!")
-    Logger.info("📁 Directory structure: #{base_dir}")
+    IO.puts("✅ All 27,000 providers saved to file system!")
+    IO.puts("📁 Directory structure: #{base_dir}")
   end
 
   @spec generate_statistics(term()) :: term()

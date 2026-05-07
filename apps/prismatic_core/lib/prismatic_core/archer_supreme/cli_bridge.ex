@@ -1,6 +1,4 @@
 defmodule PrismaticCore.ArcherSupreme.CliBridge do
-  require Logger
-
   @moduledoc """
   CLI bridge for Archer Supreme shell integration.
   Provides functions to log actions and generate reports via CLI.
@@ -24,18 +22,18 @@ defmodule PrismaticCore.ArcherSupreme.CliBridge do
         type_atom = parse_type(type)
         params = parse_params(rest)
         case ReportLogger.log_action(type_atom, params) do
-          :ok -> Logger.info("Report logged and updated successfully.")
-          {:error, reason} -> Logger.info("Error: #{inspect(reason)}")
+          :ok -> IO.puts("Report logged and updated successfully.")
+          {:error, reason} -> IO.puts("Error: #{inspect(reason)}")
         end
 
       ["report-path", type] ->
         type_atom = parse_type(type)
-        Logger.info(ReportLogger.report_path(type_atom))
+        IO.puts(ReportLogger.report_path(type_atom))
 
       _ ->
-        Logger.info("Usage:")
-        Logger.info("  log <strategic|operational|health_compliance> key1=val1 key2=val2 ...")
-        Logger.info("  report-path <strategic|operational|health_compliance>")
+        IO.puts("Usage:")
+        IO.puts("  log <strategic|operational|health_compliance> key1=val1 key2=val2 ...")
+        IO.puts("  report-path <strategic|operational|health_compliance>")
     end
   end
 

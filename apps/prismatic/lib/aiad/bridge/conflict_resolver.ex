@@ -495,12 +495,12 @@ defmodule AIAD.Bridge.ConflictResolver do
     else
       if dry_run do
         if verbose do
-          Logger.info("💡 Dry-run mode. Showing auto-merged values:")
+          IO.puts("💡 Dry-run mode. Showing auto-merged values:")
           display_resolutions(all_resolutions)
         end
       else
         if verbose do
-          Logger.info("✅ Auto-merged #{Enum.count(all_resolutions)} conflicts successfully")
+          IO.puts("✅ Auto-merged #{Enum.count(all_resolutions)} conflicts successfully")
         end
       end
 
@@ -510,7 +510,7 @@ defmodule AIAD.Bridge.ConflictResolver do
 
   defp resolve_interactively(conflicts, _dry_run, verbose) do
     if verbose do
-      Logger.info("\n🔧 Resolving conflicts interactively...")
+      IO.puts("\n🔧 Resolving conflicts interactively...")
     end
 
     # Group conflicts by agent
@@ -518,9 +518,9 @@ defmodule AIAD.Bridge.ConflictResolver do
 
     resolutions =
       Enum.flat_map(conflicts_by_agent, fn {agent_id, agent_conflicts} ->
-        Logger.info("\n" <> String.duplicate("━", 60))
-        Logger.info("Agent: #{agent_id}")
-        Logger.info(String.duplicate("━", 60))
+        IO.puts("\n" <> String.duplicate("━", 60))
+        IO.puts("Agent: #{agent_id}")
+        IO.puts(String.duplicate("━", 60))
 
         Enum.map(agent_conflicts, fn conflict ->
           resolve_conflict_interactively(conflict)
@@ -531,16 +531,16 @@ defmodule AIAD.Bridge.ConflictResolver do
   end
 
   defp resolve_conflict_interactively(conflict) do
-    Logger.info("\nField: #{conflict.field}")
-    Logger.info("Base value: #{format_value(conflict.base)}")
-    Logger.info("AIAD value: #{format_value(conflict.ours)}")
-    Logger.info("Registry value: #{format_value(conflict.theirs)}")
+    IO.puts("\nField: #{conflict.field}")
+    IO.puts("Base value: #{format_value(conflict.base)}")
+    IO.puts("AIAD value: #{format_value(conflict.ours)}")
+    IO.puts("Registry value: #{format_value(conflict.theirs)}")
 
-    Logger.info("\nChoose resolution:")
-    Logger.info("  1) Use AIAD value (ours)")
-    Logger.info("  2) Use Registry value (theirs)")
-    Logger.info("  3) Use Base value")
-    Logger.info("  4) Enter custom value")
+    IO.puts("\nChoose resolution:")
+    IO.puts("  1) Use AIAD value (ours)")
+    IO.puts("  2) Use Registry value (theirs)")
+    IO.puts("  3) Use Base value")
+    IO.puts("  4) Enter custom value")
 
     choice = IO.gets("Enter choice (1-4): ") |> String.trim()
 
@@ -559,7 +559,7 @@ defmodule AIAD.Bridge.ConflictResolver do
           IO.gets("Enter custom value: ") |> String.trim()
 
         _ ->
-          Logger.info("Invalid choice. Using AIAD value by default.")
+          IO.puts("Invalid choice. Using AIAD value by default.")
           conflict.ours
       end
 
@@ -621,10 +621,10 @@ defmodule AIAD.Bridge.ConflictResolver do
     resolutions_by_agent = Enum.group_by(resolutions, & &1.agent_id)
 
     Enum.each(resolutions_by_agent, fn {agent_id, agent_resolutions} ->
-      Logger.info("\n  Agent: #{agent_id}")
+      IO.puts("\n  Agent: #{agent_id}")
 
       Enum.each(agent_resolutions, fn resolution ->
-        Logger.info("    #{resolution.field}: #{format_value(resolution.resolved_value)}")
+        IO.puts("    #{resolution.field}: #{format_value(resolution.resolved_value)}")
       end)
     end)
   end

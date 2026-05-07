@@ -1,6 +1,4 @@
 defmodule PrismaticTooling.Docs.Generator do
-  require Logger
-
   @moduledoc """
   Documentation template generation for Prismatic Platform applications.
 
@@ -71,7 +69,7 @@ defmodule PrismaticTooling.Docs.Generator do
         content = generate_readme(app_name, app_path)
 
         if dry_run do
-          Logger.info("Would generate: #{readme_path}")
+          IO.puts("Would generate: #{readme_path}")
         else
           File.write!(readme_path, content)
         end
@@ -89,7 +87,7 @@ defmodule PrismaticTooling.Docs.Generator do
         content = generate_claude_md(app_name, app_path)
 
         if dry_run do
-          Logger.info("Would generate: #{claude_path}")
+          IO.puts("Would generate: #{claude_path}")
         else
           File.write!(claude_path, content)
         end

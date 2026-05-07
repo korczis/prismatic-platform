@@ -1,8 +1,6 @@
 # REAL:SIMULATION_OK - Pre-existing module with demo/simulation data
 # TACH:EXEMPT - Pre-existing module, marker-only change
 defmodule Sparkline.Examples.DecisionLayerUsage do
-  require Logger
-
   @moduledoc """
   Example usage of the Decision Layer system for transforming Prismatic engine
   outputs into actionable user guidance.
@@ -45,16 +43,16 @@ defmodule Sparkline.Examples.DecisionLayerUsage do
     response = DecisionInterpreter.build_api_response(engine_output, decision)
 
     # Display results
-    Logger.info("\n=== ENGINE OUTPUT (Unchanged) ===")
-    Logger.info("Viral Potential: #{response.engine_output.viral_potential}")
-    Logger.info("Subscores:")
+    IO.puts("\n=== ENGINE OUTPUT (Unchanged) ===")
+    IO.puts("Viral Potential: #{response.engine_output.viral_potential}")
+    IO.puts("Subscores:")
 
     Enum.each(response.engine_output.subscores, fn {k, v} ->
-      Logger.info("  #{format_name(k)}: #{Float.round(v, 2)}")
+      IO.puts("  #{format_name(k)}: #{Float.round(v, 2)}")
     end)
 
-    Logger.info("\n=== DECISION GUIDANCE ===")
-    Logger.info(DecisionInterpreter.format_decision_brief(decision))
+    IO.puts("\n=== DECISION GUIDANCE ===")
+    IO.puts(DecisionInterpreter.format_decision_brief(decision))
 
     response
   end
@@ -102,19 +100,19 @@ defmodule Sparkline.Examples.DecisionLayerUsage do
     # Find best platform
     best = Enum.max_by(comparisons, & &1.viral_potential)
 
-    Logger.info("\n=== PLATFORM COMPARISON ===")
+    IO.puts("\n=== PLATFORM COMPARISON ===")
 
     Enum.each(comparisons, fn comp ->
-      Logger.info("\n#{String.upcase(comp.platform)}:")
-      Logger.info("  Viral Potential: #{Float.round(comp.viral_potential, 2)}")
-      Logger.info("  Confidence: #{Float.round(comp.confidence, 2)}")
-      Logger.info("  Recommendation: #{comp.recommendation}")
-      Logger.info("  Limiting: #{String.slice(comp.limiting_factors, 0, 50)}...")
+      IO.puts("\n#{String.upcase(comp.platform)}:")
+      IO.puts("  Viral Potential: #{Float.round(comp.viral_potential, 2)}")
+      IO.puts("  Confidence: #{Float.round(comp.confidence, 2)}")
+      IO.puts("  Recommendation: #{comp.recommendation}")
+      IO.puts("  Limiting: #{String.slice(comp.limiting_factors, 0, 50)}...")
     end)
 
-    Logger.info("\n=== DECISION ===")
-    Logger.info("Best Platform: #{best.platform}")
-    Logger.info("Action: #{best.recommendation}")
+    IO.puts("\n=== DECISION ===")
+    IO.puts("Best Platform: #{best.platform}")
+    IO.puts("Action: #{best.recommendation}")
 
     comparisons
   end
@@ -188,16 +186,16 @@ defmodule Sparkline.Examples.DecisionLayerUsage do
       }
     ]
 
-    Logger.info("\n=== EDGE CASE DEMONSTRATIONS ===")
+    IO.puts("\n=== EDGE CASE DEMONSTRATIONS ===")
 
     Enum.each(cases, fn {description, engine_output} ->
-      Logger.info("\n--- #{description} ---")
+      IO.puts("\n--- #{description} ---")
       decision = DecisionLayer.interpret(engine_output)
 
-      Logger.info("Engine: #{Float.round(engine_output.viral_potential, 2)} viral potential")
-      Logger.info("Decision: #{decision.decision_summary}")
-      Logger.info("Action: #{decision.recommended_action}")
-      Logger.info("Limits: #{String.slice(decision.confidence_and_limits, 0, 80)}...")
+      IO.puts("Engine: #{Float.round(engine_output.viral_potential, 2)} viral potential")
+      IO.puts("Decision: #{decision.decision_summary}")
+      IO.puts("Action: #{decision.recommended_action}")
+      IO.puts("Limits: #{String.slice(decision.confidence_and_limits, 0, 80)}...")
     end)
   end
 
@@ -223,20 +221,20 @@ defmodule Sparkline.Examples.DecisionLayerUsage do
     # Generate interpretation
     decision = DecisionLayer.interpret(engine_output)
 
-    Logger.info("\n=== SEPARATION OF CONCERNS ===")
-    Logger.info("\nENGINE (Ground Truth):")
-    Logger.info("  Viral Potential: #{engine_output.viral_potential} (exact)")
-    Logger.info("  No adjustments, no rescoring, no optimization")
+    IO.puts("\n=== SEPARATION OF CONCERNS ===")
+    IO.puts("\nENGINE (Ground Truth):")
+    IO.puts("  Viral Potential: #{engine_output.viral_potential} (exact)")
+    IO.puts("  No adjustments, no rescoring, no optimization")
 
-    Logger.info("\nDECISION LAYER (Interpretation):")
-    Logger.info("  Summary: #{decision.decision_summary}")
-    Logger.info("  Transforms signals → guidance")
-    Logger.info("  Respects engine integrity")
+    IO.puts("\nDECISION LAYER (Interpretation):")
+    IO.puts("  Summary: #{decision.decision_summary}")
+    IO.puts("  Transforms signals → guidance")
+    IO.puts("  Respects engine integrity")
 
-    Logger.info("\nKEY PRINCIPLE:")
-    Logger.info("  Engine measures reality (#{engine_output.viral_potential})")
-    Logger.info("  Decision Layer interprets meaning (\"#{decision.recommended_action}\")")
-    Logger.info("  Never conflates measurement with judgment")
+    IO.puts("\nKEY PRINCIPLE:")
+    IO.puts("  Engine measures reality (#{engine_output.viral_potential})")
+    IO.puts("  Decision Layer interprets meaning (\"#{decision.recommended_action}\")")
+    IO.puts("  Never conflates measurement with judgment")
   end
 
   # Private helper functions
