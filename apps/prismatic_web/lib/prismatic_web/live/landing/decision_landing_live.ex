@@ -354,95 +354,110 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
         </section>
 
         <%!-- Modules --%>
-        <section id="modules" class="px-6 py-24 border-t border-white/[0.08]" aria-labelledby="modules-heading">
-          <div class="max-w-6xl mx-auto">
-            <div class="flex items-end justify-between mb-16">
+        <section
+          id="modules"
+          class="border-t border-white/[0.08] py-20 sm:py-24"
+          aria-labelledby="modules-heading"
+          data-test="modules-section"
+        >
+          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div class="max-w-xl">
                 <span class="text-xs uppercase tracking-widest text-red-600">Modules</span>
-                <h2 id="modules-heading" class="mt-4 text-3xl font-bold">Four systems.<br />One decision authority.</h2>
+                <h2 id="modules-heading" class="mt-4 text-2xl sm:text-3xl font-bold">
+                  Four systems.<br />One decision authority.
+                </h2>
               </div>
               <.link
                 navigate={~p"/developers"}
-                class="hidden sm:inline-flex items-center text-xs text-gray-500 hover:text-white transition-colors"
+                class="inline-flex items-center text-xs text-gray-500 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm"
               >
                 Developer docs →
               </.link>
             </div>
 
-            <div class="space-y-4">
-              <.module_card
-                number="01"
-                title="Due Diligence Engine"
-                href={~p"/corporate-dd"}
-                outcome="Proceed / Caution / Halt recommendation with confidence score and evidence trail."
-                accent={true}
-              >
-                <:blurb>
-                  Investment and M&amp;A due diligence with structured evidence,
-                  competing hypotheses, and deterministic risk scoring.
-                </:blurb>
-                <:bullet>Evidence collection from live OSINT registry with provenance</:bullet>
-                <:bullet>Multi-dimension scoring: legal, financial, integrity, evidence completeness</:bullet>
-                <:bullet>Competing hypothesis evaluation with Bayesian posterior updating</:bullet>
-                <:related href={~p"/blog/complete-guide-to-prismatic-osint-adapters"} label="OSINT adapters guide" />
-                <:related href={~p"/glossary"} label="Glossary" />
-                <:related href={~p"/hub/dd/cases"} label="Case runner" />
-              </.module_card>
+            <ul role="list" class="mt-10 grid gap-6 md:grid-cols-2" data-test="modules-list">
+              <li>
+                <.module_card
+                  number="01"
+                  title="Due Diligence Engine"
+                  href={~p"/corporate-dd"}
+                  outcome="Proceed / Caution / Halt recommendation with confidence score and evidence trail."
+                  accent={true}
+                >
+                  <:blurb>
+                    Investment and M&amp;A due diligence with structured evidence,
+                    competing hypotheses, and deterministic risk scoring.
+                  </:blurb>
+                  <:bullet>Evidence collection from live OSINT registry with provenance</:bullet>
+                  <:bullet>Multi-dimension scoring: legal, financial, integrity, evidence completeness</:bullet>
+                  <:bullet>Competing hypothesis evaluation with Bayesian posterior updating</:bullet>
+                  <:related href={~p"/blog/complete-guide-to-prismatic-osint-adapters"} label="OSINT adapters guide" />
+                  <:related href={~p"/glossary"} label="Glossary" />
+                  <:related href={~p"/hub/dd/cases"} label="Case runner" />
+                </.module_card>
+              </li>
 
-              <.module_card
-                number="02"
-                title="Risk Intelligence System"
-                href={~p"/cer"}
-                outcome="Quantified risk scores, continuously updated. Every score traceable to source evidence."
-              >
-                <:blurb>
-                  Continuous external risk monitoring with behavioral anomaly detection
-                  and board-grade reporting for critical infrastructure.
-                </:blurb>
-                <:bullet>Structured scoring pipeline across eight risk dimensions</:bullet>
-                <:bullet>Statistical anomaly detection with drift monitoring</:bullet>
-                <:bullet>NIS2, DORA, ZKB compliance mapping with evidence chains</:bullet>
-                <:related href={~p"/cer"} label="CER / NIS2" />
-                <:related href={~p"/hub/perimeter"} label="Perimeter (EASM)" />
-                <:related href={~p"/blog"} label="Compliance writing" />
-              </.module_card>
+              <li>
+                <.module_card
+                  number="02"
+                  title="Risk Intelligence System"
+                  href={~p"/cer"}
+                  outcome="Quantified risk scores, continuously updated. Every score traceable to source evidence."
+                >
+                  <:blurb>
+                    Continuous external risk monitoring with behavioral anomaly detection
+                    and board-grade reporting for critical infrastructure.
+                  </:blurb>
+                  <:bullet>Structured scoring pipeline across eight risk dimensions</:bullet>
+                  <:bullet>Statistical anomaly detection with drift monitoring</:bullet>
+                  <:bullet>NIS2, DORA, ZKB compliance mapping with evidence chains</:bullet>
+                  <:related href={~p"/cer"} label="CER / NIS2" />
+                  <:related href={~p"/hub/perimeter"} label="Perimeter (EASM)" />
+                  <:related href={~p"/blog"} label="Compliance writing" />
+                </.module_card>
+              </li>
 
-              <.module_card
-                number="03"
-                title="OSINT Investigation Platform"
-                href={~p"/hub/osint/tools"}
-                outcome="Comprehensive intelligence dossier. Cross-referenced. Source-attributed. Confidence-weighted."
-              >
-                <:blurb>
-                  Multi-source intelligence gathering with entity resolution
-                  and relationship graph analysis across {LiveData.bundle_osint_total(@data)} adapters.
-                </:blurb>
-                <:bullet>Self-registering adapters (Czech, EU, UK, US, global, sanctions)</:bullet>
-                <:bullet>Entity resolution with graph-based relationship mapping</:bullet>
-                <:bullet>Real-time investigation session orchestration</:bullet>
-                <:related href={~p"/hub/osint/tools"} label="Browse toolbox" />
-                <:related href={~p"/osint/demo"} label="Public demo" />
-                <:related href={~p"/osint/public/email"} label="Email check" />
-              </.module_card>
+              <li>
+                <.module_card
+                  number="03"
+                  title="OSINT Investigation Platform"
+                  href={~p"/hub/osint/tools"}
+                  outcome="Comprehensive intelligence dossier. Cross-referenced. Source-attributed. Confidence-weighted."
+                >
+                  <:blurb>
+                    Multi-source intelligence gathering with entity resolution
+                    and relationship graph analysis across {LiveData.bundle_osint_total(@data)} adapters.
+                  </:blurb>
+                  <:bullet>Self-registering adapters (Czech, EU, UK, US, global, sanctions)</:bullet>
+                  <:bullet>Entity resolution with graph-based relationship mapping</:bullet>
+                  <:bullet>Real-time investigation session orchestration</:bullet>
+                  <:related href={~p"/hub/osint/tools"} label="Browse toolbox" />
+                  <:related href={~p"/osint/demo"} label="Public demo" />
+                  <:related href={~p"/osint/public/email"} label="Email check" />
+                </.module_card>
+              </li>
 
-              <.module_card
-                number="04"
-                title="Strategic Decision Layer"
-                href={~p"/hub/dd/decisions"}
-                outcome="Every decision traceable to evidence. Every recommendation auditable. System accuracy measurable."
-              >
-                <:blurb>
-                  Decision infrastructure that separates evidence from opinion,
-                  tracks outcomes, and calibrates over time.
-                </:blurb>
-                <:bullet>Explicit hypothesis competition with evidence linking</:bullet>
-                <:bullet>Confidence derived from evidence quantity, quality, consistency</:bullet>
-                <:bullet>Outcome tracking with recommendation-vs-reality calibration</:bullet>
-                <:related href={~p"/hub/dd/decisions/calibration"} label="Calibration" />
-                <:related href={~p"/blog/meta-evolution-when-ai-evolves-ai"} label="Meta-evolution" />
-                <:related href={~p"/glossary"} label="Key terms" />
-              </.module_card>
-            </div>
+              <li>
+                <.module_card
+                  number="04"
+                  title="Strategic Decision Layer"
+                  href={~p"/hub/dd/decisions"}
+                  outcome="Every decision traceable to evidence. Every recommendation auditable. System accuracy measurable."
+                >
+                  <:blurb>
+                    Decision infrastructure that separates evidence from opinion,
+                    tracks outcomes, and calibrates over time.
+                  </:blurb>
+                  <:bullet>Explicit hypothesis competition with evidence linking</:bullet>
+                  <:bullet>Confidence derived from evidence quantity, quality, consistency</:bullet>
+                  <:bullet>Outcome tracking with recommendation-vs-reality calibration</:bullet>
+                  <:related href={~p"/hub/dd/decisions/calibration"} label="Calibration" />
+                  <:related href={~p"/blog/meta-evolution-when-ai-evolves-ai"} label="Meta-evolution" />
+                  <:related href={~p"/glossary"} label="Key terms" />
+                </.module_card>
+              </li>
+            </ul>
           </div>
         </section>
 
@@ -1122,82 +1137,98 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
 
   defp module_card(assigns) do
     ~H"""
-    <.link
-      navigate={@href}
+    <article
       data-test="module-card"
       data-test-number={@number}
       class={[
-        "block bg-gray-950 p-6 sm:p-10 lg:p-12 border-l-2 hover:bg-white/[0.02] transition-colors group",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
-        if(@accent, do: "border-red-600", else: "border-white/20 hover:border-white/40")
+        "relative group flex flex-col h-full rounded-2xl border bg-gray-950/80 p-6 sm:p-8 shadow-sm transition-colors",
+        "hover:bg-gray-950 focus-within:bg-gray-950",
+        if(@accent,
+          do: "border-red-600/40 hover:border-red-600/70 focus-within:border-red-600/70",
+          else: "border-white/10 hover:border-white/30 focus-within:border-white/30"
+        )
       ]}
     >
-      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 lg:gap-10">
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-3">
-            <span
-              class={[
-                "inline-flex items-center justify-center w-9 h-9 text-xs font-mono font-bold tracking-tight border transition-colors",
-                if(@accent,
-                  do: "border-red-600/60 text-red-600 bg-red-600/[0.04] group-hover:bg-red-600/[0.08]",
-                  else: "border-white/20 text-gray-400 group-hover:border-white/40 group-hover:text-white"
-                )
-              ]}
+      <%!-- Header: number badge + title (title is the entire-card link via ::before overlay) --%>
+      <div class="flex items-start gap-3">
+        <span
+          class={[
+            "inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border text-xs font-mono font-bold tracking-tight transition-colors",
+            if(@accent,
+              do: "border-red-600/50 bg-red-600/[0.06] text-red-600",
+              else: "border-white/15 bg-white/[0.02] text-gray-400 group-hover:border-white/30 group-hover:text-white"
+            )
+          ]}
+          aria-hidden="true"
+        >
+          {@number}
+        </span>
+        <h3 class="text-lg sm:text-xl font-bold leading-tight text-white">
+          <span class="sr-only">Module {@number}:</span>
+          <.link
+            navigate={@href}
+            class="outline-none before:absolute before:inset-0 before:rounded-2xl focus-visible:before:ring-2 focus-visible:before:ring-red-600/60 focus-visible:before:ring-offset-2 focus-visible:before:ring-offset-black hover:text-red-500 transition-colors"
+          >
+            {@title}
+          </.link>
+        </h3>
+      </div>
+
+      <%!-- Description --%>
+      <p class="mt-4 text-sm text-gray-400 leading-relaxed">{render_slot(@blurb)}</p>
+
+      <%!-- Capability list with real check icons --%>
+      <ul class="mt-5 space-y-2.5 text-sm" role="list" data-test="module-card-capabilities">
+        <%= for b <- @bullet do %>
+          <li class="flex items-start gap-3">
+            <svg
+              class="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
               aria-hidden="true"
+              focusable="false"
             >
-              {@number}
-            </span>
-            <span class="sr-only">Module {@number}:</span>
-            <h3 class="text-xl sm:text-2xl font-bold group-hover:text-white transition-colors">
-              {@title}
-            </h3>
-          </div>
-          <p class="mt-4 text-gray-400 max-w-2xl leading-relaxed">{render_slot(@blurb)}</p>
-          <ul class="mt-5 space-y-2.5 text-sm" role="list" data-test="module-card-capabilities">
-            <%= for b <- @bullet do %>
-              <li class="flex items-start gap-3">
-                <svg
-                  class="w-4 h-4 mt-0.5 text-red-600 flex-shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2.5"
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-                <span class="text-gray-400 leading-relaxed">{render_slot(b)}</span>
-              </li>
-            <% end %>
-          </ul>
-          <%= if @related != [] do %>
-            <div class="mt-6 flex flex-wrap items-center gap-2 text-xs" data-test="module-card-related">
-              <span class="text-gray-600 uppercase tracking-widest">Related:</span>
-              <%= for r <- @related do %>
-                <.link
-                  navigate={r.href}
-                  class="inline-flex items-center border border-white/10 rounded-sm px-2.5 py-1 text-gray-400 hover:text-white hover:border-white/40 hover:bg-white/[0.02] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/50"
-                >
-                  {r.label}
-                </.link>
-              <% end %>
-            </div>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.5"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+            <span class="text-gray-300 leading-relaxed">{render_slot(b)}</span>
+          </li>
+        <% end %>
+      </ul>
+
+      <%!-- Related-link chips. relative + z-10 keeps them clickable over the card-link overlay. --%>
+      <%= if @related != [] do %>
+        <div
+          class="relative z-10 mt-5 flex flex-wrap gap-2 text-xs"
+          data-test="module-card-related"
+        >
+          <%= for r <- @related do %>
+            <.link
+              navigate={r.href}
+              class="inline-flex items-center rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1 text-gray-300 transition-colors hover:border-white/30 hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            >
+              {r.label}
+            </.link>
           <% end %>
         </div>
-        <div
-          class="lg:text-right lg:max-w-xs lg:flex-shrink-0 lg:border-l lg:border-white/[0.06] lg:pl-8 pt-4 lg:pt-0 border-t lg:border-t-0 border-white/[0.06]"
-          data-test="module-card-outcome"
-        >
-          <span class="text-xs uppercase tracking-widest text-gray-600">Outcome</span>
-          <p class="mt-2 text-sm text-gray-300 leading-relaxed">{@outcome}</p>
-        </div>
+      <% end %>
+
+      <%!-- Outcome panel: stacked inside the card, pushed to bottom via mt-auto --%>
+      <div
+        class="mt-6 rounded-xl border border-white/10 bg-black/40 p-4"
+        data-test="module-card-outcome"
+      >
+        <span class="text-[0.65rem] font-semibold uppercase tracking-widest text-gray-500">
+          Outcome
+        </span>
+        <p class="mt-1.5 text-sm leading-relaxed text-gray-300">{@outcome}</p>
       </div>
-    </.link>
+    </article>
     """
   end
 

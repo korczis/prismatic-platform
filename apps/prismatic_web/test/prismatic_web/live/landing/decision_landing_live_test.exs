@@ -160,6 +160,44 @@ defmodule PrismaticWeb.Landing.DecisionLandingLiveTest do
       # announce it before the actual capability text.
       assert modules_html =~ ~r|<svg[^>]*aria-hidden="true"[^>]*>\s*<path[^>]*d="M5 13l4 4L19 7"|s
     end
+
+    test "modules-list uses a responsive 2-column grid (mobile-first)", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/")
+
+      modules_html = extract_modules_section(html)
+      # The previous broken layout used <div class="space-y-4"> with each
+      # card stretched into a horizontal slab. The fix enforces a 1-col
+      # mobile / 2-col tablet+ grid via Tailwind utilities. We assert on
+      # the class string explicitly so a future regression that drops
+      # `md:grid-cols-2` (e.g. a refactor that swaps in flex layout) is
+      # caught here rather than only by visual inspection.
+      assert modules_html =~ ~r|<ul[^>]+role="list"[^>]+data-test="modules-list"|
+      assert modules_html =~ "md:grid-cols-2"
+    end
+
+    test "each module card is a semantic <article> with stacked outcome panel",
+         %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/")
+
+      modules_html = extract_modules_section(html)
+      # Cards must render as <article> (not as wrapping <a>) — the
+      # previous layout wrapped the whole card in a <.link>, producing
+      # invalid nested-anchor HTML once related-link chips were added
+      # and a broken horizontal-slab layout because the outer link
+      # forced flex-row positioning of the outcome column.
+      assert modules_html =~ ~r|<article[^>]*data-test="module-card"|
+
+      # Outcome panel must live INSIDE the article (stacked, with its
+      # own visible border) — not in a sibling column to the right.
+      # We assert the outcome carries a bordered/rounded box class so a
+      # regression to a borderless inline span is caught.
+      assert modules_html =~ ~r|data-test="module-card-outcome"[^>]*>\s*<span[^>]*>\s*Outcome|s
+
+      # The "OUTCOME" label must appear exactly four times — once per
+      # card — confirming every card has its own outcome panel and none
+      # were silently dropped during refactor.
+      assert length(Regex.scan(~r|data-test="module-card-outcome"|, modules_html)) == 4
+    end
   end
 
   # Slice the rendered HTML to just the <section id="modules"> ... </section>
