@@ -68,7 +68,17 @@ defmodule AiDrift.Schemas.Policy do
     timestamps(type: :utc_datetime)
   end
 
-  @required_fields [:name, :version, :cost_fp, :cost_fn, :profile, :tests, :calibration_method, :derived_threshold, :environment]
+  @required_fields [
+    :name,
+    :version,
+    :cost_fp,
+    :cost_fn,
+    :profile,
+    :tests,
+    :calibration_method,
+    :derived_threshold,
+    :environment
+  ]
   @optional_fields [:description, :is_active, :metadata, :created_by, :activated_at, :deactivated_at]
 
   @doc """

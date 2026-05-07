@@ -57,7 +57,16 @@ defmodule AiDrift.Schemas.Calibration do
   end
 
   @required_fields [:policy_id, :method, :training_data_size, :trained_at, :environment]
-  @optional_fields [:parameters, :validation_metrics, :is_active, :expires_at, :training_duration_ms, :model_version, :feature_importance, :calibration_curve_data]
+  @optional_fields [
+    :parameters,
+    :validation_metrics,
+    :is_active,
+    :expires_at,
+    :training_duration_ms,
+    :model_version,
+    :feature_importance,
+    :calibration_curve_data
+  ]
 
   @doc """
   Creates a changeset for calibration creation and updates.

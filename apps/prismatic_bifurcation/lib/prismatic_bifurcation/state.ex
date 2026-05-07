@@ -509,7 +509,8 @@ defmodule PrismaticBifurcation.State do
   defp format_bifurcation_result({:no, indicators}), do: %{near_bifurcation: false, indicators: indicators}
 
   @doc false
-  @spec wrap_in_decision_envelope(map(), atom(), String.t(), keyword()) :: {:ok, DecisionEnvelope.t()} | {:error, term()}
+  @spec wrap_in_decision_envelope(map(), atom(), String.t(), keyword()) ::
+          {:ok, DecisionEnvelope.t()} | {:error, term()}
   defp wrap_in_decision_envelope(payload, decision_type, source, opts) do
     # Extract confidence from payload based on analysis type
     confidence = calculate_confidence(payload, decision_type)

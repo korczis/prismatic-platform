@@ -12,8 +12,30 @@ defmodule PrismaticHydra.Pipeline.ProducerTest do
   describe "push_messages/2" do
     test "enqueues messages", %{producer: name} do
       messages = [
-        %{adapter_key: "czech_ares", category: :czech, entity_key: "1", adapter_module: FakeModule, operation: :search, params: %{}, priority: 2, scheduled_at: DateTime.utc_now(), attempt: 1, max_attempts: 3},
-        %{adapter_key: "czech_justice", category: :czech, entity_key: "2", adapter_module: FakeModule, operation: :search, params: %{}, priority: 2, scheduled_at: DateTime.utc_now(), attempt: 1, max_attempts: 3}
+        %{
+          adapter_key: "czech_ares",
+          category: :czech,
+          entity_key: "1",
+          adapter_module: FakeModule,
+          operation: :search,
+          params: %{},
+          priority: 2,
+          scheduled_at: DateTime.utc_now(),
+          attempt: 1,
+          max_attempts: 3
+        },
+        %{
+          adapter_key: "czech_justice",
+          category: :czech,
+          entity_key: "2",
+          adapter_module: FakeModule,
+          operation: :search,
+          params: %{},
+          priority: 2,
+          scheduled_at: DateTime.utc_now(),
+          attempt: 1,
+          max_attempts: 3
+        }
       ]
 
       :ok = Producer.push_messages(name, messages)
@@ -60,8 +82,30 @@ defmodule PrismaticHydra.Pipeline.ProducerTest do
       {:ok, _pid} = Producer.start_link(name: name, category_filter: :czech)
 
       messages = [
-        %{adapter_key: "czech_ares", category: :czech, entity_key: "1", adapter_module: FakeModule, operation: :search, params: %{}, priority: 2, scheduled_at: DateTime.utc_now(), attempt: 1, max_attempts: 3},
-        %{adapter_key: "global_shodan", category: :global, entity_key: "2", adapter_module: FakeModule, operation: :search, params: %{}, priority: 5, scheduled_at: DateTime.utc_now(), attempt: 1, max_attempts: 3}
+        %{
+          adapter_key: "czech_ares",
+          category: :czech,
+          entity_key: "1",
+          adapter_module: FakeModule,
+          operation: :search,
+          params: %{},
+          priority: 2,
+          scheduled_at: DateTime.utc_now(),
+          attempt: 1,
+          max_attempts: 3
+        },
+        %{
+          adapter_key: "global_shodan",
+          category: :global,
+          entity_key: "2",
+          adapter_module: FakeModule,
+          operation: :search,
+          params: %{},
+          priority: 5,
+          scheduled_at: DateTime.utc_now(),
+          attempt: 1,
+          max_attempts: 3
+        }
       ]
 
       :ok = Producer.push_messages(name, messages)

@@ -1036,7 +1036,14 @@ defmodule PrismaticBifurcation.Numerical.SVD do
     end
   end
 
-  @spec apply_jacobi_rotation_to_a(matrix(), non_neg_integer(), non_neg_integer(), float(), float(), pos_integer()) :: matrix()
+  @spec apply_jacobi_rotation_to_a(
+          matrix(),
+          non_neg_integer(),
+          non_neg_integer(),
+          float(),
+          float(),
+          pos_integer()
+        ) :: matrix()
   defp apply_jacobi_rotation_to_a(a, p, q, c, s, n) do
     # Compute A' = J^T * A * J for symmetric matrix
     a_pp = get_element(a, p, p)
@@ -1074,7 +1081,14 @@ defmodule PrismaticBifurcation.Numerical.SVD do
     end)
   end
 
-  @spec apply_jacobi_rotation_to_v(matrix(), non_neg_integer(), non_neg_integer(), float(), float(), pos_integer()) :: matrix()
+  @spec apply_jacobi_rotation_to_v(
+          matrix(),
+          non_neg_integer(),
+          non_neg_integer(),
+          float(),
+          float(),
+          pos_integer()
+        ) :: matrix()
   defp apply_jacobi_rotation_to_v(v, p, q, c, s, n) do
     # Update V: V' = V * J
     Enum.reduce(0..(n - 1), v, fn i, acc ->

@@ -69,8 +69,30 @@ defmodule AiDrift.Schemas.Decision do
     timestamps(type: :utc_datetime, updated_at: false)
   end
 
-  @required_fields [:policy_id, :request_id, :detected, :probability, :threshold, :policy_version, :reference_sample_size, :observed_sample_size, :environment]
-  @optional_fields [:ensemble_scores, :calibration_data, :uncertainty_data, :monitoring_data, :artifact_data, :gates_passed, :execution_time_ms, :model_name, :model_version, :drift_type, :confidence_score]
+  @required_fields [
+    :policy_id,
+    :request_id,
+    :detected,
+    :probability,
+    :threshold,
+    :policy_version,
+    :reference_sample_size,
+    :observed_sample_size,
+    :environment
+  ]
+  @optional_fields [
+    :ensemble_scores,
+    :calibration_data,
+    :uncertainty_data,
+    :monitoring_data,
+    :artifact_data,
+    :gates_passed,
+    :execution_time_ms,
+    :model_name,
+    :model_version,
+    :drift_type,
+    :confidence_score
+  ]
 
   @doc """
   Creates a changeset for decision creation.
