@@ -137,6 +137,26 @@ defmodule Mix.Tasks.Check.Doctrines.NmndTest do
       assert Nmnd.check([file], []) == :ok
     end
 
+    test "TODO inside plain heredoc string is not flagged (markdown table)" do
+      file =
+        write_lib_file("""
+        defmodule Foo do
+          def render do
+            IO.puts(\"\"\"
+            ## Status
+
+            | Check | Status |
+            |-------|--------|
+            | TODO | none |
+            | XXX | placeholder |
+            \"\"\")
+          end
+        end
+        """)
+
+      assert Nmnd.check([file], []) == :ok
+    end
+
     test "TODO inside identifier (snake_case) is not flagged" do
       # Existing \\bTODO\\b regex already handles this via word boundaries on
       # underscored identifiers; this test locks that behaviour in.

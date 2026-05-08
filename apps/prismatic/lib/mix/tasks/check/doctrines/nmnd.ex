@@ -75,24 +75,32 @@ defmodule Mix.Tasks.Check.Doctrines.Nmnd do
     end)
   end
 
-  # Per-line stripping with cross-line state for HEEX/heredoc sigils.
-  # State :normal -> :in_heex when ~H""" opens; :in_heex -> :normal when """ closes.
-  # Within :in_heex the entire line is treated as template (returns "").
-  defp strip_with_state(line, :in_heex) do
+  # Per-line stripping with cross-line state for plain `"""` and sigil
+  # (~H"""/~S""") heredocs. State :normal -> :in_heredoc when an unclosed
+  # heredoc opens; :in_heredoc -> :normal when the closing `"""` is reached.
+  # Within :in_heredoc the entire line is treated as string content (returns "").
+  defp strip_with_state(line, :in_heredoc) do
     if String.match?(line, ~r/^\s*"""/) do
       {"", :normal}
     else
-      {"", :in_heex}
+      {"", :in_heredoc}
     end
   end
 
   defp strip_with_state(line, :normal) do
     cond do
+      # Sigil heredoc opener (~H""" or ~S""") that does NOT close on same line
       String.match?(line, ~r/~[HS]"""/) and not String.match?(line, ~r/~[HS]""".*"""/) ->
-        # Open heredoc on this line, no close on same line: enter heredoc state.
-        # Strip from sigil opener onwards on this line.
         stripped = Regex.replace(~r/~[HS]""".*$/, line, "")
-        {strip_inline(stripped), :in_heex}
+        {strip_inline(stripped), :in_heredoc}
+
+      # Plain heredoc opener (`"""`) that does NOT close on same line.
+      # Pattern matches `"""` not preceded by a sigil prefix and not followed
+      # by another `"""` on the same line.
+      String.match?(line, ~r/(?<![~][HS])"""/) and
+          not String.match?(line, ~r/(?<![~][HS])""".*"""/) ->
+        stripped = Regex.replace(~r/""".*$/, line, "")
+        {strip_inline(stripped), :in_heredoc}
 
       true ->
         {strip_inline(line), :normal}
