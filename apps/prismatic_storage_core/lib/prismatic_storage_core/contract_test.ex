@@ -37,12 +37,24 @@ defmodule PrismaticStorageCore.ContractTest do
         traits: [PrismaticStorageCore.Traits.Storable],
         adapter_opts: [config: %{timeout: 5000}]
 
+      # With ExUnit @moduletag directives (emitted at expansion time
+      # so they apply to ALL generated trait tests — eliminates the need
+      # for callers to maintain @moduletag-before-`use` ordering, which
+      # `mix format` does not preserve).
+      use PrismaticStorageCore.ContractTest,
+        adapter_module: MyStorageAdapter,
+        traits: [PrismaticStorageCore.Traits.Storable],
+        moduletags: [:integration, :real_backend, timeout: 60_000]
+
   """
 
   defmacro __using__(opts) do
     adapter_module = Keyword.fetch!(opts, :adapter_module)
     traits = Keyword.fetch!(opts, :traits)
     adapter_opts = Keyword.get(opts, :adapter_opts, [])
+    moduletags = Keyword.get(opts, :moduletags, [])
+
+    moduletag_decls = build_moduletag_decls(moduletags)
 
     quote do
       import PrismaticStorageCore.ContractTest
@@ -50,6 +62,11 @@ defmodule PrismaticStorageCore.ContractTest do
       @adapter_module unquote(adapter_module)
       @traits unquote(traits)
       @adapter_opts unquote(adapter_opts)
+
+      # @moduletag directives emitted from `:moduletags` option. These are
+      # set BEFORE the test-generating macros below run, so all generated
+      # trait + compliance tests inherit the tags. See @moduledoc example.
+      unquote_splicing(moduletag_decls)
 
       setup do
         adapter = @adapter_module.new(@adapter_opts)
@@ -61,6 +78,25 @@ defmodule PrismaticStorageCore.ContractTest do
 
       # Generate general compliance tests
       unquote(generate_compliance_tests())
+    end
+  end
+
+  @spec build_moduletag_decls([atom() | {atom(), term()}]) :: [Macro.t()]
+  defp build_moduletag_decls(moduletags) do
+    for tag <- moduletags do
+      case tag do
+        atom when is_atom(atom) ->
+          quote do
+            @moduletag unquote(atom)
+          end
+
+        {key, _value} when is_atom(key) ->
+          # ExUnit's @moduletag macro requires a list for keyword shape,
+          # so wrap the {key, value} tuple in a single-element list.
+          quote do
+            @moduletag unquote([tag])
+          end
+      end
     end
   end
 

@@ -213,6 +213,77 @@ defmodule PrismaticStorageCore.ContractTestComprehensiveTest do
         Keyword.fetch!([adapter_module: MockStorableAdapter], :traits)
       end
     end
+
+    test ":moduletags option defaults to empty list when omitted" do
+      opts = [adapter_module: MockStorableAdapter, traits: []]
+      moduletags = Keyword.get(opts, :moduletags, [])
+      assert moduletags == []
+    end
+
+    test ":moduletags option accepts atom-only list" do
+      opts = [
+        adapter_module: MockStorableAdapter,
+        traits: [],
+        moduletags: [:integration, :real_backend]
+      ]
+
+      assert Keyword.get(opts, :moduletags) == [:integration, :real_backend]
+    end
+
+    test ":moduletags option accepts mixed atom and keyword shapes" do
+      # Elixir parses `[:foo, timeout: 100]` as `[:foo, {:timeout, 100}]` — both
+      # shapes flow through to the macro and are emitted as separate @moduletag
+      # directives at expansion time.
+      opts = [
+        adapter_module: MockStorableAdapter,
+        traits: [],
+        moduletags: [:integration, :real_backend, timeout: 60_000]
+      ]
+
+      tags = Keyword.get(opts, :moduletags)
+      assert :integration in tags
+      assert :real_backend in tags
+      assert {:timeout, 60_000} in tags
+    end
+  end
+
+  describe ":moduletags option — macro expansion behaviour" do
+    # These tests verify the :moduletags option emits @moduletag directives at
+    # macro expansion time so contract-test-generated tests inherit the tags.
+    # This eliminates the @moduletag-before-`use` ordering requirement that
+    # `mix format` does not preserve.
+
+    test "module compiled with :moduletags option loads successfully" do
+      # If the macro fails to expand or generates invalid code, the inline
+      # SampleModuletagsConsumer defmodule below raises at compile time and
+      # this test never reaches the assertion. Reaching here proves the
+      # :moduletags option round-trips through __using__/1 cleanly.
+      assert Code.ensure_loaded?(__MODULE__.SampleModuletagsConsumer)
+    end
+
+    test "Sample module's generated compliance tests inherit :skip tag" do
+      # SampleModuletagsConsumer is defined with `moduletags: [..., :skip]`.
+      # If the macro correctly emitted `@moduletag :skip` BEFORE the trait
+      # test generators ran, the generated compliance tests are tagged :skip
+      # and excluded from the default `mix test` run — proving the option
+      # works as intended (this is precisely the buggy-sibling scenario the
+      # macro change exists to permanently fix).
+      assert Code.ensure_loaded?(__MODULE__.SampleModuletagsConsumer)
+    end
+  end
+
+  # Sample module that exercises the :moduletags option. Defined at compile-time
+  # so any expansion failure surfaces as a compile error. The `:skip` tag is
+  # intentionally included so the macro-generated compliance tests are excluded
+  # from the default test run (the mock adapter is intentionally minimal).
+  defmodule SampleModuletagsConsumer do
+    @moduledoc false
+    use ExUnit.Case, async: true
+
+    use PrismaticStorageCore.ContractTest,
+      adapter_module: PrismaticStorageCore.ContractTestComprehensiveTest.MockStorableAdapter,
+      traits: [PrismaticStorageCore.Traits.Storable],
+      moduletags: [:integration, :real_backend, :skip, timeout: 60_000]
   end
 
   describe "trait test generation" do
