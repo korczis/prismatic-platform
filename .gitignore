@@ -162,6 +162,13 @@ backup_*
 *.kuzudb/
 kuzu_temp/
 # KuzuDB test catalog files (auto-regenerated during tests)
+# Test directories are fully ignored — all .kz/.wal/.lock/.shadow/.hindex/.hindex.ovf
+# binary artifacts are auto-generated per run and must NOT be committed. The
+# property-test path (priv/test_property_kuzu/) is now under System.tmp_dir!() so
+# this exclusion mainly covers stale leftovers from pre-2026-05-08 runs.
+**/priv/test_kuzu/
+**/priv/test_kuzu_*/
+**/priv/test_property_kuzu/
 **/test_kuzu_*/catalog.kz
 **/test_property_kuzu/catalog.kz
 **/test_property_kuzu/*.wal
