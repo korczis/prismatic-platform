@@ -21,7 +21,11 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
   # Real backends require sequential execution
   use ExUnit.Case, async: true
 
-  # Import contract test framework for trait validation
+  # Tags are passed via :moduletags option below so they're emitted at macro
+  # expansion time (before the test-generating macros run), guaranteeing all
+  # generated trait + compliance tests inherit them. This eliminates the
+  # @moduletag-before-`use` ordering requirement that `mix format` did not
+  # preserve. Memory operations have a 60s timeout budget.
   use PrismaticStorageCore.ContractTest,
     adapter_module: PrismaticStorageEts,
     traits: [
@@ -31,16 +35,11 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
       PrismaticStorageCore.Traits.Streamable,
       PrismaticStorageCore.Traits.Observable
       # Note: ETS doesn't support ACID transactions like databases
-    ]
+    ],
+    moduletags: [:integration, :real_backend, :memory, timeout: 60_000]
 
   alias PrismaticStorage.Test.{RealBackends, StorageFactory}
   alias PrismaticStorageEts
-
-  @moduletag :integration
-  @moduletag :real_backend
-  @moduletag :memory
-  # Memory operations should be fast
-  @moduletag timeout: 60_000
 
   # Module-level setup for ETS table
   setup_all do

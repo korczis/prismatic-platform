@@ -18,9 +18,12 @@ defmodule PrismaticStorageRedis.Integration.RealBackendTest do
   and pub/sub messaging that other storage adapters cannot provide.
   """
 
-  use ExUnit.Case, async: true  # Redis tests need sequential execution
+  # Redis tests need sequential execution
+  use ExUnit.Case, async: true
 
-  # Import contract test framework for trait validation
+  # Tags via :moduletags option (emitted at macro expansion time so all
+  # generated tests inherit them). 30s timeout covers Redis pub/sub +
+  # eviction scenarios.
   use PrismaticStorageCore.ContractTest,
     adapter_module: PrismaticStorageRedis,
     traits: [
@@ -28,16 +31,13 @@ defmodule PrismaticStorageRedis.Integration.RealBackendTest do
       PrismaticStorageCore.Traits.Identifiable,
       PrismaticStorageCore.Traits.Queryable,
       PrismaticStorageCore.Traits.Streamable,
-      PrismaticStorageCore.Traits.Observable  # Redis-specific pub/sub
-    ]
+      # Redis-specific pub/sub
+      PrismaticStorageCore.Traits.Observable
+    ],
+    moduletags: [:integration, :real_backend, :redis, timeout: 30_000]
 
   alias PrismaticStorage.Test.{RealBackends, StorageFactory}
   alias PrismaticStorageRedis
-
-  @moduletag :integration
-  @moduletag :real_backend
-  @moduletag :redis
-  @moduletag timeout: 30_000
 
   # Module-level setup for Redis container
   setup_all do

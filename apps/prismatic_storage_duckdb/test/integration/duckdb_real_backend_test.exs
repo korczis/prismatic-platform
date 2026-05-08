@@ -18,9 +18,13 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
   This is the gold standard for analytical database adapter testing.
   """
 
-  use ExUnit.Case, async: true  # Real backends require sequential execution
+  # Real backends require sequential execution
+  use ExUnit.Case, async: true
 
-  # Import contract test framework for trait validation
+  # Tags via :moduletags option (emitted at macro expansion time so all
+  # generated tests inherit them). :skip is active until RealBackends +
+  # testcontainers are provisioned. timeout: 120_000 covers complex
+  # analytics operations.
   use PrismaticStorageCore.ContractTest,
     adapter_module: PrismaticStorageDuckdb,
     traits: [
@@ -29,16 +33,11 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
       PrismaticStorageCore.Traits.Queryable,
       PrismaticStorageCore.Traits.Streamable,
       PrismaticStorageCore.Traits.Transactional
-    ]
+    ],
+    moduletags: [:integration, :real_backend, :analytics, :skip, timeout: 120_000]
 
   alias PrismaticStorageDuckdb
   alias PrismaticStorageDuckdb.Test.{RealBackends, StorageFactory}
-
-  @moduletag :integration
-  @moduletag :real_backend
-  @moduletag :analytics
-  @moduletag :skip  # Skip until RealBackends module and testcontainers are available
-  @moduletag timeout: 120_000  # Analytics operations may be complex
 
   # Module-level setup for DuckDB database
   setup_all do

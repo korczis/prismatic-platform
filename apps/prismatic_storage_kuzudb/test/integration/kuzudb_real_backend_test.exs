@@ -18,9 +18,12 @@ defmodule PrismaticStorageKuzudb.Integration.RealBackendTest do
   This is the gold standard for graph database adapter testing.
   """
 
-  use ExUnit.Case, async: true  # Real backends require sequential execution
+  # Real backends require sequential execution
+  use ExUnit.Case, async: true
 
-  # Import contract test framework for trait validation
+  # Tags via :moduletags option (emitted at macro expansion time so all
+  # generated tests inherit them). Graph operations have a 120s timeout
+  # budget to cover complex traversals.
   use PrismaticStorageCore.ContractTest,
     adapter_module: PrismaticStorageKuzudb,
     traits: [
@@ -29,18 +32,24 @@ defmodule PrismaticStorageKuzudb.Integration.RealBackendTest do
       PrismaticStorageCore.Traits.Queryable,
       PrismaticStorageCore.Traits.Streamable
       # Note: Graph databases have different transactional semantics
-    ]
+    ],
+    moduletags: [:integration, :real_backend, :graph, timeout: 120_000]
 
   alias PrismaticStorage.Test.{RealBackends, StorageFactory}
   alias PrismaticStorageKuzudb
 
-  @moduletag :integration
-  @moduletag :real_backend
-  @moduletag :graph
-  @moduletag timeout: 120_000  # Graph operations may be complex
-
-  # Module-level setup for KuzuDB database
+  # Module-level setup for KuzuDB database (only runs when --include integration is passed
+  # because all tests in this module are tag-excluded by default).
   setup_all do
+    unless Code.ensure_loaded?(PrismaticStorage.Test.RealBackends) do
+      raise """
+      PrismaticStorage.Test.RealBackends is not loaded. To run integration tests
+      for prismatic_storage_kuzudb, provision test/support/real_backends.ex in this app
+      (mirror the sibling apps prismatic_storage_duckdb/ets/meilisearch/redis) and add
+      `elixirc_paths: ["lib", "test/support"]` to mix.exs in :test env.
+      """
+    end
+
     {:ok, db_path} = RealBackends.setup_duckdb()  # KuzuDB uses similar file-based setup
 
     # Create actual KuzuDB database file (separate from DuckDB)
