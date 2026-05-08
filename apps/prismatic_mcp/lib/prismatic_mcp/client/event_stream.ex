@@ -69,7 +69,9 @@ defmodule PrismaticMcp.Client.EventStream do
       # Receive events
       receive do
         {:mcp_event, "agent.started", %{"agent_id" => "osint_001"}} ->
-          IO.puts("Agent started!")
+          # Process the event (NOTE: never write to stdout in MCP stdio mode —
+          # stdout is reserved for JSON-RPC; use Logger.info/2 instead).
+          :ok
       end
   """
 

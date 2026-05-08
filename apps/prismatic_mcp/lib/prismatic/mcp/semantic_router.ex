@@ -76,6 +76,7 @@ defmodule Prismatic.MCP.SemanticRouter do
   use GenServer
   require Logger
 
+  alias Prismatic.Logger, as: PrismaticLogger
   alias Prismatic.MCP.{Blackboard, Discovery}
 
   @type task_spec :: %{
@@ -582,14 +583,14 @@ defmodule Prismatic.MCP.SemanticRouter do
 
       {:error, reason} ->
         Logger.warning(
-          "Discovery service not ready for embeddings, falling back to simple routing: #{inspect(reason)}"
+          "Discovery service not ready for embeddings, falling back to simple routing: #{PrismaticLogger.safe_inspect(reason)}"
         )
 
         {:ok, %{state | agent_embeddings: %{}, strategy: :load_balanced}}
 
       other ->
         Logger.warning(
-          "Unexpected discovery response during embeddings initialization: #{inspect(other)}, using simple routing"
+          "Unexpected discovery response during embeddings initialization: #{PrismaticLogger.safe_inspect(other)}, using simple routing"
         )
 
         {:ok, %{state | agent_embeddings: %{}, strategy: :load_balanced}}
@@ -597,7 +598,7 @@ defmodule Prismatic.MCP.SemanticRouter do
   rescue
     error ->
       Logger.warning(
-        "Embeddings initialization failed, falling back to simple routing: #{inspect(error)}"
+        "Embeddings initialization failed, falling back to simple routing: #{PrismaticLogger.safe_inspect(error)}"
       )
 
       {:ok, %{state | agent_embeddings: %{}, strategy: :load_balanced}}
