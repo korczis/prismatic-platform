@@ -87,6 +87,11 @@ config :phoenix_live_view,
 config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Local
 
 # OSINT Sources Initializer (CORE BUSINESS LOGIC - belongs in :prismatic app)
+#
+# The bootstrap diagnostic baseline is no longer set here — it's computed
+# dynamically by `Prismatic.NCLB.PlatformTruth.compute_osint_source_files/0`
+# from the actual count of `.md` files under `.claude/knowledge/06-osint/27k-sources/`.
+# Sparse dev checkouts get a small baseline; full checkouts get ~27,332.
 config :prismatic, Prismatic.OSINT.SourcesInitializer,
   # Automatically load sources at startup
   auto_load: true,

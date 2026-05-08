@@ -147,10 +147,16 @@ defmodule Prismatic.Supervisors.OSINTSupervisor do
 
   # Private Functions
 
-  defp build_children(_env, _opts) do
+  defp build_children(env, _opts) do
     [
-      # OSINT Sources (loads 27K+ sources at startup)
-      Prismatic.OSINT.SourcesInitializer,
+      # OSINT Sources (loads 27K+ sources at startup).
+      # In :test, disable the auto-load timer — tests don't need the
+      # corpus, and the loader's relative `.claude/knowledge/...` path
+      # plus a missing/empty Meilisearch produce a noisy
+      # `[bootstrap] osint_sources_load: loaded 0 — expected ~N` ERROR
+      # on every test boot. The GenServer still starts so direct API
+      # calls (expected_sources/0, handle_info/2) keep working.
+      {Prismatic.OSINT.SourcesInitializer, sources_initializer_opts(env)},
 
       # Investigation Orchestration
       Prismatic.OSINT.InvestigationOrchestrator,
@@ -185,4 +191,7 @@ defmodule Prismatic.Supervisors.OSINTSupervisor do
       Prismatic.Crawler.Worker
     ]
   end
+
+  defp sources_initializer_opts(:test), do: [auto_load: false]
+  defp sources_initializer_opts(_env), do: []
 end

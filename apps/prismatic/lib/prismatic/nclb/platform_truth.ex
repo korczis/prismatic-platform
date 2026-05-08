@@ -68,6 +68,7 @@ defmodule Prismatic.NCLB.PlatformTruth do
       enforcement: compute_enforcement(),
       dependencies: compute_dependencies(),
       osint_adapters: compute_osint_adapters(),
+      osint_source_files: compute_osint_source_files(),
       glossary_terms: compute_glossary_terms(),
       playwright_specs: compute_playwright_specs(),
       ci_blocking_pillars: compute_ci_blocking_pillars(),
@@ -90,6 +91,24 @@ defmodule Prismatic.NCLB.PlatformTruth do
       )
 
     count = count_files_recursive(adapters_dir, [".ex"])
+    %{count: count}
+  end
+
+  @doc """
+  Count OSINT source markdown files under
+  `.claude/knowledge/06-osint/27k-sources/**/*.md`.
+
+  This is the *discoverable ground truth* for how many sources the
+  knowledge base actually has on disk in the current checkout —
+  consumed by `Prismatic.OSINT.SourcesInitializer.expected_sources/0`
+  as the bootstrap-diagnostic baseline. A sparse dev checkout returns
+  the small subset; a full prod checkout returns ~27,332. Returns 0
+  if the directory is missing.
+  """
+  @spec compute_osint_source_files() :: %{count: non_neg_integer()}
+  def compute_osint_source_files do
+    sources_dir = Path.join(platform_root(), ".claude/knowledge/06-osint/27k-sources")
+    count = count_files_recursive(sources_dir, [".md"])
     %{count: count}
   end
 
@@ -484,6 +503,7 @@ defmodule Prismatic.NCLB.PlatformTruth do
   def compute_claim("hex_dependencies"), do: {:ok, compute_dependencies().count}
   def compute_claim("doctrine_pillars"), do: {:ok, compute_doctrines().pillar_count}
   def compute_claim("osint_adapters"), do: {:ok, compute_osint_adapters().count}
+  def compute_claim("osint_source_files"), do: {:ok, compute_osint_source_files().count}
   def compute_claim("glossary_terms"), do: {:ok, compute_glossary_terms().count}
   def compute_claim("playwright_specs"), do: {:ok, compute_playwright_specs().count}
   def compute_claim("ci_blocking_pillars"), do: {:ok, compute_ci_blocking_pillars().count}

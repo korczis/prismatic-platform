@@ -83,9 +83,6 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   alias Prismatic.OSINT.SourcesLoader
   alias Prismatic.Observability.Bootstrap
 
-  # Expected source count is documented as ~27,332 in the moduledoc.
-  # Used by phase_report to flag bootstrap load failures.
-  @expected_sources 27_332
   # SourceNormalizer available for future deep deduplication implementation
   # alias Prismatic.OSINT.SourceNormalizer
 
@@ -113,6 +110,29 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @doc """
+  Returns the expected number of OSINT sources for bootstrap diagnostics.
+
+  Delegates to `Prismatic.NCLB.PlatformTruth.compute_osint_source_files/0`,
+  which scans `.claude/knowledge/06-osint/27k-sources/**/*.md` and returns
+  the live count. Sparse dev checkouts get a small baseline; full prod
+  checkouts get ~27,332. Adding or removing files updates the baseline
+  in lock-step — no config edits required.
+
+  Returns 0 when the filesystem scan raises (missing platform_root,
+  permission errors), suppressing the spurious bootstrap `:error`
+  diagnostic that previously fired on every dev startup with a sparse
+  checkout.
+  """
+  @spec expected_sources() :: non_neg_integer()
+  def expected_sources do
+    Prismatic.NCLB.PlatformTruth.compute_osint_source_files().count
+  rescue
+    e in [File.Error, ArgumentError, RuntimeError] ->
+      Logger.debug("expected_sources/0 fell back to 0: #{Exception.message(e)}")
+      0
   end
 
   @doc """
@@ -267,7 +287,7 @@ defmodule Prismatic.OSINT.SourcesInitializer do
       :osint_sources_load,
       {:ok, %{count: 0, indexed: load_result.indexed, failed: load_result.failed}},
       load_result.duration_ms || 0,
-      expected: @expected_sources,
+      expected: expected_sources(),
       total_sources: load_result.total_sources,
       cwd: cwd,
       subsystem: :osint
@@ -311,7 +331,7 @@ defmodule Prismatic.OSINT.SourcesInitializer do
       {:ok, %{count: load_result.indexed, failed: load_result.failed}},
       load_result.duration_ms || 0,
       [
-        expected: @expected_sources,
+        expected: expected_sources(),
         total_sources: load_result.total_sources,
         sources_per_second: rate,
         subsystem: :osint
