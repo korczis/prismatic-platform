@@ -635,8 +635,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         %{
           operations:
             PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:operations, 20),
-          latency:
-            PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:latency, 20),
+          latency: PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:latency, 20),
           errors: PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:errors, 20),
           system_health:
             PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:system_health, 20)

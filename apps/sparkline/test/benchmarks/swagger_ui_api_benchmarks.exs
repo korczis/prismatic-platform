@@ -513,7 +513,8 @@ defmodule SparklineWeb.SwaggerUIApiBenchmarks do
       {"Invalid Platform", %{"content" => "test", "platform" => "invalid"}},
       {"Missing Auth", %{"content" => "test"}},
       {"Invalid Image URL", %{"image_url" => "invalid-url", "platform" => "instagram"}},
-      {"Too Long Content", %{"content" => String.duplicate("A", 10_001), "platform" => "linkedin"}}
+      {"Too Long Content",
+       %{"content" => String.duplicate("A", 10_001), "platform" => "linkedin"}}
     ]
 
     results =

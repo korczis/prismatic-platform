@@ -704,9 +704,7 @@ defmodule Prismatic.Quantum.WisdomCrystallizer do
             :ok
 
           {:error, reason} ->
-            Logger.warning(
-              "[WisdomCrystallizer] Failed to parse Quality DNA: #{inspect(reason)}"
-            )
+            Logger.warning("[WisdomCrystallizer] Failed to parse Quality DNA: #{inspect(reason)}")
 
             {:error, reason}
         end

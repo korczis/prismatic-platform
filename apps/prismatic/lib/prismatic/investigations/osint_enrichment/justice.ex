@@ -390,9 +390,10 @@ defmodule Prismatic.Investigations.OsintEnrichment.Justice do
     remainder = rem(sum, 11)
 
     expected_check_digit =
-      cond do
-        remainder < 2 -> remainder
-        true -> 11 - remainder
+      if remainder < 2 do
+        remainder
+      else
+        11 - remainder
       end
 
     expected_check_digit == check_digit

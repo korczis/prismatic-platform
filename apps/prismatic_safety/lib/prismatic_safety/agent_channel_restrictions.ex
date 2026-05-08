@@ -924,7 +924,11 @@ defmodule Prismatic.Safety.AgentChannelRestrictions do
   def handle_info(:audit_flush, state) do
     # Trim old audit entries
     cutoff_time =
-      DateTime.add(DateTime.utc_now(), -state.configuration.audit.retention_days * 86_400, :second)
+      DateTime.add(
+        DateTime.utc_now(),
+        -state.configuration.audit.retention_days * 86_400,
+        :second
+      )
 
     trimmed_audit =
       Enum.filter(state.audit_trail, fn entry ->

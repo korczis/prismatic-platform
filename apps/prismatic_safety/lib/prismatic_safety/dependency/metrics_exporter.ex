@@ -385,7 +385,11 @@ defmodule PrismaticSafety.Dependency.MetricsExporter do
   """
   @spec configure_exporter(exporter_type(), map(), map() | nil) :: :ok | {:error, atom()}
   def configure_exporter(exporter_type, config_updates, credentials \\ nil) do
-    GenServer.call(__MODULE__, {:configure_exporter, exporter_type, config_updates, credentials}, 5_000)
+    GenServer.call(
+      __MODULE__,
+      {:configure_exporter, exporter_type, config_updates, credentials},
+      5_000
+    )
   end
 
   @doc """

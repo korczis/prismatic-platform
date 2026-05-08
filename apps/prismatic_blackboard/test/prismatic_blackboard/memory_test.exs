@@ -510,7 +510,9 @@ defmodule PrismaticBlackboard.MemoryTest do
       tables = Memory.get_tables(memory)
 
       # Create very old frame (simulate 2 days ago)
-      old_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -2 * 86_400, :second)
+      old_time =
+        DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -2 * 86_400, :second)
+
       old_frame = %{@test_frame | created_at: old_time, tier: :warm}
 
       # Manually insert in warm tier

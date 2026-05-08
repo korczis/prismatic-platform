@@ -39,6 +39,18 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
     :metadata
   ]
 
+  @connection_type_map %{
+    {:graph_query, :logical_inference} => :evidence_to_reasoning,
+    {:logical_inference, :formal_proof} => :reasoning_to_proof,
+    {:problem_analysis, :decision_scoring} => :analysis_to_evaluation,
+    {:decision_scoring, :code_generation} => :evaluation_to_implementation,
+    {:code_generation, :quality_verification} => :implementation_to_testing,
+    {:source_discovery, :intelligence_gathering} => :preparation_to_execution,
+    {:intelligence_gathering, :intelligence_assessment} => :data_to_analysis,
+    {:context_understanding, :intent_analysis} => :context_to_intent,
+    {:intent_analysis, :decision_synthesis} => :intent_to_decision
+  }
+
   @type reasoning_step :: %{
           id: String.t(),
           type: atom(),
@@ -659,18 +671,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
   end
 
   defp infer_connection_type(from_step, to_step) do
-    case {from_step.type, to_step.type} do
-      {:graph_query, :logical_inference} -> :evidence_to_reasoning
-      {:logical_inference, :formal_proof} -> :reasoning_to_proof
-      {:problem_analysis, :decision_scoring} -> :analysis_to_evaluation
-      {:decision_scoring, :code_generation} -> :evaluation_to_implementation
-      {:code_generation, :quality_verification} -> :implementation_to_testing
-      {:source_discovery, :intelligence_gathering} -> :preparation_to_execution
-      {:intelligence_gathering, :intelligence_assessment} -> :data_to_analysis
-      {:context_understanding, :intent_analysis} -> :context_to_intent
-      {:intent_analysis, :decision_synthesis} -> :intent_to_decision
-      _ -> :sequential
-    end
+    Map.get(@connection_type_map, {from_step.type, to_step.type}, :sequential)
   end
 
   defp calculate_connection_strength(from_step, to_step) do

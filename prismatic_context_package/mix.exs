@@ -60,7 +60,7 @@ defmodule Prismatic.Umbrella.MixProject do
       precommit: ["compile --warning-as-errors", "deps.unlock --unused", "format", "credo --strict", "test"],
       docs: ["docs", "cmd mix docs"],
       quality: ["format", "credo --strict", "dialyzer"],
-      "docs.serve": ["docs", "cmd --app prismatic_web mix phx.server"]
+      "docs.serve": ["docs", "do --app prismatic_web cmd mix phx.server"]
     ]
   end
 

@@ -580,8 +580,7 @@ defmodule Prismatic.Safety.RealityTestingFramework do
       {:hit, cached_result} ->
         updated_stats = update_verification_statistics(state.statistics, :cache_hit)
 
-        {:reply, format_verification_result(cached_result),
-         %{state | statistics: updated_stats}}
+        {:reply, format_verification_result(cached_result), %{state | statistics: updated_stats}}
 
       :miss ->
         # Perform verification

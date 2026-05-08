@@ -607,9 +607,10 @@ defmodule Mix.Tasks.Monitor.ProductionHealth do
           true -> :healthy
         end
       :critical ->
-        cond do
-          issue_count >= 1 -> :critical
-          true -> :healthy
+        if issue_count >= 1 do
+          :critical
+        else
+          :healthy
         end
     end
   end

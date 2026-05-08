@@ -944,9 +944,7 @@ defmodule Prismatic.AutonomousCoordinator do
           {:ok, issue}
 
         {:error, reason} ->
-          Logger.debug(
-            "[AutonomousCoordinator] GitLab issue creation failed: #{inspect(reason)}"
-          )
+          Logger.debug("[AutonomousCoordinator] GitLab issue creation failed: #{inspect(reason)}")
 
           {:error, reason}
       end
@@ -985,9 +983,7 @@ defmodule Prismatic.AutonomousCoordinator do
           {:ok, issue}
 
         {:error, reason} ->
-          Logger.debug(
-            "[AutonomousCoordinator] GitLab issue creation failed: #{inspect(reason)}"
-          )
+          Logger.debug("[AutonomousCoordinator] GitLab issue creation failed: #{inspect(reason)}")
 
           {:error, reason}
       end
@@ -1111,9 +1107,7 @@ defmodule Prismatic.AutonomousCoordinator do
 
       case apply(AIADOrchestrator, :dispatch_evolution_task, [task]) do
         {:ok, result} ->
-          Logger.info(
-            "[AutonomousCoordinator] Dispatched AIAD evolution task to #{result.agent}"
-          )
+          Logger.info("[AutonomousCoordinator] Dispatched AIAD evolution task to #{result.agent}")
 
           {:ok, result}
 

@@ -1122,9 +1122,10 @@ defmodule Prismatic.WebCrawl.WebDocument do
       if document.title do
         title_lower = String.downcase(document.title)
 
-        cond do
-          String.contains?(title_lower, search_lower) -> 1.0
-          true -> 0.0
+        if String.contains?(title_lower, search_lower) do
+          1.0
+        else
+          0.0
         end
       else
         0.0

@@ -154,9 +154,10 @@ defmodule Mix.Tasks.Bench.Run do
         ]
       )
 
-    cond do
-      opts[:help] -> print_help()
-      true -> run_benchmarks(opts, remaining)
+    if opts[:help] do
+      print_help()
+    else
+      run_benchmarks(opts, remaining)
     end
   end
 

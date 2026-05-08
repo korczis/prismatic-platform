@@ -400,9 +400,10 @@ defmodule Mix.Tasks.Quality.Performance do
     case status do
       :pass -> 0
       :fail ->
-        cond do
-          results.warnings && results.warnings.status == :fail -> 2
-          true -> 1
+        if results.warnings && results.warnings.status == :fail do
+          2
+        else
+          1
         end
     end
   end

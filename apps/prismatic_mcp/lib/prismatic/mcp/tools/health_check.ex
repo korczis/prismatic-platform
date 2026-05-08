@@ -218,8 +218,7 @@ defmodule Prismatic.MCP.Tools.HealthCheck do
     e ->
       Logger.error("Services health check failed: #{inspect(e)}")
 
-      {:error,
-       error_response("SERVICES_CHECK_FAILED", "Failed to check services: #{inspect(e)}")}
+      {:error, error_response("SERVICES_CHECK_FAILED", "Failed to check services: #{inspect(e)}")}
   end
 
   defp execute_health_mcp(_args) do

@@ -87,12 +87,10 @@ defmodule Mix.Tasks.GoogleDorks.Load do
       # Start the repository
       Mix.Task.run("app.start")
 
-      cond do
-        Map.get(opts, :stats) ->
-          show_directory_stats()
-
-        true ->
-          load_dorks(opts)
+      if Map.get(opts, :stats) do
+        show_directory_stats()
+      else
+        load_dorks(opts)
       end
     end
   end

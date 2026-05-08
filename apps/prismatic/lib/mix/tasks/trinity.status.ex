@@ -194,9 +194,10 @@ defmodule Mix.Tasks.Trinity.Status do
     count = length(files)
 
     status =
-      cond do
-        count >= 1 -> :operational
-        true -> :minimal
+      if count >= 1 do
+        :operational
+      else
+        :minimal
       end
 
     %{

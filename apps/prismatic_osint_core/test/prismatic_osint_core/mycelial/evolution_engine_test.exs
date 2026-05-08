@@ -256,7 +256,8 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
 
   describe "crossover_patterns/2" do
     test "combines patterns from two domains", %{name: name} do
-      {:ok, offspring} = GenServer.call(name, {:crossover_patterns, :czech_legal, :network}, 5_000)
+      {:ok, offspring} =
+        GenServer.call(name, {:crossover_patterns, :czech_legal, :network}, 5_000)
 
       assert offspring.parents == [:czech_legal, :network]
       assert is_map(offspring.dimensions)
@@ -265,7 +266,8 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
     end
 
     test "offspring fitness is within parent range", %{name: name} do
-      {:ok, offspring} = GenServer.call(name, {:crossover_patterns, :czech_legal, :network}, 5_000)
+      {:ok, offspring} =
+        GenServer.call(name, {:crossover_patterns, :czech_legal, :network}, 5_000)
 
       # Offspring should have reasonable fitness
       assert offspring.overall_fitness >= 0.0

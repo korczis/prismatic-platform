@@ -42,6 +42,17 @@ defmodule Prismatic.ADR.Triggers do
   # Minimum changes to trigger architectural ADR
   @min_loc_changed 500
 
+  @category_prefix %{
+    infrastructure: "Infrastructure",
+    security: "Security",
+    performance: "Performance",
+    storage: "Storage",
+    ai_ml: "AI/ML",
+    quality: "Quality",
+    deployment: "Deployment",
+    development: "Development"
+  }
+
   ## Client API
 
   @doc """
@@ -768,16 +779,6 @@ defmodule Prismatic.ADR.Triggers do
   end
 
   defp category_prefix(category) do
-    case category do
-      :infrastructure -> "Infrastructure"
-      :security -> "Security"
-      :performance -> "Performance"
-      :storage -> "Storage"
-      :ai_ml -> "AI/ML"
-      :quality -> "Quality"
-      :deployment -> "Deployment"
-      :development -> "Development"
-      _ -> "Platform"
-    end
+    Map.get(@category_prefix, category, "Platform")
   end
 end

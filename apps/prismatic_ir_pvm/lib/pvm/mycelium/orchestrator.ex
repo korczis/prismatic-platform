@@ -73,6 +73,19 @@ defmodule PVM.Mycelium.Orchestrator do
   # @signal_propagation_delay 100  # Future use
   # @progress_update_interval 1000  # Future use
 
+  @signal_to_mycelium %{
+    instruction_completed: :nutrient_flow,
+    execution_completed: :growth_opportunity,
+    execution_started: :assembly_call,
+    execution_failed: :network_stress,
+    resource_available: :nutrient_abundant,
+    resource_exhausted: :nutrient_scarce,
+    agent_allocated: :nutrient_flow,
+    agent_released: :dispersal_signal,
+    progress_update: :nutrient_flow,
+    cancel: :pathway_blocked
+  }
+
   # ============================================================================
   # Public API - Execution
   # ============================================================================
@@ -251,19 +264,7 @@ defmodule PVM.Mycelium.Orchestrator do
 
   # BRAVO-3: Map PVM signal types to mycelium signal types
   defp map_signal_to_mycelium(signal_type) do
-    case signal_type do
-      :instruction_completed -> :nutrient_flow
-      :execution_completed -> :growth_opportunity
-      :execution_started -> :assembly_call
-      :execution_failed -> :network_stress
-      :resource_available -> :nutrient_abundant
-      :resource_exhausted -> :nutrient_scarce
-      :agent_allocated -> :nutrient_flow
-      :agent_released -> :dispersal_signal
-      :progress_update -> :nutrient_flow
-      :cancel -> :pathway_blocked
-      _ -> :nutrient_flow
-    end
+    Map.get(@signal_to_mycelium, signal_type, :nutrient_flow)
   end
 
   # BRAVO-3: Determine signal strength based on type

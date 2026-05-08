@@ -1096,8 +1096,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
       validation_type: "nabla_confidence_calibration",
       result: calibration_result,
       calibration_score: calibration_result.calibration_score,
-      calibrated_at:
-        DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      calibrated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     Logger.info("Stored Nabla confidence calibration result")

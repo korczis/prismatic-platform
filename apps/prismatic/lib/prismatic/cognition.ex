@@ -1707,15 +1707,13 @@ defmodule Prismatic.Cognition do
       %{
         frames: frames,
         frame_count: length(frames),
-        captured_at:
-          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        captured_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     else
       %{
         frames: [],
         frame_count: 0,
-        captured_at:
-          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        captured_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
         note: "Blackboard module not loaded"
       }
     end
@@ -1724,8 +1722,7 @@ defmodule Prismatic.Cognition do
       %{
         frames: [],
         frame_count: 0,
-        captured_at:
-          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        captured_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
         note: "Blackboard integration pending"
       }
   end

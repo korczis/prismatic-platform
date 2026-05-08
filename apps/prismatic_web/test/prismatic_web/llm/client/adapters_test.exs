@@ -1,8 +1,8 @@
 defmodule PrismaticWeb.LLM.Client.AdaptersTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticWeb.LLM.Client.LMStudio
   alias PrismaticWeb.LLM.Client.LlamaCPP
+  alias PrismaticWeb.LLM.Client.LMStudio
   alias PrismaticWeb.LLM.Client.Ollama
 
   describe "Ollama adapter" do

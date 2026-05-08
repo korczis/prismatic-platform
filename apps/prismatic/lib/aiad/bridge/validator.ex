@@ -182,9 +182,10 @@ defmodule AIAD.Bridge.Validator do
     extra = registry_ids -- aiad_ids
 
     status =
-      cond do
-        missing != [] or extra != [] -> :warning
-        true -> :valid
+      if missing != [] or extra != [] do
+        :warning
+      else
+        :valid
       end
 
     %{

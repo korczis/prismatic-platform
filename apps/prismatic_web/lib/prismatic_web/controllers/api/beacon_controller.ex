@@ -17,6 +17,19 @@ defmodule PrismaticWeb.API.BeaconController do
 
   require Logger
 
+  @event_type_map %{
+    "pageview" => :pageview,
+    "click" => :click,
+    "scroll" => :scroll,
+    "custom" => :custom,
+    "interaction" => :interaction,
+    "form_submit" => :form_submit,
+    "button_click" => :button_click,
+    "link_click" => :link_click,
+    "error" => :error,
+    "timeout" => :timeout
+  }
+
   # Action for POST /api/v1/beacon
   @doc """
   Ingests beacon data from JavaScript tracker.
@@ -413,20 +426,7 @@ defmodule PrismaticWeb.API.BeaconController do
   defp parse_event_type(""), do: :pageview
 
   defp parse_event_type(event_type) when is_binary(event_type) do
-    case event_type do
-      "pageview" -> :pageview
-      "click" -> :click
-      "scroll" -> :scroll
-      "custom" -> :custom
-      "interaction" -> :interaction
-      "form_submit" -> :form_submit
-      "button_click" -> :button_click
-      "link_click" -> :link_click
-      "error" -> :error
-      "timeout" -> :timeout
-      # Safe default for unknown types
-      _ -> :pageview
-    end
+    Map.get(@event_type_map, event_type, :pageview)
   end
 
   defp parse_event_type(_), do: :pageview

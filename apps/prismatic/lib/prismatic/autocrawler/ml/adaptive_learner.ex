@@ -654,9 +654,10 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
   @spec calculate_experience_priority(outcome(), map()) :: float()
   defp calculate_experience_priority(outcome, config) do
     base_priority =
-      cond do
-        Map.get(outcome, :success, false) -> 0.5
-        true -> 0.3
+      if Map.get(outcome, :success, false) do
+        0.5
+      else
+        0.3
       end
 
     value_boost = Map.get(outcome, :value, 0.0) * 0.3

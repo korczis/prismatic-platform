@@ -1175,9 +1175,10 @@ defmodule Prismatic.Labs do
   end
 
   defp format_audit_user(event) do
-    cond do
-      is_binary(Map.get(event, :user_id)) -> "user:#{Map.get(event, :user_id)}"
-      true -> "system"
+    if is_binary(Map.get(event, :user_id)) do
+      "user:#{Map.get(event, :user_id)}"
+    else
+      "system"
     end
   end
 

@@ -313,9 +313,7 @@ defmodule PrismaticTranscendence.TemporalCoherenceAnalyzer do
           [_ | _] ->
             dir_changes =
               changes
-              |> Enum.filter(
-                &(String.starts_with?(&1, "A\t") or String.starts_with?(&1, "D\t"))
-              )
+              |> Enum.filter(&(String.starts_with?(&1, "A\t") or String.starts_with?(&1, "D\t")))
               |> Enum.map(&(String.split(&1, "\t") |> Enum.at(1, "")))
               |> Enum.map(&Path.dirname/1)
               |> Enum.uniq()

@@ -64,6 +64,17 @@ defmodule PrismaticOsintNetwork.Discovery.Nmap do
   @default_timeout 300_000
   @nmap_binary "nmap"
 
+  @scan_type_args %{
+    syn: ["-sS"],
+    connect: ["-sT"],
+    udp: ["-sU"],
+    ack: ["-sA"],
+    window: ["-sW"],
+    null: ["-sN"],
+    fin: ["-sF"],
+    xmas: ["-sX"]
+  }
+
   @type scan_type :: :syn | :connect | :udp | :ack | :window | :null | :fin | :xmas
   @type timing :: :paranoid | :sneaky | :polite | :normal | :aggressive | :insane | 0..5
 
@@ -500,17 +511,7 @@ defmodule PrismaticOsintNetwork.Discovery.Nmap do
   end
 
   defp scan_type_args(type) do
-    case type do
-      :syn -> ["-sS"]
-      :connect -> ["-sT"]
-      :udp -> ["-sU"]
-      :ack -> ["-sA"]
-      :window -> ["-sW"]
-      :null -> ["-sN"]
-      :fin -> ["-sF"]
-      :xmas -> ["-sX"]
-      _ -> ["-sT"]
-    end
+    Map.get(@scan_type_args, type, ["-sT"])
   end
 
   defp timing_args(timing) do

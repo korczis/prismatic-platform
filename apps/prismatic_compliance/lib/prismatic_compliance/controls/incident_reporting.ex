@@ -407,12 +407,10 @@ defmodule PrismaticCompliance.Controls.IncidentReporting do
         |> Enum.flat_map(fn ev ->
           data = ev.data || %{}
 
-          cond do
-            is_list(Map.get(data, :incidents)) ->
-              Enum.filter(data.incidents, &(Map.has_key?(&1, :severity) or Map.has_key?(&1, :classification)))
-
-            true ->
-              []
+          if is_list(Map.get(data, :incidents)) do
+            Enum.filter(data.incidents, &(Map.has_key?(&1, :severity) or Map.has_key?(&1, :classification)))
+          else
+            []
           end
         end)
         |> length()

@@ -335,9 +335,10 @@ defmodule PrismaticCer.Monitoring.AlertAggregator do
 
   defp merge_details(existing, new) when is_map(existing) and is_map(new) do
     Map.merge(existing, new, fn _k, v1, v2 ->
-      cond do
-        is_list(v1) and is_list(v2) -> v1 ++ v2
-        true -> v2
+      if is_list(v1) and is_list(v2) do
+        v1 ++ v2
+      else
+        v2
       end
     end)
   end

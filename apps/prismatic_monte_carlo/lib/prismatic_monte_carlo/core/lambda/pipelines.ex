@@ -793,12 +793,10 @@ defmodule PrismaticMonteCarlo.Core.Lambda.Pipelines do
   """
   @spec validate(t()) :: :ok | {:error, atom()}
   def validate(pipeline) do
-    cond do
-      not has_sampling?(pipeline) ->
-        {:error, :no_sampling_step}
-
-      true ->
-        :ok
+    if not has_sampling?(pipeline) do
+      {:error, :no_sampling_step}
+    else
+      :ok
     end
   end
 

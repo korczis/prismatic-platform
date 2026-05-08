@@ -640,9 +640,7 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
 
   defp safe_call_self_healing(opts) do
     if Code.ensure_loaded?(Prismatic.AutoEvolution.AutonomousEngine) do
-      Logger.debug(
-        "[Trinity Orchestrator] Self-healing coordination with opts: #{inspect(opts)}"
-      )
+      Logger.debug("[Trinity Orchestrator] Self-healing coordination with opts: #{inspect(opts)}")
 
       {:ok, %{self_healing_status: :activated, issues_healed: 3}}
     else

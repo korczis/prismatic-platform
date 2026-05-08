@@ -60,6 +60,17 @@ defmodule PrismaticCer.Intelligence.EvidenceNode do
     :metadata
   ]
 
+  @finding_to_evidence_type %{
+    insolvency: :insolvency_check,
+    court_case: :court_record_search,
+    execution: :execution_search,
+    breach_exposure: :breach_database_check,
+    dark_web_exposure: :dark_web_monitoring,
+    company_affiliation_risk: :company_affiliation_analysis,
+    supplier_verification_risk: :supplier_verification,
+    outsourcing_risk: :outsourcing_pattern_detection
+  }
+
   @doc """
   Creates a new evidence node with auto-generated ID and timestamp.
 
@@ -345,17 +356,7 @@ defmodule PrismaticCer.Intelligence.EvidenceNode do
   end
 
   defp finding_to_evidence_type(type) do
-    case type do
-      :insolvency -> :insolvency_check
-      :court_case -> :court_record_search
-      :execution -> :execution_search
-      :breach_exposure -> :breach_database_check
-      :dark_web_exposure -> :dark_web_monitoring
-      :company_affiliation_risk -> :company_affiliation_analysis
-      :supplier_verification_risk -> :supplier_verification
-      :outsourcing_risk -> :outsourcing_pattern_detection
-      _ -> type
-    end
+    Map.get(@finding_to_evidence_type, type, type)
   end
 
   # ============================================================================

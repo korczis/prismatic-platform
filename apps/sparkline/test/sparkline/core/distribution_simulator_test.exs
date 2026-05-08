@@ -335,7 +335,9 @@ defmodule Sparkline.Core.DistributionSimulatorTest do
 
       # Invalid iteration count
       assert {:error, _} = DistributionSimulator.validate_params(0.5, "x", 123, iterations: 50)
-      assert {:error, _} = DistributionSimulator.validate_params(0.5, "x", 123, iterations: 20_000)
+
+      assert {:error, _} =
+               DistributionSimulator.validate_params(0.5, "x", 123, iterations: 20_000)
 
       # Invalid audience
       assert {:error, _} =

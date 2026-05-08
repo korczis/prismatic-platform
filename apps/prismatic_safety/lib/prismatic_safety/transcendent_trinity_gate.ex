@@ -804,12 +804,10 @@ defmodule Prismatic.Safety.TranscendentTrinityGate do
     collective_integration = Map.get(consciousness_ops, :collective_integration, false)
     integration_depth = Map.get(consciousness_ops, :integration_depth, 0)
 
-    cond do
-      collective_integration and integration_depth > 3 ->
-        {:error, {:excessive_collective_integration, integration_depth}}
-
-      true ->
-        {:ok, :consciousness_boundaries_maintained}
+    if collective_integration and integration_depth > 3 do
+      {:error, {:excessive_collective_integration, integration_depth}}
+    else
+      {:ok, :consciousness_boundaries_maintained}
     end
   end
 

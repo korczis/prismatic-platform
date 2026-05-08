@@ -405,9 +405,10 @@ defmodule PrismaticCore.MCP.Tools.Blackboard do
         end
 
       "blackboard.list" ->
-        cond do
-          not is_binary(params["frame"]) -> {:error, "frame must be a string"}
-          true -> :ok
+        if not is_binary(params["frame"]) do
+          {:error, "frame must be a string"}
+        else
+          :ok
         end
 
       "blackboard.delete" ->

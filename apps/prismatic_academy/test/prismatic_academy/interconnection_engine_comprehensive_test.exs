@@ -43,7 +43,8 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
       assert Process.alive?(pid)
 
       # Should be responsive
-      assert {:ok, []} = GenServer.call(:test_engine, {:get_connections, :topic, "nonexistent"}, 5_000)
+      assert {:ok, []} =
+               GenServer.call(:test_engine, {:get_connections, :topic, "nonexistent"}, 5_000)
 
       GenServer.stop(:test_engine)
     end
@@ -90,7 +91,8 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
       assert Process.alive?(new_pid)
 
       # Should be functional (though state will be reset)
-      assert {:ok, []} = GenServer.call(:test_restart_engine, {:get_connections, :topic, "test"}, 5_000)
+      assert {:ok, []} =
+               GenServer.call(:test_restart_engine, {:get_connections, :topic, "test"}, 5_000)
 
       GenServer.stop(:test_restart_engine)
     end
@@ -106,7 +108,8 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
       assert Process.alive?(pid)
 
       # Should still be responsive
-      assert {:ok, []} = GenServer.call(:test_periodic_engine, {:get_connections, :topic, "test"}, 5_000)
+      assert {:ok, []} =
+               GenServer.call(:test_periodic_engine, {:get_connections, :topic, "test"}, 5_000)
 
       GenServer.stop(:test_periodic_engine)
     end
@@ -119,7 +122,9 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
     end
 
     test "gets connections for content", %{engine: engine} do
-      assert {:ok, connections} = GenServer.call(engine, {:get_connections, :topic, "test-topic"}, 5_000)
+      assert {:ok, connections} =
+               GenServer.call(engine, {:get_connections, :topic, "test-topic"}, 5_000)
+
       assert is_list(connections)
 
       # Each connection should have proper structure
@@ -208,8 +213,11 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
       context1 = %{current_content: @test_content_topic}
       context2 = %{current_content: @test_content_lab}
 
-      {:ok, recs1} = GenServer.call(engine, {:get_recommendations, @test_user_id, context1}, 5_000)
-      {:ok, recs2} = GenServer.call(engine, {:get_recommendations, @test_user_id, context2}, 5_000)
+      {:ok, recs1} =
+        GenServer.call(engine, {:get_recommendations, @test_user_id, context1}, 5_000)
+
+      {:ok, recs2} =
+        GenServer.call(engine, {:get_recommendations, @test_user_id, context2}, 5_000)
 
       # Should return recommendations (might be same or different)
       assert is_list(recs1)
@@ -296,7 +304,9 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
       :timer.sleep(50)
 
       # Should affect recommendations
-      {:ok, recs_after} = GenServer.call(engine, {:get_recommendations, @test_user_id, %{}}, 5_000)
+      {:ok, recs_after} =
+        GenServer.call(engine, {:get_recommendations, @test_user_id, %{}}, 5_000)
+
       assert is_list(recs_after)
     end
 
@@ -372,7 +382,9 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
       from_content = @test_content_topic
       to_content = @test_content_lab
 
-      assert {:ok, path} = GenServer.call(engine, {:get_learning_path, from_content, to_content}, 5_000)
+      assert {:ok, path} =
+               GenServer.call(engine, {:get_learning_path, from_content, to_content}, 5_000)
+
       assert is_list(path)
 
       # Each step should have proper structure
@@ -413,7 +425,9 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
     test "handles same source and destination", %{engine: engine} do
       same_content = @test_content_topic
 
-      {:ok, path} = GenServer.call(engine, {:get_learning_path, same_content, same_content}, 5_000)
+      {:ok, path} =
+        GenServer.call(engine, {:get_learning_path, same_content, same_content}, 5_000)
+
       assert is_list(path)
 
       # Should handle gracefully (might return single step or empty path)
@@ -422,7 +436,11 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
 
     test "path steps are ordered correctly", %{engine: engine} do
       {:ok, path} =
-        GenServer.call(engine, {:get_learning_path, @test_content_topic, @test_content_lab}, 5_000)
+        GenServer.call(
+          engine,
+          {:get_learning_path, @test_content_topic, @test_content_lab},
+          5_000
+        )
 
       # Steps should be ordered sequentially
       steps = Enum.map(path, & &1.step)
@@ -576,7 +594,8 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
       # Test that the graph operations maintain data consistency
 
       # Get initial state
-      initial_connections = GenServer.call(engine, {:get_connections, :topic, "consistent-topic"}, 5_000)
+      initial_connections =
+        GenServer.call(engine, {:get_connections, :topic, "consistent-topic"}, 5_000)
 
       # Add some feedback
       :ok =
@@ -588,7 +607,9 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
       :timer.sleep(10)
 
       # Should still be consistent
-      updated_connections = GenServer.call(engine, {:get_connections, :topic, "consistent-topic"}, 5_000)
+      updated_connections =
+        GenServer.call(engine, {:get_connections, :topic, "consistent-topic"}, 5_000)
+
       assert match?({:ok, _}, initial_connections)
       assert match?({:ok, _}, updated_connections)
     end
@@ -648,7 +669,9 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
       :timer.sleep(100)
 
       # Graph should be in consistent state
-      {:ok, connections} = GenServer.call(engine, {:get_connections, :topic, "transactional-1"}, 5_000)
+      {:ok, connections} =
+        GenServer.call(engine, {:get_connections, :topic, "transactional-1"}, 5_000)
+
       assert is_list(connections)
     end
   end
@@ -791,7 +814,9 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
       :timer.sleep(200)
 
       # Should still be responsive
-      {:ok, recommendations} = GenServer.call(engine, {:get_recommendations, "user-1", %{}}, 5_000)
+      {:ok, recommendations} =
+        GenServer.call(engine, {:get_recommendations, "user-1", %{}}, 5_000)
+
       assert is_list(recommendations)
     end
 
@@ -828,7 +853,9 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
       :timer.sleep(100)
 
       # Should still be functional
-      {:ok, recommendations} = GenServer.call(engine, {:get_recommendations, "stress-user", %{}}, 5_000)
+      {:ok, recommendations} =
+        GenServer.call(engine, {:get_recommendations, "stress-user", %{}}, 5_000)
+
       assert is_list(recommendations)
     end
 
@@ -879,7 +906,9 @@ defmodule PrismaticAcademy.InterconnectionEngineComprehensiveTest do
       # Generate many cached recommendations
       for i <- 1..50 do
         context = %{session_id: "cache-test-#{i}"}
-        {:ok, _} = GenServer.call(engine, {:get_recommendations, "cache-user-#{i}", context}, 5_000)
+
+        {:ok, _} =
+          GenServer.call(engine, {:get_recommendations, "cache-user-#{i}", context}, 5_000)
       end
 
       :timer.sleep(50)

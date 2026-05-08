@@ -404,7 +404,8 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
         impact: 0.15
       }
 
-      {:ok, recorded} = GenServer.call(name, {:record_improvement, :algorithms, improvement}, 5_000)
+      {:ok, recorded} =
+        GenServer.call(name, {:record_improvement, :algorithms, improvement}, 5_000)
 
       assert recorded.component == :algorithms
       assert recorded.description == "Optimized wavelet transform"

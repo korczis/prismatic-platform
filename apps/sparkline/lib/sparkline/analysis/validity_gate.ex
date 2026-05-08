@@ -65,6 +65,32 @@ defmodule Sparkline.Analysis.ValidityGate do
   @min_unique_chars_ratio 0.15
   @max_repetition_ratio 0.7
 
+  @user_messages %{
+    empty: "No content provided for analysis",
+    too_short: "Content is too short for meaningful analysis",
+    nonsensical: "Content does not contain meaningful information",
+    keyboard_mash: "Input appears to be random keyboard input",
+    repetitive: "Content consists of repetitive characters",
+    noise: "Input lacks sufficient variety for analysis",
+    unclear_intent: "Cannot determine the intent of the content",
+    random_characters: "Content appears to be random characters",
+    escape_sequences: "Content consists primarily of escape sequences",
+    malformed_encoding: "Content contains malformed or corrupted text"
+  }
+
+  @suggestions %{
+    empty: "Please provide actual content to analyze",
+    too_short: "Add more descriptive content (minimum 10 characters)",
+    nonsensical: "Provide meaningful text with actual words and clear intent",
+    keyboard_mash: "Enter real content instead of random keystrokes",
+    repetitive: "Use varied, meaningful text instead of repeated characters",
+    noise: "Include actual words and sentences",
+    unclear_intent: "Clarify your message with complete words and thoughts",
+    random_characters: "Use real words instead of random characters",
+    escape_sequences: "Provide actual text content, not code or escape sequences",
+    malformed_encoding: "Check your text encoding and try again"
+  }
+
   # Keyboard patterns
   @keyboard_patterns [
     "qwerty",
@@ -811,35 +837,15 @@ defmodule Sparkline.Analysis.ValidityGate do
   end
 
   defp get_user_message(code) do
-    case code do
-      :empty -> "No content provided for analysis"
-      :too_short -> "Content is too short for meaningful analysis"
-      :nonsensical -> "Content does not contain meaningful information"
-      :keyboard_mash -> "Input appears to be random keyboard input"
-      :repetitive -> "Content consists of repetitive characters"
-      :noise -> "Input lacks sufficient variety for analysis"
-      :unclear_intent -> "Cannot determine the intent of the content"
-      :random_characters -> "Content appears to be random characters"
-      :escape_sequences -> "Content consists primarily of escape sequences"
-      :malformed_encoding -> "Content contains malformed or corrupted text"
-      _ -> "Content is not suitable for analysis"
-    end
+    Map.get(@user_messages, code, "Content is not suitable for analysis")
   end
 
   defp get_suggestion(code) do
-    case code do
-      :empty -> "Please provide actual content to analyze"
-      :too_short -> "Add more descriptive content (minimum 10 characters)"
-      :nonsensical -> "Provide meaningful text with actual words and clear intent"
-      :keyboard_mash -> "Enter real content instead of random keystrokes"
-      :repetitive -> "Use varied, meaningful text instead of repeated characters"
-      :noise -> "Include actual words and sentences"
-      :unclear_intent -> "Clarify your message with complete words and thoughts"
-      :random_characters -> "Use real words instead of random characters"
-      :escape_sequences -> "Provide actual text content, not code or escape sequences"
-      :malformed_encoding -> "Check your text encoding and try again"
-      _ -> "Please provide meaningful content with actual words and clear intent"
-    end
+    Map.get(
+      @suggestions,
+      code,
+      "Please provide meaningful content with actual words and clear intent"
+    )
   end
 
   @doc """

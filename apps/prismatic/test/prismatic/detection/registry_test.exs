@@ -88,7 +88,8 @@ defmodule Prismatic.Detection.RegistryTest do
     end
 
     test "returns error for non-existent source", %{registry: registry} do
-      assert {:error, :not_found} = GenServer.call(registry, {:get_source_config, :nonexistent}, 5_000)
+      assert {:error, :not_found} =
+               GenServer.call(registry, {:get_source_config, :nonexistent}, 5_000)
     end
 
     test "gets sources for investigation type", %{registry: registry} do
@@ -182,7 +183,8 @@ defmodule Prismatic.Detection.RegistryTest do
     end
 
     test "returns error when unregistering non-existent source", %{registry: registry} do
-      assert {:error, :not_found} = GenServer.call(registry, {:unregister_source, :nonexistent}, 5_000)
+      assert {:error, :not_found} =
+               GenServer.call(registry, {:unregister_source, :nonexistent}, 5_000)
     end
   end
 
@@ -213,7 +215,9 @@ defmodule Prismatic.Detection.RegistryTest do
 
       :ok = GenServer.call(registry, {:register_source, :correlator, config}, 5_000)
 
-      correlation_sources = GenServer.call(registry, {:get_sources_for_signal, :correlation}, 5_000)
+      correlation_sources =
+        GenServer.call(registry, {:get_sources_for_signal, :correlation}, 5_000)
+
       assert :correlator in correlation_sources
     end
 

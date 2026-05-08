@@ -231,8 +231,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
         operations_per_second: 0.0,
         avg_response_time: 0.0,
         availability_percent: 0.0,
-        last_updated:
-          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        last_updated: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
   end
 

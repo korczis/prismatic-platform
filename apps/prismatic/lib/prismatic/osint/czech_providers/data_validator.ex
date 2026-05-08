@@ -685,9 +685,10 @@ defmodule Prismatic.OSINT.CzechProviders.DataValidator do
 
     # Check digit calculation
     check_digit =
-      cond do
-        remainder < 2 -> remainder
-        true -> 11 - remainder
+      if remainder < 2 do
+        remainder
+      else
+        11 - remainder
       end
 
     check_digit == h

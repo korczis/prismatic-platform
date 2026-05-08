@@ -127,9 +127,14 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
       job_id = "job-filter-456"
 
       # Store mixed types
-      Artifact.new(job_id, 1, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}, 5_000))
-      Artifact.new(job_id, 2, :pvm_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}, 5_000))
-      Artifact.new(job_id, 3, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}, 5_000))
+      Artifact.new(job_id, 1, :ir_result, %{}, %{})
+      |> then(&GenServer.call(store, {:store, &1}, 5_000))
+
+      Artifact.new(job_id, 2, :pvm_result, %{}, %{})
+      |> then(&GenServer.call(store, {:store, &1}, 5_000))
+
+      Artifact.new(job_id, 3, :ir_result, %{}, %{})
+      |> then(&GenServer.call(store, {:store, &1}, 5_000))
 
       {:ok, ir_only} = GenServer.call(store, {:list_by_job, job_id, [type: :ir_result]}, 5_000)
 
@@ -185,12 +190,14 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
 
     test "queries by type", %{store: store} do
       # Store different types across jobs
-      Artifact.new("job-1", 1, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}, 5_000))
+      Artifact.new("job-1", 1, :ir_result, %{}, %{})
+      |> then(&GenServer.call(store, {:store, &1}, 5_000))
 
       Artifact.new("job-2", 1, :pvm_result, %{}, %{})
       |> then(&GenServer.call(store, {:store, &1}, 5_000))
 
-      Artifact.new("job-3", 1, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}, 5_000))
+      Artifact.new("job-3", 1, :ir_result, %{}, %{})
+      |> then(&GenServer.call(store, {:store, &1}, 5_000))
 
       {:ok, results} = GenServer.call(store, {:query, %{type: :ir_result}}, 5_000)
 
@@ -256,12 +263,14 @@ defmodule Prismatic.Orchestrator.ArtifactStoreTest do
       job_id = "job-multi-filter"
 
       # Store artifacts
-      Artifact.new(job_id, 1, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}, 5_000))
+      Artifact.new(job_id, 1, :ir_result, %{}, %{})
+      |> then(&GenServer.call(store, {:store, &1}, 5_000))
 
       Artifact.new(job_id, 2, :pvm_result, %{}, %{})
       |> then(&GenServer.call(store, {:store, &1}, 5_000))
 
-      Artifact.new(job_id, 3, :ir_result, %{}, %{}) |> then(&GenServer.call(store, {:store, &1}, 5_000))
+      Artifact.new(job_id, 3, :ir_result, %{}, %{})
+      |> then(&GenServer.call(store, {:store, &1}, 5_000))
 
       # Query: same job, ir_result type only
       {:ok, results} =

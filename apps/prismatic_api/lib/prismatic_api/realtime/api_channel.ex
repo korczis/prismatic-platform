@@ -323,12 +323,10 @@ defmodule PrismaticApi.Realtime.ApiChannel do
   defp has_sufficient_role?(roles, :admin), do: Enum.any?(roles, &(&1 in ["admin"]))
 
   defp validate_pattern(pattern) when is_binary(pattern) do
-    cond do
-      String.match?(pattern, ~r/^[a-z0-9_*:]+$/) ->
-        :ok
-
-      true ->
-        {:error, "invalid_pattern"}
+    if String.match?(pattern, ~r/^[a-z0-9_*:]+$/) do
+      :ok
+    else
+      {:error, "invalid_pattern"}
     end
   end
 

@@ -81,7 +81,11 @@ defmodule PrismaticQuantumSecurity.SessionVault do
     ttl_seconds = Keyword.get(opts, :ttl, @default_ttl_seconds)
     metadata = Keyword.get(opts, :metadata, %{})
 
-    GenServer.call(__MODULE__, {:store_keypair, public_key, private_key, ttl_seconds, metadata}, 5_000)
+    GenServer.call(
+      __MODULE__,
+      {:store_keypair, public_key, private_key, ttl_seconds, metadata},
+      5_000
+    )
   end
 
   @doc """

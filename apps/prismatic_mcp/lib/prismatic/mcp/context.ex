@@ -220,9 +220,7 @@ defmodule Prismatic.MCP.Context do
           :config
 
         _ ->
-          Logger.warning(
-            "[MCP Context] Unknown namespace: #{namespace}, falling back to :cache"
-          )
+          Logger.warning("[MCP Context] Unknown namespace: #{namespace}, falling back to :cache")
 
           :cache
       end

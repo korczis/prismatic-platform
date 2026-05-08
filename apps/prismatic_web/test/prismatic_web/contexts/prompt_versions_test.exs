@@ -1,8 +1,8 @@
 defmodule PrismaticWeb.Contexts.PromptVersionsTest do
   use PrismaticWeb.DataCase
 
-  alias PrismaticWeb.Contexts.PromptVersions
   alias PrismaticWeb.Contexts.Prompts
+  alias PrismaticWeb.Contexts.PromptVersions
   alias PrismaticWeb.Schemas.Prompt
   alias PrismaticWeb.Schemas.PromptVersion
 

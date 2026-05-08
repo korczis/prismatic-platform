@@ -321,9 +321,10 @@ defmodule Mix.Tasks.Aiad.SixSigma do
       Mix.shell().error("")
 
       exit_code =
-        cond do
-          :evidence_recompute in failures -> 4
-          true -> 3
+        if :evidence_recompute in failures do
+          4
+        else
+          3
         end
 
       exit({:shutdown, exit_code})
@@ -435,9 +436,10 @@ defmodule Mix.Tasks.Aiad.SixSigma do
       Mix.shell().error("")
 
       exit_code =
-        cond do
-          :evidence_recompute in failures -> 4
-          true -> 3
+        if :evidence_recompute in failures do
+          4
+        else
+          3
         end
 
       exit({:shutdown, exit_code})

@@ -217,9 +217,10 @@ defmodule Mix.Tasks.Feature.Report do
   defp check_test_status(context) do
     case System.cmd("mix", ["test", context.test_path], stderr_to_stdout: true, cd: File.cwd!()) do
       {output, 0} ->
-        cond do
-          output =~ "0 failures" -> :pass
-          true -> :fail
+        if output =~ "0 failures" do
+          :pass
+        else
+          :fail
         end
 
       _ ->

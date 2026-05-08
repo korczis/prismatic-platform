@@ -186,9 +186,7 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
     {:ok, enhanced_patterns}
   rescue
     error ->
-      Logger.error(
-        "[AdaptivePatternWeighting] Bulk weight application failed: #{inspect(error)}"
-      )
+      Logger.error("[AdaptivePatternWeighting] Bulk weight application failed: #{inspect(error)}")
 
       {:error, {:bulk_weight_application_failed, error}}
   end

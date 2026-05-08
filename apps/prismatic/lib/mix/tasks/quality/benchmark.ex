@@ -143,12 +143,10 @@ defmodule Mix.Tasks.Quality.Benchmark do
         ]
       )
 
-    cond do
-      Keyword.get(opts, :list, false) ->
-        list_benchmarks()
-
-      true ->
-        run_benchmarks(opts)
+    if Keyword.get(opts, :list, false) do
+      list_benchmarks()
+    else
+      run_benchmarks(opts)
     end
   end
 

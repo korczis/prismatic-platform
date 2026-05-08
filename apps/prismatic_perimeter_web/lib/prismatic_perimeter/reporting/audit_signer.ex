@@ -565,12 +565,10 @@ defmodule PrismaticPerimeterWeb.Reporting.AuditSigner do
   def validate_certificate(cert_data) when is_binary(cert_data) do
     # Certificate validation logic
     # Check: validity period, signature, chain of trust, revocation
-    cond do
-      String.contains?(cert_data, "BEGIN CERTIFICATE") ->
-        {:ok, true}
-
-      true ->
-        {:ok, false}
+    if String.contains?(cert_data, "BEGIN CERTIFICATE") do
+      {:ok, true}
+    else
+      {:ok, false}
     end
   end
 

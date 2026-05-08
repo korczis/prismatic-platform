@@ -96,12 +96,10 @@ defmodule Mix.Tasks.Test.Performance do
     # Start performance monitoring
     {:ok, _pid} = TestPerformance.start_link()
 
-    cond do
-      opts[:report_only] ->
-        generate_performance_report(opts)
-
-      true ->
-        run_optimized_tests(opts)
+    if opts[:report_only] do
+      generate_performance_report(opts)
+    else
+      run_optimized_tests(opts)
     end
   end
 

@@ -499,8 +499,7 @@ defmodule Prismatic.SEADF.SelfModification.TestGenerator do
 
     new_metrics = %{
       state.metrics
-      | property_tests_generated:
-          state.metrics.property_tests_generated + length(property_tests)
+      | property_tests_generated: state.metrics.property_tests_generated + length(property_tests)
     }
 
     {:ok, test_spec, %{state | metrics: new_metrics}}

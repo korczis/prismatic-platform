@@ -735,9 +735,10 @@ defmodule PrismaticBifurcation.Detectors.Hopf do
     |> Enum.chunk_every(2, 1, :discard)
     |> Enum.map(fn [a, b] ->
       # Handle edge cases to avoid arithmetic errors
-      cond do
-        abs(a) < 1.0e-10 and abs(b) < 1.0e-10 -> 0.0
-        true -> :math.atan2(b, a)
+      if abs(a) < 1.0e-10 and abs(b) < 1.0e-10 do
+        0.0
+      else
+        :math.atan2(b, a)
       end
     end)
   end

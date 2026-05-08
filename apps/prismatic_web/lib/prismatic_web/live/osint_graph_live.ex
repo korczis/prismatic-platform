@@ -17,6 +17,19 @@ defmodule PrismaticWeb.OsintGraphLive do
 
   require Logger
 
+  @entity_type_color %{
+    "email" => "bg-blue-500",
+    "person" => "bg-green-500",
+    "organization" => "bg-purple-500",
+    "domain" => "bg-orange-500",
+    "ip" => "bg-red-500",
+    "phone" => "bg-yellow-500",
+    "social" => "bg-pink-500",
+    "breach" => "bg-red-600",
+    "leak" => "bg-orange-600",
+    "vulnerability" => "bg-red-700"
+  }
+
   # Import OSINT context for entity management
   @impl true
   @spec mount(term(), term(), term()) :: term()
@@ -579,18 +592,6 @@ defmodule PrismaticWeb.OsintGraphLive do
 
   # Helper function for entity type colors
   defp entity_type_color(type) do
-    case type do
-      "email" -> "bg-blue-500"
-      "person" -> "bg-green-500"
-      "organization" -> "bg-purple-500"
-      "domain" -> "bg-orange-500"
-      "ip" -> "bg-red-500"
-      "phone" -> "bg-yellow-500"
-      "social" -> "bg-pink-500"
-      "breach" -> "bg-red-600"
-      "leak" -> "bg-orange-600"
-      "vulnerability" -> "bg-red-700"
-      _ -> "bg-gray-500"
-    end
+    Map.get(@entity_type_color, type, "bg-gray-500")
   end
 end

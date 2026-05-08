@@ -401,9 +401,10 @@ defmodule PrismaticCer.Sanctions do
 
     # Boost score if one string contains the other
     containment_boost =
-      cond do
-        String.contains?(str1, str2) or String.contains?(str2, str1) -> 0.1
-        true -> 0.0
+      if String.contains?(str1, str2) or String.contains?(str2, str1) do
+        0.1
+      else
+        0.0
       end
 
     min(jaro_similarity + containment_boost, 1.0)

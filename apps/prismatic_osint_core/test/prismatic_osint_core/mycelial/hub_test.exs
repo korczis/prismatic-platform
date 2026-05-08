@@ -71,7 +71,12 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "registers multiple domains", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(
+        name,
+        {:register_domain, :czech_legal, %{priority: :high, sources: 9}},
+        5_000
+      )
+
       GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
       GenServer.call(name, {:register_domain, :visitor, %{priority: :high, sources: 48}}, 5_000)
 
@@ -94,7 +99,12 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
 
   describe "propagate_signal/2" do
     setup %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(
+        name,
+        {:register_domain, :czech_legal, %{priority: :high, sources: 9}},
+        5_000
+      )
+
       GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
       GenServer.call(name, {:register_domain, :visitor, %{priority: :high, sources: 48}}, 5_000)
       :ok
@@ -165,7 +175,12 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
 
   describe "detect_cross_domain_drift/0" do
     test "returns empty list when no drift patterns exist", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(
+        name,
+        {:register_domain, :czech_legal, %{priority: :high, sources: 9}},
+        5_000
+      )
+
       GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
 
       {:ok, drifts} = GenServer.call(name, :detect_cross_domain_drift, 5_000)
@@ -173,7 +188,11 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "returns results as list of maps", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(
+        name,
+        {:register_domain, :czech_legal, %{priority: :high, sources: 9}},
+        5_000
+      )
 
       {:ok, drifts} = GenServer.call(name, :detect_cross_domain_drift, 5_000)
       assert is_list(drifts)
@@ -182,7 +201,12 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
 
   describe "apply_cross_domain_fix/2" do
     setup %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(
+        name,
+        {:register_domain, :czech_legal, %{priority: :high, sources: 9}},
+        5_000
+      )
+
       GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
       :ok
     end
@@ -217,7 +241,12 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "returns correct health with registered domains", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(
+        name,
+        {:register_domain, :czech_legal, %{priority: :high, sources: 9}},
+        5_000
+      )
+
       GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
 
       {:ok, health} = GenServer.call(name, :get_network_health, 5_000)
@@ -257,7 +286,12 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "includes registered domains as nodes", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(
+        name,
+        {:register_domain, :czech_legal, %{priority: :high, sources: 9}},
+        5_000
+      )
+
       GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
 
       {:ok, topology} = GenServer.call(name, :get_topology, 5_000)
@@ -270,7 +304,11 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "includes hub-to-domain edges", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(
+        name,
+        {:register_domain, :czech_legal, %{priority: :high, sources: 9}},
+        5_000
+      )
 
       {:ok, topology} = GenServer.call(name, :get_topology, 5_000)
 
@@ -279,7 +317,12 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "includes signal flow edges after propagation", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(
+        name,
+        {:register_domain, :czech_legal, %{priority: :high, sources: 9}},
+        5_000
+      )
+
       GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
 
       GenServer.call(
@@ -299,7 +342,12 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "calculates network density", %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(
+        name,
+        {:register_domain, :czech_legal, %{priority: :high, sources: 9}},
+        5_000
+      )
+
       GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
 
       {:ok, topology} = GenServer.call(name, :get_topology, 5_000)
@@ -404,7 +452,12 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
 
   describe "signal invariants" do
     setup %{name: name} do
-      GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}}, 5_000)
+      GenServer.call(
+        name,
+        {:register_domain, :czech_legal, %{priority: :high, sources: 9}},
+        5_000
+      )
+
       GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}}, 5_000)
       :ok
     end

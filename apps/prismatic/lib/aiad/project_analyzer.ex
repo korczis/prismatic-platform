@@ -198,9 +198,10 @@ defmodule AIAD.ProjectAnalyzer do
     if File.exists?(mix_file) do
       content = File.read!(mix_file)
 
-      cond do
-        String.contains?(content, ":phoenix") -> {:ok, :phoenix}
-        true -> {:ok, :unknown}
+      if String.contains?(content, ":phoenix") do
+        {:ok, :phoenix}
+      else
+        {:ok, :unknown}
       end
     else
       {:ok, :unknown}
@@ -243,9 +244,10 @@ defmodule AIAD.ProjectAnalyzer do
     if File.exists?(gemfile) do
       content = File.read!(gemfile)
 
-      cond do
-        String.contains?(content, "rails") -> {:ok, :rails}
-        true -> {:ok, :unknown}
+      if String.contains?(content, "rails") do
+        {:ok, :rails}
+      else
+        {:ok, :unknown}
       end
     else
       {:ok, :unknown}

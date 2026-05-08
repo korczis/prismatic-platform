@@ -795,12 +795,10 @@ defmodule Prismatic.Orchestrator.IRExecutor do
   defp validate_field_values(payload) do
     target = Map.get(payload, :target)
 
-    cond do
-      target != nil and target == "" ->
-        {:error, {:invalid_field_value, :target, "cannot be empty"}}
-
-      true ->
-        :ok
+    if target != nil and target == "" do
+      {:error, {:invalid_field_value, :target, "cannot be empty"}}
+    else
+      :ok
     end
   end
 end

@@ -307,7 +307,11 @@ defmodule Prismatic.Mycelium.CrisisIntelligenceBridgeTest do
       # Register multiple crises
       for i <- 1..5 do
         {:ok, _} =
-          GenServer.call(name, {:register_crisis, %{type: :test, severity: :medium, index: i}}, 5_000)
+          GenServer.call(
+            name,
+            {:register_crisis, %{type: :test, severity: :medium, index: i}},
+            5_000
+          )
       end
 
       # Propagate multiple times

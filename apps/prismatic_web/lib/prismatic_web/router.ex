@@ -36,12 +36,12 @@ defmodule PrismaticWeb.Router do
   alias OpenApiSpex.Plug.RenderSpec
   alias PrismaticWeb.DevTools.Docs.IndexLive
   alias PrismaticWeb.Plugs.APIAuth
-  alias PrismaticWeb.Plugs.CORS
   alias PrismaticWeb.Plugs.CerApiAuth
   alias PrismaticWeb.Plugs.CerRateLimiter
+  alias PrismaticWeb.Plugs.CORS
   alias PrismaticWeb.Plugs.InputValidator
-  alias PrismaticWeb.Plugs.RBAC
   alias PrismaticWeb.Plugs.RateLimiter
+  alias PrismaticWeb.Plugs.RBAC
   alias PrismaticWeb.Plugs.RequestLogger
   alias PrismaticWeb.Plugs.RequireAuthenticatedUser
   alias PrismaticWeb.Plugs.TrackingKeyAuth

@@ -500,16 +500,16 @@ defmodule Prismatic.Umbrella.MixProject do
         "check.doctrines --changed --pillar zero,seal,perf,hygiene,nmnd,tach,deps,rdme",
         "promo.fix_links --check",
         "promo.check_anchors --check --quiet",
-        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-promo-broken-refs.sh check\"",
-        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-fllm-fouc.sh check\"",
-        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-zero-bare-rescue.sh check\"",
-        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-tach-missing-tests.sh check\"",
+        "do --app prismatic cmd bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-promo-broken-refs.sh check\"",
+        "do --app prismatic cmd bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-fllm-fouc.sh check\"",
+        "do --app prismatic cmd bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-zero-bare-rescue.sh check\"",
+        "do --app prismatic cmd bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-tach-missing-tests.sh check\"",
         # Decision Pipeline audit ratchet (advisory in Phase 2 — promote to BLOCKING in Phase 3).
         # See docs/architecture/decision_pipeline_enforcement_policy.md.
-        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-decision-pipeline-audit.sh check || true\"",
+        "do --app prismatic cmd bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-decision-pipeline-audit.sh check || true\"",
         # i18n audit ratchet (advisory in Phase 1 — promote to BLOCKING in Phase 3).
         # See docs/architecture/i18n_enforcement_policy.md.
-        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-i18n-audit.sh check || true\"",
+        "do --app prismatic cmd bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-i18n-audit.sh check || true\"",
         # DD canonical case schema gate — fails if any cases/<slug>/manifest.json
         # diverges from PrismaticDd.CanonicalCase schema (docs/dd/CANONICAL_DD_CASE_TEMPLATE.md).
         # Sub-second per case; reads cases/index.yaml as source of truth.
@@ -531,14 +531,14 @@ defmodule Prismatic.Umbrella.MixProject do
         "check.doctrines --pillar zero,seal,perf,hygiene,nmnd,tach,docs,deps,rdme,nwb,fllm,otel,m5m,nclb,gitl,know,nllb",
         "promo.fix_links --check",
         "promo.check_anchors --check --quiet",
-        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-promo-broken-refs.sh check\"",
-        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-fllm-fouc.sh check\"",
-        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-zero-bare-rescue.sh check\"",
-        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-tach-missing-tests.sh check\"",
+        "do --app prismatic cmd bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-promo-broken-refs.sh check\"",
+        "do --app prismatic cmd bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-fllm-fouc.sh check\"",
+        "do --app prismatic cmd bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-zero-bare-rescue.sh check\"",
+        "do --app prismatic cmd bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-tach-missing-tests.sh check\"",
         # Decision Pipeline audit ratchet (advisory in Phase 2 — promote to BLOCKING in Phase 3).
-        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-decision-pipeline-audit.sh check || true\"",
+        "do --app prismatic cmd bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-decision-pipeline-audit.sh check || true\"",
         # i18n audit ratchet (advisory in Phase 1 — promote to BLOCKING in Phase 3).
-        "cmd --app prismatic bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-i18n-audit.sh check || true\"",
+        "do --app prismatic cmd bash -c \"cd $(git rev-parse --show-toplevel 2>/dev/null || echo .) && bash scripts/validate-i18n-audit.sh check || true\"",
         "credo --mute-exit-status",
         "health.score --min 60",
         "test --exclude integration --exclude e2e --exclude slow --exclude property --exclude performance --exclude external"
@@ -599,7 +599,7 @@ defmodule Prismatic.Umbrella.MixProject do
       # ========================================================================
 
       docs: ["docs"],
-      "docs.serve": ["docs", "cmd --app prismatic_web mix phx.server"],
+      "docs.serve": ["docs", "do --app prismatic_web cmd mix phx.server"],
       "docs.local": ["docs", "cmd open doc/index.html"],
 
       # ========================================================================

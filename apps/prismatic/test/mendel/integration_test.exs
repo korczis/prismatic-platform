@@ -160,12 +160,16 @@ defmodule Prismatic.Mendel.IntegrationTest do
 
           # Execute through dispatcher (async)
           {:ok, execution_id} =
-            GenServer.call(dispatcher_pid, {
-              :execute_tool,
-              execution_request.tool_name,
-              execution_request.arguments,
-              [async: true]
-            }, 5_000)
+            GenServer.call(
+              dispatcher_pid,
+              {
+                :execute_tool,
+                execution_request.tool_name,
+                execution_request.arguments,
+                [async: true]
+              },
+              5_000
+            )
 
           execution_id
         end)

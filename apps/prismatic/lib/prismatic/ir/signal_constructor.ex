@@ -157,8 +157,7 @@ defmodule Prismatic.IR.SignalConstructor do
         "signal_id" => signal.id,
         "construction_strategy" => "single_signal",
         "optimization_applied" => false,
-        "created_at" =>
-          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+        "created_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
     }
 
@@ -212,8 +211,7 @@ defmodule Prismatic.IR.SignalConstructor do
         "signal_ids" => Enum.map(signals, & &1.id),
         "construction_strategy" => "multi_signal_optimized",
         "optimization_applied" => true,
-        "created_at" =>
-          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+        "created_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       })
 
     {:ok, graph}

@@ -292,8 +292,7 @@ defmodule Prismatic.LLM.Clients.Claude do
 
         result =
           stream
-          |> Enum.reduce_while({accumulated_text, final_usage}, fn chunk,
-                                                                   {acc_text, acc_usage} ->
+          |> Enum.reduce_while({accumulated_text, final_usage}, fn chunk, {acc_text, acc_usage} ->
             case chunk do
               %{"type" => "content_block_delta", "delta" => %{"text" => text}} ->
                 # Send chunk to stream function

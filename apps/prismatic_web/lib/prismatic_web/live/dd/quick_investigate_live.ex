@@ -542,7 +542,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                   class="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm placeholder-gray-500 focus:ring-4 focus:ring-blue-500/40 focus:border-blue-500 disabled:opacity-50"
                 />
               </div>
-
+              
     <!-- Detected Type -->
               <%= if @resolved_target do %>
                 <div class="mt-3 flex items-center gap-2">
@@ -557,7 +557,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                     {@resolved_target.display_name}
                   </span>
                 </div>
-
+                
     <!-- Override Type -->
                 <div class="mt-2">
                   <span class="text-xs text-gray-500">Override type:</span>
@@ -582,7 +582,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                 </div>
               <% end %>
             </div>
-
+            
     <!-- Source Selection -->
             <%= if @resolved_target && !@running do %>
               <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
@@ -637,7 +637,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                 </div>
               </div>
             <% end %>
-
+            
     <!-- Investigate Button -->
             <%= if @resolved_target && !@running do %>
               <button
@@ -654,7 +654,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                 Investigate ({MapSet.size(@selected_source_ids)} sources)
               </button>
             <% end %>
-
+            
     <!-- Past Investigations -->
             <%= if @past_investigations != [] && !@running do %>
               <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
@@ -692,7 +692,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
               </div>
             <% end %>
           </div>
-
+          
     <!-- Right Column: Progress & Findings -->
           <div class="lg:col-span-2 space-y-4">
             <!-- Source Progress -->
@@ -723,7 +723,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                 </div>
               </div>
             <% end %>
-
+            
     <!-- Findings -->
             <%= if @findings != [] do %>
               <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
@@ -794,7 +794,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                 </div>
               </div>
             <% end %>
-
+            
     <!-- Completed Summary -->
             <%= if @session_status == :completed && @findings != [] do %>
               <div class="bg-gray-900 rounded-xl border border-green-500/20 p-4">
@@ -818,7 +818,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                     <div class="text-xs text-gray-500">Highest Risk</div>
                   </div>
                 </div>
-
+                
     <!-- View Case Link -->
                 <%= if @dd_case_id do %>
                   <div class="mt-3">
@@ -838,7 +838,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                     </.link>
                   </div>
                 <% end %>
-
+                
     <!-- Download Report -->
                 <%= if @report_ready && @session_id do %>
                   <div class="mt-3 flex flex-wrap gap-2">
@@ -880,7 +880,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                     </button>
                   </div>
                 <% end %>
-
+                
     <!-- Iterative DD: Add Related Entity -->
                 <div class="mt-4 pt-4 border-t border-white/10">
                   <%= if @show_add_entity do %>
@@ -923,7 +923,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                   <% end %>
                 </div>
               </div>
-
+              
     <!-- Investigated Entities Timeline -->
               <%= if @investigated_entities != [] do %>
                 <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
@@ -990,7 +990,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                 </div>
               <% end %>
             <% end %>
-
+            
     <!-- Decision Summary -->
             <%= if @decision do %>
               <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
@@ -1037,7 +1037,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                 </p>
               </div>
             <% end %>
-
+            
     <!-- Empty State -->
             <%= if @findings == [] && !@running && @session_status != :completed do %>
               <div class="bg-gray-900 rounded-xl border border-white/10 p-12 text-center">
@@ -1215,10 +1215,14 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
   defp type_badge_class(:ip), do: "bg-orange-500/10 text-orange-400"
   defp type_badge_class(_), do: "bg-gray-500/10 text-gray-400"
 
-  defp status_badge_class("completed"), do: "bg-green-500/10 text-green-400" # CDUP_OK: DD-investigation domain badge palette differs from CaseBadges
-  defp status_badge_class("running"), do: "bg-blue-500/10 text-blue-400" # CDUP_OK: DD-investigation domain badge palette differs from CaseBadges
-  defp status_badge_class("failed"), do: "bg-indigo-500/10 text-indigo-400" # CDUP_OK: DD-investigation domain badge palette differs from CaseBadges
-  defp status_badge_class(_), do: "bg-gray-500/10 text-gray-400" # CDUP_OK: DD-investigation domain badge palette differs from CaseBadges
+  # CDUP_OK: DD-investigation domain badge palette differs from CaseBadges
+  defp status_badge_class("completed"), do: "bg-green-500/10 text-green-400"
+  # CDUP_OK: DD-investigation domain badge palette differs from CaseBadges
+  defp status_badge_class("running"), do: "bg-blue-500/10 text-blue-400"
+  # CDUP_OK: DD-investigation domain badge palette differs from CaseBadges
+  defp status_badge_class("failed"), do: "bg-indigo-500/10 text-indigo-400"
+  # CDUP_OK: DD-investigation domain badge palette differs from CaseBadges
+  defp status_badge_class(_), do: "bg-gray-500/10 text-gray-400"
 
   defp source_short_name(module) when is_atom(module) do
     module

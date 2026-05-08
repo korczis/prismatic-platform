@@ -202,9 +202,10 @@ defmodule PrismaticPerimeterWeb.Reporting.EvidencePackager do
       binary = :erlang.term_to_binary(data)
       size = byte_size(binary)
 
-      cond do
-        size > @max_leaf_size -> {:error, :leaf_too_large}
-        true -> :ok
+      if size > @max_leaf_size do
+        {:error, :leaf_too_large}
+      else
+        :ok
       end
     end
   rescue
