@@ -397,3 +397,5 @@ config :wallaby,
   endpoint: PrismaticWeb.Endpoint,
   # Enable SQL sandbox for E2E tests
   sql_sandbox: true
+
+import_config "test.auto_start.exs"

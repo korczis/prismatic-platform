@@ -13,19 +13,29 @@ defmodule Sparkline.Application do
   def start(_type, _args) do
     require Logger
 
-    # Use new ProductGate for application gating
-    if PrismaticKernel.ProductGate.should_start?(:sparkline) do
-      do_start(nil, nil)
-    else
-      mode = PrismaticKernel.ProductGate.mode_description()
-      Logger.warning("[Sparkline] Skipping Sparkline startup - Running in #{mode}")
+    cond do
+      not auto_start_enabled?() ->
+        Logger.info(
+          "[Sparkline] Skipping auto-start (set START_SPARKLINE=true or " <>
+            "config :sparkline, :auto_start, true to enable)"
+        )
 
-      # Return a minimal supervision tree instead of :ignore to satisfy Mix
-      # This prevents "Could not start application" errors
-      children = []
-      opts = [strategy: :one_for_one, name: Sparkline.Supervisor]
-      Supervisor.start_link(children, opts)
+        Supervisor.start_link([], strategy: :one_for_one, name: Sparkline.Supervisor)
+
+      PrismaticKernel.ProductGate.should_start?(:sparkline) ->
+        do_start(nil, nil)
+
+      true ->
+        mode = PrismaticKernel.ProductGate.mode_description()
+        Logger.warning("[Sparkline] Skipping Sparkline startup - Running in #{mode}")
+
+        Supervisor.start_link([], strategy: :one_for_one, name: Sparkline.Supervisor)
     end
+  end
+
+  defp auto_start_enabled? do
+    System.get_env("START_SPARKLINE") == "true" or
+      Application.get_env(:sparkline, :auto_start, false) == true
   end
 
   @doc """

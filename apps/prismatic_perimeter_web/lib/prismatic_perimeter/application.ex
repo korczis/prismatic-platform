@@ -6,19 +6,39 @@ defmodule PrismaticPerimeterWeb.Application do
   """
 
   use Application
+
   require Logger
 
   @impl true
   @spec start(atom(), list()) :: term()
   def start(_type, _args) do
-    # Check if we should start based on product isolation
-    if should_start?() do
-      start_supervised()
-    else
-      # Return minimal supervisor with no children for isolation
-      opts = [strategy: :one_for_one, name: PrismaticPerimeterWeb.MinimalSupervisor]
-      Supervisor.start_link([], opts)
+    cond do
+      not auto_start_enabled?() ->
+        Logger.info(
+          "[PrismaticPerimeterWeb] Skipping auto-start (set START_PRISMATIC_PERIMETER_WEB=true, " <>
+            "PRISMATIC_PRODUCT=perimeter, or config :prismatic_perimeter_web, :auto_start, true)"
+        )
+
+        Supervisor.start_link([],
+          strategy: :one_for_one,
+          name: PrismaticPerimeterWeb.MinimalSupervisor
+        )
+
+      should_start?() ->
+        start_supervised()
+
+      true ->
+        Supervisor.start_link([],
+          strategy: :one_for_one,
+          name: PrismaticPerimeterWeb.MinimalSupervisor
+        )
     end
+  end
+
+  defp auto_start_enabled? do
+    System.get_env("START_PRISMATIC_PERIMETER_WEB") == "true" or
+      System.get_env("PRISMATIC_PRODUCT") == "perimeter" or
+      Application.get_env(:prismatic_perimeter_web, :auto_start, false) == true
   end
 
   defp should_start? do
@@ -29,7 +49,7 @@ defmodule PrismaticPerimeterWeb.Application do
       # Fallback: Check environment directly
       case System.get_env("PRISMATIC_PRODUCT") do
         "perimeter" -> true
-        nil -> true  # Default to starting if no product set
+        nil -> true
         _ -> false
       end
     end
