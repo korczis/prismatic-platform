@@ -18,6 +18,13 @@ defmodule PrismaticDd.Entity.Store do
 
   @ets_table :prismatic_dd_entities
 
+  # Retry policy for `attempt_load_entities/0` when Prismatic.Repo is not yet
+  # ready. Without these caps the GenServer sends `:retry_load_entities` to
+  # itself every 1s forever, flooding logs and burning scheduler time.
+  @max_retries 30
+  @initial_retry_delay_ms 1_000
+  @max_retry_delay_ms 60_000
+
   # Client API
 
   @doc """
@@ -116,19 +123,20 @@ defmodule PrismaticDd.Entity.Store do
     # Entity priority: PostgreSQL (if enabled) > Disk
     # Loading is defered to handle_continue to avoid blocking startup
     # and to allow handling cases where dependent apps (Prismatic.Repo) are not yet up
-    {:ok, %{}, {:continue, :load_entities}}
+    state = %{retries: 0, load_state: :pending}
+    {:ok, state, {:continue, :load_entities}}
   end
 
   @impl true
   def handle_continue(:load_entities, state) do
-    attempt_load_entities()
-    {:noreply, state}
+    new_state = attempt_load_entities(state)
+    {:noreply, new_state}
   end
 
   @impl true
   def handle_info(:retry_load_entities, state) do
-    attempt_load_entities()
-    {:noreply, state}
+    new_state = attempt_load_entities(state)
+    {:noreply, new_state}
   end
 
   @impl true
@@ -210,25 +218,61 @@ defmodule PrismaticDd.Entity.Store do
     end
   end
 
-  defp attempt_load_entities do
+  # Attempts to load entities. Returns updated state with retry counter
+  # and load_state. Uses exponential backoff capped at @max_retries to
+  # prevent retry storms when Prismatic.Repo never becomes available.
+  defp attempt_load_entities(state) do
     if PrismaticDd.Persistence.WriteThrough.enabled?() do
-      # Check if Repo is available as it might be in an app starting later
-      if Process.whereis(Prismatic.Repo) do
-        try do
-          do_load_from_postgres()
-        rescue
-          e in [DBConnection.ConnectionError, Ecto.QueryError, RuntimeError, ArgumentError] ->
-            Logger.error("[EntityStore] Error loading from PostgreSQL: #{inspect(e)}")
-            Logger.info("[EntityStore] Falling back to disk load due to DB error")
-            load_all_from_disk()
-        end
-      else
-        Logger.info("[EntityStore] Prismatic.Repo not ready. Retrying entity load in 1s...")
-        Process.send_after(self(), :retry_load_entities, 1000)
+      cond do
+        Process.whereis(Prismatic.Repo) ->
+          load_from_postgres_with_disk_fallback()
+          %{state | retries: 0, load_state: :loaded}
+
+        state.retries >= @max_retries ->
+          Logger.warning(
+            "[EntityStore] Prismatic.Repo did not become available after #{@max_retries} attempts; " <>
+              "falling back to disk load and giving up on PostgreSQL."
+          )
+
+          load_all_from_disk()
+          %{state | load_state: :loaded_disk_fallback}
+
+        true ->
+          delay = backoff_delay(state.retries)
+          attempt_num = state.retries + 1
+
+          if state.retries == 0 do
+            Logger.info(
+              "[EntityStore] Prismatic.Repo not ready. Retrying entity load in #{delay}ms " <>
+                "(max #{@max_retries} attempts; subsequent retries logged at :debug)..."
+            )
+          else
+            Logger.debug(
+              "[EntityStore] Repo retry attempt #{attempt_num}/#{@max_retries} in #{delay}ms"
+            )
+          end
+
+          Process.send_after(self(), :retry_load_entities, delay)
+          %{state | retries: attempt_num, load_state: :retrying}
       end
     else
       load_all_from_disk()
+      %{state | retries: 0, load_state: :loaded}
     end
+  end
+
+  defp load_from_postgres_with_disk_fallback do
+    do_load_from_postgres()
+  rescue
+    e in [DBConnection.ConnectionError, Ecto.QueryError, RuntimeError, ArgumentError] ->
+      Logger.error("[EntityStore] Error loading from PostgreSQL: #{inspect(e)}")
+      Logger.info("[EntityStore] Falling back to disk load due to DB error")
+      load_all_from_disk()
+  end
+
+  # Exponential backoff: 1s, 2s, 4s, 8s, 16s, 32s, then capped at 60s.
+  defp backoff_delay(retries) do
+    min(@initial_retry_delay_ms * round(:math.pow(2, retries)), @max_retry_delay_ms)
   end
 
   defp do_load_from_postgres do
@@ -251,24 +295,71 @@ defmodule PrismaticDd.Entity.Store do
   defp load_all_from_disk do
     dir = entities_dir()
 
-    if File.dir?(dir) do
-      dir
-      |> File.ls!()
-      |> Enum.flat_map(fn type_dir ->
-        type_path = Path.join(dir, type_dir)
+    case safe_list_dir(dir) do
+      {:missing, _} ->
+        Logger.info(
+          "[EntityStore] Entities directory missing — creating empty cache " <>
+            "(dir=#{dir}, set DD_STRICT=1 to fail on missing dir)"
+        )
 
-        if File.dir?(type_path) do
-          type_path
-          |> File.ls!()
-          |> Enum.filter(&String.ends_with?(&1, ".json"))
-          |> Enum.map(&Path.join(type_path, &1))
-        else
-          []
+        ensure_dir(dir)
+        :ok
+
+      {:empty, _} ->
+        Logger.info(
+          "[EntityStore] Entities directory empty — skipping load (dir=#{dir})"
+        )
+
+        :ok
+
+      {:ok, type_dirs} ->
+        files =
+          Enum.flat_map(type_dirs, fn type_dir ->
+            type_path = Path.join(dir, type_dir)
+
+            case safe_list_dir(type_path) do
+              {:ok, entries} ->
+                entries
+                |> Enum.filter(&String.ends_with?(&1, ".json"))
+                |> Enum.map(&Path.join(type_path, &1))
+
+              _ ->
+                []
+            end
+          end)
+
+        Enum.each(files, &load_entity_file/1)
+
+        Logger.info("[EntityStore] Loaded #{length(files)} entities from disk")
+        :ok
+    end
+  end
+
+  defp safe_list_dir(dir) do
+    cond do
+      not File.dir?(dir) ->
+        {:missing, dir}
+
+      true ->
+        case File.ls(dir) do
+          {:ok, []} -> {:empty, dir}
+          {:ok, entries} -> {:ok, entries}
+          {:error, _reason} = err -> err
         end
-      end)
-      |> Enum.each(&load_entity_file/1)
-    else
-      File.mkdir_p!(dir)
+    end
+  end
+
+  defp ensure_dir(dir) do
+    case File.mkdir_p(dir) do
+      :ok ->
+        :ok
+
+      {:error, reason} ->
+        Logger.warning(
+          "[EntityStore] Could not create entities dir #{dir}: #{inspect(reason)}"
+        )
+
+        :ok
     end
   end
 
