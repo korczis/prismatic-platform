@@ -352,6 +352,11 @@ tmp/
 *.rar
 *.7z
 
+# Exception: intentional historical archives committed during /archer-supreme
+# hygiene missions live under docs/reports/archive/ and MUST be tracked.
+!docs/reports/archive/**/*.tar.gz
+!docs/reports/archive/**/*.zip
+
 # ------------------------------------------------------------------------------
 # MACOS / APPLE SYSTEM FILES - COMPREHENSIVE EXCLUSION
 # ------------------------------------------------------------------------------
