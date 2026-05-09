@@ -182,8 +182,7 @@ defmodule Prismatic.MCP.OrphanReaper do
 
   defp os_pid do
     :os.getpid() |> List.to_integer()
-    # ZERO:RESCUE_OK - os.getpid() must never crash the reaper
   rescue
-    _ -> 0
+    _ in [ArgumentError] -> 0
   end
 end
