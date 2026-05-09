@@ -689,3 +689,98 @@ apps/*/.claude/audit/
 
 # Worktree-isolated build/cache/log artifacts (per-worktree under tmp/worktrees/<id>/)
 tmp/worktrees/
+
+# ==============================================================================
+# REPOSITORY HYGIENE ERADICATION (added 2026-05-09 by /archer-supreme mission)
+# ==============================================================================
+# See docs/engineering/repository-hygiene.md for the full policy.
+# Allowlist exceptions live in .garbage-audit-allowlist.yml.
+
+# ----- Editor / temp / backup files -----
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+*.orig
+*.rej
+*.clean
+*.count
+*.pid
+*.dump
+*.log
+*~
+*.swp
+*.swo
+
+# Special root-level temp/junk (explicit so future regressions get caught early)
+/tree.txt
+/tree.txt.zip
+/server.pid
+/erl_crash.dump
+/all_warnings.txt
+/compilation_warnings.txt
+/detailed_warnings.txt
+/coverage_analysis_report.txt
+/coverage_enforcement_log.txt
+/coveralls.json
+/cascade_violations.json
+/test_execution_plan.json
+/navigation-performance-report.json
+/navigation-test-results.xml
+/navigation-*.json
+/navigation-*.xml
+/mission-golf-*.json
+/hopax_response_*.html
+/hopax_response_*.json
+/test_swagger_ui.html
+/test-javascript-fixes.html
+/Dockerfile.new
+/justfile.backup
+
+# Generated archive snapshots — created via pack-* recipes
+/prismatic-all-*.zip
+/prismatic-src-*.zip
+/prismatic-platform-*.zip
+/prismatic-platform-*.tar
+/prismatic-platform-*.tar.gz
+
+# Trinity / pre-commit hook logs
+.trinity-hooks.log
+
+# ----- AIAD / mission session ephemera -----
+.archer/
+.evolve/
+.enforcement/
+.debug-reports/
+.deploy-checkpoints/
+.wave2_pending/
+.qdp-session-*/
+
+# ----- AIAD backup directories (session-time snapshots) -----
+.aiad-backup-*/
+.aiad.backup-*/
+
+# ----- Generated reports / artifact zones -----
+/cer_reports/
+/reports/
+/artifacts/
+/_handoff/
+/EMERGENCY_BACKUP_SYSTEM/
+/ARCHER-SUPREME-MISSION-ARCHIVE/
+/prismatic_context_package/
+/coverage/
+
+# ----- Test framework outputs (broader catch) -----
+/e2e-playwright/test-results/
+/playwright/test-results/
+/sites/promo/test-results/
+/sites/promo/test-artifacts/
+
+# ----- Per-app erl_crash.dump (untracked but explicit deny) -----
+apps/*/erl_crash.dump
+
+# ----- Per-app cover output -----
+apps/*/cover/
+apps/*/coverage/
+

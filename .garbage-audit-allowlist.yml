@@ -1,0 +1,46 @@
+# Garbage Audit Allowlist
+# ==============================================================================
+# Files/dirs that MATCH garbage patterns but are intentionally retained.
+# scripts/audit_garbage.sh consults this file before flagging a path.
+#
+# Format:
+#   path:                     # absolute or repo-relative path
+#     reason: "..."           # why it's exempt (REQUIRED)
+#     owner: "..."            # responsible person/team (REQUIRED)
+#     expires: "YYYY-MM-DD"   # ISO date when this exemption auto-expires (REQUIRED)
+#                             # On expiry the audit will fail until renewed or path is cleaned.
+#
+# Adding an entry is a deliberate technical-debt acknowledgment.
+# Per TEAM doctrine (pillar #22): no permanent bypasses. Expiries enforce review.
+# ==============================================================================
+
+# ----- Canonical "clean" config templates kept alongside live versions ------
+# Used to compare upstream-cleaned configs vs locally-modified ones.
+.gitlab-ci.yml.clean:
+  reason: "Reference template for .gitlab-ci.yml — used to compare/restore canonical pipeline config"
+  owner: "platform-ops"
+  expires: "2026-11-09"
+
+.dockerignore.clean:
+  reason: "Reference template for .dockerignore — paired with live version for upstream comparison"
+  owner: "platform-ops"
+  expires: "2026-11-09"
+
+.claude/knowledge/README.md.clean:
+  reason: "Reference clean version of knowledge README; used by /claude knowledge sync workflow"
+  owner: "platform-ops"
+  expires: "2026-11-09"
+
+# ----- 40× tracked apps/prismatic_web/assets/js/*.js.clean files ------------
+# These are intentional duplicate "clean" variants of JS hooks (assets pre-build snapshots).
+# Need decision: consolidate via build pipeline OR delete the .clean copies.
+# Tracked as B-NEW from /archer-supreme 2026-05-09 mission.
+"apps/prismatic_web/assets/js/*.js.clean":
+  reason: "40 tracked .clean variants of JS hooks; pending consolidation decision per /archer-supreme 2026-05-09. Either delete (if unused) or formalize as build-pipeline template."
+  owner: "frontend-ops"
+  expires: "2026-08-09"
+
+"apps/prismatic_web/assets/js/__tests__/*.js.clean":
+  reason: "Tracked .clean variants in __tests__ — same status as parent assets/js/*.js.clean"
+  owner: "frontend-ops"
+  expires: "2026-08-09"
