@@ -43,6 +43,35 @@ Pokud existuje legitimní důvod pro psaní v angličtině (technický changelog
 
 Detailní specifikace včetně tří úrovní (Level 1 minimal / Level 2 moderate / Level 3 strict), detekčního algoritmu, whitelist tokenů a migrační cesty z aktuálního stavu na blokující režim je v souboru [.aiad/policies/cze-czech-language-excellence.policy.md](.aiad/policies/cze-czech-language-excellence.policy.md).
 
+## 🌳 Worktree OS — povinný pro netriviální agentní práci (rozšíření TEAM + GITL + HYGIENE + SEAL)
+
+> 🇨🇿 **Pravidlo**: před netriviální změnou kódu spusť `just wt-current`. Pokud výstup je `ROOT`, vytvoř svůj worktree přes `just wt-new <agent> <purpose>`. Žádné dvě AI session nesmí editovat stejné soubory v sdílené root pracovní kopii. Pre-commit hooky 53 + 54 to vynucují.
+
+### Mandatory pre-flight pro AI agenty
+
+```bash
+just wt-current                      # 1. zjisti, kde jsi
+just wt-new <agent> <purpose>        # 2. pokud ROOT a task není trivial-docs
+cd ../prismatic-worktrees/<id>
+source scripts/worktree-env.sh
+just wt-claim <paths>                # 3. deklaruj svůj scope
+just wt-doctor                       # 4. před každým commitem
+just wt-test standard                # 5. před merge
+just wt-merge <id> main              # 6. atomický merge
+```
+
+### Agent enum
+
+`human · claude · codex · chatgpt · autoheal · ci · release · emergency`
+
+Použij ten, který nejlépe odpovídá session type. Codex a ChatGPT review session by měly být read-only.
+
+### Plné znění
+
+- **Doc**: [docs/development/git-worktree-operating-system.md](docs/development/git-worktree-operating-system.md)
+- **Policy**: [.aiad/policies/wos-worktree-os-doctrine.policy.md](.aiad/policies/wos-worktree-os-doctrine.policy.md)
+- **Příkazy**: `just wt-help`
+
 <div class="flex p-4 mb-6 text-sm text-red-300 rounded-lg bg-red-900/50 border border-red-700" role="alert">
     <svg class="flex-shrink-0 inline w-4 h-4 me-3 mt-[2px]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
         <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>

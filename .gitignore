@@ -677,3 +677,15 @@ apps/*/.claude/audit/
 
 # Zed extension Rust build artifacts (1741 files purged 2026-05-03)
 .zed/extensions/*/target/
+
+# ━━━ Prismatic Worktree OS ━━━
+# Worktree metadata + event log (auditable, but local — DO commit policy/template/reports? choose case-by-case)
+# Active metadata = local state, archive metadata = local state, events = local audit log.
+.claude/worktrees/active/
+.claude/worktrees/archive/
+.claude/worktrees/events.jsonl
+.claude/worktrees/reports/
+.claude/worktrees/predelete/
+
+# Worktree-isolated build/cache/log artifacts (per-worktree under tmp/worktrees/<id>/)
+tmp/worktrees/

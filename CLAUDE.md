@@ -27,12 +27,35 @@ Tento soubor slouží jako **rozcestník** — ne jako kompletní specifikace. P
 
 ---
 
+## 🌳 Git Worktree Operating System (WOS) — povinný pro paralelní session
+
+> 🇨🇿 **Klíčové pravidlo**: Žádná netriviální práce neběží v sdílené root working copy. Každá Claude/Codex/ChatGPT/human/autoheal session MUSÍ mít vlastní `git worktree` s vlastní větví, vlastními metadaty a deklarovaným scope. Pre-commit hooky 53 + 54 to vynucují automaticky.
+
+**Quick start**:
+
+```bash
+just wt-new claude my-task          # vytvoří ../prismatic-worktrees/claude-my-task-<ts>
+cd ../prismatic-worktrees/claude-my-task-*
+source scripts/worktree-env.sh      # izolovaný PHX_PORT, MIX_BUILD_PATH, …
+just wt-claim apps/some/path        # deklaruj scope
+# (pracuj normálně)
+just wt-doctor && just wt-test fast # pre-commit checkpoint
+just wt-merge $(just wt-current) main
+```
+
+**Plný surface**: `just wt-help` (17 příkazů). **Plná dokumentace**: [docs/development/git-worktree-operating-system.md](docs/development/git-worktree-operating-system.md). **Policy**: [.aiad/policies/wos-worktree-os-doctrine.policy.md](.aiad/policies/wos-worktree-os-doctrine.policy.md).
+
+**Kdy je MAIN root povolen** (jen tato 4): read-only audit · trivial docs (`*.md`/`*.txt` v `docs/`/`.claude/`/`.aiad/`/README/CHANGELOG) · release orchestrace · emergency hotfix s `PRISMATIC_EMERGENCY_WORKTREE_OVERRIDE=1` + audit.
+
+---
+
 ## 🎯 Intelligent Task Routing / Inteligentní směrování úkolů
 
 **For any task, find the optimal module below:**
 
 | Task Type | → Load This Module | Purpose |
 |---------------|----------------------|-------------|
+| **Worktree workflow** | [🌳 Worktree OS](docs/development/git-worktree-operating-system.md) | Paralelní session bez kolizí, 17 `just wt-*` příkazů |
 | **Platform Understanding** | [📊 Core Platform](.claude/modules/core/core-platform.md) | Statistics, achievements, current state |
 | **Platform Milestones** | [🏁 Milestones](.claude/modules/core/milestones.md) | Type system, dynamic stats, browser compat |
 | **Agent Selection/Usage** | [🤖 Agent Hub](AGENTS.md) + [Coordination](.claude/modules/domains/agents/agent-coordination.md) | 552 agents, command patterns, routing |

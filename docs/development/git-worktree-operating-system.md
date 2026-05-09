@@ -1,0 +1,493 @@
+# Prismatic Git Worktree Operating System
+
+> 🇨🇿 **Manažerské shrnutí**: Prismatic Worktree OS zavádí povinný a auditovatelný workflow založený na `git worktree`, kdy každá paralelní session (Claude, Codex, ChatGPT, ruční práce, autoheal, CI, release) běží ve své vlastní izolované pracovní kopii s vlastní větví, vlastními metadaty, vlastními build artefakty a deklarovaným scope. Cíl: žádné tiché kolize mezi paralelními agentskými session, žádné ztracené práce, žádné nejasné stavy. Žádná netriviální práce neběží přímo v sdílené root working copy.
+>
+> **Proč**: platforma má 92 umbrella aplikací a 552 AIAD agentů. Když dvě AI session paralelně editují stejné soubory v sdílené pracovní kopii, jedna druhou přepíše a ztracená práce se objeví až později při merge konfliktech nebo nečekaných CI selháních. Worktree izoluje session na úrovni filesystému, větve, build cache a portu Phoenixu.
+
+## Obsah
+
+- [Architektura](#architektura)
+- [Kdy je worktree povinný](#kdy-je-worktree-povinný)
+- [Kdy je root povolen](#kdy-je-root-povolen)
+- [Quick Start](#quick-start)
+- [Příkazový surface](#příkazový-surface)
+- [Workflow: AI agent session](#workflow-ai-agent-session)
+- [Workflow: human session](#workflow-human-session)
+- [Workflow: autoheal session](#workflow-autoheal-session)
+- [Workflow: Codex/ChatGPT review](#workflow-codexchatgpt-review)
+- [Merge workflow](#merge-workflow)
+- [Cleanup workflow](#cleanup-workflow)
+- [Emergency workflow](#emergency-workflow)
+- [Common failures + recovery](#common-failures--recovery)
+- [Anti-patterns](#anti-patterns)
+- [Testing](#testing)
+
+---
+
+## Architektura
+
+```
+prismatic-platform/                    ← MAIN repo (read-only audit, release orchestration)
+├── .claude/worktrees/
+│   ├── active/<id>.json               ← per-worktree metadata
+│   ├── archive/<id>.json              ← merged/abandoned worktrees
+│   ├── reports/<id>-merge-report.md   ← merge audit reports
+│   ├── events.jsonl                   ← append-only audit log
+│   └── templates/                     ← (future)
+├── scripts/
+│   ├── wt/wt                          ← dispatcher
+│   ├── wt/lib.sh                      ← core library
+│   ├── wt/operations.sh               ← all subcommand impls
+│   └── worktree-env.sh                ← `source` for shell setup
+├── .githooks/
+│   ├── pre-commit.d/53-worktree-root-guard
+│   ├── pre-commit.d/54-worktree-claimed-paths
+│   ├── commit-msg.d/20-worktree-tag-suggest
+│   └── post-checkout-wt-warn          ← optional advisory
+└── tmp/worktrees/<id>/                ← per-worktree _build, logs, cache (gitignored)
+
+../prismatic-worktrees/                 ← parent (sibling of main repo)
+└── <agent>-<purpose>-<ts>/             ← isolated worktree
+```
+
+### Naming convention
+
+```
+worktree id     = <agent>-<purpose>-<YYYYMMDD-HHMMSS>
+worktree branch = wt/<agent>/<purpose>/<YYYYMMDD-HHMMSS>
+worktree path   = ../prismatic-worktrees/<id>
+```
+
+### Agent enum
+
+`human · claude · codex · chatgpt · autoheal · ci · release · emergency`
+
+### Purpose slug
+
+Lowercase, `[a-z0-9-]`, max 64 znaků, žádné leading/trailing/double dashes.
+
+### Metadata schema (v1)
+
+```json
+{
+  "schema_version": 1,
+  "id": "claude-api-shield-fix-20260509-103000",
+  "path": "/Users/x/dev/prismatic-worktrees/claude-api-shield-fix-20260509-103000",
+  "branch": "wt/claude/api-shield-fix/20260509-103000",
+  "base_branch": "main",
+  "base_commit": "15b6b22dba...",
+  "created_at": "2026-05-09T10:30:00Z",
+  "updated_at": "2026-05-09T11:42:13Z",
+  "owner_agent": "claude",
+  "purpose": "api-shield-fix",
+  "status": "active",
+  "claimed_paths": ["apps/prismatic_api/lib/prismatic_api/security/"],
+  "blocked_paths": [],
+  "merge_target": "main",
+  "quality_last_run": "2026-05-09T11:42:13Z",
+  "quality_status": "passed",
+  "last_known_head": "abc123...",
+  "notes": [],
+  "emergency_override": false
+}
+```
+
+### Status enum
+
+`active · dirty · stale · merged · abandoned · archived`
+
+---
+
+## Kdy je worktree povinný
+
+**MUSÍŠ vytvořit worktree** pokud:
+
+- Pracuješ na netriviální feature, refactor, nebo bug fix
+- Pracuješ paralelně s jinou AI/human session
+- Plánuješ commitnout > 5 souborů
+- Plánuješ úpravu kódu (`.ex`, `.exs`, `.heex`, `.ts`, `.js`, atd.)
+- Spouštíš autoheal/autoevolve mission, která mění kód
+- Generuješ nebo refaktoruješ Mix.Tasks, schemas, migrations
+
+**Hard rule**: pokud máš změnu, která se kompiluje nebo testuje, jsi v `wt-*` worktree.
+
+## Kdy je root povolen
+
+**Smíš pracovat v MAIN repo root** pouze pro:
+
+1. **Read-only audit** — `git log`, `git status`, `mix help`, prohlížení kódu, žádné editace
+2. **Trivial docs** — pouze úpravy `.md`/`.txt` v `docs/`, `.claude/`, `.aiad/`, `README.md`, `CHANGELOG.md`
+3. **Release orchestration** — bumping versions, vytváření tagů, finalizace release notes (typicky `release` agent)
+4. **Emergency hotfix** — kritická produkční oprava s explicitním auditem (viz [Emergency workflow](#emergency-workflow))
+
+Pre-commit hook `53-worktree-root-guard` aktivně blokuje code commity v root repo, pokud existují aktivní worktree session a staged soubory překrývají s jejich `claimed_paths`.
+
+---
+
+## Quick Start
+
+```bash
+# 1. Vytvoř worktree
+just wt-new claude api-shield-fix
+# → ../prismatic-worktrees/claude-api-shield-fix-20260509-103000
+
+# 2. Přejdi do něj a aktivuj env
+cd ../prismatic-worktrees/claude-api-shield-fix-20260509-103000
+source scripts/worktree-env.sh
+
+# 3. Deklaruj scope
+just wt-claim apps/prismatic_api/lib/prismatic_api/security/
+
+# 4. Pracuj normálně
+mix compile
+# (your editor, your changes, your commits)
+
+# 5. Před commitem zkontroluj
+just wt-doctor
+just wt-test fast
+
+# 6. Commit (v worktree, ne v root)
+git add -A
+git commit -m "fix(api-shield): patch [wt:claude-api-shield-fix-20260509-103000]"
+
+# 7. Před merge: full quality gate
+just wt-test standard
+
+# 8. Merge zpět do main
+just wt-merge claude-api-shield-fix-20260509-103000 main
+
+# 9. Cleanup (po merge je metadata archivována automaticky; smaž files):
+just wt-clean
+```
+
+---
+
+## Příkazový surface
+
+Všechny příkazy mají `--help`. `just wt-help` ukáže přehled.
+
+### Core
+
+| Příkaz | Co dělá |
+|---|---|
+| `just wt-new <agent> <purpose> [base]` | Vytvoří worktree na `wt/<agent>/<purpose>/<ts>` |
+| `just wt-list [--all] [--json]` | Seznam worktrees (active default) |
+| `just wt-current` | Print id current worktree (nebo `ROOT`) |
+| `just wt-status [id]` | Detailní status (default: current) |
+| `just wt-doctor [--strict]` | Health check napříč worktrees |
+
+### Scope
+
+| Příkaz | Co dělá |
+|---|---|
+| `just wt-claim [--allow-overlap] <p>...` | Deklaruj scope paths |
+| `just wt-unclaim <p>...` | Uvolni scope paths |
+
+### Lifecycle
+
+| Příkaz | Co dělá |
+|---|---|
+| `just wt-sync [--no-rebase]` | Fetch + rebase z merge_target |
+| `just wt-env [--export]` | Vypiš env vars (deterministicky odvozené) |
+| `just wt-test [layer]` | Quality gate: `fast/standard/strict/full/ui` |
+| `just wt-merge <id> <target>` | Rebase + validate + ff merge + archive |
+| `just wt-abandon <id> [--force]` | Mark abandoned (preserves files) |
+| `just wt-clean [--dry-run] [--force]` | Remove kandidáti |
+| `just wt-prune` | `git worktree prune` |
+
+### Diagnostics
+
+| Příkaz | Co dělá |
+|---|---|
+| `just wt-open-conflicts` | Show overlap konflikty |
+| `just wt-repair-metadata [--dry-run]` | Rekonstrukce z `git worktree list --porcelain` |
+| `just wt-help` | Help |
+
+### Env vars (override)
+
+| Var | Co dělá |
+|---|---|
+| `WT_PARENT_ROOT` | Override default `../prismatic-worktrees/` |
+| `WT_ASSUME_YES=1` | Skip interaktivních prompts (CI/skripty) |
+| `WT_STALE_DAYS` | Days do stale (default 14) |
+| `PRISMATIC_EMERGENCY_WORKTREE_OVERRIDE=1` | Allow netrivial root edit (audit logged) |
+
+---
+
+## Workflow: AI agent session
+
+### Pravidla pro AI agenty
+
+1. **Před změnou kódu spusť `just wt-current`.** Pokud výstup je `ROOT` a task NENÍ trivial docs, vytvoř worktree.
+2. **Po `wt-new` deklaruj scope**: `just wt-claim <konkrétní paths>`. Bez explicitního scope ostatní agenti nevidí, co máš v plánu.
+3. **Před commitem spusť `just wt-doctor`** — detekuje překryvy s ostatními session.
+4. **Před merge spusť `just wt-test standard`** (minimum) nebo `strict` pro security/perf-citlivý kód.
+5. **Nikdy nemaž cizí worktree** ani cizí branch. Maž jen svůj vlastní po dokončení.
+6. **Nepřekrývej scope s aktivní session** bez koordinace. Když `wt-claim` selže s overlap message, koordinuj s vlastníkem (viz `events.jsonl`).
+7. **Při konfliktu zastav** a napiš recovery report do `.claude/worktrees/reports/<id>-recovery.md` (viz [Common failures](#common-failures--recovery)).
+
+### Příklad: Claude session
+
+```bash
+# 0. Audit current worktree (jsem v root nebo worktree?)
+just wt-current
+
+# 1. Pokud ROOT, vytvoř svůj worktree
+just wt-new claude refactor-router
+cd ../prismatic-worktrees/claude-refactor-router-*
+
+# 2. Aktivuj izolovaný env (PHX_PORT, MIX_BUILD_PATH, …)
+source scripts/worktree-env.sh
+
+# 3. Deklaruj přesný scope
+just wt-claim apps/prismatic_web/lib/prismatic_web/router.ex
+
+# 4. Práce
+# (editor)
+
+# 5. Pre-commit checkpoint
+just wt-doctor
+just wt-test fast
+
+# 6. Commit
+git commit -m "refactor(web): router scope cleanup [wt:$(just wt-current)]"
+
+# 7. Před merge: standard gate
+just wt-test standard
+
+# 8. Merge
+just wt-merge $(just wt-current) main
+```
+
+### Co se zapíše do auditu
+
+Každá `wt-*` operace zapíše JSON event do `.claude/worktrees/events.jsonl`:
+
+```jsonl
+{"timestamp":"2026-05-09T10:30:01Z","event":"worktree.created","worktree_id":"claude-refactor-router-...","branch":"wt/claude/refactor-router/...","actor":"korczis","command":"wt new","result":"ok","details":{"path":"...","base_branch":"main"}}
+{"timestamp":"2026-05-09T10:31:14Z","event":"worktree.claimed","worktree_id":"...","branch":"...","actor":"korczis","command":"wt claim","result":"ok","details":{"paths":["apps/prismatic_web/lib/prismatic_web/router.ex"]}}
+```
+
+---
+
+## Workflow: human session
+
+Identické s AI workflow, ale lidé typicky pracují interaktivně. Doporučení:
+
+1. **Use `human` agent**: `just wt-new human <purpose>`.
+2. **Vytvoř shell alias** pro auto-aktivaci env při `cd`:
+   ```bash
+   # ~/.zshrc nebo ~/.bashrc
+   chpwd() {
+     if [[ -f scripts/worktree-env.sh && "$PWD" == */prismatic-worktrees/* ]]; then
+       source scripts/worktree-env.sh 2>/dev/null
+     fi
+   }
+   ```
+3. **Per-session terminal tabs**: jeden worktree = jeden terminálový tab. Po `cd` se env nastaví automaticky.
+
+---
+
+## Workflow: autoheal session
+
+Autoheal a autoevolve mission MUSÍ běžet v dedikovaném worktree:
+
+```bash
+mix autoheal.run             # internally: wt-new autoheal <run-id>
+mix autoevolve              # internally: wt-new autoheal evolve-<run-id>
+```
+
+Implementace v `mix autoheal.run`:
+
+1. Vytvoří worktree `autoheal-<run-id>-<ts>` přes `scripts/wt/wt new`
+2. Provede opravy v izolovaném prostředí
+3. Spustí `wt-test standard`
+4. Po úspěchu: `wt-merge <id> main`. Po neúspěchu: `wt-abandon <id>` + report do `.claude/worktrees/reports/`.
+
+> **TODO follow-up** (NOT in this mission scope): refaktor `mix autoheal.run` aby přímo volal `scripts/wt/wt new ...` místo přímé manipulace s git. Trasovatelné v issue tracker pod tagem `worktree-os-integration`.
+
+---
+
+## Workflow: Codex/ChatGPT review
+
+External LLM review session pracuje výhradně read-only ve svém worktree:
+
+```bash
+just wt-new codex review-pr-1234
+cd ../prismatic-worktrees/codex-review-pr-1234-*
+git checkout origin/feature/some-pr
+# (Codex runs review, generates report)
+just wt-abandon $(just wt-current)
+```
+
+Review reports landují v `.claude/worktrees/reports/<id>-review-*.md`.
+
+---
+
+## Merge workflow
+
+`just wt-merge <source-id> <target-branch>` provádí:
+
+1. **Validace source worktree existuje** — metadata + filesystem
+2. **Validace target branch** existuje lokálně
+3. **Validace clean status** — žádné uncommitted changes
+4. **`wt-doctor`** — pokud rc=2 (errors), abort
+5. **Fetch** `origin/<target>`
+6. **Rebase** source na `origin/<target>` — při konfliktu abort + recovery instrukce
+7. **`wt-test standard`** v source worktree — fail = abort
+8. **Generate merge report**: `.claude/worktrees/reports/<id>-merge-report.md`
+9. **Fast-forward** target na source HEAD
+10. **Mark metadata** `status: merged` + archive
+
+Po fail merge zůstává **vše intaktní** — žádné metadata smazání, žádné branch reset, source worktree zůstává s rebase konfliktem k řešení manuálně.
+
+### Recovery po failed merge
+
+```bash
+# 1. Goto source worktree
+cd ../prismatic-worktrees/<source-id>
+
+# 2. Resolve conflicts (typicky `apps/X/lib/Y.ex`)
+# (editor)
+git add <resolved files>
+
+# 3. Continue rebase
+git rebase --continue
+
+# 4. Re-run merge
+just wt-merge <source-id> main
+```
+
+---
+
+## Cleanup workflow
+
+`just wt-clean` ukáže kandidáty:
+
+- `status: merged` — bezpečné smazat (kód je v target branch)
+- `status: abandoned` — bezpečné smazat (uživatel rozhodl)
+- `status: active` ale path missing — corrupted, lze opravit `wt-repair-metadata` nebo smazat
+
+**Dirty worktree NIKDY nelze smazat** — `wt-clean` jen reportuje. Musíš nejdřív:
+
+```bash
+cd <worktree-path>
+git status                    # podívej se co je dirty
+git stash || git commit -am "WIP"  # ulož práci
+just wt-abandon <id>          # mark abandoned
+just wt-clean                 # nyní lze
+```
+
+`wt-clean --dry-run` ukáže kandidáty bez akce.
+`wt-clean --force` skip interaktivních prompts (jen pro skripty).
+
+---
+
+## Emergency workflow
+
+Když prod hoří a TY VÍŠ že `git commit` v MAIN root je správná volba (např. release manager opravuje deploy script):
+
+```bash
+# Set explicit override + commit s narrow-case tag
+PRISMATIC_EMERGENCY_WORKTREE_OVERRIDE=1 git commit -m "fix(prod): hotfix DB pool [TEAM:NARROW_CASE] worktree-root-emergency"
+```
+
+Co se stane:
+- `53-worktree-root-guard` projde s WARNING
+- Audit zápis do `.trinity-hooks.log` jako `EMERGENCY-OVERRIDE`
+- Hook 47 (bypass-counter) smí být použit pokud commit message obsahuje `[TEAM:NARROW_CASE]` tag
+
+**Audit po incidentu** je povinný — incident report v `docs/incidents/<date>-<title>.md` s rationale pro override.
+
+---
+
+## Common failures + recovery
+
+### "claim refused: OVERLAP 'X' already claimed by Y"
+
+Někdo už pracuje v té oblasti. Možnosti:
+
+1. **Koordinuj** — řekni vlastníkovi přes preferred channel, počkej až dokončí
+2. **`--allow-overlap`** — pro non-high-risk paths, pokud opravdu vidíš že práce nekonfliktuje
+3. **Přesměruj scope** — možná tvoje práce nevyžaduje stejný file (zkus `wt-claim` na užší path)
+
+### "wt new: branch 'wt/...' already exists"
+
+Velmi vzácné — kolize timestamp. Počkej 1 sekundu a zkus znovu.
+
+### "wt merge failed: rebase conflict"
+
+Worktree zůstává na `git rebase --merge` stavu. Resolve manuálně viz [Recovery po failed merge](#recovery-po-failed-merge).
+
+### "wt clean refuses dirty worktree"
+
+Funkce by feature: chrání tě před ztrátou práce. Commitni nebo stashni a opakuj.
+
+### "wt-doctor reports drift: metadata=wt/X actual=Y"
+
+Někdo ti v worktree udělal `git checkout` na jinou branch. Vrať se na vlastní branch:
+
+```bash
+cd <worktree-path>
+git checkout wt/<agent>/<purpose>/<ts>
+```
+
+Nebo aktualizuj metadata přes `wt-repair-metadata`.
+
+### "I'm in main root and `53-worktree-root-guard` blocked my commit"
+
+Buď:
+- Přesuň práci do worktree: `just wt-new <agent> <purpose>` + cherry-pick / re-stage
+- Použij `PRISMATIC_EMERGENCY_WORKTREE_OVERRIDE=1` (jen pokud je to skutečně emergency)
+
+---
+
+## Anti-patterns
+
+❌ **Pracovat v MAIN root, když existují aktivní worktrees**
+✅ Vytvoř worktree, deklaruj scope
+
+❌ **Nedeklarovat `wt-claim`** (vede k tichým kolizím)
+✅ Vždy claim alespoň top-level adresář, který upravuješ
+
+❌ **Spustit `mix test` proti sdílenému `_build`** mezi worktrees
+✅ `source scripts/worktree-env.sh` aktivuje per-worktree `MIX_BUILD_PATH`
+
+❌ **`git push --force` na `wt/*` branch** (jiné session můžou na něm rebasovat)
+✅ Hard-pin si svou branch — netrigeruj cizí session
+
+❌ **Smazat cizí worktree adresář** přes `rm -rf`
+✅ `wt-abandon <id>` (vlastník) → `wt-clean` (vlastník)
+
+❌ **Bypass `53-worktree-root-guard` přes `--no-verify`**
+✅ Pillar TEAM zakazuje `--no-verify` doctrine. Použij worktree.
+
+❌ **Naplno hardcoded port 4000** v testech
+✅ `System.get_env("PHX_PORT") || 4000` — testy podporují izolaci
+
+---
+
+## Testing
+
+Worktree OS má vlastní test suite:
+
+```bash
+just wt-test-suite     # spustí ./scripts/test/wt/run.sh
+```
+
+Pokrytí:
+
+- `test_unit.sh` — pure-function tests (slug validation, agent enum, id/branch/path/port generation, timestamp formats, high-risk path detection)
+- `test_integration.sh` — e2e v isolated git repo (wt new, list, current, env, claim+overlap detection, doctor, event log schema, status, clean dirty protection, repair-metadata, archive flow)
+
+Aktuálně 70+ assertions v 25 testovacích sekcích, all passing on macOS Darwin 25.2.0 + git 2.54.0 + jq + just 1.50.0.
+
+---
+
+## Verze + související doktríny
+
+- **Verze**: 1.0.0 (initial release)
+- **Pillar**: TEAM (No Bypass) + GITL (Traceability) + HYGIENE (Repository Hygiene) + SEAL (Security)
+- **Policy**: [.aiad/policies/wos-worktree-os-doctrine.policy.md](../../.aiad/policies/wos-worktree-os-doctrine.policy.md)
+- **Implementation**: `scripts/wt/`, `.githooks/pre-commit.d/5{3,4}-worktree-*`, `justfile` (worktree group)
+- **Audit**: `.trinity-hooks.log`, `.claude/worktrees/events.jsonl`

@@ -3938,3 +3938,125 @@ runner-upgrade:
     @brew upgrade gitlab-runner
     @brew services restart gitlab-runner
     @gitlab-runner --version | head -1
+
+# ============================================================================
+# 🌳 PRISMATIC WORKTREE OS — paralelní human/AI/dev sessions bez kolizí
+# ============================================================================
+# Doc: docs/development/git-worktree-operating-system.md
+# Policy: .aiad/policies/wos-worktree-os-doctrine.policy.md
+# Dispatcher: scripts/wt/wt
+#
+# Convention: each `wt-*` recipe is a thin wrapper on `scripts/wt/wt <subcmd>`.
+# Run any with `--help` for full usage. Doctrine-aligned: TEAM, GITL, HYGIENE.
+#
+# IMPORTANT: All wt-* recipes use [no-cd] so commands like `wt-current` and
+# `wt-status` see the user's actual cwd (otherwise just chdir's to the
+# justfile dir before running). Script path resolved via justfile_directory().
+
+# Create new worktree on wt/<agent>/<purpose>/<ts>. Default base: main.
+[group('worktree')]
+[no-cd]
+wt-new agent purpose base="main":
+    @"{{justfile_directory()}}/scripts/wt/wt" new "{{agent}}" "{{purpose}}" "{{base}}"
+
+# List active worktrees. Pass extras like --all or --json.
+[group('worktree')]
+[no-cd]
+wt-list *args="":
+    @"{{justfile_directory()}}/scripts/wt/wt" list {{args}}
+
+# Print current worktree id (or ROOT)
+[group('worktree')]
+[no-cd]
+wt-current:
+    @"{{justfile_directory()}}/scripts/wt/wt" current
+
+# Detailed status (default: current worktree). Pass id as arg.
+[group('worktree')]
+[no-cd]
+wt-status *args="":
+    @"{{justfile_directory()}}/scripts/wt/wt" status {{args}}
+
+# Health check across all worktrees (overlap, drift, stale, errors).
+[group('worktree')]
+[no-cd]
+wt-doctor *args="":
+    @"{{justfile_directory()}}/scripts/wt/wt" doctor {{args}}
+
+# Claim paths for current worktree. Use --allow-overlap for non-high-risk.
+[group('worktree')]
+[no-cd]
+wt-claim *paths:
+    @"{{justfile_directory()}}/scripts/wt/wt" claim {{paths}}
+
+# Unclaim paths from current worktree.
+[group('worktree')]
+[no-cd]
+wt-unclaim *paths:
+    @"{{justfile_directory()}}/scripts/wt/wt" unclaim {{paths}}
+
+# Fetch + rebase from merge_target.
+[group('worktree')]
+[no-cd]
+wt-sync *args="":
+    @"{{justfile_directory()}}/scripts/wt/wt" sync {{args}}
+
+# Print env vars for current worktree (use `source scripts/worktree-env.sh` for full setup).
+[group('worktree')]
+[no-cd]
+wt-env *args="":
+    @"{{justfile_directory()}}/scripts/wt/wt" env {{args}}
+
+# Quality gate: fast | standard | strict | full | ui (default: standard).
+[group('worktree')]
+[no-cd]
+wt-test layer="standard":
+    @"{{justfile_directory()}}/scripts/wt/wt" test "{{layer}}"
+
+# Merge worktree branch into target (rebase + validate + ff + archive).
+[group('worktree')]
+[no-cd]
+wt-merge source target:
+    @"{{justfile_directory()}}/scripts/wt/wt" merge "{{source}}" "{{target}}"
+
+# Mark worktree abandoned (preserves files; use wt-clean to remove).
+[group('worktree')]
+[no-cd]
+wt-abandon id *args="":
+    @"{{justfile_directory()}}/scripts/wt/wt" abandon "{{id}}" {{args}}
+
+# Show + interactively remove cleanup candidates.
+[group('worktree')]
+[no-cd]
+wt-clean *args="":
+    @"{{justfile_directory()}}/scripts/wt/wt" clean {{args}}
+
+# Run `git worktree prune` (safe).
+[group('worktree')]
+[no-cd]
+wt-prune:
+    @"{{justfile_directory()}}/scripts/wt/wt" prune
+
+# Show overlap conflicts.
+[group('worktree')]
+[no-cd]
+wt-open-conflicts:
+    @"{{justfile_directory()}}/scripts/wt/wt" open-conflicts
+
+# Reconstruct missing metadata from `git worktree list --porcelain`.
+[group('worktree')]
+[no-cd]
+wt-repair-metadata *args="":
+    @"{{justfile_directory()}}/scripts/wt/wt" repair-metadata {{args}}
+
+# Print full worktree CLI help.
+[group('worktree')]
+[no-cd]
+wt-help:
+    @"{{justfile_directory()}}/scripts/wt/wt" help
+
+# Run worktree test suite (bash unit tests).
+[group('worktree')]
+[no-cd]
+wt-test-suite:
+    @"{{justfile_directory()}}/scripts/test/wt/run.sh"
