@@ -1,6 +1,4 @@
 # TACH:EXEMPT - Infrastructure mix task
-# DOCS:NO_DOC_OK - Mix.Task callback
-# DOCS:NO_SPEC_OK - Mix.Task callback
 defmodule Mix.Tasks.Health.Report do
   @moduledoc """
   Generate a health score snapshot report in Markdown and JSON.
@@ -23,7 +21,9 @@ defmodule Mix.Tasks.Health.Report do
 
   @reports_dir "docs/reports"
 
+  @doc "Generate platform health score snapshot in Markdown and JSON to docs/reports/."
   @impl Mix.Task
+  @spec run(OptionParser.argv()) :: :ok
   def run(_args) do
     root = PlatformTruth.platform_root()
     reports_dir = Path.join(root, @reports_dir)

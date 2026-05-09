@@ -1,6 +1,4 @@
 # TACH:EXEMPT - Infrastructure mix task
-# DOCS:NO_DOC_OK - Mix.Task callback
-# DOCS:NO_SPEC_OK - Mix.Task callback
 defmodule Mix.Tasks.Health.Score do
   @moduledoc """
   Report platform health score from measurable signals.
@@ -17,7 +15,9 @@ defmodule Mix.Tasks.Health.Score do
 
   @shortdoc "Report measurable platform health score"
 
+  @doc "Report platform health score from measurable signals; --json for dashboards, --min N for CI threshold gating."
   @impl Mix.Task
+  @spec run(OptionParser.argv()) :: :ok | no_return
   def run(args) do
     {opts, _, _} =
       OptionParser.parse(args,

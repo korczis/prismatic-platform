@@ -1,7 +1,5 @@
 # NMND:EXEMPT - Contains TODO/FIXME/HACK/XXX pattern strings for detection (scanner tool)
 # TACH:EXEMPT - Infrastructure mix task
-# DOCS:NO_DOC_OK - Mix.Task callback
-# DOCS:NO_SPEC_OK - Mix.Task callback
 # credo:disable-for-this-file Credo.Check.Warning.IoPutsInProduction
 # Why: TODO scan mix task reports findings via stdout (CLI is its only UI).
 #
@@ -53,7 +51,9 @@ defmodule Mix.Tasks.Todo.Scan do
   @marker_types ~w(TODO FIXME HACK XXX NOTE OPTIMIZE REVIEW BUG DEPRECATED)
   @priority_markers ~w(P0 P1 P2 HIGH URGENT CRITICAL IMPORTANT)
 
+  @doc "Scan codebase for TODO/FIXME/HACK/XXX/NOTE markers and report counts; --json for machine-readable output."
   @impl Mix.Task
+  @spec run(OptionParser.argv()) :: :ok
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, switches: @switches)
 

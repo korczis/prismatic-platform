@@ -1,6 +1,4 @@
 # TACH:EXEMPT - Pre-existing test gap, change was a 1-line bugfix only
-# DOCS:NO_DOC_OK - Mix.Task callback
-# DOCS:NO_SPEC_OK - Mix.Task callback
 defmodule Mix.Tasks.Quality.GatesFast do
   @moduledoc """
   FAST QUALITY GATES CHECK (NO MERCY ENFORCEMENT)
@@ -48,7 +46,9 @@ defmodule Mix.Tasks.Quality.GatesFast do
     :forbidden_patterns
   ]
 
+  @doc "Run critical quality gates (memory safety, compilation, regression, forbidden patterns); halts non-zero on violation."
   @impl Mix.Task
+  @spec run(OptionParser.argv()) :: :ok | no_return
   def run(args) do
     {opts, _, _} =
       OptionParser.parse(args,

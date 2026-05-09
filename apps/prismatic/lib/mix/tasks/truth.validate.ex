@@ -1,6 +1,4 @@
 # TACH:EXEMPT - Infrastructure mix task
-# DOCS:NO_DOC_OK - Mix.Task callback
-# DOCS:NO_SPEC_OK - Mix.Task callback
 defmodule Mix.Tasks.Truth.Validate do
   @moduledoc """
   Validate documented platform claims against computed truth.
@@ -23,7 +21,9 @@ defmodule Mix.Tasks.Truth.Validate do
 
   @shortdoc "Validate documented claims against platform truth (non-zero on drift)"
 
+  @doc "Compare numeric claims in CLAUDE.md (and --strict: README/AGENTS) against PlatformTruth; exit non-zero on drift."
   @impl Mix.Task
+  @spec run(OptionParser.argv()) :: :ok | no_return
   def run(args) do
     {opts, _, _} =
       OptionParser.parse(args, switches: [strict: :boolean], aliases: [s: :strict])

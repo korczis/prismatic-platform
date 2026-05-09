@@ -1,6 +1,4 @@
 # TACH:EXEMPT - Infrastructure mix task
-# DOCS:NO_DOC_OK - Mix.Task callback
-# DOCS:NO_SPEC_OK - Mix.Task callback
 defmodule Mix.Tasks.Incident.Detect do
   @moduledoc """
   Run incident detection loop and report findings.
@@ -21,7 +19,9 @@ defmodule Mix.Tasks.Incident.Detect do
 
   @shortdoc "Detect platform incidents via closed-loop analysis"
 
+  @doc "Detect claim drift, doctrine gaps, and compilation issues; --fail exits non-zero on critical."
   @impl Mix.Task
+  @spec run(OptionParser.argv()) :: :ok | no_return
   def run(args) do
     {opts, _, _} =
       OptionParser.parse(args,

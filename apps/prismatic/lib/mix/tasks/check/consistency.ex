@@ -1,6 +1,4 @@
 # TACH:EXEMPT - Infrastructure mix task
-# DOCS:NO_DOC_OK - Mix.Task callback
-# DOCS:NO_SPEC_OK - Mix.Task callback
 defmodule Mix.Tasks.Check.Consistency do
   @moduledoc """
   Cross-document consistency validator.
@@ -28,7 +26,9 @@ defmodule Mix.Tasks.Check.Consistency do
 
   @doc_files ~w(CLAUDE.md README.md AGENTS.md .aiad/README.md)
 
+  @doc "Validate cross-document consistency (agents, commands, apps, pillar counts) across CLAUDE/README/AGENTS/.aiad."
   @impl Mix.Task
+  @spec run(OptionParser.argv()) :: :ok | no_return
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, switches: [json: :boolean])
 

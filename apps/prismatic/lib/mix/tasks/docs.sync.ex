@@ -1,6 +1,4 @@
 # TACH:EXEMPT - Infrastructure mix task
-# DOCS:NO_DOC_OK - Mix.Task callback
-# DOCS:NO_SPEC_OK - Mix.Task callback
 defmodule Mix.Tasks.Docs.Sync do
   @moduledoc """
   Synchronize platform statistics across documentation files.
@@ -23,7 +21,9 @@ defmodule Mix.Tasks.Docs.Sync do
 
   @shortdoc "Sync platform statistics into CLAUDE.md, README.md, AGENTS.md"
 
+  @doc "Sync platform statistics into top-level docs from PlatformTruth; --dry shows changes only."
   @impl Mix.Task
+  @spec run(OptionParser.argv()) :: :ok | no_return
   def run(args) do
     {opts, _, _} =
       OptionParser.parse(args, switches: [dry: :boolean], aliases: [d: :dry])

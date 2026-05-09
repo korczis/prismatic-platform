@@ -1,6 +1,4 @@
 # TACH:EXEMPT - Infrastructure mix task
-# DOCS:NO_DOC_OK - Mix.Task callback
-# DOCS:NO_SPEC_OK - Mix.Task callback
 defmodule Mix.Tasks.Truth.Report do
   @moduledoc """
   Report platform truth from canonical single source.
@@ -23,7 +21,9 @@ defmodule Mix.Tasks.Truth.Report do
 
   @shortdoc "Report platform truth (single source of truth for all metrics)"
 
+  @doc "Compute platform metrics from filesystem (zero hardcoded values); --validate exits non-zero on doc drift."
   @impl Mix.Task
+  @spec run(OptionParser.argv()) :: :ok | no_return
   def run(args) do
     {opts, _, _} =
       OptionParser.parse(args,
