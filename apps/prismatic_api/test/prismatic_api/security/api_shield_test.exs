@@ -111,6 +111,61 @@ defmodule PrismaticApi.Security.APIShieldTest do
     end
   end
 
+  describe "health check bypass" do
+    test "exact /api/v1/health bypasses analysis (returns conn unchanged)" do
+      conn = build_conn_with_path("/api/v1/health")
+      assert APIShield.protect(conn) == conn
+    end
+
+    test "/api/v1/health/* sub-paths bypass" do
+      for sub <- ["/api/v1/health/live", "/api/v1/health/ready", "/api/v1/health/db"] do
+        conn = build_conn_with_path(sub)
+        assert APIShield.protect(conn) == conn,
+               "#{sub} should bypass APIShield analysis"
+      end
+    end
+
+    test "adversarial prefix matches do NOT bypass (analysis runs)" do
+      # /api/v1/healthcare, /api/v1/health_admin, /api/v1/healthx must NOT
+      # silently inherit the bypass. Verify analysis ran by counting new
+      # entries in the threat-log ETS table (logged on every detection,
+      # before mode-dispatch, so observable in either :detect or :block).
+      for path <- ["/api/v1/healthcare", "/api/v1/health_admin", "/api/v1/healthx"] do
+        before = :ets.info(:api_shield_threat_log, :size)
+
+        malicious_conn =
+          :get
+          |> Plug.Test.conn(path <> "?id=1%27+OR+%271%27%3D%271")
+          |> Plug.Conn.fetch_query_params()
+
+        APIShield.protect(malicious_conn)
+
+        after_count = :ets.info(:api_shield_threat_log, :size)
+
+        assert after_count > before,
+               "#{path} must NOT bypass — expected new threat-log entry"
+      end
+    end
+
+    test "bypass paths leave threat-log untouched even with malicious query" do
+      # Sanity inverse: bypass MUST short-circuit before analyze_request,
+      # so the threat-log size cannot grow.
+      for path <- ["/api/v1/health", "/api/v1/health/live"] do
+        before = :ets.info(:api_shield_threat_log, :size)
+
+        bypass_conn =
+          :get
+          |> Plug.Test.conn(path <> "?id=1%27+OR+%271%27%3D%271")
+          |> Plug.Conn.fetch_query_params()
+
+        APIShield.protect(bypass_conn)
+
+        assert :ets.info(:api_shield_threat_log, :size) == before,
+               "#{path} bypass must skip analyze_request — threat-log grew"
+      end
+    end
+  end
+
   defp build_conn_with_query_params(params) do
     %Plug.Conn{
       request_path: "/api/test",

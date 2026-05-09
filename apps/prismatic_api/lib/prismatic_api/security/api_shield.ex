@@ -223,9 +223,11 @@ defmodule PrismaticApi.Security.APIShield do
     end
   end
 
-  defp health_check_path?(path) when is_binary(path),
-    do: String.starts_with?(path, "/api/v1/health")
-
+  # Pattern match (not String.starts_with?) so /api/v1/healthcare and
+  # /api/v1/health_admin do NOT silently inherit the bypass. Only the
+  # exact /api/v1/health endpoint and its true sub-paths bypass.
+  defp health_check_path?("/api/v1/health"), do: true
+  defp health_check_path?("/api/v1/health/" <> _), do: true
   defp health_check_path?(_), do: false
 
   defp do_protect(conn) do
