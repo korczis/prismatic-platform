@@ -28,11 +28,17 @@ defmodule Prismatic.MCP.Exec.ExecutorWorker do
           worker_id: worker_id(),
           poll_interval: pos_integer(),
           max_retries: pos_integer(),
-          running: boolean()
+          running: boolean(),
+          consecutive_db_failures: non_neg_integer()
         }
 
   @default_poll_interval 1000
   @default_max_retries 3
+  # Why: when DB pool is exhausted, dequeue raises DBConnection.ConnectionError.
+  # Crashing+restarting in tight loop only worsens pool starvation. Back off
+  # exponentially up to @max_backoff_ms so the GenServer survives and gives
+  # the pool room to recover. Reset on first successful poll.
+  @max_backoff_ms 60_000
 
   ## Public API
 
@@ -62,7 +68,8 @@ defmodule Prismatic.MCP.Exec.ExecutorWorker do
       worker_id: worker_id,
       poll_interval: poll_interval,
       max_retries: max_retries,
-      running: false
+      running: false,
+      consecutive_db_failures: 0
     }
 
     Logger.info("ExecutorWorker starting: #{worker_id}")
@@ -82,31 +89,55 @@ defmodule Prismatic.MCP.Exec.ExecutorWorker do
 
   @impl true
   def handle_info(:poll, %{running: false} = state) do
-    # Zkus dequeue položku (vrací transaction result)
-    case PromptQueue.dequeue(state.worker_id) do
-      {:ok, nil} ->
-        # Fronta prázdná, naplánuj další poll
-        schedule_poll(state.poll_interval)
-        {:noreply, state}
+    try do
+      case PromptQueue.dequeue(state.worker_id) do
+        {:ok, nil} ->
+          schedule_poll(state.poll_interval)
+          {:noreply, %{state | consecutive_db_failures: 0}}
 
-      {:ok, item} ->
-        # Máme položku, zpracuj ji
-        Logger.debug("ExecutorWorker #{state.worker_id}: dequeued #{item.uuid}")
-        new_state = %{state | running: true}
+        {:ok, item} ->
+          Logger.debug("ExecutorWorker #{state.worker_id}: dequeued #{item.uuid}")
+          new_state = %{state | running: true, consecutive_db_failures: 0}
+          Task.start(fn -> execute_item(item, state) end)
+          schedule_poll(state.poll_interval)
+          {:noreply, new_state}
 
-        # Spusť asynchronní execution
-        Task.start(fn -> execute_item(item, state) end)
-
-        # Naplánuj další poll
-        schedule_poll(state.poll_interval)
-        {:noreply, new_state}
-
-      {:error, reason} ->
-        # Chyba při dequeue transaction, loguj a pokračuj
-        Logger.error("ExecutorWorker #{state.worker_id}: dequeue error: #{inspect(reason)}")
-        schedule_poll(state.poll_interval)
-        {:noreply, state}
+        {:error, reason} ->
+          Logger.error("ExecutorWorker #{state.worker_id}: dequeue error: #{inspect(reason)}")
+          schedule_poll(state.poll_interval)
+          {:noreply, %{state | consecutive_db_failures: 0}}
+      end
+    rescue
+      e in [DBConnection.ConnectionError, DBConnection.OwnershipError] ->
+        # Why: DBConnection.ConnectionError fires when pool is exhausted (queue_timeout).
+        # Crashing here triggers supervisor restart, which fires another transaction,
+        # which queues behind the same starved pool — death spiral. Back off instead.
+        handle_db_failure(state, e)
+    catch
+      :exit, {:timeout, _} = reason ->
+        handle_db_failure(state, {:exit, reason})
     end
+  end
+
+  defp handle_db_failure(state, error) do
+    failures = state.consecutive_db_failures + 1
+    backoff_ms = compute_backoff(failures, state.poll_interval)
+
+    Logger.warning(
+      "ExecutorWorker #{state.worker_id}: DB unavailable (attempt #{failures}), " <>
+        "backing off #{backoff_ms}ms — #{inspect(error)}"
+    )
+
+    schedule_poll(backoff_ms)
+    {:noreply, %{state | consecutive_db_failures: failures}}
+  end
+
+  # 1s → 2s → 4s → 8s → 16s → 32s → 60s (capped)
+  defp compute_backoff(failures, base_interval) do
+    base_interval
+    |> Kernel.*(:math.pow(2, min(failures - 1, 6)))
+    |> round()
+    |> min(@max_backoff_ms)
   end
 
   ## Private Functions
@@ -126,7 +157,7 @@ defmodule Prismatic.MCP.Exec.ExecutorWorker do
   defp execute_item(item, state) do
     do_execute_item(item, state)
   rescue
-    exception ->
+    exception in [ArgumentError, ErlangError, RuntimeError, KeyError, MatchError] ->
       Logger.error(
         "ExecutorWorker #{state.worker_id}: crashed #{item.uuid} - #{inspect(exception)}"
       )

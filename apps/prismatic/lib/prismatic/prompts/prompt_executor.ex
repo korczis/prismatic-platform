@@ -15,6 +15,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
   alias Prismatic.Repo
 
   @poll_interval :timer.seconds(1)
+  @max_db_backoff_ms 60_000
 
   defstruct [
     :worker_id,
@@ -22,6 +23,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
     :task_ref,
     processed_count: 0,
     error_count: 0,
+    consecutive_db_failures: 0,
     last_activity: nil
   ]
 
@@ -31,6 +33,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
           task_ref: reference() | nil,
           processed_count: non_neg_integer(),
           error_count: non_neg_integer(),
+          consecutive_db_failures: non_neg_integer(),
           last_activity: DateTime.t() | nil
         }
 
@@ -55,7 +58,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
       15_000
     )
   rescue
-    _ -> {:error, :not_found}
+    _ in [ArgumentError, ErlangError, RuntimeError] -> {:error, :not_found}
   end
 
   @doc """
@@ -113,21 +116,31 @@ defmodule Prismatic.Prompts.PromptExecutor do
 
   @impl GenServer
   def handle_info(:poll, state) do
-    # Schedule next poll
-    schedule_poll()
-
-    # Try to get work if not busy
     if state.current_run == nil do
-      case PromptQueue.take() do
-        {:ok, run_id} ->
-          Logger.debug("Worker #{state.worker_id} picked up run #{run_id}")
-          new_state = start_execution(run_id, state)
-          {:noreply, new_state}
+      try do
+        case PromptQueue.take() do
+          {:ok, run_id} ->
+            Logger.debug("Worker #{state.worker_id} picked up run #{run_id}")
+            schedule_poll()
+            new_state = start_execution(run_id, %{state | consecutive_db_failures: 0})
+            {:noreply, new_state}
 
-        :empty ->
-          {:noreply, state}
+          :empty ->
+            schedule_poll()
+            {:noreply, %{state | consecutive_db_failures: 0}}
+        end
+      rescue
+        e in [DBConnection.ConnectionError, DBConnection.OwnershipError] ->
+          # Why: PromptQueue.take/0 → dequeue/1 wraps Repo.transaction; pool exhaustion
+          # raises DBConnection.ConnectionError. Crashing here triggers supervisor restart
+          # which re-attempts a transaction against the still-starved pool — death spiral.
+          handle_db_failure(state, e)
+      catch
+        :exit, {:timeout, _} = reason ->
+          handle_db_failure(state, {:exit, reason})
       end
     else
+      schedule_poll()
       {:noreply, state}
     end
   end
@@ -160,6 +173,27 @@ defmodule Prismatic.Prompts.PromptExecutor do
   end
 
   ## Private Functions
+
+  defp handle_db_failure(state, error) do
+    failures = state.consecutive_db_failures + 1
+    backoff_ms = compute_backoff(failures)
+
+    Logger.warning(
+      "PromptExecutor #{state.worker_id}: DB unavailable (attempt #{failures}), " <>
+        "backing off #{backoff_ms}ms — #{inspect(error)}"
+    )
+
+    Process.send_after(self(), :poll, backoff_ms)
+    {:noreply, %{state | consecutive_db_failures: failures}}
+  end
+
+  # 1s → 2s → 4s → 8s → 16s → 32s → 60s (capped)
+  defp compute_backoff(failures) do
+    @poll_interval
+    |> Kernel.*(:math.pow(2, min(failures - 1, 6)))
+    |> round()
+    |> min(@max_db_backoff_ms)
+  end
 
   defp schedule_poll do
     Process.send_after(self(), :poll, @poll_interval)
@@ -230,7 +264,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
           {:error, reason}
       end
     rescue
-      error ->
+      error in [ArgumentError, ErlangError, RuntimeError, KeyError, MatchError] ->
         {:error, Exception.message(error)}
     end
   end
@@ -388,7 +422,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
       # Use post_frame instead of write_frame (correct Blackboard API)
       Blackboard.post_frame(blackboard_data)
     rescue
-      error ->
+      error in [ArgumentError, ErlangError, RuntimeError] ->
         Logger.error("Failed to write to Blackboard for run #{run_id}: #{inspect(error)}")
     end
   end
