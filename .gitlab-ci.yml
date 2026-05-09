@@ -157,11 +157,32 @@ stages:
 # Global Configuration
 # =============================================================================
 
-# Default to GitLab SaaS shared runners (fallback from self-hosted)
+# =============================================================================
+# Runner Routing Policy (CANONICAL)
+# =============================================================================
+# All normal CI jobs MUST resolve to GitLab SaaS Linux AMD64 runners.
+# - Default tag: `saas-linux-medium-amd64` (this default block).
+# - Resource overrides: `.resource_small` / `.resource_large` in
+#   `.gitlab-ci/pipeline-efficiency.yml` (still SaaS AMD64).
+# - Local Mac ARM runner: ONLY for jobs explicitly tagged `local-macos-arm64`,
+#   which MUST be manual/web-trigger only (see `ci:runner:diagnostics`).
+# - The bare `docker` tag is FORBIDDEN in this repo — it lets any local
+#   runner registered with `docker` hijack normal jobs (root cause of the
+#   2026-05-09 helper-image EOF failure on Tomass-MacBook-Pro).
+# - Local Mac runner config requirements: see docs/ci/LOCAL_RUNNER.md.
+#
+# Retry policy: only infrastructure failures retry. Script failures must fail.
 default:
+  image: elixir:1.17-otp-27
   tags:
     - saas-linux-medium-amd64
-  image: elixir:1.17-otp-27
+  interruptible: true
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+      - api_failure
 
 variables:
   MIX_ENV: "test"
@@ -186,6 +207,57 @@ variables:
   # Disable external APIs in CI
   OPENAI_API_KEY: "test-api-key"
   ANTHROPIC_API_KEY: "test-api-key"
+
+# =============================================================================
+# CI Configuration Self-Check (.pre stage, blocking on MR/main/web/api/schedule)
+# =============================================================================
+# Lightweight job that validates CI config integrity before any heavy work
+# starts. Runs the static lint script (`scripts/ci/lint_gitlab_ci.sh`) which
+# checks: included files exist, no bare `docker` tag, no normal job uses
+# `local-macos-arm64`, root YAML parses, heavy includes are gated. Token-free.
+ci:config:self-check:
+  stage: .pre
+  image: alpine:3.20
+  tags:
+    - saas-linux-medium-amd64
+  interruptible: true
+  before_script:
+    - apk add --no-cache bash grep sed coreutils python3 yaml
+  script:
+    - bash scripts/ci/lint_gitlab_ci.sh
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "api"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_COMMIT_TAG'
+  timeout: 2 minutes
+
+# =============================================================================
+# Local Mac Runner Diagnostics (manual, web-trigger only)
+# =============================================================================
+# Sanity-check job for the on-prem Mac ARM runner (Tomass-MacBook-Pro).
+# Runs ONLY when explicitly triggered from GitLab UI ("Run pipeline" → web).
+# It will pick up the local runner because of the `local-macos-arm64` tag —
+# this is the ONLY way to legitimately route work to that runner.
+# DO NOT add this tag to any other job.
+ci:runner:diagnostics:
+  stage: .pre
+  image: alpine:3.20
+  tags:
+    - local-macos-arm64
+  script:
+    - uname -a
+    - 'env | sort | grep -E "CI_|RUNNER|GITLAB" || true'
+    - 'which docker && docker info || true'
+    - 'echo "Helper image probe (best-effort):"'
+    - 'docker pull registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:arm64-v18.11.1 || true'
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+  allow_failure: true
+  timeout: 5 minutes
 
 # =============================================================================
 # ARCHER SUPREME ULTRA WARMUP v6 (Revolutionary Performance)
