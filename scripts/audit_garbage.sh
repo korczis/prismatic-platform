@@ -174,7 +174,11 @@ EXPLICIT_JUNK=(
   hopax_response_*.html justfile.backup mission-golf-*.json
   navigation-performance-report.json navigation-test-results.xml
   test_execution_plan.json test_swagger_ui.html test-javascript-fixes.html
-  tree.txt tree.txt.zip server.pid .trinity-hooks.log
+  tree.txt tree.txt.zip server.pid
+  # NOTE: .trinity-hooks.log removed 2026-05-10 — it is a legitimate audit
+  # trail produced at repo root by 6 git hooks (.githooks/{commit-msg,
+  # pre-push, pre-commit.d/{46,47,53,54}-*}). It is gitignored (.gitignore:773)
+  # and intended to be retained locally as operator-visible hook telemetry.
 )
 shopt -s nullglob
 for g in "${EXPLICIT_JUNK[@]}"; do
