@@ -3669,60 +3669,60 @@ sync-context target="all":
 # Quick pack for Claude Code analysis (source + AIAD + docs)
 [group('pack')]
 pack:
-    @./scripts/pack-sources-v3.sh --profile claude
+    @./scripts/pack-sources.sh --profile claude
 
 # Fastest possible archive (zstd, no tests, no git)
 [group('pack')]
 pack-brutal:
-    @./scripts/pack-sources-v3.sh --brutal
+    @./scripts/pack-sources.sh --brutal
 
 # Full archive with git bundle for complete context
 [group('pack')]
 pack-full:
-    @./scripts/pack-sources-v3.sh --full
+    @./scripts/pack-sources.sh --full
 
 # Pack for ChatGPT upload (zip format)
 [group('pack')]
 pack-chatgpt:
-    @./scripts/pack-sources-v3.sh --profile chatgpt
+    @./scripts/pack-sources.sh --profile chatgpt
 
 # Pack only files changed since a git ref
 # Usage: just pack-since main
 [group('pack')]
 pack-since ref:
-    @./scripts/pack-sources-v3.sh --since {{ref}}
+    @./scripts/pack-sources.sh --since {{ref}}
 
 # Pack only a specific umbrella app
 # Usage: just pack-app prismatic_web
 [group('pack')]
 pack-app name:
-    @./scripts/pack-sources-v3.sh --app {{name}}
+    @./scripts/pack-sources.sh --app {{name}}
 
 # Pack files changed in last N days (default: 7)
 [group('pack')]
 pack-recent days="7":
-    @./scripts/pack-sources-v3.sh --recent-days {{days}}
+    @./scripts/pack-sources.sh --recent-days {{days}}
 
 # Dry-run: show what would be packed (human-readable)
 [group('pack')]
 pack-preview:
-    @./scripts/pack-sources-v3.sh --dry-run
+    @./scripts/pack-sources.sh --dry-run
 
 # Dry-run: machine-readable JSON summary
 [group('pack')]
 pack-json:
-    @./scripts/pack-sources-v3.sh --dry-run --json
+    @./scripts/pack-sources.sh --dry-run --json
 
 # Verify an existing archive
 # Usage: just pack-verify prismatic-platform-20260327.tar.gz
 [group('pack')]
 pack-verify archive:
-    @./scripts/pack-sources-v3.sh --verify {{archive}}
+    @./scripts/pack-sources.sh --verify {{archive}}
 
 # Due diligence pack (everything + deep git history)
 [group('pack')]
 pack-dd:
-    @./scripts/pack-sources-v3.sh --profile dd
+    @./scripts/pack-sources.sh --profile dd
 
 # ChatGPT PROJECT STATUS sync: generate status + pack + open for upload
 [group('pack')]

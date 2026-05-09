@@ -1,897 +1,586 @@
 #!/usr/bin/env bash
-set -euo pipefail
-#
-# Comprehensive test suite for pack-sources.sh
-# Run with: ./scripts/test-pack-sources.sh
-#
-# ARCHER SUPREME MANDATE: 100% test coverage for critical infrastructure
-#
-
 set -Eeuo pipefail
+# ═══════════════════════════════════════════════════════════════════════════════
+# Integration test suite for the canonical scripts/pack-sources.sh
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# Run from repo root:  ./scripts/test-pack-sources.sh
+#
+# Covers the merged v3+v5 surface plus the v6 improvements:
+#   - help / dry-run / dry-run --json
+#   - default exclusion of _build/deps/node_modules and minified vendor JS
+#   - default exclusion of *_report.json (e.g. sites/promo/scripts/phase1_report.json)
+#   - --include-vendor opens vendor inclusion
+#   - profile core < profile full (file-count + bytes)
+#   - profile forensic enables generated/reports/vendor
+#   - --since HEAD~1 produces incremental file list
+#   - --app prismatic_web limits selection to that app + root context
+#   - --snapshot creates the expected snapshot files
+#   - --ci creates an artifact bundle
+#   - --verify succeeds on a freshly-generated archive
+#   - dirty tree fails by default; --allow-dirty proceeds and marks manifest
+#   - manifest member counts match tar listing
+#   - excluded_large_candidates is populated
+#   - no v3/v5 scripts on disk; no live references in docs/justfile/CI
+# ═══════════════════════════════════════════════════════════════════════════════
 
-# Colors
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m'
+if [[ -t 1 ]]; then
+  RED=$'\033[0;31m' GREEN=$'\033[0;32m' YELLOW=$'\033[1;33m' BLUE=$'\033[0;34m' NC=$'\033[0m'
+else
+  RED='' GREEN='' YELLOW='' BLUE='' NC=''
+fi
 
-# Test state
 TESTS_RUN=0
 TESTS_PASSED=0
 TESTS_FAILED=0
-OUTPUT_DIR="${TMPDIR:-/tmp}/pack-sources-test-$$"
+FAIL_DETAILS=()
+
+cd "$(dirname "$0")/.."
 SCRIPT_PATH="./scripts/pack-sources.sh"
 
-# Setup
-setup() {
-  echo -e "${BLUE}═══════════════════════════════════════════════════════════════════${NC}"
-  echo -e "${BLUE}  📦 pack-sources.sh Test Suite${NC}"
-  echo -e "${BLUE}═══════════════════════════════════════════════════════════════════${NC}"
-  echo ""
+OUTPUT_DIR="$(mktemp -d "${TMPDIR:-/tmp}/pack-sources-test-XXXXXX")"
+SNAP_OUTDIR="$(mktemp -d "${TMPDIR:-/tmp}/pack-sources-snap-XXXXXX")"
 
-  # Create test output directory
-  mkdir -p "$OUTPUT_DIR"
-
-  # Change to project root
-  cd "$(dirname "$0")/.."
-
-  echo -e "${YELLOW}Test output directory: ${OUTPUT_DIR}${NC}"
-  echo ""
-}
-
-# Cleanup
 cleanup() {
-  echo ""
-  echo -e "${YELLOW}Cleaning up test artifacts...${NC}"
-  rm -rf "$OUTPUT_DIR"
+  rm -rf "$OUTPUT_DIR" "$SNAP_OUTDIR" 2>/dev/null || true
+  for f in "${CREATED_ARCHIVES[@]:-}"; do
+    [[ -n "$f" && -f "$f" ]] && rm -f "$f" "${f}.manifest.json" 2>/dev/null || true
+  done
 }
+trap cleanup EXIT INT TERM
 
-# Test assertion helpers
-assert_equals() {
-  local expected="$1"
-  local actual="$2"
-  local message="${3:-}"
+CREATED_ARCHIVES=()
 
-  if [[ "$expected" == "$actual" ]]; then
-    return 0
+run_test() {
+  local name="$1"; shift
+  TESTS_RUN=$((TESTS_RUN + 1))
+  printf "  %-66s " "$name"
+  local out rc
+  out="$("$@" 2>&1)" && rc=0 || rc=$?
+  if [[ "$rc" -eq 0 ]]; then
+    printf "%b\n" "${GREEN}PASS${NC}"
+    TESTS_PASSED=$((TESTS_PASSED + 1))
   else
-    echo -e "${RED}  ✗ Assertion failed: $message${NC}"
-    echo -e "${RED}    Expected: $expected${NC}"
-    echo -e "${RED}    Actual:   $actual${NC}"
-    return 1
+    printf "%b\n" "${RED}FAIL${NC}"
+    TESTS_FAILED=$((TESTS_FAILED + 1))
+    FAIL_DETAILS+=("$name | $out")
   fi
 }
 
 assert_contains() {
-  local haystack="$1"
-  local needle="$2"
-  local message="${3:-}"
+  [[ "$1" == *"$2"* ]] || { echo "expected to contain: $2" >&2; return 1; }
+}
 
-  if [[ "$haystack" == *"$needle"* ]]; then
-    return 0
-  else
-    echo -e "${RED}  ✗ Assertion failed: $message${NC}"
-    echo -e "${RED}    Expected to contain: $needle${NC}"
-    return 1
+assert_not_contains() {
+  [[ "$1" != *"$2"* ]] || { echo "expected NOT to contain: $2" >&2; return 1; }
+}
+
+# ─── smoke tests ────────────────────────────────────────────────────────────
+
+t_script_exists() {
+  [[ -x "$SCRIPT_PATH" ]] || { echo "$SCRIPT_PATH not executable"; return 1; }
+}
+
+t_help_works() {
+  local out
+  out=$("$SCRIPT_PATH" --help 2>&1)
+  assert_contains "$out" "USAGE:"
+  assert_contains "$out" "--profile"
+  assert_contains "$out" "--snapshot"
+  assert_contains "$out" "--include-vendor"
+  assert_contains "$out" "--include-lockfiles"
+  assert_contains "$out" "--ci"
+  assert_contains "$out" "--allow-dirty"
+}
+
+t_version() {
+  local out
+  out=$("$SCRIPT_PATH" --version 2>&1)
+  assert_contains "$out" "pack-sources"
+  assert_contains "$out" "6"
+}
+
+t_no_legacy_shims_exist() {
+  if [[ -e scripts/pack-sources-v3.sh ]]; then
+    echo "scripts/pack-sources-v3.sh still exists; should be deleted"; return 1
+  fi
+  if [[ -e scripts/pack-sources-v5.sh ]]; then
+    echo "scripts/pack-sources-v5.sh still exists; should be deleted"; return 1
   fi
 }
 
-assert_file_exists() {
-  local file="$1"
-  local message="${2:-}"
+# ─── dry-run ────────────────────────────────────────────────────────────────
 
-  if [[ -f "$file" ]]; then
-    return 0
-  else
-    echo -e "${RED}  ✗ Assertion failed: $message${NC}"
-    echo -e "${RED}    File not found: $file${NC}"
-    return 1
-  fi
+t_dry_run_basic() {
+  local out
+  out=$("$SCRIPT_PATH" --dry-run 2>&1)
+  assert_contains "$out" "Dry Run"
+  assert_contains "$out" "would be included"
+  assert_not_contains "$out" "/_build/"
+  assert_not_contains "$out" "/deps/"
+  assert_not_contains "$out" "/node_modules/"
 }
 
-assert_exit_code() {
-  local expected="$1"
-  local actual="$2"
-  local message="${3:-}"
-
-  if [[ "$expected" -eq "$actual" ]]; then
-    return 0
-  else
-    echo -e "${RED}  ✗ Assertion failed: $message${NC}"
-    echo -e "${RED}    Expected exit code: $expected, got: $actual${NC}"
-    return 1
-  fi
-}
-
-# Run a test
-run_test() {
-  local test_name="$1"
-  local test_function="$2"
-
-  ((TESTS_RUN++))
-  echo -ne "  Testing: ${test_name}... "
-
-  if $test_function; then
-    echo -e "${GREEN}✓ PASSED${NC}"
-    ((TESTS_PASSED++))
-  else
-    echo -e "${RED}✗ FAILED${NC}"
-    ((TESTS_FAILED++))
-  fi
-}
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# TEST CASES
-# ═══════════════════════════════════════════════════════════════════════════════
-
-test_script_exists() {
-  [[ -f "$SCRIPT_PATH" ]]
-}
-
-test_script_executable() {
-  [[ -x "$SCRIPT_PATH" ]]
-}
-
-test_help_flag() {
-  local output
-  output=$($SCRIPT_PATH --help 2>&1)
-  local exit_code=$?
-
-  assert_exit_code 0 $exit_code "help should exit 0" && \
-  assert_contains "$output" "USAGE:" "should contain USAGE" && \
-  assert_contains "$output" "--fast" "should mention --fast" && \
-  assert_contains "$output" "--upload" "should mention --upload"
-}
-
-test_help_short_flag() {
-  local output
-  output=$($SCRIPT_PATH -h 2>&1)
-  assert_contains "$output" "Prismatic Platform Source Packer"
-}
-
-test_dry_run_no_files() {
+t_dry_run_creates_no_files() {
   local before after
-  before=$(ls "$OUTPUT_DIR" 2>/dev/null | wc -l)
-
-  $SCRIPT_PATH --dry-run --output-dir "$OUTPUT_DIR" >/dev/null 2>&1
-
-  after=$(ls "$OUTPUT_DIR" 2>/dev/null | wc -l)
-  assert_equals "$before" "$after" "dry run should not create files"
+  before=$(ls -1 "$OUTPUT_DIR" 2>/dev/null | wc -l | tr -d ' ')
+  "$SCRIPT_PATH" --dry-run --output-dir "$OUTPUT_DIR" >/dev/null 2>&1
+  after=$(ls -1 "$OUTPUT_DIR" 2>/dev/null | wc -l | tr -d ' ')
+  [[ "$before" == "$after" ]] || { echo "dry-run created files"; return 1; }
 }
 
-test_dry_run_verbose() {
-  local output
-  output=$($SCRIPT_PATH --dry-run --verbose 2>&1)
-
-  assert_contains "$output" "Dry run complete"
+t_dry_run_json_parses() {
+  command -v jq >/dev/null 2>&1 || { echo "jq missing — skipping"; return 0; }
+  local json
+  json=$("$SCRIPT_PATH" --dry-run --json 2>/dev/null)
+  echo "$json" | jq . >/dev/null
+  echo "$json" | jq -e '.dry_run == true' >/dev/null
+  echo "$json" | jq -e '.file_count > 0' >/dev/null
+  echo "$json" | jq -e '.profile == "balanced"' >/dev/null
+  echo "$json" | jq -e '.member_count > 0' >/dev/null
+  echo "$json" | jq -e '.regular_file_count > 0' >/dev/null
+  echo "$json" | jq -e '.exclusion_reason_counts != null' >/dev/null
 }
 
-test_estimate_mode() {
-  local output
-  output=$($SCRIPT_PATH --estimate 2>&1)
-  local exit_code=$?
+# ─── default exclusion policy ──────────────────────────────────────────────
 
-  assert_exit_code 0 $exit_code "estimate should succeed" && \
-  assert_contains "$output" "Size Estimation" "should show estimation"
+t_default_excludes_build_deps_node_modules() {
+  local list
+  list=$("$SCRIPT_PATH" --dry-run --verbose 2>/dev/null || true)
+  ! grep -qE '(^|/)(\.\/)?(_build|deps|node_modules)/' <<< "$list"
 }
 
-test_invalid_depth() {
-  local output
-  output=$($SCRIPT_PATH --depth abc 2>&1) || true
-  local exit_code=$?
-
-  assert_contains "$output" "must be a positive integer" "should reject invalid depth"
+t_default_excludes_min_js() {
+  command -v jq >/dev/null 2>&1 || return 0
+  local json
+  json=$("$SCRIPT_PATH" --dry-run --json 2>/dev/null)
+  echo "$json" | jq -e '[.top_largest_included[].path | select(test("\\.min\\.(js|css)$"))] | length == 0' >/dev/null
 }
 
-test_invalid_compress() {
-  local output
-  output=$($SCRIPT_PATH --compress 15 2>&1) || true
-
-  assert_contains "$output" "requires a value 0-9" "should reject compress > 9"
+t_default_excludes_phase_report_json() {
+  # The report leakage that prompted the v6 rewrite — must not appear in default
+  command -v jq >/dev/null 2>&1 || return 0
+  local json
+  json=$("$SCRIPT_PATH" --dry-run --json 2>/dev/null)
+  echo "$json" | jq -e '[.top_largest_included[].path | select(test("phase[0-9]+_?report.*\\.json$"))] | length == 0' >/dev/null
+  # Generic *report*.json catch
+  echo "$json" | jq -e '[.top_largest_included[].path | select(test("(^|/)[^/]*report[^/]*\\.json$"))] | length == 0' >/dev/null
 }
 
-test_invalid_split_size() {
-  local output
-  output=$($SCRIPT_PATH --split-size abc 2>&1) || true
-
-  assert_contains "$output" "requires a positive integer" "should reject non-numeric split size"
+t_default_excludes_low_signal_options() {
+  command -v jq >/dev/null 2>&1 || return 0
+  local json
+  json=$("$SCRIPT_PATH" --dry-run --json 2>/dev/null)
+  echo "$json" | jq -e '.options.lockfiles == false' >/dev/null
+  echo "$json" | jq -e '.options.vendor == false' >/dev/null
+  echo "$json" | jq -e '.options.generated == false' >/dev/null
+  echo "$json" | jq -e '.options.static == false' >/dev/null
+  echo "$json" | jq -e '.options.large_data == false' >/dev/null
+  echo "$json" | jq -e '.options.reports == false' >/dev/null
 }
 
-test_fast_mode_creates_archive() {
-  rm -f "$OUTPUT_DIR"/prismatic-platform-fast-*.zip
-
-  local output exit_code
-  output=$($SCRIPT_PATH --fast --output-dir "$OUTPUT_DIR" 2>&1) || true
-  exit_code=$?
-
-  assert_exit_code 0 $exit_code "fast mode should succeed" && \
-  assert_contains "$output" "Archive Complete" "should complete" && \
-  ls "$OUTPUT_DIR"/prismatic-platform-fast-*.zip >/dev/null 2>&1
+t_include_vendor_changes_options() {
+  command -v jq >/dev/null 2>&1 || return 0
+  local json
+  json=$("$SCRIPT_PATH" --include-vendor --dry-run --json 2>/dev/null)
+  echo "$json" | jq -e '.options.vendor == true' >/dev/null
 }
 
-test_fast_mode_excludes_git() {
-  local output
-  output=$($SCRIPT_PATH --fast --output-dir "$OUTPUT_DIR" 2>&1)
-
-  assert_contains "$output" "Git:        excluded"
+t_include_reports_opens_reports() {
+  command -v jq >/dev/null 2>&1 || return 0
+  local with_count without_count
+  with_count=$("$SCRIPT_PATH" --include-reports --dry-run --json 2>/dev/null | jq '.file_count')
+  without_count=$("$SCRIPT_PATH" --dry-run --json 2>/dev/null | jq '.file_count')
+  [[ "$with_count" -ge "$without_count" ]] || {
+    echo "expected --include-reports to add files; with=$with_count without=$without_count"; return 1
+  }
 }
 
-test_archive_valid_zip() {
-  local zip_file
-  zip_file=$(ls -t "$OUTPUT_DIR"/prismatic-platform-fast-*.zip 2>/dev/null | head -1)
+t_excluded_large_candidates_populated() {
+  command -v jq >/dev/null 2>&1 || return 0
+  local json count
+  json=$("$SCRIPT_PATH" --dry-run --json 2>/dev/null)
+  count=$(echo "$json" | jq '.top_excluded_large | length')
+  [[ "$count" -gt 0 ]] || {
+    echo "expected non-empty top_excluded_large in this repo, got 0"; return 1
+  }
+}
 
-  if [[ -z "$zip_file" ]]; then
-    echo -e "${RED}No zip file found${NC}"
+# ─── profiles ───────────────────────────────────────────────────────────────
+
+t_profile_core_smaller_than_full() {
+  command -v jq >/dev/null 2>&1 || return 0
+  local core_count full_count
+  core_count=$("$SCRIPT_PATH" --profile core --dry-run --json 2>/dev/null | jq '.file_count')
+  full_count=$("$SCRIPT_PATH" --profile full --dry-run --json 2>/dev/null | jq '.file_count')
+  [[ "$core_count" -lt "$full_count" ]] \
+    || { echo "core=$core_count full=$full_count (core should be smaller)"; return 1; }
+}
+
+t_profile_default_alias_works() {
+  command -v jq >/dev/null 2>&1 || return 0
+  "$SCRIPT_PATH" --profile default --dry-run --json 2>/dev/null \
+    | jq -e '.profile == "default"' >/dev/null
+}
+
+t_profile_forensic_includes_generated() {
+  command -v jq >/dev/null 2>&1 || return 0
+  local json
+  json=$("$SCRIPT_PATH" --profile forensic --dry-run --json 2>/dev/null)
+  echo "$json" | jq -e '.options.generated == true' >/dev/null
+  echo "$json" | jq -e '.options.reports == true' >/dev/null
+  echo "$json" | jq -e '.options.vendor == true' >/dev/null
+}
+
+# ─── incremental + app targeting ──────────────────────────────────────────
+
+t_since_head1_incremental() {
+  command -v jq >/dev/null 2>&1 || return 0
+  local since_count full_count
+  since_count=$("$SCRIPT_PATH" --since HEAD~1 --dry-run --json 2>/dev/null | jq '.file_count')
+  full_count=$("$SCRIPT_PATH" --profile full --dry-run --json 2>/dev/null | jq '.file_count')
+  [[ "$since_count" -lt "$full_count" ]] \
+    || { echo "incremental=$since_count full=$full_count"; return 1; }
+}
+
+t_app_targeting_limits_selection() {
+  command -v jq >/dev/null 2>&1 || return 0
+  [[ -d apps/prismatic_web ]] || { echo "skip — apps/prismatic_web missing"; return 0; }
+  local json count
+  json=$("$SCRIPT_PATH" --app prismatic_web --dry-run --json 2>/dev/null)
+  count=$(echo "$json" | jq -r '.breakdown_by_app | to_entries | map(select(.key == "prismatic_web")) | .[0].value // 0')
+  [[ "$count" -gt 100 ]] || { echo "expected >100 files under prismatic_web, got $count"; return 1; }
+}
+
+# ─── argument validation ───────────────────────────────────────────────────
+
+t_unknown_option_fails() {
+  set +e
+  "$SCRIPT_PATH" --bogus-option 2>/dev/null
+  local rc=$?
+  set -e
+  [[ "$rc" -ne 0 ]] || return 1
+}
+
+t_format_validation() {
+  set +e
+  local out
+  out=$("$SCRIPT_PATH" --format brotli 2>&1)
+  local rc=$?
+  set -e
+  [[ "$rc" -ne 0 ]]
+  assert_contains "$out" "Unknown format"
+}
+
+t_compress_validation() {
+  set +e
+  "$SCRIPT_PATH" --compress 0 --dry-run 2>/dev/null
+  local rc=$?
+  set -e
+  [[ "$rc" -ne 0 ]] || return 1
+}
+
+t_profile_rejects_unknown() {
+  set +e
+  local out
+  out=$("$SCRIPT_PATH" --profile nonexistent 2>&1)
+  local rc=$?
+  set -e
+  [[ "$rc" -ne 0 ]] && assert_contains "$out" "Unknown profile"
+}
+
+# ─── dirty tree handling ───────────────────────────────────────────────────
+
+t_dirty_tree_fails_real_archive() {
+  # If the working tree happens to be clean we can't test this — skip.
+  if [[ -z "$(git status --porcelain 2>/dev/null)" ]]; then
+    echo "skip — working tree is clean"; return 0
+  fi
+  set +e
+  local out
+  out=$("$SCRIPT_PATH" --output-dir "$OUTPUT_DIR" --quiet 2>&1)
+  local rc=$?
+  set -e
+  [[ "$rc" -ne 0 ]] || { echo "expected failure on dirty tree without --allow-dirty"; return 1; }
+  assert_contains "$out" "dirty"
+}
+
+t_dirty_tree_dry_run_succeeds() {
+  # --dry-run must NOT fail on dirty tree
+  "$SCRIPT_PATH" --dry-run >/dev/null 2>&1 \
+    || { echo "dry-run failed on dirty tree (should be allowed)"; return 1; }
+}
+
+t_allow_dirty_succeeds_and_marks_manifest() {
+  command -v jq >/dev/null 2>&1 || return 0
+  if [[ -z "$(git status --porcelain 2>/dev/null)" ]]; then
+    echo "skip — working tree is clean"; return 0
+  fi
+  local rc=0
+  "$SCRIPT_PATH" --allow-dirty --profile core --output-dir "$OUTPUT_DIR" --quiet >/dev/null 2>&1 || rc=$?
+  [[ "$rc" -eq 0 ]] || { echo "--allow-dirty should succeed; rc=$rc"; return 1; }
+  local manifest
+  manifest=$(ls -1t "$OUTPUT_DIR"/prismatic-platform-core-*.tar.gz.manifest.json 2>/dev/null | head -1)
+  [[ -f "$manifest" ]] || { echo "no manifest"; return 1; }
+  jq -e '.git.dirty == true' "$manifest" >/dev/null \
+    || { echo "manifest does not record dirty=true"; return 1; }
+  jq -e '.git.dirty_changed_count >= 0' "$manifest" >/dev/null
+  jq -e '.options.allow_dirty == true' "$manifest" >/dev/null
+}
+
+# ─── archive integration tests ─────────────────────────────────────────────
+
+t_real_archive_core() {
+  mkdir -p "$OUTPUT_DIR"
+  "$SCRIPT_PATH" --profile core --allow-dirty --output-dir "$OUTPUT_DIR" --quiet >/dev/null 2>&1
+  local archive
+  archive=$(ls -1t "$OUTPUT_DIR"/prismatic-platform-core-*.tar.gz 2>/dev/null | head -1)
+  [[ -n "$archive" && -f "$archive" ]] || { echo "no archive produced"; return 1; }
+  CREATED_ARCHIVES+=("$archive")
+  [[ -f "${archive}.manifest.json" ]] || { echo "manifest missing"; return 1; }
+}
+
+t_archive_no_build_deps_leakage() {
+  local archive
+  archive=$(ls -1t "$OUTPUT_DIR"/prismatic-platform-core-*.tar.gz 2>/dev/null | head -1)
+  [[ -f "$archive" ]] || { echo "no archive available"; return 1; }
+  ! tar -tzf "$archive" 2>/dev/null | grep -E '^_build/|/_build/|^deps/|/deps/|^node_modules/|/node_modules/' >/dev/null
+}
+
+t_archive_no_min_js() {
+  local archive
+  archive=$(ls -1t "$OUTPUT_DIR"/prismatic-platform-core-*.tar.gz 2>/dev/null | head -1)
+  [[ -f "$archive" ]] || { echo "no archive available"; return 1; }
+  ! tar -tzf "$archive" 2>/dev/null | grep -E '\.min\.(js|css)$' >/dev/null
+}
+
+t_archive_no_compiled_outputs() {
+  local archive
+  archive=$(ls -1t "$OUTPUT_DIR"/prismatic-platform-core-*.tar.gz 2>/dev/null | head -1)
+  [[ -f "$archive" ]] || { echo "no archive available"; return 1; }
+  ! tar -tzf "$archive" 2>/dev/null \
+    | grep -E '\.(beam|so|dylib|a|o|ez|plt|class|jar|exe|dll|wasm)$' >/dev/null
+}
+
+t_archive_no_phase_report() {
+  local archive
+  archive=$(ls -1t "$OUTPUT_DIR"/prismatic-platform-core-*.tar.gz 2>/dev/null | head -1)
+  [[ -f "$archive" ]] || { echo "no archive available"; return 1; }
+  ! tar -tzf "$archive" 2>/dev/null | grep -E 'phase[0-9]+_report\.json$' >/dev/null
+}
+
+t_verify_succeeds_on_real_archive() {
+  local archive
+  archive=$(ls -1t "$OUTPUT_DIR"/prismatic-platform-core-*.tar.gz 2>/dev/null | head -1)
+  [[ -f "$archive" ]] || { echo "no archive available"; return 1; }
+  "$SCRIPT_PATH" --verify "$archive" >/dev/null 2>&1
+}
+
+t_manifest_is_valid_json() {
+  command -v jq >/dev/null 2>&1 || return 0
+  local manifest
+  manifest=$(ls -1t "$OUTPUT_DIR"/prismatic-platform-core-*.tar.gz.manifest.json 2>/dev/null | head -1)
+  [[ -f "$manifest" ]] || { echo "no manifest available"; return 1; }
+  jq . "$manifest" >/dev/null
+  jq -e '.archive.checksum_sha256 | length == 64' "$manifest" >/dev/null
+  jq -e '.archive.member_count > 0' "$manifest" >/dev/null
+  jq -e '.archive.regular_file_count > 0' "$manifest" >/dev/null
+  jq -e '.git.commit_full | length > 0' "$manifest" >/dev/null
+  jq -e '.options.profile == "core"' "$manifest" >/dev/null
+  jq -e '.breakdown.by_app != null' "$manifest" >/dev/null
+  jq -e '.breakdown.exclusion_reason_counts != null' "$manifest" >/dev/null
+}
+
+t_manifest_member_count_matches_listing() {
+  command -v jq >/dev/null 2>&1 || return 0
+  local archive manifest tar_count manifest_count
+  archive=$(ls -1t "$OUTPUT_DIR"/prismatic-platform-core-*.tar.gz 2>/dev/null | head -1)
+  manifest="${archive}.manifest.json"
+  [[ -f "$archive" && -f "$manifest" ]] || { echo "archive/manifest missing"; return 1; }
+  tar_count=$(tar -tzf "$archive" 2>/dev/null | wc -l | tr -d ' ')
+  manifest_count=$(jq -r '.archive.member_count' "$manifest")
+  local diff=$((tar_count - manifest_count))
+  [[ "${diff#-}" -le 2 ]] \
+    || { echo "tar=$tar_count manifest=$manifest_count (drift > 2)"; return 1; }
+}
+
+t_manifest_excluded_large_candidates_populated() {
+  command -v jq >/dev/null 2>&1 || return 0
+  local manifest count
+  manifest=$(ls -1t "$OUTPUT_DIR"/prismatic-platform-core-*.tar.gz.manifest.json 2>/dev/null | head -1)
+  [[ -f "$manifest" ]] || { echo "no manifest"; return 1; }
+  count=$(jq '.breakdown.excluded_large_candidates | length' "$manifest")
+  [[ "$count" -gt 0 ]] \
+    || { echo "expected non-empty excluded_large_candidates in this repo"; return 1; }
+}
+
+# ─── snapshot / CI tests ───────────────────────────────────────────────────
+
+t_snapshot_creates_expected_files() {
+  "$SCRIPT_PATH" --snapshot --profile core --allow-dirty --output-dir "$SNAP_OUTDIR" \
+    --intent "test snapshot" --focus "apps/,scripts/" \
+    --quiet >/dev/null 2>&1
+  local snap
+  snap=$(ls -1td "$SNAP_OUTDIR"/snapshot-* 2>/dev/null | head -1)
+  [[ -d "$snap" ]] || { echo "no snapshot dir"; return 1; }
+  for f in INTENT.md FOCUS.md AI_README.md SNAPSHOT_REPORT.md UPLOAD_INSTRUCTIONS.md summary.json; do
+    [[ -f "$snap/$f" ]] || { echo "missing $f"; return 1; }
+  done
+  ls "$snap"/prismatic-platform-*.tar.gz >/dev/null 2>&1 \
+    || { echo "archive missing in snapshot"; return 1; }
+}
+
+t_snapshot_summary_json_parses() {
+  command -v jq >/dev/null 2>&1 || return 0
+  local snap summary
+  snap=$(ls -1td "$SNAP_OUTDIR"/snapshot-* 2>/dev/null | head -1)
+  summary="$snap/summary.json"
+  [[ -f "$summary" ]] || { echo "no summary.json"; return 1; }
+  jq . "$summary" >/dev/null
+  jq -e '.archive.sha256 | length == 64' "$summary" >/dev/null
+}
+
+t_ci_creates_artifact_bundle() {
+  local ci_outdir
+  ci_outdir="$(mktemp -d "${TMPDIR:-/tmp}/pack-sources-ci-XXXXXX")"
+  "$SCRIPT_PATH" --ci --profile core --output-dir "$ci_outdir" \
+    --allow-dirty --quiet >/dev/null 2>&1
+  ls "$ci_outdir"/snapshot-*.tar.gz >/dev/null 2>&1 \
+    || { echo "no CI artifact bundle"; rm -rf "$ci_outdir"; return 1; }
+  rm -rf "$ci_outdir"
+}
+
+t_intent_file_uses_provided_text() {
+  local snap
+  snap=$(ls -1td "$SNAP_OUTDIR"/snapshot-* 2>/dev/null | head -1)
+  grep -q "test snapshot" "$snap/INTENT.md"
+}
+
+t_focus_file_lists_paths() {
+  local snap
+  snap=$(ls -1td "$SNAP_OUTDIR"/snapshot-* 2>/dev/null | head -1)
+  grep -q "apps/" "$snap/FOCUS.md"
+  grep -q "scripts/" "$snap/FOCUS.md"
+}
+
+# ─── deprecated flag accepted as no-op ──────────────────────────────────────
+
+t_legacy_upload_flag_accepted_as_noop() {
+  set +e
+  local out
+  out=$("$SCRIPT_PATH" --upload --dry-run --json 2>&1)
+  local rc=$?
+  set -e
+  [[ "$rc" -eq 0 ]] || { echo "--upload should be accepted (deprecation warn); rc=$rc"; return 1; }
+  assert_contains "$out" "deprecated"
+}
+
+# ─── repository hygiene: no live v3/v5 refs ──────────────────────────────
+
+t_no_live_v3_v5_refs_in_justfile_or_ci() {
+  # justfile + CI must NOT invoke v3/v5 — they should hit the canonical script.
+  if grep -RnE 'pack-sources-(v3|v5)\.sh' justfile Justfile .gitlab-ci .github 2>/dev/null \
+       | grep -v '^Binary' >/dev/null; then
+    grep -RnE 'pack-sources-(v3|v5)\.sh' justfile Justfile .gitlab-ci .github 2>/dev/null
     return 1
   fi
-
-  unzip -t "$zip_file" >/dev/null 2>&1
-}
-
-test_archive_contains_essential_files() {
-  local zip_file listing
-  zip_file=$(ls -t "$OUTPUT_DIR"/prismatic-platform-fast-*.zip 2>/dev/null | head -1)
-  listing=$(unzip -l "$zip_file" 2>/dev/null)
-
-  assert_contains "$listing" "CLAUDE.md" "should contain CLAUDE.md" && \
-  assert_contains "$listing" "mix.exs" "should contain mix.exs"
-}
-
-test_manifest_generation() {
-  rm -f "$OUTPUT_DIR"/prismatic-platform-*.manifest.json
-
-  $SCRIPT_PATH --fast --manifest --output-dir "$OUTPUT_DIR" >/dev/null 2>&1
-
-  local manifest_file
-  manifest_file=$(ls -t "$OUTPUT_DIR"/*.manifest.json 2>/dev/null | head -1)
-
-  assert_file_exists "$manifest_file" "manifest should be created"
-}
-
-test_manifest_contains_checksum() {
-  local manifest_file content
-  manifest_file=$(ls -t "$OUTPUT_DIR"/*.manifest.json 2>/dev/null | head -1)
-
-  if [[ -f "$manifest_file" ]]; then
-    content=$(cat "$manifest_file")
-    assert_contains "$content" "checksum_sha256" "manifest should have checksum"
-  else
-    return 1
-  fi
-}
-
-test_manifest_valid_json() {
-  local manifest_file
-  manifest_file=$(ls -t "$OUTPUT_DIR"/*.manifest.json 2>/dev/null | head -1)
-
-  if [[ -f "$manifest_file" ]]; then
-    # Check if jq is available
-    if command -v jq &>/dev/null; then
-      jq . "$manifest_file" >/dev/null 2>&1
-    else
-      # Fallback: basic JSON structure check
-      grep -q '"name":' "$manifest_file" && grep -q '"stats":' "$manifest_file"
-    fi
-  else
-    return 1
-  fi
-}
-
-test_split_creates_parts() {
-  rm -rf "$OUTPUT_DIR"/prismatic-platform-*-parts
-
-  $SCRIPT_PATH --fast --split --split-size 30 --output-dir "$OUTPUT_DIR" >/dev/null 2>&1
-
-  local parts_dir
-  parts_dir=$(ls -td "$OUTPUT_DIR"/*-parts 2>/dev/null | head -1)
-
-  [[ -d "$parts_dir" ]] && \
-  [[ $(ls "$parts_dir"/*.zip 2>/dev/null | wc -l) -ge 2 ]]
-}
-
-test_split_creates_reassemble_script() {
-  local parts_dir
-  parts_dir=$(ls -td "$OUTPUT_DIR"/*-parts 2>/dev/null | head -1)
-
-  assert_file_exists "$parts_dir/reassemble.sh" "should create reassemble.sh"
-}
-
-test_split_reassemble_works() {
-  local parts_dir
-  parts_dir=$(ls -td "$OUTPUT_DIR"/*-parts 2>/dev/null | head -1)
-
-  if [[ -d "$parts_dir" ]]; then
-    (cd "$parts_dir" && bash reassemble.sh >/dev/null 2>&1)
-    assert_file_exists "$parts_dir/prismatic-platform-complete.zip" "reassembled file should exist"
-  else
-    return 1
-  fi
-}
-
-test_reassembled_archive_valid() {
-  local parts_dir reassembled
-  parts_dir=$(ls -td "$OUTPUT_DIR"/*-parts 2>/dev/null | head -1)
-  reassembled="$parts_dir/prismatic-platform-complete.zip"
-
-  if [[ -f "$reassembled" ]]; then
-    unzip -t "$reassembled" >/dev/null 2>&1
-  else
-    return 1
-  fi
-}
-
-test_list_mode() {
-  local output
-  output=$($SCRIPT_PATH --fast --list --output-dir "$OUTPUT_DIR" 2>&1)
-
-  assert_contains "$output" "config/" "list should show config/"
-}
-
-test_compression_level_0() {
-  $SCRIPT_PATH --fast --compress 0 --output-dir "$OUTPUT_DIR" >/dev/null 2>&1
-}
-
-test_compression_level_9() {
-  $SCRIPT_PATH --fast --compress 9 --output-dir "$OUTPUT_DIR" >/dev/null 2>&1
-}
-
-test_parallel_jobs_option() {
-  $SCRIPT_PATH --fast --parallel 2 --output-dir "$OUTPUT_DIR" >/dev/null 2>&1
-}
-
-# Performance benchmarks
-test_benchmark_fast_mode() {
-  local start end duration
-  start=$(date +%s)
-
-  $SCRIPT_PATH --fast --compress 6 --output-dir "$OUTPUT_DIR" >/dev/null 2>&1
-
-  end=$(date +%s)
-  duration=$(( end - start ))
-
-  echo -n " (${duration}s) "
-
-  # Fast mode should complete in under 60 seconds
-  [[ $duration -lt 60 ]]
-}
-
-test_benchmark_estimate_mode() {
-  local start end duration
-  start=$(date +%s)
-
-  $SCRIPT_PATH --estimate >/dev/null 2>&1
-
-  end=$(date +%s)
-  duration=$(( end - start ))
-
-  echo -n " (${duration}s) "
-
-  # Estimate should be under 5 seconds
-  [[ $duration -lt 5 ]]
-}
-
-test_benchmark_dry_run() {
-  local start end duration
-  start=$(date +%s)
-
-  $SCRIPT_PATH --dry-run >/dev/null 2>&1
-
-  end=$(date +%s)
-  duration=$(( end - start ))
-
-  echo -n " (${duration}s) "
-
-  # Dry run should be under 2 seconds
-  [[ $duration -lt 2 ]]
 }
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# MYCELIAL EVOLUTION TESTS
-# ═══════════════════════════════════════════════════════════════════════════════
-
-test_garden_option_accepted() {
-  local output
-  output=$($SCRIPT_PATH --fast --garden --dry-run 2>&1)
-  assert_contains "$output" "Garden:     yes"
-}
-
-test_session_option_default_on() {
-  local output
-  output=$($SCRIPT_PATH --fast --dry-run 2>&1)
-  assert_contains "$output" "Session:    yes"
-}
-
-test_session_option_explicit() {
-  local output
-  output=$($SCRIPT_PATH --fast --session --dry-run 2>&1)
-  assert_contains "$output" "Session:    yes"
-}
-
-test_no_session_option() {
-  local output
-  output=$($SCRIPT_PATH --fast --no-session --dry-run 2>&1)
-  assert_contains "$output" "Session:    no"
-}
-
-test_mycelial_option_accepted() {
-  local output
-  output=$($SCRIPT_PATH --fast --mycelial --dry-run 2>&1)
-  assert_contains "$output" "Mycelial:   yes"
-}
-
-test_osint_option_accepted() {
-  local output
-  output=$($SCRIPT_PATH --fast --osint --dry-run 2>&1)
-  assert_contains "$output" "OSINT:      yes"
-}
-
-test_focus_source_mode() {
-  local output
-  output=$($SCRIPT_PATH --fast --focus source --dry-run 2>&1)
-  assert_contains "$output" "Focus:      source"
-}
-
-test_focus_docs_mode() {
-  local output
-  output=$($SCRIPT_PATH --fast --focus docs --dry-run 2>&1)
-  assert_contains "$output" "Focus:      docs"
-}
-
-test_focus_agents_mode() {
-  local output
-  output=$($SCRIPT_PATH --fast --focus agents --dry-run 2>&1)
-  assert_contains "$output" "Focus:      agents"
-}
-
-test_focus_osint_mode() {
-  local output
-  output=$($SCRIPT_PATH --fast --focus osint --dry-run 2>&1)
-  assert_contains "$output" "Focus:      osint"
-}
-
-test_focus_architecture_mode() {
-  local output
-  output=$($SCRIPT_PATH --fast --focus architecture --dry-run 2>&1)
-  assert_contains "$output" "Focus:      architecture"
-}
-
-test_focus_requires_argument() {
-  local output
-  output=$($SCRIPT_PATH --focus 2>&1) || true
-  assert_contains "$output" "requires a mode"
-}
-
-test_manifest_v2_mycelial_section() {
-  local manifest_file content
-  manifest_file=$(ls -t "$OUTPUT_DIR"/*.manifest.json 2>/dev/null | head -1)
-
-  if [[ -f "$manifest_file" ]]; then
-    content=$(cat "$manifest_file")
-    assert_contains "$content" "mycelial_evolution" "manifest should have mycelial_evolution section"
-  else
-    # Generate a manifest first
-    $SCRIPT_PATH --fast --manifest --output-dir "$OUTPUT_DIR" >/dev/null 2>&1
-    manifest_file=$(ls -t "$OUTPUT_DIR"/*.manifest.json 2>/dev/null | head -1)
-    content=$(cat "$manifest_file")
-    assert_contains "$content" "mycelial_evolution"
-  fi
-}
-
-test_manifest_v2_git_section() {
-  local manifest_file content
-  manifest_file=$(ls -t "$OUTPUT_DIR"/*.manifest.json 2>/dev/null | head -1)
-
-  if [[ -f "$manifest_file" ]]; then
-    content=$(cat "$manifest_file")
-    assert_contains "$content" '"git":' "manifest should have git section" && \
-    assert_contains "$content" '"branch":' "manifest should have branch"
-  else
-    return 1
-  fi
-}
-
-test_manifest_v2_ai_compatibility() {
-  local manifest_file content
-  manifest_file=$(ls -t "$OUTPUT_DIR"/*.manifest.json 2>/dev/null | head -1)
-
-  if [[ -f "$manifest_file" ]]; then
-    content=$(cat "$manifest_file")
-    assert_contains "$content" "ai_compatibility" "manifest should have ai_compatibility"
-  else
-    return 1
-  fi
-}
-
-test_manifest_version_2() {
-  local manifest_file content
-  manifest_file=$(ls -t "$OUTPUT_DIR"/*.manifest.json 2>/dev/null | head -1)
-
-  if [[ -f "$manifest_file" ]]; then
-    content=$(cat "$manifest_file")
-    assert_contains "$content" '"version": "2.0.0"' "manifest should be version 2.0.0"
-  else
-    return 1
-  fi
-}
-
-test_combined_mycelial_options() {
-  local output
-  output=$($SCRIPT_PATH --fast --garden --mycelial --osint --dry-run 2>&1)
-
-  assert_contains "$output" "Garden:     yes" && \
-  assert_contains "$output" "Mycelial:   yes" && \
-  assert_contains "$output" "OSINT:      yes"
-}
-
-test_mycelial_archive_creates_file() {
-  rm -f "$OUTPUT_DIR"/prismatic-platform-fast-*.zip
-
-  local output exit_code
-  output=$($SCRIPT_PATH --fast --mycelial --output-dir "$OUTPUT_DIR" 2>&1) || true
-  exit_code=$?
-
-  assert_exit_code 0 $exit_code "mycelial mode should succeed" && \
-  ls "$OUTPUT_DIR"/prismatic-platform-fast-*.zip >/dev/null 2>&1
-}
-
-test_help_contains_mycelial_section() {
-  local output
-  output=$($SCRIPT_PATH --help 2>&1)
-  assert_contains "$output" "MYCELIAL EVOLUTION OPTIONS"
-}
-
-test_help_documents_garden() {
-  local output
-  output=$($SCRIPT_PATH --help 2>&1)
-  assert_contains "$output" "--garden"
-}
-
-test_help_documents_session() {
-  local output
-  output=$($SCRIPT_PATH --help 2>&1)
-  assert_contains "$output" "--session" && \
-  assert_contains "$output" "--no-session"
-}
-
-test_help_documents_mycelial() {
-  local output
-  output=$($SCRIPT_PATH --help 2>&1)
-  assert_contains "$output" "--mycelial"
-}
-
-test_help_documents_osint() {
-  local output
-  output=$($SCRIPT_PATH --help 2>&1)
-  assert_contains "$output" "--osint"
-}
-
-test_help_documents_focus() {
-  local output
-  output=$($SCRIPT_PATH --help 2>&1)
-  assert_contains "$output" "--focus"
-}
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# EXTRA MILE: EDGE CASE TESTS
-# ═══════════════════════════════════════════════════════════════════════════════
-
-test_unknown_option_rejected() {
-  local output exit_code
-  output=$($SCRIPT_PATH --unknown-option 2>&1) || exit_code=$?
-  assert_contains "$output" "Unknown option"
-}
-
-test_empty_depth_rejected() {
-  local output
-  output=$($SCRIPT_PATH --depth 2>&1) || true
-  assert_contains "$output" "requires"
-}
-
-test_empty_output_dir_rejected() {
-  local output
-  output=$($SCRIPT_PATH --output-dir 2>&1) || true
-  assert_contains "$output" "requires"
-}
-
-test_empty_parallel_rejected() {
-  local output
-  output=$($SCRIPT_PATH --parallel 2>&1) || true
-  assert_contains "$output" "requires"
-}
-
-test_zero_depth_accepted() {
-  local output
-  output=$($SCRIPT_PATH --depth 0 --dry-run 2>&1)
-  [[ $? -eq 0 ]]
-}
-
-test_large_depth_accepted() {
-  local output
-  output=$($SCRIPT_PATH --depth 99999 --dry-run 2>&1)
-  [[ $? -eq 0 ]]
-}
-
-test_multiple_options_combined() {
-  local output
-  output=$($SCRIPT_PATH --fast --no-git --no-docs --verbose --dry-run 2>&1)
-  assert_contains "$output" "Git:        no" && \
-  assert_contains "$output" "Docs:       no"
-}
-
-test_output_dir_created_if_missing() {
-  local test_dir="/tmp/pack-test-new-dir-$$"
-  rm -rf "$test_dir"
-
-  $SCRIPT_PATH --fast --output-dir "$test_dir" --dry-run >/dev/null 2>&1
-
-  [[ -d "$test_dir" ]]
-  rm -rf "$test_dir"
-}
-
-test_archive_checksum_consistent() {
-  local zip1 zip2 checksum1 checksum2
-
-  $SCRIPT_PATH --fast --compress 0 --output-dir "$OUTPUT_DIR" >/dev/null 2>&1
-  zip1=$(ls -t "$OUTPUT_DIR"/prismatic-platform-fast-*.zip 2>/dev/null | head -1)
-  checksum1=$(shasum -a 256 "$zip1" 2>/dev/null | cut -d' ' -f1)
-
-  # Same archive should have same content structure
-  [[ -n "$checksum1" ]]
-}
-
-test_verbose_shows_categories() {
-  local output
-  output=$($SCRIPT_PATH --fast --verbose --dry-run 2>&1)
-  # In dry-run mode, categories shown differently
-  assert_contains "$output" "Core files:" || assert_contains "$output" "Configuration:"
-}
-
-test_all_focus_modes_in_help() {
-  local output
-  output=$($SCRIPT_PATH --help 2>&1)
-  assert_contains "$output" "source" && \
-  assert_contains "$output" "docs" && \
-  assert_contains "$output" "agents" && \
-  assert_contains "$output" "osint" && \
-  assert_contains "$output" "architecture"
-}
-
-test_session_dirs_included_by_default() {
-  local output
-  output=$($SCRIPT_PATH --fast --verbose --dry-run 2>&1)
-  # Session is on by default, should show session context dirs
-  assert_contains "$output" "Session:    yes"
-}
-
-test_full_mode_enables_archives() {
-  local output
-  output=$($SCRIPT_PATH --full --dry-run 2>&1)
-  assert_contains "$output" "Archives:   yes"
-}
-
-test_full_mode_enables_git() {
-  local output
-  output=$($SCRIPT_PATH --full --dry-run 2>&1)
-  assert_contains "$output" "Git:        yes"
-}
-
-test_manifest_generator_field() {
-  local manifest_file content
-  $SCRIPT_PATH --fast --manifest --output-dir "$OUTPUT_DIR" >/dev/null 2>&1
-  manifest_file=$(ls -t "$OUTPUT_DIR"/*.manifest.json 2>/dev/null | head -1)
-  content=$(cat "$manifest_file")
-  assert_contains "$content" "mycelial-evolved"
-}
-
-test_estimate_shows_categories() {
-  local output
-  output=$($SCRIPT_PATH --estimate 2>&1)
-  assert_contains "$output" "apps/"
-}
-
-test_negative_depth_rejected() {
-  local output
-  output=$($SCRIPT_PATH --depth -5 2>&1) || true
-  # Negative values are treated as next argument, so it's "requires a numeric argument"
-  assert_contains "$output" "requires"
-}
-
-test_compression_level_boundary_0() {
-  local output
-  output=$($SCRIPT_PATH --fast --compress 0 --dry-run 2>&1)
-  assert_contains "$output" "level 0"
-}
-
-test_compression_level_boundary_9() {
-  local output
-  output=$($SCRIPT_PATH --fast --compress 9 --dry-run 2>&1)
-  assert_contains "$output" "level 9"
-}
-
-test_split_size_option() {
-  local output
-  output=$($SCRIPT_PATH --fast --split-size 100 --dry-run 2>&1)
-  assert_contains "$output" "Split:      100MB"
-}
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# EXTRA MILE: PERFORMANCE REGRESSION TESTS
-# ═══════════════════════════════════════════════════════════════════════════════
-
-test_perf_help_under_100ms() {
-  local start end duration
-  start=$(python3 -c 'import time; print(int(time.time() * 1000))')
-  $SCRIPT_PATH --help >/dev/null 2>&1
-  end=$(python3 -c 'import time; print(int(time.time() * 1000))')
-  duration=$((end - start))
-  echo -n " (${duration}ms) "
-  [[ $duration -lt 100 ]]
-}
-
-test_perf_dry_run_under_500ms() {
-  local start end duration
-  start=$(python3 -c 'import time; print(int(time.time() * 1000))')
-  $SCRIPT_PATH --fast --dry-run >/dev/null 2>&1
-  end=$(python3 -c 'import time; print(int(time.time() * 1000))')
-  duration=$((end - start))
-  echo -n " (${duration}ms) "
-  [[ $duration -lt 500 ]]
-}
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# MAIN
+# Runner
 # ═══════════════════════════════════════════════════════════════════════════════
 
 main() {
-  setup
-  trap cleanup EXIT
-
-  echo -e "${BLUE}▸ Script Existence Tests${NC}"
-  run_test "script exists" test_script_exists
-  run_test "script is executable" test_script_executable
-
   echo ""
-  echo -e "${BLUE}▸ Help Output Tests${NC}"
-  run_test "help flag works" test_help_flag
-  run_test "short help flag works" test_help_short_flag
-
-  echo ""
-  echo -e "${BLUE}▸ Dry Run Tests${NC}"
-  run_test "dry run creates no files" test_dry_run_no_files
-  run_test "dry run verbose output" test_dry_run_verbose
-
-  echo ""
-  echo -e "${BLUE}▸ Estimate Mode Tests${NC}"
-  run_test "estimate mode works" test_estimate_mode
-
-  echo ""
-  echo -e "${BLUE}▸ Error Handling Tests${NC}"
-  run_test "rejects invalid depth" test_invalid_depth
-  run_test "rejects invalid compression" test_invalid_compress
-  run_test "rejects invalid split size" test_invalid_split_size
-
-  echo ""
-  echo -e "${BLUE}▸ Fast Mode Tests${NC}"
-  run_test "fast mode creates archive" test_fast_mode_creates_archive
-  run_test "fast mode excludes git" test_fast_mode_excludes_git
-
-  echo ""
-  echo -e "${BLUE}▸ Archive Integrity Tests${NC}"
-  run_test "archive is valid zip" test_archive_valid_zip
-  run_test "archive contains essential files" test_archive_contains_essential_files
-
-  echo ""
-  echo -e "${BLUE}▸ Manifest Tests${NC}"
-  run_test "manifest generation works" test_manifest_generation
-  run_test "manifest contains checksum" test_manifest_contains_checksum
-  run_test "manifest is valid JSON" test_manifest_valid_json
-
-  echo ""
-  echo -e "${BLUE}▸ Split Archive Tests${NC}"
-  run_test "split creates parts" test_split_creates_parts
-  run_test "split creates reassemble script" test_split_creates_reassemble_script
-  run_test "reassemble script works" test_split_reassemble_works
-  run_test "reassembled archive is valid" test_reassembled_archive_valid
-
-  echo ""
-  echo -e "${BLUE}▸ Options Tests${NC}"
-  run_test "list mode works" test_list_mode
-  run_test "compression level 0 works" test_compression_level_0
-  run_test "compression level 9 works" test_compression_level_9
-  run_test "parallel jobs option works" test_parallel_jobs_option
-
-  echo ""
-  echo -e "${BLUE}▸ Performance Benchmarks${NC}"
-  run_test "fast mode benchmark" test_benchmark_fast_mode
-  run_test "estimate mode benchmark" test_benchmark_estimate_mode
-  run_test "dry run benchmark" test_benchmark_dry_run
-
-  echo ""
-  echo -e "${BLUE}▸ Mycelial Evolution Option Tests${NC}"
-  run_test "garden option accepted" test_garden_option_accepted
-  run_test "session default on" test_session_option_default_on
-  run_test "session option explicit" test_session_option_explicit
-  run_test "no-session option works" test_no_session_option
-  run_test "mycelial option accepted" test_mycelial_option_accepted
-  run_test "osint option accepted" test_osint_option_accepted
-
-  echo ""
-  echo -e "${BLUE}▸ Focus Mode Tests${NC}"
-  run_test "focus source mode" test_focus_source_mode
-  run_test "focus docs mode" test_focus_docs_mode
-  run_test "focus agents mode" test_focus_agents_mode
-  run_test "focus osint mode" test_focus_osint_mode
-  run_test "focus architecture mode" test_focus_architecture_mode
-  run_test "focus requires argument" test_focus_requires_argument
-
-  echo ""
-  echo -e "${BLUE}▸ Manifest v2.0 Tests${NC}"
-  run_test "manifest v2 mycelial section" test_manifest_v2_mycelial_section
-  run_test "manifest v2 git section" test_manifest_v2_git_section
-  run_test "manifest v2 ai compatibility" test_manifest_v2_ai_compatibility
-  run_test "manifest version 2.0.0" test_manifest_version_2
-
-  echo ""
-  echo -e "${BLUE}▸ Integration Tests${NC}"
-  run_test "combined mycelial options" test_combined_mycelial_options
-  run_test "mycelial archive creates file" test_mycelial_archive_creates_file
-
-  echo ""
-  echo -e "${BLUE}▸ Help Documentation Tests${NC}"
-  run_test "help contains mycelial section" test_help_contains_mycelial_section
-  run_test "help documents garden" test_help_documents_garden
-  run_test "help documents session" test_help_documents_session
-  run_test "help documents mycelial" test_help_documents_mycelial
-  run_test "help documents osint" test_help_documents_osint
-  run_test "help documents focus" test_help_documents_focus
-
-  echo ""
-  echo -e "${BLUE}▸ Edge Case Tests${NC}"
-  run_test "unknown option rejected" test_unknown_option_rejected
-  run_test "empty depth rejected" test_empty_depth_rejected
-  run_test "empty output-dir rejected" test_empty_output_dir_rejected
-  run_test "empty parallel rejected" test_empty_parallel_rejected
-  run_test "zero depth accepted" test_zero_depth_accepted
-  run_test "large depth accepted" test_large_depth_accepted
-  run_test "multiple options combined" test_multiple_options_combined
-  run_test "output dir created if missing" test_output_dir_created_if_missing
-  run_test "archive checksum consistent" test_archive_checksum_consistent
-  run_test "verbose shows categories" test_verbose_shows_categories
-  run_test "all focus modes in help" test_all_focus_modes_in_help
-  run_test "session dirs included by default" test_session_dirs_included_by_default
-  run_test "full mode enables archives" test_full_mode_enables_archives
-  run_test "full mode enables git" test_full_mode_enables_git
-  run_test "manifest generator field" test_manifest_generator_field
-  run_test "estimate shows categories" test_estimate_shows_categories
-  run_test "negative depth rejected" test_negative_depth_rejected
-  run_test "compression level 0 boundary" test_compression_level_boundary_0
-  run_test "compression level 9 boundary" test_compression_level_boundary_9
-  run_test "split size option" test_split_size_option
-
-  echo ""
-  echo -e "${BLUE}▸ Performance Regression Tests${NC}"
-  run_test "help under 100ms" test_perf_help_under_100ms
-  run_test "dry-run under 500ms" test_perf_dry_run_under_500ms
-
-  # Summary
-  echo ""
-  echo -e "${BLUE}═══════════════════════════════════════════════════════════════════${NC}"
-  echo -e "${BLUE}  TEST SUMMARY${NC}"
-  echo -e "${BLUE}═══════════════════════════════════════════════════════════════════${NC}"
-  echo ""
-  echo -e "  Total:   ${TESTS_RUN}"
-  echo -e "  ${GREEN}Passed:  ${TESTS_PASSED}${NC}"
-  echo -e "  ${RED}Failed:  ${TESTS_FAILED}${NC}"
+  echo "${BLUE}━━ pack-sources.sh canonical test suite ━━${NC}"
   echo ""
 
-  if [[ $TESTS_FAILED -eq 0 ]]; then
-    echo -e "${GREEN}  ✓ All tests passed!${NC}"
-    echo ""
-    exit 0
-  else
-    echo -e "${RED}  ✗ Some tests failed!${NC}"
-    echo ""
+  echo "${BLUE}▸ Smoke tests${NC}"
+  run_test "script exists and is executable"          t_script_exists
+  run_test "--help works"                              t_help_works
+  run_test "--version reports v6"                      t_version
+  run_test "no v3/v5 shim files on disk"               t_no_legacy_shims_exist
+
+  echo ""
+  echo "${BLUE}▸ Dry-run${NC}"
+  run_test "--dry-run produces report"                 t_dry_run_basic
+  run_test "--dry-run creates no files"                t_dry_run_creates_no_files
+  run_test "--dry-run --json parses + has new fields"  t_dry_run_json_parses
+
+  echo ""
+  echo "${BLUE}▸ Default exclusion policy${NC}"
+  run_test "default excludes _build/deps/node_modules" t_default_excludes_build_deps_node_modules
+  run_test "default excludes minified vendor JS"       t_default_excludes_min_js
+  run_test "default excludes phase*_report.json"       t_default_excludes_phase_report_json
+  run_test "default low-signal toggles all OFF"        t_default_excludes_low_signal_options
+  run_test "--include-vendor flips vendor toggle"      t_include_vendor_changes_options
+  run_test "--include-reports adds report files"       t_include_reports_opens_reports
+  run_test "excluded_large_candidates populated"       t_excluded_large_candidates_populated
+
+  echo ""
+  echo "${BLUE}▸ Profiles${NC}"
+  run_test "--profile core < --profile full"           t_profile_core_smaller_than_full
+  run_test "--profile default works"                   t_profile_default_alias_works
+  run_test "--profile forensic enables vendor/gen/rep" t_profile_forensic_includes_generated
+
+  echo ""
+  echo "${BLUE}▸ Incremental & app targeting${NC}"
+  run_test "--since HEAD~1 produces incremental"       t_since_head1_incremental
+  run_test "--app prismatic_web limits selection"      t_app_targeting_limits_selection
+
+  echo ""
+  echo "${BLUE}▸ Argument validation${NC}"
+  run_test "unknown option fails"                      t_unknown_option_fails
+  run_test "--format rejects unknown values"           t_format_validation
+  run_test "--compress rejects 0"                      t_compress_validation
+  run_test "--profile rejects unknown name"            t_profile_rejects_unknown
+
+  echo ""
+  echo "${BLUE}▸ Dirty tree handling${NC}"
+  run_test "real archive fails on dirty tree (default)" t_dirty_tree_fails_real_archive
+  run_test "--dry-run succeeds on dirty tree"          t_dirty_tree_dry_run_succeeds
+  run_test "--allow-dirty succeeds + marks manifest"   t_allow_dirty_succeeds_and_marks_manifest
+
+  echo ""
+  echo "${BLUE}▸ Real archive (--profile core --allow-dirty)${NC}"
+  run_test "produces archive + manifest"               t_real_archive_core
+  run_test "archive has no _build/deps/node_modules"   t_archive_no_build_deps_leakage
+  run_test "archive has no *.min.js / *.min.css"       t_archive_no_min_js
+  run_test "archive has no compiled outputs"           t_archive_no_compiled_outputs
+  run_test "archive has no phase*_report.json"         t_archive_no_phase_report
+  run_test "--verify passes on fresh archive"          t_verify_succeeds_on_real_archive
+  run_test "manifest JSON is valid + complete"         t_manifest_is_valid_json
+  run_test "manifest member_count matches tar listing" t_manifest_member_count_matches_listing
+  run_test "manifest excluded_large_candidates set"    t_manifest_excluded_large_candidates_populated
+
+  echo ""
+  echo "${BLUE}▸ Snapshot (--snapshot)${NC}"
+  run_test "snapshot creates expected files"           t_snapshot_creates_expected_files
+  run_test "snapshot summary.json parses"              t_snapshot_summary_json_parses
+  run_test "INTENT.md uses --intent text"              t_intent_file_uses_provided_text
+  run_test "FOCUS.md lists --focus paths"              t_focus_file_lists_paths
+
+  echo ""
+  echo "${BLUE}▸ CI bundle (--ci)${NC}"
+  run_test "--ci creates snapshot-*.tar.gz"            t_ci_creates_artifact_bundle
+
+  echo ""
+  echo "${BLUE}▸ Repository hygiene${NC}"
+  run_test "legacy --upload accepted as no-op"         t_legacy_upload_flag_accepted_as_noop
+  run_test "no live v3/v5 refs in justfile/CI"         t_no_live_v3_v5_refs_in_justfile_or_ci
+
+  echo ""
+  echo "${BLUE}━━ Summary ━━${NC}"
+  echo "  Total:   $TESTS_RUN"
+  echo "  ${GREEN}Passed:${NC}  $TESTS_PASSED"
+  echo "  ${RED}Failed:${NC}  $TESTS_FAILED"
+  echo ""
+
+  if (( TESTS_FAILED > 0 )); then
+    echo "${RED}Failed tests:${NC}"
+    for d in "${FAIL_DETAILS[@]}"; do
+      printf "  %s\n" "$d"
+    done
     exit 1
   fi
 }

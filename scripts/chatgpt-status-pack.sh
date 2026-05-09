@@ -186,14 +186,16 @@ echo "Packing archive for ChatGPT upload..."
 ARCHIVE_NAME="prismatic-status-${TIMESTAMP}.zip"
 ARCHIVE_PATH="$OUTPUT_DIR/$ARCHIVE_NAME"
 
-# Use pack-sources-v3.sh with chatgpt profile, output to .pack/
-bash "$SCRIPT_DIR/pack-sources-v3.sh" --profile chatgpt --output-dir "$OUTPUT_DIR" --quiet 2>/dev/null || true
+# Use canonical pack-sources.sh with chatgpt profile, output to .pack/.
+# --allow-dirty because the status pack is invoked from developer workflow on
+# a typically-dirty tree; the manifest will record dirty=true accordingly.
+bash "$SCRIPT_DIR/pack-sources.sh" --profile chatgpt --allow-dirty --output-dir "$OUTPUT_DIR" --quiet 2>/dev/null || true
 
 # Find the generated archive
 PACK_ARCHIVE=$(ls -t "$OUTPUT_DIR"/prismatic-platform-chatgpt-*.zip 2>/dev/null | awk 'NR<=1')
 
 if [[ -z "$PACK_ARCHIVE" ]]; then
-  echo "Warning: pack-sources-v3.sh didn't produce a zip, creating minimal archive..."
+  echo "Warning: pack-sources.sh didn't produce a zip, creating minimal archive..."
   # Fallback: create minimal zip with status + key files
   zip -q "$ARCHIVE_PATH" \
     "$STATUS_FILE" \
