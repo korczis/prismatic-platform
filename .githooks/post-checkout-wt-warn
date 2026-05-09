@@ -1,0 +1,39 @@
+#!/bin/bash
+# .githooks/post-checkout-wt-warn
+#
+# 🇨🇿 Post-checkout advisory: pokud uživatel checkne wt/* branch v MAIN
+# repo (místo aby ho vytvořil ve worktree), vypiš warning.
+# Standalone hook — wire manuálně přidáním do master post-checkout dispatch.
+# Verze: 1.0.0
+
+set -uo pipefail
+
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# Args from git: $1=prev_head $2=new_head $3=checkout_type (1=branch, 0=file)
+[[ "${3:-1}" == "1" ]] || exit 0
+
+CUR_BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+
+# Only fire on wt/* branches.
+[[ "$CUR_BRANCH" == wt/* ]] || exit 0
+
+# Detect: are we in main root?
+COMMON_DIR="$(git rev-parse --git-common-dir 2>/dev/null)" || exit 0
+if [[ "$COMMON_DIR" == /* ]]; then
+    MAIN_ROOT="$(dirname "$COMMON_DIR")"
+else
+    MAIN_ROOT="$(cd "$(git rev-parse --show-toplevel)" && cd "$COMMON_DIR" && cd .. && pwd)"
+fi
+TOPLEVEL="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+
+if [[ "$TOPLEVEL" == "$MAIN_ROOT" ]]; then
+    printf "${YELLOW}[wt-warn]${NC} You checked out wt/* branch '${CUR_BRANCH}' in MAIN repo root.\n" >&2
+    printf "${YELLOW}[wt-warn]${NC} This is the WRONG place — wt/* branches belong in their worktree.\n" >&2
+    printf "${YELLOW}[wt-warn]${NC} To find the worktree: ${CYAN}git worktree list | grep $CUR_BRANCH${NC}\n" >&2
+    printf "${YELLOW}[wt-warn]${NC} Or create one: ${CYAN}just wt-new <agent> <purpose>${NC}\n" >&2
+fi
+
+exit 0

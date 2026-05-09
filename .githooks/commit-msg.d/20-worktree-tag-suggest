@@ -1,0 +1,61 @@
+#!/bin/bash
+# .githooks/commit-msg.d/20-worktree-tag-suggest
+#
+# 🇨🇿 Soft commit-msg suggester pro [wt:<id>] tag.
+# Non-blocking. Pouze připíše komentář pro user audit.
+# Verze: 1.0.0
+
+set -uo pipefail
+
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+COMMIT_MSG_FILE="${1:-}"
+[[ -n "$COMMIT_MSG_FILE" && -f "$COMMIT_MSG_FILE" ]] || exit 0
+
+# Detect: are we in a worktree?
+COMMON_DIR="$(git rev-parse --git-common-dir 2>/dev/null)" || exit 0
+if [[ "$COMMON_DIR" == /* ]]; then
+    MAIN_ROOT="$(dirname "$COMMON_DIR")"
+else
+    MAIN_ROOT="$(cd "$(git rev-parse --show-toplevel)" && cd "$COMMON_DIR" && cd .. && pwd)"
+fi
+TOPLEVEL="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+
+[[ "$TOPLEVEL" == "$MAIN_ROOT" ]] && exit 0
+
+ACTIVE_DIR="$MAIN_ROOT/.claude/worktrees/active"
+[[ -d "$ACTIVE_DIR" ]] || exit 0
+command -v jq >/dev/null 2>&1 || exit 0
+
+# Find current worktree id.
+CURRENT_ID=""
+for meta in "$ACTIVE_DIR"/*.json; do
+    [[ -f "$meta" ]] || continue
+    p="$(jq -r '.path' "$meta" 2>/dev/null)"
+    if [[ "$p" == "$TOPLEVEL" ]]; then
+        CURRENT_ID="$(jq -r '.id' "$meta")"
+        break
+    fi
+done
+
+[[ -n "$CURRENT_ID" ]] || exit 0
+
+# If commit message already has [wt:...] tag or is a comment-only edit, skip.
+if grep -qE '\[wt:[a-z0-9_.-]+\]' "$COMMIT_MSG_FILE"; then
+    exit 0
+fi
+
+# Append a hint as a comment line (git strips lines starting with #).
+{
+    echo ""
+    echo "# 🇨🇿 [wt-tag-suggest] Pracujete v worktree '$CURRENT_ID'."
+    echo "# Doporučení: přidejte tag ${YELLOW}[wt:$CURRENT_ID]${NC} kamkoliv do commit message"
+    echo "# pro snazší trace v event logu (.claude/worktrees/events.jsonl)."
+    echo "#"
+    echo "# Příklad:"
+    echo "#   feat(api): refactor middleware [wt:$CURRENT_ID]"
+} >> "$COMMIT_MSG_FILE"
+
+exit 0
