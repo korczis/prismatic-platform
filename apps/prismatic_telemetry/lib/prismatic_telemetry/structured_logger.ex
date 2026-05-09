@@ -75,50 +75,13 @@ defmodule PrismaticTelemetry.StructuredLogger do
     )
   end
 
-  @doc """
-  Configure structured logging for the application.
-  """
-  @spec configure() :: :ok
-  def configure do
-    # Configure JSON formatter for console
-    Logger.configure_backend(:console,
-      format: {__MODULE__, :format},
-      metadata: [:correlation_id, :request_id, :trace_id, :module, :function, :line]
-    )
-
-    :ok
-  end
-
-  @doc """
-  Custom formatter for structured JSON output.
-  """
-  def format(level, message, timestamp, metadata) do
-    %{
-      "@timestamp" => format_timestamp(timestamp),
-      "@version" => "1",
-      level: level,
-      message: IO.chardata_to_string(message),
-      node: Node.self(),
-      metadata: metadata
-    }
-    |> Jason.encode!()
-    |> Kernel.<>("\n")
-  rescue
-    _ ->
-      "#{inspect(level)} #{IO.chardata_to_string(message)}\n"
-  end
-
-  @spec format_timestamp(term()) :: String.t()
-  defp format_timestamp({{year, month, day}, {hour, minute, second, microsecond}}) do
-    {:ok, naive} = NaiveDateTime.new(year, month, day, hour, minute, second, {microsecond, 6})
-
-    naive
-    |> NaiveDateTime.to_iso8601()
-  end
-
-  defp format_timestamp(timestamp) when is_tuple(timestamp) do
-    inspect(timestamp)
-  end
+  # NOTE: configure/0 + format/4 used to live here and override the :console
+  # backend with a JSON formatter. They were removed (2026-05-08) — the
+  # canonical Logger formatter is `Prismatic.Observability.format/4`, wired in
+  # `config/config.exs` for both `:console` and `:default_formatter`. The
+  # previous override silently fell back to `"#{inspect(level)} #{message}"`
+  # whenever Jason encoding raised (timestamp tuples, PIDs, refs), which is
+  # what produced the `:info <msg>` lines after this app booted.
 
   # ============================================================================
   # Correlation and Tracing
