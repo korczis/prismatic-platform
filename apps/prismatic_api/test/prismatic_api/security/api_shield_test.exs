@@ -120,6 +120,7 @@ defmodule PrismaticApi.Security.APIShieldTest do
     test "/api/v1/health/* sub-paths bypass" do
       for sub <- ["/api/v1/health/live", "/api/v1/health/ready", "/api/v1/health/db"] do
         conn = build_conn_with_path(sub)
+
         assert APIShield.protect(conn) == conn,
                "#{sub} should bypass APIShield analysis"
       end
