@@ -115,17 +115,26 @@ defmodule PrismaticWeb.Endpoint do
     plug Tidewave
   end
 
-  # HOTEL SQUAD: Optimized development reloading for <2s hot reload performance
+  # HOTEL SQUAD: Optimized development reloading for <2s hot reload performance.
+  #
+  # Phoenix.CodeReloader, LiveReloader, and CheckRepoStatus are now wrapped
+  # by `PrismaticWeb.Plugs.DevReloaders` so that the runtime env var
+  # `DISABLE_DEV_RELOADERS=1` short-circuits them per-request. eprof
+  # measurement (2026-05-08, tools/profile_plugs.exs) showed
+  # `Phoenix.CodeReloader.reload!` was the dominant ~215 ms/request cost
+  # in dev mode. `mix performance.check` sets DISABLE_DEV_RELOADERS=1 to
+  # measure actual application render cost. Manual `iex -S mix phx.server`
+  # leaves it unset, preserving full live-reload UX.
+  #
+  # Production unaffected: this whole block compiles to dead code in :prod
+  # (`code_reloading?` is false).
   if code_reloading? do
     # Live reload socket with optimized settings
     socket "/phoenix/live_reload/socket", Phoenix.LiveReloader.Socket,
       websocket: [timeout: 45_000, compress: true],
       longpoll: false
 
-    # Optimized plug order for faster reloading
-    plug Phoenix.CodeReloader, recompile_on_change: [:deps, :force_deps]
-    plug Phoenix.LiveReloader
-    plug Phoenix.Ecto.CheckRepoStatus, otp_app: :prismatic_web
+    plug PrismaticWeb.Plugs.DevReloaders
   end
 
   plug Phoenix.LiveDashboard.RequestLogger,

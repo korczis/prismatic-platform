@@ -126,6 +126,15 @@ defmodule Mix.Tasks.Performance.Check do
     mode_label =
       if quick?, do: "QUICK (5 critical routes)", else: "FULL (#{length(routes())} routes)"
 
+    # Disable dev-mode reloader plugs (Phoenix.CodeReloader, LiveReloader,
+    # CheckRepoStatus) for the duration of the perf check. eprof profiling
+    # showed CodeReloader contributes ~215 ms per request — purely dev
+    # infrastructure cost that has zero production relevance. The endpoint
+    # reads this env var before adding those plugs (apps/prismatic_web/lib/
+    # prismatic_web/endpoint.ex:118-138). MUST be set BEFORE app.start so
+    # the endpoint's `code_reloading?` block sees it during init.
+    System.put_env("DISABLE_DEV_RELOADERS", "1")
+
     Mix.Task.run("app.start")
 
     IO.puts("""
