@@ -78,7 +78,7 @@ auto-version-bump:
       - version-bump.log
     expire_in: 1 week
   tags:
-    - docker
+    - saas-linux-medium-amd64
 
 # Manual Version Bump Jobs
 manual-patch-bump:
@@ -101,7 +101,7 @@ manual-patch-bump:
     - mix version.commit
     - git push origin HEAD:main --tags
   tags:
-    - docker
+    - saas-linux-medium-amd64
 
 manual-minor-bump:
   stage: .post
@@ -123,7 +123,7 @@ manual-minor-bump:
     - mix version.commit
     - git push origin HEAD:main --tags
   tags:
-    - docker
+    - saas-linux-medium-amd64
 
 manual-major-bump:
   stage: .post
@@ -145,4 +145,4 @@ manual-major-bump:
     - mix version.commit
     - git push origin HEAD:main --tags
   tags:
-    - docker
+    - saas-linux-medium-amd64

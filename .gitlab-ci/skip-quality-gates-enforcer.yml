@@ -79,7 +79,7 @@ skip_quality_gates_enforcer:
   rules:
     - when: always
   tags:
-    - docker
+    - saas-linux-medium-amd64
 
 # ------------------------------------------------------------------------------
 # Enforce in All Stages

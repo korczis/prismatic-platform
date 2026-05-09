@@ -32,7 +32,7 @@ contract:validate:
         - "apps/sparkline/**/*"
     - if: $CI_COMMIT_BRANCH =~ /^sparkline\//
   tags:
-    - docker
+    - saas-linux-medium-amd64
   cache:
     key: "sparkline-contracts-${CI_COMMIT_REF_SLUG}"
     paths:
@@ -63,7 +63,7 @@ contract:test:
   needs:
     - contract:validate
   tags:
-    - docker
+    - saas-linux-medium-amd64
   services:
     - postgres:15
   variables:
@@ -139,7 +139,7 @@ contract:breaking-check:
         - "apps/sparkline/priv/schemas/**/*"
   allow_failure: true
   tags:
-    - docker
+    - saas-linux-medium-amd64
 
 # =============================================================================
 # Contract Coverage Report Job
@@ -206,7 +206,7 @@ contract:coverage:
       changes:
         - "apps/sparkline/**/*"
   tags:
-    - docker
+    - saas-linux-medium-amd64
 
 # =============================================================================
 # Contract Freeze Enforcement Job
@@ -248,4 +248,4 @@ contract:freeze-enforcement:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   allow_failure: true
   tags:
-    - docker
+    - saas-linux-medium-amd64
