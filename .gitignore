@@ -618,6 +618,10 @@ benchmark_results/
 **/test/benchmarks/assets/
 **/test/benchmarks/*/assets/
 **/benchmarks/*/assets/
+# Catch-all for arbitrary nesting depth under benchmark(s)/.../assets — closes
+# the BATCH 8a P2 review finding (e.g. benchmarks/wavelet/bifurcation_bridge/assets/).
+**/benchmarks/**/assets/
+**/benchmark/**/assets/
 
 # Pack snapshots (generated archives, not source)
 .pack/snapshots/
