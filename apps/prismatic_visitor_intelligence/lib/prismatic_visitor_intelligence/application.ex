@@ -14,23 +14,41 @@ defmodule PrismaticVisitorIntelligence.Application do
 
   @impl true
   def start(_type, _args) do
-    children = [
-      # Cache manager - starts ETS tables
-      %{
-        id: PrismaticVisitorIntelligence.Cache,
-        start: {PrismaticVisitorIntelligence.Cache, :start_link, [[]]},
-        type: :worker,
-        restart: :permanent
-      },
+    if not auto_start_enabled?() do
+      Logger.info(
+        "[PrismaticVisitorIntelligence] Skipping auto-start (set " <>
+          "START_PRISMATIC_VISITOR_INTELLIGENCE=true or " <>
+          "config :prismatic_visitor_intelligence, :auto_start, true to enable)"
+      )
 
-      # Telemetry supervisor
-      PrismaticVisitorIntelligence.TelemetrySupervisor
-    ]
+      Supervisor.start_link([],
+        strategy: :one_for_one,
+        name: PrismaticVisitorIntelligence.Supervisor
+      )
+    else
+      children = [
+        # Cache manager - starts ETS tables
+        %{
+          id: PrismaticVisitorIntelligence.Cache,
+          start: {PrismaticVisitorIntelligence.Cache, :start_link, [[]]},
+          type: :worker,
+          restart: :permanent
+        },
 
-    opts = [strategy: :one_for_one, name: PrismaticVisitorIntelligence.Supervisor]
+        # Telemetry supervisor
+        PrismaticVisitorIntelligence.TelemetrySupervisor
+      ]
 
-    Logger.info("[HAWKEYE] Starting Visitor Intelligence System")
+      opts = [strategy: :one_for_one, name: PrismaticVisitorIntelligence.Supervisor]
 
-    Supervisor.start_link(children, opts)
+      Logger.info("[HAWKEYE] Starting Visitor Intelligence System")
+
+      Supervisor.start_link(children, opts)
+    end
+  end
+
+  defp auto_start_enabled? do
+    System.get_env("START_PRISMATIC_VISITOR_INTELLIGENCE") == "true" or
+      Application.get_env(:prismatic_visitor_intelligence, :auto_start, true) == true
   end
 end

@@ -29,43 +29,61 @@ defmodule PrismaticOsintCore.Application do
 
   @impl true
   def start(_type, _args) do
-    # ARCHER SUPREME HAWKEYE_MODE: Skip OSINT in lightweight mode
-    if System.get_env("PRISMATIC_MODE") == "hawkeye" do
-      Logger.debug(
-        "HAWKEYE_MODE: Skipping PrismaticOsintCore - not needed for Visitor Intelligence"
-      )
+    cond do
+      System.get_env("PRISMATIC_MODE") == "hawkeye" ->
+        Logger.debug(
+          "HAWKEYE_MODE: Skipping PrismaticOsintCore - not needed for Visitor Intelligence"
+        )
 
-      # Return minimal supervisor instead of :ignore to keep Mix happy
-      Supervisor.start_link([], strategy: :one_for_one, name: PrismaticOsintCore.Supervisor)
-    else
-      children = [
-        # PubSub for tool execution streaming
-        {Phoenix.PubSub, name: PrismaticOsintCore.PubSub},
+        # Return minimal supervisor instead of :ignore to keep Mix happy
+        Supervisor.start_link([], strategy: :one_for_one, name: PrismaticOsintCore.Supervisor)
 
-        # Task supervisor for async tool execution
-        {Task.Supervisor, name: PrismaticOsintCore.TaskSupervisor},
+      not auto_start_enabled?() ->
+        Logger.info(
+          "[PrismaticOsintCore] Skipping auto-start (set START_PRISMATIC_OSINT_CORE=true or " <>
+            "config :prismatic_osint_core, :auto_start, true to enable)"
+        )
 
-        # Tool Registry - Self-registering OSINT tool metadata store
-        PrismaticOsintCore.ToolRegistry,
+        Supervisor.start_link([], strategy: :one_for_one, name: PrismaticOsintCore.Supervisor)
 
-        # Tool Run Store - Execution history tracking
-        PrismaticOsintCore.ToolRunStore,
-
-        # Circuit Breaker Registry - Global process registry for circuit breakers
-        {Registry,
-         keys: :unique, name: PrismaticOsintCore.CircuitBreakerRegistry, meta: [breakers: []]},
-
-        # Circuit Breaker Supervisor - Dynamic supervisor for all circuit breakers
-        PrismaticOsintCore.CircuitBreakerSupervisor,
-
-        # Investigation subsystem supervisor - manages investigation orchestration
-        PrismaticOsintCore.Investigation.Supervisor
-      ]
-
-      Logger.debug("Starting PrismaticOsintCore application with #{length(children)} children")
-
-      opts = [strategy: :one_for_one, name: PrismaticOsintCore.Supervisor]
-      Supervisor.start_link(children, opts)
+      true ->
+        start_supervised()
     end
+  end
+
+  defp auto_start_enabled? do
+    System.get_env("START_PRISMATIC_OSINT_CORE") == "true" or
+      Application.get_env(:prismatic_osint_core, :auto_start, true) == true
+  end
+
+  defp start_supervised do
+    children = [
+      # PubSub for tool execution streaming
+      {Phoenix.PubSub, name: Prismatic.PubSub},
+
+      # Task supervisor for async tool execution
+      {Task.Supervisor, name: PrismaticOsintCore.TaskSupervisor},
+
+      # Tool Registry - Self-registering OSINT tool metadata store
+      PrismaticOsintCore.ToolRegistry,
+
+      # Tool Run Store - Execution history tracking
+      PrismaticOsintCore.ToolRunStore,
+
+      # Circuit Breaker Registry - Global process registry for circuit breakers
+      {Registry,
+       keys: :unique, name: PrismaticOsintCore.CircuitBreakerRegistry, meta: [breakers: []]},
+
+      # Circuit Breaker Supervisor - Dynamic supervisor for all circuit breakers
+      PrismaticOsintCore.CircuitBreakerSupervisor,
+
+      # Investigation subsystem supervisor - manages investigation orchestration
+      PrismaticOsintCore.Investigation.Supervisor
+    ]
+
+    Logger.debug("Starting PrismaticOsintCore application with #{length(children)} children")
+
+    opts = [strategy: :one_for_one, name: PrismaticOsintCore.Supervisor]
+    Supervisor.start_link(children, opts)
   end
 end

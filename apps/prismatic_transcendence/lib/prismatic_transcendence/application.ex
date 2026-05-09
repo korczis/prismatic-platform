@@ -60,6 +60,24 @@ defmodule PrismaticTranscendence.Application do
 
   @impl true
   def start(_type, _args) do
+    if not auto_start_enabled?() do
+      Logger.info(
+        "[PrismaticTranscendence] Skipping auto-start (set START_PRISMATIC_TRANSCENDENCE=true or " <>
+          "config :prismatic_transcendence, :auto_start, true to enable)"
+      )
+
+      Supervisor.start_link([], strategy: :one_for_one, name: PrismaticTranscendence.Supervisor)
+    else
+      start_supervised()
+    end
+  end
+
+  defp auto_start_enabled? do
+    System.get_env("START_PRISMATIC_TRANSCENDENCE") == "true" or
+      Application.get_env(:prismatic_transcendence, :auto_start, true) == true
+  end
+
+  defp start_supervised do
     Logger.debug("L4 TRANSCENDENCE ENGINE: Starting...")
 
     children = [

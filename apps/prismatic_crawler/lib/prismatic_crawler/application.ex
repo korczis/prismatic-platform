@@ -13,12 +13,22 @@ defmodule PrismaticCrawler.Application do
   @spec start(term(), term()) :: term()
   def start(_type, _args) do
     # ARCHER SUPREME HAWKEYE_MODE: Skip crawler system in lightweight mode
-    if System.get_env("PRISMATIC_MODE") == "hawkeye" do
-      Logger.info("HAWKEYE_MODE: Skipping PrismaticCrawler - not needed for Visitor Intelligence")
-      # Return minimal supervisor instead of :ignore to keep Mix happy
-      Supervisor.start_link([], strategy: :one_for_one, name: PrismaticCrawler.Supervisor)
-    else
-      Logger.info("Starting PrismaticCrawler Application")
+    cond do
+      System.get_env("PRISMATIC_MODE") == "hawkeye" ->
+        Logger.info("HAWKEYE_MODE: Skipping PrismaticCrawler - not needed for Visitor Intelligence")
+        # Return minimal supervisor instead of :ignore to keep Mix happy
+        Supervisor.start_link([], strategy: :one_for_one, name: PrismaticCrawler.Supervisor)
+
+      not auto_start_enabled?() ->
+        Logger.info(
+          "[PrismaticCrawler] Skipping auto-start (set START_PRISMATIC_CRAWLER=true or " <>
+            "config :prismatic_crawler, :auto_start, true to enable)"
+        )
+
+        Supervisor.start_link([], strategy: :one_for_one, name: PrismaticCrawler.Supervisor)
+
+      true ->
+        Logger.info("Starting PrismaticCrawler Application")
 
     # EMERGENCY FIX (2025-11-24): Conditional Req.Finch pool to prevent startup conflicts
     # Multiple umbrella apps try to start Req.Finch causing test suite failures
@@ -64,6 +74,11 @@ defmodule PrismaticCrawler.Application do
     opts = [strategy: :one_for_one, name: PrismaticCrawler.Supervisor]
     Supervisor.start_link(children, opts)
     end
+  end
+
+  defp auto_start_enabled? do
+    System.get_env("START_PRISMATIC_CRAWLER") == "true" or
+      Application.get_env(:prismatic_crawler, :auto_start, true) == true
   end
 
   defp finch_pools do
