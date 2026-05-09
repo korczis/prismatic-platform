@@ -1,0 +1,206 @@
+# Local GitLab Runner — Configuration Reference
+
+> 🇨🇿 **Tento dokument popisuje, jak správně nakonfigurovat on-prem GitLab Runner na Mac ARM (Tomass-MacBook-Pro), aby nehijackoval normální CI joby určené pro GitLab SaaS Linux AMD64 runnery. Bilingvní formát: vysvětlení česky, technické snippety v angličtině.**
+
+**Status**: Mandatory configuration reference
+**Audience**: Anyone registering a self-hosted GitLab Runner against this project
+**Owner**: Tomáš Korcak (korczis)
+**Last updated**: 2026-05-09
+
+---
+
+## TL;DR / Shrnutí
+
+The repository default routes every CI job to GitLab SaaS Linux AMD64 runners (`saas-linux-medium-amd64` tag). The local Mac runner must:
+
+1. Use **only** the tag `local-macos-arm64`
+2. Have `run_untagged = false`
+3. **Never** carry the tag `saas-linux-medium-amd64` or the bare tag `docker`
+
+If the local runner is misconfigured, normal CI jobs (especially the historical bare-`docker`-tagged jobs) will land on the local Docker executor and fail at the helper-image pull stage — exactly the failure observed on 2026-05-09:
+
+```
+Running with gitlab-runner 18.11.1 on local runner Tomass-MacBook-Pro
+Docker executor with image elixir:1.17-otp-27
+Helper image: registry.gitlab.com/.../gitlab-runner-helper:arm64-v18.11.1
+ERROR: failed to pull helper image with policy always
+       error during connect: Post "http://%2Fvar%2Frun%2Fdocker.sock/v1.51/images/create?...": EOF
+```
+
+This was an **infrastructure / runner-routing failure**, not an Elixir build failure.
+
+---
+
+## 1. Required runner config (`config.toml`)
+
+The runner config file lives at `~/.gitlab-runner/config.toml` (per-user installs) or
+`/etc/gitlab-runner/config.toml` (root installs). Replace the project's
+runner block with the following snippet:
+
+```toml
+concurrent = 2
+check_interval = 0
+
+[[runners]]
+  name = "Tomass-MacBook-Pro"
+  url  = "https://gitlab.com/"
+  id   = <unchanged>
+  token = "<unchanged>"
+  executor = "docker"
+
+  # CRITICAL: only this tag, do NOT add saas-linux-medium-amd64 or `docker`
+  tags = ["local-macos-arm64"]
+
+  # Only pick up jobs that explicitly request this runner.
+  run_untagged = false
+
+  # Lock to project; prevents runner from being assumed as a group runner.
+  locked = false
+
+  [runners.docker]
+    image       = "elixir:1.17-otp-27"
+    pull_policy = ["if-not-present", "always"]
+    # ARM helper image required because executor host is Apple Silicon.
+    helper_image = "registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:arm64-v18.11.1"
+    privileged   = false
+    disable_cache = false
+    volumes = ["/cache"]
+```
+
+After editing, restart the runner:
+
+```bash
+gitlab-runner restart
+gitlab-runner verify
+```
+
+---
+
+## 2. Why `run_untagged = false`
+
+GitLab runners with `run_untagged = true` will pick up any job that has no
+`tags:` declared at the job level. In this repo every normal job inherits
+`default.tags = [saas-linux-medium-amd64]`, so they never appear "untagged"
+to GitLab — but if a job ever forgets to declare tags AND the local runner has
+`run_untagged = true`, the local runner will steal that job.
+
+Setting `run_untagged = false` plus a single explicit tag (`local-macos-arm64`)
+guarantees the local runner only fires for the **one** job that opts into it:
+`ci:runner:diagnostics` in the root `.gitlab-ci.yml`.
+
+---
+
+## 3. Tag policy (CANONICAL)
+
+| Tag | Where used | Runner |
+|---|---|---|
+| `saas-linux-medium-amd64` | `default:` block + every job not overriding | GitLab SaaS Linux AMD64 (medium) |
+| `saas-linux-small-amd64` | `.resource_small` template | GitLab SaaS Linux AMD64 (small) |
+| `saas-linux-large-amd64` | `.resource_large` template | GitLab SaaS Linux AMD64 (large) |
+| `local-macos-arm64` | `ci:runner:diagnostics` ONLY | Local Mac ARM (Tomass-MacBook-Pro) |
+| ~~`docker`~~ | **FORBIDDEN** | (was hijack vector pre-hardening) |
+
+**Enforcement**: `scripts/ci/lint_gitlab_ci.sh` checks 4–6 above and is
+invoked by `ci:config:self-check` on every MR / main-branch / web / api /
+schedule pipeline.
+
+---
+
+## 4. Diagnostic / repair commands
+
+If the local runner is causing failures, run these on `Tomass-MacBook-Pro` in order:
+
+```bash
+# 1. Verify Docker daemon is reachable
+docker info
+
+# 2. Pull the ARM helper image manually (this is what the runner does first)
+docker pull registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:arm64-v18.11.1
+
+# 3. Pull the build image
+docker pull elixir:1.17-otp-27
+
+# 4. Restart Docker (resolves "EOF" socket errors after sleep/wake)
+osascript -e 'quit app "Docker"'
+open -a Docker
+# wait until docker info responds
+
+# 5. Restart runner
+gitlab-runner restart
+
+# 6. Verify runner registration is alive
+gitlab-runner verify
+gitlab-runner list
+```
+
+If the Docker socket EOF errors persist after a restart, common causes:
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| EOF on `/var/run/docker.sock` immediately on first job | Docker Desktop in `inactive` state after macOS sleep | Restart Docker Desktop |
+| Slow EOF after image-pull starts | Slow disk / Docker storage corruption | `docker system prune -a` then restart |
+| EOF only on helper image | Wrong arch (amd64 helper on arm64 host) | Set `helper_image = "...:arm64-v18.11.1"` |
+| Random EOF mid-job | Docker Desktop "Use Rosetta for x86/amd64 emulation" enabled with mixed arch images | Disable Rosetta emulation in Docker Desktop |
+
+---
+
+## 5. Diagnostic CI job
+
+The repository ships a dedicated diagnostic job:
+
+```yaml
+# .gitlab-ci.yml
+ci:runner:diagnostics:
+  stage: .pre
+  image: alpine:3.20
+  tags:
+    - local-macos-arm64
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+  allow_failure: true
+```
+
+It runs **only** when manually triggered from GitLab UI ("Run pipeline" → web)
+and is the only legitimate way to route work to the local Mac runner. It
+prints `uname -a`, the runner environment, and a probe of the helper image
+pull.
+
+If this job fails, the runner is misconfigured. If it succeeds but normal
+jobs still land on the local runner and fail, the runner has acquired an
+extra hijack tag (most likely `docker` or `saas-linux-medium-amd64`) — fix
+the `tags = [...]` line in `config.toml` per §1.
+
+---
+
+## 6. GitLab UI checklist (after editing `config.toml`)
+
+These steps cannot be done from `.gitlab-ci.yml`. The repo owner must
+perform them via the GitLab web UI:
+
+1. **Project → Settings → CI/CD → Runners**
+   - Open the local runner (Tomass-MacBook-Pro)
+   - Confirm tag list = `local-macos-arm64` (no other tags)
+   - Confirm "Run untagged jobs" is **OFF**
+2. **Project → Settings → CI/CD → Runners → Shared runners**
+   - Confirm "Enable shared runners for this project" is **ON**
+3. After tag fix: **CI/CD → Pipelines → "Run pipeline"** → trigger a new
+   pipeline. The first job (`ci:config:self-check`) should now run on a
+   SaaS runner and complete in <2 min.
+
+---
+
+## 7. Future protection
+
+`scripts/ci/lint_gitlab_ci.sh` runs in CI on every push and will fail the
+pipeline if anyone reintroduces the bare `docker` tag or applies
+`local-macos-arm64` to any job other than `ci:runner:diagnostics`. The
+script is dependency-free (POSIX shell + grep/sed/python3) and can be run
+locally:
+
+```bash
+sh scripts/ci/lint_gitlab_ci.sh
+```
+
+Pre-push hooks may invoke this script to catch tag regressions before they
+reach the remote.
