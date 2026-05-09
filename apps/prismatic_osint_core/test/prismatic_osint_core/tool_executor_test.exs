@@ -5,8 +5,8 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
 
   setup do
     # Ensure PubSub is running (required for event streaming tests)
-    unless Process.whereis(PrismaticOsintCore.PubSub) do
-      start_supervised!({Phoenix.PubSub, name: PrismaticOsintCore.PubSub})
+    unless Process.whereis(Prismatic.PubSub) do
+      start_supervised!({Phoenix.PubSub, name: Prismatic.PubSub})
     end
 
     # Ensure required processes are running (skip if already started by application)
@@ -23,7 +23,7 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
     end
 
     # Subscribe to global PubSub topic for testing
-    Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:execution")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:execution")
 
     # Clean ETS tables
     if :ets.info(:osint_tools) != :undefined, do: :ets.delete_all_objects(:osint_tools)
@@ -253,7 +253,7 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
       {:ok, run} = ToolExecutor.execute("mock-success-source", query, %{}, [])
 
       # Subscribe to the specific run topic
-      Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:run:#{run.id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:run:#{run.id}")
 
       # Should receive events (from global subscription in setup and/or run-specific)
       assert_receive {:run_status, :started, _}, 2000
@@ -377,7 +377,7 @@ defmodule PrismaticOsintCore.ToolExecutorTest do
     end
 
     test "publishes events to tool-specific topic" do
-      Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:tool:mock-success-source")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:tool:mock-success-source")
 
       query = "tool-specific test"
       {:ok, run} = ToolExecutor.execute("mock-success-source", query, %{}, [])

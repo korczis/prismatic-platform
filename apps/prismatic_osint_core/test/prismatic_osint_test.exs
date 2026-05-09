@@ -60,8 +60,8 @@ defmodule PrismaticOSINTTest do
 
   setup do
     # Ensure PubSub is running
-    unless Process.whereis(PrismaticOsintCore.PubSub) do
-      start_supervised!({Phoenix.PubSub, name: PrismaticOsintCore.PubSub})
+    unless Process.whereis(Prismatic.PubSub) do
+      start_supervised!({Phoenix.PubSub, name: Prismatic.PubSub})
     end
 
     # Ensure TaskSupervisor is running (needed for execute_tool)

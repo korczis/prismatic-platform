@@ -340,14 +340,14 @@ defmodule PrismaticCrisisIntelligence.IntelligenceStream do
 
   defp subscribe_to_osint_feeds do
     # Subscribe to OSINT tool execution results
-    Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:execution:global")
-    Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:results:all")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:execution:global")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:results:all")
   end
 
   defp initialize_source_health_monitoring(sources) do
     Enum.each(sources, fn source ->
       # Subscribe to source-specific health events
-      Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:health:#{source}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:health:#{source}")
     end)
   end
 

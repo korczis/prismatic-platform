@@ -662,7 +662,7 @@ defmodule PrismaticOsintCore.ToolRegistry do
   @spec broadcast_registry_update(atom(), term()) :: :ok
   defp broadcast_registry_update(event, payload) do
     Phoenix.PubSub.broadcast(
-      PrismaticOsintCore.PubSub,
+      Prismatic.PubSub,
       "osint:tool_registry",
       {:tool_registry_updated, %{event: event, payload: payload}}
     )

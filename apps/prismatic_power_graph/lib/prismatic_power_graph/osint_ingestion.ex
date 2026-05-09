@@ -39,7 +39,7 @@ defmodule PrismaticPowerGraph.OsintIngestion do
       {:ok, _pid} = OsintIngestion.start_link([])
 
       # Subscribe to graph update events
-      Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "power_graph:updated")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "power_graph:updated")
 
       # Trigger manual ingestion of an OSINT result
       OsintIngestion.ingest(%{
@@ -58,7 +58,7 @@ defmodule PrismaticPowerGraph.OsintIngestion do
 
   alias PrismaticPowerGraph.{KuzuSync, OsintEntityMapper}
 
-  @osint_pubsub PrismaticOsintCore.PubSub
+  @osint_pubsub Prismatic.PubSub
   @power_graph_pubsub_topic "power_graph:updated"
   @global_execution_topic "osint:execution"
 

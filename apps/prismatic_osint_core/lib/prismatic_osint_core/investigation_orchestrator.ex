@@ -43,7 +43,7 @@ defmodule PrismaticOsintCore.InvestigationOrchestrator do
   alias PrismaticOsintCore.ToolExecutor
   alias PrismaticOsintCore.ToolRegistry
 
-  @pubsub PrismaticOsintCore.PubSub
+  @pubsub Prismatic.PubSub
   @task_supervisor PrismaticOsintCore.TaskSupervisor
 
   @type investigation_params :: %{

@@ -31,7 +31,7 @@ defmodule PrismaticOsintCore.ToolExecutor do
 
       {:ok, run} = ToolExecutor.execute("czech-ares", "Navigara", %{})
       # Subscribe in LiveView:
-      Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:run:\#{run.id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:run:\#{run.id}")
   """
 
   require Logger
@@ -39,7 +39,7 @@ defmodule PrismaticOsintCore.ToolExecutor do
   alias PrismaticOsintCore.ToolRegistry
   alias PrismaticOsintCore.ToolRunStore
 
-  @pubsub PrismaticOsintCore.PubSub
+  @pubsub Prismatic.PubSub
   @task_supervisor PrismaticOsintCore.TaskSupervisor
 
   @doc """
