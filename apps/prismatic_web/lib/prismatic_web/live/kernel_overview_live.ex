@@ -29,14 +29,32 @@ defmodule PrismaticWeb.KernelOverviewLive do
       :timer.send_interval(@update_interval, self(), :update_metrics)
     end
 
-    socket =
+    base_socket =
       socket
       |> assign(:page_title, "Kernel Overview")
       |> assign(:loading, true)
       |> assign(:error, nil)
-      |> load_metrics()
+
+    # Defer load_metrics (BEAM introspection via OverviewProvider) to
+    # websocket connect — keeps server-render under 100ms perf budget.
+    socket =
+      if connected?(socket) do
+        load_metrics(base_socket)
+      else
+        assign(base_socket, :metrics, skeleton_kernel_metrics())
+      end
 
     {:ok, socket}
+  end
+
+  defp skeleton_kernel_metrics do
+    %{
+      timestamp: DateTime.utc_now(),
+      vm: %{uptime_seconds: 0, memory_mb: 0},
+      processes: %{count: 0, limit: 0, utilization: 0.0},
+      ets: %{tables: 0, total_memory_mb: 0},
+      schedulers: %{count: 0, online: 0, utilization: 0.0}
+    }
   end
 
   @impl true

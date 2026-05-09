@@ -31,22 +31,29 @@ defmodule PrismaticClaude.Application do
       {:ok, status} = PrismaticClaude.Launcher.get_run_status(run_id)
   """
   use Application
+  require Logger
 
   @spec start(term(), term()) :: term()
   @impl true
-  @doc """
-  Executes start.
-
-    iex> PrismaticClaude.Application.start(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Application.start(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Application.start(arg_3, arg_3)
-    result
-  """
   def start(_type, _args) do
+    if auto_start_enabled?() do
+      start_supervised()
+    else
+      Logger.info(
+        "[PrismaticClaude] Skipping auto-start (set START_PRISMATIC_CLAUDE=true or " <>
+          "config :prismatic_claude, :auto_start, true to enable)"
+      )
+
+      Supervisor.start_link([], strategy: :one_for_one, name: __MODULE__)
+    end
+  end
+
+  defp auto_start_enabled? do
+    System.get_env("START_PRISMATIC_CLAUDE") == "true" or
+      Application.get_env(:prismatic_claude, :auto_start, true) == true
+  end
+
+  defp start_supervised do
     children = [
       {Task.Supervisor, name: PrismaticClaude.TaskSup},
       {Finch, name: PrismaticClaude.Finch},

@@ -294,8 +294,17 @@ defmodule PrismaticWeb.DevTools.DocBrowser do
   def init(_opts) do
     init_tables()
 
-    # Initial documentation generation
-    Process.send_after(self(), :generate_initial_docs, 1000)
+    # Why: do NOT auto-spawn `mix docs` for every umbrella app at boot.
+    # Each child `mix docs` process inherits the same `_build/` lock as the
+    # running dev server, forcing module purges. While a purge/reload window
+    # is open and a Phoenix LiveView `phx_join` arrives, the join calls
+    # `PrismaticWeb.Router.__match_route__/3` which is briefly missing and
+    # crashes the LV channel — the user sees a "Something went wrong!
+    # Attempting to reconnect" toast on every navbar navigation.
+    #
+    # Doc regeneration is now strictly on-demand: invoke
+    # `PrismaticWeb.DevTools.DocBrowser.regenerate_docs/0` (or the dev tools
+    # UI button) when fresh docs are wanted.
 
     state = %{
       status: :idle,

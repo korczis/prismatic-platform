@@ -47,7 +47,7 @@ defmodule PrismaticWeb.Osint.CategoryLive do
     if category in @valid_categories do
       if connected?(socket) do
         try do
-          Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:tool_registry")
+          Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:tool_registry")
         rescue
           e in [ArgumentError] ->
             Logger.warning("[CategoryLive] PubSub subscribe failed: #{Exception.message(e)}")

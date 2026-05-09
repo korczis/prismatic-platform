@@ -313,7 +313,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
 
   @spec safe_subscribe_registry() :: :ok
   defp safe_subscribe_registry do
-    Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:tool_registry")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:tool_registry")
     :ok
   rescue
     e in [ArgumentError] ->

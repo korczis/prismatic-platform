@@ -53,7 +53,17 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    data = LiveData.bundle()
+    # Why: PERF — bundle/0 walks the filesystem via PlatformTruth on cache miss
+    # (~1-2s cold boot). Mount runs twice (HTTP dead-render + WebSocket connect).
+    # On HTTP we ship the skeleton instantly; live data flows in over the socket.
+    data =
+      if connected?(socket) do
+        LiveData.bundle()
+      else
+        LiveData.skeleton()
+      end
+
+    arch_graph = if connected?(socket), do: safe_arch_graph(), else: empty_graph()
 
     {:ok,
      socket
@@ -72,7 +82,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
      |> assign(:surface_chart, LiveData.surface_chart(data))
      |> assign(:osint_chart, LiveData.osint_category_chart(data.osint))
      |> assign(:blog_chart, LiveData.blog_category_chart(data.blog))
-     |> assign(:arch_graph, safe_arch_graph())
+     |> assign(:arch_graph, arch_graph)
      |> assign(:live_session, @live_session)}
   end
 
@@ -233,30 +243,34 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
               <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-10">
                 <div class="max-w-xl">
                   <span class="text-xs uppercase tracking-widest text-red-600">What's live right now</span>
-                  <h2 id="live-heading" class="mt-3 text-2xl sm:text-3xl font-bold">
+                  <h2 id="live-heading" class="mt-4 text-2xl sm:text-3xl font-bold">
                     Every number below is read from the running system.
                   </h2>
-                  <p class="mt-2 text-sm text-gray-500">
+                  <p class="mt-4 text-sm text-gray-400 leading-relaxed">
                     Resolved at page load from the platform truth registry. No static claims.
                   </p>
                 </div>
                 <div class="text-xs text-gray-600 font-mono">
-                  Updated {Calendar.strftime(@data.updated_at, "%Y-%m-%d %H:%M:%S UTC")}
+                  Updated {if @data.updated_at, do: Calendar.strftime(@data.updated_at, "%Y-%m-%d %H:%M:%S UTC"), else: "—"}
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-white/[0.08]">
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
                 <%= for {label, value, href, tint} <- @cards do %>
                   <.metric_card label={label} value={value} href={href} tint={tint} />
                 <% end %>
               </div>
 
-              <div class="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-px bg-white/[0.08]">
-                <div class="bg-black p-6 lg:col-span-2">
-                  <div class="flex items-center justify-between mb-4">
+              <div class="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="rounded-2xl border border-white/10 bg-gray-950/80 p-6 sm:p-8 shadow-sm lg:col-span-2">
+                  <div class="flex items-center justify-between mb-5">
                     <div>
-                      <span class="text-xs uppercase tracking-widest text-red-600">Surface area</span>
-                      <h3 class="mt-1 text-lg font-medium">Platform footprint (log scale)</h3>
+                      <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-widest text-red-600">
+                        Surface area
+                      </span>
+                      <h3 class="mt-3 text-lg sm:text-xl font-bold leading-tight text-white">
+                        Platform footprint (log scale)
+                      </h3>
                     </div>
                     <.smart_link
                       from={:landing}
@@ -322,10 +336,12 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                   </div>
                 </div>
 
-                <div class="bg-black p-6">
-                  <span class="text-xs uppercase tracking-widest text-red-600">Status</span>
-                  <h3 class="mt-1 text-lg font-medium">System signals</h3>
-                  <dl class="mt-4 space-y-3 text-sm">
+                <div class="rounded-2xl border border-white/10 bg-gray-950/80 p-6 sm:p-8 shadow-sm">
+                  <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-widest text-red-600">
+                    Status
+                  </span>
+                  <h3 class="mt-4 text-lg sm:text-xl font-bold leading-tight text-white">System signals</h3>
+                  <dl class="mt-5 space-y-3 text-sm">
                     <div class="flex items-center justify-between">
                       <dt class="text-gray-400">Platform truth</dt>
                       <dd class={["font-mono text-xs", status_class(@data.platform.ok?)]}>
@@ -373,7 +389,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                 </p>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-white/[0.08]">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <.pipeline_card stage="Input" title="Evidence Collection" href={~p"/investigate"}>
                   Live OSINT registry · manual input · document ingestion. Every item tracked with provenance and reliability score.
                 </.pipeline_card>
@@ -522,8 +538,8 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                 </.smart_link>
               </div>
 
-              <div class="grid grid-cols-1 lg:grid-cols-3 gap-px bg-white/[0.08]">
-                <div class="bg-black p-6 lg:col-span-2">
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="rounded-2xl border border-white/10 bg-gray-950/80 p-6 sm:p-8 shadow-sm lg:col-span-2">
                   <div class="h-72 relative">
                     <canvas
                       id="landing-osint-chart"
@@ -535,10 +551,12 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                     </canvas>
                   </div>
                 </div>
-                <div class="bg-black p-6 flex flex-col">
-                  <span class="text-xs uppercase tracking-widest text-red-600">Domains</span>
-                  <h3 class="mt-1 text-lg font-medium">Categories</h3>
-                  <ul class="mt-4 flex-1 space-y-2 text-sm" role="list">
+                <div class="flex flex-col rounded-2xl border border-white/10 bg-gray-950/80 p-6 sm:p-8 shadow-sm">
+                  <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-widest text-red-600">
+                    Domains
+                  </span>
+                  <h3 class="mt-4 text-lg sm:text-xl font-bold leading-tight text-white">Categories</h3>
+                  <ul class="mt-5 flex-1 space-y-2 text-sm" role="list">
                     <%= for {cat, count} <- Enum.take(@data.osint.categories, 10) do %>
                       <li>
                         <.smart_link
@@ -599,50 +617,58 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                 id="landing-signal-flow"
                 phx-hook="LandingDecisionFlow"
                 phx-update="ignore"
-                class="bg-gray-950 border border-white/[0.08] h-48 sm:h-56"
+                class="rounded-2xl border border-white/10 bg-gray-950/80 shadow-sm h-48 sm:h-56 overflow-hidden"
                 role="img"
                 aria-label="Animated pipeline showing evidence particles flowing from Evidence through Hypothesis and Scoring to Decision"
               >
               </div>
 
-              <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/[0.08]">
+              <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <.smart_link
                   from={:landing}
                   navigate={~p"/hub/dd/cases"}
-                  class="bg-black p-5 hover:bg-white/[0.03] transition-colors group"
+                  class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
-                  <span class="font-mono text-xs text-red-600">EVIDENCE</span>
-                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                  <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-mono font-bold uppercase tracking-widest text-red-600">
+                    EVIDENCE
+                  </span>
+                  <p class="mt-3 text-xs text-gray-400 leading-relaxed">
                     Register a case. Attach sources. Track provenance.
                   </p>
                 </.smart_link>
                 <.smart_link
                   from={:landing}
                   navigate={~p"/hub/dd/decisions"}
-                  class="bg-black p-5 hover:bg-white/[0.03] transition-colors group"
+                  class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
-                  <span class="font-mono text-xs text-red-600">HYPOTHESIS</span>
-                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                  <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-mono font-bold uppercase tracking-widest text-red-600">
+                    HYPOTHESIS
+                  </span>
+                  <p class="mt-3 text-xs text-gray-400 leading-relaxed">
                     Competing hypotheses. Posterior updating per evidence unit.
                   </p>
                 </.smart_link>
                 <.smart_link
                   from={:landing}
                   navigate={~p"/hub/dd/decisions/calibration"}
-                  class="bg-black p-5 hover:bg-white/[0.03] transition-colors group"
+                  class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
-                  <span class="font-mono text-xs text-red-600">SCORING</span>
-                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                  <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-mono font-bold uppercase tracking-widest text-red-600">
+                    SCORING
+                  </span>
+                  <p class="mt-3 text-xs text-gray-400 leading-relaxed">
                     Brier &amp; ECE calibration. Reliability diagram. Drift alerts.
                   </p>
                 </.smart_link>
                 <.smart_link
                   from={:landing}
                   navigate={~p"/hub/dd/decisions"}
-                  class="bg-black p-5 hover:bg-white/[0.03] transition-colors group"
+                  class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
-                  <span class="font-mono text-xs text-red-600">DECISION</span>
-                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                  <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-mono font-bold uppercase tracking-widest text-red-600">
+                    DECISION
+                  </span>
+                  <p class="mt-3 text-xs text-gray-400 leading-relaxed">
                     Recommendation + confidence. Auditable chain back to source.
                   </p>
                 </.smart_link>
@@ -661,7 +687,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                 </p>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-white/[0.08]">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 <.ecosystem_card
                   kind="Read"
                   title="Blog"
@@ -730,32 +756,34 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
               </div>
 
               <%= if @data.blog.ok? and @data.blog.latest != [] do %>
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-px bg-white/[0.08]">
-                  <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-px bg-white/[0.08]">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <%= for article <- Enum.take(@data.blog.latest, 6) do %>
                       <.smart_link
                         from={:landing}
                         navigate={~p"/blog/#{article.slug}"}
-                        class="bg-black p-6 hover:bg-white/[0.03] transition-colors group"
+                        class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                       >
-                        <div class="flex items-center justify-between text-xs text-gray-600">
+                        <div class="flex items-center justify-between text-xs text-gray-500">
                           <span class="uppercase tracking-widest">{to_string(article.category)}</span>
                           <span>{article.reading_time_min} min</span>
                         </div>
-                        <h3 class="mt-3 text-sm font-medium text-gray-200 group-hover:text-white transition-colors leading-snug">
+                        <h3 class="mt-4 text-base font-semibold text-white leading-snug group-hover:text-red-500 transition-colors">
                           {article.title}
                         </h3>
-                        <p class="mt-2 text-xs text-gray-500 leading-relaxed line-clamp-3">
+                        <p class="mt-3 text-sm text-gray-400 leading-relaxed line-clamp-3">
                           {article.summary}
                         </p>
                       </.smart_link>
                     <% end %>
                   </div>
 
-                  <div class="bg-black p-6">
-                    <span class="text-xs uppercase tracking-widest text-red-600">Categories</span>
-                    <h3 class="mt-1 text-lg font-medium">Distribution</h3>
-                    <div class="h-56 mt-4">
+                  <div class="rounded-2xl border border-white/10 bg-gray-950/80 p-6 sm:p-8 shadow-sm">
+                    <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-widest text-red-600">
+                      Categories
+                    </span>
+                    <h3 class="mt-4 text-lg sm:text-xl font-bold leading-tight text-white">Distribution</h3>
+                    <div class="h-56 mt-5">
                       <canvas
                         id="landing-blog-chart"
                         phx-hook="LandingChart"
@@ -839,7 +867,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
                 phx-hook="LandingPlatformGraph"
                 phx-update="ignore"
                 data-graph={Jason.encode!(@arch_graph)}
-                class="relative bg-gray-950 border border-white/[0.08] h-[480px] sm:h-[560px] overflow-hidden"
+                class="relative rounded-2xl border border-white/10 bg-gray-950/80 shadow-sm h-[480px] sm:h-[560px] overflow-hidden"
                 role="img"
                 aria-label={"Force-directed graph of #{@arch_graph.stats.node_count} OTP applications and #{@arch_graph.stats.edge_count} dependencies, colored by domain"}
               >
@@ -855,44 +883,52 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
               </p>
 
               <%!-- Per-category drill-down links (still real-component) --%>
-              <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/[0.08]">
+              <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <.smart_link
                   from={:landing}
                   navigate={~p"/hub/kernel/routes"}
-                  class="bg-black p-6 hover:bg-white/[0.03] transition-colors group"
+                  class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
-                  <span class="font-mono text-xs text-red-600">KERNEL</span>
-                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                  <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-mono font-bold uppercase tracking-widest text-red-600">
+                    KERNEL
+                  </span>
+                  <p class="mt-3 text-xs text-gray-400 leading-relaxed">
                     prismatic_kernel<br />supervision · health · ai_platform
                   </p>
                 </.smart_link>
                 <.smart_link
                   from={:landing}
                   navigate={~p"/hub/osint/tools"}
-                  class="bg-black p-6 hover:bg-white/[0.03] transition-colors group"
+                  class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
-                  <span class="font-mono text-xs text-red-600">OSINT</span>
-                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                  <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-mono font-bold uppercase tracking-widest text-red-600">
+                    OSINT
+                  </span>
+                  <p class="mt-3 text-xs text-gray-400 leading-relaxed">
                     prismatic_osint_*<br />self-registering adapters
                   </p>
                 </.smart_link>
                 <.smart_link
                   from={:landing}
                   navigate={~p"/hub/dd/decisions"}
-                  class="bg-black p-6 hover:bg-white/[0.03] transition-colors group"
+                  class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
-                  <span class="font-mono text-xs text-red-600">INTELLIGENCE</span>
-                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                  <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-mono font-bold uppercase tracking-widest text-red-600">
+                    INTELLIGENCE
+                  </span>
+                  <p class="mt-3 text-xs text-gray-400 leading-relaxed">
                     prismatic_intelligence · nabla · 3nl
                   </p>
                 </.smart_link>
                 <.smart_link
                   from={:landing}
                   navigate={~p"/hub/dd/decisions/calibration"}
-                  class="bg-black p-6 hover:bg-white/[0.03] transition-colors group"
+                  class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
-                  <span class="font-mono text-xs text-red-600">SAFETY</span>
-                  <p class="mt-2 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                  <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-mono font-bold uppercase tracking-widest text-red-600">
+                    SAFETY
+                  </span>
+                  <p class="mt-3 text-xs text-gray-400 leading-relaxed">
                     prismatic_safety · audit · quality_intelligence
                   </p>
                 </.smart_link>
@@ -914,7 +950,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
               </p>
             </:heading_extra>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-white/[0.08]">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
               <.tech_tile name="Elixir" desc="Functional. Concurrent." href={~p"/developers"} />
               <.tech_tile name="OTP" desc="Fault tolerance." href={~p"/developers"} />
               <.tech_tile name="Phoenix" desc="Real-time LiveView." href={~p"/developers"} />
@@ -923,25 +959,29 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
               <.tech_tile name="Tailwind" desc="Utility-first CSS." href={~p"/developers"} />
             </div>
 
-            <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-px bg-white/[0.08]">
+            <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
               <.smart_link
                 from={:landing}
                 navigate={~p"/hub/kernel"}
-                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+                class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 sm:p-8 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
-                <span class="font-mono text-xs text-red-600">RUNTIME</span>
-                <p class="mt-2 text-sm text-gray-500 group-hover:text-gray-300 leading-relaxed transition-colors">
-                  <span class="text-white">{LiveData.bundle_app_total(@data)}</span>
+                <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-mono font-bold uppercase tracking-widest text-red-600">
+                  RUNTIME
+                </span>
+                <p class="mt-4 text-sm text-gray-400 leading-relaxed">
+                  <span class="text-white font-medium">{LiveData.bundle_app_total(@data)}</span>
                   umbrella apps on the BEAM. Supervision trees for self-healing. Sub-millisecond GenServer latency.
                 </p>
               </.smart_link>
               <.smart_link
                 from={:landing}
                 navigate={~p"/developers"}
-                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+                class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 sm:p-8 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
-                <span class="font-mono text-xs text-red-600">QUALITY</span>
-                <p class="mt-2 text-sm text-gray-500 group-hover:text-gray-300 leading-relaxed transition-colors">
+                <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-mono font-bold uppercase tracking-widest text-red-600">
+                  QUALITY
+                </span>
+                <p class="mt-4 text-sm text-gray-400 leading-relaxed">
                   Typed error handling. Parameterized queries. Pre-commit security scanning.
                   Continuous test coverage enforcement.
                 </p>
@@ -949,11 +989,13 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
               <.smart_link
                 from={:landing}
                 navigate={~p"/hub/agents"}
-                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+                class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 sm:p-8 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
-                <span class="font-mono text-xs text-red-600">INTELLIGENCE</span>
-                <p class="mt-2 text-sm text-gray-500 group-hover:text-gray-300 leading-relaxed transition-colors">
-                  <span class="text-white">{LiveData.bundle_agent_total(@data)}</span>
+                <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-mono font-bold uppercase tracking-widest text-red-600">
+                  INTELLIGENCE
+                </span>
+                <p class="mt-4 text-sm text-gray-400 leading-relaxed">
+                  <span class="text-white font-medium">{LiveData.bundle_agent_total(@data)}</span>
                   agents. Self-registering OSINT adapters. Epistemic confidence framework. Deterministic scoring.
                 </p>
               </.smart_link>
@@ -967,57 +1009,117 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
             heading_id="usecases-heading"
             variant={:flush}
           >
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-px bg-white/[0.08]">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
               <.smart_link
                 from={:landing}
                 navigate={~p"/corporate-dd"}
-                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+                class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 sm:p-8 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
-                <h3 class="text-lg font-medium group-hover:text-white transition-colors">M&amp;A Due Diligence</h3>
-                <p class="mt-3 text-sm text-gray-500 leading-relaxed">
+                <h3 class="text-lg sm:text-xl font-bold leading-tight text-white group-hover:text-red-500 transition-colors">
+                  M&amp;A Due Diligence
+                </h3>
+                <p class="mt-4 text-sm text-gray-400 leading-relaxed">
                   Pre-acquisition target assessment. Entity ownership chains.
                   Beneficial owner identification. Legal proceeding discovery.
                   Cross-border compliance verification.
                 </p>
-                <div class="mt-4 flex flex-wrap gap-2 text-xs text-gray-600">
-                  <span class="border border-white/10 px-2 py-0.5">M&amp;A</span>
-                  <span class="border border-white/10 px-2 py-0.5">UBO</span>
-                  <span class="border border-white/10 px-2 py-0.5">Czech + EU</span>
+                <div class="mt-5 flex flex-wrap gap-2 text-xs">
+                  <span class="inline-flex items-center rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1 text-gray-300">
+                    M&amp;A
+                  </span>
+                  <span class="inline-flex items-center rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1 text-gray-300">
+                    UBO
+                  </span>
+                  <span class="inline-flex items-center rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1 text-gray-300">
+                    Czech + EU
+                  </span>
                 </div>
+                <span class="mt-auto inline-flex items-center pt-5 text-xs font-semibold uppercase tracking-widest text-gray-500 group-hover:text-red-500 transition-colors">
+                  Explore
+                  <svg
+                    class="ml-2 h-3 w-3 transition-transform group-hover:translate-x-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                  </svg>
+                </span>
               </.smart_link>
               <.smart_link
                 from={:landing}
                 navigate={~p"/hr-screening"}
-                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+                class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 sm:p-8 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
-                <h3 class="text-lg font-medium group-hover:text-white transition-colors">HR Screening</h3>
-                <p class="mt-3 text-sm text-gray-500 leading-relaxed">
+                <h3 class="text-lg sm:text-xl font-bold leading-tight text-white group-hover:text-red-500 transition-colors">
+                  HR Screening
+                </h3>
+                <p class="mt-4 text-sm text-gray-400 leading-relaxed">
                   Executive vetting and background verification.
                   Sanctions and watchlist screening. Professional history validation.
                   Conflict of interest detection.
                 </p>
-                <div class="mt-4 flex flex-wrap gap-2 text-xs text-gray-600">
-                  <span class="border border-white/10 px-2 py-0.5">Sanctions</span>
-                  <span class="border border-white/10 px-2 py-0.5">PEP</span>
-                  <span class="border border-white/10 px-2 py-0.5">Adverse media</span>
+                <div class="mt-5 flex flex-wrap gap-2 text-xs">
+                  <span class="inline-flex items-center rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1 text-gray-300">
+                    Sanctions
+                  </span>
+                  <span class="inline-flex items-center rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1 text-gray-300">
+                    PEP
+                  </span>
+                  <span class="inline-flex items-center rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1 text-gray-300">
+                    Adverse media
+                  </span>
                 </div>
+                <span class="mt-auto inline-flex items-center pt-5 text-xs font-semibold uppercase tracking-widest text-gray-500 group-hover:text-red-500 transition-colors">
+                  Explore
+                  <svg
+                    class="ml-2 h-3 w-3 transition-transform group-hover:translate-x-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                  </svg>
+                </span>
               </.smart_link>
               <.smart_link
                 from={:landing}
                 navigate={~p"/osint-dossier"}
-                class="bg-black p-8 hover:bg-white/[0.03] transition-colors group"
+                class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 sm:p-8 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
-                <h3 class="text-lg font-medium group-hover:text-white transition-colors">OSINT Dossier</h3>
-                <p class="mt-3 text-sm text-gray-500 leading-relaxed">
+                <h3 class="text-lg sm:text-xl font-bold leading-tight text-white group-hover:text-red-500 transition-colors">
+                  OSINT Dossier
+                </h3>
+                <p class="mt-4 text-sm text-gray-400 leading-relaxed">
                   Comprehensive open-source intelligence compilation.
                   Multi-source correlation. Entity relationship mapping.
                   Evidence-weighted confidence scoring.
                 </p>
-                <div class="mt-4 flex flex-wrap gap-2 text-xs text-gray-600">
-                  <span class="border border-white/10 px-2 py-0.5">Entities</span>
-                  <span class="border border-white/10 px-2 py-0.5">Graph</span>
-                  <span class="border border-white/10 px-2 py-0.5">Attribution</span>
+                <div class="mt-5 flex flex-wrap gap-2 text-xs">
+                  <span class="inline-flex items-center rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1 text-gray-300">
+                    Entities
+                  </span>
+                  <span class="inline-flex items-center rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1 text-gray-300">
+                    Graph
+                  </span>
+                  <span class="inline-flex items-center rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1 text-gray-300">
+                    Attribution
+                  </span>
                 </div>
+                <span class="mt-auto inline-flex items-center pt-5 text-xs font-semibold uppercase tracking-widest text-gray-500 group-hover:text-red-500 transition-colors">
+                  Explore
+                  <svg
+                    class="ml-2 h-3 w-3 transition-transform group-hover:translate-x-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                  </svg>
+                </span>
               </.smart_link>
             </div>
           </.landing_section>
@@ -1287,7 +1389,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
       <.smart_link
         from={:landing}
         navigate={@href}
-        class="bg-black p-6 hover:bg-white/[0.03] transition-colors group block"
+        class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
       >
         <span class={["block text-3xl sm:text-4xl font-bold transition-colors", value_tint_class(@tint)]}>
           {@value}
@@ -1297,7 +1399,7 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
         </span>
       </.smart_link>
     <% else %>
-      <div class="bg-black p-6">
+      <div class="flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 shadow-sm">
         <span class={["block text-3xl sm:text-4xl font-bold", value_tint_class(@tint)]}>
           {@value}
         </span>
@@ -1319,13 +1421,29 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
     <.smart_link
       from={:landing}
       navigate={@href}
-      class="bg-black p-8 hover:bg-white/[0.03] transition-colors group block"
+      class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 sm:p-8 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
     >
-      <span class="text-xs uppercase tracking-widest text-red-600">{@stage}</span>
-      <h3 class="mt-3 text-lg font-medium group-hover:text-white transition-colors">{@title}</h3>
-      <p class="mt-2 text-sm text-gray-500 leading-relaxed">
+      <span class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-widest text-red-600">
+        {@stage}
+      </span>
+      <h3 class="mt-4 text-lg sm:text-xl font-bold leading-tight text-white group-hover:text-red-500 transition-colors">
+        {@title}
+      </h3>
+      <p class="mt-4 text-sm text-gray-400 leading-relaxed">
         {render_slot(@inner_block)}
       </p>
+      <span class="mt-auto inline-flex items-center pt-5 text-xs font-semibold uppercase tracking-widest text-gray-500 group-hover:text-red-500 transition-colors">
+        Explore
+        <svg
+          class="ml-2 h-3 w-3 transition-transform group-hover:translate-x-0.5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+        </svg>
+      </span>
     </.smart_link>
     """
   end
@@ -1453,12 +1571,16 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
     <.smart_link
       from={:landing}
       navigate={@href}
-      class="bg-black p-8 hover:bg-white/[0.03] transition-colors group block"
+      class="group flex flex-col h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 sm:p-8 shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
     >
-      <span class="text-xs uppercase tracking-widest text-gray-500">{@kind}</span>
-      <h3 class="mt-3 text-lg font-medium group-hover:text-white transition-colors">{@title}</h3>
-      <p class="mt-2 text-sm text-gray-500 leading-relaxed">{render_slot(@inner_block)}</p>
-      <span class="inline-flex items-center mt-4 text-xs text-gray-600 group-hover:text-gray-300 transition-colors">
+      <span class="inline-flex w-fit items-center rounded-md border border-white/15 bg-white/[0.02] px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-widest text-gray-400 transition-colors group-hover:border-white/30 group-hover:text-white">
+        {@kind}
+      </span>
+      <h3 class="mt-4 text-lg sm:text-xl font-bold leading-tight text-white group-hover:text-red-500 transition-colors">
+        {@title}
+      </h3>
+      <p class="mt-4 text-sm text-gray-400 leading-relaxed">{render_slot(@inner_block)}</p>
+      <span class="mt-auto inline-flex items-center pt-4 text-xs text-gray-400 group-hover:text-white transition-colors">
         {@cta}
         <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
@@ -1478,15 +1600,15 @@ defmodule PrismaticWeb.Landing.DecisionLandingLive do
       <.smart_link
         from={:landing}
         navigate={@href}
-        class="bg-black p-6 text-center hover:bg-white/[0.03] transition-colors group block"
+        class="group flex flex-col items-center justify-center h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 text-center shadow-sm transition-colors hover:bg-gray-950 hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
       >
-        <span class="text-lg font-bold text-white">{@name}</span>
-        <p class="mt-1 text-xs text-gray-500 group-hover:text-gray-300 transition-colors">{@desc}</p>
+        <span class="text-lg font-bold text-white group-hover:text-red-500 transition-colors">{@name}</span>
+        <p class="mt-1 text-xs text-gray-400 group-hover:text-white transition-colors">{@desc}</p>
       </.smart_link>
     <% else %>
-      <div class="bg-black p-6 text-center">
+      <div class="flex flex-col items-center justify-center h-full rounded-2xl border border-white/10 bg-gray-950/80 p-6 text-center shadow-sm">
         <span class="text-lg font-bold text-white">{@name}</span>
-        <p class="mt-1 text-xs text-gray-500">{@desc}</p>
+        <p class="mt-1 text-xs text-gray-400">{@desc}</p>
       </div>
     <% end %>
     """

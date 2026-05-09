@@ -33,6 +33,30 @@ defmodule PrismaticWeb.Landing.LiveData do
     }
   end
 
+  # Why: PERF — landing mount runs twice (HTTP dead-render + WebSocket-connected).
+  # bundle/0 walks the filesystem via PlatformTruth on cache miss (~1-2s on cold
+  # boot), blocking the HTTP render path and starving Chromium's domcontentloaded
+  # window. skeleton/0 returns the same map shape using compile-time defaults so
+  # the dead-render ships immediately; live values arrive on the WebSocket mount.
+  @spec skeleton() :: map()
+  def skeleton do
+    %{
+      platform: %{
+        ok?: false,
+        apps: @default_app_count,
+        loc: 0,
+        commands: 0,
+        mix_tasks: 0,
+        source_files: 0,
+        test_files: 0
+      },
+      osint: %{ok?: false, total: @default_osint_count, categories: [], by_category: %{}},
+      blog: %{ok?: false, total: @default_article_count, categories: [], latest: [], featured: []},
+      agents: %{ok?: false, total: @default_agent_count, active: 0, healthy: 0, status: :unknown},
+      updated_at: DateTime.utc_now()
+    }
+  end
+
   @doc """
   Platform-wide stats: apps, LOC, commands, mix tasks.
 

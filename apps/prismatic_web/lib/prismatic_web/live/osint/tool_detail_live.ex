@@ -49,7 +49,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
 
   # Safe PubSub subscribe - handles PubSub not running
   defp safe_subscribe(topic, socket) do
-    if connected?(socket), do: Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, topic)
+    if connected?(socket), do: Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
   rescue
     _e in [ArgumentError] -> :ok
   catch
@@ -157,7 +157,7 @@ defmodule PrismaticWeb.Osint.ToolDetailLive do
       case ToolExecutor.execute(socket.assigns.slug, query, params, user_id: "web_user") do
         {:ok, run} ->
           # Subscribe to this specific run's progress
-          Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:run:#{run.id}")
+          Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:run:#{run.id}")
 
           {:noreply,
            socket

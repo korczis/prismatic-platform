@@ -20,6 +20,14 @@ defmodule PrismaticWeb.API.HealthController do
 
   require Logger
 
+  # `:persistent_term` cache TTL for the comprehensive health report.
+  # The full HealthMonitor scan touches database, ETS, file I/O, meilisearch,
+  # and external services (~50-150ms cold). For monitoring probes hitting
+  # `/api/v1/health` every few seconds, recomputing every time is wasteful
+  # AND breaches the 10ms perf budget. 5s TTL balances freshness vs. cost.
+  @health_cache_key :prismatic_api_health_cache
+  @health_cache_ttl_ms 5_000
+
   @doc """
   Comprehensive health check with detailed component information.
 
@@ -28,19 +36,23 @@ defmodule PrismaticWeb.API.HealthController do
   - Individual component status
   - Performance metrics
   - Recommendations for issues
+
+  Uses a 5s `:persistent_term` cache so monitoring probes don't trigger
+  expensive component scans on every poll. Cache hits return in <1ms.
   """
   def index(conn, _params) do
     start_time = System.monotonic_time(:millisecond)
 
     try do
-      health_report = HealthMonitor.check_system_health()
+      health_report = cached_or_compute_health()
 
       # Add API metadata
       api_metadata = %{
         api_version: "1.0.0",
         check_duration_ms: System.monotonic_time(:millisecond) - start_time,
         timestamp: DateTime.to_iso8601(DateTime.utc_now()),
-        request_id: get_request_id(conn)
+        request_id: get_request_id(conn),
+        cached: health_report[:_cached_at] != nil
       }
 
       response = Map.put(health_report, :meta, api_metadata)
@@ -72,6 +84,20 @@ defmodule PrismaticWeb.API.HealthController do
             check_duration_ms: System.monotonic_time(:millisecond) - start_time
           }
         })
+    end
+  end
+
+  defp cached_or_compute_health do
+    now = System.monotonic_time(:millisecond)
+
+    case :persistent_term.get(@health_cache_key, nil) do
+      {report, expires_at} when expires_at > now ->
+        Map.put(report, :_cached_at, expires_at - @health_cache_ttl_ms)
+
+      _ ->
+        report = HealthMonitor.check_system_health()
+        :persistent_term.put(@health_cache_key, {report, now + @health_cache_ttl_ms})
+        report
     end
   end
 

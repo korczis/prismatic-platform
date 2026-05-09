@@ -4,6 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
+    <%!-- Disable browser scroll-restoration on landing.
+         The page has 6 async-loaded visualizations (Three.js hero, Chart.js x3,
+         p5.js signal flow, D3 force graph). Browser-saved positions resolve
+         against pre-load layout heights and end up mid-page; combined with
+         `scroll-smooth` they produce a visible "scroll to nowhere" on reload. --%>
+    <script nonce={assigns[:csp_nonce]}>
+      if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
+      if (!location.hash) { window.scrollTo(0, 0); }
+    </script>
     <meta
       http-equiv="Permissions-Policy"
       content="accelerometer=(), gyroscope=(), magnetometer=(), camera=(), microphone=(), geolocation=(), payment=()"
@@ -127,6 +136,7 @@
     
 <!-- Main Content Area (full width, no container, no sidebar) -->
     <main>
+      <.flash_group flash={@flash} />
       {@inner_content}
     </main>
   </body>

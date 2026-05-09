@@ -43,21 +43,37 @@ defmodule PrismaticWeb.McpLive do
       :timer.send_interval(1_000, self(), :update_charts)
     end
 
-    socket =
+    base_socket =
       socket
       |> assign(:page_title, "MCP Coordination Dashboard")
       |> assign(:active_tab, :overview)
       |> assign(:instances, load_instances())
       |> assign(:recent_events, [])
-      |> assign(:blackboard_stats, load_blackboard_stats())
-      |> assign(:agent_activity, load_agent_activity())
-      |> assign(:task_queue, load_task_queue())
       |> assign(:coordination_messages, [])
-      |> assign(:artifacts, load_artifacts())
-      |> assign(:chat_messages, load_recent_chat_messages())
       |> assign(:filter, "all")
       |> assign(:chart_data, initialize_chart_data())
-      |> assign(:system_metrics, load_system_metrics())
+
+    # Defer 5 Blackboard/state loaders (Repo + ETS aggregations ~150ms cold)
+    # to websocket connect — keeps server-render under 100ms perf budget.
+    # `load_instances/0` is ETS-only (~1ms) so it stays in pre-render path.
+    socket =
+      if connected?(socket) do
+        base_socket
+        |> assign(:blackboard_stats, load_blackboard_stats())
+        |> assign(:agent_activity, load_agent_activity())
+        |> assign(:task_queue, load_task_queue())
+        |> assign(:artifacts, load_artifacts())
+        |> assign(:chat_messages, load_recent_chat_messages())
+        |> assign(:system_metrics, load_system_metrics())
+      else
+        base_socket
+        |> assign(:blackboard_stats, %{frames: 0, knowledge_sources: 0, activations: 0})
+        |> assign(:agent_activity, [])
+        |> assign(:task_queue, [])
+        |> assign(:artifacts, [])
+        |> assign(:chat_messages, [])
+        |> assign(:system_metrics, %{cpu: 0, memory: 0, processes: 0})
+      end
 
     {:ok, socket}
   end

@@ -17,15 +17,39 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
   def mount(_params, session, socket) do
     tenant_id = Map.get(session, "tenant_id", "tenant_default")
 
-    socket =
+    base_socket =
       socket
       |> assign(:page_title, "Perimeter Compliance")
       |> assign(:tenant_id, tenant_id)
       |> assign(:selected_framework, :nis2)
       |> assign(:loading, false)
-      |> load_compliance_data()
+
+    # Defer load (ensure_tenant_data ~800ms cold + Assessor.assess) to
+    # websocket connect — keeps server-render under 100ms perf budget.
+    socket =
+      if connected?(socket) do
+        load_compliance_data(base_socket)
+      else
+        assign_compliance_skeleton(base_socket)
+      end
 
     {:ok, socket}
+  end
+
+  defp assign_compliance_skeleton(socket) do
+    skeleton = %{
+      framework_name: "Loading…",
+      framework_id: "loading",
+      score: 0,
+      requirements: [],
+      critical_gaps: [],
+      recommendations: []
+    }
+
+    socket
+    |> assign(:nis2_compliance, skeleton)
+    |> assign(:zkb_compliance, skeleton)
+    |> assign(:last_assessment, DateTime.utc_now())
   end
 
   @impl true

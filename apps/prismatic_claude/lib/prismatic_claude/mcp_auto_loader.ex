@@ -550,8 +550,15 @@ defmodule PrismaticClaude.McpAutoLoader do
     end)
   end
 
-  defp check_server_health(server_data) do
-    case server_data.type do
+  # Why: ZERO — perform_health_checks/1 may pass `nil` server_data when a prior
+  # load attempt failed but the server name persisted in state. Without this
+  # nil clause the GenServer crashes (`{:badmap, nil}` on `nil.type`),
+  # cascading Task.Supervisor terminations every 30s and starving the beam
+  # scheduler. Treat nil as :unhealthy so auto-recovery can reload it.
+  defp check_server_health(nil), do: :unhealthy
+
+  defp check_server_health(server_data) when is_map(server_data) do
+    case Map.get(server_data, :type) do
       :http ->
         check_http_health(server_data)
 
@@ -563,6 +570,8 @@ defmodule PrismaticClaude.McpAutoLoader do
         :unknown
     end
   end
+
+  defp check_server_health(_), do: :unknown
 
   defp check_http_health(server_data) do
     health_url = "#{server_data.base_url}/health"

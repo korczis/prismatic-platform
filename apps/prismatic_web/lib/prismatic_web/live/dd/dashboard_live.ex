@@ -82,9 +82,11 @@ defmodule PrismaticWeb.DD.DashboardLive do
     risk_counts = Enum.frequencies_by(cases, & &1.risk_level)
     status_counts = Enum.frequencies_by(cases, & &1.status)
 
-    # Only assign recent items for template rendering, not full collections
-    recent_cases = cases |> Enum.sort_by(& &1.updated_at, {:desc, DateTime}) |> Enum.take(5)
-    recent_entities = entities |> Enum.sort_by(& &1.updated_at, {:desc, DateTime}) |> Enum.take(5)
+    # Only assign recent items for template rendering, not full collections.
+    # Why: nil-tolerant sort. Seeded/file-loaded records can have updated_at: nil;
+    # Enum.sort_by(_, _, DateTime) raises FunctionClauseError on the first nil.
+    recent_cases = cases |> sort_by_updated_at_desc() |> Enum.take(5)
+    recent_entities = entities |> sort_by_updated_at_desc() |> Enum.take(5)
 
     socket
     |> assign(:cases, recent_cases)
@@ -110,15 +112,8 @@ defmodule PrismaticWeb.DD.DashboardLive do
   end
 
   defp build_recent_activity(entities, cases) do
-    recent_entities =
-      entities
-      |> Enum.sort_by(& &1.updated_at, {:desc, DateTime})
-      |> Enum.take(5)
-
-    recent_cases =
-      cases
-      |> Enum.sort_by(& &1.updated_at, {:desc, DateTime})
-      |> Enum.take(5)
+    recent_entities = entities |> sort_by_updated_at_desc() |> Enum.take(5)
+    recent_cases = cases |> sort_by_updated_at_desc() |> Enum.take(5)
 
     (Enum.map(recent_entities, fn e ->
        %{type: :entity, item: e, time: e.updated_at}
@@ -126,9 +121,21 @@ defmodule PrismaticWeb.DD.DashboardLive do
        Enum.map(recent_cases, fn c ->
          %{type: :case, item: c, time: c.updated_at}
        end))
-    |> Enum.sort_by(& &1.time, {:desc, DateTime})
+    |> Enum.sort_by(& &1.time, &compare_datetime_desc/2)
     |> Enum.take(10)
   end
+
+  # nil-tolerant DateTime descending sort: real timestamps first, nils last.
+  # Shared helper: avoids FunctionClauseError from Enum.sort_by(_, _, DateTime)
+  # when records lack updated_at (seeded data, in-memory ETS rows, etc.).
+  defp sort_by_updated_at_desc(records) do
+    Enum.sort_by(records, & &1.updated_at, &compare_datetime_desc/2)
+  end
+
+  defp compare_datetime_desc(nil, nil), do: true
+  defp compare_datetime_desc(nil, _), do: false
+  defp compare_datetime_desc(_, nil), do: true
+  defp compare_datetime_desc(a, b), do: DateTime.compare(a, b) != :lt
 
   @impl true
   def render(assigns) do

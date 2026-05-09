@@ -175,7 +175,7 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
         {:ok, case_id} ->
           if connected?(socket) do
             Phoenix.PubSub.subscribe(
-              PrismaticOsintCore.PubSub,
+              Prismatic.PubSub,
               "osint:investigation:#{case_id}"
             )
           end
@@ -258,7 +258,7 @@ defmodule PrismaticWeb.Osint.InvestigationLive do
           {:ok, case_id} ->
             if connected?(socket) do
               Phoenix.PubSub.subscribe(
-                PrismaticOsintCore.PubSub,
+                Prismatic.PubSub,
                 "osint:investigation:#{case_id}"
               )
             end

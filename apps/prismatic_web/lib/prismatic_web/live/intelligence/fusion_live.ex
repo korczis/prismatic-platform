@@ -45,7 +45,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
     if connected?(socket) do
       # Subscribe to all cross-system PubSub topics
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "intelligence:fusion:#{session_id}")
-      Phoenix.PubSub.subscribe(PrismaticOsintCore.PubSub, "osint:execution:#{session_id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "osint:execution:#{session_id}")
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "dd:pipeline:#{session_id}")
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "academy:generation:#{session_id}")
 
@@ -424,7 +424,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
     Task.start(fn ->
       # Simulate tool execution with progress updates
       Phoenix.PubSub.broadcast(
-        PrismaticOsintCore.PubSub,
+        Prismatic.PubSub,
         "osint:execution:#{session_id}",
         {:osint_execution_started, tool.slug, "run_#{:rand.uniform(10_000)}"}
       )
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
       # Broadcast progress updates (simulation, non-blocking)
       for progress <- [25, 50, 75, 100] do
         Phoenix.PubSub.broadcast(
-          PrismaticOsintCore.PubSub,
+          Prismatic.PubSub,
           "osint:execution:#{session_id}",
           {:osint_execution_progress, tool.slug, progress}
         )
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.Intelligence.FusionLive do
       results = generate_mock_results(tool, entity_data)
 
       Phoenix.PubSub.broadcast(
-        PrismaticOsintCore.PubSub,
+        Prismatic.PubSub,
         "osint:execution:#{session_id}",
         {:osint_execution_complete, tool.slug, results}
       )

@@ -28,7 +28,7 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
 
     tenant_id = Map.get(session, "tenant_id", "tenant_default")
 
-    socket =
+    base_socket =
       socket
       |> assign(:page_title, "Perimeter Assets")
       |> assign(:tenant_id, tenant_id)
@@ -36,7 +36,18 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
       |> assign(:filter, :all)
       |> assign(:sort_by, :discovered_at)
       |> assign(:sort_dir, :desc)
-      |> load_assets()
+
+    # Defer load_assets (Repo.list_organizations + get_attack_surface per
+    # org) to websocket connect — keeps server-render under 100ms.
+    socket =
+      if connected?(socket) do
+        load_assets(base_socket)
+      else
+        base_socket
+        |> assign(:assets, [])
+        |> assign(:asset_counts, %{})
+        |> assign(:last_update, DateTime.utc_now())
+      end
 
     {:ok, socket}
   end

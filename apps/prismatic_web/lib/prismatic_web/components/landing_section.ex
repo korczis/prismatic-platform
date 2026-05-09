@@ -70,13 +70,16 @@ defmodule PrismaticWeb.Components.LandingSection do
           @variant == :flush && "max-w-xl mb-10"
         ]}>
           <div class={[@variant != :centered && "max-w-xl"]}>
-            <span :if={@eyebrow} class="text-xs uppercase tracking-widest text-red-600">
+            <span
+              :if={@eyebrow}
+              class="inline-flex w-fit items-center rounded-md border border-red-600/40 bg-red-600/[0.06] px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-widest text-red-600"
+            >
               {@eyebrow}
             </span>
             <h2
               id={@heading_id}
               class={[
-                "font-bold leading-tight",
+                "font-bold leading-tight text-white",
                 "text-2xl sm:text-3xl",
                 @eyebrow && "mt-4"
               ]}

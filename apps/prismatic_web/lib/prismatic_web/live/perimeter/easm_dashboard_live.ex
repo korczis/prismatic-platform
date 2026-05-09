@@ -45,15 +45,39 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
 
     workspace_id = get_workspace_id(session)
 
-    socket =
+    base_socket =
       socket
       |> assign_page_metadata()
       |> assign(:workspace_id, workspace_id)
       |> assign(:loading, true)
       |> assign(:selected_tab, :overview)
-      |> load_dashboard_data(workspace_id)
+
+    # Defer heavy load (7 parallel Task.async + ensure_tenant_data ~800ms cold)
+    # to websocket connect. Dead-render gets skeleton — keeps server-render
+    # under the 100ms perf budget.
+    socket =
+      if connected?(socket) do
+        load_dashboard_data(base_socket, workspace_id)
+      else
+        assign_skeleton(base_socket)
+      end
 
     {:ok, socket}
+  end
+
+  defp assign_skeleton(socket) do
+    socket
+    |> assign(:attack_surface, %{total_assets: 0, new_assets_24h: 0, scan_coverage: 0.0, last_scan: DateTime.utc_now()})
+    |> assign(:risk_score, %{overall_score: 0.0, trend: :stable, components: []})
+    |> assign(:security_rating, %{grade: :pending, score: 0, industry_percentile: 0})
+    |> assign(:findings, [])
+    |> assign(:compliance, %{
+      nis2: %{compliant: false, score: 0, requirements_met: 0, requirements_total: 0, critical_gaps: 0},
+      zkb_264_2025: %{compliant: false, score: 0, requirements_met: 0, requirements_total: 0, critical_gaps: 0}
+    })
+    |> assign(:assets_summary, %{})
+    |> assign(:active_threats, [])
+    |> assign(:last_update, DateTime.utc_now())
   end
 
   @impl true
