@@ -4,13 +4,22 @@
 # =============================================================================
 # 🇨🇿 Snapshot a behaviour testy pro scripts/gitl-create-issue.sh.
 #    Pokrývá:
-#      T1. JSON envelope: version, autonomous_execution_grade, score range
+#      T1. JSON envelope: version (1.4.0), autonomous_execution_grade, score range
 #      T2. Section coverage: 22+ povinných sekcí (RFC-grade body)
 #      T3. Quality scoring: bez staged souborů skóre stále ≥85
 #      T4. Quality gate: --fail-under 200 musí ukončit s exit 30
 #      T5. Backwards compat: legacy 6 sekcí (Summary/Context/Impact/
 #           Technical Details/Acceptance Criteria/References) jsou přítomny
-#      T6. CZE doctrine: 'GITL v1.3.0' marker je v footeru
+#      T6. CZE doctrine: 'GITL v' marker je v footeru
+#      T7. --strict passes when score ≥90
+#      T8. Penalty scorer: placeholder body capped ≤60
+#      T9. Penalty scorer: duplicate H2 capped ≤75
+#      T10. Penalty scorer: title==branch capped ≤70
+#      T11. Title fallback: branch=main NEVER becomes the title
+#      T12. Related Context: each policy/ADR/doc entry has _relevance:_ reason
+#      T13. Strict validator: placeholder body exits 30 (refuses to file)
+#      T14. Strict validator: title==branch exits 30
+#      T15. No duplicate H2 in default emitted body
 #
 #    Nepoužívá fixtures — každý test je idempotentní vůči git stavu
 #    (nestaguje, jen čte) a deterministický (stejný title, stejný stem).
@@ -65,7 +74,7 @@ if [[ -z "$JSON" ]]; then
   fail "JSON envelope empty (script may have errored — ensure clean working tree)"
 else
   ver="$(echo "$JSON" | jq -r '.version // empty')"
-  [[ "$ver" == "1.3.0" ]] && pass "version field == 1.3.0" || fail "version field: got '$ver'"
+  [[ "$ver" == "1.4.0" ]] && pass "version field == 1.4.0" || fail "version field: got '$ver' (expected 1.4.0)"
 
   score="$(echo "$JSON" | jq -r '.quality_score // empty')"
   if [[ "$score" =~ ^[0-9]+$ ]] && (( score >= 0 && score <= 100 )); then
@@ -179,13 +188,13 @@ for sec in "${LEGACY_SECTIONS[@]}"; do
 done
 
 # =============================================================================
-# T6 — Footer carries v1.3.0 marker
+# T6 — Footer carries GITL version marker
 # =============================================================================
-hdr "T6 — Footer carries 'GITL v1.3.0' marker"
-if echo "$BODY" | grep -qE 'GITL v1\.3\.0'; then
-  pass "footer contains 'GITL v1.3.0'"
+hdr "T6 — Footer carries 'GITL v1.x' version marker"
+if echo "$BODY" | grep -qE 'GITL v1\.[0-9]+\.[0-9]+'; then
+  pass "footer contains GITL version marker"
 else
-  fail "footer missing 'GITL v1.3.0' marker"
+  fail "footer missing GITL version marker"
 fi
 
 # =============================================================================
@@ -201,6 +210,76 @@ if (( RC == 0 )); then
 else
   fail "exit $RC on --strict (expected 0)"
 fi
+
+# =============================================================================
+# T8–T10 — Penalty scorer caps. Source the scorer from the script directly
+# (no fixture commits, no glab call), exercise it on synthetic bodies.
+# =============================================================================
+SCORER_TMP=$(mktemp)
+awk '/^# Argument parsing$/ {exit} {print}' "$SCRIPT" > "$SCORER_TMP"
+# Suppress preflight() — we only need the helper functions
+sed -i '' '/^preflight()/,/^}$/d' "$SCORER_TMP" 2>/dev/null \
+  || sed -i '/^preflight()/,/^}$/d' "$SCORER_TMP"
+# shellcheck disable=SC1090
+preflight() { :; }
+# shellcheck disable=SC1090
+source "$SCORER_TMP"
+rm -f "$SCORER_TMP"
+
+hdr "T8 — Placeholder body capped ≤60"
+PLACEHOLDER_BODY=$'## Summary\n\n## Problem Statement\n\n_To be deepened during review._\n\n## Context\n## Evidence\n## Scope\n## Acceptance Criteria\n## Test Plan\n## Related Context\n## References'
+sc=$(compute_quality_score "$PLACEHOLDER_BODY" "test-title" "main")
+(( sc <= 60 )) && pass "placeholder body capped at $sc (≤60)" || fail "placeholder body NOT capped (got $sc)"
+
+hdr "T9 — Duplicate H2 capped ≤75"
+DUP_BODY=$'## Summary\nx\n## Problem Statement\nreal\n## Context\n## Evidence\nfoo\n## Evidence\nbar\n## Scope\n## Acceptance Criteria\n## Test Plan\n## Related Context\n- relevance: x\n## References'
+sc=$(compute_quality_score "$DUP_BODY" "test-title" "main")
+(( sc <= 75 )) && pass "duplicate H2 capped at $sc (≤75)" || fail "duplicate H2 NOT capped (got $sc)"
+
+hdr "T10 — title==branch capped ≤70"
+GOOD_BODY=$'## Summary\nx\n## Problem Statement\nreal\n## Context\n## Evidence\nev\n## Scope\n## Acceptance Criteria\n## Test Plan\n## Related Context\n- relevance: x\n## References'
+sc=$(compute_quality_score "$GOOD_BODY" "main" "main")
+(( sc <= 70 )) && pass "title==branch capped at $sc (≤70)" || fail "title==branch NOT capped (got $sc)"
+
+# =============================================================================
+# T11 — Title fallback never returns the raw branch name
+# =============================================================================
+hdr "T11 — derive_title_from_change(branch=main) ≠ 'main'"
+FILES=$'.gitignore\nscripts/audit_garbage.sh\ndocs/engineering/repository-hygiene.md\n.garbage-audit-allowlist.yml'
+derived=$(derive_title_from_change "$FILES" "main")
+[[ "$derived" != "main" ]] && pass "title is descriptive: $derived" || fail "title is still 'main'"
+[[ "$derived" == *"chore("* ]] && pass "title carries conventional-commit prefix" || fail "title lacks conventional prefix: $derived"
+
+# =============================================================================
+# T12 — Related Context entries carry _relevance:_ reasons
+# =============================================================================
+hdr "T12 — Related Context emits relevance reasons"
+RELCNT=$(echo "$BODY" | grep -cE '_relevance:' || echo 0)
+(( RELCNT >= 1 )) && pass "found $RELCNT relevance reason(s) in body" || fail "no _relevance:_ reasons emitted"
+
+# =============================================================================
+# T13–T14 — Strict validator rejects defects
+# =============================================================================
+hdr "T13 — validate_body strict refuses placeholder body (rc=30)"
+set +e
+validate_body "$PLACEHOLDER_BODY" "title" "main" 1 2>/dev/null
+rc=$?
+set -e
+(( rc == 30 )) && pass "strict mode returned 30 on placeholders" || fail "strict mode returned $rc (expected 30)"
+
+hdr "T14 — validate_body strict refuses title==branch (rc=30)"
+set +e
+validate_body "$GOOD_BODY" "main" "main" 1 2>/dev/null
+rc=$?
+set -e
+(( rc == 30 )) && pass "strict mode returned 30 on title==branch" || fail "strict mode returned $rc (expected 30)"
+
+# =============================================================================
+# T15 — Default emitted body has NO duplicate H2
+# =============================================================================
+hdr "T15 — default body has no duplicate H2 sections"
+DUP=$(echo "$BODY" | grep -E '^## ' | sort | uniq -d || true)
+[[ -z "$DUP" ]] && pass "no duplicate H2 in emitted body" || fail "duplicate H2 detected: $DUP"
 
 # =============================================================================
 # Verbose body dump on demand

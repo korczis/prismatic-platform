@@ -1,8 +1,17 @@
-# Issue Generation — RFC-Grade Engineering Briefs (GITL v1.3.0)
+# Issue Generation — RFC-Grade Engineering Briefs (GITL v1.4.0)
 
-**Verze**: 1.0.0 (2026-05-09, doprovází GITL v1.3.0)
+**Verze**: 1.1.0 (2026-05-09 — doprovází GITL v1.4.0; reaguje na bad-case audit `Summary: main`)
 **Autor**: Tomáš Korcak (korczis)
 **Doctrine**: GITL — [`.aiad/policies/gitl-traceability-doctrine.policy.md`](../../.aiad/policies/gitl-traceability-doctrine.policy.md)
+
+> 🇨🇿 **Co je nového ve v1.4.0** (oproti v1.3.0):
+> - **Penalty-based quality scorer** — startuje na 100, aplikuje cap-y za detekované defekty (placeholder phrases → 60, duplicate H2 → 75, title==branch → 70, prázdný Problem Statement → 80, Related Context bez relevance reasons → 85, chybějící required section → 50). Přepsalo přefouknutý presence-only scorer který dával 100/100 i rozbitým výstupům.
+> - **Strict body validator** — `--strict` mód odmítne vytvořit issue s placeholder frázemi, duplicitními H2 sekcemi, nebo titulkem rovným názvu větve. Exit 30 BEFORE glab call.
+> - **Title fallback fix** — pro `--from-staged` na branch=main/master/HEAD generátor NIKDY nepoužije raw branch name. Místo toho: (1) konvenční commit z `git log -1 --pretty=%s`, (2) change-class + top-level adresáře.
+> - **Change-class detector + scope-aware sections** — `repo-hygiene` / `docs-only` / `infra-tooling` / `ci-cd` / `database` / `web` / `tests` / `app-runtime`. Edge Cases / Lifecycle role / Test Plan se adaptují podle třídy. Konec generic GenServer / hot-reload / supervisor-strategy bullets pro `.gitignore` změny.
+> - **Lifecycle role fix** — defaultní hodnota už NENÍ `runtime`. Repo-hygiene → "repository metadata / pre-commit surface". Docs-only → "documentation only (no runtime impact)". Infra-tooling → "developer tooling / pre-commit surface".
+> - **Related Context relevance reasons** — každá doctrine policy / ADR / doc dostane jednořádkový důvod (`_relevance: governs PERF pillar..._`). Default cap 5/5/5; `--verbose-context` zvyšuje na 15/15/15.
+> - **Technical Details vs Evidence dedup** — Technical Details nyní emituje per-file `+/−` Δ tabulku (`git diff --cached --numstat`). Žádná duplicita s Evidence.
 
 ---
 
@@ -114,33 +123,44 @@ Každé generované issue má **22+ sekcí + footer** ve fixní logické struktu
 
 ---
 
-## Quality Scoring Rubric (0–100)
+## Quality Scoring (v1.4.0 — penalty-based)
 
-Body je hodnoceno přes **11 dimenzí**, každá má fixní bodový strop:
+Body startuje na **100** a aplikuje **cap-y** podle detekovaných defektů. Worst cap wins:
 
-| Dimension | Max | Co se kontroluje |
-|-----------|-----|------------------|
-| Specificity | 10 | Context block + Branch ref |
-| Architectural depth | 10 | Architectural Context + System Relationship Graph |
-| Evidence density | 10 | Evidence section + Diff stats / Files changed |
-| Operational awareness | 15 | Impact Analysis + Deployment + Observability |
-| Implementation precision | 15 | Scope + Implementation Strategy + Edge Cases |
-| Validation rigor | 10 | Test Plan + concrete `mix` commands |
-| Regression intelligence | 10 | Regression Prevention + Root Cause Analysis |
-| Linked context density | 15 | Related Context + linked docs/policies |
-| Risk + rollback | 5 | Risk Assessment + Rollback Plan |
-| **Celkem** | **100** | |
+| Detected defect | Cap | Detekce |
+|-----------------|-----|---------|
+| Unresolved placeholder phrase | **≤60** | `To be deepened` / `refine during review` / `populate during` / `describe current` / `Classify after deeper` / `layer-specific` / bare `TBD` / `TODO` |
+| Duplicate H2 section | **≤75** | `^## ` lines deduplicated → if duplicates → cap |
+| Title equals branch name | **≤70** | `title == branch` literal compare |
+| Missing concrete Problem Statement | **≤80** | `## Problem Statement` block empty or contains banned phrase |
+| Related Context lacks relevance reasons | **≤85** | `## Related Context` exists but no `relevant because` / `relevance:` / `why:` markers |
+| Required structural section absent | **≤50** | One of Summary / Problem Statement / Context / Evidence / Scope / Acceptance Criteria / Test Plan / Related Context / References missing — body is skeletal-broken |
 
-**Thresholdy** (z mise spec):
+Banned phrase list lives in `QUALITY_BANNED_REGEX` constant in the script + is verified by both the scorer AND `validate_body()` so they never disagree.
+
+**Thresholds**:
 
 | Score | Klasifikace |
 |-------|-------------|
 | 90–100 | **Autonomous-execution-grade** — agent může pracovat bez dalšího kontextu |
-| 80–89 | Strong implementation brief — vhodné pro lidský review |
-| 70–79 | Incomplete — chybí 1–2 zásadní sekce |
-| <70 | Reject — generátor odmítne v `--strict` módu |
+| 80–89 | Strong brief — chybí drobné dopřesnění |
+| 60–79 | Defektní — má alespoň jeden cap-trigger; oprava před merge nutná |
+| ≤50 | Skeletal-broken — povinná sekce chybí; generátor odmítne |
 
-`--strict` flag gate-uje na ≥90. `--fail-under N` umožňuje custom práh.
+`--strict` gate-uje na ≥90 + spouští `validate_body()` který vrátí exit 30 dříve než glab call při placeholder/duplicate/title==branch.
+
+### Concrete cap example
+
+Bad-case z auditu (`Summary: main`, placeholder fráze, duplicate Diff statistics):
+
+| Defect detected | Cap |
+|-----------------|-----|
+| Placeholder fráze (`To be deepened during review`, `refine during review`, …) | 60 |
+| Title equals branch name (`main`) | 70 |
+| Duplicate H2 (`## Diff statistics` × 2 přes Evidence + Technical Details) | 75 |
+| **Final score** (worst cap wins) | **60** |
+
+Pre-fix tento brief dostával **100/100** od presence-only scoreru. Post-fix dostává **60** a v `--strict` módu **se nevytvoří vůbec**.
 
 ---
 
@@ -204,6 +224,47 @@ Co dělá evidence "good enough"?
 - **Validator outputs**: ručně paste z `mix compile --warnings-as-errors`, `mix credo`, `mix dialyzer`, `mix check.doctrines`
 - **Crash evidence / startup logs**: paste z `iex -S mix` nebo prod logs (sanitized)
 - **Evidence Gap acknowledgement**: pokud body je generated bez staged diff, automatic Evidence Gap notice + acquisition strategy
+
+---
+
+## Change-Class Detection (v1.4.0)
+
+Generátor detekuje **dominant change class** ze staged file paths a podle ní volí scope-aware obsah pro Edge Cases / Lifecycle role / Test Plan / Root Cause Analysis. Jedna třída vyhrává (most-specific first):
+
+| Class | Trigger | Lifecycle role | Edge Cases focus |
+|-------|---------|----------------|------------------|
+| `database` | `apps/*/priv/repo/migrations/*` | runtime + restart window | forward+rollback / locking / backfill / index changes |
+| `web` | `*router*.ex` / `*endpoint*.ex` / `*_live.ex` / `*_component.ex` / `apps/*/assets/*` / `priv/static/*` | runtime + restart window | PERF fence / Flowbite hygiene / browser compat / a11y / mobile |
+| `tests` | `*_test.exs` / `apps/*/test/*` (no other apps/) | test-time only | naming / isolation / async safety / fixtures / determinism |
+| `app-runtime` | `apps/*` (else branch) | runtime + restart window | nil states / startup / config / race / timeouts / fallback |
+| `ci-cd` | `.gitlab-ci*` / `.github/workflows/*` | CI pipeline | job graph / cache / runner tags / secret exposure |
+| `repo-hygiene` | `.gitignore` / `.gitattributes` / allowlists / `.githooks/*` (wins over `infra-tooling` if both) | repository metadata / pre-commit surface | false +/− / allowlist semantics / .gitignore precedence / pre-commit integration / submodule boundaries |
+| `infra-tooling` | `scripts/*` (no repo-hygiene markers) | developer tooling / pre-commit surface | CLI behaviour / exit codes / shell portability / path handling / idempotency |
+| `doctrine` | `.aiad/*` / `.claude/*` (no scripts/repo) | governance / pre-commit + CI gates | bypass discipline / parity / banned-pattern coverage / policy-doc sync |
+| `docs-only` | `docs/*` / `*.md` / `README*` (no apps/scripts/repo) | documentation only (no runtime) | broken links / fence balance / accuracy / bilingual hygiene |
+
+This detection killed the v1.3.0 horoscope where `.gitignore` + `scripts/audit_garbage.sh` produced "GenServer restart behavior", "distributed nodes", "hot reload", "supervisor strategy" edge cases.
+
+---
+
+## Related Context Caps + Relevance Reasons (v1.4.0)
+
+Každá entry v `## Related Context` má nyní **embedded relevance reason**:
+
+```markdown
+**Doctrine Policies** (cap: 5):
+
+- [`.aiad/policies/team-no-bypass-doctrine.policy.md`](.aiad/policies/team-no-bypass-doctrine.policy.md) — _relevance: governs bypass discipline for any pre-commit/CI gate touched here_
+- [`.aiad/policies/perf-runtime-fence.policy.md`](.aiad/policies/perf-runtime-fence.policy.md) — _relevance: governs PERF pillar (performance fence) for any request-path change_
+```
+
+Default caps: **5 doctrine policies / 5 ADRs / 5 docs**. Override:
+
+```bash
+scripts/gitl-create-issue.sh --verbose-context --from-staged   # 15/15/15
+```
+
+Reasons jsou odvozeny z file-stem keywords vs. (title + change_class + scope). Recognized policy name patterns mají dedicated reason (TEAM, SEAL, ZERO, PERF, NMND, TACH, DEPS, RDME, OTEL, WOS, hygiene, CZE, production-validation). Ostatní dostávají generic "keyword-matched against diff".
 
 ---
 
@@ -304,16 +365,32 @@ gitl-issue-quality:
 
 ---
 
+## Title Fallback Rules (v1.4.0)
+
+Pro `--from-staged` bez `-t/--title` se titulek odvozuje takto, v pořadí strategií:
+
+1. **Konvenční commit z poslední commit message** — pokud `git log -1 --pretty=%s` vrací řetězec splňující regex `^(feat|fix|refactor|chore|docs|test|perf|build|ci|style|revert|security)(\([^)]+\))?:\s+.+`, použije se verbatim.
+2. **Branch slug** — pokud branch má tvar `feature/foo-bar`, `fix/baz`, `refactor/qux`, atd. (NE `main`/`master`/`HEAD`/prázdné), slug se použije jako titulek (s prefixem `chore(<app>): ` pokud staged files dotýkají `apps/*`).
+3. **Change-class fallback** — `chore(repo): repository hygiene update (...)`, `docs: documentation update (...)`, `chore(scripts): tooling update (...)`, `feat(db): schema/migration change`, atd.
+
+**Hard guard**: pokud cokoliv nakonec produkuje `title == branch`, generátor warn-uje a re-derive-uje přes change-class fallback. Branch=main NIKDY neproniká do `## Summary`.
+
+---
+
 ## Backwards Compatibility Guarantee
 
-**Každý** v1.2.0 issue body satisfies v1.3.0 contract. Upgrade je **strict superset**:
+**Každý** v1.2.0 / v1.3.0 issue body satisfies v1.4.0 contract pro existující call sites. Upgrade je **strict superset CLI** + **breaking pro quality scoring**:
 
-- Všechny v1.2.0 sekce zachovány: Summary / Context / Impact / Technical Details / Acceptance Criteria / References
-- Všechny CLI flags zachovány: `-t/--title`, `-l/--label`, `-p/--priority`, `-m/--milestone`, `-a/--assignee`, `-b/--body`, `-s/--summary`, `--type`, `--from-commit-msg`, `--from-json`, `--from-staged`, `--dry-run`
-- Všechny exit kódy zachovány: 0 / 2 / 10 / 11 / 12 / 13 / 20 / 21
-- **Nově přidáno**: 3 flags (`--strict`, `--fail-under`, `--json`), 1 exit kód (30 = quality gate fail), 16 sekcí, linked-context graph, quality scoring
+- Všechny v1.2.0/v1.3.0 sekce zachovány: Summary / Context / Impact / Technical Details / Acceptance Criteria / References (snapshot test T5 chrání)
+- Všechny CLI flags zachovány: `-t`, `-l`, `-p`, `-m`, `-a`, `-b`, `-s`, `--type`, `--from-commit-msg`, `--from-json`, `--from-staged`, `--dry-run`, `--strict`, `--fail-under`, `--json`
+- Všechny exit kódy zachovány: 0 / 2 / 10 / 11 / 12 / 13 / 20 / 21 / 30
+- **Nově přidáno (v1.4.0)**:
+  - 1 flag (`--verbose-context`)
+  - Penalty-based scoring (breaking pro CI gates: stejný brief teď může dostat nižší skóre)
+  - Strict body validator (může exit 30 i když starý scorer dával ≥90)
+  - Title fallback rule změna (branch=main už nepronikne)
 
-**Migration**: žádná. Existující skripty volající generátor pracují beze změny.
+**Migration**: pokud máte CI gate na `quality_score >= N`, ověřte, že váš generated brief stále splňuje práh (penalty scorer je přísnější). Doporučeno: spustit `bash scripts/test-gitl-create-issue.sh` v CI před každým merge.
 
 ---
 

@@ -2,8 +2,9 @@
 # =============================================================================
 # scripts/gitl-create-issue.sh
 # =============================================================================
-# 🇨🇿 Vytvoří strukturované GitLab issue podle GITL doktríny v1.3.0
-#    (RFC-grade body — 22 sekcí, autonomous-execution-ready).
+# 🇨🇿 Vytvoří strukturované GitLab issue podle GITL doktríny v1.4.0
+#    (RFC-grade body — 22 sekcí, autonomous-execution-ready,
+#    penalty-based quality scoring, scope-aware sections).
 #
 #    Single entry point pro všechny use-cases: ruční (positional/-t),
 #    z commit-message souboru (--from-commit-msg), z aktuálních staged změn
@@ -286,6 +287,64 @@ detect_related_docs() {
   } | sort -u | head -8 | sed "s|$REPO_ROOT/||"
 }
 
+# Compute a one-line relevance reason for a given linked-context path. Reason
+# is derived from filename keywords vs. (title + change_class + scope) so the
+# emitted Related Context entry says WHY each item is included instead of being
+# a ceremonial Markdown sacrifice.
+# Args: 1=path, 2=kind (policy|adr|doc), 3=context_keywords (space-separated)
+relevance_reason() {
+  local path="$1" kind="$2" ctx="$3"
+  local stem; stem="$(basename "$path" .md)"
+  stem="${stem%.policy}"
+
+  case "$path" in
+    *gitl-traceability*)         echo "defines RFC-grade issue body schema (this issue's blueprint)" ;;
+    *team-no-bypass*|*team-doctrine*) echo "governs bypass discipline for any pre-commit/CI gate touched here" ;;
+    *hygiene*|*repository-hygiene*) echo "governs repository hygiene scope (allowlists, untracked artifacts)" ;;
+    *cze-czech*|*czech-language*) echo "governs bilingual content rules for any user-facing text touched here" ;;
+    *seal-*|*sealed-*)            echo "governs SEAL pillar (security boundary) for code in this scope" ;;
+    *zero-error*|*zero-runtime*) echo "governs ZERO pillar (runtime error elimination) for code in this scope" ;;
+    *perf-*|*performance-*)      echo "governs PERF pillar (performance fence) for any request-path change" ;;
+    *nmnd-*)                     echo "governs NMND pillar (no fallback acceptance) — review for placeholder-impl" ;;
+    *tach-*)                     echo "governs TACH pillar (test coverage) — verify tests added/updated" ;;
+    *deps-*)                     echo "governs DEPS pillar (dependency hygiene) — relevant if mix.exs touched" ;;
+    *rdme-*|*readme-*)           echo "governs RDME pillar (per-app README) — relevant if app boundary touched" ;;
+    *otel-*)                     echo "governs OTEL pillar (telemetry) — relevant if observability code touched" ;;
+    *worktree*|*wos-*)           echo "governs WOS doctrine (parallel-session safety) — relevant if branching" ;;
+    *production-validation*)     echo "governs three-phase deploy pipeline — relevant if deploy/release touched" ;;
+    *adr-*|*adr/*|*architecture/adr/*)
+      # ADR — derive from stem keywords
+      if [[ "$ctx" == *"$stem"* ]]; then echo "ADR matching diff keywords (\`${stem}\`)"
+      else echo "ADR keyword-matched against title/scope"; fi ;;
+    *)
+      # Doc / fallback
+      case "$kind" in
+        doc)    echo "stem-matched documentation for affected app(s)" ;;
+        policy) echo "doctrine policy keyword-matched against diff" ;;
+        adr)    echo "ADR keyword-matched against diff" ;;
+        *)      echo "keyword match" ;;
+      esac ;;
+  esac
+}
+
+# Render a list of paths as bullet-line entries with embedded relevance reason.
+# Args: 1=newline-separated paths, 2=kind, 3=context_keywords, 4=cap (default 5),
+#       5=link_prefix (e.g. ".aiad/" — used for relative-link rendering)
+render_related_list() {
+  local lines="$1" kind="$2" ctx="$3" cap="${4:-5}" link_prefix="${5:-}"
+  [[ -z "$lines" ]] && { printf -- '_None auto-detected._\n'; return; }
+  local count=0 line reason
+  while IFS= read -r line; do
+    [[ -z "$line" ]] && continue
+    (( count >= cap )) && break
+    reason="$(relevance_reason "$line" "$kind" "$ctx")"
+    printf -- '- [`%s`](%s) — _relevance: %s_\n' "$line" "$line" "$reason"
+    count=$((count + 1))
+  done <<< "$lines"
+  # Suppress overflow note when caller already capped via head -N
+  return 0
+}
+
 # Detect related GitLab issues via glab full-text search (best-effort, optional).
 detect_related_issues() {
   local title="$1"
@@ -330,42 +389,208 @@ detect_overlapping_branches() {
 }
 
 # =============================================================================
-# v1.3.0 — QUALITY SCORING (0–100 across 11 dimensions, threshold: 90 = autonomous)
+# v1.4.0 — QUALITY SCORING (penalty-based; starts at 100, applies caps for
+# detected defects). Threshold for autonomous-execution-grade: 90.
+#
+# Caps (worst-of):
+#   - Unresolved placeholder phrases     → cap 60
+#   - Duplicate H2 section               → cap 75
+#   - Title equals branch name           → cap 70
+#   - Missing concrete Problem Statement → cap 80
+#   - Related Context lacks reasons      → cap 85
+#   - Required structural section absent → cap 50 (skeleton broken)
+#
+# Banned phrase list MUST stay in sync with QUALITY_BANNED_REGEX +
+# validate_body() so scorer / validator / strict-gate never disagree.
 # =============================================================================
+QUALITY_BANNED_REGEX='(To be deepened|refine during review|populate during|describe current|Classify after deeper|layer-specific|^TBD$|^TODO$|unknown — refine|^[[:space:]]*TBD[[:space:]]*$)'
+
+# Required structural sections — if any of these are missing the body is
+# structurally broken and skeletal validation fails (cap 50).
+QUALITY_REQUIRED_SECTIONS=(
+  '## Summary'
+  '## Problem Statement'
+  '## Context'
+  '## Evidence'
+  '## Scope'
+  '## Acceptance Criteria'
+  '## Test Plan'
+  '## Related Context'
+  '## References'
+)
+
 compute_quality_score() {
-  local body="$1"
-  local score=0
-  # Specificity (10): meaningful Context block
-  echo "$body" | grep -qE '## Context'                  && score=$((score + 5))
-  echo "$body" | grep -qE '\*\*Branch\*\*: `[^(]'       && score=$((score + 5))
-  # Architectural depth (10)
-  echo "$body" | grep -qE '## Architectural Context'    && score=$((score + 5))
-  echo "$body" | grep -qE '## System Relationship Graph' && score=$((score + 5))
-  # Evidence density (10)
-  echo "$body" | grep -qE '## Evidence'                 && score=$((score + 5))
-  echo "$body" | grep -qE '(Diff statistics|Files changed)' && score=$((score + 5))
-  # Operational awareness (15)
-  echo "$body" | grep -qE '## Impact Analysis'          && score=$((score + 5))
-  echo "$body" | grep -qE '## Deployment / Rollout'     && score=$((score + 5))
-  echo "$body" | grep -qE '## Observability Impact'     && score=$((score + 5))
-  # Implementation precision (15)
-  echo "$body" | grep -qE '## Scope'                    && score=$((score + 5))
-  echo "$body" | grep -qE '## Implementation Strategy'  && score=$((score + 5))
-  echo "$body" | grep -qE '## Edge Cases'               && score=$((score + 5))
-  # Validation rigor (10)
-  echo "$body" | grep -qE '## Test Plan'                && score=$((score + 5))
-  echo "$body" | grep -qE '`mix '                        && score=$((score + 5))
-  # Regression intelligence (10)
-  echo "$body" | grep -qE '## Regression Prevention'    && score=$((score + 5))
-  echo "$body" | grep -qE '## Root Cause Analysis'      && score=$((score + 5))
-  # Linked context density (15)
-  echo "$body" | grep -qE '## Related Context'          && score=$((score + 5))
-  echo "$body" | grep -qE 'docs/.*\.md'                 && score=$((score + 5))
-  echo "$body" | grep -qE '\.policy\.md'                && score=$((score + 5))
-  # Risk + rollback (5)
-  echo "$body" | grep -qE '## Risk Assessment'          && score=$((score + 3))
-  echo "$body" | grep -qE '## Rollback Plan'            && score=$((score + 2))
-  echo "$score"
+  local body="$1" title="${2:-}" branch="${3:-}"
+  local cap=100
+  local _apply_cap
+  _apply_cap() { (( $1 < cap )) && cap=$1; return 0; }
+
+  # Placeholder phrases anywhere in body (cap 60)
+  if printf '%s\n' "$body" | grep -qE "$QUALITY_BANNED_REGEX"; then
+    _apply_cap 60
+  fi
+
+  # Duplicate ## section header (cap 75)
+  if printf '%s\n' "$body" | grep -E '^## ' | sort | uniq -d | grep -q .; then
+    _apply_cap 75
+  fi
+
+  # Title equals branch name verbatim (cap 70)
+  if [[ -n "$title" && -n "$branch" && "$title" == "$branch" ]]; then
+    _apply_cap 70
+  fi
+
+  # Problem Statement section exists but is placeholder-only (cap 80)
+  local ps_block
+  ps_block="$(printf '%s\n' "$body" | awk '
+    /^## Problem Statement/ { in_block=1; next }
+    in_block && /^## / { exit }
+    in_block { print }
+  ')"
+  if [[ -z "${ps_block// /}" ]]; then
+    _apply_cap 80
+  elif printf '%s\n' "$ps_block" | grep -qE "$QUALITY_BANNED_REGEX"; then
+    _apply_cap 80
+  fi
+
+  # Related Context exists but no relevance reasons (cap 85)
+  if printf '%s\n' "$body" | grep -qE '^## Related Context' \
+     && ! printf '%s\n' "$body" | grep -qiE '(relevant because|relevance:|why:)'; then
+    _apply_cap 85
+  fi
+
+  # Required-section presence check (cap 50 — skeletal failure)
+  local sec
+  for sec in "${QUALITY_REQUIRED_SECTIONS[@]}"; do
+    if ! printf '%s\n' "$body" | grep -qF "$sec"; then
+      _apply_cap 50
+      break
+    fi
+  done
+
+  echo "$cap"
+}
+
+# Pre-create body validator. In strict mode, returns nonzero (caller exits 30).
+# Always emits human-readable diagnostics on stderr when defects found.
+validate_body() {
+  local body="$1" title="${2:-}" branch="${3:-}" strict="${4:-0}"
+  local errs=()
+  local placeholder_hits dup_lines
+
+  placeholder_hits="$(printf '%s\n' "$body" | grep -nE "$QUALITY_BANNED_REGEX" | head -5 || true)"
+  if [[ -n "$placeholder_hits" ]]; then
+    errs+=("placeholder phrases present (first 5 hits):")
+    while IFS= read -r line; do errs+=("    $line"); done <<< "$placeholder_hits"
+  fi
+
+  dup_lines="$(printf '%s\n' "$body" | grep -E '^## ' | sort | uniq -d || true)"
+  if [[ -n "$dup_lines" ]]; then
+    errs+=("duplicate H2 sections:")
+    while IFS= read -r line; do errs+=("    $line"); done <<< "$dup_lines"
+  fi
+
+  if [[ -n "$title" && -n "$branch" && "$title" == "$branch" ]]; then
+    errs+=("title equals branch name: '$title' (use a descriptive title)")
+  fi
+
+  if (( ${#errs[@]} > 0 )); then
+    err "issue body validation found ${#errs[@]} defect(s):"
+    for e in "${errs[@]}"; do printf '    %s\n' "$e" >&2; done
+    if (( strict )); then return 30; fi
+  fi
+  return 0
+}
+
+# Detect the dominant change class from staged file paths. Used to pick
+# scope-appropriate Edge Cases / Lifecycle role / Test Plan. One class wins
+# (most-specific first), so a mixed diff with one .gitignore + 30 app files
+# stays "app-runtime", not "repo-hygiene".
+detect_change_class() {
+  local files="$1"
+  [[ -z "$files" ]] && { echo "unknown"; return; }
+  local has_app=0 has_docs=0 has_scripts=0 has_ci=0 has_repo=0
+  local has_migr=0 has_web=0 has_test=0 has_doctrine=0
+  local f
+  while IFS= read -r f; do
+    [[ -z "$f" ]] && continue
+    case "$f" in
+      apps/*/priv/repo/migrations/*) has_migr=1; has_app=1 ;;
+      apps/*/lib/*router*.ex|apps/*/lib/*endpoint*.ex)        has_web=1; has_app=1 ;;
+      apps/*/lib/*_live.ex|apps/*/lib/*_component.ex)         has_web=1; has_app=1 ;;
+      apps/*/assets/*|apps/*/priv/static/*)                   has_web=1; has_app=1 ;;
+      apps/*/test/*|*_test.exs)                               has_test=1; has_app=1 ;;
+      apps/*) has_app=1 ;;
+      .gitlab-ci*|.github/workflows/*)                        has_ci=1 ;;
+      docs/*|*.md|README*|CHANGELOG*)                         has_docs=1 ;;
+      scripts/*)                                              has_scripts=1 ;;
+      .aiad/*|.claude/*)                                      has_doctrine=1 ;;
+      .gitignore|.gitattributes|.editorconfig|.dockerignore)  has_repo=1 ;;
+      *-allowlist.yml|*-allowlist.yaml|*.allowlist)           has_repo=1 ;;
+      .githooks/*)                                            has_repo=1 ;;
+    esac
+  done <<< "$files"
+
+  (( has_migr )) && { echo "database"; return; }
+  (( has_web )) && { echo "web"; return; }
+  (( has_test && ! has_app )) && { echo "tests"; return; }
+  (( has_app )) && { echo "app-runtime"; return; }
+  (( has_ci )) && { echo "ci-cd"; return; }
+  (( has_doctrine && ! has_repo && ! has_scripts )) && { echo "doctrine"; return; }
+  # repo-hygiene wins over infra-tooling when both are present (a hygiene
+  # scanner script committed alongside .gitignore / allowlist is fundamentally
+  # a hygiene change, with the script being the implementation vehicle).
+  (( has_repo )) && { echo "repo-hygiene"; return; }
+  (( has_scripts )) && { echo "infra-tooling"; return; }
+  (( has_docs )) && { echo "docs-only"; return; }
+  echo "unknown"
+}
+
+# Lifecycle role for a given change class. NEVER "runtime" for non-runtime
+# classes — repo-hygiene/docs-only/infra-tooling are pre-commit/build-time
+# surfaces, not request-path code. This was the v1.3.0 lifecycle bug.
+lifecycle_for_class() {
+  case "$1" in
+    app-runtime|web|database) echo "**runtime + restart window**" ;;
+    tests)         echo "**test-time only** (no production runtime)" ;;
+    ci-cd)         echo "**CI pipeline** (no production runtime)" ;;
+    infra-tooling) echo "**developer tooling / pre-commit surface**" ;;
+    repo-hygiene)  echo "**repository metadata / pre-commit surface**" ;;
+    docs-only)     echo "**documentation only** (no runtime impact)" ;;
+    doctrine)      echo "**governance / pre-commit + CI gates**" ;;
+    *)             echo "**unclassified** (manual review required)" ;;
+  esac
+}
+
+# Derive a meaningful title when --from-staged has no -t. Strategy:
+#   1) Last commit subject if conventional-commit prefix → use it
+#   2) Otherwise change-class + top-level dirs of staged files
+# NEVER returns the raw branch name (the v1.3.0 "Summary: main" bug).
+derive_title_from_change() {
+  local files="$1" branch="$2"
+  local class; class=$(detect_change_class "$files")
+  local last_subj
+  last_subj="$(git -C "$REPO_ROOT" log -1 --pretty=%s 2>/dev/null || true)"
+  if printf '%s' "$last_subj" \
+     | grep -qE '^(feat|fix|refactor|chore|docs|test|perf|build|ci|style|revert|security)(\([^)]+\))?:[[:space:]]+.+'; then
+    echo "$last_subj"
+    return
+  fi
+  local areas
+  areas="$(printf '%s\n' "$files" | awk -F/ 'NF>0{print $1}' | sort -u | head -3 | paste -sd, - 2>/dev/null || echo)"
+  [[ -z "$areas" ]] && areas="repo"
+  case "$class" in
+    repo-hygiene)  echo "chore(repo): repository hygiene update (${areas})" ;;
+    docs-only)     echo "docs: documentation update (${areas})" ;;
+    infra-tooling) echo "chore(scripts): tooling update (${areas})" ;;
+    ci-cd)         echo "ci: pipeline update (${areas})" ;;
+    database)      echo "feat(db): schema/migration change" ;;
+    web)           echo "feat(web): UI/web change (${areas})" ;;
+    tests)         echo "test: test coverage update (${areas})" ;;
+    doctrine)      echo "chore(doctrine): policy update (${areas})" ;;
+    app-runtime)   echo "chore(${areas#apps/}): runtime change" ;;
+    *)             echo "chore: changes in ${areas}" ;;
+  esac
 }
 
 # =============================================================================
@@ -382,13 +607,16 @@ _render_bullets() {
   printf '%s\n' "$lines" | head -"$cap" | sed 's/^/- `/' | sed 's/$/`/'
 }
 
-# Render rich issue body from auto-derived context (v1.3.0 — RFC-grade, 22 sections).
+# Render rich issue body from auto-derived context (v1.4.0 — RFC-grade, 22 sections,
+# scope-aware: Edge Cases / Lifecycle role / Test Plan adapt to change-class so
+# repo-hygiene/docs-only/infra-tooling do NOT inherit GenServer/hot-reload boilerplate).
 # Args: title, summary, scope_label, type_label, files (newline-separated), branch, related_issues
 render_rich_body() {
   local title="$1" summary="$2" scope="$3" type="$4" files="$5" branch="$6" related="$7"
 
   # ---- core derivations ----
   local diffstat="" file_list="" file_count=0 apps_affected="" apps_list=""
+  local file_table=""
   if [[ -n "$files" ]]; then
     file_count=$(printf '%s\n' "$files" | grep -cE '.' || echo 0)
     file_list=$(printf '%s\n' "$files" | head -15 | sed 's/^/- `/' | sed 's/$/`/')
@@ -396,11 +624,26 @@ render_rich_body() {
     diffstat=$(git -C "$REPO_ROOT" diff --cached --shortstat 2>/dev/null || true)
     apps_list=$(printf '%s\n' "$files" | grep -oE '^apps/[a-z_]+' | sort -u | head -10)
     apps_affected=$(printf '%s\n' "$apps_list" | sed 's/^/- /')
+    # Per-file Δ table (Technical Details — distinct content from Evidence).
+    file_table="$(git -C "$REPO_ROOT" diff --cached --numstat 2>/dev/null \
+      | head -15 \
+      | awk 'BEGIN{print "| File | + | − |"; print "|------|---|---|"} {printf "| `%s` | %s | %s |\n", $3, $1, $2}')"
   fi
   local generated_at; generated_at=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
-  # ---- v1.3.0 context detectors ----
+  # ---- v1.4.0 context detectors ----
   local arch_layer; arch_layer=$(detect_arch_layer "$files")
+  local change_class; change_class=$(detect_change_class "$files")
+  local lifecycle_role; lifecycle_role=$(lifecycle_for_class "$change_class")
+  # Related-Context caps (5/5/5 default; --verbose-context expands to 15/15/15).
+  local REL_CAP_POLICIES=5 REL_CAP_ADRS=5 REL_CAP_DOCS=5
+  if [[ "${VERBOSE_CONTEXT:-0}" == "1" ]]; then
+    REL_CAP_POLICIES=15; REL_CAP_ADRS=15; REL_CAP_DOCS=15
+  fi
+  # ctx_keywords: keywords for relevance scoring (title + class + scope + apps)
+  local ctx_keywords
+  ctx_keywords="$(printf '%s %s %s %s' "$title" "$change_class" "$scope" "$apps_list" \
+    | tr '[:upper:]' '[:lower:]' | tr -c '[:alnum:]' ' ')"
   local rel_modules; rel_modules=$(detect_related_modules "$files")
   local upstream; upstream=$(detect_upstream_apps "$apps_list")
   local rel_adrs; rel_adrs=$(detect_related_adrs "$title" "$scope" "$files")
@@ -435,11 +678,26 @@ ${summary:-$title}
 $( if [[ -n "$summary" ]]; then
      printf -- '%s\n\n' "$summary"
    else
-     printf -- '_To be deepened during review. Initial scope inferred from staged diff and branch metadata; expand with: incorrect behaviour, expected behaviour, why current state is dangerous, whether issue is local/systemic, anti-pattern classification, doctrine violation classification, runtime hazard classification._\n\n'
+     # No human-supplied summary: emit a concrete diff-derived statement
+     # instead of a placeholder phrase. This is a real description of the
+     # change observed in the staged diff — not a request to "deepen later".
+     local _ps_kind="${change_class}"
+     case "$_ps_kind" in
+       repo-hygiene)  printf '%s\n\n' "Repository hygiene change touching ${file_count} file(s) at the repo metadata / pre-commit surface (e.g. \`.gitignore\`, allowlists, doctrine scanners). No runtime code paths are modified." ;;
+       docs-only)     printf '%s\n\n' "Documentation-only change across ${file_count} markdown file(s). No runtime, schema, or build behaviour is modified." ;;
+       infra-tooling) printf '%s\n\n' "Developer-tooling change in \`scripts/\` touching ${file_count} file(s). Affects local developer flow and pre-commit/CI behaviour, not production runtime." ;;
+       ci-cd)         printf '%s\n\n' "CI/CD pipeline change touching ${file_count} file(s). Affects pipeline behaviour (linting, gates, deploy steps); no runtime code paths." ;;
+       database)      printf '%s\n\n' "Schema/migration change touching ${file_count} file(s). Affects persistent storage shape; rollback complexity is elevated." ;;
+       web)           printf '%s\n\n' "Web-layer change (router/endpoint/LiveView/assets) touching ${file_count} file(s). Affects request path or rendered output." ;;
+       app-runtime)   printf '%s\n\n' "Runtime application code change touching ${file_count} file(s) across ${arch_layer:-core} layer." ;;
+       tests)         printf '%s\n\n' "Test-only change touching ${file_count} file(s). No production runtime impact." ;;
+       doctrine)      printf '%s\n\n' "Doctrine/governance change touching ${file_count} file(s) under \`.aiad/\` or \`.claude/\`. Affects policy enforcement and pre-commit/CI gates." ;;
+       *)             printf '%s\n\n' "Change touching ${file_count} file(s); concrete description not supplied via -s/--summary." ;;
+     esac
    fi )
-**Anti-pattern classification**: \`${type#type/}\` (auto-derived from conventional-commit prefix)
+**Change class**: \`${change_class}\`
+**Anti-pattern classification**: \`${type#type/}\` (from conventional-commit prefix)
 **Architectural layer**: \`${arch_layer}\`
-**Doctrine class candidates**: see *Related Context → Doctrine Policies* below.
 
 ## Context
 
@@ -470,21 +728,31 @@ $( case "$arch_layer" in
      *)                    echo "Layer not auto-classified. Add manual context here." ;;
    esac )
 
-**Lifecycle role**: $( case "$arch_layer" in
-  otp-supervision) echo "**runtime startup + restart**" ;;
-  api-boundary)    echo "**runtime request path** (hot path)" ;;
-  ui/liveview)     echo "**runtime request + persistent socket**" ;;
-  storage/persistence) echo "**runtime + migration window**" ;;
-  *) echo "**runtime**" ;;
-esac )
+**Lifecycle role**: ${lifecycle_role}
 
 **Boundaries crossed**: $(
-  case "$arch_layer" in
-    api-boundary)         echo "external HTTP, auth context, telemetry" ;;
-    security-boundary)    echo "policy enforcement, audit log, telemetry" ;;
-    storage/persistence)  echo "DB connection pool, transaction, schema" ;;
-    ui/liveview)          echo "WebSocket session, render cache, asset pipeline" ;;
-    *) echo "(layer-specific — refine during review)" ;;
+  # Boundaries are class-aware, NOT layer-aware. Repo-hygiene crosses no
+  # runtime boundary — emitting "external HTTP" for a .gitignore change was
+  # the v1.3.0 boundary-misclassification bug.
+  case "$change_class" in
+    repo-hygiene)  echo "git index, pre-commit hook chain" ;;
+    docs-only)     echo "documentation render pipeline only" ;;
+    infra-tooling) echo "shell environment, pre-commit hooks, CI runners" ;;
+    ci-cd)         echo "GitLab CI runners, pipeline state" ;;
+    doctrine)      echo "pre-commit hooks, \`mix check.doctrines\`, policy chain" ;;
+    tests)         echo "test runtime only (no production boundaries)" ;;
+    database)      echo "DB connection pool, transaction, schema" ;;
+    web)           echo "WebSocket session, render cache, asset pipeline" ;;
+    app-runtime)
+      case "$arch_layer" in
+        api-boundary)         echo "external HTTP, auth context, telemetry" ;;
+        security-boundary)    echo "policy enforcement, audit log, telemetry" ;;
+        storage/persistence)  echo "DB connection pool, transaction, schema" ;;
+        ui/liveview)          echo "WebSocket session, render cache, asset pipeline" ;;
+        otp-supervision)      echo "supervision tree, child specs, restart strategies" ;;
+        *)                    echo "internal module boundaries within \`${arch_layer}\` layer" ;;
+      esac ;;
+    *) echo "no specific runtime boundary identified" ;;
   esac )
 
 ## System Relationship Graph
@@ -511,23 +779,59 @@ $( if [[ -n "$rel_modules" ]]; then
      printf -- '_No defmodule declarations in staged diff._\n'
    fi )
 
-**Runtime collaborators** (inferred from layer):
+**Runtime collaborators** ($( [[ "$change_class" == "app-runtime" || "$change_class" == "web" || "$change_class" == "database" ]] && echo "inferred from layer" || echo "non-runtime change — collaborators are tooling/build")):
 
-$( case "$arch_layer" in
-     api-boundary)
-       echo "- \`PrismaticApi.Endpoint\` — Plug pipeline entry"
-       echo "- \`PrismaticApi.Router\` — request dispatch"
-       echo "- \`PrismaticApi.Security.ApiShield\` — pre-route security analysis"
-       echo "- \`PrismaticObservability\` (telemetry events: \`[:api, :request, :*]\`)" ;;
-     storage/persistence)
+$( case "$change_class" in
+     repo-hygiene)
+       echo "- pre-commit hook chain (\`.githooks/pre-commit.d/\`)"
+       echo "- \`scripts/audit_garbage.sh\` (or similar repository scanners)"
+       echo "- git index / staging logic" ;;
+     docs-only)
+       echo "- documentation pipeline (markdown render, link checker)"
+       echo "- \`mix check.doctrines\` (DOCS pillar)" ;;
+     infra-tooling)
+       echo "- pre-commit hooks (\`.githooks/pre-commit.d/\`)"
+       echo "- GitLab CI runners (linting / shellcheck stages)"
+       echo "- developer shell (zsh/bash invocation surface)" ;;
+     ci-cd)
+       echo "- \`.gitlab-ci.yml\` job graph"
+       echo "- GitLab CI runners + cache"
+       echo "- deploy targets (Fly.io / staging / production)" ;;
+     doctrine)
+       echo "- \`mix check.doctrines\` task"
+       echo "- pre-commit hook chain"
+       echo "- enforcement scripts under \`scripts/\`" ;;
+     tests)
+       echo "- ExUnit test runner"
+       echo "- test fixtures and \`test/support/\` helpers" ;;
+     database)
        echo "- \`Ecto.Repo\` — connection pool"
-       echo "- \`Postgrex.Connection\` (or backend equivalent)"
-       echo "- migration runner (\`mix ecto.migrate\`)" ;;
-     otp-supervision)
-       echo "- parent supervisor (consult \`application.ex children/0\`)"
-       echo "- \`:telemetry\` lifecycle events (\`[:application, :start, :*]\`)" ;;
+       echo "- migration runner (\`mix ecto.migrate\`)"
+       echo "- backend connection (\`Postgrex.Connection\` or equivalent)" ;;
+     web)
+       echo "- \`Phoenix.Endpoint\` / \`Phoenix.Router\`"
+       echo "- LiveView socket process"
+       echo "- asset pipeline (esbuild/tailwind)" ;;
+     app-runtime)
+       case "$arch_layer" in
+         api-boundary)
+           echo "- \`PrismaticApi.Endpoint\` — Plug pipeline entry"
+           echo "- \`PrismaticApi.Router\` — request dispatch"
+           echo "- \`PrismaticApi.Security.ApiShield\` — pre-route security analysis"
+           echo "- \`PrismaticObservability\` (telemetry events: \`[:api, :request, :*]\`)" ;;
+         storage/persistence)
+           echo "- \`Ecto.Repo\` — connection pool"
+           echo "- \`Postgrex.Connection\` (or backend equivalent)"
+           echo "- migration runner (\`mix ecto.migrate\`)" ;;
+         otp-supervision)
+           echo "- parent supervisor (consult \`application.ex children/0\`)"
+           echo "- \`:telemetry\` lifecycle events (\`[:application, :start, :*]\`)" ;;
+         *)
+           echo "- modules listed in *Related Modules* below"
+           echo "- callers listed in *Downstream consumers* above" ;;
+       esac ;;
      *)
-       echo "_Layer-specific collaborators — populate during architectural review._" ;;
+       echo "- _no runtime collaborators identified for this change class_" ;;
    esac )
 
 ## Impact
@@ -564,45 +868,56 @@ $( [[ -n "$diffstat" ]] && printf -- '**Diff statistics**: \`%s\`\n\n' "${diffst
 $( if [[ -n "$file_list" ]]; then
      printf -- '**Files changed** (%d total):\n\n%s\n' "$file_count" "$file_list"
    else
-     printf -- '_No staged files at issue creation time. Implementation pending._\n'
-   fi )
-
-$( if [[ $file_count -eq 0 ]]; then
-     printf -- '\n**Evidence Gap**: no staged files. Acquisition strategy: stage the implementation diff and re-run \`scripts/gitl-create-issue.sh --from-staged\` to populate evidence.\n'
+     printf -- '**Evidence gap**: no staged files at issue creation. Stage the implementation diff and re-run \`scripts/gitl-create-issue.sh --from-staged\` to populate this section.\n'
    fi )
 
 ## Technical Details
 
-$( [[ -n "$diffstat" ]] && printf -- '**Diff statistics**: %s\n\n' "${diffstat## }" )
-$( if [[ -n "$file_list" ]]; then
-     printf -- '**Files changed** (%d total):\n\n%s\n' "$file_count" "$file_list"
+$( if [[ -n "$file_table" ]]; then
+     printf -- 'Per-file change size (\`git diff --cached --numstat\`, top-15):\n\n%s\n' "$file_table"
    else
-     printf -- '_No staged files at issue creation time. Implementation pending._\n'
+     printf -- '_No per-file numstat available (no staged files)._\n'
+   fi )
+
+$( if (( file_count > 15 )); then
+     printf -- '\n_… and %d more files (see \`Evidence\` for full list)._\n' "$((file_count - 15))"
    fi )
 
 ## Root Cause Analysis
 
-_Auto-classification (confidence: low — refine during review):_
-
-$( case "${type}::${arch_layer}" in
-     type/fix::api-boundary)         echo "- **doctrine drift** — likely SEAL/ZERO regression on the request boundary." ;;
-     type/fix::security-boundary)    echo "- **missing enforcement** or **unsafe fallback** — likely SEAL violation." ;;
-     type/fix::otp-supervision)      echo "- **startup ordering issue** or **race condition** — likely supervisor restart hazard." ;;
-     type/fix::storage/persistence)  echo "- **migration drift** or **partial refactor** — schema/runtime mismatch." ;;
-     type/perf::*)                   echo "- **stale abstraction** or **observability blind spot** — likely PERF pillar regression." ;;
-     type/refactor::*)               echo "- **partial refactor** — code reorganization without behavioural change." ;;
-     type/test::*)                   echo "- **missing tests** — TACH coverage gap being closed." ;;
-     type/docs::*)                   echo "- **documentation drift** — DOCS pillar correction." ;;
-     *)                              echo "- _Classify after deeper investigation. Candidates: doctrine drift, startup ordering, unsafe fallback, missing enforcement, race condition, partial refactor, stale abstraction, generated-code issue, observability blind spot, worktree conflict, migration drift, runtime mismatch, missing tests._" ;;
+$( # Per change-class, anti-patterns are different. Repo-hygiene issues are
+   # NOT "doctrine drift on request boundary" — they are scanner false-positives,
+   # missing allowlist entries, or hook coverage gaps. Class-aware classification.
+   case "${change_class}::${type}" in
+     repo-hygiene::*)   echo "- **repository hygiene gap** — patterns or scanners do not yet cover this directory/file class." ;;
+     docs-only::*)      echo "- **documentation drift** — DOCS pillar follow-up; no runtime cause." ;;
+     infra-tooling::*)  echo "- **developer-tooling gap** — script behaviour or coverage missing for this case." ;;
+     ci-cd::*)          echo "- **pipeline gap** — CI step missing, misordered, or lacks failure visibility." ;;
+     doctrine::*)       echo "- **doctrine policy update** — clarification, scope expansion, or enforcement strengthening." ;;
+     tests::*)          echo "- **test coverage gap** (TACH pillar) — case previously not asserted." ;;
+     database::*)       echo "- **schema/migration change** — verify rollback safety + data shape compatibility." ;;
+     web::type/fix)     echo "- **request-path regression** — SEAL/ZERO/PERF candidate; confirm via pre-commit grep + telemetry." ;;
+     web::*)            echo "- **UI/web change** — verify Flowbite hygiene (FLLM) and asset pipeline integrity." ;;
+     app-runtime::type/fix)
+       case "$arch_layer" in
+         api-boundary)         echo "- **doctrine drift on request boundary** — SEAL/ZERO/PERF candidate." ;;
+         security-boundary)    echo "- **missing enforcement / unsafe fallback** — SEAL pillar violation candidate." ;;
+         otp-supervision)      echo "- **startup ordering / restart hazard** — supervisor strategy review needed." ;;
+         storage/persistence)  echo "- **migration drift / schema-runtime mismatch**." ;;
+         *)                    echo "- **runtime defect in \`${arch_layer}\` layer** — see Evidence for affected modules." ;;
+       esac ;;
+     app-runtime::type/perf) echo "- **performance regression** — PERF pillar candidate; verify against fence (page <250ms / render <100ms)." ;;
+     app-runtime::type/refactor) echo "- **structural refactor** — no behavioural change expected; assert via test parity." ;;
+     *) echo "- **${change_class}** change of type \`${type#type/}\` — root cause determined by review of staged diff." ;;
    esac )
 
-**Confidence**: \`low\` (heuristic from type+layer; deepen during review).
+**Confidence**: \`heuristic\` — derived from \`change_class=${change_class}\` × \`type=${type}\` × \`arch_layer=${arch_layer}\`.
 
 ## Scope
 
 **In Scope** (auto-derived from staged diff):
 
-$( if [[ -n "$file_list" ]]; then echo "$file_list" | head -10; else echo "_No staged scope yet._"; fi )
+$( if [[ -n "$file_list" ]]; then echo "$file_list" | head -10; else echo "_No staged scope at issue creation; populate by staging the implementation diff before \`--from-staged\`._"; fi )
 
 **Out of Scope** (explicitly forbidden in this issue):
 
@@ -642,20 +957,137 @@ $( if [[ -n "$rel_modules" ]]; then
 
 ## Edge Cases
 
+$( # Class-specific edge case lists. The v1.3.0 generator emitted GenServer /
+   # distributed-nodes / hot-reload / supervisor-strategy bullets for shell
+   # scripts and .gitignore changes — that horoscope is gone. Each class has
+   # its own narrow, applicable surface.
+   case "$change_class" in
+     repo-hygiene)
+       cat <<'EDGE'
+Investigate at minimum (repo-hygiene surface):
+
+- **False positives** in any added scanner — does it flag legitimate files (e.g. submodules, generated artifacts that ARE intentionally tracked)?
+- **False negatives** — does it miss the class of garbage it claims to catch?
+- **Allowlist semantics** — exact path match vs glob vs prefix; case sensitivity; trailing slashes for dirs.
+- **`.gitignore` precedence** — patterns relative to repo root vs. nested rules; verify negation rules (`!path`) are not silently overridden.
+- **Pre-commit integration** — does the hook block on findings, or just warn? Does it run in `--from-staged` flow as well as full-tree?
+- **Worktree safety** — scanner must NOT touch `garden/` or `data/reference` (git submodules) — confirm exclusion.
+- **Submodule boundaries** — running across submodule trees can produce duplicate or noisy output.
+- **Performance** — full-repo scan time; is the scanner safe to run pre-commit (subsecond) or only on demand?
+- **Bypass surface** — is there a documented narrow-case bypass (TEAM doctrine pillar #22), or does it block legitimate work?
+EDGE
+       ;;
+     docs-only)
+       cat <<'EDGE'
+Investigate at minimum (documentation surface):
+
+- **Broken links** — internal anchors and relative paths still resolve.
+- **Code-block fences** — every ` ``` ` opening has a matching close.
+- **Accuracy** — code samples compile / commands run as written.
+- **Bilingual hygiene (CZE pillar)** — Czech intro + English technical body where required.
+- **Consistency** — no divergence from sibling docs covering the same topic.
+- **Front-matter / metadata** — version, last-updated, owner fields current.
+EDGE
+       ;;
+     infra-tooling)
+       cat <<'EDGE'
+Investigate at minimum (developer-tooling surface):
+
+- **CLI behaviour** — every flag documented in `--help`; positional vs flag args unambiguous.
+- **Exit codes** — distinct codes for distinct failure modes; documented in script header.
+- **Shell portability** — `set -euo pipefail`; bash 3.2 (macOS) compatibility if not gated; no GNU-only flags without fallback.
+- **Path handling** — quoting; spaces in paths; `$REPO_ROOT` derivation independent of cwd.
+- **Idempotency** — re-running the script does not corrupt or duplicate state.
+- **Pre-commit integration** — runtime budget (M5M pillar: <5 min); does hook block or warn?
+- **Worktree safety** — script must work from any worktree without leaking into siblings.
+- **Dependency surface** — required external commands (`jq`, `glab`, `git`) with clean error if missing.
+EDGE
+       ;;
+     ci-cd)
+       cat <<'EDGE'
+Investigate at minimum (CI/CD surface):
+
+- **Job graph correctness** — needs/dependencies; parallel vs sequential ordering.
+- **Cache invalidation** — cache keys cover all inputs that affect the output.
+- **Runner tag policy** — jobs target intended runners only.
+- **Secret exposure** — no credentials in logs; masked variables used everywhere.
+- **Failure visibility** — broken job produces actionable error, not silent skip.
+- **Rollback safety** — pipeline failure does not leave deploy in mid-state.
+EDGE
+       ;;
+     doctrine)
+       cat <<'EDGE'
+Investigate at minimum (doctrine surface):
+
+- **Bypass discipline** — narrow-case bypass tags (TEAM pillar #22) documented; no blanket `--no-verify`.
+- **Pre-commit + CI parity** — both gates enforce the same rule.
+- **Banned pattern coverage** — regex covers real anti-patterns without flagging legitimate idioms.
+- **False positive cost** — is the burden on legitimate work proportional to the risk it prevents?
+- **Policy doc updated** — `.aiad/policies/<pillar>.policy.md` kept in sync with hook implementation.
+EDGE
+       ;;
+     tests)
+       cat <<'EDGE'
+Investigate at minimum (test surface):
+
+- **Test name describes the assertion** (TACH pillar) — not "it works".
+- **Setup/teardown isolation** — no shared mutable state between tests.
+- **Async safety** — `async: true` only when truly side-effect-free.
+- **Fixture freshness** — fixtures regenerated when source data changes.
+- **Determinism** — no time/random/network coupling without mocks or seeds.
+EDGE
+       ;;
+     database)
+       cat <<'EDGE'
+Investigate at minimum (storage/migration surface):
+
+- **Forward + rollback** — `mix ecto.migrate` and `mix ecto.rollback` both verified in a worktree.
+- **Concurrent-write safety** — locking strategy under load (esp. `ALTER TABLE` on large tables).
+- **Backfill behaviour** — defaults set on existing rows; consider phased backfill for >1M rows.
+- **Index changes** — created `CONCURRENTLY` where supported.
+- **Data-shape contract** — no readers/writers in older deploy versions broken by the new shape.
+EDGE
+       ;;
+     web)
+       cat <<'EDGE'
+Investigate at minimum (web/request surface):
+
+- **Performance fence** — page <250ms, server render <100ms, LiveView mount <150ms (PERF pillar).
+- **Flowbite hygiene** (FLLM pillar) — components and CSS tokens follow Flowbite conventions.
+- **Browser compatibility** — D3.js / MetaMask SES extension matrix (see Milestones doc).
+- **Accessibility** — keyboard-only flow + ARIA on interactive components.
+- **Mobile** — viewport behaviour at 320–390px widths.
+- **Session safety** — CSRF token; LiveView socket reauthentication.
+EDGE
+       ;;
+     app-runtime)
+       cat <<EDGE
+Investigate at minimum (\`${arch_layer}\` runtime surface):
+
+- **Nil states** — \`nil\` defaults at module boundaries.
+- **Startup degradation** — behaviour when upstream deps fail to start.
+- **Missing config** — \`Application.get_env/3\` defaults; \`config/runtime.exs\` overrides.
+- **Race conditions** — concurrent paths sharing state.
+- **Malformed inputs** — defensive parsing at every external boundary.
+- **Timeout behavior** — every external call MUST have a finite timeout (5s default; 30s max — PERF pillar).
+- **Fallback behavior** — no silent fallback acceptance on security-critical paths (NMND pillar).
+- **Restart behavior** — supervisor strategy and child spec when this process crashes.
+$( case "$arch_layer" in
+     api-boundary|security-boundary) echo "- **Auth/authz boundary** — verify shielded path coverage." ;;
+     otp-supervision) echo "- **Hot reload + distributed nodes** — supervisor changes can require full restart." ;;
+   esac )
+EDGE
+       ;;
+     *)
+       cat <<'EDGE'
 Investigate at minimum:
 
-- **Nil states**: \`nil\` for any new optional fields; default-handling at module boundaries.
-- **Startup degradation**: behaviour when this module's deps fail to start (\`Application.ensure_started\` semantics).
-- **Missing config**: \`Application.get_env/3\` defaults; \`config/runtime.exs\` overrides.
-- **Hot reload**: code-reload behaviour for any new state in GenServers / supervised processes.
-- **Distributed nodes**: cross-node messaging if affected (cluster topology in \`prismatic\` umbrella).
-- **Partial dependencies**: behaviour when one upstream app is unavailable.
-- **Race conditions**: concurrent request paths sharing state (especially relevant for \`${arch_layer}\`).
-- **Malformed inputs**: especially relevant for \`api-boundary\` / \`security-boundary\` layers — every field must be defensively parsed.
-- **Timeout behavior**: every external call MUST have a finite timeout (5s default; 30s max — see PERF doctrine).
-- **Degraded mode behavior**: behaviour when feature flag disables this code path.
-- **Fallback behavior**: explicitly forbid silent fallback acceptance for security-critical paths (NMND).
-- **Runtime restart**: what happens when this process crashes — supervisor strategy and child spec.
+- **Idempotency** — re-running the change has no side effect.
+- **Failure visibility** — errors surface promptly (no silent swallowing).
+- **Documented behaviour** — observed behaviour matches written expectations.
+EDGE
+       ;;
+   esac )
 
 ## Acceptance Criteria
 
@@ -672,36 +1104,122 @@ Investigate at minimum:
 
 **Targeted commands** (run before merge):
 
+$( case "$change_class" in
+     repo-hygiene)
+       cat <<'TP'
+```bash
+# 1. Shell syntax check on any added/modified scripts
+shellcheck scripts/*.sh && bash -n scripts/*.sh
+
+# 2. Run the scanner / hook on a fixture set
+scripts/audit_garbage.sh --check     # or applicable subcommand
+
+# 3. Pre-commit hook chain (must remain green)
+just pre-commit-validate
+
+# 4. Doctrine compliance for changed paths
+mix check.doctrines --changed
+```
+TP
+       ;;
+     docs-only)
+       cat <<'TP'
+```bash
+# 1. Markdown link check (if available)
+mix check.links --changed   # or markdown-link-check on changed files
+
+# 2. Code-fence balance / structural sanity
+grep -c '^```' <changed-doc>.md   # must be even
+
+# 3. Doctrine: DOCS pillar
+mix check.doctrines --changed
+```
+TP
+       ;;
+     infra-tooling)
+       cat <<'TP'
+```bash
+# 1. Shell syntax + lint
+bash -n scripts/<changed>.sh
+shellcheck scripts/<changed>.sh
+
+# 2. Dry-run / fixture exercise
+bash scripts/<changed>.sh --dry-run --help
+
+# 3. Pre-commit chain
+just pre-commit-validate
+
+# 4. Doctrine
+mix check.doctrines --changed
+```
+TP
+       ;;
+     ci-cd)
+       cat <<'TP'
+```bash
+# 1. Lint pipeline definition
+bash scripts/lint_gitlab_ci.sh
+
+# 2. Push to a throwaway branch and observe pipeline (NEVER `main` for CI changes)
+git push origin HEAD:refs/heads/ci-test-$(date +%Y%m%d-%H%M%S)
+
+# 3. Doctrine
+mix check.doctrines --changed
+```
+TP
+       ;;
+     database)
+       cat <<'TP'
+```bash
+# 1. Compile clean
+mix compile --warnings-as-errors --force
+
+# 2. Migrate forward + rollback (in a worktree, NOT main repo)
+mix ecto.migrate && mix ecto.rollback && mix ecto.migrate
+
+# 3. App-targeted tests
+mix test apps/prismatic_storage_*
+
+# 4. Pre-commit + doctrine
+just pre-commit-validate && mix check.doctrines --changed
+```
+TP
+       ;;
+     web)
+       cat <<TP
+\`\`\`bash
+# 1. Compile clean
+mix compile --warnings-as-errors --force
+
+# 2. Targeted tests
+$( if [[ -n "$apps_list" ]]; then printf 'mix test %s\n' "$(echo "$apps_list" | head -1)"; else printf 'mix test\n'; fi )
+
+# 3. Asset build sanity
+mix assets.build
+
+# 4. Pre-commit + doctrine
+just pre-commit-validate && mix check.doctrines --changed
+\`\`\`
+TP
+       ;;
+     tests|app-runtime|*)
+       cat <<TP
 \`\`\`bash
 # 1. Compile clean (no warnings)
 mix compile --warnings-as-errors --force
 
-# 2. Targeted tests (apps under change)
-$( if [[ -n "$apps_list" ]]; then
-     local first_app; first_app=$(echo "$apps_list" | head -1)
-     printf 'mix test %s\n' "$first_app"
-   else
-     printf 'mix test\n'
-   fi )
+# 2. Targeted tests
+$( if [[ -n "$apps_list" ]]; then printf 'mix test %s\n' "$(echo "$apps_list" | head -1)"; else printf 'mix test\n'; fi )
 
 # 3. Doctrine compliance for changed files only
 mix check.doctrines --changed
 
 # 4. Pre-commit hooks (matches CI)
 just pre-commit-validate
-
-# 5. Smoke / health (if API or storage layer)
-$( if [[ "$arch_layer" =~ ^(api|storage) ]]; then
-     printf 'just smoke-test staging\n'
-   else
-     printf '# (not applicable for layer=%s)\n' "$arch_layer"
-   fi )
 \`\`\`
-
-**Expected before/after behaviour**:
-
-- _Before_: describe current (broken/missing) behaviour observed in evidence.
-- _After_: describe deterministic, doctrine-compliant behaviour matching *Acceptance Criteria*.
+TP
+       ;;
+   esac )
 
 ## Regression Prevention
 
@@ -760,19 +1278,13 @@ $( if [[ -n "$apps_list" ]]; then
 
 ## Documentation Impact
 
-Files likely to need updates (refine during review):
-
 $( if [[ -n "$rel_docs" ]]; then
-     printf '%s\n' "$rel_docs" | sed 's/^/- /'
+     printf -- 'Files likely to need updates (verify during review):\n\n%s\n' "$(printf '%s\n' "$rel_docs" | sed 's/^/- /')"
    else
-     printf -- '- _No matching docs auto-detected — verify if app-level README or CLAUDE.md needs update._\n'
+     printf -- '_No matching docs auto-detected. Confirm whether app-level README or CLAUDE.md needs update._\n'
    fi )
 
-**Doctrine documents to consider**:
-
-$( printf '%s\n' "$rel_policies" | sed 's/^/- /' )
-
-**Top-level governance**: \`CLAUDE.md\`, \`AGENTS.md\` updates only if architectural conventions change.
+**Top-level governance**: \`CLAUDE.md\` / \`AGENTS.md\` only if architectural conventions change.
 
 ## Risk Assessment
 
@@ -798,34 +1310,26 @@ $( printf '%s\n' "$rel_policies" | sed 's/^/- /' )
 
 ## Related Context
 
-**Linked context graph** (auto-resolved at issue creation time):
+_Each entry includes a one-line relevance reason. Default caps: 5 doctrine policies / 5 ADRs / 5 docs (raise with \`--verbose-context\`)._
 
-**Doctrine Policies** (relevance-ranked, top-8):
+**Doctrine Policies** (cap: ${REL_CAP_POLICIES}):
 
-$( printf '%s\n' "$rel_policies" | sed 's/^/- [`/;s/$/`](\/&)/' | sed 's|](/.aiad|](.aiad|' )
+$( render_related_list "$rel_policies" "policy" "$ctx_keywords" "$REL_CAP_POLICIES" )
 
-**Architecture Decision Records**:
+**Architecture Decision Records** (cap: ${REL_CAP_ADRS}):
 
-$( if [[ -n "$rel_adrs" ]]; then
-     printf '%s\n' "$rel_adrs" | sed 's/^/- [`/;s/$/`](\/&)/' | sed 's|](/docs|](docs|'
-   else
-     printf -- '- _No matching ADRs auto-detected. Consider filing one if this is a permanent architectural decision._\n'
-   fi )
+$( render_related_list "$rel_adrs" "adr" "$ctx_keywords" "$REL_CAP_ADRS" )
 
-**Documentation**:
+**Documentation** (cap: ${REL_CAP_DOCS}):
 
-$( if [[ -n "$rel_docs" ]]; then
-     printf '%s\n' "$rel_docs" | sed 's/^/- [`/;s/$/`](\/&)/' | sed 's|](/docs|](docs|'
-   else
-     printf -- '- _No app-stem-matched docs auto-detected._\n'
-   fi )
+$( render_related_list "$rel_docs" "doc" "$ctx_keywords" "$REL_CAP_DOCS" )
 
 **Related Modules** (defined in this diff):
 
 $( if [[ -n "$rel_modules" ]]; then
      printf '%s\n' "$rel_modules" | sed 's/^/- `/;s/$/`/'
    else
-     printf -- '- _None_\n'
+     printf -- '_None — change does not introduce new top-level modules._\n'
    fi )
 
 **Related Issues** (glab full-text search):
@@ -833,7 +1337,7 @@ $( if [[ -n "$rel_modules" ]]; then
 $( if [[ -n "$rel_issues" ]]; then
      printf '%s\n' "$rel_issues" | sed 's/^/- /'
    else
-     printf -- '- _No matching issues found via \`glab issue list --search\`._\n'
+     printf -- '_No matching issues found via \`glab issue list --search\`._\n'
    fi )
 
 **Active Worktrees**:
@@ -841,7 +1345,7 @@ $( if [[ -n "$rel_issues" ]]; then
 $( if [[ -n "$overlap_wts" ]]; then
      printf '%s\n' "$overlap_wts"
    else
-     printf -- '- _None overlapping_\n'
+     printf -- '_None overlapping._\n'
    fi )
 
 **Recently-Touched Branches** (30-day window):
@@ -849,7 +1353,7 @@ $( if [[ -n "$overlap_wts" ]]; then
 $( if [[ -n "$overlap_brs" ]]; then
      printf '%s\n' "$overlap_brs" | sed 's/^/- `/;s/$/`/'
    else
-     printf -- '- _None_\n'
+     printf -- '_None._\n'
    fi )
 
 ## References
@@ -869,7 +1373,7 @@ _Computed at issue creation time across 11 dimensions (specificity, evidence den
 
 ---
 
-_Generated by \`gitl-create-issue.sh\` at ${generated_at} · GITL v1.3.0 RFC-grade body · 22 sections + footer · autonomous-execution-ready_
+_Generated by \`gitl-create-issue.sh\` at ${generated_at} · GITL v1.4.0 RFC-grade body (penalty-based scoring + scope-aware sections) · ${file_count} file(s) · class=\`${change_class}\`_
 EOF
 }
 
@@ -880,6 +1384,7 @@ TITLE=""; LABELS=(); PRIORITY=""; MILESTONE=""; ASSIGNEE="$DEFAULT_ASSIGNEE"
 BODY=""; TYPE_OVERRIDE=""; FROM_MSG=""; FROM_JSON=""; FROM_STAGED=0
 DRY_RUN=0; SUMMARY_OVERRIDE=""
 STRICT=0; FAIL_UNDER=""; OUTPUT_JSON=0
+VERBOSE_CONTEXT=0   # raise default 5/5/5 caps on Related Context
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -896,6 +1401,7 @@ while [[ $# -gt 0 ]]; do
     --from-staged)     FROM_STAGED=1; shift ;;
     --dry-run)         DRY_RUN=1; shift ;;
     --strict)          STRICT=1; shift ;;
+    --verbose-context) VERBOSE_CONTEXT=1; shift ;;
     --fail-under)      FAIL_UNDER="$2"; shift 2 ;;
     --json)            OUTPUT_JSON=1; shift ;;
     -h|--help)         sed -n '/^# Usage:/,/^# Doctrine:/p' "$0" | sed 's/^# \?//'; exit 0 ;;
@@ -939,14 +1445,36 @@ if [[ -z "$FROM_JSON" ]]; then
   fi
 fi
 
-# Title fallback for --from-staged: derive from branch + diff scope
+# Title fallback for --from-staged: derive a MEANINGFUL title from the staged
+# diff (NEVER the raw branch name). Strategy lives in derive_title_from_change.
+# Branch is allowed as input ONLY if it carries a conventional-commit-shaped
+# slug (feature/foo / fix/bar) — main/master/HEAD never bleed through.
 if [[ -z "$TITLE" ]] && (( FROM_STAGED )); then
-  branch_clean="${BRANCH#feature/}"; branch_clean="${branch_clean#fix/}"
-  branch_clean="${branch_clean#refactor/}"; branch_clean="${branch_clean#chore/}"
-  primary_app="$(printf '%s\n' "$STAGED_FILES" | grep -oE '^apps/[a-z_]+' | sort -u | head -1 || true)"
-  primary_app="${primary_app#apps/}"
-  TITLE="${branch_clean//-/ }"
-  [[ -n "$primary_app" ]] && TITLE="chore(${primary_app#prismatic_}): ${TITLE}"
+  branch_slug=""
+  case "$BRANCH" in
+    main|master|HEAD|'') ;;
+    feature/*|fix/*|refactor/*|chore/*|docs/*|feat/*|test/*|perf/*|ci/*|build/*|security/*)
+      branch_slug="${BRANCH#*/}"
+      # strip optional issue-id prefix like "1234-foo"
+      branch_slug="$(printf '%s' "$branch_slug" | sed -E 's/^[0-9]+-//')"
+      ;;
+  esac
+  if [[ -n "$branch_slug" ]]; then
+    primary_app="$(printf '%s\n' "$STAGED_FILES" | grep -oE '^apps/[a-z_]+' | sort -u | head -1 || true)"
+    primary_app="${primary_app#apps/}"
+    TITLE="${branch_slug//-/ }"
+    [[ -n "$primary_app" ]] && TITLE="chore(${primary_app#prismatic_}): ${TITLE}"
+  else
+    TITLE="$(derive_title_from_change "$STAGED_FILES" "$BRANCH")"
+  fi
+fi
+
+# Hard guard: title must never equal the branch name verbatim. If a caller
+# passed -t "$BRANCH" by mistake (or a wrapper script blindly piped it),
+# replace with derived title.
+if [[ -n "$TITLE" && -n "$BRANCH" && "$TITLE" == "$BRANCH" ]]; then
+  warn "title equals branch name ('$TITLE') — deriving descriptive title from staged diff"
+  TITLE="$(derive_title_from_change "$STAGED_FILES" "$BRANCH")"
 fi
 
 [[ -z "$TITLE" ]]  && { err "title required (positional, -t, --from-commit-msg, --from-json, or --from-staged with active branch)"; exit 2; }
@@ -985,10 +1513,23 @@ if [[ -z "$BODY" ]]; then
   BODY="$(render_rich_body "$TITLE" "$SUMMARY_OVERRIDE" "$scope_label" "$type_label" "$STAGED_FILES" "$BRANCH" "$related")"
 fi
 
-# ---------- Quality scoring ----------
-SCORE="$(compute_quality_score "$BODY")"
+# ---------- Quality scoring + structural validation ----------
+SCORE="$(compute_quality_score "$BODY" "$TITLE" "$BRANCH")"
 # Substitute %SCORE% placeholder in body
 BODY="${BODY//%SCORE%/$SCORE}"
+
+# Pre-create body validator. In --strict mode, defects exit 30 BEFORE we ever
+# call glab — so a placeholder-leaking issue cannot be filed under strict gate.
+# In non-strict mode, defects are reported on stderr but the issue still files
+# (so existing automation that doesn't pass --strict is not surprise-broken).
+set +e
+validate_body "$BODY" "$TITLE" "$BRANCH" "$STRICT"
+VALIDATE_RC=$?
+set -e
+if (( VALIDATE_RC == 30 )); then
+  err "body validation failed under --strict; refusing to create issue"
+  exit 30
+fi
 
 # ---------- Quality gates: --strict / --fail-under ----------
 QUALITY_THRESHOLD=""
@@ -1000,7 +1541,9 @@ if [[ -n "$FAIL_UNDER" ]]; then
 fi
 if [[ -n "$QUALITY_THRESHOLD" ]] && (( SCORE < QUALITY_THRESHOLD )); then
   err "quality score $SCORE < threshold $QUALITY_THRESHOLD (--strict / --fail-under)"
-  err "  see 'Quality Score' section in body for breakdown; populate weak sections (Architectural Context, Test Plan, Related Context, …)."
+  err "  Penalty caps applied: see scorer in compute_quality_score (placeholders→60,"
+  err "  duplicate H2→75, title==branch→70, missing problem statement→80, weak"
+  err "  related-context→85, missing required section→50)."
   exit 30
 fi
 
@@ -1019,7 +1562,7 @@ if (( OUTPUT_JSON )); then
     --arg assignee  "$ASSIGNEE" \
     --arg branch    "${BRANCH:-}" \
     --argjson score "$SCORE" \
-    --arg version  "1.3.0" \
+    --arg version  "1.4.0" \
     '{
        version:   $version,
        title:     $title,
