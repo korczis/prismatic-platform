@@ -10,8 +10,16 @@ defmodule PrismaticTelemetry.Application do
 
   @impl true
   def start(_type, _args) do
-    # Configure structured logging (non-fatal if console backend is unavailable)
-    safe_configure_logger()
+    # Logger formatter is configured globally in `config/config.exs` via
+    # `Prismatic.Observability.format/4`. Do NOT reconfigure the :console
+    # backend here — overriding it caused fallback-to-`:info <msg>` lines
+    # whenever Jason encoding failed on metadata (PIDs, refs, raw timestamp
+    # tuples). The canonical observability formatter handles all of those
+    # cases uniformly.
+    #
+    # Install dedup filter for flooding patterns (logger_std_h.erl IO
+    # failure recursion). Idempotent — safe across application restarts.
+    PrismaticTelemetry.LogDedupFilter.install()
 
     children = [
       # Enterprise monitoring system
@@ -19,6 +27,11 @@ defmodule PrismaticTelemetry.Application do
 
       # Alert management system
       {PrismaticTelemetry.AlertManager, []},
+
+      # Crash-loop detector — sliding-window velocity gate over the "errors"
+      # PubSub topic. Fires throttled alerts when a fingerprint repeats above
+      # threshold, before cascading failures starve the beam scheduler.
+      {PrismaticTelemetry.CrashLoopDetector, []},
 
       # Enhanced alerting system with intelligence and auto-remediation
       {PrismaticTelemetry.EnhancedAlerting, []},
@@ -50,7 +63,12 @@ defmodule PrismaticTelemetry.Application do
         measurements: periodic_measurements(),
         period: 10_000,  # 10 seconds
         name: PrismaticTelemetry.Poller
-      }
+      },
+
+      # ETS table size poller — emits [:prismatic, :cache, :size] events
+      # for every live ETS table on a fixed interval. Centralized so each
+      # cache gets size telemetry without per-cache opt-in.
+      {PrismaticTelemetry.EtsSizePoller, []}
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticTelemetry.Supervisor]
@@ -85,20 +103,6 @@ defmodule PrismaticTelemetry.Application do
     :telemetry.detach(:enterprise_monitoring)
     :telemetry.detach(:alert_management)
     :ok
-  end
-
-  # ============================================================================
-  # Logger Configuration
-  # ============================================================================
-
-  @spec safe_configure_logger() :: :ok
-  defp safe_configure_logger do
-    PrismaticTelemetry.StructuredLogger.configure()
-  rescue
-    error ->
-      require Logger
-      Logger.warning("Failed to configure structured logger: #{inspect(error)}")
-      :ok
   end
 
   # ============================================================================
