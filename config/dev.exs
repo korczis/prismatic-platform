@@ -1,5 +1,12 @@
 import Config
 
+# Why: when running as `mix mcp.stdio` (set by Mix.Tasks.Mcp.Stdio) each
+# spawn would otherwise grab pool_size=5 connections × 6 repos = 30 slots,
+# saturating PostgreSQL max_connections=100 within a few Claude Code sessions.
+# In stdio mode the process only needs occasional read access for tool calls,
+# so a single pooled connection is sufficient.
+mcp_stdio_pool_size = if System.get_env("MCP_STDIO_MODE") == "1", do: 1, else: 5
+
 # AI Drift database configuration - ENABLED for HR Decision Monitoring MVP
 config :ai_drift, AiDrift.Repo,
   username: "postgres",
@@ -19,21 +26,20 @@ config :ai_drift, AiDrift.Repo,
     application_name: "ai_drift_dev",
     tcp_keepalives_idle: "600",
     tcp_keepalives_interval: "30",
+    # Logger console format/metadata are inherited from `config/config.exs`
+    # via `Prismatic.Observability.Formatter` (mode :pretty in dev). ANSI
+    # colors and metadata layout are the formatter's responsibility — do
+    # Configure AI Drift with ecto_repos for migrations and HR monitoring features
+    # Development logging - info level for cleaner CLI output (mix llm.chat)
+    # NOT re-define `config :logger, :console, format: ...` here.
     tcp_keepalives_count: "3"
   ]
 
-# Configure AI Drift with ecto_repos for migrations and HR monitoring features
 config :ai_drift,
   ecto_repos: [AiDrift.Repo],
   enable_hr_monitoring: true,
   enable_production: false
 
-# Logger console format/metadata are inherited from `config/config.exs`
-# via `Prismatic.Observability.Formatter` (mode :pretty in dev). ANSI
-# colors and metadata layout are the formatter's responsibility — do
-# NOT re-define `config :logger, :console, format: ...` here.
-
-# Development logging - info level for cleaner CLI output (mix llm.chat)
 # Set to :debug for verbose debugging when needed.
 # Truncation set to 8KB (was :infinity — causes memory issues with
 # large log messages). Mirror in performance_optimizations.exs has been
@@ -79,11 +85,21 @@ config :phoenix_live_view,
   # Faster LiveView reconnection
   reconnect_timeout: 500
 
-# ============================================================================
-# EMAIL CONFIGURATION (DEVELOPMENT)
-# ============================================================================
-# Swoosh Local adapter for development email testing
-# Emails can be viewed at: http://localhost:4000/dev/mailbox
+# AutoCrawler dev bounds — prevent runaway frontier growth and unbounded
+# crawl budgets during local development. Production overrides these via
+# config/prod.exs or config/runtime.exs (e.g. queue 100k, budget 1M).
+config :prismatic, Prismatic.AutoCrawler.Planner,
+  # ============================================================================
+  # EMAIL CONFIGURATION (DEVELOPMENT)
+  # ============================================================================
+  # Swoosh Local adapter for development email testing
+  # Emails can be viewed at: http://localhost:4000/dev/mailbox
+  max_queue_size: 1_000,
+  max_urls_per_domain: 1_000,
+  global_crawl_budget: 10_000,
+  trap_detection_threshold: 100,
+  pattern_similarity_threshold: 0.85
+
 config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Local
 
 # OSINT Sources Initializer (CORE BUSINESS LOGIC - belongs in :prismatic app)
@@ -114,7 +130,7 @@ config :prismatic, Prismatic.Repo,
   log: false,
   # Connection pool for development
   # Reduced to 5 to stay within PostgreSQL 100 max_connections (6 repos total)
-  pool_size: 5,
+  pool_size: mcp_stdio_pool_size,
   # 500ms queue target (10x increase from 50ms)
   queue_target: 500,
   # 5 second queue interval (5x increase from 1s)
@@ -200,6 +216,17 @@ config :prismatic, :meilisearch,
   host: System.get_env("MEILISEARCH_HOST") || System.get_env("MEILISEARCH_URL") || "http://localhost:7700",
   api_key: System.get_env("MEILISEARCH_API_KEY") || System.get_env("MEILISEARCH_MASTER_KEY")
 
+# ============================================================================
+# DEV-MINIMAL AUTO-START GATING
+# ============================================================================
+# In MIX_ENV=dev only PrismaticWeb and core deps start by default. Heavier
+# subsystems (MCP, OSINT, crawler, intelligence/security transcendence,
+# presales, visitor intelligence) are gated off — enable them explicitly
+# with `START_<APP>=true` (per-process) or by setting `auto_start: true`
+# below. Production keeps auto_start defaulting to true (the application
+# defines `Application.get_env(:<app>, :auto_start, true)`).
+config :prismatic_claude, :auto_start, false
+
 # Configure PrismaticCore JWT authentication for development
 config :prismatic_core, :jwt,
   # Use HS256 for simpler development (no key pairs needed)
@@ -228,13 +255,8 @@ config :prismatic_core, :rate_limiter,
   cleanup_interval_ms: 60_000,
   enabled: true
 
-# Prismatic Customer Success: app deleted in commit 8bcd3a48c8 (chore(infra)
-# cleanup deleted apps). Config block removed to silence "configured but not
-# available" boot warning. Re-add when/if PrismaticCustomerSuccess.Repo returns.
+config :prismatic_crawler, :auto_start, false
 
-# ============================================================================
-# HAWKEYE DATABASE CONFIGURATION (DEVELOPMENT)
-# ============================================================================
 config :prismatic_hawkeye, PrismaticHawkeye.Repo,
   username: "postgres",
   password: "postgres",
@@ -242,6 +264,12 @@ config :prismatic_hawkeye, PrismaticHawkeye.Repo,
   database: "hawkeye_dev",
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
+  # ============================================================================
+  # HAWKEYE DATABASE CONFIGURATION (DEVELOPMENT)
+  # Prismatic Customer Success: app deleted in commit 8bcd3a48c8 (chore(infra)
+  # ============================================================================
+  # cleanup deleted apps). Config block removed to silence "configured but not
+  # available" boot warning. Re-add when/if PrismaticCustomerSuccess.Repo returns.
   log: false,
   pool_size: 3,
   queue_target: 500,
@@ -352,16 +380,25 @@ config :prismatic_kernel,
     metrics_window_seconds: 600
   ]
 
+config :prismatic_osint_core, :auto_start, false
+
+config :prismatic_presales, :auto_start, false
+
+config :prismatic_transcendence, :auto_start, false
+
+config :prismatic_visitor_intelligence, :auto_start, false
+
 # IPInfo configuration for IP enrichment (Hawkeye/Visitor Intelligence)
 config :prismatic_visitor_intelligence, :ipinfo,
   api_key: System.get_env("IPINFO_API_KEY"),
   # 1 hour cache in dev
   cache_ttl: 3600,
-  # Free tier limit
-  rate_limit: 1000
 
-# ============================================================================
-# EPISTEMIC ASSERTIONS - DEVELOPMENT (STRICT MODE)
+  # ============================================================================
+  # Free tier limit
+  # EPISTEMIC ASSERTIONS - DEVELOPMENT (STRICT MODE)
+
+  rate_limit: 1000
 
 # For development, we disable any cache and enable
 # debugging and code reloading.
@@ -393,56 +430,56 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   # Faster recompilation with incremental mode
   reloadable_apps: [:prismatic_web, :prismatic]
 
-# ============================================================================
-# CHAOS ENGINEERING - DEVELOPMENT ENVIRONMENT
-# ============================================================================
-
-# ## SSL Support
-# Development environment allows ALL chaos layers for full testing capabilities.
-
-#
-# In order to use HTTPS in development, a self-signed
-# certificate can be generated by running the following
-# Mix task:
-#
-#     mix phx.gen.cert
-#
-# Run `mix help phx.gen.cert` for more information.
-#
-# The `http:` config above can be replaced with:
-#
-#     https: [
-#       port: 4001,
-#       cipher_suite: :strong,
-#       keyfile: "priv/cert/selfsigned_key.pem",
-#       certfile: "priv/cert/selfsigned.pem"
-#     ],
-#
-# If desired, both `http:` and `https:` keys can be
-# configured to run both http and https servers on
-# different ports.
-
-# HOTEL SQUAD: Optimized file watching for <2s hot reload performance
 config :prismatic_web, PrismaticWeb.Endpoint,
   live_reload: [
+    # ## SSL Support
+    # Development environment allows ALL chaos layers for full testing capabilities.
     web_console_logger: true,
     # Optimized patterns for faster file watching
     patterns: [
+      #
       # Asset files with optimized regex
+      # In order to use HTTPS in development, a self-signed
+      # certificate can be generated by running the following
       ~r"priv/static/(?!uploads/).*\.(js|css|png|jpeg|jpg|gif|svg)$"i,
       # Gettext files
+      # Mix task:
+      #
+      # ============================================================================
+      # CHAOS ENGINEERING - DEVELOPMENT ENVIRONMENT
+
       ~r"priv/gettext/.*\.po$"i,
       # Core LiveView and template files (prioritized)
+      #     mix phx.gen.cert
+      # HOTEL SQUAD: Optimized file watching for <2s hot reload performance
+      #
+      # ============================================================================
+
+      # Run `mix help phx.gen.cert` for more information.
+      #
       ~r"lib/prismatic_web/live/.*\.(ex|heex)$"i,
       ~r"lib/prismatic_web/components/.*\.(ex|heex)$"i,
       ~r"lib/prismatic_web/controllers/.*\.ex$"i,
       # Router and core files
+      # The `http:` config above can be replaced with:
+      #
       ~r"lib/prismatic_web/router\.ex$"i,
       # Cross-app LiveView files for umbrella hot reload
+      #     https: [
+      #       port: 4001,
+      #       cipher_suite: :strong,
+      #       keyfile: "priv/cert/selfsigned_key.pem",
       ~r"apps/.*/lib/.*/live/.*\.(ex|heex)$"i,
       ~r"apps/.*/lib/.*/components/.*\.(ex|heex)$"i
     ],
     # Optimized reload settings
+    #       certfile: "priv/cert/selfsigned.pem"
+    #     ],
+    #
+    # If desired, both `http:` and `https:` keys can be
+    # configured to run both http and https servers on
+    # different ports.
+
     reload_timeout: 1000,
     iframe_attrs: [style: "display: none;"]
   ]

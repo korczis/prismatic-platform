@@ -25,13 +25,18 @@ config :logger,
   # Optimize logger disk writes
   discard_threshold: 1000
 
-# Configure VM memory management (only for releases)
+# Configure VM memory management (only for releases).
+#
+# WARNING: Do NOT add `logger:` here. The `:kernel` app's `:logger` env key
+# triggers Erlang's boot-time handler installation; combining that with
+# Elixir's runtime Logger setup (config/config.exs) can cause the default
+# `logger_std_h` handler to recurse on its own io:put_chars/2 failures —
+# the symptom is repeated "Failed to write log message to stdout" lines.
+# Logger handlers are configured in `config/config.exs` and attached at
+# runtime via `Prismatic.Observability.LoggerHandler.attach/1`.
 if System.get_env("RELEASE_MODE") do
   config :kernel,
-    # Set conservative memory thresholds
-    memory_check_interval: 30_000,
-    # Enable memory monitoring
-    logger: [{:handler, :default, :logger_std_h, %{}}]
+    memory_check_interval: 30_000
 end
 
 # ============================================================================

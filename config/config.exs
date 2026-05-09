@@ -108,7 +108,7 @@ config :logger, Prismatic.ErrorLedger.StreamLoggerBackend,
 # umbrella apps still pin a console reference). Same formatter, same
 # metadata — only the wiring key differs.
 config :logger, :console,
-  format: {Prismatic.Observability, :format},
+  format: {Prismatic.Logger, :format},
   metadata: [
     :request_id,
     :trace_id,
@@ -148,7 +148,7 @@ config :logger, :console,
 # `Prismatic.Observability.Defaults.metadata_keys/0` — drift is asserted
 # in `Prismatic.ObservabilityTest.test "metadata key list matches Defaults"`.
 config :logger, :default_formatter,
-  format: {Prismatic.Observability, :format},
+  format: {Prismatic.Logger, :format},
   metadata: [
     :request_id,
     :trace_id,
