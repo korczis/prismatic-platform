@@ -13,6 +13,11 @@ defmodule Prismatic.MCP.ServerManager do
   @startup_timeout 30_000
   @health_check_timeout 5_000
   @shutdown_timeout 15_000
+  # Why: when terminating a child stdio server we first send SIGTERM so the
+  # process can flush state, then escalate to SIGKILL after this grace window.
+  # Long enough to let well-behaved children exit; short enough that BEAM
+  # shutdown doesn't stall on a hung child.
+  @kill_grace_ms 2_000
 
   @doc """
   Start the ServerManager GenServer.
@@ -101,12 +106,74 @@ defmodule Prismatic.MCP.ServerManager do
   end
 
   @impl true
-  def terminate(_reason, _state) do
-    if :ets.whereis(@table_name) != :undefined, do: :ets.delete(@table_name)
+  def terminate(reason, _state) do
+    # Why: BEAM normally cleans up Port-spawned children on supervisor exit, but
+    # if the child has detached (some npm/npx packages exec a new process group)
+    # the OS-level process can survive. We explicitly SIGTERM each tracked
+    # OS pid, wait briefly, then SIGKILL stragglers. This is the corollary
+    # to OrphanReaper on the *next* boot — together they guarantee no
+    # repo-local mix-mcp-stdio process outlives its parent BEAM.
+    Logger.info("[ServerManager] terminate reason=#{inspect(reason)} — reaping children")
+
+    case :ets.whereis(@table_name) do
+      :undefined ->
+        :ok
+
+      _ ->
+        @table_name
+        |> :ets.tab2list()
+        |> Enum.each(fn {server_name, config} -> reap_server_child(server_name, config) end)
+
+        :ets.delete(@table_name)
+    end
+
     :ok
   rescue
     ArgumentError -> :ok
   end
+
+  defp reap_server_child(server_name, config) do
+    case Map.get(config, :os_pid) do
+      nil ->
+        # No tracked OS pid (HTTP server or Port not yet open) — close port if any
+        case Map.get(config, :pid) do
+          port when is_port(port) ->
+            try do
+              Port.close(port)
+            rescue
+              _ in [ArgumentError, ErlangError] -> :ok
+            end
+
+          _ ->
+            :ok
+        end
+
+      os_pid when is_integer(os_pid) ->
+        Logger.info("[ServerManager] terminating #{server_name} os_pid=#{os_pid}")
+        _ = System.cmd("kill", ["-TERM", to_string(os_pid)], stderr_to_stdout: true)
+        Process.sleep(@kill_grace_ms)
+
+        if alive_pid?(os_pid) do
+          _ = System.cmd("kill", ["-KILL", to_string(os_pid)], stderr_to_stdout: true)
+        end
+    end
+  end
+
+  defp alive_pid?(os_pid) do
+    case System.cmd("kill", ["-0", to_string(os_pid)], stderr_to_stdout: true) do
+      {_, 0} -> true
+      {_, _} -> false
+    end
+  end
+
+  defp port_os_pid(port) when is_port(port) do
+    case Port.info(port, :os_pid) do
+      {:os_pid, pid} -> pid
+      _ -> nil
+    end
+  end
+
+  defp port_os_pid(_), do: nil
 
   @impl true
   def handle_call(:list_servers, _from, state) do
@@ -134,7 +201,16 @@ defmodule Prismatic.MCP.ServerManager do
   def handle_call({:start_server, server_name}, _from, state) do
     case start_server_process(server_name) do
       {:ok, pid} ->
-        update_server_status(server_name, :running, %{pid: pid})
+        # Why: Port doesn't expose OS pid directly — extract via Port.info/1
+        # so terminate/2 and external diagnostics can target the OS process.
+        os_pid = port_os_pid(pid)
+
+        update_server_status(server_name, :running, %{
+          pid: pid,
+          os_pid: os_pid,
+          started_at: DateTime.utc_now()
+        })
+
         {:reply, {:ok, pid}, state}
 
       {:skipped, missing} ->
@@ -179,7 +255,12 @@ defmodule Prismatic.MCP.ServerManager do
     # Then start
     case start_server_process(server_name) do
       {:ok, pid} ->
-        update_server_status(server_name, :running, %{pid: pid})
+        update_server_status(server_name, :running, %{
+          pid: pid,
+          os_pid: port_os_pid(pid),
+          started_at: DateTime.utc_now()
+        })
+
         {:reply, {:ok, pid}, state}
 
       {:skipped, missing} ->

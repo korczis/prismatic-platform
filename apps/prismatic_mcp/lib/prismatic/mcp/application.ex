@@ -76,8 +76,28 @@ defmodule Prismatic.MCP.Application do
         _pid -> []
       end
 
+    # Why: when phx.server boots, kill any stale `mix mcp.stdio` processes
+    # from this repo that survived prior crashed Claude Code sessions.
+    # Each orphan holds a Postgres connection pool and after a few sessions
+    # exhausts max_connections=100. SKIP this in stdio child mode (the child
+    # would otherwise kill its sibling stdio processes from other Claude
+    # sessions). One-shot Task spec; restart=:temporary so it never re-runs.
+    orphan_reaper_spec =
+      if System.get_env("MCP_STDIO_MODE") == "1" do
+        []
+      else
+        [
+          Supervisor.child_spec(
+            {Task, fn -> Prismatic.MCP.OrphanReaper.reap_orphans() end},
+            id: :prismatic_mcp_orphan_reaper,
+            restart: :temporary
+          )
+        ]
+      end
+
     children =
       pubsub_spec ++
+        orphan_reaper_spec ++
         [
           # Audit Log - ETS-backed bounded execution record store
           {Prismatic.MCP.AuditLog, []},
