@@ -313,9 +313,12 @@ function categorize(p,    inc_lock, inc_vendor, inc_gen, inc_static, inc_ld, inc
   }
 
   if (inc_reports != "true") {
+    # Top-level reports trees only — narrow to `docs/reports/` and a top-level
+    # `reports/` directory to avoid false positives like
+    # `apps/foo/lib/reports/query.ex` (a legit source module named "reports").
     if (p ~ /(^|\/)docs\/reports\//) return "report"
-    if (p ~ /(^|\/)reports\//) return "report"
-    if (p ~ /\/reports\/.+\.(md|html|json|csv)$/) return "report"
+    if (p ~ /^reports\//) return "report"
+    # Any "*report*.{json,md,html,csv,tsv}" basename (catches phase1_report.json etc).
     if (p ~ /(^|\/)phase[0-9]+[_-]?report[^\/]*\.(json|md|html|csv|tsv)$/) return "report"
     if (p ~ /(^|\/)[^\/]*report[^\/]*\.(json|md|html|csv|tsv)$/) return "report"
     if (p ~ /(^|\/)summary[_-]?report\.(json|md|html|csv|tsv)$/) return "report"
@@ -331,6 +334,15 @@ function categorize(p,    inc_lock, inc_vendor, inc_gen, inc_static, inc_ld, inc
   if (inc_ld != "true") {
     if (p ~ /(^|\/)priv\/data\/.+\.(json|jsonl|csv|tsv|sql|xml)$/) return "large-data"
     if (p ~ /(^|\/)data\/.+\.(json|jsonl|csv|tsv|sql|xml)$/) return "large-data"
+    # GeoIP / MaxMind binary databases — large, opaque, never useful in source pack.
+    if (p ~ /\.mmdb$/) return "large-data"
+    # Binary test fixtures — large media not part of source review.
+    if (p ~ /(^|\/)test\/fixtures\/.+\.(jpg|jpeg|png|gif|mp4|mkv|webm|bin|pdf|zip)$/) return "large-data"
+  }
+
+  if (inc_gen != "true") {
+    # Benchmark output (HTML/JSON/CSV inside benchmark/results/ trees).
+    if (p ~ /(^|\/)benchmark(s)?\/results\/.+\.(html|json|csv|tsv)$/) return "generated"
   }
 
   return ""
@@ -957,8 +969,10 @@ deterministic_tar_flags() {
     flags="$flags --owner=0 --group=0"
   fi
   local git_time
-  git_time=$(git log -1 --format=%ci HEAD 2>/dev/null || true)
-  if [[ -n "$git_time" ]] && "$tcmd" --mtime="2024-01-01 00:00:00" -cf /dev/null --files-from=/dev/null 2>/dev/null; then
+  # %cI = strict ISO 8601 (no internal spaces) — prevents word-splitting when
+  # `$flags` is intentionally split inside create_tar_gz/create_tar_zst.
+  git_time=$(git log -1 --format=%cI HEAD 2>/dev/null || true)
+  if [[ -n "$git_time" ]] && "$tcmd" --mtime="2024-01-01T00:00:00Z" -cf /dev/null --files-from=/dev/null 2>/dev/null; then
     flags="$flags --mtime=$git_time"
   fi
   echo "$flags"
@@ -1108,17 +1122,26 @@ generate_manifest() {
     | awk 'NR<=30 {printf "      \"%s\": %d,\n", $2, $1}')
   app_breakdown=$(printf '%s' "$app_breakdown" | sed '$ s/,$//')
 
-  # Top 20 largest INCLUDED files
+  # Top 20 largest INCLUDED files. Escape backslash + double-quote in paths
+  # before embedding in JSON (git-tracked paths cannot contain `"`, but
+  # backslashes are legal on macOS/Linux checkouts and would corrupt JSON).
   local top_files
   top_files=$(awk 'NR==FNR{sizes[$2]=$1; next} ($0 in sizes){print sizes[$0], $0}' \
     "$size_cache" "$file_list" | sort -rn \
-    | awk 'NR<=20 {printf "      {\"path\": \"%s\", \"size_bytes\": %d},\n", $2, $1}')
+    | awk 'NR<=20 {
+        path=$0; sub(/^[^ ]+ /, "", path)
+        gsub(/\\/, "\\\\", path); gsub(/"/, "\\\"", path)
+        printf "      {\"path\": \"%s\", \"size_bytes\": %d},\n", path, $1
+      }')
   top_files=$(printf '%s' "$top_files" | sed '$ s/,$//')
 
-  # Top 50 excluded large candidates with reason
+  # Top 50 excluded large candidates with reason (same JSON escape).
   local excluded_top="[]"
   if [[ -s "${file_list}.excluded-large.tsv" ]]; then
-    excluded_top=$(awk -F'\t' 'NR<=50 {printf "      {\"path\": \"%s\", \"size_bytes\": %d, \"reason\": \"%s\"},\n", $1, $2, $3}' "${file_list}.excluded-large.tsv")
+    excluded_top=$(awk -F'\t' 'NR<=50 {
+        path=$1; gsub(/\\/, "\\\\", path); gsub(/"/, "\\\"", path)
+        printf "      {\"path\": \"%s\", \"size_bytes\": %d, \"reason\": \"%s\"},\n", path, $2, $3
+      }' "${file_list}.excluded-large.tsv")
     excluded_top="[
 $(printf '%s' "$excluded_top" | sed '$ s/,$//')
     ]"
@@ -1133,13 +1156,16 @@ $(printf '%s' "$reason_counts" | sed '$ s/,$//')
     }"
   fi
 
-  # Large duplicates
+  # Large duplicates (JSON-escape each path element).
   local duplicates="[]"
   if [[ -s "${file_list}.duplicates.tsv" ]]; then
     duplicates=$(awk -F'\t' 'NR<=20 {
       sha=$1; size=$2;
       paths=""
-      for (i=3; i<=NF; i++) { if (paths != "") paths=paths","; paths=paths"\""$i"\"" }
+      for (i=3; i<=NF; i++) {
+        path=$i; gsub(/\\/, "\\\\", path); gsub(/"/, "\\\"", path)
+        if (paths != "") paths=paths","; paths=paths"\""path"\""
+      }
       printf "      {\"sha\": \"%s\", \"size_bytes\": %d, \"paths\": [%s]},\n", sha, size, paths
     }' "${file_list}.duplicates.tsv")
     duplicates="[
