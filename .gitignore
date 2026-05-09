@@ -613,6 +613,11 @@ benchmark_results/
 .pack/snapshots/
 .pack/snapshot-*/
 
+# Pack recipe outputs: chatgpt-status workflow regenerates these on each run
+.pack/PROJECT_STATUS.md
+.pack/UPLOAD_NOW.md
+.pack/*.zip.manifest.json
+
 # Archive manifests (.tar.manifest.json + .tar.gz.manifest.json variants)
 prismatic-platform-*.tar.manifest.json
 prismatic-platform-*.tar.gz.manifest.json
