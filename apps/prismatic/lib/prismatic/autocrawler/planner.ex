@@ -233,14 +233,15 @@ defmodule Prismatic.AutoCrawler.Planner do
   @impl GenServer
   def init(opts) do
     # Precedence: hardcoded defaults < Application env < per-call opts.
-    # Application env lets dev/test bound queue and crawl budget without
-    # passing config through the supervision tree (config/dev.exs sets
-    # max_queue_size: 1_000 and global_crawl_budget: 10_000 to prevent
-    # runaway resource use during local exploration).
+    # Map.take/2 drops unknown keys so typos in Application env surface as
+    # "default unchanged" instead of silently writing garbage into config.
+    known_keys = Map.keys(@default_config)
+
     app_env =
       :prismatic
       |> Application.get_env(__MODULE__, [])
       |> Enum.into(%{})
+      |> Map.take(known_keys)
 
     config =
       @default_config
