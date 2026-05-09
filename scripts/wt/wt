@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# scripts/wt/wt — Prismatic Worktree OS dispatcher
+#
+# 🇨🇿 Tenký dispatcher: load lib + operations, deleguj na wt_<subcommand>.
+# Všechny operace mají --help a logují do .claude/worktrees/events.jsonl.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib.sh
+source "$SCRIPT_DIR/lib.sh"
+# shellcheck source=operations.sh
+source "$SCRIPT_DIR/operations.sh"
+
+if [[ $# -eq 0 ]]; then
+  wt_help
+  exit 0
+fi
+
+SUBCMD="$1"
+shift || true
+
+case "$SUBCMD" in
+  new)              wt_new "$@" ;;
+  list|ls)          wt_list "$@" ;;
+  current|cur)      wt_current "$@" ;;
+  status|st)        wt_status "$@" ;;
+  doctor|doc)       wt_doctor "$@" ;;
+  claim)            wt_claim "$@" ;;
+  unclaim)          wt_unclaim "$@" ;;
+  sync)             wt_sync "$@" ;;
+  env)              wt_env "$@" ;;
+  test)             wt_test "$@" ;;
+  merge)            wt_merge "$@" ;;
+  abandon)          wt_abandon "$@" ;;
+  clean)            wt_clean "$@" ;;
+  prune)            wt_prune "$@" ;;
+  open-conflicts)   wt_open_conflicts "$@" ;;
+  repair-metadata)  wt_repair_metadata "$@" ;;
+  help|-h|--help|"") wt_help ;;
+  *)
+    wt_error "unknown subcommand: $SUBCMD"
+    echo "" >&2
+    wt_help
+    exit 64
+    ;;
+esac
