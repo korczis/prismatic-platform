@@ -208,9 +208,27 @@ defmodule PrismaticApi.Security.APIShield do
 
   @doc """
   Plug for protecting routes.
+
+  Health-check paths (`/api/v1/health*`) bypass the 95-regex analysis entirely
+  — they're monitoring probes, not user requests, and the perf budget is
+  10ms (per `mix performance.check`). Bypassing here keeps the health
+  endpoint at ~5ms instead of ~180ms.
   """
   @spec protect(Plug.Conn.t(), keyword()) :: Plug.Conn.t()
   def protect(conn, _opts \\ []) do
+    if health_check_path?(conn.request_path) do
+      conn
+    else
+      do_protect(conn)
+    end
+  end
+
+  defp health_check_path?(path) when is_binary(path),
+    do: String.starts_with?(path, "/api/v1/health")
+
+  defp health_check_path?(_), do: false
+
+  defp do_protect(conn) do
     case analyze_request(conn) do
       :safe ->
         conn
