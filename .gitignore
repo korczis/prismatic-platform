@@ -609,6 +609,16 @@ apps/*/bench/**/*.html
 *.benchee
 benchmark_results/
 
+# Benchee HTML formatter assets (auto-copied from deps/benchee_html on each
+# `mix run benchmark/*.exs` run via Benchee.Formatters.HTML.write/2 →
+# File.cp_r! at deps/benchee_html/lib/benchee/formatters/html.ex:122).
+# Untracked in BATCH 8a of /archer-supreme hygiene mission (24 MB reclaim).
+**/benchmark/results/assets/
+**/benchmarks/results/assets/
+**/test/benchmarks/assets/
+**/test/benchmarks/*/assets/
+**/benchmarks/*/assets/
+
 # Pack snapshots (generated archives, not source)
 .pack/snapshots/
 .pack/snapshot-*/
