@@ -101,21 +101,24 @@ delta = Prismatic.OrchestrationHealth.compare(before_snap, after_snap)
 
 During mission execution, errors are visible at `/admin/error-feed` in real-time. The PatternTracker deduplicates and highlights NEW patterns that have never been seen before.
 
-### LiveView Mount Hardening
+### LiveView Mount Hardening (TEAM-doctrine compliant)
 
-When fixing LiveView routes that return 500, apply the defensive mount pattern:
+When fixing LiveView routes that return 500, **diagnose the root cause first** (blocking I/O in mount, missing fallback path, unguarded data load on dead-render) and apply the connected-guard pattern. Per TEAM doctrine (`.aiad/policies/team-no-bypass-doctrine.policy.md`), `rescue _` blocks are NOT a substitute for fixing the underlying issue.
 
 ```elixir
-# Wrap data-loading in mount with try/rescue
-# ZERO:RESCUE_OK - Intentional defensive rescue for production resilience
-socket =
-  try do
-    socket |> load_data()
-  rescue
-    e ->
-      Logger.warning("Mount data load failed: #{inspect(e)}")
-      socket |> assign_safe_defaults()
-  end
+# Canonical pattern: skeleton on HTTP dead-render, bundle on WS-connected
+def mount(_params, _session, socket) do
+  socket =
+    if connected?(socket) do
+      assign(socket, data: LiveData.bundle())
+    else
+      assign(socket, data: LiveData.skeleton())
+    end
+
+  {:ok, socket}
+end
 ```
 
-This pattern was applied to 29+ LiveViews across the last 168h and eliminated 65+ route failures.
+Reference precedent: `apps/prismatic_web/lib/prismatic_web/live/landing/decision_landing_live.ex:55` — the canonical fix that eliminated 250-2000ms HTTP dead-render blocking I/O without introducing a `rescue` bypass. See memory `2026-05-08-landing-mount-blocking-io.md` for the full decision context.
+
+If `LiveData.bundle()` itself can crash, the correct fix is to **make `bundle/0` return a tagged tuple** (`{:ok, data}` / `{:error, reason}`) and pattern-match — NOT to wrap in `try/rescue`. Bypass markers are forbidden in production code per the eradication mission (`docs/stabilization/DOCTRINE_NEW_DIFF_AUDIT.md`).

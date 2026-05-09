@@ -52,18 +52,21 @@ Save session context to memory. Mission not complete until context is preserved.
 
 ## Key Patterns from 168h of Sessions
 
-### LiveView Mount Hardening
-When encountering 500 errors on routes, apply defensive mount:
+### LiveView Mount Hardening (TEAM-doctrine compliant)
+When encountering 500 errors on routes, **diagnose root cause first** (blocking I/O in mount, missing fallback) and use the connected-guard pattern. `rescue` is not a substitute — see TEAM doctrine (`.aiad/policies/team-no-bypass-doctrine.policy.md`):
 ```elixir
-# ZERO:RESCUE_OK
-socket = try do
-  socket |> load_data()
-rescue
-  e ->
-    Logger.warning("Mount failed: #{inspect(e)}")
-    socket |> assign_safe_defaults()
+def mount(_params, _session, socket) do
+  socket =
+    if connected?(socket) do
+      assign(socket, data: load_data())
+    else
+      assign_safe_defaults(socket)
+    end
+
+  {:ok, socket}
 end
 ```
+Precedent: `decision_landing_live.ex:55` (memory `2026-05-08-landing-mount-blocking-io.md`).
 
 ### Hub Route Prefix
 Authenticated routes live under `/hub/`. Links from public pages to features must use `/hub/osint`, `/hub/dd`, `/hub/academy` etc.
