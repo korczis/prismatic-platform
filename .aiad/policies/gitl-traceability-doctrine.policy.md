@@ -5,7 +5,7 @@
 **Akronym**: GITL
 **Autorita**: ARCHER SUPREME (COSMIC CLEARANCE)
 **Vynucování**: POVINNÉ — pre-commit hook blokující
-**Verze**: 1.2.0 (Rich body standard 2026-05-08)
+**Verze**: 1.3.0 (RFC-grade body 2026-05-09)
 **Vytvořeno**: 2026-03-16
 **Autor**: Tomáš Korcak (korczis)
 
@@ -104,16 +104,89 @@ input modes: positional title, `-t/--title`, `--from-commit-msg`,
 `--from-staged` (auto-derive from staged diff), and `--from-json`
 (ingest atomic gap-analysis JSON).
 
-### 3. RICH ISSUE BODY STANDARD (MANDATORY — v1.2.0)
+### 3. RICH ISSUE BODY STANDARD (MANDATORY — v1.3.0 — RFC-GRADE)
 
-The legacy 3-section stub (`Summary` + `Acceptance Criteria` only) is
-**REMOVED**. Empirical evidence: stub-bodied issues from Jan–Apr 2026
-were re-opened or abandoned 4× more often than rich-bodied issues
-from the Dec 2025 cohort (e.g. #51), because reviewers lacked context,
-impact assessment, and a file-level pointer to the change.
+**v1.3.0 RFC-GRADE EVOLUTION (2026-05-09)**: the v1.2.0 6-section body
+proved insufficient for autonomous execution. Issues lacked
+architectural context, system relationships, edge-case enumeration,
+operational/observability/deployment/rollback intelligence, linked
+context graph, and quality scoring. The new mandatory schema is
+**22+ sections + footer**, rendered automatically by
+`scripts/gitl-create-issue.sh`. The legacy v1.2.0 sections (Summary /
+Context / Impact / Technical Details / Acceptance Criteria /
+References) are **preserved verbatim** for backwards compatibility —
+v1.3.0 *expands*, never *removes*.
 
-The mandatory body schema is **6 sections + footer**, rendered
-automatically by `scripts/gitl-create-issue.sh`:
+**v1.3.0 mandatory section list** (semantic groups):
+
+| Group | Section | New in v1.3.0? |
+|-------|---------|----------------|
+| WHY | `## Summary` | (preserved) |
+| WHY | `## Problem Statement` | NEW |
+| WHERE | `## Context` | (preserved + enriched) |
+| WHERE | `## Architectural Context` | NEW |
+| WHERE | `## System Relationship Graph` | NEW |
+| WHAT | `## Impact` | (preserved) |
+| WHAT | `## Impact Analysis` (matrix, 16 axes) | NEW |
+| WHAT | `## Evidence` | NEW |
+| WHAT | `## Technical Details` | (preserved) |
+| WHAT | `## Root Cause Analysis` | NEW |
+| HOW | `## Scope` (in/out) | NEW |
+| HOW | `## Implementation Strategy` (7 steps) | NEW |
+| HOW | `## Edge Cases` | NEW |
+| HOW | `## Acceptance Criteria` | (preserved + enriched) |
+| HOW | `## Test Plan` | NEW |
+| HOW | `## Regression Prevention` | NEW |
+| RISK | `## Worktree / Parallel Session Safety` | NEW |
+| RISK | `## Observability Impact` | NEW |
+| RISK | `## Deployment / Rollout` | NEW |
+| RISK | `## Documentation Impact` | NEW |
+| RISK | `## Risk Assessment` | NEW |
+| RISK | `## Rollback Plan` | NEW |
+| LINKS | `## Related Context` (linked context graph) | NEW |
+| LINKS | `## References` | (preserved + enriched) |
+| METADATA | `## Quality Score` (0-100, threshold 90) | NEW |
+
+**v1.3.0 auto-derived linked-context graph** (resolved at issue
+creation time):
+
+- **Doctrine policies** — keyword scan across `.aiad/policies/*.policy.md`
+- **ADRs** — keyword scan across `docs/adr/`, `docs/adrs/`,
+  `docs/architecture/adr/`
+- **Documentation** — app-stem scan across `docs/`
+- **Related modules** — `defmodule` parse of staged `.ex` files
+- **Module callers** — `grep -rE 'Module.func|alias Module'` across `apps/`
+- **Upstream apps** — `:prismatic_*` deps from `mix.exs` parse
+- **Architectural layer** — path-pattern → layer (api/ui/otp/storage/
+  security/observability/external/testing/doctrine/infra)
+- **Related issues** — `glab issue list --search` (best-effort)
+- **Overlapping worktrees** — `git worktree list --porcelain`
+- **Recently-touched branches** — `git log --all --since=30days`
+  intersect with staged paths
+
+**v1.3.0 quality scoring** (0-100, 11 dimensions):
+specificity, evidence density, architectural depth, operational
+awareness, implementation precision, validation rigor, regression
+intelligence, traceability richness, linked context density,
+rollback clarity, risk modeling. Threshold for autonomous-execution-grade:
+**90/100**. Use `--strict` to gate creation on this threshold;
+`--fail-under N` for custom threshold.
+
+**v1.3.0 new flags**:
+- `--strict` — refuse to create if quality score < 90 (exit 30)
+- `--fail-under N` — refuse if score < N (exit 30)
+- `--json` — emit JSON envelope (`{version, title, labels[],
+  milestone, assignee, branch, quality_score,
+  autonomous_execution_grade, body}`) instead of creating; suitable
+  for CI/automation/preview UIs
+
+**v1.3.0 snapshot tests**: `scripts/test-gitl-create-issue.sh` — 43
+assertions covering JSON envelope, section coverage, quality scoring,
+gate exit codes, backwards compatibility, footer markers.
+
+The original mandatory body schema (v1.2.0, 6 sections + footer) is
+preserved as a strict subset — every v1.3.0 issue body satisfies the
+v1.2.0 contract:
 
 ```markdown
 ## Summary
@@ -341,11 +414,47 @@ just gitl-label-audit           # Audit label compliance across issues
 ---
 
 **Created by [Tomas Korcak (korczis)](https://github.com/korczis)** | Prismatic Platform
-**Doctrine**: GITL v1.2.0 | ARCHER SUPREME COSMIC CLEARANCE
+**Doctrine**: GITL v1.3.0 | ARCHER SUPREME COSMIC CLEARANCE
 
 ---
 
 ## Changelog
+
+### v1.3.0 (2026-05-09) — RFC-Grade Body, Linked-Context Graph, Quality Scoring
+
+- **Body schema expanded from 6 → 22+ sections** — RFC-grade
+  engineering brief replacing the lightweight diff-receipt feel of
+  v1.2.0. Every v1.2.0 section preserved verbatim (Summary / Context /
+  Impact / Technical Details / Acceptance Criteria / References);
+  v1.3.0 adds Problem Statement, Architectural Context, System
+  Relationship Graph, Impact Analysis (16-axis matrix), Evidence,
+  Root Cause Analysis, Scope (in/out), Implementation Strategy
+  (7-step), Edge Cases, Test Plan, Regression Prevention, Worktree /
+  Parallel Session Safety, Observability Impact, Deployment /
+  Rollout, Documentation Impact, Risk Assessment, Rollback Plan,
+  Related Context (linked-context graph hub), Quality Score.
+- **Linked-context graph** auto-resolved at creation time — doctrine
+  policies (keyword scan `.aiad/policies/*.policy.md`), ADRs (3
+  locations: `docs/adr/`, `docs/adrs/`, `docs/architecture/adr/`),
+  app-stem matched docs, related Elixir modules (`defmodule` parse +
+  caller grep), upstream apps (`mix.exs` `:prismatic_*` parse),
+  related GitLab issues (`glab issue list --search`), overlapping
+  worktrees (`git worktree list`), recently-touched branches (30-day
+  window).
+- **Quality scoring** (0-100, 11 dimensions) — embedded in body as
+  `<!-- gitl:quality-score: N / 100 -->` HTML comment + flagged
+  `autonomous_execution_grade: bool` in JSON envelope. Threshold for
+  autonomous-execution-grade: 90/100.
+- **New flags** — `--strict` (gate on score≥90, exit 30 if below),
+  `--fail-under N` (custom threshold), `--json` (emit JSON envelope
+  for CI/automation, no GitLab call).
+- **Snapshot tests** — `scripts/test-gitl-create-issue.sh` with 43
+  assertions covering envelope shape, RFC section coverage, quality
+  scoring bounds, gate exit codes, backwards compatibility, footer
+  markers.
+- **Backwards compatibility preserved** — every v1.2.0 issue contract
+  (6 sections, footer, all CLI flags, exit codes 0/2/10/11/12/13/20/21)
+  remains valid. v1.3.0 adds exit code 30 for quality-gate failure.
 
 ### v1.2.0 (2026-05-08) — Rich Body Standard
 

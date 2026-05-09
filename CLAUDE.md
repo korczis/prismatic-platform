@@ -301,6 +301,7 @@ just validate-complete-doctrine                 # All doctrine pillars
 | **[🔄 Workflows](.claude/workflows/)** | 80 workflows (45 Claude + 35 AIAD) | `.claude/workflows/` |
 | **[🚀 Production Validation](.aiad/policies/production-validation-doctrine.policy.md)** | Three-phase deploy pipeline doctrine | `.aiad/policies/` |
 | **[📋 Best Practices](docs/development/ULTIMATE_BEST_PRACTICES_GUIDE.md)** | Rock-solid Elixir/Phoenix/LiveView guide | `docs/development/` |
+| **[🎯 Issue Generation](docs/development/issue-generation.md)** | RFC-grade issue body (GITL v1.3.0, 22+ sections, quality scoring) | `docs/development/` |
 
 ---
 
