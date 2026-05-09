@@ -1,0 +1,126 @@
+#!/bin/bash
+
+# TEAM (Team Doctrine — No Bypass) Pre-Commit Hook
+# Authority: ARCHER SUPREME (COSMIC CLEARANCE)
+# Doctrine: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM
+# Version: 1.0.0 (Level 3 BLOCKING)
+# Pillar: #22 — Team Doctrine (No Bypass) — quality gates apply to everyone
+#
+# Detects use of bypass environment variables (SKIP_PERFORMANCE_CHECK,
+# SKIP_PRECOMMIT_LAYER2, SKIP_QUALITY_CHECK) at commit time. Bypass is
+# only acceptable when paired with a documented narrow-case tag in the
+# commit message body:
+#
+#   [TEAM:NARROW_CASE] build-lock
+#   [TEAM:NARROW_CASE] concurrent-agent-whitespace
+#   [TEAM:NARROW_CASE] infrastructure-flake
+#   [TEAM:NARROW_CASE] dev-reloader-noise
+#
+# An audit-trail line is written to .trinity-hooks.log for any detected
+# bypass attempt (allowed or rejected) so we have a forensic record of
+# every bypass that ever entered the repository.
+#
+# Plná policy: .aiad/policies/team-no-bypass-doctrine.policy.md
+
+set -uo pipefail
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+LOG_FILE=".trinity-hooks.log"
+
+log_audit() {
+    local msg="$1"
+    local ts
+    ts=$(date -u +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || echo "UNKNOWN")
+    echo "[$ts] TEAM-HOOK $msg" >> "$LOG_FILE" 2>/dev/null || true
+}
+
+echo -e "${CYAN}🛡  TEAM Pre-Commit Validation (Pillar #22, v1.0 BLOCKING)${NC}"
+echo -e "${CYAN}Authority: ARCHER SUPREME (COSMIC CLEARANCE) — No Bypass Doctrine${NC}"
+echo ""
+
+# Resolve commit message file (commit-msg-style hook arg, fallback to .git/COMMIT_EDITMSG)
+COMMIT_MSG_FILE="${1:-}"
+if [[ -z "$COMMIT_MSG_FILE" ]] && [[ -f .git/COMMIT_EDITMSG ]]; then
+    COMMIT_MSG_FILE=".git/COMMIT_EDITMSG"
+fi
+
+read_commit_msg() {
+    if [[ -n "$COMMIT_MSG_FILE" ]] && [[ -f "$COMMIT_MSG_FILE" ]]; then
+        cat "$COMMIT_MSG_FILE" 2>/dev/null
+    else
+        echo ""
+    fi
+}
+
+COMMIT_MSG=$(read_commit_msg)
+
+# 1) Detect bypass environment variables
+BYPASS_VARS_SET=()
+[[ -n "${SKIP_PERFORMANCE_CHECK:-}" ]] && BYPASS_VARS_SET+=("SKIP_PERFORMANCE_CHECK")
+[[ -n "${SKIP_PRECOMMIT_LAYER2:-}" ]]  && BYPASS_VARS_SET+=("SKIP_PRECOMMIT_LAYER2")
+[[ -n "${SKIP_QUALITY_CHECK:-}" ]]     && BYPASS_VARS_SET+=("SKIP_QUALITY_CHECK")
+
+# 2) Detect documented narrow-case tag (any of the 4 documented reasons)
+NARROW_CASE_PATTERN='\[TEAM:NARROW_CASE\][[:space:]]+(build-lock|concurrent-agent-whitespace|infrastructure-flake|dev-reloader-noise)'
+
+HAS_NARROW_CASE_TAG=0
+if [[ -n "$COMMIT_MSG" ]] && echo "$COMMIT_MSG" | grep -qE "$NARROW_CASE_PATTERN" 2>/dev/null; then
+    HAS_NARROW_CASE_TAG=1
+fi
+
+# 3) Detect forbidden --no-verify references in commit message body
+HAS_NO_VERIFY_REF=0
+if [[ -n "$COMMIT_MSG" ]] && echo "$COMMIT_MSG" | grep -qE -- '--no-verify' 2>/dev/null; then
+    HAS_NO_VERIFY_REF=1
+fi
+
+# 4) Apply policy
+if [[ "${#BYPASS_VARS_SET[@]}" -eq 0 ]] && [[ "$HAS_NO_VERIFY_REF" -eq 0 ]]; then
+    echo -e "${GREEN}✅ No bypass attempt detected${NC}"
+    exit 0
+fi
+
+if [[ "$HAS_NO_VERIFY_REF" -eq 1 ]]; then
+    log_audit "REJECTED reason=no-verify-reference msg-tail=$(echo "$COMMIT_MSG" | tail -1 | tr -d '\n' | cut -c1-80)"
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${RED}🛡  TEAM BLOCKED: --no-verify reference v commit message${NC}"
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${RED}  ❌ Commit message contains '--no-verify' which is forbidden unconditionally.${NC}"
+    echo -e "${CYAN}  Plná policy: .aiad/policies/team-no-bypass-doctrine.policy.md${NC}"
+    exit 1
+fi
+
+# Bypass var(s) set — require documented narrow-case tag
+JOINED_VARS=$(IFS=','; echo "${BYPASS_VARS_SET[*]}")
+
+if [[ "$HAS_NARROW_CASE_TAG" -eq 1 ]]; then
+    log_audit "ACCEPTED bypass-vars=$JOINED_VARS narrow-case=present"
+    echo -e "${YELLOW}⊘ TEAM bypass přijat — bypass-vars=$JOINED_VARS, narrow-case tag přítomen${NC}"
+    echo -e "${YELLOW}   Audit trail: $LOG_FILE${NC}"
+    exit 0
+fi
+
+log_audit "REJECTED bypass-vars=$JOINED_VARS narrow-case=missing"
+echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e "${RED}🛡  TEAM BLOCKED: Bypass var(s) bez documented narrow-case${NC}"
+echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e "${RED}  ❌ Detected bypass env var(s): $JOINED_VARS${NC}"
+echo -e "${RED}     Commit message lacks documented [TEAM:NARROW_CASE] <reason> tag.${NC}"
+echo ""
+echo -e "${CYAN}Documented narrow-case reasons (one of):${NC}"
+echo -e "${CYAN}  [TEAM:NARROW_CASE] build-lock${NC}"
+echo -e "${CYAN}  [TEAM:NARROW_CASE] concurrent-agent-whitespace${NC}"
+echo -e "${CYAN}  [TEAM:NARROW_CASE] infrastructure-flake${NC}"
+echo -e "${CYAN}  [TEAM:NARROW_CASE] dev-reloader-noise${NC}"
+echo ""
+echo -e "${CYAN}Akce:${NC}"
+echo -e "${CYAN}  1. Odstranit bypass var (preferováno) a opravit root cause violation${NC}"
+echo -e "${CYAN}  2. Pokud je narrow-case opravdu legitimní, přidat tag do commit message body${NC}"
+echo ""
+echo -e "${CYAN}Plná policy: .aiad/policies/team-no-bypass-doctrine.policy.md${NC}"
+exit 1

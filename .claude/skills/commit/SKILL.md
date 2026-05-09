@@ -113,6 +113,16 @@ If user requested additional actions:
 - `+ /deploy`: Execute the deploy skill after push
 - `+ validate`: Run `/validate --strict`
 
+## Step 7: TEAM Doctrine Enforcement (No Bypass)
+
+If any pre-commit/pre-push hook surfaces a violation:
+- DO NOT use `SKIP_PERFORMANCE_CHECK=1`, `SKIP_PRECOMMIT_LAYER2=1`, `--no-verify`, `[skip-cze]` etc.
+  for legitimate violations
+- Documented narrow cases require `[TEAM:NARROW_CASE] <reason>` in commit message body where reason is one of:
+  `build-lock`, `concurrent-agent-whitespace`, `infrastructure-flake`, `dev-reloader-noise`
+- Fix the root cause of the violation; this includes other contributors' tech debt
+- See `.aiad/policies/team-no-bypass-doctrine.policy.md`
+
 ## Rules
 
 - NEVER use `--no-verify` — fix hook violations instead

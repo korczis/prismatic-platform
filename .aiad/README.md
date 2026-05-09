@@ -1,8 +1,8 @@
 # .aiad/ - AI-Assisted Development Standard
 
-> **UNIVERSAL GOVERNING DOCTRINE: 19-PILLAR ENFORCEMENT** | **COSMIC CLEARANCE** | **ALL SESSIONS MANDATORY** | **ZERO EXCEPTIONS**
+> **UNIVERSAL GOVERNING DOCTRINE: 22-PILLAR ENFORCEMENT** | **COSMIC CLEARANCE** | **ALL SESSIONS MANDATORY** | **ZERO EXCEPTIONS**
 >
-> **19 PILLARS**: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE
+> **22 PILLARS**: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM
 >
 > **Core**: [3NL](../docs/reports/archive/UNIVERSAL_PROJECT_INSTRUCTIONS_3NL.md) + [NMND](doctrine/no-mercy-no-doubts.doctrine.md) + [NWB](../CLAUDE.md#no-way-back-nwb---permanent-solution-doctrine) + [FLLM](policies/flowbite-llm-compliance.policy.md) + [M5M](policies/m5m-universal-enforcement.policy.md) + [NCLB](policies/nclb-universal-enforcement.policy.md)
 > **Engineering**: [TACH](policies/tach-testing-doctrine.policy.md) + [ZERO](policies/zero-runtime-error-prevention.policy.md) + [PERF](policies/perf-performance-enforcement.policy.md) + [SEAL](policies/seal-security-enforcement.policy.md) + [DEPS](policies/deps-dependency-hygiene.policy.md) + [DOCS](policies/docs-documentation-standard.policy.md) + [OTEL](policies/otel-observability-enforcement.policy.md) + [GITL](policies/gitl-traceability-doctrine.policy.md) + [KNOW](../CLAUDE.md#know-knowledge)

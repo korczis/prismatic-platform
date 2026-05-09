@@ -46,7 +46,7 @@ defmodule Mix.Tasks.Check.Doctrines do
     Zero
   }
 
-  @all_pillars ~w(zero perf seal deps docs otel rdme tach nmnd nmsc nwb fllm m5m nclb nllb gitl know hygiene orch)a
+  @all_pillars ~w(zero perf seal deps docs otel rdme tach nmnd nmsc nwb fllm m5m nclb nllb gitl know hygiene orch team)a
 
   @doc """
   Returns the canonical list of all implemented doctrine pillars.
@@ -61,12 +61,14 @@ defmodule Mix.Tasks.Check.Doctrines do
 
       iex> pillars = Mix.Tasks.Check.Doctrines.all_pillars()
       iex> length(pillars)
-      19
+      20
       iex> :zero in pillars
       true
       iex> :nmsc in pillars
       true
       iex> :orch in pillars
+      true
+      iex> :team in pillars
       true
 
   """
@@ -92,7 +94,8 @@ defmodule Mix.Tasks.Check.Doctrines do
     gitl: Mix.Tasks.Check.Doctrines.Gitl,
     know: Mix.Tasks.Check.Doctrines.Know,
     hygiene: Mix.Tasks.Check.Doctrines.Hygiene,
-    orch: Orch
+    orch: Orch,
+    team: Mix.Tasks.Check.Doctrines.Team
   }
 
   @impl Mix.Task

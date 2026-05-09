@@ -672,6 +672,30 @@ constraints:
 - **[Quality Systems](.claude/quality-dna/)** - Quality preservation and evolution
 - **[Evolution Framework](.claude/evolution/)** - Genetic algorithms and auto-improvement
 
+### ⚠️ MCP Stdio Process Hygiene
+
+**Riziko**: Claude Code spawne `mix mcp.stdio` per session přes `.mcp.json`. Když Claude Code session zemře nečistě (Cmd+Q, kernel kill), spawned proces může přežít. Každý orphan drží Postgres connection pool — po 3-5 takových orphanech vyčerpáš `max_connections=100` a HTTP visí >60s.
+
+**Detekce**:
+```bash
+pgrep -f "mix mcp.stdio" | wc -l     # > 1 = potenciální orphany
+psql postgres -c "SELECT count(*) FROM pg_stat_activity;"  # > 80 = blízko limitu
+```
+
+**Cleanup**:
+```bash
+mix mcp.cleanup_orphans              # dry-run, vypíše kandidáty
+mix mcp.cleanup_orphans --kill       # zabije pouze repo-local orphany
+```
+
+**Automatické zábrany** (od 2026-05-08):
+- `mix mcp.stdio` nastaví `MCP_STDIO_MODE=1` → `Prismatic.Repo.pool_size: 1` (místo 5) v dev.exs
+- `Prismatic.MCP.OrphanReaper` běží jako one-shot Task při bootu phx.serveru, kill stale repo-local stdio procesů
+- `Prismatic.MCP.ServerManager.terminate/2` SIGTERM + grace 2s + SIGKILL na všechny tracked OS pids
+- Implementace: `apps/prismatic_mcp/lib/prismatic/mcp/orphan_reaper.ex`, `mix mcp.cleanup_orphans`
+
+**Pro paralelní Claude Code sessions**: zavírej staré sessions přes `Cmd+W` (čistý exit), ne `Cmd+Q` které může zabít proces před cleanup. Pokud `mix phx.server` startuje pomalu (>30s), zkontroluj orphany.
+
 ---
 
 **Auto-Generated Cross-References**:
