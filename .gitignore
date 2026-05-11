@@ -152,8 +152,13 @@ config/runtime.exs.backup
 *.sql
 *.dump
 
-# Database backup files (but NOT module files like backup_manager.ex)
-backup_*.{sql,dump,tar,gz,zip}
+# Database backup files (top-level only — narrow to avoid matching code modules like aiad/backup_manager.ex)
+/backup_*
+backup_*.dump
+backup_*.sql
+backup_*.tar
+backup_*.tar.gz
+backup_*.zip
 
 # ETS table dumps
 *.tab
