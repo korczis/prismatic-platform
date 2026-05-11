@@ -261,8 +261,8 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationTest do
     test "analyzes larger matrix with power iteration" do
       n = 20
       # Create diagonal dominant matrix for stability
-      jacobian = for i <- 0..(n-1) do
-        for j <- 0..(n-1) do
+      jacobian = for i <- 0..(n - 1) do
+        for j <- 0..(n - 1) do
           if i == j do
             -1.0 - :rand.uniform()  # Negative diagonal
           else
@@ -294,8 +294,8 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationTest do
     test "correctly identifies stable high-dimensional system" do
       n = 10
       # Create strictly stable matrix (negative diagonal dominant)
-      jacobian = for i <- 0..(n-1) do
-        for j <- 0..(n-1) do
+      jacobian = for i <- 0..(n - 1) do
+        for j <- 0..(n - 1) do
           if i == j do
             -5.0  # Strong negative diagonal
           else
@@ -314,8 +314,8 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationTest do
     test "correctly identifies unstable high-dimensional system" do
       n = 10
       # Create unstable matrix (positive diagonal)
-      jacobian = for i <- 0..(n-1) do
-        for j <- 0..(n-1) do
+      jacobian = for i <- 0..(n - 1) do
+        for j <- 0..(n - 1) do
           if i == j do
             2.0  # Positive diagonal
           else

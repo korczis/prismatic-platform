@@ -16,10 +16,10 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
   """
 
   use ExUnit.Case, async: true
-  doctest PrismaticCore.QuantumOptimizer.SuperpositionSearch
 
-  alias PrismaticCore.QuantumOptimizer.QuantumState
   alias PrismaticCore.QuantumOptimizer.SuperpositionSearch
+
+  doctest PrismaticCore.QuantumOptimizer.SuperpositionSearch
 
   describe "optimize/2 - Core Algorithm Tests" do
     test "solves quadratic optimization problem with quantum advantage" do
@@ -31,7 +31,7 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
           %{type: :bound, expression: fn %{y: y} -> y >= -5 and y <= 5 end, weight: 1.0},
           %{type: :bound, expression: fn %{z: z} -> z >= -5 and z <= 5 end, weight: 1.0}
         ],
-        objective_function: fn %{x: x, y: y, z: z} -> x*x + y*y + z*z end,
+        objective_function: fn %{x: x, y: y, z: z} -> x * x + y * y + z * z end,
         search_space: %{x: -5..5, y: -5..5, z: -5..5},
         metadata: %{problem_type: :quadratic}
       }
@@ -53,11 +53,14 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
       assert abs(result.solution.x) < 2.0
       assert abs(result.solution.y) < 2.0
       assert abs(result.solution.z) < 2.0
-      assert result.objective_value < 10.0  # Should be much better than random
+      # Should be much better than random
+      assert result.objective_value < 10.0
 
       # Verify quantum advantage
-      assert result.quantum_advantage > 1.0  # Must demonstrate quantum advantage
-      assert result.confidence > 0.5       # Should have reasonable confidence
+      # Must demonstrate quantum advantage
+      assert result.quantum_advantage > 1.0
+      # Should have reasonable confidence
+      assert result.confidence > 0.5
     end
 
     test "solves constrained optimization with inequality constraints" do
@@ -77,10 +80,13 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
       assert {:ok, result} = SuperpositionSearch.optimize(problem, max_iterations: 150)
 
       # Should minimize x + y to 0 (both variables at 0)
-      assert result.solution.x >= -0.1  # Allow small numerical tolerance
+      # Allow small numerical tolerance
+      assert result.solution.x >= -0.1
       assert result.solution.y >= -0.1
-      assert result.solution.x + result.solution.y <= 10.1  # Respect constraint
-      assert result.objective_value <= 2.0  # Should find good solution
+      # Respect constraint
+      assert result.solution.x + result.solution.y <= 10.1
+      # Should find good solution
+      assert result.objective_value <= 2.0
     end
 
     test "handles multi-modal optimization with local optima" do
@@ -94,35 +100,51 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
         objective_function: fn %{x: x, y: y} ->
           a = 10
           n = 2
-          n * a + (x*x - a * :math.cos(2 * :math.pi() * x)) +
-                  (y*y - a * :math.cos(2 * :math.pi() * y))
+
+          n * a + (x * x - a * :math.cos(2 * :math.pi() * x)) +
+            (y * y - a * :math.cos(2 * :math.pi() * y))
         end,
         search_space: %{x: -5..5, y: -5..5},
         metadata: %{problem_type: :multimodal}
       }
 
-      assert {:ok, result} = SuperpositionSearch.optimize(problem,
-        max_iterations: 500,
-        amplitude_amplification: true,
-        interference_strategy: :adaptive
-      )
+      assert {:ok, result} =
+               SuperpositionSearch.optimize(problem,
+                 max_iterations: 500,
+                 amplitude_amplification: true,
+                 interference_strategy: :adaptive
+               )
 
       # Should find global minimum better than classical methods
       # Global minimum is 0 at (0,0)
-      assert abs(result.solution.x) < 3.0  # Quantum should avoid local optima
+      # Quantum should avoid local optima
+      assert abs(result.solution.x) < 3.0
       assert abs(result.solution.y) < 3.0
-      assert result.objective_value < 15.0  # Should be much better than local optima
-      assert result.quantum_advantage > 2.0  # Strong advantage for multimodal problems
+      # Should be much better than local optima
+      assert result.objective_value < 15.0
+      # Strong advantage for multimodal problems
+      assert result.quantum_advantage > 2.0
     end
 
     test "demonstrates quantum parallelism with exponential search space" do
       # Large discrete optimization problem - TSP-like
       cities = [:a, :b, :c, :d, :e, :f]
+
       distances = %{
-        {:a, :b} => 2, {:a, :c} => 5, {:a, :d} => 1, {:a, :e} => 4, {:a, :f} => 3,
-        {:b, :c} => 3, {:b, :d} => 6, {:b, :e} => 2, {:b, :f} => 4,
-        {:c, :d} => 4, {:c, :e} => 1, {:c, :f} => 5,
-        {:d, :e} => 3, {:d, :f} => 2,
+        {:a, :b} => 2,
+        {:a, :c} => 5,
+        {:a, :d} => 1,
+        {:a, :e} => 4,
+        {:a, :f} => 3,
+        {:b, :c} => 3,
+        {:b, :d} => 6,
+        {:b, :e} => 2,
+        {:b, :f} => 4,
+        {:c, :d} => 4,
+        {:c, :e} => 1,
+        {:c, :f} => 5,
+        {:d, :e} => 3,
+        {:d, :f} => 2,
         {:e, :f} => 6
       }
 
@@ -130,37 +152,49 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
         variables: [:route1, :route2, :route3, :route4, :route5],
         constraints: [
           # All route segments must be different cities
-          %{type: :inequality, expression: fn solution ->
-            values = Map.values(solution)
-            length(Enum.uniq(values)) == length(values)
-          end, weight: 5.0}
+          %{
+            type: :inequality,
+            expression: fn solution ->
+              values = Map.values(solution)
+              length(Enum.uniq(values)) == length(values)
+            end,
+            weight: 5.0
+          }
         ],
         objective_function: fn solution ->
           # Calculate total route distance (simplified TSP)
           route = [:a] ++ Map.values(solution) ++ [:a]
+
           route
           |> Enum.chunk_every(2, 1, :discard)
           |> Enum.reduce(0, fn [from, to], acc ->
             key = if from < to, do: {from, to}, else: {to, from}
-            acc + Map.get(distances, key, 10)  # Penalty for unknown routes
+            # Penalty for unknown routes
+            acc + Map.get(distances, key, 10)
           end)
         end,
         search_space: %{
-          route1: cities, route2: cities, route3: cities,
-          route4: cities, route5: cities
+          route1: cities,
+          route2: cities,
+          route3: cities,
+          route4: cities,
+          route5: cities
         },
         metadata: %{problem_type: :discrete_tsp, search_space_size: :exponential}
       }
 
-      assert {:ok, result} = SuperpositionSearch.optimize(problem,
-        max_iterations: 300,
-        superposition_width: :auto,
-        measurement_frequency: 50
-      )
+      assert {:ok, result} =
+               SuperpositionSearch.optimize(problem,
+                 max_iterations: 300,
+                 superposition_width: :auto,
+                 measurement_frequency: 50
+               )
 
       # Quantum advantage should be significant for exponential problems
-      assert result.quantum_advantage > 5.0  # Major advantage expected
-      assert result.objective_value < 20  # Should find reasonable tour
+      # Major advantage expected
+      assert result.quantum_advantage > 5.0
+      # Should find reasonable tour
+      assert result.objective_value < 20
       assert is_list(Map.values(result.solution))
     end
   end
@@ -185,23 +219,26 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
       problem = %{
         variables: [:x, :y],
         constraints: [],
-        objective_function: fn %{x: x, y: y} -> x*x + y*y end,
+        objective_function: fn %{x: x, y: y} -> x * x + y * y end,
         search_space: %{x: -3..3, y: -3..3},
         metadata: %{}
       }
 
       strategies = [:constructive, :destructive, :adaptive]
 
-      results = for strategy <- strategies do
-        {:ok, result} = SuperpositionSearch.optimize(problem,
-          max_iterations: 100,
-          interference_strategy: strategy
-        )
-        {strategy, result}
-      end
+      results =
+        for strategy <- strategies do
+          {:ok, result} =
+            SuperpositionSearch.optimize(problem,
+              max_iterations: 100,
+              interference_strategy: strategy
+            )
+
+          {strategy, result}
+        end
 
       # All strategies should produce valid results
-      for {strategy, result} <- results do
+      for {_strategy, result} <- results do
         assert is_map(result.solution)
         assert is_number(result.objective_value)
         assert result.quantum_advantage > 0.0
@@ -211,7 +248,8 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
       adaptive_result = results |> Enum.find(fn {strategy, _} -> strategy == :adaptive end) |> elem(1)
       other_results = results |> Enum.reject(fn {strategy, _} -> strategy == :adaptive end)
 
-      best_other_objective = other_results
+      best_other_objective =
+        other_results
         |> Enum.map(fn {_, result} -> result.objective_value end)
         |> Enum.min()
 
@@ -225,24 +263,27 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
         constraints: [],
         objective_function: fn %{x: x, y: y, z: z} ->
           # Function with narrow global optimum
-          exp_term = :math.exp(-((x-2)*(x-2) + (y-1)*(y-1) + (z+1)*(z+1)))
-          -exp_term + 10  # Minimize to find (2, 1, -1)
+          exp_term = :math.exp(-((x - 2) * (x - 2) + (y - 1) * (y - 1) + (z + 1) * (z + 1)))
+          # Minimize to find (2, 1, -1)
+          -exp_term + 10
         end,
         search_space: %{x: -5..5, y: -5..5, z: -5..5},
         metadata: %{}
       }
 
       # With amplitude amplification
-      {:ok, amplified_result} = SuperpositionSearch.optimize(problem,
-        max_iterations: 200,
-        amplitude_amplification: true
-      )
+      {:ok, amplified_result} =
+        SuperpositionSearch.optimize(challenging_problem,
+          max_iterations: 200,
+          amplitude_amplification: true
+        )
 
       # Without amplitude amplification
-      {:ok, basic_result} = SuperpositionSearch.optimize(problem,
-        max_iterations: 200,
-        amplitude_amplification: false
-      )
+      {:ok, basic_result} =
+        SuperpositionSearch.optimize(challenging_problem,
+          max_iterations: 200,
+          amplitude_amplification: false
+        )
 
       # Amplified version should converge better
       assert amplified_result.confidence >= basic_result.confidence
@@ -253,22 +294,26 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
       problem = %{
         variables: [:x, :y],
         constraints: [],
-        objective_function: fn %{x: x, y: y} -> (x-1)*(x-1) + (y-2)*(y-2) end,
+        objective_function: fn %{x: x, y: y} -> (x - 1) * (x - 1) + (y - 2) * (y - 2) end,
         search_space: %{x: -5..5, y: -5..5},
         metadata: %{}
       }
 
       # High measurement frequency
-      {:ok, frequent_result} = SuperpositionSearch.optimize(problem,
-        max_iterations: 200,
-        measurement_frequency: 10  # Measure every 10 iterations
-      )
+      {:ok, frequent_result} =
+        SuperpositionSearch.optimize(problem,
+          max_iterations: 200,
+          # Measure every 10 iterations
+          measurement_frequency: 10
+        )
 
       # Low measurement frequency
-      {:ok, infrequent_result} = SuperpositionSearch.optimize(problem,
-        max_iterations: 200,
-        measurement_frequency: 100  # Measure every 100 iterations
-      )
+      {:ok, infrequent_result} =
+        SuperpositionSearch.optimize(problem,
+          max_iterations: 200,
+          # Measure every 100 iterations
+          measurement_frequency: 100
+        )
 
       # Both should converge, but frequent measurement may provide better tracking
       assert is_map(frequent_result.solution)
@@ -281,22 +326,25 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
       problem = %{
         variables: [:x],
         constraints: [],
-        objective_function: fn %{x: x} -> (x - 3.14159)*(x - 3.14159) end,  # Minimum at π
+        # Minimum at π
+        objective_function: fn %{x: x} -> (x - 3.14159) * (x - 3.14159) end,
         search_space: %{x: 0..10},
         metadata: %{}
       }
 
       # Loose convergence
-      {:ok, loose_result} = SuperpositionSearch.optimize(problem,
-        convergence_threshold: 0.1,
-        max_iterations: 1000
-      )
+      {:ok, loose_result} =
+        SuperpositionSearch.optimize(problem,
+          convergence_threshold: 0.1,
+          max_iterations: 1000
+        )
 
       # Tight convergence
-      {:ok, tight_result} = SuperpositionSearch.optimize(problem,
-        convergence_threshold: 0.001,
-        max_iterations: 1000
-      )
+      {:ok, tight_result} =
+        SuperpositionSearch.optimize(problem,
+          convergence_threshold: 0.001,
+          max_iterations: 1000
+        )
 
       # Tighter threshold should produce more precise result
       loose_error = abs(loose_result.solution.x - 3.14159)
@@ -304,7 +352,8 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
 
       # Allow some variance, but tight should generally be better
       assert tight_error <= loose_error + 0.5
-      assert tight_result.iterations >= loose_result.iterations  # More work for precision
+      # More work for precision
+      assert tight_result.iterations >= loose_result.iterations
     end
   end
 
@@ -313,33 +362,37 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
       problem = %{
         variables: [:x, :y],
         constraints: [],
-        objective_function: fn %{x: x, y: y} -> x*x + y*y end,
+        objective_function: fn %{x: x, y: y} -> x * x + y * y end,
         search_space: %{x: -2..2, y: -2..2},
         metadata: %{}
       }
 
       # This test verifies that the internal quantum state remains normalized
       # We can't directly access internal state, but we can verify output consistency
-      results = for _run <- 1..5 do
-        {:ok, result} = SuperpositionSearch.optimize(problem, max_iterations: 50)
-        result
-      end
+      results =
+        for _run <- 1..5 do
+          {:ok, result} = SuperpositionSearch.optimize(problem, max_iterations: 50)
+          result
+        end
 
       # All results should be valid and have reasonable quantum advantage
       for result <- results do
         assert is_map(result.solution)
         assert result.confidence >= 0.0 and result.confidence <= 1.0
         assert result.quantum_advantage >= 0.0
-        assert result.objective_value >= 0.0  # For this quadratic function
+        # For this quadratic function
+        assert result.objective_value >= 0.0
       end
 
       # Results should be relatively consistent (quantum variance should be bounded)
       objectives = Enum.map(results, & &1.objective_value)
       mean_obj = Enum.sum(objectives) / length(objectives)
-      variance = Enum.map(objectives, &(&1 - mean_obj))
-                |> Enum.map(&(&1 * &1))
-                |> Enum.sum()
-                |> Kernel./(length(objectives))
+
+      variance =
+        Enum.map(objectives, &(&1 - mean_obj))
+        |> Enum.map(&(&1 * &1))
+        |> Enum.sum()
+        |> Kernel./(length(objectives))
 
       # Variance should be reasonable (not excessive quantum noise)
       assert variance < mean_obj * mean_obj * 2.0
@@ -349,7 +402,8 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
       problem = %{
         variables: [:x, :y, :z],
         constraints: [],
-        objective_function: fn %{x: x, y: y, z: z} -> -x - 2*y - 3*z end,  # Maximize x+2y+3z
+        # Maximize x+2y+3z
+        objective_function: fn %{x: x, y: y, z: z} -> -x - 2 * y - 3 * z end,
         search_space: %{x: 1..5, y: -2..3, z: 0..10},
         metadata: %{}
       }
@@ -357,7 +411,8 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
       assert {:ok, result} = SuperpositionSearch.optimize(problem, max_iterations: 100)
 
       # Solution must be within bounds
-      assert result.solution.x >= 1.0 - 0.01  # Small numerical tolerance
+      # Small numerical tolerance
+      assert result.solution.x >= 1.0 - 0.01
       assert result.solution.x <= 5.0 + 0.01
       assert result.solution.y >= -2.0 - 0.01
       assert result.solution.y <= 3.0 + 0.01
@@ -370,7 +425,7 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
         variables: [:x, :y],
         constraints: [],
         objective_function: fn %{x: x, y: y} ->
-          x*x + y*y + x*y + :math.sin(x) + :math.cos(y)
+          x * x + y * y + x * y + :math.sin(x) + :math.cos(y)
         end,
         search_space: %{x: -3..3, y: -3..3},
         metadata: %{}
@@ -387,24 +442,27 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
 
       assert obj1 == obj2
       assert obj2 == obj3
-      assert abs(obj1 - result.objective_value) < 0.001  # Should match reported value
+      # Should match reported value
+      assert abs(obj1 - result.objective_value) < 0.001
     end
 
     test "convergence is monotonic in expectation" do
       problem = %{
         variables: [:x, :y],
         constraints: [],
-        objective_function: fn %{x: x, y: y} -> x*x + y*y end,
+        objective_function: fn %{x: x, y: y} -> x * x + y * y end,
         search_space: %{x: -5..5, y: -5..5},
         metadata: %{}
       }
 
       # Run optimization with increasing iterations
       iteration_counts = [50, 100, 200, 400]
-      results = for max_iter <- iteration_counts do
-        {:ok, result} = SuperpositionSearch.optimize(problem, max_iterations: max_iter)
-        {max_iter, result.objective_value}
-      end
+
+      results =
+        for max_iter <- iteration_counts do
+          {:ok, result} = SuperpositionSearch.optimize(problem, max_iterations: max_iter)
+          {max_iter, result.objective_value}
+        end
 
       # Generally, more iterations should not make results significantly worse
       # Allow some variance due to quantum randomness
@@ -424,27 +482,29 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
     @tag :performance
     test "demonstrates O(√N) quantum speedup for large problems" do
       # Create problems of increasing size to measure scaling
-      problem_sizes = [4, 8, 16]  # Variable counts
+      # Variable counts
+      problem_sizes = [4, 8, 16]
 
-      execution_times = for var_count <- problem_sizes do
-        variables = for i <- 1..var_count, do: String.to_atom("x#{i}")
+      execution_times =
+        for var_count <- problem_sizes do
+          variables = for i <- 1..var_count, do: String.to_atom("x#{i}")
 
-        problem = %{
-          variables: variables,
-          constraints: [],
-          objective_function: fn solution ->
-            Map.values(solution) |> Enum.map(&(&1 * &1)) |> Enum.sum()
-          end,
-          search_space: variables |> Enum.into(%{}, fn var -> {var, -10..10} end),
-          metadata: %{problem_size: var_count}
-        }
+          problem = %{
+            variables: variables,
+            constraints: [],
+            objective_function: fn solution ->
+              Map.values(solution) |> Enum.map(&(&1 * &1)) |> Enum.sum()
+            end,
+            search_space: variables |> Map.new(fn var -> {var, -10..10} end),
+            metadata: %{problem_size: var_count}
+          }
 
-        start_time = System.system_time(:millisecond)
-        {:ok, _result} = SuperpositionSearch.optimize(problem, max_iterations: 100)
-        end_time = System.system_time(:millisecond)
+          start_time = System.system_time(:millisecond)
+          {:ok, _result} = SuperpositionSearch.optimize(problem, max_iterations: 100)
+          end_time = System.system_time(:millisecond)
 
-        {var_count, end_time - start_time}
-      end
+          {var_count, end_time - start_time}
+        end
 
       # Verify scaling is sub-exponential (quantum advantage)
       [{4, time4}, {8, time8}, {16, time16}] = execution_times
@@ -455,7 +515,8 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
       assert time16 <= time8 * 4
 
       # All should complete in reasonable time
-      assert time16 < 30_000  # Less than 30 seconds even for largest
+      # Less than 30 seconds even for largest
+      assert time16 < 30_000
     end
 
     @tag :performance
@@ -471,13 +532,18 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
           values = Map.values(solution)
           linear = Enum.sum(values)
           quadratic = values |> Enum.map(&(&1 * &1)) |> Enum.sum()
-          interactions = for i <- 0..9, j <- (i+1)..9, do: Enum.at(values, i) * Enum.at(values, j)
-                        |> Enum.sum()
+
+          interactions =
+            for(i <- 0..9, j <- (i + 1)..9, do: Enum.at(values, i) * Enum.at(values, j))
+            |> Enum.sum()
+
           linear + 0.1 * quadratic + 0.01 * interactions
         end,
-        search_space: 1..20 |> Enum.into(%{}, fn i ->
-          {String.to_atom("var#{i}"), -5..5}
-        end),
+        search_space:
+          1..20
+          |> Map.new(fn i ->
+            {String.to_atom("var#{i}"), -5..5}
+          end),
         metadata: %{problem_type: :large_scale}
       }
 
@@ -503,9 +569,10 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
         objective_function: fn %{x: x, y: y, z: z} ->
           # Needle-in-haystack with narrow global minimum
           if abs(x - 2.5) < 0.5 and abs(y + 1.5) < 0.5 and abs(z - 0.5) < 0.5 do
-            -(x - 2.5)*(x - 2.5) - (y + 1.5)*(y + 1.5) - (z - 0.5)*(z - 0.5)
+            -(x - 2.5) * (x - 2.5) - (y + 1.5) * (y + 1.5) - (z - 0.5) * (z - 0.5)
           else
-            100 + :math.sqrt(x*x + y*y + z*z)  # High penalty outside target region
+            # High penalty outside target region
+            100 + :math.sqrt(x * x + y * y + z * z)
           end
         end,
         search_space: %{x: -5..5, y: -5..5, z: -5..5},
@@ -515,13 +582,15 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
       assert {:ok, result} = SuperpositionSearch.optimize(problem, max_iterations: 300)
 
       # Should demonstrate significant quantum advantage for this problem type
-      assert result.quantum_advantage > 10.0  # Much better than random search
+      # Much better than random search
+      assert result.quantum_advantage > 10.0
 
       # Should find the needle (global optimum near (2.5, -1.5, 0.5))
       assert abs(result.solution.x - 2.5) < 1.5
       assert abs(result.solution.y + 1.5) < 1.5
       assert abs(result.solution.z - 0.5) < 1.5
-      assert result.objective_value < 50  # Much better than penalty region
+      # Much better than penalty region
+      assert result.objective_value < 50
     end
   end
 
@@ -557,7 +626,7 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
       }
 
       assert {:error, {:optimization_failed, _error}} =
-        SuperpositionSearch.optimize(bad_problem, max_iterations: 5)
+               SuperpositionSearch.optimize(bad_problem, max_iterations: 5)
     end
 
     test "handles invalid constraint functions gracefully" do
@@ -580,7 +649,8 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
         variables: [:x],
         constraints: [],
         objective_function: fn %{x: x} ->
-          if x == 0, do: :math.log(abs(x)), else: 1.0 / x  # Can produce inf/NaN
+          # Can produce inf/NaN
+          if x == 0, do: :math.log(abs(x)), else: 1.0 / x
         end,
         search_space: %{x: -2..2},
         metadata: %{}
@@ -593,7 +663,10 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
         {:ok, optimization_result} ->
           # If it succeeds, result should be valid
           assert is_map(optimization_result.solution)
-          assert is_finite(optimization_result.objective_value)
+
+          assert is_number(optimization_result.objective_value) and
+                   not :math.isinf(optimization_result.objective_value) and
+                   not :math.isnan(optimization_result.objective_value)
 
         {:error, _reason} ->
           # Acceptable to fail on pathological functions
@@ -606,7 +679,8 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
         variables: [:x, :y],
         constraints: [],
         objective_function: fn %{x: x, y: y} -> x + y end,
-        search_space: %{x: 1..1000, y: 1..1000},  # Million possible combinations
+        # Million possible combinations
+        search_space: %{x: 1..1000, y: 1..1000},
         metadata: %{search_space_size: 1_000_000}
       }
 
@@ -617,7 +691,8 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
 
       # Should not use excessive memory
       memory_increase = memory_after - memory_before
-      assert memory_increase < 50_000_000  # Less than 50MB increase
+      # Less than 50MB increase
+      assert memory_increase < 50_000_000
 
       assert is_map(result.solution)
       assert result.solution.x >= 1 and result.solution.x <= 1000
@@ -651,7 +726,8 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
         variables: [:x],
         constraints: [
           %{type: :bound, expression: fn %{x: x} -> x >= 5 end, weight: 1.0},
-          %{type: :bound, expression: fn %{x: x} -> x <= 3 end, weight: 1.0}  # Impossible!
+          # Impossible!
+          %{type: :bound, expression: fn %{x: x} -> x <= 3 end, weight: 1.0}
         ],
         objective_function: fn %{x: x} -> x end,
         search_space: %{x: 0..10},
@@ -678,17 +754,18 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
       problem = %{
         variables: [:x, :y],
         constraints: [],
-        objective_function: fn %{x: x, y: y} -> x*x + y*y end,
+        objective_function: fn %{x: x, y: y} -> x * x + y * y end,
         search_space: %{x: -3..3, y: -3..3},
         metadata: %{}
       }
 
       # Test that quantum state is properly created and evolved
-      assert {:ok, result} = SuperpositionSearch.optimize(problem,
-        max_iterations: 100,
-        superposition_width: :auto,
-        measurement_frequency: 25
-      )
+      assert {:ok, result} =
+               SuperpositionSearch.optimize(problem,
+                 max_iterations: 100,
+                 superposition_width: :auto,
+                 measurement_frequency: 25
+               )
 
       # Result should show evidence of quantum evolution
       assert result.quantum_advantage > 0.0
@@ -708,10 +785,10 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
         constraints: [],
         objective_function: fn %{x: x, y: y} ->
           # Multiple local minima at (±2, ±2)
-          min1 = (x - 2)*(x - 2) + (y - 2)*(y - 2)
-          min2 = (x + 2)*(x + 2) + (y - 2)*(y - 2)
-          min3 = (x - 2)*(x - 2) + (y + 2)*(y + 2)
-          min4 = (x + 2)*(x + 2) + (y + 2)*(y + 2)
+          min1 = (x - 2) * (x - 2) + (y - 2) * (y - 2)
+          min2 = (x + 2) * (x + 2) + (y - 2) * (y - 2)
+          min3 = (x - 2) * (x - 2) + (y + 2) * (y + 2)
+          min4 = (x + 2) * (x + 2) + (y + 2) * (y + 2)
 
           Enum.min([min1, min2, min3, min4]) +
             0.1 * :math.sin(x * :math.pi()) * :math.cos(y * :math.pi())
@@ -721,21 +798,23 @@ defmodule PrismaticCore.QuantumOptimizer.SuperpositionSearchTest do
       }
 
       # Run multiple times to see if it finds different optima
-      solutions = for _run <- 1..5 do
-        {:ok, result} = SuperpositionSearch.optimize(problem, max_iterations: 150)
-        {result.solution.x, result.solution.y}
-      end
+      solutions =
+        for _run <- 1..5 do
+          {:ok, result} = SuperpositionSearch.optimize(problem, max_iterations: 150)
+          {result.solution.x, result.solution.y}
+        end
 
       # Should find solutions near the multiple optima
       near_optimum = fn {x, y} ->
         (abs(x - 2) < 1.5 and abs(y - 2) < 1.5) or
-        (abs(x + 2) < 1.5 and abs(y - 2) < 1.5) or
-        (abs(x - 2) < 1.5 and abs(y + 2) < 1.5) or
-        (abs(x + 2) < 1.5 and abs(y + 2) < 1.5)
+          (abs(x + 2) < 1.5 and abs(y - 2) < 1.5) or
+          (abs(x - 2) < 1.5 and abs(y + 2) < 1.5) or
+          (abs(x + 2) < 1.5 and abs(y + 2) < 1.5)
       end
 
       good_solutions = Enum.count(solutions, near_optimum)
-      assert good_solutions >= 3  # Should find good solutions most of the time
+      # Should find good solutions most of the time
+      assert good_solutions >= 3
     end
   end
 end

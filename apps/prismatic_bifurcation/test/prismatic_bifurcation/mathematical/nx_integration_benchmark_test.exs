@@ -32,8 +32,8 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
 
   # Matrix generators
   defp generate_symmetric_matrix(n) do
-    base = for i <- 0..(n-1) do
-      for j <- 0..(n-1) do
+    base = for i <- 0..(n - 1) do
+      for j <- 0..(n - 1) do
         :rand.uniform() - 0.5
       end
     end
@@ -253,7 +253,7 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
 
     system_5d = fn point, _params ->
       [a, b, c, d, e] = point
-      [a*b - c, b*c - d, c*d - e, d*e - a, e*a - b]
+      [a * b - c, b * c - d, c * d - e, d * e - a, e * a - b]
     end
 
     Benchee.run(
@@ -388,9 +388,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
   @tag timeout: 90_000
   test "benchmark matrix characteristics impact" do
     n = 10
-    identity = for i <- 0..(n-1), do: for(j <- 0..(n-1), do: if(i == j, do: 1.0, else: 0.0))
-    diagonal = for i <- 0..(n-1), do: for(j <- 0..(n-1), do: if(i == j, do: :rand.uniform() * 10, else: 0.0))
-    sparse = for i <- 0..(n-1), do: for(j <- 0..(n-1), do: if(:rand.uniform() < 0.2, do: :rand.uniform(), else: 0.0))
+    identity = for i <- 0..(n - 1), do: for(j <- 0..(n - 1), do: if(i == j, do: 1.0, else: 0.0))
+    diagonal = for i <- 0..(n - 1), do: for(j <- 0..(n - 1), do: if(i == j, do: :rand.uniform() * 10, else: 0.0))
+    sparse = for i <- 0..(n - 1), do: for(j <- 0..(n - 1), do: if(:rand.uniform() < 0.2, do: :rand.uniform(), else: 0.0))
     dense = generate_symmetric_matrix(n)
 
     Benchee.run(
