@@ -456,27 +456,12 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
     }
   end
 
+  # Theme bridge (P1.6): chart series colors resolved from
+  # `PrismaticWeb.DashboardTheme.chart_palette_extended/0`.
+  # Previously hardcoded `rgb(...)` literals — now centralized so dashboard
+  # palette changes propagate to every existing chart consumer in one edit.
   defp generate_colors(count) do
-    colors = [
-      "rgb(59, 130, 246)",
-      # blue
-      "rgb(34, 197, 94)",
-      # green
-      "rgb(251, 146, 60)",
-      # orange
-      "rgb(239, 68, 68)",
-      # red
-      "rgb(168, 85, 247)",
-      # purple
-      "rgb(236, 72, 153)",
-      # pink
-      "rgb(14, 165, 233)",
-      # sky
-      "rgb(132, 204, 22)"
-      # lime
-    ]
-
-    colors
+    PrismaticWeb.DashboardTheme.chart_palette_extended()
     |> Stream.cycle()
     |> Enum.take(count)
   end

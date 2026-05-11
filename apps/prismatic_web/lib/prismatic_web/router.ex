@@ -2554,6 +2554,11 @@ defmodule PrismaticWeb.Router do
         # Benchmarks
         live "/benchmarks", PrismaticWeb.DevTools.Benchmarks.IndexLive, :index
         live "/benchmarks/:app", PrismaticWeb.DevTools.Benchmarks.IndexLive, :app
+
+        # Dashboard component stylebook (P1.2 — dashboard build plan)
+        # Renders DashboardTheme tokens + new Phase 1 components in isolation
+        # so designers can inspect them without booting a full dashboard.
+        live "/dashboards/_preview", PrismaticWeb.Dashboards.PreviewLive, :index
       end
     end
   end

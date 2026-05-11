@@ -57,6 +57,7 @@ import {
   ObservabilityChart
 } from './observability-charts.js';
 import { Sparkline } from './hooks/sparkline.js';
+import DashboardSparkline from './hooks/dashboard-sparkline.js';
 import { MycelialHeartbeatChart } from './hooks/mycelial-heartbeat-chart.js';
 import { Download } from './hooks/download.js';
 import {
@@ -3304,6 +3305,12 @@ Object.assign(Hooks, {
 // Add A/B Results Sparkline hook (Mycelial Finish Pass #1)
 Object.assign(Hooks, {
   Sparkline
+});
+
+// Dashboard sparkline (P1.3) — Chart.js mini, theme-token-driven.
+// Distinct from legacy `Sparkline` (SVG, A/B test, hardcoded blue).
+Object.assign(Hooks, {
+  DashboardSparkline
 });
 
 // Add Mycelial Dashboard Heartbeat Chart hook (100% integration complete)

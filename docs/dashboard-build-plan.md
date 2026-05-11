@@ -1,12 +1,70 @@
 # Dashboard Build Plan — Phase 0 Audit + Forward Backlog
 
-**Status**: Phase 0 (READ-ONLY AUDIT) — DRAFT
+**Status**: Phase 1 (FOUNDATION) — **EXECUTING** (D1-D9 default-locked, 7/7 steps drafted)
 **Worktree**: `claude-dashboards-base-20260511-212101`
 **Branch**: `wt/claude/dashboards-base/20260511-212101`
 **Generated**: 2026-05-11
-**Author**: Claude (read-only audit, no app code modified)
+**Updated**: 2026-05-11 (P1 default-locked + drafted)
+**Author**: Claude (read-only audit + Phase 1 implementation)
 
 > **CZE note**: Headlines + rationale CZ; technical body, file paths, code snippets, banned-pattern names EN per CZE pilier #19.
+
+## Phase 1 status (2026-05-11)
+
+D1-D9 locked to conservative defaults (per `/archer-supreme pokracuj` directive):
+
+| ID | Decision | Choice | Note |
+|----|----------|--------|------|
+| D1 | Route collision | A — Replace old (NWB) | Old routes to be deprecated in Phase 3 cleanup |
+| D2 | DashboardTheme location | A — `prismatic_ui` (canonical) + `PrismaticWeb.DashboardTheme` alias | Linter required dual definition for web-side use |
+| D3 | Component namespace | B — Per-domain submodules under `PrismaticWeb.DashboardComponents.*` | NOT `PrismaticWeb.Components.DashboardComponents` (legacy MCP) |
+| D4 | Refactor analytics_charts | A — Refactor to consume tokens | `generate_colors/1` now reads `chart_palette_extended/0` |
+| D5 | Sparkline | A — Chart.js mini | New `DashboardSparkline` hook (legacy `Sparkline` SVG kept for A/B tests) |
+| D6 | Network graph for /agents | B — SVG sim in P0, Cytoscape→P1 | Defer to Phase 2+ if needed |
+| D7 | Partial-data UX | A — "--" + tooltip + loading badge | Pattern not yet templated; first usage in P2 |
+| D8 | Stylebook route | A — `/dev/dashboards/_preview` in `:dev_tools` | dev_routes-gated, no auth |
+| D9 | Playwright fixtures | B — Per-dashboard + shared factory | `tests/dashboards/preview.spec.ts` baseline added |
+
+### P1 file inventory
+
+| Step | Files created/edited | Status |
+|------|----------------------|--------|
+| P1.1 | `prismatic_ui/lib/prismatic_ui/themes/dashboard_theme.ex` (new, ~180 LOC) + test (13 cases passing) | ✅ green |
+| P1.1 | `apps/prismatic_web/lib/prismatic_web/dashboard_theme.ex` (linter-created mirror) | ✅ created |
+| P1.1 | `apps/prismatic_web/assets/css/dashboard-theme.css` (new) + `app.css` import | ✅ created |
+| P1.1 | `apps/prismatic_web/assets/tailwind.config.js` extend `dashboard.*` | ✅ extended |
+| P1.5 | `apps/prismatic_web/lib/prismatic_web/dashboard_components.ex` (umbrella) | ✅ created |
+| P1.3 | `apps/prismatic_web/lib/prismatic_web/dashboard_components/sparkline.ex` + `assets/js/hooks/dashboard-sparkline.js` + `hooks.js` registration | ✅ created |
+| P1.4 | `apps/prismatic_web/lib/prismatic_web/dashboard_components/pipeline.ex` (`pipeline_step/1`, `pipeline_flow/1`) | ✅ created |
+| P1.6 | `apps/prismatic_web/lib/prismatic_web/components/analytics_charts.ex` `generate_colors/1` refactored | ✅ updated |
+| P1.2 | `apps/prismatic_web/lib/prismatic_web/live/dashboards/preview_live.ex` + route in `router.ex` | ✅ created |
+| P1.7 | `scripts/check_dashboard_hex_literals.sh` + `e2e-playwright/tests/dashboards/preview.spec.ts` | ✅ created |
+
+### P1 validation status
+
+| Gate | Result |
+|------|--------|
+| `mix format --check-formatted` (prismatic_ui + prismatic_web new files) | ✅ pass |
+| `mix compile` (prismatic_ui) | ✅ pass (with pre-existing undefined-module warnings) |
+| `mix test prismatic_ui/test/prismatic_ui/themes/dashboard_theme_test.exs` | ✅ 13 tests, 0 failures |
+| `scripts/check_dashboard_hex_literals.sh` | ✅ no violations |
+| `mix compile` (apps/prismatic_web) | ⏳ deferred (deps not installed in worktree) |
+| Playwright `tests/dashboards/preview.spec.ts` | ⏳ deferred (needs running server) |
+
+### Side fix (P1.1 unblock)
+
+`prismatic_ui/lib/prismatic_ui/components/tables.ex:35` had Elixir 1.19 stricter
+docstring interpolation error (`"mailto:#{user.email}"` inside `@moduledoc`).
+Escaped to `\#{user.email}`. Pure documentation fix, no runtime behavior change.
+
+### Next steps
+
+1. Worktree `mix deps.get` (umbrella deps) → fast follow before P2.
+2. `mix compile` validation on prismatic_web (will confirm router + LiveView + components wire correctly).
+3. Boot dev server + Playwright run to verify `/dev/dashboards/_preview` actually renders.
+4. Begin Phase 2.1 (Orchestrate `MetricsCollector` GenServer + dashboard context).
+
+---
 
 ---
 
