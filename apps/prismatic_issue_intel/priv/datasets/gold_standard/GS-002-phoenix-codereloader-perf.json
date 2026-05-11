@@ -1,0 +1,38 @@
+{
+  "id": "GS-002",
+  "title": "Phoenix.CodeReloader 215ms/req elimination via runtime plug wrapper",
+  "source_commit": "55d6194ba45f97358bcb584710adc82222b5fe82",
+  "severity": "p1",
+  "issue_type": "bug",
+  "pattern": "perf",
+  "annotations": {
+    "quality_score": 91,
+    "verdict": "gold",
+    "dimensions": {
+      "specificity": 10,
+      "evidence_density": 10,
+      "architecture_awareness": 9,
+      "operational_awareness": 10,
+      "implementation_precision": 9,
+      "rollback_clarity": 8,
+      "runtime_intelligence": 8,
+      "traceability_richness": 9,
+      "linked_context_density": 9,
+      "ai_agent_execution_readiness": 9
+    },
+    "strengths": [
+      "Before/after measurement (218.4 ms → 0.7 ms)",
+      "Flamegraph evidence cited",
+      "Clean env-gate operational lever",
+      "Tight scope — no production endpoint touched"
+    ],
+    "failures": [],
+    "missing_context": [
+      "No baseline retention strategy for performance.check"
+    ],
+    "why_exemplary": "Performance regression with clear baseline, target threshold, and a single env-gate fix. PERF doctrine compliance demonstrated.",
+    "doctrine_violations": [],
+    "architecture_quality": "high",
+    "ai_readiness": "high"
+  }
+}

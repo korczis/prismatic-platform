@@ -1,0 +1,25 @@
+{
+  "pillar": "team",
+  "title": "TEAM No Bypass Doctrine violation + remediation",
+  "severity": "high",
+  "evidence": "Stacked [skip-tach][skip-gitl][--no-verify] in commit message",
+  "remediation_steps": [
+    "Path A (default): Remove all bypass tokens, re-commit without --no-verify, fix hook failures",
+    "Path B (emergency): Create audit file, use PRISMATIC_EMERGENCY_WORKTREE_OVERRIDE=1, follow-up issue within 24h"
+  ],
+  "validation_commands": [
+    "bash .githooks/pre-commit.d/47-bypass-counter",
+    "mix check.doctrines team"
+  ],
+  "annotations": {
+    "quality_score": 72,
+    "verdict": "draft",
+    "doctrine_violations": [
+      {"pillar": "team", "severity": "high", "evidence": "Stacked bypasses"},
+      {"pillar": "tach", "severity": "medium", "evidence": "skip-tach"},
+      {"pillar": "gitl", "severity": "medium", "evidence": "skip-gitl"}
+    ],
+    "architecture_quality": "low",
+    "ai_readiness": "medium"
+  }
+}

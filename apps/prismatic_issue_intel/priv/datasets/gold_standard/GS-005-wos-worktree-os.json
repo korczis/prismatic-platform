@@ -1,0 +1,38 @@
+{
+  "id": "GS-005",
+  "title": "Worktree Operating System (WOS) introduction",
+  "source_commits": ["5c4c25515fb6488a3e18687d097dc577655db260", "ca482203f5fd60f033db7ee0771a62b49b1f4399", "e97b9a2be1b886a72a69ed218ab35713551e89cd"],
+  "severity": "p1",
+  "issue_type": "infrastructure",
+  "pattern": "feat",
+  "annotations": {
+    "quality_score": 92,
+    "verdict": "gold",
+    "dimensions": {
+      "specificity": 10,
+      "evidence_density": 9,
+      "architecture_awareness": 10,
+      "operational_awareness": 10,
+      "implementation_precision": 9,
+      "rollback_clarity": 8,
+      "runtime_intelligence": 9,
+      "traceability_richness": 10,
+      "linked_context_density": 10,
+      "ai_agent_execution_readiness": 9
+    },
+    "strengths": [
+      "Hook-driven enforcement + emergency override = pragmatic doctrine",
+      "Filesystem isolation eliminates entire class of cross-session bugs",
+      "17-command surface area documented",
+      "ADR + policy + doc + hooks all linked"
+    ],
+    "failures": [],
+    "missing_context": [
+      "No measurement of build-lock contention frequency before WOS"
+    ],
+    "why_exemplary": "Infrastructure feature that solves a multi-agent coordination problem. Full doctrine compliance + emergency safety valve.",
+    "doctrine_violations": [],
+    "architecture_quality": "high",
+    "ai_readiness": "high"
+  }
+}

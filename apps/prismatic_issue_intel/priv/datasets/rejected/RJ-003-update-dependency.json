@@ -1,0 +1,47 @@
+{
+  "id": "RJ-003",
+  "title": "Update dependency",
+  "synthetic": true,
+  "annotations": {
+    "quality_score": 28,
+    "verdict": "rejected",
+    "dimensions": {
+      "specificity": 2,
+      "evidence_density": 1,
+      "architecture_awareness": 2,
+      "operational_awareness": 2,
+      "implementation_precision": 1,
+      "rollback_clarity": 2,
+      "runtime_intelligence": 2,
+      "traceability_richness": 1,
+      "linked_context_density": 1,
+      "ai_agent_execution_readiness": 3
+    },
+    "strengths": [],
+    "failures": [
+      "No dependency named",
+      "No version delta",
+      "'because' is placeholder rationale",
+      "No CVE/security context",
+      "'to latest' is moving target"
+    ],
+    "missing_context": ["dep name", "version pin", "CHANGELOG", "breaking changes", "CVE"],
+    "remediation_steps": [
+      "Name dependency",
+      "Specify version delta",
+      "Link CHANGELOG",
+      "List breaking changes",
+      "Add CVE/GHSA if security",
+      "Plan migration",
+      "Regression scope",
+      "Review complexity"
+    ],
+    "what_score_would_be_after_fix": "70-80 (acceptable)",
+    "doctrine_violations": [
+      {"pillar": "deps", "severity": "medium", "evidence": "No CVE check, no version pin"},
+      {"pillar": "nmnd", "severity": "low", "evidence": "'because' as placeholder rationale"}
+    ],
+    "architecture_quality": "low",
+    "ai_readiness": "low"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "RJ-005",
+  "title": "Add feature",
+  "synthetic": true,
+  "annotations": {
+    "quality_score": 30,
+    "verdict": "rejected",
+    "dimensions": {
+      "specificity": 2,
+      "evidence_density": 2,
+      "architecture_awareness": 2,
+      "operational_awareness": 3,
+      "implementation_precision": 2,
+      "rollback_clarity": 3,
+      "runtime_intelligence": 3,
+      "traceability_richness": 2,
+      "linked_context_density": 1,
+      "ai_agent_execution_readiness": 2
+    },
+    "strengths": [],
+    "failures": [
+      "No feature named",
+      "No user research traceability",
+      "No acceptance criteria",
+      "'things better' is meaningless",
+      "M5M violation ('soon')"
+    ],
+    "missing_context": ["feature name", "user source", "Given/When/Then", "mockups", "ADR"],
+    "remediation_steps": [
+      "Name feature precisely",
+      "Link source",
+      "G/W/T acceptance",
+      "Mockups",
+      "ADR for architecture",
+      "Explicit non-goals",
+      "Change surface",
+      "Doctrine plan",
+      "Test plan"
+    ],
+    "what_score_would_be_after_fix": "75-88 (acceptable)",
+    "doctrine_violations": [
+      {"pillar": "m5m", "severity": "medium", "evidence": "'soon' is not actionable"},
+      {"pillar": "iintel", "severity": "high", "evidence": "Score 30 — would block"}
+    ],
+    "architecture_quality": "low",
+    "ai_readiness": "low"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "pillar": "cze",
+  "title": "CZE Czech-Language Excellence violation + remediation",
+  "severity": "high",
+  "evidence": "P0 path CLAUDE.md modified without 🇨🇿 marker in changed hunks",
+  "remediation_steps": [
+    "Add CZ Manažerské shrnutí at top of changed section",
+    "Keep technical identifiers in English",
+    "Keep conventional commit prefixes in English",
+    "Verify pre-commit hook 44-cze-language-check passes"
+  ],
+  "validation_commands": [
+    "bash .githooks/pre-commit.d/44-cze-language-check CLAUDE.md",
+    "mix check.doctrines cze"
+  ],
+  "annotations": {
+    "quality_score": 82,
+    "verdict": "acceptable",
+    "doctrine_violations": [
+      {"pillar": "cze", "severity": "high", "evidence": "P0 path missing 🇨🇿 marker"}
+    ],
+    "architecture_quality": "high",
+    "ai_readiness": "high"
+  }
+}

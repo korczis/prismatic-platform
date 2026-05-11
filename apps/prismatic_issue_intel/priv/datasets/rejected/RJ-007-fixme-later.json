@@ -1,0 +1,33 @@
+{
+  "id": "RJ-007",
+  "title": "FIXME later",
+  "synthetic": true,
+  "annotations": {
+    "quality_score": 12,
+    "verdict": "rejected",
+    "dimensions": {
+      "specificity": 1,
+      "evidence_density": 0,
+      "architecture_awareness": 0,
+      "operational_awareness": 0,
+      "implementation_precision": 0,
+      "rollback_clarity": 0,
+      "runtime_intelligence": 0,
+      "traceability_richness": 0,
+      "linked_context_density": 0,
+      "ai_agent_execution_readiness": 1
+    },
+    "strengths": [],
+    "failures": ["Empty body", "FIXME belongs in code", "'later' is M5M violation", "No owner"],
+    "missing_context": ["Everything — issue is empty"],
+    "remediation_steps": ["Delete this issue", "Open a properly-formed issue if concern is real"],
+    "what_score_would_be_after_fix": "N/A — issue should not exist",
+    "doctrine_violations": [
+      {"pillar": "m5m", "severity": "critical", "evidence": "'later' is the canonical violation"},
+      {"pillar": "nmnd", "severity": "critical", "evidence": "FIXME is a placeholder by definition"},
+      {"pillar": "iintel", "severity": "critical", "evidence": "Score 12 — would block under any threshold"}
+    ],
+    "architecture_quality": "low",
+    "ai_readiness": "low"
+  }
+}

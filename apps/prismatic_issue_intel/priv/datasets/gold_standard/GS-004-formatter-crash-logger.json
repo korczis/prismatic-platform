@@ -1,0 +1,39 @@
+{
+  "id": "GS-004",
+  "title": "FORMATTER CRASH elimination + MFA prominence in Prismatic.Logger",
+  "source_commit": "13c627e4cc6745dd2eb55fb330df27f9f7afcdbb",
+  "severity": "p0",
+  "issue_type": "bug",
+  "pattern": "fix",
+  "annotations": {
+    "quality_score": 88,
+    "verdict": "acceptable",
+    "dimensions": {
+      "specificity": 9,
+      "evidence_density": 9,
+      "architecture_awareness": 10,
+      "operational_awareness": 9,
+      "implementation_precision": 8,
+      "rollback_clarity": 8,
+      "runtime_intelligence": 8,
+      "traceability_richness": 9,
+      "linked_context_density": 8,
+      "ai_agent_execution_readiness": 7
+    },
+    "strengths": [
+      "Platform-wide blast radius correctly framed",
+      "Worst-case named — cluster-wide log silence during incident",
+      "Collection cap value @ 100 documented",
+      "Property tests included"
+    ],
+    "failures": [],
+    "missing_context": [
+      "No specific memory/cpu impact numbers from prod",
+      "No before/after JSON sample for MFA prominence"
+    ],
+    "why_exemplary": "Demonstrates platform-wide blast radius reasoning. Borderline gold (88) — would reach 92+ with concrete prod telemetry numbers.",
+    "doctrine_violations": [],
+    "architecture_quality": "high",
+    "ai_readiness": "medium"
+  }
+}

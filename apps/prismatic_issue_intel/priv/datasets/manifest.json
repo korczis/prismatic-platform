@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-05-11",
+  "phase": "Issue Intelligence Evolution Pipeline — Phase 4 (Gold-Standard Dataset)",
+  "source": "Real Prismatic git history (90-day window) + memory archive + synthetic illustrations",
+  "total_files": 43,
+  "categories": {
+    "gold_standard": {
+      "count": 7,
+      "score_range": [88, 95],
+      "median": 91,
+      "files": [
+        {
+          "id": "GS-001",
+          "md": "gold_standard/GS-001-kuzu-sigsegv-eradication.md",
+          "json": "gold_standard/GS-001-kuzu-sigsegv-eradication.json",
+          "score": 93,
+          "pattern": "fix",
+          "source_commit": "f06e786a2f35b6a81a8f1e631ed2a0f1dfe638bd"
+        },
+        {
+          "id": "GS-002",
+          "md": "gold_standard/GS-002-phoenix-codereloader-perf.md",
+          "json": "gold_standard/GS-002-phoenix-codereloader-perf.json",
+          "score": 91,
+          "pattern": "perf",
+          "source_commit": "55d6194ba45f97358bcb584710adc82222b5fe82"
+        },
+        {
+          "id": "GS-003",
+          "md": "gold_standard/GS-003-issue-intel-pipeline-step3e.md",
+          "json": "gold_standard/GS-003-issue-intel-pipeline-step3e.json",
+          "score": 95,
+          "pattern": "feat",
+          "source_memory": "2026-05-10-issue-intel-step3-phase-e-complete.md"
+        },
+        {
+          "id": "GS-004",
+          "md": "gold_standard/GS-004-formatter-crash-logger.md",
+          "json": "gold_standard/GS-004-formatter-crash-logger.json",
+          "score": 88,
+          "pattern": "fix",
+          "source_commit": "13c627e4cc6745dd2eb55fb330df27f9f7afcdbb"
+        },
+        {
+          "id": "GS-005",
+          "md": "gold_standard/GS-005-wos-worktree-os.md",
+          "json": "gold_standard/GS-005-wos-worktree-os.json",
+          "score": 92,
+          "pattern": "feat",
+          "source_commits": ["5c4c25515fb6488a3e18687d097dc577655db260", "ca482203f5fd60f033db7ee0771a62b49b1f4399", "e97b9a2be1b886a72a69ed218ab35713551e89cd"]
+        },
+        {
+          "id": "GS-006",
+          "md": "gold_standard/GS-006-mcp-orphan-reaper.md",
+          "json": "gold_standard/GS-006-mcp-orphan-reaper.json",
+          "score": 90,
+          "pattern": "feat",
+          "source_commit": "ff4b7dae85c8d65aa389877f2b5357e01af8d71f"
+        },
+        {
+          "id": "GS-007",
+          "md": "gold_standard/GS-007-rfc-grade-issue-body-v1.3.md",
+          "json": "gold_standard/GS-007-rfc-grade-issue-body-v1.3.json",
+          "score": 90,
+          "pattern": "feat",
+          "source_commits": ["5055aa178822cc3b280542b7e92663a19610a42e", "b67351688bae55e682e4f31054861a37d14673bc", "e02655006e3e7349980f819b1dfff581e6175417"]
+        }
+      ]
+    },
+    "rejected": {
+      "count": 7,
+      "score_range": [12, 35],
+      "median": 22,
+      "files": [
+        {"id": "RJ-001", "md": "rejected/RJ-001-fix-stuff.md", "json": "rejected/RJ-001-fix-stuff.json", "score": 14, "synthetic": true},
+        {"id": "RJ-002", "md": "rejected/RJ-002-todo-refactor.md", "json": "rejected/RJ-002-todo-refactor.json", "score": 22, "synthetic": true},
+        {"id": "RJ-003", "md": "rejected/RJ-003-update-dependency.md", "json": "rejected/RJ-003-update-dependency.json", "score": 28, "synthetic": true},
+        {"id": "RJ-004", "md": "rejected/RJ-004-flaky-test.md", "json": "rejected/RJ-004-flaky-test.json", "score": 18, "synthetic": true},
+        {"id": "RJ-005", "md": "rejected/RJ-005-add-feature.md", "json": "rejected/RJ-005-add-feature.json", "score": 30, "synthetic": true},
+        {"id": "RJ-006", "md": "rejected/RJ-006-bug-fix-bypass.md", "json": "rejected/RJ-006-bug-fix-bypass.json", "score": 35, "synthetic": true},
+        {"id": "RJ-007", "md": "rejected/RJ-007-fixme-later.md", "json": "rejected/RJ-007-fixme-later.json", "score": 12, "synthetic": true}
+      ]
+    },
+    "transformations": {
+      "count": 3,
+      "files": [
+        {
+          "id": "TX-001",
+          "before": "transformations/TX-001-apishield-health-bypass-before.md",
+          "after": "transformations/TX-001-apishield-health-bypass-after.md",
+          "diff": "transformations/TX-001-apishield-health-bypass-diff.md",
+          "score_before": 32,
+          "score_after": 88,
+          "delta": 56,
+          "source_commit": "0764f7eaa4d0bcad264600464b6eec3219a5bbd6"
+        },
+        {
+          "id": "TX-002",
+          "before": "transformations/TX-002-credo-strict-before.md",
+          "after": "transformations/TX-002-credo-strict-after.md",
+          "diff": "transformations/TX-002-credo-strict-diff.md",
+          "score_before": 28,
+          "score_after": 87,
+          "delta": 59,
+          "source_commits": ["32f8b20257", "cb3b598649", "212596f5d5"]
+        },
+        {
+          "id": "TX-003",
+          "before": "transformations/TX-003-hygiene-batch-before.md",
+          "after": "transformations/TX-003-hygiene-batch-after.md",
+          "diff": "transformations/TX-003-hygiene-batch-diff.md",
+          "score_before": 30,
+          "score_after": 84,
+          "delta": 54,
+          "source_commit": "282057f0c64c644255bfd33ff37c5e0ebcceb0c0"
+        }
+      ]
+    },
+    "patterns": {
+      "count": 12,
+      "real_coverage": 10,
+      "synthetic_coverage": 2,
+      "files": [
+        {"pattern": "feat", "md": "patterns/feat/e97b9a2be1.md", "real": true},
+        {"pattern": "fix", "md": "patterns/fix/45e40730a0.md", "real": true},
+        {"pattern": "refactor", "md": "patterns/refactor/30237fa530.md", "real": true},
+        {"pattern": "perf", "md": "patterns/perf/55d6194ba4.md", "real": true},
+        {"pattern": "build", "md": "patterns/build/e38e6003f3.md", "real": true},
+        {"pattern": "ci", "md": "patterns/ci/c92efcfa97.md", "real": true},
+        {"pattern": "style", "md": "patterns/style/3b07bdafa9.md", "real": true},
+        {"pattern": "test", "md": "patterns/test/b67351688b.md", "real": true},
+        {"pattern": "revert", "md": "patterns/revert/REVERT-SYNTHETIC.md", "real": false},
+        {"pattern": "docs", "md": "patterns/docs/ca9ae1963c.md", "real": true},
+        {"pattern": "security", "md": "patterns/security/SECURITY-SYNTHETIC.md", "real": false},
+        {"pattern": "chore", "md": "patterns/chore/282057f0c6.md", "real": true}
+      ]
+    },
+    "doctrine": {
+      "count": 5,
+      "files": [
+        {"pillar": "burl", "md": "doctrine/burl-example.md", "json": "doctrine/burl-example.json", "severity": "medium"},
+        {"pillar": "cdup", "md": "doctrine/cdup-example.md", "json": "doctrine/cdup-example.json", "severity": "medium"},
+        {"pillar": "team", "md": "doctrine/team-example.md", "json": "doctrine/team-example.json", "severity": "high"},
+        {"pillar": "iintel", "md": "doctrine/iintel-example.md", "json": "doctrine/iintel-example.json", "severity": "medium"},
+        {"pillar": "cze", "md": "doctrine/cze-example.md", "json": "doctrine/cze-example.json", "severity": "high"}
+      ]
+    },
+    "conflicts": {
+      "count": 4,
+      "files": [
+        {"id": "CF-001", "md": "conflicts/CF-001-issue-intel-chain.md", "drift_type": "chained_base_branch", "severity": "low", "real": true},
+        {"id": "CF-002", "md": "conflicts/CF-002-hypothetical-claimed-path-overlap.md", "drift_type": "claimed_paths_overlap", "severity": "medium", "real": false},
+        {"id": "CF-003", "md": "conflicts/CF-003-architecture-drift-supervisor.md", "drift_type": "supervision_tree_violation", "severity": "high", "real": false},
+        {"id": "CF-004", "md": "conflicts/CF-004-layer-violation-osint-from-web.md", "drift_type": "layer_boundary_violation", "severity": "medium", "real": false}
+      ]
+    }
+  },
+  "cross_references": {
+    "transformations_before_after": {
+      "TX-001": ["transformations/TX-001-apishield-health-bypass-before.md", "transformations/TX-001-apishield-health-bypass-after.md"],
+      "TX-002": ["transformations/TX-002-credo-strict-before.md", "transformations/TX-002-credo-strict-after.md"],
+      "TX-003": ["transformations/TX-003-hygiene-batch-before.md", "transformations/TX-003-hygiene-batch-after.md"]
+    },
+    "fixture_alignment": {
+      "test_support_fixture": "apps/prismatic_issue_intel/test/support/fixtures/gold_issue.ex",
+      "fixture_score_target": 92,
+      "closest_dataset_match": "gold_standard/GS-005-wos-worktree-os.json (score 92)"
+    }
+  },
+  "usage": {
+    "benchmark_scorer": "PrismaticIssueIntel.Scorer.score/1 — compare to annotations.quality_score with ±5 tolerance",
+    "regression_test": "gold_standard/* must score >= 88; rejected/* must score < 50",
+    "ai_finetuning": "Pair transformations/*-before.md with *-after.md as input/output",
+    "doctrine_education": "Each doctrine/*.md pairs violation with remediation"
+  },
+  "phase_5_recommendations": [
+    "Periodic regeneration every 30 days from newest git history",
+    "Drift detection — replace gold exemplars aged > 180 days",
+    "Scorer-vs-dataset alignment check on threshold changes",
+    "Synthetic-to-real migration as history accumulates revert/security examples",
+    "AI feedback ingestion — failed agent runs become candidates",
+    "Cross-doctrine coverage — add ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME walkthroughs"
+  ]
+}

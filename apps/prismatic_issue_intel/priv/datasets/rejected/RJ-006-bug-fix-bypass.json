@@ -1,0 +1,48 @@
+{
+  "id": "RJ-006",
+  "title": "Bug fix [skip-cze][skip-tach][--no-verify]",
+  "synthetic": true,
+  "annotations": {
+    "quality_score": 35,
+    "verdict": "rejected",
+    "dimensions": {
+      "specificity": 4,
+      "evidence_density": 3,
+      "architecture_awareness": 3,
+      "operational_awareness": 4,
+      "implementation_precision": 3,
+      "rollback_clarity": 3,
+      "runtime_intelligence": 4,
+      "traceability_richness": 2,
+      "linked_context_density": 3,
+      "ai_agent_execution_readiness": 3
+    },
+    "strengths": ["Honest about being a quick patch (cultural signal)"],
+    "failures": [
+      "Stacks multiple bypass tokens (TEAM violation)",
+      "--no-verify flag invoked",
+      "[skip-gitl] removes traceability",
+      "'Quick patch' without root-cause"
+    ],
+    "missing_context": ["root cause", "regression test", "CZ summary", "GitLab milestone"],
+    "remediation_steps": [
+      "Remove ALL bypass tokens",
+      "Add root cause (NMND)",
+      "Add regression test (NCLB)",
+      "Add CZ summary (CZE)",
+      "Link GitLab milestone (GITL)",
+      "Full pre-commit + CI (TEAM)",
+      "If truly emergency: WORKTREE_OVERRIDE + audit"
+    ],
+    "what_score_would_be_after_fix": "70-85 (acceptable/gold)",
+    "doctrine_violations": [
+      {"pillar": "team", "severity": "critical", "evidence": "Stacked bypasses + --no-verify"},
+      {"pillar": "tach", "severity": "high", "evidence": "[skip-tach]"},
+      {"pillar": "gitl", "severity": "high", "evidence": "[skip-gitl]"},
+      {"pillar": "cze", "severity": "medium", "evidence": "[skip-cze]"},
+      {"pillar": "nmnd", "severity": "high", "evidence": "'Quick patch' placeholder"}
+    ],
+    "architecture_quality": "low",
+    "ai_readiness": "low"
+  }
+}

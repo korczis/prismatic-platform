@@ -1,0 +1,26 @@
+{
+  "pillar": "cdup",
+  "title": "CDUP Component Duplication violation + remediation",
+  "severity": "medium",
+  "evidence": "3 similar cases_list components (similarity > 0.85)",
+  "remediation_steps": [
+    "Pick canonical (most callers)",
+    "Extract variants as assigns",
+    "Migrate _v2 callers + delete",
+    "Migrate _new callers + delete",
+    "Verify scan returns 0 duplicates"
+  ],
+  "validation_commands": [
+    "mix component_dedup.scan",
+    "bash .githooks/pre-commit.d/49-cdup-component-duplication"
+  ],
+  "annotations": {
+    "quality_score": 76,
+    "verdict": "acceptable",
+    "doctrine_violations": [
+      {"pillar": "cdup", "severity": "medium", "evidence": "3 similar components"}
+    ],
+    "architecture_quality": "medium",
+    "ai_readiness": "high"
+  }
+}

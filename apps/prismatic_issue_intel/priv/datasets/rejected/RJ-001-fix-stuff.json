@@ -1,0 +1,48 @@
+{
+  "id": "RJ-001",
+  "title": "fix stuff",
+  "synthetic": true,
+  "annotations": {
+    "quality_score": 14,
+    "verdict": "rejected",
+    "dimensions": {
+      "specificity": 1,
+      "evidence_density": 0,
+      "architecture_awareness": 0,
+      "operational_awareness": 0,
+      "implementation_precision": 0,
+      "rollback_clarity": 0,
+      "runtime_intelligence": 0,
+      "traceability_richness": 0,
+      "linked_context_density": 0,
+      "ai_agent_execution_readiness": 1
+    },
+    "strengths": [],
+    "failures": [
+      "Title is meaningless",
+      "No description structure",
+      "No affected modules",
+      "No reproduction",
+      "No acceptance criteria",
+      "No links"
+    ],
+    "missing_context": ["Everything"],
+    "remediation_steps": [
+      "Concrete title",
+      "what+why+current_behavior triplet",
+      "Affected modules with file:line",
+      "Reproduction command",
+      "Acceptance criteria",
+      "Cross-references",
+      "Blast radius",
+      "Rollback playbook"
+    ],
+    "what_score_would_be_after_fix": "60-75 (acceptable→draft tier)",
+    "doctrine_violations": [
+      {"pillar": "nmnd", "severity": "high", "evidence": "Title 'stuff' is a placeholder"},
+      {"pillar": "iintel", "severity": "high", "evidence": "Score < 60 — would block under IINTEL Phase 4+"}
+    ],
+    "architecture_quality": "low",
+    "ai_readiness": "low"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "GS-001",
+  "title": "KuzuDB SIGSEGV eradication via env-gate + fallback path",
+  "source_commit": "f06e786a2f35b6a81a8f1e631ed2a0f1dfe638bd",
+  "severity": "p0",
+  "issue_type": "bug",
+  "pattern": "fix",
+  "annotations": {
+    "quality_score": 93,
+    "verdict": "gold",
+    "dimensions": {
+      "specificity": 10,
+      "evidence_density": 10,
+      "architecture_awareness": 9,
+      "operational_awareness": 9,
+      "implementation_precision": 9,
+      "rollback_clarity": 9,
+      "runtime_intelligence": 10,
+      "traceability_richness": 10,
+      "linked_context_density": 9,
+      "ai_agent_execution_readiness": 8
+    },
+    "strengths": [
+      "Exact crash-site location (file:line + NIF symbol)",
+      "Stress reproduction evidence (5/5 + dmesg + 14 timeouts → 0)",
+      "Full runtime-state quadrant matrix",
+      "Concrete rollback playbook with verification commands",
+      "Cross-links to ADR + memory + test + telemetry"
+    ],
+    "failures": [],
+    "missing_context": [
+      "No explicit mention of which kuzu_nif version regressed"
+    ],
+    "why_exemplary": "Demonstrates the full spectrum: cause attribution, blast-radius bounding, env-gate operational lever, recovery automation, and traceability. Pattern: NIF safety crisis → managed degradation.",
+    "doctrine_violations": [],
+    "architecture_quality": "high",
+    "ai_readiness": "medium"
+  }
+}

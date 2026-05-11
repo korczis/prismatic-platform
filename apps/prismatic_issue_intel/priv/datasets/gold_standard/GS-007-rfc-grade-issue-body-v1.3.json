@@ -1,0 +1,38 @@
+{
+  "id": "GS-007",
+  "title": "RFC-grade issue body v1.3.0 with linked-context graph",
+  "source_commits": ["5055aa178822cc3b280542b7e92663a19610a42e", "b67351688bae55e682e4f31054861a37d14673bc", "e02655006e3e7349980f819b1dfff581e6175417"],
+  "severity": "p1",
+  "issue_type": "feature",
+  "pattern": "feat",
+  "annotations": {
+    "quality_score": 90,
+    "verdict": "gold",
+    "dimensions": {
+      "specificity": 10,
+      "evidence_density": 9,
+      "architecture_awareness": 9,
+      "operational_awareness": 8,
+      "implementation_precision": 9,
+      "rollback_clarity": 8,
+      "runtime_intelligence": 7,
+      "traceability_richness": 10,
+      "linked_context_density": 10,
+      "ai_agent_execution_readiness": 10
+    },
+    "strengths": [
+      "Self-defining standard — issue describes its own renderer",
+      "Snapshot suite locks output stability",
+      "Bilingual documentation (CZE compliance)",
+      "Information-asymmetry rationale explicit"
+    ],
+    "failures": [],
+    "missing_context": [
+      "No quantitative comparison of agent-clarifying-question rate before/after"
+    ],
+    "why_exemplary": "Tooling that produces tooling. GITL v1.3.0 is the upstream of the Issue Intelligence Pipeline gold examples.",
+    "doctrine_violations": [],
+    "architecture_quality": "high",
+    "ai_readiness": "high"
+  }
+}

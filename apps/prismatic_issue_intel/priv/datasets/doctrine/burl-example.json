@@ -1,0 +1,25 @@
+{
+  "pillar": "burl",
+  "title": "BURL Base URL Hygiene violation + remediation",
+  "severity": "medium",
+  "evidence": "Hardcoded 'http://localhost:4000' in api_client.ex:12",
+  "remediation_steps": [
+    "Load base URL from Application.fetch_env!/2",
+    "Add config/runtime.exs entry reading PRISMATIC_API_BASE_URL",
+    "Add sentinel test asserting no hardcoded URLs",
+    "Verify pre-commit hook 38-burl-base-url-check passes"
+  ],
+  "validation_commands": [
+    "bash .githooks/pre-commit.d/38-burl-base-url-check",
+    "mix test --only burl_sentinel"
+  ],
+  "annotations": {
+    "quality_score": 78,
+    "verdict": "acceptable",
+    "doctrine_violations": [
+      {"pillar": "burl", "severity": "medium", "evidence": "localhost in production code path"}
+    ],
+    "architecture_quality": "medium",
+    "ai_readiness": "high"
+  }
+}

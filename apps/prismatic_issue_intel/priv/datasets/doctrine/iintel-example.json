@@ -1,0 +1,27 @@
+{
+  "pillar": "iintel",
+  "title": "IINTEL Issue Intelligence Schema violation + remediation",
+  "severity": "medium",
+  "evidence": "Issue scored 38 by PrismaticIssueIntel.Scorer (rejected tier)",
+  "remediation_steps": [
+    "Run mix issue_intel.create --from-issue <id> to bootstrap",
+    "Add 4 canonical sections (description, blast_radius, runtime_state, recovery)",
+    "Link 3+ context artifacts",
+    "Run mix issue_intel.score <id> — target >= 75",
+    "Aim for >= 90 (gold) if non-trivial work"
+  ],
+  "validation_commands": [
+    "mix issue_intel.score <id>",
+    "mix issue_intel.validate <id>",
+    "mix issue_intel.create --help"
+  ],
+  "annotations": {
+    "quality_score": 80,
+    "verdict": "acceptable",
+    "doctrine_violations": [
+      {"pillar": "iintel", "severity": "medium", "evidence": "Score 38 vs threshold 60"}
+    ],
+    "architecture_quality": "high",
+    "ai_readiness": "high"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "RJ-004",
+  "title": "Flaky test, retry",
+  "synthetic": true,
+  "annotations": {
+    "quality_score": 18,
+    "verdict": "rejected",
+    "dimensions": {
+      "specificity": 1,
+      "evidence_density": 1,
+      "architecture_awareness": 1,
+      "operational_awareness": 2,
+      "implementation_precision": 1,
+      "rollback_clarity": 1,
+      "runtime_intelligence": 2,
+      "traceability_richness": 1,
+      "linked_context_density": 0,
+      "ai_agent_execution_readiness": 2
+    },
+    "strengths": [],
+    "failures": [
+      "Encourages 'just retry' anti-pattern",
+      "No test named",
+      "No reproduction",
+      "No root cause hypothesis",
+      "TEAM doctrine violation (promotes bypass)"
+    ],
+    "missing_context": ["test name", "failure rate", "stack trace", "concurrency model"],
+    "remediation_steps": [
+      "Name test file:line + name",
+      "Capture failure rate",
+      "Capture stack trace",
+      "Hypothesize root cause",
+      "async:false or deterministic ordering",
+      "Replace Process.sleep with assertion timing",
+      "Document non-recurrence",
+      "Never @tag :flaky"
+    ],
+    "what_score_would_be_after_fix": "75-85 (acceptable/gold)",
+    "doctrine_violations": [
+      {"pillar": "team", "severity": "high", "evidence": "'just retry' promotes bypass"},
+      {"pillar": "tach", "severity": "high", "evidence": "Flakiness masks real concurrency issue"},
+      {"pillar": "nclb", "severity": "medium", "evidence": "No regression guarantee"}
+    ],
+    "architecture_quality": "low",
+    "ai_readiness": "low"
+  }
+}

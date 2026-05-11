@@ -1,0 +1,38 @@
+{
+  "id": "GS-003",
+  "title": "Issue Intelligence Pipeline Step 3.E (WorktreeCoordinator + ChangeClassifier)",
+  "source_mission": "memory:2026-05-10-issue-intel-step3-phase-e-complete.md",
+  "severity": "p1",
+  "issue_type": "feature",
+  "pattern": "feat",
+  "annotations": {
+    "quality_score": 95,
+    "verdict": "gold",
+    "dimensions": {
+      "specificity": 10,
+      "evidence_density": 10,
+      "architecture_awareness": 10,
+      "operational_awareness": 9,
+      "implementation_precision": 10,
+      "rollback_clarity": 8,
+      "runtime_intelligence": 9,
+      "traceability_richness": 10,
+      "linked_context_density": 10,
+      "ai_agent_execution_readiness": 9
+    },
+    "strengths": [
+      "Self-referential — this issue describes the system that scores it",
+      "Cumulative metrics + per-phase deltas",
+      "Clear non-goals delimit scope to Phase 3.E",
+      "Multi-agent coordination signals enumerated"
+    ],
+    "failures": [],
+    "missing_context": [
+      "No flamegraph or perf evidence (not applicable to dev tooling)"
+    ],
+    "why_exemplary": "Feature issue that meets its own standard. Demonstrates IINTEL pillar compliance via self-bootstrap.",
+    "doctrine_violations": [],
+    "architecture_quality": "high",
+    "ai_readiness": "high"
+  }
+}

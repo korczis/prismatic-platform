@@ -1,0 +1,50 @@
+{
+  "id": "RJ-002",
+  "title": "TODO: refactor that thing",
+  "synthetic": true,
+  "annotations": {
+    "quality_score": 22,
+    "verdict": "rejected",
+    "dimensions": {
+      "specificity": 2,
+      "evidence_density": 1,
+      "architecture_awareness": 3,
+      "operational_awareness": 1,
+      "implementation_precision": 1,
+      "rollback_clarity": 0,
+      "runtime_intelligence": 1,
+      "traceability_richness": 2,
+      "linked_context_density": 0,
+      "ai_agent_execution_readiness": 2
+    },
+    "strengths": [],
+    "failures": [
+      "TODO as title belongs in code comment, not issue",
+      "Subjective 'messy' lacks measurement",
+      "'sometime' violates M5M (no milestone)",
+      "Pipeline named without enumerating its modules"
+    ],
+    "missing_context": [
+      "Cyclomatic complexity numbers",
+      "Coupling measurements",
+      "Specific module names",
+      "Refactor success criteria"
+    ],
+    "remediation_steps": [
+      "Concrete refactor goal in title",
+      "Measure mess (LOC/CC/coupling)",
+      "Name specific modules",
+      "Define success criteria",
+      "Add change_surface estimate",
+      "Link ADR if architectural",
+      "Regression test plan"
+    ],
+    "what_score_would_be_after_fix": "65-72 (draft tier)",
+    "doctrine_violations": [
+      {"pillar": "m5m", "severity": "medium", "evidence": "'sometime' is not actionable"},
+      {"pillar": "iintel", "severity": "high", "evidence": "Score 22 — would block"}
+    ],
+    "architecture_quality": "low",
+    "ai_readiness": "low"
+  }
+}

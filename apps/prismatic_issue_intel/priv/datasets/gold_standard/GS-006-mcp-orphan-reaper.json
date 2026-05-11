@@ -1,0 +1,38 @@
+{
+  "id": "GS-006",
+  "title": "MCP orphan reaper + parent watchdog for stdio child cleanup",
+  "source_commit": "ff4b7dae85c8d65aa389877f2b5357e01af8d71f",
+  "severity": "p1",
+  "issue_type": "feature",
+  "pattern": "feat",
+  "annotations": {
+    "quality_score": 90,
+    "verdict": "gold",
+    "dimensions": {
+      "specificity": 9,
+      "evidence_density": 8,
+      "architecture_awareness": 10,
+      "operational_awareness": 10,
+      "implementation_precision": 9,
+      "rollback_clarity": 9,
+      "runtime_intelligence": 9,
+      "traceability_richness": 9,
+      "linked_context_density": 9,
+      "ai_agent_execution_readiness": 8
+    },
+    "strengths": [
+      "ZERO doctrine compliance via typed rescue",
+      "POSIX-portable sentinel mechanism named",
+      "Parent watchdog from child side via kill -0",
+      "Cross-reference to related typed-rescue commit"
+    ],
+    "failures": [],
+    "missing_context": [
+      "No data on PID leak frequency pre-fix"
+    ],
+    "why_exemplary": "Lifecycle hygiene + ZERO compliance demonstrated with clean sentinel design.",
+    "doctrine_violations": [],
+    "architecture_quality": "high",
+    "ai_readiness": "medium"
+  }
+}
