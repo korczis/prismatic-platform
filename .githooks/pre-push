@@ -284,7 +284,30 @@ case "$HOOK_NAME" in
                 PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
             fi
 
-            # AI Review Quality Gate (added to Local Loop Architecture)
+            # AIAD Gate Marker Sentinel (contract §4.5)
+            # Refuses to push commits that lack a passing-gate marker.
+            trinity_log "Running AIAD gate marker sentinel..."
+            MARKER_HOOK="$PROJECT_ROOT/.githooks/pre-push-aiad-gate-marker"
+            if [[ -x "$MARKER_HOOK" ]]; then
+                MARKER_STDIN="$(cat 2>/dev/null || true)"
+                set +e
+                printf '%s\n' "$MARKER_STDIN" | "$MARKER_HOOK" "$remote_name" "$remote_url"
+                MARKER_EXIT=$?
+                set -e
+                if [ "$MARKER_EXIT" -ne 0 ]; then
+                    trinity_log "BLOCKED: AIAD gate marker missing on one or more commits"
+                    echo ""
+                    echo "[TRINITY-pre-push] ❌ BLOCKED: gate marker missing"
+                    echo "  See sentinel output above. Contract: docs/ai-review/ENFORCEMENT_CONTRACT.md §4.5"
+                    echo "  There is no env-var bypass."
+                    echo ""
+                    PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
+                fi
+            else
+                trinity_log "AIAD gate marker sentinel hook not available — skipping"
+            fi
+
+            # AI Review Quality Gate (contract §3 — fail closed)
             trinity_log "Running AI review quality gate..."
             AI_REVIEW_HOOK="$PROJECT_ROOT/.githooks/pre-push-ai-review"
             if [[ -x "$AI_REVIEW_HOOK" ]]; then
@@ -296,8 +319,9 @@ case "$HOOK_NAME" in
                     trinity_log "BLOCKED: AI review failed"
                     echo ""
                     echo "[TRINITY-pre-push] ❌ BLOCKED: AI review failed"
-                    echo "  Address AI review findings or use override mechanism"
-                    echo "  See AI review output above for details"
+                    echo "  Fix the violations and commit again on a topic branch."
+                    echo "  No env-var bypass exists (legacy bypasses deprecated per contract §5.4)."
+                    echo "  Report: .aiad/reports/commit-gate/latest.md"
                     echo ""
                     PUSH_VIOLATIONS=$((PUSH_VIOLATIONS + 1))
                 fi

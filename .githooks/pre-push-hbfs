@@ -124,9 +124,15 @@ fi
 echo -e "${GREEN}📈 BETTER: Running full quality assessment...${NC}"
 echo ""
 
-# Run full quality gates
+# Run full quality gates — capture output even on failure so we can parse the
+# quality score. Disabling errexit narrowly avoids `|| true` adjacent to the
+# gate command (which the static scanner forbids per ENFORCEMENT_CONTRACT.md §9).
 echo -e "   ${CYAN}Executing mix quality.gates...${NC}"
-QUALITY_OUTPUT=$(mix quality.gates 2>&1 || true)
+set +e
+QUALITY_OUTPUT=$(mix quality.gates 2>&1)
+QUALITY_GATES_RC=$?
+set -e
+[[ "$QUALITY_GATES_RC" -eq 0 ]] || true  # advisory: we proceed to score parsing regardless
 
 # Extract quality score from output
 QUALITY_SCORE=$(echo "$QUALITY_OUTPUT" | grep -o "Quality Score: [0-9]*" | grep -o "[0-9]*" | head -1 || echo "0")

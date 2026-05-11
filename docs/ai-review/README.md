@@ -22,28 +22,34 @@ just ai-review-test
 just ai-review-show
 ```
 
-### 2. Emergency/Development Mode
+### 2. Failure Handling — read first
 
-```bash
-# Skip AI review completely (development)
-just ai-review-mock
+A failing AI review **blocks the commit**. The commit object is not created.
+There is **no env-var bypass**. The legacy variables `SKIP_AI_REVIEW`,
+`AI_REVIEW_BYPASS`, and `EMERGENCY_PUSH` are **deprecated** (contract §5.4) —
+they are ignored, logged to `.aiad/audit/deprecated_bypass.jsonl`, and have no
+effect on the gate.
 
-# Emergency push bypass
-EMERGENCY_PUSH=1 git push
+Resolution: read the report at `.aiad/reports/commit-gate/latest.md`, fix the
+flagged violations, then commit again.
 
-# Disable AI review globally
-export SKIP_AI_REVIEW=1
-```
+### 3. Override Mechanism (rare, audited)
 
-### 3. Override Mechanism
+Overrides exist for documented emergencies only. The override is rejected
+unless **all** of the following hold (contract §5):
 
-```bash
-# Create justified override
-just ai-review-override-create "Emergency production fix for CVE-2026-1234"
+1. Env var `AIAD_ALLOW_COMMIT_OVERRIDE=1` is set.
+2. The commit message contains four trailers:
+   - `AIAD-Override: <ticket-or-incident-id>`
+   - `AIAD-Override-Reason: <≥ 12-char human reason>`
+   - `AIAD-Override-Approver: <name and email>`
+   - `AIAD-Override-Scope: <comma-separated gate ids>`
+3. The current branch is not `main`, `master`, `release/*`, `prod/*`, nor any
+   branch listed in `.aiad/policies/protected-branches.txt`.
+4. The scope does not include any of: `seal`, `secrets`, `nmnd`, `tach`,
+   `team`, `zero`, `perf`.
 
-# Re-run review (override consumed automatically)
-just ai-review-override
-```
+Accepted overrides are appended to `.aiad/audit/overrides.jsonl`.
 
 ## 📋 Review Results
 
@@ -93,18 +99,32 @@ just ai-review-export markdown report.md
 export ANTHROPIC_API_KEY="***REMOVED***"
 
 # Review Control
-export SKIP_AI_REVIEW="1"           # Disable completely
-export AI_REVIEW_BYPASS="1"         # Bypass enforcement
-export EMERGENCY_PUSH="1"           # Emergency bypass
 export DEBUG="1"                    # Debug logging
+export AIAD_GATE_AI_TIMEOUT="90"    # Per-gate timeout (seconds; default 90)
+export AIAD_GATE_DOCTRINE_TIMEOUT="180"  # Doctrine layer timeout
+```
+
+**Deprecated** (contract §5.4, ignored by hooks, logged on use):
+
+```bash
+SKIP_AI_REVIEW=1     # Deprecated — no effect
+AI_REVIEW_BYPASS=1   # Deprecated — no effect
+EMERGENCY_PUSH=1     # Deprecated — no effect
 ```
 
 ### Git Integration
 
-The system automatically integrates with git hooks:
+The system integrates with git hooks via the canonical gate runner
+`scripts/hooks/aiad-commit-gate.sh`:
 
-- **Post-commit**: Informational review after commits
-- **Pre-push**: Blocking review before remote push
+- **pre-commit**: PRIMARY enforcement (`.githooks/pre-commit.d/03-ai-review-gate`).
+  Runs the canonical gate. Blocks the commit on FAIL/ERROR/MISSING/TIMEOUT.
+- **post-commit**: Sentinel only (`.githooks/post-commit-ai-review`).
+  Detects commits created without a passing-gate marker and records an
+  enforcement breach to `.aiad/audit/enforcement-breach.jsonl`.
+- **pre-push**: Defence in depth (`.githooks/pre-push-aiad-gate-marker` +
+  `.githooks/pre-push-ai-review`). Refuses to push commits that lack an
+  `AIAD-Gate:` trailer or a corresponding entry in the audit ledger.
 
 ## 🚨 Blocker Taxonomy
 

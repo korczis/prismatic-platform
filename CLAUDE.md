@@ -84,10 +84,12 @@ BURL + CDUP + TEAM
 - **Pre-commit BLOCKING (8 pillars)**: ZERO, SEAL, PERF, HYGIENE, NMND, TACH, DEPS, RDME (per `mix.exs:481`)
 - **CI BLOCKING via `mix check.doctrines` (17 pillars)**: all except 3NL (architectural) and CZE (separate bash hook)
 - **CZE separate enforcement**: `.githooks/pre-commit.d/44-cze-language-check` (Level 3 STRICT for P0 paths)
+- **AI Review gate (PRE-COMMIT)**: `.githooks/pre-commit.d/03-ai-review-gate` runs `scripts/hooks/aiad-commit-gate.sh` BEFORE the commit object is created. FAIL/ERROR/MISSING/TIMEOUT block the commit. Contract: [`docs/ai-review/ENFORCEMENT_CONTRACT.md`](docs/ai-review/ENFORCEMENT_CONTRACT.md).
 - **3NL**: architectural philosophy, no enforcement module
 - **NO CODE / ANALYSIS / RESPONSES violating these principles**
 - **ALL AI tooling MUST enforce doctrine compliance automatically**
-- **`--no-verify` is FORBIDDEN**
+- **`--no-verify` is FORBIDDEN** (detected by `.githooks/pre-commit.d/46-team-no-bypass-check`, `scripts/git-no-verify-guard.sh`, and `.githooks/pre-push-aiad-gate-marker`)
+- **Legacy AI-review bypasses are DEPRECATED** (`SKIP_AI_REVIEW`, `AI_REVIEW_BYPASS`, `EMERGENCY_PUSH`, `[skip-ai-review]`) — see contract §5.4. Override path is the four `AIAD-Override-*` trailers plus `AIAD_ALLOW_COMMIT_OVERRIDE=1`, subject to protected-branch and forbidden-scope checks.
 
 **🇨🇿 Per-pillar details, banned code patterns, regression protocol, commit validation, automatic rejection criteria, and all `just validate-*` commands** → [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md).
 

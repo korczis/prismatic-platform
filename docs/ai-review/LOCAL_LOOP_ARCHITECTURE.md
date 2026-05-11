@@ -124,14 +124,21 @@ graph LR
 # API Configuration
 export ANTHROPIC_API_KEY="***REMOVED***"
 
-# Review Control
-export SKIP_AI_REVIEW="1"           # Disable AI review completely
-export AI_REVIEW_BYPASS="1"         # Bypass pre-push enforcement
-export EMERGENCY_PUSH="1"           # Emergency bypass with warning
-export DEBUG="1"                    # Enable debug logging
+# Review Control (current)
+export DEBUG="1"                          # Enable debug logging
+export AIAD_GATE_AI_TIMEOUT="90"          # AI review timeout (seconds)
+export AIAD_GATE_DOCTRINE_TIMEOUT="180"   # Doctrine layer timeout
 
-# Timeouts
-export CLAUDE_REVIEW_TIMEOUT="60"   # API timeout (default: 60s)
+# Override (used ONLY in conjunction with commit-message trailers; see contract §5)
+export AIAD_ALLOW_COMMIT_OVERRIDE=1       # Enable override evaluation
+```
+
+**Deprecated** (contract §5.4 — ignored by all hooks, logged on use):
+
+```bash
+SKIP_AI_REVIEW=1     # No effect — see contract §5.4
+AI_REVIEW_BYPASS=1   # No effect — see contract §5.4
+EMERGENCY_PUSH=1     # No effect — see contract §5.4
 ```
 
 ### Cache Structure
@@ -273,19 +280,20 @@ Override = REQUIRES EXPLICIT JUSTIFICATION
 # Normal development
 git add .
 git commit -m "feat: add new feature"
-# → Post-commit AI review runs automatically (informational)
+# → Pre-commit AI review gate runs BEFORE the commit object is created.
+# → If review fails, commit is blocked. No commit object exists.
+# → Post-commit sentinel verifies a passing-gate marker was recorded.
 
 git push
-# → Pre-push AI review runs (blocking)
+# → Pre-push marker sentinel verifies every commit has a passing-gate marker.
+# → Pre-push AI review re-checks each commit. Both are blocking.
 ```
 
-### Emergency Fixes
-```bash
-# Critical production fix
-export EMERGENCY_PUSH=1
-git push
-# → AI review bypassed with warning
-```
+### Emergency Fixes (rare, audited)
+
+There is no env-var shortcut. The only path is the four-trailer override
+described in contract §5. It is rejected on protected branches and forbidden
+for security / doctrine scopes.
 
 ### Review Analysis
 ```bash

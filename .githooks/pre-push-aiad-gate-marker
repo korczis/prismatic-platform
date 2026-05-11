@@ -1,0 +1,162 @@
+#!/usr/bin/env bash
+#
+# .githooks/pre-push-aiad-gate-marker
+#
+# Sentinel: refuses to push commits that lack an AIAD gate marker.
+# Contract: docs/ai-review/ENFORCEMENT_CONTRACT.md §4.5 + §6.1.
+#
+# A commit is considered marker-bearing when either:
+#   (a) its commit message contains a trailer "AIAD-Gate: passed" (or
+#       "AIAD-Gate: passed/<sha>"), OR
+#   (b) an entry in .aiad/audit/commit-gate-passed.jsonl was recorded within
+#       AIAD_PUSH_MARKER_WINDOW_S seconds of the commit timestamp (default 1800).
+#
+# This is best-effort defence against `--no-verify`-created commits. It can be
+# fooled by a determined adversary (see contract §6.2/§6.3) but it catches the
+# vast majority of accidental and casual bypasses.
+#
+# This hook reads the standard pre-push stdin: <local_ref> <local_sha> <remote_ref> <remote_sha>
+
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if PROJECT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" && [[ -n "$PROJECT_ROOT" ]]; then
+  :
+else
+  PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+fi
+
+AUDIT_PASSED="$PROJECT_ROOT/.aiad/audit/commit-gate-passed.jsonl"
+
+if [[ -t 2 ]]; then
+  RED=$'\033[0;31m'; YELLOW=$'\033[1;33m'; GREEN=$'\033[0;32m'; NC=$'\033[0m'
+else
+  RED=''; YELLOW=''; GREEN=''; NC=''
+fi
+
+# Window (seconds) within which a passed-gate marker must precede the commit ts.
+WINDOW_S="${AIAD_PUSH_MARKER_WINDOW_S:-1800}"
+
+# Optional disable for new repos that haven't bootstrapped the marker ledger.
+# Honored ONLY if .aiad/audit/commit-gate-passed.jsonl does not yet exist.
+if [[ ! -f "$AUDIT_PASSED" && "${AIAD_PUSH_MARKER_BOOTSTRAP:-}" == "1" ]]; then
+  printf '[aiad-push-marker] bootstrap mode: ledger missing, skipping sentinel.\n' >&2
+  exit 0
+fi
+
+remote="${1:-origin}"
+
+has_trailer_marker() {
+  local sha="$1"
+  git log -1 --format='%B' "$sha" 2>/dev/null \
+    | grep -qE '^AIAD-Gate:[[:space:]]*passed(/[A-Za-z0-9]+)?[[:space:]]*$'
+}
+
+# Quick yes/no: was a gate_passed event recorded near $commit_ts?
+has_ledger_marker() {
+  local sha="$1"
+  [[ -f "$AUDIT_PASSED" ]] || return 1
+
+  local commit_ts_epoch
+  commit_ts_epoch="$(git show -s --format=%ct "$sha" 2>/dev/null || echo 0)"
+  [[ "$commit_ts_epoch" =~ ^[0-9]+$ ]] || return 1
+
+  local low=$((commit_ts_epoch - WINDOW_S))
+  local high=$((commit_ts_epoch + WINDOW_S))
+
+  # Scan only the most recent 5000 lines (keeps perf bounded on long ledgers).
+  tail -n 5000 "$AUDIT_PASSED" 2>/dev/null | while IFS= read -r line; do
+    case "$line" in
+      *'"type":"gate_passed"'*) ;;
+      *) continue ;;
+    esac
+    local ts_str epoch
+    ts_str="$(printf '%s' "$line" | sed -n 's/.*"ts":"\([^"]*\)".*/\1/p')"
+    [[ -n "$ts_str" ]] || continue
+    epoch="$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$ts_str" +%s 2>/dev/null \
+      || date -u -d "$ts_str" +%s 2>/dev/null || echo 0)"
+    if (( epoch >= low && epoch <= high )); then
+      printf 'match\n'
+      return 0
+    fi
+  done | grep -q '^match$'
+}
+
+is_marker_bearing() {
+  local sha="$1"
+  has_trailer_marker "$sha" && return 0
+  has_ledger_marker "$sha"  && return 0
+  return 1
+}
+
+# Read each ref line from stdin and check every commit in the push range.
+missing_count=0
+checked_count=0
+missing_list=()
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [[ -z "${local_sha:-}" ]] && continue
+  if [[ "$local_sha" == "0000000000000000000000000000000000000000" ]]; then
+    # deletion
+    continue
+  fi
+
+  local_branch="${local_ref#refs/heads/}"
+  remote_branch="${remote_ref#refs/heads/}"
+  tracking="${remote}/${remote_branch}"
+
+  if git rev-parse --verify "$tracking" >/dev/null 2>&1; then
+    commits="$(git rev-list "${tracking}..${local_sha}" 2>/dev/null || true)"
+  else
+    # No remote tracking ref — this is either a brand-new branch on the remote
+    # or a brand-new repo. Walk commits that are reachable from $local_sha but
+    # not from any other ref. This means: only inspect commits unique to this
+    # push, not the entire history.
+    commits="$(git rev-list "$local_sha" --not --branches --remotes --tags 2>/dev/null \
+      | head -n "${AIAD_PUSH_MARKER_MAX_NEW_BRANCH:-50}" || true)"
+    # Fallback: if --not --branches returned nothing (e.g. local_sha already on
+    # a local branch), check just the tip.
+    if [[ -z "$commits" ]]; then
+      commits="$local_sha"
+    fi
+  fi
+
+  while IFS= read -r sha; do
+    [[ -z "$sha" ]] && continue
+    checked_count=$((checked_count + 1))
+    if ! is_marker_bearing "$sha"; then
+      missing_count=$((missing_count + 1))
+      missing_list+=("$sha")
+    fi
+  done <<< "$commits"
+done
+
+if (( missing_count > 0 )); then
+  audit_dir="$PROJECT_ROOT/.aiad/audit"
+  mkdir -p "$audit_dir"
+  ts="$(date -u +%FT%TZ)"
+  for sha in "${missing_list[@]}"; do
+    printf '{"ts":"%s","type":"push_blocked_no_marker","commit":"%s","user":"%s","hostname":"%s"}\n' \
+      "$ts" "$sha" "${USER:-unknown}" "$(hostname 2>/dev/null || echo unknown)" \
+      >> "$audit_dir/enforcement-breach.jsonl"
+  done
+
+  {
+    printf '\n%s════════════════════════════════════════════════════════════%s\n' "$RED" "$NC"
+    printf '%sPUSH BLOCKED.%s\n' "$RED" "$NC"
+    printf '%sReason: %d commit(s) lack an AIAD gate marker (likely --no-verify or pre-gate adoption).%s\n' \
+      "$RED" "$missing_count" "$NC"
+    printf '%sContract: docs/ai-review/ENFORCEMENT_CONTRACT.md §4.5%s\n' "$YELLOW" "$NC"
+    printf '%sCommits missing marker:%s\n' "$YELLOW" "$NC"
+    for sha in "${missing_list[@]}"; do
+      printf '  - %s  %s\n' "$sha" "$(git log -1 --format='%s' "$sha" 2>/dev/null || echo '?')" >&2
+    done
+    printf '%sResolution: rewrite the commits on a topic branch so they pass the canonical gate.%s\n' "$YELLOW" "$NC"
+    printf '%sThere is no env-var bypass.%s\n' "$YELLOW" "$NC"
+    printf '%s════════════════════════════════════════════════════════════%s\n\n' "$RED" "$NC"
+  } >&2
+  exit 16
+fi
+
+printf '%s[aiad-push-marker] %d commit(s) verified.%s\n' "$GREEN" "$checked_count" "$NC" >&2
+exit 0
