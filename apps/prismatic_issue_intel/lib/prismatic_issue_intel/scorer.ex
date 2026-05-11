@@ -36,6 +36,7 @@ defmodule PrismaticIssueIntel.Scorer do
 
   alias PrismaticIssueIntel.Issue
   alias PrismaticIssueIntel.Issue.{BlastRadius, Confidence, Recovery, RuntimeState}
+  alias PrismaticIssueIntel.Telemetry
 
   @typedoc "Per-dimension score breakdown."
   @type dimensions :: %{
@@ -85,7 +86,7 @@ defmodule PrismaticIssueIntel.Scorer do
     * `:verdict` — `:gold | :acceptable | :draft | :rejected`
   """
   @spec score(Issue.t(), keyword()) :: result()
-  def score(%Issue{} = issue, _opts \\ []) do
+  def score(%Issue{} = issue, opts \\ []) do
     dims = %{
       specificity: score_specificity(issue),
       evidence_density: score_evidence_density(issue),
@@ -104,11 +105,17 @@ defmodule PrismaticIssueIntel.Scorer do
         acc + div(score * Map.fetch!(@weights, dim), 10)
       end)
 
-    %{
+    result = %{
       total: total,
       dimensions: dims,
       verdict: verdict_for(total)
     }
+
+    if Keyword.get(opts, :emit_telemetry?, true) do
+      Telemetry.emit_scored(issue, result)
+    end
+
+    result
   end
 
   @doc "Returns the verdict atom for a given total score."

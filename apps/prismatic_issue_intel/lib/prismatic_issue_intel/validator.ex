@@ -33,6 +33,7 @@ defmodule PrismaticIssueIntel.Validator do
   """
 
   alias PrismaticIssueIntel.Issue
+  alias PrismaticIssueIntel.Telemetry
 
   alias PrismaticIssueIntel.Issue.{
     BlastRadius,
@@ -77,6 +78,10 @@ defmodule PrismaticIssueIntel.Validator do
       |> normalize_severities(strict?)
 
     error_violations = Enum.filter(violations, &(&1.severity == :error))
+
+    if Keyword.get(opts, :emit_telemetry?, true) do
+      Telemetry.emit_validated(issue, violations, strict?: strict?)
+    end
 
     if error_violations == [] do
       {:ok, issue}

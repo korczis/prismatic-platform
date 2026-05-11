@@ -15,16 +15,16 @@ defmodule PrismaticIssueIntel.Hooks.GitLabAutoCreate do
     Logger.info("[ISSUE_INTEL Hook] GitLab auto-create triggered: #{issue.title}")
 
     case PrismaticIssueIntel.GitLabIntegration.create_issue(issue, context) do
-      {:ok, {:created, url}} ->
-        Logger.info("[ISSUE_INTEL Hook] ✅ Created GitLab issue: #{url}")
+      {:ok, {:prepared, body}} ->
+        Logger.info("[ISSUE_INTEL Hook] Prepared GitLab issue body (#{byte_size(body)} bytes)")
         :ok
 
       {:ok, {:dry_run, _}} ->
-        Logger.info("[ISSUE_INTEL Hook] 🏃 Dry-run mode: skipped GitLab creation")
+        Logger.info("[ISSUE_INTEL Hook] Dry-run mode: skipped GitLab creation")
         :ok
 
       {:error, reason} ->
-        Logger.warning("[ISSUE_INTEL Hook] ⚠️ GitLab creation failed: #{reason}")
+        Logger.warning("[ISSUE_INTEL Hook] GitLab creation failed: #{reason}")
         {:error, reason}
     end
   end

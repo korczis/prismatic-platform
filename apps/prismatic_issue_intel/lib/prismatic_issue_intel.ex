@@ -54,12 +54,17 @@ defmodule PrismaticIssueIntel do
     Graph,
     Issue,
     LinkResolver,
+    PatternEvolution,
+    Refinement,
     Renderer,
     RuntimeStateAnalyzer,
     Scorer,
+    Telemetry,
     Validator,
     WorktreeCoordinator
   }
+
+  @low_score_threshold 70
 
   @schema_version "1.0.0"
 
@@ -81,7 +86,9 @@ defmodule PrismaticIssueIntel do
     * `:enrich?` (default `true`) — set `false` to skip LinkResolver
   """
   @spec create(map() | Issue.t(), keyword()) ::
-          {:ok, Issue.t(), String.t()} | {:error, [term()]}
+          {:ok, Issue.t(), String.t()}
+          | {:ok, Issue.t(), String.t(), map()}
+          | {:error, [term()]}
   def create(input, opts \\ []) do
     with {:ok, issue} <- build_issue(input),
          {:ok, analyzed} <- maybe_auto_analyze(issue, opts),
@@ -89,12 +96,69 @@ defmodule PrismaticIssueIntel do
          {:ok, scored} <- maybe_score(enriched, opts),
          {:ok, validated} <- maybe_validate(scored, opts),
          {:ok, persisted} <- maybe_persist(validated, opts),
-         markdown <- Renderer.Default.to_markdown(persisted, []) do
-      {:ok, persisted, markdown}
+         markdown <- Renderer.Default.render(persisted, []) do
+      _ = emit_post_create_signals(persisted)
+
+      if Keyword.get(opts, :return_metadata?, false) do
+        {:ok, persisted, markdown, build_metadata(persisted)}
+      else
+        {:ok, persisted, markdown}
+      end
     else
       {:error, reasons} when is_list(reasons) -> {:error, reasons}
       {:error, reason} -> {:error, [reason]}
     end
+  end
+
+  @spec emit_post_create_signals(Issue.t()) :: :ok
+  defp emit_post_create_signals(%Issue{} = issue) do
+    Telemetry.emit_created(issue)
+    record_pattern_classification(issue)
+    :ok
+  end
+
+  # Default classification confidence when Pattern struct doesn't carry one
+  # (Pattern sub-schema doesn't track per-instance confidence in schema v1.0.0;
+  # PatternEvolution still needs a value for drift heuristics).
+  @default_pattern_confidence 0.5
+
+  @spec record_pattern_classification(Issue.t()) :: :ok
+  defp record_pattern_classification(%Issue{patterns: [primary | _], id: issue_id})
+       when not is_nil(primary) do
+    {:ok, _} =
+      PatternEvolution.record_classification(
+        issue_id,
+        primary.primary,
+        @default_pattern_confidence
+      )
+
+    :ok
+  end
+
+  defp record_pattern_classification(_issue), do: :ok
+
+  @spec build_metadata(Issue.t()) :: map()
+  defp build_metadata(%Issue{quality_score: nil} = issue) do
+    %{
+      score: nil,
+      verdict: nil,
+      refinements: Refinement.suggest_refinements(issue)
+    }
+  end
+
+  defp build_metadata(%Issue{quality_score: %{total: total}} = issue) do
+    refinements =
+      if total < @low_score_threshold do
+        Refinement.suggest_refinements(issue)
+      else
+        nil
+      end
+
+    %{
+      score: total,
+      verdict: Scorer.verdict_for(total),
+      refinements: refinements
+    }
   end
 
   @spec build_issue(map() | Issue.t()) :: {:ok, Issue.t()} | {:error, [term()]}
