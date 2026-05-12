@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+#
+# .githooks/pre-commit.d/03-ai-review-gate
+#
+# Pre-commit AI review gate — runs the canonical AIAD Commit Gate BEFORE the
+# commit object is created. Contract: docs/ai-review/ENFORCEMENT_CONTRACT.md §4.1.
+#
+# This is primary enforcement. Hook number `03` places it after the universal
+# doctrine bootstrap (`01-universal-doctrine-enforcement`) but before pillar
+# enforcement (which starts at `05`).
+#
+# This hook MUST exit with the canonical exit code from the gate runner. It
+# MUST NOT swallow failures.
+
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if PROJECT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" && [[ -n "$PROJECT_ROOT" ]]; then
+  :
+else
+  PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+fi
+
+GATE_RUNNER="$PROJECT_ROOT/scripts/hooks/aiad-commit-gate.sh"
+
+# If the gate runner is missing, fail closed — contract §3 (EXIT_MISSING_ARTIFACT).
+if [[ ! -x "$GATE_RUNNER" ]]; then
+  printf '\n[aiad-pre-commit-gate] MISSING: canonical gate runner not executable at %s\n' "$GATE_RUNNER" >&2
+  printf '[aiad-pre-commit-gate] Per contract §3, treat missing artifact as block.\n' >&2
+  exit 12
+fi
+
+# Skip-pattern: AI review only makes sense when there are code changes staged.
+# We still let the runner decide; pre-filtering here would re-introduce a
+# fail-open path. The runner already knows how to inspect the staged diff.
+
+exec "$GATE_RUNNER" pre-commit

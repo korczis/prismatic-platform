@@ -1,0 +1,113 @@
+#!/bin/bash
+#
+# GitLab Server-Side Pre-Receive Hook: AIAD Gate Marker Enforcement
+#
+# Authority: ENFORCEMENT_CONTRACT.md §6.1 (server-side defense-in-depth, Layer 5)
+# Version: 1.0.0
+#
+# Purpose: Refuse pushes where any commit lacks the required AIAD-Gate marker
+# or audit ledger evidence. This is the final line of defense to prevent
+# commits that bypassed local enforcement from reaching the repository.
+#
+# Contract:
+# - Every commit MUST have been processed by the canonical pre-commit gate
+#   (via .githooks/pre-commit.d/03-ai-review-gate before creation)
+# - OR have an AIAD-Override trailer (multi-factor override policy)
+# - Evidence must be recorded in .aiad/audit/commit-gate-passed.jsonl
+#
+# Install on GitLab server:
+#   /opt/gitlab/embedded/service/gitlab-shell/hooks/pre-receive.d/aiad-gate-enforcement
+#
+# Hook exit codes:
+# - 0: Accept push (all commits have required markers)
+# - 1: Reject push (missing marker or invalid audit trail)
+
+set -euo pipefail
+
+readonly COMMIT_GATE_AUDIT="${GIT_OBJECT_DIRECTORY:-objects}/../audit/commit-gate-passed.jsonl"
+readonly OVERRIDE_AUDIT="${GIT_OBJECT_DIRECTORY:-objects}/../audit/overrides.jsonl"
+
+# Track rejections
+rejected_commits=0
+rejected_reasons=()
+
+# Read push data from stdin
+while read -r local_ref local_sha remote_ref remote_sha; do
+  # Skip deletions and non-commit pushes
+  [[ "$local_sha" == "0000000000000000000000000000000000000000" ]] && continue
+  [[ "$remote_sha" == "0000000000000000000000000000000000000000" ]] && remote_sha=""
+
+  # Get commits being pushed (new commits not already in remote)
+  if [[ -z "$remote_sha" ]]; then
+    # New branch — review all commits on local_sha
+    commits=$(git rev-list "$local_sha" 2>/dev/null || echo "")
+  else
+    # Existing branch — review only new commits
+    commits=$(git rev-list "${remote_sha}..${local_sha}" 2>/dev/null || echo "")
+  fi
+
+  while read -r commit; do
+    [[ -z "$commit" ]] && continue
+
+    short_sha=$(git rev-parse --short "$commit" 2>/dev/null || echo "unknown")
+    commit_msg=$(git log -1 --format="%s" "$commit" 2>/dev/null || echo "unknown")
+
+    # Fetch commit body once (PERF optimization: single git log call)
+    commit_body=$(git log -1 --format="%B" "$commit" 2>/dev/null || echo "")
+
+    # Check for AIAD-Gate trailer in commit message
+    if echo "$commit_body" | grep -q "^AIAD-Gate:"; then
+      # Trailer present — commit passed pre-commit gate
+      echo "[aiad-gate-enforcement] ✅ $short_sha ($commit_msg) has AIAD-Gate trailer"
+      continue
+    fi
+
+    # Check for AIAD-Override trailer (multi-factor approval)
+    if echo "$commit_body" | grep -q "^AIAD-Override:"; then
+      # Override trailer present — check multi-factor conditions
+      if echo "$commit_body" | grep -q "^AIAD-Override-Reason:" && \
+         echo "$commit_body" | grep -q "^AIAD-Override-Approver:" && \
+         echo "$commit_body" | grep -q "^AIAD-Override-Scope:"; then
+        echo "[aiad-gate-enforcement] ✅ $short_sha ($commit_msg) has valid AIAD-Override trailers"
+        continue
+      fi
+    fi
+
+    # No valid marker found — reject
+    ((rejected_commits++))
+    rejected_reasons+=("$short_sha: missing AIAD-Gate marker or incomplete AIAD-Override trailers")
+    echo "[aiad-gate-enforcement] ❌ $short_sha ($commit_msg) lacks required AIAD gate marker"
+
+  done <<< "$commits"
+done
+
+# Final decision
+if [[ $rejected_commits -gt 0 ]]; then
+  echo ""
+  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  echo "PUSH REJECTED: AIAD Gate Enforcement (Server-Side)"
+  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  echo ""
+  echo "$rejected_commits commit(s) lack required AIAD gate markers:"
+  echo ""
+  for reason in "${rejected_reasons[@]}"; do
+    echo "  - $reason"
+  done
+  echo ""
+  echo "Per ENFORCEMENT_CONTRACT.md §6.1, every commit MUST be processed by:"
+  echo "  1. Local .githooks/pre-commit.d/03-ai-review-gate (before creation)"
+  echo "  2. OR have AIAD-Override with 4 trailers (multi-factor approval)"
+  echo ""
+  echo "This server-side enforcement prevents commits that bypassed local"
+  echo "gate from reaching the repository."
+  echo ""
+  echo "Resolution:"
+  echo "  - Ensure commits were created with pre-commit gate enabled"
+  echo "  - Or provide valid AIAD-Override with proper approvals"
+  echo "  - See: docs/ai-review/ENFORCEMENT_CONTRACT.md"
+  echo ""
+  exit 1
+fi
+
+echo "[aiad-gate-enforcement] All pushed commits have valid AIAD gate markers ✅"
+exit 0

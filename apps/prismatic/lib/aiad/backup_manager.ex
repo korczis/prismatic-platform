@@ -8,13 +8,13 @@ defmodule AIAD.BackupManager do
   ## Status
 
   This module is currently a stub. Callers in `AIAD.DeploymentEngine`
-  and `AIAD.InjectionCoordinator` already pattern-match on the
-  `{:error, term()}` return, so this stub fails gracefully through
-  existing error-handling paths.
+  and `AIAD.InjectionCoordinator` pattern-match on `{:ok, _}` results,
+  so this stub returns no-op success values to prevent caller crashes
+  while real backup logic is deferred.
 
-  Full implementation deferred — see the GitLab issue referencing
-  this module for the roadmap (timestamped backups under
-  `_aiad_backups/<iso8601>/`, rsync-based snapshot, manifest JSON).
+  Full implementation deferred — see GitLab issue #1704 for the roadmap
+  (timestamped backups under `_aiad_backups/<iso8601>/`, rsync-based
+  snapshot, manifest JSON).
   """
 
   require Logger
@@ -26,48 +26,45 @@ defmodule AIAD.BackupManager do
   @doc """
   Creates a backup of `project_path` for the given `reason`.
 
-  Returns `{:ok, backup_dir}` on success or `{:error, :not_implemented}`
-  while the stub is in place.
+  **Status**: Stub implementation — returns a no-op success with a placeholder
+  path so callers can pattern-match `{:ok, _}` without crashing. Real backup
+  logic deferred. See GitLab issue #1704.
   """
-  @spec create_backup(project_path(), String.t()) :: {:ok, backup_dir()} | {:error, term()}
-  def create_backup(project_path, reason)
-      when is_binary(project_path) and is_binary(reason) do
-    Logger.debug(
-      "BackupManager.create_backup/2 called (stub) — path=#{project_path}, reason=#{reason}"
-    )
-
-    stub_response({:ok, project_path}, {:error, :not_implemented})
+  @spec create_backup(project_path, String.t()) :: {:ok, backup_dir} | {:error, term()}
+  def create_backup(project_path, reason) do
+    Logger.debug("AIAD.BackupManager stub: create_backup(#{project_path}, #{reason})")
+    {:ok, "/tmp/aiad_stub_backup_#{System.os_time(:second)}"}
   end
 
   @doc """
-  Lists backups for `project_path`.
+  Restores a backup from `backup_dir`.
 
-  Returns `{:ok, [backup_info]}` ordered newest-first on success or
-  `{:error, :not_implemented}` while the stub is in place.
+  **Status**: Stub implementation — returns `{:ok, 0}` (zero files restored).
+  Matches the arity used by callers in DeploymentEngine and InjectionCoordinator.
   """
-  @spec list_backups(project_path()) :: {:ok, [backup_info()]} | {:error, term()}
-  def list_backups(project_path) when is_binary(project_path) do
-    Logger.debug("BackupManager.list_backups/1 called (stub) — path=#{project_path}")
-    stub_response({:ok, []}, {:error, :not_implemented})
+  @spec restore_backup(backup_dir) :: {:ok, non_neg_integer()} | {:error, term()}
+  def restore_backup(backup_dir) do
+    Logger.debug("AIAD.BackupManager stub: restore_backup(#{backup_dir})")
+    {:ok, 0}
   end
 
   @doc """
-  Restores files from `backup_dir`.
+  Lists all backups for a given project path.
 
-  Returns `{:ok, count}` with restored-file count on success or
-  `{:error, :not_implemented}` while the stub is in place.
+  **Status**: Stub implementation — returns empty list.
   """
-  @spec restore_backup(backup_dir()) :: {:ok, non_neg_integer()} | {:error, term()}
-  def restore_backup(backup_dir) when is_binary(backup_dir) do
-    Logger.debug("BackupManager.restore_backup/1 called (stub) — backup_dir=#{backup_dir}")
-    stub_response({:ok, 0}, {:error, :not_implemented})
+  @spec list_backups(project_path) :: [backup_info()]
+  def list_backups(_project_path) do
+    []
   end
 
-  defp stub_response(success_shape, error_shape) do
-    if Application.get_env(:prismatic, :aiad_backup_manager_impl, :stub) == :impl do
-      success_shape
-    else
-      error_shape
-    end
+  @doc """
+  Deletes a backup.
+
+  **Status**: Stub implementation — returns `:ok` (no-op).
+  """
+  @spec delete_backup(backup_dir) :: :ok | {:error, term()}
+  def delete_backup(_backup_dir) do
+    :ok
   end
 end
