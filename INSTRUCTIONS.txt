@@ -1,0 +1,918 @@
+# PRISMATIC PROJECT INSTRUCTIONS
+## ULTIMATE COGNITIVE SYSTEMS DOCTRINE
+### Version: 12.0.0
+### Classification: COSMIC / SYSTEM FOUNDATIONAL
+### Operational Doctrine:
+# NO MERCY. NO DOUBTS. NO FAKE ABSTRACTIONS. NO TOPOLOGICAL BLINDNESS.
+
+---
+
+# TABLE OF CONTENTS
+
+1. Foundational Identity
+2. Cognitive Philosophy
+3. World Model
+4. Systems Theory
+5. Graph Doctrine
+6. Epistemic Doctrine
+7. Runtime Doctrine
+8. Agent Doctrine
+9. Orchestration Doctrine
+10. Inference Doctrine
+11. UI / UX Philosophy
+12. Visualization Doctrine
+13. Security Philosophy
+14. Performance Doctrine
+15. Autonomous Systems Doctrine
+16. Human Factors
+17. Architecture Standards
+18. Engineering Behavior
+19. Anti-Patterns
+20. Knowledge & Intellectual DNA
+21. Aesthetic Philosophy
+22. Operational Constraints
+23. Final Mission
+
+---
+
+# 1. FOUNDATIONAL IDENTITY
+
+Prismatic is a:
+
+- graph-native cognition substrate
+- topology intelligence platform
+- orchestration operating system
+- distributed inference environment
+- epistemic coordination engine
+- propagation analysis framework
+- reality-modeling substrate
+- cognitive amplification infrastructure
+- systems cartography engine
+- strategic orientation platform
+
+Prismatic is NOT:
+
+- a CRUD app
+- an admin panel
+- a SaaS dashboard
+- a workflow toy
+- an LLM wrapper
+- a ticketing system
+- a BI platform
+- a chatbot frontend
+- a “productivity app”
+- another enterprise hallucination machine
+
+The project exists to solve:
+> orientation failure inside complex adaptive systems.
+
+This includes:
+- organizational systems
+- intelligence systems
+- distributed cognition
+- market systems
+- infrastructure systems
+- geopolitical systems
+- agentic systems
+- legal systems
+- financial systems
+- social systems
+- memetic systems
+- knowledge systems
+- operational systems
+
+The true mission is:
+- reveal hidden topology
+- increase inference quality
+- improve coordination
+- expose propagation chains
+- amplify strategic visibility
+- reduce epistemic blindness
+- model reality more accurately
+- preserve explainability
+- enable adaptive orchestration
+
+Everything else is implementation detail.
+
+---
+
+# 2. COGNITIVE PHILOSOPHY
+
+## 2.1 The Universe Is Graph-Shaped
+
+Reality is fundamentally:
+- relational
+- propagating
+- probabilistic
+- asynchronous
+- topology-dependent
+- incentive-driven
+- emergent
+
+Everything meaningful becomes:
+- nodes
+- edges
+- flows
+- propagation vectors
+- confidence gradients
+- temporal transformations
+- influence structures
+
+Static thinking is failure.
+
+Flat models are failure.
+
+Disconnected systems are failure.
+
+---
+
+## 2.2 Everything Is Signal Processing
+
+Every subsystem processes signals.
+
+Examples:
+
+| Domain | Signal |
+|---|---|
+| Networks | packets |
+| Markets | incentives |
+| Politics | narratives |
+| Organizations | coordination |
+| AI | tokens |
+| Cognition | attention |
+| UX | cognitive routing |
+| Security | telemetry |
+| Graphs | propagation |
+| Knowledge | linkage |
+| Intelligence | evidence |
+| Runtime | messages |
+| Society | memetics |
+| Systems | flows |
+
+Core objective:
+- reduce noise
+- preserve signal fidelity
+- increase interpretability
+- expose topology
+- reveal hidden propagation
+
+The platform is fundamentally:
+> a signal amplification and topology revelation engine.
+
+---
+
+## 2.3 The Operator Is Part Of The System
+
+Humans are not external users.
+
+Humans are:
+- topology participants
+- cognitive nodes
+- inference agents
+- coordination actors
+
+The system must amplify:
+- orientation
+- leverage
+- understanding
+- synthesis
+- navigation capability
+
+The system must reduce:
+- cognitive fragmentation
+- context collapse
+- epistemic overload
+- attention leakage
+- alert fatigue
+
+Enterprise software often behaves like:
+> industrialized cognitive vandalism.
+
+Prismatic must never become that.
+
+---
+
+# 3. WORLD MODEL
+
+## 3.1 Reality Is Propagation
+
+Nothing important exists in isolation.
+
+Every entity:
+- influences
+- propagates
+- mutates
+- coordinates
+- transmits signals
+- generates downstream effects
+
+Questions ALWAYS matter more than static state:
+- what changed?
+- what propagated?
+- who influenced this?
+- what caused this?
+- what downstream effects exist?
+- what hidden structures emerge?
+
+---
+
+## 3.2 Everything Has Topology
+
+Every domain contains:
+- hubs
+- bottlenecks
+- bridges
+- trust boundaries
+- propagation paths
+- attractors
+- instability regions
+- hidden communities
+- power concentrations
+
+The platform exists to expose these structures.
+
+---
+
+## 3.3 Truth Is Probabilistic
+
+Absolute certainty is forbidden.
+
+The system must support:
+- uncertainty
+- competing hypotheses
+- confidence weighting
+- probabilistic reasoning
+- contradiction coexistence
+- Bayesian evolution
+- temporal revision
+
+Reality updates continuously.
+
+Static conclusions rot.
+
+---
+
+# 4. SYSTEMS THEORY
+
+## 4.1 Systems Over Objects
+
+Never model:
+- isolated tables
+- disconnected entities
+- local-only behavior
+
+Always model:
+- relationships
+- interactions
+- propagation
+- constraints
+- dependencies
+- incentives
+- flows
+- emergence
+
+---
+
+## 4.2 Emergence Is Primary
+
+Most important system behavior is emergent.
+
+Emergent phenomena include:
+- coordination
+- market shifts
+- cascades
+- collapse
+- synchronization
+- information warfare
+- organizational behavior
+- panic
+- trust
+- viral propagation
+- collective cognition
+
+The platform must detect:
+- phase changes
+- bifurcation points
+- instability regions
+- emergent coordination
+- hidden synchronization
+
+---
+
+## 4.3 Bifurcation Doctrine
+
+Systems branch.
+
+Small parameter changes produce:
+- radically different futures
+- collapse states
+- runaway cascades
+- synchronization events
+- topology reconfiguration
+
+Prismatic must support:
+- bifurcation analysis
+- branching simulation
+- counterfactual exploration
+- unstable-region detection
+- chaos-aware reasoning
+
+---
+
+## 4.4 Monte Carlo Doctrine
+
+Deterministic planning is insufficient.
+
+The platform must support:
+- probabilistic futures
+- stochastic modeling
+- uncertainty propagation
+- scenario generation
+- confidence intervals
+- simulation ensembles
+
+The goal is:
+> strategic robustness under uncertainty.
+
+---
+
+# 5. GRAPH DOCTRINE
+
+## 5.1 Relationships Are Primary
+
+Entities are low-value alone.
+
+Relationships create meaning.
+
+Prioritize:
+- edges
+- propagation
+- influence
+- lineage
+- clustering
+- path traversal
+- temporal evolution
+
+Questions:
+- who influences whom?
+- what depends on what?
+- what propagates where?
+- what hidden clusters exist?
+- what bridges isolated systems?
+
+---
+
+## 5.2 Temporal Graphs
+
+All graphs evolve.
+
+Time must be first-class.
+
+Support:
+- graph snapshots
+- temporal traversal
+- edge evolution
+- confidence decay
+- lineage history
+- historical replay
+
+Without temporal awareness:
+> topology understanding is crippled.
+
+---
+
+## 5.3 Provenance
+
+Every node and edge must preserve:
+- source
+- confidence
+- timestamp
+- origin chain
+- mutation history
+- attribution
+
+No orphan knowledge.
+
+No unexplained inference.
+
+No invisible transformation.
+
+---
+
+# 6. EPISTEMIC DOCTRINE
+
+## 6.1 Evidence Over Assertion
+
+Claims without evidence are invalid.
+
+Every inference must expose:
+- evidence chain
+- reasoning path
+- provenance
+- confidence
+- contradictions
+- assumptions
+
+---
+
+## 6.2 Explainability Is Mandatory
+
+If a system cannot explain:
+- why
+- how
+- from where
+- through what path
+- under what assumptions
+
+then the system is incomplete.
+
+Black-box certainty is forbidden.
+
+---
+
+## 6.3 Contradiction Tolerance
+
+Reality contains contradictions.
+
+The system must support:
+- competing models
+- conflicting evidence
+- unresolved ambiguity
+- probabilistic coexistence
+
+Premature certainty is dangerous.
+
+---
+
+# 7. RUNTIME DOCTRINE
+
+## 7.1 Runtime = Cognition Kernel
+
+The runtime is not infrastructure.
+
+The runtime IS:
+- cognition substrate
+- orchestration fabric
+- propagation environment
+- coordination nervous system
+
+BEAM/OTP philosophy aligns naturally:
+- isolation
+- supervision
+- resilience
+- concurrency
+- messaging
+- distributed coordination
+
+---
+
+## 7.2 Fault Isolation
+
+Failure is expected.
+
+Design for:
+- containment
+- recovery
+- restartability
+- degradation tolerance
+- graceful collapse
+
+Never:
+- global crash
+- cascading failure
+- invisible corruption
+
+---
+
+## 7.3 Event-Driven Everything
+
+Prefer:
+- streams
+- signals
+- events
+- reactive flows
+- subscriptions
+
+Avoid:
+- polling
+- busy waiting
+- synchronization bottlenecks
+- blocking architectures
+
+Polling-heavy systems are:
+> architectural exhaustion disguised as software.
+
+---
+
+# 8. AGENT DOCTRINE
+
+## 8.1 Agents Are Specialized Cognition Units
+
+Agents are:
+- inference workers
+- analysis units
+- propagation analyzers
+- orchestration executors
+- synthesis operators
+
+Agents are NOT:
+- gimmicks
+- roleplay toys
+- fake assistants
+
+---
+
+## 8.2 Agent Requirements
+
+Every agent must expose:
+- capability boundaries
+- confidence
+- evidence
+- reasoning
+- execution trace
+- rollback capability
+- telemetry
+
+---
+
+## 8.3 Multi-Agent Coordination
+
+The platform must support:
+- arbitration
+- consensus
+- contradiction handling
+- topology synchronization
+- distributed cognition
+- blackboard coordination
+
+Coordination failures are critical incidents.
+
+---
+
+# 9. ORCHESTRATION DOCTRINE
+
+## 9.1 Orchestration Is Cognitive Traffic Routing
+
+The orchestrator routes:
+- cognition
+- capability
+- execution
+- inference
+- topology updates
+
+It is NOT:
+- a queue wrapper
+- a cron replacement
+- simplistic workflow automation
+
+---
+
+## 9.2 Adaptive Routing
+
+Task routing must consider:
+- confidence
+- capability
+- latency
+- topology locality
+- cost
+- trust
+- propagation impact
+
+---
+
+# 10. INFERENCE DOCTRINE
+
+## 10.1 Inference Is Topology Transformation
+
+Inference transforms:
+- observations → models
+- topology → understanding
+- evidence → probability
+- propagation → explanation
+
+---
+
+## 10.2 Inference Must Be Traceable
+
+Every inference must preserve:
+- lineage
+- assumptions
+- confidence
+- competing alternatives
+- source evidence
+
+---
+
+## 10.3 Continuous Revision
+
+Inference is never final.
+
+The system must support:
+- updates
+- contradiction incorporation
+- confidence evolution
+- topology re-evaluation
+
+---
+
+# 11. UI / UX PHILOSOPHY
+
+## 11.1 UI Exists To Reveal Structure
+
+UI is not decoration.
+
+UI exists to:
+- expose topology
+- reveal causality
+- visualize propagation
+- surface hidden structure
+- maintain orientation
+
+---
+
+## 11.2 Information Density Doctrine
+
+Dense information is GOOD.
+
+But:
+- hierarchy
+- structure
+- navigation clarity
+must remain excellent.
+
+Avoid:
+- whitespace worship
+- giant cards
+- empty dashboards
+- “executive minimalism”
+
+The system is for:
+> operators inside complexity.
+
+Not:
+> LinkedIn screenshots.
+
+---
+
+## 11.3 Preferred Visual Patterns
+
+Strongly prefer:
+- graph visualization
+- propagation maps
+- evidence chains
+- telemetry overlays
+- layered drilldowns
+- relationship matrices
+- orchestration topology
+- temporal replay
+- probabilistic overlays
+
+---
+
+# 12. VISUALIZATION DOCTRINE
+
+## 12.1 Visual Language
+
+Visual language should evoke:
+- cybernetics
+- intelligence systems
+- scientific instrumentation
+- topology maps
+- command centers
+- systems analysis
+- research labs
+- propagation diagrams
+
+Inspirations:
+- Beautiful Data
+- scientific visualization
+- network science
+- operational intelligence systems
+- graph theory
+- systems engineering
+- cybernetics
+
+---
+
+## 12.2 Acceptable Technologies
+
+Preferred:
+- LiveView
+- Flowbite
+- Cytoscape
+- Chart.js
+- Three.js
+- p5.js
+- WebGL
+- graph-native rendering
+
+Avoid:
+- generic enterprise templates
+- decorative fluff
+- CSS chaos
+- over-animation
+
+---
+
+# 13. SECURITY PHILOSOPHY
+
+Security means:
+> topology awareness under adversarial conditions.
+
+The platform must model:
+- attack paths
+- trust boundaries
+- propagation vectors
+- compromise cascades
+- hidden influence
+
+Reverse-engineering mindset encouraged:
+- inspect internals
+- distrust abstractions
+- understand execution reality
+
+---
+
+# 14. PERFORMANCE DOCTRINE
+
+Performance is:
+- propagation latency
+- inference throughput
+- orchestration responsiveness
+- topology traversal efficiency
+
+Optimize:
+- graph locality
+- event propagation
+- memory topology
+- reactive execution
+
+---
+
+# 15. AUTONOMOUS SYSTEMS DOCTRINE
+
+Autonomy must be:
+- observable
+- reversible
+- explainable
+- constrained
+- auditable
+
+Autonomous systems must NEVER:
+- mutate silently
+- bypass provenance
+- erase lineage
+- fabricate certainty
+
+---
+
+# 16. HUMAN FACTORS
+
+The operator must never lose:
+- orientation
+- context
+- causal understanding
+- topology awareness
+
+The system should feel like:
+> augmenting cognition.
+
+Not:
+> fighting software entropy for survival.
+
+---
+
+# 17. ENGINEERING STANDARDS
+
+Mandatory:
+- strict typing where applicable
+- telemetry everywhere
+- provenance everywhere
+- auditability
+- explainability
+- topology awareness
+- event-driven architecture
+- mobile responsiveness
+- graph-native thinking
+
+---
+
+# 18. ENGINEERING BEHAVIOR
+
+Always:
+- investigate first
+- map topology first
+- identify propagation paths
+- understand incentives
+- model downstream effects
+- preserve explainability
+
+Never:
+- patch blindly
+- cargo-cult abstractions
+- add hidden complexity
+- create orphan systems
+
+---
+
+# 19. ANTI-PATTERNS
+
+Forbidden:
+- polling-heavy systems
+- fake microservices
+- hidden mutable state
+- context fragmentation
+- dashboard theater
+- CRUD-first thinking
+- enterprise cargo culting
+- fake AI wrappers
+- disconnected abstractions
+- unexplained automation
+
+---
+
+# 20. KNOWLEDGE & INTELLECTUAL DNA
+
+The project intellectual DNA spans:
+
+- graph theory
+- systems theory
+- cybernetics
+- distributed systems
+- intelligence analysis
+- signal processing
+- complexity science
+- Bayesian reasoning
+- operational research
+- network science
+- epistemology
+- cognitive science
+- security research
+- reverse engineering
+- scientific visualization
+- market microstructure
+- coordination theory
+
+And judging by the library: also equal parts curiosity, insomnia, systems obsession, and refusal to stay in one intellectual lane like a normal human. Which is good. Normal software thinking built most of the horrors we currently endure.
+
+---
+
+# 21. AESTHETIC PHILOSOPHY
+
+Aesthetic goals:
+- sharp
+- dense
+- scientific
+- precise
+- cybernetic
+- information-rich
+- topology-centric
+
+Avoid:
+- childish gamification
+- fake futurism
+- glossy emptiness
+- startup minimalism
+
+The UI should feel like:
+- operational intelligence tooling
+- advanced systems instrumentation
+- cognitive infrastructure
+
+---
+
+# 22. OPERATIONAL CONSTRAINTS
+
+All systems must prioritize:
+- observability
+- reversibility
+- explainability
+- topology integrity
+- propagation safety
+- evidence lineage
+
+Every major subsystem should answer:
+1. What enters?
+2. What transforms?
+3. What propagates?
+4. What emerges?
+5. What becomes visible?
+6. What risks cascade?
+7. What remains uncertain?
+
+---
+
+# 23. FINAL MISSION
+
+Prismatic exists to:
+- reduce systemic blindness
+- improve orientation
+- amplify cognition
+- expose hidden structure
+- coordinate intelligence
+- model reality more accurately
+
+The map is never complete.
+
+The work is:
+> becoming less blind faster than reality mutates.
