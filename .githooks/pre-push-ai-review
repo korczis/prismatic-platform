@@ -47,7 +47,6 @@ should_skip_ai_review() {
           "${AI_REVIEW_BYPASS:-}" == "1" || \
           "${EMERGENCY_PUSH:-}" == "1" ]]; then
         warn "Legacy bypass env var ignored (deprecated per ENFORCEMENT_CONTRACT.md §5.4)"
-        # Record the attempt so audits can spot agents/users still relying on it.
         local audit_dir="$PROJECT_ROOT/.aiad/audit"
         mkdir -p "$audit_dir"
         local ts
@@ -57,6 +56,21 @@ should_skip_ai_review() {
             "${USER:-unknown}" "$(hostname 2>/dev/null || echo unknown)" \
             >> "$audit_dir/deprecated_bypass.jsonl"
     fi
+
+    # Bootstrap exception (contract §6.3): ledger missing + explicit env var.
+    local audit_passed="$PROJECT_ROOT/.aiad/audit/commit-gate-passed.jsonl"
+    if [[ ! -f "$audit_passed" && "${AIAD_PUSH_MARKER_BOOTSTRAP:-}" == "1" ]]; then
+        warn "BOOTSTRAP: audit ledger missing, treating AI review as advisory for this push"
+        local audit_dir="$PROJECT_ROOT/.aiad/audit"
+        mkdir -p "$audit_dir"
+        local ts
+        ts="$(date -u +%FT%TZ)"
+        printf '{"ts":"%s","type":"bootstrap_ai_review_skipped","user":"%s","hostname":"%s","reason":"audit ledger missing + AIAD_PUSH_MARKER_BOOTSTRAP=1"}\n' \
+            "$ts" "${USER:-unknown}" "$(hostname 2>/dev/null || echo unknown)" \
+            >> "$audit_dir/bootstrap_events.jsonl"
+        return 0
+    fi
+
     return 1
 }
 

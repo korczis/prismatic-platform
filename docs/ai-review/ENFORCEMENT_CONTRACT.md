@@ -201,7 +201,18 @@ Local Git cannot fully prevent a user from running `git commit --no-verify` if t
   - skip pre-push by pushing through a different machine.
 - These are documented limits, not silent fail-open. They are mitigated at the **server side** (push rejection) where the server is under our control.
 
-### 6.3 Honest Boundary
+### 6.3 Bootstrap Exception (one-time)
+
+The very first commit deploying this contract cannot satisfy the gate (the gate did not exist in its parent). For exactly that case, the pre-push AI review honors a bootstrap path:
+
+- `AIAD_PUSH_MARKER_BOOTSTRAP=1` is set, **AND**
+- `.aiad/audit/commit-gate-passed.jsonl` does not yet exist.
+
+When both hold, AI review at push time is **advisory**, the event is recorded to `.aiad/audit/bootstrap_events.jsonl`, and the push proceeds. After the first successful pre-commit gate run, the ledger exists and bootstrap is no longer honored — even if the env var is set.
+
+This hatch is **not** an override path for ordinary commits. It is one-time, audit-visible, and self-disabling.
+
+### 6.4 Honest Boundary
 
 A local hook chain cannot prevent a determined adversary. It can prevent the **vast majority** of accidental and casual bypasses, and it can make every intentional bypass loud, audited, and policy-bound.
 
