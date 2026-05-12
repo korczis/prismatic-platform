@@ -58,7 +58,9 @@ defmodule PrismaticApi.MixProject do
       # Auto-discovered API modules (ensures they're loaded at boot for scanner)
       {:prismatic_dd, in_umbrella: true},
       {:prismatic_labs, in_umbrella: true},
-      {:prismatic_academy, in_umbrella: true}
+      {:prismatic_academy, in_umbrella: true},
+      # MCP service surface exposed through /api/mcp/* (Phase 1 productization)
+      {:prismatic_mcp, in_umbrella: true}
     ]
   end
 end

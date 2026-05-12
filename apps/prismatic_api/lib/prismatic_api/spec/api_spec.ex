@@ -37,6 +37,7 @@ defmodule PrismaticApi.Spec.ApiSpec do
   alias OpenApiSpex.SecurityScheme
   alias OpenApiSpex.Server
   alias PrismaticApi.Discovery.Registry
+  alias PrismaticApi.Spec.McpPaths
   alias PrismaticApi.Spec.OperationBuilder
   alias PrismaticApi.Spec.TagBuilder
 
@@ -168,21 +169,25 @@ defmodule PrismaticApi.Spec.ApiSpec do
   end
 
   defp build_paths(endpoints) do
-    for endpoint <- endpoints, into: %{} do
-      path = "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}"
-      operation = OperationBuilder.build_operation(endpoint)
+    discovered =
+      for endpoint <- endpoints, into: %{} do
+        path = "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}"
+        operation = OperationBuilder.build_operation(endpoint)
 
-      path_item =
-        case endpoint.http_method do
-          :get -> %PathItem{get: operation}
-          :post -> %PathItem{post: operation}
-          :put -> %PathItem{put: operation}
-          :delete -> %PathItem{delete: operation}
-          :patch -> %PathItem{patch: operation}
-        end
+        path_item =
+          case endpoint.http_method do
+            :get -> %PathItem{get: operation}
+            :post -> %PathItem{post: operation}
+            :put -> %PathItem{put: operation}
+            :delete -> %PathItem{delete: operation}
+            :patch -> %PathItem{patch: operation}
+          end
 
-      {path, path_item}
-    end
+        {path, path_item}
+      end
+
+    # Merge explicit MCP HTTP routes alongside discovered facade endpoints.
+    Map.merge(discovered, McpPaths.paths())
   end
 
   defp build_components do
@@ -268,6 +273,7 @@ defmodule PrismaticApi.Spec.ApiSpec do
         }
       }
     }
+    |> Map.merge(McpPaths.schemas())
   end
 
   defp default_security do

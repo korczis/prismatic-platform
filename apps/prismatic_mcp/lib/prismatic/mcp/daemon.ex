@@ -184,11 +184,13 @@ defmodule Prismatic.MCP.Daemon do
   def signal(sig) when sig in [:stop, :reload, :status] do
     case get_pid_from_file() do
       {:ok, pid_int} ->
+        pid_arg = Integer.to_string(pid_int)
+
         cmd =
           case sig do
-            :stop -> ["-TERM", "#{pid_int}"]
-            :reload -> ["-HUP", "#{pid_int}"]
-            :status -> ["-0", "#{pid_int}"]
+            :stop -> ["-TERM", pid_arg]
+            :reload -> ["-HUP", pid_arg]
+            :status -> ["-0", pid_arg]
           end
 
         case System.cmd("kill", cmd, stderr_to_stdout: true) do
@@ -225,9 +227,23 @@ defmodule Prismatic.MCP.Daemon do
     health_interval = Keyword.get(config, :health_check_interval, @health_check_interval)
 
     setup_logging(log_file)
-    write_pid_file(pid_file)
-    setup_signal_handlers()
 
+    case acquire_pid_lock(pid_file) do
+      :ok ->
+        setup_signal_handlers()
+        do_init_after_lock(pid_file, log_file, auto_restart, health_interval)
+
+      {:error, :already_running, other_pid} ->
+        Logger.error(
+          "[MCP.Daemon] Another daemon is already running (PID #{other_pid}) and holds " <>
+            "#{pid_file}. Refusing to start a second instance."
+        )
+
+        {:stop, {:already_running, other_pid}}
+    end
+  end
+
+  defp do_init_after_lock(pid_file, log_file, auto_restart, health_interval) do
     initial_health = perform_health_check()
 
     state = %{
@@ -460,9 +476,87 @@ defmodule Prismatic.MCP.Daemon do
     end
   end
 
-  defp write_pid_file(pid_file) do
+  # Acquire the PID file as a single-instance lock.
+  #
+  # Returns:
+  #   :ok                                  — lock acquired, PID written
+  #   {:error, :already_running, pid}      — another live daemon holds the lock
+  #
+  # Stale-PID handling: if the existing PID file points to a process that is
+  # no longer alive on the host, we remove the stale file and retake the lock
+  # rather than refusing to start (this matches the operator expectation that
+  # a crashed daemon should be restartable without manual `rm`).
+  defp acquire_pid_lock(pid_file) do
     File.mkdir_p!(Path.dirname(pid_file))
+
+    case File.read(pid_file) do
+      {:error, :enoent} ->
+        write_pid_file_locked(pid_file)
+        :ok
+
+      {:ok, content} ->
+        case parse_pid(content) do
+          {:ok, existing_pid} ->
+            cond do
+              "#{System.pid()}" == "#{existing_pid}" ->
+                # Same PID — race during double init; idempotent rewrite.
+                write_pid_file_locked(pid_file)
+                :ok
+
+              os_pid_alive?(existing_pid) ->
+                {:error, :already_running, existing_pid}
+
+              true ->
+                Logger.warning(
+                  "[MCP.Daemon] Stale PID file #{pid_file} (PID #{existing_pid} not alive). " <>
+                    "Auto-cleaning and re-acquiring lock."
+                )
+
+                _ = File.rm(pid_file)
+                write_pid_file_locked(pid_file)
+                :ok
+            end
+
+          :error ->
+            Logger.warning(
+              "[MCP.Daemon] Unreadable PID file #{pid_file} (content: #{inspect(content)}). " <>
+                "Auto-cleaning and re-acquiring lock."
+            )
+
+            _ = File.rm(pid_file)
+            write_pid_file_locked(pid_file)
+            :ok
+        end
+
+      {:error, reason} ->
+        Logger.warning(
+          "[MCP.Daemon] Could not read PID file #{pid_file} (#{inspect(reason)}); " <>
+            "attempting to write fresh lock."
+        )
+
+        write_pid_file_locked(pid_file)
+        :ok
+    end
+  end
+
+  defp write_pid_file_locked(pid_file) do
     File.write!(pid_file, "#{System.pid()}\n")
+  end
+
+  defp parse_pid(content) when is_binary(content) do
+    case content |> String.trim() |> Integer.parse() do
+      {pid, _} when pid > 0 -> {:ok, pid}
+      _ -> :error
+    end
+  end
+
+  defp os_pid_alive?(pid) when is_integer(pid) and pid > 0 do
+    case System.cmd("kill", ["-0", Integer.to_string(pid)], stderr_to_stdout: true) do
+      {_, 0} -> true
+      _ -> false
+    end
+  rescue
+    ErlangError -> false
   end
 
   defp remove_pid_file(pid_file) do

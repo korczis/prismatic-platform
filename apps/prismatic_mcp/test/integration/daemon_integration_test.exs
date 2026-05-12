@@ -69,6 +69,35 @@ defmodule Prismatic.MCP.Integration.DaemonIntegrationTest do
       GenServer.stop(pid)
       File.rm_rf!(log_dir)
     end
+
+    test "auto-cleans stale PID file pointing to a dead process",
+         %{pid_file: pid_file, log_file: log_file} do
+      # Write a stale PID file pointing to PID 9999999 (effectively never alive).
+      File.write!(pid_file, "9999999\n")
+
+      assert {:ok, pid} = Daemon.start_link(pid_file: pid_file, log_file: log_file)
+      assert Process.alive?(pid)
+
+      # PID file should now contain our real OS PID (stale cleaned + replaced).
+      {:ok, content} = File.read(pid_file)
+      assert String.trim(content) == "#{System.pid()}"
+
+      GenServer.stop(pid)
+    end
+
+    test "tolerates unreadable PID file content",
+         %{pid_file: pid_file, log_file: log_file} do
+      # Garbage content — neither a number nor empty.
+      File.write!(pid_file, "not-a-pid-at-all\n")
+
+      assert {:ok, pid} = Daemon.start_link(pid_file: pid_file, log_file: log_file)
+      assert Process.alive?(pid)
+
+      {:ok, content} = File.read(pid_file)
+      assert String.trim(content) == "#{System.pid()}"
+
+      GenServer.stop(pid)
+    end
   end
 
   describe "Daemon.status/0" do
