@@ -46,6 +46,18 @@ defmodule PrismaticApi.Router do
     plug PrismaticApi.Plugs.ApiVersion
   end
 
+  # MCP HTTP surface pipeline — three layers, in order:
+  #   1. Loopback guard: refuse non-127.0.0.1/::1 requests unless
+  #      PRISMATIC_MCP_ALLOW_EXTERNAL=true.
+  #   2. Token plug: no-op when PRISMATIC_MCP_TOKEN is unset (loopback dev).
+  #   3. Rate limit plug: delegates to PrismaticApi.Security.RateLimiter
+  #      (fail-open if the GenServer is unavailable).
+  pipeline :mcp do
+    plug PrismaticApi.Plugs.McpLoopbackGuard
+    plug PrismaticApi.Plugs.McpTokenAuth
+    plug PrismaticApi.Plugs.McpRateLimit
+  end
+
   # Admin API pipeline - requires elevated permissions
   pipeline :admin do
     plug PrismaticApi.Security.ApiAuthPlug,
@@ -176,6 +188,28 @@ defmodule PrismaticApi.Router do
     get "/sessions/:session_id/report",
         PrismaticApi.Controllers.DdController,
         :session_report
+  end
+
+  # MCP HTTP surface (must be declared BEFORE the /api/v1/:app/:action catch-all
+  # below; otherwise the dispatcher would shadow these explicit routes).
+  # The :mcp pipeline enforces bearer-token auth when PRISMATIC_MCP_TOKEN is set.
+  scope "/api/mcp", PrismaticApi.Controllers do
+    pipe_through [:api, :mcp]
+
+    get "/describe", McpController, :describe
+    get "/health", McpController, :health
+    get "/tools", McpController, :tools
+    post "/exec", McpController, :execute_tool
+    post "/jsonrpc", McpController, :jsonrpc
+    get "/events", McpController, :events
+  end
+
+  # MCP discovery manifests at well-known root paths (no /api prefix).
+  scope "/", PrismaticApi.Controllers do
+    pipe_through :api
+
+    get "/.well-known/mcp", McpController, :well_known
+    get "/mcp.json", McpController, :mcp_json
   end
 
   # Auto-discovered endpoints (auth required)
