@@ -113,14 +113,20 @@ done
 - `ide_live.ex` (22 heavy ops), `ide/inspector_live.ex` (19)
 - `prompt_library_*.ex`, `system_info_live.ex`
 
-## Sidekick Pattern
+## Deferred-Load Pattern (LiveView)
 
-If `connected?(socket)` is not viable (e.g., LiveComponent), use `send_update_after`:
+When the heavy load is too complex to fold into a single `connected?(socket)`
+branch, schedule it after mount and render the skeleton synchronously:
 
 ```elixir
 def mount(_params, _session, socket) do
-  Process.send_after(self(), :async_load, 0)
-  {:ok, assign(socket, data: skeleton())}
+  socket = assign(socket, data: skeleton())
+
+  if connected?(socket) do
+    Process.send_after(self(), :async_load, 0)
+  end
+
+  {:ok, socket}
 end
 
 def handle_info(:async_load, socket) do
@@ -128,7 +134,20 @@ def handle_info(:async_load, socket) do
 end
 ```
 
-This still triggers mount → render → handle_info cycle, but the dead-render returns fast.
+The `connected?(socket)` guard is required: `Process.send_after` from the
+HTTP dead-render would fire on a short-lived process and starve the
+response.
+
+### LiveComponent note
+
+LiveComponents do **not** have their own process — `self()` inside a
+component's `update/2` is the parent LiveView's pid, and components have no
+`handle_info/2`. To defer work inside a component, either:
+
+1. Send a message from the parent LiveView's `mount/3` (above pattern) and
+   pipe results into the component via `send_update/3`, or
+2. Use `Phoenix.LiveView.send_update_after/3` from the parent to schedule a
+   future component update.
 
 ## Anti-Patterns
 
