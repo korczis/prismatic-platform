@@ -30,7 +30,7 @@ image_alt = "Testing - Prismatic Platform"
 
 Testing in software engineering is the systematic process of evaluating a system or its components to verify that they satisfy specified requirements, detect defects, and provide confidence that the software behaves correctly under both expected and unexpected conditions. In the context of the Prismatic Platform, testing is elevated beyond a mere development practice to a foundational pillar of the NO MERCY, NO DOUBTS doctrine -- every line of code must be production-ready from the moment of creation, and every bug fix must include regression tests without exception.
 
-The platform employs a multi-layered testing strategy that spans unit tests, integration tests, property-based tests, contract tests, and end-to-end verification across its 115 umbrella applications. Testing is not optional, not deferrable, and not negotiable. It is the primary mechanism through which the platform maintains its 100/100 quality score and zero-defect standard.
+The platform employs a multi-layered testing strategy that spans unit tests, integration tests, property-based tests, contract tests, and end-to-end verification across its 115 umbrella applications. Testing is not optional, not deferrable, and not negotiable. It is the primary mechanism through which the platform maintains its 22-pillar doctrine compliance and zero-defect standard.
 
 ## Historical Context and Evolution
 
@@ -391,7 +391,7 @@ The pipeline is designed to fail fast -- compilation errors are caught in the fi
 
 ## Metrics and Quality Measurement
 
-Testing effectiveness is measured through several metrics tracked in the Quality DNA system. These include test count (total tests across all apps), coverage percentage (line, branch, and function), test execution time (must remain under performance thresholds), flaky test rate (tests that pass and fail non-deterministically), and regression frequency (bugs that recur after being fixed). These metrics feed into the platform's 100/100 quality score, which has been maintained at perfect since the completion of the QDP elimination campaign.
+Testing effectiveness is measured through several metrics tracked in the Quality DNA system. These include test count (total tests across all apps), coverage percentage (line, branch, and function), test execution time (must remain under performance thresholds), flaky test rate (tests that pass and fail non-deterministically), and regression frequency (bugs that recur after being fixed). These metrics feed into the platform's 22-pillar doctrine compliance, which has been maintained at perfect since the completion of the QDP elimination campaign.
 
 ## Cross-References
 

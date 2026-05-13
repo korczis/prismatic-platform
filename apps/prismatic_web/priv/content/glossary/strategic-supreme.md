@@ -421,7 +421,7 @@ The platform's 20 GitLab milestones are prioritized through Strategic Supreme as
 
 ### Quality Floor Authority
 
-The platform's [quality score](@/glossary/quality-gates.md) of 100/100 is maintained through Strategic Supreme enforcement. The decision that quality violations block all commits (the "No Mercy" enforcement) was a Strategic Supreme commitment. Individual domain agents cannot waive quality requirements because the commitment was made at the apex tier.
+The platform's [quality score](@/glossary/quality-gates.md) of doctrine-enforced is maintained through Strategic Supreme enforcement. The decision that quality violations block all commits (the "No Mercy" enforcement) was a Strategic Supreme commitment. Individual domain agents cannot waive quality requirements because the commitment was made at the apex tier.
 
 ## Strategic Supreme vs. Other Authority Levels
 

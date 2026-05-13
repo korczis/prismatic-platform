@@ -87,7 +87,7 @@ This does not mean the platform breaks things carelessly. External-facing APIs u
 
 The fundamental tension in platform engineering is between stability (never break consumers) and velocity (evolve quickly without baggage). Traditional software engineering defaults to stability, creating elaborate deprecation policies, multi-version support matrices, and compatibility shims that accumulate over years.
 
-The Prismatic Platform resolves this tension through the **NWB (No Way Back) doctrine**: all solutions must be built for permanence, with no backward compatibility shims permitted in internal interfaces. The rationale is mathematical: if a system maintains N compatibility shims, the testing surface grows as O(N * M) where M is the number of consumers. At 94 umbrella apps and 552 agents, even a small number of shims creates an untestable combinatorial explosion.
+The Prismatic Platform resolves this tension through the **NWB (No Way Back) doctrine**: all solutions must be built for permanence, with no backward compatibility shims permitted in internal interfaces. The rationale is mathematical: if a system maintains N compatibility shims, the testing surface grows as O(N * M) where M is the number of consumers. At 94 umbrella apps and 1,110 agent definitions (~70 runtime), even a small number of shims creates an untestable combinatorial explosion.
 
 NWB does not mean "break things recklessly." It means:
 

@@ -78,7 +78,7 @@ The Academy spans beginner through advanced tracks with progressive skill develo
 
 - **[Lab Experiments](@/lab/_index.md)** - Hands-on experimentation complementing Academy theory
 - **[API Reference](@/api/_index.md)** - Technical documentation for Academy concepts
-- **[Agent System](@/agents/_index.md)** - 531 agents that students learn to build and orchestrate
+- **[Agent System](@/agents/_index.md)** - 1,110 agent definitions (~70 runtime) that students learn to build and orchestrate
 - **[Platform Capabilities](@/capabilities/_index.md)** - Core doctrines taught throughout curriculum
 - **[Developer Portal](@/developers/_index.md)** - Tools and resources for Academy students
 
@@ -89,7 +89,7 @@ The Academy spans beginner through advanced tracks with progressive skill develo
 | **Learning Courses** | 15+ | Comprehensive modules from foundations to advanced systems |
 | **Practical Exercises** | 60% | Hands-on coding with executable examples and assessments |
 | **Agent Integration** | 531 | Students learn to build and coordinate autonomous agents |
-| **Quality Standards** | 100/100 | All examples meet production platform quality requirements |
+| **Quality Standards** | doctrine-enforced | All examples meet production platform quality requirements |
 | **Certification Tracks** | 3 | Beginner → Intermediate → Advanced progression |
 
 ### Want to Know More?

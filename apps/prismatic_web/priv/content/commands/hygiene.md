@@ -252,7 +252,7 @@ All hygiene operations enforce the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-n
 - **NO MERCY**: Zero tolerance for detected anti-patterns. Hygiene violations in pre-commit hooks block the commit. There are no severity thresholds that would allow "minor" violations to pass -- every detected pattern is reported and must be addressed.
 - **NO DOUBTS**: Pattern matching is deterministic -- the same code always produces the same hygiene results. Auto-fix suggestions are verified against the pattern definition to ensure semantic equivalence. Fix previews (`--dry-run`) enable full investigation before action.
 
-The command contributes directly to the platform's Quality Score (currently 100/100 PERFECT) by preventing the reintroduction of eliminated quality violations.
+The command contributes directly to the platform's Quality Score (currently doctrine-enforced PERFECT) by preventing the reintroduction of eliminated quality violations.
 
 ## Related Commands
 

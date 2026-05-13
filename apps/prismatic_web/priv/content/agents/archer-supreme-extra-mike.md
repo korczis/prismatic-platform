@@ -30,7 +30,7 @@ image_alt = "archer-supreme-extra-mike - Prismatic Platform"
 
 The archer-supreme-extra-mike agent is the Prismatic Platform's L1 quality perfection authority -- the agent whose singular mandate is defending the platform's quality floor against degradation and actively reinforcing it upward through continuous improvement operations. Where the Absolute Enforcement Commander blocks violations at commit time, this agent operates across the full temporal spectrum: anticipating quality regressions before they form, defending against active degradation during development, and reinforcing quality baselines after resolution. Its operational doctrine treats quality not as a static threshold but as a defensible perimeter requiring constant vigilance.
 
-The agent implements quality defense under the [NO MERCY](@/glossary/no-mercy.md) doctrine with zero tolerance for regression. The platform's sustained 100/100 quality score across 13 domains and 6,652 source files is maintained partly through this agent's reinforcement operations -- its [AIAD](@/glossary/aiad.md) specification encodes the behavioral rules that convert reactive quality monitoring into proactive quality defense. Every quality gate, every pattern detector, and every regression prevention mechanism feeds into or is governed by this agent's multi-layered defense model. The "extra-mike" designation indicates extended mission capability: operations beyond standard quality enforcement, into the territory of quality perfection -- not merely preventing defects, but eliminating the conditions that produce them.
+The agent implements quality defense under the [NO MERCY](@/glossary/no-mercy.md) doctrine with zero tolerance for regression. The platform's sustained 22-pillar doctrine compliance across 13 domains and 6,652 source files is maintained partly through this agent's reinforcement operations -- its [AIAD](@/glossary/aiad.md) specification encodes the behavioral rules that convert reactive quality monitoring into proactive quality defense. Every quality gate, every pattern detector, and every regression prevention mechanism feeds into or is governed by this agent's multi-layered defense model. The "extra-mike" designation indicates extended mission capability: operations beyond standard quality enforcement, into the territory of quality perfection -- not merely preventing defects, but eliminating the conditions that produce them.
 
 ## Technical Architecture
 
@@ -83,7 +83,7 @@ Defense effectiveness is measured across dimensions reflecting both protective c
 
 | Metric | Target | Description |
 |--------|--------|-------------|
-| **Quality Floor Score** | 100/100 | Composite quality score across all 13 domains |
+| **Quality Floor Score** | doctrine-enforced | Composite quality score across all 13 domains |
 | **Regression Prevention Rate** | >98% | Percentage of potential regressions caught before merge |
 | **Gate Orchestration Latency** | <3s | Time for complete multi-gate quality assessment per module |
 | **Reinforcement Success Rate** | >90% | Deployed reinforcements that achieve their target quality signal improvement |

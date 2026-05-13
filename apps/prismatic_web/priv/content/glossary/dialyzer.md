@@ -240,7 +240,7 @@ end
 
 ## Usage in Prismatic Platform
 
-Dialyzer runs as a mandatory quality gate with zero violations permitted across all 6,652 Elixir source files in 92 umbrella applications.
+Dialyzer runs as a mandatory quality gate with zero violations permitted across all 6,652 Elixir source files in 95 umbrella applications.
 
 ### Current Status
 

@@ -2,7 +2,7 @@
 title = "Code Quality"
 weight = 50
 [extra]
-description = "Measurable characteristics of source code including readability, maintainability, correctness, performance, and security, enforced in the Prismatic Platform through Credo, Dialyzer, quality gates, and a 100/100 quality score across 13 domains"
+description = "Measurable characteristics of source code including readability, maintainability, correctness, performance, and security, enforced in the Prismatic Platform through Credo, Dialyzer, quality gates, and a 22-pillar doctrine compliance across 13 domains"
 category = "quality"
 status = "active"
 author = "Tomas Korcak (korczis)"
@@ -40,7 +40,7 @@ Code quality is the aggregate measure of how well source code meets defined stan
 
 ## Overview
 
-Code quality occupies a unique position in software engineering: everyone agrees it matters, but teams routinely disagree about what it means and how to measure it. This disagreement often leads to quality being treated as a subjective preference rather than an engineering discipline. The Prismatic Platform resolves this by defining code quality as a measurable score (currently 100/100) computed across 13 distinct quality domains, each with automated enforcement.
+Code quality occupies a unique position in software engineering: everyone agrees it matters, but teams routinely disagree about what it means and how to measure it. This disagreement often leads to quality being treated as a subjective preference rather than an engineering discipline. The Prismatic Platform resolves this by defining code quality as a measurable score (currently doctrine-enforced) computed across 13 distinct quality domains, each with automated enforcement.
 
 The economic argument for code quality is well established. Studies from IBM, Microsoft, and the DORA research program consistently show that high-quality codebases experience 2-10x fewer production incidents, 3-5x faster onboarding for new developers, and 2-4x faster feature delivery velocity compared to low-quality codebases. The reason is straightforward: in a high-quality codebase, developers spend most of their time writing new code; in a low-quality codebase, they spend most of their time understanding, debugging, and working around existing code.
 
@@ -88,7 +88,7 @@ TODO Management             PERFECT   0
 Typespec Coverage           PERFECT   0
 Unsafe Map Access           PERFECT   0
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Overall Score:              100/100
+Overall Score:              doctrine-enforced
 ```
 
 Each domain represents a specific class of defects that has been driven to zero through automated detection and enforcement.
@@ -369,7 +369,7 @@ end
 
 ### Zero-Violation Achievement
 
-The Prismatic Platform has achieved and maintains a 100/100 quality score with zero violations across all 13 domains. This required:
+The Prismatic Platform has achieved and maintains a 22-pillar doctrine compliance with zero violations across all 13 domains. This required:
 
 - **905 Quality Debt Points (QDP) eliminated**: Every existing violation was fixed, not suppressed
 - **CASCADE pattern resolution**: Complex multi-domain violations that cascaded across modules

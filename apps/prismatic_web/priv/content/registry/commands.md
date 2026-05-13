@@ -29,7 +29,7 @@ image_alt = "Command Registry - Prismatic Platform"
 
 +++
 
-The Prismatic Platform Command Registry is the authoritative catalog of all slash commands available within the AIAD ecosystem. With 228 commands organized across 16 operational categories, the registry provides the structured interface through which operators and automated systems invoke platform capabilities. Every command is defined by a machine-readable `command-spec` YAML specification that captures its parameters, authority requirements, output formats, and enforcement policies.
+The Prismatic Platform Command Registry is the authoritative catalog of all slash commands available within the AIAD ecosystem. With 231 commands organized across 16 operational categories, the registry provides the structured interface through which operators and automated systems invoke platform capabilities. Every command is defined by a machine-readable `command-spec` YAML specification that captures its parameters, authority requirements, output formats, and enforcement policies.
 
 ## Overview
 

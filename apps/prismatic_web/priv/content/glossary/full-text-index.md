@@ -127,7 +127,7 @@ Meilisearch is the primary full-text search engine in the Prismatic Platform. It
 | Index | Documents | Searchable Fields | Filterable Fields |
 |-------|-----------|-------------------|-------------------|
 | `glossary_terms` | 890+ terms | title, description, content | category, difficulty, tags |
-| `osint_tools` | 157 adapters | name, description, category | type, auth_required, country |
+| `osint_tools` | 130 adapters | name, description, category | type, auth_required, country |
 | `dd_entities` | Per-case | name, external_id, attributes | entity_type, case_id, status |
 | `academy_topics` | 4 topics | title, description, content | difficulty, prerequisites |
 | `blog_articles` | 101 articles | title, summary, content | category, tags, author |

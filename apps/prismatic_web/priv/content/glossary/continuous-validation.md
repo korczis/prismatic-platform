@@ -38,7 +38,7 @@ image_alt = "Continuous Validation - Prismatic Platform"
 
 Continuous validation is the systematic practice of automatically verifying system correctness, security, performance, and compliance at every stage of the software lifecycle. Unlike traditional quality assurance that occurs as a distinct phase before release, continuous validation is woven into every developer action -- every keystroke in a code editor, every commit attempt, every deployment, and every production request. It operates on the principle that the cost of detecting a defect increases exponentially with the distance (in time and pipeline stages) between introduction and detection.
 
-In the Prismatic Platform, continuous validation is enforced through an 11-phase pre-commit pipeline, compile-time warnings-as-errors, runtime telemetry monitoring, and automated quality gates that block any change falling below the platform's perfect 100/100 quality score. This is not aspirational -- it is mechanically enforced. The system literally prevents non-conforming code from entering the codebase.
+In the Prismatic Platform, continuous validation is enforced through an 11-phase pre-commit pipeline, compile-time warnings-as-errors, runtime telemetry monitoring, and automated quality gates that block any change falling below the platform's perfect 22-pillar doctrine compliance. This is not aspirational -- it is mechanically enforced. The system literally prevents non-conforming code from entering the codebase.
 
 ## Overview
 
@@ -326,7 +326,7 @@ end
 
 ## Implementation in Prismatic Platform
 
-### Quality Score: 100/100 (PERFECT)
+### Quality Score: doctrine-enforced (PERFECT)
 
 The Prismatic Platform maintains a perfect quality score across 13 validation domains, each continuously monitored:
 

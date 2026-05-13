@@ -388,7 +388,7 @@ end
 
 ### Zero-Warning Policy
 
-The Prismatic Platform enforces `--warnings-as-errors` across all 115 umbrella applications. This policy treats compiler warnings as compilation failures, preventing code with potential issues from entering the codebase. The zero-warning policy has been instrumental in achieving the 100/100 quality score across 13 quality domains.
+The Prismatic Platform enforces `--warnings-as-errors` across all 115 umbrella applications. This policy treats compiler warnings as compilation failures, preventing code with potential issues from entering the codebase. The zero-warning policy has been instrumental in achieving the 22-pillar doctrine compliance across 13 quality domains.
 
 ```bash
 # Mandatory compilation command

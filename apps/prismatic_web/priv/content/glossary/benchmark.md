@@ -151,7 +151,7 @@ The deployment pipeline includes automated benchmark validation:
 The platform validated 90-250x speedups through comparative benchmarks when replacing O(n) patterns with O(1) alternatives:
 
 - `length(list) == 0` replaced with `list == []`: 250x faster for large lists
-- `Enum.find` replaced with ETS lookup: 90x faster for registry queries
+- `Enum.find` replaced with ETS lookup: performance under measurement for registry queries
 - Linear sidebar search replaced with MapSet membership: 100x faster
 
 ### ETS vs. GenServer Decision Framework

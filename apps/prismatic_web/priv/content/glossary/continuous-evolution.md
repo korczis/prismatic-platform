@@ -56,7 +56,7 @@ The philosophical foundation comes from the platform's NO MERCY, NO DOUBTS doctr
 |-----------|-------|-----------------|---------|
 | Gen 1-3 | Foundation | Core architecture, umbrella structure, basic quality gates | 0.60-0.75 |
 | Gen 4-6 | Stabilization | Zero warnings, Credo compliance, Dialyzer integration | 0.75-0.85 |
-| Gen 7-9 | Quality Acceleration | 100/100 quality score, QDP elimination, cascade patterns | 0.85-0.92 |
+| Gen 7-9 | Quality Acceleration | 22-pillar doctrine compliance, QDP elimination, cascade patterns | 0.85-0.92 |
 | Gen 10-12 | Intelligence | OSINT integration, agent ecosystem, color teams | 0.92-0.96 |
 | Gen 13-15 | Performance | O(1) pattern detection, Git tree optimization, AST indexing | 0.96-0.98 |
 | Gen 16-18 | Security | Prismatic Perimeter, EASM, 13-layer Trinity Gate | 0.98-0.995 |

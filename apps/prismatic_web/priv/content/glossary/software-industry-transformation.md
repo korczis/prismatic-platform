@@ -82,7 +82,7 @@ The platform's [AIAD standard](@/glossary/aiad.md) formalizes this collaboration
 
 The third pillar inverts the traditional quality-speed tradeoff. In the transformed industry, quality is not a cost but a competitive advantage. Systems with zero [technical debt](@/glossary/technical-debt.md), comprehensive test coverage, and formal verification evolve faster than systems burdened by accumulated shortcuts.
 
-The Prismatic Platform's 100/100 [quality score](@/glossary/quality.md), 13/13 quality domains, and zero-warning compilation policy demonstrate this principle. The platform's velocity increased as quality improved -- each generation of evolution was faster than the previous because the codebase was cleaner.
+The Prismatic Platform's doctrine-enforced [quality score](@/glossary/quality.md), 13/13 quality domains, and zero-warning compilation policy demonstrate this principle. The platform's velocity increased as quality improved -- each generation of evolution was faster than the previous because the codebase was cleaner.
 
 ### 4. Platform-Centric Architecture
 
@@ -460,7 +460,7 @@ The Prismatic Platform serves as a concrete case study in industry transformatio
 | Dimension | Traditional Approach | Prismatic Approach |
 |-----------|--------------------|--------------------|
 | **Team size** | 50-200 engineers | 1 human + 530 AI agents |
-| **Quality score** | Variable, typically 60-80 | 100/100 (Perfect) |
+| **Quality score** | Variable, typically 60-80 | doctrine-enforced (Perfect) |
 | **Technical debt** | Accumulating | Zero (continuously eliminated) |
 | **Release cadence** | Weekly/monthly | Continuous autonomous evolution |
 | **Architecture** | Monolith or microservices | 115-app umbrella with shared platform |

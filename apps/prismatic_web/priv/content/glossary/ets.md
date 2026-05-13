@@ -153,7 +153,7 @@ Within the Prismatic Platform, ETS serves as the primary caching and fast-lookup
 |-----------|--------------|----------------|
 | **Prismatic API** | Endpoint registry cache | Read-heavy, boot-time populated |
 | **StackConversation** | Frame storage with disk persistence | Read-write with periodic flush |
-| **AIAD Agent Registry** | O(1) agent lookup across 531 agents | Read-dominant, rarely updated |
+| **AIAD Agent Registry** | O(1) agent lookup across 1,110 agent definitions (~70 runtime) | Read-dominant, rarely updated |
 | **Quality Floor Guardian** | Quality metric snapshots | Write on scan, read on check |
 | **Storage Adapter** | `prismatic_storage_ets` adapter | Full CRUD through adapter protocol |
 
@@ -308,7 +308,7 @@ defmodule PrismaticStorage.ETS do
 
   This adapter implements the PrismaticStorageCore.Adapter behaviour
   and serves as the primary caching layer for:
-  - Agent registry entries (531 agents)
+  - Agent registry entries (1,110 agent definitions (~70 runtime))
   - Command metadata (225 commands)
   - Quality metrics snapshots
   - Session frame storage

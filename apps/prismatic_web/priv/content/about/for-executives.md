@@ -33,7 +33,7 @@ This is not about replacing human judgment. It is about **making human judgment 
 1. Prismatic eliminates rework by catching problems at commit time instead of production.
 2. It satisfies compliance requirements by producing formal verification artifacts for every critical decision.
 3. It reduces security risk through continuous adversarial testing with 6 specialized security teams running 24/7.
-4. It maintains a perfect 100/100 quality score across 13 measurement domains with zero human intervention required for enforcement.
+4. It maintains a perfect 22-pillar doctrine compliance across 13 measurement domains with zero human intervention required for enforcement.
 
 ## What Auditors and Regulators See
 
@@ -70,7 +70,7 @@ All operations are logged in an immutable audit trail. Ethics checks run every 1
 
 ### Quality Enforcement Records
 
-Every commit passes through automated quality gates that check 13 domains. The system maintains records of every quality check, every violation detected, and every correction applied. The current quality score (100/100, perfect) is not self-reported -- it is computed from the actual codebase state.
+Every commit passes through automated quality gates that check 13 domains. The system maintains records of every quality check, every violation detected, and every correction applied. The current quality score (doctrine-enforced, perfect) is not self-reported -- it is computed from the actual codebase state.
 
 ## Compliance Readiness
 
@@ -101,7 +101,7 @@ As AI regulation becomes concrete, Prismatic's architecture is inherently aligne
 - **Explainability**: Every AI agent decision has a traceable provenance chain through the 16-level epistemic pipeline
 - **Human Oversight**: AI agents operate within formally specified boundaries; human strategic direction sets objectives
 - **Risk Management**: The NABLA framework quantifies uncertainty and maintains evidence plurality
-- **Quality Management**: 100/100 quality score with 13 automated measurement domains
+- **Quality Management**: 22-pillar doctrine compliance with 13 automated measurement domains
 
 ## Security Posture: Prismatic Perimeter
 
@@ -160,15 +160,15 @@ DevSecOps platforms add security checks to CI/CD pipelines. Prismatic integrates
 
 ## What Executive Stakeholders Should Know
 
-1. **The quality score is real.** 100/100 across 13 domains, computed from the actual codebase, not self-assessed. This is maintained automatically by the platform.
+1. **The quality score is real.** doctrine-enforced across 13 domains, computed from the actual codebase, not self-assessed. This is maintained automatically by the platform.
 
 2. **The compliance artifacts are continuous.** Audit readiness is not a quarterly sprint. It is a byproduct of normal operations.
 
-3. **The AI is governed.** 552 agents operate within formal specifications with defined authority levels, behavioral contracts, and verification requirements. This is not "AI doing whatever it wants."
+3. **The AI is governed.** 1,110 agent definitions (~70 runtime) operate within formal specifications with defined authority levels, behavioral contracts, and verification requirements. This is not "AI doing whatever it wants."
 
 4. **The decisions are traceable.** From initial signals through evidence formation to formal verification, every significant decision has a complete provenance chain.
 
-5. **The system improves itself.** Generation 18 represents 18 cycles of autonomous improvement. Quality debt went from 905 patterns to zero. The system does not just maintain quality -- it raises the bar continuously.
+5. **The system is auto-evolution research-stage.** Generation 18 represents 18 cycles of autonomous improvement. Quality debt went from 905 patterns to zero. The system does not just maintain quality -- it raises the bar continuously.
 
 ## Next Steps
 

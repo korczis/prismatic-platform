@@ -17,7 +17,7 @@ reading_time = "16 min"
 difficulty = "advanced"
 quality_score = 96
 platforms = ["Prismatic Platform", "BEAM/OTP"]
-key_takeaway = "The BEAM's per-process heap model gives Prismatic Platform predictable sub-millisecond GC pauses across 552 agents and 157 OSINT tools, unlike shared-heap runtimes where any process can trigger system-wide GC stops. Understanding heap regions, binary reference counting, and ETS memory ownership is critical for preventing memory-related production incidents."
+key_takeaway = "The BEAM's per-process heap model gives Prismatic Platform predictable sub-millisecond GC pauses across 1,110 agent definitions (~70 runtime) and 157 OSINT tools, unlike shared-heap runtimes where any process can trigger system-wide GC stops. Understanding heap regions, binary reference counting, and ETS memory ownership is critical for preventing memory-related production incidents."
 date_created = "2026-02-24"
 date_modified = "2026-04-02"
 keywords = ["memory", "BEAM memory", "per-process heap", "garbage collection", "memory management", "heap allocation", "ETS memory", "binary memory", "atom table", "recon_alloc", "memory fragmentation", "fullsweep_after"]
@@ -41,7 +41,7 @@ The BEAM's memory model also provides natural fault isolation. When a process cr
 
 | Region | Scope | GC Strategy | Failure Mode | Prismatic Usage |
 |--------|-------|-------------|-------------|-----------------|
-| Process Heaps | Per-process, private | Generational (young/old) | OOM kills individual process | 552 agents, each with independent heap |
+| Process Heaps | Per-process, private | Generational (young/old) | OOM kills individual process | 1,110 agent definitions (~70 runtime), each with independent heap |
 | ETS Tables | Shared, named or anonymous | Reference-counted (owner process) | Table destroyed when owner dies | ToolRegistry, TopicRegistry, SourceRegistry |
 | Binary Heap | Shared, reference-counted | Reference counting + GC trigger | Binary leaks from sub-binary refs | OSINT response payloads, file I/O buffers |
 | Atom Table | Global, append-only | Never garbage collected | Atom table exhaustion (VM crash) | Module names, configuration keys |
@@ -127,7 +127,7 @@ Memory fragmentation occurs when freed blocks cannot be reused because they are 
 
 ## Usage in Prismatic Platform
 
-The Prismatic Platform's 552 agents, 157 OSINT tools, and multiple GenServer registries run as concurrent BEAM processes, each with independent memory management. Memory monitoring is a first-class platform concern.
+The Prismatic Platform's 1,110 agent definitions (~70 runtime), 157 OSINT tools, and multiple GenServer registries run as concurrent BEAM processes, each with independent memory management. Memory monitoring is a first-class platform concern.
 
 ### Agent Memory Isolation
 

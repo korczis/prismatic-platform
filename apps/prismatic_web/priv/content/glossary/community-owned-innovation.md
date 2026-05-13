@@ -299,7 +299,7 @@ The Prismatic Platform's 530+ AIAD agents represent one of the largest examples 
 
 ### Open Quality Systems as Innovation
 
-The quality measurement system itself -- with 13 domains achieving 100/100 scores -- emerged through community-owned innovation. Contributors identified quality gaps, proposed measurement approaches, and collectively built the quality gate infrastructure. The zero-warning policy, Credo strict mode, and Dialyzer integration were all community-driven innovations that no single developer or corporate team mandated.
+The quality measurement system itself -- with 13 domains achieving doctrine-enforced scores -- emerged through community-owned innovation. Contributors identified quality gaps, proposed measurement approaches, and collectively built the quality gate infrastructure. The zero-warning policy, Credo strict mode, and Dialyzer integration were all community-driven innovations that no single developer or corporate team mandated.
 
 ### Pattern Library as Commons
 
@@ -385,7 +385,7 @@ Security innovations (the color-team system with 20 agents across 6 teams, EASM 
 
 ### Quality System Evolution
 
-The evolution from basic test coverage to a 13-domain quality system achieving 100/100 scores represents community-owned innovation in quality engineering. Each quality domain was proposed, debated, and refined by contributors with domain expertise.
+The evolution from basic test coverage to a 13-domain quality system achieving doctrine-enforced scores represents community-owned innovation in quality engineering. Each quality domain was proposed, debated, and refined by contributors with domain expertise.
 
 ### Developer Tooling Ecosystem
 

@@ -52,7 +52,7 @@ Modern software building integrates several interconnected disciplines:
 - **Operations** -- Ensuring the built system runs reliably in production environments
 - **Evolution** -- Adapting the system to changing requirements without degrading quality
 
-The Prismatic Platform represents a particular philosophy of software building: the OTP-first, quality-gated, autonomously evolving approach. With 115 umbrella applications, 530+ agents, and approximately 2.8 million lines of code, the platform demonstrates that rigorous quality enforcement scales to large, complex systems when the architectural foundations are sound.
+The Prismatic Platform represents a particular philosophy of software building: the OTP-first, quality-gated, autonomously evolving approach. With 115 umbrella applications, 530+ agents, and approximately ~99,800 lines of code, the platform demonstrates that rigorous quality enforcement scales to large, complex systems when the architectural foundations are sound.
 
 ### The OTP-First Principle
 
@@ -269,7 +269,7 @@ end
 
 ### Autonomous Evolution
 
-The Prismatic Platform does not merely build software -- it builds software that improves itself. The autonomous evolution framework operates at three levels:
+The Prismatic Platform does not merely build software -- it builds software that is auto-evolution research-stage. The autonomous evolution framework operates at three levels:
 
 1. **AutoHeal** -- Detects and repairs quality regressions automatically through `mix autoheal.cycle`
 2. **AutoEvolve** -- Identifies improvement opportunities and applies them through `mix autoevolve.mega`

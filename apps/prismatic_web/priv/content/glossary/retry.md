@@ -629,7 +629,7 @@ end
 
 ## See Also
 
-- [OSINT Tool Adapters](@/osint/_index.md) -- retry-enabled external API integration across 157 adapters
+- [OSINT Tool Adapters](@/osint/_index.md) -- retry-enabled external API integration across 130 adapters
 - [Resilience Patterns](@/architecture/_index.md) -- comprehensive fault tolerance strategies
 - [Tesla Middleware](https://hexdocs.pm/tesla/Tesla.Middleware.Retry.html) -- retry middleware used in Prismatic Platform
 - [AWS Architecture Blog: Exponential Backoff and Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/) -- canonical reference for jitter strategies

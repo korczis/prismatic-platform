@@ -29,7 +29,7 @@ This FAQ is the **interlinked reference manual** for the [Prismatic Platform](@/
 
 ## Abstract
 
-The [Prismatic Platform](@/about/author.md) is an enterprise-grade [AI](@/glossary/artificial-intelligence.md)-orchestrated intelligence and development infrastructure built on [Elixir](@/glossary/elixir.md) and the [BEAM virtual machine](@/glossary/beam.md). It comprises 92 [umbrella applications](@/glossary/umbrella.md), 552 autonomous [AIAD agents](@/glossary/aiad.md), 121+ [OSINT](@/glossary/osint.md) source integrations, and approximately 2.8 million lines of code, organized around the [3NL](@/glossary/3nl.md) architecture and governed by 19 enforcement pillars. This FAQ consolidates the questions most frequently raised by developers, security professionals, intelligence analysts, M&A practitioners, and compliance officers evaluating or working with the platform.
+The [Prismatic Platform](@/about/author.md) is an enterprise-grade [AI](@/glossary/artificial-intelligence.md)-orchestrated intelligence and development infrastructure built on [Elixir](@/glossary/elixir.md) and the [BEAM virtual machine](@/glossary/beam.md). It comprises 92 [umbrella applications](@/glossary/umbrella.md), 552 autonomous [AIAD agents](@/glossary/aiad.md), 121+ [OSINT](@/glossary/osint.md) source integrations, and approximately ~99,800 lines of code, organized around the [3NL](@/glossary/3nl.md) architecture and governed by 19 enforcement pillars. This FAQ consolidates the questions most frequently raised by developers, security professionals, intelligence analysts, M&A practitioners, and compliance officers evaluating or working with the platform.
 
 The 57 answers below are organized into 11 thematic sections: platform overview, architecture and design, capabilities and features, development and workflow, quality and compliance, the 19-pillar doctrine, [color-team](@/capabilities/color-teams.md) security operations, [due diligence](@/glossary/due-diligence.md) workflows, integration and API, deployment and operations, and a glossary-and-conventions disambiguation. Every answer is self-contained but links to authoritative deeper material when readers want more depth. Where a Czech-language equivalent or context exists, it is signalled inline rather than duplicated as a parallel page.
 
@@ -96,7 +96,7 @@ A complete list of every technology in use is maintained at [/technologies/](@/t
 
 The platform tracks its evolutionary state using a generation counter. Each generation represents a measurable improvement cycle driven by [autonomous evolution protocols](@/glossary/autonomous-evolution.md) coordinated by the [SEADF framework](@/glossary/seadf.md) and triggered through commands like [`/evolve`](@/commands/evolve.md), [`/auto`](@/commands/auto.md), and [`/mycelialize`](@/commands/mycelialize.md). These protocols scan for quality improvements, detect code patterns that can be optimized, eliminate technical debt, and validate that the platform's [fitness score](@/glossary/quality-dna.md) (a composite metric covering quality, performance, and architectural health) improves or at least does not regress.
 
-The platform has progressed from Generation 1 through Generation 19, achieving fitness scores in the 0.998–0.999 range — near the theoretical maximum. This is **not** a [semantic version](@/glossary/api-versioning.md) in the traditional sense; it reflects the cumulative effect of thousands of autonomous improvement cycles applied across the platform's 2.8 million lines of code. The current generation is reported by [`mix health.score`](@/api/health.md) and persisted in `.claude/quality-dna/current-state.json` for trend analysis.
+The platform has progressed from Generation 1 through Generation 19, achieving fitness scores in the 0.998–0.999 range — near the theoretical maximum. This is **not** a [semantic version](@/glossary/api-versioning.md) in the traditional sense; it reflects the cumulative effect of thousands of autonomous improvement cycles applied across the platform's ~99,800 lines of code. The current generation is reported by [`mix health.score`](@/api/health.md) and persisted in `.claude/quality-dna/current-state.json` for trend analysis.
 
 **Related** · [#q-archer](#q-archer) · [#q-quality-score](#q-quality-score) · [Capabilities: Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) · [Glossary: SEADF](@/glossary/seadf.md)
 
@@ -148,7 +148,7 @@ The framework ensures that code at each level interacts only with appropriate ab
 
 ### 2.4 What is the AIAD standard? {#q-aiad}
 
-**TL;DR** · [AIAD](@/glossary/aiad.md) (AI-Agent Interface Definition) is the YAML-based machine-readable specification governing every [agent](@/glossary/agent.md), [command](@/glossary/command.md), pipeline, policy, and adapter on the platform — 552 agents, 228 commands, all introspectable.
+**TL;DR** · [AIAD](@/glossary/aiad.md) (AI-Agent Interface Definition) is the YAML-based machine-readable specification governing every [agent](@/glossary/agent.md), [command](@/glossary/command.md), pipeline, policy, and adapter on the platform — 1,110 agent definitions (~70 runtime), 231 commands, all introspectable.
 
 [AIAD](@/glossary/aiad.md) is the platform's specification format for defining [agents](@/glossary/agent.md), [commands](@/glossary/command.md), pipelines, policies, and adapters. Every agent is defined in a YAML file under `.aiad/agents/` with structured metadata including its name, [domain classification](@/glossary/agent-tier.md), [authority level (L1 through L5)](@/glossary/authority-level.md), available tools and capabilities, behavioural rules, input/output contracts, and compliance requirements with the [NO MERCY / NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine.
 
@@ -351,7 +351,7 @@ The interactive [Academy: First Agent](@/academy/first-agent.md) course walks th
 
 ### 4.3 How do I add a new command to the platform? {#q-create-command}
 
-**TL;DR** · Same AIAD pattern: YAML under `.aiad/commands/`, run the indexer, command becomes available globally. 228 commands currently registered.
+**TL;DR** · Same AIAD pattern: YAML under `.aiad/commands/`, run the indexer, command becomes available globally. 231 commands currently registered.
 
 Commands follow the same [AIAD standard](@/glossary/aiad.md) as agents. Create a YAML file under `.aiad/commands/` following the `command-spec` schema, defining the command's name, syntax, description, parameters, execution logic, and authorization requirements. Run `./.aiad/bin/aiad index` to register it. Commands can be invoked through the platform's [command interface](@/glossary/command.md) and are discoverable through the [command registry](@/registry/commands.md) at `.claude/COMMAND_REGISTRY.md`.
 
@@ -384,7 +384,7 @@ The [Quality Floor Guardian](@/capabilities/autonomous-self-healing.md) monitors
 | CRITICAL | 95-98% | Auto-evolution trigger |
 | EMERGENCY | <95% | Block commits and escalate |
 
-The platform currently maintains a perfect 100/100 quality score across all quality domains with zero violations. See [#q-doctrine-overview](#q-doctrine-overview) for the full pillar list, and [`mix health.score`](@/api/health.md) for the live metric.
+The platform currently maintains a perfect 22-pillar doctrine compliance across all quality domains with zero violations. See [#q-doctrine-overview](#q-doctrine-overview) for the full pillar list, and [`mix health.score`](@/api/health.md) for the live metric.
 
 **Related** · [#q-quality-score](#q-quality-score) · [#q-nmnd](#q-nmnd) · [#q-doctrine-overview](#q-doctrine-overview) · [Capabilities: Quality Gates](@/capabilities/quality-gates.md) · [Glossary: Quality DNA](@/glossary/quality-dna.md)
 
@@ -430,9 +430,9 @@ In practice: a developer writing a stub function will be blocked at pre-commit b
 
 ### 5.2 What is the platform's quality score and how is it measured? {#q-quality-score}
 
-**TL;DR** · Composite over 13 domains, 100/100 target, computed dynamically by [`mix health.score`](@/api/health.md) and persisted in [`.claude/quality-dna/current-state.json`](@/glossary/quality-dna.md) — no hand-edited numbers (NCLB).
+**TL;DR** · Composite over 13 domains, doctrine-enforced target, computed dynamically by [`mix health.score`](@/api/health.md) and persisted in [`.claude/quality-dna/current-state.json`](@/glossary/quality-dna.md) — no hand-edited numbers (NCLB).
 
-The platform maintains a 100/100 quality score measured across 13 domains: [Dialyzer](@/glossary/dialyzer.md) (type analysis), [Credo](@/glossary/credo.md) (code quality), Compilation (zero warnings), DateTime Precision, Guard Functions, [@impl](@/glossary/_index.md) Coverage, [Memory Safety](@/capabilities/quality-gates.md), [Performance](@/glossary/_index.md), [Regression Prevention](@/capabilities/regression-tests.md), Timing Patterns, TODO Management, [Typespec Coverage](@/glossary/api-versioning.md), and Unsafe Map Access. Each domain must show zero violations for the score to remain at 100.
+The platform maintains a 22-pillar doctrine compliance measured across 13 domains: [Dialyzer](@/glossary/dialyzer.md) (type analysis), [Credo](@/glossary/credo.md) (code quality), Compilation (zero warnings), DateTime Precision, Guard Functions, [@impl](@/glossary/_index.md) Coverage, [Memory Safety](@/capabilities/quality-gates.md), [Performance](@/glossary/_index.md), [Regression Prevention](@/capabilities/regression-tests.md), Timing Patterns, TODO Management, [Typespec Coverage](@/glossary/api-versioning.md), and Unsafe Map Access. Each domain must show zero violations for the score to remain at 100.
 
 The [Quality DNA system](@/glossary/quality-dna.md) (`.claude/quality-dna/current-state.json`) persists quality metrics across development sessions, enabling trend analysis and regression detection over time. Counts are dynamic — the [NCLB doctrine pillar](#q-doctrine-overview) forbids hardcoded values and requires every claim to be evidenced from the live codebase via [`mix truth.report`](@/glossary/quality-dna.md) and friends.
 
@@ -773,7 +773,7 @@ The [REST gateway](@/api/_index.md) auto-generates its surface from `@spec` and 
 - **[`/api/v1/health`](@/api/health.md)** — health check with component-level status, sub-10 ms response.
 - **[`/api/v1/dispatch`](@/api/dispatch.md)** — generic `{app, action}` tuple dispatch with timeout.
 - **[`/api/v1/perimeter/discover`](@/api/perimeter-discover.md)**, **`/rating`**, **`/compliance`** — EASM endpoints.
-- **[`/api/v1/agents`](@/api/agents-list.md)** — list/status of the 552 agents.
+- **[`/api/v1/agents`](@/api/agents-list.md)** — list/status of the 1,110 agent definitions (~70 runtime).
 - **[`/api/v1/openapi`](@/api/openapi-spec.md)** — OpenAPI spec.
 - **[`/api/v1/swagger`](@/api/swagger-ui.md)** — Swagger UI for browsing.
 
@@ -922,7 +922,7 @@ This FAQ aims to answer the most frequently raised questions, but no FAQ is comp
 This FAQ covers the most frequently encountered questions about the Prismatic Platform across 11 thematic sections and 57 questions. For deeper exploration of specific topics, consult:
 
 - **[Architecture](@/architecture/_index.md)** — Technical deep-dive into [OTP supervision trees](@/architecture/supervision-trees.md), [storage adapters](@/architecture/storage-adapters.md), [event sourcing](@/architecture/event-sourcing.md), and the [epistemic pipeline](@/architecture/nabla-framework.md).
-- **[Applications](@/applications/_index.md) and [Apps](@/apps/_index.md)** — Complete catalog of the 92 umbrella applications with their domains and capabilities.
+- **[Applications](@/applications/_index.md) and [Apps](@/apps/_index.md)** — Complete catalog of the 95 umbrella applications with their domains and capabilities.
 - **[Agents](@/registry/agents.md)** — Documentation of the 552-agent ecosystem, [authority levels](@/glossary/authority-level.md), and [AIAD specification](@/capabilities/aiad-standard.md).
 - **[OSINT Sources](@/osint/_index.md)** — Detailed reference for all 121+ intelligence source integrations.
 - **[Capabilities](@/capabilities/_index.md)** — Platform doctrines, quality enforcement mechanisms, and evolution protocols.

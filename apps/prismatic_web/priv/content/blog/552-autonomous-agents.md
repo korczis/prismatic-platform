@@ -1,5 +1,5 @@
 +++
-title = "552 Autonomous Agents: Building an AI Workforce"
+title = "1,110 Agent Definitions (~70 runtime): Building an AI Workforce"
 date = 2026-03-29
 description = "Inside Prismatic's agent ecosystem: 552 specialized agents covering OSINT, security, development, evolution, and operations. How they register, coordinate, and evolve."
 
@@ -16,7 +16,7 @@ date_created = "2026-03-29"
 date_modified = "2026-03-29"
 quality_score = 88
 see_also = ["aiad-agent", "agent-orchestration", "agent-registry", "multi-agent-system", "ai-orchestration"]
-image_alt = "552 Autonomous Agents: Building an AI Workforce - Prismatic Platform"
+image_alt = "1,110 Agent Definitions (~70 runtime): Building an AI Workforce - Prismatic Platform"
 
 [taxonomies]
 tags = ["agents", "aiad", "automation", "ai", "orchestration", "architecture"]
@@ -56,7 +56,7 @@ Agents are specifications, not implementations. The AIAD (AI-Assisted Developmen
 
 ## Agent Categories
 
-The 552 agents span 12 categories:
+The 1,110 agent definitions (~70 runtime) span 12 categories:
 
 | Category | Count | Focus |
 |----------|-------|-------|
@@ -191,7 +191,7 @@ The standard ensures consistency across all agents while allowing domain-specifi
 
 ## Scaling Considerations
 
-Managing 552 agents requires infrastructure:
+Managing 1,110 agent definitions (~70 runtime) requires infrastructure:
 
 - **Registry performance** -- ETS-backed, sub-microsecond lookups
 - **Agent discovery** -- file-system scanning at startup, cached in ETS
@@ -203,8 +203,8 @@ The agent count is tracked dynamically by `mix prismatic.stats.validate` -- neve
 
 ## Conclusion
 
-552 agents is not a vanity metric. It represents the platform's accumulated intelligence about how to perform specific tasks in specific domains. Each agent encodes expertise that would otherwise live in documentation, tribal knowledge, or individual memory. By formalizing this expertise as agent specifications, we make it discoverable, composable, and evolvable.
+1,110 agent definitions (~70 runtime) is not a vanity metric. It represents the platform's accumulated intelligence about how to perform specific tasks in specific domains. Each agent encodes expertise that would otherwise live in documentation, tribal knowledge, or individual memory. By formalizing this expertise as agent specifications, we make it discoverable, composable, and evolvable.
 
 ---
 
-*Browse all 552 agents at [Agent Hub](@/agents/_index.md) or learn about [Agent Coordination](@/architecture/_index.md) for orchestration patterns.*
+*Browse all 1,110 agent definitions (~70 runtime) at [Agent Hub](@/agents/_index.md) or learn about [Agent Coordination](@/architecture/_index.md) for orchestration patterns.*

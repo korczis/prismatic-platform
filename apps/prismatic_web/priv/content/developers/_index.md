@@ -12,9 +12,9 @@ section_icon = "code-bracket"
 total_packages = 4
 agents_count = 530
 applications_count = 141
-lines_of_code = "2.8M+"
+lines_of_code = "~99K"
 quality_score_platform = 100
-license = "GPL-3.0"
+license = "GHL v2.0"
 key_features = ["Open Source SDK", "Plugin Framework", "UI Components", "Zero Vendor Lock-in", "Author-Led Community"]
 author = "Tomáš Korcak (korczis)"
 reading_time = "30 min"
@@ -44,13 +44,13 @@ keywords = ["Developer", "Portal", "Build", "Prismatic", "Platform", "Join", "AI
 
 ## Perex
 
-The Prismatic Platform Developer Portal democratizes access to enterprise-grade AI orchestration through comprehensive open source tooling. Built by **Tomáš Korcak (korczis)** and released under GPL-3.0, this platform provides developers with production-ready SDKs, plugin frameworks, UI components, and direct access to 2.8M+ lines of battle-tested Elixir/OTP code.
+The Prismatic Platform Developer Portal democratizes access to enterprise-grade AI orchestration through comprehensive open source tooling. Built by **Tomáš Korcak (korczis)** and released under GHL v2.0, this platform provides developers with production-ready SDKs, plugin frameworks, UI components, and direct access to ~99,800 lines of battle-tested Elixir/OTP code.
 
 From rapid prototyping to enterprise deployment, every component has been designed for developer productivity, zero vendor lock-in, and transparent community governance that puts power back in the hands of creators and innovators.
 
 ## Key Developer Resources
 
-**4 Open Source Packages** • **552 Autonomous Agents** • **92 Applications** • **2.8M+ Lines of Code**
+**4 Open Source Packages** • **1,110 Agent Definitions (~70 runtime)** • **92 Applications** • **~99,800 Lines of Code**
 
 The platform combines comprehensive development toolkits with production-ready infrastructure, enabling developers to build intelligent systems without reinventing foundational components. Every tool is open source, community-driven, and backed by proven enterprise deployments.
 
@@ -71,9 +71,9 @@ The platform combines comprehensive development toolkits with production-ready i
 - **Open Source Packages**: 4 core packages (SDK, Plugin Kit, Security, UI Components)
 - **Total Applications**: 115+ specialized applications
 - **Autonomous Agents**: 552 production agents
-- **Lines of Code**: 2.8M+ production-grade Elixir/OTP
-- **Quality Score**: 100/100 (Perfect compliance with NO MERCY standards)
-- **License**: GPL-3.0 (Full transparency, zero restrictions)
+- **Lines of Code**: ~99K production-grade Elixir/OTP
+- **Quality Score**: doctrine-enforced (Perfect compliance with NO MERCY standards)
+- **License**: GHL v2.0 (Full transparency, zero restrictions)
 - **Community**: Author-led with direct access to Tomáš Korcak
 
 ### Quick Navigation
@@ -92,11 +92,11 @@ The platform combines comprehensive development toolkits with production-ready i
 
 ### What Sets Us Apart
 
-- **Full Source Access**: Complete access to 2.8M+ lines of production-grade code
+- **Full Source Access**: Complete access to ~99,800 lines of production-grade code
 - **Zero Vendor Lock-in**: Own your infrastructure, modify at will, contribute back
-- **Battle-Tested Architecture**: 552 autonomous agents, 92 applications, proven at scale
+- **Battle-Tested Architecture**: 552 autonomous agents, 95 applications, proven at scale
 - **Author-Led Community**: Direct access to the creator and architectural decisions
-- **Transparent Quality**: 100/100 quality score with public validation methods
+- **Transparent Quality**: 22-pillar doctrine compliance with public validation methods
 
 ### Connect with the Creator
 
@@ -114,7 +114,7 @@ The platform combines comprehensive development toolkits with production-ready i
 - **🏗️ [Architecture Overview](@/architecture/_index.md)** - System design and component relationships
 - **🤖 [Agent System](@/agents/_index.md)** - 552 autonomous agents and their capabilities
 - **📊 [OSINT Sources](@/osint/_index.md)** - 121+ intelligence collection adapters
-- **⚡ [Performance & Quality](@/capabilities/_index.md)** - 100/100 quality score methodology
+- **⚡ [Performance & Quality](@/capabilities/_index.md)** - 22-pillar doctrine compliance methodology
 
 **Author's Insights**:
 - **👤 [Meet the Creator](@/about/author.md)** - Tomáš Korcak's vision and philosophy

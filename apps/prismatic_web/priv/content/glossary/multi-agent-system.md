@@ -395,7 +395,7 @@ One of the most powerful properties of multi-agent systems is emergence: the sys
 | **Adversarial Resilience** | Red + Blue + Purple teams | Attacks strengthen defenses through synthesis |
 | **Knowledge Synthesis** | All domain specialists | Multiple perspectives combined through [NABLA Infinity](@/glossary/nabla-infinity.md) |
 | **Predictive Maintenance** | Performance + Analytics + Infrastructure | Pattern detection across subsystems |
-| **Autonomous Evolution** | Evolution + Quality + Testing | Platform improves itself between sessions |
+| **Autonomous Evolution** | Evolution + Quality + Testing | Platform is auto-evolution research-stage between sessions |
 
 ### Emergence Through Agent Interaction
 

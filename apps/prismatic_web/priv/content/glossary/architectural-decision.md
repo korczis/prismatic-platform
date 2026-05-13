@@ -46,7 +46,7 @@ The concept of explicitly recording architectural decisions emerged from Michael
 
 Architectural decisions matter because they constrain the solution space for all subsequent implementation decisions. Choosing an event-sourced architecture, for example, determines the data storage model, the consistency guarantees, the query patterns, the deployment requirements, and the debugging tools for the entire system. These decisions are architecturally significant precisely because they are difficult and expensive to reverse -- changing from a monolith to microservices, or from SQL to NoSQL, requires substantial rework that ripples through the entire codebase.
 
-In the Prismatic Platform, architectural decisions govern critical system boundaries: the choice of an Elixir/OTP umbrella architecture with 92 apps, the trait-based storage abstraction supporting multiple backends, the AIAD agent standard defining how 552 agents communicate, and the auto-introspecting API gateway that eliminates specification drift. Each of these decisions is documented, justified, and periodically reviewed as the platform evolves through its generational advancement cycle.
+In the Prismatic Platform, architectural decisions govern critical system boundaries: the choice of an Elixir/OTP umbrella architecture with 92 apps, the trait-based storage abstraction supporting multiple backends, the AIAD agent standard defining how 1,110 agent definitions (~70 runtime) communicate, and the auto-introspecting API gateway that eliminates specification drift. Each of these decisions is documented, justified, and periodically reviewed as the platform evolves through its generational advancement cycle.
 
 ### The ADR Lifecycle
 
@@ -309,7 +309,7 @@ The Prismatic Platform's architecture is shaped by several foundational decision
 
 **ADR-002: Trait-Based Storage Abstraction** -- Rather than coupling to a specific database, the platform defines storage behaviors (`PrismaticStorageCore.Traits`) that can be implemented by multiple backends (ETS, Ecto/PostgreSQL, Meilisearch, KuzuDB). This enables testing with fast in-memory backends while deploying against durable storage.
 
-**ADR-003: AIAD Agent Standard** -- The decision to define a formal standard for agent specification (552 agents) including mandatory metadata, enforcement blocks, and doctrine compliance. This ensures consistency and composability across the entire agent ecosystem.
+**ADR-003: AIAD Agent Standard** -- The decision to define a formal standard for agent specification (1,110 agent definitions (~70 runtime)) including mandatory metadata, enforcement blocks, and doctrine compliance. This ensures consistency and composability across the entire agent ecosystem.
 
 **ADR-004: Auto-Introspecting API Gateway** -- Instead of maintaining a separate OpenAPI specification, the API gateway discovers endpoints at boot time by introspecting Elixir module documentation and typespecs. This eliminates specification drift by construction.
 
@@ -400,7 +400,7 @@ The Prismatic Platform uses formal ADRs for L2+ decisions, supplemented by code-
 
 **Quality Gate Evolution**: The decision to enforce 100% test coverage, zero warnings, and zero stubs as non-bypassable quality gates (the NO MERCY doctrine) was a deliberate trade-off of short-term velocity for long-term platform integrity.
 
-**Agent Communication Protocol**: Defining AIAD as the standard for agent specification and communication was an architectural decision that enables 552 agents to interoperate through a common protocol, supporting the platform's autonomous evolution capabilities.
+**Agent Communication Protocol**: Defining AIAD as the standard for agent specification and communication was an architectural decision that enables 1,110 agent definitions (~70 runtime) to interoperate through a common protocol, supporting the platform's autonomous evolution capabilities.
 
 **API Strategy**: Choosing auto-introspection over manual OpenAPI specification maintenance was a decision that traded initial complexity for permanent consistency, ensuring the API documentation never drifts from the implementation.
 

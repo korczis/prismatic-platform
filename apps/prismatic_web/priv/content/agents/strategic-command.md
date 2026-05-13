@@ -142,7 +142,7 @@ Strategic Command coordinates operations across all platform domains, resolving 
 
 | Domain | Coordination Role | Strategic Concern | Key Agents |
 |--------|------------------|-------------------|------------|
-| **Quality** | Quality floor enforcement | 100/100 score maintenance | Six Sigma Psycho Coordinator, Type Annotation Analyst |
+| **Quality** | Quality floor enforcement | doctrine-enforced score maintenance | Six Sigma Psycho Coordinator, Type Annotation Analyst |
 | **Intelligence** | Collection priority management | Source reliability, coverage gaps | Siege Master, Social Media Network Analyst |
 | **Security** | Threat response coordination | [Attack surface](@/glossary/attack-surface.md) management | Color Team Commanders, Perimeter agents |
 | **Architecture** | Evolution planning | Technical debt, scalability | Scalability Architect, Strangler Pattern Specialist |
@@ -279,7 +279,7 @@ The mycelial network's design ensures that Strategic Command can communicate wit
 
 ## Authority Level
 
-**L1** - Supreme Authority - Platform-wide strategic and tactical control over all 552 agents and all operational domains.
+**L1** - Supreme Authority - Platform-wide strategic and tactical control over all 1,110 agent definitions (~70 runtime) and all operational domains.
 
 ---
 

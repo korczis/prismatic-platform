@@ -296,7 +296,7 @@ end
 
 ### OSINT Adapter Input Handling
 
-The [OSINT toolbox](@/glossary/osint.md) presents a unique injection challenge because its 157 adapters accept user-provided search queries that are forwarded to external APIs. Each adapter must sanitize inputs at the boundary and use structured HTTP clients:
+The [OSINT toolbox](@/glossary/osint.md) presents a unique injection challenge because its 130 adapters accept user-provided search queries that are forwarded to external APIs. Each adapter must sanitize inputs at the boundary and use structured HTTP clients:
 
 ```elixir
 defmodule PrismaticOsintSources.Adapters.CzechAres do

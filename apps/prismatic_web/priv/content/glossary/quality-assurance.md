@@ -3,7 +3,7 @@ title = "Quality Assurance"
 weight = 50
 [extra]
 tags = ["glossary", "quality", "quality-assurance", "testing", "quality-gate", "code-quality", "regression-testing", "clean-run", "credo", "dialyzer"]
-description = "Systematic process of ensuring products meet specified quality requirements through testing, review, and process improvement, achieving 100/100 quality score across 13 domains with zero QDP in Prismatic Platform"
+description = "Systematic process of ensuring products meet specified quality requirements through testing, review, and process improvement, achieving 22-pillar doctrine compliance across 13 domains with zero QDP in Prismatic Platform"
 category = "quality"
 status = "active"
 author = "Tomas Korcak (korczis)"
@@ -38,7 +38,7 @@ image_alt = "Quality Assurance - Prismatic Platform"
 
 Quality Assurance (QA) is the systematic, process-oriented discipline of ensuring that software products and processes meet defined quality requirements before, during, and after development. Unlike Quality Control (QC), which focuses on detecting defects in finished products, QA focuses on preventing defects through rigorous processes, automated enforcement, and continuous improvement cycles. QA encompasses the entire development lifecycle: requirements validation, design review, implementation standards, automated testing, static analysis, performance verification, and production monitoring.
 
-In the Prismatic Platform, quality assurance is not a separate activity performed by a dedicated QA team but is woven into every stage of development through automated enforcement. The platform maintains a 100/100 quality score across 13 quality domains with zero Quality Debt Points (QDP), enforced by an 11-phase pre-commit hook, [Credo](@/glossary/credo.md) strict analysis, [Dialyzer](@/glossary/dialyzer.md) type checking, compilation with warnings-as-errors, and continuous [quality gate](@/glossary/quality-gate.md) validation. The governing principle is simple: no code reaches production without passing every quality check. No exceptions.
+In the Prismatic Platform, quality assurance is not a separate activity performed by a dedicated QA team but is woven into every stage of development through automated enforcement. The platform maintains a 22-pillar doctrine compliance across 13 quality domains with zero Quality Debt Points (QDP), enforced by an 11-phase pre-commit hook, [Credo](@/glossary/credo.md) strict analysis, [Dialyzer](@/glossary/dialyzer.md) type checking, compilation with warnings-as-errors, and continuous [quality gate](@/glossary/quality-gate.md) validation. The governing principle is simple: no code reaches production without passing every quality check. No exceptions.
 
 ## Overview
 
@@ -568,7 +568,7 @@ CI-based quality checks run after code is pushed, creating a feedback loop of mi
 
 | Metric | Prismatic Platform | Industry Average |
 |--------|-------------------|------------------|
-| Quality score | 100/100 | 60-75/100 |
+| Quality score | doctrine-enforced | 60-75/100 |
 | Technical debt | 0 QDP | 15-40% of codebase |
 | Compilation warnings | 0 | 50-500+ |
 | Type coverage | 100% @spec | 10-30% |

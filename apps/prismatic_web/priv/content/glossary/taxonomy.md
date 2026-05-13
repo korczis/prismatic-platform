@@ -409,7 +409,7 @@ The 13 [quality](@/glossary/quality.md) domains form a flat taxonomy (single lev
 defmodule Prismatic.Taxonomy.QualityDomain do
   @moduledoc """
   Taxonomy of the 13 quality domains that collectively
-  achieve the platform's 100/100 quality score.
+  achieve the platform's 22-pillar doctrine compliance.
   """
 
   @type domain_category :: :static_analysis | :runtime_safety | :code_quality | :documentation

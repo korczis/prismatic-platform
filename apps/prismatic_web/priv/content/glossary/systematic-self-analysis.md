@@ -36,7 +36,7 @@ The practice draws from control theory, where feedback loops enable systems to s
 
 ## Historical Context and Motivation
 
-The need for systematic self-analysis emerged from a fundamental observation in large-scale software development: as systems grow beyond a certain complexity threshold, human review alone becomes insufficient to maintain quality. The Prismatic Platform, with its 115 umbrella applications and approximately 2.8 million lines of code, reached this threshold early in its evolution. Manual quality assurance methods that worked for 10 applications became untenable at 50, and entirely impossible at 100+.
+The need for systematic self-analysis emerged from a fundamental observation in large-scale software development: as systems grow beyond a certain complexity threshold, human review alone becomes insufficient to maintain quality. The Prismatic Platform, with its 115 umbrella applications and approximately ~99,800 lines of code, reached this threshold early in its evolution. Manual quality assurance methods that worked for 10 applications became untenable at 50, and entirely impossible at 100+.
 
 Traditional approaches to software quality rely on external tooling applied after the fact -- linters run in CI, test suites executed before merge, code review conducted by humans. These approaches share a common limitation: they are reactive rather than proactive, and they operate on snapshots rather than continuous streams. Systematic self-analysis inverts this model by embedding quality awareness directly into the platform's runtime, making introspection a first-class architectural concern rather than an afterthought.
 
@@ -397,7 +397,7 @@ These capabilities make BEAM-based platforms uniquely suited to systematic self-
 
 Systematic self-analysis produces a rich set of metrics that quantify platform health across multiple dimensions:
 
-**Composite Quality Score**: A weighted aggregate of all 13 domain scores, normalized to a 0-100 scale. The Prismatic Platform currently maintains a perfect 100/100 score.
+**Composite Quality Score**: A weighted aggregate of all 13 domain scores, normalized to a 0-100 scale. The Prismatic Platform currently maintains a perfect doctrine-enforced score.
 
 **Quality Debt Points (QDP)**: A quantification of outstanding quality issues, where each violation type carries a weighted severity score. The platform has achieved complete QDP elimination (0 remaining).
 
@@ -421,7 +421,7 @@ Several anti-patterns undermine the effectiveness of systematic self-analysis:
 
 **Analysis Paralysis**: Over-analyzing without acting on results. The AutoEvolve integration ensures that analysis results automatically trigger improvement actions.
 
-**Threshold Complacency**: Setting thresholds too low and celebrating mediocrity. The platform's zero-tolerance approach (100/100, 0 warnings, 0 QDP) eliminates this risk by setting the threshold at perfection.
+**Threshold Complacency**: Setting thresholds too low and celebrating mediocrity. The platform's zero-tolerance approach (doctrine-enforced, 0 warnings, 0 QDP) eliminates this risk by setting the threshold at perfection.
 
 **Stale Baselines**: Using outdated quality baselines that no longer reflect current requirements. Quality DNA persistence and trend analysis ensure baselines evolve with the platform.
 

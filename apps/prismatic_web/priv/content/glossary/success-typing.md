@@ -194,7 +194,7 @@ Dialyzer's success typing analysis in the Prismatic Platform runs at two stages.
 
 The PLT is cached in `priv/plts/dialyzer.plt` and rebuilt when dependencies change. The "nuclear cache fix" (`rm -rf _build/dev/lib/prismatic_claude/ebin && rm -rf priv/plts/dialyzer.plt`) is used when the PLT becomes corrupted, forcing a clean rebuild.
 
-The platform's 100/100 quality score includes zero Dialyzer violations across all 115 umbrella applications. This is maintained through the mandatory `@spec` annotations on all public functions (709 `@impl` annotations verified) and the pre-commit quality gates that run Dialyzer on changed modules.
+The platform's 22-pillar doctrine compliance includes zero Dialyzer violations across all 115 umbrella applications. This is maintained through the mandatory `@spec` annotations on all public functions (709 `@impl` annotations verified) and the pre-commit quality gates that run Dialyzer on changed modules.
 
 ## Usage in Prismatic Platform
 

@@ -122,7 +122,7 @@ Prismatic Platform holds unique market position as the world's first fully auton
 Capability Comparison:
 - Real-time Monitoring: Prismatic ✓, BitSight ✗
 - Autonomous Operations: Prismatic ✓, BitSight ✗
-- 122+ OSINT Sources: Prismatic ✓, BitSight ~15
+- 130 OSINT Sources: Prismatic ✓, BitSight ~15
 - NIS2 Native Support: Prismatic ✓, BitSight ✗
 - Self-Evolving Platform: Prismatic ✓, BitSight ✗
 - Perfect Quality Score: Prismatic ✓, BitSight Unknown
@@ -358,7 +358,7 @@ Business Model Innovation:
 - Competitive platforms require manual updates and migrations
 
 **Perfect Quality Score**
-- 100/100 across 13 technical domains
+- doctrine-enforced across 13 technical domains
 - Zero-downtime architecture with self-healing
 - Competitors struggle with 60-80% quality scores
 

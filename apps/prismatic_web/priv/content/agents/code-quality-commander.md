@@ -4,7 +4,7 @@ weight = 84
 [extra]
 domain = "large-predator"
 level = "L1"
-description = "Supreme commander for code quality enforcement and technical debt elimination across the Prismatic Platform, orchestrating static analysis, compilation compliance, pattern detection, and quality floor defense to maintain 100/100 platform quality score."
+description = "Supreme commander for code quality enforcement and technical debt elimination across the Prismatic Platform, orchestrating static analysis, compilation compliance, pattern detection, and quality floor defense to maintain doctrine-enforced platform quality score."
 category = "agent"
 status = "Active"
 agent_count = 1
@@ -28,9 +28,9 @@ image_alt = "code-quality-commander - Prismatic Platform"
 
 ## Executive Summary
 
-The code-quality-commander operates as the supreme L1 authority for code quality enforcement across the Prismatic Platform, governing all thirteen quality domains from a unified command position within the **Large Predator** ecosystem. Built on the [AIAD](@/glossary/aiad.md) standard, this agent enforces the platform's 100/100 quality score through continuous static analysis orchestration, compilation compliance verification, anti-pattern detection, and autonomous technical debt elimination.
+The code-quality-commander operates as the supreme L1 authority for code quality enforcement across the Prismatic Platform, governing all thirteen quality domains from a unified command position within the **Large Predator** ecosystem. Built on the [AIAD](@/glossary/aiad.md) standard, this agent enforces the platform's 22-pillar doctrine compliance through continuous static analysis orchestration, compilation compliance verification, anti-pattern detection, and autonomous technical debt elimination.
 
-Operating under the [NO MERCY](@/glossary/no-mercy.md) doctrine, the commander maintains zero tolerance for quality regression: no compilation warnings survive, no [Credo](@/glossary/credo.md) violations persist, no [Dialyzer](@/glossary/dialyzer.md) discrepancies remain unresolved. The complementary [NO DOUBTS](@/glossary/no-doubts.md) principle ensures that every quality assessment is evidence-based, every violation is verified through multiple signal sources, and every remediation is validated against [regression tests](@/capabilities/regression-tests.md) before acceptance. The agent's authority extends to commit-blocking enforcement, where code that fails any of the thirteen quality domain checks is rejected at the pre-commit gate without exception. Through this uncompromising posture, the commander has driven the elimination of 905 [Quality Debt](@/glossary/quality-debt.md) Points and the sustained defense of perfect platform quality across a codebase exceeding 2.8 million lines of code.
+Operating under the [NO MERCY](@/glossary/no-mercy.md) doctrine, the commander maintains zero tolerance for quality regression: no compilation warnings survive, no [Credo](@/glossary/credo.md) violations persist, no [Dialyzer](@/glossary/dialyzer.md) discrepancies remain unresolved. The complementary [NO DOUBTS](@/glossary/no-doubts.md) principle ensures that every quality assessment is evidence-based, every violation is verified through multiple signal sources, and every remediation is validated against [regression tests](@/capabilities/regression-tests.md) before acceptance. The agent's authority extends to commit-blocking enforcement, where code that fails any of the thirteen quality domain checks is rejected at the pre-commit gate without exception. Through this uncompromising posture, the commander has driven the elimination of 905 [Quality Debt](@/glossary/quality-debt.md) Points and the sustained defense of perfect platform quality across a codebase exceeding ~99,800 lines of code.
 
 ## Technical Architecture
 
@@ -81,7 +81,7 @@ The commander tracks six key performance indicators that define platform quality
 
 | KPI | Target | Current | Measurement |
 |-----|--------|---------|-------------|
-| Platform Quality Score | 100/100 | 100/100 | Composite across 13 domains |
+| Platform Quality Score | doctrine-enforced | doctrine-enforced | Composite across 13 domains |
 | Compilation Warnings | 0 | 0 | `mix compile --warnings-as-errors` |
 | Credo Violations | 0 | 0 | `mix credo --strict` |
 | Dialyzer Errors | 0 | 0 | `mix dialyzer` against maintained PLT |

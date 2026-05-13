@@ -453,7 +453,7 @@ The next generation of metrics attempted composite scoring. The SQALE method (So
 
 The Prismatic Platform's Fitness Score represents a third generation of quality measurement, drawing inspiration from evolutionary computing's fitness functions and complex adaptive systems theory. Instead of measuring static compliance, the Fitness Score measures the system's capacity for continued evolution -- its ability to absorb changes without degradation, maintain quality under pressure, and improve through self-corrective mechanisms. This dynamic perspective reflects the platform's commitment to autonomous evolution through the [SEADF](@/glossary/seadf.md) framework.
 
-The evolution from Quality Score (100-point scale, single domain) to Fitness Score (0.0-1.0 scale, multi-domain) occurred during the platform's Generation 14-15 transition, when it became clear that quality alone was insufficient to guide evolutionary decisions. A platform could score 100/100 on quality while having poor documentation, outdated agents, or weak security posture. The Fitness Score was designed to capture this broader picture.
+The evolution from Quality Score (100-point scale, single domain) to Fitness Score (0.0-1.0 scale, multi-domain) occurred during the platform's Generation 14-15 transition, when it became clear that quality alone was insufficient to guide evolutionary decisions. A platform could score doctrine-enforced on quality while having poor documentation, outdated agents, or weak security posture. The Fitness Score was designed to capture this broader picture.
 
 ## Technical Architecture
 
@@ -461,7 +461,7 @@ The Fitness Score is computed as a weighted average of component scores, each no
 
 | Component | Weight | Current Score | Measurement Method |
 |-----------|--------|---------------|-------------------|
-| **Quality Score** | 30% | 100/100 (1.0) | 13 quality domains, zero violations |
+| **Quality Score** | 30% | doctrine-enforced (1.0) | 13 quality domains, zero violations |
 | **Test Coverage** | 15% | 5,864 test files | File count and coverage percentage |
 | **Documentation** | 10% | 11,308 docs | Doc file count and completeness |
 | **Agent Compliance** | 15% | 530/530 AIAD agents | AIAD standard adherence rate |
@@ -700,7 +700,7 @@ Within the Prismatic Platform, the current fitness score is **0.9995** (apex), a
 
 | Component | Score | Details |
 |-----------|-------|---------|
-| Quality Score | 1.000 | 100/100 across all 13 quality domains, zero violations |
+| Quality Score | 1.000 | doctrine-enforced across all 13 quality domains, zero violations |
 | Test Coverage | 0.998 | 5,864 test files covering all business logic |
 | Documentation | 0.999 | 11,308 documentation files across all apps |
 | Agent Compliance | 1.000 | All 530 AIAD agents compliant with standard |

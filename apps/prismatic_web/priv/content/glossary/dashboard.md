@@ -270,7 +270,7 @@ Error rates measure the proportion of operations that fail. The platform tracks 
 
 ### Health Scores
 
-Composite health scores aggregate multiple signals into a single indicator. The platform's quality score (100/100) combines 13 quality domains. The security rating (A-F grade, 300-900 numeric) combines vulnerability data, compliance status, and exposure analysis. These composite scores are displayed as gauges or grade badges.
+Composite health scores aggregate multiple signals into a single indicator. The platform's quality score (doctrine-enforced) combines 13 quality domains. The security rating (A-F grade, 300-900 numeric) combines vulnerability data, compliance status, and exposure analysis. These composite scores are displayed as gauges or grade badges.
 
 ---
 

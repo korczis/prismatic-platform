@@ -12,7 +12,7 @@ quality_score = 95
 related_terms = ["quality-gate", "quality-gates", "quality-dna", "quality-floor-guardian", "quality-assurance", "quality-debt", "quality-standard", "quality-monitoring", "quality-evidence-truth", "quality-systems"]
 keywords = ["software quality", "code quality metrics", "quality gates", "quality enforcement", "quality measurement", "Elixir code quality", "zero defect policy", "quality automation", "quality score", "continuous quality monitoring"]
 tags = ["quality", "engineering", "metrics", "automation", "continuous-improvement"]
-key_takeaways = ["Quality in the Prismatic Platform is a measurable quantity computed from 13 independent quality domains, not a subjective assessment", "The platform maintains a perfect 100/100 quality score enforced by automated gates that block non-compliant changes", "Quality is treated as a non-negotiable property: code that does not meet quality standards does not merge, deploy, or ship", "Autonomous quality systems continuously monitor, detect, and trigger remediation of quality regressions", "Quality debt is tracked, measured, and eliminated through systematic processes rather than accumulated indefinitely"]
+key_takeaways = ["Quality in the Prismatic Platform is a measurable quantity computed from 13 independent quality domains, not a subjective assessment", "The platform maintains a perfect 22-pillar doctrine compliance enforced by automated gates that block non-compliant changes", "Quality is treated as a non-negotiable property: code that does not meet quality standards does not merge, deploy, or ship", "Autonomous quality systems continuously monitor, detect, and trigger remediation of quality regressions", "Quality debt is tracked, measured, and eliminated through systematic processes rather than accumulated indefinitely"]
 use_cases = ["Automated quality gate enforcement in CI/CD pipelines", "Continuous quality monitoring with autonomous alerting", "Quality debt tracking and elimination", "Cross-session quality state persistence", "Pre-commit quality verification"]
 prerequisites = ["testing", "static-analysis", "continuous-integration"]
 further_reading = ["Quality Without a Name by Christopher Alexander", "Software Engineering at Google by Titus Winters, Tom Manshreck, and Hyrum Wright", "A Philosophy of Software Design by John Ousterhout"]
@@ -28,9 +28,9 @@ image_alt = "Quality - Prismatic Platform"
 
 Quality, in software engineering, is the measurable degree to which a system satisfies its functional requirements (does it do what it should?), non-functional requirements (does it perform, scale, secure, and maintain as it should?), and structural requirements (is the code consistent, readable, type-safe, and free of known defect patterns?). Quality is not a feeling, not an opinion, and not a marketing claim. It is a computed value derived from evidence collected by automated analysis tools.
 
-Within the Prismatic Platform, quality is operationalized as a composite score across 13 independent quality domains, each of which is measured by automated tooling that produces binary results: zero violations (passing) or non-zero violations (failing). The platform's current quality score of 100/100 means that all 13 domains report zero violations -- a state achieved through systematic elimination of 905 quality debt points (QDP) and maintained through automated enforcement that blocks any change introducing new violations.
+Within the Prismatic Platform, quality is operationalized as a composite score across 13 independent quality domains, each of which is measured by automated tooling that produces binary results: zero violations (passing) or non-zero violations (failing). The platform's current quality score of doctrine-enforced means that all 13 domains report zero violations -- a state achieved through systematic elimination of 905 quality debt points (QDP) and maintained through automated enforcement that blocks any change introducing new violations.
 
-This definition of quality is deliberately strict. Most software organizations treat quality as a spectrum where "good enough" is the target. The Prismatic Platform treats quality as a binary: the code either meets the standard or it does not. There is no "almost passing." There is no "we'll fix it later." The pre-commit hook blocks the commit, the CI pipeline rejects the merge request, and the developer fixes the violation before proceeding. This absolutism -- enforced by automation rather than willpower -- is what makes the 100/100 score sustainable rather than aspirational.
+This definition of quality is deliberately strict. Most software organizations treat quality as a spectrum where "good enough" is the target. The Prismatic Platform treats quality as a binary: the code either meets the standard or it does not. There is no "almost passing." There is no "we'll fix it later." The pre-commit hook blocks the commit, the CI pipeline rejects the merge request, and the developer fixes the violation before proceeding. This absolutism -- enforced by automation rather than willpower -- is what makes the doctrine-enforced score sustainable rather than aspirational.
 
 ## Overview
 
@@ -277,7 +277,7 @@ The Quality Floor Guardian is an autonomous monitoring system that detects quali
 
 ### The Quality Elimination Journey
 
-The Prismatic Platform's path to 100/100 quality was systematic, not accidental. The journey eliminated 905 Quality Debt Points across all 13 domains:
+The Prismatic Platform's path to doctrine-enforced quality was systematic, not accidental. The journey eliminated 905 Quality Debt Points across all 13 domains:
 
 | Phase | QDP Eliminated | Key Actions |
 |-------|---------------|-------------|
@@ -313,7 +313,7 @@ Every phase is BLOCKING -- a failure in any phase prevents the commit. There is 
 
 | Approach | Quality Model | Enforcement | Typical Result |
 |----------|-------------|-------------|---------------|
-| **Prismatic Platform** | 13-domain automated gate, 100/100 target | Automated, blocking, zero tolerance | 100/100 sustained (0 QDP) |
+| **Prismatic Platform** | 13-domain automated gate, doctrine-enforced target | Automated, blocking, zero tolerance | doctrine-enforced sustained (0 QDP) |
 | **Google** | Readability reviews + automated checks | Human + automated, blocking for readability | High but variable across teams |
 | **Microsoft** | SDL (Security Development Lifecycle) | Process-based, security-focused | Strong security, variable code quality |
 | **Startup typical** | "Move fast, fix later" | Optional, non-blocking | Quality degrades over time |

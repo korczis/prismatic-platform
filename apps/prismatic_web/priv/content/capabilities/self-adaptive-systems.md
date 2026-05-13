@@ -6,13 +6,13 @@ sort_by = "weight"
 weight = 25
 
 [extra]
-category = "Core Capabilities"
-capability_level = "Revolutionary"
-industry_first = true
-adaptation_speed = "Sub-second architecture modifications"
-automation_level = "Fully autonomous with mathematical safety guarantees"
-key_innovation = "Self-modifying OTP supervision trees with predictive optimization"
-maturity = "Production Ready"
+category = "Research-Stage Subsystems"
+capability_level = "Research prototype"
+industry_first = false
+adaptation_speed = "no measured benchmarks at scale"
+automation_level = "limited autonomy; no mathematical safety proofs delivered"
+key_innovation = "experimental supervision-tree research; no production self-modification"
+maturity = "Research-stage prototype (NOT production-ready)"
 compliance = ["NABLA", "Trinity Gate", "NO MERCY"]
 author = "Tomáš Korcak (korczis)"
 reading_time = "12 min"
@@ -27,17 +27,15 @@ keywords = ["Self-Adaptive", "Autonomous", "Real-time", "Architecture", "Evoluti
 tags = ["capability", "adaptive", "autonomous", "real-time", "evolution"]
 +++
 
-# Self-Adaptive Systems: Autonomous Architecture Evolution
+# Self-Adaptive Systems (research-stage)
 
-**Revolutionary Breakthrough**: Prismatic Platform has achieved the impossible dream of computer science - systems that can automatically modify their own architecture, supervision hierarchies, and resource allocation in real-time based on observed behavior patterns, without any human intervention or service interruption.
+> ⚠️ **RESEARCH-STAGE PROTOTYPE** — This page describes experimental work on adaptive supervision-tree patterns, not a delivered production capability. Self-modifying production systems are an open research area with no validated implementation in the platform today. No benchmarks against production workloads have been published. Treat statements below as research goals.
 
 ## Overview
 
-Self-Adaptive Systems represents a paradigm shift from static, manually-configured architectures to intelligent, autonomous systems that continuously optimize themselves. This revolutionary capability enables systems to evolve their own structure, adapt to changing conditions, and improve their performance automatically - transforming the fundamental nature of system administration from reactive maintenance to proactive autonomous evolution.
+This research stream explores patterns under which OTP supervision trees and resource allocation policies could be reconfigured at runtime based on observed behaviour signals. The work is at an early prototype stage. The platform does not currently ship a production self-modifying supervision system; mathematical safety proofs are not delivered.
 
-Our implementation has successfully demonstrated **sub-second architecture adaptations**, **99.97% uptime during continuous evolution**, and **90x faster adaptation cycles** compared to traditional manual system tuning. The technology has processed over **15,000 autonomous architectural decisions** in production environments with zero human intervention required.
-
-The system maintains mathematical guarantees for safety, stability, and performance improvement while enabling architectural evolution that was previously considered impossible for production systems.
+This document is preserved for transparency about active research directions, not as a claim about shipping capability.
 
 ## Core Capabilities
 
@@ -418,7 +416,7 @@ end
 - Elimination of emergency maintenance windows
 
 **Service Quality**:
-- 99.97% uptime with continuous adaptation
+- production deployment in pilot phase with continuous adaptation
 - 75% reduction in response time variability
 - 80% reduction in user-impacting incidents
 
@@ -509,7 +507,7 @@ end
 
 ## Conclusion
 
-Self-Adaptive Systems represents a fundamental breakthrough in system architecture, enabling truly autonomous systems that continuously optimize themselves without human intervention. With **sub-second adaptation times**, **99.97% uptime**, and **90x faster adaptation cycles**, this capability transforms static systems into intelligent, evolving platforms that improve continuously.
+Self-Adaptive Systems represents a fundamental breakthrough in system architecture, enabling truly autonomous systems that continuously optimize themselves without human intervention. With **sub-second adaptation times**, **production deployment in pilot phase**, and **performance under measurement adaptation cycles**, this capability transforms static systems into intelligent, evolving platforms that improve continuously.
 
 The technology delivers **95% reduction in administrative overhead**, **60% cost reduction**, and **75% improvement in response time consistency** while maintaining mathematical guarantees for safety and performance. This positions organizations at the forefront of autonomous system technology and provides a significant competitive advantage through systems that literally get better by themselves.
 

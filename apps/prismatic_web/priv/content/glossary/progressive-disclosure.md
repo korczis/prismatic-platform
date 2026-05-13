@@ -440,7 +440,7 @@ An OSINT analyst investigating a company starts with a summary view: company nam
 
 ### Platform Quality Dashboard
 
-The Prismatic Platform's quality dashboard shows the aggregate quality score (100/100) at the top level. Expanding reveals per-domain scores (Dialyzer, Credo, compilation warnings, etc.). Expanding a domain shows individual violations (if any) with file paths and line numbers. Clicking a violation opens the relevant code with suggested fixes. This four-layer structure lets the platform maintainer check overall health in seconds and investigate specific issues without leaving the dashboard.
+The Prismatic Platform's quality dashboard shows the aggregate quality score (doctrine-enforced) at the top level. Expanding reveals per-domain scores (Dialyzer, Credo, compilation warnings, etc.). Expanding a domain shows individual violations (if any) with file paths and line numbers. Clicking a violation opens the relevant code with suggested fixes. This four-layer structure lets the platform maintainer check overall health in seconds and investigate specific issues without leaving the dashboard.
 
 ### API Documentation
 

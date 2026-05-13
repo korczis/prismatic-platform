@@ -153,4 +153,4 @@ This automatically runs 15+ contract assertions covering metadata validation, re
 
 ---
 
-*The Prismatic Plugin Kit is MIT licensed. Build adapters, contribute back, and join the intelligence community.*
+*The Prismatic Plugin Kit is GHL v2.0 licensed (proprietary; source-available). Build adapters, contribute back, and join the intelligence community.*

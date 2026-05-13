@@ -46,7 +46,7 @@ The philosophical foundation of self-healing in the Prismatic Platform rests on 
 
 ## Historical Context and Motivation
 
-The need for self-healing systems became apparent during the platform's growth from a handful of applications to over 100 umbrella apps. Manual quality maintenance was unsustainable -- a single developer cannot monitor quality across 2.8 million lines of code. Quality drift accumulated silently: a compilation warning here, a Credo issue there, a Dialyzer type mismatch in a rarely-modified module. Individually, each issue was minor. Collectively, they degraded the platform's reliability and developer confidence.
+The need for self-healing systems became apparent during the platform's growth from a handful of applications to over 100 umbrella apps. Manual quality maintenance was unsustainable -- a single developer cannot monitor quality across ~99,800 lines of code. Quality drift accumulated silently: a compilation warning here, a Credo issue there, a Dialyzer type mismatch in a rarely-modified module. Individually, each issue was minor. Collectively, they degraded the platform's reliability and developer confidence.
 
 The first self-healing capability was simple: OTP supervisors restarting crashed processes. But this addressed only the most basic failure mode -- process crashes. It did not address quality regression, configuration drift, performance degradation, or dependency conflicts. The [SEADF](@/glossary/seadf.md) Enhanced Healing subsystem was developed to fill this gap, providing a structured five-level healing model that addresses progressively more complex failure modes.
 

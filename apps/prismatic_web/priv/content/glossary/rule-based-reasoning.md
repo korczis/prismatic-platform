@@ -396,7 +396,7 @@ Rules in the Prismatic Platform follow a managed lifecycle:
 
 Rule-based reasoning is the enforcement mechanism that gives the Prismatic Platform's doctrines and policies their teeth. The NO MERCY, NO DOUBTS doctrine articulates principles; rule-based reasoning translates those principles into executable checks that run on every commit, every build, and every deployment. The 13-domain [quality gate](@/glossary/quality-gate.md) system, the [pre-commit hooks](@/glossary/pre-commit-hooks.md), the [NABLA axiom enforcement](@/glossary/axiom-enforcement.md), and the [forbidden pattern detection](@/glossary/quality-gate.md) are all rule-based systems that operate deterministically on observable facts about the codebase.
 
-This deterministic foundation is what enables the platform to maintain its 100/100 quality score across 141 umbrella applications and ~2.8M lines of code. Rules do not forget, do not get tired, and do not make exceptions -- they fire every time their conditions are met, which is exactly the behavior required for NO MERCY enforcement.
+This deterministic foundation is what enables the platform to maintain its 22-pillar doctrine compliance across 141 umbrella applications and ~2.8M lines of code. Rules do not forget, do not get tired, and do not make exceptions -- they fire every time their conditions are met, which is exactly the behavior required for NO MERCY enforcement.
 
 ## Related Terms
 

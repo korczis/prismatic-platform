@@ -50,7 +50,7 @@ These physical boundaries make it difficult to accidentally bleed functionality 
 
 ### Scale and Evolution
 
-The Prismatic Platform demonstrates that focused applications scale effectively to very large systems. At 115 applications, the platform manages nearly 2.8 million lines of code across domains ranging from storage adapters to security analysis to AI agent orchestration. Each application can be understood independently, tested independently, and evolved independently.
+The Prismatic Platform demonstrates that focused applications scale effectively to very large systems. At 115 applications, the platform manages nearly ~99,800 lines of code across domains ranging from storage adapters to security analysis to AI agent orchestration. Each application can be understood independently, tested independently, and evolved independently.
 
 The platform's evolution from its early versions to Generation 19 would have been impossible without focused applications. Entire subsystems have been rewritten, new domains have been added, and obsolete applications have been retired -- all without cascading changes across the codebase. The application boundaries serve as firebreaks that contain the blast radius of any change.
 

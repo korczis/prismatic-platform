@@ -38,7 +38,7 @@ image_alt = "Autonomous Quality - Prismatic Platform"
 
 Autonomous Quality is the capability of a software system to maintain, enforce, and improve its own quality standards without human intervention. This goes beyond automated testing (which verifies properties defined by humans) to encompass the full quality lifecycle: defining quality metrics, monitoring them continuously, preventing degradation, detecting and eliminating quality debt, and ratcheting quality floors upward as the system improves.
 
-In the Prismatic Platform, autonomous quality is the mechanism that achieved and maintains a perfect 100/100 quality score across 13 quality domains with zero Quality Debt Points (QDP). The platform does not rely on human quality engineers to maintain this standard; instead, the [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) monitors quality metrics continuously, [quality gates](@/glossary/quality-gate.md) block commits that would degrade quality, the [AutoEvolve](@/glossary/autoevolve.md) system identifies and applies quality improvements, and [Quality DNA](@/glossary/quality-dna.md) persists quality state across sessions to prevent cross-session regression.
+In the Prismatic Platform, autonomous quality is the mechanism that achieved and maintains a perfect 22-pillar doctrine compliance across 13 quality domains with zero Quality Debt Points (QDP). The platform does not rely on human quality engineers to maintain this standard; instead, the [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) monitors quality metrics continuously, [quality gates](@/glossary/quality-gate.md) block commits that would degrade quality, the [AutoEvolve](@/glossary/autoevolve.md) system identifies and applies quality improvements, and [Quality DNA](@/glossary/quality-dna.md) persists quality state across sessions to prevent cross-session regression.
 
 ## Overview
 
@@ -63,7 +63,7 @@ The platform's quality history demonstrates the effectiveness of autonomous qual
 | **Quality gates** (Gen 7-9) | ~70/100 | 100+ | Pre-commit hooks, Credo, Dialyzer |
 | **Active elimination** (Gen 10-12) | ~90/100 | 10-50 | CASCADE methodology, QDP campaigns |
 | **Zero debt** (Gen 13-15) | 95/100 | 0 | Full autonomous quality achieved |
-| **Perfect score** (Gen 16-19) | 100/100 | 0 | Quality floor guardian prevents regression |
+| **Perfect score** (Gen 16-19) | doctrine-enforced | 0 | Quality floor guardian prevents regression |
 
 The transition from Gen 7 to Gen 15 -- from 70/100 to 95/100 with zero QDP -- was driven primarily by autonomous quality systems, not human effort. The autonomous systems identified 905 Quality Debt Points, categorized them by type and severity, prioritized elimination order, and applied fixes through automated campaigns.
 
@@ -575,7 +575,7 @@ The [CASCADE](@/glossary/cascade-pattern.md) pattern methodology codifies five k
 
 ### Cross-Session Quality Continuity
 
-Quality DNA enables a developer to end a session with quality score 100/100 and begin the next session with the same score verified. Without this persistence, each session would need to re-establish quality state from scratch, potentially missing regressions that occurred between sessions.
+Quality DNA enables a developer to end a session with quality score doctrine-enforced and begin the next session with the same score verified. Without this persistence, each session would need to re-establish quality state from scratch, potentially missing regressions that occurred between sessions.
 
 ## Related Concepts
 

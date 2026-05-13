@@ -24,7 +24,7 @@ image_alt = "/evolve - Prismatic Platform"
 
 ## Overview
 
-**/evolve** is the flagship production command in the **Evolution** category of the Prismatic Platform. It drives living [AIAD](@/glossary/aiad.md) ecosystem evolution through a 5-phase cycle with full GitLab [observability](@/glossary/observability.md), serving as the primary mechanism by which the platform autonomously improves itself across generations. This is not incremental refactoring or manual optimization -- it is systematic, measured, generational evolution of the entire platform ecosystem.
+**/evolve** is the flagship production command in the **Evolution** category of the Prismatic Platform. It drives living [AIAD](@/glossary/aiad.md) ecosystem evolution through a 5-phase cycle with full GitLab [observability](@/glossary/observability.md), serving as the primary mechanism by which the platform autonomously is auto-evolution research-stage across generations. This is not incremental refactoring or manual optimization -- it is systematic, measured, generational evolution of the entire platform ecosystem.
 
 The Prismatic Platform has evolved through 18 generations, from an initial Gen 1 state to the current Gen 18 apex with 0.999 fitness across 13 quality domains. Each generation represents a measurable improvement in code quality, agent capability, pattern diversity, and architectural coherence. The `/evolve` command orchestrates this entire evolutionary process, managing the lifecycle from mutation generation through fitness evaluation to selection and persistence.
 
@@ -173,7 +173,7 @@ The `/evolve` command follows the canonical 5-phase evolution cycle, wrapped in 
 | [Git Trees](@/glossary/git-trees.md) | Scanning | Codebase survey (~100x faster) |
 | [SEADF](@/glossary/seadf.md) | Framework | Self-evolving framework integration |
 | [Mycelial Network](@/glossary/mycelial-network.md) | Distribution | Pattern propagation for evolved mutations |
-| [Prismatic Agents](@/glossary/prismatic-agents.md) | Execution | 552 agents participating in evolution |
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Execution | 1,110 agent definitions (~70 runtime) participating in evolution |
 | [Telemetry](@/glossary/telemetry.md) | Monitoring | Evolution [metrics](@/glossary/metrics.md) and phase timing |
 | GitLab API | Observability | Generation tracking, milestone updates |
 | [GARDEN](@/glossary/garden.md) | Knowledge | 116 repositories of legacy patterns |

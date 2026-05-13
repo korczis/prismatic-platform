@@ -28,7 +28,7 @@ image_alt = "trinity-bridge-coordinator - Prismatic Platform"
 
 ## Overview
 
-The Trinity Bridge Coordinator is an L3 agent operating in the **general** domain of the Prismatic Platform. This agent coordinates [Trinity Bridge](@/glossary/trinity-gate.md) [formal verification](@/glossary/formal-verification.md) across all [AIAD](@/glossary/aiad.md) components, ensuring that the platform's 552 agents, 228 commands, and 101 workflows all maintain formal verification compliance throughout their lifecycle. While the Trinity Bridge Commander focuses on theorem management and individual change verification, the Coordinator manages the logistics of verification at scale -- scheduling verification campaigns, tracking compliance status, and coordinating remediation when components fall out of compliance.
+The Trinity Bridge Coordinator is an L3 agent operating in the **general** domain of the Prismatic Platform. This agent coordinates [Trinity Bridge](@/glossary/trinity-gate.md) [formal verification](@/glossary/formal-verification.md) across all [AIAD](@/glossary/aiad.md) components, ensuring that the platform's 1,110 agent definitions (~70 runtime), 231 commands, and 101 workflows all maintain formal verification compliance throughout their lifecycle. While the Trinity Bridge Commander focuses on theorem management and individual change verification, the Coordinator manages the logistics of verification at scale -- scheduling verification campaigns, tracking compliance status, and coordinating remediation when components fall out of compliance.
 
 The distinction between Commander and Coordinator reflects a deliberate architectural separation of concerns. The Commander makes verification decisions (approve or reject). The Coordinator manages the verification process (what needs verification, when, and how to handle failures). This separation ensures that verification decisions are never compromised by process management pressures.
 
@@ -133,7 +133,7 @@ end
 
 | Campaign | Scope | Frequency | Duration | Priority |
 |----------|-------|-----------|----------|----------|
-| **Agent Sweep** | All 552 agents | Weekly | 2-4 hours | High |
+| **Agent Sweep** | All 1,110 agent definitions (~70 runtime) | Weekly | 2-4 hours | High |
 | **Command Sweep** | All 210 commands | Bi-weekly | 1-2 hours | Medium |
 | **Workflow Sweep** | All 101 workflows | Monthly | 1-3 hours | Medium |
 | **Full Platform** | All AIAD components | Monthly | 8-12 hours | Critical |

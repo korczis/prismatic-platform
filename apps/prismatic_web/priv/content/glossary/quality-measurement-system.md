@@ -29,7 +29,7 @@ image_alt = "Quality Measurement System - Prismatic Platform"
 
 A Quality Measurement System (QMS) is the infrastructure responsible for quantifying software quality across multiple independent domains, producing numeric scores that transform subjective quality perception into objective, comparable measurements. Unlike individual quality checks (which produce binary pass/fail verdicts), a QMS aggregates results from many checks into composite scores that represent the overall quality posture of a system, module, or application.
 
-In the Prismatic Platform, the QMS operates across 13 quality domains, produces scores from 0 to 100 per domain and per application, maintains historical trends through Quality DNA, and triggers automated responses when scores cross defined thresholds. The system currently reports a PERFECT score of 100/100 across all domains with 0 violations, a state achieved through systematic quality debt elimination and the NO MERCY enforcement doctrine.
+In the Prismatic Platform, the QMS operates across 13 quality domains, produces scores from 0 to 100 per domain and per application, maintains historical trends through Quality DNA, and triggers automated responses when scores cross defined thresholds. The system currently reports a PERFECT score of doctrine-enforced across all domains with 0 violations, a state achieved through systematic quality debt elimination and the NO MERCY enforcement doctrine.
 
 The QMS serves three primary stakeholders: developers (who need real-time feedback on their code's quality), team leads (who need trend visibility across the codebase), and the autonomous evolution system (which needs numeric inputs for its quality optimization algorithms).
 
@@ -361,7 +361,7 @@ The Prismatic Platform's Quality Measurement System is implemented through sever
 
 The QMS measures quality across 13 independent domains. Each domain has its own evaluation logic, scoring algorithm, and threshold configuration. The domains are designed to be orthogonal: improving one domain's score does not automatically improve another's, and degrading one domain does not mask problems in others.
 
-The current state across all 13 domains is 0 violations, producing the PERFECT 100/100 score. This state was achieved through systematic elimination of 905 Quality Debt Points (QDP) across the platform's 115 umbrella applications.
+The current state across all 13 domains is 0 violations, producing the PERFECT doctrine-enforced score. This state was achieved through systematic elimination of 905 Quality Debt Points (QDP) across the platform's 115 umbrella applications.
 
 ### Quality DNA Persistence
 
@@ -455,7 +455,7 @@ The QMS provides the data layer for platform health dashboards. By querying qual
 
 ### Release Readiness Assessment
 
-Before releasing a new version, the QMS provides an objective assessment of release quality. A release with a perfect 100/100 score across all domains provides quantitative evidence that the release meets quality standards. A release with degraded scores provides equally quantitative evidence of risk.
+Before releasing a new version, the QMS provides an objective assessment of release quality. A release with a perfect doctrine-enforced score across all domains provides quantitative evidence that the release meets quality standards. A release with degraded scores provides equally quantitative evidence of risk.
 
 ### Developer Performance Metrics
 

@@ -369,7 +369,7 @@ The Prismatic approach combines all of these sources through a unified insight e
 
 **Platform Evolution Planning**: Architectural insights from dependency analysis and change frequency patterns inform the Prismatic Platform's generational advancement strategy, identifying which areas need refactoring before new capabilities can be added.
 
-**Quality Gate Calibration**: Insights from quality domain tracking (13 domains, all at 100/100) inform the calibration of quality gates -- understanding which checks catch real issues versus which produce false positives.
+**Quality Gate Calibration**: Insights from quality domain tracking (13 domains, all at doctrine-enforced) inform the calibration of quality gates -- understanding which checks catch real issues versus which produce false positives.
 
 **Agent Ecosystem Design**: Insights from studying the 530+ AIAD agent ecosystem reveal communication patterns, bottleneck agents, and opportunities for agent consolidation or decomposition.
 

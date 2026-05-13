@@ -24,7 +24,7 @@ image_alt = "/migrate - Prismatic Platform"
 
 ## Overview
 
-**/migrate** is a production command in the **Architecture** category of the Prismatic Platform. It provides safe migration planning with comprehensive rollback strategies for database schema changes, data transformations, API version transitions, and structural refactoring across the platform's 90+ application umbrella. In a system of this scale -- over 2.8 million lines of code across nearly 100 OTP applications -- migrations must be planned, validated, and executed with surgical precision to prevent production incidents.
+**/migrate** is a production command in the **Architecture** category of the Prismatic Platform. It provides safe migration planning with comprehensive rollback strategies for database schema changes, data transformations, API version transitions, and structural refactoring across the platform's 90+ application umbrella. In a system of this scale -- over ~99,800 lines of code across nearly 100 OTP applications -- migrations must be planned, validated, and executed with surgical precision to prevent production incidents.
 
 The command goes beyond simple Ecto migration execution. While `mix ecto.migrate` handles individual database migrations, `/migrate` operates at a higher level of abstraction: it analyzes migration impact across the entire umbrella, identifies cross-application dependencies that could be affected, generates rollback plans before execution, validates data integrity constraints post-migration, and provides a unified interface for all types of migrations -- not just database schema changes.
 

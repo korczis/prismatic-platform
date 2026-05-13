@@ -51,7 +51,7 @@ Tasks in Elixir are built on BEAM processes, inheriting all the benefits of BEAM
 
 The `Task.async_stream/3` function deserves special attention because it combines parallel execution with backpressure -- a critical capability for processing large collections without overwhelming system resources. Unlike naive parallel mapping, `async_stream` limits concurrent execution to a configurable `max_concurrency`, ensuring that the system processes work at a sustainable rate regardless of input size.
 
-Within the Prismatic Platform, the Task module is the primary mechanism for parallelizing independent operations across all 106 umbrella applications. From EASM asset discovery to quality gate execution to agent coordination, Tasks provide the concurrency primitive that enables the platform to process complex multi-step operations efficiently while maintaining OTP supervision guarantees.
+Within the Prismatic Platform, the Task module is the primary mechanism for parallelizing independent operations across all 95 umbrella applications. From EASM asset discovery to quality gate execution to agent coordination, Tasks provide the concurrency primitive that enables the platform to process complex multi-step operations efficiently while maintaining OTP supervision guarantees.
 
 ## Technical Deep Dive
 

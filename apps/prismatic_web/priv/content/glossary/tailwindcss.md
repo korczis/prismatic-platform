@@ -160,9 +160,9 @@ TailwindCSS ships with a carefully crafted default design system that includes:
 
 ## Context in Prismatic
 
-Within the Prismatic Platform, TailwindCSS is the mandatory and exclusive styling approach enforced by platform policy. This is a hard requirement with zero exceptions---inline styles and custom CSS files are explicitly forbidden across all applications.
+Within the Prismatic Platform, TailwindCSS is the mandatory and exclusive styling approach enforced by platform policy. This is a hard requirement with doctrine-enforced compliance---inline styles and custom CSS files are explicitly forbidden across all applications.
 
-**Enforcement Scope**: All UI across [LiveView](@/glossary/liveview.md) dashboards, the [Perimeter EASM](@/glossary/easm.md) interface, administrative panels, and the public promo site must use TailwindCSS utilities combined with [Flowbite](@/glossary/flowbite.md) 2.3 components. This mandate ensures visual consistency across 92 umbrella applications and eliminates CSS specificity conflicts.
+**Enforcement Scope**: All UI across [LiveView](@/glossary/liveview.md) dashboards, the [Perimeter EASM](@/glossary/easm.md) interface, administrative panels, and the public promo site must use TailwindCSS utilities combined with [Flowbite](@/glossary/flowbite.md) 2.3 components. This mandate ensures visual consistency across 95 umbrella applications and eliminates CSS specificity conflicts.
 
 **Build Integration**: TailwindCSS is integrated into [Phoenix](@/glossary/phoenix.md)'s asset pipeline through esbuild configuration. The JIT compiler watches template files during development and generates optimized CSS for production releases. [Docker](@/glossary/docker.md) container builds include a TailwindCSS compilation step as part of the multi-stage build process.
 

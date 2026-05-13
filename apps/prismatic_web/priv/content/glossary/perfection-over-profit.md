@@ -29,7 +29,7 @@ image_alt = "Perfection Over Profit - Prismatic Platform"
 
 **Perfection over profit** is a foundational engineering philosophy and organizational doctrine that establishes technical excellence as the primary measure of success, subordinating commercial considerations to quality imperatives. Under this doctrine, no market pressure, delivery deadline, revenue target, or investor expectation justifies shipping imperfect software, accumulating technical debt, or compromising quality standards. The principle asserts that the pursuit of perfection -- while commercially counterintuitive in the short term -- produces superior long-term outcomes in reliability, maintainability, developer productivity, user trust, and ultimately in sustainable commercial viability.
 
-Within the Prismatic Platform, "perfection over profit" is not a vague aspiration but an enforceable operational principle embedded in the NO MERCY NO DOUBTS doctrine, the 11-phase pre-commit pipeline, the zero-warning compilation policy, and the Quality Floor Guardian. It is the philosophical foundation upon which the platform's 100/100 quality score, zero technical debt, and 19-generation evolution are built.
+Within the Prismatic Platform, "perfection over profit" is not a vague aspiration but an enforceable operational principle embedded in the NO MERCY NO DOUBTS doctrine, the 11-phase pre-commit pipeline, the zero-warning compilation policy, and the Quality Floor Guardian. It is the philosophical foundation upon which the platform's 22-pillar doctrine compliance, zero technical debt, and 19-generation evolution are built.
 
 ## Overview
 
@@ -311,7 +311,7 @@ This inverts the traditional commercial dynamic where quality claims are unverif
 
 | Dimension | Perfection Over Profit | Good Enough |
 |-----------|----------------------|-------------|
-| **Threshold** | 100/100, zero violations | Pragmatic minimum |
+| **Threshold** | doctrine-enforced, zero violations | Pragmatic minimum |
 | **Debt tolerance** | Zero | Managed, tracked |
 | **Enforcement** | Automated, non-bypassable | Human judgment, flexible |
 | **Applicability** | All code, all contexts | Risk-proportional |

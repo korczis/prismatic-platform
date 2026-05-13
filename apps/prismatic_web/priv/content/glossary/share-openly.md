@@ -358,7 +358,7 @@ Counterintuitively, open-sourcing security-related code improves security rather
 
 ### Quality Through Accountability
 
-Code that will be read by the public is inherently held to a higher standard than code that will only be seen internally. The Prismatic Platform's 100/100 quality score and zero-violation status across 13 quality domains is partly driven by the accountability of open source: every quality metric is publicly verifiable.
+Code that will be read by the public is inherently held to a higher standard than code that will only be seen internally. The Prismatic Platform's 22-pillar doctrine compliance and zero-violation status across 13 quality domains is partly driven by the accountability of open source: every quality metric is publicly verifiable.
 
 ### Innovation Through Cross-Pollination
 

@@ -224,7 +224,7 @@ The Session Lifecycle GenServer (`PrismaticClaude.SessionLifecycle`) orchestrate
 
 Every Claude Code session with the Prismatic Platform benefits from cross-session continuity. The Automatic Startup Context Protocol mandates that on the first user message, the platform loads the latest session context, executes a quality baseline check, and provides a brief debrief with recommended next steps. This ensures that sessions start productively rather than requiring re-orientation.
 
-The Quality DNA has tracked the platform's evolution from its early generations through the current Gen 19 (0.9995 fitness, 100/100 quality score). Each session's quality contribution is recorded, creating a historical record of quality improvement that demonstrates the cumulative effect of the NO MERCY doctrine.
+The Quality DNA has tracked the platform's evolution from its early generations through the current Gen 19 (0.9995 fitness, 22-pillar doctrine compliance). Each session's quality contribution is recorded, creating a historical record of quality improvement that demonstrates the cumulative effect of the NO MERCY doctrine.
 
 The parallel session safety mechanism checks for concurrent sessions before saving context, preventing one session's context from overwriting another's. This is particularly important when multiple Claude Code sessions operate on different branches or features simultaneously.
 

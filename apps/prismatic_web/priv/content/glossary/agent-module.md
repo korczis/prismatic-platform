@@ -137,7 +137,7 @@ Agent state resides in the process heap. When a caller reads state via `Agent.ge
 
 ## Usage in Prismatic Platform
 
-In the Prismatic Platform, Agent modules serve as lightweight state containers across the 92 umbrella applications. Key usage patterns include:
+In the Prismatic Platform, Agent modules serve as lightweight state containers across the 95 umbrella applications. Key usage patterns include:
 
 ### Configuration Caches
 

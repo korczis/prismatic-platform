@@ -28,7 +28,7 @@ image_alt = "society-coordinator - Prismatic Platform"
 
 ## Overview
 
-The Society Coordinator is an L3 agent operating in the **general** domain of the Prismatic Platform. This agent specializes in coordinating epistemic societies, managing repair queues, and implementing collective intelligence protocols that enable the platform's 552 agents to function as a coherent, self-improving organism rather than a collection of independent processes.
+The Society Coordinator is an L3 agent operating in the **general** domain of the Prismatic Platform. This agent specializes in coordinating epistemic societies, managing repair queues, and implementing collective intelligence protocols that enable the platform's 1,110 agent definitions (~70 runtime) to function as a coherent, self-improving organism rather than a collection of independent processes.
 
 An epistemic society, in the context of the Prismatic Platform, is a dynamically formed group of agents that collaborate on shared knowledge domains, collectively maintain belief states, and jointly evolve their capabilities through structured feedback loops. The Society Coordinator manages the lifecycle of these societies -- from formation through maturation to dissolution or merger -- ensuring that the platform's collective intelligence continuously improves.
 

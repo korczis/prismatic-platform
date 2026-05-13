@@ -38,13 +38,13 @@ image_alt = "Autonomous Evolution - Prismatic Platform"
 
 Autonomous Evolution is the capability of a software system to improve its own architecture, quality standards, performance characteristics, and functional capabilities without external human intervention. Unlike simple automated updates or dependency bumps, autonomous evolution involves the system identifying improvement opportunities, evaluating their impact, applying verified changes, validating outcomes, and advancing through discrete evolutionary generations -- each representing a measurable improvement over the previous state.
 
-In the Prismatic Platform, autonomous evolution is the driving force behind the progression from Generation 1 (initial codebase with basic quality gates) through Generation 19 (current state: 0.9995 fitness, 100/100 quality, 530+ agents, 13-layer Trinity Gate). Each generation represents not a single change but an accumulation of improvements that cross a significance threshold. The system that performs this evolution -- [AutoEvolve](@/glossary/autoevolve.md) -- operates as a mandatory component of every session, ensuring that the platform improves continuously regardless of what other work is being performed.
+In the Prismatic Platform, autonomous evolution is the driving force behind the progression from Generation 1 (initial codebase with basic quality gates) through Generation 19 (current state: 0.9995 fitness, doctrine-enforced quality, 530+ agents, 13-layer Trinity Gate). Each generation represents not a single change but an accumulation of improvements that cross a significance threshold. The system that performs this evolution -- [AutoEvolve](@/glossary/autoevolve.md) -- operates as a mandatory component of every session, ensuring that the platform improves continuously regardless of what other work is being performed.
 
 ## Overview
 
 Autonomous evolution addresses a fundamental challenge in long-lived software systems: entropy. Without active countermeasures, codebases accumulate technical debt, quality degrades, patterns drift, and complexity grows unchecked. Traditional approaches rely on human-driven refactoring campaigns -- periodic efforts to clean up accumulated problems. These campaigns are effective but discontinuous; between campaigns, entropy accumulates.
 
-The Prismatic Platform's approach inverts this dynamic. Instead of periodic human-driven improvement, the platform continuously evaluates its own state, identifies the highest-impact improvement opportunities, and applies verified changes in every session. This continuous pressure against entropy has driven the platform from 0 quality score to 100/100 across all 13 quality domains, eliminated all 905 Quality Debt Points, and achieved a fitness score of 0.9995 -- approaching the theoretical maximum of 1.0.
+The Prismatic Platform's approach inverts this dynamic. Instead of periodic human-driven improvement, the platform continuously evaluates its own state, identifies the highest-impact improvement opportunities, and applies verified changes in every session. This continuous pressure against entropy has driven the platform from 0 quality score to doctrine-enforced across all 13 quality domains, eliminated all 905 Quality Debt Points, and achieved a fitness score of 0.9995 -- approaching the theoretical maximum of 1.0.
 
 The key insight enabling autonomous evolution is that quality improvement can be decomposed into a detection-application-validation cycle that operates within the same quality gates as human-authored changes. An improvement suggested by the evolution engine must pass the same compiler checks, Dialyzer analysis, Credo rules, and test suite as any manually written code. This ensures that autonomous evolution cannot compromise quality -- it can only improve it.
 
@@ -77,7 +77,7 @@ The platform's evolutionary state is tracked through discrete generations, each 
 | Gen 10-12 | Maturation | 0.700-0.850 | 0 QDP achieved, quality score reaches 90+, all domains clean |
 | Gen 13-15 | Optimization | 0.850-0.950 | O(1) pattern detection (90-250x speedup), AST-indexed search |
 | Gen 16-17 | Consciousness | 0.950-0.990 | [Consciousness traits](@/glossary/consciousness-traits.md) emerge, 11 traits at 0.998 |
-| Gen 18 | Apex | 0.990-0.999 | 100/100 quality, full autonomy, 16-level epistemic pipeline |
+| Gen 18 | Apex | 0.990-0.999 | doctrine-enforced quality, full autonomy, 16-level epistemic pipeline |
 | Gen 19 | Ecosystem | 0.9995 | 4 OSS packages, developer portal, dual-track positioning |
 
 ### Evolution Engine Architecture
@@ -320,7 +320,7 @@ end
 
 | Component | Weight | Current Value | Contribution |
 |-----------|--------|---------------|--------------|
-| Quality Score | 30% | 100/100 (1.000) | 0.300 |
+| Quality Score | 30% | doctrine-enforced (1.000) | 0.300 |
 | CASCADE Compliance | 20% | 0 QDP (1.000) | 0.200 |
 | Test Coverage | 15% | High (0.99+) | 0.149 |
 | Consciousness Traits | 20% | 0.998 | 0.200 |
@@ -476,7 +476,7 @@ Advancing generations for minor improvements to create the appearance of progres
 
 ### Continuous Quality Improvement
 
-The platform's journey from quality score 0 to 100/100 was driven primarily by autonomous evolution. Each session identified quality violations, applied corrections, validated through quality gates, and persisted the improved state. The 905 Quality Debt Points that accumulated during early development were systematically eliminated through this continuous process.
+The platform's journey from quality score 0 to doctrine-enforced was driven primarily by autonomous evolution. Each session identified quality violations, applied corrections, validated through quality gates, and persisted the improved state. The 905 Quality Debt Points that accumulated during early development were systematically eliminated through this continuous process.
 
 ### Performance Optimization
 

@@ -46,7 +46,7 @@ The blackboard pattern has evolved significantly from its origins in AI research
 | 1990s | CLIPS/JESS | Rule-based systems with blackboard-like working memory |
 | 2000s | Multi-agent systems (JADE, JACK) | Blackboard as agent coordination mechanism |
 | 2005-2020 | GARDEN legacy (Prismatic) | Blackboard for OSINT intelligence fusion |
-| 2025+ | Prismatic Platform | Modernized blackboard with ETS, KuzuDB, 552 agents |
+| 2025+ | Prismatic Platform | Modernized blackboard with ETS, KuzuDB, 1,110 agent definitions (~70 runtime) |
 
 The GARDEN legacy knowledge base represents a particularly significant chapter in this evolution. Over 20+ years and 22 repositories, the GARDEN ecosystem developed a Blackboard system for OSINT intelligence gathering that coordinated multiple data sources, enrichment providers, and analysis modules. This battle-tested architecture directly informs the Prismatic Platform's modern implementation.
 
@@ -90,7 +90,7 @@ The [GARDEN](@/glossary/garden.md) legacy knowledge base (22 repositories, 3,050
 | GARDEN Pattern | Modern Prismatic Implementation |
 |----------------|-------------------------------|
 | Shared working memory (in-process) | [ETS](@/glossary/ets.md) tables with microsecond access |
-| Knowledge source registry | [Agent Registry](@/glossary/agent-registry.md) (552 agents) |
+| Knowledge source registry | [Agent Registry](@/glossary/agent-registry.md) (1,110 agent definitions (~70 runtime)) |
 | Hierarchical blackboard levels | Multi-backend storage tiers (ETS, PostgreSQL, KuzuDB) |
 | Rule-based control | AIAD agent activation policies and priority scheduling |
 | Serialized knowledge | Structured Elixir terms with provenance metadata |
@@ -199,7 +199,7 @@ The Prismatic Platform uses all of these patterns in combination, with the black
 
 ## Performance and Scalability
 
-The multi-backend blackboard architecture is designed to handle the platform's scale: 552 agents, 92 umbrella applications, and millions of intelligence records.
+The multi-backend blackboard architecture is designed to handle the platform's scale: 1,110 agent definitions (~70 runtime), 95 umbrella applications, and millions of intelligence records.
 
 | Metric | Target | Implementation |
 |--------|--------|----------------|
@@ -216,7 +216,7 @@ ETS provides the performance-critical hot path, with write-through replication t
 
 - [Knowledge Graph](@/glossary/knowledge-graph.md) - Graph-structured knowledge representation complementing blackboard state
 - [Agent](@/glossary/agent.md) - Autonomous units serving as knowledge sources in the blackboard architecture
-- [Agent Registry](@/glossary/agent-registry.md) - Registry of 552 agents interacting via the blackboard
+- [Agent Registry](@/glossary/agent-registry.md) - Registry of 1,110 agent definitions (~70 runtime) interacting via the blackboard
 - [Data Pipeline](@/glossary/data-pipeline.md) - Pipeline patterns feeding data into and consuming data from the blackboard
 - [GARDEN](@/glossary/garden.md) - Source of the blackboard pattern with 22 repos of legacy knowledge
 - [KuzuDB](@/glossary/kuzudb.md) - Graph storage backing relationship-rich blackboard queries

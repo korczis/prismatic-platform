@@ -101,7 +101,7 @@ end
 
 ### Token Budget Management
 
-Managing token budgets across the platform's 552 agents requires systematic tracking:
+Managing token budgets across the platform's 1,110 agent definitions (~70 runtime) requires systematic tracking:
 
 ```elixir
 defmodule PrismaticAI.TokenBudget do

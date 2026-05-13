@@ -470,7 +470,7 @@ The Mycelial Network is integral to the platform's evolution from Generation 1 t
 | Gen 10-12 (Intelligence) | Shared OSINT adapter patterns | 250+ providers with consistent interfaces |
 | Gen 13-15 (Epistemic) | Distributed NABLA compliance patterns | [Trinity Gate](@/glossary/trinity-gate.md) validation across all domains |
 | Gen 16-17 (Evolution) | CASCADE pattern execution | 905 quality debt points eliminated |
-| Gen 18-19 (Autonomy) | Self-healing pattern propagation | 100/100 quality score maintained |
+| Gen 18-19 (Autonomy) | Self-healing pattern propagation | 22-pillar doctrine compliance maintained |
 
 ### Platform-Wide Pattern Statistics
 

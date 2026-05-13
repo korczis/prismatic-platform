@@ -27,7 +27,7 @@ The concept of confidence thresholds addresses a fundamental tension in any inte
 
 Within the Prismatic Platform, confidence thresholds are not advisory guidelines. They are structurally enforced constraints, integrated into the [epistemic pipeline](@/glossary/epistemic-pipeline.md) at 3NL Level 3 and validated through the [QEVE](@/glossary/qeve.md) verification engine. An [agent](@/glossary/agent.md) cannot transition to [NM/ND](@/glossary/nm-nd.md) execution mode until two independent conditions are satisfied: the computed confidence score meets or exceeds the applicable tau value, and the conclusion passes [Trinity Gate](@/glossary/trinity-gate.md) verification across all three layers. This dual-condition requirement ensures that high confidence alone -- which can arise from systematic bias or [cherry-picking](@/glossary/cherry-picking.md) -- is never sufficient to authorize action.
 
-The platform currently manages over 552 agents and 92 applications, each of which operates under tau-governed decision boundaries. The thresholds are calibrated empirically against historical decision outcomes and are subject to periodic recalibration as the platform's [fitness score](@/glossary/fitness-score.md) evolves across [generations](@/glossary/generation.md).
+The platform currently manages over 1,110 agent definitions (~70 runtime) and 95 applications, each of which operates under tau-governed decision boundaries. The thresholds are calibrated empirically against historical decision outcomes and are subject to periodic recalibration as the platform's [fitness score](@/glossary/fitness-score.md) evolves across [generations](@/glossary/generation.md).
 
 ## The Four Threshold Levels
 

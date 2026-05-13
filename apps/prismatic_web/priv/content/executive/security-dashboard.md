@@ -120,7 +120,7 @@ flowchart TD
 - Predictive analytics and trend forecasting
 
 **External Intelligence Integration:**
-- 122+ OSINT sources for threat landscape analysis
+- 130 OSINT sources for threat landscape analysis
 - Industry benchmarking and peer comparison data
 - Regulatory intelligence and horizon scanning
 - Economic and market risk correlation analysis

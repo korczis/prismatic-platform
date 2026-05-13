@@ -30,7 +30,7 @@ Where standard quality gates check for compilation warnings, Credo violations, a
 
 This command operates under the **SUPREME** authority level -- the highest authority tier in the platform -- and is executed by the `quality-unified-supreme` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. The SUPREME authority requirement means this command can override any other quality assessment, block any merge regardless of who authored it, and escalate violations directly to the highest review level.
 
-The "PSYCHO" designation is not hyperbole -- it reflects a quality enforcement philosophy that treats every deviation from perfection as a defect worthy of investigation. The platform's current quality score of 100/100 across 13 domains with zero violations in every category is a direct result of PSYCHO MODE enforcement eliminating the 905 quality debt patterns (QDPs) that existed before its activation.
+The "PSYCHO" designation is not hyperbole -- it reflects a quality enforcement philosophy that treats every deviation from perfection as a defect worthy of investigation. The platform's current quality score of doctrine-enforced across 13 domains with zero violations in every category is a direct result of PSYCHO MODE enforcement eliminating the 905 quality debt patterns (QDPs) that existed before its activation.
 
 ## Architecture
 
@@ -240,7 +240,7 @@ PSYCHO MODE includes specialized detection for CASCADE patterns -- classes of qu
 
 All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
-- **NO MERCY**: PSYCHO MODE is the ultimate expression of NO MERCY in quality enforcement. Zero violations across all six layers, zero regressions from baseline, zero tolerance for "minor" quality issues. The platform's perfect 100/100 quality score exists because PSYCHO MODE treats every defect as unacceptable.
+- **NO MERCY**: PSYCHO MODE is the ultimate expression of NO MERCY in quality enforcement. Zero violations across all six layers, zero regressions from baseline, zero tolerance for "minor" quality issues. The platform's perfect 22-pillar doctrine compliance exists because PSYCHO MODE treats every defect as unacceptable.
 - **NO DOUBTS**: Every violation report includes the specific file, line number, violation type, and suggested remediation. Quality verdicts are evidence-based, backed by static analysis, type checking, and test coverage metrics. There is no ambiguity in PSYCHO MODE results -- code either passes or it does not.
 
 ## Related Commands

@@ -36,7 +36,7 @@ Built on the [AIAD](@/glossary/aiad.md) standard and operating under the [NO MER
 
 The mycelial-propagation domain encompasses the infrastructure layer that connects and sustains all platform applications, analogous to the mycelial network in biological ecosystems that distributes nutrients between organisms. This domain covers shell scripts in `scripts/`, Mix tasks across all applications, Git hooks in `.githooks/`, CI/CD pipeline configurations, Docker build infrastructure, release management tooling, and developer environment setup automation. The agent manages the propagation of infrastructure changes across the platform, ensuring that updates to shared tooling are consistently applied and that no application is left with stale or incompatible infrastructure dependencies.
 
-The domain also includes the platform's Git Trees infrastructure (`scripts/git-trees.sh` and `mix git_trees`), which provides 100x faster codebase exploration compared to traditional file system traversal -- a critical capability for a codebase exceeding 37,000 files and 2.8 million lines of code.
+The domain also includes the platform's Git Trees infrastructure (`scripts/git-trees.sh` and `mix git_trees`), which provides 100x faster codebase exploration compared to traditional file system traversal -- a critical capability for a codebase exceeding 37,000 files and ~99,800 lines of code.
 
 ## Key Capabilities
 

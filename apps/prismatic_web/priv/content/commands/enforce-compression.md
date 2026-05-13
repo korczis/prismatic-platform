@@ -24,7 +24,7 @@ image_alt = "/enforce-compression - Prismatic Platform"
 
 ## Overview
 
-**/enforce-compression** is a production command in the **Documentation** category of the Prismatic Platform. It provides mandatory enforcement of automatic context compression across all AI providers, ensuring that every interaction with language models operates within optimal token budgets without sacrificing critical information fidelity. In a platform with over 37,000 files and 2.8 million lines of code, uncompressed context would rapidly exhaust provider token limits and degrade response quality.
+**/enforce-compression** is a production command in the **Documentation** category of the Prismatic Platform. It provides mandatory enforcement of automatic context compression across all AI providers, ensuring that every interaction with language models operates within optimal token budgets without sacrificing critical information fidelity. In a platform with over 37,000 files and ~99,800 lines of code, uncompressed context would rapidly exhaust provider token limits and degrade response quality.
 
 The command addresses a fundamental challenge in AI-assisted development: context windows are finite resources. When agents need to reason about large codebases, documentation corpora, or multi-step workflows, raw context easily exceeds the capacity of even the largest model windows. The `/enforce-compression` command solves this by enforcing compression policies at the protocol level, ensuring that all outbound context passes through structured compression pipelines before reaching any AI provider.
 

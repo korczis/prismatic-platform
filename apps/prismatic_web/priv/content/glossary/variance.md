@@ -210,7 +210,7 @@ defmodule PrismaticMonitoring.StabilityAnalyzer do
 end
 ```
 
-Quality variance analysis reveals whether platform quality is uniformly high or hiding weaknesses in specific domains. With the current 100/100 perfect score across all 13 domains, the variance is zero, confirming uniform quality excellence.
+Quality variance analysis reveals whether platform quality is uniformly high or hiding weaknesses in specific domains. With the current doctrine-enforced perfect score across all 13 domains, the variance is zero, confirming uniform quality excellence.
 
 ## Cross-References
 

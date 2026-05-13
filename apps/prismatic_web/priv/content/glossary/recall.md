@@ -199,7 +199,7 @@ The sanctions screening system prioritizes recall -- missing a sanctioned entity
 The Perimeter EASM system optimizes for recall in asset discovery: finding all exposed assets is more important than perfect classification of each asset's risk level. The statistical detection system reports recall alongside precision for each anomaly detector.
 
 The OSINT adapter pipeline implements a three-stage architecture:
-1. **Discovery stage** (target recall: 99%+): Cast wide net across all 157 adapters
+1. **Discovery stage** (target recall: 99%+): Cast wide net across all 130 adapters
 2. **Correlation stage** (target recall: 95%): Cross-reference findings to confirm signals
 3. **Assessment stage** (target precision: 90%): Analyst-assisted evaluation of confirmed signals
 

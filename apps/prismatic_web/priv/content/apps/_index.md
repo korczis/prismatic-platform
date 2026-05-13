@@ -68,7 +68,7 @@ The 93 applications collectively comprise:
 | **Elixir Test Files (.exs)** | 5,864 |
 | **Total Elixir Files** | 13,223 |
 | **Documentation Files** | 11,308 |
-| **Total Lines of Code** | ~2.8 million |
+| **Total Lines of Code** | ~99,800 (verified via `find apps -name '*.ex' -o -name '*.exs' \| xargs wc -l`) |
 | **Total Repository Files** | 37,486 |
 
 ## Application Taxonomy

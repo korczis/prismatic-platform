@@ -37,7 +37,7 @@ image_alt = "Quality Systems - Prismatic Platform"
 
 Quality Systems refers to the integrated architecture of interconnected subsystems that collectively enforce, monitor, evolve, and persist software quality across the entire lifecycle of a software platform. In the Prismatic Platform, the quality systems architecture comprises a coordinated network of specialized components -- the Quality Standard, Quality Gates, Quality Monitoring, Quality DNA, Quality Floor Guardian, Quality Debt tracker, AutoHeal, AutoEvolve, and SEADF -- each responsible for a distinct quality function, yet operating together as a unified whole through shared telemetry, common data formats, and OTP-based supervision hierarchies.
 
-The fundamental insight behind quality systems architecture is that no single tool, check, or process can ensure quality at scale. Compilation checks catch syntax and type errors but miss style violations. Credo catches style issues but misses runtime behavior. Tests verify behavior but miss performance regressions. Coverage tools measure test extent but not test quality. Only by composing these individual capabilities into a coherent system -- where each component's output feeds into other components' inputs, where gaps in one component's coverage are compensated by another's strengths, and where the system as a whole is monitored for its own health -- can quality be maintained across a platform of 115 applications and approximately 2.8 million lines of code.
+The fundamental insight behind quality systems architecture is that no single tool, check, or process can ensure quality at scale. Compilation checks catch syntax and type errors but miss style violations. Credo catches style issues but misses runtime behavior. Tests verify behavior but miss performance regressions. Coverage tools measure test extent but not test quality. Only by composing these individual capabilities into a coherent system -- where each component's output feeds into other components' inputs, where gaps in one component's coverage are compensated by another's strengths, and where the system as a whole is monitored for its own health -- can quality be maintained across a platform of 115 applications and approximately ~99,800 lines of code.
 
 The Prismatic Quality Systems architecture is distinguished by three properties that set it apart from conventional quality toolchains: **autonomy** (the system detects and responds to quality issues without human intervention), **persistence** (quality state survives session boundaries and accumulates knowledge over time), and **evolution** (the system improves its own capabilities across platform generations). These properties emerge from the interaction of the constituent subsystems rather than being implemented in any single component.
 
@@ -482,7 +482,7 @@ The quality systems themselves are monitored for health, creating a meta-quality
 
 | System Metric | Target | Current | Status |
 |--------------|--------|---------|--------|
-| Overall quality score | 100/100 | 100/100 | OPTIMAL |
+| Overall quality score | doctrine-enforced | doctrine-enforced | OPTIMAL |
 | Quality domains passing | 13/13 | 13/13 | OPTIMAL |
 | Compilation warnings | 0 | 0 | OPTIMAL |
 | Quality debt points | 0 | 0 | OPTIMAL (eliminated) |
@@ -516,7 +516,7 @@ The quality systems architecture did not emerge fully formed. It evolved across 
 | Gen 10-12 | AutoHeal, automated quality debt elimination |
 | Gen 13-15 | Quality Floor Guardian, anomaly detection |
 | Gen 16-17 | SEADF integration, ecosystem evolution |
-| Gen 18-19 | 100/100 score achieved, 0 QDP, full automation |
+| Gen 18-19 | doctrine-enforced score achieved, 0 QDP, full automation |
 
 This evolutionary trajectory demonstrates a key principle: quality systems that are designed as a monolithic whole are fragile. Quality systems that evolve incrementally, adding one capability at a time and validating each addition against the existing system, are robust. The OTP supervision tree model supports this incremental evolution naturally, as new child processes can be added to existing supervisors without restructuring the tree.
 

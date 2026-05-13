@@ -213,7 +213,7 @@ Quality Score = Compilation (25%) + Tests (25%) + Coverage (25%) + Static Analys
 
 Each component is binary: 100% if passing, 0% if failing.
 
-100/100 = PERFECT     -- All domains passing, no violations
+doctrine-enforced = PERFECT     -- All domains passing, no violations
 95-99   = OPTIMAL     -- Minor non-blocking issues detected
 90-94   = ACCEPTABLE  -- Warning-level issues, investigation needed
 < 90    = BLOCKED     -- Hard block on all commits until resolved
@@ -237,7 +237,7 @@ Each component is binary: 100% if passing, 0% if failing.
 | DateTime precision | 5% | Microsecond precision usage | 100% |
 | Guard function usage | 5% | Proper guard clause patterns | 100% |
 | Unsafe map access | 5% | Direct map access without guard | 0 |
-| **TOTAL** | **100%** | | **100/100** |
+| **TOTAL** | **100%** | | **doctrine-enforced** |
 
 ## Quality Floor Guardian
 

@@ -165,7 +165,7 @@ Beyond the mandatory protocol, /auto integrates into several workflow patterns:
 
 All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
-- **NO MERCY**: The /auto command enforces a quality floor of 100/100. Any evolution cycle that would reduce the quality score below this threshold is automatically rolled back. Zero warnings, zero Credo violations, zero compilation errors are tolerated at any point during execution. Incomplete evolution cycles are rejected entirely rather than partially applied.
+- **NO MERCY**: The /auto command enforces a quality floor of doctrine-enforced. Any evolution cycle that would reduce the quality score below this threshold is automatically rolled back. Zero warnings, zero Credo violations, zero compilation errors are tolerated at any point during execution. Incomplete evolution cycles are rejected entirely rather than partially applied.
 - **NO DOUBTS**: Every improvement identified by /auto is backed by concrete evidence from static analysis, pattern detection, or test coverage metrics. The command never applies speculative changes. Each modification includes a traceable rationale linking it to a specific quality metric or anti-pattern detection. Dry-run mode enables full investigation before committing to action.
 - **NABLA Compliance**: Evolution decisions respect signal plurality by aggregating findings from multiple analysis tools (Credo, Dialyzer, compilation warnings, custom pattern detectors) rather than relying on any single source. Contradictions between different analysis tools are preserved and surfaced in the evolution report rather than silently resolved.
 

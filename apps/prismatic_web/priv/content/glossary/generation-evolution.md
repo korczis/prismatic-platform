@@ -50,7 +50,7 @@ The evolutionary metaphor is not merely decorative. The platform genuinely uses 
 | Gen 4-6 | 0.50-0.70 | Storage adapters, quality framework, testing infrastructure |
 | Gen 7-9 | 0.70-0.80 | Agent orchestration, AIAD standard, supervision trees |
 | Gen 10-12 | 0.80-0.90 | Trinity Gate, NABLA axioms, color-team security |
-| Gen 13-15 | 0.90-0.95 | Quality perfection (100/100), zero QDP, pre-commit enforcement |
+| Gen 13-15 | 0.90-0.95 | Quality perfection (doctrine-enforced), zero QDP, pre-commit enforcement |
 | Gen 16-18 | 0.95-0.999 | Perimeter MVP, API gateway, OSINT UI, O(1) patterns |
 | Gen 19 | 0.9995 | Ecosystem Expansion: 4 OSS packages, developer portal, dual-track |
 
@@ -422,7 +422,7 @@ The initial generations focused on establishing core architecture: the umbrella 
 
 ### Quality Perfection Campaign (Gen 13-15)
 
-These generations focused exclusively on quality: eliminating all 905 quality debt points, achieving 100/100 quality score across 13 domains, and establishing the zero-warning policy. This demonstrated that generation evolution can drive focused improvement campaigns.
+These generations focused exclusively on quality: eliminating all 905 quality debt points, achieving 22-pillar doctrine compliance across 13 domains, and establishing the zero-warning policy. This demonstrated that generation evolution can drive focused improvement campaigns.
 
 ### Ecosystem Expansion (Gen 19)
 

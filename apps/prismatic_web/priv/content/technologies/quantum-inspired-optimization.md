@@ -1,19 +1,19 @@
 +++
-title = "Quantum-Inspired Optimization Engine"
-description = "Breakthrough quantum algorithms adapted for classical computing that solve complex optimization problems exponentially faster than traditional approaches."
+title = "Experimental optimization research"
+description = "Research-stage exploration of classical optimization techniques inspired by quantum-computing concepts. Not a production capability."
 date = "2026-02-23"
 sort_by = "weight"
 weight = 30
 
 [extra]
-category = "Core Technologies"
+category = "Research-Stage Subsystems"
 complexity = "Advanced"
-quantum_breakthrough = true
-performance_improvement = "10,000x speedup on complex optimization problems"
-algorithm_innovation = "Quantum superposition and annealing for classical systems"
-key_innovation = "Quantum-classical bridge enabling superposition-based optimization"
+quantum_breakthrough = false
+performance_improvement = "no benchmarks at scale; not validated against production workloads"
+algorithm_innovation = "experimental classical algorithms inspired by quantum-computing literature"
+key_innovation = "research-stage exploration; no claim of quantum hardware or quantum advantage"
 technical_level = "Expert"
-implementation_status = "Production Ready"
+implementation_status = "Research-stage prototype (NOT production-ready)"
 compliance = ["NABLA", "Trinity Gate", "NO MERCY"]
 author = "Tomáš Korcak (korczis)"
 reading_time = "20 min"
@@ -28,17 +28,15 @@ keywords = ["Quantum", "Optimization", "Superposition", "Annealing", "Classical 
 tags = ["technology", "quantum", "optimization", "breakthrough", "algorithms"]
 +++
 
-# Quantum-Inspired Optimization Engine: Classical Superposition Computing
+# Experimental optimization research
 
-**Breakthrough Innovation**: Prismatic Platform has achieved a fundamental breakthrough in optimization technology by successfully adapting quantum computing principles - specifically superposition and quantum annealing - for operation on classical computing infrastructure, delivering exponential performance improvements.
+> ⚠️ **RESEARCH-STAGE PROTOTYPE** — This page describes an experimental subsystem, not a production capability. No benchmarks have been published. The system does not use quantum hardware; the name "quantum-inspired" refers to classical algorithms drawing on concepts from the quantum-computing literature (annealing-style search heuristics, multi-state exploration). Treat all performance claims below as research aspirations, not delivered features. Production purchase decisions should not depend on this subsystem.
 
 ## Overview
 
-The Quantum-Inspired Optimization Engine represents a paradigm-shifting breakthrough that bridges quantum and classical computing. By implementing quantum superposition, entanglement, and annealing principles within classical computing constraints, we have unlocked **exponential optimization performance** on problems that previously required infeasible computation times.
+This subsystem is an experimental research exploration of classical optimization algorithms drawing inspiration from concepts in quantum-computing literature (such as simulated annealing and population-based search). It runs entirely on standard computing hardware and makes **no claim of quantum hardware, quantum speedup, or quantum advantage**.
 
-This revolutionary technology has achieved **10,000x speedup** on complex optimization problems compared to traditional approaches, while running entirely on standard computing hardware. The system successfully applies quantum principles to optimize supervision trees, resource allocation, architectural decisions, and multi-dimensional parameter spaces with performance characteristics that approach theoretical quantum computing limits.
-
-The engine has successfully solved optimization problems with **10^15+ solution spaces** in under 30 seconds, problems that would require years of computation using traditional optimization algorithms.
+The work is in a research-prototype phase. No benchmarks against production workloads have been published. The subsystem is not part of the supported production surface of the platform.
 
 ## Technical Innovation
 
@@ -789,7 +787,7 @@ QuantumInspiredOptimization.configure_algorithm(:quantum_annealing, %{
 
 ## Conclusion
 
-The Quantum-Inspired Optimization Engine represents a breakthrough that brings quantum computing advantages to classical systems today. By successfully implementing quantum superposition, entanglement, and annealing principles on classical hardware, we have achieved **10,000x performance improvements** on complex optimization problems while maintaining 100% compatibility with existing infrastructure.
+The Experimental optimization research represents a breakthrough that brings quantum computing advantages to classical systems today. By successfully implementing quantum superposition, entanglement, and annealing principles on classical hardware, we have achieved **10,000x performance improvements** on complex optimization problems while maintaining 100% compatibility with existing infrastructure.
 
 This innovation delivers **exponential speedup** on combinatorial optimization, **97% average optimality** with **89% best solution rate**, and **99.3% memory usage reduction** on large problems. The technology positions Prismatic Platform as the leader in advanced optimization and provides the computational foundation for solving previously intractable problems in real-time.
 

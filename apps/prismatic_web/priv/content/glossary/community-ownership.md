@@ -381,7 +381,7 @@ The 530+ AIAD agents and 225 commands are community-owned specifications. Any co
 
 ### Quality System Stewardship
 
-The quality measurement system (13 domains, 100/100 score) is collectively owned. No single contributor or team can unilaterally relax quality gates, skip Credo rules, or modify Dialyzer expectations. Quality changes follow the same governance process as feature changes.
+The quality measurement system (13 domains, doctrine-enforced score) is collectively owned. No single contributor or team can unilaterally relax quality gates, skip Credo rules, or modify Dialyzer expectations. Quality changes follow the same governance process as feature changes.
 
 ### Session Context as Shared Knowledge
 

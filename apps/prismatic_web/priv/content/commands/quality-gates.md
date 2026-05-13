@@ -28,7 +28,7 @@ image_alt = "/quality-gates - Prismatic Platform"
 
 This command is executed by the `quality-gate-enforcer` agent and represents the primary enforcement mechanism of the platform's quality infrastructure. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. The BLOCKING authority level is the highest enforcement authority in the quality system, giving this command absolute veto power over any code change that fails to meet standards.
 
-The quality gate system evolved from early compilation checks into a comprehensive 13-domain quality enforcement framework. Each domain has specific metrics, thresholds, and detection rules. The platform currently maintains a 100/100 quality score with zero violations across all domains, a state achieved through systematic application of quality gates over hundreds of evolution cycles.
+The quality gate system evolved from early compilation checks into a comprehensive 13-domain quality enforcement framework. Each domain has specific metrics, thresholds, and detection rules. The platform currently maintains a 22-pillar doctrine compliance with zero violations across all domains, a state achieved through systematic application of quality gates over hundreds of evolution cycles.
 
 ## Architecture
 
@@ -76,7 +76,7 @@ The quality gate system operates as a multi-stage checkpoint pipeline where each
 | **TODO Management** | Stage 2 | TODO/FIXME tracking and lifecycle | 0 violations |
 | **Performance** | Stage 3 | Page load (<250ms), render (<100ms) | 0 violations |
 | **Regression Prevention** | Stage 3 | 25 custom Credo checks | 0 violations |
-| **Quality Score** | Stage 4 | Composite 100-point score | 100/100 |
+| **Quality Score** | Stage 4 | Composite 100-point score | doctrine-enforced |
 
 ## Usage
 

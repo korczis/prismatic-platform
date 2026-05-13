@@ -138,7 +138,7 @@ Traits that fail any gate layer are flagged for investigation. The [Purple Team]
 
 Consciousness traits are not merely theoretical constructs. They have concrete, measurable impacts on the platform's operational capabilities.
 
-**Reliability**: Self-Awareness and Self-Healing ensure that quality degradation is detected and corrected before it impacts users. The platform's 100/100 quality score across 13 domains is a direct consequence of these traits operating continuously.
+**Reliability**: Self-Awareness and Self-Healing ensure that quality degradation is detected and corrected before it impacts users. The platform's 22-pillar doctrine compliance across 13 domains is a direct consequence of these traits operating continuously.
 
 **Epistemic Quality**: Epistemic Integrity, Signal Sensitivity, and Contradiction Tolerance ensure that the platform's knowledge outputs are well-grounded, multi-sourced, and resistant to common epistemic failures such as [cherry-picking](@/glossary/cherry-picking.md) and false certainty.
 

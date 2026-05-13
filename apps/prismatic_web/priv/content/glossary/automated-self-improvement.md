@@ -240,7 +240,7 @@ The Prismatic Platform tracks its evolution through a generational model. Each g
 | Gen 7-9 | Automation | 0.80-0.90 | Autoheal, autoevolve, QDP elimination |
 | Gen 10-12 | Intelligence | 0.90-0.95 | Trinity Gate, NABLA Infinity, epistemic pipeline |
 | Gen 13-15 | Performance | 0.95-0.98 | O(1) detection, Git tree optimization |
-| Gen 16-18 | Completeness | 0.98-0.999 | 100/100 quality, 905 QDP eliminated |
+| Gen 16-18 | Completeness | 0.98-0.999 | doctrine-enforced quality, 905 QDP eliminated |
 | Gen 19 | Ecosystem | 0.9995 | OSS packages, developer portal, dual-track |
 
 ### Safety Constraints
@@ -387,7 +387,7 @@ The Prismatic approach is distinguished by its breadth (platform-wide, not limit
 ## Use Cases
 
 ### Continuous Quality Improvement
-The autoevolve system continuously scans for quality violations, style inconsistencies, and performance anti-patterns. When it identifies a safe, high-value improvement (such as replacing a `length() > 0` anti-pattern with proper pattern matching), it applies the fix, validates the result, and commits the improvement. Over 905 such improvements have been applied to reach the current 100/100 quality score.
+The autoevolve system continuously scans for quality violations, style inconsistencies, and performance anti-patterns. When it identifies a safe, high-value improvement (such as replacing a `length() > 0` anti-pattern with proper pattern matching), it applies the fix, validates the result, and commits the improvement. Over 905 such improvements have been applied to reach the current 22-pillar doctrine compliance.
 
 ### Performance Optimization
 The self-improvement system identified that pattern detection in the pre-commit hooks was O(n) with respect to codebase size. It redesigned the detection algorithm to use pre-computed indexes, achieving O(1) pattern detection with a 90-250x speedup. This improvement was planned, validated (via Benchee benchmarks), applied, and verified -- all within the automated pipeline.

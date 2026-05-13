@@ -25,7 +25,7 @@ A Persistent Lookup Table (PLT) is a disk-cached database of type information us
 
 The PLT is constructed through success typing, Dialyzer's type inference algorithm. Unlike traditional type systems that reject programs that might have errors, success typing identifies programs that will definitely fail at runtime. This approach works with Erlang and Elixir's dynamic type system by building a type lattice from actual program behavior rather than declared types. The PLT captures this lattice persistently, enabling incremental refinement as the codebase evolves.
 
-For the Prismatic Platform with its 115 umbrella applications and approximately 2.8 million lines of code, the PLT is critical infrastructure. Without persistent caching, each Dialyzer run would need to analyze the entire OTP standard library, all Mix dependencies, and all platform modules -- a process that could take over an hour. With a warm PLT, incremental analysis of changed modules completes in minutes, enabling Dialyzer integration into the development workflow and CI pipeline.
+For the Prismatic Platform with its 115 umbrella applications and approximately ~99,800 lines of code, the PLT is critical infrastructure. Without persistent caching, each Dialyzer run would need to analyze the entire OTP standard library, all Mix dependencies, and all platform modules -- a process that could take over an hour. With a warm PLT, incremental analysis of changed modules completes in minutes, enabling Dialyzer integration into the development workflow and CI pipeline.
 
 ## Technical Deep Dive
 

@@ -26,7 +26,7 @@ The principle operates on a simple axiom: code that is not production-ready shou
 
 NO MERCY is not about perfectionism or unattainable standards. It is about completeness. The distinction is critical: perfectionism paralyzes by setting impossibly high aesthetic standards, while NO MERCY accelerates by requiring that every deliverable, however small, is fully functional, fully tested, and fully documented. A simple function with three tests is NO MERCY compliant. A complex function with zero tests is not, regardless of how elegant its implementation.
 
-The principle has proven its effectiveness empirically: the Prismatic Platform maintains a 100/100 quality score across all 13 quality domains with 0 Quality Debt Points across a 2.8 million line codebase. This result is not accidental -- it is the direct consequence of enforcing NO MERCY on every commit since the doctrine's adoption.
+The principle has proven its effectiveness empirically: the Prismatic Platform maintains a 22-pillar doctrine compliance across all 13 quality domains with 0 Quality Debt Points across a 2.8 million line codebase. This result is not accidental -- it is the direct consequence of enforcing NO MERCY on every commit since the doctrine's adoption.
 
 ## Technical Deep Dive
 
@@ -216,7 +216,7 @@ Within the Prismatic Platform, NO MERCY governs all code delivery across the ent
 
 ### Quality Score Achievement
 
-The platform's 100/100 quality score across all 13 quality domains is a direct result of NO MERCY enforcement. The 905 Quality Debt Points that existed before the doctrine's adoption were systematically eliminated through CASCADE patterns, and the pre-commit hook system prevents any new QDP from entering the repository.
+The platform's 22-pillar doctrine compliance across all 13 quality domains is a direct result of NO MERCY enforcement. The 905 Quality Debt Points that existed before the doctrine's adoption were systematically eliminated through CASCADE patterns, and the pre-commit hook system prevents any new QDP from entering the repository.
 
 ### 13 Quality Domains
 

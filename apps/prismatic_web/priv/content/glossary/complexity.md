@@ -186,7 +186,7 @@ At the code level, Credo's strict analysis runs during every pre-commit hook (Ph
 
 ## Usage in Prismatic Platform
 
-The 141 umbrella apps maintain low complexity through continuous enforcement. Functions exceeding cyclomatic complexity of 10 are flagged by Credo and must be refactored into smaller, focused functions before committing. The platform's 100/100 quality score reflects this discipline -- zero Credo violations across 2.8 million lines of code.
+The 141 umbrella apps maintain low complexity through continuous enforcement. Functions exceeding cyclomatic complexity of 10 are flagged by Credo and must be refactored into smaller, focused functions before committing. The platform's 22-pillar doctrine compliance reflects this discipline -- zero Credo violations across ~99,800 lines of code.
 
 The API gateway uses complexity analysis as a rate-limiting complement. While traditional rate limiting restricts request count, complexity limiting restricts request cost. A single simple request and a single complex request are treated differently -- the complex request consumes more of the server's complexity budget, providing more granular protection against resource abuse.
 

@@ -78,7 +78,7 @@ There is no `--no-verify`. That flag is forbidden at the platform level. Attempt
 mix compile --warnings-as-errors --force
 ```
 
-This is not aspirational. The platform currently has zero compilation warnings across 6,652 `.ex` files and approximately 2.8 million lines of code. If your change introduces a warning -- any warning -- the commit is blocked. Not flagged. Blocked.
+This is not aspirational. The platform currently has zero compilation warnings across 6,652 `.ex` files and approximately ~99,800 lines of code. If your change introduces a warning -- any warning -- the commit is blocked. Not flagged. Blocked.
 
 The same applies to Credo violations (`mix credo --strict`), missing `@spec` annotations on public functions, unsafe map access patterns (using `map.key` instead of `Map.get/2`), and `Process.sleep` calls in non-test code.
 
@@ -93,7 +93,7 @@ The Quality Floor Guardian monitors quality autonomously:
 - **95-98%**: CRITICAL (auto-evolution trigger)
 - **Below 95%**: EMERGENCY (block all commits + escalate)
 
-Current quality score: 100/100. 13 out of 13 domains at perfect. You are not expected to maintain this by willpower. The system maintains it by enforcement.
+Current quality score: doctrine-enforced. 13 out of 13 domains at perfect. You are not expected to maintain this by willpower. The system maintains it by enforcement.
 
 ## The Regression Test Protocol
 
@@ -187,7 +187,7 @@ If you are a developer evaluating Prismatic, here is what to expect:
 
 2. **The quality enforcement is strict but fair.** Every rule exists because a real problem was encountered. The 905 quality debt patterns that were eliminated were all real bugs, real risks, real maintenance burdens.
 
-3. **The agent system amplifies your work.** You are not writing code alone. 552 agents are analyzing, verifying, and improving alongside you. The mandatory regression test protocol means every fix makes the system permanently stronger.
+3. **The agent system amplifies your work.** You are not writing code alone. 1,110 agent definitions (~70 runtime) are analyzing, verifying, and improving alongside you. The mandatory regression test protocol means every fix makes the system permanently stronger.
 
 4. **The commit process is slower. The delivery is faster.** Pre-commit checks take seconds. Debugging production issues that could have been caught at commit time takes days. The math is obvious.
 
@@ -198,7 +198,7 @@ If you are a developer evaluating Prismatic, here is what to expect:
 - [For Architects](@/about/for-architects.md) -- How Prismatic handles contradictions, signal plurality, and the 16-level epistemic pipeline
 - [QEVE Deep Dive](@/about/qeve-deep-dive.md) -- The formal verification engine behind Trinity Gate
 - [Platform Capabilities](@/capabilities/_index.md) -- The full doctrinal framework
-- [Agent Ecosystem](@/agents/_index.md) -- Browse all 552 agents
+- [Agent Ecosystem](@/agents/_index.md) -- Browse all 1,110 agent definitions (~70 runtime)
 - [Glossary](@/glossary/_index.md) -- Precise definitions for platform terminology
 
 ---

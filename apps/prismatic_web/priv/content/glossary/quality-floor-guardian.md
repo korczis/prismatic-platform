@@ -17,7 +17,7 @@ requires_knowledge = ["telemetry", "genserver", "quality-gates"]
 prismatic_components = ["QualityFloorGuardian", "RiskPatternDetector", "PredictiveMonitor", "AutoEvolutionTrigger"]
 enforcement_levels = ["OPTIMAL (99-100%)", "WARNING (98-99%)", "CRITICAL (95-98%)", "EMERGENCY (<95%)"]
 telemetry_events = ["quality_floor.level_change", "quality_floor.risk_detected", "quality_floor.emergency"]
-current_score = "100/100"
+current_score = "doctrine-enforced"
 current_level = "OPTIMAL"
 quality_domains_count = 13
 risk_patterns_tracked = ["length_gt_zero", "process_sleep", "missing_spec", "unsafe_map_access", "high_risk_file_modification"]
@@ -40,7 +40,7 @@ Traditional quality monitoring is reactive: teams discover quality degradation a
 
 The Guardian is particularly important in a platform with 115 umbrella applications and thousands of Elixir source files, where quality degradation in one application can propagate to dependent applications through shared modules, behaviours, and data contracts. By monitoring at the platform level rather than per-application, the Guardian detects cross-cutting quality issues that per-app monitoring would miss.
 
-The current platform quality score is 100/100 with all 13 quality domains passing. The Guardian operates at OPTIMAL enforcement level with zero risk patterns detected -- a state achieved through continuous monitoring and immediate intervention at the first sign of regression.
+The current platform quality score is doctrine-enforced with all 13 quality domains passing. The Guardian operates at OPTIMAL enforcement level with zero risk patterns detected -- a state achieved through continuous monitoring and immediate intervention at the first sign of regression.
 
 ## Historical Context
 
@@ -48,7 +48,7 @@ The Quality Floor Guardian was conceived during Generation 12 of the platform's 
 
 The first version of the Guardian was a simple GenServer that polled quality metrics every 5 minutes and logged warnings when scores dropped. Over successive generations, it evolved into the four-level enforcement system with predictive capabilities, risk pattern detection, and automated healing integration. The addition of the SEADF (Self-Evolving Autonomous Defense Framework) healing trigger in Generation 15 enabled the Guardian to not just detect regressions but initiate automated remediation.
 
-The elimination of all 905 Quality Debt Points (QDP) to achieve the current 100/100 score was driven in part by the Guardian's ability to detect and surface subtle quality degradation patterns that human reviewers consistently missed, such as gradual accumulation of `length() > 0` anti-patterns or slow erosion of `@spec` coverage.
+The elimination of all 905 Quality Debt Points (QDP) to achieve the current doctrine-enforced score was driven in part by the Guardian's ability to detect and surface subtle quality degradation patterns that human reviewers consistently missed, such as gradual accumulation of `length() > 0` anti-patterns or slow erosion of `@spec` coverage.
 
 ## Technical Deep Dive
 
@@ -511,7 +511,7 @@ mix quality.forbidden_patterns
 
 | Metric | Value |
 |--------|-------|
-| Quality Score | 100/100 |
+| Quality Score | doctrine-enforced |
 | Enforcement Level | OPTIMAL |
 | Risk Patterns Detected | 0 |
 | Quality Domains | 13/13 passing |
@@ -561,7 +561,7 @@ In Phase 7, the pre-commit hook checks for the `.quality-emergency` flag file. I
 
 - **Not updating risk pattern definitions**: The Guardian's risk patterns are static unless updated. New anti-patterns or vulnerability categories must be added as they are discovered.
 
-- **Over-relying on OPTIMAL status**: A 100/100 score with zero risk patterns does not mean quality improvement is done. It means current standards are met -- standards should evolve.
+- **Over-relying on OPTIMAL status**: A doctrine-enforced score with zero risk patterns does not mean quality improvement is done. It means current standards are met -- standards should evolve.
 
 ## Related Concepts
 

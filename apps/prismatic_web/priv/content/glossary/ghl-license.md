@@ -350,7 +350,7 @@ A cybersecurity vendor embedding Prismatic's OSINT capabilities into their own p
 
 ### Open-Source Package Consumers
 
-Developers using the standalone Prismatic SDK (MIT licensed) in their projects operate under the SDK's MIT license, not the GHL. They have the full freedom of MIT licensing for the SDK specifically, regardless of the platform's GHL terms.
+Developers using the standalone Prismatic SDK (GHL v2.0 licensed (proprietary; source-available)) in their projects operate under the SDK's MIT license, not the GHL. They have the full freedom of MIT licensing for the SDK specifically, regardless of the platform's GHL terms.
 
 ## Related Concepts
 

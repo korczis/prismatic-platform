@@ -116,7 +116,7 @@ The Architecture Review Specialist tracks effectiveness through quantitative str
 
 ## Enforcement
 
-All architectural reviews are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Architectural anti-patterns identified during review must be resolved before merge. No circular dependency may be introduced between umbrella applications. Every new application must have a documented supervision tree and clearly defined domain boundaries. Architectural changes that degrade structural quality metrics are blocked at the quality gate with zero exceptions. The [Trinity Gate](@/glossary/trinity-gate.md) validates that architectural modifications maintain structural consistency, logical consistency across the dependency graph, and formal correctness of supervision strategies before any structural change is accepted into the platform baseline.
+All architectural reviews are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Architectural anti-patterns identified during review must be resolved before merge. No circular dependency may be introduced between umbrella applications. Every new application must have a documented supervision tree and clearly defined domain boundaries. Architectural changes that degrade structural quality metrics are blocked at the quality gate with doctrine-enforced compliance. The [Trinity Gate](@/glossary/trinity-gate.md) validates that architectural modifications maintain structural consistency, logical consistency across the dependency graph, and formal correctness of supervision strategies before any structural change is accepted into the platform baseline.
 
 ---
 

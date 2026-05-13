@@ -105,7 +105,7 @@ defmodule PrismaticOSS.ReleasePolicy do
   @type release_result :: {:approved, map()} | {:blocked, [String.t()]}
 
   @allowed_licenses ~w(MIT Apache-2.0 BSD-2-Clause BSD-3-Clause ISC MPL-2.0)
-  @copyleft_licenses ~w(GPL-2.0 GPL-3.0 AGPL-3.0 LGPL-2.1 LGPL-3.0)
+  @copyleft_licenses ~w(GPL-2.0 GHL v2.0 AGHL v2.0 LGPL-2.1 LGHL v2.0)
 
   @doc """
   Validates a release candidate against all OSS release policies.
@@ -327,8 +327,8 @@ defmodule PrismaticOSS.LicenseCompatibility do
   @type compatibility :: :compatible | :incompatible | :review_required
 
   @permissive ~w(MIT Apache-2.0 BSD-2-Clause BSD-3-Clause ISC Unlicense)
-  @weak_copyleft ~w(MPL-2.0 LGPL-2.1 LGPL-3.0 EPL-2.0)
-  @strong_copyleft ~w(GPL-2.0 GPL-3.0 AGPL-3.0)
+  @weak_copyleft ~w(MPL-2.0 LGPL-2.1 LGHL v2.0 EPL-2.0)
+  @strong_copyleft ~w(GPL-2.0 GHL v2.0 AGHL v2.0)
 
   @doc """
   Checks if a dependency license is compatible with the project license.

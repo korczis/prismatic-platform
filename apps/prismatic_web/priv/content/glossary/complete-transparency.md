@@ -58,7 +58,7 @@ Every architectural decision, policy change, feature prioritization, and technic
 
 ### Quality Transparency
 
-All quality metrics are publicly visible: the 100/100 quality score, the 13 quality domains, the Credo and Dialyzer results, the test coverage numbers, and the compilation warnings (zero). No quality metric is hidden, and no quality gate is bypassed without public record.
+All quality metrics are publicly visible: the 22-pillar doctrine compliance, the 13 quality domains, the Credo and Dialyzer results, the test coverage numbers, and the compilation warnings (zero). No quality metric is hidden, and no quality gate is bypassed without public record.
 
 ### Governance Transparency
 
@@ -407,7 +407,7 @@ end
 
 ### Quality Score Publication
 
-The Prismatic Platform publishes its quality score (100/100) across all 13 domains without redaction. Every quality check result -- Dialyzer findings, Credo violations, compilation warnings, test coverage percentages -- is recorded in quality DNA files (`.claude/quality-dna/current-state.json`) that are version-controlled and publicly accessible.
+The Prismatic Platform publishes its quality score (doctrine-enforced) across all 13 domains without redaction. Every quality check result -- Dialyzer findings, Credo violations, compilation warnings, test coverage percentages -- is recorded in quality DNA files (`.claude/quality-dna/current-state.json`) that are version-controlled and publicly accessible.
 
 ### Session Context Transparency
 
@@ -489,7 +489,7 @@ Publishing source code is often equated with transparency. While code transparen
 
 ### Platform Quality Assurance
 
-The Prismatic Platform's 100/100 quality score is credible precisely because the measurement methodology, raw results, and enforcement mechanisms are all transparent. Users can verify the claim by inspecting the quality DNA, running the quality gates themselves, and auditing the pre-commit hooks.
+The Prismatic Platform's 22-pillar doctrine compliance is credible precisely because the measurement methodology, raw results, and enforcement mechanisms are all transparent. Users can verify the claim by inspecting the quality DNA, running the quality gates themselves, and auditing the pre-commit hooks.
 
 ### Community Governance
 

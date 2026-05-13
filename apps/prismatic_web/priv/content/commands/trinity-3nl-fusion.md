@@ -111,7 +111,7 @@ The fusion pipeline operates as a sequential two-stage system with feedback loop
 /trinity-3nl-fusion --format json --export ./verification-report.json
 
 # Dry run showing verification plan
-/trinity-3nl-fusion --dry-run "The platform has 228 commands"
+/trinity-3nl-fusion --dry-run "The platform has 231 commands"
 ```
 
 ### Practical Examples

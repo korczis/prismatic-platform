@@ -73,7 +73,7 @@ Alpine.data('commandPalette', () => ({
 
 ## Command Categories
 
-The 228 commands span six categories:
+The 231 commands span six categories:
 
 | Category | Count | Examples |
 |----------|-------|---------|
@@ -194,7 +194,7 @@ The keyboard-driven workflow is faster and maintains focus.
 
 ## Conclusion
 
-The command palette is a small feature with outsized impact. By making 228 commands discoverable through fuzzy search, it eliminates the need to memorize navigation hierarchies and reduces the cognitive load of context-switching between tools.
+The command palette is a small feature with outsized impact. By making 231 commands discoverable through fuzzy search, it eliminates the need to memorize navigation hierarchies and reduces the cognitive load of context-switching between tools.
 
 ---
 

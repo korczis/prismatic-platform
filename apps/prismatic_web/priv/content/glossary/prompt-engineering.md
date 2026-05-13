@@ -317,7 +317,7 @@ Level 1: Global Instructions (~/.claude/CLAUDE.md)
 
 Level 2: Project Instructions (/CLAUDE.md)
 +-- Platform-specific doctrine (NO MERCY, NO DOUBTS)
-+-- Quality enforcement (13 domains, 100/100)
++-- Quality enforcement (13 domains, doctrine-enforced)
 +-- NABLA Infinity axioms
 +-- Color Team protocols
 +-- Technology mandates (TailwindCSS, OTP-first)

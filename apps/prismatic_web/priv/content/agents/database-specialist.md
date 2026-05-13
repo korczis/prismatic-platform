@@ -100,7 +100,7 @@ Consistency monitoring detects inconsistencies between storage backends that sho
 
 ## Enforcement
 
-All database operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No migration reaches production without reversibility verification and performance impact assessment. Every schema change must include corresponding test coverage for the affected data paths. Queries that exceed performance thresholds are blocked until optimized, and direct database access bypassing Ecto repositories is a quality gate violation with zero exceptions.
+All database operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No migration reaches production without reversibility verification and performance impact assessment. Every schema change must include corresponding test coverage for the affected data paths. Queries that exceed performance thresholds are blocked until optimized, and direct database access bypassing Ecto repositories is a quality gate violation with doctrine-enforced compliance.
 
 ---
 

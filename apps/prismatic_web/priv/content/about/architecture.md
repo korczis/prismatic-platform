@@ -50,7 +50,7 @@ The platform splits cleanly into five tiers, each with its own runtime, doctrine
 ### 4. Agent tier (AIAD)
 
 - **552 specialized agents** registered via the AIAD standard, organized into 16 domains (Quality, OSINT, Security, Development, Strategic, M&A, Integration, Evolution, Mycelial, Infrastructure, Performance, Documentation, Crisis, ...).
-- **228 commands** as agent entry points (`/archer-supreme`, `/orchestrate`, `/investigate`, `/fix`, ...).
+- **231 commands** as agent entry points (`/archer-supreme`, `/orchestrate`, `/investigate`, `/fix`, ...).
 - **Color teams** ({{ cross_link(path="/aiad/color-teams/", text="red, blue, purple, green, ...") }}) for adversarial simulation, defensive evidence-building, and findings closure.
 - **Authority levels**: L1 workers, L2 specialists, L3 tactical, L4 operational, SUPREME, COSMIC.
 

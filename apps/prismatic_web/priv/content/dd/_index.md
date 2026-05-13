@@ -98,7 +98,7 @@ The platform integrates intelligence from global and Czech sources, applies trip
 - **Commands**: 228 operational commands and workflows
 - **Applications**: 92 specialized DD and OSINT apps
 - **OSINT Sources**: 122+ intelligence sources across 7 categories
-- **Quality Score**: 100/100 (Perfect compliance with NO MERCY standards)
+- **Quality Score**: doctrine-enforced (Perfect compliance with NO MERCY standards)
 
 ### Want to Know More?
 

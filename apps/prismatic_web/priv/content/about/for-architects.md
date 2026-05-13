@@ -70,7 +70,7 @@ prismatic_supervisor (root)
   +-- prismatic/                 [Main API, coordination]
   +-- prismatic_api/             [Auto-introspecting REST API, port 4004]
   +-- prismatic_web/             [LiveView dashboards, port 4000]
-  +-- prismatic_agents/          [552 agents runtime]
+  +-- prismatic_agents/          [1,110 agent definitions (~70 runtime) runtime]
   +-- prismatic_safety/          [Quality Floor Guardian, predictions]
   +-- prismatic_perimeter/       [EASM, security ratings]
   +-- prismatic_claude/          [Session lifecycle, stack conversation]

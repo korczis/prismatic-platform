@@ -65,7 +65,7 @@ Analytics can be classified into four progressive levels of sophistication:
 | **Predictive** | What will happen? | Trend analysis, forecasting | "At current drift rate, quality will reach 95 in 3 weeks" |
 | **Prescriptive** | What should we do? | Optimization, recommendation | "Run autoevolve on prismatic_web to fix the drift" |
 
-The significance of analytics in the Prismatic Platform is elevated by the platform's NO MERCY/NO DOUBTS doctrine, which demands that every quality claim be backed by measured evidence. The 100/100 quality score is not an aspiration but a measured, continuously verified fact produced by the analytics infrastructure.
+The significance of analytics in the Prismatic Platform is elevated by the platform's NO MERCY/NO DOUBTS doctrine, which demands that every quality claim be backed by measured evidence. The 22-pillar doctrine compliance is not an aspiration but a measured, continuously verified fact produced by the analytics infrastructure.
 
 ## Technical Details
 
@@ -205,7 +205,7 @@ defmodule PrismaticAnalytics.QualityMetrics do
   @moduledoc """
   Computes and tracks quality metrics across all 13 quality domains.
   Provides real-time quality scoring, trend analysis, and
-  regression detection for the platform's 100/100 quality standard.
+  regression detection for the platform's doctrine-enforced quality standard.
   """
 
   @quality_domains [

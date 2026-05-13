@@ -28,7 +28,7 @@ image_alt = "source-archive-specialist - Prismatic Platform"
 
 ## Overview
 
-The Source Archive Specialist is an L3 agent operating in the **domain** domain of the Prismatic Platform. This agent creates optimized code packages, manages source code archival processes, and ensures that the platform's codebase is properly packaged for distribution, backup, and historical preservation. In a platform with 90 umbrella applications and over 2.8 million lines of code, systematic source archival is not merely a convenience but a critical operational requirement for disaster recovery, audit compliance, and knowledge preservation.
+The Source Archive Specialist is an L3 agent operating in the **domain** domain of the Prismatic Platform. This agent creates optimized code packages, manages source code archival processes, and ensures that the platform's codebase is properly packaged for distribution, backup, and historical preservation. In a platform with 90 umbrella applications and over ~99,800 lines of code, systematic source archival is not merely a convenience but a critical operational requirement for disaster recovery, audit compliance, and knowledge preservation.
 
 Source code archival extends beyond simple backup. The Source Archive Specialist understands the semantic structure of the codebase, creating intelligent archives that preserve not just files but their relationships, dependencies, compilation artifacts, and historical context. This enables precise point-in-time reconstruction of any version of the platform, supporting both regulatory compliance requirements and the platform's self-evolution capabilities.
 

@@ -415,7 +415,7 @@ Prismatic maintains engagement across multiple channels:
 
 Prismatic's engagement model is unusual in that it centers quality enforcement as an engagement tool rather than a barrier. The 11-phase pre-commit hook system provides immediate, specific, educational feedback on every contribution. This fast feedback loop is more engaging than slow, subjective human review because contributors learn rapidly and predictably.
 
-The quality floor (100/100 across 13 domains) serves as a shared achievement that the entire community maintains. When quality dips, the Quality Floor Guardian alerts the community, creating a collective response that reinforces shared ownership.
+The quality floor (doctrine-enforced across 13 domains) serves as a shared achievement that the entire community maintains. When quality dips, the Quality Floor Guardian alerts the community, creating a collective response that reinforces shared ownership.
 
 ### Session Context as Engagement Continuity
 

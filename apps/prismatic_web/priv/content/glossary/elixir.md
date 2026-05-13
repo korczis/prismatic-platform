@@ -894,7 +894,7 @@ end
 
 ## Implementation in Prismatic Platform
 
-Elixir is the primary implementation language of the entire Prismatic Platform. The codebase comprises approximately 2.8 million lines across 90 OTP applications organized as an umbrella project:
+Elixir is the primary implementation language of the entire Prismatic Platform. The codebase comprises approximately ~99,800 lines across 90 OTP applications organized as an umbrella project:
 
 | Metric | Value | Significance |
 |--------|-------|-------------|

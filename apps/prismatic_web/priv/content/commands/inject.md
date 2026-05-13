@@ -28,7 +28,7 @@ image_alt = "/inject - Prismatic Platform"
 
 This command operates under the **L2+** authority level and is executed by the `aiad-injection-coordinator` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the AIAD (Autonomous Intelligence Agent Design) standard. The injection process is analogous to dependency injection in software architecture: new capabilities are introduced into the system through a controlled interface that validates compatibility and manages lifecycle.
 
-With over 400 agents, 228 commands, and dozens of policies and patterns, the AIAD ecosystem requires careful coordination when adding or modifying components. The `/inject` command ensures that new artifacts do not conflict with existing ones, that naming conventions are followed, that required fields are present, and that the AIAD registry index is updated to reflect the new state.
+With over 400 agents, 231 commands, and dozens of policies and patterns, the AIAD ecosystem requires careful coordination when adding or modifying components. The `/inject` command ensures that new artifacts do not conflict with existing ones, that naming conventions are followed, that required fields are present, and that the AIAD registry index is updated to reflect the new state.
 
 ## Architecture
 

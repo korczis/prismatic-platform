@@ -24,7 +24,7 @@ image_alt = "Git - Prismatic Platform"
 
 ## Overview
 
-Git is the version control system managing the entire Prismatic Platform codebase -- over 37,000 files, 2.8 million lines of code, and 90 umbrella applications. Git's distributed architecture enables multiple developers and AI agents to work on different branches simultaneously while maintaining a clean, auditable history of every change. The repository represents one of the most comprehensive Elixir codebases in existence, and Git's performance characteristics are critical for maintaining developer productivity at this scale.
+Git is the version control system managing the entire Prismatic Platform codebase -- over 37,000 files, ~99,800 lines of code, and 90 umbrella applications. Git's distributed architecture enables multiple developers and AI agents to work on different branches simultaneously while maintaining a clean, auditable history of every change. The repository represents one of the most comprehensive Elixir codebases in existence, and Git's performance characteristics are critical for maintaining developer productivity at this scale.
 
 The Prismatic Platform extends Git with custom hooks that enforce quality standards before every commit and push. The pre-commit hook runs formatting checks, [Credo](@/technologies/credo.md) analysis, compilation with warnings-as-errors, and targeted tests; the commit-msg hook validates conventional commit format; and the pre-push hook runs the full quality gate suite. These hooks are mandatory -- `--no-verify` bypasses are absolutely forbidden by platform policy and constitute an L4 Supreme Review violation under the [NO MERCY](@/capabilities/no-mercy.md) doctrine.
 

@@ -29,7 +29,7 @@ A Learning Path is a curated, ordered sequence of educational content, practical
 
 ## Overview
 
-Modern software platforms face a persistent challenge: the gap between the knowledge required to contribute effectively and the knowledge a new developer brings on day one. As platforms grow in scope -- the Prismatic Platform spans 115 umbrella applications, 530 agents, and approximately 2.8 million lines of code -- the onboarding problem intensifies. Without structured learning paths, developers resort to reading random source files, asking colleagues ad-hoc questions, and building fragile mental models through trial and error.
+Modern software platforms face a persistent challenge: the gap between the knowledge required to contribute effectively and the knowledge a new developer brings on day one. As platforms grow in scope -- the Prismatic Platform spans 115 umbrella applications, 530 agents, and approximately ~99,800 lines of code -- the onboarding problem intensifies. Without structured learning paths, developers resort to reading random source files, asking colleagues ad-hoc questions, and building fragile mental models through trial and error.
 
 Learning paths address this by codifying the collective knowledge of experienced contributors into a reproducible sequence. Each path targets a specific role or skill area: "Elixir OTP Fundamentals," "Prismatic Storage Layer," "Agent Development," "Security Operations," or "OSINT Adapter Integration." The path defines what to learn, in what order, with what exercises, and how to verify understanding at each stage.
 

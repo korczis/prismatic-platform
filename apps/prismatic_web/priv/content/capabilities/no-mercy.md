@@ -26,7 +26,7 @@ NO MERCY is the enforcement arm of the Prismatic Platform doctrine. It establish
 
 The doctrine emerged from a pragmatic observation: technical debt compounds faster than financial debt. A single TODO comment becomes ten. A stub function becomes a pattern. An untested module becomes an untestable subsystem. NO MERCY prevents the first crack from forming by enforcing absolute quality standards at every checkpoint in the development lifecycle, from the first keystroke to production deployment.
 
-NO MERCY is not aspirational. It is enforced through automated pre-commit hooks, CI pipeline gates, [Quality Gates](@/capabilities/quality-gates.md), and agent operational constraints. The platform's current quality score of 100/100 across all 13 quality domains with zero warnings, zero debt, and zero violations is the direct result of NO MERCY enforcement applied consistently across 99 umbrella applications.
+NO MERCY is not aspirational. It is enforced through automated pre-commit hooks, CI pipeline gates, [Quality Gates](@/capabilities/quality-gates.md), and agent operational constraints. The platform's current quality score of doctrine-enforced across all 13 quality domains with zero warnings, zero debt, and zero violations is the direct result of NO MERCY enforcement applied consistently across 99 umbrella applications.
 
 ## Core Principles
 
@@ -295,7 +295,7 @@ The platform maintains a comprehensive quality score that aggregates all NO MERC
 | Guard function usage | 5% | 100% | AST analysis |
 | Unsafe map access absence | 5% | 100% | Pattern detection |
 
-**Current Platform Quality Score**: 100/100 (PERFECT) across all 13 domains.
+**Current Platform Quality Score**: doctrine-enforced (PERFECT) across all 13 domains.
 
 ## CASCADE Pattern Elimination
 
@@ -339,7 +339,7 @@ The NO MERCY doctrine has produced measurable, auditable results across the plat
 
 | Metric | Before NO MERCY | After NO MERCY | Improvement |
 |--------|-----------------|----------------|-------------|
-| Quality score | Variable (60-85) | 100/100 constant | Perfect score |
+| Quality score | Variable (60-85) | doctrine-enforced constant | Perfect score |
 | QDP (Quality Debt Points) | 905 accumulated | 0 (complete elimination) | 100% reduction |
 | Compiler warnings | 50-100 per build | 0 per build | 100% elimination |
 | Dialyzer violations | 30+ per analysis | 0 per analysis | 100% elimination |

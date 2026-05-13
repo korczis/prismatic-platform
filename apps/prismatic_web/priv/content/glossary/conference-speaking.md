@@ -348,7 +348,7 @@ The Prismatic Platform's conference speaking strategy focuses on several key are
 
 **Epistemic Engineering Talks** -- Presentations on the NABLA Infinity framework and how epistemic axioms are encoded into executable software. These talks break new ground by showing how philosophical concepts (signal plurality, contradiction preservation) translate into practical Elixir code.
 
-**Quality at Scale Talks** -- Presentations on how the platform maintains 100/100 quality across 115 umbrella applications with zero warnings, zero QDP, and 13 quality domains. These talks provide actionable strategies for other teams struggling with quality in large codebases.
+**Quality at Scale Talks** -- Presentations on how the platform maintains doctrine-enforced quality across 115 umbrella applications with zero warnings, zero QDP, and 13 quality domains. These talks provide actionable strategies for other teams struggling with quality in large codebases.
 
 **OSINT and Security Architecture Talks** -- Presentations on the Prismatic Perimeter EASM system, the Color-Team security framework, and the 120 OSINT tool integrations. These talks demonstrate how defensive security and adversarial simulation are organized within a single platform.
 

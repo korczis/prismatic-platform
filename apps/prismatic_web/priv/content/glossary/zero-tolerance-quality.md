@@ -3,7 +3,7 @@ title = "Zero Tolerance Quality"
 weight = 50
 [extra]
 tags = ["glossary", "zero-tolerance-quality", "quality-enforcement", "quality-floor", "pre-commit-hooks", "ci-cd-gates", "violation-protocol", "quality-automation", "continuous-enforcement", "blocking-gates"]
-description = "The enforcement mechanism that implements zero-compromise quality through automated blocking gates, violation escalation protocols, and continuous monitoring. In Prismatic: 11-phase pre-commit hooks, Quality Floor Guardian at 100/100, 4-level violation escalation (L1-L4), automated forbidden pattern scanning, blocking CI/CD gates, and zero-bypass policy across all 115 umbrella applications."
+description = "The enforcement mechanism that implements zero-compromise quality through automated blocking gates, violation escalation protocols, and continuous monitoring. In Prismatic: 11-phase pre-commit hooks, Quality Floor Guardian at doctrine-enforced, 4-level violation escalation (L1-L4), automated forbidden pattern scanning, blocking CI/CD gates, and zero-bypass policy across all 115 umbrella applications."
 category = "quality"
 status = "active"
 author = "Tomas Korcak (korczis)"
@@ -37,7 +37,7 @@ image_alt = "Zero Tolerance Quality - Prismatic Platform"
 
 ## Definition
 
-**Zero Tolerance Quality** is the enforcement mechanism that transforms the [zero-compromise quality](@/glossary/zero-compromise-quality.md) philosophy into automated, non-bypassable quality gates at every stage of the software development lifecycle. While zero-compromise quality states the principle ("every line of code must be production-ready"), zero-tolerance quality implements the consequence ("non-compliant code is automatically blocked, and bypass attempts are detected and escalated"). Within the Prismatic Platform, zero-tolerance quality operates through an 11-phase pre-commit hook pipeline, a 4-level violation escalation protocol (L1 Warning through L4 Supreme Review), the Quality Floor Guardian maintaining a continuous 100/100 score, blocking CI/CD gates in the GitLab pipeline, automated forbidden pattern scanning, and a zero-bypass policy enforced through hook integrity monitoring. The critical distinction between this and the related [zero-compromise quality](@/glossary/zero-compromise-quality.md) is that zero-tolerance quality is about the enforcement infrastructure rather than the guiding philosophy -- it answers "how do we ensure compliance?" rather than "why do we demand it?"
+**Zero Tolerance Quality** is the enforcement mechanism that transforms the [zero-compromise quality](@/glossary/zero-compromise-quality.md) philosophy into automated, non-bypassable quality gates at every stage of the software development lifecycle. While zero-compromise quality states the principle ("every line of code must be production-ready"), zero-tolerance quality implements the consequence ("non-compliant code is automatically blocked, and bypass attempts are detected and escalated"). Within the Prismatic Platform, zero-tolerance quality operates through an 11-phase pre-commit hook pipeline, a 4-level violation escalation protocol (L1 Warning through L4 Supreme Review), the Quality Floor Guardian maintaining a continuous doctrine-enforced score, blocking CI/CD gates in the GitLab pipeline, automated forbidden pattern scanning, and a zero-bypass policy enforced through hook integrity monitoring. The critical distinction between this and the related [zero-compromise quality](@/glossary/zero-compromise-quality.md) is that zero-tolerance quality is about the enforcement infrastructure rather than the guiding philosophy -- it answers "how do we ensure compliance?" rather than "why do we demand it?"
 
 ## Overview
 
@@ -467,7 +467,7 @@ The platform tracks enforcement metrics to ensure the system is functioning corr
 | Bypass attempt rate | 0% | 0% |
 | False positive rate | <1% | 0.3% |
 | Violation resolution time (L2) | <1h | 23 min avg |
-| Quality score stability | 100/100 | 100/100 |
+| Quality score stability | doctrine-enforced | doctrine-enforced |
 
 These metrics are monitored continuously by the Quality Floor Guardian and displayed on the platform's quality dashboard.
 

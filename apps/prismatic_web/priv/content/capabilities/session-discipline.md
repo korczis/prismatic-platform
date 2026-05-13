@@ -22,7 +22,7 @@ image_alt = "Session Discipline - Prismatic Platform"
 
 ## Overview
 
-The Mandatory Session Discipline Protocol ensures that every development session on the Prismatic Platform is tracked, committed continuously, and pushed to remote. No work is ever lost, no changes go untracked, and every session produces a complete audit trail from issue creation through implementation to final push. This protocol governs all development activity across the platform's 99 umbrella applications and 2.8 million lines of code.
+The Mandatory Session Discipline Protocol ensures that every development session on the Prismatic Platform is tracked, committed continuously, and pushed to remote. No work is ever lost, no changes go untracked, and every session produces a complete audit trail from issue creation through implementation to final push. This protocol governs all development activity across the platform's 99 umbrella applications and ~99,800 lines of code.
 
 Session Discipline addresses a class of failures that no amount of code quality enforcement can prevent: work loss due to uncommitted changes, untracked sessions that produce orphaned code, and knowledge loss when session context is not preserved. These failures are particularly insidious because they are invisible until the damage is done -- a power failure, a system crash, or simply ending a session without pushing can result in hours of lost work.
 
