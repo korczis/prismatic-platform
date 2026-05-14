@@ -1,0 +1,89 @@
+/* ============================================================================
+ * Dashboard Theme — CSS variable contract
+ *
+ * MUST mirror PrismaticWeb.DashboardTheme (Elixir token getters).
+ * Edit BOTH places or none.
+ *
+ * Naming: --dashboard-* for raw tokens, --status-* for semantic mapping,
+ *         --chart-* for chart-specific aliases.
+ *
+ * Dark-only by design. No light-mode variant.
+ * ============================================================================
+ */
+
+:root {
+  /* Background spectrum */
+  --dashboard-bg-deep: #0a0e1a;
+  --dashboard-bg-panel: #111827;
+  --dashboard-bg-elevated: #1f2937;
+
+  /* Neon accent palette */
+  --dashboard-neon-cyan: #00d4ff;
+  --dashboard-neon-purple: #a855f7;
+  --dashboard-neon-green: #22c55e;
+  --dashboard-neon-orange: #fb923c;
+  --dashboard-neon-red: #ef4444;
+  --dashboard-neon-yellow: #fbbf24;
+
+  /* Status semantics */
+  --status-healthy: var(--dashboard-neon-green);
+  --status-warning: var(--dashboard-neon-yellow);
+  --status-critical: var(--dashboard-neon-red);
+  --status-info: var(--dashboard-neon-cyan);
+  --status-neutral: #6b7280;
+
+  /* Chart series palette (4 base, 2 extended) */
+  --chart-series-1: var(--dashboard-neon-cyan);
+  --chart-series-2: var(--dashboard-neon-purple);
+  --chart-series-3: var(--dashboard-neon-green);
+  --chart-series-4: var(--dashboard-neon-orange);
+  --chart-series-5: var(--dashboard-neon-red);
+  --chart-series-6: var(--dashboard-neon-yellow);
+
+  /* Chart chrome */
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-text: rgba(255, 255, 255, 0.6);
+  --chart-tooltip-bg: rgba(17, 24, 39, 0.95);
+  --chart-tooltip-border: rgba(255, 255, 255, 0.1);
+
+  /* Spacing tokens */
+  --dashboard-card-padding: 1.5rem;
+  --dashboard-section-gap: 2rem;
+  --dashboard-inline-gap: 0.5rem;
+  --dashboard-grid-gap: 1rem;
+
+  /* Border radius */
+  --dashboard-radius-card: 0.75rem;
+  --dashboard-radius-pill: 9999px;
+  --dashboard-radius-input: 0.5rem;
+  --dashboard-radius-modal: 1rem;
+}
+
+/* Utility classes that consume tokens.
+ * Keep this list small — most styling should go through Tailwind
+ * extend.colors.dashboard.* (see tailwind.config.js).
+ */
+.dashboard-panel {
+  background-color: var(--dashboard-bg-panel);
+  border-radius: var(--dashboard-radius-card);
+  padding: var(--dashboard-card-padding);
+}
+
+.dashboard-elevated {
+  background-color: var(--dashboard-bg-elevated);
+  border-radius: var(--dashboard-radius-card);
+  padding: var(--dashboard-card-padding);
+}
+
+.dashboard-status-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--dashboard-radius-pill);
+}
+
+.dashboard-status-dot--healthy { background-color: var(--status-healthy); }
+.dashboard-status-dot--warning { background-color: var(--status-warning); }
+.dashboard-status-dot--critical { background-color: var(--status-critical); }
+.dashboard-status-dot--info { background-color: var(--status-info); }
+.dashboard-status-dot--neutral { background-color: var(--status-neutral); }

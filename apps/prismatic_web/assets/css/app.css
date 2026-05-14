@@ -22,6 +22,9 @@
    render identically to the promo site. FLLM:CUSTOM_CSS_OK marker preserved
    inside the source file. */
 @import './promo-ui-components.css';
+/* Dashboard theme — neon palette, dark backgrounds, status semantics.
+   Mirrors PrismaticWeb.DashboardTheme Elixir module. */
+@import './dashboard-theme.css';
 
 /* Alpine.js x-cloak: prevent dropdown flash on page load.
    Must come AFTER all @import rules per CSS spec. */

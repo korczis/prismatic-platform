@@ -79,6 +79,26 @@ module.exports = {
           900: '#312e81',
           950: '#1e1b4b',
         },
+        // Dashboard palette — mirrors PrismaticWeb.DashboardTheme and
+        // assets/css/dashboard-theme.css. Add new tokens in all three places.
+        // Usage: bg-dashboard-bg-panel, text-dashboard-neon-cyan,
+        // border-dashboard-bg-elevated, etc.
+        dashboard: {
+          'bg-deep': '#0a0e1a',
+          'bg-panel': '#111827',
+          'bg-elevated': '#1f2937',
+          'neon-cyan': '#00d4ff',
+          'neon-purple': '#a855f7',
+          'neon-green': '#22c55e',
+          'neon-orange': '#fb923c',
+          'neon-red': '#ef4444',
+          'neon-yellow': '#fbbf24',
+          'status-healthy': '#22c55e',
+          'status-warning': '#fbbf24',
+          'status-critical': '#ef4444',
+          'status-info': '#00d4ff',
+          'status-neutral': '#6b7280',
+        },
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-in-out',
