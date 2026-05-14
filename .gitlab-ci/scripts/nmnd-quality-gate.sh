@@ -66,10 +66,16 @@ validate_nmnd_compliance() {
         COMPLIANCE_STATUS=$(jq -r '.compliance_status[0]' "$NMND_REPORT" 2>/dev/null || echo "unknown")
     else
         echo -e "${RED}❌ NMND report not generated${NC}"
-        TOTAL_VIOLATIONS="unknown"
-        CRITICAL_VIOLATIONS="unknown"
-        HIGH_VIOLATIONS="unknown"
-        MEDIUM_VIOLATIONS="unknown"
+        # Numeric defaults — downstream `[ "$VAR" -gt 0 ]` checks (lines ~174,
+        # 247, 252, 257, 269, 380) trigger an arithmetic error under
+        # `set -euo pipefail` if any of these are strings like "unknown",
+        # which silently kills the script before it can report the missing
+        # report. Keep COMPLIANCE_STATUS as a string — only numeric vars need
+        # numeric defaults.
+        TOTAL_VIOLATIONS="0"
+        CRITICAL_VIOLATIONS="0"
+        HIGH_VIOLATIONS="0"
+        MEDIUM_VIOLATIONS="0"
         COMPLIANCE_STATUS="unknown"
     fi
 

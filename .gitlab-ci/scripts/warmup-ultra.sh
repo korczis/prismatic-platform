@@ -14,6 +14,18 @@
 
 set -euo pipefail
 
+# Resource constraints for saas-linux-medium-amd64 (~4 GB RAM, 2 vCPU).
+# Default `make -j N` saturates RAM during EXLA's XLA extension C++ compile,
+# OOM-kills cc1plus, and the warmup job dies at ~5min into a 8-min budget.
+# - MAKEFLAGS=-j2 caps parallelism to fit the runner.
+# - EXLA_BUILD=false uses the precompiled NIF (default true → builds from source).
+# - XLA_BUILD=false uses the precompiled XLA extension (already the default but explicit).
+# - ELIXIR_ERL_OPTIONS adds half-the-cores BEAM scheduler limit during warmup compile.
+export MAKEFLAGS="${MAKEFLAGS:--j2}"
+export EXLA_BUILD="${EXLA_BUILD:-false}"
+export XLA_BUILD="${XLA_BUILD:-false}"
+export EXLA_TARGET="${EXLA_TARGET:-cpu}"
+
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'

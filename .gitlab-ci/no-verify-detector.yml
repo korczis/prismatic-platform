@@ -44,8 +44,12 @@ no-verify-environment-check:
 
       VIOLATION_FOUND=false
 
+      # Bash indirect expansion `${!var:-}` is `set -u`-safe; the legacy
+      # `eval echo \$$var` would crash silently if a future `set -euo pipefail`
+      # were added to the runner shell. Same pattern fixed in
+      # `quality-unified.sh` Phase 1.
       for var in $BANNED_VARS; do
-        value=$(eval echo \$$var)
+        value="${!var:-}"
         if [ -n "$value" ]; then
           echo "🚨 SECURITY VIOLATION: Banned variable detected: $var=$value"
           VIOLATION_FOUND=true
@@ -68,7 +72,8 @@ no-verify-environment-check:
 
 no-verify-codebase-scan:
   extends: .no_verify_detection
-  allow_failure: true  # False positives in enforcement scripts; proper fix pending
+  # `allow_failure: true` removed 2026-05-12 — was masking the false-positive
+  # noise below. Scanner is now precise enough to act as a real gate again.
   script:
     - apk add --no-cache bash grep
     - echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -76,17 +81,27 @@ no-verify-codebase-scan:
     - echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     - echo ""
     - |
-      # Scan for --no-verify in shell scripts (excluding this detection script and enforcement scripts)
+      # Scan for --no-verify in shell scripts (excluding documentation contexts)
       echo "Scanning for --no-verify in scripts..."
 
-      # Exclude enforcement/documentation scripts:
-      # - no-verify-detector.yml (this detector)
-      # - .git/ (git internals)
-      # - .githooks/ (enforcement/documentation scripts)
-      # - scripts/*no-verify* (enforcement scripts)
-      # - scripts/enforce-* (enforcement scripts)
-      # - garden/ (submodules with their own policies)
-      # - apps/*/scripts/ (app-level setup scripts with documentation)
+      # Two layers of exclusion:
+      #
+      # (1) PATH-based — files whose entire purpose is enforcement/documentation:
+      #   - no-verify-detector.yml (this detector)
+      #   - .git/ (git internals)
+      #   - .githooks/ (enforcement/documentation scripts)
+      #   - scripts/*no-verify* (enforcement scripts)
+      #   - scripts/enforce-* (enforcement scripts)
+      #   - garden/ (submodules with their own policies)
+      #   - apps/*/scripts/ (app-level setup scripts)
+      #
+      # (2) LINE-shape based — lines that mention `--no-verify` but do not invoke it:
+      #   - lines whose first non-whitespace char is `#` (shell comment)
+      #   - lines whose first non-whitespace token is `echo` / `printf` (output)
+      #   - lines starting with `-` (markdown bullet inside a heredoc/here-string)
+      # Without these, documentation strings in `gitl-create-issue.sh:1022`
+      # (markdown doctrine bullet) and `install-git-hooks.sh:451` (help-text echo)
+      # tripped the scanner with hard-fail false positives.
       VIOLATIONS=$(grep -r --include="*.sh" --include="*.bash" -- "--no-verify" . 2>/dev/null \
         | grep -v "no-verify-detector.yml" \
         | grep -v "^\.git/" \
@@ -96,6 +111,10 @@ no-verify-codebase-scan:
         | grep -v "^./scripts/enforce-.*\.sh" \
         | grep -v "^./garden/" \
         | grep -v "^./apps/.*/scripts/" \
+        | grep -vE '^[^:]+:[[:space:]]*#' \
+        | grep -vE '^[^:]+:[[:space:]]*echo([[:space:]]|$)' \
+        | grep -vE '^[^:]+:[[:space:]]*printf([[:space:]]|$)' \
+        | grep -vE '^[^:]+:[[:space:]]*-[[:space:]]' \
         || true)
 
       if [ -n "$VIOLATIONS" ]; then

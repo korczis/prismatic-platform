@@ -90,13 +90,17 @@ defmodule PrismaticClaude.Blackboard do
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
   def init(_opts) do
-    # Create ETS tables for different memory temperatures
+    # Create ETS tables for different memory temperatures. Whereis-then-create
+    # survives GenServer restart and parallel-compile race (RC15).
+    set_opts = [:set, :public, :named_table, {:read_concurrency, true}]
+    bag_opts = [:bag, :public, :named_table, {:read_concurrency, true}]
+
     tables = %{
-      hot: :ets.new(@hot_memory, [:set, :public, :named_table, {:read_concurrency, true}]),
-      warm: :ets.new(@warm_memory, [:set, :public, :named_table, {:read_concurrency, true}]),
-      cold: :ets.new(@cold_memory, [:set, :public, :named_table, {:read_concurrency, true}]),
-      patterns: :ets.new(@patterns, [:bag, :public, :named_table, {:read_concurrency, true}]),
-      stats: :ets.new(@stats, [:set, :public, :named_table, {:read_concurrency, true}])
+      hot: ensure_ets_table(@hot_memory, set_opts),
+      warm: ensure_ets_table(@warm_memory, set_opts),
+      cold: ensure_ets_table(@cold_memory, set_opts),
+      patterns: ensure_ets_table(@patterns, bag_opts),
+      stats: ensure_ets_table(@stats, set_opts)
     }
 
     # Initialize statistics
@@ -1300,5 +1304,14 @@ defmodule PrismaticClaude.Blackboard do
     # (this is called from handle_info(:breathe) → update_vitals())
     status = build_memory_status()
     status.utilization.memory_usage_mb / 1000  # Convert to GB for 0-1 scale
+  end
+
+  # Idempotent ETS table creation. See RC15 in the ARCHER SUPREME GitLab CI
+  # mission report (`tmp/reports/gitlab_ci_final.md`).
+  defp ensure_ets_table(name, opts) do
+    case :ets.whereis(name) do
+      :undefined -> :ets.new(name, opts)
+      ref -> ref
+    end
   end
 end

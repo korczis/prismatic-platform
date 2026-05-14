@@ -314,10 +314,20 @@ defmodule PrismaticSafety.CrossAppIntegrationMapper do
   def init(opts) do
     Logger.info("[CrossAppIntegrationMapper] Initializing integration mapping system...")
 
-    # Create ETS tables for fast lookups
-    :ets.new(@dependency_graph_table, [:set, :named_table, :public, read_concurrency: true])
-    :ets.new(@data_flow_table, [:set, :named_table, :public, read_concurrency: true])
-    :ets.new(@integration_metrics_table, [:set, :named_table, :public, read_concurrency: true])
+    # Create ETS tables for fast lookups. Use whereis-then-create to survive a
+    # GenServer restart (or a parallel-compile race where another process
+    # already created the named table) — bare `:ets.new/2` raises
+    # ArgumentError when the named table already exists, which has been
+    # observed under CI compile-time parallelism (RC15).
+    for table <- [@dependency_graph_table, @data_flow_table, @integration_metrics_table] do
+      case :ets.whereis(table) do
+        :undefined ->
+          :ets.new(table, [:set, :named_table, :public, read_concurrency: true])
+
+        _existing ->
+          :ok
+      end
+    end
 
     state = %{
       apps: [],

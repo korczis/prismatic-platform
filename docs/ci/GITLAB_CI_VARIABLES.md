@@ -59,6 +59,18 @@ them — the includes are gated to schedule/web/api/tag triggers.
 
 **All MUST be Protected + Masked** unless noted otherwise.
 
+**Deploy Context**: These variables are consumed by `production-validation-doctrine` phases:
+- **Phase 1 (Pre-deploy)**: Environment validation, secret availability checks
+- **Phase 2 (Deploy)**: Blue-green activation, infrastructure provisioning
+- **Phase 3 (Post-deploy)**: Health checks, functional validation, performance baseline
+
+**Security Notes**:
+- Never log or echo secret variables (GitLab masking prevents accidental exposure)
+- Rotate tokens quarterly (`DOCKERHUB_TOKEN`, `FLY_API_TOKEN`, `GITLAB_TOKEN`)
+- SSH_PRIVATE_KEY must use File-type variable (GitLab does not mask inline PEM blocks)
+- Protected variables are available only on protected branches (`main`, release tags)
+- Masked variables are redacted in CI job logs but visible in GitLab Settings → CI/CD → Variables
+
 | Variable | Required for | Scope | Protected | Masked | Type |
 |----------|-------------|-------|-----------|--------|------|
 | `DOCKERHUB_USERNAME` | docker-k8s-deploy | deploy | yes | no | String (~10 chars) |
@@ -84,6 +96,18 @@ them — the includes are gated to schedule/web/api/tag triggers.
 | `EMAIL_WEBHOOK_URL` | notifications | post | yes | yes | URL with secret token |
 | `METRICS_WEBHOOK_URL` | notifications | post | yes | yes | URL with secret token |
 | `GITLAB_TOKEN` | auto-version-bump | .post | yes | yes | Project access token (api scope) |
+
+## Defaults and inheritance
+
+| Context | MIX_ENV | POSTGRES_DB | Note |
+|---------|---------|-------------|------|
+| Local dev (`.envrc.local`) | `dev` | (none) | Uses local .envrc, not committed |
+| CI test jobs (`.gitlab-ci.yml`) | `test` | `prismatic_test` | Inline values, never override in GitLab |
+| Staging deploy | `prod` | `prismatic_staging` | Set via FLY_STAGING_APP_NAME secret |
+| Production deploy | `prod` | `prismatic_production` | Set via FLY_APP secret |
+
+**Gotcha**: If `MIX_ENV` is undefined in CI, Elixir defaults to `dev` (insecure). All inline definitions
+in `.gitlab-ci.yml` are safeguards to prevent accidental dev behavior in test/staging/prod pipelines.
 
 ## Setup checklist
 
@@ -126,8 +150,15 @@ glab api "projects/korczis%2Fprismatic-platform/variables" 2>/dev/null \
 
 ## Related docs
 
-- `tmp/reports/gitlab_ci_inventory.md` — full CI surface inventory
-- `tmp/reports/gitlab_ci_failures.md` — known failure traces
-- `tmp/reports/gitlab_ci_env_requirements.md` — masked credential audit
-- `tmp/reports/gitlab_ci_final.md` — ARCHER SUPREME mission final report
-- `.aiad/policies/team-no-bypass-doctrine.policy.md` — TEAM doctrine
+- **Policy & Doctrine**:
+  - [`.aiad/policies/production-validation-doctrine.policy.md`](../../.aiad/policies/production-validation-doctrine.policy.md) — Three-phase deploy validation (pre-deploy, post-deploy, health checks)
+  - [`.aiad/policies/team-no-bypass-doctrine.policy.md`](../../.aiad/policies/team-no-bypass-doctrine.policy.md) — TEAM doctrine (no bypass enforcement)
+  - [`.aiad/policies/seal-security-enforcement.policy.md`](../../.aiad/policies/seal-security-enforcement.policy.md) — SEAL doctrine (variable masking, secret protection)
+  - [`.aiad/policies/hygiene-repository-cleanliness.policy.md`](../../.aiad/policies/hygiene-repository-cleanliness.policy.md) — HYGIENE doctrine (secret containment)
+
+- **Platform & Development**:
+  - [`docs/CI_CD_PIPELINE.md`](../CI_CD_PIPELINE.md) — Full CI/CD pipeline architecture and stages
+  - [`docs/ci/GITLAB_CI_HARDENING_REPORT.md`](./GITLAB_CI_HARDENING_REPORT.md) — Security hardening audit
+  - [`docs/ci/LOCAL_RUNNER.md`](./LOCAL_RUNNER.md) — Local GitLab Runner setup
+  - [`.gitlab-ci.yml`](../../.gitlab-ci.yml) — Root CI/CD configuration
+  - [`docs/development/git-worktree-operating-system.md`](../development/git-worktree-operating-system.md) — WOS isolation for parallel sessions

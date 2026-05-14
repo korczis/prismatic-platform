@@ -57,10 +57,27 @@ defmodule PrismaticOsintCore.Application do
   end
 
   defp start_supervised do
-    children = [
-      # PubSub for tool execution streaming
-      {Phoenix.PubSub, name: Prismatic.PubSub},
+    children = build_pubsub_spec() ++ core_children()
 
+    Logger.debug("Starting PrismaticOsintCore application with #{length(children)} children")
+
+    opts = [strategy: :one_for_one, name: PrismaticOsintCore.Supervisor]
+    Supervisor.start_link(children, opts)
+  end
+
+  # Mirrors `Prismatic.Application.build_pubsub_spec/0` — both apps share the
+  # `Prismatic.PubSub` named instance, so whichever app boots second must skip
+  # starting it. Without this guard, `prismatic_osint_core` crashes its boot
+  # tree with `:already_started` whenever `prismatic` boots first.
+  defp build_pubsub_spec do
+    case Process.whereis(Prismatic.PubSub) do
+      nil -> [{Phoenix.PubSub, name: Prismatic.PubSub}]
+      _pid -> []
+    end
+  end
+
+  defp core_children do
+    [
       # Task supervisor for async tool execution
       {Task.Supervisor, name: PrismaticOsintCore.TaskSupervisor},
 
@@ -80,10 +97,5 @@ defmodule PrismaticOsintCore.Application do
       # Investigation subsystem supervisor - manages investigation orchestration
       PrismaticOsintCore.Investigation.Supervisor
     ]
-
-    Logger.debug("Starting PrismaticOsintCore application with #{length(children)} children")
-
-    opts = [strategy: :one_for_one, name: PrismaticOsintCore.Supervisor]
-    Supervisor.start_link(children, opts)
   end
 end

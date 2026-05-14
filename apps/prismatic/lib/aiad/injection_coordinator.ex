@@ -57,6 +57,11 @@ defmodule AIAD.InjectionCoordinator do
 
   require Logger
 
+  # AIAD.BackupManager lives in .aiad/lib/, loaded at runtime by
+  # Mix.Tasks.Aiad.Import/Status (see ensure_aiad_modules_loaded/0).
+  # Suppress compile-time undefined-module warnings.
+  @compile {:no_warn_undefined, [AIAD.BackupManager]}
+
   alias AIAD.{
     AdaptationEngine,
     BackupManager,

@@ -90,26 +90,23 @@ defmodule Mix.Tasks.Aiad.Import do
   # Detect AIAD lib path (from umbrella root)
   @aiad_lib_path Path.expand("../../../../../../.aiad/lib", __DIR__)
 
-  # Add AIAD lib to code path (only if .aiad/lib exists - not present in Docker builds)
-  if File.dir?(@aiad_lib_path) do
-    Code.prepend_path(@aiad_lib_path)
-
-    # Require AIAD modules
-    for file <- ~w(json.ex parser.ex extractor.ex builder.ex) do
-      path = Path.join(@aiad_lib_path, file)
-      if File.exists?(path), do: Code.require_file(path)
-    end
-  end
-
-  # Bridge modules - using app-local versions instead of .aiad versions to avoid duplicate module error
-  # Code.require_file(Path.join([@aiad_lib_path, "bridge", "parser.ex"]))
-  # Code.require_file(Path.join([@aiad_lib_path, "bridge", "merger.ex"]))
+  # NOTE (2026-05-12): The legacy `if File.dir?(@aiad_lib_path) do
+  # Code.prepend_path(...); Code.require_file(...) end` block executed at
+  # MODULE-LOAD time (i.e., on every `mix compile` that loads this Mix task,
+  # which is most of them). That redefined `AIAD.Parser`/`AIAD.Extractor`/
+  # `AIAD.Builder` already shipped under `apps/prismatic/lib/aiad/`, producing
+  # `redefining module …` warnings on every umbrella compile and pushing
+  # warmup over budget. Defer to function-call time via
+  # `ensure_aiad_modules_loaded/0` so the load only happens when the task is
+  # actually invoked.
 
   alias AIAD.Bridge.Parser
 
   @impl Mix.Task
   @spec run(term()) :: term()
   def run(args) do
+    ensure_aiad_modules_loaded()
+
     {opts, _args, _invalid} =
       OptionParser.parse(args,
         strict: [
@@ -678,5 +675,18 @@ defmodule Mix.Tasks.Aiad.Import do
     |> DateTime.truncate(:second)
     |> DateTime.to_iso8601()
     |> String.replace(":", "-")
+  end
+
+  # Lazy-load `.aiad/lib/*.ex` only when this task actually runs. Idempotent:
+  # `Code.ensure_loaded?/1` short-circuits the second invocation.
+  defp ensure_aiad_modules_loaded do
+    if File.dir?(@aiad_lib_path) and not Code.ensure_loaded?(AIAD.Bridge.Parser) do
+      Code.prepend_path(@aiad_lib_path)
+
+      for file <- ~w(json.ex parser.ex extractor.ex builder.ex) do
+        path = Path.join(@aiad_lib_path, file)
+        if File.exists?(path), do: Code.require_file(path)
+      end
+    end
   end
 end

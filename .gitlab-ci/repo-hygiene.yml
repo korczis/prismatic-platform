@@ -12,7 +12,10 @@
 
 repo-hygiene:check:
   stage: quality
-  image: alpine:latest
+  # Pinned: `alpine:latest` is a floating tag, can change between runs and
+  # silently break the script (alpine 3.21+ ships busybox grep with subtle
+  # regex differences). Match the same Alpine major as ci:config:self-check.
+  image: alpine:3.20
   before_script:
     - apk add --no-cache bash git
   script:

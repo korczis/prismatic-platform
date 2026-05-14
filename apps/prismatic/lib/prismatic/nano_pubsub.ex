@@ -195,12 +195,21 @@ defmodule Prismatic.NanoPubSub do
 
   @impl GenServer
   def init(_opts) do
-    # Create ETS tables for priority queues
-    :ets.new(@critical_queue, [:ordered_set, :public, :named_table])
-    :ets.new(@high_queue, [:ordered_set, :public, :named_table])
-    :ets.new(@normal_queue, [:ordered_set, :public, :named_table])
-    :ets.new(@low_queue, [:ordered_set, :public, :named_table])
-    :ets.new(@large_payloads, [:set, :public, :named_table])
+    # Create ETS tables for priority queues. Whereis-then-create survives
+    # GenServer restart and parallel-compile race (RC15) — bare `:ets.new/2`
+    # raises ArgumentError if the named table already exists.
+    for {name, opts} <- [
+          {@critical_queue, [:ordered_set, :public, :named_table]},
+          {@high_queue, [:ordered_set, :public, :named_table]},
+          {@normal_queue, [:ordered_set, :public, :named_table]},
+          {@low_queue, [:ordered_set, :public, :named_table]},
+          {@large_payloads, [:set, :public, :named_table]}
+        ] do
+      case :ets.whereis(name) do
+        :undefined -> :ets.new(name, opts)
+        _ref -> :ok
+      end
+    end
 
     # Start priority workers
     schedule_worker(:critical, @critical_worker_interval_ms)

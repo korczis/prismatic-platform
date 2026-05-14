@@ -14,7 +14,10 @@
 # ShellCheck Base Template
 # -----------------------------------------------------------------------------
 .shellcheck_base:
-  image: koalaman/shellcheck-alpine:stable
+  # Pinned: `:stable` is a floating tag — non-deterministic across runs.
+  # v0.10.0 is the latest GA at audit time (2026-05-12); bump deliberately
+  # in a separate PR with full re-lint of every shell script in the repo.
+  image: koalaman/shellcheck-alpine:v0.10.0
   stage: quality
   variables:
     SHELLCHECK_FORMAT: "gcc"

@@ -51,6 +51,11 @@ defmodule AIAD.DeploymentEngine do
 
   require Logger
 
+  # AIAD.BackupManager + AIAD.MergeStrategy live in .aiad/lib/, loaded at runtime
+  # by Mix.Tasks.Aiad.Import/Status (see ensure_aiad_modules_loaded/0). Suppress
+  # compile-time undefined-module warnings.
+  @compile {:no_warn_undefined, [AIAD.BackupManager, AIAD.MergeStrategy]}
+
   alias AIAD.{BackupManager, MergeStrategy}
 
   @type project_path :: String.t()
