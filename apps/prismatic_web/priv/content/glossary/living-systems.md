@@ -27,7 +27,7 @@ image_alt = "Living Systems - Prismatic Platform"
 
 A **living system** in software engineering is an architecture that exhibits characteristics traditionally associated with biological organisms: self-healing, adaptation, evolution, reproduction, and homeostasis. Unlike static software that requires manual maintenance and explicit updates, living systems autonomously monitor their own health, repair degraded components, adapt to changing environmental conditions, and evolve their capabilities over time. The concept draws from general systems theory, autopoiesis (self-creation), and cybernetics to create software that is fundamentally alive in its operational characteristics.
 
-In the context of the Prismatic Platform, living systems represent a core architectural philosophy where the platform's 115 umbrella applications, 530 AIAD agents, and quality infrastructure collectively form an organism that maintains itself at a 100/100 quality score through autonomous feedback loops, self-healing mechanisms, and evolutionary generation cycles.
+In the context of the Prismatic Platform, living systems represent a core architectural philosophy where the platform's 115 umbrella applications, 530 AIAD agents, and quality infrastructure collectively form an organism that maintains itself at a 22-pillar doctrine compliance through autonomous feedback loops, self-healing mechanisms, and evolutionary generation cycles.
 
 ## Overview
 
@@ -359,7 +359,7 @@ The Self-Evolving Autonomous Development Framework (SEADF) implements 7 subsyste
 
 ## Use Cases
 
-**Autonomous Platform Operations**: The Prismatic Platform itself demonstrates living systems at scale. With 530 AIAD agents operating across 16 domains, the platform maintains a 100/100 quality score through autonomous quality regulation. The SEADF framework orchestrates self-healing, self-evolution, and self-monitoring without human intervention during normal operations.
+**Autonomous Platform Operations**: The Prismatic Platform itself demonstrates living systems at scale. With 530 AIAD agents operating across 16 domains, the platform maintains a 22-pillar doctrine compliance through autonomous quality regulation. The SEADF framework orchestrates self-healing, self-evolution, and self-monitoring without human intervention during normal operations.
 
 **High-Availability Telecommunications**: The Erlang/OTP ecosystem was originally built for Ericsson's telephone switches, which required 99.999% uptime (five nines). The AXD301 switch achieved 99.9999999% availability (nine nines) using living system principles: processes crash and restart, supervisors maintain system health, and hot code reloading enables evolution without downtime.
 

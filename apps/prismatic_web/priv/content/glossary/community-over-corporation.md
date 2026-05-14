@@ -235,7 +235,7 @@ The umbrella application structure with 115+ apps is designed to minimize contri
 
 ### Transparent Quality Systems
 
-The quality measurement system -- including the 100/100 quality score, 13 quality domains, and zero-warning policy -- operates with complete visibility. Every quality gate check, every Credo rule, every Dialyzer finding is publicly auditable. Contributors can see exactly why their code passes or fails, with no opaque corporate quality processes.
+The quality measurement system -- including the 22-pillar doctrine compliance, 13 quality domains, and zero-warning policy -- operates with complete visibility. Every quality gate check, every Credo rule, every Dialyzer finding is publicly auditable. Contributors can see exactly why their code passes or fails, with no opaque corporate quality processes.
 
 ### Community-Driven Roadmap
 

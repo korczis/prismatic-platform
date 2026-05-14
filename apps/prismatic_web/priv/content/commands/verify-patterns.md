@@ -201,7 +201,7 @@ Run `/verify-patterns --changed` as part of the pre-commit workflow. Catching an
 
 ### Anti-Pattern Zero Tolerance
 
-Maintain zero anti-patterns across the codebase. The platform's current perfect quality score of 100/100 was achieved partly through systematic anti-pattern elimination. Use `/verify-patterns --anti-patterns --all` periodically to verify this standard is maintained.
+Maintain zero anti-patterns across the codebase. The platform's current perfect quality score of doctrine-enforced was achieved partly through systematic anti-pattern elimination. Use `/verify-patterns --anti-patterns --all` periodically to verify this standard is maintained.
 
 ### Cross-Module Consistency Focus
 

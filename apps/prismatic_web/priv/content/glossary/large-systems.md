@@ -3,7 +3,7 @@ title = "Large Systems"
 weight = 50
 [extra]
 tags = ["glossary", "architecture", "scalability", "distributed-systems", "elixir", "otp", "umbrella"]
-description = "Large systems are software architectures that exceed the complexity threshold where traditional single-application development practices break down, requiring specialized approaches to modularization, supervision, testing, deployment, and operational management -- exemplified by the Prismatic Platform's 115-application umbrella with 2.8 million lines of code."
+description = "Large systems are software architectures that exceed the complexity threshold where traditional single-application development practices break down, requiring specialized approaches to modularization, supervision, testing, deployment, and operational management -- exemplified by the Prismatic Platform's 115-application umbrella with ~99,800 lines of code."
 category = "architecture"
 status = "active"
 author = "Tomas Korcak (korczis)"
@@ -31,7 +31,7 @@ image_alt = "Large Systems - Prismatic Platform"
 
 A large system is a software system whose size, complexity, and operational requirements exceed the point where single-team, single-application development practices are sufficient. Large systems are characterized by millions of lines of code, dozens to hundreds of distinct modules or services, multiple deployment targets, complex dependency graphs, multi-domain business logic, and operational requirements that demand specialized infrastructure for building, testing, deploying, and monitoring.
 
-The Prismatic Platform is a canonical example of a large system built with Elixir/OTP: 115 umbrella applications, approximately 2.8 million lines of code, 530+ AIAD agents, 48,124 total files, and a deployment spanning GitLab CI/CD, Fly.io, and GitHub Pages. Managing a system of this scale requires architectural patterns, tooling, and discipline that are qualitatively different from what works for small or medium-sized applications.
+The Prismatic Platform is a canonical example of a large system built with Elixir/OTP: 115 umbrella applications, approximately ~99,800 lines of code, 530+ AIAD agents, 48,124 total files, and a deployment spanning GitLab CI/CD, Fly.io, and GitHub Pages. Managing a system of this scale requires architectural patterns, tooling, and discipline that are qualitatively different from what works for small or medium-sized applications.
 
 ## Overview
 

@@ -31,7 +31,7 @@ image_alt = "Scientific Rigor - Prismatic Platform"
 
 **Scientific rigor** in software engineering is the disciplined application of the scientific method to the design, implementation, testing, and operation of software systems. It demands that engineering decisions be grounded in evidence rather than opinion, that claims about system behavior be falsifiable and verifiable, that experiments be reproducible, and that conclusions acknowledge uncertainty and limitations. Scientific rigor rejects dogma, appeals to authority, and untested assumptions in favor of systematic observation, controlled experimentation, and transparent reasoning.
 
-In the Prismatic Platform, scientific rigor is not an aspirational guideline but an enforced requirement. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework codifies seven non-negotiable axioms that operationalize scientific rigor: signal plurality, contradiction preservation, absence as information, time decay, unknown as valid, source independence, and provenance tracking. The [Trinity Gate](@/glossary/trinity-gate.md) requires that every significant claim pass structural, logical, and formal verification before being accepted. Together, these mechanisms ensure that the platform's 530+ agents, 115 applications, and 2.8 million lines of code evolve based on evidence, not folklore.
+In the Prismatic Platform, scientific rigor is not an aspirational guideline but an enforced requirement. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework codifies seven non-negotiable axioms that operationalize scientific rigor: signal plurality, contradiction preservation, absence as information, time decay, unknown as valid, source independence, and provenance tracking. The [Trinity Gate](@/glossary/trinity-gate.md) requires that every significant claim pass structural, logical, and formal verification before being accepted. Together, these mechanisms ensure that the platform's 530+ agents, 115 applications, and ~99,800 lines of code evolve based on evidence, not folklore.
 
 ## Historical Foundations
 
@@ -247,7 +247,7 @@ Each evolution cycle produces a structured report documenting the hypothesis, me
 
 ## Relationship to Quality Culture
 
-Scientific rigor is the foundation upon which the platform's quality culture is built. The Quality Floor Guardian monitors quality metrics with statistical process control techniques borrowed from manufacturing science. Quality thresholds are set based on empirical analysis of what levels correlate with production reliability, not arbitrary round numbers. The 100/100 quality score represents genuine achievement across 13 independently measured domains, not a single inflated metric.
+Scientific rigor is the foundation upon which the platform's quality culture is built. The Quality Floor Guardian monitors quality metrics with statistical process control techniques borrowed from manufacturing science. Quality thresholds are set based on empirical analysis of what levels correlate with production reliability, not arbitrary round numbers. The 22-pillar doctrine compliance represents genuine achievement across 13 independently measured domains, not a single inflated metric.
 
 The [Quality DNA](@/glossary/quality-dna.md) system preserves cross-session quality context, ensuring that quality improvements are cumulative and that regressions are detected through comparison with historical baselines. This longitudinal tracking enables the platform to identify quality trends and intervene before problems become critical.
 

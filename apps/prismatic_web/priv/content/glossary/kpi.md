@@ -75,7 +75,7 @@ In software platform engineering, the challenge is not collecting metrics -- mod
 | "Zero warnings" | May exclude categories or suppress via `@moduletag` | Warning count across full `--warnings-as-errors` |
 | "1000+ tests" | Count says nothing about what is tested | Coverage by critical path, or test-to-module ratio |
 | "99.9% uptime" | Masks latency degradation during "up" periods | P95 latency + error rate during uptime |
-| "552 agents" | Count says nothing about agent quality or usage | Active agent utilization %, agent error rate |
+| "1,110 agent definitions (~70 runtime)" | Count says nothing about agent quality or usage | Active agent utilization %, agent error rate |
 | "18 pillars" | Pillar count is meaningless if enforcement is advisory | Pillars with blocking enforcement count |
 
 ## Technical Deep Dive

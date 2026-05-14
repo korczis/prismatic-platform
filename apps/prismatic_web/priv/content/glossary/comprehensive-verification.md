@@ -549,7 +549,7 @@ The Prismatic Platform enforces comprehensive verification through an 11-phase p
 10. **Design consistency** (TailwindCSS, Flowbite patterns)
 11. **Quality debt** (QDP quota compliance)
 
-### Quality Score: 100/100
+### Quality Score: doctrine-enforced
 
 The platform maintains a perfect quality score across 13 verification domains: Dialyzer, Credo, Compilation, DateTime Precision, Guard Functions, @impl Coverage, Memory Safety, Performance, Regression Prevention, Timing Patterns, TODO Management, Typespec Coverage, and Unsafe Map Access. All domains report zero violations.
 

@@ -32,7 +32,7 @@ The Cascade Quality Specialist is an L3 [strategic command](@/glossary/strategic
 
 CASCADE patterns are insidious because they appear individually minor but compound into significant [quality debt](@/glossary/quality-debt.md) when replicated across 90 umbrella applications containing over 6,600 Elixir source files. A single `length() > 0` anti-pattern (where `!= []` or pattern matching would be clearer and more efficient) might seem trivial, but when it appears in 200 locations across 40 applications, it represents both a maintenance burden and a systematic training signal that normalizes suboptimal code patterns for developers working in the codebase.
 
-The Cascade Quality Specialist has been instrumental in driving the platform's quality score to 100/100 (PERFECT) with zero quality debt remaining across all 13 quality domains. This was achieved through systematic detection, prioritized elimination, and preventive measures that ensure eliminated patterns do not recur.
+The Cascade Quality Specialist has been instrumental in driving the platform's quality score to doctrine-enforced (PERFECT) with zero quality debt remaining across all 13 quality domains. This was achieved through systematic detection, prioritized elimination, and preventive measures that ensure eliminated patterns do not recur.
 
 ## Operational Domain
 
@@ -135,12 +135,12 @@ The platform has achieved complete QDP elimination through 18 generations of sys
 | Pattern detection speed | < 2s | < 5s | Time for full codebase CASCADE scan |
 | Pre-commit block rate | 100% | 100% | New CASCADE instances blocked before commit |
 | Regression rate | 0% | < 1% | Percentage of eliminated patterns that recur |
-| Quality score | 100/100 | 100/100 | Platform quality score (PERFECT) |
+| Quality score | doctrine-enforced | doctrine-enforced | Platform quality score (PERFECT) |
 | Quality domains clean | 13/13 | 13/13 | All quality domains at zero violations |
 
 ## Enforcement
 
-The Cascade Quality Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. CASCADE patterns are not tolerated. New instances of eliminated patterns are blocked at the pre-commit hook with zero exceptions. Pattern elimination is verified through regression tests that prove the pattern cannot recur in the fixed location. Quality debt (QDP) must remain at zero -- any QDP increase triggers immediate remediation. The [Trinity Gate](@/glossary/trinity-gate.md) validates that pattern eliminations maintain structural consistency (removed code does not break dependencies), logical consistency (replacement code preserves original semantics), and formal correctness (type specifications and contracts remain valid after remediation). The platform's 100/100 quality score is treated as a floor, not a ceiling.
+The Cascade Quality Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. CASCADE patterns are not tolerated. New instances of eliminated patterns are blocked at the pre-commit hook with doctrine-enforced compliance. Pattern elimination is verified through regression tests that prove the pattern cannot recur in the fixed location. Quality debt (QDP) must remain at zero -- any QDP increase triggers immediate remediation. The [Trinity Gate](@/glossary/trinity-gate.md) validates that pattern eliminations maintain structural consistency (removed code does not break dependencies), logical consistency (replacement code preserves original semantics), and formal correctness (type specifications and contracts remain valid after remediation). The platform's 22-pillar doctrine compliance is treated as a floor, not a ceiling.
 
 ---
 

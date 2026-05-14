@@ -166,7 +166,7 @@ end
 
 The safety proof system integrates five core Lean4 theorems that provide mathematical guarantees for autonomous evolution. The Quality Preservation theorem proves that valid evolutions cannot decrease the system quality score. The Regression Prevention theorem proves that existing functionality is preserved across all evolutions. The Safety Boundedness theorem proves that autonomous actions cannot exceed acceptable risk thresholds. The Termination Guarantee theorem proves that evolution processes always terminate within bounded resources. The Human Override Preservation theorem -- axiomatically true -- proves that human override capability can never be disabled by any autonomous action.
 
-The CASCADE Methodology provides five proven quality evolution patterns extracted from the platform's achievement of a 100/100 quality score: Type Mismatch Elimination, Dead Code Removal, Empty Check Optimization, Timer Replacement, and Nuclear Cache Invalidation. Each pattern has a 100% success rate and is automatically applied during evolution cycles.
+The CASCADE Methodology provides five proven quality evolution patterns extracted from the platform's achievement of a 22-pillar doctrine compliance: Type Mismatch Elimination, Dead Code Removal, Empty Check Optimization, Timer Replacement, and Nuclear Cache Invalidation. Each pattern has a 100% success rate and is automatically applied during evolution cycles.
 
 ## Workflow Integration
 
@@ -194,7 +194,7 @@ In practice, most developers interact with this command indirectly through sched
 
 All evolution operations are governed by the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine with additional autonomous safety enforcement:
 
-- **NO MERCY**: Zero tolerance for quality regressions. The quality score must be preserved at 100/100 across all evolution cycles. Every evolution must produce measurable improvement or be rolled back. No incomplete evolutions are committed. The CASCADE methodology enforces 100% pattern compliance with zero regression tolerance.
+- **NO MERCY**: Zero tolerance for quality regressions. The quality score must be preserved at doctrine-enforced across all evolution cycles. Every evolution must produce measurable improvement or be rolled back. No incomplete evolutions are committed. The CASCADE methodology enforces 100% pattern compliance with zero regression tolerance.
 - **NO DOUBTS**: Every autonomous decision is backed by mathematical proof. Multi-LLM Byzantine Fault Tolerant consensus validates safety-critical decisions. Evolution strategies are generated from evidence-based analysis, not speculation. Lean4 formal verification provides proof-level confidence for critical changes. Human override capability is axiomatically preserved and continuously monitored.
 
 The command also enforces the [Addiction Preservation](@/glossary/contradiction-preservation.md) doctrine: contradictory evolution signals are preserved and analyzed rather than prematurely resolved, ensuring the full epistemic picture informs evolution decisions.

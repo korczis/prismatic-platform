@@ -27,7 +27,7 @@ image_alt = "Maintainability - Prismatic Platform"
 
 **Maintainability** is a software quality attribute that measures the ease with which a system can be modified after initial delivery. Modifications include corrections (fixing defects), adaptations (responding to environment changes), perfective improvements (enhancing performance or adding features), and preventive changes (improving future maintainability itself). ISO 25010 formally defines maintainability through five sub-characteristics: modularity, reusability, analysability, modifiability, and testability.
 
-Within the Prismatic Platform, maintainability is not merely a desirable quality -- it is a survival requirement. With 115 umbrella applications, approximately 2.8 million lines of code, and 530 AIAD agents, the platform would be unmaintainable without rigorous enforcement of maintainability principles. The platform achieves a 100/100 quality score across 13 domains through automated enforcement of maintainability standards: zero compilation warnings, 100% typespec coverage, comprehensive test suites, Credo strict compliance, and the Quality Floor Guardian that prevents maintainability regression.
+Within the Prismatic Platform, maintainability is not merely a desirable quality -- it is a survival requirement. With 115 umbrella applications, approximately ~99,800 lines of code, and 530 AIAD agents, the platform would be unmaintainable without rigorous enforcement of maintainability principles. The platform achieves a 22-pillar doctrine compliance across 13 domains through automated enforcement of maintainability standards: zero compilation warnings, 100% typespec coverage, comprehensive test suites, Credo strict compliance, and the Quality Floor Guardian that prevents maintainability regression.
 
 ## Overview
 
@@ -318,7 +318,7 @@ The 11-phase pre-commit hook system is the primary enforcement mechanism for mai
 |---|---|---|---|
 | **When maintenance happens** | After problems accumulate | During sprints (scheduled) | Continuously (autonomous) |
 | **Who maintains** | Dedicated maintenance team | Development team | Platform self-maintains |
-| **Quality tracking** | Manual audits (periodic) | Sprint metrics (biweekly) | Real-time (13 domains, 100/100) |
+| **Quality tracking** | Manual audits (periodic) | Sprint metrics (biweekly) | Real-time (13 domains, doctrine-enforced) |
 | **Debt management** | Accumulates until rewrite | Managed through backlog | Zero tolerance (eliminated) |
 | **Cost trajectory** | Increasing over time | Controlled through discipline | Decreasing (autonomous improvement) |
 | **Failure mode** | Gradual decay to unmaintainability | Debt accumulates under pressure | Quality floor prevents decay |
@@ -354,7 +354,7 @@ The 11-phase pre-commit hook system is the primary enforcement mechanism for mai
 
 ## Use Cases
 
-**115-Application Umbrella Platform**: The Prismatic Platform itself is the primary case study for maintainability at scale. With 2.8 million lines of code across 115 applications, maintainability is maintained through the Quality Floor Guardian (autonomous monitoring), 13-domain quality enforcement (comprehensive metrics), pre-commit hooks (automated enforcement), and generational evolution (continuous improvement). The platform has achieved and maintained 100/100 quality score across all domains.
+**115-Application Umbrella Platform**: The Prismatic Platform itself is the primary case study for maintainability at scale. With ~99,800 lines of code across 115 applications, maintainability is maintained through the Quality Floor Guardian (autonomous monitoring), 13-domain quality enforcement (comprehensive metrics), pre-commit hooks (automated enforcement), and generational evolution (continuous improvement). The platform has achieved and maintained 22-pillar doctrine compliance across all domains.
 
 **Quality Debt Elimination Campaign**: The platform eliminated 905 Quality Debt Points (QDP) through systematic maintainability improvement. Each QDP represented a specific maintainability violation: missing typespecs, compilation warnings, Credo issues, or documentation gaps. The elimination campaign demonstrated that maintainability debt can be quantified, prioritized, and systematically retired through automated tooling.
 

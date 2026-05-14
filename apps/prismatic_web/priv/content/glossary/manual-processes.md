@@ -390,7 +390,7 @@ Understanding manual processes connects to the broader automation and quality ar
 
 ## See Also
 
-- [Automated Self-Improvement](@/glossary/automated-self-improvement.md) -- how the platform automatically improves itself
+- [Automated Self-Improvement](@/glossary/automated-self-improvement.md) -- how the platform automatically is auto-evolution research-stage
 - [Continuous Deployment](@/glossary/continuous-deployment.md) -- automated deployment to production environments
 - [Quality Monitoring](@/glossary/quality-monitoring.md) -- automated observation of quality metrics over time
 - [Static Analysis](@/glossary/static-analysis.md) -- automated code analysis that replaces manual code inspection

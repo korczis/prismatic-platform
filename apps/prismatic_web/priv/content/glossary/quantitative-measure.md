@@ -29,7 +29,7 @@ image_alt = "Quantitative Measure - Prismatic Platform"
 
 A Quantitative Measure is a numerical, objective metric that captures a specific dimension of software quality, system performance, or platform health with sufficient precision to enable comparison, threshold enforcement, trend analysis, and data-driven decision-making. In the Prismatic Platform, quantitative measures form the empirical foundation upon which the entire quality architecture is built -- every quality gate evaluation, every DNA score, every evolution fitness calculation, and every trend prediction operates on quantitative measures rather than subjective assessments or qualitative judgments.
 
-The distinction between quantitative and qualitative measures is foundational to the platform's quality philosophy. A qualitative assessment such as "the code looks clean" is subjective, non-reproducible, and non-automatable. A quantitative measure such as "zero credo violations across 92 applications" is objective, reproducible, and mechanically enforceable. The Prismatic Platform's commitment to quantitative measurement reflects the broader NO MERCY, NO DOUBTS doctrine: claims about quality must be backed by evidence, and evidence must be numerical, traceable, and verifiable.
+The distinction between quantitative and qualitative measures is foundational to the platform's quality philosophy. A qualitative assessment such as "the code looks clean" is subjective, non-reproducible, and non-automatable. A quantitative measure such as "zero credo violations across 95 applications" is objective, reproducible, and mechanically enforceable. The Prismatic Platform's commitment to quantitative measurement reflects the broader NO MERCY, NO DOUBTS doctrine: claims about quality must be backed by evidence, and evidence must be numerical, traceable, and verifiable.
 
 Quantitative measures in the Prismatic Platform span multiple dimensions: correctness measures (type violations, test failures), style measures (credo violations, formatting deviations), performance measures (response times, throughput), coverage measures (test coverage, typespec coverage), and meta-measures (quality scores, fitness values, generation numbers). Each measure has a defined collection method, a documented threshold, a historical baseline, and an automated enforcement mechanism. Together, these measures provide a comprehensive numerical portrait of platform health that is updated in real time and persisted across development sessions through Quality DNA.
 
@@ -46,7 +46,7 @@ The platform organizes quantitative measures into a structured taxonomy based on
 | **Performance** | Page load time, render time, mount time, event time | Benchee, telemetry | 250ms / 100ms / 150ms / 50ms | Gate blocking |
 | **Coverage** | Test coverage %, typespec coverage %, @impl coverage | ExCoveralls, custom analyzers | 80% / context / 100% | Warning + tracking |
 | **Complexity** | Cyclomatic complexity, function length, module size | Credo, custom analyzers | Context-dependent | Advisory |
-| **Meta** | Quality score, fitness value, generation number | Quality DNA, SEADF | 100/100, 0.99+, Gen 19 | Evolution tracking |
+| **Meta** | Quality score, fitness value, generation number | Quality DNA, SEADF | doctrine-enforced, 0.99+, Gen 19 | Evolution tracking |
 | **Debt** | QDP count, TODO count, forbidden patterns | Custom scanners | 0 (eliminated) | Gate blocking |
 | **Security** | CVE count, vulnerability score, OWASP compliance | Dependency audit, SAST | 0 critical, 0 high | Gate blocking |
 

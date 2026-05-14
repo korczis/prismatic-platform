@@ -57,7 +57,7 @@ The Prismatic Platform's approach to sustainable funding is built on the princip
 
 The platform operates on two parallel tracks:
 
-**Open Source Track**: Four packages published under permissive licenses, maintained with the same [quality standards](@/glossary/quality-standard.md) as the commercial platform (100/100 quality score, zero warnings, full [test coverage](@/glossary/test-coverage.md)). These packages provide genuine standalone value and are not crippled versions of commercial features.
+**Open Source Track**: Four packages published under permissive licenses, maintained with the same [quality standards](@/glossary/quality-standard.md) as the commercial platform (22-pillar doctrine compliance, zero warnings, full [test coverage](@/glossary/test-coverage.md)). These packages provide genuine standalone value and are not crippled versions of commercial features.
 
 **Commercial Track**: The full platform with 115 applications, 530+ agents, advanced security operations (Color Teams, EASM, OSINT), and enterprise features. The commercial value proposition is built on integration, scale, and operational capabilities that go beyond what individual OSS packages provide.
 

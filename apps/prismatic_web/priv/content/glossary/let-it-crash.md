@@ -28,7 +28,7 @@ The philosophy produces systems that are paradoxically more reliable because the
 
 ## Joe Armstrong's Original Concept
 
-Joe Armstrong, the creator of Erlang, developed the let-it-crash philosophy while working on telephone switching systems at Ericsson in the late 1980s. Telephone switches are among the most demanding real-time systems: they must handle millions of concurrent calls with less than 2 hours of downtime per year (99.97% uptime). A single call failure is acceptable; a system-wide outage is not.
+Joe Armstrong, the creator of Erlang, developed the let-it-crash philosophy while working on telephone switching systems at Ericsson in the late 1980s. Telephone switches are among the most demanding real-time systems: they must handle millions of concurrent calls with less than 2 hours of downtime per year (production deployment in pilot phase). A single call failure is acceptable; a system-wide outage is not.
 
 Armstrong's key insight was that attempting to handle every possible error within the call-processing code made the code more complex and more fragile, not more reliable. Error handling code itself could contain bugs. Exception handlers could catch errors they were not designed for, masking the real problem. Defensive checks could become outdated as the system evolved, creating false confidence.
 

@@ -16,7 +16,7 @@ date_created = "2026-02-23"
 date_modified = "2026-02-23"
 keywords = ["Lean4", "Proof", "Construction", "Pipeline", "Testing", "lab", "formal methods", "Prismatic Platform", "Elixir", "Formal"]
 tags = ["lab", "formal-methods", "lean4-proof-construction-pipeline", "prismatic"]
-quality_score = 100
+quality_score = 0
 see_also = ["technologies", "capabilities", "agents"]
 image = "/images/sections/lab.png"
 image_alt = "Lean4 Proof Construction Pipeline - Prismatic Platform"
@@ -52,7 +52,7 @@ The choice of proof assistant is consequential for both expressiveness and autom
 
 ### Bridging the Research-Industry Gap
 
-The gap between formal methods research and industrial practice is well-documented. Academic verification projects typically operate on codebases of 10,000-100,000 lines with dedicated proof engineering teams. The Prismatic platform spans approximately 2.8 million lines across 90 umbrella applications. Applying traditional proof engineering methods would require a team of 50+ proof engineers working for years -- clearly impractical.
+The gap between formal methods research and industrial practice is well-documented. Academic verification projects typically operate on codebases of 10,000-100,000 lines with dedicated proof engineering teams. The Prismatic platform spans approximately ~99,800 lines across 90 umbrella applications. Applying traditional proof engineering methods would require a team of 50+ proof engineers working for years -- clearly impractical.
 
 Our approach bridges this gap through three mechanisms:
 

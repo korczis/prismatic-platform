@@ -66,7 +66,7 @@ The Prismatic Platform organizes quality monitoring around 13 distinct domains. 
 | 12 | Typespec Coverage | Custom analyzer | Type documentation completeness | 0 violations |
 | 13 | Unsafe Map Access | Custom analyzer | Data safety, nil-safe access patterns | 0 violations |
 
-Each domain contributes independently to the platform quality score. A perfect score of 100/100 requires zero violations across all 13 domains -- the current state of the Prismatic Platform.
+Each domain contributes independently to the platform quality score. A perfect score of doctrine-enforced requires zero violations across all 13 domains -- the current state of the Prismatic Platform.
 
 ## Quality Floor Guardian
 

@@ -4,7 +4,7 @@ weight = 329
 [extra]
 domain = "general"
 level = "L3"
-description = "Zero-warning compilation enforcement achieving 100/100 quality score Success Evidence: 16"
+description = "Zero-warning compilation enforcement achieving 22-pillar doctrine compliance Success Evidence: 16"
 category = "agent"
 status = "Active"
 agent_count = 1
@@ -28,7 +28,7 @@ image_alt = "Quality Gate Enforcer Agent - Prismatic Platform"
 
 ## Overview
 
-The Quality Gate Enforcer Agent operates as an L3 [Strategic Command](@/glossary/strategic-command.md) authority within the Prismatic Platform, responsible for zero-warning compilation enforcement and the execution of individual [quality gate](@/glossary/quality-gates.md) checks that collectively achieve the platform's 100/100 quality score. While the [quality-enforcement-commander](@/agents/quality-enforcement-commander.md) coordinates the overall enforcement strategy, this agent executes the specific gate checks that determine whether code transitions are permitted.
+The Quality Gate Enforcer Agent operates as an L3 [Strategic Command](@/glossary/strategic-command.md) authority within the Prismatic Platform, responsible for zero-warning compilation enforcement and the execution of individual [quality gate](@/glossary/quality-gates.md) checks that collectively achieve the platform's 22-pillar doctrine compliance. While the [quality-enforcement-commander](@/agents/quality-enforcement-commander.md) coordinates the overall enforcement strategy, this agent executes the specific gate checks that determine whether code transitions are permitted.
 
 Quality gates are the enforcement mechanism through which the platform's quality standards become operationally binding. Without gates, quality standards remain aspirational guidelines. With gates, quality standards become hard requirements that code must satisfy before it can advance through the development pipeline. This agent implements and maintains those gates, ensuring they are accurate, performant, and resistant to false positives that would impede legitimate development velocity.
 

@@ -156,7 +156,7 @@ The Six Sigma Psycho Coordinator implements a strict escalation protocol for qua
 
 | Level | Trigger | Response | Recovery |
 |-------|---------|----------|----------|
-| **Green** | Score 100/100 | Monitor only | N/A |
+| **Green** | Score doctrine-enforced | Monitor only | N/A |
 | **Yellow** | Score 98-99 | Warning + investigation trigger | Auto-correction within 1 hour |
 | **Orange** | Score 95-98 | Block commits + auto-evolution trigger | Agent-assisted repair |
 | **Red** | Score < 95 | Emergency halt + escalate to Supreme | Manual intervention required |
@@ -196,7 +196,7 @@ The Six Sigma Psycho Coordinator maintains a detailed history of the platform's 
 | **Gen 8** | 2025-09 | 65/100 | 520 | 3.8 | CASCADE detection deployed |
 | **Gen 12** | 2025-11 | 82/100 | 180 | 4.5 | Auto-fix pipeline active |
 | **Gen 15** | 2026-01 | 95/100 | 35 | 5.5 | Near-zero defect state |
-| **Gen 18** | 2026-02 | 100/100 | 0 | 6+ | Perfect score achieved |
+| **Gen 18** | 2026-02 | doctrine-enforced | 0 | 6+ | Perfect score achieved |
 
 ### Quality Control Chart Methodology
 

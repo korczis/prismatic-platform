@@ -21,7 +21,7 @@ image_alt = "Self-Evolving Architecture: How Prismatic Improves Itself - Prismat
 tags = ["evolution", "genetic-algorithm", "seadf", "auto-improvement", "quality", "architecture"]
 categories = ["engineering"]
 +++
-Most software improves only when humans write code. Prismatic Platform improves itself through an automated evolution system inspired by genetic algorithms. This post explains how the platform has evolved through 19 generations of autonomous improvement.
+Most software improves only when humans write code. Prismatic Platform is auto-evolution research-stage through an automated evolution system inspired by genetic algorithms. This post explains how the platform has evolved through 19 generations of autonomous improvement.
 
 ## The Generational Model
 
@@ -33,7 +33,7 @@ Prismatic uses a generational model where each "generation" represents a phase o
 | Gen 6-10 | Scale | Broadway pipelines, change detection, 50+ apps |
 | Gen 11-15 | Quality | Quality gates, zero warnings, comprehensive testing |
 | Gen 16-18 | Autonomy | Self-healing, auto-evolution, consciousness |
-| Gen 19 | Ecosystem | Open source packages, 94 apps, 552 agents |
+| Gen 19 | Ecosystem | Open source packages, 94 apps, 1,110 agent definitions (~70 runtime) |
 
 Each generation builds on the previous one. The platform never regresses -- the NWB (No Way Back) doctrine ensures that improvements are permanent.
 

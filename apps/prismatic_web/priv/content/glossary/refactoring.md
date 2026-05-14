@@ -45,7 +45,7 @@ The economics of refactoring follow a clear pattern:
 | **1 year** | [Technical debt](@/glossary/technical-debt.md) compounds exponentially | Debt stays near zero |
 | **2+ years** | Rewrite becomes cheaper than modification | Continuous evolution remains viable |
 
-The Prismatic Platform's 141 umbrella applications and approximately 2.8 million lines of code make refactoring essential for platform sustainability. Without continuous refactoring, the codebase would become unmaintainable within months.
+The Prismatic Platform's 141 umbrella applications and approximately ~99,800 lines of code make refactoring essential for platform sustainability. Without continuous refactoring, the codebase would become unmaintainable within months.
 
 ## Refactoring Techniques in Elixir
 
@@ -448,7 +448,7 @@ end
 
 When a module grows large enough to warrant its own application, extract it from the parent:
 
-The platform's 92 applications are the result of this refactoring pattern applied consistently over the project's lifetime. Each application has a focused responsibility, its own test suite, and explicit dependencies.
+The platform's 95 applications are the result of this refactoring pattern applied consistently over the project's lifetime. Each application has a focused responsibility, its own test suite, and explicit dependencies.
 
 ## Refactoring Anti-Patterns
 

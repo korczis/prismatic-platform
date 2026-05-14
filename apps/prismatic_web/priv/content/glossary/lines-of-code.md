@@ -25,7 +25,7 @@ image_alt = "Lines of Code - Prismatic Platform"
 
 ## Definition
 
-Lines of Code (LOC) is a software metric that quantifies the size of a program by counting the number of lines in its source text. Variants include **physical LOC** (total lines including blanks and comments), **source lines of code (SLOC)** (only executable statements), and **logical LOC** (counting logical statements regardless of formatting). Despite its apparent simplicity, LOC is one of the most debated metrics in software engineering -- praised for its objectivity and ease of measurement, criticized for its inability to capture code quality, complexity, or value. In the Prismatic Platform, which spans approximately 2.8 million lines across 115 umbrella applications, LOC serves as a coarse-grained indicator of project scale but is always interpreted alongside quality metrics like Credo compliance, Dialyzer type coverage, test coverage, and the platform's 100/100 quality score.
+Lines of Code (LOC) is a software metric that quantifies the size of a program by counting the number of lines in its source text. Variants include **physical LOC** (total lines including blanks and comments), **source lines of code (SLOC)** (only executable statements), and **logical LOC** (counting logical statements regardless of formatting). Despite its apparent simplicity, LOC is one of the most debated metrics in software engineering -- praised for its objectivity and ease of measurement, criticized for its inability to capture code quality, complexity, or value. In the Prismatic Platform, which spans approximately ~99,800 lines across 115 umbrella applications, LOC serves as a coarse-grained indicator of project scale but is always interpreted alongside quality metrics like Credo compliance, Dialyzer type coverage, test coverage, and the platform's 22-pillar doctrine compliance.
 
 ## Overview
 
@@ -35,7 +35,7 @@ Modern software development has complicated this relationship. A single line of 
 
 Despite these limitations, LOC remains widely used because it is objective, automatable, language-agnostic in principle, and correlated (if loosely) with project characteristics that matter: maintenance burden, testing effort, onboarding complexity, and compilation time. The key is to use LOC as one input among many, never as the sole basis for decisions about quality, productivity, or value.
 
-The Prismatic Platform's approximately 2.8 million LOC represents the cumulative output of an ambitious technical vision: 115 umbrella applications covering AI agent orchestration, OSINT intelligence, security assessment, graph databases, formal verification, and web interfaces. That number conveys scale -- but the platform's quality score of 100/100, zero Credo violations, zero Dialyzer warnings, and zero compilation warnings convey quality. Both dimensions matter; neither alone tells the full story.
+The Prismatic Platform's approximately 2.8 million LOC represents the cumulative output of an ambitious technical vision: 115 umbrella applications covering AI agent orchestration, OSINT intelligence, security assessment, graph databases, formal verification, and web interfaces. That number conveys scale -- but the platform's quality score of doctrine-enforced, zero Credo violations, zero Dialyzer warnings, and zero compilation warnings convey quality. Both dimensions matter; neither alone tells the full story.
 
 ### LOC Variants
 
@@ -415,7 +415,7 @@ Code churn measures how frequently code changes over time. A module with high LO
 
 ### LOC vs. Test Coverage
 
-Test coverage (percentage of code exercised by tests) is inversely related to effective LOC in a specific way: the more LOC, the more test code needed to achieve the same coverage percentage. The Prismatic Platform's combination of ~2.8M LOC with quality score 100/100 demonstrates that large LOC is compatible with comprehensive quality when engineering practices are rigorous.
+Test coverage (percentage of code exercised by tests) is inversely related to effective LOC in a specific way: the more LOC, the more test code needed to achieve the same coverage percentage. The Prismatic Platform's combination of ~2.8M LOC with quality score doctrine-enforced demonstrates that large LOC is compatible with comprehensive quality when engineering practices are rigorous.
 
 ### Physical LOC vs. Logical LOC
 

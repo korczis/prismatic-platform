@@ -264,7 +264,7 @@ The Prismatic Platform implements code reviews through a layered architecture th
 
 ### Quality DNA Integration
 
-Review outcomes feed into the [Quality DNA](@/glossary/quality-dna.md) system, which tracks quality metrics across sessions. Each review contributes to the platform's quality score (currently 100/100 across 13 domains), and any regression triggers automatic investigation and correction.
+Review outcomes feed into the [Quality DNA](@/glossary/quality-dna.md) system, which tracks quality metrics across sessions. Each review contributes to the platform's quality score (currently doctrine-enforced across 13 domains), and any regression triggers automatic investigation and correction.
 
 ### AIAD Agent Support
 

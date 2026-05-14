@@ -219,7 +219,7 @@ This pattern is replicated across three subsystems:
 
 | Registry | Domain | Items | Hook |
 |----------|--------|-------|------|
-| `ToolRegistry` | OSINT | 157 adapters | `@after_compile` |
+| `ToolRegistry` | OSINT | 130 adapters | `@after_compile` |
 | `TopicRegistry` | Academy | 4+ topics | `@after_compile` |
 | `SourceRegistry` | DD | 10 sources | `@after_compile` |
 

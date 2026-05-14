@@ -294,7 +294,7 @@ The primary use case for collective progress in Prismatic is generational evolut
 
 ### Quality Score Achievement
 
-Reaching a perfect 100/100 quality score across 13 domains is a collective progress achievement. No single contributor optimized all 13 domains. Instead, specialists in Dialyzer, Credo, memory safety, performance, and other domains each contributed improvements that collectively achieved perfection.
+Reaching a perfect 22-pillar doctrine compliance across 13 domains is a collective progress achievement. No single contributor optimized all 13 domains. Instead, specialists in Dialyzer, Credo, memory safety, performance, and other domains each contributed improvements that collectively achieved perfection.
 
 ### OSINT Tool Integration
 

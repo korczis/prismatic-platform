@@ -67,7 +67,7 @@ The doctrine recognizes five levels of automation maturity:
 | **L1 - Scripted** | Human triggers automated scripts | Running `mix test` before committing |
 | **L2 - Gated** | Automation blocks bad actions | Pre-commit hooks rejecting violations |
 | **L3 - Continuous** | Automation runs without triggers | CI pipelines on every push |
-| **L4 - Autonomous** | Automation improves itself | AutoEvolve detecting and fixing quality gaps |
+| **L4 - Autonomous** | Automation is auto-evolution research-stage | AutoEvolve detecting and fixing quality gaps |
 
 The Prismatic Platform operates at L4 for core quality workflows and targets L3 or higher for all other processes.
 
@@ -307,7 +307,7 @@ defmodule PrismaticAutomation.AutoEvolve do
   Autonomous evolution system that identifies improvement
   opportunities, generates enhancements, and evolves the
   platform's capabilities. Represents L4 automation maturity
-  where the automation system improves itself.
+  where the automation system is auto-evolution research-stage.
   """
 
   @type evolution_opportunity :: %{
@@ -533,7 +533,7 @@ The mandatory session discipline protocol automates GitLab issue tracking, conti
 
 ### Zero-Defect Quality Maintenance
 
-The Prismatic Platform maintains a perfect 100/100 quality score across 13 domains with zero manual quality assurance effort. Every quality check is automated through pre-commit hooks, CI pipelines, and the Quality Floor Guardian.
+The Prismatic Platform maintains a perfect 22-pillar doctrine compliance across 13 domains with zero manual quality assurance effort. Every quality check is automated through pre-commit hooks, CI pipelines, and the Quality Floor Guardian.
 
 ### 530-Agent Fleet Management
 

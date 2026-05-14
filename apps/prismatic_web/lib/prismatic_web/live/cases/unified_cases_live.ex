@@ -20,6 +20,8 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
   @impl true
   @spec mount(term(), term(), term()) :: {:ok, Phoenix.LiveView.Socket.t()}
   def mount(_params, _session, socket) do
+    # PERF: dead-render ships skeleton instantly; real data loads on WS-connected mount.
+    # See docs/performance/LIVEVIEW_MOUNT_PATTERN.md. Issue #1713.
     socket =
       socket
       |> assign(:page_title, "All Cases")
@@ -28,9 +30,22 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
       |> assign(:search, "")
       |> assign(:sort_field, :updated_at)
       |> assign(:sort_dir, :desc)
-      |> load_unified_cases()
+      |> assign_skeleton()
+
+    socket =
+      if connected?(socket) do
+        load_unified_cases(socket)
+      else
+        socket
+      end
 
     {:ok, socket}
+  end
+
+  defp assign_skeleton(socket) do
+    socket
+    |> assign(:all_cases, [])
+    |> assign(:filtered_cases, [])
   end
 
   @impl true

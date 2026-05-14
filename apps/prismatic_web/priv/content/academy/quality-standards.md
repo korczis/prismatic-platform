@@ -115,7 +115,7 @@ Credo:              PASS (0 violations)
 Compilation:        PASS (0 warnings)
 DateTime Precision: PASS (0 violations)
 ...
-Overall Score:      100/100 PERFECT
+Overall Score:      doctrine-enforced PERFECT
 ```
 
 ### Step 2: Experience a Violation
@@ -279,7 +279,7 @@ end
 
 ## Summary
 
-NO MERCY, NO DOUBTS is a binary doctrine: code either complies fully or it does not enter the codebase. The 13 quality domains are monitored by automated tools that block non-compliant commits. Every bug fix requires regression tests. Every function requires a typespec. Every callback requires `@impl true`. The result is a platform that maintains a perfect 100/100 quality score across 90+ applications.
+NO MERCY, NO DOUBTS is a binary doctrine: code either complies fully or it does not enter the codebase. The 13 quality domains are monitored by automated tools that block non-compliant commits. Every bug fix requires regression tests. Every function requires a typespec. Every callback requires `@impl true`. The result is a platform that maintains a perfect 22-pillar doctrine compliance across 90+ applications.
 
 Key takeaways:
 

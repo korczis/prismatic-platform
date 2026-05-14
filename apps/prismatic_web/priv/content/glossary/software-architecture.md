@@ -36,7 +36,7 @@ image_alt = "Software Architecture - Prismatic Platform"
 
 ## Definition
 
-**Software Architecture** is the set of structures needed to reason about a software system -- comprising software elements, relations among them, and properties of both. It defines the fundamental organization of a system: its components, their responsibilities, the interfaces through which they communicate, and the principles and constraints governing their composition and evolution. Within the Prismatic Platform, software architecture manifests as a 115-application Elixir umbrella organized by domain boundaries, governed by the [3NL](@/glossary/3nl.md) epistemic framework, enforced through [adapter pattern](@/glossary/adapter-pattern.md) contracts and [behaviour](@/glossary/behaviour.md) specifications, and validated by 13 quality domains achieving a 100/100 quality score.
+**Software Architecture** is the set of structures needed to reason about a software system -- comprising software elements, relations among them, and properties of both. It defines the fundamental organization of a system: its components, their responsibilities, the interfaces through which they communicate, and the principles and constraints governing their composition and evolution. Within the Prismatic Platform, software architecture manifests as a 115-application Elixir umbrella organized by domain boundaries, governed by the [3NL](@/glossary/3nl.md) epistemic framework, enforced through [adapter pattern](@/glossary/adapter-pattern.md) contracts and [behaviour](@/glossary/behaviour.md) specifications, and validated by 13 quality domains achieving a 22-pillar doctrine compliance.
 
 ## Overview
 

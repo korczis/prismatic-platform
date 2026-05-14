@@ -376,7 +376,7 @@ end
 
 ### Questioning Quality Metrics
 
-Quality metrics themselves must be questioned. A quality score of 100/100 is meaningless if the underlying measurements are flawed:
+Quality metrics themselves must be questioned. A quality score of doctrine-enforced is meaningless if the underlying measurements are flawed:
 
 | Question | Application |
 |----------|-------------|
@@ -426,7 +426,7 @@ defmodule Prismatic.Epistemic.ArchitecturalAssumptions do
     %{
       id: "arch-004",
       assumption: "Zero-tolerance thresholds produce better outcomes than tolerance bands",
-      evidence: "Quality score maintained at 100/100 since Gen 15",
+      evidence: "Quality score maintained at doctrine-enforced since Gen 15",
       validation: "Historical quality trajectory analysis",
       risk_if_wrong: :medium,
       alternatives: ["Configurable tolerance bands", "Progressive thresholds"]

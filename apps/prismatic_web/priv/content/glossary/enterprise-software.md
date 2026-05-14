@@ -401,7 +401,7 @@ The Prismatic Platform embodies enterprise software principles throughout its ar
 
 **115 Umbrella Applications**: The platform's umbrella structure provides the modularity required for enterprise-scale systems. Each application owns its domain, has independent testing, and can be evolved without impacting other applications. This mirrors the bounded context pattern from Domain-Driven Design.
 
-**Quality Gate System**: Enterprise software requires rigorous quality standards. The platform's 13-domain quality scoring system (Dialyzer, Credo, compilation warnings, memory safety, performance, and more) enforces 100/100 quality across all components. The pre-commit hooks ensure that no code enters the repository without passing all gates.
+**Quality Gate System**: Enterprise software requires rigorous quality standards. The platform's 13-domain quality scoring system (Dialyzer, Credo, compilation warnings, memory safety, performance, and more) enforces doctrine-enforced quality across all components. The pre-commit hooks ensure that no code enters the repository without passing all gates.
 
 **Compliance Readiness**: The Prismatic Perimeter module provides NIS2 Directive (EU 2022/2555) and ZKB 264/2025 Sb. (Czech) compliance assessment. The audit trail system records all significant operations with tamper-evident checksums. RBAC authorization controls access to sensitive operations.
 
@@ -464,7 +464,7 @@ The Prismatic Platform embodies enterprise software principles throughout its ar
 
 **OSINT Intelligence Platform**: The 120+ OSINT tools serve enterprise due diligence, KYC/AML compliance, and threat intelligence needs. Multi-tenant access controls ensure that each organization's intelligence data remains isolated and secure.
 
-**Autonomous Quality Management**: The quality gate system, quality DNA tracking, and autonomous evolution capabilities demonstrate enterprise software that manages its own quality. With 100/100 quality scores across 13 domains and zero quality debt, the platform proves that enterprise-grade quality is achievable through automation.
+**Autonomous Quality Management**: The quality gate system, quality DNA tracking, and autonomous evolution capabilities demonstrate enterprise software that manages its own quality. With 22-pillar doctrine compliances across 13 domains and zero quality debt, the platform proves that enterprise-grade quality is achievable through automation.
 
 **Distributed Agent Orchestration**: The AIAD framework with 530+ agents demonstrates enterprise-scale AI orchestration. Hierarchical command structures, domain specialization, and fault-tolerant supervision enable complex multi-agent operations at scale.
 

@@ -34,7 +34,7 @@ In software engineering, complexity manifests at multiple levels: algorithmic co
 
 Chaos, in the mathematical and engineering sense, refers to deterministic systems that exhibit extreme sensitivity to initial conditions -- the "butterfly effect" where small perturbations cascade into dramatically different outcomes. In distributed software systems, chaos manifests when minor failures (a single slow database query, a brief network partition, a memory spike on one node) cascade through interconnected components to produce system-wide outages that no individual component failure would predict.
 
-The [Prismatic Platform](@/glossary/prismatic-perimeter.md) addresses system complexity through layered fault isolation (115 umbrella applications under hierarchical [supervision](@/glossary/supervision-tree.md)), continuous quality monitoring (13 domains at 100/100), and the philosophical commitment that complexity is not eliminated but managed -- embraced through the [let-it-crash](@/glossary/let-it-crash.md) philosophy and contained through architectural boundaries.
+The [Prismatic Platform](@/glossary/prismatic-perimeter.md) addresses system complexity through layered fault isolation (115 umbrella applications under hierarchical [supervision](@/glossary/supervision-tree.md)), continuous quality monitoring (13 domains at doctrine-enforced), and the philosophical commitment that complexity is not eliminated but managed -- embraced through the [let-it-crash](@/glossary/let-it-crash.md) philosophy and contained through architectural boundaries.
 
 ## Complexity Theory Foundations
 

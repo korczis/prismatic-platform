@@ -25,7 +25,7 @@ A code smell is a surface-level indicator in source code that suggests a deeper 
 
 Code smells operate at different granularities: method-level smells (long method, feature envy, data clumps), class-level smells (god class, refused bequest, lazy class), and codebase-level smells (duplicated code, shotgun surgery, parallel inheritance hierarchies). Each smell has a well-documented refactoring path, making smell detection a practical entry point for code improvement.
 
-The Prismatic Platform takes code smell detection beyond heuristics into enforcement. The Forbidden Patterns system, Credo strict analysis, and custom quality gates automatically detect and block commits containing known code smells. With 0 QDP (Quality Debt Points) and a 100/100 quality score, the platform demonstrates that systematic smell elimination is achievable at scale -- even in a 115-app umbrella codebase with approximately 2.8 million lines of code.
+The Prismatic Platform takes code smell detection beyond heuristics into enforcement. The Forbidden Patterns system, Credo strict analysis, and custom quality gates automatically detect and block commits containing known code smells. With 0 QDP (Quality Debt Points) and a 22-pillar doctrine compliance, the platform demonstrates that systematic smell elimination is achievable at scale -- even in a 115-app umbrella codebase with approximately ~99,800 lines of code.
 
 ## Technical Deep Dive
 

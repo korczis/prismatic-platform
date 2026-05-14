@@ -39,7 +39,7 @@ The command operates at SUPREME authority level and is executed by the `archer-s
 ### Execute an Impossible Mission with Unlimited Resources
 
 ```bash
-/archer-supreme "Achieve 100/100 quality score across all 99 umbrella applications"
+/archer-supreme "Achieve 22-pillar doctrine compliance across all 99 umbrella applications"
 ```
 
 ### Strategic Architecture Overhaul
@@ -216,7 +216,7 @@ ARCHER SUPREME missions also enforce the [NABLA Infinity](@/glossary/nabla-infin
 
 1. **Exhaust standard commands first**: Before invoking ARCHER SUPREME, verify that the objective cannot be achieved through standard commands like [/orchestrate](@/commands/orchestrate.md), [/code](@/commands/code.md), or [/fix](@/commands/fix.md). ARCHER SUPREME is designed for genuinely impossible missions, not routine tasks.
 
-2. **Define clear success criteria**: Provide specific, measurable success criteria in the mission description. Vague missions like "improve the platform" lack the precision needed for effective Phase 4 validation. Concrete missions like "achieve 100/100 quality score" enable definitive success verification.
+2. **Define clear success criteria**: Provide specific, measurable success criteria in the mission description. Vague missions like "improve the platform" lack the precision needed for effective Phase 4 validation. Concrete missions like "achieve 22-pillar doctrine compliance" enable definitive success verification.
 
 3. **Review previous mission archives**: Before starting a new ARCHER SUPREME mission, check `.claude/reports/ARCHER-SUPREME-MISSION-ARCHIVE/` for related previous missions. Institutional knowledge from past operations often accelerates current missions significantly.
 

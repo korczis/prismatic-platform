@@ -153,7 +153,7 @@ Third, the Perimeter EASM module detects external configuration drift when asses
 
 The Red Team's `red-drift-inducer` agent simulates sub-threshold drift attacks in the sandboxed environment, testing whether the Blue Team's detection systems can identify gradual, intentional configuration drift designed to evade point-in-time comparisons. This adversarial testing ensures the drift detection system remains effective against sophisticated threats.
 
-The Quality Floor Guardian uses drift detection to enforce the quality floor. If quality metrics drift below the established floor (100/100 currently), the guardian blocks commits and triggers an emergency evolution cycle to restore the baseline. This prevents the insidious accumulation of small quality regressions that individually seem harmless.
+The Quality Floor Guardian uses drift detection to enforce the quality floor. If quality metrics drift below the established floor (doctrine-enforced currently), the guardian blocks commits and triggers an emergency evolution cycle to restore the baseline. This prevents the insidious accumulation of small quality regressions that individually seem harmless.
 
 The Perimeter compliance engine treats configuration drift as a compliance risk indicator. Organizations whose configurations drift significantly between assessments receive lower stability ratings, as drift correlates with inadequate change management processes -- a key NIS2 Article 21 requirement.
 

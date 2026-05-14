@@ -214,7 +214,7 @@ defmodule Mix.Tasks.Truth.Validate do
   PlatformTruth computed metrics.
 
   Scans markdown files for patterns like "94 apps" or
-  "552 agents" and verifies against live filesystem counts.
+  "1,110 agent definitions (~70 runtime)" and verifies against live filesystem counts.
   Returns non-zero exit code if any claim is stale.
   """
 

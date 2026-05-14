@@ -256,9 +256,9 @@ Total Annual Efficiency Gains: $_______
 **Unique Value Propositions:**
 - Only platform with 434+ autonomous agents
 - Self-evolving capability eliminates upgrade cycles
-- Perfect quality score (100/100) with zero downtime
+- Perfect quality score (doctrine-enforced) with zero downtime
 - Native NIS2 compliance (EU regulatory advantage)
-- 122+ OSINT sources vs. 10-20 typical competitors
+- 130 OSINT sources vs. 10-20 typical competitors
 
 **Economic Moats:**
 - Network effects: Platform improves with each deployment

@@ -277,7 +277,7 @@ The Prismatic Platform evaluates and applies fine-tuning for domain-specific mod
 | Source files (`.ex`) | 6,652 files | Quality score 90+ | Code generation |
 | Test files (`.exs`) | 5,864 files | Passing tests only | Test generation |
 | Quality gate results | Continuous | All results | Quality prediction |
-| Agent definitions | 552 agents | AIAD-compliant only | Agent design |
+| Agent definitions | 1,110 agent definitions (~70 runtime) | AIAD-compliant only | Agent design |
 | Documentation | 11,308 docs | Structured only | Doc generation |
 
 The telemetry system tracks fine-tuned model performance metrics against baseline foundation model accuracy, enabling data-driven decisions about when fine-tuning provides meaningful improvement.

@@ -21,7 +21,7 @@ image_alt = "ETS-Backed Registries: Sub-Millisecond Data Access in Elixir - Pris
 tags = ["elixir", "ets", "performance", "registry", "otp", "concurrency"]
 categories = ["engineering"]
 +++
-Erlang Term Storage (ETS) is one of the most underappreciated features of the BEAM virtual machine. While most Elixir tutorials mention it briefly, few explore its use as a high-performance registry for application data. This post describes how Prismatic uses ETS tables to serve 552 agents, 128 OSINT adapters, and blog articles with sub-millisecond access times.
+Erlang Term Storage (ETS) is one of the most underappreciated features of the BEAM virtual machine. While most Elixir tutorials mention it briefly, few explore its use as a high-performance registry for application data. This post describes how Prismatic uses ETS tables to serve 1,110 agent definitions (~70 runtime), 128 OSINT adapters, and blog articles with sub-millisecond access times.
 
 ## Why Not GenServer?
 

@@ -195,7 +195,7 @@ end
 
 ## Context in Prismatic
 
-Pattern matching is pervasive throughout the Prismatic Platform's 6,652 source files, serving as the primary mechanism for control flow, error handling, and data transformation across all 92 umbrella applications.
+Pattern matching is pervasive throughout the Prismatic Platform's 6,652 source files, serving as the primary mechanism for control flow, error handling, and data transformation across all 95 umbrella applications.
 
 - **GenServer Callbacks**: Multi-clause `handle_call/3`, `handle_cast/2`, and `handle_info/2` definitions dispatch on message shape. Agent GenServers use pattern matching to route commands to appropriate handlers.
 - **Result Convention**: The universal `{:ok, result}` / `{:error, reason}` convention relies on pattern matching for error handling. Every function boundary in the platform uses this pattern.

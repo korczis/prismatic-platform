@@ -471,7 +471,7 @@ The platform's journey from 905 QDP to 0 demonstrates zero-tolerance implementat
 
 ### Maintaining Zero Across 115 Applications
 
-With 115 umbrella applications and approximately 2.8 million lines of code, maintaining zero violations requires per-application quality tracking (Quality DNA), platform-wide enforcement (pre-commit hooks, CI gates), and continuous monitoring (Quality Floor Guardian). The system scales because enforcement is automated, not because developers are more disciplined.
+With 115 umbrella applications and approximately ~99,800 lines of code, maintaining zero violations requires per-application quality tracking (Quality DNA), platform-wide enforcement (pre-commit hooks, CI gates), and continuous monitoring (Quality Floor Guardian). The system scales because enforcement is automated, not because developers are more disciplined.
 
 ### New Developer Onboarding
 

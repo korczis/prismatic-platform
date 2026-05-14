@@ -43,7 +43,7 @@ image_alt = "M&A Due Diligence Automation Platform - Prismatic Platform"
 
 ## Executive Summary
 
-Prismatic Platform's M&A Due Diligence Automation transforms traditional 6-12 month due diligence processes into 2-4 week autonomous investigations. Through 122+ OSINT sources, 30+ Czech registries, and AI-powered risk assessment, the platform delivers comprehensive due diligence reports with A-F risk grades and actionable integration recommendations.
+Prismatic Platform's M&A Due Diligence Automation transforms traditional 6-12 month due diligence processes into 2-4 week autonomous investigations. Through 130 OSINT sources, 30+ Czech registries, and AI-powered risk assessment, the platform delivers comprehensive due diligence reports with A-F risk grades and actionable integration recommendations.
 
 **Platform Capabilities:**
 - **85% Timeline Reduction**: Complete due diligence in 2-4 weeks vs. 6-12 months traditional
@@ -113,7 +113,7 @@ timeline
 ```mermaid
 block-beta
     columns 1
-    Data["Data Acquisition Layer · 122+ OSINT Sources<br/>Public records · financial intel · compliance · cyber · operations · culture"]
+    Data["Data Acquisition Layer · 130 OSINT Sources<br/>Public records · financial intel · compliance · cyber · operations · culture"]
     AI["AI Processing Layer · 434 Autonomous Agents<br/>Document analysis · risk · compliance · integration · benchmarking · reporting"]
     Decide["Decision Support Layer<br/>A-F risk scoring · deal recommendations · integration roadmaps · live dashboards"]
 
@@ -780,7 +780,7 @@ graph TD
 
 ### 4.2 OSINT Source Integration
 
-**122+ OSINT Sources for Comprehensive Coverage:**
+**130 OSINT Sources for Comprehensive Coverage:**
 
 **Corporate & Financial Intelligence (45 sources):**
 - D&B, Experian, Equifax credit and financial databases
@@ -1432,7 +1432,7 @@ graph TD
 
 ## Conclusion
 
-The Prismatic Platform M&A Due Diligence Automation represents a paradigm shift from traditional manual processes to autonomous intelligence-driven M&A execution. Through 122+ OSINT sources, 434 AI agents, and comprehensive risk assessment, the platform delivers 85% timeline reduction while improving accuracy and integration success rates.
+The Prismatic Platform M&A Due Diligence Automation represents a paradigm shift from traditional manual processes to autonomous intelligence-driven M&A execution. Through 130 OSINT sources, 434 AI agents, and comprehensive risk assessment, the platform delivers 85% timeline reduction while improving accuracy and integration success rates.
 
 This platform enables organizations to execute M&A strategies at unprecedented speed and scale while reducing risk and improving outcomes. The combination of autonomous intelligence, comprehensive coverage, and automated integration planning creates sustainable competitive advantage in M&A execution.
 

@@ -362,7 +362,7 @@ This pattern is replicated across three subsystems:
 
 | Registry | Domain | Items | Interface |
 |----------|--------|-------|-----------|
-| `ToolRegistry` | OSINT | 157 adapters | `all/0`, `get/1`, `by_category/1` |
+| `ToolRegistry` | OSINT | 130 adapters | `all/0`, `get/1`, `by_category/1` |
 | `TopicRegistry` | Academy | 4+ topics | `all/0`, `get/1`, `by_level/1` |
 | `SourceRegistry` | DD | 10 sources | `all/0`, `get/1`, `by_group/1` |
 

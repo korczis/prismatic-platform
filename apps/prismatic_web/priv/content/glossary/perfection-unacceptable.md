@@ -46,7 +46,7 @@ The concept of Perfection Unacceptable arises from a well-documented pattern in 
 
 The Prismatic Platform resolves this paradox by replacing the concept of perfection with the concept of completeness under constraints. A piece of work is complete when it meets all defined quality gates, passes all tests, compiles without warnings, satisfies static analysis, and includes appropriate documentation. Whether it represents the theoretically optimal solution is irrelevant to the merge decision. If the [Quality Gates](@/glossary/quality-gates.md) pass, the work merges. Improvements are addressed in subsequent iterations, not as blockers on the current delivery.
 
-This approach is not a relaxation of standards. The Prismatic Platform maintains a 100/100 quality score across 13 quality domains, zero compilation warnings across 115 OTP applications, and zero Credo and Dialyzer violations. These are rigorous, enforced standards. But they are standards of completeness and correctness, not standards of theoretical optimality. The distinction matters because completeness is objectively verifiable while perfection is subjectively infinite.
+This approach is not a relaxation of standards. The Prismatic Platform maintains a 22-pillar doctrine compliance across 13 quality domains, zero compilation warnings across 115 OTP applications, and zero Credo and Dialyzer violations. These are rigorous, enforced standards. But they are standards of completeness and correctness, not standards of theoretical optimality. The distinction matters because completeness is objectively verifiable while perfection is subjectively infinite.
 
 ## Technical Details
 
@@ -219,7 +219,7 @@ Perfection Unacceptable is implemented through several interconnected mechanisms
 | **Perfection Unacceptable (Prismatic)** | Consistent, gated by objective criteria | Very high (automated enforcement) | Continuously rising via evolution | Sustainable (clear boundaries, incremental improvement) |
 | **Traditional QA** | Moderate, bottlenecked at review stage | Moderate (human reviewers are inconsistent) | Moderate (limited by reviewer expertise) | Moderate (requires staffing) |
 
-The key distinction is that Perfection Unacceptable achieves the highest sustained quality by explicitly rejecting perfection as a delivery criterion. This is counterintuitive but empirically verifiable: the Prismatic Platform's 100/100 quality score was achieved not by pursuing perfection but by enforcing completeness and iterating continuously.
+The key distinction is that Perfection Unacceptable achieves the highest sustained quality by explicitly rejecting perfection as a delivery criterion. This is counterintuitive but empirically verifiable: the Prismatic Platform's 22-pillar doctrine compliance was achieved not by pursuing perfection but by enforcing completeness and iterating continuously.
 
 ## Best Practices
 
@@ -267,7 +267,7 @@ In software engineering, Frederick Brooks addressed the perfection paradox in "T
 
 The Agile movement formalized the delivery-over-perfection principle through concepts like "minimum viable product" and "ship early, ship often." However, Agile's emphasis on speed sometimes degraded into an excuse for shipping incomplete work -- precisely the failure mode that Perfection Unacceptable guards against by maintaining absolute quality gates while rejecting perfection as a delivery criterion.
 
-The Prismatic Platform's Perfection Unacceptable doctrine synthesizes these traditions: Shewhart's statistical tolerance (quality gates with binary pass/fail), Deming's continuous improvement ([AutoEvolve](@/glossary/autoevolve.md) system), Brooks's constraint-based design (completeness criteria defined before implementation), and Agile's delivery cadence (ship immediately upon passing quality gates). The synthesis is unique in that it maintains an extremely high quality floor (100/100 across 13 domains) while explicitly rejecting perfection as a ceiling.
+The Prismatic Platform's Perfection Unacceptable doctrine synthesizes these traditions: Shewhart's statistical tolerance (quality gates with binary pass/fail), Deming's continuous improvement ([AutoEvolve](@/glossary/autoevolve.md) system), Brooks's constraint-based design (completeness criteria defined before implementation), and Agile's delivery cadence (ship immediately upon passing quality gates). The synthesis is unique in that it maintains an extremely high quality floor (doctrine-enforced across 13 domains) while explicitly rejecting perfection as a ceiling.
 
 ## Metrics and Measurement
 

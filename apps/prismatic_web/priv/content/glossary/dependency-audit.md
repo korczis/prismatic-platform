@@ -206,7 +206,7 @@ defmodule Prismatic.DependencyAuditor do
   }
 
   @allowed_licenses ~w(MIT Apache-2.0 BSD BSD-2-Clause BSD-3-Clause ISC MPL-2.0 Unlicense)
-  @prohibited_licenses ~w(GPL-2.0 GPL-3.0 AGPL-3.0 SSPL BUSL)
+  @prohibited_licenses ~w(GPL-2.0 GHL v2.0 AGHL v2.0 SSPL BUSL)
 
   @doc """
   Executes a dependency audit across all configured dimensions.

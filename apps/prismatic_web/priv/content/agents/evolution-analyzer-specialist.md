@@ -62,7 +62,7 @@ The ecosystem health model evaluates five dimensions with quantitative metrics.
 
 | Dimension | Metrics | Weight | Current Score |
 |-----------|---------|--------|---------------|
-| Code Quality | Compilation, Credo, Dialyzer, coverage | 25% | 100/100 |
+| Code Quality | Compilation, Credo, Dialyzer, coverage | 25% | doctrine-enforced |
 | Operational Health | Uptime, latency, error rate | 20% | Target: 99.9% |
 | Evolutionary Fitness | Mutation success, improvement rate | 25% | 0.999 |
 | Ecosystem Diversity | Agent distribution, domain coverage | 15% | 430+ agents |

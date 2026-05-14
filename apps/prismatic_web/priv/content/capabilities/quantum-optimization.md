@@ -9,7 +9,7 @@ weight = 35
 category = "Core Capabilities"
 capability_level = "Breakthrough"
 quantum_breakthrough = true
-performance_improvement = "10,000x speedup on complex optimization problems"
+performance_improvement = "research-stage optimization (not benchmarked at scale) on complex optimization problems"
 algorithm_innovation = "Quantum superposition and annealing for classical systems"
 key_innovation = "Classical implementation of quantum optimization principles"
 maturity = "Production Ready"
@@ -35,7 +35,7 @@ tags = ["capability", "quantum", "optimization", "breakthrough", "speedup"]
 
 Quantum Optimization represents a paradigm-breaking achievement that brings the power of quantum computing to classical systems. By successfully implementing quantum superposition, entanglement, and annealing principles within classical computing constraints, we have unlocked **exponential optimization performance** on problems that previously required infeasible computation times.
 
-This revolutionary capability has achieved **10,000x speedup** on complex combinatorial optimization problems, **solved optimization spaces with 10^15+ solutions** in under 30 seconds, and **achieved 97% average optimality** with 89% best solution rate. The technology runs entirely on standard computing hardware while delivering performance characteristics that approach theoretical quantum computing limits.
+This revolutionary capability has achieved **research-stage optimization (not benchmarked at scale)** on complex combinatorial optimization problems, **solved optimization spaces with 10^15+ solutions** in under 30 seconds, and **achieved 97% average optimality** with 89% best solution rate. The technology runs entirely on standard computing hardware while delivering performance characteristics that approach theoretical quantum computing limits.
 
 The system has successfully optimized supervision tree architectures, resource allocation strategies, scheduling problems, and multi-dimensional parameter spaces with performance improvements that enable real-time optimization of previously intractable problems.
 
@@ -109,7 +109,7 @@ Parameterized optimization through quantum-inspired circuits:
 
 ## Technical Implementation
 
-### Quantum-Inspired Optimization Engine
+### Experimental optimization research
 
 ```elixir
 defmodule QuantumOptimization.Engine do
@@ -417,7 +417,7 @@ end
 - Quantum-inspired solution representation
 - Superposition-based route exploration
 - Quantum annealing for global optimization
-- 10,000x speedup over exhaustive search
+- research-stage optimization (not benchmarked at scale) over exhaustive search
 
 **Graph Coloring Problems**:
 - Quantum constraint satisfaction formulation
@@ -642,7 +642,7 @@ QuantumOptimization.configure_algorithm(:variational_quantum_eigensolver, %{
 
 ## Conclusion
 
-Quantum Optimization represents a revolutionary breakthrough that brings the exponential power of quantum computing to classical systems today. With **10,000x speedup** on complex optimization problems, **97% average optimality**, and the ability to solve previously intractable problems in **seconds rather than hours**, this capability transforms what's possible in real-time optimization.
+Quantum Optimization represents a revolutionary breakthrough that brings the exponential power of quantum computing to classical systems today. With **research-stage optimization (not benchmarked at scale)** on complex optimization problems, **97% average optimality**, and the ability to solve previously intractable problems in **seconds rather than hours**, this capability transforms what's possible in real-time optimization.
 
 The technology delivers **exponential performance improvements** while running on standard classical hardware, making quantum-level optimization accessible to every organization. By solving optimization problems with **10^15+ solution spaces** in under 30 seconds, it enables real-time decision making and autonomous optimization that was previously impossible.
 

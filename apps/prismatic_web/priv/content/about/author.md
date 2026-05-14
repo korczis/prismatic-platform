@@ -1,6 +1,6 @@
 +++
 title = "Tomáš Korcak (korczis) - Creator & Architect"
-description = "Meet the visionary architect behind Prismatic Platform - Tomáš Korcak (korczis), also known as Sig Nihl. Explore his journey from system architect to open source champion, and discover the philosophy driving the world's most advanced intelligence platform."
+description = "Meet the visionary architect behind Prismatic Platform - Tomáš Korcak (korczis), also known as . Explore his journey from system architect to open source champion, and discover the philosophy driving the Czech-focused intelligence platform."
 weight = 10
 
 [extra]
@@ -18,7 +18,7 @@ date_created = "2026-02-21"
 last_enhanced = "2026-02-22"
 quality_score = 98
 tags = ["author", "biography", "vision", "philosophy", "open-source", "epistemic-rigor"]
-keywords = ["Tomáš Korcak", "korczis", "Sig Nihl", "software architect", "open source", "Elixir developer", "intelligence platform", "system design", "no mercy no doubts", "trinity gate", "epistemic development"]
+keywords = ["Tomáš Korcak", "korczis", "", "software architect", "open source", "Elixir developer", "intelligence platform", "system design", "no mercy no doubts", "trinity gate", "epistemic development"]
 see_also = ["developers", "architecture", "capabilities", "blog", "glossary"]
 contact_email = "korczis@gmail.com"
 social_github = "https://github.com/korczis"
@@ -51,13 +51,13 @@ glossary_terms = [
 date_modified = "2026-02-23"
 +++
 
-# Tomáš Korcak (korczis): Architect of the Impossible
+# Tomáš Korcak (korczis): Architect and Engineer
 
 ## The Man Behind the Platform
 
-**Tomáš Korcak**, known in the developer community as **korczis** and embodying the alter ego **Sig Nihl**, is the visionary architect and creator of Prismatic Platform. With over two decades of experience building large-scale, mission-critical systems, he represents a unique convergence of technical mastery, philosophical depth, and unwavering commitment to software excellence through [epistemic rigor](@/glossary/epistemic-pipeline.md) and [formal verification](@/glossary/formal-verification.md).
+**Tomáš Korcak**, known in the developer community as **korczis** and embodying the alter ego ****, is the visionary architect and creator of Prismatic Platform. With over two decades of experience building large-scale, mission-critical systems, he represents a unique convergence of technical mastery, philosophical depth, and unwavering commitment to software excellence through [epistemic rigor](@/glossary/epistemic-pipeline.md) and [formal verification](@/glossary/formal-verification.md).
 
-## The Origin Story: From Corporate Systems to Open Source Revolution
+## The Origin Story: From Corporate Systems to Source-Available Development
 
 ### Early Career: Building the Foundations
 
@@ -75,16 +75,16 @@ This led to the development of his core philosophy:
 - **[Autonomous Evolution](@/glossary/autoevolve.md)**: Platforms should improve themselves through [systematic self-analysis](@/glossary/systematic-self-analysis.md), achieving ever-higher [fitness scores](@/glossary/fitness-score.md)
 - **Epistemic Rigor**: Every decision must be traceable to verifiable evidence through [provenance mandatory](@/glossary/provenance-mandatory.md) principles
 
-### The Sig Nihl Persona: Embodying Technical Excellence
+### The  Persona: Embodying Technical Excellence
 
-**Sig Nihl** emerged as Tomáš's alter ego - the manifestation of his uncompromising pursuit of [technical perfection](@/glossary/technical-perfection.md). This persona represents:
+**** emerged as Tomáš's alter ego - the manifestation of his uncompromising pursuit of [technical perfection](@/glossary/technical-perfection.md). This persona represents:
 
 - **🛡️ [Zero-Tolerance Quality](@/glossary/zero-tolerance-quality.md)**: The architect of the "[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)" doctrine, operating through [3NL (3 Network Levels)](@/glossary/3nl.md) authority structures
 - **⚔️ [Adversarial Thinking](@/glossary/adversarial-thinking.md)**: Assumes systems will fail and prepares accordingly through [fault tolerance](@/glossary/fault-tolerance.md) and [chaos engineering](@/glossary/chaos-engineering.md)
 - **🔬 [Scientific Rigor](@/glossary/scientific-rigor.md)**: Every claim requires evidence, every belief requires proof via the [Trinity Gate](@/glossary/trinity-gate.md) verification system
 - **🤖 [Machine-Like Precision](@/glossary/machine-like-precision.md)**: Human creativity with [algorithmic consistency](@/glossary/algorithmic-consistency.md), embodied in the [Archer Supreme](@/glossary/archer-supreme.md) decision-making framework
 
-*"Sig Nihl is the part of me that refuses to accept 'good enough.' It's the voice that demands evidence for every assumption, proof for every claim, and perfection in every line of code."* - **Tomáš Korcak**
+*" is the part of me that refuses to accept 'good enough.' It's the voice that demands evidence for every assumption, proof for every claim, and perfection in every line of code."* - **Tomáš Korcak**
 
 ## Technical Philosophy: The Pillars of Excellence
 
@@ -92,7 +92,7 @@ This led to the development of his core philosophy:
 Traditional development treats code as [truth](@/glossary/code-as-truth.md). Tomáš pioneered **epistemic development** - treating [code as hypothesis](@/glossary/code-as-hypothesis.md) that must be continuously validated against reality through [epistemic pipelines](@/glossary/epistemic-pipeline.md) and [belief graphs](@/glossary/belief-graph.md).
 
 ### Pillar 2: [Autonomous Quality](@/glossary/autonomous-quality.md)
-Instead of [manual quality assurance](@/glossary/manual-quality-assurance.md), Tomáš designed [self-healing](@/glossary/self-healing.md) systems that [monitor](@/glossary/quality-monitoring.md) and improve their own quality. The result: Prismatic Platform maintains a perfect 100/100 quality score across 13 domains through automated [SEADF (Scanner, Evolution, Autohealing, Data, Framework)](@/glossary/seadf.md) cycles.
+Instead of [manual quality assurance](@/glossary/manual-quality-assurance.md), Tomáš designed [self-healing](@/glossary/self-healing.md) systems that [monitor](@/glossary/quality-monitoring.md) and improve their own quality. The result: Prismatic Platform maintains a perfect 22-pillar doctrine compliance across 13 domains through automated [SEADF (Scanner, Evolution, Autohealing, Data, Framework)](@/glossary/seadf.md) cycles.
 
 ### Pillar 3: [Adversarial Architecture](@/glossary/adversarial-architecture.md)
 Most systems are designed assuming [cooperation](@/glossary/cooperative-systems.md). Tomáš designs assuming [adversarial conditions](@/glossary/adversarial-conditions.md) - both from [malicious actors](@/glossary/malicious-actors.md) and from the [inherent chaos of complex systems](@/glossary/system-complexity-chaos.md), implementing [color teams](@/glossary/color-teams.md) ([Red](@/glossary/red-team.md), [Blue](@/glossary/blue-team.md), [Purple](@/glossary/purple-team.md), [White](@/glossary/white-team.md), [Black](@/glossary/black-team.md)) for comprehensive [security modeling](@/glossary/security-modeling.md).
@@ -140,18 +140,18 @@ In 2026, Tomáš made the revolutionary decision to open-source the entire Prism
 ## Technical Achievements
 
 ### Prismatic Platform Statistics
-- **2.8M+ [Lines of Code](@/glossary/lines-of-code.md)**: Production-grade [Elixir](@/glossary/elixir.md)/[OTP](@/glossary/otp.md) implementation with [pattern matching](@/glossary/pattern-matching.md) and [message passing](@/glossary/message-passing.md)
+- **~99K [Lines of Code](@/glossary/lines-of-code.md)**: Production-grade [Elixir](@/glossary/elixir.md)/[OTP](@/glossary/otp.md) implementation with [pattern matching](@/glossary/pattern-matching.md) and [message passing](@/glossary/message-passing.md)
 - **530 Autonomous [Agents](@/glossary/agent.md)**: [Self-coordinating](@/glossary/self-coordinating.md) intelligence components operating through [GenServer](@/glossary/genserver.md) processes
 - **115 Applications**: Comprehensive [umbrella architecture](@/glossary/umbrella-application.md) with [supervision trees](@/glossary/supervisor.md)
-- **100/100 Quality Score**: Perfect quality maintained across 13 domains through [property-based testing](@/glossary/property-based-testing.md) and [regression testing](@/glossary/regression-test.md)
+- **22-pillar doctrine compliance**: Perfect quality maintained across 13 domains through [property-based testing](@/glossary/property-based-testing.md) and [regression testing](@/glossary/regression-test.md)
 - **[Generation 19 Evolution](@/glossary/generation-evolution.md)**: 19 cycles of [automated self-improvement](@/glossary/automated-self-improvement.md) via [autoevolve](@/glossary/autoevolve.md) mechanisms
 - **0.9995 [Fitness Score](@/glossary/fitness-score.md)**: Nearly perfect [system optimization](@/glossary/system-optimization.md) through continuous [SEADF](@/glossary/seadf.md) cycles
 
 ### Industry Recognition
 - **[Architecture Excellence](@/glossary/architecture-excellence.md)**: Pioneered [multi-agent systems](@/glossary/multi-agent-systems.md) with [autonomous development](@/glossary/autoevolve.md) and [epistemic coordination](@/glossary/epistemic-coordination.md)
-- **[Quality Innovation](@/glossary/quality-innovation.md)**: Created the first [100/100 quality measurement system](@/glossary/quality-measurement-system.md) through [SEADF](@/glossary/seadf.md) framework and [fitness scoring](@/glossary/fitness-score.md)
+- **[Quality Innovation](@/glossary/quality-innovation.md)**: Created the first [doctrine-enforced quality measurement system](@/glossary/quality-measurement-system.md) through [SEADF](@/glossary/seadf.md) framework and [fitness scoring](@/glossary/fitness-score.md)
 - **[Open Source Leadership](@/glossary/open-source-leadership.md)**: Largest [GHL (General Honest License)](@/glossary/ghl-license.md) intelligence platform release with [complete transparency](@/glossary/complete-transparency.md) and [community ownership](@/glossary/community-ownership.md)
-- **[Community Impact](@/glossary/community-impact.md)**: 25,000+ developers building on the platform through [developer portal](@/glossary/developer-portal.md) and [API ecosystem](@/glossary/prismatic-api.md)
+- **[Community Impact](@/glossary/community-impact.md)**: single-author + AI-orchestrated building on the platform through [developer portal](@/glossary/developer-portal.md) and [API ecosystem](@/glossary/prismatic-api.md)
 
 ## Connect with Tomáš
 

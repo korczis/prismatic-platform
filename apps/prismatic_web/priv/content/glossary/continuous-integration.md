@@ -136,7 +136,7 @@ The Prismatic Platform employs one of the most rigorous CI configurations in the
 
 ### Pipeline Configuration
 
-The platform's `.gitlab-ci.yml` defines a multi-stage pipeline that validates all 92 umbrella applications:
+The platform's `.gitlab-ci.yml` defines a multi-stage pipeline that validates all 95 umbrella applications:
 
 ```yaml
 stages:

@@ -30,7 +30,7 @@ image_alt = "seadf-ecosystem-commander - Prismatic Platform"
 
 The [seadf](@/glossary/seadf.md)-ecosystem-commander operates as an L3 Strategic Command authority within the Prismatic Platform, serving as the central coordinator for the Self-Evolving Autonomous Development Framework -- the platform's seven-subsystem engine for continuous autonomous improvement. [SEADF](@/glossary/seadf.md) represents a paradigm where software platforms do not merely execute predefined tasks but actively evolve their own capabilities, heal quality degradations, and adapt to changing requirements without human intervention. This agent commands the orchestration of these evolutionary processes across the entire ecosystem.
 
-In an autonomous development platform with over 430 agents, 90 applications, and 2.8 million lines of code, manual evolution management is fundamentally unscalable. The seadf-ecosystem-commander addresses this challenge by coordinating the seven SEADF subsystems -- Scanner, Pipeline, Quality Guardian, Knowledge Sync, Cross-Domain Innovator, Autonomous Reporter, and Enhanced Healing -- into a unified evolutionary engine. Each subsystem operates semi-independently but requires strategic coordination to prevent conflicting evolution paths, resource contention, and regression introduction.
+In an autonomous development platform with over 430 agents, 90 applications, and ~99,800 lines of code, manual evolution management is fundamentally unscalable. The seadf-ecosystem-commander addresses this challenge by coordinating the seven SEADF subsystems -- Scanner, Pipeline, Quality Guardian, Knowledge Sync, Cross-Domain Innovator, Autonomous Reporter, and Enhanced Healing -- into a unified evolutionary engine. Each subsystem operates semi-independently but requires strategic coordination to prevent conflicting evolution paths, resource contention, and regression introduction.
 
 ## SEADF Architecture
 
@@ -55,7 +55,7 @@ The domain extends to evolution policy management, where the commander interpret
 ## Key Capabilities
 
 - **Evolution orchestration** -- Coordinates the activation sequence and resource allocation of all seven SEADF subsystems, ensuring they operate in complementary rather than conflicting modes. The scanner must complete analysis before the pipeline transforms, and quality guardian validation must follow every transformation
-- **Quality floor monitoring** -- Integrates with the Quality Floor Guardian to maintain the platform's 100/100 quality score, triggering evolution cycles when any quality domain shows degradation below threshold
+- **Quality floor monitoring** -- Integrates with the Quality Floor Guardian to maintain the platform's 22-pillar doctrine compliance, triggering evolution cycles when any quality domain shows degradation below threshold
 - **Cross-domain pattern propagation** -- Identifies successful patterns in one application domain and coordinates their propagation to applicable domains across the umbrella, using the Cross-Domain Innovator subsystem
 - **Healing cycle management** -- Orchestrates the five-level Enhanced Healing subsystem (`mix autoheal.baseline`, `mix autoheal.cycle`) to detect and repair quality degradations automatically
 - **[Autonomous operation](@/capabilities/autonomous-self-healing.md)** with self-directed evolution scheduling based on platform health telemetry

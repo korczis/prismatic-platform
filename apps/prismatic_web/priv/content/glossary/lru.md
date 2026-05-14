@@ -113,7 +113,7 @@ In a multi-node BEAM cluster, LRU caches on each node are independent by default
 
 The Prismatic Platform uses LRU caching at multiple layers to optimize performance while bounding memory consumption.
 
-The **OSINT ToolRegistry** uses ETS with LRU-style access patterns for tool configuration lookups. While the full registry of 157 adapters is memory-resident, query result caching for complex tool searches (category filtering, authentication status resolution, capability matching) uses LRU eviction to bound the result cache to a configurable maximum size.
+The **OSINT ToolRegistry** uses ETS with LRU-style access patterns for tool configuration lookups. While the full registry of 130 adapters is memory-resident, query result caching for complex tool searches (category filtering, authentication status resolution, capability matching) uses LRU eviction to bound the result cache to a configurable maximum size.
 
 The **DD SourceRegistry** caches resolved source configurations with LRU semantics. When the Decision Engine evaluates an entity, it may access dozens of source configurations; caching the resolved configurations avoids repeated resolution of source hierarchies and credential lookups.
 

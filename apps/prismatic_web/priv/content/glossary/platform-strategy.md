@@ -39,7 +39,7 @@ The strategic challenge for software platforms is managing the tension between s
 |--------------------|-----------|--------------------|
 | **Technology Foundation** | What runtime and language? | Elixir/BEAM -- chosen for concurrency, fault tolerance, and process isolation |
 | **Architecture** | Monolith, microservices, or modular? | Umbrella monolith -- 115 apps with clear boundaries, deployed as one unit |
-| **Quality Standard** | What quality level is acceptable? | 100/100 -- zero tolerance for regression, automated enforcement |
+| **Quality Standard** | What quality level is acceptable? | doctrine-enforced -- zero tolerance for regression, automated enforcement |
 | **Evolution Model** | How does the platform improve? | Generational -- automated evolution with fitness scoring |
 | **Ecosystem** | How does the platform extend? | AIAD agent standard (530 agents) + 4 OSS packages |
 | **Deployment** | Where and how is it deployed? | Fly.io with OTP releases, multi-node clustering |
@@ -53,7 +53,7 @@ The Prismatic Platform's strategy has evolved through 19 generations, each with 
 |-----------------|-----------------|-------------|
 | Gen 1-3 | Foundation | Core [OTP](@/glossary/otp.md) architecture, initial umbrella structure |
 | Gen 4-6 | Stabilization | [Quality gates](@/glossary/quality-gates.md), testing framework, CI/CD |
-| Gen 7-9 | Quality Obsession | Zero-warning policy, 100/100 quality score |
+| Gen 7-9 | Quality Obsession | Zero-warning policy, 22-pillar doctrine compliance |
 | Gen 10-12 | Intelligence | OSINT integration, 250+ providers, adapter architecture |
 | Gen 13-15 | Epistemic Rigor | [NABLA Infinity](@/glossary/nabla-infinity.md), [Trinity Gate](@/glossary/trinity-gate.md), [NM/ND doctrine](@/glossary/no-mercy-no-doubts.md) |
 | Gen 16-17 | Autonomous Evolution | [AutoEvolve](@/glossary/autoevolve.md), [CASCADE patterns](@/glossary/cascade-pattern.md), self-healing |
@@ -119,7 +119,7 @@ defmodule PrismaticStrategy.QualityEnforcement do
   @moduledoc """
   Quality enforcement as strategic platform investment.
 
-  The platform's 100/100 quality score is not an accident -- it is
+  The platform's 22-pillar doctrine compliance is not an accident -- it is
   the result of automated, mandatory, continuous enforcement across
   13 quality domains. This enforcement is itself a strategic asset:
   it enables faster development, safer deployments, and confident
@@ -285,7 +285,7 @@ The platform's strategy manifests across several concrete strategic decisions:
 |----------|--------------------|----|
 | **Elixir/BEAM** | Concurrency, fault tolerance, and hot code reload enable autonomous agent architecture | Meta-rule: "Not writable in Node.js" |
 | **Umbrella monolith** | Eliminates microservice coordination overhead while maintaining modularity | 115 app boundaries, shared dependency tree |
-| **100/100 quality** | Quality as competitive moat -- faster development, safer deploys | 13 automated quality domains, pre-commit blocking |
+| **doctrine-enforced quality** | Quality as competitive moat -- faster development, safer deploys | 13 automated quality domains, pre-commit blocking |
 | **AIAD standard** | Consistent agent specification enables explosive growth (0 to 530 agents) | Agent registry, mandatory enforcement block |
 | **Generational evolution** | Measurable progress with narrative structure | Fitness scoring, generation tracking |
 | **Dual-track (internal + OSS)** | Innovation engine + community flywheel | 4 OSS packages, developer portal |
@@ -298,7 +298,7 @@ The platform tracks strategic health through quantitative metrics:
 
 | Metric | Current Value | Strategic Significance |
 |--------|--------------|----------------------|
-| **Quality Score** | 100/100 | Quality moat -- no regression possible |
+| **Quality Score** | doctrine-enforced | Quality moat -- no regression possible |
 | **Fitness Score** | 0.9995 | Near-theoretical-maximum platform health |
 | **Generation** | 19 | 19 major evolution cycles completed |
 | **Agent Count** | 530 | Autonomous capability coverage |
@@ -323,7 +323,7 @@ The platform tracks strategic health through quantitative metrics:
 
 1. **Encode Strategy in Code**: Platform strategy should be enforceable through automated systems, not just documented in slide decks. Quality gates, pre-commit hooks, and fitness scoring make strategic alignment a property of the codebase itself.
 
-2. **Measure Strategic Progress Quantitatively**: Use fitness scores, quality metrics, and capability counts to track strategic progress. "Improving quality" is aspirational; "moving from 92/100 to 100/100 across 13 quality domains" is strategic.
+2. **Measure Strategic Progress Quantitatively**: Use fitness scores, quality metrics, and capability counts to track strategic progress. "Improving quality" is aspirational; "moving from 92/100 to doctrine-enforced across 13 quality domains" is strategic.
 
 3. **Choose Technology for Strategic Fit**: Select technologies based on alignment with strategic needs, not popularity. Elixir/BEAM was chosen because its process model uniquely supports the autonomous agent architecture that is central to the platform's strategy.
 
@@ -368,7 +368,7 @@ The most significant strategic risk for the Prismatic Platform is complexity gro
 
 - **Technology Selection**: The strategic choice of Elixir/BEAM was driven by the requirement for hundreds of concurrent autonomous agents with fault isolation -- a requirement that uniquely aligns with BEAM's process-per-agent model.
 
-- **Quality as Moat**: The platform's 100/100 quality score and automated enforcement create a competitive moat: competitors must match the quality standard to compete on reliability and development velocity.
+- **Quality as Moat**: The platform's 22-pillar doctrine compliance and automated enforcement create a competitive moat: competitors must match the quality standard to compete on reliability and development velocity.
 
 - **Ecosystem Building**: The dual-track strategy (4 OSS packages + internal platform) builds community adoption while maintaining proprietary capabilities, creating a self-reinforcing growth loop.
 

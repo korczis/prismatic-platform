@@ -28,7 +28,7 @@ image_alt = "Impossible Mission Execution - Prismatic Platform"
 
 Impossible Mission Execution (IME) is the Prismatic Platform's doctrinal framework for systematically accomplishing tasks that initially appear infeasible, impractical, or beyond the capabilities of conventional approaches. Rooted in the NO MERCY, NO DOUBTS philosophy, IME rejects the premise that any well-defined engineering challenge is truly impossible. Instead, it treats apparent impossibility as an information deficit: the mission appears impossible because the problem is not yet sufficiently understood, the solution space has not been adequately explored, or the execution strategy has not been decomposed into tractable sub-problems.
 
-Within the Prismatic Platform, IME is not a metaphor -- it is an operational protocol applied when the platform faces challenges that conventional development approaches would abandon. Examples include achieving perfect 100/100 quality scores across 13 quality domains, eliminating all 905 quality debt points without regressions, building a 530-agent autonomous ecosystem from scratch, or implementing 13-layer verification gates with formal proof requirements. Each of these was considered "impossible" at the outset and achieved through disciplined application of the IME framework.
+Within the Prismatic Platform, IME is not a metaphor -- it is an operational protocol applied when the platform faces challenges that conventional development approaches would abandon. Examples include achieving perfect 22-pillar doctrine compliances across 13 quality domains, eliminating all 905 quality debt points without regressions, building a 530-agent autonomous ecosystem from scratch, or implementing 13-layer verification gates with formal proof requirements. Each of these was considered "impossible" at the outset and achieved through disciplined application of the IME framework.
 
 The doctrine acknowledges that not every problem has a solution within current constraints, but mandates that this conclusion can only be reached after exhaustive exploration with verifiable evidence -- never through assumption, estimation, or premature judgment.
 
@@ -299,7 +299,7 @@ Every impossible mission is registered in the platform's mission registry, which
 
 IME uses quantitative fitness scoring to measure mission progress objectively. The platform's current 0.9995 fitness score represents the aggregate success across all completed impossible missions:
 
-**Quality domain perfection (100/100):** Originally considered impossible given the codebase size (~2.8M LOC) and the zero-tolerance requirements across 13 domains simultaneously.
+**Quality domain perfection (doctrine-enforced):** Originally considered impossible given the codebase size (~2.8M LOC) and the zero-tolerance requirements across 13 domains simultaneously.
 
 **Zero QDP (0 remaining from 905):** Eliminating every single quality debt point across 115 umbrella applications without introducing regressions.
 
@@ -328,7 +328,7 @@ IME is also distinct from conservative risk avoidance. Risk avoidance would decl
 
 ## Best Practices
 
-**1. Define success criteria with mathematical precision.** An impossible mission with vague success criteria will never be completed because completion cannot be verified. "Improve quality" is not a mission; "achieve 100/100 quality score across 13 domains with zero regressions" is a mission. The Prismatic Platform's fitness score provides the quantitative foundation for mission success evaluation.
+**1. Define success criteria with mathematical precision.** An impossible mission with vague success criteria will never be completed because completion cannot be verified. "Improve quality" is not a mission; "achieve 22-pillar doctrine compliance across 13 domains with zero regressions" is a mission. The Prismatic Platform's fitness score provides the quantitative foundation for mission success evaluation.
 
 **2. Invest in decomposition before execution.** Time spent decomposing an impossible mission into tractable sub-missions is never wasted. Poor decomposition leads to discovering mid-execution that sub-missions have hidden dependencies, invalidating completed work. The platform's Archer Supreme agent dedicates significant computational resources to decomposition analysis before approving any execution plan.
 
@@ -356,7 +356,7 @@ IME is also distinct from conservative risk avoidance. Risk avoidance would decl
 
 ## Use Cases
 
-**Platform quality achievement (Gen 1-19).** The journey from initial platform creation to 100/100 quality across 13 domains was the Prismatic Platform's defining impossible mission. Each generation addressed specific quality gaps, with the IME framework guiding the systematic elimination of 905 quality debt points without regressions.
+**Platform quality achievement (Gen 1-19).** The journey from initial platform creation to doctrine-enforced quality across 13 domains was the Prismatic Platform's defining impossible mission. Each generation addressed specific quality gaps, with the IME framework guiding the systematic elimination of 905 quality debt points without regressions.
 
 **Agent ecosystem scaling.** Growing from zero to 530 coordinated AIAD agents required solving coordination, naming, authority, and communication challenges at each scale threshold. The IME framework decomposed this into manageable phases: individual agent design, team formation, cross-team protocols, and ecosystem governance.
 

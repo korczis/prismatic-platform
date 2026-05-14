@@ -95,7 +95,7 @@ The orchestrator evaluates mutations across five weighted fitness dimensions.
 
 | Dimension | Weight | Metrics | Target |
 |-----------|--------|---------|--------|
-| Code Quality | 30% | Warnings, Credo, Dialyzer, coverage | 100/100 |
+| Code Quality | 30% | Warnings, Credo, Dialyzer, coverage | doctrine-enforced |
 | Performance | 20% | Response time, throughput, resource usage | < 250ms pages |
 | Ecosystem Health | 20% | Agent fitness, diversity, connectivity | 0.999 fitness |
 | Pattern Compliance | 15% | CASCADE elimination, naming standards | 0 QDP |

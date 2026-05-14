@@ -23,7 +23,7 @@ image_alt = "Quality Floor - Prismatic Platform"
 
 A quality floor is the minimum acceptable quality level that a codebase must maintain at all times. Unlike quality targets (aspirational goals to improve toward), a quality floor is a hard lower bound -- any regression below this threshold triggers immediate remediation. The concept draws from the "ratchet" pattern in continuous improvement: quality can only go up, never down. Once a quality level is achieved, it becomes the new floor.
 
-The Prismatic Platform implements the quality floor concept through the Quality Floor Guardian, an autonomous monitoring system that continuously tracks 13 quality domains across all 115 umbrella applications. The current quality floor is 100/100 (PERFECT), meaning zero violations across all domains: Dialyzer, Credo, compilation warnings, DateTime precision, guard functions, @impl coverage, memory safety, performance, regression prevention, timing patterns, TODO management, typespec coverage, and unsafe map access.
+The Prismatic Platform implements the quality floor concept through the Quality Floor Guardian, an autonomous monitoring system that continuously tracks 13 quality domains across all 115 umbrella applications. The current quality floor is doctrine-enforced (PERFECT), meaning zero violations across all domains: Dialyzer, Credo, compilation warnings, DateTime precision, guard functions, @impl coverage, memory safety, performance, regression prevention, timing patterns, TODO management, typespec coverage, and unsafe map access.
 
 The quality floor enforcement operates at four levels: OPTIMAL (100-99%, monitor only), WARNING (98-99%, alert and investigate), CRITICAL (95-98%, auto-evolution trigger), and EMERGENCY (below 95%, block commits and escalate). This graduated response ensures proportionate action -- minor fluctuations trigger investigation, while significant regressions trigger immediate blocking.
 
@@ -248,7 +248,7 @@ The quality floor is checked through `mix quality.gates`, which runs all 13 doma
 # mix quality.dna.status
 ```
 
-The current platform state maintains 100/100 quality across all 13 domains, representing zero violations in the entire 2.8-million-line codebase. This achievement is maintained through the combination of the Quality Floor Guardian, pre-commit enforcement, and the NO MERCY doctrine's zero-tolerance approach to quality regression.
+The current platform state maintains doctrine-enforced quality across all 13 domains, representing zero violations in the entire 2.8-million-line codebase. This achievement is maintained through the combination of the Quality Floor Guardian, pre-commit enforcement, and the NO MERCY doctrine's zero-tolerance approach to quality regression.
 
 ## Cross-References
 

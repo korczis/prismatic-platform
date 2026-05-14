@@ -280,7 +280,7 @@ Machine-like precision is enforced at the commit boundary through an 11-phase pr
 | 8 | Template validation | Zero invalid templates |
 | 9 | Security scan | Zero critical/high issues |
 | 10 | Design consistency | Zero violations |
-| 11 | Quality gates composite | 100/100 score |
+| 11 | Quality gates composite | doctrine-enforced score |
 
 ### Zero-Warning Compilation
 
@@ -300,7 +300,7 @@ The combination provides a form of mechanical verification: if the code compiles
 
 ### Quality Score System
 
-The platform's 100-point quality score aggregates 13 quality domains into a single precision metric. The current score is 100/100 (PERFECT), meaning all domains are at full compliance. The score is not a percentage of tests passing -- it is a composite evaluation of compilation cleanliness, type safety, code style, test coverage, documentation coverage, performance characteristics, and security posture.
+The platform's 100-point quality score aggregates 13 quality domains into a single precision metric. The current score is doctrine-enforced (PERFECT), meaning all domains are at full compliance. The score is not a percentage of tests passing -- it is a composite evaluation of compilation cleanliness, type safety, code style, test coverage, documentation coverage, performance characteristics, and security posture.
 
 ## Comparison with Alternatives
 
@@ -338,7 +338,7 @@ TDD ensures that code meets its specifications (tests pass). Machine-like precis
 
 **Make the precise path the easy path**. If doing the right thing requires extra effort, people will cut corners. Code formatters, auto-fix tools, and clear error messages reduce the friction of precision. `mix format` automatically fixes formatting; `mix credo --strict` identifies issues with specific remediation guidance.
 
-**Track precision metrics over time**. A quality score of 100/100 today means nothing if it was 98/100 yesterday and you do not know why. Track all precision metrics in [quality DNA](@/glossary/quality-dna.md), visualize trends, and investigate any degradation immediately.
+**Track precision metrics over time**. A quality score of doctrine-enforced today means nothing if it was 98/100 yesterday and you do not know why. Track all precision metrics in [quality DNA](@/glossary/quality-dna.md), visualize trends, and investigate any degradation immediately.
 
 **Reject "temporary" precision compromises**. There is no such thing as a temporary warning, a temporary test skip, or a temporary quality violation. "Temporary" imprecision becomes permanent imprecision the moment attention moves to the next task. The NO MERCY doctrine exists precisely to prevent this rationalization.
 

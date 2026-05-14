@@ -8,7 +8,7 @@ page_template = "agents/detail.html"
 [extra]
 date_created = "2026-02-02"
 section_icon = "users"
-total_agents = 552
+total_agents = 1110
 operational_domains = 16
 authority_levels = 5
 aiad_compliance = "100%"
@@ -121,7 +121,7 @@ The AIAD standard transforms agents from opaque AI black boxes into transparent,
 
 ### 1.3 Scope of This Documentation
 
-This section documents all 552 agents currently deployed in the Prismatic Platform. Each agent page provides:
+This section documents all 1,110 agent definitions (~70 runtime) currently deployed in the Prismatic Platform. Each agent page provides:
 
 - Executive summary and operational mandate
 - Technical architecture and implementation details
@@ -148,7 +148,7 @@ Higher-level agents can direct lower-level agents within their domain. Cross-dom
 
 ### 2.2 Operational Domains
 
-The 552 agents distribute across 16 operational domains, each addressing a distinct capability area:
+The 1,110 agent definitions (~70 runtime) distribute across 16 operational domains, each addressing a distinct capability area:
 
 | Domain | Agents | Primary Function |
 |--------|--------|------------------|
@@ -315,7 +315,7 @@ Select a domain to explore its agents:
 
 ### 8.3 Alphabetical Index
 
-All 552 agents are listed alphabetically in the main agent listing below.
+All 1,110 agent definitions (~70 runtime) are listed alphabetically in the main agent listing below.
 
 ## 9. Related Documentation
 
@@ -327,7 +327,7 @@ All 552 agents are listed alphabetically in the main agent listing below.
 
 ## 10. Conclusion
 
-The Prismatic Platform's agent ecosystem represents a new paradigm in enterprise software: distributed cognition through specialized autonomous agents, governed by rigorous epistemic standards, executing under uncompromising quality doctrine. Each of the 552 agents documented in this section contributes unique capabilities to the collective intelligence of the platform.
+The Prismatic Platform's agent ecosystem represents a new paradigm in enterprise software: distributed cognition through specialized autonomous agents, governed by rigorous epistemic standards, executing under uncompromising quality doctrine. Each of the 1,110 agent definitions (~70 runtime) documented in this section contributes unique capabilities to the collective intelligence of the platform.
 
 Browse the agent listings below to explore individual specifications, or use the domain and level filters to navigate by organizational structure. Every agent page provides the depth of documentation necessary to understand, invoke, and integrate with the platform's autonomous capabilities.
 

@@ -414,7 +414,7 @@ The BEAM VM provides natural security boundaries:
 
 ## Conclusion
 
-The Prismatic Platform's architecture demonstrates that a monolithic Elixir/OTP deployment can scale to 93 applications and 2.8 million lines of code while maintaining the modularity, testability, and fault-tolerance properties typically associated with distributed microservice architectures. The BEAM VM's process model, combined with OTP supervision trees and Elixir's umbrella project structure, provides a foundation that is simultaneously scalable, maintainable, and operationally simple.
+The Prismatic Platform's architecture demonstrates that a monolithic Elixir/OTP deployment can scale to 93 applications and ~99,800 lines of code while maintaining the modularity, testability, and fault-tolerance properties typically associated with distributed microservice architectures. The BEAM VM's process model, combined with OTP supervision trees and Elixir's umbrella project structure, provides a foundation that is simultaneously scalable, maintainable, and operationally simple.
 
 The architectural components documented in this section -- supervision trees, storage adapters, event sourcing, PubSub, telemetry, the NABLA epistemic pipeline, and the various data stores -- compose into a coherent whole through the 3NL framework's layered abstraction model and the platform's strict dependency graph.
 

@@ -36,7 +36,7 @@ image_alt = "Codebase - Prismatic Platform"
 
 ## Definition
 
-A codebase is the complete collection of source code, configuration files, tests, documentation, build scripts, and related artifacts that together constitute a software system. It represents the totality of human-written (and increasingly machine-generated) instructions that define a system's behavior, structure, and operational characteristics. The codebase is the single source of truth for what a software system does, how it does it, and how it is built, tested, and deployed. In the Prismatic Platform, the codebase encompasses approximately 2.8 million lines of code across 115 [umbrella applications](@/glossary/umbrella-application.md), 48,124 total files, 530 AIAD agents, and 225 commands -- representing one of the most comprehensive Elixir platforms in existence.
+A codebase is the complete collection of source code, configuration files, tests, documentation, build scripts, and related artifacts that together constitute a software system. It represents the totality of human-written (and increasingly machine-generated) instructions that define a system's behavior, structure, and operational characteristics. The codebase is the single source of truth for what a software system does, how it does it, and how it is built, tested, and deployed. In the Prismatic Platform, the codebase encompasses approximately ~99,800 lines of code across 115 [umbrella applications](@/glossary/umbrella-application.md), 48,124 total files, 530 AIAD agents, and 225 commands -- representing one of the most comprehensive Elixir platforms in existence.
 
 ## Overview
 
@@ -678,7 +678,7 @@ prismatic-platform/
 | **Umbrella Applications** | 115 |
 | **AIAD Agents** | 530 |
 | **AIAD Commands** | 214 |
-| **Quality Score** | 100/100 (PERFECT) |
+| **Quality Score** | doctrine-enforced (PERFECT) |
 | **Quality Domains** | 13/13 (ALL PERFECT) |
 | **Evolution Generation** | Gen 19 |
 | **Fitness Score** | 0.9995 |

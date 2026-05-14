@@ -11,7 +11,7 @@ section_icon = "cpu-chip"
 total_technologies = 45
 architectural_layers = 8
 selection_criteria = ["fault-tolerance", "developer-productivity", "maintainability"]
-platform_scale = "2.8M+ LOC"
+platform_scale = "~99K LOC"
 applications_count = 106
 quality_standard = "NO_MERCY"
 key_features = ["BEAM-Native", "Polyglot Storage", "AI Integration", "Fault Tolerance", "Zero Vendor Lock-in"]
@@ -28,7 +28,7 @@ content_version = "3.0.0"
 last_enhanced = "2026-02-22"
 quality_score = 98
 integration_approach = "deep-composition"
-licensing = "GPL-3.0"
+licensing = "GHL v2.0"
 related_articles = ["elixir", "phoenix", "postgresql", "claude", "kuzudb"]
 glossary_terms = ["BEAM", "OTP", "LiveView", "ETS", "GenServer", "KuzuDB", "NABLA"]
 keywords = ["Elixir technology stack", "Phoenix LiveView framework", "BEAM runtime technologies", "PostgreSQL database platform", "AI model integration stack", "formal verification Lean 4", "KuzuDB graph database", "production infrastructure tools"]
@@ -41,7 +41,7 @@ date_modified = "2026-02-23"
 
 The Prismatic Platform's production stack integrates 45+ carefully selected technologies into a unified [architecture](@/glossary/software-architecture.md) that serves [intelligence analysis](@/glossary/intelligence-analysis.md), [security assessment](@/glossary/security-assessment.md), [formal verification](@/glossary/formal-verification.md), and autonomous [AI](@/glossary/artificial-intelligence.md) operations. From the [BEAM](@/glossary/beam-vm.md) [virtual machine](@/glossary/virtual-machine.md) foundation through [Phoenix](@/glossary/phoenix-framework.md) [LiveView](@/glossary/liveview.md) interfaces to [AI model](@/glossary/ai-model.md) integration and graph-native storage, every technology was chosen through rigorous evaluation against [fault tolerance](@/glossary/fault-tolerance.md), developer productivity, and long-term maintainability.
 
-This technology selection transforms platform capabilities into reliable, [scalable](@/glossary/scalability.md) infrastructure supporting 2.8M+ lines of code across 106 applications, delivering [enterprise-grade](@/glossary/enterprise-architecture.md) performance with academic research rigor.
+This technology selection transforms platform capabilities into reliable, [scalable](@/glossary/scalability.md) infrastructure supporting ~99,800 lines of code across 95 applications, delivering [enterprise-grade](@/glossary/enterprise-architecture.md) performance with academic research rigor.
 
 ## Key Technology Resources
 
@@ -69,8 +69,8 @@ The platform combines proven open-source technologies with cutting-edge AI integ
 - **Selection Philosophy**: Operational characteristics first, features second
 - **Quality Standard**: NO MERCY doctrine applied to all technology choices
 - **Integration Depth**: Deep composition vs. loose assembly
-- **Open Source**: GPL-3.0 licensing, zero vendor lock-in
-- **Platform Scale**: 2.8M+ LOC, 106 applications supported
+- **Open Source**: GHL v2.0 licensing, zero vendor lock-in
+- **Platform Scale**: ~99K LOC, 95 applications supported
 
 ### Quick Navigation
 
@@ -86,7 +86,7 @@ The platform combines proven open-source technologies with cutting-edge AI integ
 |-----------|-------|-------------|
 | **Technology Components** | 45+ | Carefully selected open-source technologies |
 | **Architectural Layers** | 8 | Runtime, web, data, AI, frontend, security, dev, infrastructure |
-| **Quality Score** | 100/100 | Perfect compliance with selection and integration standards |
+| **Quality Score** | doctrine-enforced | Perfect compliance with selection and integration standards |
 | **Applications** | 106 | Umbrella applications built on the technology stack |
 | **Agent Coordination** | 530+ | Autonomous agents leveraging the technology foundation |
 
@@ -102,7 +102,7 @@ Dive deeper into specific technology layers, explore our [architecture patterns]
 
 The Prismatic Platform integrates 45 distinct technologies into a unified stack that serves intelligence analysis, security assessment, formal verification, and autonomous AI agent operations. This document provides a comprehensive survey of the technology landscape, organized by architectural layer, with emphasis on the selection rationale, integration patterns, and operational characteristics of each component.
 
-Technology selection in a platform of this scale -- 93 OTP applications, 6,652 source files, approximately 2.8 million lines of code -- demands more than feature-list comparisons. Every technology must satisfy three constraints simultaneously: it must compose with the existing stack without impedance mismatch, it must operate reliably under the platform's fault tolerance requirements, and it must remain maintainable by a small team over multi-year timescales. These constraints eliminate a large number of otherwise capable tools and frameworks, producing a stack that favours proven, well-documented technologies over novel alternatives.
+Technology selection in a platform of this scale -- 93 OTP applications, 6,652 source files, approximately ~99,800 lines of code -- demands more than feature-list comparisons. Every technology must satisfy three constraints simultaneously: it must compose with the existing stack without impedance mismatch, it must operate reliably under the platform's fault tolerance requirements, and it must remain maintainable by a small team over multi-year timescales. These constraints eliminate a large number of otherwise capable tools and frameworks, producing a stack that favours proven, well-documented technologies over novel alternatives.
 
 The stack is organized into eight layers, from the BEAM runtime at the foundation through the web platform, data persistence, AI integration, frontend rendering, security tooling, development infrastructure, and deployment operations. Each layer defines clear interfaces to adjacent layers, preventing tight coupling while enabling the deep integration that distinguishes Prismatic from loosely assembled tool collections.
 

@@ -34,7 +34,7 @@ image_alt = "Transparency Builds Trust - Prismatic Platform"
 
 The principle is deliberately stated as a causal claim: transparency *builds* trust, not transparency *is* trust. Trust is the outcome, not the input. A system that publishes its source code, exposes its quality metrics, and provides complete audit trails earns trust through accumulated evidence. A system that merely claims to be trustworthy without providing verifiable evidence is, by the platform's standards, epistemically bankrupt.
 
-Within the Prismatic Platform, this principle manifests concretely: the platform maintains a 100/100 quality score across 13 domains, publishes this score through automated quality gates, provides the source code that generates the score, and documents every quality decision through the [Quality DNA](@/glossary/quality-dna.md) system. Any external observer can verify the quality claims by examining the code, running the tests, and auditing the decision trails. The trust is not in the claim -- it is in the verifiability of the claim.
+Within the Prismatic Platform, this principle manifests concretely: the platform maintains a 22-pillar doctrine compliance across 13 domains, publishes this score through automated quality gates, provides the source code that generates the score, and documents every quality decision through the [Quality DNA](@/glossary/quality-dna.md) system. Any external observer can verify the quality claims by examining the code, running the tests, and auditing the decision trails. The trust is not in the claim -- it is in the verifiability of the claim.
 
 ## The Three Dimensions of Transparency
 
@@ -44,7 +44,7 @@ The most fundamental form of transparency is making the source code publicly ava
 
 Source code transparency in the Prismatic Platform extends beyond simply publishing the repository:
 
-- **Complete visibility**: All 115 umbrella applications, ~2.8 million lines of code, are available for inspection. No "proprietary core" is hidden behind a commercial license
+- **Complete visibility**: All 115 umbrella applications, ~~99,800 lines of code, are available for inspection. No "proprietary core" is hidden behind a commercial license
 - **Build reproducibility**: Any developer can clone the repository, install dependencies, and build the platform. The build process is deterministic -- the same inputs always produce the same outputs
 - **Test transparency**: All tests are public. The test suite's assertions document expected behavior more precisely than any prose documentation
 - **Dependency transparency**: All dependencies are declared in `mix.exs` files with locked versions. No hidden dependencies, no proprietary libraries, no closed-source components in the dependency tree
@@ -64,7 +64,7 @@ mix test --cover                           # Test coverage report
 mix dialyzer                               # Type checking
 ```
 
-The platform's 100/100 quality score decomposes into 13 independently verifiable domains:
+The platform's 22-pillar doctrine compliance decomposes into 13 independently verifiable domains:
 
 | Domain | Metric | Current | Verification |
 |--------|--------|---------|-------------|
@@ -101,7 +101,7 @@ Trust in the Prismatic Platform is not binary -- it is a function of accumulated
 Trust = f(source_code_transparency, quality_transparency, operational_transparency)
 ```
 
-Each dimension contributes independently. A system can have excellent source code transparency (fully open source) but poor operational transparency (no audit trails). Such a system is partially trustworthy -- you can verify what the code *should* do, but you cannot verify what it *actually did* in a specific instance.
+Each dimension contributes independently. A system can have excellent source code transparency (source-available under GHL v2.0) but poor operational transparency (no audit trails). Such a system is partially trustworthy -- you can verify what the code *should* do, but you cannot verify what it *actually did* in a specific instance.
 
 The platform's commitment is to maximize all three dimensions simultaneously, creating what might be called "trust through exhaustive verifiability." Every trust claim can be checked. Every quality metric can be reproduced. Every decision can be traced. The burden of proof is on the system, not on the observer.
 

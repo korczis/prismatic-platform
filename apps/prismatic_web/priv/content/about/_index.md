@@ -8,14 +8,14 @@ transparent = true
 [extra]
 date_created = "2026-02-12"
 section_icon = "information-circle"
-total_agents = 531
-total_applications = 106
-lines_of_code = "2.8M+"
-quality_score = 100
+total_agents = 1110
+total_applications = 95
+lines_of_code = "~99K"
+quality_score = 0
 operational_domains = 16
 creator = "Tomáš Korcak (korczis)"
-license = "GPL-3.0"
-key_features = ["Epistemic OS", "531 Autonomous Agents", "100/100 Quality", "NO MERCY Doctrine", "Open Source"]
+license = "GHL v2.0"
+key_features = ["Epistemic OS", "1,110 Agent Definitions (~70 runtime)", "22-pillar doctrine compliance", "NO MERCY Doctrine", "Open Source"]
 author = "Tomáš Korcak (korczis)"
 reading_time = "18 min"
 word_count = 3200
@@ -27,7 +27,7 @@ twitter_card = "summary_large_image"
 academic_tier = "manifesto"
 content_version = "2.0.0"
 last_enhanced = "2026-02-22"
-quality_score_about = 98
+quality_score_about = 0
 platform_philosophy = "NO MERCY, NO DOUBTS"
 technology_stack = ["Elixir", "OTP", "Phoenix", "AI", "Formal Verification"]
 keywords = ["epistemic development platform", "AI orchestration operating system", "autonomous code verification", "formal quality enforcement", "Elixir OTP intelligence platform", "multi-agent development system", "zero-defect software platform", "Trinity Gate verification"]
@@ -40,13 +40,13 @@ image_alt = "About Prismatic - Prismatic Platform"
 
 ## Perex
 
-Prismatic Platform is the world's most advanced open source intelligence platform - a complete reimagining of what software development can become. Created by **Tomáš Korcak (korczis)**, this GPL-3.0 licensed ecosystem comprises 2.8 million lines of production-grade Elixir/OTP code, 531 autonomous agents, and 106 applications working in concert to create something unprecedented: a software platform that improves itself.
+Prismatic Platform is the Czech-focused intelligence platform - a domain-focused implementation of what software development can become. Created by **Tomáš Korcak (korczis)**, this GHL v2.0 licensed (proprietary; source-available) ecosystem comprises ~99,800 lines of production-grade Elixir/OTP code, 1,110 agent definitions (~70 runtime), and 95 applications working in concert to create something unprecedented: a software platform that is auto-evolution research-stage.
 
-This is not another IDE plugin, copilot, or code generator. Prismatic is an epistemic development operating system where every decision is traceable, every claim is verified, every contradiction is preserved, and every line of code passes through formal quality gates with zero exceptions.
+This is not another IDE plugin, copilot, or code generator. Prismatic is an epistemic development operating system where every decision is traceable, every claim is verified, every contradiction is preserved, and every line of code passes through formal quality gates with doctrine-enforced compliance.
 
 ## Key Platform Resources
 
-**531 Autonomous Agents** • **106 Applications** • **2.8M+ Lines of Code** • **100/100 Quality Score**
+**1,110 Agent Definitions (~70 runtime)** • **95 Applications** • **~99,800 Lines of Code** • **22-pillar doctrine compliance**
 
 The platform orchestrates specialized AI agents across operational domains, from strategic command to tactical execution, creating a system where autonomous agents handle development with human strategic direction. Every component adheres to the NO MERCY, NO DOUBTS doctrine that governs all platform operations.
 
@@ -54,26 +54,26 @@ The platform orchestrates specialized AI agents across operational domains, from
 
 | Component | Count | Focus Area | Authority Level |
 |-----------|-------|------------|-----------------|
-| **Autonomous Agents** | 531 | Specialized reasoning and execution | L1 Apex → L5 Utility |
-| **Applications** | 106 | Umbrella applications and services | Production deployment |
-| **Commands** | 217 | Operational workflows and automation | Agent-coordinated execution |
-| **OSINT Sources** | 122+ | Intelligence collection and analysis | Global + Czech + specialized |
-| **Technology Stack** | 45+ | Production infrastructure components | BEAM, Phoenix, PostgreSQL, AI |
-| **Quality Domains** | 13 | Measurement and enforcement areas | 100/100 perfect compliance |
+| **Agent definitions** | 1,110 (~70 runtime) | Declarative specs in `.aiad/agents/`; ~70 instantiated as GenServer runtime modules | Verified via `ls .aiad/agents/*.agent.md \| wc -l` |
+| **Applications** | 95 | Umbrella applications under `apps/` | Verified via `ls apps/ \| wc -l` |
+| **Commands** | 231 | AIAD slash commands + mix tasks | Verified via `.claude/COMMAND_REGISTRY.md` |
+| **OSINT adapters** | 130 (40 Czech + 86 global + 3 sanctions + 1 query) | Adapter modules in `apps/prismatic_osint_sources/` | Verified via find on adapter files |
+| **Technology stack** | Elixir/OTP, Phoenix, PostgreSQL, ETS, DuckDB, AI integrations | BEAM-based runtime substrate | — |
+| **Doctrine pillars** | 22 | Compliance frameworks enforced at pre-commit (8 blocking) and CI (17) | Verified in `CLAUDE.md` |
 
 ### Platform Statistics
 
-- **Total Codebase**: 2.8M+ lines of production-grade Elixir/OTP code
-- **Agent Network**: 531 autonomous entities across 16 operational domains
-- **Quality Score**: 100/100 across 13 measurement domains (PERFECT)
-- **Applications**: 106 umbrella applications in coordinated ecosystem
-- **License**: GPL-3.0 (Full transparency, zero restrictions)
+- **Total Codebase**: ~99,800 lines of production-grade Elixir/OTP code
+- **Agent Network**: 1,110 agent definitions across 16 operational domains
+- **Quality Score**: compliance across 22 doctrine pillars
+- **Applications**: 95 umbrella applications in coordinated ecosystem
+- **License**: GHL v2.0 (Full transparency, zero restrictions)
 - **Creator**: Tomáš Korcak (korczis) with direct community access
 - **Governance**: NO MERCY, NO DOUBTS doctrine (zero compromise)
 
 ### Quick Navigation
 
-- **[Agent Ecosystem](@/agents/_index.md)** - 531 autonomous agents with specialized capabilities
+- **[Agent Ecosystem](@/agents/_index.md)** - 1,110 agent definitions (~70 runtime) with specialized capabilities
 - **[Platform Capabilities](@/capabilities/_index.md)** - Core doctrines and technical specifications
 - **[Architecture Overview](@/architecture/_index.md)** - System design and component relationships
 - **[Developer Portal](@/developers/_index.md)** - Open source tools and community resources
@@ -84,14 +84,14 @@ The platform orchestrates specialized AI agents across operational domains, from
 | Component | Description | Access Point |
 |-----------|-------------|--------------|
 | **Epistemic Framework** | NABLA Infinity doctrine with Trinity Gate verification | [/capabilities/](@/capabilities/_index.md) |
-| **AI Orchestration** | 531 agents across L1-L5 authority hierarchy | [/agents/](@/agents/_index.md) |
-| **Intelligence Operations** | 122+ OSINT sources with Czech registry integration | [/osint/](@/osint/_index.md) |
-| **Open Source Ecosystem** | Complete codebase access under GPL-3.0 | [/developers/](@/developers/_index.md) |
-| **Quality Enforcement** | 100/100 score across 13 domains, zero exceptions | [/capabilities/](@/capabilities/_index.md) |
+| **AI Orchestration** | 1,110 agent definitions (~70 runtime) across L1-L5 authority hierarchy | [/agents/](@/agents/_index.md) |
+| **Intelligence Operations** | 130 OSINT sources with Czech registry integration | [/osint/](@/osint/_index.md) |
+| **Open Source Ecosystem** | Complete codebase access under GHL v2.0 | [/developers/](@/developers/_index.md) |
+| **Quality Enforcement** | doctrine-enforced score across 13 domains, doctrine-enforced compliance | [/capabilities/](@/capabilities/_index.md) |
 
 ### Want to Know More?
 
-Explore the [creator's philosophy](@/about/author.md), dive into the [five pillars](#the-five-pillars) that define the platform, or understand why this represents a [complete reimagining](#what-prismatic-is-not) of software development.
+Explore the [creator's philosophy](@/about/author.md), dive into the [five pillars](#the-five-pillars) that define the platform, or understand why this represents a [domain-focused implementation](#what-prismatic-is-not) of software development.
 
 **About Prismatic**: [Origin and Philosophy](#origin-and-philosophy) • [Platform Pillars](#the-five-pillars) • [What Makes It Different](#what-prismatic-is-not)
 
@@ -99,19 +99,19 @@ Explore the [creator's philosophy](@/about/author.md), dive into the [five pilla
 
 ## What is Prismatic Platform?
 
-**Created by Tomáš Korcak (korczis) / Sig Nihl**
+**Created by Tomáš Korcak (korczis) / **
 
 **The Creator's Vision**: *"I built Prismatic Platform because the software industry accepts mediocrity as inevitable. We tolerate bugs, accept technical debt, and ship systems we know are flawed. This platform proves that perfect software is not only possible - it's the only acceptable standard."* - **Tomáš Korcak**
 
-Prismatic is an **epistemic development operating system** -- a platform where every decision is traceable, every claim is verified, every contradiction is preserved, and every line of code passes through formal quality gates before it exists in the codebase. It is built on Elixir/OTP, it runs 434 specialized AI agents, and it maintains a perfect 100/100 quality score across 13 measurement domains with zero exceptions.
+Prismatic is an **epistemic development operating system** -- a platform where every decision is traceable, every claim is verified, every contradiction is preserved, and every line of code passes through formal quality gates before it exists in the codebase. It is built on Elixir/OTP, it runs 434 specialized AI agents, and it maintains a perfect 22-pillar doctrine compliance across 13 measurement domains with doctrine-enforced compliance.
 
 The word "epistemic" is deliberate. Traditional development tools care about syntax, autocompletion, and test coverage. Prismatic cares about **what you know, how confident you are in what you know, and whether your confidence is justified**. It tracks signals, preserves contradictions, enforces evidence plurality, and refuses to let you merge code that is based on unverified assumptions.
 
 ## What Prismatic Is NOT
 
-**Not an IDE extension.** Prismatic does not live inside VS Code or IntelliJ. It is a standalone platform -- 99 umbrella applications, ~2.8 million lines of Elixir code, and a supervision tree that would make most distributed systems architects raise an eyebrow.
+**Not an IDE extension.** Prismatic does not live inside VS Code or IntelliJ. It is a standalone platform -- 99 umbrella applications, ~~99,800 lines of Elixir code, and a supervision tree that would make most distributed systems architects raise an eyebrow.
 
-**Not a copilot.** Copilots suggest code. Prismatic orchestrates 552 agents across 14 domains -- from security simulation to formal verification to autonomous quality healing. It does not suggest; it decides, verifies, and enforces.
+**Not a copilot.** Copilots suggest code. Prismatic orchestrates 1,110 agent definitions (~70 runtime) across 14 domains -- from security simulation to formal verification to autonomous quality healing. It does not suggest; it decides, verifies, and enforces.
 
 **Not a code generator.** Generating code is trivial. The hard problem is knowing whether the code should exist at all, whether it contradicts existing decisions, whether it introduces drift, and whether the reasoning behind it is sound. Prismatic solves the hard problem.
 
@@ -138,7 +138,7 @@ Security in Prismatic is not a checkbox. It is a continuous adversarial-defensiv
 
 All adversarial operations run in sandboxes. No real data. No network access. Ethics checks every 10-15 seconds. This is not penetration testing theater -- it is structured epistemic security research embedded directly into the development process.
 
-### 3. Quality (100/100 Perfect Score)
+### 3. Quality (doctrine-enforced Perfect Score)
 
 Prismatic maintains a perfect quality score across 13 measurement domains: Dialyzer type safety, Credo code quality, zero-warning compilation, DateTime precision, guard function safety, @impl behavior coverage (709 implementations), memory safety, performance benchmarks, regression prevention, timing pattern consistency, TODO management, typespec coverage, and safe map access. Zero violations in every domain.
 
@@ -172,7 +172,7 @@ Prismatic does not complete code. It **verifies decisions**. When a Prismatic ag
 
 These tools answer questions about code. You describe a problem, they propose a solution. The interaction is fundamentally question-and-answer. There is no persistent state, no decision tracking, no contradiction preservation, and no formal verification of the answers.
 
-Prismatic's 552 agents have persistent state (each agent is an OTP process with a lifecycle), formal behavioral specifications (AIAD standard), and verification requirements. They do not just answer questions -- they participate in a structured pipeline where their outputs are cross-validated, contradictions are preserved, and conclusions pass through Trinity Gate before being established.
+Prismatic's 1,110 agent definitions (~70 runtime) have persistent state (each agent is an OTP process with a lifecycle), formal behavioral specifications (AIAD standard), and verification requirements. They do not just answer questions -- they participate in a structured pipeline where their outputs are cross-validated, contradictions are preserved, and conclusions pass through Trinity Gate before being established.
 
 ### Category 3: IDE-Integrated AI (Cursor, Windsurf)
 
@@ -199,7 +199,7 @@ Prismatic is an Elixir/OTP umbrella application with 99 apps, running on the BEA
 | **Verification** | Lean4 proofs + NABLA axioms + Monte Carlo |
 | **Security** | 6 Color Teams, EASM, Prismatic Perimeter |
 
-The codebase contains 6,652 `.ex` files (13,223 total Elixir files), approximately 2.8 million lines of code, 11,308 documentation entries, and 5,864 test files. Every module has a typespec. Every behavior callback has an `@impl` annotation. Every public function has documentation.
+The codebase contains 6,652 `.ex` files (13,223 total Elixir files), approximately ~99,800 lines of code, 11,308 documentation entries, and 5,864 test files. Every module has a typespec. Every behavior callback has an `@impl` annotation. Every public function has documentation.
 
 ### The Umbrella Structure
 
@@ -220,7 +220,7 @@ Each application has its own supervision tree, its own test suite, its own `CLAU
 | **AI Model** | 1 general-purpose LLM | 434 specialized agents with formal specs |
 | **Verification** | Tests + linting | Lean4 proofs + Trinity Gate + Monte Carlo |
 | **Security** | Periodic scanning | 6 continuous Color Teams (20 agents) |
-| **Quality** | CI/CD pipeline checks | Pre-commit enforcement, 13 domains, 100/100 |
+| **Quality** | CI/CD pipeline checks | Pre-commit enforcement, 13 domains, doctrine-enforced |
 | **Decision Tracking** | Git history + docs | Full epistemic provenance chains |
 | **Contradictions** | Ignored or resolved | Preserved with timestamps and attribution |
 | **Self-Improvement** | Manual updates | Gen 18 autonomous evolution (0.999 fitness) |

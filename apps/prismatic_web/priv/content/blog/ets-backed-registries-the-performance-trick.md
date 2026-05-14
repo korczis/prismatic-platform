@@ -1,7 +1,7 @@
 +++
 title = "ETS-Backed Registries: The Performance Trick Behind 552 Self-Registering Agents"
 date = 2026-04-09
-description = "Self-registration sounds like metaprogramming magic. It's actually just ETS + @after_compile + discipline. Here's exactly how Prismatic keeps 552 agents and 128 OSINT tools discoverable in sub-millisecond time."
+description = "Self-registration sounds like metaprogramming magic. It's actually just ETS + @after_compile + discipline. Here's exactly how Prismatic keeps 1,110 agent definitions (~70 runtime) and 128 OSINT tools discoverable in sub-millisecond time."
 
 [extra]
 author = "Tomáš Korcak (korczis)"
@@ -21,7 +21,7 @@ image_alt = "ETS-Backed Self-Registering Registries"
 tags = ["ets", "registry", "metaprogramming", "performance", "self-registration"]
 categories = ["engineering"]
 +++
-When Prismatic needs to answer "what agents exist?" it does not scan a directory, parse YAML, or query Postgres. It hits [ETS](@/glossary/ets.md) and gets an answer in under a microsecond. The same pattern backs the 128 OSINT adapters, the 228 AIAD commands, and the glossary lookups. This is the [self-registration](@/glossary/self-registration.md) pattern — and it is simpler than it looks.
+When Prismatic needs to answer "what agents exist?" it does not scan a directory, parse YAML, or query Postgres. It hits [ETS](@/glossary/ets.md) and gets an answer in under a microsecond. The same pattern backs the 128 OSINT adapters, the 231 AIAD commands, and the glossary lookups. This is the [self-registration](@/glossary/self-registration.md) pattern — and it is simpler than it looks.
 
 ## The goal
 
@@ -102,4 +102,4 @@ In dev with `iex -S mix`, if a module is edited and the registry GenServer is *n
 - **Academy**: [Storage Patterns](@/academy/storage-patterns.md) — when ETS is the right adapter
 - **Glossary**: [ETS](@/glossary/ets.md), [Registry](@/glossary/registry.md), [Self-Registration](@/glossary/self-registration.md), [Metaprogramming](@/glossary/metaprogramming.md), [Agent Registry](@/glossary/agent-registry.md)
 
-Three small pieces. 552 agents. Sub-microsecond lookups. That is the trick.
+Three small pieces. 1,110 agent definitions (~70 runtime). Sub-microsecond lookups. That is the trick.

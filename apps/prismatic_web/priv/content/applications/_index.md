@@ -87,8 +87,8 @@ The platform provides complete application architectures that combine multi-agen
 | **Application Blueprints** | 625 | Production-ready AI application designs across 25 domains |
 | **Agent Integration** | 530+ | Autonomous agents available for application coordination |
 | **OSINT Sources** | 122+ | Intelligence adapters for real-world data collection |
-| **Quality Score** | 100/100 | Perfect compliance with platform quality standards |
-| **Open Source** | GPL-3.0 | Full transparency and community contribution |
+| **Quality Score** | doctrine-enforced | Perfect compliance with platform quality standards |
+| **Open Source** | GHL v2.0 | Full transparency and community contribution |
 
 ### Want to Know More?
 

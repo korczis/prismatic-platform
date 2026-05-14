@@ -48,7 +48,7 @@ Without a registry, agent ecosystems degrade into tribal knowledge -- a handful 
 
 The [registry](@/glossary/registry.md) is built on the [AIAD](@/glossary/aiad.md) (AI-Assisted Development) standard, a vendor-neutral [specification](@/glossary/specification.md) for describing [AI agents](@/glossary/ai-agent.md), [commands](@/glossary/command.md), [workflows](@/glossary/workflow.md), and [policies](@/glossary/policy.md). [AIAD](@/glossary/aiad.md) provides the [schema](@/glossary/schema.md) language -- `agent-spec` for [agents](@/glossary/agent.md), `command-spec` for [commands](@/glossary/command.md) -- that gives each registry entry a consistent, [machine-readable](@/glossary/machine-readable.md) structure. This consistency is what makes cross-platform support possible: the same [agent](@/glossary/agent.md) definitions work with [Claude Code](@/glossary/claude-code.md), ChatGPT, Gemini, and other [LLM](@/glossary/llm.md) systems because [AIAD](@/glossary/aiad.md) does not depend on any single provider's [API](@/glossary/api.md) or prompt format.
 
-The AIAD standard currently governs 552 agent definition files (`.agent.md`) and 228 command definition files (`.cmd.md`), each stored in the `.aiad/agents/` and `.aiad/commands/` directories respectively. Runtime agents -- those registered dynamically during application startup -- bring the total to 552 agents and 228 commands including runtime-generated entries.
+The AIAD standard currently governs 552 agent definition files (`.agent.md`) and 228 command definition files (`.cmd.md`), each stored in the `.aiad/agents/` and `.aiad/commands/` directories respectively. Runtime agents -- those registered dynamically during application startup -- bring the total to 1,110 agent definitions (~70 runtime) and 231 commands including runtime-generated entries.
 
 ### Registry as Living Infrastructure
 
@@ -369,7 +369,7 @@ The `/orchestrate` command represents the registry's highest-level consumer. Whe
 4. Deploys the selected agent (or agent team for complex tasks).
 5. Monitors execution and can substitute agents if the initial selection underperforms.
 
-This closed loop -- from user intent, through registry query, to agent deployment -- is what makes the platform's 552 agents usable without requiring operators to memorize the catalog.
+This closed loop -- from user intent, through registry query, to agent deployment -- is what makes the platform's 1,110 agent definitions (~70 runtime) usable without requiring operators to memorize the catalog.
 
 ## Registry Maintenance
 

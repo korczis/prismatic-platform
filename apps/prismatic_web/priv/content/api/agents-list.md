@@ -25,7 +25,7 @@ image_alt = "Agent Registry - Prismatic Platform"
 
 ## Overview
 
-The Agent Registry endpoint provides programmatic access to the complete catalog of [AIAD](@/glossary/aiad.md) (AI-Augmented Intelligence Design) agents deployed on the Prismatic Platform. The registry contains 552 agents organized across 14 operational domains, ranging from security analysis and quality enforcement to autonomous evolution and epistemic verification.
+The Agent Registry endpoint provides programmatic access to the complete catalog of [AIAD](@/glossary/aiad.md) (AI-Augmented Intelligence Design) agents deployed on the Prismatic Platform. The registry contains 1,110 agent definitions (~70 runtime) organized across 14 operational domains, ranging from security analysis and quality enforcement to autonomous evolution and epistemic verification.
 
 Each agent entry includes its classification tier (L1 through L5), operational domain, capability description, activation status, and runtime metadata. The registry is the authoritative source of truth for agent inventory and is used by the platform's orchestration layer to route tasks to appropriate specialists.
 

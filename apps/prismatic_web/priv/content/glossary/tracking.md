@@ -21,7 +21,7 @@ image_alt = "Tracking - Prismatic Platform"
 
 ## Definition & Overview
 
-Tracking in the Prismatic Platform encompasses the systematic capture, storage, and analysis of user interactions, learning progress, operational metrics, and system events. It spans multiple contexts: Academy progress tracking monitors learning advancement through topics and tracks, OSINT execution tracking records tool usage patterns and result histories, quality tracking maintains the platform's 100/100 quality score across 13 domains, and session tracking preserves conversation context across Claude Code sessions.
+Tracking in the Prismatic Platform encompasses the systematic capture, storage, and analysis of user interactions, learning progress, operational metrics, and system events. It spans multiple contexts: Academy progress tracking monitors learning advancement through topics and tracks, OSINT execution tracking records tool usage patterns and result histories, quality tracking maintains the platform's 22-pillar doctrine compliance across 13 domains, and session tracking preserves conversation context across Claude Code sessions.
 
 Unlike passive logging which simply records events, tracking implies active state management and purpose-driven data collection. Each tracking subsystem maintains current state (what has been done), historical state (what was done previously), and derived insights (what should be done next). This active tracking model powers recommendations, alerts, and automated responses throughout the platform.
 
@@ -149,7 +149,7 @@ The platform implements tracking through domain-specific GenServers, each optimi
 
 **OSINT ExecutionTracker**: Records every tool execution with input parameters, output results, timing, and status. Stored in PostgreSQL for audit trail compliance, with ETS caching of recent executions for the toolbox UI's run history display.
 
-**Quality DNA Tracker**: Maintains the platform's quality score (currently 100/100) across 13 domains. Tracks metrics like Dialyzer violations, Credo warnings, compilation status, typespec coverage, and memory safety. The Quality Floor Guardian uses this tracking data to trigger automated healing when scores drop below thresholds.
+**Quality DNA Tracker**: Maintains the platform's quality score (currently doctrine-enforced) across 13 domains. Tracks metrics like Dialyzer violations, Credo warnings, compilation status, typespec coverage, and memory safety. The Quality Floor Guardian uses this tracking data to trigger automated healing when scores drop below thresholds.
 
 **Session Context Tracker**: Preserves conversation context across Claude Code sessions in `.claude/session-context/`. Each session saves objectives, actions taken, files modified, decisions made, and recommended next steps. This enables session continuity where a new session can load the previous session's context and continue work seamlessly.
 
@@ -225,7 +225,7 @@ defmodule PrismaticWeb.AcademyLive.ProgressDashboard do
 end
 ```
 
-The Quality DNA tracking system visualizes platform quality evolution across all 19 generations, showing how the quality score progressed from initial implementation through the current 100/100 perfect score.
+The Quality DNA tracking system visualizes platform quality evolution across all 19 generations, showing how the quality score progressed from initial implementation through the current doctrine-enforced perfect score.
 
 ## Cross-References
 

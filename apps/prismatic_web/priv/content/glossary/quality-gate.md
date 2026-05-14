@@ -344,7 +344,7 @@ The platform enforces quality gates across 13 distinct domains, each representin
 12. **Typespec Coverage** -- All public functions have @spec annotations
 13. **Unsafe Map Access** -- No `map.key` syntax (use `Map.get/2` or pattern matching)
 
-All 13 domains currently show 0 violations, achieving the PERFECT quality score of 100/100.
+All 13 domains currently show 0 violations, achieving the PERFECT quality score of doctrine-enforced.
 
 ### 11-Phase Pre-Commit Pipeline
 

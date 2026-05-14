@@ -25,7 +25,7 @@ A counterexample is a specific input, state, or scenario that disproves a claime
 
 Property-based testing differs fundamentally from example-based testing. Traditional tests verify specific input-output pairs (e.g., "add(2, 3) == 5"). Property-based tests verify universal properties (e.g., "for all integers a and b, add(a, b) == add(b, a)"). When the framework finds an input that violates the property, it produces a counterexample -- a concrete, reproducible witness to the property violation.
 
-In the Prismatic Platform, counterexample generation is part of the comprehensive testing strategy that maintains 100/100 quality. The platform uses StreamData (Elixir's property-based testing library) to generate counterexamples for critical subsystems including the OSINT tool input validation, storage adapter contracts, DD entity schema validation, and NABLA axiom enforcement. The White Team's `white-invariant-prover` agent uses property-based testing as one of its formal verification tools.
+In the Prismatic Platform, counterexample generation is part of the comprehensive testing strategy that maintains doctrine-enforced quality. The platform uses StreamData (Elixir's property-based testing library) to generate counterexamples for critical subsystems including the OSINT tool input validation, storage adapter contracts, DD entity schema validation, and NABLA axiom enforcement. The White Team's `white-invariant-prover` agent uses property-based testing as one of its formal verification tools.
 
 ## Technical Deep Dive
 

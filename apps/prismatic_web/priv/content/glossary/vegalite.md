@@ -199,7 +199,7 @@ defmodule PrismaticViz.QualityDashboard do
       current_scores
       |> Enum.map(fn {domain, score} -> %{"domain" => to_string(domain), "score" => score} end)
 
-    Vl.new(width: 600, height: 350, title: "Current Quality Domain Scores (100/100)")
+    Vl.new(width: 600, height: 350, title: "Current Quality Domain Scores (doctrine-enforced)")
     |> Vl.data_from_values(data)
     |> Vl.mark(:bar, tooltip: true, corner_radius_end: 4)
     |> Vl.encode_field(:x, "domain", type: :nominal, sort: "-y", title: "Domain")

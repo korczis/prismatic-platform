@@ -28,7 +28,7 @@ image_alt = "/tech-debt - Prismatic Platform"
 
 This command operates under the **L2+** authority level and is executed by the `debt-hunter` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. The debt-hunter agent has read access to the entire codebase and integrates with quality metrics, test coverage data, and compilation diagnostics to provide evidence-based debt assessments.
 
-The Prismatic Platform maintains a current quality score of 100/100 with zero [quality debt](@/glossary/quality-debt.md) points (QDP), having eliminated all 905 QDP through systematic debt reduction campaigns. `/tech-debt` was the primary analytical tool driving this achievement, providing the intelligence that guided [/quality-enforce](@/commands/quality-enforce.md) and [/quality-evolve](@/commands/quality-evolve.md) operations. Even at zero QDP, the command remains essential for preventing debt accumulation and identifying emerging debt before it compounds.
+The Prismatic Platform maintains a current quality score of doctrine-enforced with zero [quality debt](@/glossary/quality-debt.md) points (QDP), having eliminated all 905 QDP through systematic debt reduction campaigns. `/tech-debt` was the primary analytical tool driving this achievement, providing the intelligence that guided [/quality-enforce](@/commands/quality-enforce.md) and [/quality-evolve](@/commands/quality-evolve.md) operations. Even at zero QDP, the command remains essential for preventing debt accumulation and identifying emerging debt before it compounds.
 
 ## Architecture
 

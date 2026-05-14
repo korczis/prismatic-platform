@@ -24,7 +24,7 @@ image_alt = "/explain - Prismatic Platform"
 
 ## Overview
 
-**/explain** is a production command in the **Development** category of the Prismatic Platform. It provides comprehensive code explanation and architecture walkthrough capabilities, enabling developers to rapidly understand unfamiliar modules, complex logic patterns, and architectural decisions across the platform's 2.8 million lines of code. The command transforms opaque code into clear, structured explanations with context-appropriate depth.
+**/explain** is a production command in the **Development** category of the Prismatic Platform. It provides comprehensive code explanation and architecture walkthrough capabilities, enabling developers to rapidly understand unfamiliar modules, complex logic patterns, and architectural decisions across the platform's ~99,800 lines of code. The command transforms opaque code into clear, structured explanations with context-appropriate depth.
 
 Understanding code in a system of this scale is a non-trivial challenge. The Prismatic Platform spans 100+ umbrella applications, 6,652 Elixir source files, and implements patterns ranging from standard OTP supervision trees to exotic meta-evolutionary algorithms. The `/explain` command provides a structured approach to code comprehension that goes beyond simple documentation lookup -- it analyzes code structure, traces dependencies, identifies patterns, and produces explanations calibrated to the requester's technical context.
 

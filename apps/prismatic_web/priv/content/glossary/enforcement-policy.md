@@ -38,7 +38,7 @@ image_alt = "Enforcement Policy - Prismatic Platform"
 
 An **enforcement policy** is a formal, machine-readable specification that defines how quality, security, and doctrinal standards are maintained across a software platform. Unlike advisory guidelines that suggest best practices, enforcement policies are binding: they specify exact conditions that must be met, the consequences of violations at each severity level, and the automated mechanisms that detect and block non-compliant changes before they reach production. An enforcement policy transforms aspirational standards into operational reality by removing human discretion from compliance decisions.
 
-In the Prismatic Platform, enforcement policies govern every aspect of the development lifecycle -- from the [No Mercy, No Doubts](@/glossary/no-mercy-no-doubts.md) doctrine that mandates zero tolerance for incomplete implementations, through 11-phase [pre-commit hooks](@/glossary/pre-commit-hooks.md) that block non-compliant commits, to [quality gates](@/glossary/quality-gate.md) that prevent degradation of the platform's 100/100 quality score.
+In the Prismatic Platform, enforcement policies govern every aspect of the development lifecycle -- from the [No Mercy, No Doubts](@/glossary/no-mercy-no-doubts.md) doctrine that mandates zero tolerance for incomplete implementations, through 11-phase [pre-commit hooks](@/glossary/pre-commit-hooks.md) that block non-compliant commits, to [quality gates](@/glossary/quality-gate.md) that prevent degradation of the platform's 22-pillar doctrine compliance.
 
 ## Overview
 

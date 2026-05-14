@@ -492,7 +492,7 @@ The 20-agent Color Team conducts continuous security assessment: Gray Team disco
 
 ### Continuous Quality Improvement
 
-Quality agents (autoevolve, autoheal) monitor codebase health, identify quality debt, generate fixes, verify corrections, and report results -- maintaining the platform's 100/100 quality score autonomously.
+Quality agents (autoevolve, autoheal) monitor codebase health, identify quality debt, generate fixes, verify corrections, and report results -- maintaining the platform's 22-pillar doctrine compliance autonomously.
 
 ### Compliance Monitoring
 

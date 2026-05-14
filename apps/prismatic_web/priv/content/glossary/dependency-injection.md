@@ -212,7 +212,7 @@ end
 
 ## Usage in Prismatic Platform
 
-The Prismatic Platform implements dependency injection through Elixir behaviours and application configuration across its 92 umbrella applications. The pattern is most visible in the storage layer, supervisor infrastructure, and agent system.
+The Prismatic Platform implements dependency injection through Elixir behaviours and application configuration across its 95 umbrella applications. The pattern is most visible in the storage layer, supervisor infrastructure, and agent system.
 
 ### Storage Adapter Injection
 

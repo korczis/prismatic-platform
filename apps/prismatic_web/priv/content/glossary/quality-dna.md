@@ -50,7 +50,7 @@ The biological DNA analogy is not merely cosmetic -- it reflects deep structural
 
 **Expression**: Quality DNA "expresses" through the decisions it informs. The [AutoEvolve](@/glossary/autoevolve.md) system reads DNA trend data to prioritize which domains to improve. The Quality Floor Guardian reads DNA scores to determine alert thresholds. The [quality gates](@/glossary/quality-gates.md) pipeline reads DNA baselines to detect regressions. DNA data does not just record state -- it actively shapes platform behavior.
 
-**Mutation**: As quality improvements are made, DNA records mutate -- scores change, trends shift, violations are eliminated. These mutations accumulate across sessions, driving the platform's quality evolution from its initial state toward the current 100/100 perfect score across all 13 domains.
+**Mutation**: As quality improvements are made, DNA records mutate -- scores change, trends shift, violations are eliminated. These mutations accumulate across sessions, driving the platform's quality evolution from its initial state toward the current doctrine-enforced perfect score across all 13 domains.
 
 ## Technical Deep Dive
 

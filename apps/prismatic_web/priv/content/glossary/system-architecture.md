@@ -398,7 +398,7 @@ Architecture exists to satisfy quality attributes. Each quality attribute is ach
 
 **Tactics**: Umbrella decomposition, explicit dependencies, comprehensive [static analysis](@/glossary/static-analysis.md), automated quality gates, 100% test coverage.
 
-**Enforcement**: 13 quality domains at 100/100 score. Pre-commit hooks block code that degrades any domain.
+**Enforcement**: 13 quality domains at doctrine-enforced score. Pre-commit hooks block code that degrades any domain.
 
 ### Security
 

@@ -30,7 +30,7 @@ image_alt = "genetic-spec-propagator - Prismatic Platform"
 
 The Genetic Spec Propagator operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the Quality Evolution domain of the Prismatic Platform. This agent applies genetic algorithm principles to quality specifications, enabling quality patterns to evolve, mutate, and propagate across the codebase through fitness-based selection. By treating quality specifications as genetic material, the Genetic Spec Propagator ensures that proven quality patterns spread systematically while weak patterns are selected against and eliminated.
 
-The platform's quality evolution from 0 to 100/100 was not achieved through manual effort alone. The Genetic Spec Propagator played a central role by identifying high-fitness quality patterns -- such as [CASCADE pattern](@/glossary/cascade-pattern.md)s for Type Mismatch, Dead Code, Empty Check, Timer Replacement, and Nuclear Cache -- and propagating their specifications across all applicable modules. Each propagation is validated against five core [Lean4](@/glossary/lean4.md) theorems that formally guarantee the safety of evolutionary transitions.
+The platform's quality evolution from 0 to doctrine-enforced was not achieved through manual effort alone. The Genetic Spec Propagator played a central role by identifying high-fitness quality patterns -- such as [CASCADE pattern](@/glossary/cascade-pattern.md)s for Type Mismatch, Dead Code, Empty Check, Timer Replacement, and Nuclear Cache -- and propagating their specifications across all applicable modules. Each propagation is validated against five core [Lean4](@/glossary/lean4.md) theorems that formally guarantee the safety of evolutionary transitions.
 
 ## Operational Domain
 
@@ -94,7 +94,7 @@ Specification tables are organized by domain and module, enabling rapid lookup o
 
 | Metric | Current | Description |
 |--------|---------|-------------|
-| Platform quality score | 100/100 | Overall quality across all domains |
+| Platform quality score | doctrine-enforced | Overall quality across all domains |
 | CASCADE pattern coverage | 100% | Modules covered by all five CASCADE patterns |
 | Specification fitness average | 0.95+ | Mean fitness across active specifications |
 | False positive rate | Below 1% | Incorrect violation reports |

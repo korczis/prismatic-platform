@@ -69,7 +69,7 @@ defmodule PrismaticAgents.SystemPrompt do
 
     ## Platform Context
     - Platform: Prismatic Platform (Elixir/OTP umbrella, 92 apps)
-    - Quality Standard: 100/100, NO MERCY doctrine
+    - Quality Standard: doctrine-enforced, NO MERCY doctrine
     - OSINT Tools: 127 self-registering adapters
     - Storage: 7 pluggable backends via adapter pattern
     - Agent Count: 552 AIAD agents across 16 domains
@@ -116,7 +116,7 @@ defmodule PrismaticAgents.ContextEnricher do
     if Keyword.get(opts, :include_quality, false) do
       """
       ### Quality State
-      - Score: 100/100
+      - Score: doctrine-enforced
       - Warnings: 0
       - Dialyzer violations: 0
       - Credo violations: 0

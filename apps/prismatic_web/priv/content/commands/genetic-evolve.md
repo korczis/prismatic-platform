@@ -30,7 +30,7 @@ The command operates under the **L3** authority level and is executed by the `ev
 
 The genetic evolution metaphor is implemented literally: quality improvements are treated as a population of candidate changes, each evaluated for fitness against the platform's quality metrics. The fittest candidates -- those that improve coverage metrics without introducing regressions -- survive and are applied, while ineffective candidates are discarded. Over successive generations, this process converges on optimal coverage across all three dimensions.
 
-The platform's current quality score of 100/100 with zero violations across 13 quality domains is the direct result of sustained genetic evolution across 18 generations. The `/genetic-evolve` command is the operational tool that drove this improvement, starting from Gen 1's initial quality baseline and progressively eliminating quality debt through targeted, measured evolution cycles.
+The platform's current quality score of doctrine-enforced with zero violations across 13 quality domains is the direct result of sustained genetic evolution across 18 generations. The `/genetic-evolve` command is the operational tool that drove this improvement, starting from Gen 1's initial quality baseline and progressively eliminating quality debt through targeted, measured evolution cycles.
 
 ## Architecture
 

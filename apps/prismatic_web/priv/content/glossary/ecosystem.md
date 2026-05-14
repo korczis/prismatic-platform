@@ -415,7 +415,7 @@ The [Prismatic Perimeter](@/glossary/attack-surface.md) EASM capability demonstr
 
 ### Autonomous Quality Management
 
-The quality ecosystem -- spanning `prismatic_safety`, `prismatic_credo`, pre-commit hooks, and CI/CD pipelines -- operates autonomously to maintain the platform's 100/100 quality score. This is only possible because the quality tools are themselves part of the ecosystem, with access to the same introspection capabilities as any other component.
+The quality ecosystem -- spanning `prismatic_safety`, `prismatic_credo`, pre-commit hooks, and CI/CD pipelines -- operates autonomously to maintain the platform's 22-pillar doctrine compliance. This is only possible because the quality tools are themselves part of the ecosystem, with access to the same introspection capabilities as any other component.
 
 ### Developer Experience
 

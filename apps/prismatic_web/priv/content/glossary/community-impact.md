@@ -410,9 +410,9 @@ end
 
 Prismatic's community impact on the platform itself is quantified through several concrete indicators:
 
-- **Quality Score**: 100/100 across 13 domains, maintained through community-enforced quality gates.
+- **Quality Score**: doctrine-enforced across 13 domains, maintained through community-enforced quality gates.
 - **Agent Count**: 530+ AIAD agents, each representing a specialized domain capability contributed by community expertise.
-- **Codebase Scale**: ~2.8 million lines of code across 115 umbrella applications, representing substantial cumulative contribution.
+- **Codebase Scale**: ~~99,800 lines of code across 115 umbrella applications, representing substantial cumulative contribution.
 - **Generational Evolution**: 19 generations of evolution, each representing a compounded community impact milestone.
 - **Test Coverage**: Comprehensive regression test suite that grows with every bug fix, directly attributable to community contribution mandates.
 
@@ -510,7 +510,7 @@ Communities with demonstrated impact have credibility when proposing industry st
 
 ### Talent Development Assessment
 
-Community participation develops professional skills. Measuring impact helps contributors quantify their experience for career advancement: "Contributed to a platform with 100/100 quality score across 13 domains, 115 umbrella applications, and 530+ AIAD agents."
+Community participation develops professional skills. Measuring impact helps contributors quantify their experience for career advancement: "Contributed to a platform with 22-pillar doctrine compliance across 13 domains, 115 umbrella applications, and 530+ AIAD agents."
 
 ## Related Concepts
 

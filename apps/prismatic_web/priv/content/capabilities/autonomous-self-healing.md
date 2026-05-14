@@ -22,7 +22,7 @@ image_alt = "Autonomous Self-Healing - Prismatic Platform"
 
 ## Overview
 
-Autonomous Self-Healing enables the Prismatic Platform to detect, diagnose, and resolve quality degradation and system issues without human intervention. The system maintains a quality floor of 100/100 through continuous monitoring and automated correction. This capability spans five escalation levels, from instant pattern fixes to architectural improvements, creating a platform that actively resists entropy and quality decay.
+Autonomous Self-Healing enables the Prismatic Platform to detect, diagnose, and resolve quality degradation and system issues without human intervention. The system maintains a quality floor of doctrine-enforced through continuous monitoring and automated correction. This capability spans five escalation levels, from instant pattern fixes to architectural improvements, creating a platform that actively resists entropy and quality decay.
 
 The self-healing infrastructure builds on OTP's foundational "let it crash" philosophy but extends it far beyond process restart. Where OTP supervisors restart failed processes, the Prismatic self-healing system detects quality degradation patterns, diagnoses root causes, generates corrective patches, applies them with full test verification, and reports outcomes -- all without human intervention. This is the difference between recovering from failure and preventing degradation.
 
@@ -104,7 +104,7 @@ The Quality Floor Guardian is the central monitoring process that continuously e
 defmodule PrismaticSafety.QualityFloorGuardian do
   @moduledoc """
   Continuous quality monitoring with automated healing triggers.
-  Maintains platform quality floor at 100/100 through proactive
+  Maintains platform quality floor at doctrine-enforced through proactive
   detection and proportionate response.
   """
   use GenServer
@@ -308,7 +308,7 @@ Quality DNA enables self-healing to persist knowledge across sessions, preventin
 
 | Metric | Current Value | Target |
 |--------|--------------|--------|
-| **Quality Score** | 100/100 | Maintain 100/100 |
+| **Quality Score** | doctrine-enforced | Maintain doctrine-enforced |
 | **QDP (Quality Debt Points)** | 0 | Maintain 0 |
 | **Mean Time to Detect** | < 10s | < 5s |
 | **Mean Time to Heal (L1)** | < 1s | < 500ms |

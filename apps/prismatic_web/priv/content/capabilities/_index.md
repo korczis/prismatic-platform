@@ -399,7 +399,7 @@ end
 
 | Domain | Score | Trend | Enforcement |
 |--------|-------|-------|-------------|
-| **Overall Quality** | 100/100 | ↗ Stable | Perfect maintenance |
+| **Overall Quality** | doctrine-enforced | ↗ Stable | Perfect maintenance |
 | **Test Coverage** | 97.3% | ↗ Rising | >95% requirement |
 | **Documentation** | 100% | ↗ Complete | All APIs documented |
 | **Security Score** | 98.7% | ↗ Rising | Security assessment |

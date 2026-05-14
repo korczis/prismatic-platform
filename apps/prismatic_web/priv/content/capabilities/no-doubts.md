@@ -22,7 +22,7 @@ image_alt = "NO DOUBTS - Prismatic Platform"
 
 ## Overview
 
-NO DOUBTS is the epistemic foundation of the Prismatic Platform doctrine. Where [NO MERCY](@/capabilities/no-mercy.md) governs enforcement and quality thresholds, NO DOUBTS governs the epistemology of decision-making itself. It demands complete understanding before action and unwavering commitment during execution. Every change to the platform's 2.8 million lines of code, every agent operation across 400+ agents, and every architectural decision must pass through the NO DOUBTS framework before execution begins.
+NO DOUBTS is the epistemic foundation of the Prismatic Platform doctrine. Where [NO MERCY](@/capabilities/no-mercy.md) governs enforcement and quality thresholds, NO DOUBTS governs the epistemology of decision-making itself. It demands complete understanding before action and unwavering commitment during execution. Every change to the platform's ~99,800 lines of code, every agent operation across 400+ agents, and every architectural decision must pass through the NO DOUBTS framework before execution begins.
 
 The doctrine emerges from a fundamental observation in software engineering: the overwhelming majority of bugs, regressions, and architectural failures originate not from lack of skill but from premature action. A developer edits a file without reading its full context. An architect proposes a solution without understanding existing patterns. A deployment proceeds without verifying staging results. NO DOUBTS eliminates these failure modes by mandating investigation before action and verification after execution, creating a closed loop of evidence-based engineering.
 

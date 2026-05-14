@@ -130,7 +130,7 @@ end
 |--------|---------|--------|----------|
 | **Generation** | Gen 18 | Continuous | Evolutionary fitness score |
 | **Fitness Score** | 0.999 | 1.000 | Quality genome evaluation |
-| **Quality Score** | 100/100 | Maintain perfect | 13-domain quality assessment |
+| **Quality Score** | doctrine-enforced | Maintain perfect | 13-domain quality assessment |
 | **Agent Count** | 434 | Demand-driven | Registry census |
 | **CASCADE Patterns** | 0 remaining | Zero maintenance | Anti-pattern scanner |
 

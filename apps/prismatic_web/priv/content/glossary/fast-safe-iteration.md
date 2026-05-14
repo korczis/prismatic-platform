@@ -35,7 +35,7 @@ Traditional software development often forces a choice between speed and safety.
 
 The key insight is that manual quality processes are slow, error-prone, and scale poorly. Code reviews take hours. Manual testing takes days. Regression testing takes weeks. When quality depends on human effort, increasing speed necessarily decreases quality because humans cannot scale their attention linearly with velocity.
 
-Automated quality processes, by contrast, scale perfectly. A pre-commit hook runs in seconds regardless of whether the developer commits once a day or once an hour. A CI pipeline processes 100 commits per day with the same reliability as 10. Static analysis checks every line of code whether the codebase has 1,000 lines or 2,800,000 lines.
+Automated quality processes, by contrast, scale perfectly. A pre-commit hook runs in seconds regardless of whether the developer commits once a day or once an hour. A CI pipeline processes 100 commits per day with the same reliability as 10. Static analysis checks every line of code whether the codebase has 1,000 lines or ~99,800 lines.
 
 The Prismatic Platform's approach to fast safe iteration is built on several reinforcing systems:
 

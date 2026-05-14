@@ -3,7 +3,7 @@ title = "Zero Compromise Quality"
 weight = 50
 [extra]
 tags = ["glossary", "zero-compromise-quality", "quality-philosophy", "no-mercy", "quality-enforcement", "quality-gates", "production-ready", "regression-prevention", "continuous-quality", "quality-floor"]
-description = "The foundational quality philosophy demanding that every line of code is production-ready from the moment of creation, with zero tolerance for stubs, mocks, placeholders, incomplete implementations, or deferred quality. In Prismatic: the NO MERCY doctrine operationalized through 13 quality domains, 11-phase pre-commit enforcement, zero-QDP policy, mandatory regression tests, and the Quality Floor Guardian maintaining perfect 100/100 score across 115 umbrella applications."
+description = "The foundational quality philosophy demanding that every line of code is production-ready from the moment of creation, with zero tolerance for stubs, mocks, placeholders, incomplete implementations, or deferred quality. In Prismatic: the NO MERCY doctrine operationalized through 13 quality domains, 11-phase pre-commit enforcement, zero-QDP policy, mandatory regression tests, and the Quality Floor Guardian maintaining perfect doctrine-enforced score across 115 umbrella applications."
 category = "quality"
 status = "active"
 author = "Tomas Korcak (korczis)"
@@ -37,7 +37,7 @@ image_alt = "Zero Compromise Quality - Prismatic Platform"
 
 ## Definition
 
-**Zero Compromise Quality** is the foundational engineering philosophy that demands every line of code be production-ready from the moment it is written -- not eventually, not after a stabilization phase, not in a future sprint, but immediately. It is the categorical rejection of the notion that quality can be deferred, that "temporary" shortcuts are acceptable, or that technical debt can be managed. Within the Prismatic Platform, zero-compromise quality is the operationalization of the NO MERCY doctrine: zero tolerance for stubs, mocks in production code, placeholders, incomplete implementations, TODO/FIXME markers, compilation warnings, Credo violations, Dialyzer type errors, or untested code. This philosophy is enforced through 13 quality domains (all currently at perfect scores), an 11-phase pre-commit hook pipeline, mandatory [regression testing](@/glossary/regression-testing.md) for every bug fix, the Quality Floor Guardian monitoring system, and complete elimination of all Quality Debt Points (QDP) across 115 umbrella applications. The platform's quality score stands at 100/100 -- not as a target achieved once, but as a floor maintained continuously.
+**Zero Compromise Quality** is the foundational engineering philosophy that demands every line of code be production-ready from the moment it is written -- not eventually, not after a stabilization phase, not in a future sprint, but immediately. It is the categorical rejection of the notion that quality can be deferred, that "temporary" shortcuts are acceptable, or that technical debt can be managed. Within the Prismatic Platform, zero-compromise quality is the operationalization of the NO MERCY doctrine: zero tolerance for stubs, mocks in production code, placeholders, incomplete implementations, TODO/FIXME markers, compilation warnings, Credo violations, Dialyzer type errors, or untested code. This philosophy is enforced through 13 quality domains (all currently at perfect scores), an 11-phase pre-commit hook pipeline, mandatory [regression testing](@/glossary/regression-testing.md) for every bug fix, the Quality Floor Guardian monitoring system, and complete elimination of all Quality Debt Points (QDP) across 115 umbrella applications. The platform's quality score stands at doctrine-enforced -- not as a target achieved once, but as a floor maintained continuously.
 
 ## Overview
 
@@ -291,7 +291,7 @@ The Quality Floor Guardian is an autonomous monitoring system that prevents qual
 defmodule Prismatic.Quality.FloorGuardian do
   @moduledoc """
   Autonomous quality monitoring system that maintains the platform's
-  quality floor at 100/100. Operates continuously, detecting quality
+  quality floor at doctrine-enforced. Operates continuously, detecting quality
   regressions before they can compound into systemic degradation.
 
   Enforcement levels:
@@ -427,7 +427,7 @@ The QDP elimination process is continuous: the [autoheal](@/glossary/autoheal.md
 
 - [Zero Tolerance Quality](@/glossary/zero-tolerance-quality.md) -- The enforcement aspect of zero-compromise quality
 - [Zero Warning Policy](@/glossary/zero-warning-policy.md) -- Specific policy requiring zero compilation warnings
-- [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) -- The minimum acceptable quality level (100/100)
+- [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) -- The minimum acceptable quality level (doctrine-enforced)
 - [Technical Debt](@/glossary/technical-debt.md) -- What zero-compromise quality prevents
 - [Test Coverage](@/glossary/test-coverage.md) -- Metric for verification completeness
 - [Verification](@/glossary/verification.md) -- The process that confirms quality standards are met

@@ -359,7 +359,7 @@ The 6-color security team structure leverages AI for epistemic security:
 
 ### AI-Powered Quality Enforcement
 
-AI assists in maintaining the platform's 100/100 quality score through:
+AI assists in maintaining the platform's 22-pillar doctrine compliance through:
 
 - **AutoHeal**: Autonomous identification and resolution of quality regressions
 - **AutoEvolve**: AI-driven platform evolution across generations

@@ -24,7 +24,7 @@ image_alt = "/focus - Prismatic Platform"
 
 ## Overview
 
-**/focus** is a production command in the **Architecture** category of the Prismatic Platform. It provides strategic focus management and priority coordination, enabling teams and agents to align their efforts on the highest-impact objectives while maintaining awareness of the broader platform context. In a system with 92+ applications, 552 agents, and multiple active milestones, maintaining strategic focus is essential for effective resource allocation and delivery.
+**/focus** is a production command in the **Architecture** category of the Prismatic Platform. It provides strategic focus management and priority coordination, enabling teams and agents to align their efforts on the highest-impact objectives while maintaining awareness of the broader platform context. In a system with 92+ applications, 1,110 agent definitions (~70 runtime), and multiple active milestones, maintaining strategic focus is essential for effective resource allocation and delivery.
 
 The challenge of focus in complex systems is well-documented in software engineering literature. Conway's Law predicts that organizations produce systems mirroring their communication structures, but the inverse also holds: complex systems create communication overhead that diffuses focus across too many concerns. The `/focus` command counteracts this diffusion by establishing clear priority hierarchies, tracking active focus areas, and surfacing context switches that dilute strategic impact.
 

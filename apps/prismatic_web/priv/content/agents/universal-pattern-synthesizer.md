@@ -153,7 +153,7 @@ The Universal Pattern Synthesizer integrates with multiple platform subsystems t
 | Component | Direction | Description |
 |-----------|-----------|-------------|
 | [SEADF](@/glossary/seadf.md) Cross-Domain Innovator | Bidirectional | Receives innovation candidates, provides pattern templates for cross-pollination |
-| [Prismatic Agents](@/glossary/prismatic-agents.md) Runtime | Inbound | Receives behavioral traces from all 552 agents for temporal pattern analysis |
+| [Prismatic Agents](@/glossary/prismatic-agents.md) Runtime | Inbound | Receives behavioral traces from all 1,110 agent definitions (~70 runtime) for temporal pattern analysis |
 | [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) | Outbound | Provides pattern quality metrics for platform quality scoring |
 | [CASCADE](@/glossary/cascade.md) Pipeline | Outbound | Supplies anti-pattern signatures for automated elimination |
 | [AIAD Registry](@/glossary/registry-otp.md) | Bidirectional | Discovers agent specifications, publishes pattern metadata |

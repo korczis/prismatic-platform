@@ -36,7 +36,7 @@ image_alt = "CI/CD - Prismatic Platform"
 
 ## Definition
 
-**CI/CD** (Continuous Integration / Continuous Deployment) refers to the automated pipeline infrastructure that builds, tests, validates, and deploys software changes. In the Prismatic Platform, CI/CD encompasses an 11-phase local pre-commit hook system, GitLab CI/CD remote pipelines, comprehensive quality gates, and automated deployment to Fly.io staging and production environments. The system enforces the [No Mercy, No Doubts](@/glossary/no-mercy-no-doubts.md) doctrine by blocking any change that does not pass all quality, testing, and compliance checks -- with zero exceptions and no bypass flags permitted.
+**CI/CD** (Continuous Integration / Continuous Deployment) refers to the automated pipeline infrastructure that builds, tests, validates, and deploys software changes. In the Prismatic Platform, CI/CD encompasses an 11-phase local pre-commit hook system, GitLab CI/CD remote pipelines, comprehensive quality gates, and automated deployment to Fly.io staging and production environments. The system enforces the [No Mercy, No Doubts](@/glossary/no-mercy-no-doubts.md) doctrine by blocking any change that does not pass all quality, testing, and compliance checks -- with doctrine-enforced compliance and no bypass flags permitted.
 
 The CI/CD pipeline is the enforcement backbone of the platform's [zero tolerance](@/glossary/zero-tolerance.md) quality standard, ensuring that every commit to the repository is production-ready from the moment of creation.
 

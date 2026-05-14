@@ -67,7 +67,7 @@ The platform supervises **552 AIAD agents** across **16 operational domains**. E
 | Hub | Static Documentation |
 |-----|---------------------|
 | **Live agent status** (active/idle/busy/crashed) | **Agent specifications** (purpose, capabilities) |
-| **Real-time metrics** (latency, throughput, errors) | **Command documentation** (228 commands cataloged) |
+| **Real-time metrics** (latency, throughput, errors) | **Command documentation** (231 commands cataloged) |
 | **Direct execution** (dispatch + stream output) | **Reference materials** (architecture, workflows) |
 | **Crash log + restart history** | **Domain classification rules** |
 | **Mailbox inspector** | **Authority-level matrix** (L1–L5 capabilities) |

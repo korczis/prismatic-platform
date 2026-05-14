@@ -381,7 +381,7 @@ The number one barrier to open source contribution is complexity. Provide clear 
 
 ### 3. Maintain High Code Quality Standards
 
-Open source projects live or die by their code quality. The Prismatic Platform's 100/100 quality score, zero-warning compilation, and comprehensive test coverage serve as signals to potential contributors that the project is well-maintained and worth investing in.
+Open source projects live or die by their code quality. The Prismatic Platform's 22-pillar doctrine compliance, zero-warning compilation, and comprehensive test coverage serve as signals to potential contributors that the project is well-maintained and worth investing in.
 
 ### 4. Document Everything Publicly
 

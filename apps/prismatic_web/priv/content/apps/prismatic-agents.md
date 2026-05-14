@@ -206,7 +206,7 @@ The AIAD specification files (`.aiad/agents/*.agent.md`) are version-controlled 
 |-----------|---------|-------|
 | Command resolution (ETS lookup) | < 1 microsecond | O(1) hash table lookup |
 | Agent dispatch overhead | < 5ms | Process creation + authority check |
-| AIAD index scan (552 agents) | 100-200ms | Boot-time one-time cost |
+| AIAD index scan (1,110 agent definitions (~70 runtime)) | 100-200ms | Boot-time one-time cost |
 | Concurrent agent limit | 50 | Configurable via `max_concurrent_agents` |
 
 ### 5.2 Scalability

@@ -94,4 +94,4 @@ Start building at [prismatic-reality.com/developers/sdk/](@/developers/sdk/_inde
 
 ---
 
-*Prismatic SDK is MIT licensed. Contributions welcome on GitHub.*
+*Prismatic SDK is GHL v2.0 licensed (proprietary; source-available). Contributions welcome on GitHub.*

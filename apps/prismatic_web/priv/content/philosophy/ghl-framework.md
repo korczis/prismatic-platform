@@ -32,7 +32,7 @@ peer_reviewed = false
 # Content classification
 content_version = "1.0.0"
 last_enhanced = "2026-02-23"
-quality_score = 100
+quality_score = 0
 
 # Cross-references
 related_articles = ["intellectual-sovereignty", "ceremonial-computing", "boundary-ethics"]
@@ -66,7 +66,7 @@ Software licensing has evolved through several distinct paradigms:
 - Clear authorial authority but limited access
 - Commercial models dominant
 
-#### Era 2: Open Source Revolution (1990s-2000s)
+#### Era 2: Source-Available Development (1990s-2000s)
 - Reaction against proprietary restrictions
 - Permissive licenses enabling broad usage
 - Collaborative development models

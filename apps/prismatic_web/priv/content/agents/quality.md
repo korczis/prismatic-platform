@@ -24,7 +24,7 @@ image_alt = "Quality Assurance Agents - Prismatic Platform"
 
 ## Overview
 
-Quality Assurance agents maintain the platform's 100/100 quality score through continuous monitoring, automated fixing, and self-evolution. The [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) ensures no regression ever reaches production. This domain represents one of the Prismatic Platform's most critical agent clusters, comprising 45 specialized agents that collectively enforce, monitor, analyze, and improve code quality across all 90 umbrella applications and 13 quality domains.
+Quality Assurance agents maintain the platform's 22-pillar doctrine compliance through continuous monitoring, automated fixing, and self-evolution. The [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) ensures no regression ever reaches production. This domain represents one of the Prismatic Platform's most critical agent clusters, comprising 45 specialized agents that collectively enforce, monitor, analyze, and improve code quality across all 90 umbrella applications and 13 quality domains.
 
 The quality assurance domain operates on a fundamental principle: quality is not a periodic audit activity but a continuous, automated process integrated into every development operation. From pre-commit hooks that block non-compliant code to autonomous evolution cycles that proactively improve the codebase, quality agents ensure that the platform's perfect quality score is maintained without manual intervention. This architecture has driven the elimination of 905 [Quality Debt Points](@/glossary/quality-debt.md) (QDP) through systematic [CASCADE](@/glossary/cascade-pattern.md) pattern campaigns and brought the platform to its current zero-violation state.
 
@@ -48,7 +48,7 @@ The quality assurance domain is organized into a multi-level hierarchy that sepa
 
 ## Quality Domains (13/13 Perfect)
 
-The platform's quality assessment spans thirteen independent domains, each monitoring a specific aspect of code quality. Every domain must report zero violations for the platform to maintain its 100/100 quality score.
+The platform's quality assessment spans thirteen independent domains, each monitoring a specific aspect of code quality. Every domain must report zero violations for the platform to maintain its 22-pillar doctrine compliance.
 
 | Domain | Description | Tool | Status |
 |--------|-------------|------|--------|
@@ -134,7 +134,7 @@ The quality intelligence domain maintains five core [Lean4](@/glossary/lean4.md)
 
 ## Enforcement
 
-Quality assurance operates under the [NO MERCY](@/glossary/no-mercy.md) doctrine at its most absolute level. Zero quality violations are accepted, zero exceptions are granted, and zero deferrals are permitted. The [QDP enforcement supreme](@/agents/qdp-enforcement-supreme.md) maintains the monotonic decrease invariant as an L1 Supreme Authority -- no other agent in the platform hierarchy can override quality enforcement decisions. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all quality assessments are based on deterministic, reproducible measurements rather than subjective evaluation.
+Quality assurance operates under the [NO MERCY](@/glossary/no-mercy.md) doctrine at its most absolute level. Zero quality violations are accepted, doctrine-enforced compliance are granted, and zero deferrals are permitted. The [QDP enforcement supreme](@/agents/qdp-enforcement-supreme.md) maintains the monotonic decrease invariant as an L1 Supreme Authority -- no other agent in the platform hierarchy can override quality enforcement decisions. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all quality assessments are based on deterministic, reproducible measurements rather than subjective evaluation.
 
 ---
 

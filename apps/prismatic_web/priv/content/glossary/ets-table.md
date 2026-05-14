@@ -210,13 +210,13 @@ end
 
 ## Usage in Prismatic Platform
 
-The Prismatic Platform relies heavily on ETS tables across its 92 umbrella applications for high-performance shared state, caching, and coordination.
+The Prismatic Platform relies heavily on ETS tables across its 95 umbrella applications for high-performance shared state, caching, and coordination.
 
 ### Platform ETS Usage Map
 
 | Application | Table Purpose | Type | Access |
 |-------------|--------------|------|--------|
-| **PrismaticAgents** | Agent Registry (552 agents) | set | protected |
+| **PrismaticAgents** | Agent Registry (1,110 agent definitions (~70 runtime)) | set | protected |
 | **PrismaticClaude** | StackConversation frames | set | protected |
 | **PrismaticAPI** | Endpoint scanner cache | set | protected |
 | **PrismaticSupervisor** | App Registry (89 apps) | set | protected |

@@ -39,7 +39,7 @@ In the Prismatic Platform, epistemic development manifests across multiple layer
 
 The key insight of epistemic development is that software bugs are not merely implementation errors -- they are knowledge failures. A null pointer exception is not just a missing check; it represents a false belief that a value would always be present. A race condition is not just a timing issue; it represents a false belief about the ordering of operations. By reframing bugs as epistemic failures, the platform can address their root causes systematically rather than applying surface-level patches.
 
-This approach has practical consequences. The Prismatic Platform maintains a perfect quality score of 100/100 across 13 domains, with zero quality debt points remaining. This is not achieved through brute-force testing but through epistemic discipline: every claim is backed by evidence, every contradiction is preserved and investigated, and every knowledge gap is explicitly acknowledged rather than papered over.
+This approach has practical consequences. The Prismatic Platform maintains a perfect quality score of doctrine-enforced across 13 domains, with zero quality debt points remaining. This is not achieved through brute-force testing but through epistemic discipline: every claim is backed by evidence, every contradiction is preserved and investigated, and every knowledge gap is explicitly acknowledged rather than papered over.
 
 ## Technical Details
 

@@ -382,7 +382,7 @@ end
 
 ## Implementation in Prismatic Platform
 
-The Prismatic Platform operates a comprehensive CI system that embodies the NO MERCY, NO DOUBTS doctrine -- zero tolerance for quality regressions, zero exceptions for failing checks.
+The Prismatic Platform operates a comprehensive CI system that embodies the NO MERCY, NO DOUBTS doctrine -- zero tolerance for quality regressions, doctrine-enforced compliance for failing checks.
 
 ### GitLab CI Configuration
 

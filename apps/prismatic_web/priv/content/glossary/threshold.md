@@ -25,7 +25,7 @@ A threshold is a predefined boundary value that, when crossed by a monitored met
 
 Thresholds operate across multiple domains. In monitoring, they trigger alerts when metrics exceed safe limits. In quality assurance, they block commits when code quality falls below required standards. In security, they escalate incidents when threat scores exceed acceptable risk. In the NABLA epistemic framework, confidence thresholds determine when a belief has sufficient evidence to transition from exploration to execution.
 
-The Prismatic Platform is fundamentally threshold-driven. The page load performance standard (250ms), the quality score floor (100/100), the SLA targets (99.9% availability), the NABLA confidence levels (0.95 for critical decisions), and the pre-commit quality gates are all threshold-based enforcement mechanisms. Each threshold is explicitly defined, documented, and automatically enforced -- no subjective judgment, no exceptions, no "close enough" rationalizations.
+The Prismatic Platform is fundamentally threshold-driven. The page load performance standard (250ms), the quality score floor (doctrine-enforced), the SLA targets (99.9% availability), the NABLA confidence levels (0.95 for critical decisions), and the pre-commit quality gates are all threshold-based enforcement mechanisms. Each threshold is explicitly defined, documented, and automatically enforced -- no subjective judgment, no exceptions, no "close enough" rationalizations.
 
 ## Technical Deep Dive
 
@@ -94,7 +94,7 @@ defmodule PrismaticMonitoring.Threshold do
       value: 100,
       severity: :emergency,
       action: :block_commit,
-      description: "Quality score must be 100/100"
+      description: "Quality score must be doctrine-enforced"
     },
     %__MODULE__{
       name: "dialyzer_warnings",

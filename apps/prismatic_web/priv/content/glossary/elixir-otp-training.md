@@ -38,7 +38,7 @@ image_alt = "Elixir OTP Training - Prismatic Platform"
 
 **Elixir OTP Training** refers to the structured educational pathway for mastering the Elixir programming language and the OTP (Open Telecom Platform) framework -- the battle-tested set of libraries, design principles, and architectural patterns originally developed by Ericsson for building fault-tolerant, distributed, real-time telecommunications systems. OTP training goes far beyond learning Elixir syntax; it encompasses a fundamental shift in how developers think about building software -- from imperative, exception-driven programming toward process-oriented, let-it-crash, supervision-based architectures that achieve extraordinary reliability through embracing failure rather than trying to prevent it.
 
-Within the Prismatic Platform context, Elixir OTP training represents both the knowledge foundation required to contribute to the platform (which comprises 115 umbrella applications and approximately 2.8 million lines of code running on BEAM) and the platform's educational mission to advance the Elixir ecosystem through mentorship, conference speaking, workshop facilitation, and open-source contributions.
+Within the Prismatic Platform context, Elixir OTP training represents both the knowledge foundation required to contribute to the platform (which comprises 115 umbrella applications and approximately ~99,800 lines of code running on BEAM) and the platform's educational mission to advance the Elixir ecosystem through mentorship, conference speaking, workshop facilitation, and open-source contributions.
 
 ## Overview
 

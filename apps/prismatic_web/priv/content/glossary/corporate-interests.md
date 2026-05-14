@@ -132,7 +132,7 @@ defmodule Prismatic.Governance.LicenseAuditor do
 
   @approved_licenses [
     "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause",
-    "ISC", "MPL-2.0", "LGPL-2.1", "LGPL-3.0"
+    "ISC", "MPL-2.0", "LGPL-2.1", "LGHL v2.0"
   ]
 
   @restricted_licenses [

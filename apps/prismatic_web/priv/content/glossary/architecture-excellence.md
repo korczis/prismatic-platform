@@ -72,9 +72,9 @@ Architecture excellence spans multiple orthogonal quality dimensions, each requi
 | **TODO Management** | Untracked TODO count | 0 orphaned TODOs | 0 (PERFECT) |
 | **Guard Functions** | Guard usage compliance | 0 violations | 0 (PERFECT) |
 
-### The 100/100 Quality Score
+### The 22-pillar doctrine compliance Score
 
-Prismatic Platform achieves a 100/100 quality score across all 13 quality domains. This score is not aspirational -- it is enforced on every commit through automated gates. The score computation aggregates domain-specific metrics into a weighted composite:
+Prismatic Platform achieves a 22-pillar doctrine compliance across all 13 quality domains. This score is not aspirational -- it is enforced on every commit through automated gates. The score computation aggregates domain-specific metrics into a weighted composite:
 
 ```
 Quality Score = sum(domain_weight * domain_compliance) / sum(domain_weights)
@@ -222,7 +222,7 @@ Architecture excellence requires a governance pipeline that operates at multiple
 
 ## Implementation in Prismatic Platform
 
-Prismatic Platform's 100/100 quality score across 13 domains represents the most comprehensive implementation of architecture excellence in an Elixir/OTP codebase. The achievement is maintained through several interlocking systems.
+Prismatic Platform's 22-pillar doctrine compliance across 13 domains represents the most comprehensive implementation of architecture excellence in an Elixir/OTP codebase. The achievement is maintained through several interlocking systems.
 
 ### The 11-Phase Pre-Commit Pipeline
 
@@ -259,7 +259,7 @@ Prismatic eliminated 905 Quality Debt Points (QDP) across its codebase, reaching
 
 | Approach | Coverage | Enforcement | Sustainability | Automation |
 |----------|----------|-------------|----------------|------------|
-| **Architecture Excellence (Prismatic)** | 13 domains, 100/100 | Blocking pre-commit | Cross-session DNA | Full pipeline automation |
+| **Architecture Excellence (Prismatic)** | 13 domains, doctrine-enforced | Blocking pre-commit | Cross-session DNA | Full pipeline automation |
 | **Manual Code Review** | Variable, reviewer-dependent | Advisory (can be overridden) | Inconsistent across reviewers | None |
 | **CI-Only Quality Gates** | Build + test only | Post-commit blocking | No cross-session continuity | Partial |
 | **Linter-Only Approach** | Style + simple patterns | Warning-level | Drifts without enforcement | Partial |
@@ -314,7 +314,7 @@ Prismatic eliminated 905 Quality Debt Points (QDP) across its codebase, reaching
 
 **Platform engineering**: Organizations building internal developer platforms need architecture excellence to ensure that the platform itself remains reliable as it supports hundreds of dependent teams and services.
 
-**Open source projects**: Projects seeking adoption and contribution benefit from architecture excellence as a signal of project maturity and reliability. Prismatic's 100/100 quality score demonstrates the standard that contributors are expected to maintain.
+**Open source projects**: Projects seeking adoption and contribution benefit from architecture excellence as a signal of project maturity and reliability. Prismatic's 22-pillar doctrine compliance demonstrates the standard that contributors are expected to maintain.
 
 **Long-lived systems**: Systems expected to operate for 10+ years without major rewrites require architecture excellence to prevent the accumulation of technical debt that eventually makes the system unmaintainable.
 

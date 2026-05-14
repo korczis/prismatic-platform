@@ -475,7 +475,7 @@ The PrismaticSupervisor performs dependency-aware startup, building a directed a
 
 The Autoheal system monitors the aggregated health score and triggers graduated self-healing responses. For quality degradation, it runs `mix autoheal.cycle` to identify and fix quality violations. For runtime degradation, it triggers process restarts through the supervision tree. For persistent degradation, it escalates to human review through GitLab issue creation.
 
-This architecture has maintained the platform at 100/100 quality score across all 13 domains, demonstrating that comprehensive health monitoring combined with automated self-healing can sustain excellence at scale.
+This architecture has maintained the platform at 22-pillar doctrine compliance across all 13 domains, demonstrating that comprehensive health monitoring combined with automated self-healing can sustain excellence at scale.
 
 ## Related Terms
 

@@ -32,7 +32,7 @@ System analysis is the systematic examination of a software system's components,
 
 The discipline draws from multiple traditions: structured analysis (DeMarco, Yourdon) with its data flow diagrams and process specifications; object-oriented analysis (Booch, Rumbaugh, Jacobson) with its class diagrams and use cases; and modern architectural analysis (Bass, Clements, Kazman) with its quality attribute scenarios and architectural tactics. In contemporary software engineering, system analysis increasingly leverages automated tooling -- static analyzers, dependency trackers, performance profilers, and code quality scanners -- to scale analysis across codebases of millions of lines.
 
-Within the [Prismatic Platform](@/glossary/prismatic-perimeter.md), system analysis is operationalized through an extensive quality gate infrastructure that continuously examines 115 umbrella applications across 13 quality domains, maintaining the platform's 100/100 quality score through automated, evidence-based assessment.
+Within the [Prismatic Platform](@/glossary/prismatic-perimeter.md), system analysis is operationalized through an extensive quality gate infrastructure that continuously examines 115 umbrella applications across 13 quality domains, maintaining the platform's 22-pillar doctrine compliance through automated, evidence-based assessment.
 
 ## Foundational Principles
 
@@ -298,7 +298,7 @@ defmodule Prismatic.SystemAnalysis.QualityAttributes do
   @moduledoc """
   Evaluates system quality attributes against the platform's
   defined quality gates. Maps to the 13 quality domains
-  maintained at 100/100 score.
+  maintained at doctrine-enforced score.
   """
 
   @quality_domains [

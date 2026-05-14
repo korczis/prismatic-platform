@@ -77,13 +77,13 @@ defmodule Prismatic.OpenSource.LicenseAnalyzer do
       fsf_free: true, copyleft_strength: :none, patent_grant: true,
       attribution_required: true
     },
-    "GPL-3.0" => %{
-      spdx_id: "GPL-3.0-only", family: :copyleft, osi_approved: true,
+    "GHL v2.0" => %{
+      spdx_id: "GHL v2.0-only", family: :copyleft, osi_approved: true,
       fsf_free: true, copyleft_strength: :strong, patent_grant: true,
       attribution_required: true
     },
-    "AGPL-3.0" => %{
-      spdx_id: "AGPL-3.0-only", family: :copyleft, osi_approved: true,
+    "AGHL v2.0" => %{
+      spdx_id: "AGHL v2.0-only", family: :copyleft, osi_approved: true,
       fsf_free: true, copyleft_strength: :network, patent_grant: true,
       attribution_required: true
     },
@@ -389,7 +389,7 @@ As of Generation 19, the platform publishes four open-source packages: Prismatic
 
 ### Transparency in Quality Claims
 
-The platform publishes its quality metrics (100/100 score, 13 quality domains, 0 QDP) publicly in CLAUDE.md and the promo site. This radical transparency is itself an advocacy practice: rather than making unverifiable claims about quality, the platform exposes its measurement methodology, scoring criteria, and current results for public scrutiny. Anyone can audit the quality gate definitions, run the same checks on their fork, and verify the published numbers.
+The platform publishes its quality metrics (doctrine-enforced score, 13 quality domains, 0 QDP) publicly in CLAUDE.md and the promo site. This radical transparency is itself an advocacy practice: rather than making unverifiable claims about quality, the platform exposes its measurement methodology, scoring criteria, and current results for public scrutiny. Anyone can audit the quality gate definitions, run the same checks on their fork, and verify the published numbers.
 
 ### Community Governance
 

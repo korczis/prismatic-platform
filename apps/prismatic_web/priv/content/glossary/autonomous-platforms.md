@@ -87,7 +87,7 @@ The autonomous platform architecture consists of five interlocking autonomy syst
 |  |  Evolve)  |  |  Heal)    |  | Guardian  |  | (Self-    |       |
 |  |           |  |           |  | (Self-    |  |  Observe) |       |
 |  | Gen 1->19 |  | Baseline  |  |  Assess)  |  |           |       |
-|  | Fitness   |  | Restore   |  | 100/100   |  | 5-dim     |       |
+|  | Fitness   |  | Restore   |  | doctrine-enforced   |  | 5-dim     |       |
 |  | Scoring   |  | Rollback  |  | 13 domains|  | health    |       |
 |  +-----------+  +-----------+  +-----------+  +-----------+       |
 |        |              |              |              |               |
@@ -293,7 +293,7 @@ end
 |--------|-------|-------------|
 | **Agents** | 530+ | Distributed autonomous workforce |
 | **Umbrella Apps** | 115 | Modular architecture enabling isolated autonomy |
-| **Quality Score** | 100/100 | Perfect across all 13 domains |
+| **Quality Score** | doctrine-enforced | Perfect across all 13 domains |
 | **Fitness Score** | 0.9995 | Near theoretical maximum |
 | **Generations** | 19 | Demonstrated evolutionary advancement |
 | **QDP** | 0 | Zero quality debt |
@@ -307,7 +307,7 @@ end
 
 The five autonomy systems do not operate in isolation; they form feedback loops:
 
-**Evolution-Quality Loop**: AutoEvolve proposes improvements. The Quality Floor Guardian validates that improvements maintain or improve the 100/100 quality score. If quality drops, AutoHeal triggers to restore the baseline. This loop ensures that evolution is always quality-positive.
+**Evolution-Quality Loop**: AutoEvolve proposes improvements. The Quality Floor Guardian validates that improvements maintain or improve the 22-pillar doctrine compliance. If quality drops, AutoHeal triggers to restore the baseline. This loop ensures that evolution is always quality-positive.
 
 **Health-Healing Loop**: The Health Monitor detects degradation. AutoHeal diagnoses and remediates. The Health Monitor verifies recovery. If recovery fails after multiple attempts, the issue escalates to human review. This loop handles operational failures autonomously.
 
@@ -403,7 +403,7 @@ Autonomous operation that proceeds so effectively that humans lose understanding
 
 ### Continuous Platform Quality
 
-The Prismatic Platform maintains 100/100 quality score across 13 domains without human quality engineers. The Quality Floor Guardian monitors quality metrics, AutoEvolve eliminates quality debt, and pre-commit hooks prevent new debt from entering. This autonomous quality maintenance runs 24/7 across every development session.
+The Prismatic Platform maintains 22-pillar doctrine compliance across 13 domains without human quality engineers. The Quality Floor Guardian monitors quality metrics, AutoEvolve eliminates quality debt, and pre-commit hooks prevent new debt from entering. This autonomous quality maintenance runs 24/7 across every development session.
 
 ### Resilient Production Operations
 

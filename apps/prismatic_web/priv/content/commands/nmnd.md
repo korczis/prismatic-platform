@@ -243,7 +243,7 @@ Organizations can extend the standard NM/ND doctrine with domain-specific polici
 # Inject enforcement across all 403 agents
 /nmnd inject --target agents --all --batch --parallel 10
 
-# Validate all 228 commands
+# Validate all 231 commands
 /nmnd validate --target commands --all --verbose
 ```
 

@@ -29,7 +29,7 @@ image_alt = "Epistemic Validation - Prismatic Platform"
 
 Epistemic validation is the systematic process of verifying that knowledge claims within a software system meet rigorous evidence-based standards before being accepted as operational truth. In contrast to conventional software validation -- which asks "does the code do what the specification says?" -- epistemic validation asks a deeper question: "do we have sufficient, independent, non-contradictory evidence to believe this claim, and can we prove it structurally, logically, and formally?"
 
-Within the Prismatic Platform, epistemic validation serves as the gatekeeper between unverified assertions and accepted knowledge. No system output, architectural decision, or operational claim is emitted without passing through the epistemic validation pipeline. This discipline ensures that the platform's quality score (currently 100/100 across 13 domains) reflects genuine verified knowledge rather than accumulated assumptions.
+Within the Prismatic Platform, epistemic validation serves as the gatekeeper between unverified assertions and accepted knowledge. No system output, architectural decision, or operational claim is emitted without passing through the epistemic validation pipeline. This discipline ensures that the platform's quality score (currently doctrine-enforced across 13 domains) reflects genuine verified knowledge rather than accumulated assumptions.
 
 The concept originates from epistemology's distinction between belief and justified belief. A developer might believe their code handles all edge cases; epistemic validation demands proof. A monitoring dashboard might display "system healthy"; epistemic validation requires that this claim be backed by evidence from multiple independent sources, with any contradictions explicitly preserved and flagged.
 
@@ -378,7 +378,7 @@ When an AIAD agent is proposed for promotion from L2 (tactical) to L3 (strategic
 
 ### Quality Score Maintenance
 
-The platform's quality score of 100/100 is itself an epistemic claim that must be continuously validated. Each of the 13 quality domains produces independent evidence. The quality monitoring system detects contradictions (e.g., zero Credo violations but a newly introduced pattern that should be flagged) and triggers re-validation cycles.
+The platform's quality score of doctrine-enforced is itself an epistemic claim that must be continuously validated. Each of the 13 quality domains produces independent evidence. The quality monitoring system detects contradictions (e.g., zero Credo violations but a newly introduced pattern that should be flagged) and triggers re-validation cycles.
 
 ### Compliance Assertion
 

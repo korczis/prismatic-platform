@@ -28,7 +28,7 @@ image_alt = "Proves Before Claiming - Prismatic Platform"
 
 "Proves Before Claiming" is an epistemic engineering principle that prohibits stating any capability, quality metric, performance characteristic, or behavioral guarantee as fact until executable, reproducible evidence demonstrates its truth. This is not a suggestion or aspiration -- it is a mandatory discipline enforced at every level of the Prismatic Platform, from individual function specifications through module-level quality gates to platform-wide quality scores.
 
-The principle inverts the typical software development pattern where claims are made first and evidence is gathered (if at all) later. Instead, the evidence must exist before the claim. A function is not "correct" because a developer believes it works -- it is correct because its specification is tested, its edge cases are covered, and its properties are verified. A system is not "performant" because it feels fast -- it is performant because benchmarks demonstrate specific latency and throughput numbers under defined conditions. A platform does not have "100/100 quality" because someone declared it -- it has that score because 13 independent quality domains each report zero violations through automated, continuously running analysis.
+The principle inverts the typical software development pattern where claims are made first and evidence is gathered (if at all) later. Instead, the evidence must exist before the claim. A function is not "correct" because a developer believes it works -- it is correct because its specification is tested, its edge cases are covered, and its properties are verified. A system is not "performant" because it feels fast -- it is performant because benchmarks demonstrate specific latency and throughput numbers under defined conditions. A platform does not have "doctrine-enforced quality" because someone declared it -- it has that score because 13 independent quality domains each report zero violations through automated, continuously running analysis.
 
 This principle is rooted in the broader epistemic framework of the NABLA Infinity doctrine, which holds that reality is not a democracy, evidence is not optional, and contradictions are not embarrassments. Within this framework, "proves before claiming" operationalizes the Provenance Mandatory axiom: all beliefs must be traceable to their evidence.
 
@@ -43,7 +43,7 @@ The principle operates at multiple levels of abstraction:
 | **Function** | "This function correctly computes X" | Unit tests covering all branches, property-based tests for invariants | `mix test`, coverage gates |
 | **Module** | "This module handles Y reliably" | Integration tests, failure injection tests, @spec typespecs | Dialyzer, Credo, test suite |
 | **Application** | "This app achieves Z performance" | Benchee benchmarks with statistical analysis | Performance gates, CI pipeline |
-| **Platform** | "Quality score is 100/100" | 13 automated quality domain analyzers with zero violations | `mix quality.gates`, pre-commit hooks |
+| **Platform** | "Quality score is doctrine-enforced" | 13 automated quality domain analyzers with zero violations | `mix quality.gates`, pre-commit hooks |
 | **Security** | "This system is secure against A" | Penetration test results, security audit findings, threat model analysis | Color-team operations, EASM assessment |
 | **Compliance** | "This system complies with B" | Automated compliance checks, evidence artifacts | Compliance framework assessment |
 
@@ -375,7 +375,7 @@ Tests that are too closely coupled to implementation details provide evidence on
 
 ### Platform Quality Score
 
-The Prismatic Platform's claim of "100/100 quality score" is backed by 13 independently executing quality domain analyzers, each of which reports zero violations. The claim is regenerated on every commit through `mix quality.gates`. If any domain reports a violation, the claim is automatically withdrawn (the score decreases, the commit is blocked, and the violation must be resolved before the claim can be reasserted).
+The Prismatic Platform's claim of "22-pillar doctrine compliance" is backed by 13 independently executing quality domain analyzers, each of which reports zero violations. The claim is regenerated on every commit through `mix quality.gates`. If any domain reports a violation, the claim is automatically withdrawn (the score decreases, the commit is blocked, and the violation must be resolved before the claim can be reasserted).
 
 ### Performance Guarantees
 

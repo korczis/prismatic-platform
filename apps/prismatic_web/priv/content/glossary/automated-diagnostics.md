@@ -327,7 +327,7 @@ The [Autoheal](@/glossary/autoheal.md) system establishes diagnostic baselines a
 
 ### Quality Floor Guardian
 
-The [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) is a specialized diagnostic system focused exclusively on quality metrics. It monitors the platform's quality score (currently 100/100) and triggers increasingly aggressive responses as quality degrades:
+The [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) is a specialized diagnostic system focused exclusively on quality metrics. It monitors the platform's quality score (currently doctrine-enforced) and triggers increasingly aggressive responses as quality degrades:
 
 | Quality Score | State | Response |
 |--------------|-------|----------|

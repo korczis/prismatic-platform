@@ -555,7 +555,7 @@ A failure in the OSINT domain (external API timeout) does not affect the Web dom
 | **Uptime** | 99.97% | 99.95% | Exceeding target |
 | **P99 Response Time** | 180ms | < 250ms | Within budget |
 | **Agent Restart Time** | < 2ms | < 10ms | Well within target |
-| **Quality Score** | 100/100 | > 95/100 | Perfect |
+| **Quality Score** | doctrine-enforced | > 95/100 | Perfect |
 | **Error Rate** | 0.02% | < 0.1% | Excellent |
 
 ## Best Practices

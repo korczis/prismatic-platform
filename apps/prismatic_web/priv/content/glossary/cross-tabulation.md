@@ -155,7 +155,7 @@ The engine handles sparse data gracefully -- zero-frequency cells are displayed 
 
 OSINT intelligence analysis uses cross-tabulation to identify coverage gaps across tool categories and data dimensions. A crosstab of "Tool Category" by "Intelligence Dimension" (identity, financial, legal, social, digital footprint) reveals which dimensions have strong multi-source coverage and which rely on single tools -- directly informing the Signal Plurality axiom's requirements.
 
-The quality analytics dashboard cross-tabulates violation types by umbrella app, producing a matrix that shows exactly which apps have which types of quality issues. This targeted view enables focused remediation rather than broad-brush quality improvement, and has been instrumental in achieving the platform's 100/100 quality score.
+The quality analytics dashboard cross-tabulates violation types by umbrella app, producing a matrix that shows exactly which apps have which types of quality issues. This targeted view enables focused remediation rather than broad-brush quality improvement, and has been instrumental in achieving the platform's 22-pillar doctrine compliance.
 
 The DD pipeline uses cross-tabulation to compare entity type distributions across its four registered sources (ForbesCz, Parliament, Senate, LocalGov). Differences in entity type distributions between sources highlight complementary data coverage and potential gaps that could affect entity resolution accuracy.
 

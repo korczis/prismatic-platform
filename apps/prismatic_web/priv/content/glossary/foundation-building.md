@@ -31,7 +31,7 @@ image_alt = "Foundation Building - Prismatic Platform"
 
 Foundation building is the software engineering discipline of constructing the base layers of a system with deliberate care, establishing the architectural patterns, dependency structures, quality standards, and operational infrastructure that all subsequent development will build upon. A well-built foundation enables rapid feature development, straightforward maintenance, and confident scaling. A poorly built foundation creates compounding technical debt that eventually slows development to a crawl, introduces fragility, and makes the system resistant to change.
 
-In the context of the Prismatic Platform, foundation building encompasses the design of the umbrella application structure, the OTP supervision hierarchy, the storage abstraction layer, the quality gate infrastructure, and the agent orchestration framework. These foundational elements were established early in the platform's evolution and have supported 19 generations of development, growing from a handful of applications to 115 umbrella apps with 530+ agents and approximately 2.8 million lines of code.
+In the context of the Prismatic Platform, foundation building encompasses the design of the umbrella application structure, the OTP supervision hierarchy, the storage abstraction layer, the quality gate infrastructure, and the agent orchestration framework. These foundational elements were established early in the platform's evolution and have supported 19 generations of development, growing from a handful of applications to 115 umbrella apps with 530+ agents and approximately ~99,800 lines of code.
 
 ## Overview
 

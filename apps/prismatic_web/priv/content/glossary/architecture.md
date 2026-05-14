@@ -45,7 +45,7 @@ image_alt = "Architecture - Prismatic Platform"
 
 Software architecture is the discipline concerned with the high-level structuring of software systems. It defines the fundamental organization of a system, embodied in its components, their relationships to each other and the environment, and the principles governing its design and evolution. Architecture is not merely about choosing a framework or drawing box-and-arrow diagrams; it is about making the decisions that are costly to change later and that profoundly affect every aspect of a system's lifetime -- from development velocity and team organization to operational resilience and long-term maintainability.
 
-Within the [Prismatic Platform](@/glossary/application.md), architecture is elevated to a first-class engineering concern. With 115 umbrella applications, 530+ autonomous agents, and a codebase exceeding 2.8 million lines of code, architectural discipline is not optional -- it is the difference between a coherent system and an unmaintainable monolith. The platform's architecture leverages Elixir's [OTP](@/glossary/otp.md) framework, [supervision trees](@/glossary/supervision-tree.md), and the BEAM virtual machine to achieve fault tolerance, horizontal scalability, and real-time responsiveness that would be extraordinarily difficult to replicate in conventional technology stacks.
+Within the [Prismatic Platform](@/glossary/application.md), architecture is elevated to a first-class engineering concern. With 115 umbrella applications, 530+ autonomous agents, and a codebase exceeding ~99,800 lines of code, architectural discipline is not optional -- it is the difference between a coherent system and an unmaintainable monolith. The platform's architecture leverages Elixir's [OTP](@/glossary/otp.md) framework, [supervision trees](@/glossary/supervision-tree.md), and the BEAM virtual machine to achieve fault tolerance, horizontal scalability, and real-time responsiveness that would be extraordinarily difficult to replicate in conventional technology stacks.
 
 ---
 
@@ -537,7 +537,7 @@ Software architecture continues to evolve in response to new challenges:
 
 **Formal Verification Integration**: The Prismatic Platform's Trinity Gate (structural, logical, and formal verification) points toward a future where architectural decisions are not just documented but formally proven to maintain desired properties as the system evolves.
 
-**Self-Evolving Architecture**: The platform has evolved through 19 generations, from a simple monolith (Gen 1-3, quality 40/100) to a self-evolving umbrella with formal verification (Gen 17-19, quality 100/100, 115 applications). The quality floor guardian, predictive pre-commit hooks, and autonomous evolution system point toward architectures that adapt and improve without human intervention.
+**Self-Evolving Architecture**: The platform has evolved through 19 generations, from a simple monolith (Gen 1-3, quality 40/100) to a self-evolving umbrella with formal verification (Gen 17-19, quality doctrine-enforced, 115 applications). The quality floor guardian, predictive pre-commit hooks, and autonomous evolution system point toward architectures that adapt and improve without human intervention.
 
 ---
 

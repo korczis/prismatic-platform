@@ -176,7 +176,7 @@ When the Type Annotation Analyst identifies typespec deficiencies, it generates 
 | **Functions with specs** | 12,500+ | 100% |
 | **Vague specs remaining** | 0 | 0 |
 | **Dialyzer violations** | 0 | 0 |
-| **Typespec quality score** | 100/100 | 100/100 |
+| **Typespec quality score** | doctrine-enforced | doctrine-enforced |
 
 ## Automated Typespec Generation
 

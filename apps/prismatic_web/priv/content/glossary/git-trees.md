@@ -238,7 +238,7 @@ end
 
 ## Usage in Prismatic Platform
 
-Git Trees is mandatory for all codebase exploration within the Prismatic Platform. With 37,486 total files across 92 umbrella applications, the performance difference is operationally significant.
+Git Trees is mandatory for all codebase exploration within the Prismatic Platform. With 37,486 total files across 95 umbrella applications, the performance difference is operationally significant.
 
 ### AIAD Agent Mandate
 
@@ -344,7 +344,7 @@ end
 - [AIAD](@/glossary/aiad.md) -- Agent standard mandating Git Trees usage for all codebase exploration
 - [Session Discipline](@/glossary/session-discipline.md) -- Workflow protocol requiring efficient exploration tools
 - [Quality Gates](@/glossary/quality-gates.md) -- Pipeline consuming Git Trees data for file analysis
-- [Agent Registry](@/glossary/agent-registry.md) -- Registry of 552 agents all required to use Git Trees
+- [Agent Registry](@/glossary/agent-registry.md) -- Registry of 1,110 agent definitions (~70 runtime) all required to use Git Trees
 - [GitLab CI/CD](@/glossary/gitlab-ci.md) -- CI pipeline leveraging Git Trees for fast file enumeration
 - [Continuous Integration](@/glossary/continuous-integration.md) -- CI workflow using Git Trees for quality checks
 

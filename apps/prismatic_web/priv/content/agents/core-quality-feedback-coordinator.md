@@ -30,7 +30,7 @@ image_alt = "core-quality-feedback-coordinator - Prismatic Platform"
 
 The Core Quality Feedback Coordinator operates as an L3 strategic command agent within the General domain of the Prismatic Platform. This agent orchestrates the continuous quality feedback loop that ensures every code change, configuration update, and agent specification modification meets the platform's zero-tolerance quality standards. By aggregating feedback from compilation, [Credo](@/glossary/credo.md), [Dialyzer](@/glossary/dialyzer.md), test coverage, and runtime [telemetry](@/glossary/telemetry.md), the coordinator produces unified quality assessments that gate all deployments.
 
-In a platform with 90 [umbrella application](@/glossary/umbrella-application.md)s and over 6,600 Elixir source files, quality feedback must be fast, precise, and actionable. The Core Quality Feedback Coordinator collects quality signals from multiple static analysis tools, synthesizes them into a single quality score per change, and provides specific remediation guidance when violations are detected. This agent is the enforcement backbone that maintains the platform's 100/100 quality score across all 13 quality domains.
+In a platform with 90 [umbrella application](@/glossary/umbrella-application.md)s and over 6,600 Elixir source files, quality feedback must be fast, precise, and actionable. The Core Quality Feedback Coordinator collects quality signals from multiple static analysis tools, synthesizes them into a single quality score per change, and provides specific remediation guidance when violations are detected. This agent is the enforcement backbone that maintains the platform's 22-pillar doctrine compliance across all 13 quality domains.
 
 ## Quality Feedback Pipeline
 
@@ -171,7 +171,7 @@ end
 
 ## Enforcement
 
-All quality feedback operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every quality domain must report zero violations for a change to proceed. There is no mechanism for bypassing quality gates, and no manual override exists at any authority level for quality violations. The coordinator maintains the platform's current perfect quality score of 100/100 across all domains through continuous, automated enforcement. Quality regressions trigger immediate investigation and remediation without exception.
+All quality feedback operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every quality domain must report zero violations for a change to proceed. There is no mechanism for bypassing quality gates, and no manual override exists at any authority level for quality violations. The coordinator maintains the platform's current perfect quality score of doctrine-enforced across all domains through continuous, automated enforcement. Quality regressions trigger immediate investigation and remediation without exception.
 
 ---
 
