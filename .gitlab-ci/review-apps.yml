@@ -125,7 +125,7 @@ review:deploy:
       when: manual
       allow_failure: true
   needs:
-    - job: "quality:check"
+    - job: "quality:unified"
     - job: "test:stale"
       optional: true
 
