@@ -26,4 +26,8 @@ repo-hygiene:check:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - if: '$CI_PIPELINE_SOURCE == "push"'
   allow_failure: false
-  timeout: 2 minutes
+  # Bumped 2→5 min after RC20 image pin (alpine:latest→alpine:3.20):
+  # cold-pull + apk add bash git can consume 60-90s on first-use runners,
+  # leaving the actual hygiene scan with <30s and tripping job_execution_timeout
+  # (observed in pipeline #2525539078: 123s → exactly 2:03 timeout boundary).
+  timeout: 5 minutes
