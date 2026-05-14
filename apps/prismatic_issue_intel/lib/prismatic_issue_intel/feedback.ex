@@ -29,10 +29,15 @@ defmodule PrismaticIssueIntel.Feedback do
 
   ## Storage
 
-  Per-session ETS table `:iintel_feedback` (`:bag` — multiple records per
-  issue_id, public, named). Created lazily on first `record/1` call. **NOT
-  persisted across BEAM restarts in this Phase 5 iteration** — durable
-  storage (KuzuDB, Postgres) is a future enhancement.
+  ETS table `:iintel_feedback` (`:bag` — multiple records per `issue_id`,
+  public, named). Owned by `PrismaticIssueIntel.EtsOwner`, which creates
+  the table on application boot and supervises its lifecycle for the
+  lifetime of the BEAM node — caller deaths do **not** destroy stored
+  feedback. The local `ensure_table/0` below is a defensive fallback for
+  tests that explicitly call `reset_all/0`.
+
+  **NOT persisted across BEAM restarts in this Phase 5 iteration** —
+  durable storage (KuzuDB, Postgres) is a future enhancement.
 
   ## Example
 

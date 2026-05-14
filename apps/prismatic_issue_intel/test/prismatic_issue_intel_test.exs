@@ -110,4 +110,34 @@ defmodule PrismaticIssueIntelTest do
       assert %DateTime{} = result.updated_at
     end
   end
+
+  describe "create_with_metadata/2" do
+    test "returns 4-tuple with score + verdict metadata", %{graph_path: path} do
+      input = %{
+        title: "Metadata test",
+        severity: :p2,
+        issue_type: :bug,
+        description: %{what: "x", why: "y", current_behavior: "z"}
+      }
+
+      assert {:ok, %Issue{}, markdown, metadata} =
+               PrismaticIssueIntel.create_with_metadata(input,
+                 graph_path: path,
+                 persist?: false,
+                 enrich?: false
+               )
+
+      assert is_binary(markdown)
+      assert is_map(metadata)
+      assert Map.has_key?(metadata, :score)
+      assert Map.has_key?(metadata, :verdict)
+      assert Map.has_key?(metadata, :refinements)
+    end
+
+    test "propagates {:error, reasons} on validation failure" do
+      assert {:error, reasons} = PrismaticIssueIntel.create_with_metadata(%{title: "incomplete"})
+
+      assert {:missing_required_field, :severity} in reasons
+    end
+  end
 end

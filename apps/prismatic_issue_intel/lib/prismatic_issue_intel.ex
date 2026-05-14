@@ -76,6 +76,7 @@ defmodule PrismaticIssueIntel do
   Build, enrich, persist, and render an Issue artifact.
 
   Returns `{:ok, issue, markdown}` on success or `{:error, reasons}`.
+  For the metadata-enriched variant use `create_with_metadata/2`.
 
   Options:
 
@@ -86,10 +87,40 @@ defmodule PrismaticIssueIntel do
     * `:enrich?` (default `true`) — set `false` to skip LinkResolver
   """
   @spec create(map() | Issue.t(), keyword()) ::
-          {:ok, Issue.t(), String.t()}
-          | {:ok, Issue.t(), String.t(), map()}
-          | {:error, [term()]}
+          {:ok, Issue.t(), String.t()} | {:error, [term()]}
   def create(input, opts \\ []) do
+    case run_pipeline(input, opts) do
+      {:ok, persisted, markdown} -> {:ok, persisted, markdown}
+      {:error, reasons} -> {:error, reasons}
+    end
+  end
+
+  @doc """
+  Same as `create/2` but additionally returns a metadata map.
+
+  Metadata shape:
+
+      %{score: integer() | nil, verdict: atom() | nil, refinements: [...] | nil}
+
+  Use this when callers need scoring/refinement data without re-running
+  the pipeline. The 3-tuple `create/2` API remains stable for callers
+  that pattern-match `{:ok, _, _}`.
+  """
+  @spec create_with_metadata(map() | Issue.t(), keyword()) ::
+          {:ok, Issue.t(), String.t(), map()} | {:error, [term()]}
+  def create_with_metadata(input, opts \\ []) do
+    case run_pipeline(input, opts) do
+      {:ok, persisted, markdown} ->
+        {:ok, persisted, markdown, build_metadata(persisted)}
+
+      {:error, reasons} ->
+        {:error, reasons}
+    end
+  end
+
+  @spec run_pipeline(map() | Issue.t(), keyword()) ::
+          {:ok, Issue.t(), String.t()} | {:error, [term()]}
+  defp run_pipeline(input, opts) do
     with {:ok, issue} <- build_issue(input),
          {:ok, analyzed} <- maybe_auto_analyze(issue, opts),
          {:ok, enriched} <- maybe_enrich(analyzed, opts),
@@ -98,12 +129,7 @@ defmodule PrismaticIssueIntel do
          {:ok, persisted} <- maybe_persist(validated, opts),
          markdown <- Renderer.Default.render(persisted, []) do
       _ = emit_post_create_signals(persisted)
-
-      if Keyword.get(opts, :return_metadata?, false) do
-        {:ok, persisted, markdown, build_metadata(persisted)}
-      else
-        {:ok, persisted, markdown}
-      end
+      {:ok, persisted, markdown}
     else
       {:error, reasons} when is_list(reasons) -> {:error, reasons}
       {:error, reason} -> {:error, [reason]}

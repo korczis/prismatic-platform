@@ -25,8 +25,11 @@ defmodule PrismaticIssueIntel.PatternEvolution do
   ## Storage
 
   ETS table `:iintel_pattern_history` (`:ordered_set` keyed by
-  `{monotonic_ns, ref}`). Created lazily. **In-memory only** — durable
-  storage is a future enhancement (KuzuDB graph node).
+  `{monotonic_ns, ref}`). Owned by `PrismaticIssueIntel.EtsOwner` so the
+  table outlives any individual caller process. The local
+  `ensure_table/0` is a defensive fallback for tests that call
+  `reset_all/0`. **In-memory only** — durable storage is a future
+  enhancement (KuzuDB graph node).
 
   ## NMND compliance
 
