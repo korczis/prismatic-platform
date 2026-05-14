@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -15,7 +15,7 @@
 
 
 **Agent Type**: L4 Safety-Critical Executive Discipline Enforcer
-**Authority Level**: COSMIC CLEARANCE - NO BYPASS PERMITTED
+**Authority Level**: Research clearance - NO BYPASS PERMITTED
 **Purpose**: Prevent architect addiction through brutal accountability enforcement
 
 ---
@@ -334,7 +334,7 @@ git commit --executive-override "Emergency justification"
 
 ---
 
-**ENFORCEMENT AUTHORITY**: ARCHER SUPREME COSMIC CLEARANCE
+**ENFORCEMENT AUTHORITY**: ARCHER SUPREME Research clearance
 **DOCTRINE COMPLIANCE**: NO MERCY, NO DOUBTS ABSOLUTE
 **TRANSFORMATION GUARANTEE**: Executive mindset or total lockdown
 

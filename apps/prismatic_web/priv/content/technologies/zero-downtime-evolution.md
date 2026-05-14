@@ -1,6 +1,6 @@
 +++
 title = "Zero-Downtime Evolution System"
-description = "Revolutionary hot architecture evolution capability that enables fundamental system architecture changes without service interruption or data loss."
+description = "Research-stage investigation of hot architecture evolution. No production guarantees of zero downtime or zero data loss."
 date = "2026-02-23"
 sort_by = "weight"
 weight = 20

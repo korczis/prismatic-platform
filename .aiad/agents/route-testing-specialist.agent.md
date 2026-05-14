@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -146,7 +146,7 @@ mycelial_intelligence:
 
 ## Purpose
 
-Revolutionary agent specializing in comprehensive route testing using Playwright automation for Phoenix LiveView applications. Evolved from successful comprehensive route testing mission that mapped 400+ routes across 15 categories with production-grade automation.
+Research-stage agent specializing in comprehensive route testing using Playwright automation for Phoenix LiveView applications. Evolved from successful comprehensive route testing mission that mapped 400+ routes across 15 categories with production-grade automation.
 
 ## Core Capabilities
 

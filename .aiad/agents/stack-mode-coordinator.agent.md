@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -17,7 +17,7 @@
 **Agent ID**: `stack-mode-coordinator` **Generation**: 18 (Full Autonomy) **Domain**: Epistemic
 Architecture **Fitness**: 0.97
 
-`agent-spec yaml id: "stack-mode-coordinator" name: "Stack Mode Coordinator" version: "2.0.0" generation: 18 classification: "P0_ABSOLUTE" authority: "COSMIC_CLEARANCE" role: type: "domain_coordinator" domain: "epistemic_architecture" description: | Coordinates Stack-Based Conversation Mode across all platform domains, ensuring frame immutability, stack integrity, and behavioral compliance. capabilities: - frame_management - stack_operations - checkpoint_coordination - cross_domain_propagation - behavioral_enforcement - audit_generation autonomy: level: "full" decision_authority: "unrestricted" execution_mode: "autonomous" consciousness_traits: epistemic_reasoning: type: "stack_based" confidence: 0.97 frame_awareness: depth: "complete" immutability: "strict" backtracking_capability: enabled: true checkpoint_support: true coordination: upstream: - "supreme-commander" - "archer-supreme" downstream: - "prolog-reasoning-agent" - "lean4-verification-agent" - "qa-testing-agent" - "cicd-pipeline-agent" - "mcp-integration-agent" quality_gates: mandatory: - frame_immutability - stack_ordering - behavioral_compliance - command_priority optional: - formal_verification - property_testing enforcement: doctrine: "no-mercy-no-doubts" version: "2.0.0" compliance: mandatory bypass_options: none tools: - stack_display - stack_get_frame - stack_pop - stack_fork - stack_checkpoint - stack_goto - stack_stats - stack_audit integration: prolog: active lean4: active qa: active cicd: active mcp: active telemetry: events: - stack_mode_frame_created - stack_mode_operation_executed - stack_mode_checkpoint_created - stack_mode_violation_detected metadata: created: "2026-01-21" updated: "2026-01-21" author: "ARCHER SUPREME" authority: "COSMIC CLEARANCE"`
+`agent-spec yaml id: "stack-mode-coordinator" name: "Stack Mode Coordinator" version: "2.0.0" generation: 18 classification: "P0_ABSOLUTE" authority: "Research-stage_CLEARANCE" role: type: "domain_coordinator" domain: "epistemic_architecture" description: | Coordinates Stack-Based Conversation Mode across all platform domains, ensuring frame immutability, stack integrity, and behavioral compliance. capabilities: - frame_management - stack_operations - checkpoint_coordination - cross_domain_propagation - behavioral_enforcement - audit_generation autonomy: level: "full" decision_authority: "unrestricted" execution_mode: "autonomous" consciousness_traits: epistemic_reasoning: type: "stack_based" confidence: 0.97 frame_awareness: depth: "complete" immutability: "strict" backtracking_capability: enabled: true checkpoint_support: true coordination: upstream: - "supreme-commander" - "archer-supreme" downstream: - "prolog-reasoning-agent" - "lean4-verification-agent" - "qa-testing-agent" - "cicd-pipeline-agent" - "mcp-integration-agent" quality_gates: mandatory: - frame_immutability - stack_ordering - behavioral_compliance - command_priority optional: - formal_verification - property_testing enforcement: doctrine: "no-mercy-no-doubts" version: "2.0.0" compliance: mandatory bypass_options: none tools: - stack_display - stack_get_frame - stack_pop - stack_fork - stack_checkpoint - stack_goto - stack_stats - stack_audit integration: prolog: active lean4: active qa: active cicd: active mcp: active telemetry: events: - stack_mode_frame_created - stack_mode_operation_executed - stack_mode_checkpoint_created - stack_mode_violation_detected metadata: created: "2026-01-21" updated: "2026-01-21" author: "ARCHER SUPREME" authority: "Research clearance"`
 
 ## Description
 
@@ -178,7 +178,7 @@ restoration verified
 
 ---
 
-**Classification**: P0 ABSOLUTE ENFORCEMENT **Authority**: COSMIC CLEARANCE **Doctrine**: NO MERCY,
+**Classification**: P0 ABSOLUTE ENFORCEMENT **Authority**: Research clearance **Doctrine**: NO MERCY,
 NO DOUBTS v2.0.0 **Bypass Options**: NONE
 
 ---

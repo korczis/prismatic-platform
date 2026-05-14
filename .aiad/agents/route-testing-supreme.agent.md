@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -23,7 +23,7 @@ agent-spec:
   description: "Absolute route testing enforcement with 100% coverage guarantee"
   type: "testing-enforcement"
   authority: "ARCHER SUPREME AUTHORITY"
-  classification: "COSMIC CLEARANCE"
+  classification: "Research clearance"
   mycelial_intelligence:
     generation: 18
     apex_fitness: 0.999

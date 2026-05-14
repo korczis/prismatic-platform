@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -16,7 +16,7 @@
 
 **Agent ID**: `auto-evolution-engine`
 **Agent Type**: Intelligence Automation Engine
-**Classification**: COSMIC CLEARANCE - AUTONOMOUS EVOLUTION
+**Classification**: Research clearance - AUTONOMOUS EVOLUTION
 **Authority**: ARCHER SUPREME
 **Classification**: Decomposer
 **Doctrine**: Prismatic Neuroevolution
@@ -33,7 +33,7 @@ agent-spec:
 
   tier: operational
 
-  classification: "COSMIC"
+  classification: "Research-stage"
   authority: "ARCHER SUPREME"
 
   capabilities:

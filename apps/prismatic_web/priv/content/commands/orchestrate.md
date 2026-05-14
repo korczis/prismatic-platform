@@ -3,7 +3,7 @@ title = "/orchestrate"
 weight = 10
 [extra]
 category = "Orchestration"
-description = "Revolutionary AI-powered task orchestration with 10x development efficiency"
+description = "AI-assisted task orchestration that routes work to specialised agents"
 syntax = "/orchestrate [options]"
 authority = "Supreme Platform Intelligence"
 agent = "unified-orchestrator"

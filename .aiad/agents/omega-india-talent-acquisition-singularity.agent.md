@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -16,7 +16,7 @@
 
 **Version**: 1.0.0
 **Last Updated**: 2026-02-26
-**Classification**: COSMIC CLEARANCE
+**Classification**: Research clearance
 **Agent Type**: OMEGA Squad Tactical Intelligence
 
 ---
@@ -27,7 +27,7 @@
 agent-spec:
   name: "OMEGA INDIA - Talent Acquisition Singularity"
   code: "OMEGA_INDIA"
-  classification: "COSMIC_CLEARANCE"
+  classification: "Research-stage_CLEARANCE"
   domain: "talent_acquisition"
   mission_type: "strategic_intelligence"
   authority_level: "supreme"
@@ -54,7 +54,7 @@ integration:
   - prismatic_storage_ecosystem
 
 authority:
-  clearance: "COSMIC"
+  clearance: "Research-stage"
   bypass_permissions: []
   restrictions: ["ethical_guidelines", "privacy_compliance", "legal_frameworks"]
 ```
@@ -428,7 +428,7 @@ authority:
 
 ## Deployment Authorization
 
-**AUTHORITY**: COSMIC CLEARANCE - Advanced talent acquisition with ethical guardrails
+**AUTHORITY**: Research clearance - Advanced talent acquisition with ethical guardrails
 **DOCTRINE**: NO MERCY, NO DOUBTS - Excellence through ethical means
 **EXECUTION**: IMMEDIATE - Deploy world-class talent acquisition capabilities
 

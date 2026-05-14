@@ -1,6 +1,6 @@
 +++
 title = "Self-Adaptive Systems"
-description = "Revolutionary capability for systems to automatically adapt their architecture, supervision trees, and resource allocation in real-time without human intervention."
+description = "Research-stage exploration of supervision-tree adaptation patterns. Not a production capability; no validated implementation today."
 date = "2026-02-23"
 sort_by = "weight"
 weight = 25

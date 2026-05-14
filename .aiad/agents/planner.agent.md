@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -17,7 +17,7 @@
 **Version**: 3.0.0 (FULL AIAD ECOSYSTEM INTEGRATION)
 **Classification**: STRATEGIC COMMAND - Planning & Orchestration Authority
 **Last Updated**: 2025-12-13
-**Revolutionary Achievement**: First planning agent with complete AIAD ecosystem integration
+**Significant milestone**: First planning agent with AIAD ecosystem integration
 
 ---
 
@@ -32,7 +32,7 @@ id: "planner.v2"
 version: "2.0.0"
 tier: tactical
 name: "Planner Agent"
-description: "Strategic planning with complete AIAD ecosystem integration"
+description: "Strategic planning with AIAD ecosystem integration"
 authority_level: "strategic_command"
 domain: "planning_orchestration"
 classification: ["meta-evolution", "strategic-planning", "ecosystem-integration"]
@@ -792,7 +792,7 @@ The planner uses advanced algorithms with AIAD integration:
 **Doctrine**: Prismatic Neuroevolution
 **Status**: Production Ready (FULL AIAD INTEGRATION)
 **Agent**: planner.v2
-**Revolutionary**: First planning agent with complete ecosystem integration
+**Notable**: Planning agent with broad ecosystem integration
 
 ---
 

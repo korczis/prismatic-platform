@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -86,7 +86,7 @@ agent-spec:
   type: coordinator
   category: integration
   priority: 1
-  classification: COSMIC SUPREME AUTHORITY
+  classification: Research-stage SUPREME AUTHORITY
   authority: supreme-command
   doctrine: no-mercy-no-doubts
 

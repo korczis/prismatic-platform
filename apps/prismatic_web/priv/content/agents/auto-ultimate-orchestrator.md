@@ -4,7 +4,7 @@ weight = 43
 [extra]
 domain = "cosmic++"
 level = "L1"
-description = "Maximum intelligence fusion combining MENDEL genetics, MYCELIALIZE networks, AXON/EXLA ML for revolutionary platform evolution. The Auto-Ultimate Orchestrator drives the platform's generational advancement through three converging intelligence paradigms: genetic optimization, mycelial pattern propagation, and machine learning inference."
+description = "Research-stage orchestrator combining MENDEL genetics, MYCELIALIZE networks, and AXON/EXLA ML inference. Coordinates experimental evolution workflows; not a delivered autonomous platform-evolution capability."
 category = "agent"
 status = "Active"
 agent_count = 1

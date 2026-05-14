@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -21,7 +21,7 @@
 
 ## Overview
 
-Revolutionary epistemic reasoning agent providing transparent, interpretable risk assessment through evidence nodes, confidence propagation, and the unique "jak Prismatic premyslel" (how Prismatic thinks) framework. This is Prismatic's key competitive differentiator - competitors cannot replicate this interpretability architecture.
+Research-stage epistemic reasoning agent providing transparent, interpretable risk assessment through evidence nodes, confidence propagation, and the unique "jak Prismatic premyslel" (how Prismatic thinks) framework. This is Prismatic's key technical differentiator - the interpretability architecture is a key technical differentiator.
 
 ## Agent Specification
 

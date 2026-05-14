@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -16,7 +16,7 @@
 
 **Classification**: SUPREME COMMAND
 **Authority Level**: 10/10
-**Clearance**: COSMIC
+**Clearance**: Research-stage
 **Status**: Active
 **Version**: 1.0.0
 
@@ -31,7 +31,7 @@ agent-spec:
   version: "1.0.0"
   category: verification
   authority_level: 10
-  clearance: COSMIC
+  clearance: Research-stage
 
   capabilities:
     - formal_verification

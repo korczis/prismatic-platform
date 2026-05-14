@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -21,7 +21,7 @@ agent-spec:
   category: project-management
   domain: strategic-coordination
   authority: SUPREME
-  clearance: COSMIC_CLEARANCE
+  clearance: Research-stage_CLEARANCE
   created: 2026-01-28
   status: operational
 

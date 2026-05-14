@@ -1,0 +1,161 @@
+#!/bin/bash
+
+# PROMO Claim Validation Pre-Commit Hook
+# Authority: Tomáš Korcak (korczis) — based on PROMO_SANITIZATION_AUDIT.md
+# Version: 1.1.0 (Level 2 ADVISORY — extended with AIAD-source patterns 2026-05-14)
+#
+# Detects fabricated marketing claims in staged promo content. Companion to
+# scripts/promo-sanitize.sh — that script removes claims that already slipped
+# through; this hook prevents new ones from being introduced.
+#
+# Scope: files under sites/promo/content/, apps/prismatic_web/priv/content/
+# (the symlink target), and .aiad/agents/ (source-of-truth for generated promo).
+#
+# Bypass mechanisms:
+#   1. Per-file:   <!-- promo-claim-skip --> in first 3 lines (intentional retraction lists)
+#   2. Per-commit: [skip-promo-claims] in commit message (rare; requires justification in body)
+#   3. Emergency:  PROMO_CLAIM_BYPASS=1 environment variable
+
+set -uo pipefail
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e "${CYAN}📣 PROMO Claim Validation (advisory, v1.1)${NC}"
+
+# Bypass: environment variable
+if [[ "${PROMO_CLAIM_BYPASS:-}" == "1" ]]; then
+  echo -e "${YELLOW}⊘ PROMO_CLAIM_BYPASS=1 — claim validation skipped${NC}"
+  exit 0
+fi
+
+# Bypass: commit message tag [skip-promo-claims]
+COMMIT_MSG_FILE="${1:-}"
+if [[ -z "$COMMIT_MSG_FILE" && -f .git/COMMIT_EDITMSG ]]; then
+  COMMIT_MSG_FILE=".git/COMMIT_EDITMSG"
+fi
+if [[ -f "$COMMIT_MSG_FILE" ]] && grep -q '\[skip-promo-claims\]' "$COMMIT_MSG_FILE" 2>/dev/null; then
+  echo -e "${YELLOW}⊘ [skip-promo-claims] in commit message — claim validation skipped${NC}"
+  exit 0
+fi
+
+# Banned phrases (literal substrings, case-sensitive)
+# Each line: <phrase>|<short rationale>
+BANNED_PHRASES=(
+  "2.8 million lines|LOC overstated; actual ~99,800"
+  "2.8M+ lines|LOC overstated; actual ~99,800"
+  "2,800,000 lines|LOC overstated; actual ~99,800"
+  "531 agents|agent count fabricated; actual 1,110 defs / ~70 runtime"
+  "531 Autonomous Agents|agent count fabricated; actual 1,110 defs / ~70 runtime"
+  "552 agents|agent count fabricated; actual 1,110 defs / ~70 runtime"
+  "106 applications|app count overstated; actual 95"
+  "106 umbrella applications|app count overstated; actual 95"
+  "GPL-3.0|wrong license; actual GHL v2.0 proprietary, source-available"
+  "MIT licensed|wrong license; actual GHL v2.0 proprietary, source-available"
+  "fully open source|misrepresents license; GHL is source-available, not open source"
+  "100/100 quality score|fabricated quality metric"
+  "100/100 across 13 measurement domains|fabricated quality metric"
+  "verified quality score of 100 out of 100|fabricated quality metric"
+  "Three Impossible Innovations|marketing fiction"
+  "Architect of the Impossible|marketing fiction"
+  "Industry-First Self-Modifying Supervision Trees|unverified claim"
+  "world's most advanced intelligence platform|unverifiable marketing claim"
+  "world's most advanced open source|unverifiable marketing claim"
+  "10,000x speedup|unsubstantiated performance claim"
+  "10000x speedup|unsubstantiated performance claim"
+  "99.97% uptime|unsubstantiated SLA claim"
+  "90x faster|unsubstantiated performance claim"
+  "Sig Nihl|alter-ego marketing branding (removed)"
+  "25,000+ developers|fabricated community size"
+  "25000+ developers|fabricated community size"
+  "15,000+ GitHub stars|fabricated star count"
+  "15000+ GitHub stars|fabricated star count"
+  "consciousness traits|anthropomorphic marketing; use 'behavioural-pattern parameters'"
+  "industry_first = true|frontmatter flag claiming unverified novelty"
+  "quantum_breakthrough = true|frontmatter flag claiming non-existent breakthrough"
+  'maturity = "Production Ready"|research-stage subsystems must not claim production-readiness'
+  "Revolutionary capability|hyperbolic; describe what the system actually does"
+  "10x development efficiency|unsubstantiated productivity claim"
+  "Maximum intelligence fusion|hyperbolic; describe components factually"
+  "revolutionary platform evolution|hyperbolic; use 'research-stage evolution' if accurate"
+  "COSMIC CLEARANCE|classification inflation; use 'Research clearance'"
+  "COSMIC++|tier inflation; use 'Research-stage'"
+  "REVOLUTIONARY SUPER-INTELLIGENCE|hyperbolic; use 'Research-stage orchestrator'"
+  "transcendent capability emergence|hyperbolic; describe coordination patterns"
+  "competitors cannot replicate|unverifiable competitive claim"
+)
+
+# Collect staged files under monitored paths
+MONITORED_PATHS=(
+  "sites/promo/content/"
+  "apps/prismatic_web/priv/content/"
+  ".aiad/agents/"
+)
+
+STAGED_FILES=()
+while IFS= read -r f; do
+  for p in "${MONITORED_PATHS[@]}"; do
+    case "$f" in
+      "$p"*)
+        [[ -f "$f" ]] && STAGED_FILES+=("$f")
+        break
+        ;;
+    esac
+  done
+done < <(git diff --cached --name-only --diff-filter=AM 2>/dev/null)
+
+if [[ ${#STAGED_FILES[@]} -eq 0 ]]; then
+  echo -e "${GREEN}✓ No monitored content files staged — claim validation skipped${NC}"
+  exit 0
+fi
+
+echo -e "${CYAN}Scanning ${#STAGED_FILES[@]} staged file(s)...${NC}"
+
+VIOLATIONS=0
+VIOLATION_LOG=""
+
+for file in "${STAGED_FILES[@]}"; do
+  if head -3 "$file" 2>/dev/null | grep -q '<!-- promo-claim-skip -->'; then
+    continue
+  fi
+
+  for entry in "${BANNED_PHRASES[@]}"; do
+    phrase="${entry%%|*}"
+    rationale="${entry#*|}"
+
+    # Only flag content NEWLY added in this commit (not pre-existing).
+    added=$(git diff --cached -- "$file" 2>/dev/null | grep -E "^\+[^+]" | grep -F -- "$phrase" || true)
+    if [[ -n "$added" ]]; then
+      VIOLATIONS=$((VIOLATIONS + 1))
+      VIOLATION_LOG+="${RED}✗${NC} ${file}: '${phrase}'\n   ${YELLOW}why:${NC} ${rationale}\n"
+    fi
+  done
+done
+
+if [[ "$VIOLATIONS" -gt 0 ]]; then
+  echo ""
+  echo -e "${RED}═══════════════════════════════════════════════════════════════${NC}"
+  echo -e "${RED}  PROMO CLAIM VALIDATION — $VIOLATIONS violation(s) found${NC}"
+  echo -e "${RED}═══════════════════════════════════════════════════════════════${NC}"
+  echo ""
+  echo -e "$VIOLATION_LOG"
+  echo -e "${YELLOW}These phrases were identified as fabricated or misleading in${NC}"
+  echo -e "${YELLOW}docs/strategy/PROMO_SANITIZATION_AUDIT.md.${NC}"
+  echo ""
+  echo -e "${CYAN}To fix:${NC} replace the phrase with verifiable language, or run"
+  echo -e "  bash scripts/promo-sanitize.sh"
+  echo ""
+  echo -e "${CYAN}To intentionally include (e.g., retraction list):${NC}"
+  echo -e "  Add '<!-- promo-claim-skip -->' in the first 3 lines of the file"
+  echo ""
+  echo -e "${CYAN}Emergency bypass:${NC} PROMO_CLAIM_BYPASS=1 git commit ..."
+  echo ""
+  echo -e "${YELLOW}⚠ ADVISORY MODE — commit allowed; harden to BLOCKING after 2026-06-13${NC}"
+  exit 0
+fi
+
+echo -e "${GREEN}✓ No banned phrases in staged content${NC}"
+exit 0

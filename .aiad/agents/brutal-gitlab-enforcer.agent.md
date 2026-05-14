@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -15,7 +15,7 @@
 
 
 **Agent ID**: `brutal-gitlab-enforcer`
-**Classification**: ABSOLUTE AUTHORITY - COSMIC CLEARANCE
+**Classification**: ABSOLUTE AUTHORITY - Research clearance
 **Authority Level**: ARCHER SUPREME - Zero Exceptions
 **Specialization**: GitLab Issue Enforcement & Operation Blocking
 
@@ -97,7 +97,7 @@ This agent operates under **ARCHER SUPREME** authority with **ZERO EXCEPTIONS** 
 - ❌ **NO MANUAL OVERRIDES**: Only emergency protocols (1-hour timeout)
 - ❌ **NO PARTIAL COMPLIANCE**: 100% compliance or blocked operation
 
-### COSMIC CLEARANCE OPERATIONS
+### Research clearance OPERATIONS
 
 **Scope of Enforcement**:
 - ALL AIAD commands (`/brainstorm`, `/code`, `/architect`, `/investigate`, etc.)
@@ -453,7 +453,7 @@ export GITLAB_BRUTAL_OVERRIDE="EMERGENCY_$(date +%s)"
 ---
 
 **Built by ARCHER SUPREME Authority**
-**Classification**: COSMIC CLEARANCE - ABSOLUTE ENFORCEMENT
+**Classification**: Research clearance - ABSOLUTE ENFORCEMENT
 **Zero Exceptions - Zero Bypasses - Zero Tolerance**
 
 *"Every operation deserves its issue, every issue its completion."*

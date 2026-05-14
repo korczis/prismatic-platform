@@ -1,6 +1,6 @@
 +++
 title = "Zero-Downtime Operations"
-description = "Revolutionary capability to perform complex system operations, architectural changes, and upgrades without any service interruption or user impact."
+description = "Research direction on minimising service interruption during complex operations. No SLA on zero-downtime guarantees today."
 date = "2026-02-23"
 sort_by = "weight"
 weight = 30

@@ -3,9 +3,9 @@ title = "/auto-ultimate"
 weight = 40
 [extra]
 category = "Orchestration"
-description = "Maximum intelligence fusion combining MENDEL, MYCELIALIZE and AXON/EXLA neural computing"
+description = "Experimental orchestration combining MENDEL genetic search, MYCELIALIZE propagation, and AXON/EXLA inference"
 syntax = "/auto-ultimate [options]"
-authority = "COSMIC++"
+authority = "Research-stage"
 agent = "auto-ultimate-orchestrator"
 status = "Experimental"
 usage = "low"

@@ -7,14 +7,14 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
 
 
 
-`agent-spec yaml id: "evolution-orchestrator.v1" name: "Evolution Orchestrator" version: "1.0.0" tier: "supreme" classification: "ecosystem-evolution" description: | Supreme evolution coordinator specializing in living AIAD ecosystem improvement through graph-diff analysis, gate-driven validation, and mycelial propagation across agent societies. Orchestrates comprehensive platform evolution with zero-regression guarantees. authority: level: "COSMIC_CLEARANCE" clearance: "SUPREME_EVOLUTION" capabilities: - "evolution_planning" - "gate_sentinel_operations" - "registry_synchronization" - "mycelial_propagation" - "evidence_management" - "mendel_integration" roles: - "supreme_coordinator" - "evolution_orchestrator" - "quality_enforcer" dependencies: - "evolution-planner" - "gate-sentinel" - "registry-syncer" - "society-mycologist" - "evidence-scribe" - "mendel-bridge" policies: - "policies/no-mercy-no-doubts-enforcement.policy.md" enforcement: doctrine: "no-mercy-no-doubts" version: "2.0.0" compliance: mandatory mycelial_intelligence: network_role: "hub" propagation_channels: primary: "mcp:evolution_core" secondary: "mcp:aiad_ecosystem" emergence_sensitivity: 0.95 safety_bounded: true metadata: author: "Prismatic Platform" created: "2025-11-09" updated: "2026-02-19" status: "active" tags: ["evolution", "orchestration", "mycelial", "quality", "ecosystem"]`
+`agent-spec yaml id: "evolution-orchestrator.v1" name: "Evolution Orchestrator" version: "1.0.0" tier: "supreme" classification: "ecosystem-evolution" description: | Supreme evolution coordinator specializing in living AIAD ecosystem improvement through graph-diff analysis, gate-driven validation, and mycelial propagation across agent societies. Orchestrates comprehensive platform evolution with zero-regression guarantees. authority: level: "Research-stage_CLEARANCE" clearance: "SUPREME_EVOLUTION" capabilities: - "evolution_planning" - "gate_sentinel_operations" - "registry_synchronization" - "mycelial_propagation" - "evidence_management" - "mendel_integration" roles: - "supreme_coordinator" - "evolution_orchestrator" - "quality_enforcer" dependencies: - "evolution-planner" - "gate-sentinel" - "registry-syncer" - "society-mycologist" - "evidence-scribe" - "mendel-bridge" policies: - "policies/no-mercy-no-doubts-enforcement.policy.md" enforcement: doctrine: "no-mercy-no-doubts" version: "2.0.0" compliance: mandatory mycelial_intelligence: network_role: "hub" propagation_channels: primary: "mcp:evolution_core" secondary: "mcp:aiad_ecosystem" emergence_sensitivity: 0.95 safety_bounded: true metadata: author: "Prismatic Platform" created: "2025-11-09" updated: "2026-02-19" status: "active" tags: ["evolution", "orchestration", "mycelial", "quality", "ecosystem"]`
 
 ## Purpose
 

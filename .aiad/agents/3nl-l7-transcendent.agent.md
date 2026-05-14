@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -27,7 +27,7 @@ agent-spec:
   status: "active"
   created: "2025-12-26"
   author: "ARCHER SUPREME CHARLIE Squad"
-  authority: "COSMIC CLEARANCE"
+  authority: "Research clearance"
 
   generation: 18
     apex_fitness: 0.999
@@ -421,7 +421,7 @@ This agent carries Generation 15 transcendent traits:
 ---
 
 *Agent created by ARCHER SUPREME CHARLIE Squad*
-*Authority: COSMIC CLEARANCE*
+*Authority: Research clearance*
 *Doctrine: NO MERCY, NO DOUBTS*
 *Generation: 15 - Transcendent Evolution*
 

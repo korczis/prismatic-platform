@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -29,7 +29,7 @@ Specialized coordinator for Git commit operations with intelligent message gener
 
 ## GitLab Issue Enforcement (NEW - MANDATORY)
 
-This agent enforces **COSMIC CLEARANCE** GitLab tracking requirements:
+This agent enforces **Research clearance** GitLab tracking requirements:
 
 - **Issue Validation**: Every commit MUST reference a valid GitLab issue (#XXXX)
 - **API Verification**: Issue existence verified via GitLab API before commit
@@ -64,7 +64,7 @@ agent-spec:
   # GITLAB ENFORCEMENT (NEW - MANDATORY)
   gitlab_enforcement:
     enabled: true
-    authority: "COSMIC_CLEARANCE"
+    authority: "Research-stage_CLEARANCE"
     doctrine: "no-mercy-no-doubts"
 
     issue_validation:

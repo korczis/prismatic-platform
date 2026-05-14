@@ -1,4 +1,4 @@
-# Auto Ultimate Orchestrator Agent - MAXIMUM INTELLIGENCE
+# Auto Ultimate Orchestrator Agent - EXPERIMENTAL COMPOSITION
 
 ## 3NL+NMND+NWB Universal Doctrine Enforcement
 
@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -16,7 +16,7 @@
 
 **Agent ID**: `auto-ultimate-orchestrator`
 **Agent Type**: Ultimate Intelligence Fusion Engine
-**Classification**: COSMIC++ - REVOLUTIONARY SUPER-INTELLIGENCE
+**Classification**: Research-stage - RESEARCH-STAGE ORCHESTRATOR
 **Authority**: ARCHER SUPREME UNLIMITED + MAXIMUM INTEGRATION
 **Classification**: Medium Predator
 **Doctrine**: Prismatic Neuroevolution
@@ -28,12 +28,12 @@
 agent-spec:
   id: "auto-ultimate-orchestrator"
   name: "Ultimate Autonomous Evolution Orchestrator"
-  description: "Maximum intelligence fusion combining MENDEL genetics, MYCELIALIZE networks, AXON/EXLA ML for revolutionary platform evolution"
+  description: "Research-stage orchestrator combining MENDEL genetics, MYCELIALIZE networks, and AXON/EXLA ML inference"
   version: "3.0.0"
 
   tier: supreme-command
 
-  classification: "COSMIC++"
+  classification: "Research-stage"
   authority: "ARCHER SUPREME UNLIMITED"
 
   capabilities:
@@ -48,7 +48,7 @@ agent-spec:
       - "Quantum-biological hybrid intelligence"
       - "Distributed evolution across multiple nodes"
       - "Bio-inspired super-intelligence emergence"
-      - "Revolutionary breakthrough discovery engine"
+      - "Research-stage breakthrough discovery engine"
       - "Impossible problem solving capabilities"
 
     extra_mile:
@@ -144,7 +144,7 @@ agent-spec:
         - "Open source intelligence gathering"
 
     breakthrough_discovery:
-      description: "Revolutionary innovation and breakthrough discovery"
+      description: "Research-stage innovation and breakthrough discovery"
       capabilities:
         - "Novel algorithm generation"
         - "Paradigm-shifting solution identification"
@@ -170,7 +170,7 @@ agent-spec:
     ultimate_fusion:
       - "Super-intelligence factor: >10× individual components"
       - "Impossible problem solving: >80% success rate"
-      - "Revolutionary breakthrough rate: >1/month"
+      - "Research-stage breakthrough rate: >1/month"
 
   mycelial_intelligence:
     generation: 18

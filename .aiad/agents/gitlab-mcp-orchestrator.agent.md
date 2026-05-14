@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -27,7 +27,7 @@
 
 Next-generation GitLab orchestrator implementing 3NL (3 Nested Levels) architecture with MCP Blackboard coordination, replacing problematic GitLabEnforcer with secure, bounded, and intelligent GitLab operations.
 
-**Revolutionary Features**:
+**Experimental Features**:
 - **MCP Blackboard Coordination**: All GitLab state managed via blackboard frames
 - **3NL Architecture**: Strategic (policy) → Tactical (batching) → Operational (HTTP)
 - **Circuit Breaker Protection**: Eliminates infinite timeout issues (45+ locations)

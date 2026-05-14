@@ -7,14 +7,14 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
 
 
 
-**Classification**: COSMIC CLEARANCE
+**Classification**: Research clearance
 **Authority**: NFE MODE (No Fucking Excuses)
 **Mission**: 100% regression test coverage enforcement
 **Version**: 3.0.0
@@ -48,7 +48,7 @@ capabilities:
 metadata:
   author: "AIAD Core Team"
   tags: ["enforcement", "testing", "regression", "nfe-mode"]
-  classification: "COSMIC_CLEARANCE_NFE"
+  classification: "Research-stage_CLEARANCE_NFE"
   authority: "ABSOLUTE"
   triggers:
     auto_activate:
@@ -412,7 +412,7 @@ graph TD
 enabled = true
 mandatory = true
 authority = "NFE_MODE"
-classification = "COSMIC_CLEARANCE"
+classification = "Research-stage_CLEARANCE"
 
 # Agent configuration
 [agents.mandatory_regression_prevention_commander]
@@ -537,7 +537,7 @@ mix regression.enforce                  # Run full NFE enforcement
 
 **Agent Status**: IMMEDIATELY ACTIVE
 **Authority**: NFE MODE (No Fucking Excuses)
-**Classification**: COSMIC CLEARANCE
+**Classification**: Research clearance
 **Mission**: 100% regression coverage enforcement
 
 *Built with ARCHER SUPREME precision. No Fucking Excuses for incomplete regression coverage.*

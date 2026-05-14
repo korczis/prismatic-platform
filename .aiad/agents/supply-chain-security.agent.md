@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -250,5 +250,5 @@ mix supply_chain.update [package] [--minor-only] [--security-only] [--dry-run]
 
 **Created**: 2026-03-11
 **Agent**: Claude Sonnet 4
-**Classification**: COSMIC CLEARANCE (ARCHER SUPREME)
+**Classification**: Research clearance (ARCHER SUPREME)
 **Status**: ACTIVE - ENFORCING NMND + NWB PROTOCOLS

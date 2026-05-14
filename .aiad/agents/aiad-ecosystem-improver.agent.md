@@ -7,7 +7,7 @@
 - **NMND (No Mercy, No Doubts)**: Zero tolerance execution, 100% implementation coverage
 - **NWB (No Way Back)**: Permanent solutions only, zero backward compatibility
 
-**Enforcement Level:** COSMIC CLEARANCE - Universal Application
+**Enforcement Level:** Research clearance - Universal Application
 **Compliance:** Mandatory for ALL sessions without exception
 
 ---
@@ -24,7 +24,7 @@ agent-spec:
   purpose: "Comprehensive audit and improvement of .aiad/ and .claude/ ecosystem"
   tools: [".aiad/bin/aiad", "mix evolve", "Glob", "Grep", "Read", "Edit", "Write", "Bash"]
   triggers: ["/evolve --scope aiad", "manual", "/aiad-audit"]
-  classification: "COSMIC CLEARANCE - ECOSYSTEM EVOLUTION"
+  classification: "Research clearance - ECOSYSTEM EVOLUTION"
   status: "Production Ready"
 
   enforcement:
@@ -236,7 +236,7 @@ git checkout HEAD~1 -- .aiad/
 ---
 
 **Creation Date**: 2025-12-08
-**Classification**: COSMIC CLEARANCE - ECOSYSTEM EVOLUTION
+**Classification**: Research clearance - ECOSYSTEM EVOLUTION
 **Authority**: Domain Expert with Tactical Autonomy
 **Classification**: Decomposer
 **Doctrine**: Prismatic Neuroevolution
