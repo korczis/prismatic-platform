@@ -71,6 +71,22 @@ get_commits_to_review() {
     local remote_branch="${remote_ref#refs/heads/}"
     local remote_tracking_branch="${remote}/${remote_branch}"
 
+    # Scope override: AI_REVIEW_SCOPE=target-branch reviews commits unique to
+    # local_ref vs the merge target (default: main) instead of vs the remote
+    # tracking ref. Use this for force-pushes of rebased branches where the
+    # tracking ref points at obsolete pre-rebase content, otherwise the hook
+    # would re-review every main-history commit pulled in by the rebase.
+    if [[ "${AI_REVIEW_SCOPE:-}" == "target-branch" ]]; then
+        local target="${AI_REVIEW_TARGET_BRANCH:-main}"
+        local target_ref="${remote}/${target}"
+        if git rev-parse --verify "$target_ref" >/dev/null 2>&1; then
+            git rev-list "${target_ref}..${local_ref}" 2>/dev/null || {
+                git rev-parse HEAD 2>/dev/null || echo ""
+            }
+            return
+        fi
+    fi
+
     # Check if remote tracking branch exists
     if git rev-parse --verify "$remote_tracking_branch" >/dev/null 2>&1; then
         # Get commits that are in local branch but not in remote
@@ -163,7 +179,15 @@ main() {
         local remote_branch="${remote_ref#refs/heads/}"
         local tracking="${remote}/${remote_branch}"
         local count
-        if git rev-parse --verify "$tracking" >/dev/null 2>&1; then
+        if [[ "${AI_REVIEW_SCOPE:-}" == "target-branch" ]]; then
+            local target="${AI_REVIEW_TARGET_BRANCH:-main}"
+            local target_ref="${remote}/${target}"
+            if git rev-parse --verify "$target_ref" >/dev/null 2>&1; then
+                count=$(git rev-list --count "${target_ref}..${local_sha}" 2>/dev/null || echo 0)
+            else
+                count=1
+            fi
+        elif git rev-parse --verify "$tracking" >/dev/null 2>&1; then
             count=$(git rev-list --count "${tracking}..${local_sha}" 2>/dev/null || echo 0)
         else
             count=1
