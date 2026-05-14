@@ -49,6 +49,11 @@ security:sobelow:
     - echo "=== SOBELOW SECURITY SCAN ==="
     - mkdir -p .aiad/reports/security .aiad/evidence/security
     - |
+      # Explicit init: without this, `EXIT_CODE` is unset on success and the
+      # later `${EXIT_CODE:-0}` defaults silently — but if the parent shell
+      # had EXIT_CODE leaked in (e.g., from CI/CD variables debug), the
+      # case-statement would mis-route. Initialize and overwrite atomically.
+      EXIT_CODE=0
       mix security.scan --ci --output .aiad/reports/security/sobelow-${CI_COMMIT_SHORT_SHA}.json || EXIT_CODE=$?
 
       # Generate SARIF report for GitLab Security Dashboard

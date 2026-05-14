@@ -220,13 +220,16 @@ defmodule PrismaticClaude.ResourceRegistry do
   def init(_opts) do
     Logger.info("Starting PrismaticClaude ResourceRegistry")
 
-    # Create ETS tables
-    agents_table = :ets.new(@agents_table, [:set, :named_table, :public, read_concurrency: true])
-    commands_table = :ets.new(@commands_table, [:set, :named_table, :public, read_concurrency: true])
-    policies_table = :ets.new(@policies_table, [:set, :named_table, :public, read_concurrency: true])
-    workflows_table = :ets.new(@workflows_table, [:set, :named_table, :public, read_concurrency: true])
-    sessions_table = :ets.new(@sessions_table, [:set, :named_table, :public, read_concurrency: true])
-    metadata_table = :ets.new(@metadata_table, [:set, :named_table, :public, read_concurrency: true])
+    # Create ETS tables (whereis-then-create survives GenServer restart and
+    # the parallel-compile race documented in RC15 — bare `:ets.new/2` raises
+    # ArgumentError if the named table already exists).
+    opts = [:set, :named_table, :public, read_concurrency: true]
+    agents_table = ensure_ets_table(@agents_table, opts)
+    commands_table = ensure_ets_table(@commands_table, opts)
+    policies_table = ensure_ets_table(@policies_table, opts)
+    workflows_table = ensure_ets_table(@workflows_table, opts)
+    sessions_table = ensure_ets_table(@sessions_table, opts)
+    metadata_table = ensure_ets_table(@metadata_table, opts)
 
     state = %__MODULE__{
       agents_table: agents_table,
@@ -468,5 +471,15 @@ defmodule PrismaticClaude.ResourceRegistry do
         metadata_count: length(results.metadata)
       }
     )
+  end
+
+  # Idempotent ETS table creation. Returns existing reference if the named
+  # table already exists (e.g., GenServer restart after init/1 succeeded once,
+  # or parallel-compile race during umbrella boot). See RC15.
+  defp ensure_ets_table(name, opts) do
+    case :ets.whereis(name) do
+      :undefined -> :ets.new(name, opts)
+      ref -> ref
+    end
   end
 end

@@ -284,13 +284,12 @@ credo:nmnd:analysis:
   timeout: 15 minutes
 
 # -----------------------------------------------------------------------------
-# Legacy Compatibility (Deprecated - Use Unified)
+# `quality:check` removed 2026-05-12.
+# It was a deprecated wrapper that re-invoked `quality-unified.sh precommit detect`
+# (identical to `quality:unified`). Two jobs ran the same script and both failed
+# the same way; the duplicate offered no signal and consumed CI minutes.
+# Use `quality:unified` going forward.
 # -----------------------------------------------------------------------------
-quality:check:
-  extends: quality:unified
-  script:
-    - echo "⚠️ quality:check is deprecated, use quality:unified"
-    - .gitlab-ci/scripts/quality-unified.sh precommit detect
 
 quality:dialyzer:
   stage: quality
@@ -310,4 +309,6 @@ quality:dialyzer:
       changes: ["**/*.ex", "**/*.exs", "mix.exs", "mix.lock"]
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   allow_failure: true  # Dialyzer warnings are non-blocking
-  timeout: 10 minutes
+  # Cold PLT build for 92-app umbrella runs 8-15 min on saas-linux-medium-amd64;
+  # 10 min was a guaranteed timeout on cache miss.
+  timeout: 20 minutes

@@ -191,6 +191,7 @@ Services:
 
 - **Main config**: [`config/environments.exs`](config/environments.exs)
 - **Runtime config**: [`config/runtime.exs`](config/runtime.exs)
+- **CI/CD Variables**: [`docs/ci/GITLAB_CI_VARIABLES.md`](./ci/GITLAB_CI_VARIABLES.md) — Comprehensive reference for GitLab project/group variables (secrets, deploy keys, resource constraints)
 
 ### Environment-specific Features
 

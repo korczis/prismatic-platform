@@ -102,24 +102,27 @@ defmodule PrismaticClaude.Telemetry do
       [:public, :named_table, {:read_concurrency, true}]
     end
 
+    # Non-test branches use whereis-then-create — bare `:ets.new/2` on a
+    # named table raises ArgumentError if it already exists (GenServer
+    # restart, parallel-compile race). See RC15.
     metrics_table = if test_env?() do
       :ets.new(@metrics_table, [:ordered_set | table_opts])
     else
-      :ets.new(@metrics_table, [:ordered_set | table_opts])
+      ensure_named_ets(@metrics_table, [:ordered_set | table_opts])
       @metrics_table
     end
 
     vitals_table = if test_env?() do
       :ets.new(@vitals_table, [:set | table_opts])
     else
-      :ets.new(@vitals_table, [:set | table_opts])
+      ensure_named_ets(@vitals_table, [:set | table_opts])
       @vitals_table
     end
 
     alerts_table = if test_env?() do
       :ets.new(@alerts_table, [:ordered_set, :public])
     else
-      :ets.new(@alerts_table, [:ordered_set, :public, :named_table])
+      ensure_named_ets(@alerts_table, [:ordered_set, :public, :named_table])
       @alerts_table
     end
 
@@ -882,6 +885,15 @@ defmodule PrismaticClaude.Telemetry do
       Enum.sum(latency_values) / length(latency_values)
     else
       0.0
+    end
+  end
+
+  # Idempotent named-table creation — see RC15 in
+  # `tmp/reports/gitlab_ci_final.md`.
+  defp ensure_named_ets(name, opts) do
+    case :ets.whereis(name) do
+      :undefined -> :ets.new(name, opts)
+      _existing -> :ok
     end
   end
 end

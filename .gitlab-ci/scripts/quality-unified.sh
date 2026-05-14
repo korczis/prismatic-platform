@@ -49,8 +49,12 @@ BYPASS_VARS=(
 )
 
 BYPASS_DETECTED=""
+# Bash indirect expansion `${!VAR:-}` is `set -u`-safe; the previous
+# `eval echo \$${VAR} 2>/dev/null || echo ""` aborted the whole script silently
+# because `set -u` killed the subshell before `||` could fire. Result: every
+# invocation exited 1 inside Phase 1 with no diagnostic.
 for VAR in "${BYPASS_VARS[@]}"; do
-    VALUE=$(eval echo \$${VAR} 2>/dev/null || echo "")
+    VALUE="${!VAR:-}"
     if [ -n "$VALUE" ] && [ "$VALUE" != "0" ] && [ "$VALUE" != "false" ]; then
         BYPASS_DETECTED="$BYPASS_DETECTED $VAR=$VALUE"
     fi

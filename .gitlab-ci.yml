@@ -190,6 +190,19 @@ variables:
   # SECURITY: Private submodules not fetched by default (ai_drift_standalone requires SSH access)
   GIT_SUBMODULE_STRATEGY: "none"
 
+  # ===========================================================================
+  # Resource constraints for saas-linux-medium-amd64
+  # ===========================================================================
+  # The runner has ~4 GB RAM and 2 vCPU. EXLA's XLA NIF compile runs `make -j N`
+  # which OOM-kills cc1plus (~1+ GB per process). MAKEFLAGS=-j2 fits.
+  # EXLA_BUILD/XLA_BUILD=false uses the precompiled NIF/extension instead of
+  # building from source — eliminates the C++ compile entirely on supported
+  # platforms (x86_64-linux-gnu-cpu, which is exactly the runner image).
+  MAKEFLAGS: "-j2"
+  EXLA_BUILD: "false"
+  XLA_BUILD: "false"
+  EXLA_TARGET: "cpu"
+
   # Database
   POSTGRES_DB: "prismatic_test"
   POSTGRES_USER: "postgres"
@@ -222,7 +235,9 @@ ci:config:self-check:
     - saas-linux-medium-amd64
   interruptible: true
   before_script:
-    - apk add --no-cache bash grep sed coreutils python3 yaml
+    # py3-yaml provides PyYAML (Python bindings); the bare `yaml` package is libyaml C-only,
+    # leaving the lint script with a soft warning and exit code 2 (= job failure).
+    - apk add --no-cache bash grep sed coreutils python3 py3-yaml
   script:
     - bash scripts/ci/lint_gitlab_ci.sh
   rules:
@@ -276,6 +291,13 @@ warmup:ultra:
     - .elixir_base
     - .cache_deps_write
     - .cache_plt_write
+  variables:
+    # Constrain C++ parallelism + use precompiled EXLA NIF/XLA. Without these
+    # the EXLA compile OOM-kills cc1plus inside the 8-minute budget.
+    MAKEFLAGS: "-j2"
+    EXLA_BUILD: "false"
+    XLA_BUILD: "false"
+    EXLA_TARGET: "cpu"
   script:
     - .gitlab-ci/scripts/warmup-ultra.sh
   artifacts:
@@ -295,7 +317,7 @@ warmup:ultra:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
-  timeout: 8 minutes  # Aggressive timeout
+  timeout: 20 minutes  # Cold cache + 92-app umbrella + EXLA C++ doesn't fit in 8.
   allow_failure: true  # Don't block pipeline on warmup timeout
 
 # Build Warmup (Standard - for backward compatibility)
@@ -304,6 +326,13 @@ warmup:build:
   extends:
     - .elixir_base
     - .cache_deps_write
+  variables:
+    # Same constraints as warmup:ultra — saas-linux-medium-amd64 cannot run
+    # `make -j N` on EXLA's XLA NIF without OOM. See warmup:ultra notes.
+    MAKEFLAGS: "-j2"
+    EXLA_BUILD: "false"
+    XLA_BUILD: "false"
+    EXLA_TARGET: "cpu"
   script:
     - echo "=== BUILD WARMUP ==="
     - mix local.hex --force --if-missing
@@ -326,7 +355,7 @@ warmup:build:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
-  timeout: 10 minutes
+  timeout: 25 minutes  # 92-app umbrella + EXLA NIF compile from cold cache.
   allow_failure: true  # Don't block pipeline on warmup timeout
 
 # PLT Warmup (Dialyzer)
