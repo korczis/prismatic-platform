@@ -44,12 +44,14 @@ no-verify-environment-check:
 
       VIOLATION_FOUND=false
 
-      # Bash indirect expansion `${!var:-}` is `set -u`-safe; the legacy
-      # `eval echo \$$var` would crash silently if a future `set -euo pipefail`
-      # were added to the runner shell. Same pattern fixed in
-      # `quality-unified.sh` Phase 1.
+      # POSIX `eval` indirect expansion — works in busybox sh (which Alpine
+      # uses by default for `script:` blocks even after `apk add bash`) AND
+      # in bash. The `:-` provides empty default so it stays `set -u`-safe.
+      # Previous `${!var:-}` was bash-only and crashed busybox sh with
+      # "syntax error: bad substitution" (observed in pipeline #2525920552
+      # at line 253). Same pattern fixed in `quality-unified.sh` Phase 1.
       for var in $BANNED_VARS; do
-        value="${!var:-}"
+        eval "value=\${${var}:-}"
         if [ -n "$value" ]; then
           echo "🚨 SECURITY VIOLATION: Banned variable detected: $var=$value"
           VIOLATION_FOUND=true
@@ -130,7 +132,26 @@ no-verify-codebase-scan:
       # Scan for SKIP_QUALITY_GATES in source code
       echo "Scanning for SKIP_QUALITY_GATES in source..."
 
-      SKIP_VIOLATIONS=$(grep -r "SKIP_QUALITY_GATES" --include="*.ex" --include="*.exs" . 2>/dev/null | grep -v "test/" | grep -v "_test.exs" | grep -v "bypass_scan.ex" | grep -v "skip_quality_gates" | grep -v ".git/" || true)
+      # Path-based exclusions: files whose JOB is to enforce/detect bypass.
+      # They legitimately reference the patterns they're scanning for.
+      # Without these exclusions, observed in pipeline #2525920552:
+      #   ./lib/mix/tasks/aiad/six_sigma.ex (banned-vars enumeration)
+      #   ./.aiad/quality/guards/bypass_detector.ex (detector code)
+      #   ./.aiad/quality/lib/mix/tasks/aiad.quality.guard.ex (guard code)
+      #   ./.aiad/quality/lib/mix/tasks/aiad.quality.run*.ex (runner code)
+      #   ./.aiad/quality/lib/prismatic/aiad/quality/tamper_detector.ex
+      SKIP_VIOLATIONS=$(grep -r "SKIP_QUALITY_GATES" --include="*.ex" --include="*.exs" . 2>/dev/null \
+        | grep -v "test/" \
+        | grep -v "_test.exs" \
+        | grep -v "bypass_scan.ex" \
+        | grep -v "bypass_detector.ex" \
+        | grep -v "tamper_detector.ex" \
+        | grep -v "aiad.quality.guard.ex" \
+        | grep -v "aiad.quality.run" \
+        | grep -v "lib/mix/tasks/aiad/six_sigma.ex" \
+        | grep -v "skip_quality_gates" \
+        | grep -v ".git/" \
+        || true)
 
       if [ -n "$SKIP_VIOLATIONS" ]; then
         echo "🚨 SECURITY VIOLATION: SKIP_QUALITY_GATES found in source:"
