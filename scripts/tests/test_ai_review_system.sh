@@ -498,7 +498,7 @@ test_timeout_handling() {
     # For now, we just verify the timeout parameter is recognized
     local output
     if output=$("$AI_REVIEW_SCRIPT" --help 2>&1); then
-        if [[ "$output" == *"CLAUDE_REVIEW_TIMEOUT"* ]]; then
+        if [[ "$output" == *"AI_REVIEW_TIMEOUT"* ]]; then
             test_pass "Timeout configuration documented"
         else
             test_skip "Timeout handling" "Cannot test without mock API"

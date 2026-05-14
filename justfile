@@ -2660,6 +2660,39 @@ ai-review-test:
     echo -e "{{BLUE}}🧪 Testing AI Review System{{NC}}"
     scripts/ai_review.sh --dry-run
 
+# Run AI review with deterministic mock (PASS result)
+[group('ai-review')]
+ai-review-mock-pass commit="HEAD":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{BLUE}}🤖 Running AI Review (mock PASS) for commit: {{commit}}{{NC}}"
+    AI_REVIEW_PROVIDER=mock AI_REVIEW_MOCK_RESULT=pass scripts/ai_review.sh --commit "{{commit}}"
+
+# Run AI review with deterministic mock (WARNING result)
+[group('ai-review')]
+ai-review-mock-warning commit="HEAD":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{BLUE}}🤖 Running AI Review (mock WARNING) for commit: {{commit}}{{NC}}"
+    AI_REVIEW_PROVIDER=mock AI_REVIEW_MOCK_RESULT=warning scripts/ai_review.sh --commit "{{commit}}"
+
+# Run AI review with deterministic mock (FAIL result)
+[group('ai-review')]
+ai-review-mock-fail commit="HEAD":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{BLUE}}🤖 Running AI Review (mock FAIL) for commit: {{commit}}{{NC}}"
+    AI_REVIEW_PROVIDER=mock AI_REVIEW_MOCK_RESULT=fail scripts/ai_review.sh --commit "{{commit}}"
+
+# Clean AI review cache and temporary files
+[group('ai-review')]
+ai-review-clean:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{BLUE}}🧹 Cleaning AI Review cache{{NC}}"
+    rm -rf .cache/ai_review
+    echo -e "{{GREEN}}✅ AI Review cache cleaned{{NC}}"
+
 # Create override for current review
 [group('ai-review')]
 ai-review-override-create reason:

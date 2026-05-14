@@ -24,12 +24,18 @@ set -euo pipefail
 
 readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-readonly REVIEW_CACHE_DIR="$PROJECT_ROOT/.cache/ai_review"
-readonly REVIEW_LOG_FILE="$REVIEW_CACHE_DIR/review.log"
-readonly OVERRIDE_FILE="$REVIEW_CACHE_DIR/override.json"
-readonly CODEX_TIMEOUT=60
-readonly MAX_DIFF_SIZE=10000
-readonly REVIEW_PROMPT_FILE="$PROJECT_ROOT/.claude/prompts/codex_review.md"
+
+# Base directories — can be overridden via env for testing
+REVIEW_CACHE_DIR="${AI_REVIEW_CACHE_DIR:-$PROJECT_ROOT/.cache/ai_review}"
+REVIEW_LOG_FILE="$REVIEW_CACHE_DIR/review.log"
+OVERRIDE_FILE="$REVIEW_CACHE_DIR/override.json"
+
+# Timeouts and limits — can be overridden via env
+AI_REVIEW_TIMEOUT="${AI_REVIEW_TIMEOUT:-120}"
+AI_REVIEW_MAX_DIFF_SIZE="${AI_REVIEW_MAX_DIFF_SIZE:-102400}"
+
+# Prompt file path — can be overridden via env
+REVIEW_PROMPT_FILE="${AI_REVIEW_PROMPT_FILE:-$PROJECT_ROOT/.claude/prompts/codex_review.md}"
 
 # Colors for output
 readonly RED='\033[0;31m'
@@ -69,6 +75,18 @@ setup_environment() {
     command -v git >/dev/null 2>&1 || die "Git is required"
     command -v jq >/dev/null 2>&1 || die "jq is required for JSON processing"
 
+    # Verify prompt file exists (critical contract)
+    if [[ ! -f "$REVIEW_PROMPT_FILE" ]]; then
+        die "CRITICAL: AI review prompt file not found: $REVIEW_PROMPT_FILE"
+    fi
+
+    # Check for mock provider (for deterministic testing)
+    if [[ "${AI_REVIEW_PROVIDER:-}" == "mock" ]]; then
+        CLAUDE_CLI="mock"
+        info "Mock provider enabled (AI_REVIEW_PROVIDER=mock)"
+        return 0
+    fi
+
     # Check for Claude Code CLI (if available)
     if command -v claude >/dev/null 2>&1; then
         CLAUDE_CLI="claude"
@@ -86,7 +104,7 @@ setup_environment() {
 
 get_recent_changes() {
     local commit_hash="${1:-HEAD}"
-    local max_size="${2:-$MAX_DIFF_SIZE}"
+    local max_size="${2:-$AI_REVIEW_MAX_DIFF_SIZE}"
 
     debug "Getting changes for commit: $commit_hash"
 
@@ -204,7 +222,25 @@ call_claude_api() {
 
     echo "$prompt" > "$temp_file"
 
-    if [[ "$CLAUDE_CLI" == "claude" ]]; then
+    if [[ "$CLAUDE_CLI" == "mock" ]]; then
+        # Deterministic mock mode for testing — no network, no API key required
+        local mock_result="${AI_REVIEW_MOCK_RESULT:-pass}"
+        case "$mock_result" in
+            pass)
+                echo '{"review_status": "PASS", "summary": "Mock review: PASS", "findings": [], "decision": {"allow_merge": true, "requires_override": false, "reasoning": "Mock mode: auto-pass"}}'
+                ;;
+            warning)
+                echo '{"review_status": "WARNING", "summary": "Mock review: WARNING", "findings": [{"level": "P2", "file": "test.ex", "issue": "Mock finding"}], "decision": {"allow_merge": true, "requires_override": false, "reasoning": "Mock mode: P2 only"}}'
+                ;;
+            fail)
+                echo '{"review_status": "FAIL", "summary": "Mock review: FAIL", "findings": [{"level": "P0", "file": "test.ex", "issue": "Mock failure"}], "decision": {"allow_merge": false, "requires_override": true, "reasoning": "Mock mode: P0 issue"}}'
+                ;;
+            *)
+                error "Invalid mock result: $mock_result (expected: pass|warning|fail)"
+                return 1
+                ;;
+        esac
+    elif [[ "$CLAUDE_CLI" == "claude" ]]; then
         # Use Claude CLI if available. Model alias 'sonnet' resolves to current
         # Sonnet release (claude-sonnet-4-6 as of 2026-05-03); was hardcoded to
         # claude-3-sonnet-20240229 which reached EOL 2025-07-21 — every commit
@@ -218,7 +254,7 @@ call_claude_api() {
         if [[ -f "$stderr_log" && $(wc -l <"$stderr_log") -gt 200 ]]; then
             tail -n 200 "$stderr_log" > "${stderr_log}.tmp" && mv "${stderr_log}.tmp" "$stderr_log"
         fi
-        timeout "$CODEX_TIMEOUT" claude --model sonnet < "$temp_file" 2>"$stderr_log" || {
+        timeout "$AI_REVIEW_TIMEOUT" claude --model sonnet < "$temp_file" 2>"$stderr_log" || {
             error "Claude CLI call failed or timed out"
             if [[ -s "$stderr_log" ]]; then
                 error "Claude CLI stderr (first 500 chars):"
@@ -240,7 +276,7 @@ call_claude_api() {
                 messages: [{role: "user", content: $content}]
             }')
 
-        timeout "$CODEX_TIMEOUT" curl -s \
+        timeout "$AI_REVIEW_TIMEOUT" curl -s \
             -H "Content-Type: application/json" \
             -H "x-api-key: $ANTHROPIC_API_KEY" \
             -H "anthropic-version: 2023-06-01" \
@@ -304,8 +340,15 @@ perform_review() {
         # the actual response is visible in pre-push hook output. Truncated to
         # 500 chars to avoid leaking long error pages.
         error "Response (first 500 chars): ${review_response:0:500}"
+
+        # Save raw response for diagnostics (never leak API key)
+        echo "$review_response" > "$REVIEW_CACHE_DIR/last_raw_response.txt"
         return 1
     fi
+
+    # Save both raw and parsed responses for diagnostics
+    echo "$review_response" > "$REVIEW_CACHE_DIR/last_raw_response.txt"
+    echo "$review_response" | jq . > "$REVIEW_CACHE_DIR/last_review.json"
 
     echo "$review_response"
 }
@@ -376,9 +419,33 @@ process_review_result() {
 # ============================================================================
 
 check_override() {
-    local review_json="$1"
+    local commit_hash="${1:-HEAD}"
 
     if [[ ! -f "$OVERRIDE_FILE" ]]; then
+        return 1
+    fi
+
+    # Validate override file format
+    if ! jq . < "$OVERRIDE_FILE" >/dev/null 2>&1; then
+        warn "Invalid override file format — discarding"
+        rm -f "$OVERRIDE_FILE"
+        return 1
+    fi
+
+    # Check commit SHA match (critical contract)
+    local override_commit expected_commit
+    override_commit=$(jq -r '.commit // empty' < "$OVERRIDE_FILE" 2>/dev/null)
+    expected_commit=$(git rev-parse "$commit_hash" 2>/dev/null || echo "")
+
+    if [[ -z "$override_commit" ]]; then
+        warn "Override file missing required 'commit' field — discarding"
+        rm -f "$OVERRIDE_FILE"
+        return 1
+    fi
+
+    if [[ "$override_commit" != "$expected_commit" ]]; then
+        warn "Override commit mismatch: expected $expected_commit, got $override_commit — discarding"
+        rm -f "$OVERRIDE_FILE"
         return 1
     fi
 
@@ -387,26 +454,24 @@ check_override() {
     override_age=$(( $(date +%s) - $(stat -f %m "$OVERRIDE_FILE" 2>/dev/null || stat -c %Y "$OVERRIDE_FILE" 2>/dev/null || echo 0) ))
 
     if [[ $override_age -gt 300 ]]; then
-        debug "Override file is too old (${override_age}s), ignoring"
+        debug "Override file is too old (${override_age}s) — discarding"
+        rm -f "$OVERRIDE_FILE"
         return 1
     fi
 
-    # Validate override file format
-    if ! jq . < "$OVERRIDE_FILE" >/dev/null 2>&1; then
-        warn "Invalid override file format"
-        return 1
-    fi
+    # Check required fields
+    local override_reason override_reviewer
+    override_reason=$(jq -r '.reason // empty' < "$OVERRIDE_FILE" 2>/dev/null)
+    override_reviewer=$(jq -r '.reviewer // "Unknown"' < "$OVERRIDE_FILE" 2>/dev/null)
 
-    local override_reason
-    override_reason=$(jq -r '.reason' < "$OVERRIDE_FILE" 2>/dev/null || echo "")
-
-    if [[ -z "$override_reason" || "$override_reason" == "null" ]]; then
+    if [[ -z "$override_reason" ]]; then
         warn "Override file missing required 'reason' field"
         return 1
     fi
 
-    info "Override detected with reason: $override_reason"
-    rm -f "$OVERRIDE_FILE"  # Consume override file
+    info "✅ Override validated: commit=$override_commit, reviewer=$override_reviewer"
+    info "   Reason: $override_reason"
+    rm -f "$OVERRIDE_FILE"  # Consume override file (one-time use)
     return 0
 }
 
@@ -464,7 +529,10 @@ EXIT CODES:
 ENVIRONMENT VARIABLES:
     ANTHROPIC_API_KEY       API key for Claude
     DEBUG                   Enable debug logging (DEBUG=1)
-    CLAUDE_REVIEW_TIMEOUT   Override default timeout (default: 60s)
+    AI_REVIEW_TIMEOUT       Override review timeout in seconds (default: 120s)
+    AI_REVIEW_MAX_DIFF_SIZE Override max diff size in chars (default: 102400)
+    AI_REVIEW_CACHE_DIR     Override cache directory (default: .cache/ai_review)
+    AI_REVIEW_PROMPT_FILE   Override prompt file path
 EOF
 }
 
@@ -548,11 +616,8 @@ main() {
         exit 3
     }
 
-    # Save review result
-    echo "$review_result" > "$REVIEW_CACHE_DIR/last_review.json"
-
-    # Check for existing override
-    if check_override "$review_result"; then
+    # Check for existing override (pass commit hash for validation)
+    if check_override "$commit_hash"; then
         info "Override detected and validated"
         echo -e "\n${GREEN}✅ OVERRIDE: Review requirements bypassed with justification${NC}"
         exit 0
