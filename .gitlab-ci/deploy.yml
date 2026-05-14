@@ -29,7 +29,7 @@
 #     Generate with: fly tokens create deploy -x 999999h
 #
 # DEPLOYMENT FLOW (Atomic Pipeline):
-#   quality:check -> test:unit:* -> build:docker
+#   quality:unified -> test:unit:* -> build:docker
 #     -> deploy:preflight -> deploy:canary -> deploy:health-gate
 #       -> deploy:production -> deploy:verify-performance
 #           (auto-rollback on any failure)
@@ -164,7 +164,7 @@ build:docker:
     - job: "warmup:build"
       artifacts: false
       optional: true
-    - job: "quality:check"
+    - job: "quality:unified"
     - job: "quality:ci"
       optional: true
   timeout: 15 minutes
@@ -216,7 +216,7 @@ deploy:nmnd-compliance:
     - job: "warmup:build"
       artifacts: true
       optional: true
-    - job: "quality:check"
+    - job: "quality:unified"
   allow_failure: false
   timeout: 10 minutes
 
@@ -258,7 +258,7 @@ deploy:migration-safety:
     - job: "warmup:build"
       artifacts: true
       optional: true
-    - job: "quality:check"
+    - job: "quality:unified"
   allow_failure: false
   timeout: 5 minutes
 
@@ -347,7 +347,7 @@ deploy:preflight:
   needs:
     - job: "deploy:nmnd-compliance"
     - job: "deploy:migration-safety"
-    - job: "quality:check"
+    - job: "quality:unified"
     - job: "test:unit:1"
       optional: true
     - job: "test:unit:2"
@@ -909,7 +909,7 @@ deploy:api:staging:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success
   needs:
-    - job: "quality:check"
+    - job: "quality:unified"
     - job: "test:unit:1"
       optional: true
   timeout: 12 minutes
