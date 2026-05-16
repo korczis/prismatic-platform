@@ -12,7 +12,7 @@ defmodule Mix.Tasks.Aiad.Commands.ValidateOrchestration do
       mix aiad.commands.validate_orchestration --apply    # auto-inject missing blocks
       mix aiad.commands.validate_orchestration --json     # machine-readable output
       mix aiad.commands.validate_orchestration --only auto,orchestrate
-      mix aiad.commands.validate_orchestration --paths ".aiad/commands/auto.cmd.md"
+      mix aiad.commands.validate_orchestration --paths ".aiad/commands/auto.md"
 
   ## Exit codes
 
@@ -164,7 +164,7 @@ defmodule Mix.Tasks.Aiad.Commands.ValidateOrchestration do
   defp list_files(root, opts) do
     case Keyword.get(opts, :paths) do
       nil ->
-        aiad = Path.wildcard(Path.join([root, @aiad_commands_dir, "*.cmd.md"]))
+        aiad = Path.wildcard(Path.join([root, @aiad_commands_dir, "*.md"]))
         claude = Path.wildcard(Path.join([root, @claude_commands_dir, "*.md"]))
 
         (aiad ++ claude)
@@ -253,7 +253,7 @@ defmodule Mix.Tasks.Aiad.Commands.ValidateOrchestration do
   defp command_name_from_path(path) do
     path
     |> Path.basename()
-    |> String.replace_suffix(".cmd.md", "")
+    |> String.replace_suffix(".md", "")
     |> String.replace_suffix(".md", "")
   end
 

@@ -296,7 +296,7 @@ defmodule AIAD.VerificationEngine do
     end
 
     # Use GitTrees for O(1) indexed lookup instead of O(n) filesystem traversal
-    {:ok, all_files} = PrismaticCore.GitTrees.list_files(commands_dir, extension: ".cmd.md")
+    {:ok, all_files} = PrismaticCore.GitTrees.list_files(commands_dir, extension: ".md")
     command_files = Enum.filter(all_files, &File.regular?/1)
 
     case command_files do

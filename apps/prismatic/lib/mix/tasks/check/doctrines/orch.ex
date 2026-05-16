@@ -78,7 +78,7 @@ defmodule Mix.Tasks.Check.Doctrines.Orch do
     root = File.cwd!()
 
     aiad =
-      Path.wildcard(Path.join([root, ".aiad/commands", "*.cmd.md"]))
+      Path.wildcard(Path.join([root, ".aiad/commands", "*.md"]))
 
     claude =
       Path.wildcard(Path.join([root, ".claude/commands", "*.md"]))
@@ -153,7 +153,7 @@ defmodule Mix.Tasks.Check.Doctrines.Orch do
   defp command_name(path) do
     path
     |> Path.basename()
-    |> String.replace_suffix(".cmd.md", "")
+    |> String.replace_suffix(".md", "")
     |> String.replace_suffix(".md", "")
   end
 

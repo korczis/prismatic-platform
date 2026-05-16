@@ -105,7 +105,7 @@ defmodule Mix.Tasks.Aiad.Index do
 
     # Index all entity types
     agents = index_directory(Path.join(base_path, "agents"), "*.agent.md", :agent, opts)
-    commands = index_directory(Path.join(base_path, "commands"), "*.cmd.md", :command, opts)
+    commands = index_directory(Path.join(base_path, "commands"), "*.md", :command, opts)
     pipelines = index_directory(Path.join(base_path, "pipelines"), "*.pipe.md", :pipeline, opts)
 
     workflows =
@@ -171,7 +171,7 @@ defmodule Mix.Tasks.Aiad.Index do
     config =
       case type do
         :agents -> {".aiad/agents", "*.agent.md"}
-        :commands -> {".aiad/commands", "*.cmd.md"}
+        :commands -> {".aiad/commands", "*.md"}
         :pipelines -> {".aiad/pipelines", "*.pipe.md"}
         :workflows -> {".aiad/workflows", "*.workflow.md"}
         :prompts -> {".claude/prompts", "*.md"}

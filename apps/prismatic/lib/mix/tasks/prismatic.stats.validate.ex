@@ -20,7 +20,7 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
 
   - Umbrella apps (dirs in apps/ with mix.exs)
   - AIAD agents (*.agent.md files in .aiad/agents/, recursive)
-  - AIAD commands (*.cmd.md files in .aiad/commands/)
+  - AIAD commands (*.md files in .aiad/commands/)
   - Source files (*.ex in apps/*/lib/, recursive)
   - Test files (*_test.exs in apps/*/test/, recursive)
   - Pre-commit hooks (files in .githooks/pre-commit.d/)
@@ -176,7 +176,7 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
   end
 
   @doc """
-  Counts AIAD command files (*.cmd.md) under .aiad/commands/.
+  Counts AIAD command files (*.md) under .aiad/commands/.
 
   ## Examples
 
@@ -187,7 +187,7 @@ defmodule Mix.Tasks.Prismatic.Stats.Validate do
   """
   @spec count_aiad_commands(String.t()) :: non_neg_integer()
   def count_aiad_commands(root) do
-    Path.join([root, ".aiad", "commands", "**", "*.cmd.md"])
+    Path.join([root, ".aiad", "commands", "**", "*.md"])
     |> Path.wildcard()
     |> length()
   end

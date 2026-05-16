@@ -562,7 +562,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   end
 
   defp count_aiad_commands do
-    {:ok, files} = PrismaticCore.GitTrees.list_files(".aiad/commands/", extension: ".cmd.md")
+    {:ok, files} = PrismaticCore.GitTrees.list_files(".aiad/commands/", extension: ".md")
     Enum.count(files)
   end
 
@@ -921,7 +921,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
   end
 
   defp load_aiad_commands do
-    # Load AIAD commands from .cmd.md files
+    # Load AIAD commands from .md files
     case System.cmd("./.aiad/bin/aiad", ["index"], stderr_to_stdout: true) do
       {_output, 0} ->
         case File.read(".claude/aiad-index.json") do

@@ -155,8 +155,8 @@ defmodule Mix.Tasks.DriftDetection do
     Mix.shell().info("\n⚡ COMMAND REGISTRY DRIFT DETECTION")
     Mix.shell().info(String.duplicate("─", 40))
 
-    # Count .aiad/commands/*.cmd.md files
-    commands_source_count = count_files(".aiad/commands", "*.cmd.md")
+    # Count .aiad/commands/*.md files
+    commands_source_count = count_files(".aiad/commands", "*.md")
 
     # Parse .claude/COMMAND_REGISTRY.md for command count
     commands_registry_count = parse_command_registry_count()

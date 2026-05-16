@@ -1455,7 +1455,7 @@ dx-aiad:
     echo "  Count: $AGENT_COUNT agent definitions"
     echo ""
     echo -e "{{BLUE}}Commands:{{NC}}"
-    CMD_COUNT=$(find .aiad/commands -name "*.cmd.md" 2>/dev/null | wc -l | tr -d ' ')
+    CMD_COUNT=$(find .aiad/commands -name "*.md" 2>/dev/null | wc -l | tr -d ' ')
     echo "  Count: $CMD_COUNT command definitions"
     echo ""
     echo -e "{{BLUE}}Policies:{{NC}}"

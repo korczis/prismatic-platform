@@ -275,7 +275,7 @@ defmodule Mix.Tasks.Aiad.Commands.ValidateOrchestrationTest do
     for cmd <- @critical_commands do
       test "/#{cmd} carries the fanout block in .aiad/commands" do
         path =
-          [umbrella_root(), ".aiad/commands", "#{unquote(cmd)}.cmd.md"]
+          [umbrella_root(), ".aiad/commands", "#{unquote(cmd)}.md"]
           |> Path.join()
 
         if File.exists?(path) do

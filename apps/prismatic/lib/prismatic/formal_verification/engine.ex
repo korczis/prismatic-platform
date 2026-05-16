@@ -1097,10 +1097,10 @@ defmodule Prismatic.FormalVerification.Engine do
     # Use GitTrees O(1) indexed lookup instead of Path.wildcard O(n) traversal
     commands_path = Path.join([File.cwd!(), ".aiad", "commands"])
 
-    case GitTrees.list_dir(commands_path, extensions: [".cmd.md"]) do
+    case GitTrees.list_dir(commands_path, extensions: [".md"]) do
       {:ok, files} ->
         files
-        |> Enum.filter(&String.ends_with?(&1, ".cmd.md"))
+        |> Enum.filter(&String.ends_with?(&1, ".md"))
         |> Enum.map(&Path.join(commands_path, &1))
 
       {:error, _} ->

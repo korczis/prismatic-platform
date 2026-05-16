@@ -43,7 +43,7 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
 
   @entity_paths [
     {".aiad/agents", "*.agent.md"},
-    {".aiad/commands", "*.cmd.md"},
+    {".aiad/commands", "*.md"},
     {".aiad/pipelines", "*.pipe.md"},
     {".aiad/workflows", "*.workflow.md"}
   ]
@@ -159,7 +159,7 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
 
       {:ok, result} = DeltaValidator.validate_entities([
         ".aiad/agents/foo.agent.md",
-        ".aiad/commands/bar.cmd.md"
+        ".aiad/commands/bar.md"
       ])
   """
   @spec validate_entities([String.t()], keyword()) :: {:ok, map()} | {:error, term()}
@@ -569,7 +569,7 @@ defmodule Prismatic.TrinityBridge.DeltaValidator do
   defp matches_pattern?(file, pattern) do
     case pattern do
       "*.agent.md" -> String.ends_with?(file, ".agent.md")
-      "*.cmd.md" -> String.ends_with?(file, ".cmd.md")
+      "*.md" -> String.ends_with?(file, ".md")
       "*.pipe.md" -> String.ends_with?(file, ".pipe.md")
       "*.workflow.md" -> String.ends_with?(file, ".workflow.md")
       "*.md" -> String.ends_with?(file, ".md")

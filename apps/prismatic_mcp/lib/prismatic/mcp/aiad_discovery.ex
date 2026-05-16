@@ -284,7 +284,7 @@ defmodule Prismatic.MCP.AIADDiscovery do
     commands_path = Path.join(@aiad_base_path, "commands")
 
     if File.dir?(commands_path) do
-      Path.wildcard(Path.join(commands_path, "*.cmd.md"))
+      Path.wildcard(Path.join(commands_path, "*.md"))
       |> Enum.map(&parse_command_file/1)
       |> Enum.filter(&(&1 != nil))
     else
@@ -366,7 +366,7 @@ defmodule Prismatic.MCP.AIADDiscovery do
 
   defp parse_command_file(file_path) do
     content = File.read!(file_path)
-    name = Path.basename(file_path, ".cmd.md")
+    name = Path.basename(file_path, ".md")
 
     %{
       "name" => name,

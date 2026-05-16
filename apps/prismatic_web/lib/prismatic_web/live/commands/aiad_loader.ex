@@ -1,6 +1,6 @@
 defmodule PrismaticWeb.Commands.AiadLoader do
   @moduledoc """
-  Loads real AIAD command definitions from `.aiad/commands/*.cmd.md` files.
+  Loads real AIAD command definitions from `.aiad/commands/*.md` files.
 
   Parses markdown frontmatter and body to extract command metadata including
   name, agent, category, parameters, examples, and description.
@@ -34,7 +34,7 @@ defmodule PrismaticWeb.Commands.AiadLoader do
     case File.ls(commands_path) do
       {:ok, files} ->
         files
-        |> Enum.filter(&String.ends_with?(&1, ".cmd.md"))
+        |> Enum.filter(&String.ends_with?(&1, ".md"))
         |> Enum.map(fn file ->
           path = Path.join(commands_path, file)
           parse_command_file(path, file)
@@ -51,7 +51,7 @@ defmodule PrismaticWeb.Commands.AiadLoader do
   @spec get_command(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_command(command_name) do
     commands_path = Path.join(project_root(), @aiad_commands_dir)
-    file = "#{command_name}.cmd.md"
+    file = "#{command_name}.md"
     path = Path.join(commands_path, file)
 
     if File.exists?(path) do
@@ -67,7 +67,7 @@ defmodule PrismaticWeb.Commands.AiadLoader do
   defp parse_command_file(path, filename) do
     case File.read(path) do
       {:ok, content} ->
-        name = String.replace_suffix(filename, ".cmd.md", "")
+        name = String.replace_suffix(filename, ".md", "")
         {agent, category, description} = extract_header(content)
         domain = infer_domain(name, description, agent)
         examples = extract_examples(content)
@@ -97,7 +97,7 @@ defmodule PrismaticWeb.Commands.AiadLoader do
   defp parse_command_detail(path, filename) do
     case File.read(path) do
       {:ok, content} ->
-        name = String.replace_suffix(filename, ".cmd.md", "")
+        name = String.replace_suffix(filename, ".md", "")
         {agent, category, description} = extract_header(content)
         domain = infer_domain(name, description, agent)
         long_description = extract_long_description(content)

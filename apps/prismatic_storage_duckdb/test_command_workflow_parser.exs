@@ -5,7 +5,7 @@ IO.puts(String.duplicate("═", 60))
 
 # Test AIAD Command Format
 IO.puts("\n1️⃣  Testing AIAD Command Parser")
-aiad_command_file = ".aiad/commands/architect.cmd.md"
+aiad_command_file = ".aiad/commands/architect.md"
 
 if File.exists?(aiad_command_file) do
   content = File.read!(aiad_command_file)

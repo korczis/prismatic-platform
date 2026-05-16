@@ -7,7 +7,7 @@ Code.require_file("lib/mix/tasks/knowledge.import.ex", __DIR__)
 
 # Test AIAD Command Format
 IO.puts("1️⃣  AIAD Command Format Detection")
-aiad_command_file = "../../.aiad/commands/architect.cmd.md"
+aiad_command_file = "../../.aiad/commands/architect.md"
 
 if File.exists?(aiad_command_file) do
   content = File.read!(aiad_command_file)

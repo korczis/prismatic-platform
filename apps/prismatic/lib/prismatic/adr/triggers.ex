@@ -245,7 +245,7 @@ defmodule Prismatic.ADR.Triggers do
 
       # New command creation
       Enum.any?(commit.files, &String.contains?(&1.path, ".aiad/commands/")) &&
-          Enum.any?(commit.files, &String.ends_with?(&1.path, ".cmd.md")) ->
+          Enum.any?(commit.files, &String.ends_with?(&1.path, ".md")) ->
         true
 
       # Major refactoring (>500 LOC)

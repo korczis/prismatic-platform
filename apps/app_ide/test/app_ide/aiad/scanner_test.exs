@@ -36,7 +36,7 @@ defmodule AppIde.AIAD.ScannerTest do
 
     # Create sample command file
     File.write!(
-      Path.join(@fixture_root, ".aiad/commands/test-cmd.cmd.md"),
+      Path.join(@fixture_root, ".aiad/commands/test-cmd.md"),
       """
       # /test-cmd - Command Specification
 

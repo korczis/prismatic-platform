@@ -228,7 +228,7 @@ defmodule Mix.Tasks.Knowledge.Export do
 
   defp export_command(command, export_dir, verbose, dry_run) do
     name = Map.get(command, "name") || Map.get(command, "id")
-    filename = "#{name}.cmd.md"
+    filename = "#{name}.md"
     filepath = Path.join(export_dir, filename)
 
     # Reconstruct markdown from database record

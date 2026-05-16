@@ -80,7 +80,7 @@ defmodule AppIde.AIAD.WatcherTest do
 
       # Add a new file
       File.write!(
-        Path.join(@fixture_root, ".aiad/commands/new-cmd.cmd.md"),
+        Path.join(@fixture_root, ".aiad/commands/new-cmd.md"),
         "# /new-cmd\n\nNew command.\n"
       )
 

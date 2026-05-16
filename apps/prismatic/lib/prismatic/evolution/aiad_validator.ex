@@ -912,7 +912,7 @@ defmodule Prismatic.Evolution.AIADValidator.Validators do
       commands_dir = Path.join(aiad_dir, "commands")
 
       agent_count = count_files(agents_dir, ".agent.md")
-      command_count = count_files(commands_dir, ".cmd.md")
+      command_count = count_files(commands_dir, ".md")
 
       {:ok, "AIAD compliant: #{agent_count} agents, #{command_count} commands"}
     else

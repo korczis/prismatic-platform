@@ -642,7 +642,7 @@ defmodule PrismaticCore.GitTrees do
       [".ex", ".exs", ".md"]
 
       # AIAD indexer optimization
-      iex> {:ok, results} = GitTrees.find_by_extensions([".agent.md", ".cmd.md", ".workflow.md"], path: ".aiad/")
+      iex> {:ok, results} = GitTrees.find_by_extensions([".agent.md", ".md", ".workflow.md"], path: ".aiad/")
   """
   @spec find_by_extensions([String.t()], keyword()) ::
           {:ok, %{String.t() => file_list()}} | {:error, term()}

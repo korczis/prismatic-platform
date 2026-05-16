@@ -147,7 +147,7 @@ integration:chatgpt-gitlab-bridge:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - "apps/prismatic/lib/prismatic/issues/**/*.ex"
-        - ".aiad/commands/chatgpt-consult.cmd.md"
+        - ".aiad/commands/chatgpt-consult.md"
   script:
     - echo "=== ChatGPT -> GitLab Bridge Tests ==="
     - mix test apps/prismatic/test/integration/full_circle_3nl_aiad_gitlab_integration_test.exs --only "ChatGPT" --trace

@@ -256,7 +256,7 @@ defmodule Prismatic.AIAD.BootstrapService do
 
     state
     |> load_entities(:agents, Path.join(base, @agents_dir), "*.agent.md", @agents_table)
-    |> load_entities(:commands, Path.join(base, @commands_dir), "*.cmd.md", @commands_table)
+    |> load_entities(:commands, Path.join(base, @commands_dir), "*.md", @commands_table)
     |> load_entities(:policies, Path.join(base, @policies_dir), "*.policy.md", @policies_table)
   end
 
@@ -314,7 +314,7 @@ defmodule Prismatic.AIAD.BootstrapService do
   end
 
   defp extract_id(file_path, :commands) do
-    file_path |> Path.basename() |> String.replace(".cmd.md", "")
+    file_path |> Path.basename() |> String.replace(".md", "")
   end
 
   defp extract_id(file_path, :policies) do

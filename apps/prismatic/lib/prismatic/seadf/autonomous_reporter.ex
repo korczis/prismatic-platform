@@ -1603,7 +1603,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   end
 
   defp count_slash_commands do
-    {:ok, files} = PrismaticCore.GitTrees.list_files(".claude/commands/", extension: ".cmd.md")
+    {:ok, files} = PrismaticCore.GitTrees.list_files(".claude/commands/", extension: ".md")
     Enum.count(files)
   rescue
     e in [MatchError, RuntimeError, ErlangError] ->

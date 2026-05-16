@@ -700,9 +700,9 @@ defmodule Prismatic.Mycelium.PatternPropagator do
     case files_result do
       {:ok, files} ->
         files
-        |> Enum.filter(&String.ends_with?(&1, ".cmd.md"))
+        |> Enum.filter(&String.ends_with?(&1, ".md"))
         |> Enum.map(fn file ->
-          id = String.replace(file, ".cmd.md", "")
+          id = String.replace(file, ".md", "")
           path = Path.join(commands_dir, file)
 
           %{

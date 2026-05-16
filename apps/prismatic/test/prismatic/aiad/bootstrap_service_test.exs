@@ -31,7 +31,7 @@ defmodule Prismatic.AIAD.BootstrapServiceTest do
     """)
 
     # Create test command file
-    File.write!(Path.join(commands_dir, "test-cmd.cmd.md"), """
+    File.write!(Path.join(commands_dir, "test-cmd.md"), """
     # Test Command
 
     A test command for unit testing.

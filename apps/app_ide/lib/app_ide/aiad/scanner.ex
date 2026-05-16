@@ -10,7 +10,7 @@ defmodule AppIde.AIAD.Scanner do
   ## Supported Resource Types
 
   - `:agent` - `.aiad/agents/*.agent.md`
-  - `:command` - `.aiad/commands/*.cmd.md`
+  - `:command` - `.aiad/commands/*.md`
   - `:policy` - `.aiad/policies/*.policy.md` and `.aiad/policies/*.md`
   - `:pipeline` - `.aiad/pipelines/*.pipe.md` and `.aiad/pipelines/*.pipeline.md`
   - `:pattern` - `.aiad/patterns/*.pattern.md` and `.aiad/patterns/*.library.md`
@@ -56,8 +56,8 @@ defmodule AppIde.AIAD.Scanner do
     },
     command: %{
       dir: ".aiad/commands",
-      patterns: ["*.cmd.md"],
-      id_suffix: ".cmd.md"
+      patterns: ["*.md"],
+      id_suffix: ".md"
     },
     policy: %{
       dir: ".aiad/policies",

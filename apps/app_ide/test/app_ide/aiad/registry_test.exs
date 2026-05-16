@@ -50,7 +50,7 @@ defmodule AppIde.AIAD.RegistryTest do
     )
 
     File.write!(
-      Path.join(@fixture_root, ".aiad/commands/deploy.cmd.md"),
+      Path.join(@fixture_root, ".aiad/commands/deploy.md"),
       """
       # /deploy
 

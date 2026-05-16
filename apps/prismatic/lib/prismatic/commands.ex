@@ -47,9 +47,9 @@ defmodule Prismatic.Commands do
     case File.ls(@aiad_commands_path) do
       {:ok, files} ->
         files
-        |> Enum.filter(&String.ends_with?(&1, ".cmd.md"))
+        |> Enum.filter(&String.ends_with?(&1, ".md"))
         |> Enum.map(fn file ->
-          command_id = file |> String.replace(".cmd.md", "")
+          command_id = file |> String.replace(".md", "")
 
           %{
             id: command_id,

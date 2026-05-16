@@ -159,7 +159,7 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
         ```
         """)
 
-        File.write!(Path.join(test_dir, ".aiad/commands/mcp.cmd.md"), """
+        File.write!(Path.join(test_dir, ".aiad/commands/mcp.md"), """
         # MCP Command
         ## Command Specification
         ```yaml
@@ -412,7 +412,7 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
       commands_dir = Path.join(test_dir, ".aiad/commands")
       File.mkdir_p!(commands_dir)
 
-      File.write!(Path.join(commands_dir, "mcp.cmd.md"), """
+      File.write!(Path.join(commands_dir, "mcp.md"), """
       # MCP Command - Model Context Protocol Operations
 
       ## Command Specification
@@ -444,7 +444,7 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
       priority = 1
 
       [[aiad.commands]]
-      file = "mcp.cmd.md"
+      file = "mcp.md"
       priority = 1
       """)
 

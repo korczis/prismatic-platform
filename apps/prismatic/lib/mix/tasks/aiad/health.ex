@@ -102,7 +102,7 @@ defmodule Mix.Tasks.Aiad.Health do
     dir = ".aiad/commands"
 
     if File.dir?(dir) do
-      files = Path.join(dir, "*.cmd.md") |> Path.wildcard()
+      files = Path.join(dir, "*.md") |> Path.wildcard()
       %{status: :healthy, count: length(files), directory: dir}
     else
       %{status: :missing, count: 0, directory: dir, error: "Directory not found"}

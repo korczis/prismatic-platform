@@ -241,7 +241,7 @@ defmodule Mix.Tasks.Mcp.AutoIntegrate do
 
   defp execute_step(:register_mcp_commands, _opts) do
     # Check if MCP command is registered in AIAD
-    aiad_command_file = ".aiad/commands/mcp.cmd.md"
+    aiad_command_file = ".aiad/commands/mcp.md"
 
     if File.exists?(aiad_command_file) do
       :ok
@@ -475,7 +475,7 @@ defmodule Mix.Tasks.Mcp.AutoIntegrate do
   defp validate_check(:aiad_integration) do
     aiad_files = [
       ".aiad/agents/mcp-evolution-coordinator.agent.md",
-      ".aiad/commands/mcp.cmd.md",
+      ".aiad/commands/mcp.md",
       ".aiad/manifest.toml"
     ]
 
