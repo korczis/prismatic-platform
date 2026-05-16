@@ -63,7 +63,7 @@ cmd_scan() {
     echo ""
     echo "🔷 AIAD Infrastructure:"
     AGENTS=$(find .aiad/agents -name "*.agent.md" 2>/dev/null | wc -l | tr -d ' ')
-    COMMANDS=$(find .aiad/commands -name "*.cmd.md" 2>/dev/null | wc -l | tr -d ' ')
+    COMMANDS=$(find .aiad/commands -name "*.md" 2>/dev/null | wc -l | tr -d ' ')
     echo "   Agents: $AGENTS"
     echo "   Commands: $COMMANDS"
 
@@ -155,7 +155,7 @@ cmd_report() {
         echo "| Visitor Intelligence .ex | $(find apps/prismatic_visitor_intelligence -name "*.ex" 2>/dev/null | wc -l | tr -d ' ') |"
         echo "| Ops LiveViews | $(find apps/prismatic_web/lib/prismatic_web/live/ops -name "*.ex" 2>/dev/null | wc -l | tr -d ' ') |"
         echo "| AIAD Agents | $(find .aiad/agents -name "*.agent.md" 2>/dev/null | wc -l | tr -d ' ') |"
-        echo "| AIAD Commands | $(find .aiad/commands -name "*.cmd.md" 2>/dev/null | wc -l | tr -d ' ') |"
+        echo "| AIAD Commands | $(find .aiad/commands -name "*.md" 2>/dev/null | wc -l | tr -d ' ') |"
         echo "| Total .ex Files | $(find apps -name "*.ex" 2>/dev/null | wc -l | tr -d ' ') |"
         echo ""
         echo "---"

@@ -22,38 +22,40 @@ defmodule PrismaticClaude.Telemetry.MetricsPropertyTest do
 
   @tag :property
   property "record_violation/2 satisfies properties" do
-    check all channel <- StreamData.term(),
-            reason <- StreamData.term() do
+    check all(
+            channel <- StreamData.term(),
+            reason <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Telemetry.Metrics.record_violation(channel, reason)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "record_storage_op/3 satisfies properties" do
-    check all operation <- StreamData.float(min: 0.0, max: 1.0),
+    check all(
+            operation <- StreamData.float(min: 0.0, max: 1.0),
             scope <- StreamData.term(),
-            latency_ms <- StreamData.term() do
+            latency_ms <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Telemetry.Metrics.record_storage_op(operation, scope, latency_ms)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "record_ab_result/4 satisfies properties" do
-    check all run_id <- non_empty_string(),
+    check all(
+            run_id <- non_empty_string(),
             cohort <- StreamData.term(),
             primary_metric <- StreamData.term(),
-            metadata <- StreamData.term() do
+            metadata <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Telemetry.Metrics.record_ab_result(run_id, cohort, primary_metric, metadata)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

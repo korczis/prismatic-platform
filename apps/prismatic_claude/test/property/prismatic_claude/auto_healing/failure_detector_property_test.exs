@@ -22,54 +22,50 @@ defmodule PrismaticClaude.AutoHealing.FailureDetectorPropertyTest do
 
   @tag :property
   property "check_component/1 satisfies properties" do
-    check all component <- StreamData.term() do
+    check all(component <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.FailureDetector.check_component(component)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "report_failure/3 satisfies properties" do
-    check all component <- StreamData.term(),
+    check all(
+            component <- StreamData.term(),
             message <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.FailureDetector.report_failure(component, message, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_failure_history/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.FailureDetector.get_failure_history(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "is_cascading_failure?/1 satisfies properties" do
-    check all failure_id <- non_empty_string() do
+    check all(failure_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.FailureDetector.is_cascading_failure?(failure_id)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_component_baseline/1 satisfies properties" do
-    check all component <- StreamData.term() do
+    check all(component <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.FailureDetector.get_component_baseline(component)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

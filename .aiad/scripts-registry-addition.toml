@@ -384,11 +384,11 @@ specialists = [
 # Command Assignments
 [scripts_registry.commands]
 primary_commands = [
-  "scripts-discover.cmd.md",    # AI-powered script discovery
-  "scripts-execute.cmd.md",     # Intelligent script execution
-  "scripts-validate.cmd.md",    # Script quality validation
-  "scripts-optimize.cmd.md",    # Script performance optimization
-  "scripts-document.cmd.md"     # Automated documentation generation
+  "scripts-discover.md",    # AI-powered script discovery
+  "scripts-execute.md",     # Intelligent script execution
+  "scripts-validate.md",    # Script quality validation
+  "scripts-optimize.md",    # Script performance optimization
+  "scripts-document.md"     # Automated documentation generation
 ]
 
 # Session Origin

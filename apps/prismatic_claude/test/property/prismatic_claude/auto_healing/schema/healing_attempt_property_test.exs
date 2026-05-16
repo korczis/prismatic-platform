@@ -22,24 +22,25 @@ defmodule PrismaticClaude.AutoHealing.Schema.HealingAttemptPropertyTest do
 
   @tag :property
   property "changeset/2 satisfies properties" do
-    check all healing_attempt <- StreamData.term(),
-            attrs <- StreamData.term() do
+    check all(
+            healing_attempt <- StreamData.term(),
+            attrs <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.Schema.HealingAttempt.changeset(healing_attempt, attrs)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "from_healing_engine/2 satisfies properties" do
-    check all healing_attempt <- StreamData.term(),
-            attrs <- StreamData.term() do
+    check all(
+            healing_attempt <- StreamData.term(),
+            attrs <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.Schema.HealingAttempt.from_healing_engine(healing_attempt, attrs)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

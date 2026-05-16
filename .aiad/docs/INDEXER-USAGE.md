@@ -88,7 +88,7 @@ Index commands only.
 ./.aiad/bin/aiad index commands
 ```
 
-**Scans**: `.aiad/commands/*.cmd.md`
+**Scans**: `.aiad/commands/*.md`
 **Output**: `.aiad/commands/registry.jsonl`
 
 ### `aiad index pipelines`
@@ -161,7 +161,7 @@ Each registry file contains one JSON object per line:
   "parameters": [...],
   "agent": "estimator.v1",
   "pipeline": "pipelines/estimation.pipe.md",
-  "source": ".aiad/commands/estimate.cmd.md",
+  "source": ".aiad/commands/estimate.md",
   "cache_key": "abc123..."
 }
 ```

@@ -144,7 +144,7 @@ Always run Dialyzer after changes 5. **Prevent Recurrence** - Add quality gate c
 
 Primary command: `/debug-types [file|module]`
 
-See: `.aiad/commands/debug-types.cmd.md` for complete command specification
+See: `.aiad/commands/debug-types.md` for complete command specification
 
 ## Related Agents
 

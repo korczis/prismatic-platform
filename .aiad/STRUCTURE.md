@@ -2,8 +2,8 @@
 
 The AIAD (AI-Assisted Development) layer is the **canonical source** for all
 Claude / Gemini / GPT‑driven tooling on Prismatic. The shallower `.claude/`
-tree mostly delegates here via symlinks (e.g. `.claude/commands/*.cmd.md` →
-`.aiad/commands/*.cmd.md`).
+tree mostly delegates here via symlinks (e.g. `.claude/commands/*.md` →
+`.aiad/commands/*.md`).
 
 If you only read one file in this tree, read [`README.md`](README.md). For
 the full searchable agent + command + skill cross-reference, read
@@ -16,7 +16,7 @@ the full searchable agent + command + skill cross-reference, read
 | Path | What lives here |
 |---|---|
 | `agents/` | **1,091 `.agent.md` files** across 6 sub-trees. The `.aiad/agents/` tree is the authoritative agent definition source; `.claude/agents/` is a legacy organizational shell. Subtrees: `meta-evolution/`, `osint/`, `quantum-security/`, `templates/`, `transcendent-architecture/`, `backups/`. Cross-listed in [`../.claude/AGENT_REGISTRY.md`](../.claude/AGENT_REGISTRY.md). |
-| `commands/` | **230 `.cmd.md` files** — atomic, deterministic operations (e.g. `/deploy`, `/fix`, `/test`). Most `.claude/commands/*.cmd.md` are symlinks back here. Cross-listed in [`../.claude/COMMAND_REGISTRY.md`](../.claude/COMMAND_REGISTRY.md). |
+| `commands/` | **230 `.md` files** — atomic, deterministic operations (e.g. `/deploy`, `/fix`, `/test`). Most `.claude/commands/*.md` are symlinks back here. Cross-listed in [`../.claude/COMMAND_REGISTRY.md`](../.claude/COMMAND_REGISTRY.md). |
 | `doctrine/` | **9 platform-wide invariants**: NMND (No Mercy No Doubts), ARCHER SUPREME, NWB (No Way Back), Nabla Infinity, Destruction Ecosystem, Addiction Preservation, etc. These are non-overrideable rules every agent + skill must respect. |
 | `policies/` | **70 enforcement policies** — quality gates, performance benchmarks, security rules, deployment doctrines, license compliance. Each policy is a contract every commit must satisfy. |
 | `prompts/` | **9 reusable system-prompt templates** for use as MCP prompts or agent system messages. |
@@ -156,7 +156,7 @@ the full searchable agent + command + skill cross-reference, read
 | `.claude/` path | Relationship to `.aiad/` |
 |---|---|
 | `.claude/agents/` | **Legacy organizational shell** — most agent dirs are empty. Real agents are in `.aiad/agents/`. The `.claude/` tree is being phased out. |
-| `.claude/commands/` | Mostly **symlinks** to `.aiad/commands/*.cmd.md`. A few `.md` legacy files remain. |
+| `.claude/commands/` | Mostly **symlinks** to `.aiad/commands/*.md`. A few `.md` legacy files remain. |
 | `.claude/skills/` | **Owned by `.claude/`** — Claude Code skills format (`.claude/skills/<name>/SKILL.md`). Not duplicated in `.aiad/`. See [`../.claude/SKILL_REGISTRY.md`](../.claude/SKILL_REGISTRY.md). |
 | `.claude/quality-dna/` | Per-app quality state files (auto-generated, not authored). |
 | `.claude/session-context/` | Per-session conversation memory. |

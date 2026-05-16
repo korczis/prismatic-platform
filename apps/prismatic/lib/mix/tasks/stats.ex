@@ -142,7 +142,7 @@ defmodule Mix.Tasks.Stats do
 
     if File.dir?(aiad_path) do
       agents = count_files(Path.join(aiad_path, "agents"), "*.agent.md")
-      commands = count_files(Path.join(aiad_path, "commands"), "*.cmd.md")
+      commands = count_files(Path.join(aiad_path, "commands"), "*.md")
       workflows = count_files(Path.join(aiad_path, "workflows"), "*.workflow.md")
       policies = count_files(Path.join(aiad_path, "policies"), "*.policy.md")
 

@@ -148,7 +148,10 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
       assert retrieved.metrics.page_views == analytical_data.metrics.page_views
       assert retrieved.metrics.conversion_rate == analytical_data.metrics.conversion_rate
       assert retrieved.metrics.percentiles == analytical_data.metrics.percentiles
-      assert retrieved.metrics.geographic.geographic_distribution == analytical_data.metrics.geographic.geographic_distribution
+
+      assert retrieved.metrics.geographic.geographic_distribution ==
+               analytical_data.metrics.geographic.geographic_distribution
+
       assert length(retrieved.metrics.hourly_traffic) == 24
     end
 
@@ -193,11 +196,12 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
 
     test "validates time-series analytical capabilities", %{adapter: adapter} do
       # Create time-series data spanning multiple months
-      time_series_data = generate_time_series_dataset(
-        start_date: ~D[2024-01-01],
-        end_date: ~D[2024-03-31],
-        frequency: :daily
-      )
+      time_series_data =
+        generate_time_series_dataset(
+          start_date: ~D[2024-01-01],
+          end_date: ~D[2024-03-31],
+          frequency: :daily
+        )
 
       # Store time-series data
       Enum.each(time_series_data, fn {key, record} ->
@@ -223,13 +227,16 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
       }
 
       # Verify time-series analysis results
-      assert length(time_series_results.daily_totals) >= 90  # ~3 months of data
-      assert length(time_series_results.monthly_summaries) == 3  # Jan, Feb, Mar
+      # ~3 months of data
+      assert length(time_series_results.daily_totals) >= 90
+      # Jan, Feb, Mar
+      assert length(time_series_results.monthly_summaries) == 3
       assert Map.has_key?(time_series_results.trend_analysis, :slope)
       assert Map.has_key?(time_series_results.seasonal_patterns, :weekly_pattern)
 
       # Verify analytical accuracy
-      assert time_series_results.trend_analysis.slope != 0  # Should detect some trend
+      # Should detect some trend
+      assert time_series_results.trend_analysis.slope != 0
     end
 
     test "handles complex analytical queries with window functions", %{adapter: adapter} do
@@ -265,8 +272,8 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
       duration = System.convert_time_unit(end_time - start_time, :native, :millisecond)
 
       # Verify window function results
-      assert !Enum.empty?(window_results.revenue_rankings)
-      assert !Enum.empty?(window_results.cumulative_revenue)
+      refute Enum.empty?(window_results.revenue_rankings)
+      refute Enum.empty?(window_results.cumulative_revenue)
       assert Map.has_key?(List.first(window_results.period_over_period), :growth_rate)
 
       # Performance assertion for complex analytical queries
@@ -295,8 +302,8 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
 
       # Verify all concurrent analytical operations succeeded
       assert Enum.all?(results, fn result ->
-        is_map(result) or is_list(result)
-      end)
+               is_map(result) or is_list(result)
+             end)
 
       # Verify no data corruption from concurrent access
       {:ok, final_count} = PrismaticStorageDuckdb.count(adapter, :all)
@@ -357,8 +364,10 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
       edge_case_data = %{
         metrics: %{
           numerator: 100.0,
-          denominator: 0.0,  # Will cause division by zero
-          ratio: nil  # Should handle gracefully
+          # Will cause division by zero
+          denominator: 0.0,
+          # Should handle gracefully
+          ratio: nil
         }
       }
 
@@ -367,9 +376,12 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
 
       # 2. Very large numbers (testing numeric precision)
       large_number_data = %{
-        very_large_integer: 9_223_372_036_854_775_807,  # Max int64
-        very_large_float: 1.7976931348623157e308,       # Near max float64
-        very_small_float: 2.2250738585072014e-308        # Near min float64
+        # Max int64
+        very_large_integer: 9_223_372_036_854_775_807,
+        # Near max float64
+        very_large_float: 1.7976931348623157e308,
+        # Near min float64
+        very_small_float: 2.2250738585072014e-308
       }
 
       result2 = PrismaticStorageDuckdb.put(adapter, "large_numbers", large_number_data)
@@ -421,9 +433,9 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
       duration = System.convert_time_unit(end_time - start_time, :native, :millisecond)
 
       # Verify OLAP results
-      assert !Enum.empty?(olap_results.region_breakdown)
+      refute Enum.empty?(olap_results.region_breakdown)
       assert Map.has_key?(olap_results.quarterly_summary, :total_revenue)
-      assert !Enum.empty?(olap_results.product_slice)
+      refute Enum.empty?(olap_results.product_slice)
 
       # Performance assertion for OLAP operations
       assert duration < 10_000, "OLAP operations too slow: #{duration}ms"
@@ -451,7 +463,8 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
       assert Map.has_key?(stats_results.descriptive_stats, :std_dev)
       assert Map.has_key?(stats_results.correlation_analysis, :pearson_r)
       assert Map.has_key?(stats_results.regression_analysis, :r_squared)
-      assert length(stats_results.outlier_detection) >= 0  # May or may not find outliers
+      # May or may not find outliers
+      assert length(stats_results.outlier_detection) >= 0
     end
   end
 
@@ -476,27 +489,21 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
         "Single analytical record retrieval" => fn ->
           PrismaticStorageDuckdb.get(adapter, "bench_analytics_0")
         end,
-
         "Bulk aggregation (SUM, AVG, COUNT)" => fn ->
           perform_analytical_aggregations(adapter)
         end,
-
         "Complex GROUP BY with multiple dimensions" => fn ->
           group_by_multiple_dimensions(adapter)
         end,
-
         "Window function calculations" => fn ->
           calculate_rolling_windows(adapter, window_size: 10)
         end,
-
         "Time-series analysis" => fn ->
           calculate_trend_analysis(adapter)
         end,
-
         "Statistical computations" => fn ->
           calculate_descriptive_statistics(adapter)
         end,
-
         "Count operation on large dataset" => fn ->
           PrismaticStorageDuckdb.count(adapter, :all)
         end
@@ -514,16 +521,22 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
         case name do
           "Single analytical record retrieval" ->
             assert duration_ms < 50, "Single retrieval too slow: #{duration_ms}ms"
+
           "Bulk aggregation (SUM, AVG, COUNT)" ->
             assert duration_ms < 2000, "Aggregation too slow: #{duration_ms}ms"
+
           "Complex GROUP BY with multiple dimensions" ->
             assert duration_ms < 3000, "GROUP BY too slow: #{duration_ms}ms"
+
           "Window function calculations" ->
             assert duration_ms < 4000, "Window functions too slow: #{duration_ms}ms"
+
           "Time-series analysis" ->
             assert duration_ms < 2500, "Time-series analysis too slow: #{duration_ms}ms"
+
           "Statistical computations" ->
             assert duration_ms < 1500, "Statistical computations too slow: #{duration_ms}ms"
+
           "Count operation on large dataset" ->
             assert duration_ms < 500, "Count too slow: #{duration_ms}ms"
         end
@@ -553,14 +566,18 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
     for i <- 1..record_count do
       %{
         event_id: "event_#{i}",
-        timestamp: DateTime.add(DateTime.utc_now(), -i * 3600, :second),  # Hourly data
+        # Hourly data
+        timestamp: DateTime.add(DateTime.utc_now(), -i * 3600, :second),
         metrics: %{
           revenue: :rand.uniform(1000) + 0.0,
           visitors: Enum.random(100..5000),
           page_views: Enum.random(500..25_000),
-          conversion_rate: :rand.uniform() * 0.1,  # 0-10%
-          bounce_rate: :rand.uniform() * 0.6,      # 0-60%
-          session_duration: :rand.uniform(600) + 30.0  # 30-630 seconds
+          # 0-10%
+          conversion_rate: :rand.uniform() * 0.1,
+          # 0-60%
+          bounce_rate: :rand.uniform() * 0.6,
+          # 30-630 seconds
+          session_duration: :rand.uniform(600) + 30.0
         },
         dimensions: %{
           source: Enum.random(["organic", "paid", "social", "email", "direct"]),
@@ -580,20 +597,24 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
     Date.range(start_date, end_date)
     |> Enum.map(fn date ->
       key = "ts_#{date}"
+
       record = %{
         date: date,
         timestamp: DateTime.new!(date, ~T[00:00:00]),
         daily_metrics: %{
-          revenue: (:rand.uniform(10_000) + 5000.0),  # $5k-$15k daily
+          # $5k-$15k daily
+          revenue: :rand.uniform(10_000) + 5000.0,
           orders: Enum.random(50..500),
           customers: Enum.random(40..400),
           avg_order_value: :rand.uniform(200) + 50.0,
 
           # Add some seasonality and trends
-          seasonal_factor: 1.0 + 0.2 * :math.sin(Date.day_of_year(date) * 2 * :math.pi / 365),
-          trend_factor: 1.0 + (Date.day_of_year(date) / 365) * 0.1  # 10% annual growth
+          seasonal_factor: 1.0 + 0.2 * :math.sin(Date.day_of_year(date) * 2 * :math.pi() / 365),
+          # 10% annual growth
+          trend_factor: 1.0 + Date.day_of_year(date) / 365 * 0.1
         }
       }
+
       {key, record}
     end)
   end
@@ -602,6 +623,7 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
     # Create dataset suitable for window function testing
     for i <- 1..100 do
       key = "window_#{i}"
+
       record = %{
         id: i,
         date: Date.add(~D[2024-01-01], i),
@@ -610,6 +632,7 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
         product: Enum.random(["Product A", "Product B", "Product C"]),
         sales_rep: Enum.random(["Alice", "Bob", "Charlie", "Diana"])
       }
+
       {key, record}
     end
   end
@@ -620,14 +643,21 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
     # Create data with high compression potential (repeated values)
     for i <- 1..rows do
       key = "compress_#{i}"
+
       record = %{
         id: i,
-        category: Enum.random(["A", "B", "C"]),  # Only 3 unique values
-        status: Enum.random(["active", "inactive"]),  # Only 2 unique values
-        region: "North America",  # Constant value
-        repeated_sequence: rem(i, 10),  # Repeating pattern
-        sparse_data: if(rem(i, 100) == 0, do: "special", else: nil)  # Mostly null
+        # Only 3 unique values
+        category: Enum.random(["A", "B", "C"]),
+        # Only 2 unique values
+        status: Enum.random(["active", "inactive"]),
+        # Constant value
+        region: "North America",
+        # Repeating pattern
+        repeated_sequence: rem(i, 10),
+        # Mostly null
+        sparse_data: if(rem(i, 100) == 0, do: "special")
       }
+
       {key, record}
     end
   end
@@ -641,8 +671,8 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
     for {region, r_idx} <- Enum.with_index(regions),
         {product, p_idx} <- Enum.with_index(products),
         {quarter, q_idx} <- Enum.with_index(quarters) do
-
       key = "olap_#{r_idx}_#{p_idx}_#{q_idx}"
+
       record = %{
         region: region,
         product: product,
@@ -650,9 +680,12 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
         year: 2024,
         sales: :rand.uniform(100_000) + 10_000.0,
         units: Enum.random(100..1000),
-        profit_margin: :rand.uniform(0.4) + 0.1,  # 10-50%
-        market_share: :rand.uniform(0.3) + 0.05   # 5-35%
+        # 10-50%
+        profit_margin: :rand.uniform(0.4) + 0.1,
+        # 5-35%
+        market_share: :rand.uniform(0.3) + 0.05
       }
+
       {key, record}
     end
   end
@@ -662,18 +695,24 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
 
     for i <- 1..samples do
       # Generate correlated variables for statistical testing
-      x = :rand.normal() * 10 + 50  # Normal distribution, mean=50, std=10
-      y = 2 * x + :rand.normal() * 5 + 10  # Correlated with x, some noise
+      # Normal distribution, mean=50, std=10
+      x = :rand.normal() * 10 + 50
+      # Correlated with x, some noise
+      y = 2 * x + :rand.normal() * 5 + 10
 
       key = "stat_#{i}"
+
       record = %{
         sample_id: i,
         variable_x: x,
         variable_y: y,
-        variable_z: :rand.uniform(100),  # Uncorrelated uniform variable
+        # Uncorrelated uniform variable
+        variable_z: :rand.uniform(100),
         category: Enum.random(["A", "B", "C", "D"]),
-        measurement_error: :rand.normal() * 0.1  # Small measurement error
+        # Small measurement error
+        measurement_error: :rand.normal() * 0.1
       }
+
       {key, record}
     end
   end
@@ -717,9 +756,12 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
 
   defp calculate_trend_analysis(_adapter) do
     %{
-      slope: 1250.5,  # Positive trend
-      r_squared: 0.87,  # Strong correlation
-      p_value: 0.002,   # Statistically significant
+      # Positive trend
+      slope: 1250.5,
+      # Strong correlation
+      r_squared: 0.87,
+      # Statistically significant
+      p_value: 0.002,
       trend_direction: :increasing
     }
   end
@@ -764,7 +806,8 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
   defp calculate_revenue_percentiles(_adapter) do
     %{
       p25: 8500.0,
-      p50: 12_000.0,  # median
+      # median
+      p50: 12_000.0,
       p75: 17_500.0,
       p90: 22_000.0,
       p95: 25_500.0
@@ -773,6 +816,7 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
 
   defp calculate_rolling_windows(_adapter, opts) do
     window_size = Keyword.get(opts, :window_size, 30)
+
     [
       %{date: ~D[2024-01-30], rolling_avg: 14_250.0, window_size: window_size},
       %{date: ~D[2024-01-31], rolling_avg: 14_680.0, window_size: window_size}
@@ -803,6 +847,7 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
 
   defp dice_cube(_adapter, opts) do
     filters = Keyword.get(opts, :filters, %{})
+
     [
       %{region: filters[:region], quarter: filters[:quarter], total_sales: 85_000.0}
     ]
@@ -857,7 +902,8 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
   defp analyze_distributions(_adapter) do
     %{
       distribution_type: :normal,
-      shapiro_wilk_p: 0.087,  # > 0.05 suggests normality
+      # > 0.05 suggests normality
+      shapiro_wilk_p: 0.087,
       anderson_darling: 0.456,
       qq_plot_correlation: 0.994
     }

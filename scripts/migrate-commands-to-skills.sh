@@ -51,8 +51,8 @@ mark_processed() {
 # Function to extract skill name from filename
 get_skill_name() {
     local filename="$1"
-    # Remove .cmd.md or .md extension
-    local name="${filename%.cmd.md}"
+    # Remove .md or .md extension
+    local name="${filename%.md}"
     name="${name%.md}"
     echo "$name"
 }
@@ -185,8 +185,8 @@ echo ""
 echo "Processing symlinks to AIAD commands..."
 echo "----------------------------------------"
 
-# Process symlinks (*.cmd.md files that link to .aiad/commands/)
-for file in "$COMMANDS_DIR"/*.cmd.md; do
+# Process symlinks (*.md files that link to .aiad/commands/)
+for file in "$COMMANDS_DIR"/*.md; do
     [ -e "$file" ] || continue
 
     filename=$(basename "$file")
@@ -212,7 +212,7 @@ for file in "$COMMANDS_DIR"/*.cmd.md; do
             actual_file="$target"
         fi
     else
-        # Regular .cmd.md file
+        # Regular .md file
         actual_file="$file"
     fi
 

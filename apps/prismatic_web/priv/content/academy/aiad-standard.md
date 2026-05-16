@@ -49,7 +49,7 @@ AIAD defines four types of components, each with a specific role:
 | Component | Purpose | File Pattern | Count |
 |-----------|---------|-------------|-------|
 | **Agent** | Autonomous entity that performs work | `.aiad/agents/*.agent.md` | 400+ |
-| **Command** | User-invokable operation | `.aiad/commands/*.cmd.md` | 210+ |
+| **Command** | User-invokable operation | `.aiad/commands/*.md` | 210+ |
 | **Pipeline** | Data processing workflow | `.aiad/pipelines/*.pipeline.md` | 50+ |
 | **Policy** | Enforcement rule | `.aiad/policies/*.policy.md` | 30+ |
 
@@ -459,7 +459,7 @@ AIAD specifications live in `.aiad/` with strict directory conventions:
 ```bash
 # AIAD component directories
 .aiad/agents/*.agent.md     # 400+ agent specifications
-.aiad/commands/*.cmd.md      # 210+ command specifications
+.aiad/commands/*.md      # 210+ command specifications
 .aiad/pipelines/*.pipeline.md # 50+ pipeline specifications
 .aiad/policies/*.policy.md   # 30+ policy specifications
 

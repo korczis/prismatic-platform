@@ -1,1 +1,0 @@
-../../.aiad/commands/ma-generate-report.cmd.md

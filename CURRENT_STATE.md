@@ -23,7 +23,7 @@
 |--------|-------|---------------------|
 | AIAD agents (excl. backups) | **552** | `find .aiad/agents/ -name '*.agent.md' -not -path '*/backups/*' \| wc -l` |
 | AIAD agent backups | **539** | `find .aiad/agents/backups/ -name '*.agent.md' \| wc -l` |
-| AIAD commands | **228** | `find .aiad/commands/ -name '*.cmd.md' \| wc -l` |
+| AIAD commands | **228** | `find .aiad/commands/ -name '*.md' \| wc -l` |
 | AIAD pipelines | **37** | `wc -l < .aiad/pipelines/registry.jsonl` |
 | Workflows (.claude/) | **47** | `find .claude/workflows/ -type f \| wc -l` |
 | Workflows (.aiad/) | **40** | `find .aiad/workflows/ -type f \| wc -l` |

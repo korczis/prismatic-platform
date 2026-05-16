@@ -23,7 +23,7 @@ MARKDOWN_FILES=$(find . -name "*.md" | wc -l | tr -d ' ')
 TEST_FILES=$(find . -name "*_test.exs" -o -name "*_test.ex" | wc -l | tr -d ' ')
 APP_COUNT=$(ls apps/ | wc -l | tr -d ' ')
 AGENT_COUNT=$(find . -name "*.agent.md" -type f | wc -l | tr -d ' ')
-COMMAND_COUNT=$(find . -name "*.cmd.md" -type f | wc -l | tr -d ' ')
+COMMAND_COUNT=$(find . -name "*.md" -type f | wc -l | tr -d ' ')
 
 # Get git info
 GIT_COMMIT=$(git rev-parse HEAD)

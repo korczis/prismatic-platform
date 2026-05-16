@@ -659,7 +659,7 @@ failure_actions:
 - **Policy**: [benchee-performance-gates.policy.md](../policies/benchee-performance-gates.policy.md)
 - **Fragment**: [benchee-integration.frag.md](../fragments/benchee-integration.frag.md)
 - **Agent**: [performance-benchmarking-agent.agent.md](../agents/performance-benchmarking-agent.agent.md)
-- **Command**: [benchmark.cmd.md](../commands/benchmark.cmd.md)
+- **Command**: [benchmark.md](../commands/benchmark.md)
 - **Guide**: [BENCHEE-AIAD-INTEGRATION-GUIDE.md](../guides/BENCHEE-AIAD-INTEGRATION-GUIDE.md)
 
 ---

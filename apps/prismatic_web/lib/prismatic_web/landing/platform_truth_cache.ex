@@ -6,7 +6,7 @@ defmodule PrismaticWeb.Landing.PlatformTruthCache do
   In-memory cache for `Prismatic.NCLB.PlatformTruth.compute_all/0`.
 
   `PlatformTruth.compute_all/0` walks the filesystem (1000+ .agent.md files,
-  200+ .cmd.md, all source/test files, hooks, mix tasks, doctrines, OSINT
+  200+ .md, all source/test files, hooks, mix tasks, doctrines, OSINT
   adapters, glossary terms, etc). Calling it synchronously on every landing
   page mount adds 1-2s of stat() syscalls per request — unacceptable.
 

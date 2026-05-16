@@ -173,23 +173,26 @@ defmodule PrismaticClaude.SessionContext.E2ETest do
     end
 
     test "multiple sessions can be managed independently", %{session_id: base_id} do
-      sessions = for i <- 1..5 do
-        id = "#{base_id}-multi-#{i}"
-        content = "# Session #{i}\n\n## Content\n\nSession #{i} content."
-        {id, content}
-      end
+      sessions =
+        for i <- 1..5 do
+          id = "#{base_id}-multi-#{i}"
+          content = "# Session #{i}\n\n## Content\n\nSession #{i} content."
+          {id, content}
+        end
 
       # Save all sessions
-      save_results = Enum.map(sessions, fn {id, content} ->
-        MycelialContext.save_context(id, content)
-      end)
+      save_results =
+        Enum.map(sessions, fn {id, content} ->
+          MycelialContext.save_context(id, content)
+        end)
 
       assert Enum.all?(save_results, &match?({:ok, _}, &1))
 
       # Load all sessions
-      load_results = Enum.map(sessions, fn {id, _} ->
-        {id, MycelialContext.load_context(id)}
-      end)
+      load_results =
+        Enum.map(sessions, fn {id, _} ->
+          {id, MycelialContext.load_context(id)}
+        end)
 
       # Verify each session is independent
       Enum.each(load_results, fn {id, result} ->
@@ -244,14 +247,16 @@ defmodule PrismaticClaude.SessionContext.E2ETest do
       large_content = "# Large E2E Test\n\n" <> large_section
 
       # Time save operation
-      {save_time, {:ok, _path}} = :timer.tc(fn ->
-        MycelialContext.save_context(session_id, large_content)
-      end)
+      {save_time, {:ok, _path}} =
+        :timer.tc(fn ->
+          MycelialContext.save_context(session_id, large_content)
+        end)
 
       # Time load operation
-      {load_time, {:ok, _content, _meta}} = :timer.tc(fn ->
-        MycelialContext.load_context(session_id)
-      end)
+      {load_time, {:ok, _content, _meta}} =
+        :timer.tc(fn ->
+          MycelialContext.load_context(session_id)
+        end)
 
       # Performance assertions (generous limits for E2E)
       save_ms = save_time / 1000
@@ -264,19 +269,20 @@ defmodule PrismaticClaude.SessionContext.E2ETest do
     @tag :performance
     test "supports concurrent session access", %{session_id: base_id} do
       # Create multiple sessions concurrently
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          id = "#{base_id}-concurrent-#{i}"
-          content = "# Concurrent Session #{i}\n\n## Content\n\nData for session #{i}."
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            id = "#{base_id}-concurrent-#{i}"
+            content = "# Concurrent Session #{i}\n\n## Content\n\nData for session #{i}."
 
-          {:ok, _path} = MycelialContext.save_context(id, content)
-          {:ok, loaded, _meta} = MycelialContext.load_context(id)
+            {:ok, _path} = MycelialContext.save_context(id, content)
+            {:ok, loaded, _meta} = MycelialContext.load_context(id)
 
-          cleanup_test_sessions(id)
+            cleanup_test_sessions(id)
 
-          {i, String.contains?(loaded, "session #{i}")}
-        end)
-      end
+            {i, String.contains?(loaded, "session #{i}")}
+          end)
+        end
 
       results = Task.await_many(tasks, 30_000)
 
@@ -287,14 +293,15 @@ defmodule PrismaticClaude.SessionContext.E2ETest do
     @tag :performance
     test "rapid sequential operations maintain integrity", %{session_id: session_id} do
       # Perform many rapid save/load cycles
-      results = for i <- 1..20 do
-        content = "# Iteration #{i}\n\n## Data\n\nIteration #{i} content at #{DateTime.utc_now()}."
+      results =
+        for i <- 1..20 do
+          content = "# Iteration #{i}\n\n## Data\n\nIteration #{i} content at #{DateTime.utc_now()}."
 
-        {:ok, _path} = MycelialContext.save_context(session_id, content)
-        {:ok, loaded, _meta} = MycelialContext.load_context(session_id)
+          {:ok, _path} = MycelialContext.save_context(session_id, content)
+          {:ok, loaded, _meta} = MycelialContext.load_context(session_id)
 
-        String.contains?(loaded, "Iteration #{i}")
-      end
+          String.contains?(loaded, "Iteration #{i}")
+        end
 
       # All iterations should preserve content
       assert Enum.all?(results)

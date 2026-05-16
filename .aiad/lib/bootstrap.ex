@@ -689,7 +689,7 @@ defmodule AIAD.Bootstrap do
 
   defp count_aiad_entities do
     agents = length(Path.wildcard(".aiad/agents/*.agent.md"))
-    commands = length(Path.wildcard(".aiad/commands/*.cmd.md"))
+    commands = length(Path.wildcard(".aiad/commands/*.md"))
     agents + commands
   end
 

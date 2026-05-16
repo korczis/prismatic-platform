@@ -423,9 +423,10 @@ defmodule PrismaticClaude.SessionContext.MycelialContextTest do
   describe "performance" do
     @tag :performance
     test "save completes in under 50ms for typical content", %{session_id: session_id, full_content: content} do
-      {time_us, {:ok, _path}} = :timer.tc(fn ->
-        MycelialContext.save_context(session_id, content)
-      end)
+      {time_us, {:ok, _path}} =
+        :timer.tc(fn ->
+          MycelialContext.save_context(session_id, content)
+        end)
 
       time_ms = time_us / 1000
       assert time_ms < 50, "Save took #{time_ms}ms (expected <50ms)"
@@ -435,9 +436,10 @@ defmodule PrismaticClaude.SessionContext.MycelialContextTest do
     test "load completes in under 50ms", %{session_id: session_id, full_content: content} do
       {:ok, _path} = MycelialContext.save_context(session_id, content)
 
-      {time_us, {:ok, _content, _meta}} = :timer.tc(fn ->
-        MycelialContext.load_context(session_id)
-      end)
+      {time_us, {:ok, _content, _meta}} =
+        :timer.tc(fn ->
+          MycelialContext.load_context(session_id)
+        end)
 
       time_ms = time_us / 1000
       assert time_ms < 50, "Load took #{time_ms}ms (expected <50ms)"
@@ -446,13 +448,14 @@ defmodule PrismaticClaude.SessionContext.MycelialContextTest do
     @tag :performance
     test "handles rapid sequential operations", %{session_id: session_id, minimal_content: content} do
       # Perform 10 rapid save/load cycles
-      results = Enum.map(1..10, fn i ->
-        id = "#{session_id}-seq-#{i}"
-        {:ok, _} = MycelialContext.save_context(id, content <> "\n## Iteration #{i}")
-        result = MycelialContext.load_context(id)
-        cleanup_session(id)
-        result
-      end)
+      results =
+        Enum.map(1..10, fn i ->
+          id = "#{session_id}-seq-#{i}"
+          {:ok, _} = MycelialContext.save_context(id, content <> "\n## Iteration #{i}")
+          result = MycelialContext.load_context(id)
+          cleanup_session(id)
+          result
+        end)
 
       assert Enum.all?(results, &match?({:ok, _, _}, &1))
     end

@@ -53,7 +53,7 @@ The comprehensive GitLab automation system has been successfully deployed and va
 
 ### 📝 Command Interface (1/1 Deployed)
 
-7. **`gitlab-auto-sync.cmd.md`** ✅
+7. **`gitlab-auto-sync.md`** ✅
    - **Command**: `/gitlab-auto-sync`
    - **Actions**: start, stop, status, sync, backlog, validate, configure
    - **Features**: Real-time monitoring, comprehensive status reporting, manual sync capabilities

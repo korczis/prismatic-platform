@@ -1,1 +1,0 @@
-../../.aiad/commands/ma-create-deal.cmd.md

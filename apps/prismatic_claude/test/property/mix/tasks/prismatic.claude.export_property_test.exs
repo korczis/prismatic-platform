@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Prismatic.claudePropertyTestportPropertyTest do
+defmodule Mix.Tasks.Prismatic.claudePropertyTestportPropertyTest() do
   @moduledoc """
   Property-based tests for Mix.Tasks.Prismatic.claudeport.
 
@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Prismatic.claudePropertyTestportPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Prismatic.claudeport
+  alias Mix.Tasks.Prismatic.claudeport()
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
@@ -22,22 +22,19 @@ defmodule Mix.Tasks.Prismatic.claudePropertyTestportPropertyTest do
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()) do
+    check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Prismatic.Claude.Export.run(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Prismatic.Claude.Export.run(_)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

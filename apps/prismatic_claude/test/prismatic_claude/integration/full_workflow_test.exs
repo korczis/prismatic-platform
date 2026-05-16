@@ -50,7 +50,7 @@ defmodule PrismaticClaude.Integration.FullWorkflowTest do
   describe "Full Mycelial Workflow E2E" do
     test "complete workflow: plan → eval → result → artifacts" do
       # Step 1: Create and store a plan
-      run_id = "integration_test_#{:rand.uniform(100000)}"
+      run_id = "integration_test_#{:rand.uniform(100_000)}"
 
       plan = %{
         agent: "integration_optimizer",
@@ -123,11 +123,12 @@ defmodule PrismaticClaude.Integration.FullWorkflowTest do
 
       assert :ok = Storage.store_artifact(run_id, "execution_log.txt", log_content)
 
-      config_json = Jason.encode!(%{
-        model: "gpt-4",
-        temperature: 0.7,
-        max_tokens: 2000
-      })
+      config_json =
+        Jason.encode!(%{
+          model: "gpt-4",
+          temperature: 0.7,
+          max_tokens: 2000
+        })
 
       assert :ok = Storage.store_artifact(run_id, "config.json", config_json)
 
@@ -182,11 +183,16 @@ defmodule PrismaticClaude.Integration.FullWorkflowTest do
       case result do
         {:ok, merged} ->
           # No conflicts - verify merge is correct
-          assert merged.version == 2 # user's change
-          assert merged.params.learning_rate == 0.02 # system's change
-          assert merged.params.batch_size == 64 # system's change
-          assert merged.tags == ["production"] # user's addition
-          assert merged.description == "Updated optimizer" # system's addition
+          # user's change
+          assert merged.version == 2
+          # system's change
+          assert merged.params.learning_rate == 0.02
+          # system's change
+          assert merged.params.batch_size == 64
+          # user's addition
+          assert merged.tags == ["production"]
+          # system's addition
+          assert merged.description == "Updated optimizer"
 
         {:conflict, conflicts, partial} ->
           # Conflicts detected - verify they're reported
@@ -227,9 +233,10 @@ defmodule PrismaticClaude.Integration.FullWorkflowTest do
 
     test "concurrent workflow execution" do
       # Simulate multiple concurrent runs
-      run_ids = for i <- 1..5 do
-        "concurrent_run_#{i}_#{:rand.uniform(10000)}"
-      end
+      run_ids =
+        for i <- 1..5 do
+          "concurrent_run_#{i}_#{:rand.uniform(10_000)}"
+        end
 
       # Execute plans concurrently
       tasks =
@@ -262,7 +269,7 @@ defmodule PrismaticClaude.Integration.FullWorkflowTest do
     end
 
     test "error recovery and rollback" do
-      run_id = "error_recovery_test_#{:rand.uniform(10000)}"
+      run_id = "error_recovery_test_#{:rand.uniform(10_000)}"
 
       # Store initial plan
       plan = %{agent: "test_agent", cohort: "A"}
@@ -283,17 +290,18 @@ defmodule PrismaticClaude.Integration.FullWorkflowTest do
     end
 
     test "large-scale data handling" do
-      run_id = "large_scale_test_#{:rand.uniform(10000)}"
+      run_id = "large_scale_test_#{:rand.uniform(10_000)}"
 
       # Create large plan with many parameters
       large_params =
         for i <- 1..100, into: %{} do
-          {"param_#{i}", %{
-            value: :rand.uniform(),
-            range: [0, 1],
-            type: "float",
-            description: "Parameter #{i}"
-          }}
+          {"param_#{i}",
+           %{
+             value: :rand.uniform(),
+             range: [0, 1],
+             type: "float",
+             description: "Parameter #{i}"
+           }}
         end
 
       plan = %{
@@ -316,7 +324,7 @@ defmodule PrismaticClaude.Integration.FullWorkflowTest do
     end
 
     test "data integrity across multiple operations" do
-      run_id = "integrity_test_#{:rand.uniform(10000)}"
+      run_id = "integrity_test_#{:rand.uniform(10_000)}"
 
       # Create consistent data set
       timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
@@ -361,15 +369,17 @@ defmodule PrismaticClaude.Integration.FullWorkflowTest do
 
     test "cleanup and maintenance operations" do
       # Create test data
-      run_ids = for i <- 1..3 do
-        run_id = "cleanup_test_#{i}"
-        :ok = Storage.store_plan(run_id, %{agent: "test"})
-        :ok = Storage.store_result(run_id, %{status: "completed"})
-        run_id
-      end
+      run_ids =
+        for i <- 1..3 do
+          run_id = "cleanup_test_#{i}"
+          :ok = Storage.store_plan(run_id, %{agent: "test"})
+          :ok = Storage.store_result(run_id, %{status: "completed"})
+          run_id
+        end
 
       # Verify all created
       {:ok, plans} = Storage.list_plans()
+
       for run_id <- run_ids do
         assert run_id in plans
       end
@@ -391,29 +401,32 @@ defmodule PrismaticClaude.Integration.FullWorkflowTest do
   describe "Performance Benchmarks" do
     @tag :benchmark
     test "storage operations are fast enough for production" do
-      run_id = "perf_test_#{:rand.uniform(10000)}"
+      run_id = "perf_test_#{:rand.uniform(10_000)}"
       plan = %{agent: "perf_tester", params: %{test: true}}
 
       # Benchmark write
-      {write_time, :ok} = :timer.tc(fn ->
-        Storage.store_plan(run_id, plan)
-      end)
+      {write_time, :ok} =
+        :timer.tc(fn ->
+          Storage.store_plan(run_id, plan)
+        end)
 
       # Should complete in <10ms
       assert write_time < 10_000, "Write took #{write_time}µs (>10ms)"
 
       # Benchmark read
-      {read_time, {:ok, _}} = :timer.tc(fn ->
-        Storage.load_plan(run_id)
-      end)
+      {read_time, {:ok, _}} =
+        :timer.tc(fn ->
+          Storage.load_plan(run_id)
+        end)
 
       # Should complete in <5ms
       assert read_time < 5_000, "Read took #{read_time}µs (>5ms)"
 
       # Benchmark list
-      {list_time, {:ok, _}} = :timer.tc(fn ->
-        Storage.list_plans()
-      end)
+      {list_time, {:ok, _}} =
+        :timer.tc(fn ->
+          Storage.list_plans()
+        end)
 
       # Should complete in <20ms even with multiple plans
       assert list_time < 20_000, "List took #{list_time}µs (>20ms)"
@@ -424,16 +437,18 @@ defmodule PrismaticClaude.Integration.FullWorkflowTest do
       # Test with different map sizes
       sizes = [10, 50, 100, 500]
 
-      results = for size <- sizes do
-        map1 = for i <- 1..size, into: %{}, do: {"key_#{i}", i}
-        map2 = for i <- 1..size, into: %{}, do: {"key_#{i}", i + 1}
+      results =
+        for size <- sizes do
+          map1 = for i <- 1..size, into: %{}, do: {"key_#{i}", i}
+          map2 = for i <- 1..size, into: %{}, do: {"key_#{i}", i + 1}
 
-        {time, _diff} = :timer.tc(fn ->
-          Semantic.diff(map1, map2)
-        end)
+          {time, _diff} =
+            :timer.tc(fn ->
+              Semantic.diff(map1, map2)
+            end)
 
-        {size, time}
-      end
+          {size, time}
+        end
 
       # Verify diff time scales roughly linearly (not exponentially)
       [{_s1, t1}, {_s2, t2}, {_s3, t3}, {_s4, t4}] = results

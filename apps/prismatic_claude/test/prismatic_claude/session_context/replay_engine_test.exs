@@ -1,8 +1,8 @@
 defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
   use ExUnit.Case, async: true
 
-  alias PVM.{Instruction, Program}
   alias PrismaticClaude.SessionContext.ReplayEngine
+  alias PVM.{Instruction, Program}
 
   @moduletag :replay_engine
 
@@ -11,7 +11,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
     start_supervised!({Registry, keys: :unique, name: PrismaticClaude.ReplayRegistry})
 
     # Create a test session with sample data
-    session_id = "test-session-#{:rand.uniform(10000)}"
+    session_id = "test-session-#{:rand.uniform(10_000)}"
     session_dir = ".claude/session-context"
     File.mkdir_p!(session_dir)
 
@@ -81,10 +81,11 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
         :continue
       end
 
-      {:ok, replay_id} = ReplayEngine.replay(session_id,
-        mode: :step_by_step,
-        callback: callback
-      )
+      {:ok, replay_id} =
+        ReplayEngine.replay(session_id,
+          mode: :step_by_step,
+          callback: callback
+        )
 
       # Wait a bit for execution
       receive do
@@ -102,10 +103,11 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
     end
 
     test "starts replay with custom speed", %{session_id: session_id} do
-      {:ok, replay_id} = ReplayEngine.replay(session_id,
-        mode: :realtime,
-        speed: 2.0
-      )
+      {:ok, replay_id} =
+        ReplayEngine.replay(session_id,
+          mode: :realtime,
+          speed: 2.0
+        )
 
       {:ok, state} = ReplayEngine.get_replay_state(replay_id)
       assert state.speed == 2.0
@@ -121,9 +123,10 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
 
   describe "replay_until/2" do
     test "replays until specific node", %{session_id: session_id} do
-      {:ok, replay_id} = ReplayEngine.replay_until(session_id,
-        node_id: "decision-1"
-      )
+      {:ok, replay_id} =
+        ReplayEngine.replay_until(session_id,
+          node_id: "decision-1"
+        )
 
       assert is_binary(replay_id)
 
@@ -137,10 +140,11 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
 
   describe "replay_from_to/3" do
     test "replays between two nodes", %{session_id: session_id} do
-      {:ok, replay_id} = ReplayEngine.replay_from_to(session_id,
-        from: "session_start",
-        to: "commit-1"
-      )
+      {:ok, replay_id} =
+        ReplayEngine.replay_from_to(session_id,
+          from: "session_start",
+          to: "commit-1"
+        )
 
       assert is_binary(replay_id)
 
@@ -265,6 +269,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
       after
         100 -> :ok
       end
+
       assert {:error, :replay_not_found} = ReplayEngine.get_replay_state(replay_id)
     end
   end
@@ -296,11 +301,12 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
       end
 
       # Start replay
-      {:ok, replay_id} = ReplayEngine.replay(session_id,
-        mode: :step_by_step,
-        callback: callback,
-        speed: 1.0
-      )
+      {:ok, replay_id} =
+        ReplayEngine.replay(session_id,
+          mode: :step_by_step,
+          callback: callback,
+          speed: 1.0
+        )
 
       # Verify initial state
       {:ok, state} = ReplayEngine.get_replay_state(replay_id)
@@ -344,7 +350,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngineTest do
 
   describe "edge cases" do
     test "handles empty session gracefully" do
-      empty_session_id = "empty-session-#{:rand.uniform(10000)}"
+      empty_session_id = "empty-session-#{:rand.uniform(10_000)}"
       session_dir = ".claude/session-context"
 
       empty_markdown = """

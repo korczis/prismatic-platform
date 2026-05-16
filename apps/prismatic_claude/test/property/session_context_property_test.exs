@@ -25,9 +25,10 @@ defmodule PrismaticClaude.SessionContext.PropertyTest do
   @doc "Generate valid session IDs"
   def session_id_gen do
     let base <- non_empty(utf8(50)) do
-      clean_id = base
-      |> String.replace(~r/[^a-zA-Z0-9\-]/, "-")
-      |> String.slice(0, 30)
+      clean_id =
+        base
+        |> String.replace(~r/[^a-zA-Z0-9\-]/, "-")
+        |> String.slice(0, 30)
 
       "test-prop-#{clean_id}-#{:erlang.unique_integer([:positive])}"
     end
@@ -69,10 +70,10 @@ defmodule PrismaticClaude.SessionContext.PropertyTest do
   @doc "Generate file path references"
   def file_path_gen do
     let {dir, name, ext} <- {
-      oneof(["apps", "lib", "test", "config"]),
-      non_empty(list(oneof([range(?a, ?z), constant(?_)]))),
-      oneof([".ex", ".exs", ".md", ".json"])
-    } do
+          oneof(["apps", "lib", "test", "config"]),
+          non_empty(list(oneof([range(?a, ?z), constant(?_)]))),
+          oneof([".ex", ".exs", ".md", ".json"])
+        } do
       file_name = List.to_string(name) |> String.slice(0, 20)
       "#{dir}/#{file_name}#{ext}"
     end
@@ -81,9 +82,9 @@ defmodule PrismaticClaude.SessionContext.PropertyTest do
   @doc "Generate ticket references"
   def ticket_gen do
     let {prefix, num} <- {
-      oneof(["PLAT", "TASK", "BUG", "FEAT"]),
-      integer(1, 9999)
-    } do
+          oneof(["PLAT", "TASK", "BUG", "FEAT"]),
+          integer(1, 9999)
+        } do
       "#{prefix}-#{num}"
     end
   end
@@ -91,10 +92,10 @@ defmodule PrismaticClaude.SessionContext.PropertyTest do
   @doc "Generate quality metrics"
   def metrics_gen do
     let {score, warnings, tests} <- {
-      integer(0, 100),
-      integer(0, 500),
-      integer(0, 1000)
-    } do
+          integer(0, 100),
+          integer(0, 500),
+          integer(0, 1000)
+        } do
       """
       ## Quality Metrics
 
@@ -125,18 +126,18 @@ defmodule PrismaticClaude.SessionContext.PropertyTest do
   @doc "Generate structured session markdown with known sections"
   def structured_session_gen do
     let {
-      title,
-      objective,
-      actions,
-      files,
-      decisions
-    } <- {
-      non_empty(utf8(30)),
-      non_empty(utf8(100)),
-      list(list_item_gen(), 0..5),
-      list(file_path_gen(), 0..3),
-      list(list_item_gen(), 0..3)
-    } do
+          title,
+          objective,
+          actions,
+          files,
+          decisions
+        } <- {
+          non_empty(utf8(30)),
+          non_empty(utf8(100)),
+          list(list_item_gen(), 0..5),
+          list(file_path_gen(), 0..3),
+          list(list_item_gen(), 0..3)
+        } do
       clean_title = String.replace(title, ~r/[\n\r#]/, " ")
       clean_obj = String.replace(objective, ~r/[\n\r]/, " ")
 
@@ -200,8 +201,18 @@ defmodule PrismaticClaude.SessionContext.PropertyTest do
         case Parser.parse(content) do
           {:ok, sections} ->
             # Verify required keys exist
-            required_keys = [:title, :objective, :actions, :decisions, :files,
-                            :tickets, :metrics, :deliverables, :next_steps, :raw_sections]
+            required_keys = [
+              :title,
+              :objective,
+              :actions,
+              :decisions,
+              :files,
+              :tickets,
+              :metrics,
+              :deliverables,
+              :next_steps,
+              :raw_sections
+            ]
 
             Enum.all?(required_keys, &Map.has_key?(sections, &1))
 
@@ -272,24 +283,25 @@ defmodule PrismaticClaude.SessionContext.PropertyTest do
         # Save
         save_result = MycelialContext.save_context(session_id, content)
 
-        result = case save_result do
-          {:ok, _path} ->
-            # Load
-            case MycelialContext.load_context(session_id) do
-              {:ok, loaded, metadata} ->
-                # Verify basic integrity
-                is_binary(loaded) and
-                is_map(metadata) and
-                metadata.session_id == session_id
+        result =
+          case save_result do
+            {:ok, _path} ->
+              # Load
+              case MycelialContext.load_context(session_id) do
+                {:ok, loaded, metadata} ->
+                  # Verify basic integrity
+                  is_binary(loaded) and
+                    is_map(metadata) and
+                    metadata.session_id == session_id
 
-              {:error, _} ->
-                false
-            end
+                {:error, _} ->
+                  false
+              end
 
-          {:error, _} ->
-            # Save failures don't violate the property
-            true
-        end
+            {:error, _} ->
+              # Save failures don't violate the property
+              true
+          end
 
         # Cleanup
         cleanup_test_session(session_id)
@@ -301,10 +313,10 @@ defmodule PrismaticClaude.SessionContext.PropertyTest do
     @tag timeout: 60_000
     property "loaded content contains key sections from original" do
       forall {session_id, title, objective} <- {
-        simple_session_id_gen(),
-        non_empty(list(range(?a, ?z))),
-        non_empty(list(range(?a, ?z)))
-      } do
+               simple_session_id_gen(),
+               non_empty(list(range(?a, ?z))),
+               non_empty(list(range(?a, ?z)))
+             } do
         title_str = List.to_string(title) |> String.slice(0, 20)
         obj_str = List.to_string(objective) |> String.slice(0, 50)
 
@@ -320,20 +332,21 @@ defmodule PrismaticClaude.SessionContext.PropertyTest do
         Test content for property testing.
         """
 
-        result = case MycelialContext.save_context(session_id, content) do
-          {:ok, _path} ->
-            case MycelialContext.load_context(session_id) do
-              {:ok, loaded, _meta} ->
-                # Title should be preserved
-                String.contains?(loaded, title_str)
+        result =
+          case MycelialContext.save_context(session_id, content) do
+            {:ok, _path} ->
+              case MycelialContext.load_context(session_id) do
+                {:ok, loaded, _meta} ->
+                  # Title should be preserved
+                  String.contains?(loaded, title_str)
 
-              {:error, _} ->
-                false
-            end
+                {:error, _} ->
+                  false
+              end
 
-          {:error, _} ->
-            true
-        end
+            {:error, _} ->
+              true
+          end
 
         cleanup_test_session(session_id)
         result
@@ -349,19 +362,20 @@ defmodule PrismaticClaude.SessionContext.PropertyTest do
     @tag timeout: 60_000
     property "compression level is always 1-4" do
       forall {session_id, content} <- {simple_session_id_gen(), structured_session_gen()} do
-        result = case MycelialContext.save_context(session_id, content) do
-          {:ok, _path} ->
-            case MycelialContext.load_context(session_id) do
-              {:ok, _loaded, metadata} ->
-                metadata.compression_level in [1, 2, 3, 4]
+        result =
+          case MycelialContext.save_context(session_id, content) do
+            {:ok, _path} ->
+              case MycelialContext.load_context(session_id) do
+                {:ok, _loaded, metadata} ->
+                  metadata.compression_level in [1, 2, 3, 4]
 
-              {:error, _} ->
-                true
-            end
+                {:error, _} ->
+                  true
+              end
 
-          {:error, _} ->
-            true
-        end
+            {:error, _} ->
+              true
+          end
 
         cleanup_test_session(session_id)
         result
@@ -371,19 +385,20 @@ defmodule PrismaticClaude.SessionContext.PropertyTest do
     @tag timeout: 60_000
     property "compression ratio is positive" do
       forall {session_id, content} <- {simple_session_id_gen(), structured_session_gen()} do
-        result = case MycelialContext.save_context(session_id, content) do
-          {:ok, _path} ->
-            case MycelialContext.load_context(session_id) do
-              {:ok, _loaded, metadata} ->
-                metadata.compression_ratio > 0
+        result =
+          case MycelialContext.save_context(session_id, content) do
+            {:ok, _path} ->
+              case MycelialContext.load_context(session_id) do
+                {:ok, _loaded, metadata} ->
+                  metadata.compression_ratio > 0
 
-              {:error, _} ->
-                true
-            end
+                {:error, _} ->
+                  true
+              end
 
-          {:error, _} ->
-            true
-        end
+            {:error, _} ->
+              true
+          end
 
         cleanup_test_session(session_id)
         result
@@ -522,10 +537,21 @@ defmodule PrismaticClaude.SessionContext.PropertyTest do
 
     @tag timeout: 60_000
     property "handles special markdown characters" do
-      forall special <- list(oneof([constant("*"), constant("_"), constant("`"),
-                                    constant("["), constant("]"), constant("("),
-                                    constant(")"), constant("#"), constant("-")]),
-                            1..20) do
+      forall special <-
+               list(
+                 oneof([
+                   constant("*"),
+                   constant("_"),
+                   constant("`"),
+                   constant("["),
+                   constant("]"),
+                   constant("("),
+                   constant(")"),
+                   constant("#"),
+                   constant("-")
+                 ]),
+                 1..20
+               ) do
         text = Enum.join(special, " ")
         content = "# Test\n\n#{text}"
 

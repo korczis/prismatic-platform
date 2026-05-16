@@ -172,7 +172,7 @@ defmodule AIAD.TimestampEnforcer do
       # Agent files
       {".aiad/agents/*.agent.md", :agent},
       # Command files
-      {".aiad/commands/*.cmd.md", :command},
+      {".aiad/commands/*.md", :command},
       # Pipeline files
       {".aiad/pipelines/*.pipe.md", :pipeline},
       # Backup files
@@ -738,7 +738,7 @@ echo "✅ Session context created: $SESSION_FILE"
   defp validate_aiad_compliance do
     patterns = [
       ".aiad/**/*.agent.md",
-      ".aiad/**/*.cmd.md",
+      ".aiad/**/*.md",
       ".aiad/**/*.pipe.md",
       ".aiad/.sync/backups/*.md",
       ".aiad/.sync/history/*.json"
@@ -802,7 +802,7 @@ echo "✅ Session context created: $SESSION_FILE"
       String.contains?(file_path, "/backups/") -> :backup
       String.contains?(file_path, "/history/") -> :history
       String.ends_with?(file_path, ".agent.md") -> :agent
-      String.ends_with?(file_path, ".cmd.md") -> :command
+      String.ends_with?(file_path, ".md") -> :command
       String.ends_with?(file_path, ".pipe.md") -> :pipeline
       true -> :generic
     end

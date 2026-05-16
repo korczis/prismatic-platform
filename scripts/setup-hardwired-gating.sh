@@ -647,7 +647,7 @@ CREDO_ISSUES=$(mix credo --format json 2>/dev/null | jq '.issues | length' || ec
 
 # AIAD metrics
 AGENT_COUNT=$(find .aiad/agents/ -name "*.agent.md" 2>/dev/null | wc -l || echo 0)
-COMMAND_COUNT=$(find .aiad/commands/ -name "*.cmd.md" 2>/dev/null | wc -l || echo 0)
+COMMAND_COUNT=$(find .aiad/commands/ -name "*.md" 2>/dev/null | wc -l || echo 0)
 
 # Create metrics JSON
 cat > "$METRICS_FILE" << JSON

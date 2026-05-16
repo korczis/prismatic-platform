@@ -44,7 +44,7 @@ Three powerful commands for GitLab operations:
 2. **`/gitlab-mr`** - Manage merge requests
 3. **`/gitlab-api`** - GitLab API operations
 
-**Location**: `.aiad/commands/gitlab-*.cmd.md`
+**Location**: `.aiad/commands/gitlab-*.md`
 
 ### 4. GitLab Integration Workflow
 
@@ -287,9 +287,9 @@ workflows = [
   "gitlab-integration.workflow.md"
 ]
 commands = [
-  "gitlab-ci.cmd.md",
-  "gitlab-mr.cmd.md",
-  "gitlab-api.cmd.md"
+  "gitlab-ci.md",
+  "gitlab-mr.md",
+  "gitlab-api.md"
 ]
 
 [prismatic]
@@ -445,9 +445,9 @@ GitLab agents coordinate with existing platform agents:
 - `.aiad/agents/gitlab-security-specialist.agent.md` - Security specialist
 
 ### Command Documentation
-- `.aiad/commands/gitlab-ci.cmd.md` - CI/CD command
-- `.aiad/commands/gitlab-mr.cmd.md` - MR command
-- `.aiad/commands/gitlab-api.cmd.md` - API command
+- `.aiad/commands/gitlab-ci.md` - CI/CD command
+- `.aiad/commands/gitlab-mr.md` - MR command
+- `.aiad/commands/gitlab-api.md` - API command
 
 ### Workflow Documentation
 - `.aiad/workflows/gitlab-integration.workflow.md` - Complete integration workflow

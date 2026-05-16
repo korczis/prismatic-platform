@@ -22,34 +22,34 @@ defmodule PrismaticClaude.SessionContext.NlQueryPropertyTest do
 
   @tag :property
   property "query/2 satisfies properties" do
-    check all natural_query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            natural_query <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.NLQuery.query(natural_query, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "parse_query/1 satisfies properties" do
-    check all natural_query <- StreamData.term() do
+    check all(natural_query <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.NLQuery.parse_query(natural_query)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "explain_results/2 satisfies properties" do
-    check all query_result <- StreamData.term(),
-            original_query <- StreamData.term() do
+    check all(
+            query_result <- StreamData.term(),
+            original_query <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.NLQuery.explain_results(query_result, original_query)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

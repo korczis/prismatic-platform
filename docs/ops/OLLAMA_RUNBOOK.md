@@ -432,7 +432,7 @@ If Ollama is unavailable, the LLM Router automatically falls back to cloud provi
 | `apps/prismatic/lib/prismatic/llm/adapters/ollama_adapter.ex` | Elixir adapter |
 | `apps/prismatic/lib/prismatic/embeddings/providers/ollama.ex` | Embeddings provider |
 | `.aiad/agents/ollama-coordinator.agent.md` | AIAD agent spec |
-| `.aiad/commands/ollama.cmd.md` | AIAD command spec |
+| `.aiad/commands/ollama.md` | AIAD command spec |
 
 ### Useful Commands
 

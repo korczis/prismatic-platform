@@ -20,7 +20,7 @@ echo ""
 # Quick metrics
 TOTAL_TASKS=$(mix help 2>/dev/null | wc -l | tr -d ' ')
 AGENTS=$(ls .aiad/agents/*.agent.md 2>/dev/null | wc -l | tr -d ' ')
-COMMANDS=$(ls .aiad/commands/*.cmd.md 2>/dev/null | wc -l | tr -d ' ')
+COMMANDS=$(ls .aiad/commands/*.md 2>/dev/null | wc -l | tr -d ' ')
 SCRIPTS=$(ls scripts/*.sh 2>/dev/null | wc -l | tr -d ' ')
 
 echo "📊 Quick Metrics:"

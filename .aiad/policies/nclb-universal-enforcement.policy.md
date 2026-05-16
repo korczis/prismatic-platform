@@ -207,7 +207,7 @@ statistics_engine:
 
   command_discovery:
     method: "Mix task enumeration + AIAD command registry"
-    source: "lib/mix/tasks/*.ex + .aiad/commands/*.cmd.md"
+    source: "lib/mix/tasks/*.ex + .aiad/commands/*.md"
     validation: "Command definition and parameter validation"
     refresh: "on_commit + hourly_background"
 

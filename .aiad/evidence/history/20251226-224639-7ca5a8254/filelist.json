@@ -3,7 +3,7 @@
   "files": [
     ".aiad/agents/3nl-l7-transcendent.agent.md",
     ".aiad/agents/six-sigma-psycho-coordinator.agent.md",
-    ".aiad/commands/six-sigma-psycho.cmd.md",
+    ".aiad/commands/six-sigma-psycho.md",
     ".aiad/contract.sha256",
     ".aiad/incidents/20251226T224247-7ca5a8254.json",
     ".aiad/pipelines/quality-enforcement-mycelial.pipeline.md",

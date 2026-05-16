@@ -22,42 +22,37 @@ defmodule PrismaticClaude.SessionContext.MycelialContextPropertyTest do
 
   @tag :property
   property "load_context/1 satisfies properties" do
-    check all session_id <- non_empty_string() do
+    check all(session_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.MycelialContext.load_context(session_id)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "compress_old_sessions/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.MycelialContext.compress_old_sessions(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "list_sessions/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.MycelialContext.list_sessions(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "search_sessions/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.MycelialContext.search_sessions(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

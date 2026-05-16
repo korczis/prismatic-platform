@@ -22,12 +22,10 @@ defmodule PrismaticClaude.Tickets.CompressionWorkerPropertyTest do
 
   @tag :property
   property "perform/1 satisfies properties" do
-    check all struct <- StreamData.term() do
+    check all(struct <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Tickets.CompressionWorker.perform(struct)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

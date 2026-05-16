@@ -345,8 +345,8 @@ This agent responds to:
 - [Unified Evolution Mega-Integration](../../meta-evolution/unified-evolution-mega-integration.md)
 - [Meta-Evolution Framework](../../meta-evolution/README.md)
 - [ARCHER SUPREME](../archer/archer-supreme.agent.md)
-- [/mendelize](../../commands/mendelize.cmd.md)
-- [/mycelialize](../../commands/mycelialize.cmd.md)
+- [/mendelize](../../commands/mendelize.md)
+- [/mycelialize](../../commands/mycelialize.md)
 
 ---
 

@@ -94,12 +94,12 @@ defmodule Mix.Tasks.Prismatic.Stats.ValidateTest do
       assert count >= 0
     end
 
-    test "counts .cmd.md files in a temp directory" do
+    test "counts .md files in a temp directory" do
       tmp = Path.join(System.tmp_dir!(), "stats_validate_test_#{:rand.uniform(1_000_000)}")
       cmds_dir = Path.join([tmp, ".aiad", "commands"])
       File.mkdir_p!(cmds_dir)
-      File.write!(Path.join(cmds_dir, "deploy.cmd.md"), "# Deploy")
-      File.write!(Path.join(cmds_dir, "build.cmd.md"), "# Build")
+      File.write!(Path.join(cmds_dir, "deploy.md"), "# Deploy")
+      File.write!(Path.join(cmds_dir, "build.md"), "# Build")
 
       on_exit(fn -> File.rm_rf!(tmp) end)
 

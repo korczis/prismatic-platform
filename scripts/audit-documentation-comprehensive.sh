@@ -25,7 +25,7 @@ RUNTIME_AGENTS=$(find lib/ apps/ -name "*agent*" -type f | grep -E "\.(ex|exs)$"
 TOTAL_AGENTS=$((AIAD_AGENTS + RUNTIME_AGENTS))
 
 # Command counts
-AIAD_COMMANDS=$(find .aiad/commands/ -name "*.cmd.md" | wc -l | tr -d ' ')
+AIAD_COMMANDS=$(find .aiad/commands/ -name "*.md" | wc -l | tr -d ' ')
 MIX_TASKS=$(find lib/ apps/ -path "*/mix/tasks/*" -name "*.ex" | wc -l | tr -d ' ')
 CLAUDE_SKILLS=$(find .claude/skills/ -name "*.md" 2>/dev/null | wc -l | tr -d ' ')
 TOTAL_COMMANDS=$((AIAD_COMMANDS + MIX_TASKS + CLAUDE_SKILLS))

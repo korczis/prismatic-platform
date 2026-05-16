@@ -32,7 +32,7 @@ Automated Test Generation Framework
 │
 ├── AIAD Integration
 │   ├── test-generator.agent.md          (Test generation agent)
-│   └── generate-tests.cmd.md            (AIAD command spec)
+│   └── generate-tests.md            (AIAD command spec)
 │
 ├── Mix Task
 │   └── mix generate_tests               (CLI interface)

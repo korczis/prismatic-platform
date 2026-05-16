@@ -581,7 +581,7 @@ AIAD agent specification files defining AI agent behaviors in machine-readable f
 
 **See**: [.aiad/SPEC.md](../.aiad/SPEC.md)
 
-### .cmd.md Files
+### .md Files
 AIAD command specification files defining slash commands with parameters.
 
 **Location**: `.aiad/commands/`
@@ -590,7 +590,7 @@ AIAD command specification files defining slash commands with parameters.
 
 **Schema**: JSON Schema validation
 
-**Example**: `.aiad/commands/hello.cmd.md`
+**Example**: `.aiad/commands/hello.md`
 
 ### .pipe.md Files
 AIAD pipeline specification files defining multi-step workflows.

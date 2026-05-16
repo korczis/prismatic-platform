@@ -38,7 +38,7 @@ Every AIAD agent consists of three layers:
 |-------|---------|----------|
 | **Profile** | Identity, capabilities, constraints, authority | `.aiad/agents/*.agent.md` |
 | **Runtime** | OTP process, message handling, state | `apps/prismatic_agents/` |
-| **Commands** | User-facing invocations mapped to agent | `.aiad/commands/*.cmd.md` |
+| **Commands** | User-facing invocations mapped to agent | `.aiad/commands/*.md` |
 
 ### Authority Level Distribution (530+ agents)
 

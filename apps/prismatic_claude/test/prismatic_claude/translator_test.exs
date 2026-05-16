@@ -1,5 +1,6 @@
 defmodule PrismaticClaude.TranslatorTest do
   use ExUnit.Case, async: true
+
   alias PrismaticClaude.{Translator, Validator}
 
   test "agent import minimal" do

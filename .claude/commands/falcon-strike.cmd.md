@@ -1,1 +1,0 @@
-../../.aiad/commands/falcon-strike.cmd.md

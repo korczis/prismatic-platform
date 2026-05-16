@@ -1,1 +1,0 @@
-../../.aiad/commands/evolve-enforced.cmd.md

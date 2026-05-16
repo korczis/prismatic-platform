@@ -38,10 +38,10 @@ When implementing features, check these resources in order:
 │   └── pattern-reuse.prompt.md      # Detailed usage guide
 │
 ├── commands/
-│   ├── pattern.cmd.md               # /pattern command
-│   ├── garden-explore.cmd.md        # /garden-explore
-│   ├── garden-extract.cmd.md        # /garden-extract
-│   └── gardener.cmd.md              # /gardener (supreme)
+│   ├── pattern.md               # /pattern command
+│   ├── garden-explore.md        # /garden-explore
+│   ├── garden-extract.md        # /garden-extract
+│   └── gardener.md              # /gardener (supreme)
 │
 ├── patterns/
 │   └── garden-patterns.library.md   # Full pattern library (55+)

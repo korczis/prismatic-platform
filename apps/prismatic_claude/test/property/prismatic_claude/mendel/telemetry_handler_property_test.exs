@@ -22,41 +22,43 @@ defmodule PrismaticClaude.Mendel.TelemetryHandlerPropertyTest do
 
   @tag :property
   property "handle/4 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()),
+    check all(
+            arg <- StreamData.list_of(StreamData.term()),
             _measurements <- StreamData.term(),
             meta <- StreamData.term(),
-            _config <- StreamData.term() do
+            _config <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Mendel.TelemetryHandler.handle(arg, _measurements, meta, _config)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "handle/4 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()),
+    check all(
+            arg <- StreamData.list_of(StreamData.term()),
             measurements <- StreamData.term(),
             meta <- StreamData.term(),
-            _config <- StreamData.term() do
+            _config <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Mendel.TelemetryHandler.handle(arg, measurements, meta, _config)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "handle/4 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()),
+    check all(
+            arg <- StreamData.list_of(StreamData.term()),
             _measurements <- StreamData.term(),
             meta <- StreamData.term(),
-            _config <- StreamData.term() do
+            _config <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Mendel.TelemetryHandler.handle(arg, _measurements, meta, _config)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

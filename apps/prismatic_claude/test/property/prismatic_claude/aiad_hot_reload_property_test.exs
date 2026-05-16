@@ -22,23 +22,22 @@ defmodule PrismaticClaude.AiadHotReloadPropertyTest do
 
   @tag :property
   property "reload_all/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AiadHotReload.reload_all(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "reload_components/2 satisfies properties" do
-    check all components <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            components <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AiadHotReload.reload_components(components, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

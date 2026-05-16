@@ -50,7 +50,7 @@ Artifact Source -> Validator -> Transformer -> Registry Writer -> Verifier -> In
 | Type | File Pattern | Registry Location | Key Fields |
 |------|-------------|-------------------|------------|
 | **Agent** | `*.agent.md` | `.aiad/agents/` | name, level, domain, capabilities |
-| **Command** | `*.cmd.md` | `.aiad/commands/` | name, syntax, authority, agent |
+| **Command** | `*.md` | `.aiad/commands/` | name, syntax, authority, agent |
 | **Policy** | `*.policy.md` | `.aiad/policies/` | name, scope, enforcement level |
 | **Pattern** | `*.pattern.md` | `.aiad/patterns/` | name, category, applicability |
 | **Workflow** | `*.workflow.md` | `.aiad/workflows/` | name, steps, triggers |
@@ -77,7 +77,7 @@ Every artifact must pass a comprehensive validation before injection is permitte
 /inject agent .aiad/agents/new-specialist.agent.md
 
 # Inject a new command
-/inject command .aiad/commands/new-command.cmd.md
+/inject command .aiad/commands/new-command.md
 
 # Inject a new policy
 /inject policy .aiad/policies/new-policy.policy.md

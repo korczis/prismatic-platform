@@ -268,7 +268,7 @@ defmodule AIAD.Watcher.SmartDiff do
 
   1. Load existing registries (agents/commands/pipelines)
   2. For each changed file:
-     a. Determine entity type (*.agent.md, *.cmd.md, *.pipe.md)
+     a. Determine entity type (*.agent.md, *.md, *.pipe.md)
      b. If file deleted → remove from registry
      c. If file modified/created → reindex that file only
   3. Merge with existing registry entries
@@ -301,7 +301,7 @@ defmodule AIAD.Watcher.SmartDiff do
         String.ends_with?(file, ".agent.md") ->
           %{acc | agents: [file | acc.agents]}
 
-        String.ends_with?(file, ".cmd.md") ->
+        String.ends_with?(file, ".md") ->
           %{acc | commands: [file | acc.commands]}
 
         String.ends_with?(file, ".pipe.md") ->
@@ -567,7 +567,7 @@ end
 ```
 ✓ [14:23:45] Reindexed 3 file(s) in 12ms
   agents/new-agent.agent.md (added)
-  commands/new-cmd.cmd.md (added)
+  commands/new-cmd.md (added)
   agents/existing.agent.md (modified)
 
 ⚠ [14:24:01] Reindex failed for 1 file

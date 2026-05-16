@@ -484,7 +484,7 @@ defmodule Prismatic.MCP.Tools.ClaudeServices do
 
     commands =
       commands_path
-      |> list_markdown_files("*.cmd.md")
+      |> list_markdown_files("*.md")
       |> Enum.map(&parse_command_file/1)
       |> Enum.filter(&(&1 != nil))
       |> maybe_filter_commands_by_category(Map.get(args, "category"))
@@ -494,7 +494,7 @@ defmodule Prismatic.MCP.Tools.ClaudeServices do
      %{
        "commands" => commands,
        "count" => length(commands),
-       "total_available" => count_files(commands_path, "*.cmd.md"),
+       "total_available" => count_files(commands_path, "*.md"),
        "filters" => Map.take(args, ["category", "limit"])
      }}
   rescue
@@ -510,7 +510,7 @@ defmodule Prismatic.MCP.Tools.ClaudeServices do
       {:error, error_response("INVALID_PARAMS", "command is required")}
     else
       try do
-        command_file = Path.join([@aiad_base_path, "commands", "#{command}.cmd.md"])
+        command_file = Path.join([@aiad_base_path, "commands", "#{command}.md"])
 
         if File.exists?(command_file) do
           cmd = parse_command_file_detailed(command_file)
@@ -534,7 +534,7 @@ defmodule Prismatic.MCP.Tools.ClaudeServices do
 
       commands =
         commands_path
-        |> list_markdown_files("*.cmd.md")
+        |> list_markdown_files("*.md")
         |> Enum.map(&parse_command_file/1)
         |> Enum.filter(&(&1 != nil))
         |> Enum.filter(fn cmd ->
@@ -621,7 +621,7 @@ defmodule Prismatic.MCP.Tools.ClaudeServices do
       "protocols" => count_files(".claude/protocols", "*.md"),
       "session_context" => count_files(".claude/session-context", "*.md"),
       "agents" => count_files(".aiad/agents", "*.agent.md"),
-      "commands" => count_files(".aiad/commands", "*.cmd.md"),
+      "commands" => count_files(".aiad/commands", "*.md"),
       "workflows" =>
         count_files(".aiad/workflows", "*.workflow.md") +
           count_files(".claude/workflows", "*.md")
@@ -731,7 +731,7 @@ defmodule Prismatic.MCP.Tools.ClaudeServices do
         "enforcement_level" => Map.get(quality_dna, "enforcement_level", "optimal"),
         "legendary_status" => Map.get(quality_dna, "legendary_status_achieved", true),
         "agent_count" => count_files(".aiad/agents", "*.agent.md"),
-        "command_count" => count_files(".aiad/commands", "*.cmd.md"),
+        "command_count" => count_files(".aiad/commands", "*.md"),
         "generation" => 18,
         "platform" => "Prismatic Platform",
         "version" => "7.1.0"
@@ -888,7 +888,7 @@ defmodule Prismatic.MCP.Tools.ClaudeServices do
 
   defp parse_command_file(file_path) do
     content = File.read!(file_path)
-    name = Path.basename(file_path, ".cmd.md")
+    name = Path.basename(file_path, ".md")
 
     %{
       "name" => name,
@@ -902,7 +902,7 @@ defmodule Prismatic.MCP.Tools.ClaudeServices do
 
   defp parse_command_file_detailed(file_path) do
     content = File.read!(file_path)
-    name = Path.basename(file_path, ".cmd.md")
+    name = Path.basename(file_path, ".md")
 
     %{
       "name" => name,

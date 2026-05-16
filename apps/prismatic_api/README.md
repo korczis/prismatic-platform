@@ -25,7 +25,7 @@ Typické use-cases: automatické vystavení všech 128 OSINT tools jako REST end
 | [CLAUDE.md](./CLAUDE.md) | Architecture and development guide |
 | [Prismatic Web](../prismatic_web/README.md) | Web interface (port 4000) |
 | [AIAD Agent](../../.aiad/agents/prismatic-api-introspector.agent.md) | Introspector agent |
-| [AIAD Command](../../.aiad/commands/prismatic-api.cmd.md) | `/prismatic-api` command |
+| [AIAD Command](../../.aiad/commands/prismatic-api.md) | `/prismatic-api` command |
 
 ---
 

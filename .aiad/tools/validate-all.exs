@@ -279,7 +279,7 @@ defmodule AIADValidator do
   defp validate_command_files(_opts) do
     case File.ls(@commands_dir) do
       {:ok, files} ->
-        command_files = Enum.filter(files, &String.ends_with?(&1, ".cmd.md"))
+        command_files = Enum.filter(files, &String.ends_with?(&1, ".md"))
 
         results = Enum.map(command_files, fn file ->
           path = Path.join(@commands_dir, file)

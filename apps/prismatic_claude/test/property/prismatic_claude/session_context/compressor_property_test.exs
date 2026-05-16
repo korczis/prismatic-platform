@@ -22,25 +22,26 @@ defmodule PrismaticClaude.SessionContext.CompressorPropertyTest do
 
   @tag :property
   property "compress/2 satisfies properties" do
-    check all markdown <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            markdown <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.Compressor.compress(markdown, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "validate_preservation/3 satisfies properties" do
-    check all original <- StreamData.term(),
+    check all(
+            original <- StreamData.term(),
             compressed <- StreamData.term(),
-            metadata <- StreamData.term() do
+            metadata <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.Compressor.validate_preservation(original, compressed, metadata)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

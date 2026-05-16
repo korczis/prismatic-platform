@@ -138,11 +138,12 @@ defmodule PrismaticClaude.SessionContext.AutoDocsTest do
   describe "template processing" do
     test "uses templates for generation" do
       if function_exported?(AutoDocs, :generate_from_template, 3) do
-        result = AutoDocs.generate_from_template(
-          @sample_session,
-          :default,
-          []
-        )
+        result =
+          AutoDocs.generate_from_template(
+            @sample_session,
+            :default,
+            []
+          )
 
         case result do
           {:ok, doc} -> assert is_binary(doc)

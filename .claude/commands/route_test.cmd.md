@@ -1,1 +1,0 @@
-../../.aiad/commands/route_test.cmd.md

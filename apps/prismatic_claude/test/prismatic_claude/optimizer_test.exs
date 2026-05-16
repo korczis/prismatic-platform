@@ -1,6 +1,8 @@
 defmodule PrismaticClaude.AutoHealing.OptimizerTest do
   use ExUnit.Case, async: true
+
   alias PrismaticClaude.AutoHealing.Optimizer
+
   @moduletag :auto_healing
 
   describe "start_link/1" do

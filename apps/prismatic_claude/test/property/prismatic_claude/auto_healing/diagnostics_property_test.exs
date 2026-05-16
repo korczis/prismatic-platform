@@ -22,22 +22,19 @@ defmodule PrismaticClaude.AutoHealing.DiagnosticsPropertyTest do
 
   @tag :property
   property "run_checks/1 satisfies properties" do
-    check all category <- StreamData.term() do
+    check all(category <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.Diagnostics.run_checks(category)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "profile_performance/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.Diagnostics.profile_performance(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

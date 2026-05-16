@@ -32,7 +32,7 @@ APP_COUNT=$(ls apps/ | wc -l | tr -d ' ')
 
 # Agent and command counts
 AGENT_COUNT=$(find . -name "*.agent.md" -type f | wc -l | tr -d ' ')
-COMMAND_COUNT=$(find . -name "*.cmd.md" -type f | wc -l | tr -d ' ')
+COMMAND_COUNT=$(find . -name "*.md" -type f | wc -l | tr -d ' ')
 
 # Quality score (simplified check)
 echo "🔍 Checking quality score..."
@@ -147,7 +147,7 @@ echo "======================="
 echo "• File Statistics: ./scripts/git-trees.sh stats"
 echo "• Apps Count: ls apps/ | wc -l"
 echo "• Agents: find . -name '*.agent.md' -type f | wc -l"
-echo "• Commands: find . -name '*.cmd.md' -type f | wc -l"
+echo "• Commands: find . -name '*.md' -type f | wc -l"
 echo "• Memory Safety: mix quality.memory_safety"
 echo "• Quality Gates: mix quality.gates"
 

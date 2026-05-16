@@ -42,7 +42,7 @@ policy = "ZERO_TOLERANCE"
 ### 3. Command Integration ✅
 
 **Test**: Verify compression enforcement command exists
-**Location**: `.aiad/commands/enforce-compression.cmd.md`
+**Location**: `.aiad/commands/enforce-compression.md`
 **Expected**: Complete command specification with all enforcement actions
 **Status**: ✅ PASSED
 

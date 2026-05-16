@@ -331,7 +331,7 @@ defmodule Prismatic.MCP.Tools.HealthCheck do
 
   defp check_aiad_health do
     agents_count = count_files(".aiad/agents", "*.agent.md")
-    commands_count = count_files(".aiad/commands", "*.cmd.md")
+    commands_count = count_files(".aiad/commands", "*.md")
 
     workflows_count =
       count_files(".aiad/workflows", "*.workflow.md") + count_files(".claude/workflows", "*.md")
@@ -449,7 +449,7 @@ defmodule Prismatic.MCP.Tools.HealthCheck do
       {"Agents Directory", File.dir?(".aiad/agents")},
       {"Commands Directory", File.dir?(".aiad/commands")},
       {"Agents Present", count_files(".aiad/agents", "*.agent.md") > 0},
-      {"Commands Present", count_files(".aiad/commands", "*.cmd.md") > 0}
+      {"Commands Present", count_files(".aiad/commands", "*.md") > 0}
     ]
 
     passed = Enum.all?(checks, fn {_, result} -> result end)

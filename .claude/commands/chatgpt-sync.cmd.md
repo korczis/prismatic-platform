@@ -1,1 +1,0 @@
-../../.aiad/commands/chatgpt-sync.cmd.md

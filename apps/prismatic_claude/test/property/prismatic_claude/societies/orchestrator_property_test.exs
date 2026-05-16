@@ -22,32 +22,28 @@ defmodule PrismaticClaude.Societies.OrchestratorPropertyTest do
 
   @tag :property
   property "launch_society/1 satisfies properties" do
-    check all plan <- StreamData.term() do
+    check all(plan <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Societies.Orchestrator.launch_society(plan)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_status/1 satisfies properties" do
-    check all session_id <- non_empty_string() do
+    check all(session_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Societies.Orchestrator.get_status(session_id)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "cancel_session/1 satisfies properties" do
-    check all session_id <- non_empty_string() do
+    check all(session_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Societies.Orchestrator.cancel_session(session_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

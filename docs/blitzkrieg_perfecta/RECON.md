@@ -41,7 +41,7 @@ Four parallel squads conducted comprehensive reconnaissance of the Prismatic Pla
 
 ### /orchestrate Command
 
-**Location**: `.aiad/commands/orchestrate.cmd.md`
+**Location**: `.aiad/commands/orchestrate.md`
 **Agent**: `unified-orchestrator`
 **Model**: `claude-opus-4.5`
 **Role**: Universal orchestrator - canonical entrypoint for complex workflows
@@ -245,7 +245,7 @@ Layer 1: UnifiedOrchestrator + AgentBridge - Agent discovery + routing
 - `apps/prismatic/lib/prismatic/orchestrator/event_writer.ex`
 
 ### AIAD Specifications
-- `.aiad/commands/orchestrate.cmd.md`
+- `.aiad/commands/orchestrate.md`
 - `.aiad/agents/unified-orchestrator.agent.md`
 - `.aiad/agents/archer-supreme.agent.md`
 

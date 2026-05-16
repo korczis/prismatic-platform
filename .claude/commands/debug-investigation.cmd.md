@@ -1,1 +1,0 @@
-../../.aiad/commands/debug-investigation.cmd.md

@@ -88,7 +88,7 @@ validate_pipelines() {
 }
 
 validate_commands() {
-    [[ -f "${AIAD_ROOT}/commands/gitlab-auto-sync.cmd.md" ]]
+    [[ -f "${AIAD_ROOT}/commands/gitlab-auto-sync.md" ]]
 }
 
 validate_environment() {

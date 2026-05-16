@@ -1,1 +1,0 @@
-../../.aiad/commands/cer-report.cmd.md

@@ -30,7 +30,9 @@ defmodule PrismaticClaude.StackConversationTest do
   setup do
     # Stop any existing server first (from application or previous tests)
     case Process.whereis(StackConversation) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           GenServer.stop(pid, :normal, 5000)
@@ -53,7 +55,9 @@ defmodule PrismaticClaude.StackConversationTest do
     on_exit(fn ->
       # Stop the GenServer if running
       case Process.whereis(StackConversation) do
-        nil -> :ok
+        nil ->
+          :ok
+
         pid ->
           try do
             GenServer.stop(pid, :normal, 5000)
@@ -175,13 +179,15 @@ defmodule PrismaticClaude.StackConversationTest do
       Line 4 of user input
       """
 
-      {:ok, frame} = StackConversation.push_frame(%{
-        user_input: long_input,
-        assistant_output: "Response"
-      })
+      {:ok, frame} =
+        StackConversation.push_frame(%{
+          user_input: long_input,
+          assistant_output: "Response"
+        })
 
       lines = String.split(frame.user_input_summary, "\n")
-      assert length(lines) <= 3  # 2 lines + potential truncation marker
+      # 2 lines + potential truncation marker
+      assert length(lines) <= 3
       assert String.contains?(frame.user_input_summary, "[truncated]")
     end
 
@@ -194,21 +200,24 @@ defmodule PrismaticClaude.StackConversationTest do
       Line 5 of response
       """
 
-      {:ok, frame} = StackConversation.push_frame(%{
-        user_input: "Query",
-        assistant_output: long_output
-      })
+      {:ok, frame} =
+        StackConversation.push_frame(%{
+          user_input: "Query",
+          assistant_output: long_output
+        })
 
       lines = String.split(frame.assistant_output_summary, "\n")
-      assert length(lines) <= 4  # 3 lines + potential truncation marker
+      # 3 lines + potential truncation marker
+      assert length(lines) <= 4
       assert String.contains?(frame.assistant_output_summary, "[truncated]")
     end
 
     test "includes timestamp" do
-      {:ok, frame} = StackConversation.push_frame(%{
-        user_input: "Test",
-        assistant_output: "Response"
-      })
+      {:ok, frame} =
+        StackConversation.push_frame(%{
+          user_input: "Test",
+          assistant_output: "Response"
+        })
 
       assert %DateTime{} = frame.created_at
       diff = DateTime.diff(DateTime.utc_now(), frame.created_at, :second)
@@ -216,20 +225,22 @@ defmodule PrismaticClaude.StackConversationTest do
     end
 
     test "accepts optional metadata" do
-      {:ok, frame} = StackConversation.push_frame(%{
-        user_input: "Test",
-        assistant_output: "Response",
-        metadata: %{tokens: 500, model: "claude-3"}
-      })
+      {:ok, frame} =
+        StackConversation.push_frame(%{
+          user_input: "Test",
+          assistant_output: "Response",
+          metadata: %{tokens: 500, model: "claude-3"}
+        })
 
       assert frame.metadata == %{tokens: 500, model: "claude-3"}
     end
 
     test "defaults optional fields" do
-      {:ok, frame} = StackConversation.push_frame(%{
-        user_input: "Test",
-        assistant_output: "Response"
-      })
+      {:ok, frame} =
+        StackConversation.push_frame(%{
+          user_input: "Test",
+          assistant_output: "Response"
+        })
 
       assert frame.key_assumptions == []
       assert frame.key_decisions == []
@@ -353,7 +364,8 @@ defmodule PrismaticClaude.StackConversationTest do
     end
 
     test "returns error for empty stack" do
-      {:ok, _} = StackConversation.pop(2)  # Leave 1 frame
+      # Leave 1 frame
+      {:ok, _} = StackConversation.pop(2)
 
       # Now only 1 frame remains, popping it would empty the stack
       assert {:error, :cannot_pop_all_frames} = StackConversation.pop(1)
@@ -537,7 +549,8 @@ defmodule PrismaticClaude.StackConversationTest do
 
       status = StackConversation.status()
       assert status.current_branch_id == "main"
-      assert length(stack) == 4  # All main frames up to checkpoint
+      # All main frames up to checkpoint
+      assert length(stack) == 4
     end
   end
 
@@ -661,19 +674,24 @@ defmodule PrismaticClaude.StackConversationTest do
 
       status = StackConversation.status()
 
-      assert status.stack_depth == 1  # On forked branch with 1 frame
-      assert status.total_frames == 3  # 2 on main + 1 on feature (copied)
-      assert status.total_branches == 2  # main + feature
+      # On forked branch with 1 frame
+      assert status.stack_depth == 1
+      # 2 on main + 1 on feature (copied)
+      assert status.total_frames == 3
+      # main + feature
+      assert status.total_branches == 2
       assert status.total_checkpoints == 1
     end
   end
 
   describe "persist/0" do
     setup do
-      {:ok, _pid} = StackConversation.start_link(
-        persistence_dir: @test_persistence_dir,
-        auto_persist: false
-      )
+      {:ok, _pid} =
+        StackConversation.start_link(
+          persistence_dir: @test_persistence_dir,
+          auto_persist: false
+        )
+
       :ok
     end
 
@@ -697,10 +715,11 @@ defmodule PrismaticClaude.StackConversationTest do
       GenServer.stop(StackConversation, :normal)
       Process.sleep(100)
 
-      {:ok, _pid} = StackConversation.start_link(
-        persistence_dir: @test_persistence_dir,
-        auto_persist: false
-      )
+      {:ok, _pid} =
+        StackConversation.start_link(
+          persistence_dir: @test_persistence_dir,
+          auto_persist: false
+        )
 
       # Verify state was restored
       {:ok, stack} = StackConversation.get_stack()
@@ -716,12 +735,13 @@ defmodule PrismaticClaude.StackConversationTest do
     setup do
       ensure_server_started()
 
-      {:ok, _} = StackConversation.push_frame(%{
-        user_input: "Create module",
-        assistant_output: "Created MyModule",
-        assumptions: ["Using GenServer"],
-        decisions: ["Named process"]
-      })
+      {:ok, _} =
+        StackConversation.push_frame(%{
+          user_input: "Create module",
+          assistant_output: "Created MyModule",
+          assumptions: ["Using GenServer"],
+          decisions: ["Named process"]
+        })
 
       :ok
     end
@@ -751,11 +771,12 @@ defmodule PrismaticClaude.StackConversationTest do
     end
 
     test "includes metadata when requested" do
-      {:ok, _} = StackConversation.push_frame(%{
-        user_input: "With meta",
-        assistant_output: "Response",
-        metadata: %{tokens: 100}
-      })
+      {:ok, _} =
+        StackConversation.push_frame(%{
+          user_input: "With meta",
+          assistant_output: "Response",
+          metadata: %{tokens: 100}
+        })
 
       formatted = StackConversation.format_stack(include_metadata: true)
       assert String.contains?(formatted, "tokens")
@@ -766,12 +787,13 @@ defmodule PrismaticClaude.StackConversationTest do
     setup do
       ensure_server_started()
 
-      {:ok, _} = StackConversation.push_frame(%{
-        user_input: "Test frame",
-        assistant_output: "Test response",
-        assumptions: ["Assumption 1"],
-        decisions: ["Decision 1"]
-      })
+      {:ok, _} =
+        StackConversation.push_frame(%{
+          user_input: "Test frame",
+          assistant_output: "Test response",
+          assumptions: ["Assumption 1"],
+          decisions: ["Decision 1"]
+        })
 
       :ok
     end
@@ -792,10 +814,11 @@ defmodule PrismaticClaude.StackConversationTest do
     setup do
       ensure_server_started()
 
-      {:ok, frame} = StackConversation.push_frame(%{
-        user_input: "Original input",
-        assistant_output: "Original output"
-      })
+      {:ok, frame} =
+        StackConversation.push_frame(%{
+          user_input: "Original input",
+          assistant_output: "Original output"
+        })
 
       %{frame: frame}
     end
@@ -842,7 +865,8 @@ defmodule PrismaticClaude.StackConversationTest do
       {:ok, _} = StackConversation.push_frame(%{user_input: "Feature 2", assistant_output: "R"})
 
       {:ok, feature_stack} = StackConversation.get_stack()
-      assert length(feature_stack) == 3  # Frame 0 + Feature 1 + Feature 2
+      # Frame 0 + Feature 1 + Feature 2
+      assert length(feature_stack) == 3
 
       # Switch to main and verify it's unchanged
       {:ok, main_stack} = StackConversation.switch_branch("main")
@@ -897,7 +921,8 @@ defmodule PrismaticClaude.StackConversationTest do
     test "emits telemetry on frame push" do
       {:ok, _} = StackConversation.push_frame(%{user_input: "Test", assistant_output: "R"})
 
-      assert_receive {:telemetry_event, [:prismatic_claude, :stack_conversation, :frame_pushed], %{frame_id: 0}, %{branch_id: "main"}}
+      assert_receive {:telemetry_event, [:prismatic_claude, :stack_conversation, :frame_pushed], %{frame_id: 0},
+                      %{branch_id: "main"}}
     end
 
     test "emits telemetry on pop" do
@@ -909,7 +934,8 @@ defmodule PrismaticClaude.StackConversationTest do
 
       {:ok, _} = StackConversation.pop()
 
-      assert_receive {:telemetry_event, [:prismatic_claude, :stack_conversation, :frames_popped], %{count: 1}, %{branch_id: "main"}}
+      assert_receive {:telemetry_event, [:prismatic_claude, :stack_conversation, :frames_popped], %{count: 1},
+                      %{branch_id: "main"}}
     end
 
     test "emits telemetry on fork" do
@@ -920,7 +946,8 @@ defmodule PrismaticClaude.StackConversationTest do
 
       {:ok, _} = StackConversation.fork(0, "feature")
 
-      assert_receive {:telemetry_event, [:prismatic_claude, :stack_conversation, :branch_forked], _, %{from_frame_id: 0, from_branch_id: "main"}}
+      assert_receive {:telemetry_event, [:prismatic_claude, :stack_conversation, :branch_forked], _,
+                      %{from_frame_id: 0, from_branch_id: "main"}}
     end
 
     test "emits telemetry on checkpoint create" do
@@ -931,7 +958,8 @@ defmodule PrismaticClaude.StackConversationTest do
 
       :ok = StackConversation.checkpoint("test-cp")
 
-      assert_receive {:telemetry_event, [:prismatic_claude, :stack_conversation, :checkpoint_created], _, %{name: "test-cp"}}
+      assert_receive {:telemetry_event, [:prismatic_claude, :stack_conversation, :checkpoint_created], _,
+                      %{name: "test-cp"}}
     end
 
     test "emits telemetry on checkpoint restore" do
@@ -943,7 +971,8 @@ defmodule PrismaticClaude.StackConversationTest do
 
       {:ok, _} = StackConversation.goto("test-cp")
 
-      assert_receive {:telemetry_event, [:prismatic_claude, :stack_conversation, :checkpoint_restored], _, %{name: "test-cp"}}
+      assert_receive {:telemetry_event, [:prismatic_claude, :stack_conversation, :checkpoint_restored], _,
+                      %{name: "test-cp"}}
     end
   end
 
@@ -974,6 +1003,7 @@ defmodule PrismaticClaude.StackConversationTest do
       nil ->
         {:ok, _pid} = StackConversation.start_link(persistence_dir: @test_persistence_dir)
         :ok
+
       pid ->
         # Stop existing server and start fresh for clean state
         try do
@@ -981,6 +1011,7 @@ defmodule PrismaticClaude.StackConversationTest do
         catch
           :exit, _ -> :ok
         end
+
         Process.sleep(50)
         {:ok, _pid} = StackConversation.start_link(persistence_dir: @test_persistence_dir)
         :ok

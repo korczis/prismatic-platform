@@ -47,7 +47,7 @@ defmodule Mix.Tasks.Dx.SupremeToolchain.AiadEcosystemTurbo do
 
     # Count AIAD components
     agents = count_aiad_files(".aiad/agents/", "*.agent.md")
-    commands = count_aiad_files(".aiad/commands/", "*.cmd.md")
+    commands = count_aiad_files(".aiad/commands/", "*.md")
     workflows = count_aiad_files(".claude/workflows/", "*.md")
 
     # Analyze agent categories

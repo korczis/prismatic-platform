@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Prismatic.claude.diff.previewPropertyTest do
+defmodule Mix.Tasks.Prismatic.claude().diff.previewPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Prismatic.claude.diff.preview.
 
@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Prismatic.claude.diff.previewPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Prismatic.claude.diff.preview
+  alias Mix.Tasks.Prismatic.claude().diff.preview
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
@@ -22,12 +22,10 @@ defmodule Mix.Tasks.Prismatic.claude.diff.previewPropertyTest do
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all args <- StreamData.term() do
+    check all(args <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Prismatic.Claude.Diff.Preview.run(args)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

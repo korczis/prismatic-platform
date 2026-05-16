@@ -271,7 +271,7 @@ defmodule Mix.Tasks.Trinity.Status do
       total_kuzudb_files: length(Path.wildcard(Path.join(@kuzudb_dir, "*.kz"))),
       total_monte_carlo_tests: length(Path.wildcard(Path.join(@monte_carlo_dir, "*.exs"))),
       total_aiad_agents: length(Path.wildcard(".aiad/agents/*.agent.md")),
-      total_aiad_commands: length(Path.wildcard(".aiad/commands/*.cmd.md"))
+      total_aiad_commands: length(Path.wildcard(".aiad/commands/*.md"))
     }
   end
 

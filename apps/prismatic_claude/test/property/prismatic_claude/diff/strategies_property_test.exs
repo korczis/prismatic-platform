@@ -22,54 +22,52 @@ defmodule PrismaticClaude.Diff.StrategiesPropertyTest do
 
   @tag :property
   property "preview_batch_diff/1 satisfies properties" do
-    check all batch_id <- non_empty_string() do
+    check all(batch_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Diff.Strategies.preview_batch_diff(batch_id)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "apply_batch_diff/2 satisfies properties" do
-    check all batch_id <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            batch_id <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Diff.Strategies.apply_batch_diff(batch_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_conflict_details/2 satisfies properties" do
-    check all batch_id <- non_empty_string(),
-            conflict_id <- non_empty_string() do
+    check all(
+            batch_id <- non_empty_string(),
+            conflict_id <- non_empty_string()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Diff.Strategies.get_conflict_details(batch_id, conflict_id)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "rollback_batch_diff/1 satisfies properties" do
-    check all batch_id <- non_empty_string() do
+    check all(batch_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Diff.Strategies.rollback_batch_diff(batch_id)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "list_pending_diffs/1 satisfies properties" do
-    check all session_id <- non_empty_string() do
+    check all(session_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Diff.Strategies.list_pending_diffs(session_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -86,9 +86,10 @@ defmodule PrismaticClaude.ResourceRegistryErrorTest do
 
     test "handles extremely nested JSON structures" do
       # Create deeply nested JSON (might cause stack overflow in some parsers)
-      nested_json = Enum.reduce(1..100, "{\"value\": \"deep\"}", fn i, acc ->
-        "{\"level_#{i}\": #{acc}}"
-      end)
+      nested_json =
+        Enum.reduce(1..100, ~s({"value": "deep"}), fn i, acc ->
+          "{\"level_#{i}\": #{acc}}"
+        end)
 
       result = Parser.parse_metadata(nested_json, :metadata, "deep.json")
       assert is_map(result)
@@ -198,7 +199,8 @@ defmodule PrismaticClaude.ResourceRegistryErrorTest do
     test "handles permission denied directories", %{temp_dir: temp_dir} do
       restricted_dir = Path.join(temp_dir, "restricted")
       File.mkdir_p!(restricted_dir)
-      File.chmod!(restricted_dir, 0o000)  # No permissions
+      # No permissions
+      File.chmod!(restricted_dir, 0o000)
 
       {:ok, result} = Loader.scan_directory(temp_dir, :aiad)
 
@@ -216,7 +218,8 @@ defmodule PrismaticClaude.ResourceRegistryErrorTest do
 
       unreadable_file = Path.join(agents_dir, "unreadable.md")
       File.write!(unreadable_file, "content")
-      File.chmod!(unreadable_file, 0o000)  # No read permissions
+      # No read permissions
+      File.chmod!(unreadable_file, 0o000)
 
       {:ok, result} = Loader.scan_directory(temp_dir, :aiad)
 
@@ -254,11 +257,12 @@ defmodule PrismaticClaude.ResourceRegistryErrorTest do
       File.write!(changing_file, "initial content")
 
       # Start scan in a task
-      scan_task = Task.async(fn ->
-        # Small delay to allow file modification during scan
-        :timer.sleep(10)
-        Loader.scan_directory(temp_dir, :aiad)
-      end)
+      scan_task =
+        Task.async(fn ->
+          # Small delay to allow file modification during scan
+          :timer.sleep(10)
+          Loader.scan_directory(temp_dir, :aiad)
+        end)
 
       # Modify file during scan
       :timer.sleep(5)
@@ -273,9 +277,10 @@ defmodule PrismaticClaude.ResourceRegistryErrorTest do
 
     test "handles extremely deep directory structures", %{temp_dir: temp_dir} do
       # Create very deep nested directories
-      deep_path = Enum.reduce(1..50, temp_dir, fn i, acc ->
-        Path.join(acc, "level_#{i}")
-      end)
+      deep_path =
+        Enum.reduce(1..50, temp_dir, fn i, acc ->
+          Path.join(acc, "level_#{i}")
+        end)
 
       File.mkdir_p!(deep_path)
       agents_dir = Path.join(deep_path, "agents")
@@ -324,25 +329,27 @@ defmodule PrismaticClaude.ResourceRegistryErrorTest do
       end
 
       # Start concurrent scans and modifications
-      scan_tasks = for _ <- 1..3 do
+      scan_tasks =
+        for _ <- 1..3 do
+          Task.async(fn ->
+            Loader.scan_directory(temp_dir, :aiad)
+          end)
+        end
+
+      modify_task =
         Task.async(fn ->
-          Loader.scan_directory(temp_dir, :aiad)
+          # Modify files during scanning
+          for i <- 11..15 do
+            :timer.sleep(5)
+            File.write!(Path.join(agents_dir, "agent-#{i}.md"), "# New Agent #{i}")
+          end
+
+          # Delete some files
+          for i <- 1..3 do
+            :timer.sleep(5)
+            File.rm(Path.join(agents_dir, "agent-#{i}.md"))
+          end
         end)
-      end
-
-      modify_task = Task.async(fn ->
-        # Modify files during scanning
-        for i <- 11..15 do
-          :timer.sleep(5)
-          File.write!(Path.join(agents_dir, "agent-#{i}.md"), "# New Agent #{i}")
-        end
-
-        # Delete some files
-        for i <- 1..3 do
-          :timer.sleep(5)
-          File.rm(Path.join(agents_dir, "agent-#{i}.md"))
-        end
-      end)
 
       # Wait for all tasks
       scan_results = Task.await_many(scan_tasks, 5000)
@@ -350,6 +357,7 @@ defmodule PrismaticClaude.ResourceRegistryErrorTest do
 
       # All scans should complete without crashing
       assert length(scan_results) == 3
+
       for {:ok, result} <- scan_results do
         assert is_integer(result.total_loaded)
         assert is_integer(result.total_errors)
@@ -365,7 +373,8 @@ defmodule PrismaticClaude.ResourceRegistryErrorTest do
 
       try do
         # Try to create a very large file
-        large_content = "# Large Agent\n" <> String.duplicate("x", 10_000_000)  # 10MB
+        # 10MB
+        large_content = "# Large Agent\n" <> String.duplicate("x", 10_000_000)
         File.write!(large_file, large_content)
 
         {:ok, result} = Loader.scan_directory(temp_dir, :aiad)
@@ -585,9 +594,10 @@ defmodule PrismaticClaude.ResourceRegistryErrorTest do
       :timer.sleep(100)
 
       # Get stats multiple times rapidly
-      stats_list = for _ <- 1..100 do
-        ResourceRegistry.stats()
-      end
+      stats_list =
+        for _ <- 1..100 do
+          ResourceRegistry.stats()
+        end
 
       # All should succeed and have consistent structure
       assert length(stats_list) == 100
@@ -605,7 +615,8 @@ defmodule PrismaticClaude.ResourceRegistryErrorTest do
       try do
         File.write!(Path.join(agents_dir, "TEST.MD"), "# Test Upper")
       rescue
-        _ -> :ok  # Some filesystems don't allow this
+        # Some filesystems don't allow this
+        _ -> :ok
       end
 
       {:ok, result} = Loader.scan_directory(temp_dir, :aiad)
@@ -617,11 +628,12 @@ defmodule PrismaticClaude.ResourceRegistryErrorTest do
       :timer.sleep(100)
 
       # Send many concurrent requests
-      tasks = for _ <- 1..1000 do
-        Task.async(fn ->
-          ResourceRegistry.stats()
-        end)
-      end
+      tasks =
+        for _ <- 1..1000 do
+          Task.async(fn ->
+            ResourceRegistry.stats()
+          end)
+        end
 
       # Should handle high concurrency
       results = Task.await_many(tasks, 10_000)

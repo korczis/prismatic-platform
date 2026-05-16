@@ -1,1 +1,0 @@
-../../.aiad/commands/ramon-mode.cmd.md

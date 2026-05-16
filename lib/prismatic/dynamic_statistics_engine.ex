@@ -453,12 +453,12 @@ defmodule Prismatic.DynamicStatisticsEngine do
   end
 
   defp count_aiad_commands do
-    Path.wildcard(".aiad/commands/**/*.cmd.md")
+    Path.wildcard(".aiad/commands/**/*.md")
     |> length()
   end
 
   defp count_commands_by_category do
-    Path.wildcard(".aiad/commands/**/*.cmd.md")
+    Path.wildcard(".aiad/commands/**/*.md")
     |> Enum.map(&extract_command_category/1)
     |> Enum.group_by(& &1)
     |> Map.new(fn {category, commands} -> {category, length(commands)} end)

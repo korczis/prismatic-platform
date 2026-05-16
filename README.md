@@ -33,11 +33,11 @@ Prismatic is a monorepo intelligence platform with **93 OTP applications** in a 
 
 | Metric | Value |
 |--------|-------|
-| **Umbrella Apps** | 93 |
-| **Source Files** | 15,240 `.ex`/`.exs` files |
-| **Test Files** | 6,248 |
+| **Umbrella Apps** | 94 |
+| **Source Files** | 15,525 `.ex`/`.exs` files |
+| **Test Files** | 6,477 |
 | **AIAD Agents** | 552 |
-| **AIAD Commands** | 228 |
+| **AIAD Commands** | 229 |
 | **Mix Task Files** | 448 |
 | **Pre-commit Hooks** | 26 scripts |
 | **Hex Dependencies** | 237 |
@@ -288,7 +288,7 @@ The platform uses [AIAD (AI-Assisted Development)](.aiad/README.md) — a vendor
 ```
 .aiad/
 ├── agents/     # 552 agent specifications (.agent.md)
-├── commands/   # 228 command definitions (.cmd.md)
+├── commands/   # 228 command definitions (.md)
 ├── doctrine/   # Enforcement doctrines
 ├── policies/   # Quality and compliance policies
 ├── workflows/  # 40 workflow definitions

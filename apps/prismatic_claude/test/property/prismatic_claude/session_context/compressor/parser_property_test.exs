@@ -22,12 +22,10 @@ defmodule PrismaticClaude.SessionContext.Compressor.ParserPropertyTest do
 
   @tag :property
   property "parse/1 satisfies properties" do
-    check all markdown <- StreamData.term() do
+    check all(markdown <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.Compressor.Parser.parse(markdown)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -156,7 +156,7 @@ defmodule Mix.Tasks.Health.Check.AgentChecker do
     command_path = ".aiad/commands/"
 
     if File.dir?(command_path) do
-      command_files = Path.wildcard("#{command_path}*.cmd.md")
+      command_files = Path.wildcard("#{command_path}*.md")
       command_count = length(command_files)
 
       status = cond do

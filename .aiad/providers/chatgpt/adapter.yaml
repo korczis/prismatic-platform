@@ -267,7 +267,7 @@ startup:
 commands:
   registration_method: "function_definitions"
   source_directory: ".aiad/commands/"
-  pattern: "*.cmd.md"
+  pattern: "*.md"
   auto_register: false
   export_format: "openai_functions"
   export_path: ".aiad/providers/chatgpt/functions/aiad-functions.json"

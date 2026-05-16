@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://aiad.dev/schemas/command-spec.schema.json",
   "title": "AIAD Command Specification Schema",
-  "description": "Schema for command specification embedded in .cmd.md files",
+  "description": "Schema for command specification embedded in .md files",
   "type": "object",
   "required": [
     "id",

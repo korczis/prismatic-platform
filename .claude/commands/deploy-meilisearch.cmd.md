@@ -1,1 +1,0 @@
-../../.aiad/commands/deploy-meilisearch.cmd.md

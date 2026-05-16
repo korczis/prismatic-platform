@@ -181,7 +181,7 @@ defmodule AIAD.TimestampEnforcerIntegration do
   def validate_aiad_compliance do
     patterns = [
       ".aiad/agents/*.agent.md",
-      ".aiad/commands/*.cmd.md",
+      ".aiad/commands/*.md",
       ".aiad/pipelines/*.pipe.md",
       ".aiad/export.json",
       ".claude/session-context/*.md",
@@ -229,7 +229,7 @@ defmodule AIAD.TimestampEnforcerIntegration do
       String.contains?(file_path, "backup") -> :backup
       String.contains?(file_path, "export") -> :export
       String.ends_with?(file_path, ".agent.md") -> :agent
-      String.ends_with?(file_path, ".cmd.md") -> :command
+      String.ends_with?(file_path, ".md") -> :command
       String.ends_with?(file_path, ".pipe.md") -> :pipeline
       true -> :generic
     end

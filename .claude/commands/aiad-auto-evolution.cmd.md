@@ -1,1 +1,0 @@
-../../.aiad/commands/aiad-auto-evolution.cmd.md

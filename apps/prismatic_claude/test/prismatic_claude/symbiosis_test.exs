@@ -7,9 +7,10 @@ defmodule PrismaticClaude.SymbiosisTest do
   """
 
   use ExUnit.Case, async: true
-  doctest PrismaticClaude.Symbiosis
 
   alias PrismaticClaude.Symbiosis
+
+  doctest PrismaticClaude.Symbiosis
 
   setup do
     # Start Symbiosis GenServer for each test

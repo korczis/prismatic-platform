@@ -621,8 +621,8 @@ end
 
 - [Meta-Evolution Config](./config.yaml)
 - [3NL Recursive Orchestrator](./3nl-recursive-orchestrator.md)
-- [/mendelize Command](../commands/mendelize.cmd.md)
-- [/mycelialize Command](../commands/mycelialize.cmd.md)
+- [/mendelize Command](../commands/mendelize.md)
+- [/mycelialize Command](../commands/mycelialize.md)
 
 ---
 

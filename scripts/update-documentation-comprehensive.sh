@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 
 # Collect current metrics
 AIAD_AGENTS=$(find .aiad/agents/ -name "*.agent.md" | wc -l | tr -d ' ')
-AIAD_COMMANDS=$(find .aiad/commands/ -name "*.cmd.md" | wc -l | tr -d ' ')
+AIAD_COMMANDS=$(find .aiad/commands/ -name "*.md" | wc -l | tr -d ' ')
 UMBRELLA_APPS=$(find apps/ -maxdepth 1 -type d | grep -v "^apps/$" | wc -l | tr -d ' ')
 ELIXIR_FILES=$(find apps/ lib/ -name "*.ex" -o -name "*.exs" | wc -l | tr -d ' ')
 ELIXIR_LOC=$(find apps/ lib/ -name "*.ex" -exec cat {} \; | wc -l | tr -d ' ')

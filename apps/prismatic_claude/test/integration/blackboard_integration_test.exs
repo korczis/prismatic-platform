@@ -25,15 +25,19 @@ defmodule PrismaticClaude.BlackboardIntegrationTest do
   setup do
     # Stop any existing Blackboard process to get a clean slate
     case Process.whereis(Blackboard) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           GenServer.stop(pid, :normal, 1000)
         catch
           :exit, _ -> :ok
         end
+
         # Wait for process to terminate and ETS tables to be cleaned up
         ref = Process.monitor(pid)
+
         receive do
           {:DOWN, ^ref, :process, ^pid, _} -> :ok
         after
@@ -118,22 +122,24 @@ defmodule PrismaticClaude.BlackboardIntegrationTest do
       agents = ["security-scanner", "vuln-analyzer", "report-generator"]
 
       for agent <- agents do
-        assert :ok = Blackboard.record_agent_trace(
-          context.uuid,
-          agent,
-          :processing,
-          :rand.uniform(5000),
-          %{started_at: DateTime.utc_now()}
-        )
+        assert :ok =
+                 Blackboard.record_agent_trace(
+                   context.uuid,
+                   agent,
+                   :processing,
+                   :rand.uniform(5000),
+                   %{started_at: DateTime.utc_now()}
+                 )
       end
 
       # 4. Record response archive
       response = %{
         agent: "report-generator",
-        content: "Analysis complete. Found 3 potential vulnerabilities: " <>
-                 "1) SQL injection risk in /api/users endpoint. " <>
-                 "2) XSS vulnerability in search form. " <>
-                 "3) Outdated dependency with known CVE.",
+        content:
+          "Analysis complete. Found 3 potential vulnerabilities: " <>
+            "1) SQL injection risk in /api/users endpoint. " <>
+            "2) XSS vulnerability in search form. " <>
+            "3) Outdated dependency with known CVE.",
         latency_ms: 12_500,
         metadata: %{vuln_count: 3, severity: :medium}
       }
@@ -141,21 +147,25 @@ defmodule PrismaticClaude.BlackboardIntegrationTest do
       assert :ok = Blackboard.record_response_archive(context.uuid, response, 0.92)
 
       # 5. Record pattern emergence
-      assert :ok = Blackboard.record_pattern_emergence(
-        :security_finding,
-        %{
-          vuln_types: [:sql_injection, :xss, :outdated_deps],
-          detection_method: :automated,
-          confidence: 0.92
-        },
-        0.95
-      )
+      assert :ok =
+               Blackboard.record_pattern_emergence(
+                 :security_finding,
+                 %{
+                   vuln_types: [:sql_injection, :xss, :outdated_deps],
+                   detection_method: :automated,
+                   confidence: 0.92
+                 },
+                 0.95
+               )
 
       # 6. Verify complete lifecycle recorded
       status = Blackboard.get_memory_status()
-      assert status.memory_distribution.hot >= 4  # nutrient, routing, 3 agent traces, response
-      assert status.memory_distribution.warm >= 1  # pattern emergence
-      assert status.memory_distribution.patterns >= 4  # routing, 3 agents, response
+      # nutrient, routing, 3 agent traces, response
+      assert status.memory_distribution.hot >= 4
+      # pattern emergence
+      assert status.memory_distribution.warm >= 1
+      # routing, 3 agents, response
+      assert status.memory_distribution.patterns >= 4
 
       # 7. Verify pattern analysis
       analysis = Blackboard.get_pattern_analysis()
@@ -167,13 +177,15 @@ defmodule PrismaticClaude.BlackboardIntegrationTest do
     test "simulates evolution cycle with genetic memory" do
       # Run multiple evolution cycles
       for cycle <- 1..5 do
-        mutations = Enum.map(1..cycle, fn i ->
-          %{type: Enum.random([:crossover, :mutation, :insertion]), gene: "gene-#{i}"}
-        end)
+        mutations =
+          Enum.map(1..cycle, fn i ->
+            %{type: Enum.random([:crossover, :mutation, :insertion]), gene: "gene-#{i}"}
+          end)
 
-        selections = Enum.map(1..3, fn i ->
-          %{id: "variant-#{cycle}-#{i}", fitness: :rand.uniform()}
-        end)
+        selections =
+          Enum.map(1..3, fn i ->
+            %{id: "variant-#{cycle}-#{i}", fitness: :rand.uniform()}
+          end)
 
         fitness_scores = Enum.map(1..10, fn _ -> :rand.uniform() end)
 
@@ -225,7 +237,8 @@ defmodule PrismaticClaude.BlackboardIntegrationTest do
 
       # Verify all traces recorded
       traces = Blackboard.get_memories(:agent_trace)
-      assert length(traces) >= 30  # 10 agents × 3 stages
+      # 10 agents × 3 stages
+      assert length(traces) >= 30
 
       # Verify patterns captured
       patterns = Blackboard.search_patterns(:agent_performance)
@@ -287,8 +300,10 @@ defmodule PrismaticClaude.BlackboardIntegrationTest do
       status = Blackboard.get_memory_status()
 
       # Verify tier distribution
-      assert status.memory_distribution.hot >= 2  # nutrient + vitals
-      assert status.memory_distribution.warm >= 2  # evolution + pattern
+      # nutrient + vitals
+      assert status.memory_distribution.hot >= 2
+      # evolution + pattern
+      assert status.memory_distribution.warm >= 2
     end
 
     test "verifies memory health calculation" do
@@ -350,7 +365,7 @@ defmodule PrismaticClaude.BlackboardIntegrationTest do
       for _ <- 1..20 do
         latency = :rand.uniform(5000)
         # Inverse correlation: lower latency = higher quality
-        quality = max(0.1, 1.0 - (latency / 6000))
+        quality = max(0.1, 1.0 - latency / 6000)
 
         response = %{
           agent: "quality-test-agent",
@@ -465,7 +480,8 @@ defmodule PrismaticClaude.BlackboardIntegrationTest do
 
       # Verify data integrity
       status = Blackboard.get_memory_status()
-      assert status.memory_distribution.hot >= 50  # At least initial entries
+      # At least initial entries
+      assert status.memory_distribution.hot >= 50
     end
   end
 

@@ -540,7 +540,7 @@ end
 - [Meta-Evolution Config](./config.yaml)
 - [Genetic Encoding Spec](./genetic-encoding-spec.md)
 - [Population Dynamics](./population-dynamics.md)
-- [/mendelize Command](../commands/mendelize.cmd.md)
+- [/mendelize Command](../commands/mendelize.md)
 - [Emergence Detector Agent](../agents/emergence-detector-specialist.agent.md)
 
 ---

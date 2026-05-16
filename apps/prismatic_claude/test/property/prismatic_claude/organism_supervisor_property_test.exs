@@ -22,12 +22,10 @@ defmodule PrismaticClaude.OrganismSupervisorPropertyTest do
 
   @tag :property
   property "emergency_restart/1 satisfies properties" do
-    check all component <- StreamData.term() do
+    check all(component <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.OrganismSupervisor.emergency_restart(component)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

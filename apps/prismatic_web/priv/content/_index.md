@@ -287,7 +287,7 @@ Counts below were produced by direct repository inspection (`find`, `wc -l`, `gr
 | Test files (`*_test.exs`) | 6,457 | `find apps -name "*_test.exs" \| wc -l` |
 | Total Elixir LOC (lib + test) | ~99,834 | `find apps -name "*.ex" -o -name "*.exs" \| xargs wc -l` |
 | AIAD agent definition files | 1,110 | `find .aiad -name "*.agent.md" \| wc -l` |
-| AIAD command definition files | 231 | `find .aiad -name "*.cmd.md" \| wc -l` |
+| AIAD command definition files | 231 | `find .aiad -name "*.md" \| wc -l` |
 | Pre-commit hooks | 34 | `ls .githooks/pre-commit.d/ \| wc -l` |
 | OSINT adapter modules | 130 | `find apps/prismatic_osint_sources/lib -name "*.ex" -path "*/adapters/*" \| wc -l` |
 | Czech OSINT adapters | 40 | `find apps/prismatic_osint_sources/lib -path "*czech*" -name "*.ex" \| wc -l` |

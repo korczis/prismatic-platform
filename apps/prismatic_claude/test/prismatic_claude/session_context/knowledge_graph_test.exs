@@ -17,6 +17,7 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphTest do
       Enum.each(session_ids, fn session_id ->
         files = File.ls!(session_dir)
         matching = Enum.filter(files, &String.contains?(&1, session_id))
+
         Enum.each(matching, fn file ->
           File.rm_rf!(Path.join(session_dir, file))
         end)
@@ -183,10 +184,11 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphTest do
     test "finds sessions in date range", %{session_ids: session_ids} do
       {:ok, _graph_id} = KnowledgeGraph.build_graph_from_sessions(session_ids)
 
-      {:ok, sequence} = KnowledgeGraph.find_session_sequence(
-        from_date: ~D[2025-11-01],
-        to_date: ~D[2025-11-30]
-      )
+      {:ok, sequence} =
+        KnowledgeGraph.find_session_sequence(
+          from_date: ~D[2025-11-01],
+          to_date: ~D[2025-11-30]
+        )
 
       assert is_list(sequence)
       # Sequence should be ordered by date
@@ -194,10 +196,11 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphTest do
     end
 
     test "handles date range with no sessions" do
-      {:ok, sequence} = KnowledgeGraph.find_session_sequence(
-        from_date: ~D[2099-01-01],
-        to_date: ~D[2099-12-31]
-      )
+      {:ok, sequence} =
+        KnowledgeGraph.find_session_sequence(
+          from_date: ~D[2099-01-01],
+          to_date: ~D[2099-12-31]
+        )
 
       assert sequence == []
     end
@@ -313,10 +316,12 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphTest do
       assert is_map(impact)
 
       # Find session sequence
-      {:ok, sequence} = KnowledgeGraph.find_session_sequence(
-        from_date: ~D[2025-11-01],
-        to_date: ~D[2025-11-30]
-      )
+      {:ok, sequence} =
+        KnowledgeGraph.find_session_sequence(
+          from_date: ~D[2025-11-01],
+          to_date: ~D[2025-11-30]
+        )
+
       assert is_list(sequence)
     end
   end
@@ -325,7 +330,7 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphTest do
     test "handles malformed session data gracefully" do
       # Create a session with minimal/malformed data
       session_dir = ".claude/session-context"
-      malformed_id = "malformed-#{:rand.uniform(10000)}"
+      malformed_id = "malformed-#{:rand.uniform(10_000)}"
 
       malformed_content = """
       # Malformed Session
@@ -365,7 +370,7 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraphTest do
 
   defp create_test_sessions(session_dir, count) do
     Enum.map(1..count, fn i ->
-      session_id = "test-session-#{:rand.uniform(100000)}"
+      session_id = "test-session-#{:rand.uniform(100_000)}"
 
       content = """
       # Test Session #{i}

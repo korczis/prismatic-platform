@@ -46,7 +46,7 @@
 - CI/CD integration
 
 ### 2. /route-test Command
-**File**: `.aiad/commands/route_test.cmd.md`
+**File**: `.aiad/commands/route_test.md`
 **Status**: ✅ DEPLOYED
 **Syntax**: `/route-test [--scope <targets>] [--auth <user-type>] [--performance] [--export]`
 **Integration**: Quality gates, CI/CD pipelines

@@ -138,8 +138,10 @@ defmodule PrismaticClaude.EnergyTest do
       Energy.allocate(:mendel, 100.0)
 
       # Consume different amounts
-      Energy.consume(:blackboard, 90.0)  # 90% utilization
-      Energy.consume(:mendel, 30.0)      # 30% utilization
+      # 90% utilization
+      Energy.consume(:blackboard, 90.0)
+      # 30% utilization
+      Energy.consume(:mendel, 30.0)
 
       efficiency = Energy.measure_efficiency()
 
@@ -156,9 +158,12 @@ defmodule PrismaticClaude.EnergyTest do
       Energy.allocate(:component_b, 100.0)
       Energy.allocate(:component_c, 100.0)
 
-      Energy.consume(:component_a, 95.0)  # High efficiency
-      Energy.consume(:component_b, 50.0)  # Medium efficiency
-      Energy.consume(:component_c, 10.0)  # Low efficiency
+      # High efficiency
+      Energy.consume(:component_a, 95.0)
+      # Medium efficiency
+      Energy.consume(:component_b, 50.0)
+      # Low efficiency
+      Energy.consume(:component_c, 10.0)
 
       efficiency = Energy.measure_efficiency()
 
@@ -262,7 +267,8 @@ defmodule PrismaticClaude.EnergyTest do
       state = Energy.get_state()
 
       # Verify consumption tracking
-      assert state.consumed >= 45.0  # Total consumed: 10 + 20 + 15
+      # Total consumed: 10 + 20 + 15
+      assert state.consumed >= 45.0
     end
   end
 

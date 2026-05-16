@@ -237,7 +237,7 @@ defmodule PrismaticClaude.SessionContext.Compressor.ParserTest do
       """
 
       assert {:ok, sections} = Parser.parse(content)
-      assert !Enum.empty?(sections.actions)
+      refute Enum.empty?(sections.actions)
     end
   end
 
@@ -363,7 +363,7 @@ defmodule PrismaticClaude.SessionContext.Compressor.ParserTest do
       """
 
       assert {:ok, sections} = Parser.parse(content)
-      assert !Enum.empty?(sections.files)
+      refute Enum.empty?(sections.files)
     end
 
     test "extracts various file extensions" do
@@ -400,8 +400,8 @@ defmodule PrismaticClaude.SessionContext.Compressor.ParserTest do
       assert {:ok, sections} = Parser.parse(content)
       # Should filter out "Not a file path"
       assert Enum.all?(sections.files, fn f ->
-        String.contains?(f, "/") or String.ends_with?(f, [".ex", ".exs", ".md", ".json"])
-      end)
+               String.contains?(f, "/") or String.ends_with?(f, [".ex", ".exs", ".md", ".json"])
+             end)
     end
   end
 

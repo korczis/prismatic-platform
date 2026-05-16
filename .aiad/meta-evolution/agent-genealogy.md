@@ -570,7 +570,7 @@ end
 - [Meta-Evolution Config](./config.yaml)
 - [Emergence-to-Genetics Pipeline](./emergence-to-genetics-pipeline.md)
 - [Self-Aware Agent Template](../agents/templates/self-aware-agent.template.md)
-- [/mendelize Command](../commands/mendelize.cmd.md)
+- [/mendelize Command](../commands/mendelize.md)
 
 ---
 

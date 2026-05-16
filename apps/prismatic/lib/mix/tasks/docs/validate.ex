@@ -592,7 +592,7 @@ defmodule Mix.Tasks.Docs.Validate do
 
     command_files =
       if File.exists?(command_dir) do
-        Path.wildcard(Path.join(command_dir, "**/*.cmd.md"))
+        Path.wildcard(Path.join(command_dir, "**/*.md"))
       else
         []
       end

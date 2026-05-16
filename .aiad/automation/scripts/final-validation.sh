@@ -57,7 +57,7 @@ check_component ".aiad/pipelines/brainstorm-to-wiki-pipeline.pipe.md" "Brainstor
 
 echo
 log_info "📝 Command & Infrastructure Validation"
-check_component ".aiad/commands/gitlab-auto-sync.cmd.md" "GitLab Auto-Sync Command"
+check_component ".aiad/commands/gitlab-auto-sync.md" "GitLab Auto-Sync Command"
 check_component ".aiad/scripts/setup-gitlab-automation.sh" "Setup Script"
 
 echo

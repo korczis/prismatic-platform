@@ -331,9 +331,9 @@ target-project/
 │   │   ├── session-context-synthesizer.agent.md
 │   │   └── [language-specific].agent.md
 │   ├── commands/                   # Selected commands
-│   │   ├── inject.cmd.md
-│   │   ├── code.cmd.md
-│   │   └── fix.cmd.md
+│   │   ├── inject.md
+│   │   ├── code.md
+│   │   └── fix.md
 │   ├── workflows/                  # Selected workflows
 │   │   └── self-development.workflow.md
 │   ├── bin/                        # AIAD tooling

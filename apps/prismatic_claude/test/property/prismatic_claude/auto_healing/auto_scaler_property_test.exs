@@ -22,24 +22,23 @@ defmodule PrismaticClaude.AutoHealing.AutoScalerPropertyTest do
 
   @tag :property
   property "scale_resource/3 satisfies properties" do
-    check all resource <- StreamData.term(),
+    check all(
+            resource <- StreamData.term(),
             direction <- StreamData.term(),
-            amount <- StreamData.float(min: 0.0) do
+            amount <- StreamData.float(min: 0.0)
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.AutoScaler.scale_resource(resource, direction, amount)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_scaling_history/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.AutoScaler.get_scaling_history(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

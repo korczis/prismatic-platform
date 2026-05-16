@@ -33,7 +33,7 @@ validate:
     schema: "schemas/manifest.schema.json"
   - file: "agents/*.agent.md"
     schema: "schemas/agent-spec.schema.json"
-  - file: "commands/*.cmd.md"
+  - file: "commands/*.md"
     schema: "schemas/command-spec.schema.json"
   - file: "pipelines/*.pipe.md"
     schema: "schemas/pipeline-spec.schema.json"

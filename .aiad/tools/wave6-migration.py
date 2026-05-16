@@ -1183,7 +1183,7 @@ Related commands in the {cmd_def['category']} category.
 - **Last Updated**: 2025-11-13
 """
 
-    file_path = COMMANDS_DIR / f"{cmd_id}.cmd.md"
+    file_path = COMMANDS_DIR / f"{cmd_id}.md"
     with open(file_path, 'w') as f:
         f.write(content)
 

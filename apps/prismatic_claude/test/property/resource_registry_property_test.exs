@@ -40,12 +40,13 @@ defmodule PrismaticClaude.ResourceRegistryPropertyTest do
   def valid_resource_id do
     let [
       prefix <- oneof(["agent", "command", "policy", "workflow", "session"]),
-      suffix <- oneof([
-        "",
-        "-" <> string(:alphanumeric),
-        "_" <> string(:alphanumeric),
-        "-" <> integer(1, 999) |> map(&to_string/1)
-      ])
+      suffix <-
+        oneof([
+          "",
+          "-" <> string(:alphanumeric),
+          "_" <> string(:alphanumeric),
+          ("-" <> integer(1, 999)) |> map(&to_string/1)
+        ])
     ] do
       prefix <> suffix
     end
@@ -116,10 +117,9 @@ defmodule PrismaticClaude.ResourceRegistryPropertyTest do
       result = Parser.parse_metadata(content, :agent, "test.md")
 
       # If parsing succeeds, result should be a map
-      is_map(result) and
-
       # Should not corrupt the original content
-      is_binary(content)
+      is_map(result) and
+        is_binary(content)
     end
   end
 
@@ -160,13 +160,13 @@ defmodule PrismaticClaude.ResourceRegistryPropertyTest do
       stats = ResourceRegistry.stats()
 
       stats.agents_count >= 0 and
-      stats.commands_count >= 0 and
-      stats.policies_count >= 0 and
-      stats.workflows_count >= 0 and
-      stats.sessions_count >= 0 and
-      stats.metadata_count >= 0 and
-      stats.total_resources >= 0 and
-      stats.scan_count >= 0
+        stats.commands_count >= 0 and
+        stats.policies_count >= 0 and
+        stats.workflows_count >= 0 and
+        stats.sessions_count >= 0 and
+        stats.metadata_count >= 0 and
+        stats.total_resources >= 0 and
+        stats.scan_count >= 0
     end
   end
 
@@ -242,7 +242,7 @@ defmodule PrismaticClaude.ResourceRegistryPropertyTest do
 
         # All should return same count (case insensitive)
         length(lower_results) == length(upper_results) and
-        length(upper_results) == length(mixed_results)
+          length(upper_results) == length(mixed_results)
       end
     end
   end
@@ -266,7 +266,8 @@ defmodule PrismaticClaude.ResourceRegistryPropertyTest do
         {:ok, result} = Loader.scan_directory(test_dir, :aiad)
 
         # Should load both files without ID collision
-        result.total_loaded >= 2 or result.total_loaded == 0  # May be 0 if not recognized as agents
+        # May be 0 if not recognized as agents
+        result.total_loaded >= 2 or result.total_loaded == 0
       end
     end
   end
@@ -292,9 +293,9 @@ defmodule PrismaticClaude.ResourceRegistryPropertyTest do
       stats_after = ResourceRegistry.stats()
 
       # Scan count should increase
-      stats_after.scan_count >= stats_before.scan_count and
       # Resource counts should be non-negative
-      stats_after.total_resources >= 0
+      stats_after.scan_count >= stats_before.scan_count and
+        stats_after.total_resources >= 0
     end
   end
 
@@ -333,16 +334,17 @@ defmodule PrismaticClaude.ResourceRegistryPropertyTest do
 
   # Focused property test for content parsing edge cases
   property "Parser handles special characters and encoding", [:verbose] do
-    forall special_content <- oneof([
-      # Unicode content
-      "# Tesßt Ágent\nÜnicode çontent with émojis 🚀",
-      # Control characters
-      "# Test\n\0\x01\x02content",
-      # Very long lines
-      "# " <> String.duplicate("x", 10_000),
-      # Mixed line endings
-      "# Test\r\nContent\nMore\r\nContent"
-    ]) do
+    forall special_content <-
+             oneof([
+               # Unicode content
+               "# Tesßt Ágent\nÜnicode çontent with émojis 🚀",
+               # Control characters
+               "# Test\n\0\x01\x02content",
+               # Very long lines
+               "# " <> String.duplicate("x", 10_000),
+               # Mixed line endings
+               "# Test\r\nContent\nMore\r\nContent"
+             ]) do
       result = Parser.parse_metadata(special_content, :agent, "test.md")
 
       # Should handle gracefully without crashing
@@ -356,16 +358,17 @@ defmodule PrismaticClaude.ResourceRegistryPropertyTest do
       :timer.sleep(100)
 
       # Execute operations concurrently
-      tasks = Enum.map(operations, fn op ->
-        Task.async(fn ->
-          case op do
-            :lookup -> ResourceRegistry.lookup(:agent, "test")
-            :list -> ResourceRegistry.list(:agent)
-            :search -> ResourceRegistry.search("test")
-            :stats -> ResourceRegistry.stats()
-          end
+      tasks =
+        Enum.map(operations, fn op ->
+          Task.async(fn ->
+            case op do
+              :lookup -> ResourceRegistry.lookup(:agent, "test")
+              :list -> ResourceRegistry.list(:agent)
+              :search -> ResourceRegistry.search("test")
+              :stats -> ResourceRegistry.stats()
+            end
+          end)
         end)
-      end)
 
       # All should complete without crashing
       results = Task.await_many(tasks, 5000)

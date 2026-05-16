@@ -117,9 +117,11 @@ defmodule PrismaticClaude.Telemetry.MetricsPerformanceTest do
   describe "sustained load performance" do
     @tag timeout: 15_000
     test "handles 10,000 metrics at controlled 1000/sec rate" do
-      target_rate = 1000  # metrics per second
+      # metrics per second
+      target_rate = 1000
       total_metrics = 10_000
-      interval_ms = 1  # Send 1 metric every 1ms = 1000/sec
+      # Send 1 metric every 1ms = 1000/sec
+      interval_ms = 1
 
       start_time = System.monotonic_time(:millisecond)
 
@@ -192,7 +194,8 @@ defmodule PrismaticClaude.Telemetry.MetricsPerformanceTest do
     end
 
     test "handles mixed concurrent workload (violations + storage + A/B)" do
-      num_iterations = 333  # 333 * 3 = 999 ≈ 1000 metrics
+      # 333 * 3 = 999 ≈ 1000 metrics
+      num_iterations = 333
 
       start_time = System.monotonic_time(:millisecond)
 
@@ -265,7 +268,8 @@ defmodule PrismaticClaude.Telemetry.MetricsPerformanceTest do
       p95_idx = div(num_samples * 95, 100)
       p99_idx = div(num_samples * 99, 100)
 
-      p50 = Enum.at(sorted_latencies, p50_idx) / 1000  # Convert to ms
+      # Convert to ms
+      p50 = Enum.at(sorted_latencies, p50_idx) / 1000
       p95 = Enum.at(sorted_latencies, p95_idx) / 1000
       p99 = Enum.at(sorted_latencies, p99_idx) / 1000
       avg = Enum.sum(latencies) / num_samples / 1000
@@ -341,7 +345,8 @@ defmodule PrismaticClaude.Telemetry.MetricsPerformanceTest do
       # Verify GenServer is still responsive
       summary = Metrics.get_violation_summary()
       assert summary.total_violations == count
-      assert count > 2000  # Should process at least 2000 metrics in 3 seconds
+      # Should process at least 2000 metrics in 3 seconds
+      assert count > 2000
 
       throughput = count / 3.0
 
@@ -351,7 +356,8 @@ defmodule PrismaticClaude.Telemetry.MetricsPerformanceTest do
       IO.puts("     Throughput: #{Float.round(throughput, 2)} metrics/sec")
       IO.puts("     ✅ GenServer remained responsive")
 
-      assert throughput >= 666  # At least 666/sec average over 3 seconds
+      # At least 666/sec average over 3 seconds
+      assert throughput >= 666
     end
 
     test "no process crashes or errors under load" do

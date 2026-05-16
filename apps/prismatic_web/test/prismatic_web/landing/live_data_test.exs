@@ -178,7 +178,7 @@ defmodule PrismaticWeb.Landing.LiveDataTest do
       bundle = LiveData.bundle()
 
       assert is_integer(truth.count)
-      assert truth.count > 100, "PlatformTruth must find >100 .cmd.md files; got #{truth.count}"
+      assert truth.count > 100, "PlatformTruth must find >100 .md files; got #{truth.count}"
 
       assert bundle.platform.commands == truth.count,
              "LiveData.platform.commands (#{bundle.platform.commands}) must match " <>

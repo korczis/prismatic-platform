@@ -343,7 +343,7 @@ agent-spec:
 
 ### Command Specification
 
-**File**: `.aiad/commands/trinity.cmd.md`
+**File**: `.aiad/commands/trinity.md`
 
 ```yaml
 command-spec:

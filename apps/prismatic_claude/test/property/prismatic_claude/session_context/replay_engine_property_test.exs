@@ -22,96 +22,94 @@ defmodule PrismaticClaude.SessionContext.ReplayEnginePropertyTest do
 
   @tag :property
   property "replay/2 satisfies properties" do
-    check all session_id <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            session_id <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.ReplayEngine.replay(session_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "replay_until/2 satisfies properties" do
-    check all session_id <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            session_id <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.ReplayEngine.replay_until(session_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "replay_from_to/2 satisfies properties" do
-    check all session_id <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            session_id <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.ReplayEngine.replay_from_to(session_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_replay_state/1 satisfies properties" do
-    check all replay_id <- non_empty_string() do
+    check all(replay_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.ReplayEngine.get_replay_state(replay_id)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "pause/1 satisfies properties" do
-    check all replay_id <- non_empty_string() do
+    check all(replay_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.ReplayEngine.pause(replay_id)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "resume/1 satisfies properties" do
-    check all replay_id <- non_empty_string() do
+    check all(replay_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.ReplayEngine.resume(replay_id)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "stop/1 satisfies properties" do
-    check all replay_id <- non_empty_string() do
+    check all(replay_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.ReplayEngine.stop(replay_id)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "wait_for_completion/2 satisfies properties" do
-    check all replay_id <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            replay_id <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.ReplayEngine.wait_for_completion(replay_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_history/1 satisfies properties" do
-    check all replay_id <- non_empty_string() do
+    check all(replay_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.ReplayEngine.get_history(replay_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -1,1 +1,0 @@
-../../.aiad/commands/delta-force.cmd.md

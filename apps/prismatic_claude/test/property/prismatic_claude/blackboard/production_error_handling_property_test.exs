@@ -22,69 +22,74 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingPropertyTest do
 
   @tag :property
   property "call_with_circuit_breaker/3 satisfies properties" do
-    check all circuit_breaker <- StreamData.term(),
+    check all(
+            circuit_breaker <- StreamData.term(),
             fun <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Blackboard.ProductionErrorHandling.call_with_circuit_breaker(circuit_breaker, fun, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "retry_with_backoff/2 satisfies properties" do
-    check all fun <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            fun <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Blackboard.ProductionErrorHandling.retry_with_backoff(fun, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "check_subsystem_health/2 satisfies properties" do
-    check all subsystem <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            subsystem <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Blackboard.ProductionErrorHandling.check_subsystem_health(subsystem, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "classify_error/2 satisfies properties" do
-    check all error <- StreamData.term(),
-            context <- StreamData.string(:alphanumeric) do
+    check all(
+            error <- StreamData.term(),
+            context <- StreamData.string(:alphanumeric)
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Blackboard.ProductionErrorHandling.classify_error(error, context)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "enable_degraded_mode/3 satisfies properties" do
-    check all subsystem <- StreamData.term(),
+    check all(
+            subsystem <- StreamData.term(),
             degradation_level <- StreamData.term(),
-            reason <- StreamData.term() do
+            reason <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticClaude.Blackboard.ProductionErrorHandling.enable_degraded_mode(subsystem, degradation_level, reason)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticClaude.Blackboard.ProductionErrorHandling.enable_degraded_mode(subsystem, degradation_level, reason)
 
+      assert result != nil or is_nil(result)
     end
   end
 
   @tag :property
   property "disable_degraded_mode/1 satisfies properties" do
-    check all subsystem <- StreamData.term() do
+    check all(subsystem <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Blackboard.ProductionErrorHandling.disable_degraded_mode(subsystem)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

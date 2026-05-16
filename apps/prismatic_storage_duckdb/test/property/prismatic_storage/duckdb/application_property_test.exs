@@ -23,21 +23,24 @@ defmodule PrismaticStorage.Duckdb.ApplicationPropertyTest do
   @tag :property
   @tag :skip
   property "start/2 with valid arguments" do
-    check all type <- StreamData.member_of([:normal, :temporary]),
-            args <- StreamData.list_of(StreamData.term(), max_length: 3) do
+    check all(
+            type <- StreamData.member_of([:normal, :temporary]),
+            args <- StreamData.list_of(StreamData.term(), max_length: 3)
+          ) do
       # Application start should return a supervision tree result
       case Application.start(type, args) do
         {:ok, pid} when is_pid(pid) ->
           # Valid supervisor PID returned
           assert Process.alive?(pid)
+
         {:error, {:already_started, pid}} when is_pid(pid) ->
           # Already started is acceptable
           assert Process.alive?(pid)
+
         {:error, reason} ->
           # Other errors are acceptable in testing
           assert is_atom(reason) or is_tuple(reason)
       end
     end
   end
-
 end

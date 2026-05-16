@@ -184,7 +184,7 @@
     "green-beret": "strategic-command",
     "registry-sync": "registry-auto-sync-coordinator",
     "enforce-compression": "context-compression-enforcer",
-    "gitlab-enforce.cmd.md": "brutal-gitlab-enforcer",
+    "gitlab-enforce.md": "brutal-gitlab-enforcer",
     "evolve-mycelialize": "evolution-mycelial-fusion-commander",
     "health": "health-monitoring-specialist",
     "deploy-production": "deployment-commander",
@@ -458,7 +458,7 @@
       "debrief"
     ],
     "brutal-gitlab-enforcer": [
-      "gitlab-enforce.cmd.md"
+      "gitlab-enforce.md"
     ],
     "deployment-rollback-specialist": [
       "rollback"

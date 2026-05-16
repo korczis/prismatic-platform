@@ -1,8 +1,9 @@
 defmodule PrismaticClaude.Diff.SemanticTest do
   use ExUnit.Case, async: true
-  doctest PrismaticClaude.Diff.Semantic
 
   alias PrismaticClaude.Diff.Semantic
+
+  doctest PrismaticClaude.Diff.Semantic
 
   doctest Semantic
 
@@ -173,6 +174,7 @@ defmodule PrismaticClaude.Diff.SemanticTest do
 
     test "applies multiple operations in sequence" do
       base = %{"a" => 1}
+
       patches = [
         {:add, "/b", 2},
         {:replace, "/a", 10},
@@ -200,6 +202,7 @@ defmodule PrismaticClaude.Diff.SemanticTest do
   describe "preview/2" do
     test "generates human-readable diff preview" do
       base = %{"name" => "test", "version" => 1}
+
       patches = [
         {:replace, "/version", 2},
         {:add, "/new_field", "value"}
@@ -232,9 +235,10 @@ defmodule PrismaticClaude.Diff.SemanticTest do
 
   describe "telemetry" do
     test "emits preview telemetry on successful merge" do
-      ref = :telemetry_test.attach_event_handlers(self(), [
-        [:prismatic_claude, :diff, :preview]
-      ])
+      ref =
+        :telemetry_test.attach_event_handlers(self(), [
+          [:prismatic_claude, :diff, :preview]
+        ])
 
       base = %{"version" => 1}
       current = %{"version" => 2}
@@ -248,9 +252,10 @@ defmodule PrismaticClaude.Diff.SemanticTest do
     end
 
     test "emits preview telemetry on conflict" do
-      ref = :telemetry_test.attach_event_handlers(self(), [
-        [:prismatic_claude, :diff, :preview]
-      ])
+      ref =
+        :telemetry_test.attach_event_handlers(self(), [
+          [:prismatic_claude, :diff, :preview]
+        ])
 
       base = %{"version" => 1}
       current = %{"version" => 2}

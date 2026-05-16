@@ -1,9 +1,9 @@
 defmodule PrismaticClaude.SessionContext.PVMCompilerTest do
   use ExUnit.Case, async: true
 
-  alias PVM.{Instruction, Program}
   alias PrismaticClaude.SessionContext.PVMCompiler
   alias PrismaticClaude.SessionContext.PVMCompiler.Instructions
+  alias PVM.{Instruction, Program}
 
   describe "compile/2" do
     test "compiles simple session IR to PVM program" do
@@ -12,7 +12,7 @@ defmodule PrismaticClaude.SessionContext.PVMCompilerTest do
       assert {:ok, %Program{} = program} = PVMCompiler.compile(ir_case)
       assert program.version == "1.0.0"
       assert program.source_ir_id == ir_case.case_id
-      assert !Enum.empty?(program.instructions)
+      refute Enum.empty?(program.instructions)
       assert is_map(program.registers)
       assert is_list(program.parallel_groups)
     end
@@ -59,7 +59,7 @@ defmodule PrismaticClaude.SessionContext.PVMCompilerTest do
       ir_case = build_session_ir_with_parallel_actions()
 
       assert {:ok, program} = PVMCompiler.compile(ir_case, parallel: true)
-      assert !Enum.empty?(program.parallel_groups)
+      refute Enum.empty?(program.parallel_groups)
     end
 
     test "skips parallel detection when parallel: false" do
@@ -114,13 +114,15 @@ defmodule PrismaticClaude.SessionContext.PVMCompilerTest do
       assert {:ok, order} = PVMCompiler.topological_sort(ir_case)
 
       # Find indices of dependent nodes
-      file_change_idx = Enum.find_index(order, fn id ->
-        Enum.find(ir_case.nodes, &(&1.id == id)).op == "session_context.file_change"
-      end)
+      file_change_idx =
+        Enum.find_index(order, fn id ->
+          Enum.find(ir_case.nodes, &(&1.id == id)).op == "session_context.file_change"
+        end)
 
-      quality_check_idx = Enum.find_index(order, fn id ->
-        Enum.find(ir_case.nodes, &(&1.id == id)).op == "session_context.quality_check"
-      end)
+      quality_check_idx =
+        Enum.find_index(order, fn id ->
+          Enum.find(ir_case.nodes, &(&1.id == id)).op == "session_context.quality_check"
+        end)
 
       # Quality check should come after file change
       assert quality_check_idx > file_change_idx

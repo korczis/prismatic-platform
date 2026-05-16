@@ -1,9 +1,10 @@
 defmodule PrismaticClaude.Bridges.IrcBridgeTest do
   use ExUnit.Case, async: true
-  doctest PrismaticClaude.Bridges.IRCBridge
+
   alias PrismaticClaude.Bridges.IrcBridge
   alias PrismaticClaude.Storage
 
+  doctest PrismaticClaude.Bridges.IRCBridge
   @moduletag :irc_bridge
 
   setup do
@@ -32,13 +33,14 @@ defmodule PrismaticClaude.Bridges.IrcBridgeTest do
       policy_path = ".claude/policies/irc_policy.yaml"
       File.mkdir_p!(Path.dirname(policy_path))
 
-      policy_json = Jason.encode!(%{
-        "enabled" => true,
-        "channels" => ["#test-channel"],
-        "users" => ["testuser"],
-        "summary_template" => "TEST: {{society_id}}",
-        "authorized_commands" => ["test"]
-      })
+      policy_json =
+        Jason.encode!(%{
+          "enabled" => true,
+          "channels" => ["#test-channel"],
+          "users" => ["testuser"],
+          "summary_template" => "TEST: {{society_id}}",
+          "authorized_commands" => ["test"]
+        })
 
       File.write!(policy_path, policy_json)
 
@@ -112,20 +114,22 @@ defmodule PrismaticClaude.Bridges.IrcBridgeTest do
 
     test "respects guardrails for message sending", %{bridge_pid: bridge_pid} do
       # Send a large number of messages to test rate limiting
-      summaries = for i <- 1..5 do
-        %{
-          type: "progress_update",
-          society_id: "test_society",
-          session_id: "session_#{i}",
-          status: "running",
-          completed: i * 10,
-          total: 100
-        }
-      end
+      summaries =
+        for i <- 1..5 do
+          %{
+            type: "progress_update",
+            society_id: "test_society",
+            session_id: "session_#{i}",
+            status: "running",
+            completed: i * 10,
+            total: 100
+          }
+        end
 
       Enum.each(summaries, fn summary ->
         send(bridge_pid, {:broadcast_summary, summary})
       end)
+
       # Guardrails should have been checked
       assert true
     end
@@ -199,6 +203,7 @@ defmodule PrismaticClaude.Bridges.IrcBridgeTest do
       for _i <- 1..20 do
         send(bridge_pid, {:irc_command, context})
       end
+
       # Some should be rate limited
       assert true
     end

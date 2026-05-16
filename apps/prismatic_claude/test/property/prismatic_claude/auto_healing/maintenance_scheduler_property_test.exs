@@ -22,44 +22,43 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceSchedulerPropertyTest do
 
   @tag :property
   property "schedule_task/2 satisfies properties" do
-    check all type <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            type <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.MaintenanceScheduler.schedule_task(type, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run_task/2 satisfies properties" do
-    check all type <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            type <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.MaintenanceScheduler.run_task(type, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_task_history/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.MaintenanceScheduler.get_task_history(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "cancel_task/1 satisfies properties" do
-    check all task_id <- non_empty_string() do
+    check all(task_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.MaintenanceScheduler.cancel_task(task_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

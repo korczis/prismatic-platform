@@ -22,54 +22,50 @@ defmodule PrismaticClaude.SessionContext.TransparentLoaderPropertyTest do
 
   @tag :property
   property "load/1 satisfies properties" do
-    check all session_id <- non_empty_string() do
+    check all(session_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.TransparentLoader.load(session_id)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "save/3 satisfies properties" do
-    check all session_id <- non_empty_string(),
+    check all(
+            session_id <- non_empty_string(),
             content <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.TransparentLoader.save(session_id, content, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "metadata/1 satisfies properties" do
-    check all session_id <- non_empty_string() do
+    check all(session_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.TransparentLoader.metadata(session_id)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "list/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.TransparentLoader.list(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "preload_cache/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.TransparentLoader.preload_cache(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

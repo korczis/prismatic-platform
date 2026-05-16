@@ -39,7 +39,7 @@ pattern-spec:
       path: "apps/prismatic_core/lib/prismatic_core/git_forensics.ex"
 
     - type: "aiad-command"
-      path: ".aiad/commands/git-forensics.cmd.md"
+      path: ".aiad/commands/git-forensics.md"
 
     - type: "aiad-agent"
       path: ".aiad/agents/git-forensics-specialist.agent.md"

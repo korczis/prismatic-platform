@@ -154,7 +154,7 @@ defmodule AIAD.Watcher do
     basename = Path.basename(path_str)
 
     # Must be an entity file
-    is_entity_file = String.ends_with?(path_str, [".agent.md", ".cmd.md", ".pipe.md"])
+    is_entity_file = String.ends_with?(path_str, [".agent.md", ".md", ".pipe.md"])
 
     # Ignore temporary files
     not_temp_file = not Enum.any?([
@@ -299,7 +299,7 @@ defmodule AIAD.Watcher.SmartDiff do
         String.ends_with?(file, ".agent.md") ->
           %{acc | agents: [file | acc.agents]}
 
-        String.ends_with?(file, ".cmd.md") ->
+        String.ends_with?(file, ".md") ->
           %{acc | commands: [file | acc.commands]}
 
         String.ends_with?(file, ".pipe.md") ->

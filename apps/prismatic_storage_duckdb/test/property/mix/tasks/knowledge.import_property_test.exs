@@ -11,15 +11,17 @@ defmodule Mix.Tasks.Knowledge.ImportPropertyTest do
   @tag :property
   @tag :skip
   property "run/1 handles valid arguments" do
-    check all args <- StreamData.list_of(
-            StreamData.one_of([
-              StreamData.string(:alphanumeric),
-              "--source",
-              "--format"
-            ]),
-            max_length: 5
+    check all(
+            args <-
+              StreamData.list_of(
+                StreamData.one_of([
+                  StreamData.string(:alphanumeric),
+                  "--source",
+                  "--format"
+                ]),
+                max_length: 5
+              )
           ) do
-
       try do
         result = Import.run(args)
         assert result == :ok or is_nil(result)

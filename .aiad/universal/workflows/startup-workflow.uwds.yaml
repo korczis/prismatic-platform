@@ -196,7 +196,7 @@ phases:
       - type: "glob-files"
         description: "Find all command definitions"
         params:
-          pattern: ".aiad/commands/*.cmd.md"
+          pattern: ".aiad/commands/*.md"
         output_var: "COMMAND_FILES"
 
       - type: "execute-command"

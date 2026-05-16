@@ -161,7 +161,7 @@ Errors** - Always handle error cases 5. **Test Patterns** - Test each pattern cl
 
 Primary command: `/verify-patterns [file|module|all]`
 
-See: `.aiad/commands/verify-patterns.cmd.md` for complete command specification
+See: `.aiad/commands/verify-patterns.md` for complete command specification
 
 ## Related Agents
 

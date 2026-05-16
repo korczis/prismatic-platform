@@ -586,7 +586,7 @@ Plan → Quality Check → Security Check → Epistemic Check → Approval/Rejec
 - `.aiad/agents/planner.agent.md` - v2.0.0 with full integration
 
 ### Command
-- `.aiad/commands/plan.cmd.md` - v2.0.0 with all parameters
+- `.aiad/commands/plan.md` - v2.0.0 with all parameters
 
 ### Pipeline
 - `.aiad/pipelines/planning.pipe.md` - 11-phase complete workflow
@@ -601,7 +601,7 @@ Plan → Quality Check → Security Check → Epistemic Check → Approval/Rejec
 | Resource | Path |
 |----------|------|
 | Agent Specification | `.aiad/agents/planner.agent.md` |
-| Command Specification | `.aiad/commands/plan.cmd.md` |
+| Command Specification | `.aiad/commands/plan.md` |
 | Pipeline Specification | `.aiad/pipelines/planning.pipe.md` |
 | AIAD Spec | `.aiad/SPEC.md` |
 | Network Spec | `.aiad/network/NETWORK-SPEC.md` |

@@ -16,9 +16,10 @@ defmodule PrismaticClaude.Societies.AuditTest do
   """
 
   use ExUnit.Case, async: true
-  doctest PrismaticClaude.Societies.Audit
 
   alias PrismaticClaude.Societies.Audit
+
+  doctest PrismaticClaude.Societies.Audit
 
   @session_id "test_session_#{:rand.uniform(1_000_000)}"
 
@@ -163,10 +164,11 @@ defmodule PrismaticClaude.Societies.AuditTest do
       end)
 
       # Test with options
-      result = Audit.export_audit_bundle(session_id, output_path,
-        include_results: true,
-        include_diffs: true
-      )
+      result =
+        Audit.export_audit_bundle(session_id, output_path,
+          include_results: true,
+          include_diffs: true
+        )
 
       assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
@@ -197,11 +199,12 @@ defmodule PrismaticClaude.Societies.AuditTest do
 
     test "respects preservation policy for completed sessions" do
       # With preserve_completed: true (default), completed sessions shouldn't be deleted
-      {:ok, result} = Audit.cleanup_old_audits(
-        dry_run: true,
-        older_than_days: 0,
-        preserve_completed: true
-      )
+      {:ok, result} =
+        Audit.cleanup_old_audits(
+          dry_run: true,
+          older_than_days: 0,
+          preserve_completed: true
+        )
 
       assert is_map(result)
     end
@@ -322,11 +325,12 @@ defmodule PrismaticClaude.Societies.AuditTest do
       session_id = "concurrent_test_#{:rand.uniform(1_000_000)}"
 
       # Spawn multiple concurrent event recordings
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          Audit.record_event(session_id, "concurrent.test.event", %{index: i})
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            Audit.record_event(session_id, "concurrent.test.event", %{index: i})
+          end)
+        end
 
       # Wait for all tasks
       results = Task.await_many(tasks, 5000)

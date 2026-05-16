@@ -22,24 +22,25 @@ defmodule PrismaticClaude.GuardrailsPropertyTest do
 
   @tag :property
   property "check_irc/2 satisfies properties" do
-    check all operation <- StreamData.float(min: 0.0, max: 1.0),
-            params <- StreamData.term() do
+    check all(
+            operation <- StreamData.float(min: 0.0, max: 1.0),
+            params <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Guardrails.check_irc(operation, params)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "check_mcp/2 satisfies properties" do
-    check all operation <- StreamData.float(min: 0.0, max: 1.0),
-            params <- StreamData.term() do
+    check all(
+            operation <- StreamData.float(min: 0.0, max: 1.0),
+            params <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Guardrails.check_mcp(operation, params)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

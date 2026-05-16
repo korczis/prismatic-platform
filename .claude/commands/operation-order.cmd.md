@@ -1,1 +1,0 @@
-../../.aiad/commands/operation-order.cmd.md

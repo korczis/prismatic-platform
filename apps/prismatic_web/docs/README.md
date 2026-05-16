@@ -162,7 +162,7 @@ The metrics system is fully AIAD-compliant with:
 | Component | Location |
 |-----------|----------|
 | Agent | `.aiad/agents/metrics-system-specialist.agent.md` |
-| Commands | `.aiad/commands/metrics-record.cmd.md`, etc. |
+| Commands | `.aiad/commands/metrics-record.md`, etc. |
 | Pipeline | `.aiad/pipelines/metrics-analysis.pipeline.md` |
 | Fragment | `.aiad/fragments/metrics-integration.frag.md` |
 

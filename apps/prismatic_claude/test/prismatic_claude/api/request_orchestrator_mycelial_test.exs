@@ -89,7 +89,7 @@ defmodule PrismaticClaude.API.RequestOrchestratorMycelialTest do
           tenant,
           model_id,
           messages,
-          [request_id: request_id]
+          request_id: request_id
         )
       )
 
@@ -120,7 +120,7 @@ defmodule PrismaticClaude.API.RequestOrchestratorMycelialTest do
           tenant,
           model_id,
           inputs,
-          [request_id: request_id]
+          request_id: request_id
         )
       )
 
@@ -216,13 +216,13 @@ defmodule PrismaticClaude.API.RequestOrchestratorMycelialTest do
 
       # Verify all events have correct agent_module
       assert Enum.all?(events, fn e ->
-        e.agent_module == :api_request_orchestrator
-      end)
+               e.agent_module == :api_request_orchestrator
+             end)
 
       # Verify all events have request-based agent_id
       assert Enum.all?(events, fn e ->
-        String.starts_with?(e.agent_id, "api-request-")
-      end)
+               String.starts_with?(e.agent_id, "api-request-")
+             end)
     end
   end
 
@@ -242,8 +242,8 @@ defmodule PrismaticClaude.API.RequestOrchestratorMycelialTest do
 
       # Verify all use the same constant agent_module
       assert Enum.all?(events, fn e ->
-        e.agent_module == :api_request_orchestrator
-      end)
+               e.agent_module == :api_request_orchestrator
+             end)
 
       # But have unique agent_ids (request-based)
       agent_ids = Enum.map(events, & &1.agent_id) |> Enum.uniq()

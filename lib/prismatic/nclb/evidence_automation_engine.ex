@@ -497,7 +497,7 @@ defmodule Prismatic.NCLB.EvidenceAutomationEngine do
 
   defp collect_command_system_metrics do
     # Count .aiad command files and mix tasks
-    command_files = Path.wildcard(".aiad/commands/*.cmd.md")
+    command_files = Path.wildcard(".aiad/commands/*.md")
     mix_task_files = Path.wildcard("lib/mix/tasks/*.ex")
 
     {:ok,

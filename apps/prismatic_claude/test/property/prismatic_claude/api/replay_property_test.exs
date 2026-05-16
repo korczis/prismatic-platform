@@ -22,65 +22,64 @@ defmodule PrismaticClaude.Api.ReplayPropertyTest do
 
   @tag :property
   property "start/2 satisfies properties" do
-    check all route <- StreamData.term(),
-            metadata <- StreamData.term() do
+    check all(
+            route <- StreamData.term(),
+            metadata <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.API.Replay.start(route, metadata)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "frame/2 satisfies properties" do
-    check all request_id <- non_empty_string(),
-            frame_data <- StreamData.term() do
+    check all(
+            request_id <- non_empty_string(),
+            frame_data <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.API.Replay.frame(request_id, frame_data)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "finish/2 satisfies properties" do
-    check all request_id <- non_empty_string(),
-            completion_metadata <- StreamData.term() do
+    check all(
+            request_id <- non_empty_string(),
+            completion_metadata <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.API.Replay.finish(request_id, completion_metadata)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get/1 satisfies properties" do
-    check all request_id <- non_empty_string() do
+    check all(request_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.API.Replay.get(request_id)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "list_recent/1 satisfies properties" do
-    check all _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(_opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.API.Replay.list_recent(_opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "analyze/1 satisfies properties" do
-    check all request_id <- non_empty_string() do
+    check all(request_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.API.Replay.analyze(request_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

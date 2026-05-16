@@ -22,49 +22,50 @@ defmodule PrismaticClaude.Api.RequestOrchestratorPropertyTest do
 
   @tag :property
   property "chat_completion/4 satisfies properties" do
-    check all tenant <- StreamData.term(),
+    check all(
+            tenant <- StreamData.term(),
             model_id <- non_empty_string(),
             messages <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.API.RequestOrchestrator.chat_completion(tenant, model_id, messages, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "embeddings/4 satisfies properties" do
-    check all tenant <- StreamData.term(),
+    check all(
+            tenant <- StreamData.term(),
             model_id <- non_empty_string(),
             inputs <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.API.RequestOrchestrator.embeddings(tenant, model_id, inputs, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "list_models/2 satisfies properties" do
-    check all _tenant <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            _tenant <- StreamData.term(),
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.API.RequestOrchestrator.list_models(_tenant, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "route_via_mcp/1 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()) do
+    check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.API.RequestOrchestrator.route_via_mcp(arg)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -36,18 +36,16 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
       end)
     end)
 
-    {:ok,
-     session_ids: session_ids,
-     pattern_dir: pattern_dir,
-     test_patterns: test_patterns}
+    {:ok, session_ids: session_ids, pattern_dir: pattern_dir, test_patterns: test_patterns}
   end
 
   describe "detect_patterns/1" do
     test "detects workflow patterns with minimum frequency" do
-      {:ok, patterns} = PatternDetector.detect_patterns(
-        min_frequency: 2,
-        pattern_type: :workflow
-      )
+      {:ok, patterns} =
+        PatternDetector.detect_patterns(
+          min_frequency: 2,
+          pattern_type: :workflow
+        )
 
       assert is_list(patterns)
 
@@ -67,19 +65,21 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
     end
 
     test "filters patterns by tag" do
-      {:ok, patterns} = PatternDetector.detect_patterns(
-        min_frequency: 1,
-        tag: "testing"
-      )
+      {:ok, patterns} =
+        PatternDetector.detect_patterns(
+          min_frequency: 1,
+          tag: "testing"
+        )
 
       assert is_list(patterns)
     end
 
     test "filters by minimum confidence" do
-      {:ok, patterns} = PatternDetector.detect_patterns(
-        min_frequency: 1,
-        min_confidence: 0.8
-      )
+      {:ok, patterns} =
+        PatternDetector.detect_patterns(
+          min_frequency: 1,
+          min_confidence: 0.8
+        )
 
       assert is_list(patterns)
 
@@ -89,10 +89,11 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
 
     test "handles different pattern types" do
       for pattern_type <- [:workflow, :anti_pattern, :success, :agent_effectiveness] do
-        {:ok, patterns} = PatternDetector.detect_patterns(
-          min_frequency: 1,
-          pattern_type: pattern_type
-        )
+        {:ok, patterns} =
+          PatternDetector.detect_patterns(
+            min_frequency: 1,
+            pattern_type: pattern_type
+          )
 
         assert is_list(patterns)
 
@@ -103,11 +104,12 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
     end
 
     test "returns empty list when no patterns found" do
-      {:ok, patterns} = PatternDetector.detect_patterns(
-        min_frequency: 1000,
-        # Very high threshold
-        min_confidence: 0.99
-      )
+      {:ok, patterns} =
+        PatternDetector.detect_patterns(
+          min_frequency: 1000,
+          # Very high threshold
+          min_confidence: 0.99
+        )
 
       assert patterns == []
     end
@@ -146,11 +148,12 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
 
   describe "find_similar_sessions/2" do
     test "finds similar sessions above threshold", %{session_ids: [session_id | _rest]} do
-      {:ok, similar} = PatternDetector.find_similar_sessions(
-        session_id,
-        threshold: 0.5,
-        limit: 5
-      )
+      {:ok, similar} =
+        PatternDetector.find_similar_sessions(
+          session_id,
+          threshold: 0.5,
+          limit: 5
+        )
 
       assert is_list(similar)
 
@@ -177,11 +180,12 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
       session_ids = create_test_sessions(".claude/session-context", 1)
       [session_id] = session_ids
 
-      {:ok, similar} = PatternDetector.find_similar_sessions(
-        session_id,
-        threshold: 0.99
-        # Very high threshold
-      )
+      {:ok, similar} =
+        PatternDetector.find_similar_sessions(
+          session_id,
+          threshold: 0.99
+          # Very high threshold
+        )
 
       # Should find few or no sessions
       assert is_list(similar)
@@ -192,21 +196,23 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
       session_ids = create_test_sessions(".claude/session-context", 1)
       [session_id] = session_ids
 
-      {:ok, similar} = PatternDetector.find_similar_sessions(
-        session_id,
-        threshold: 0.0,
-        limit: 3
-      )
+      {:ok, similar} =
+        PatternDetector.find_similar_sessions(
+          session_id,
+          threshold: 0.0,
+          limit: 3
+        )
 
       assert is_list(similar)
       assert length(similar) <= 3
     end
 
     test "handles nonexistent session" do
-      result = PatternDetector.find_similar_sessions(
-        "nonexistent-session",
-        threshold: 0.7
-      )
+      result =
+        PatternDetector.find_similar_sessions(
+          "nonexistent-session",
+          threshold: 0.7
+        )
 
       assert {:error, _} = result
     end
@@ -278,7 +284,7 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
   describe "store_pattern/1 and load_pattern/1" do
     test "stores and loads pattern", %{pattern_dir: _dir} do
       pattern = %{
-        pattern_id: "test-pattern-#{:rand.uniform(10000)}",
+        pattern_id: "test-pattern-#{:rand.uniform(10_000)}",
         type: :workflow,
         sequence: [:analyze, :implement, :test],
         frequency: 10,
@@ -305,7 +311,7 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
 
     test "stores pattern with complex metadata" do
       pattern = %{
-        pattern_id: "complex-pattern-#{:rand.uniform(10000)}",
+        pattern_id: "complex-pattern-#{:rand.uniform(10_000)}",
         type: :success,
         sequence: [:analyze, :design, :implement, :test, :deploy],
         frequency: 5,
@@ -353,11 +359,12 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
       session_ids: _session_ids
     } do
       # Step 1: Detect workflow patterns
-      {:ok, workflow_patterns} = PatternDetector.detect_patterns(
-        min_frequency: 2,
-        pattern_type: :workflow,
-        min_confidence: 0.5
-      )
+      {:ok, workflow_patterns} =
+        PatternDetector.detect_patterns(
+          min_frequency: 2,
+          pattern_type: :workflow,
+          min_confidence: 0.5
+        )
 
       assert is_list(workflow_patterns)
 
@@ -396,7 +403,7 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
     test "handles sessions with no actions" do
       # Create session with empty actions
       session_dir = ".claude/session-context"
-      empty_id = "empty-#{:rand.uniform(10000)}"
+      empty_id = "empty-#{:rand.uniform(10_000)}"
 
       content = """
       # Empty Session
@@ -424,7 +431,7 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
     test "handles very long action sequences" do
       # Create session with many actions
       session_dir = ".claude/session-context"
-      long_id = "long-#{:rand.uniform(10000)}"
+      long_id = "long-#{:rand.uniform(10_000)}"
 
       actions = Enum.map(1..100, fn i -> "Action #{i}" end)
       actions_text = Enum.join(actions, "\n")
@@ -452,7 +459,7 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
     test "handles duplicate patterns" do
       # Store same pattern twice
       pattern = %{
-        pattern_id: "duplicate-#{:rand.uniform(10000)}",
+        pattern_id: "duplicate-#{:rand.uniform(10_000)}",
         type: :workflow,
         sequence: [:test],
         frequency: 1,
@@ -473,7 +480,7 @@ defmodule PrismaticClaude.SessionContext.PatternDetectorTest do
 
   defp create_test_sessions(session_dir, count) do
     Enum.map(1..count, fn i ->
-      session_id = "pattern-test-#{:rand.uniform(100000)}"
+      session_id = "pattern-test-#{:rand.uniform(100_000)}"
 
       # Vary actions to create patterns
       actions =

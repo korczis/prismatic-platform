@@ -18,15 +18,17 @@ defmodule Mix.Tasks.Knowledge.ExportPropertyTest do
   @tag :property
   @tag :skip
   property "run/1 handles valid arguments" do
-    check all args <- StreamData.list_of(
-            StreamData.one_of([
-              StreamData.string(:alphanumeric),
-              "--output",
-              "--format"
-            ]),
-            max_length: 5
+    check all(
+            args <-
+              StreamData.list_of(
+                StreamData.one_of([
+                  StreamData.string(:alphanumeric),
+                  "--output",
+                  "--format"
+                ]),
+                max_length: 5
+              )
           ) do
-
       # Export task should complete without crashing
       try do
         result = Export.run(args)
@@ -36,11 +38,11 @@ defmodule Mix.Tasks.Knowledge.ExportPropertyTest do
         :exit, _reason ->
           # Mix tasks can exit, which is acceptable
           :ok
+
         kind, reason ->
           # Other exceptions should not occur with valid args
           flunk("Unexpected #{kind}: #{inspect(reason)}")
       end
     end
   end
-
 end

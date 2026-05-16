@@ -17,7 +17,7 @@ defmodule Prismatic.MycelialHub.Propagator do
 
   ### AIAD → Claude Flow
   1. AIAD agent created → Extract command patterns → Register Claude command
-  2. Write `.claude/commands/{agent-name}.cmd.md`
+  2. Write `.claude/commands/{agent-name}.md`
   3. Update COMMAND_REGISTRY.md
   4. Emit `:claude_command_registered` event
 
@@ -534,7 +534,7 @@ defmodule Prismatic.MycelialHub.Propagator do
   defp generate_claude_command_path(command_name) do
     # Remove leading / and create proper filename
     command_id = String.trim_leading(command_name, "/")
-    ".aiad/commands/#{command_id}.cmd.md"
+    ".aiad/commands/#{command_id}.md"
   end
 
   # Generates Claude command specification content in the proper markdown format.
@@ -630,7 +630,7 @@ defmodule Prismatic.MycelialHub.Propagator do
   # Creates parent directories if they don't exist.
   #
   # Parameters:
-  #   - path: Relative path to the command spec file (e.g., ".aiad/commands/my-command.cmd.md")
+  #   - path: Relative path to the command spec file (e.g., ".aiad/commands/my-command.md")
   #   - content: The markdown content of the command specification
   #
   # Returns:

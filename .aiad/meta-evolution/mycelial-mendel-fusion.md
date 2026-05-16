@@ -733,8 +733,8 @@ meta_evolve_integration:
 
 - [Meta-Evolution Config](./config.yaml)
 - [3NL Recursive Orchestrator](./3nl-recursive-orchestrator.md)
-- [/mycelialize Command](../commands/mycelialize.cmd.md)
-- [/mendelize Command](../commands/mendelize.cmd.md)
+- [/mycelialize Command](../commands/mycelialize.md)
+- [/mendelize Command](../commands/mendelize.md)
 - [Intelligence Amplification](./intelligence-amplification-engine.md)
 
 ---

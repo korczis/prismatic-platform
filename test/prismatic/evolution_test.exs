@@ -349,7 +349,7 @@ defmodule Prismatic.EvolutionTest do
     @tag integration: true
     test "AIAD command integration" do
       # Test that the AIAD command specification is valid
-      cmd_path = ".aiad/commands/evolve.cmd.md"
+      cmd_path = ".aiad/commands/evolve.md"
       assert File.exists?(cmd_path)
 
       content = File.read!(cmd_path)

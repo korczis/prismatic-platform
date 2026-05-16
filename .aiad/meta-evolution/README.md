@@ -206,9 +206,9 @@ Coordination patterns become genetic material.
 ## Related Documentation
 
 - [AIAD Standard](../.aiad/README.md)
-- [/evolve Command](../commands/evolve.cmd.md)
-- [/mendelize Command](../commands/mendelize.cmd.md)
-- [/mycelialize Command](../commands/mycelialize.cmd.md)
+- [/evolve Command](../commands/evolve.md)
+- [/mendelize Command](../commands/mendelize.md)
+- [/mycelialize Command](../commands/mycelialize.md)
 - [Agent Registry](../../.claude/AGENT_REGISTRY.md)
 
 ---

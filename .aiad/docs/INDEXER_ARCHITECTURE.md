@@ -24,7 +24,7 @@ The **AIAD Indexer** is responsible for:
 ```
 ┌──────────────┐
 │ *.agent.md   │
-│ *.cmd.md     │──► Parser ──► Extractor ──► Validator ──► Builder ──► registry.jsonl
+│ *.md     │──► Parser ──► Extractor ──► Validator ──► Builder ──► registry.jsonl
 │ *.pipe.md    │
 └──────────────┘
        │
@@ -39,7 +39,7 @@ The **AIAD Indexer** is responsible for:
 **Responsibility**: Read markdown files and extract structured data
 
 **Inputs**:
-- Markdown files (`.agent.md`, `.cmd.md`, `.pipe.md`)
+- Markdown files (`.agent.md`, `.md`, `.pipe.md`)
 
 **Outputs**:
 - Parsed document structure

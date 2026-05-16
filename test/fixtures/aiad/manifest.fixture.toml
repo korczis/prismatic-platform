@@ -1,0 +1,27 @@
+# Phase 5B fixture manifest — mirrors .aiad/manifest.toml structure
+# Used by manifest_integration_test.exs to validate canonical layout.
+
+[project]
+name = "Phase 5B Fixture Project"
+description = "Manifest fixture for TACH coverage tests."
+repository = "https://example.test/phase5b-fixture"
+version = "5.0.0-fixture"
+
+[project.entity_counts]
+agents = 2
+commands = 2
+pipelines = 0
+workflows = 0
+prompts = 0
+total = 4
+
+[autoload]
+enabled = true
+priority = ["aiad", "claude", "agents"]
+
+[adapters]
+enabled = ["claude", "zed"]
+
+[policies]
+quality = "policies/quality.md"
+allow_bidirectional = false

@@ -29,7 +29,7 @@ log_error() { echo -e "${RED}[ERROR]${NC} $1"; }
 convert_command() {
     local src="$1"
     local filename=$(basename "$src")
-    local name="${filename%.cmd.md}"
+    local name="${filename%.md}"
     name="${name%.md}"
 
     # Extract description from AIAD command-spec
@@ -91,7 +91,7 @@ sync_all() {
 
     # Convert commands
     if [[ -d "$AIAD_DIR/commands" ]]; then
-        for cmd in "$AIAD_DIR/commands"/*.cmd.md; do
+        for cmd in "$AIAD_DIR/commands"/*.md; do
             [[ -f "$cmd" ]] && convert_command "$cmd" && ((cmd_count++)) || true
         done
     fi
@@ -186,7 +186,7 @@ stats() {
 
     log_info "AIAD Statistics:"
     echo ""
-    echo "Commands:  $(find "$AIAD_DIR/commands" -name '*.cmd.md' 2>/dev/null | wc -l | tr -d ' ')"
+    echo "Commands:  $(find "$AIAD_DIR/commands" -name '*.md' 2>/dev/null | wc -l | tr -d ' ')"
     echo "Agents:    $(find "$AIAD_DIR/agents" -name '*.agent.md' 2>/dev/null | wc -l | tr -d ' ')"
     echo "Pipelines: $(find "$AIAD_DIR/pipelines" -name '*.pipe.md' 2>/dev/null | wc -l | tr -d ' ')"
     echo "Workflows: $(find "$AIAD_DIR/workflows" -name '*.workflow.md' 2>/dev/null | wc -l | tr -d ' ')"

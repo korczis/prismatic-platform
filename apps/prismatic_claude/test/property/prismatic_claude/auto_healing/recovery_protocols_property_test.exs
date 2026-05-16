@@ -22,44 +22,43 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocolsPropertyTest do
 
   @tag :property
   property "execute/2 satisfies properties" do
-    check all component <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            component <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.RecoveryProtocols.execute(component, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "recoverable?/1 satisfies properties" do
-    check all component <- StreamData.term() do
+    check all(component <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.RecoveryProtocols.recoverable?(component)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_success_rate/1 satisfies properties" do
-    check all component <- StreamData.term() do
+    check all(component <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.RecoveryProtocols.get_success_rate(component)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "register_protocol/2 satisfies properties" do
-    check all component <- StreamData.term(),
-            protocol_fn <- StreamData.term() do
+    check all(
+            component <- StreamData.term(),
+            protocol_fn <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.RecoveryProtocols.register_protocol(component, protocol_fn)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

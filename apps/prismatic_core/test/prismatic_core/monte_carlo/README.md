@@ -289,7 +289,7 @@ When adding new Monte Carlo tests:
 
 - [Monte Carlo Engine](../../../lib/prismatic_core/monte_carlo.ex)
 - [AIAD Agent Definition](../../../../.aiad/agents/monte-carlo-simulation-specialist.agent.md)
-- [Slash Command](../../../../.aiad/commands/monte-carlo.cmd.md)
+- [Slash Command](../../../../.aiad/commands/monte-carlo.md)
 - [PrismaticCore CLAUDE.md](../../../CLAUDE.md)
 
 ---

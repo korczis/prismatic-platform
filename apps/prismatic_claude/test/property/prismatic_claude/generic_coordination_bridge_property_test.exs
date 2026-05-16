@@ -22,22 +22,19 @@ defmodule PrismaticClaude.GenericCoordinationBridgePropertyTest do
 
   @tag :property
   property "coordinate_task/1 satisfies properties" do
-    check all task_spec <- StreamData.term() do
+    check all(task_spec <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.GenericCoordinationBridge.coordinate_task(task_spec)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "register_coordination_tool/1 satisfies properties" do
-    check all tool_spec <- StreamData.term() do
+    check all(tool_spec <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.GenericCoordinationBridge.register_coordination_tool(tool_spec)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -1,11 +1,11 @@
 defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
   use ExUnit.Case, async: true
+  use ExUnitProperties
+
   import ExUnit.CaptureIO
   import ExUnit.CaptureLog
 
   # Import ExUnitProperties for property testing
-  use ExUnitProperties
-
   alias Mix.Tasks.Mcp.AutoIntegrate
 
   @moduletag :mcp_auto_integration
@@ -16,7 +16,7 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
       Mix.Task.clear()
 
       # Create temporary test files
-      test_dir = System.tmp_dir!() |> Path.join("mcp_test_#{:rand.uniform(10000)}")
+      test_dir = System.tmp_dir!() |> Path.join("mcp_test_#{:rand.uniform(10_000)}")
       File.mkdir_p!(test_dir)
 
       original_cwd = File.cwd!()
@@ -38,8 +38,8 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
 
       for target <- valid_targets do
         assert capture_io(fn ->
-          AutoIntegrate.run(["--target", target, "--validate"])
-        end) =~ "Validating ARCHER SUPREME MCP Auto-Integration"
+                 AutoIntegrate.run(["--target", target, "--validate"])
+               end) =~ "Validating ARCHER SUPREME MCP Auto-Integration"
       end
     end
 
@@ -70,8 +70,8 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
 
       for flag_set <- flags do
         assert capture_io(fn ->
-          AutoIntegrate.run(flag_set)
-        end) =~ ~r/(Validating|Starting).*MCP/
+                 AutoIntegrate.run(flag_set)
+               end) =~ ~r/(Validating|Starting).*MCP/
       end
     end
 
@@ -80,34 +80,38 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
     property "handles arbitrary target combinations gracefully" do
       valid_targets = ["claude-code", "aiad", "development", "testing", "all"]
 
-      check all target <- member_of(valid_targets),
-                force <- boolean(),
-                verbose <- boolean() do
-
+      check all(
+              target <- member_of(valid_targets),
+              force <- boolean(),
+              verbose <- boolean()
+            ) do
         args = ["--target", target]
         args = if force, do: args ++ ["--force"], else: args
         args = if verbose, do: args ++ ["--verbose"], else: args
 
-        output = capture_io(fn ->
-          AutoIntegrate.run(args)
-        end)
+        output =
+          capture_io(fn ->
+            AutoIntegrate.run(args)
+          end)
 
         # Should not crash and should contain relevant output
         assert String.contains?(output, "MCP")
-        assert String.output != []
+        assert String.output() != []
       end
     end
 
     property "validates integration steps consistently" do
       targets = ["claude-code", "aiad", "development", "testing"]
 
-      check all target <- member_of(targets),
-                max_runs: 50 do
-
+      check all(
+              target <- member_of(targets),
+              max_runs: 50
+            ) do
         # Validate that each target always produces consistent validation results
-        output = capture_io(fn ->
-          AutoIntegrate.run(["--target", target])
-        end)
+        output =
+          capture_io(fn ->
+            AutoIntegrate.run(["--target", target])
+          end)
 
         # Each target should produce expected output patterns
         case target do
@@ -127,17 +131,19 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
         File.mkdir_p!(Path.join(test_dir, ".aiad/agents"))
         File.write!(Path.join(test_dir, ".aiad/agents/mcp-evolution-coordinator.agent.md"), "fake agent")
 
-        output = capture_io(fn ->
-          AutoIntegrate.run(["--target", "claude-code"])
-        end)
+        output =
+          capture_io(fn ->
+            AutoIntegrate.run(["--target", "claude-code"])
+          end)
 
         assert output =~ "Auto-integrating MCP into Claude Code"
       end
 
       test "handles missing MCP servers gracefully" do
-        output = capture_io(fn ->
-          AutoIntegrate.run(["--target", "claude-code"])
-        end)
+        output =
+          capture_io(fn ->
+            AutoIntegrate.run(["--target", "claude-code"])
+          end)
 
         # Should complete even if MCP servers are not available in test environment
         assert output =~ ~r/(completed|Auto-integrating)/i
@@ -159,7 +165,7 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
         ```
         """)
 
-        File.write!(Path.join(test_dir, ".aiad/commands/mcp.cmd.md"), """
+        File.write!(Path.join(test_dir, ".aiad/commands/mcp.md"), """
         # MCP Command
         ## Command Specification
         ```yaml
@@ -175,17 +181,19 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
         mcp = "1.0.0"
         """)
 
-        output = capture_io(fn ->
-          AutoIntegrate.run(["--target", "aiad"])
-        end)
+        output =
+          capture_io(fn ->
+            AutoIntegrate.run(["--target", "aiad"])
+          end)
 
         assert output =~ "Auto-integrating MCP into AIAD"
       end
 
       test "detects missing AIAD files" do
-        output = capture_io(fn ->
-          AutoIntegrate.run(["--target", "aiad"])
-        end)
+        output =
+          capture_io(fn ->
+            AutoIntegrate.run(["--target", "aiad"])
+          end)
 
         # Should detect missing AIAD files
         assert output =~ ~r/(missing|not.*available|warning)/i
@@ -194,17 +202,19 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
 
     describe "Development workflow integration" do
       test "checks for MCP mix tasks" do
-        output = capture_io(fn ->
-          AutoIntegrate.run(["--target", "development"])
-        end)
+        output =
+          capture_io(fn ->
+            AutoIntegrate.run(["--target", "development"])
+          end)
 
         assert output =~ "Auto-integrating MCP into development workflow"
       end
 
       test "validates health check integration" do
-        output = capture_io(fn ->
-          AutoIntegrate.run(["--target", "development"])
-        end)
+        output =
+          capture_io(fn ->
+            AutoIntegrate.run(["--target", "development"])
+          end)
 
         # Should check for health monitoring
         assert output =~ ~r/(health|monitoring|development)/i
@@ -230,17 +240,19 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
         end
         """)
 
-        output = capture_io(fn ->
-          AutoIntegrate.run(["--target", "testing"])
-        end)
+        output =
+          capture_io(fn ->
+            AutoIntegrate.run(["--target", "testing"])
+          end)
 
         assert output =~ "Auto-integrating MCP testing infrastructure"
       end
 
       test "recommends property testing for critical components" do
-        output = capture_io(fn ->
-          AutoIntegrate.run(["--target", "testing"])
-        end)
+        output =
+          capture_io(fn ->
+            AutoIntegrate.run(["--target", "testing"])
+          end)
 
         # Should mention property tests for critical components
         assert output =~ ~r/(property|critical|test)/i
@@ -250,11 +262,12 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
     # ===== PERFORMANCE TESTS =====
 
     test "completes auto-integration within reasonable time" do
-      {time_microseconds, _result} = :timer.tc(fn ->
-        capture_io(fn ->
-          AutoIntegrate.run(["--target", "all"])
+      {time_microseconds, _result} =
+        :timer.tc(fn ->
+          capture_io(fn ->
+            AutoIntegrate.run(["--target", "all"])
+          end)
         end)
-      end)
 
       # Should complete within 10 seconds
       assert time_microseconds < 10_000_000, "Auto-integration took too long: #{time_microseconds}μs"
@@ -262,18 +275,20 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
 
     test "handles concurrent integration requests safely" do
       # Run multiple integrations concurrently
-      tasks = for i <- 1..5 do
-        Task.async(fn ->
-          capture_io(fn ->
-            AutoIntegrate.run(["--target", "development", "--verbose"])
+      tasks =
+        for i <- 1..5 do
+          Task.async(fn ->
+            capture_io(fn ->
+              AutoIntegrate.run(["--target", "development", "--verbose"])
+            end)
           end)
-        end)
-      end
+        end
 
       results = Task.await_many(tasks, 15_000)
 
       # All tasks should complete successfully
       assert length(results) == 5
+
       Enum.each(results, fn output ->
         assert String.contains?(output, "MCP")
       end)
@@ -286,9 +301,10 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
         # Setup complete AIAD structure
         setup_complete_aiad_structure(test_dir)
 
-        output = capture_io(fn ->
-          AutoIntegrate.run(["--target", "all", "--verbose"])
-        end)
+        output =
+          capture_io(fn ->
+            AutoIntegrate.run(["--target", "all", "--verbose"])
+          end)
 
         assert output =~ "Starting ARCHER SUPREME MCP Auto-Integration (all targets)"
         assert output =~ ~r/(claude-code|aiad|development|testing)/
@@ -296,9 +312,10 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
       end
 
       test "validation mode provides comprehensive report" do
-        output = capture_io(fn ->
-          AutoIntegrate.run(["--validate"])
-        end)
+        output =
+          capture_io(fn ->
+            AutoIntegrate.run(["--validate"])
+          end)
 
         assert output =~ "Validating ARCHER SUPREME MCP Auto-Integration"
         assert output =~ "MCP Auto-Integration Validation Summary"
@@ -310,16 +327,18 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
 
     test "handles file system errors gracefully" do
       # Test with read-only directory
-      readonly_dir = System.tmp_dir!() |> Path.join("readonly_#{:rand.uniform(10000)}")
+      readonly_dir = System.tmp_dir!() |> Path.join("readonly_#{:rand.uniform(10_000)}")
       File.mkdir_p!(readonly_dir)
-      File.chmod!(readonly_dir, 0o555)  # Read-only
+      # Read-only
+      File.chmod!(readonly_dir, 0o555)
 
       original_cwd = File.cwd!()
       File.cd!(readonly_dir)
 
-      output = capture_io(fn ->
-        AutoIntegrate.run(["--target", "claude-code"])
-      end)
+      output =
+        capture_io(fn ->
+          AutoIntegrate.run(["--target", "claude-code"])
+        end)
 
       File.cd!(original_cwd)
       File.rm_rf!(readonly_dir)
@@ -330,13 +349,15 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
 
     test "provides helpful error messages for missing dependencies" do
       # Mock missing modules by temporarily renaming
-      output = capture_io(fn ->
-        AutoIntegrate.run(["--target", "claude-code"])
-      end)
+      output =
+        capture_io(fn ->
+          AutoIntegrate.run(["--target", "claude-code"])
+        end)
 
       # Should provide informative output even when dependencies are missing
       assert String.length(output) > 100
-      refute output =~ ~r/\*\*.*undefined/i  # Should not contain undefined errors
+      # Should not contain undefined errors
+      refute output =~ ~r/\*\*.*undefined/i
     end
 
     # ===== STRESS TESTS =====
@@ -361,9 +382,10 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
     # ===== EDGE CASE TESTS =====
 
     test "handles empty command line arguments" do
-      output = capture_io(fn ->
-        AutoIntegrate.run([])
-      end)
+      output =
+        capture_io(fn ->
+          AutoIntegrate.run([])
+        end)
 
       # Should default to "all" target
       assert output =~ "Starting ARCHER SUPREME MCP Auto-Integration (all targets)"
@@ -374,9 +396,10 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
       File.mkdir_p!(Path.join(test_dir, ".aiad"))
       File.write!(Path.join(test_dir, ".aiad/manifest.toml"), "invalid toml content [[[")
 
-      output = capture_io(fn ->
-        AutoIntegrate.run(["--target", "aiad"])
-      end)
+      output =
+        capture_io(fn ->
+          AutoIntegrate.run(["--target", "aiad"])
+        end)
 
       # Should handle malformed files gracefully
       assert output =~ ~r/(Auto-integrating|warning|error)/i
@@ -412,7 +435,7 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
       commands_dir = Path.join(test_dir, ".aiad/commands")
       File.mkdir_p!(commands_dir)
 
-      File.write!(Path.join(commands_dir, "mcp.cmd.md"), """
+      File.write!(Path.join(commands_dir, "mcp.md"), """
       # MCP Command - Model Context Protocol Operations
 
       ## Command Specification
@@ -444,7 +467,7 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
       priority = 1
 
       [[aiad.commands]]
-      file = "mcp.cmd.md"
+      file = "mcp.md"
       priority = 1
       """)
 
@@ -485,15 +508,17 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
       # Use simple timing instead of Benchee for core tests
       targets = ["claude-code", "aiad", "development", "testing"]
 
-      results = for target <- targets do
-        {time, _output} = :timer.tc(fn ->
-          capture_io(fn ->
-            AutoIntegrate.run(["--target", target])
-          end)
-        end)
+      results =
+        for target <- targets do
+          {time, _output} =
+            :timer.tc(fn ->
+              capture_io(fn ->
+                AutoIntegrate.run(["--target", target])
+              end)
+            end)
 
-        {target, time}
-      end
+          {target, time}
+        end
 
       # All targets should complete within reasonable time
       Enum.each(results, fn {target, time} ->
@@ -512,9 +537,10 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
         for env <- [:dev, :test, :prod] do
           Mix.env(env)
 
-          output = capture_io(fn ->
-            AutoIntegrate.run(["--target", "development"])
-          end)
+          output =
+            capture_io(fn ->
+              AutoIntegrate.run(["--target", "development"])
+            end)
 
           assert output =~ "MCP"
         end
@@ -532,9 +558,10 @@ defmodule Mix.Tasks.Mcp.AutoIntegrateTest do
           System.delete_env(key)
         end
 
-        output = capture_io(fn ->
-          AutoIntegrate.run(["--target", "all"])
-        end)
+        output =
+          capture_io(fn ->
+            AutoIntegrate.run(["--target", "all"])
+          end)
 
         # Should complete even without environment variables
         assert output =~ "MCP"

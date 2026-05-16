@@ -53,10 +53,11 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
 
   describe "Backpressure Management (PLAT-2059)" do
     test "limits concurrent runs according to configuration" do
-      plan = build_valid_plan(
-        agents_count: 5,
-        max_concurrent_runs: 2
-      )
+      plan =
+        build_valid_plan(
+          agents_count: 5,
+          max_concurrent_runs: 2
+        )
 
       {:ok, session_id} = Orchestrator.launch_society(plan)
 
@@ -70,10 +71,11 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
     end
 
     test "queues excess runs for later execution" do
-      plan = build_valid_plan(
-        agents_count: 4,
-        max_concurrent_runs: 1
-      )
+      plan =
+        build_valid_plan(
+          agents_count: 4,
+          max_concurrent_runs: 1
+        )
 
       {:ok, session_id} = Orchestrator.launch_society(plan)
       {:ok, status} = Orchestrator.get_status(session_id)
@@ -84,15 +86,17 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
 
       # Total should account for all agents × 2 cohorts
       total_planned = status["total_planned_runs"]
-      assert total_planned == 4 * 2 * 20  # 4 agents × 2 cohorts × sample_size
+      # 4 agents × 2 cohorts × sample_size
+      assert total_planned == 4 * 2 * 20
     end
 
     test "starts queued runs as slots become available" do
-      plan = build_valid_plan(
-        agents_count: 2,
-        max_concurrent_runs: 1,
-        sample_size: 5
-      )
+      plan =
+        build_valid_plan(
+          agents_count: 2,
+          max_concurrent_runs: 1,
+          sample_size: 5
+        )
 
       {:ok, session_id} = Orchestrator.launch_society(plan)
 
@@ -200,21 +204,23 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
     end
 
     test "handles concurrent session launches" do
-      plans = for i <- 1..5 do
-        build_valid_plan(society_id: "concurrent_society_#{i}")
-      end
+      plans =
+        for i <- 1..5 do
+          build_valid_plan(society_id: "concurrent_society_#{i}")
+        end
 
-      tasks = Enum.map(plans, fn plan ->
-        Task.async(fn -> Orchestrator.launch_society(plan) end)
-      end)
+      tasks =
+        Enum.map(plans, fn plan ->
+          Task.async(fn -> Orchestrator.launch_society(plan) end)
+        end)
 
       results = Task.await_many(tasks, 5000)
 
       # All should succeed
       assert Enum.all?(results, fn
-        {:ok, _session_id} -> true
-        _ -> false
-      end)
+               {:ok, _session_id} -> true
+               _ -> false
+             end)
     end
 
     test "handles zero max_concurrent_runs gracefully" do
@@ -240,11 +246,12 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
 
   describe "Integration Tests - Complete Orchestration Flow" do
     test "full orchestration lifecycle with backpressure" do
-      plan = build_valid_plan(
-        agents_count: 3,
-        max_concurrent_runs: 2,
-        sample_size: 10
-      )
+      plan =
+        build_valid_plan(
+          agents_count: 3,
+          max_concurrent_runs: 2,
+          sample_size: 10
+        )
 
       # 1. Launch society
       {:ok, session_id} = Orchestrator.launch_society(plan)
@@ -269,11 +276,12 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
     end
 
     test "handles rapid session creation and cancellation" do
-      session_ids = for _i <- 1..10 do
-        plan = build_valid_plan()
-        {:ok, session_id} = Orchestrator.launch_society(plan)
-        session_id
-      end
+      session_ids =
+        for _i <- 1..10 do
+          plan = build_valid_plan()
+          {:ok, session_id} = Orchestrator.launch_society(plan)
+          session_id
+        end
 
       # All sessions should exist
       Enum.each(session_ids, fn session_id ->
@@ -301,12 +309,13 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
     max_concurrent_runs = Keyword.get(opts, :max_concurrent_runs, 2)
     sample_size = Keyword.get(opts, :sample_size, 20)
 
-    agents = for i <- 1..agents_count do
-      %{
-        id: "agent_#{i}",
-        name: "Test Agent #{i}"
-      }
-    end
+    agents =
+      for i <- 1..agents_count do
+        %{
+          id: "agent_#{i}",
+          name: "Test Agent #{i}"
+        }
+      end
 
     %{
       society_id: society_id,

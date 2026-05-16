@@ -266,7 +266,7 @@ mix phx.server
    find apps/ -name "*storage*architect*" -type f
 
    # Study agent coordination
-   cat .aiad/commands/orchestrate.cmd.md | head -100
+   cat .aiad/commands/orchestrate.md | head -100
    ```
 
 **Afternoon: Create First Agent**

@@ -17,7 +17,7 @@ defmodule Prismatic.NCLB.MetricCollectors.CommandCollector do
 
   @aiad_commands_dir ".aiad/commands"
   @mix_tasks_dir "lib/mix/tasks"
-  @command_file_patterns ["*.cmd.md", "*.command.md"]
+  @command_file_patterns ["*.md", "*.command.md"]
   @mix_task_patterns ["*.ex"]
   @router_patterns ["**/router.ex", "**/web/router.ex", "**/lib/**/*router*.ex"]
 
@@ -263,7 +263,7 @@ defmodule Prismatic.NCLB.MetricCollectors.CommandCollector do
 
   defp get_discovery_methods do
     %{
-      aiad_file_scan: "Scanning .aiad/commands/ directory for .cmd.md files",
+      aiad_file_scan: "Scanning .aiad/commands/ directory for .md files",
       mix_task_scan: "Analyzing lib/mix/tasks/ for Mix.Task modules",
       router_scan: "Parsing Phoenix router files for route definitions",
       cli_scan: "Checking bin/ and scripts/ directories for executables",

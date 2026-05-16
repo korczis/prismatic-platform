@@ -305,7 +305,7 @@ capabilities:
   - "cross_repo_search"
 ```
 
-#### 2. Garden Commands (`.aiad/commands/garden-*.cmd.md`)
+#### 2. Garden Commands (`.aiad/commands/garden-*.md`)
 
 ```yaml
 # AIAD command format for garden operations

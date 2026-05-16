@@ -412,7 +412,7 @@ defmodule Prismatic.Evolution.InvariantEngine.Validators do
 
     # Count AIAD artifacts using Git Trees O(1) lookup
     agents = git_tree_count(".aiad/agents/**/*.agent.md")
-    commands = git_tree_count(".aiad/commands/**/*.cmd.md")
+    commands = git_tree_count(".aiad/commands/**/*.md")
     pipelines = git_tree_count(".aiad/pipelines/**/*.pipeline.md")
 
     {:ok,

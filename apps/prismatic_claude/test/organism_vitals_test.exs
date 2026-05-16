@@ -49,28 +49,32 @@ defmodule PrismaticClaude.OrganismVitalsTest do
   describe "replay system" do
     test "can record and retrieve replay sessions" do
       # Start a replay session
-      request_id = Replay.start("/v1/chat/completions", %{
-        request_id: "test_123",
-        tenant: "test_tenant",
-        model: "test_model",
-        input: %{messages: [%{"role" => "user", "content" => "Hello"}]}
-      })
+      request_id =
+        Replay.start("/v1/chat/completions", %{
+          request_id: "test_123",
+          tenant: "test_tenant",
+          model: "test_model",
+          input: %{messages: [%{"role" => "user", "content" => "Hello"}]}
+        })
 
       assert is_binary(request_id)
 
       # Add some frames
-      assert :ok = Replay.frame(request_id, %{
-        choices: [%{delta: %{content: "Hello"}}]
-      })
+      assert :ok =
+               Replay.frame(request_id, %{
+                 choices: [%{delta: %{content: "Hello"}}]
+               })
 
-      assert :ok = Replay.frame(request_id, %{
-        choices: [%{delta: %{content: " there!"}}]
-      })
+      assert :ok =
+               Replay.frame(request_id, %{
+                 choices: [%{delta: %{content: " there!"}}]
+               })
 
       # Finish the session
-      assert :ok = Replay.finish(request_id, %{
-        usage: %{prompt_tokens: 10, completion_tokens: 5, total_tokens: 15}
-      })
+      assert :ok =
+               Replay.finish(request_id, %{
+                 usage: %{prompt_tokens: 10, completion_tokens: 5, total_tokens: 15}
+               })
 
       # Retrieve and verify
       replay = Replay.get(request_id)
@@ -82,11 +86,12 @@ defmodule PrismaticClaude.OrganismVitalsTest do
 
     test "can analyze replay data" do
       # Create a simple replay
-      request_id = Replay.start("/api/generate", %{
-        request_id: "analyze_test",
-        model: "test_model",
-        input: %{prompt: "Test prompt"}
-      })
+      request_id =
+        Replay.start("/api/generate", %{
+          request_id: "analyze_test",
+          model: "test_model",
+          input: %{prompt: "Test prompt"}
+        })
 
       Replay.frame(request_id, %{response: "Test response"})
       Replay.finish(request_id, %{usage: %{prompt_tokens: 5, completion_tokens: 10}})
@@ -102,12 +107,13 @@ defmodule PrismaticClaude.OrganismVitalsTest do
 
   describe "task context" do
     test "can create and manipulate task contexts" do
-      context = TaskContext.create(
-        %{user: "Hello, world!", system: "You are helpful"},
-        "openai",
-        "chat",
-        %{temperature: 0.8}
-      )
+      context =
+        TaskContext.create(
+          %{user: "Hello, world!", system: "You are helpful"},
+          "openai",
+          "chat",
+          %{temperature: 0.8}
+        )
 
       assert is_binary(context.uuid)
       assert context.origin == "openai"
@@ -223,7 +229,8 @@ defmodule PrismaticClaude.OrganismVitalsTest do
       # Basic format check
       assert is_binary(uuid1)
       assert is_binary(uuid2)
-      assert String.length(uuid1) == 36  # Standard UUID length
+      # Standard UUID length
+      assert String.length(uuid1) == 36
       assert String.length(uuid2) == 36
 
       # Should be unique

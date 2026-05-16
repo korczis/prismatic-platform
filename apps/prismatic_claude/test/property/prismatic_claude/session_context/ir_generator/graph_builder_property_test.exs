@@ -22,34 +22,34 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.GraphBuilderPropertyTest do
 
   @tag :property
   property "build/2 satisfies properties" do
-    check all sections <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            sections <- StreamData.term(),
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.GraphBuilder.build(sections, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "extract_node_contexts/1 satisfies properties" do
-    check all sections <- StreamData.term() do
+    check all(sections <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.GraphBuilder.extract_node_contexts(sections)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "topological_sort/2 satisfies properties" do
-    check all nodes <- StreamData.term(),
-            edges <- StreamData.term() do
+    check all(
+            nodes <- StreamData.term(),
+            edges <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.GraphBuilder.topological_sort(nodes, edges)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

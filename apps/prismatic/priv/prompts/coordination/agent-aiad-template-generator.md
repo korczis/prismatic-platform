@@ -54,7 +54,7 @@ inputs:
 outputs:
   - "CLAUDE.md"                      # Tailored configuration
   - ".aiad/agents/**/*.agent.md"    # Adapted agents
-  - ".aiad/commands/**/*.cmd.md"    # Adapted commands
+  - ".aiad/commands/**/*.md"    # Adapted commands
   - ".aiad/workflows/**/*.md"       # Adapted workflows
 policies:
   - "policies/quality.md"

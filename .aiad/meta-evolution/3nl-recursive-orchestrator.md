@@ -639,7 +639,7 @@ end
 - [Meta-Evolution Config](./config.yaml)
 - [Dashboard](./dashboard.md)
 - [Emergence-to-Genetics Pipeline](./emergence-to-genetics-pipeline.md)
-- [/meta-evolve Command](../commands/meta-evolve.cmd.md)
+- [/meta-evolve Command](../commands/meta-evolve.md)
 
 ---
 

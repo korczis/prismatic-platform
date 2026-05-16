@@ -135,7 +135,7 @@ jobs:
       id: agent-count
       run: |
         AGENT_COUNT=$(find .aiad/agents -name "*.agent.md" | wc -l)
-        COMMAND_COUNT=$(find .aiad/commands -name "*.cmd.md" | wc -l)
+        COMMAND_COUNT=$(find .aiad/commands -name "*.md" | wc -l)
 
         echo "count=$AGENT_COUNT" >> $GITHUB_OUTPUT
         echo "📊 Found $AGENT_COUNT agents"
@@ -143,7 +143,7 @@ jobs:
     - name: Count commands
       id: command-count
       run: |
-        COMMAND_COUNT=$(find .aiad/commands -name "*.cmd.md" | wc -l)
+        COMMAND_COUNT=$(find .aiad/commands -name "*.md" | wc -l)
         echo "count=$COMMAND_COUNT" >> $GITHUB_OUTPUT
         echo "📊 Found $COMMAND_COUNT commands"
 
@@ -235,7 +235,7 @@ jobs:
 
         FAILED_COMMANDS=0
 
-        for command_file in .aiad/commands/*.cmd.md; do
+        for command_file in .aiad/commands/*.md; do
           if [ -f "$command_file" ]; then
             echo "Validating: $command_file"
 

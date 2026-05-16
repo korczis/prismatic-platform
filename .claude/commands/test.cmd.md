@@ -1,1 +1,0 @@
-../../.aiad/commands/test.cmd.md

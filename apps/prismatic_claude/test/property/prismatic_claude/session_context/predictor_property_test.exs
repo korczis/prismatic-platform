@@ -22,42 +22,37 @@ defmodule PrismaticClaude.SessionContext.PredictorPropertyTest do
 
   @tag :property
   property "train_prediction_model/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.Predictor.train_prediction_model(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "predict_session_success/1 satisfies properties" do
-    check all session_context <- StreamData.string(:alphanumeric) do
+    check all(session_context <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.Predictor.predict_session_success(session_context)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "predict_session_quality/1 satisfies properties" do
-    check all session_data <- StreamData.term() do
+    check all(session_data <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.Predictor.predict_session_quality(session_data)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "early_warning_check/1 satisfies properties" do
-    check all session_id <- non_empty_string() do
+    check all(session_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.Predictor.early_warning_check(session_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

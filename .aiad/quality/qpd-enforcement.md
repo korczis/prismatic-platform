@@ -652,7 +652,7 @@ trend_tracking:
 - **Coordination**: `.aiad/coordination/parallel-squad-deployment.md`
 - **Patterns**: `.aiad/patterns/unsafe-map-access-transformations.md`
 - **Policy**: `.aiad/policies/quality.md`
-- **Command**: `.aiad/commands/evolve.cmd.md`
+- **Command**: `.aiad/commands/evolve.md`
 
 ---
 

@@ -519,8 +519,8 @@ defmodule Prismatic.Autonomous.AIADOrchestrator do
       files_output
       |> String.split("\n", trim: true)
       |> Enum.map(&Path.basename/1)
-      |> Enum.filter(&String.ends_with?(&1, ".cmd.md"))
-      |> Enum.map(&String.replace_suffix(&1, ".cmd.md", ""))
+      |> Enum.filter(&String.ends_with?(&1, ".md"))
+      |> Enum.map(&String.replace_suffix(&1, ".md", ""))
     else
       []
     end

@@ -22,59 +22,63 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
 
   @tag :property
   property "merge/3 satisfies properties" do
-    check all base <- StreamData.term(),
+    check all(
+            base <- StreamData.term(),
             current <- StreamData.term(),
-            patch <- StreamData.term() do
+            patch <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Diff.Semantic.merge(base, current, patch)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "merge/3 satisfies properties" do
-    check all _base <- StreamData.term(),
+    check all(
+            _base <- StreamData.term(),
             _current <- StreamData.term(),
-            _patch <- StreamData.term() do
+            _patch <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Diff.Semantic.merge(_base, _current, _patch)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "diff/2 satisfies properties" do
-    check all old <- StreamData.term(),
-            new <- StreamData.term() do
+    check all(
+            old <- StreamData.term(),
+            new <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Diff.Semantic.diff(old, new)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "apply_patches/2 satisfies properties" do
-    check all base <- StreamData.term(),
-            patches <- StreamData.term() do
+    check all(
+            base <- StreamData.term(),
+            patches <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Diff.Semantic.apply_patches(base, patches)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "preview/2 satisfies properties" do
-    check all base <- StreamData.term(),
-            patches <- StreamData.term() do
+    check all(
+            base <- StreamData.term(),
+            patches <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Diff.Semantic.preview(base, patches)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -212,7 +212,7 @@ defmodule AIAD.HealerUnified do
         |> Map.put(:security_issues, scan_security_issues(base_path))
         |> Map.put(:metadata, %{
           total_agents: count_entities(base_path, "agents", "*.agent.md"),
-          total_commands: count_entities(base_path, "commands", "*.cmd.md"),
+          total_commands: count_entities(base_path, "commands", "*.md"),
           total_pipelines: count_entities(base_path, "pipelines", "*.pipe.md"),
           diagnosis_duration_ms: System.monotonic_time(:millisecond) - start_time,
           verbose: verbose
@@ -470,7 +470,7 @@ defmodule AIAD.HealerUnified do
   @spec scan_validation_issues(String.t()) :: [issue()]
   defp scan_validation_issues(base_path) do
     agents = scan_entity_validation(base_path, "agents", "*.agent.md", :agent, required_agent_fields())
-    commands = scan_entity_validation(base_path, "commands", "*.cmd.md", :command, required_command_fields())
+    commands = scan_entity_validation(base_path, "commands", "*.md", :command, required_command_fields())
     pipelines = scan_entity_validation(base_path, "pipelines", "*.pipe.md", :pipeline, required_pipeline_fields())
 
     agents ++ commands ++ pipelines

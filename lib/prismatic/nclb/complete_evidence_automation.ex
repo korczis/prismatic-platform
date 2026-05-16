@@ -419,7 +419,7 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
   defp automate_real_time_file_scanning(_gap) do
     # Implement real-time file scanning automation
     agent_files = Path.wildcard(".aiad/agents/*.agent.md")
-    command_files = Path.wildcard(".aiad/commands/*.cmd.md")
+    command_files = Path.wildcard(".aiad/commands/*.md")
 
     {:ok,
      %{
@@ -432,7 +432,7 @@ defmodule Prismatic.NCLB.CompleteEvidenceAutomation do
 
   defp automate_unified_command_registry(_gap) do
     # Implement unified command registry automation
-    aiad_commands = Path.wildcard(".aiad/commands/*.cmd.md") |> length()
+    aiad_commands = Path.wildcard(".aiad/commands/*.md") |> length()
     mix_tasks = Path.wildcard("lib/mix/tasks/*.ex") |> length()
 
     {:ok,

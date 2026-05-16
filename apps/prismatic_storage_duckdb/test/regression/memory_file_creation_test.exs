@@ -1,6 +1,4 @@
 defmodule PrismaticStorage.DuckDB.Regression.MemoryFileCreationTest do
-  use ExUnit.Case, async: true
-
   @moduledoc """
   Regression test for DuckDB in-memory database file creation bug.
 
@@ -10,6 +8,8 @@ defmodule PrismaticStorage.DuckDB.Regression.MemoryFileCreationTest do
 
   Fix: Changed to use plain ":memory:" for test databases.
   """
+
+  use ExUnit.Case, async: true
 
   alias PrismaticStorage.DuckDB.ConnectionPool
 
@@ -28,10 +28,13 @@ defmodule PrismaticStorage.DuckDB.Regression.MemoryFileCreationTest do
 
         # Start a connection pool - it should NOT create any :memory:* files
         # We verify by checking the source code directly
-        source = File.read!(Path.join([
-          File.cwd!(),
-          "lib/prismatic_storage/duckdb/connection_pool.ex"
-        ]))
+        source =
+          File.read!(
+            Path.join([
+              File.cwd!(),
+              "lib/prismatic_storage/duckdb/connection_pool.ex"
+            ])
+          )
 
         # The fix ensures we use exactly ":memory:" without suffix
         refute source =~ ~r/:memory:_#\{/,

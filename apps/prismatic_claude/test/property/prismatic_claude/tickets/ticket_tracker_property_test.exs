@@ -22,23 +22,22 @@ defmodule PrismaticClaude.Tickets.TicketTrackerPropertyTest do
 
   @tag :property
   property "complete/2 satisfies properties" do
-    check all ticket_id <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            ticket_id <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Tickets.TicketTracker.complete(ticket_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_status/1 satisfies properties" do
-    check all ticket_id <- non_empty_string() do
+    check all(ticket_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Tickets.TicketTracker.get_status(ticket_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

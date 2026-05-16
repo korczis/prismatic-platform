@@ -43,7 +43,7 @@ defmodule AIAD.IndexerProfessional do
     },
     commands: %{
       path: Path.join(@base_path, "commands"),
-      pattern: "*.cmd.md",
+      pattern: "*.md",
       type: :command,
       spec_type: :command_spec
     },

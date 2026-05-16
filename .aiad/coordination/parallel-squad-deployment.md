@@ -772,7 +772,7 @@ kpis:
 ## Related Resources
 
 - **Agent**: `.aiad/agents/consolidation-architect-v2.agent.md`
-- **Command**: `.aiad/commands/evolve.cmd.md`
+- **Command**: `.aiad/commands/evolve.md`
 - **Patterns**: `.aiad/patterns/unsafe-map-access-transformations.md`
 - **Quality**: `.aiad/quality/qpd-enforcement.md`
 

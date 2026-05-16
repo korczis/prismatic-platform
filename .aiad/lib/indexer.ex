@@ -54,7 +54,7 @@ defmodule AIAD.Indexer do
   Index all command files in .aiad/commands/
   """
   def index_commands(opts \\ []) do
-    index_directory(@commands_path, "*.cmd.md", :command, opts)
+    index_directory(@commands_path, "*.md", :command, opts)
   end
 
   @doc """

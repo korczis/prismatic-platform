@@ -27,9 +27,9 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
   alias PrismaticClaude.SessionContext.Compressor
   alias PrismaticClaude.SessionContext.IRGenerator
   alias PrismaticClaude.SessionContext.KnowledgeGraph
+  alias PrismaticClaude.SessionContext.PatternDetector
   alias PrismaticClaude.SessionContext.PVMCompiler
   alias PrismaticClaude.SessionContext.PVMStorage
-  alias PrismaticClaude.SessionContext.PatternDetector
   alias PrismaticClaude.SessionContext.QueryEngine
   alias PrismaticClaude.SessionContext.ReplayEngine
   alias PrismaticClaude.SessionContext.Storage
@@ -85,7 +85,7 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
       assert is_map(ir)
       assert Map.has_key?(ir, :nodes)
       assert Map.has_key?(ir, :edges)
-      assert !Enum.empty?(ir.nodes)
+      refute Enum.empty?(ir.nodes)
 
       # Store IR
       :ok = Storage.store_ir(session.id, ir)
@@ -93,7 +93,7 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
       # Step 4: Compile to PVM
       {:ok, pvm_program} = PVMCompiler.compile(ir)
       assert is_struct(pvm_program)
-      assert !Enum.empty?(pvm_program.instructions)
+      refute Enum.empty?(pvm_program.instructions)
 
       # Store PVM
       :ok = PVMStorage.store(session.id, pvm_program)

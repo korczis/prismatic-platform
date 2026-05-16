@@ -1,1 +1,0 @@
-../../.aiad/commands/coordinate.cmd.md

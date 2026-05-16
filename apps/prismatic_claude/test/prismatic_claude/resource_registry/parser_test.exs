@@ -28,7 +28,8 @@ defmodule PrismaticClaude.ResourceRegistry.ParserTest do
       assert result["domain"] == "testing"
       assert result["capabilities"] == ["testing", "validation"]
       assert result["tags"] == ["agent", "test"]
-      assert result["title"] == "Test Agent"  # Extracted from markdown
+      # Extracted from markdown
+      assert result["title"] == "Test Agent"
     end
 
     test "handles malformed YAML frontmatter gracefully" do
@@ -208,7 +209,7 @@ defmodule PrismaticClaude.ResourceRegistry.ParserTest do
       test_cases = [
         {"tags: [agent, test, osint]", ["agent", "test", "osint"]},
         {"tags: agent, test, osint", ["agent", "test", "osint"]},
-        {"Tags: [\"security\", \"monitoring\"]", ["security", "monitoring"]},
+        {~s(Tags: ["security", "monitoring"]), ["security", "monitoring"]},
         {"TAGS: security; monitoring; alerts", ["security", "monitoring", "alerts"]}
       ]
 
@@ -365,7 +366,7 @@ defmodule PrismaticClaude.ResourceRegistry.ParserTest do
 
       # Large Document
 
-      #{String.duplicate("This is a large document with lots of content. ", 10000)}
+      #{String.duplicate("This is a large document with lots of content. ", 10_000)}
       """
 
       start_time = System.monotonic_time(:microsecond)

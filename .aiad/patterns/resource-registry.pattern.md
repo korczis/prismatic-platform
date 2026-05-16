@@ -178,7 +178,7 @@ monitoring and management capabilities.
 ### Command Integration
 
 ```yaml
-# .aiad/commands/resource-registry.cmd.md
+# .aiad/commands/resource-registry.md
 ---
 command-spec: |
   name: resource-registry

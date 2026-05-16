@@ -531,7 +531,7 @@ defmodule Prismatic.Codebase.Analyzer do
       |> length()
 
     agents = Enum.count(files, &String.ends_with?(&1, ".agent.md"))
-    commands = Enum.count(files, &String.ends_with?(&1, ".cmd.md"))
+    commands = Enum.count(files, &String.ends_with?(&1, ".md"))
 
     stats = %{
       total_files: length(files),

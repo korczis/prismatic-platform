@@ -22,24 +22,23 @@ defmodule PrismaticClaude.Stubs.StoragePropertyTest do
 
   @tag :property
   property "new/1 satisfies properties" do
-    check all _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(_opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter.new(_opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "query/3 satisfies properties" do
-    check all _adapter <- StreamData.term(),
+    check all(
+            _adapter <- StreamData.term(),
             _cypher <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter.query(_adapter, _cypher, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -1,1 +1,0 @@
-../../.aiad/commands/mcp-service.cmd.md

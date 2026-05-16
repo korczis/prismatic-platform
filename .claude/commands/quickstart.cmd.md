@@ -1,1 +1,0 @@
-../../.aiad/commands/quickstart.cmd.md

@@ -63,12 +63,12 @@
 
 | Command | File |
 |---------|------|
-| `gardener.cmd.md` | AIAD version of gardener |
-| `garden-explore.cmd.md` | AIAD exploration |
-| `garden-extract.cmd.md` | AIAD extraction |
-| `garden-analyze.cmd.md` | AIAD analysis |
-| `garden-search.cmd.md` | AIAD search |
-| `garden-sync.cmd.md` | AIAD sync |
+| `gardener.md` | AIAD version of gardener |
+| `garden-explore.md` | AIAD exploration |
+| `garden-extract.md` | AIAD extraction |
+| `garden-analyze.md` | AIAD analysis |
+| `garden-search.md` | AIAD search |
+| `garden-sync.md` | AIAD sync |
 
 ---
 
@@ -240,12 +240,12 @@ TIER 5 - EXPERIMENTAL (2+ repos)
 │   ├── garden-cultivator.agent.md
 │   └── garden-pattern-scout.agent.md
 ├── commands/
-│   ├── gardener.cmd.md
-│   ├── garden-explore.cmd.md
-│   ├── garden-extract.cmd.md
-│   ├── garden-analyze.cmd.md
-│   ├── garden-search.cmd.md
-│   └── garden-sync.cmd.md
+│   ├── gardener.md
+│   ├── garden-explore.md
+│   ├── garden-extract.md
+│   ├── garden-analyze.md
+│   ├── garden-search.md
+│   └── garden-sync.md
 ├── prompts/
 │   ├── garden-inspire.prompt.md
 │   ├── garden-compare.prompt.md

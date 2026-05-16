@@ -17,7 +17,7 @@
 | [Prismatic Labs](../prismatic_labs/CLAUDE.md) | Sandboxed lab environments |
 | [Prismatic Auth](../prismatic_auth/CLAUDE.md) | Authentication and authorization |
 | [AIAD Agent](.../../.aiad/agents/prismatic-api-introspector.agent.md) | Introspector agent definition |
-| [AIAD Command](../../.aiad/commands/prismatic-api.cmd.md) | `/prismatic-api` command |
+| [AIAD Command](../../.aiad/commands/prismatic-api.md) | `/prismatic-api` command |
 
 ---
 
@@ -591,7 +591,7 @@ PrismaticApi.Registry.lookup("prismatic_new_module", "my_function")
 - **[Prismatic Auth](../prismatic_auth/CLAUDE.md)** - Authentication layer
 - **[Prismatic Web](../prismatic_web/CLAUDE.md)** - Web interface (port 4000)
 - **[AIAD Agent](../../.aiad/agents/prismatic-api-introspector.agent.md)** - Agent definition
-- **[AIAD Command](../../.aiad/commands/prismatic-api.cmd.md)** - Command definition
+- **[AIAD Command](../../.aiad/commands/prismatic-api.md)** - Command definition
 
 ---
 

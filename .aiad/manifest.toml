@@ -54,12 +54,12 @@ agents = [
 
 # Self-Evolution Commands
 commands = [
-  "evolve.cmd.md",           # v3.0.0 with meta-evolution
-  "auto.cmd.md",             # v1.0.0 autonomous evolution engine
-  "auto-pro.cmd.md",         # v1.0.0 steroids edition with genetic/swarm/quantum
-  "auto-ultimate.cmd.md",    # v1.0.0 maximum intelligence fusion
-  "mycelialize-formal.cmd.md",  # v1.0.0 Lean4 + Prolog formal verification
-  "mycelialize-living.cmd.md"   # v1.0.0 living self-evolving intelligence
+  "evolve.md",           # v3.0.0 with meta-evolution
+  "auto.md",             # v1.0.0 autonomous evolution engine
+  "auto-pro.md",         # v1.0.0 steroids edition with genetic/swarm/quantum
+  "auto-ultimate.md",    # v1.0.0 maximum intelligence fusion
+  "mycelialize-formal.md",  # v1.0.0 Lean4 + Prolog formal verification
+  "mycelialize-living.md"   # v1.0.0 living self-evolving intelligence
 ]
 
 # Living Intelligence Capabilities
@@ -142,7 +142,7 @@ write_back = false
 [rc1]
 enabled = true
 execution_matrix = "pipelines/rc1-execution.pipe.md"
-orchestrator = "commands/rc1-orchestrate.cmd.md"
+orchestrator = "commands/rc1-orchestrate.md"
 validation_policy = "policies/epistemic-validation.md"
 target_readiness = "100%"
 current_readiness = "97%"
@@ -188,9 +188,9 @@ workflows = [
   "gitlab-integration.workflow.md"
 ]
 commands = [
-  "gitlab-ci.cmd.md",
-  "gitlab-mr.cmd.md",
-  "gitlab-api.cmd.md"
+  "gitlab-ci.md",
+  "gitlab-mr.md",
+  "gitlab-api.md"
 ]
 
 # Prismatic-specific configuration
@@ -276,7 +276,7 @@ support = [
 # Commands
 [tools.cicd_unified.commands]
 enabled = true
-command_file = ".aiad/commands/cicd-unified.cmd.md"
+command_file = ".aiad/commands/cicd-unified.md"
 integration = "unified-orchestrator"
 
 # Metrics (from unification session)
@@ -429,7 +429,7 @@ specialists = [
 # Compression Slash Command
 [tools.compression.commands]
 enabled = true
-command_file = ".aiad/commands/compress.cmd.md"
+command_file = ".aiad/commands/compress.md"
 integration = "unified-orchestrator"
 self_referential = true
 
@@ -515,14 +515,14 @@ specialists = [
 [tools.ir_pvm.commands]
 enabled = true
 commands = [
-  "ir-generate.cmd.md",
-  "ir-validate.cmd.md",
-  "ir-lint.cmd.md",
-  "pvm-compile.cmd.md",
-  "pvm-execute.cmd.md",
-  "pvm-trace.cmd.md",
-  "ir-benchmark.cmd.md",
-  "ir-examples.cmd.md"
+  "ir-generate.md",
+  "ir-validate.md",
+  "ir-lint.md",
+  "pvm-compile.md",
+  "pvm-execute.md",
+  "pvm-trace.md",
+  "ir-benchmark.md",
+  "ir-examples.md"
 ]
 integration = "unified-orchestrator"
 
@@ -623,7 +623,7 @@ specialists = [
 # Slash Command
 [tools.regression_prevention.commands]
 enabled = true
-command_file = ".aiad/commands/regression-check.cmd.md"
+command_file = ".aiad/commands/regression-check.md"
 integration = "unified-orchestrator"
 
 # Mycelial Network Integration (NEW - 2025-11-27)
@@ -710,7 +710,7 @@ tasks = [
 # Mycelial Slash Commands
 [tools.mycelial_networks.commands]
 enabled = true
-command_file = ".aiad/commands/mycelialize.cmd.md"
+command_file = ".aiad/commands/mycelialize.md"
 integration = "unified-orchestrator"
 
 # Mycelial Workflows
@@ -820,7 +820,7 @@ support = [
 # CASCADE Commands
 [tools.cascade_quality.commands]
 enabled = true
-command_file = ".aiad/commands/cascade.cmd.md"
+command_file = ".aiad/commands/cascade.md"
 integration = "unified-orchestrator"
 
 # CASCADE Workflows
@@ -983,7 +983,7 @@ support = [
 # Session Compression Commands
 [tools.session_compression.commands]
 enabled = true
-command_file = ".aiad/commands/session-compress.cmd.md"
+command_file = ".aiad/commands/session-compress.md"
 integration = "unified-orchestrator"
 
 # Session Compression Pipeline
@@ -1112,10 +1112,10 @@ total_agents = 5
 [tools.chatgpt_integration.commands]
 enabled = true
 commands = [
-  "chatgpt-pack.cmd.md",
-  "chatgpt-consult.cmd.md",
-  "chatgpt-sync.cmd.md",
-  "chatgpt-workflow.cmd.md"
+  "chatgpt-pack.md",
+  "chatgpt-consult.md",
+  "chatgpt-sync.md",
+  "chatgpt-workflow.md"
 ]
 integration = "unified-orchestrator"
 
@@ -1232,7 +1232,7 @@ integration_points = ["AIAD ecosystem", "MCP protocol", "IR/PVM pipeline", "Qual
 
 # SEADF Commands
 [tools.seadf.commands]
-primary = "seadf.cmd.md"
+primary = "seadf.md"
 total_commands = 1
 actions = ["status", "start", "stop", "evolve", "heal", "sync", "report", "integrate", "optimize", "validate"]
 
@@ -1332,7 +1332,7 @@ total_agents = 1
 [tools.aiad_intelligence.commands]
 enabled = true
 commands = [
-  "aiad-dashboard.cmd.md"
+  "aiad-dashboard.md"
 ]
 
 # AIAD Intelligence Integration
@@ -1434,8 +1434,8 @@ context_specialist = "context-preservation-specialist.agent.md"
 
 # Command Integration
 [compression_enforcement.commands]
-enforce_compression = "enforce-compression.cmd.md"
-compress = "compress.cmd.md"
+enforce_compression = "enforce-compression.md"
+compress = "compress.md"
 
 # Bootstrap Enhancement Integration
 [compression_enforcement.integration]
@@ -1566,9 +1566,9 @@ specialists = [
 
 # Commands
 [multiuser_coordination.commands]
-session_status = "session-status.cmd.md"
-session_lock = "session-lock.cmd.md"
-session_handoff = "session-handoff.cmd.md"
+session_status = "session-status.md"
+session_lock = "session-lock.md"
+session_handoff = "session-handoff.md"
 
 # Policies
 [multiuser_coordination.policies]
@@ -2535,11 +2535,11 @@ specialists = [
 # Command Assignments
 [scripts_registry.commands]
 primary_commands = [
-  "scripts-discover.cmd.md",    # AI-powered script discovery
-  "scripts-execute.cmd.md",     # Intelligent script execution
-  "scripts-validate.cmd.md",    # Script quality validation
-  "scripts-optimize.cmd.md",    # Script performance optimization
-  "scripts-document.cmd.md"     # Automated documentation generation
+  "scripts-discover.md",    # AI-powered script discovery
+  "scripts-execute.md",     # Intelligent script execution
+  "scripts-validate.md",    # Script quality validation
+  "scripts-optimize.md",    # Script performance optimization
+  "scripts-document.md"     # Automated documentation generation
 ]
 
 # Session Origin
@@ -2592,13 +2592,13 @@ total_agents = 8
 [tools.presales.commands]
 enabled = true
 commands = [
-  "presales.cmd.md",
-  "presales-analyze.cmd.md",
-  "presales-research.cmd.md",
-  "presales-assess.cmd.md",
-  "presales-price.cmd.md",
-  "presales-propose.cmd.md",
-  "presales-case.cmd.md"
+  "presales.md",
+  "presales-analyze.md",
+  "presales-research.md",
+  "presales-assess.md",
+  "presales-price.md",
+  "presales-propose.md",
+  "presales-case.md"
 ]
 integration = "unified-orchestrator"
 
@@ -2810,10 +2810,10 @@ agents = [
 
 # M&A Commands
 commands = [
-  "ma-enforce.cmd.md",             # ECHO SQUAD - Enforcement command
-  "ma-create-deal.cmd.md",
-  "ma-start-dd.cmd.md",
-  "ma-generate-report.cmd.md"
+  "ma-enforce.md",             # ECHO SQUAD - Enforcement command
+  "ma-create-deal.md",
+  "ma-start-dd.md",
+  "ma-generate-report.md"
 ]
 
 # M&A Capabilities

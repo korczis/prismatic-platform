@@ -22,12 +22,10 @@ defmodule PrismaticClaude.LiveCoordinationBridgePropertyTest do
 
   @tag :property
   property "query_prismatic/1 satisfies properties" do
-    check all query <- StreamData.term() do
+    check all(query <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.LiveCoordinationBridge.query_prismatic(query)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

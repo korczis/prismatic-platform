@@ -132,7 +132,7 @@ startup:
 commands:
   registration_method: "SlashCommand"
   source_directory: ".aiad/commands/"
-  pattern: "*.cmd.md"
+  pattern: "*.md"
   auto_register: true
 
 # Hooks integration

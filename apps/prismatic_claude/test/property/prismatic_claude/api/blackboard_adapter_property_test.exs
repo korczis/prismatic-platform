@@ -22,38 +22,40 @@ defmodule PrismaticClaude.Api.BlackboardAdapterPropertyTest do
 
   @tag :property
   property "put/4 satisfies properties" do
-    check all scope <- StreamData.term(),
+    check all(
+            scope <- StreamData.term(),
             key <- StreamData.term(),
             value <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.API.BlackboardAdapter.put(scope, key, value, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get/3 satisfies properties" do
-    check all scope <- StreamData.term(),
+    check all(
+            scope <- StreamData.term(),
             key <- StreamData.term(),
-            default <- StreamData.term() do
+            default <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.API.BlackboardAdapter.get(scope, key, default)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "exists?/2 satisfies properties" do
-    check all scope <- StreamData.term(),
-            key <- StreamData.term() do
+    check all(
+            scope <- StreamData.term(),
+            key <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.API.BlackboardAdapter.exists?(scope, key)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

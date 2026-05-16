@@ -22,33 +22,31 @@ defmodule PrismaticClaude.RuntimeAdapterPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all runtime <- StreamData.term(),
-            task <- StreamData.term() do
+    check all(
+            runtime <- StreamData.term(),
+            task <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.RuntimeAdapter.run(runtime, task)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "health_check/1 satisfies properties" do
-    check all runtime <- StreamData.term() do
+    check all(runtime <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.RuntimeAdapter.health_check(runtime)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_metrics/1 satisfies properties" do
-    check all runtime <- StreamData.term() do
+    check all(runtime <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.RuntimeAdapter.get_metrics(runtime)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

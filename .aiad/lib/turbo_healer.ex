@@ -201,7 +201,7 @@ defmodule AIAD.TurboHealer do
   defp scan_command_validation_issues(commands_path) do
     if File.exists?(commands_path) do
       commands_path
-      |> Path.join("*.cmd.md")
+      |> Path.join("*.md")
       |> Path.wildcard()
       |> Enum.flat_map(&validate_command_file/1)
     else
@@ -1122,7 +1122,7 @@ defmodule AIAD.TurboHealer do
 
   defp count_total_entities(base_path) do
     agents = length(Path.wildcard(Path.join([base_path, "agents", "*.agent.md"])))
-    commands = length(Path.wildcard(Path.join([base_path, "commands", "*.cmd.md"])))
+    commands = length(Path.wildcard(Path.join([base_path, "commands", "*.md"])))
     pipelines = length(Path.wildcard(Path.join([base_path, "pipelines", "*.pipe.md"])))
     agents + commands + pipelines
   end

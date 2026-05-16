@@ -1,5 +1,6 @@
 defmodule Mix.Tasks.ResourceRegistryTest do
   use ExUnit.Case, async: false
+
   import ExUnit.CaptureIO
 
   alias Mix.Tasks.ResourceRegistry, as: ResourceRegistryTask
@@ -45,16 +46,18 @@ defmodule Mix.Tasks.ResourceRegistryTest do
 
     # Start ResourceRegistry
     start_supervised!(ResourceRegistry)
-    :timer.sleep(200)  # Allow scan to complete
+    # Allow scan to complete
+    :timer.sleep(200)
 
     :ok
   end
 
   describe "Mix.Tasks.ResourceRegistry.run/1" do
     test "shows help with no arguments" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run([])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run([])
+        end)
 
       assert output =~ "ResourceRegistry - Dynamic .claude/.aiad resource loading system"
       assert output =~ "Usage:"
@@ -67,17 +70,19 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     end
 
     test "shows help with invalid command" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["invalid", "command"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["invalid", "command"])
+        end)
 
       assert output =~ "ResourceRegistry - Dynamic .claude/.aiad resource loading system"
     end
 
     test "stats command shows basic statistics" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["stats"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["stats"])
+        end)
 
       assert output =~ "📊 ResourceRegistry Statistics"
       assert output =~ "Status:"
@@ -89,9 +94,10 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     end
 
     test "stats command with --verbose shows detailed information" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["stats", "--verbose"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["stats", "--verbose"])
+        end)
 
       assert output =~ "📊 ResourceRegistry Statistics"
       assert output =~ "Health Check Details:"
@@ -99,9 +105,10 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     end
 
     test "stats command with --json outputs JSON format" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["stats", "--json"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["stats", "--json"])
+        end)
 
       # Should be valid JSON
       assert {:ok, parsed} = Jason.decode(String.trim(output))
@@ -112,9 +119,10 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     end
 
     test "health command shows health status" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["health"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["health"])
+        end)
 
       assert output =~ "🏥 ResourceRegistry Health Check"
       assert output =~ "Overall Status:"
@@ -124,9 +132,10 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     end
 
     test "health command with --json outputs JSON format" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["health", "--json"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["health", "--json"])
+        end)
 
       # Should be valid JSON
       assert {:ok, parsed} = Jason.decode(String.trim(output))
@@ -135,9 +144,10 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     end
 
     test "scan command triggers resource scan" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["scan"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["scan"])
+        end)
 
       assert output =~ "✅ Scan completed successfully!"
       assert output =~ "Resources loaded:"
@@ -147,18 +157,20 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     end
 
     test "scan command with --verbose shows detailed output" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["scan", "--verbose"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["scan", "--verbose"])
+        end)
 
       assert output =~ "🔄 Triggering resource scan..."
       assert output =~ "✅ Scan completed successfully!"
     end
 
     test "scan command with --json outputs JSON format" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["scan", "--json"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["scan", "--json"])
+        end)
 
       # Should be valid JSON
       assert {:ok, parsed} = Jason.decode(String.trim(output))
@@ -169,9 +181,10 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     end
 
     test "list command with valid type shows resources" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["list", "agent"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["list", "agent"])
+        end)
 
       assert output =~ "📋 Agent Resources"
       # Should show test agent we created
@@ -179,9 +192,10 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     end
 
     test "list command with --verbose shows detailed information" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["list", "agent", "--verbose"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["list", "agent", "--verbose"])
+        end)
 
       assert output =~ "📋 Agent Resources"
       assert output =~ "Source:"
@@ -190,17 +204,19 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     end
 
     test "list command with --limit respects limit" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["list", "agent", "--limit", "1"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["list", "agent", "--limit", "1"])
+        end)
 
       assert output =~ "(Limited to 1 results)"
     end
 
     test "list command with --json outputs JSON format" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["list", "agent", "--json"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["list", "agent", "--json"])
+        end)
 
       # Should be valid JSON array
       assert {:ok, parsed} = Jason.decode(String.trim(output))
@@ -208,27 +224,30 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     end
 
     test "list command with invalid type shows error" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["list", "invalid"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["list", "invalid"])
+        end)
 
       assert output =~ "❌ Invalid resource type"
       assert output =~ "Valid types:"
     end
 
     test "search command finds matching resources" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["search", "test"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["search", "test"])
+        end)
 
       assert output =~ "🔍 Search Results for \"test\""
       assert output =~ "Test Agent"
     end
 
     test "search command with --verbose shows detailed results" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["search", "test", "--verbose"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["search", "test", "--verbose"])
+        end)
 
       assert output =~ "🔍 Search Results for \"test\""
       assert output =~ "Source:"
@@ -236,9 +255,10 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     end
 
     test "search command with --json outputs JSON format" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["search", "test", "--json"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["search", "test", "--json"])
+        end)
 
       # Should be valid JSON array
       assert {:ok, parsed} = Jason.decode(String.trim(output))
@@ -246,17 +266,19 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     end
 
     test "search command with no results" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["search", "nonexistent"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["search", "nonexistent"])
+        end)
 
       assert output =~ "No resources found matching \"nonexistent\""
     end
 
     test "get command retrieves specific resource" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["get", "agent", "test-agent"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["get", "agent", "test-agent"])
+        end)
 
       assert output =~ "📄 Agent: Test Agent"
       assert output =~ "ID: test-agent"
@@ -265,18 +287,20 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     end
 
     test "get command with --verbose shows content preview" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["get", "agent", "test-agent", "--verbose"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["get", "agent", "test-agent", "--verbose"])
+        end)
 
       assert output =~ "📄 Agent: Test Agent"
       assert output =~ "Content Preview:"
     end
 
     test "get command with --json outputs JSON format" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["get", "agent", "test-agent", "--json"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["get", "agent", "test-agent", "--json"])
+        end)
 
       # Should be valid JSON
       assert {:ok, parsed} = Jason.decode(String.trim(output))
@@ -285,17 +309,19 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     end
 
     test "get command with invalid type shows error" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["get", "invalid", "test"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["get", "invalid", "test"])
+        end)
 
       assert output =~ "❌ Invalid resource type"
     end
 
     test "get command with non-existent resource shows error and suggestions" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["get", "agent", "nonexistent"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["get", "agent", "nonexistent"])
+        end)
 
       assert output =~ "❌ Agent 'nonexistent' not found"
       # Should show similar resources if any exist
@@ -303,25 +329,28 @@ defmodule Mix.Tasks.ResourceRegistryTest do
 
     # Test --limit parsing variations
     test "parses --limit=N format correctly" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["list", "agent", "--limit=1"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["list", "agent", "--limit=1"])
+        end)
 
       assert output =~ "(Limited to 1 results)"
     end
 
     test "parses --limit N format correctly" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["list", "agent", "--limit", "1"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["list", "agent", "--limit", "1"])
+        end)
 
       assert output =~ "(Limited to 1 results)"
     end
 
     test "handles invalid --limit values gracefully" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["list", "agent", "--limit", "invalid"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["list", "agent", "--limit", "invalid"])
+        end)
 
       # Should not crash, should ignore invalid limit
       assert output =~ "📋 Agent Resources"
@@ -341,9 +370,10 @@ defmodule Mix.Tasks.ResourceRegistryTest do
       ]
 
       for {alias_type, expected_type} <- test_cases do
-        output = capture_io(fn ->
-          ResourceRegistryTask.run(["list", alias_type])
-        end)
+        output =
+          capture_io(fn ->
+            ResourceRegistryTask.run(["list", alias_type])
+          end)
 
         expected_title = String.capitalize(to_string(expected_type))
         assert output =~ "📋 #{expected_title} Resources"
@@ -360,26 +390,29 @@ defmodule Mix.Tasks.ResourceRegistryTest do
       start_supervised!(ResourceRegistry)
       :timer.sleep(100)
 
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["list", "agent"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["list", "agent"])
+        end)
 
       assert output =~ "No agent resources found"
     end
 
     test "colorizes status output correctly" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["stats"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["stats"])
+        end)
 
       # Should have ANSI color codes
       assert String.contains?(output, "\e[")
     end
 
     test "formats datetime correctly" do
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["stats", "--verbose"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["stats", "--verbose"])
+        end)
 
       # Should show formatted datetime for last scan
       assert output =~ ~r/\d{4}-\d{2}-\d{2}/
@@ -390,9 +423,10 @@ defmodule Mix.Tasks.ResourceRegistryTest do
       # Stop ResourceRegistry
       GenServer.stop(Process.whereis(ResourceRegistry))
 
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["stats"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["stats"])
+        end)
 
       # Should handle gracefully (may show error or empty stats)
       assert is_binary(output)
@@ -403,9 +437,10 @@ defmodule Mix.Tasks.ResourceRegistryTest do
       File.write!(Path.join(@temp_dir, "no-access"), "content")
       File.chmod!(Path.join(@temp_dir, "no-access"), 0o000)
 
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["scan"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["scan"])
+        end)
 
       # Should complete without crashing
       assert output =~ "Scan completed"
@@ -429,16 +464,18 @@ defmodule Mix.Tasks.ResourceRegistryTest do
         """)
       end
 
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["scan"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["scan"])
+        end)
 
       assert output =~ "Scan completed"
 
       # Test search with many results
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["search", "Agent"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["search", "Agent"])
+        end)
 
       assert output =~ "Search Results"
       assert output =~ "Total:"
@@ -449,13 +486,27 @@ defmodule Mix.Tasks.ResourceRegistryTest do
     # Test helper functions directly
     test "parse_resource_type handles all valid types" do
       # We can't test private functions directly, but we test their behavior through public interface
-      valid_types = ["agent", "agents", "command", "commands", "cmd", "policy", "policies",
-                     "workflow", "workflows", "session", "sessions", "metadata", "meta"]
+      valid_types = [
+        "agent",
+        "agents",
+        "command",
+        "commands",
+        "cmd",
+        "policy",
+        "policies",
+        "workflow",
+        "workflows",
+        "session",
+        "sessions",
+        "metadata",
+        "meta"
+      ]
 
       for type <- valid_types do
-        output = capture_io(fn ->
-          ResourceRegistryTask.run(["list", type])
-        end)
+        output =
+          capture_io(fn ->
+            ResourceRegistryTask.run(["list", type])
+          end)
 
         refute output =~ "Invalid resource type"
       end
@@ -463,9 +514,10 @@ defmodule Mix.Tasks.ResourceRegistryTest do
 
     test "parse_limit handles edge cases" do
       # Test through the public interface
-      output = capture_io(fn ->
-        ResourceRegistryTask.run(["list", "agent", "--limit", "0"])
-      end)
+      output =
+        capture_io(fn ->
+          ResourceRegistryTask.run(["list", "agent", "--limit", "0"])
+        end)
 
       # Should handle zero limit gracefully
       assert is_binary(output)

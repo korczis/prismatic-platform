@@ -45,7 +45,7 @@ The agent processes the following AIAD file types:
 | File Pattern | Registry Impact |
 |-------------|----------------|
 | `.aiad/agents/*.agent.md` | Agent specification created, updated, or removed |
-| `.aiad/commands/*.cmd.md` | Command definition created, updated, or removed |
+| `.aiad/commands/*.md` | Command definition created, updated, or removed |
 | `.aiad/policies/*.policy.md` | Policy document indexed for reference |
 | `.aiad/pipelines/*.pipeline.md` | Pipeline definition created, updated, or removed |
 | `.aiad/hooks/*.hook.yaml` | Hook configuration created, updated, or removed |

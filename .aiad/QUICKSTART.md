@@ -142,7 +142,7 @@ EOF
 ### 2. Create Command
 
 ```bash
-cat > .aiad/commands/hello.cmd.md <<'EOF'
+cat > .aiad/commands/hello.md <<'EOF'
 # /hello Command
 
 Say hello to the world.
@@ -221,7 +221,7 @@ Create an agent that estimates project work:
 
 ```bash
 cp .aiad/examples/agents/estimator.agent.md .aiad/agents/
-cp .aiad/examples/commands/estimate.cmd.md .aiad/commands/
+cp .aiad/examples/commands/estimate.md .aiad/commands/
 cp .aiad/examples/pipelines/estimation.pipe.md .aiad/pipelines/
 ```
 
@@ -334,7 +334,7 @@ grep -A 10 '```agent-spec' .aiad/agents/your-agent.agent.md
 
 ### "Command not recognized"
 
-1. Check command file exists: `.aiad/commands/your-command.cmd.md`
+1. Check command file exists: `.aiad/commands/your-command.md`
 2. Verify command-spec block has correct `id` and `name`
 3. Restart AI assistant to reload `.aiad/`
 

@@ -553,7 +553,7 @@ mix cascade.learn --file path/to/file.ex
 ### 4.3 AIAD Command
 
 ```yaml
-# .aiad/commands/cascade.cmd.md
+# .aiad/commands/cascade.md
 command-spec:
   name: cascade
   version: "2.0.0"

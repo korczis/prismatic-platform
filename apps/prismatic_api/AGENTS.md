@@ -100,7 +100,7 @@ Use the type mapper pattern when extending Elixir `@spec` to OpenAPI JSON Schema
 - [Platform AGENTS.md](../../AGENTS.md) - Complete agent ecosystem
 - [CLAUDE.md](./CLAUDE.md) - Architecture details
 - [AIAD Agent](../../.aiad/agents/prismatic-api-introspector.agent.md) - Agent definition
-- [AIAD Command](../../.aiad/commands/prismatic-api.cmd.md) - Command definition
+- [AIAD Command](../../.aiad/commands/prismatic-api.md) - Command definition
 
 ---
 

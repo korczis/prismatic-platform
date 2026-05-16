@@ -1,7 +1,7 @@
 #!/usr/bin/env elixir
 
 # Strategic Command Migration Tool - Wave 1
-# Converts existing .claude/commands/*.md files to AIAD .cmd.md format
+# Converts existing .claude/commands/*.md files to AIAD .md format
 #
 # Usage:
 #   elixir .aiad/tools/migrate-from-claude-commands.exs <command-file-path>
@@ -167,7 +167,7 @@ defmodule StrategicCommandMigrator do
   end
 
   defp generate_aiad_command(spec, opts) do
-    output_filename = "#{spec.id}.cmd.md"
+    output_filename = "#{spec.id}.md"
     output_path = Path.join(@aiad_commands_dir, output_filename)
 
     # Check if file exists
@@ -357,7 +357,7 @@ defmodule StrategicCommandMigrator do
       8. /review                (.claude/commands/review.md)
 
     Output:
-      Creates .cmd.md files in .aiad/commands/ directory with full AIAD compliance
+      Creates .md files in .aiad/commands/ directory with full AIAD compliance
 
     """)
   end

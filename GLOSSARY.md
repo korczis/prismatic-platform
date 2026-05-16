@@ -202,7 +202,7 @@ User-invokable operation starting with `/`. Prismatic has 138+ commands. Defined
 Master catalog of all slash commands. Location: `.claude/COMMAND_REGISTRY.md`. 143 commands total. **See also**: [Command](#command-slash-command)
 
 ### Command Spec
-Machine-readable YAML block within `.cmd.md` files. Properties: id, name, agent, parameters, authority, classification. **See also**: [Command](#command-slash-command)
+Machine-readable YAML block within `.md` files. Properties: id, name, agent, parameters, authority, classification. **See also**: [Command](#command-slash-command)
 
 ### Compilation Warnings
 Quality domain requiring zero compiler warnings. Enforced via `mix compile --warnings-as-errors --force`. **See also**: [Quality Domains](#quality-domains), [Zero-Warning](#zero-warning)

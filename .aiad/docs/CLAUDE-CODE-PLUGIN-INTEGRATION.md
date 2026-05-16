@@ -58,7 +58,7 @@ This document describes the integration between **AIAD** (AI-Assisted Developmen
 | AIAD Component | Plugin Component | Conversion |
 |----------------|------------------|------------|
 | `.agent.md` | `agents/*.md` | Direct + capabilities extraction |
-| `.cmd.md` | `commands/*.md` | Add frontmatter |
+| `.md` | `commands/*.md` | Add frontmatter |
 | `.pipe.md` | Skills (complex) | Multi-step workflow |
 | `.workflow.md` | Skills (orchestrated) | Coordination logic |
 | `policies/` | `hooks/hooks.json` | Event-based enforcement |
@@ -67,7 +67,7 @@ This document describes the integration between **AIAD** (AI-Assisted Developmen
 
 | Plugin Component | AIAD Component | Notes |
 |------------------|----------------|-------|
-| `commands/*.md` | `.cmd.md` | Extract spec block |
+| `commands/*.md` | `.md` | Extract spec block |
 | `skills/*/SKILL.md` | `.agent.md` | Create agent-spec |
 | `hooks/hooks.json` | `policies/` | Policy documentation |
 | `mcpServers` | N/A | Plugin-only feature |
@@ -175,7 +175,7 @@ The bridge converter syncs AIAD ↔ Plugin formats.
 ./scripts/plugins/aiad-to-plugin-bridge.sh sync
 
 # Convert single file
-./scripts/plugins/aiad-to-plugin-bridge.sh convert path/to/file.cmd.md
+./scripts/plugins/aiad-to-plugin-bridge.sh convert path/to/file.md
 
 # Validate plugin structure
 ./scripts/plugins/aiad-to-plugin-bridge.sh validate

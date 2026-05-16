@@ -631,7 +631,7 @@ status = Prismatic.ARCHER.Swarm.status()
 ### 7.2 AIAD Command
 
 ```yaml
-# .aiad/commands/swarm.cmd.md
+# .aiad/commands/swarm.md
 command-spec:
   name: swarm
   version: "1.0.0"

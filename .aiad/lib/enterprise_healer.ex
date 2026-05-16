@@ -125,7 +125,7 @@ defmodule AIAD.EnterpriseHealer do
       security_issues: scan_security_issues(base_path),
       metadata: %{
         total_agents: count_entities(base_path, "agents", "*.agent.md"),
-        total_commands: count_entities(base_path, "commands", "*.cmd.md"),
+        total_commands: count_entities(base_path, "commands", "*.md"),
         total_pipelines: count_entities(base_path, "pipelines", "*.pipe.md"),
         diagnosis_duration_ms: System.monotonic_time(:millisecond) - start_time,
         verbose: Keyword.get(options, :verbose, false)
@@ -361,7 +361,7 @@ defmodule AIAD.EnterpriseHealer do
     Logger.debug("Scanning validation issues in #{base_path}")
 
     agents_issues = scan_entity_validation_issues(base_path, "agents", "*.agent.md", :agent, @required_agent_fields)
-    commands_issues = scan_entity_validation_issues(base_path, "commands", "*.cmd.md", :command, @required_command_fields)
+    commands_issues = scan_entity_validation_issues(base_path, "commands", "*.md", :command, @required_command_fields)
     pipelines_issues = scan_entity_validation_issues(base_path, "pipelines", "*.pipe.md", :pipeline, @required_pipeline_fields)
 
     all_issues = agents_issues ++ commands_issues ++ pipelines_issues
@@ -1001,7 +1001,7 @@ defmodule AIAD.EnterpriseHealer do
   end
 
   defp validate_entities_against_schema(schema, "command", base_path) do
-    validate_entity_type_against_schema(schema, base_path, "commands", "*.cmd.md", :command)
+    validate_entity_type_against_schema(schema, base_path, "commands", "*.md", :command)
   end
 
   defp validate_entities_against_schema(schema, "pipeline", base_path) do
@@ -1131,7 +1131,7 @@ defmodule AIAD.EnterpriseHealer do
 
   defp check_entity_count_performance(base_path) do
     agents_count = count_entities(base_path, "agents", "*.agent.md")
-    commands_count = count_entities(base_path, "commands", "*.cmd.md")
+    commands_count = count_entities(base_path, "commands", "*.md")
     pipelines_count = count_entities(base_path, "pipelines", "*.pipe.md")
     total_entities = agents_count + commands_count + pipelines_count
 
@@ -2506,7 +2506,7 @@ defmodule AIAD.EnterpriseHealer do
 
   defp collect_all_versions(base_path) do
     agents = collect_entity_versions(base_path, "agents", "*.agent.md", :agent)
-    commands = collect_entity_versions(base_path, "commands", "*.cmd.md", :command)
+    commands = collect_entity_versions(base_path, "commands", "*.md", :command)
     pipelines = collect_entity_versions(base_path, "pipelines", "*.pipe.md", :pipeline)
 
     agents ++ commands ++ pipelines
@@ -2578,7 +2578,7 @@ defmodule AIAD.EnterpriseHealer do
 
     if File.exists?(commands_path) do
       commands_path
-      |> Path.join("*.cmd.md")
+      |> Path.join("*.md")
       |> Path.wildcard()
       |> Enum.map(fn file ->
         agent_ref = case File.read(file) do

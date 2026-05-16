@@ -1,1 +1,0 @@
-../../.aiad/commands/hooks.cmd.md

@@ -22,22 +22,19 @@ defmodule PrismaticClaude.UtilPropertyTest do
 
   @tag :property
   property "sha256/1 satisfies properties" do
-    check all bin <- StreamData.term() do
+    check all(bin <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Util.sha256(bin)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "slug/1 satisfies properties" do
-    check all s <- StreamData.term() do
+    check all(s <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Util.slug(s)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

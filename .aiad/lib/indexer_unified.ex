@@ -58,7 +58,7 @@ defmodule AIAD.IndexerUnified do
     },
     commands: %{
       path: Path.join(@base_path, "commands"),
-      pattern: "*.cmd.md",
+      pattern: "*.md",
       type: :command,
       spec_type: :command_spec
     },
@@ -638,7 +638,7 @@ defmodule AIAD.IndexerUnified do
     case pattern do
       "*.md" -> String.ends_with?(file, ".md")
       "*.agent.md" -> String.ends_with?(file, ".agent.md")
-      "*.cmd.md" -> String.ends_with?(file, ".cmd.md")
+      "*.md" -> String.ends_with?(file, ".md")
       "*.pipe.md" -> String.ends_with?(file, ".pipe.md")
       "*.workflow.md" -> String.ends_with?(file, ".workflow.md")
       _ -> String.contains?(file, String.replace(pattern, "*", ""))

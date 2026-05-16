@@ -22,44 +22,43 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizerPropertyTest do
 
   @tag :property
   property "scale_cluster/2 satisfies properties" do
-    check all action <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            action <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.PerformanceOptimizer.scale_cluster(action, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "set_predictive_scaling/1 satisfies properties" do
-    check all enabled <- StreamData.boolean() do
+    check all(enabled <- StreamData.boolean()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.PerformanceOptimizer.set_predictive_scaling(enabled)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_historical_metrics/2 satisfies properties" do
-    check all start_time <- StreamData.term(),
-            end_time <- StreamData.term() do
+    check all(
+            start_time <- StreamData.term(),
+            end_time <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.PerformanceOptimizer.get_historical_metrics(start_time, end_time)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "record_latency/1 satisfies properties" do
-    check all latency_ms <- StreamData.term() do
+    check all(latency_ms <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.PerformanceOptimizer.record_latency(latency_ms)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

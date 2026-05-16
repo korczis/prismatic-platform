@@ -68,7 +68,7 @@ Category membership reflects primary purpose. Some commands participate in multi
 
 ### Specification Schema
 
-Every command in the registry is defined by a `command-spec` YAML block embedded in its `.cmd.md` file. The schema captures identity, parameters, authority requirements, output formats, and enforcement policies.
+Every command in the registry is defined by a `command-spec` YAML block embedded in its `.md` file. The schema captures identity, parameters, authority requirements, output formats, and enforcement policies.
 
 ```yaml
 command-spec:
@@ -216,7 +216,7 @@ Commands follow a structured lifecycle from initial specification through deploy
 
 ### Creation
 
-New commands are created by adding a `command-spec` YAML block to a new `.cmd.md` file in the `.aiad/commands/` directory. The specification must include all required fields: name, description, authority, version, at least one parameter or explicit declaration of parameterless invocation, output specification, and the mandatory enforcement block.
+New commands are created by adding a `command-spec` YAML block to a new `.md` file in the `.aiad/commands/` directory. The specification must include all required fields: name, description, authority, version, at least one parameter or explicit declaration of parameterless invocation, output specification, and the mandatory enforcement block.
 
 After creation, the `.aiad/bin/aiad index` command regenerates the Command Registry, and `.aiad/bin/aiad-doctor` validates that no specification violations exist. The pre-commit hook ensures that invalid command specifications cannot be committed to the repository.
 
@@ -290,7 +290,7 @@ Every command in the registry must meet the platform's zero-tolerance quality re
 
 Quality enforcement mirrors the agent validation pipeline:
 
-1. **Pre-commit hook**: Schema validation on every commit modifying `.cmd.md` files
+1. **Pre-commit hook**: Schema validation on every commit modifying `.md` files
 2. **Auto-indexing**: Validation during registry regeneration via `.aiad/bin/aiad index`
 3. **Runtime loading**: Specification validation during application startup
 4. **Continuous monitoring**: The `registry-syncer` agent detects drift between filesystem and registry

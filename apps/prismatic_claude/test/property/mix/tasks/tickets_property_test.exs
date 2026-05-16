@@ -22,152 +22,136 @@ defmodule Mix.Tasks.TicketsPropertyTest do
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()) do
+    check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Tickets.ScheduleCompression.run(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()) do
+    check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Tickets.ScheduleCompression.run(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()) do
+    check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Tickets.ScheduleCompression.run(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()) do
+    check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Tickets.ScheduleCompression.run(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()) do
+    check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Tickets.ScheduleCompression.run(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()) do
+    check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Tickets.ScheduleCompression.run(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Tickets.ScheduleCompression.run(_)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all _args <- StreamData.term() do
+    check all(_args <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Tickets.ScheduleCompression.run(_args)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all args <- StreamData.term() do
+    check all(args <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Tickets.ScheduleCompression.run(args)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Tickets.ScheduleCompression.run(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()) do
+    check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Tickets.ScheduleCompression.run(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()) do
+    check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Tickets.ScheduleCompression.run(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Tickets.ScheduleCompression.run(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all _args <- StreamData.term() do
+    check all(_args <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Tickets.ScheduleCompression.run(_args)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all _args <- StreamData.term() do
+    check all(_args <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Tickets.ScheduleCompression.run(_args)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

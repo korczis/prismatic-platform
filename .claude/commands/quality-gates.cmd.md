@@ -1,1 +1,0 @@
-../../.aiad/commands/quality-gates.cmd.md

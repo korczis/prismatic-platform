@@ -104,7 +104,7 @@ Each agent specification captures not just what the agent does, but how well it 
 Commands define the interface between users (or other agents) and the platform's capabilities.
 
 ```yaml
-# .aiad/commands/orchestrate.cmd.md
+# .aiad/commands/orchestrate.md
 command-spec:
   name: "orchestrate"
   version: "3.1.0"
@@ -289,7 +289,7 @@ defmodule PrismaticAiad.Standard do
   @spec index_all() :: {:ok, registry_stats()} | {:error, term()}
   def index_all do
     agents = scan_and_validate(".aiad/agents/*.agent.md")
-    commands = scan_and_validate(".aiad/commands/*.cmd.md")
+    commands = scan_and_validate(".aiad/commands/*.md")
     pipelines = scan_and_validate(".aiad/pipelines/*.pipeline.md")
     policies = scan_and_validate(".aiad/policies/*.policy.md")
 

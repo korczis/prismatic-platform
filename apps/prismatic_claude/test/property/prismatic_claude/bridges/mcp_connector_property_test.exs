@@ -22,34 +22,32 @@ defmodule PrismaticClaude.Bridges.McpConnectorPropertyTest do
 
   @tag :property
   property "state/1 satisfies properties" do
-    check all scope <- StreamData.term() do
+    check all(scope <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Bridges.McpConnector.state(scope)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "exec_tool/3 satisfies properties" do
-    check all tool_name <- non_empty_string(),
+    check all(
+            tool_name <- non_empty_string(),
             args <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Bridges.McpConnector.exec_tool(tool_name, args, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "subscribe_events/1 satisfies properties" do
-    check all filters <- StreamData.term() do
+    check all(filters <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Bridges.McpConnector.subscribe_events(filters)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

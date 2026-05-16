@@ -261,9 +261,33 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilderTest do
   describe "create_edges/2" do
     test "creates edges between nodes" do
       nodes = [
-        IR.Node.new(id: "n1", kind: :input, name: "Node 1", op: "op1", inputs: [], outputs: [], constraints: %{required: true, max_retries: 0, timeout_ms: 1000}),
-        IR.Node.new(id: "n2", kind: :transform, name: "Node 2", op: "op2", inputs: [], outputs: [], constraints: %{required: true, max_retries: 0, timeout_ms: 1000}),
-        IR.Node.new(id: "n3", kind: :transform, name: "Node 3", op: "op3", inputs: [], outputs: [], constraints: %{required: true, max_retries: 0, timeout_ms: 1000})
+        IR.Node.new(
+          id: "n1",
+          kind: :input,
+          name: "Node 1",
+          op: "op1",
+          inputs: [],
+          outputs: [],
+          constraints: %{required: true, max_retries: 0, timeout_ms: 1000}
+        ),
+        IR.Node.new(
+          id: "n2",
+          kind: :transform,
+          name: "Node 2",
+          op: "op2",
+          inputs: [],
+          outputs: [],
+          constraints: %{required: true, max_retries: 0, timeout_ms: 1000}
+        ),
+        IR.Node.new(
+          id: "n3",
+          kind: :transform,
+          name: "Node 3",
+          op: "op3",
+          inputs: [],
+          outputs: [],
+          constraints: %{required: true, max_retries: 0, timeout_ms: 1000}
+        )
       ]
 
       contexts = [
@@ -288,8 +312,24 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilderTest do
 
     test "edges reference valid nodes" do
       nodes = [
-        IR.Node.new(id: "n1", kind: :input, name: "Node 1", op: "op1", inputs: [], outputs: [], constraints: %{required: true, max_retries: 0, timeout_ms: 1000}),
-        IR.Node.new(id: "n2", kind: :transform, name: "Node 2", op: "op2", inputs: [], outputs: [], constraints: %{required: true, max_retries: 0, timeout_ms: 1000})
+        IR.Node.new(
+          id: "n1",
+          kind: :input,
+          name: "Node 1",
+          op: "op1",
+          inputs: [],
+          outputs: [],
+          constraints: %{required: true, max_retries: 0, timeout_ms: 1000}
+        ),
+        IR.Node.new(
+          id: "n2",
+          kind: :transform,
+          name: "Node 2",
+          op: "op2",
+          inputs: [],
+          outputs: [],
+          constraints: %{required: true, max_retries: 0, timeout_ms: 1000}
+        )
       ]
 
       contexts = [
@@ -312,9 +352,33 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilderTest do
   describe "topological_sort/2" do
     test "sorts nodes in dependency order" do
       nodes = [
-        IR.Node.new(id: "n1", kind: :input, name: "Node 1", op: "op1", inputs: [], outputs: [], constraints: %{required: true, max_retries: 0, timeout_ms: 1000}),
-        IR.Node.new(id: "n2", kind: :transform, name: "Node 2", op: "op2", inputs: [], outputs: [], constraints: %{required: true, max_retries: 0, timeout_ms: 1000}),
-        IR.Node.new(id: "n3", kind: :transform, name: "Node 3", op: "op3", inputs: [], outputs: [], constraints: %{required: true, max_retries: 0, timeout_ms: 1000})
+        IR.Node.new(
+          id: "n1",
+          kind: :input,
+          name: "Node 1",
+          op: "op1",
+          inputs: [],
+          outputs: [],
+          constraints: %{required: true, max_retries: 0, timeout_ms: 1000}
+        ),
+        IR.Node.new(
+          id: "n2",
+          kind: :transform,
+          name: "Node 2",
+          op: "op2",
+          inputs: [],
+          outputs: [],
+          constraints: %{required: true, max_retries: 0, timeout_ms: 1000}
+        ),
+        IR.Node.new(
+          id: "n3",
+          kind: :transform,
+          name: "Node 3",
+          op: "op3",
+          inputs: [],
+          outputs: [],
+          constraints: %{required: true, max_retries: 0, timeout_ms: 1000}
+        )
       ]
 
       edges = [
@@ -337,8 +401,24 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilderTest do
 
     test "detects cycles in graph" do
       nodes = [
-        IR.Node.new(id: "n1", kind: :input, name: "Node 1", op: "op1", inputs: [], outputs: [], constraints: %{required: true, max_retries: 0, timeout_ms: 1000}),
-        IR.Node.new(id: "n2", kind: :transform, name: "Node 2", op: "op2", inputs: [], outputs: [], constraints: %{required: true, max_retries: 0, timeout_ms: 1000})
+        IR.Node.new(
+          id: "n1",
+          kind: :input,
+          name: "Node 1",
+          op: "op1",
+          inputs: [],
+          outputs: [],
+          constraints: %{required: true, max_retries: 0, timeout_ms: 1000}
+        ),
+        IR.Node.new(
+          id: "n2",
+          kind: :transform,
+          name: "Node 2",
+          op: "op2",
+          inputs: [],
+          outputs: [],
+          constraints: %{required: true, max_retries: 0, timeout_ms: 1000}
+        )
       ]
 
       # Create cycle: n1 → n2 → n1
@@ -352,9 +432,33 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilderTest do
 
     test "handles disconnected nodes" do
       nodes = [
-        IR.Node.new(id: "n1", kind: :input, name: "Node 1", op: "op1", inputs: [], outputs: [], constraints: %{required: true, max_retries: 0, timeout_ms: 1000}),
-        IR.Node.new(id: "n2", kind: :transform, name: "Node 2", op: "op2", inputs: [], outputs: [], constraints: %{required: true, max_retries: 0, timeout_ms: 1000}),
-        IR.Node.new(id: "n3", kind: :transform, name: "Node 3", op: "op3", inputs: [], outputs: [], constraints: %{required: true, max_retries: 0, timeout_ms: 1000})
+        IR.Node.new(
+          id: "n1",
+          kind: :input,
+          name: "Node 1",
+          op: "op1",
+          inputs: [],
+          outputs: [],
+          constraints: %{required: true, max_retries: 0, timeout_ms: 1000}
+        ),
+        IR.Node.new(
+          id: "n2",
+          kind: :transform,
+          name: "Node 2",
+          op: "op2",
+          inputs: [],
+          outputs: [],
+          constraints: %{required: true, max_retries: 0, timeout_ms: 1000}
+        ),
+        IR.Node.new(
+          id: "n3",
+          kind: :transform,
+          name: "Node 3",
+          op: "op3",
+          inputs: [],
+          outputs: [],
+          constraints: %{required: true, max_retries: 0, timeout_ms: 1000}
+        )
       ]
 
       # Only connect n1 and n2, leave n3 disconnected
@@ -373,8 +477,24 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilderTest do
 
     test "preserves node structure during sort" do
       nodes = [
-        IR.Node.new(id: "n1", kind: :input, name: "Node 1", op: "op1", inputs: [], outputs: [], constraints: %{required: true, max_retries: 0, timeout_ms: 1000}),
-        IR.Node.new(id: "n2", kind: :transform, name: "Node 2", op: "op2", inputs: [], outputs: [], constraints: %{required: true, max_retries: 0, timeout_ms: 1000})
+        IR.Node.new(
+          id: "n1",
+          kind: :input,
+          name: "Node 1",
+          op: "op1",
+          inputs: [],
+          outputs: [],
+          constraints: %{required: true, max_retries: 0, timeout_ms: 1000}
+        ),
+        IR.Node.new(
+          id: "n2",
+          kind: :transform,
+          name: "Node 2",
+          op: "op2",
+          inputs: [],
+          outputs: [],
+          constraints: %{required: true, max_retries: 0, timeout_ms: 1000}
+        )
       ]
 
       edges = [

@@ -1,1 +1,0 @@
-../../.aiad/commands/livebook.cmd.md

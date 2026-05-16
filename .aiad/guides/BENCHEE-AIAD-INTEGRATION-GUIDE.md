@@ -45,7 +45,7 @@ This guide provides comprehensive documentation for integrating Benchee into the
 | **Policy** | `policies/benchee-performance-gates.policy.md` | Performance budget rules |
 | **Fragment** | `fragments/benchee-integration.frag.md` | Reusable patterns |
 | **Agent** | `agents/performance-benchmarking-agent.agent.md` | Autonomous benchmarking |
-| **Command** | `commands/benchmark.cmd.md` | `/benchmark` command |
+| **Command** | `commands/benchmark.md` | `/benchmark` command |
 | **Pipeline** | `pipelines/performance-validation.pipeline.md` | CI/CD workflow |
 | **Guide** | `guides/BENCHEE-AIAD-INTEGRATION-GUIDE.md` | This document |
 
@@ -99,7 +99,7 @@ your_project/
     ├── policies/benchee-performance-gates.policy.md
     ├── fragments/benchee-integration.frag.md
     ├── agents/performance-benchmarking-agent.agent.md
-    ├── commands/benchmark.cmd.md
+    ├── commands/benchmark.md
     └── pipelines/performance-validation.pipeline.md
 ```
 
@@ -866,7 +866,7 @@ end
 | Policy | `.aiad/policies/benchee-performance-gates.policy.md` |
 | Fragment | `.aiad/fragments/benchee-integration.frag.md` |
 | Agent | `.aiad/agents/performance-benchmarking-agent.agent.md` |
-| Command | `.aiad/commands/benchmark.cmd.md` |
+| Command | `.aiad/commands/benchmark.md` |
 | Pipeline | `.aiad/pipelines/performance-validation.pipeline.md` |
 
 ---

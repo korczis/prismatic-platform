@@ -116,7 +116,7 @@ AIAD v2.0.0 achieves **living intelligence** through:
 │   ├── meta/                  # Meta-evolution agents
 │   └── registry.jsonl         # Learning-enhanced index
 ├── commands/                   # Adaptive command specifications
-│   ├── *.cmd.md               # Self-optimizing commands
+│   ├── *.md               # Self-optimizing commands
 │   ├── meta/                  # Meta-evolution commands
 │   └── registry.jsonl         # Intelligence-enhanced index
 ├── pipelines/                  # Intelligence pipeline specifications

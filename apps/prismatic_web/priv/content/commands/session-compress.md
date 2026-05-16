@@ -158,7 +158,7 @@ The command follows a deterministic execution sequence with validation gates at 
 | [Quality DNA](@/glossary/quality-dna.md) | Preservation | Quality state snapshots are preserved at full fidelity regardless of compression level |
 | [GitLab Integration](@/glossary/gitlab-ci.md) | Metadata | Issue references and milestone associations are never compressed away |
 | [Telemetry](@/glossary/telemetry.md) | Observability | Emits `[:prismatic_claude, :session_compress, :start | :stop | :exception]` events |
-| [AIAD Registry](@/glossary/aiad.md) | Discovery | Registered as `session-compress.cmd.md` in the command registry |
+| [AIAD Registry](@/glossary/aiad.md) | Discovery | Registered as `session-compress.md` in the command registry |
 
 ## Best Practices
 

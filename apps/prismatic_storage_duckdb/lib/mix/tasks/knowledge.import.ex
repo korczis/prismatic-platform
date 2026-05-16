@@ -6,7 +6,7 @@ defmodule Mix.Tasks.Knowledge.Import do
 
   This task migrates:
   - Agent definitions from .claude/agents/**/*.md and .aiad/agents/*.agent.md
-  - Command definitions from .claude/commands/*.md and .aiad/commands/*.cmd.md
+  - Command definitions from .claude/commands/*.md and .aiad/commands/*.md
   - Workflow definitions from .claude/workflows/*.md
   - Documentation from docs/**/*.md
 
@@ -231,7 +231,7 @@ defmodule Mix.Tasks.Knowledge.Import do
 
     # Search in both .claude/commands/ (legacy) and .aiad/commands/ (AIAD)
     legacy_commands = Path.wildcard(Path.join(root, ".claude/commands/*.md"))
-    aiad_commands = Path.wildcard(Path.join(root, ".aiad/commands/*.cmd.md"))
+    aiad_commands = Path.wildcard(Path.join(root, ".aiad/commands/*.md"))
     all_files = legacy_commands ++ aiad_commands
     discovered_count = length(all_files)
 

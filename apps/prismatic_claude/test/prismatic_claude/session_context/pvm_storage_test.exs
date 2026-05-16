@@ -1,8 +1,8 @@
 defmodule PrismaticClaude.SessionContext.PVMStorageTest do
   use ExUnit.Case, async: true
 
-  alias PVM.Program
   alias PrismaticClaude.SessionContext.{PVMCompiler, PVMStorage}
+  alias PVM.Program
 
   @moduletag :tmp_dir
 

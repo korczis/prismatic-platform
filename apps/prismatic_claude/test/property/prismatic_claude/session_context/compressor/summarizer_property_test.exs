@@ -22,12 +22,10 @@ defmodule PrismaticClaude.SessionContext.Compressor.SummarizerPropertyTest do
 
   @tag :property
   property "summarize_verbose/1 satisfies properties" do
-    check all sections <- StreamData.term() do
+    check all(sections <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.Compressor.Summarizer.summarize_verbose(sections)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

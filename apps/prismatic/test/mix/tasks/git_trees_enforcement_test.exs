@@ -81,13 +81,13 @@ defmodule Mix.Tasks.GitTreesEnforcementTest do
   end
 
   describe "AIAD command specification" do
-    test "git-trees.cmd.md exists" do
-      path = Path.join([File.cwd!(), ".aiad", "commands", "git-trees.cmd.md"])
+    test "git-trees.md exists" do
+      path = Path.join([File.cwd!(), ".aiad", "commands", "git-trees.md"])
       assert File.exists?(path), "AIAD command spec missing: #{path}"
     end
 
     test "command spec contains proper structure" do
-      path = Path.join([File.cwd!(), ".aiad", "commands", "git-trees.cmd.md"])
+      path = Path.join([File.cwd!(), ".aiad", "commands", "git-trees.md"])
       {:ok, content} = File.read(path)
 
       assert content =~ "command-spec",

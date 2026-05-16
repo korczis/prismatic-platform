@@ -184,7 +184,7 @@ defmodule Mix.Tasks.Universal.Integrate do
     commands_dir = Path.join(File.cwd!(), ".aiad/commands")
 
     case File.ls(commands_dir) do
-      {:ok, files} -> Enum.count(files, &String.ends_with?(&1, ".cmd.md"))
+      {:ok, files} -> Enum.count(files, &String.ends_with?(&1, ".md"))
       {:error, _} -> 0
     end
   end

@@ -231,7 +231,12 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
       # Capture telemetry events
       test_pid = self()
 
-      :telemetry.attach("test-launch-started", [:society, :launch, :started], {__MODULE__, :handle_launch_started_telemetry, [test_pid]}, nil)
+      :telemetry.attach(
+        "test-launch-started",
+        [:society, :launch, :started],
+        {__MODULE__, :handle_launch_started_telemetry, [test_pid]},
+        nil
+      )
 
       plan = build_valid_plan()
       {:ok, session_id} = Orchestrator.launch_society(plan)
@@ -274,7 +279,8 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
       plan = %{
         society_id: "test_society",
         agents: [%{id: "agent1", name: "Agent 1"}],
-        plan_config: %{sample_size: 1},  # Small sample for quick completion
+        # Small sample for quick completion
+        plan_config: %{sample_size: 1},
         launch_mode: "dry"
       }
 

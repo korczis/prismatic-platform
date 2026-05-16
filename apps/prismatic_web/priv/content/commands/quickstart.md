@@ -99,7 +99,7 @@ The command requires a component type and name, with optional parameters for cus
 | **controller** | controller.ex, view.ex, templates, _test.exs | Phoenix controller stack |
 | **context** | context.ex, schema.ex, migration, _test.exs | Phoenix context with schema |
 | **genserver** | genserver.ex, _test.exs | OTP GenServer with supervision |
-| **agent** | .agent.md, .cmd.md | AIAD agent and command specification |
+| **agent** | .agent.md, .md | AIAD agent and command specification |
 | **api-endpoint** | controller.ex, schema.ex, _test.exs | REST API endpoint with OpenApiSpex |
 | **mix-task** | task.ex, _test.exs | Mix task with help text and tests |
 
@@ -179,7 +179,7 @@ The quickstart system is template-driven with configurable generators for each c
 /quickstart --type agent --name analytics-specialist
 # Creates:
 #   .aiad/agents/analytics-specialist.agent.md
-#   .aiad/commands/analytics.cmd.md
+#   .aiad/commands/analytics.md
 # Both files follow AIAD standard format with enforcement blocks
 ```
 

@@ -173,7 +173,7 @@ The AIAD Garden tooling provides a comprehensive suite of agents, commands, work
 
 ### /gardener (Supreme Orchestration)
 
-**Location**: `.aiad/commands/gardener.cmd.md`
+**Location**: `.aiad/commands/gardener.md`
 
 ```bash
 # Sync all repositories
@@ -196,7 +196,7 @@ The AIAD Garden tooling provides a comprehensive suite of agents, commands, work
 
 ### /garden-explore (Deep Exploration)
 
-**Location**: `.aiad/commands/garden-explore.cmd.md`
+**Location**: `.aiad/commands/garden-explore.md`
 
 ```bash
 # Explore a topic
@@ -213,7 +213,7 @@ The AIAD Garden tooling provides a comprehensive suite of agents, commands, work
 
 ### /garden-extract (Component Extraction)
 
-**Location**: `.aiad/commands/garden-extract.cmd.md`
+**Location**: `.aiad/commands/garden-extract.md`
 
 ```bash
 # List extractable components
@@ -230,7 +230,7 @@ The AIAD Garden tooling provides a comprehensive suite of agents, commands, work
 
 ### /garden-analyze (Analysis)
 
-**Location**: `.aiad/commands/garden-analyze.cmd.md`
+**Location**: `.aiad/commands/garden-analyze.md`
 
 ```bash
 # Pattern analysis
@@ -247,7 +247,7 @@ The AIAD Garden tooling provides a comprehensive suite of agents, commands, work
 
 ### /garden-search (Quick Search)
 
-**Location**: `.aiad/commands/garden-search.cmd.md`
+**Location**: `.aiad/commands/garden-search.md`
 
 ```bash
 # Search for pattern
@@ -264,7 +264,7 @@ The AIAD Garden tooling provides a comprehensive suite of agents, commands, work
 
 ### /garden-sync (Repository Sync)
 
-**Location**: `.aiad/commands/garden-sync.cmd.md`
+**Location**: `.aiad/commands/garden-sync.md`
 
 ```bash
 # Sync all

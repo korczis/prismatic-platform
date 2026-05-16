@@ -160,7 +160,7 @@ analyze_ecosystem() {
     ((current_step++))
     show_progress_bar $current_step $total_steps "Counting entities..."
     local agent_count=$(find .aiad/agents/ -name "*.agent.md" 2>/dev/null | wc -l)
-    local command_count=$(find .aiad/commands/ -name "*.cmd.md" 2>/dev/null | wc -l)
+    local command_count=$(find .aiad/commands/ -name "*.md" 2>/dev/null | wc -l)
     local pipeline_count=$(find .aiad/pipelines/ -name "*.pipe.md" 2>/dev/null | wc -l)
     sleep 0.5
 

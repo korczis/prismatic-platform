@@ -1,7 +1,7 @@
 # Command Orchestration Runtime Protocol
 
 **Status**: STABLE — canonical contract for AIAD multi-agent slash commands
-**Authority**: Prismatic Platform doctrine (binds all eligible commands in `.aiad/commands/*.cmd.md` and `.claude/commands/*.md`)
+**Authority**: Prismatic Platform doctrine (binds all eligible commands in `.aiad/commands/*.md` and `.claude/commands/*.md`)
 **Validator**: `mix aiad.commands.validate_orchestration`
 **Pre-commit gate**: `.githooks/pre-commit.d/45-orchestration-fanout-check`
 **Reference test**: `apps/prismatic/test/mix/tasks/aiad/commands/validate_orchestration_test.exs`
@@ -201,11 +201,11 @@ Per-mission summaries SHOULD include: `command`, `min_agents`, `max_agents`, `ag
 
 `apps/prismatic/test/mix/tasks/aiad/commands/validate_orchestration_test.exs` covers:
 
-- **Parser unit tests**: extracts `agent`, `agents`, `allowed-tools`, `category` correctly from both `.cmd.md` (inline YAML) and `.md` (frontmatter) variants.
+- **Parser unit tests**: extracts `agent`, `agents`, `allowed-tools`, `category` correctly from both `.md` (inline YAML) and `.md` (frontmatter) variants.
 - **Eligibility tests**: positive (commands matching each indicator), negative (pure-doc commands).
 - **Detection tests**: `has_fanout_block?/1` recognises the canonical markers, rejects substring matches that lack the closing marker.
 - **Golden tests**: `/orchestrate`, `/auto`, `/archer-supreme` after running the patcher contain the directive with correct min/max defaults.
-- **Divergence tests**: synthetic `.aiad/commands/foo.cmd.md` and `.claude/commands/foo.md` with different content trigger `DIVERGENCE` violation when neither is a symlink.
+- **Divergence tests**: synthetic `.aiad/commands/foo.md` and `.claude/commands/foo.md` with different content trigger `DIVERGENCE` violation when neither is a symlink.
 - **Empty-file detection**: zero-byte or `< 200 bytes` command files trigger `EMPTY_OR_STUB`.
 - **Apply-mode idempotency**: running `--apply` twice produces no diff on the second run.
 - **Serial-fallback test**: a command body containing `--serial` with a one-line reason passes; without a reason it fails.

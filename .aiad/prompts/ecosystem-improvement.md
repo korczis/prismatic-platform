@@ -24,7 +24,7 @@ Vylepši agent definice:
 
 ```
 Vylepši command definice:
-1. Najdi commands bez command-spec: grep -L "command-spec:" .aiad/commands/*.cmd.md
+1. Najdi commands bez command-spec: grep -L "command-spec:" .aiad/commands/*.md
 2. Pro každý chybějící spec přidej YAML blok
 3. Validuj: ./.aiad/bin/aiad validate commands
 ```
@@ -66,7 +66,7 @@ Vytvoř nového agenta:
 
 ```
 Vytvoř nový command:
-1. Zkopíruj template: cp .aiad/commands/_template.cmd.md .aiad/commands/my-command.cmd.md
+1. Zkopíruj template: cp .aiad/commands/_template.md .aiad/commands/my-command.md
 2. Uprav command-spec YAML
 3. Přidej parameters a examples
 4. Validuj: ./.aiad/bin/aiad validate commands
@@ -78,9 +78,9 @@ Vytvoř nový command:
 ```
 Zkontroluj kvalitu ekosystému:
 1. Agents with specs: grep -l "agent-spec:" .aiad/agents/*.agent.md | wc -l
-2. Commands with specs: grep -l "command-spec:" .aiad/commands/*.cmd.md | wc -l
+2. Commands with specs: grep -l "command-spec:" .aiad/commands/*.md | wc -l
 3. Total agents: find .aiad/agents -name "*.agent.md" | wc -l
-4. Total commands: find .aiad/commands -name "*.cmd.md" | wc -l
+4. Total commands: find .aiad/commands -name "*.md" | wc -l
 ```
 
 ---

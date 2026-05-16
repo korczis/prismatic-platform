@@ -22,492 +22,442 @@ defmodule PrismaticClaude.SessionContext.IrGenerator.NodeTypesPropertyTest do
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "to_ir_kind/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_ir_kind(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "to_operation/1 satisfies properties" do
-    check all node_type <- StreamData.term() do
+    check all(node_type <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.to_operation(node_type)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_constraints/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_constraints(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "default_tags/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.default_tags(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "source_node?/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.source_node?(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "source_node?/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.source_node?(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "source_node?/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.source_node?(_)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "sink_node?/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.sink_node?(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "sink_node?/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.sink_node?(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "sink_node?/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.IRGenerator.NodeTypes.sink_node?(_)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

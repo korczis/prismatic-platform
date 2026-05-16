@@ -1,1 +1,0 @@
-../../.aiad/commands/consolidate.cmd.md

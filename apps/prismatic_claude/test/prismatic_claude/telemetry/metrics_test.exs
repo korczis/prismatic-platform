@@ -1,8 +1,9 @@
 defmodule PrismaticClaude.Telemetry.MetricsTest do
   use ExUnit.Case, async: true
-  doctest PrismaticClaude.Telemetry.Metrics
 
   alias PrismaticClaude.Telemetry.Metrics
+
+  doctest PrismaticClaude.Telemetry.Metrics
 
   setup do
     # Start metrics server

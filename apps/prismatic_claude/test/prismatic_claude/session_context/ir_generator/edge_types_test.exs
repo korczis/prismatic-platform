@@ -94,9 +94,10 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.EdgeTypesTest do
     end
 
     test "most edges are forward" do
-      forward_edges = Enum.filter(EdgeTypes.all(), fn edge_type ->
-        EdgeTypes.directionality(edge_type) == :forward
-      end)
+      forward_edges =
+        Enum.filter(EdgeTypes.all(), fn edge_type ->
+          EdgeTypes.directionality(edge_type) == :forward
+        end)
 
       assert length(forward_edges) >= 7
     end
@@ -118,7 +119,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.EdgeTypesTest do
       Enum.each(EdgeTypes.all(), fn edge_type ->
         artifact = EdgeTypes.default_artifact(edge_type)
         assert is_binary(artifact)
-        assert String.artifact != []
+        assert String.artifact() != []
       end)
     end
 
@@ -194,7 +195,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.EdgeTypesTest do
 
         # Should have description
         desc = EdgeTypes.description(edge_type)
-        assert is_binary(desc) and String.desc != []
+        assert is_binary(desc) and String.desc() != []
       end)
     end
 

@@ -1,1 +1,0 @@
-../../.aiad/commands/refactor.cmd.md

@@ -22,35 +22,35 @@ defmodule PrismaticClaude.NutrientFlowPropertyTest do
 
   @tag :property
   property "record_step/3 satisfies properties" do
-    check all flow_id <- non_empty_string(),
+    check all(
+            flow_id <- non_empty_string(),
             component <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.NutrientFlow.record_step(flow_id, component, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "complete/2 satisfies properties" do
-    check all flow_id <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            flow_id <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.NutrientFlow.complete(flow_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_flow/1 satisfies properties" do
-    check all flow_id <- non_empty_string() do
+    check all(flow_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.NutrientFlow.get_flow(flow_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

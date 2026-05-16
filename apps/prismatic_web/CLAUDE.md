@@ -70,10 +70,10 @@
 | NM/ND Doctrine | [Doctrine](../../.aiad/doctrine/no-mercy-no-doubts.doctrine.md) | Core doctrine |
 | Elixir Best Practices | [Policy](../../.aiad/policies/elixir-best-practices.policy.md) | Code standards |
 | Quality Standard | [Policy](../../.aiad/policies/universal-app-quality-standard.policy.md) | App quality |
-| `/deploy` | [Command](../../.aiad/commands/deploy.cmd.md) | Deployment |
-| `/fix` | [Command](../../.aiad/commands/fix.cmd.md) | Bug fixing |
-| `/test` | [Command](../../.aiad/commands/test.cmd.md) | Testing |
-| `/quality-gates` | [Command](../../.aiad/commands/quality-gates.cmd.md) | Quality gates |
+| `/deploy` | [Command](../../.aiad/commands/deploy.md) | Deployment |
+| `/fix` | [Command](../../.aiad/commands/fix.md) | Bug fixing |
+| `/test` | [Command](../../.aiad/commands/test.md) | Testing |
+| `/quality-gates` | [Command](../../.aiad/commands/quality-gates.md) | Quality gates |
 
 ### Promo & Frontend
 

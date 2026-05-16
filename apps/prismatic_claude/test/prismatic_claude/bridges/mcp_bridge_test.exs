@@ -440,7 +440,9 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
               content_filters: %{exclude_patterns: [], max_content_length: 1000}
             },
             connections: %{"search" => %{tool: "search", status: :connected}},
-            rate_limiter: %{session_id => {DateTime.to_unix(DateTime.truncate(DateTime.utc_now(), :second), :millisecond), 1}}
+            rate_limiter: %{
+              session_id => {DateTime.to_unix(DateTime.truncate(DateTime.utc_now(), :second), :millisecond), 1}
+            }
         }
       end)
 
@@ -1146,4 +1148,3 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
     end
   end
 end
-

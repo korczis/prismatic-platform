@@ -1,1 +1,0 @@
-../../.aiad/commands/local-llm.cmd.md

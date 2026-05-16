@@ -14,17 +14,20 @@ defmodule PrismaticClaude.McpTest do
   """
 
   use ExUnit.Case, async: true
-  alias PrismaticClaude.{Blackboard, MCP, TaskContext}
+
   import ExUnit.CaptureLog
+
+  alias PrismaticClaude.{Blackboard, MCP, TaskContext}
 
   setup do
     # Create test task context using the proper structure
-    task_context = TaskContext.create(
-      %{user: "Test analysis task", system: "You are a helpful assistant", messages: []},
-      "test",
-      "analysis",
-      %{temperature: 0.7, metadata: %{}}
-    )
+    task_context =
+      TaskContext.create(
+        %{user: "Test analysis task", system: "You are a helpful assistant", messages: []},
+        "test",
+        "analysis",
+        %{temperature: 0.7, metadata: %{}}
+      )
 
     {:ok, task_context: task_context}
   end
@@ -36,13 +39,15 @@ defmodule PrismaticClaude.McpTest do
 
       assert routing_plan.strategy in [:direct, :parallel, :sequential, :ensemble, :adaptive]
       assert is_list(routing_plan.agents)
-      assert length(routing_plan.agents) <= 5  # max_concurrent_agents
+      # max_concurrent_agents
+      assert length(routing_plan.agents) <= 5
 
       # In test environment, no agents may be available, which is acceptable
       # The important thing is that the routing plan is well-formed
       assert Map.has_key?(routing_plan, :entropy)
       assert Map.has_key?(routing_plan, :metadata)
-      assert routing_plan.metadata.available_count >= 0  # Reflects actual available agents
+      # Reflects actual available agents
+      assert routing_plan.metadata.available_count >= 0
     end
 
     test "handles empty agent pool gracefully", %{task_context: context} do
@@ -52,7 +57,8 @@ defmodule PrismaticClaude.McpTest do
       # Should handle empty agent pool gracefully
       assert routing_plan.strategy in [:direct, :parallel, :ensemble, :sequential, :adaptive]
       assert is_list(routing_plan.agents)
-      assert routing_plan.metadata.available_count == 0  # No agents available in test
+      # No agents available in test
+      assert routing_plan.metadata.available_count == 0
     end
 
     test "respects agent availability constraints", %{task_context: context} do
@@ -66,25 +72,32 @@ defmodule PrismaticClaude.McpTest do
 
       # In test environment, no agents are available
       assert routing_plan.metadata.available_count == 0
-      assert length(routing_plan.agents) <= routing_plan.metadata.available_count + 1  # +1 for fallback
+      # +1 for fallback
+      assert length(routing_plan.agents) <= routing_plan.metadata.available_count + 1
     end
 
     test "applies domain expertise weighting correctly", %{task_context: context} do
       # Test different purposes produce appropriate routing strategies based on entropy
       test_cases = [
-        {"chat", [:direct, :parallel]},      # Chat depends on entropy
-        {"generate", [:direct, :parallel]},  # Generate depends on entropy
-        {"analysis", [:ensemble]},           # Analysis always uses ensemble (special case)
-        {"code", [:parallel, :ensemble]}     # Code depends on entropy (medium/high)
+        # Chat depends on entropy
+        {"chat", [:direct, :parallel]},
+        # Generate depends on entropy
+        {"generate", [:direct, :parallel]},
+        # Analysis always uses ensemble (special case)
+        {"analysis", [:ensemble]},
+        # Code depends on entropy (medium/high)
+        {"code", [:parallel, :ensemble]}
       ]
 
       Enum.each(test_cases, fn {purpose, expected_strategies} ->
-        test_context = TaskContext.create(
-          %{user: "Test task", system: "Test", messages: []},
-          "test",
-          purpose,
-          %{temperature: 0.7}
-        )
+        test_context =
+          TaskContext.create(
+            %{user: "Test task", system: "Test", messages: []},
+            "test",
+            purpose,
+            %{temperature: 0.7}
+          )
+
         routing_plan = MCP.analyze_and_plan(test_context)
 
         # Should use appropriate strategy for the purpose
@@ -106,7 +119,17 @@ defmodule PrismaticClaude.McpTest do
 
     test "handles agent capacity limits", %{task_context: context} do
       # Test that routing respects max_concurrent_agents limit
-      many_agents = ["strategic", "analytical", "creative", "technical", "empathetic", "critic", "generalist", "reviewer"]
+      many_agents = [
+        "strategic",
+        "analytical",
+        "creative",
+        "technical",
+        "empathetic",
+        "critic",
+        "generalist",
+        "reviewer"
+      ]
+
       test_context = %{context | metadata: %{available_agents: many_agents, strategy: :ensemble}}
 
       routing_plan = MCP.analyze_and_plan(test_context)
@@ -118,12 +141,18 @@ defmodule PrismaticClaude.McpTest do
     test "validates agent compatibility with task requirements", %{task_context: context} do
       # Test that selected agents are compatible with task
       # Create high entropy context using content that generates high entropy
-      high_entropy_context = TaskContext.create(
-        %{user: "Analyze this complex multi-dimensional problem involving quantum mechanics, artificial intelligence, and philosophical implications of consciousness in distributed systems", system: "Complex analytical system", messages: []},
-        "test",
-        "analysis",
-        %{temperature: 0.9}
-      )
+      high_entropy_context =
+        TaskContext.create(
+          %{
+            user:
+              "Analyze this complex multi-dimensional problem involving quantum mechanics, artificial intelligence, and philosophical implications of consciousness in distributed systems",
+            system: "Complex analytical system",
+            messages: []
+          },
+          "test",
+          "analysis",
+          %{temperature: 0.9}
+        )
 
       routing_plan = MCP.analyze_and_plan(high_entropy_context)
 
@@ -132,7 +161,8 @@ defmodule PrismaticClaude.McpTest do
 
       # In test environment, no agents may be available, but structure should be valid
       assert is_list(routing_plan.agents)
-      assert routing_plan.entropy > 0.5  # Should be high entropy
+      # Should be high entropy
+      assert routing_plan.entropy > 0.5
     end
 
     test "preserves routing decision history for analytics", %{task_context: context} do
@@ -155,12 +185,14 @@ defmodule PrismaticClaude.McpTest do
       agents = ["strategic", "analytical", "creative"]
 
       # Create a very simple context that would fall through to :adaptive strategy
-      test_context = TaskContext.create(
-        %{user: "Simple task", system: "", messages: []},
-        "test",
-        "generate",  # Non-analysis purpose
-        %{temperature: 0.1, metadata: %{available_agents: agents}}
-      )
+      test_context =
+        TaskContext.create(
+          %{user: "Simple task", system: "", messages: []},
+          "test",
+          # Non-analysis purpose
+          "generate",
+          %{temperature: 0.1, metadata: %{available_agents: agents}}
+        )
 
       routing_plan = MCP.analyze_and_plan(test_context)
 
@@ -175,17 +207,19 @@ defmodule PrismaticClaude.McpTest do
     test "calculates fitness scores with efficiency bonuses", %{task_context: context} do
       # Test fitness scoring with mock Mendel config
       agents = ["strategic", "analytical", "technical"]
-      test_context = %{context |
-        purpose: "analysis",
-        metadata: %{
-          strategy: :adaptive,
-          available_agents: agents,
-          mock_mendel_scores: %{
-            "strategic" => 0.85,
-            "analytical" => 0.92,
-            "technical" => 0.67
+
+      test_context = %{
+        context
+        | purpose: "analysis",
+          metadata: %{
+            strategy: :adaptive,
+            available_agents: agents,
+            mock_mendel_scores: %{
+              "strategic" => 0.85,
+              "analytical" => 0.92,
+              "technical" => 0.67
+            }
           }
-        }
       }
 
       routing_plan = MCP.analyze_and_plan(test_context)
@@ -208,14 +242,12 @@ defmodule PrismaticClaude.McpTest do
       agents = ["strategic", "analytical"]
 
       # Simulate multiple routing decisions
-      results = Enum.map(1..5, fn i ->
-        test_context = %{context |
-          uuid: "test-#{i}",
-          metadata: %{strategy: :adaptive, available_agents: agents}
-        }
+      results =
+        Enum.map(1..5, fn i ->
+          test_context = %{context | uuid: "test-#{i}", metadata: %{strategy: :adaptive, available_agents: agents}}
 
-        MCP.analyze_and_plan(test_context)
-      end)
+          MCP.analyze_and_plan(test_context)
+        end)
 
       # All results should be valid routing plans
       Enum.each(results, fn routing_plan ->
@@ -231,17 +263,19 @@ defmodule PrismaticClaude.McpTest do
 
     test "handles Mendel service unavailability gracefully", %{task_context: context} do
       # Test fallback behavior with unavailable services
-      test_context = TaskContext.create(
-        %{user: "Simple task", system: "", messages: []},
-        "test",
-        "generate",
-        %{temperature: 0.1, metadata: %{mendel_available: false, available_agents: ["strategic", "analytical"]}}
-      )
+      test_context =
+        TaskContext.create(
+          %{user: "Simple task", system: "", messages: []},
+          "test",
+          "generate",
+          %{temperature: 0.1, metadata: %{mendel_available: false, available_agents: ["strategic", "analytical"]}}
+        )
 
       # Should not crash and should provide fallback behavior
-      {result, _log} = with_log(fn ->
-        MCP.analyze_and_plan(test_context)
-      end)
+      {result, _log} =
+        with_log(fn ->
+          MCP.analyze_and_plan(test_context)
+        end)
 
       assert is_map(result)
       assert Map.has_key?(result, :agents)
@@ -254,17 +288,19 @@ defmodule PrismaticClaude.McpTest do
       agents = ["strategic", "analytical", "creative", "technical"]
 
       # Run multiple selections with different content to test variety
-      results = Enum.map(1..10, fn i ->
-        test_context = TaskContext.create(
-          %{user: "Test task variant #{i}", system: "", messages: []},
-          "test",
-          "generate",
-          %{temperature: 0.1 + (i * 0.05), metadata: %{available_agents: agents}}
-        )
+      results =
+        Enum.map(1..10, fn i ->
+          test_context =
+            TaskContext.create(
+              %{user: "Test task variant #{i}", system: "", messages: []},
+              "test",
+              "generate",
+              %{temperature: 0.1 + i * 0.05, metadata: %{available_agents: agents}}
+            )
 
-        routing_plan = MCP.analyze_and_plan(test_context)
-        routing_plan.agents
-      end)
+          routing_plan = MCP.analyze_and_plan(test_context)
+          routing_plan.agents
+        end)
 
       # Should produce valid results for all iterations
       Enum.each(results, fn agents_list ->
@@ -282,21 +318,25 @@ defmodule PrismaticClaude.McpTest do
       agents = ["strategic", "analytical"]
 
       # First selection
-      context1 = TaskContext.create(
-        %{user: "Persistent test 1", system: "", messages: []},
-        "test",
-        "generate",
-        %{temperature: 0.1, metadata: %{available_agents: agents}}
-      )
+      context1 =
+        TaskContext.create(
+          %{user: "Persistent test 1", system: "", messages: []},
+          "test",
+          "generate",
+          %{temperature: 0.1, metadata: %{available_agents: agents}}
+        )
+
       result1 = MCP.analyze_and_plan(context1)
 
       # Second selection (simulating restart)
-      context2 = TaskContext.create(
-        %{user: "Persistent test 2", system: "", messages: []},
-        "test",
-        "generate",
-        %{temperature: 0.1, metadata: %{available_agents: agents}}
-      )
+      context2 =
+        TaskContext.create(
+          %{user: "Persistent test 2", system: "", messages: []},
+          "test",
+          "generate",
+          %{temperature: 0.1, metadata: %{available_agents: agents}}
+        )
+
       result2 = MCP.analyze_and_plan(context2)
 
       # Both should produce valid results
@@ -369,12 +409,17 @@ defmodule PrismaticClaude.McpTest do
 
     test "handles agent spawn and lifecycle", %{task_context: context} do
       # Test agent lifecycle through route_energy execution
-      parallel_context = TaskContext.create(
-        %{user: "Complex parallel processing task requiring multiple analytical perspectives", system: "Parallel system", messages: []},
-        "test",
-        "analysis",
-        %{temperature: 0.7}
-      )
+      parallel_context =
+        TaskContext.create(
+          %{
+            user: "Complex parallel processing task requiring multiple analytical perspectives",
+            system: "Parallel system",
+            messages: []
+          },
+          "test",
+          "analysis",
+          %{temperature: 0.7}
+        )
 
       # route_energy handles the full lifecycle: spawn -> execute -> cleanup
       result = MCP.route_energy(parallel_context)
@@ -398,18 +443,25 @@ defmodule PrismaticClaude.McpTest do
       assert Map.has_key?(routing_plan, :timeout)
       assert is_integer(routing_plan.timeout)
       assert routing_plan.timeout > 0
-      assert routing_plan.timeout <= 60_000  # Reasonable upper bound
+      # Reasonable upper bound
+      assert routing_plan.timeout <= 60_000
     end
 
     test "distributes workload across available agents", %{task_context: context} do
       # Test workload distribution with ensemble strategy
       many_agents = ["strategic", "analytical", "creative", "technical", "empathetic", "critic"]
-      ensemble_context = TaskContext.create(
-        %{user: "Complex multi-faceted analysis requiring diverse perspectives and collaborative reasoning", system: "Ensemble system", messages: []},
-        "test",
-        "analysis",
-        %{temperature: 0.8, metadata: %{available_agents: many_agents, force_strategy: :ensemble}}
-      )
+
+      ensemble_context =
+        TaskContext.create(
+          %{
+            user: "Complex multi-faceted analysis requiring diverse perspectives and collaborative reasoning",
+            system: "Ensemble system",
+            messages: []
+          },
+          "test",
+          "analysis",
+          %{temperature: 0.8, metadata: %{available_agents: many_agents, force_strategy: :ensemble}}
+        )
 
       routing_plan = MCP.analyze_and_plan(ensemble_context)
 
@@ -426,10 +478,13 @@ defmodule PrismaticClaude.McpTest do
 
     test "handles concurrent agent operations safely", %{task_context: context} do
       # Test concurrent safety by running multiple routing operations
-      tasks = Task.async_stream(1..5, fn i ->
-        test_context = %{context | uuid: "concurrent-#{i}"}
-        MCP.analyze_and_plan(test_context)
-      end, timeout: 5000, max_concurrency: 3)
+      tasks =
+        Task.async_stream(
+          1..5,
+          fn i ->
+            test_context = %{context | uuid: "concurrent-#{i}"}
+            MCP.analyze_and_plan(test_context)
+          end, timeout: 5000, max_concurrency: 3)
 
       results = Enum.to_list(tasks)
 
@@ -465,12 +520,19 @@ defmodule PrismaticClaude.McpTest do
       # Test the real system monitoring functionality
       # We can access this through entropy-based routing which uses system load
 
-      high_entropy_context = TaskContext.create(
-        %{user: "Extremely complex analytical task requiring deep reasoning across multiple domains including advanced mathematics, computer science, philosophy, and quantum physics", system: "Advanced analytical system", messages: []},
-        "test",
-        "analysis",
-        %{temperature: 0.9}
-      )
+      high_entropy_context =
+        TaskContext.create(
+          %{
+            user:
+              "Extremely complex analytical task requiring deep reasoning across multiple domains including advanced mathematics, computer science, philosophy, and quantum physics",
+            system: "Advanced analytical system",
+            messages: []
+          },
+          "test",
+          "analysis",
+          %{temperature: 0.9}
+        )
+
       routing_plan = MCP.analyze_and_plan(high_entropy_context)
 
       # High entropy should trigger multi-agent strategies based on system load
@@ -488,9 +550,18 @@ defmodule PrismaticClaude.McpTest do
     test "applies weighted averages with bounds checking", %{task_context: context} do
       # Test load calculation bounds by simulating different system states
       test_cases = [
-        {%{user: "Hi", system: "", messages: []}, "chat", {0.0, 0.5}},  # Low entropy = lower system impact
-        {%{user: "Please analyze this moderately complex topic", system: "Assistant", messages: []}, "analysis", {0.0, 0.8}},  # Medium entropy
-        {%{user: "Perform deep multi-dimensional analysis of quantum mechanics, AI consciousness, distributed systems, and philosophical implications", system: "Advanced", messages: []}, "analysis", {0.0, 1.0}}   # High entropy = higher system impact
+        # Low entropy = lower system impact
+        {%{user: "Hi", system: "", messages: []}, "chat", {0.0, 0.5}},
+        # Medium entropy
+        {%{user: "Please analyze this moderately complex topic", system: "Assistant", messages: []}, "analysis",
+         {0.0, 0.8}},
+        # High entropy = higher system impact
+        {%{
+           user:
+             "Perform deep multi-dimensional analysis of quantum mechanics, AI consciousness, distributed systems, and philosophical implications",
+           system: "Advanced",
+           messages: []
+         }, "analysis", {0.0, 1.0}}
       ]
 
       Enum.each(test_cases, fn {content, purpose, {min_load, max_load}} ->
@@ -502,23 +573,27 @@ defmodule PrismaticClaude.McpTest do
         assert routing_plan.metadata.system_load <= 1.0
 
         # Load should correlate somewhat with entropy (more entropy = potentially more load)
-        assert routing_plan.metadata.system_load >= min_load - 0.1  # Small tolerance
+        # Small tolerance
+        assert routing_plan.metadata.system_load >= min_load - 0.1
         assert routing_plan.metadata.system_load <= max_load + 0.1
       end)
     end
 
     test "aggregates real-time metrics correctly", %{task_context: context} do
       # Test that system metrics are properly aggregated over time
-      results = Enum.map(1..5, fn i ->
-        test_context = TaskContext.create(
-          %{user: "Test metrics #{i}", system: "Test", messages: []},
-          "test",
-          "analysis",
-          %{temperature: 0.7}
-        )
-        routing_plan = MCP.analyze_and_plan(test_context)
-        routing_plan.metadata.system_load
-      end)
+      results =
+        Enum.map(1..5, fn i ->
+          test_context =
+            TaskContext.create(
+              %{user: "Test metrics #{i}", system: "Test", messages: []},
+              "test",
+              "analysis",
+              %{temperature: 0.7}
+            )
+
+          routing_plan = MCP.analyze_and_plan(test_context)
+          routing_plan.metadata.system_load
+        end)
 
       # All metrics should be valid numbers
       Enum.each(results, fn load ->
@@ -542,12 +617,18 @@ defmodule PrismaticClaude.McpTest do
       # Test that high system load affects routing decisions
       # Create scenario that should trigger load-aware behavior
 
-      high_load_context = TaskContext.create(
-        %{user: "Extremely demanding computational analysis requiring massive parallel processing across quantum mechanics, advanced mathematics, distributed computing, artificial intelligence, philosophical reasoning, and complex system dynamics", system: "Maximum complexity system", messages: []},
-        "test",
-        "analysis",
-        %{temperature: 0.95, metadata: %{simulate_high_load: true}}
-      )
+      high_load_context =
+        TaskContext.create(
+          %{
+            user:
+              "Extremely demanding computational analysis requiring massive parallel processing across quantum mechanics, advanced mathematics, distributed computing, artificial intelligence, philosophical reasoning, and complex system dynamics",
+            system: "Maximum complexity system",
+            messages: []
+          },
+          "test",
+          "analysis",
+          %{temperature: 0.95, metadata: %{simulate_high_load: true}}
+        )
 
       routing_plan = MCP.analyze_and_plan(high_load_context)
 
@@ -598,13 +679,14 @@ defmodule PrismaticClaude.McpTest do
 
     test "preserves task metadata during conversion", %{task_context: context} do
       # Test with rich metadata
-      enhanced_context = %{context |
-        metadata: %{
-          source: "test_suite",
-          priority_override: :high,
-          tags: ["analysis", "urgent"],
-          custom_data: %{test: true, iteration: 1}
-        }
+      enhanced_context = %{
+        context
+        | metadata: %{
+            source: "test_suite",
+            priority_override: :high,
+            tags: ["analysis", "urgent"],
+            custom_data: %{test: true, iteration: 1}
+          }
       }
 
       routing_plan = MCP.analyze_and_plan(enhanced_context)
@@ -629,7 +711,8 @@ defmodule PrismaticClaude.McpTest do
 
         # Edge cases
         {%{user: "Minimal", system: "", messages: []}, "generate", 0.1, :valid},
-        {%{user: "Maximum complexity with extensive requirements", system: "Expert", messages: []}, "analysis", 1.5, :valid}
+        {%{user: "Maximum complexity with extensive requirements", system: "Expert", messages: []}, "analysis", 1.5,
+         :valid}
       ]
 
       Enum.each(test_cases, fn {content, purpose, temperature, expected} ->
@@ -681,10 +764,7 @@ defmodule PrismaticClaude.McpTest do
     test "maintains task traceability through system", %{task_context: context} do
       # Test traceability across the full routing pipeline
       unique_id = "trace-#{System.unique_integer()}"
-      traceable_context = %{context |
-        uuid: unique_id,
-        metadata: %{trace_id: unique_id, trace_source: "test_suite"}
-      }
+      traceable_context = %{context | uuid: unique_id, metadata: %{trace_id: unique_id, trace_source: "test_suite"}}
 
       # Routing should preserve traceability
       routing_plan = MCP.analyze_and_plan(traceable_context)
@@ -700,9 +780,10 @@ defmodule PrismaticClaude.McpTest do
       assert is_number(routing_plan.entropy)
 
       # Test end-to-end traceability through route_energy
-      final_result = capture_log(fn ->
-        MCP.route_energy(traceable_context)
-      end)
+      final_result =
+        capture_log(fn ->
+          MCP.route_energy(traceable_context)
+        end)
 
       # Final result should complete without crashing (success or failure)
       case final_result do

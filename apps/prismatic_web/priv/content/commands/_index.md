@@ -34,7 +34,7 @@ date_modified = "2026-02-23"
 
 The Prismatic Platform exposes its capabilities through a registry of over 228 slash commands, each defined as a declarative YAML specification file following the AIAD (Autonomous Intelligent Agent Directive) standard. Commands serve as the bridge between human intent and agent execution: a user issues `/investigate korczis@gmail.com comprehensive` and the platform resolves the command to the appropriate agent (`strategic-command`), validates parameters, assembles the required toolchain, and orchestrates a multi-phase intelligence workflow -- all without the user needing to know which of the 1,110 agent definitions (~70 runtime) handles the request or how the internal pipeline is structured.
 
-This document catalogs the complete command landscape, explains the specification format and auto-discovery mechanism, and provides detailed coverage of each operational domain. The command registry is not a static configuration file; it is a living index that re-synchronizes whenever new `.cmd.md` files are added to the `.aiad/commands/` directory, ensuring that the platform's interaction surface grows in lockstep with its capabilities.
+This document catalogs the complete command landscape, explains the specification format and auto-discovery mechanism, and provides detailed coverage of each operational domain. The command registry is not a static configuration file; it is a living index that re-synchronizes whenever new `.md` files are added to the `.aiad/commands/` directory, ensuring that the platform's interaction surface grows in lockstep with its capabilities.
 
 ## Introduction
 
@@ -48,7 +48,7 @@ The design draws from three established precedents. First, IRC and Slack slash c
 
 Every command in the registry adheres to the AIAD specification, which mandates:
 
-- **Declarative definition**: Commands are defined in `.cmd.md` Markdown files containing a `command-spec` YAML block. No imperative code is required to register a command.
+- **Declarative definition**: Commands are defined in `.md` Markdown files containing a `command-spec` YAML block. No imperative code is required to register a command.
 - **Agent binding**: Each command specifies exactly one agent responsible for execution. The agent provides the domain expertise, tool selection, and quality assurance for that command's mission.
 - **Typed parameters**: Parameters declare their position, type, optionality, and default values. The runtime validates inputs before forwarding them to agents.
 - **Doctrine compliance**: Commands operating in critical domains carry an enforcement block binding them to the NO MERCY, NO DOUBTS doctrine, ensuring zero-tolerance quality gates.
@@ -57,7 +57,7 @@ The result is a system where adding a new capability to the platform requires cr
 
 ## Command Architecture
 
-### The `.cmd.md` Specification Format
+### The `.md` Specification Format
 
 Each command lives in a dedicated file under `.aiad/commands/`. The file is standard Markdown with an embedded YAML specification block that the AIAD indexer parses during auto-discovery. The following is a representative example:
 
@@ -102,11 +102,11 @@ The specification captures everything the runtime needs: which agent handles the
 
 ### Auto-Discovery and the AIAD Indexer
 
-The platform does not maintain a hand-curated command routing table. Instead, the AIAD indexer scans the `.aiad/commands/` directory at boot time, parses every `.cmd.md` file, extracts the `command-spec` YAML block, and populates an in-memory registry backed by ETS (Erlang Term Storage). The index is also serialized to `.aiad/commands/registry.jsonl` for offline tooling and CI validation.
+The platform does not maintain a hand-curated command routing table. Instead, the AIAD indexer scans the `.aiad/commands/` directory at boot time, parses every `.md` file, extracts the `command-spec` YAML block, and populates an in-memory registry backed by ETS (Erlang Term Storage). The index is also serialized to `.aiad/commands/registry.jsonl` for offline tooling and CI validation.
 
 The indexer runs in under 200 milliseconds for the full 213-file directory. Adding a new command requires only:
 
-1. Create a `.cmd.md` file in `.aiad/commands/`
+1. Create a `.md` file in `.aiad/commands/`
 2. Define the `command-spec` YAML block with the required fields
 3. Run `./.aiad/bin/aiad index` to regenerate the registry
 
@@ -237,7 +237,7 @@ Orchestration commands coordinate multi-agent operations for missions that span 
 
 ### Registration
 
-A command enters the registry when a `.cmd.md` file is placed in `.aiad/commands/` and the AIAD indexer runs. The indexer validates the `command-spec` YAML against the AIAD schema, verifies that the referenced agent exists in the agent registry, checks parameter type declarations, and adds the command to both the ETS runtime registry and the `registry.jsonl` persistent index.
+A command enters the registry when a `.md` file is placed in `.aiad/commands/` and the AIAD indexer runs. The indexer validates the `command-spec` YAML against the AIAD schema, verifies that the referenced agent exists in the agent registry, checks parameter type declarations, and adds the command to both the ETS runtime registry and the `registry.jsonl` persistent index.
 
 ### Discovery
 
@@ -282,7 +282,7 @@ The registry's JSONL format enables external tooling integration. CI pipelines v
 
 The Prismatic Platform's command registry transforms a 93-application, 434-agent system into an approachable interface where a single slash command triggers precisely the right combination of agents, tools, and quality gates for any given task. The declarative AIAD specification format ensures that commands are self-documenting, automatically discoverable, and evolvable without code changes. The 14-domain organization provides navigability at scale, while the typed parameter system and doctrine enforcement blocks guarantee that every invocation meets the platform's quality standards.
 
-The command system continues to grow with each platform evolution cycle. New capabilities surface as new `.cmd.md` files, the indexer incorporates them within milliseconds, and the interaction surface expands without version bumps, router changes, or deployment ceremonies. This is the design goal realized: a platform where adding capability is as simple as writing a Markdown file.
+The command system continues to grow with each platform evolution cycle. New capabilities surface as new `.md` files, the indexer incorporates them within milliseconds, and the interaction surface expands without version bumps, router changes, or deployment ceremonies. This is the design goal realized: a platform where adding capability is as simple as writing a Markdown file.
 
 ---
 

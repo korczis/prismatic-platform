@@ -22,159 +22,168 @@ defmodule PrismaticClaude.SessionContext.AutoDocsPropertyTest do
 
   @tag :property
   property "generate_technical_docs/2 satisfies properties" do
-    check all session_ids <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            session_ids <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AutoDocs.generate_technical_docs(session_ids, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "generate_decision_record/2 satisfies properties" do
-    check all decision_data <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            decision_data <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AutoDocs.generate_decision_record(decision_data, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "build_knowledge_base/2 satisfies properties" do
-    check all session_ids <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            session_ids <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AutoDocs.build_knowledge_base(session_ids, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "generate_runbook/2 satisfies properties" do
-    check all session_ids <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            session_ids <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AutoDocs.generate_runbook(session_ids, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "generate/2 satisfies properties" do
-    check all session_content <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            session_content <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AutoDocs.generate(session_content, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "generate/2 satisfies properties" do
-    check all arg <- StreamData.string(:alphanumeric),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            arg <- StreamData.string(:alphanumeric),
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AutoDocs.generate(arg, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "generate/2 satisfies properties" do
-    check all session_content <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            session_content <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AutoDocs.generate(session_content, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "validate/1 satisfies properties" do
-    check all doc <- StreamData.term() do
+    check all(doc <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AutoDocs.validate(doc)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "from_session/1 satisfies properties" do
-    check all session_content <- StreamData.term() do
+    check all(session_content <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AutoDocs.from_session(session_content)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "generate_from_template/3 satisfies properties" do
-    check all session_content <- StreamData.term(),
+    check all(
+            session_content <- StreamData.term(),
             template <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AutoDocs.generate_from_template(session_content, template, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "generate_from_template/3 satisfies properties" do
-    check all session_content <- StreamData.term(),
+    check all(
+            session_content <- StreamData.term(),
             arg <- StreamData.atom(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AutoDocs.generate_from_template(session_content, arg, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "generate_from_template/3 satisfies properties" do
-    check all session_content <- StreamData.term(),
+    check all(
+            session_content <- StreamData.term(),
             arg <- StreamData.atom(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AutoDocs.generate_from_template(session_content, arg, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "generate_from_template/3 satisfies properties" do
-    check all session_content <- StreamData.term(),
+    check all(
+            session_content <- StreamData.term(),
             arg <- StreamData.atom(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AutoDocs.generate_from_template(session_content, arg, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "generate_from_template/3 satisfies properties" do
-    check all _session_content <- StreamData.term(),
+    check all(
+            _session_content <- StreamData.term(),
             template <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AutoDocs.generate_from_template(_session_content, template, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

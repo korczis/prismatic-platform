@@ -535,9 +535,9 @@ It enables:
 │   ├── consolidation-architect-v2.agent.md
 │   └── ...
 ├── commands/                # Slash command definitions (144 commands)
-│   ├── gardener.cmd.md      # Garden orchestration (NEW)
-│   ├── garden-*.cmd.md      # Garden operations (NEW)
-│   ├── evolve.cmd.md
+│   ├── gardener.md      # Garden orchestration (NEW)
+│   ├── garden-*.md      # Garden operations (NEW)
+│   ├── evolve.md
 │   └── ...
 ├── workflows/               # Multi-step workflows (24 workflows)
 │   ├── garden-cultivation.workflow.md   # Full cultivation (NEW)
@@ -658,7 +658,7 @@ roles: ["greeting"]
 ### 3. Create a command
 
 ```markdown
-# .aiad/commands/hello.cmd.md
+# .aiad/commands/hello.md
 
 # /hello Command
 
@@ -968,7 +968,7 @@ AIAD is designed to be **community-driven** and **vendor-neutral**.
 
 ### Add Your Command
 
-1. Create `.cmd.md` file in `commands/`
+1. Create `.md` file in `commands/`
 2. Include `command-spec` block
 3. Reference an agent
 4. Test with AI assistant

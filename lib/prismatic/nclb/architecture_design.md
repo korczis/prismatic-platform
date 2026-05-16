@@ -247,8 +247,8 @@ defmodule Prismatic.NCLB.EvidenceCollector do
   end
 
   defp count_aiad_commands() do
-    # Scan .aiad/commands/*.cmd.md files
-    ".aiad/commands/*.cmd.md"
+    # Scan .aiad/commands/*.md files
+    ".aiad/commands/*.md"
     |> Path.wildcard()
     |> length()
   end
@@ -928,7 +928,7 @@ defmodule Prismatic.NCLB.StatisticsEngine do
   end
 
   defp count_aiad_commands() do
-    ".aiad/commands/*.cmd.md"
+    ".aiad/commands/*.md"
     |> Path.wildcard()
     |> length()
   end

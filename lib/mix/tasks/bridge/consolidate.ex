@@ -120,7 +120,7 @@ defmodule Mix.Tasks.Bridge.Consolidate do
   end
 
   defp scan_live_commands do
-    Path.wildcard(".aiad/commands/*.cmd.md")
+    Path.wildcard(".aiad/commands/*.md")
     |> Enum.map(&extract_command_metadata/1)
     |> Enum.reject(&is_nil/1)
   end
@@ -145,7 +145,7 @@ defmodule Mix.Tasks.Bridge.Consolidate do
 
   defp extract_command_metadata(file_path) do
     content = File.read!(file_path)
-    name = Path.basename(file_path, ".cmd.md")
+    name = Path.basename(file_path, ".md")
 
     %{
       "name" => name,

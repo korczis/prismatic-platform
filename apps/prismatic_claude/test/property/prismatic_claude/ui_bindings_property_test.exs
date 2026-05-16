@@ -22,42 +22,37 @@ defmodule PrismaticClaude.UiBindingsPropertyTest do
 
   @tag :property
   property "validate/1 satisfies properties" do
-    check all _plan <- StreamData.term() do
+    check all(_plan <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.UIBindings.validate(_plan)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "validate/1 satisfies properties" do
-    check all _plan <- StreamData.term() do
+    check all(_plan <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.UIBindings.validate(_plan)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "validate/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.UIBindings.validate(_)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "push_events_from_plan/1 satisfies properties" do
-    check all socket <- StreamData.term() do
+    check all(socket <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.UIBindings.push_events_from_plan(socket)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

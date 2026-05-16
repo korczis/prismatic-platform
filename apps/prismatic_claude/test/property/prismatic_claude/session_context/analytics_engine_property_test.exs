@@ -22,62 +22,55 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEnginePropertyTest do
 
   @tag :property
   property "analyze_sessions/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AnalyticsEngine.analyze_sessions(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "forecast_metrics/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AnalyticsEngine.forecast_metrics(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "detect_anomalies/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AnalyticsEngine.detect_anomalies(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "generate_intelligence_report/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AnalyticsEngine.generate_intelligence_report(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_cached_analytics/1 satisfies properties" do
-    check all key <- StreamData.term() do
+    check all(key <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AnalyticsEngine.get_cached_analytics(key)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "invalidate_cache/1 satisfies properties" do
-    check all key <- StreamData.term() do
+    check all(key <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.AnalyticsEngine.invalidate_cache(key)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

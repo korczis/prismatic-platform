@@ -1,1 +1,0 @@
-../../.aiad/commands/evolve-quality-gates.cmd.md

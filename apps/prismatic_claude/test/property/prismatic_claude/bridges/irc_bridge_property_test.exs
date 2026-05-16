@@ -22,34 +22,34 @@ defmodule PrismaticClaude.Bridges.IrcBridgePropertyTest do
 
   @tag :property
   property "process_inbound_command/2 satisfies properties" do
-    check all command <- StreamData.term(),
-            context <- StreamData.string(:alphanumeric) do
+    check all(
+            command <- StreamData.term(),
+            context <- StreamData.string(:alphanumeric)
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Bridges.IRCBridge.process_inbound_command(command, context)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "generate_anti_loop_token/1 satisfies properties" do
-    check all session_id <- non_empty_string() do
+    check all(session_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Bridges.IRCBridge.generate_anti_loop_token(session_id)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "verify_anti_loop_token/2 satisfies properties" do
-    check all token <- StreamData.term(),
-            session_id <- non_empty_string() do
+    check all(
+            token <- StreamData.term(),
+            session_id <- non_empty_string()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Bridges.IRCBridge.verify_anti_loop_token(token, session_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

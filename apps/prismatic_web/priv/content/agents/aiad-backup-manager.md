@@ -38,7 +38,7 @@ The disaster recovery dimension of this agent addresses a scenario unique to aut
 
 The Infrastructure domain encompasses all operational concerns for the Prismatic Platform including deployment, storage, monitoring, and [disaster recovery](@/glossary/disaster-recovery.md). The AIAD Backup Manager specifically focuses on the persistence and recoverability of the AIAD ecosystem's configuration layer, ensuring that the platform's agent intelligence can survive hardware failures, misconfigurations, and accidental deletions.
 
-The operational scope covers three backup tiers: specification-level backups (individual `.agent.md`, `.cmd.md`, and `.policy.md` files), ecosystem-level snapshots (the complete `.aiad/` directory at a point in time), and cross-environment replication (synchronizing backup state between development, staging, and production).
+The operational scope covers three backup tiers: specification-level backups (individual `.agent.md`, `.md`, and `.policy.md` files), ecosystem-level snapshots (the complete `.aiad/` directory at a point in time), and cross-environment replication (synchronizing backup state between development, staging, and production).
 
 ## Key Capabilities
 

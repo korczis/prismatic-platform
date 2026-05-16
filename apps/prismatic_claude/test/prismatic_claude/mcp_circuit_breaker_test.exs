@@ -10,11 +10,16 @@ defmodule PrismaticClaude.MCPCircuitBreakerTest do
     end
 
     test "starts with custom options" do
-      {:ok, pid} = start_supervised({MCPCircuitBreaker, [
-        name: :test_cb_2,
-        threshold: 10,
-        timeout: 60_000
-      ]})
+      {:ok, pid} =
+        start_supervised(
+          {MCPCircuitBreaker,
+           [
+             name: :test_cb_2,
+             threshold: 10,
+             timeout: 60_000
+           ]}
+        )
+
       assert is_pid(pid)
     end
   end
@@ -72,11 +77,16 @@ defmodule PrismaticClaude.MCPCircuitBreakerTest do
 
   describe "circuit opening" do
     setup do
-      {:ok, pid} = start_supervised({MCPCircuitBreaker, [
-        name: :test_cb_open,
-        threshold: 3,
-        timeout: 1000
-      ]})
+      {:ok, pid} =
+        start_supervised(
+          {MCPCircuitBreaker,
+           [
+             name: :test_cb_open,
+             threshold: 3,
+             timeout: 1000
+           ]}
+        )
+
       {:ok, pid: pid}
     end
 

@@ -5,7 +5,7 @@
     {
       "message": "Trinity Bridge violation: No Prolog inference rules found for high-priority entity",
       "severity": "high",
-      "entity_id": "archer-supreme.cmd.md",
+      "entity_id": "archer-supreme.md",
       "verification_type": "prolog_verification"
     },
     {
@@ -41,37 +41,37 @@
     {
       "message": "Trinity Bridge violation: No Lean4 proof files found for critical entity",
       "severity": "critical",
-      "entity_id": "prolog.cmd.md",
+      "entity_id": "prolog.md",
       "verification_type": "lean4_verification"
     },
     {
       "message": "Trinity Bridge violation: No Prolog inference rules found for high-priority entity",
       "severity": "high",
-      "entity_id": "prolog.cmd.md",
+      "entity_id": "prolog.md",
       "verification_type": "prolog_verification"
     },
     {
       "message": "Trinity Bridge violation: No Lean4 proof files found for critical entity",
       "severity": "critical",
-      "entity_id": "mycelialize-formal.cmd.md",
+      "entity_id": "mycelialize-formal.md",
       "verification_type": "lean4_verification"
     },
     {
       "message": "Trinity Bridge violation: No Prolog inference rules found for high-priority entity",
       "severity": "high",
-      "entity_id": "mycelialize-formal.cmd.md",
+      "entity_id": "mycelialize-formal.md",
       "verification_type": "prolog_verification"
     },
     {
       "message": "Trinity Bridge violation: No Prolog inference rules found for high-priority entity",
       "severity": "high",
-      "entity_id": "reasoning.cmd.md",
+      "entity_id": "reasoning.md",
       "verification_type": "prolog_verification"
     },
     {
       "message": "Trinity Bridge violation: No Prolog inference rules found for high-priority entity",
       "severity": "high",
-      "entity_id": "archer-supreme-dx.cmd.md",
+      "entity_id": "archer-supreme-dx.md",
       "verification_type": "prolog_verification"
     },
     {

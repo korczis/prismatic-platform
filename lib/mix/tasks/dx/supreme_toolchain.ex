@@ -162,7 +162,7 @@ defmodule Mix.Tasks.Dx.SupremeToolchain do
 
   defp get_aiad_ecosystem_stats do
     agents = count_files(".aiad/agents/", "*.agent.md")
-    commands = count_files(".aiad/commands/", "*.cmd.md")
+    commands = count_files(".aiad/commands/", "*.md")
     workflows = count_files(".claude/workflows/", "*.md")
 
     %{

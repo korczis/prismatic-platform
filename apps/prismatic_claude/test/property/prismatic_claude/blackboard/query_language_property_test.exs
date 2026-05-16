@@ -22,47 +22,50 @@ defmodule PrismaticClaude.Blackboard.QueryLanguagePropertyTest do
 
   @tag :property
   property "execute/3 satisfies properties" do
-    check all blackboard_pid <- non_empty_string(),
+    check all(
+            blackboard_pid <- non_empty_string(),
             query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Blackboard.QueryLanguage.execute(blackboard_pid, query, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "parse/2 satisfies properties" do
-    check all query_string <- StreamData.string(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            query_string <- StreamData.string(:alphanumeric),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Blackboard.QueryLanguage.parse(query_string, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "explain/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            query <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Blackboard.QueryLanguage.explain(query, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_query_stats/2 satisfies properties" do
-    check all _blackboard_pid <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            _blackboard_pid <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Blackboard.QueryLanguage.get_query_stats(_blackboard_pid, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

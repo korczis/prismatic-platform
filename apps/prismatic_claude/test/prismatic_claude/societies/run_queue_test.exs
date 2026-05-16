@@ -10,15 +10,16 @@ defmodule PrismaticClaude.Societies.RunQueueTest do
 
   describe "Run Queue Management (PLAT-2059)" do
     test "run queue respects max_concurrent_runs configuration" do
-      session = build_test_session(
-        max_concurrent_runs: 2,
-        active_runs: [build_run(1)],
-        run_queue: [
-          build_run_spec(2),
-          build_run_spec(3),
-          build_run_spec(4)
-        ]
-      )
+      session =
+        build_test_session(
+          max_concurrent_runs: 2,
+          active_runs: [build_run(1)],
+          run_queue: [
+            build_run_spec(2),
+            build_run_spec(3),
+            build_run_spec(4)
+          ]
+        )
 
       # Simulate logic from start_next_runs/1
       max_concurrent = session.plan_config[:max_concurrent_runs]
@@ -27,35 +28,40 @@ defmodule PrismaticClaude.Societies.RunQueueTest do
 
       assert max_concurrent == 2
       assert current_active == 1
-      assert available_slots == 1  # Can start 1 more run
+      # Can start 1 more run
+      assert available_slots == 1
     end
 
     test "run queue calculates available slots correctly" do
       # All slots full
-      full_session = build_test_session(
-        max_concurrent_runs: 2,
-        active_runs: [build_run(1), build_run(2)],
-        run_queue: [build_run_spec(3)]
-      )
+      full_session =
+        build_test_session(
+          max_concurrent_runs: 2,
+          active_runs: [build_run(1), build_run(2)],
+          run_queue: [build_run_spec(3)]
+        )
 
       max_concurrent = full_session.plan_config[:max_concurrent_runs]
       current_active = length(full_session.active_runs)
       available_slots = max(max_concurrent - current_active, 0)
 
-      assert available_slots == 0  # No slots available
+      # No slots available
+      assert available_slots == 0
 
       # All slots available
-      empty_session = build_test_session(
-        max_concurrent_runs: 3,
-        active_runs: [],
-        run_queue: [build_run_spec(1), build_run_spec(2), build_run_spec(3)]
-      )
+      empty_session =
+        build_test_session(
+          max_concurrent_runs: 3,
+          active_runs: [],
+          run_queue: [build_run_spec(1), build_run_spec(2), build_run_spec(3)]
+        )
 
       max_concurrent2 = empty_session.plan_config[:max_concurrent_runs]
       current_active2 = length(empty_session.active_runs)
       available_slots2 = max(max_concurrent2 - current_active2, 0)
 
-      assert available_slots2 == 3  # All slots available
+      # All slots available
+      assert available_slots2 == 3
     end
 
     test "run queue splits correctly based on available slots" do
@@ -76,17 +82,18 @@ defmodule PrismaticClaude.Societies.RunQueueTest do
 
     test "backpressure prevents overloading with correct slot allocation" do
       # Simulate high load scenario
-      session = build_test_session(
-        max_concurrent_runs: 3,
-        active_runs: [build_run(1), build_run(2), build_run(3)],
-        run_queue: [
-          build_run_spec(4),
-          build_run_spec(5),
-          build_run_spec(6),
-          build_run_spec(7),
-          build_run_spec(8)
-        ]
-      )
+      session =
+        build_test_session(
+          max_concurrent_runs: 3,
+          active_runs: [build_run(1), build_run(2), build_run(3)],
+          run_queue: [
+            build_run_spec(4),
+            build_run_spec(5),
+            build_run_spec(6),
+            build_run_spec(7),
+            build_run_spec(8)
+          ]
+        )
 
       max_concurrent = session.plan_config[:max_concurrent_runs]
       current_active = length(session.active_runs)
@@ -94,16 +101,19 @@ defmodule PrismaticClaude.Societies.RunQueueTest do
 
       # At capacity - no new runs should start
       assert available_slots == 0
-      assert length(session.run_queue) == 5  # All queued
+      # All queued
+      assert length(session.run_queue) == 5
     end
 
     test "queue depletion when runs complete" do
       # Simulate scenario after runs complete
-      session_after_completion = build_test_session(
-        max_concurrent_runs: 3,
-        active_runs: [build_run(1)],  # 2 completed, 1 still running
-        run_queue: [build_run_spec(4), build_run_spec(5)]
-      )
+      session_after_completion =
+        build_test_session(
+          max_concurrent_runs: 3,
+          # 2 completed, 1 still running
+          active_runs: [build_run(1)],
+          run_queue: [build_run_spec(4), build_run_spec(5)]
+        )
 
       max_concurrent = session_after_completion.plan_config[:max_concurrent_runs]
       current_active = length(session_after_completion.active_runs)
@@ -111,34 +121,40 @@ defmodule PrismaticClaude.Societies.RunQueueTest do
 
       # Can start 2 more runs now
       assert available_slots == 2
-      assert length(session_after_completion.run_queue) == 2  # Can start both queued
+      # Can start both queued
+      assert length(session_after_completion.run_queue) == 2
     end
 
     test "handles empty run queue gracefully" do
-      session = build_test_session(
-        max_concurrent_runs: 5,
-        active_runs: [build_run(1), build_run(2)],
-        run_queue: []
-      )
+      session =
+        build_test_session(
+          max_concurrent_runs: 5,
+          active_runs: [build_run(1), build_run(2)],
+          run_queue: []
+        )
 
       max_concurrent = session.plan_config[:max_concurrent_runs]
       current_active = length(session.active_runs)
       available_slots = max(max_concurrent - current_active, 0)
       run_queue = Map.get(session, :run_queue, [])
 
-      assert available_slots == 3  # Slots available
-      assert Enum.empty?(run_queue)  # But no runs queued
+      # Slots available
+      assert available_slots == 3
+      # But no runs queued
+      assert Enum.empty?(run_queue)
     end
 
     test "handles max_concurrent_runs of 0 gracefully" do
-      session = build_test_session(
-        max_concurrent_runs: 0,
-        active_runs: [],
-        run_queue: [build_run_spec(1), build_run_spec(2)]
-      )
+      session =
+        build_test_session(
+          max_concurrent_runs: 0,
+          active_runs: [],
+          run_queue: [build_run_spec(1), build_run_spec(2)]
+        )
 
       max_concurrent = session.plan_config[:max_concurrent_runs] || 2
-      assert max_concurrent == 0 || max_concurrent >= 2  # Uses default or 0
+      # Uses default or 0
+      assert max_concurrent == 0 || max_concurrent >= 2
     end
 
     test "validates backpressure metrics structure" do

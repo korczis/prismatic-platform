@@ -1,8 +1,8 @@
 defmodule PrismaticClaude.SessionContext.QueryEngineTest do
   use PrismaticClaude.DataCase, async: true
 
-  alias PrismaticClaude.SessionContext.QueryEngine.Query
   alias PrismaticClaude.SessionContext.{Metadata, QueryEngine}
+  alias PrismaticClaude.SessionContext.QueryEngine.Query
 
   setup do
     # Create test sessions
@@ -279,9 +279,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngineTest do
 
     test "SELECT with WHERE, ORDER BY, and LIMIT combined" do
       results =
-        QueryEngine.query(
-          "SELECT * FROM sessions WHERE status = 'complete' ORDER BY created_at DESC LIMIT 1"
-        )
+        QueryEngine.query("SELECT * FROM sessions WHERE status = 'complete' ORDER BY created_at DESC LIMIT 1")
 
       assert length(results) == 1
       assert hd(results).status == "complete"

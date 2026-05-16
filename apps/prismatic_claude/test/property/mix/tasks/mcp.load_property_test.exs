@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Mcp.loadPropertyTest do
+defmodule Mix.Tasks.Mcp.loadPropertyTest() do
   @moduledoc """
   Property-based tests for Mix.Tasks.Mcp.load.
 
@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Mcp.loadPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Mcp.load
+  alias Mix.Tasks.Mcp.load()
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
@@ -22,12 +22,10 @@ defmodule Mix.Tasks.Mcp.loadPropertyTest do
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all args <- StreamData.term() do
+    check all(args <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Mcp.Load.run(args)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

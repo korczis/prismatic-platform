@@ -47,7 +47,7 @@ defmodule AIAD.IndexerTrinityBridge do
     },
     commands: %{
       path: Path.join(@base_path, "commands"),
-      pattern: "*.cmd.md",
+      pattern: "*.md",
       type: :command,
       spec_type: :command_spec,
       trinity_bridge_required: true
@@ -652,7 +652,7 @@ defmodule AIAD.IndexerTrinityBridge do
             pattern_matches = case pattern_glob do
               "*.md" -> String.ends_with?(file, ".md")
               "*.agent.md" -> String.ends_with?(file, ".agent.md")
-              "*.cmd.md" -> String.ends_with?(file, ".cmd.md")
+              "*.md" -> String.ends_with?(file, ".md")
               _ -> String.contains?(relative_to_base, String.replace(pattern_glob, "*", ""))
             end
 

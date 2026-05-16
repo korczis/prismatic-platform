@@ -16,7 +16,7 @@ core-platform.md and .aiad/README.md are severely outdated (500+ files behind on
 |--------|-------------|--------|
 | Umbrella Apps | 142 | `find apps -name "mix.exs" -path "apps/*/mix.exs"` |
 | AIAD Agents | 1,091 | `find .aiad/agents -name "*.agent.md"` |
-| AIAD Commands | 228 | `find .aiad/commands -name "*.cmd.md"` |
+| AIAD Commands | 228 | `find .aiad/commands -name "*.md"` |
 | Source Files (.ex/.exs) | 17,534 | `mix prismatic.stats.validate` (canonical, uses Path.wildcard) |
 | Test Files (*_test.exs) | 6,313 | `mix prismatic.stats.validate` (canonical, apps/*/test/**/*_test.exs) |
 | Pre-commit Hooks (scripts) | 21 | `.githooks/pre-commit.d/*` excluding README.md |

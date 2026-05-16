@@ -1,1 +1,0 @@
-../../.aiad/commands/security-scan.cmd.md

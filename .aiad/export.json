@@ -114,7 +114,7 @@
         ],
         "required": false,
         "source": {
-          "file": ".aiad/commands/estimate.cmd.md",
+          "file": ".aiad/commands/estimate.md",
           "format": "markdown"
         },
         "type": "command",
@@ -142,7 +142,7 @@
         ],
         "required": false,
         "source": {
-          "file": ".aiad/commands/plan.cmd.md",
+          "file": ".aiad/commands/plan.md",
           "format": "markdown"
         },
         "type": "command",

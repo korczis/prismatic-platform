@@ -847,7 +847,7 @@ Automatic rejection for:
 - [Sanctions Screening Specialist](sanctions-screening-specialist.agent.md)
 
 **Commands**:
-- [/dd-seed Command](../commands/dd-seed.cmd.md)
+- [/dd-seed Command](../commands/dd-seed.md)
 
 **Registries**:
 - [Agent Registry](../../.claude/AGENT_REGISTRY.md)

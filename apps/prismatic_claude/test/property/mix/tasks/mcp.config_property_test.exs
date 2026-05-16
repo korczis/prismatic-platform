@@ -22,12 +22,10 @@ defmodule Mix.Tasks.Mcp.ConfigPropertyTest do
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all args <- StreamData.term() do
+    check all(args <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Mcp.Config.run(args)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -62,10 +62,10 @@ find .aiad/agents -name "*gitlab*.agent.md" 2>/dev/null | head -5 | sed 's/^/   
 echo ""
 
 echo "5. ✅ AIAD Commands"
-gitlab_commands=$(find .aiad/commands -name "*gitlab*.cmd.md" 2>/dev/null | wc -l)
+gitlab_commands=$(find .aiad/commands -name "*gitlab*.md" 2>/dev/null | wc -l)
 echo "   📊 GitLab Commands: $gitlab_commands"
 echo "   📁 Files:"
-find .aiad/commands -name "*gitlab*.cmd.md" 2>/dev/null | head -5 | sed 's/^/      /'
+find .aiad/commands -name "*gitlab*.md" 2>/dev/null | head -5 | sed 's/^/      /'
 echo ""
 
 echo "6. ✅ AIAD Workflows"

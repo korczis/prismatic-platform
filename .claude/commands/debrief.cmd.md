@@ -1,1 +1,0 @@
-../../.aiad/commands/debrief.cmd.md

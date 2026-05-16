@@ -109,7 +109,7 @@ phases:
       - type: "glob-files"
         description: "Count AIAD commands"
         params:
-          pattern: ".aiad/commands/*.cmd.md"
+          pattern: ".aiad/commands/*.md"
         output_var: "AIAD_COMMANDS"
 
   - id: "phase-4"

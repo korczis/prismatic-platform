@@ -22,32 +22,28 @@ defmodule PrismaticClaude.SessionContext.DebriefPropertyTest do
 
   @tag :property
   property "generate/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.Debrief.generate(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "generate_markdown/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.Debrief.generate_markdown(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "startup_message/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.Debrief.startup_message(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

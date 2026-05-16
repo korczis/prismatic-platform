@@ -25,7 +25,7 @@ A command registry is a centralized catalog that indexes all available commands 
 
 In distributed and agent-based systems, command registries solve the coordination problem of "who can do what." Without a registry, each agent or user would need to know the full API surface of the platform -- an impossibility as systems grow. The registry provides a single source of truth that can be queried at runtime, enabling dynamic command discovery and invocation.
 
-The Prismatic Platform's AIAD Command Registry indexes 225 commands across all platform domains, from development commands (`/code`, `/test`, `/refactor`) to intelligence commands (`/investigate`, `/ghost-recon`, `/navy-seal`) to evolution commands (`/autoheal.cycle`, `/autoevolve.mega`). Every command is defined in a structured `.cmd.md` file within the `.aiad/commands/` directory, and the registry is automatically rebuilt via `./.aiad/bin/aiad index`. The registry is exposed as both a human-readable document (`.claude/COMMAND_REGISTRY.md`) and machine-readable data for agent consumption.
+The Prismatic Platform's AIAD Command Registry indexes 225 commands across all platform domains, from development commands (`/code`, `/test`, `/refactor`) to intelligence commands (`/investigate`, `/ghost-recon`, `/navy-seal`) to evolution commands (`/autoheal.cycle`, `/autoevolve.mega`). Every command is defined in a structured `.md` file within the `.aiad/commands/` directory, and the registry is automatically rebuilt via `./.aiad/bin/aiad index`. The registry is exposed as both a human-readable document (`.claude/COMMAND_REGISTRY.md`) and machine-readable data for agent consumption.
 
 ## Technical Deep Dive
 
@@ -48,7 +48,7 @@ The Prismatic Platform's AIAD Command Registry indexes 225 commands across all p
 defmodule PrismaticAIAD.CommandRegistry do
   @moduledoc """
   ETS-backed command registry for the AIAD standard.
-  Indexes all .cmd.md files from the .aiad/commands/ directory.
+  Indexes all .md files from the .aiad/commands/ directory.
   Provides sub-millisecond lookups by name, category, or authority.
   """
 
@@ -108,7 +108,7 @@ defmodule PrismaticAIAD.CommandRegistry do
   end
 
   defp index_commands do
-    Path.wildcard(Path.join(@commands_dir, "*.cmd.md"))
+    Path.wildcard(Path.join(@commands_dir, "*.md"))
     |> Enum.map(&parse_command_file/1)
     |> Enum.reject(&is_nil/1)
   end
@@ -123,7 +123,7 @@ defmodule PrismaticAIAD.CommandRegistry do
   defp extract_command_metadata(content, file_path) do
     %{
       name: extract_field(content, "name"),
-      slug: Path.basename(file_path, ".cmd.md"),
+      slug: Path.basename(file_path, ".md"),
       category: extract_field(content, "category") |> String.to_atom(),
       authority: extract_field(content, "authority") |> String.to_atom(),
       parameters: [],
@@ -159,7 +159,7 @@ end
 
 ## Architecture & Implementation
 
-The Command Registry follows the same self-registering pattern used by the OSINT ToolRegistry, Academy TopicRegistry, and DD SourceRegistry. Command definitions are stored as structured Markdown files (`.cmd.md`) that serve dual purposes: human-readable documentation and machine-parseable specifications. The `aiad index` command scans the `.aiad/commands/` directory, parses each file's frontmatter, and rebuilds the registry.
+The Command Registry follows the same self-registering pattern used by the OSINT ToolRegistry, Academy TopicRegistry, and DD SourceRegistry. Command definitions are stored as structured Markdown files (`.md`) that serve dual purposes: human-readable documentation and machine-parseable specifications. The `aiad index` command scans the `.aiad/commands/` directory, parses each file's frontmatter, and rebuilds the registry.
 
 The registry is materialized in two forms. The human-readable form is `.claude/COMMAND_REGISTRY.md`, which lists all 225 commands with their descriptions, categories, and usage examples. The machine-readable form is an ETS table populated at application boot, enabling sub-millisecond command lookups during agent operations. This dual materialization ensures that both humans (reading documentation) and agents (performing runtime lookups) have efficient access to command metadata.
 

@@ -23,9 +23,10 @@ defmodule PrismaticStorage.Duckdb.TelemetryPropertyTest do
   @tag :property
   @tag :skip
   property "instrument_query/3 executes function and measures time" do
-    check all sql <- StreamData.string(:alphanumeric, min_length: 1),
-            params <- StreamData.list_of(StreamData.string(:ascii), max_length: 3) do
-
+    check all(
+            sql <- StreamData.string(:alphanumeric, min_length: 1),
+            params <- StreamData.list_of(StreamData.string(:ascii), max_length: 3)
+          ) do
       # Create a simple function that returns a known value
       test_value = :test_result
       test_function = fn -> test_value end
@@ -41,9 +42,10 @@ defmodule PrismaticStorage.Duckdb.TelemetryPropertyTest do
   @tag :property
   @tag :skip
   property "instrument_api_operation/3 with valid operations" do
-    check all operation <- StreamData.member_of([:get, :put, :delete, :list_keys]),
-            metadata <- StreamData.map(StreamData.atom(:alphanumeric), StreamData.string(:ascii), max_length: 3) do
-
+    check all(
+            operation <- StreamData.member_of([:get, :put, :delete, :list_keys]),
+            metadata <- StreamData.map(StreamData.atom(:alphanumeric), StreamData.string(:ascii), max_length: 3)
+          ) do
       test_value = {:ok, :success}
       test_function = fn -> test_value end
 
@@ -58,8 +60,7 @@ defmodule PrismaticStorage.Duckdb.TelemetryPropertyTest do
   @tag :property
   @tag :skip
   property "instrument_search/2 handles search queries" do
-    check all query_string <- StreamData.string(:alphanumeric, min_length: 1, max_length: 50) do
-
+    check all(query_string <- StreamData.string(:alphanumeric, min_length: 1, max_length: 50)) do
       test_results = {:ok, []}
       test_function = fn -> test_results end
 
@@ -70,5 +71,4 @@ defmodule PrismaticStorage.Duckdb.TelemetryPropertyTest do
       assert result == test_results
     end
   end
-
 end

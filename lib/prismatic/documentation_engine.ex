@@ -240,7 +240,7 @@ defmodule Prismatic.DocumentationEngine do
     fs_agent_count =
       length(Path.wildcard(".aiad/agents/**/*.agent.md") -- Path.wildcard(".aiad/agents/backups/**/*.agent.md"))
 
-    fs_command_count = length(Path.wildcard(".aiad/commands/**/*.cmd.md"))
+    fs_command_count = length(Path.wildcard(".aiad/commands/**/*.md"))
 
     %{
       "app_count" => Map.get(platform_stats, :total_apps, fs_app_count),

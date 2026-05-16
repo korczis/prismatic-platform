@@ -934,7 +934,7 @@ defmodule AIAD.CLI do
       IO.puts(String.duplicate("-", 50))
 
       commands
-      |> Enum.map(fn c -> c.spec["name"] || Path.basename(c.source, ".cmd.md") end)
+      |> Enum.map(fn c -> c.spec["name"] || Path.basename(c.source, ".md") end)
       |> Enum.sort()
       |> Enum.each(fn name -> IO.puts("  - /#{name}") end)
     end
@@ -1117,7 +1117,7 @@ defmodule AIAD.CLI do
     for spec <- specs do
       id = case type do
         :agent -> spec.spec["id"] || Path.basename(spec.source, ".agent.md")
-        :command -> spec.spec["name"] || Path.basename(spec.source, ".cmd.md")
+        :command -> spec.spec["name"] || Path.basename(spec.source, ".md")
         _ -> Path.basename(spec.source)
       end
       IO.puts("  - #{id}")

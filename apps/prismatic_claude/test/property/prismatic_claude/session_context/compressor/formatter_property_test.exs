@@ -22,14 +22,14 @@ defmodule PrismaticClaude.SessionContext.Compressor.FormatterPropertyTest do
 
   @tag :property
   property "format/3 satisfies properties" do
-    check all critical <- StreamData.term(),
+    check all(
+            critical <- StreamData.term(),
             summarized <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.Compressor.Formatter.format(critical, summarized, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -621,10 +621,10 @@ Phoenix.PubSub.subscribe(Prismatic.PubSub, "fusion:#{session_id}")
 
 ## Related Resources
 
-- [/evolve-mycelialize Command](/.aiad/commands/evolve-mycelialize.cmd.md)
+- [/evolve-mycelialize Command](/.aiad/commands/evolve-mycelialize.md)
 - [Evolution-Mycelial Fusion Commander](/.aiad/agents/evolution-mycelial-fusion-commander.agent.md)
-- [/evolve Command](/.aiad/commands/evolve.cmd.md)
-- [/mycelialize Command](/.aiad/commands/mycelialize.cmd.md)
+- [/evolve Command](/.aiad/commands/evolve.md)
+- [/mycelialize Command](/.aiad/commands/mycelialize.md)
 - [Mycelial Propagation Workflow](/.aiad/workflows/mycelial-propagation.workflow.md)
 - [SEADF Integration](/.aiad/workflows/seadf-ecosystem-integration.workflow.md)
 

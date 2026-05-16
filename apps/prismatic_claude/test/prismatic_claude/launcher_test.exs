@@ -353,8 +353,7 @@ defmodule PrismaticClaude.LauncherTest do
 
       # Wait for completion
       # Should receive completed event
-      assert_receive {:telemetry_event, [:prismatic_claude, :launcher, :run_completed],
-                      measurements, metadata},
+      assert_receive {:telemetry_event, [:prismatic_claude, :launcher, :run_completed], measurements, metadata},
                      1000
 
       assert metadata.run_id == run_id

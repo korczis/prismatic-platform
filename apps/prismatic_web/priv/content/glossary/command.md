@@ -2,7 +2,7 @@
 title = "Command"
 weight = 50
 [extra]
-description = "A user-invocable operation defined in the AIAD standard as a .cmd.md specification, providing structured interaction with platform capabilities"
+description = "A user-invocable operation defined in the AIAD standard as a .md specification, providing structured interaction with platform capabilities"
 category = "agents"
 status = "active"
 author = "Tomas Korcak (korczis)"
@@ -36,7 +36,7 @@ image_alt = "Command - Prismatic Platform"
 
 ## Definition
 
-A command in the Prismatic Platform is a user-invocable operation defined according to the AIAD (AI Agent Definition) standard as a `.cmd.md` specification file. Commands serve as the primary interface between human operators and the platform's agent ecosystem, providing structured, documented, and enforceable entry points for invoking complex operations. Each command specifies its name, purpose, arguments, authorization requirements, execution flow, and expected outputs. The Prismatic Platform currently maintains 225+ commands across all operational domains, from development workflows and quality enforcement to intelligence gathering and security operations.
+A command in the Prismatic Platform is a user-invocable operation defined according to the AIAD (AI Agent Definition) standard as a `.md` specification file. Commands serve as the primary interface between human operators and the platform's agent ecosystem, providing structured, documented, and enforceable entry points for invoking complex operations. Each command specifies its name, purpose, arguments, authorization requirements, execution flow, and expected outputs. The Prismatic Platform currently maintains 225+ commands across all operational domains, from development workflows and quality enforcement to intelligence gathering and security operations.
 
 ## Overview
 
@@ -44,7 +44,7 @@ Commands represent the action layer of the AIAD standard -- while [agents](@/glo
 
 The command concept in Prismatic operates at multiple levels simultaneously. At the user interface level, commands appear as slash commands (e.g., `/orchestrate`, `/investigate`, `/fix`) that can be invoked during Claude sessions. At the build system level, commands manifest as Mix tasks (e.g., `mix quality.gates`, `mix autoheal.cycle`) that execute within the Elixir compilation and runtime environment. At the automation level, commands serve as pipeline steps that can be composed into complex workflows with conditional logic, parallel execution, and error handling.
 
-This multi-level nature is intentional. The AIAD standard recognizes that the same conceptual operation may need to be invoked through different mechanisms depending on context -- a developer at a terminal uses slash commands, a CI/CD pipeline uses mix tasks, and an orchestration agent uses programmatic APIs. The `.cmd.md` specification captures the operation's semantics independently of its invocation mechanism, enabling consistent behavior across all contexts.
+This multi-level nature is intentional. The AIAD standard recognizes that the same conceptual operation may need to be invoked through different mechanisms depending on context -- a developer at a terminal uses slash commands, a CI/CD pipeline uses mix tasks, and an orchestration agent uses programmatic APIs. The `.md` specification captures the operation's semantics independently of its invocation mechanism, enabling consistent behavior across all contexts.
 
 The design of the command system reflects several key principles from distributed systems and [OTP](@/glossary/elixir.md) design: commands are stateless (each invocation is independent), idempotent where possible (repeated invocations produce the same result), composable (commands can invoke other commands), and observable (every command execution produces structured telemetry).
 
@@ -52,7 +52,7 @@ The design of the command system reflects several key principles from distribute
 
 ### Command Specification Format
 
-Every command in the AIAD standard is defined through a `.cmd.md` file with a structured frontmatter specification:
+Every command in the AIAD standard is defined through a `.md` file with a structured frontmatter specification:
 
 ```yaml
 ---
@@ -134,7 +134,7 @@ defmodule Prismatic.AIAD.CommandDispatcher do
   Dispatches AIAD commands to their implementing agents, handling
   argument parsing, authorization, execution, and result validation.
 
-  Commands are resolved from .cmd.md specifications loaded at boot time
+  Commands are resolved from .md specifications loaded at boot time
   and cached in ETS for O(1) lookup.
   """
 
@@ -395,7 +395,7 @@ These events feed into the platform's monitoring infrastructure, enabling tracki
 
 | Approach | Discoverability | Composability | Authorization | Documentation |
 |----------|----------------|---------------|---------------|---------------|
-| **AIAD Commands** | Registry + slash syntax | Pipeline composition | Tier-based RBAC | Inline in .cmd.md |
+| **AIAD Commands** | Registry + slash syntax | Pipeline composition | Tier-based RBAC | Inline in .md |
 | **Mix Tasks** | `mix help` | Manual scripting | None built-in | @moduledoc |
 | **Shell Scripts** | Directory listing | Pipe composition | File permissions | Comments/README |
 | **REST API Endpoints** | OpenAPI spec | HTTP orchestration | Token/RBAC | OpenAPI docs |
@@ -411,7 +411,7 @@ The AIAD command system provides the highest-level abstraction, combining the di
 
 3. **Make commands idempotent**: Where possible, running the same command twice with the same arguments should produce the same result. This enables safe retries and pipeline composition.
 
-4. **Enforce authorization at the specification level**: Define minimum tier and clearance requirements in the `.cmd.md` file, not in the implementation code. This centralizes security policy.
+4. **Enforce authorization at the specification level**: Define minimum tier and clearance requirements in the `.md` file, not in the implementation code. This centralizes security policy.
 
 5. **Include enforcement block**: Every command specification must include the NM/ND enforcement block to ensure doctrine compliance.
 
@@ -433,7 +433,7 @@ The AIAD command system provides the highest-level abstraction, combining the di
 
 5. **Skipping authorization**: Treating authorization as optional because "we trust our users." The NM/ND doctrine requires enforcement regardless of trust level.
 
-6. **Stale specifications**: Keeping `.cmd.md` files that no longer match the actual implementation. The specification IS the documentation, and it must be accurate.
+6. **Stale specifications**: Keeping `.md` files that no longer match the actual implementation. The specification IS the documentation, and it must be accurate.
 
 7. **Non-composable outputs**: Commands that produce human-readable text instead of structured data, making it impossible to pipe results into other commands.
 

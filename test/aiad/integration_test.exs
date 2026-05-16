@@ -51,7 +51,7 @@ defmodule AIAD.IntegrationTest do
 
       for spec <- specs do
         assert spec.type == :command
-        assert String.ends_with?(spec.source, ".cmd.md")
+        assert String.ends_with?(spec.source, ".md")
       end
     end
 
@@ -129,7 +129,7 @@ defmodule AIAD.IntegrationTest do
 
   describe "command spec parsing" do
     test "parses command with full specification" do
-      command_files = Path.wildcard(Path.join(@aiad_base_path, "commands/*.cmd.md"))
+      command_files = Path.wildcard(Path.join(@aiad_base_path, "commands/*.md"))
 
       assert not Enum.empty?(command_files)
 
@@ -140,7 +140,7 @@ defmodule AIAD.IntegrationTest do
     end
 
     test "extracts command-spec from real files" do
-      command_files = Path.wildcard(Path.join(@aiad_base_path, "commands/*.cmd.md"))
+      command_files = Path.wildcard(Path.join(@aiad_base_path, "commands/*.md"))
 
       for file <- Enum.take(command_files, 5) do
         {:ok, parsed} = AIAD.Parser.parse_file(file)

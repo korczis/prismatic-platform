@@ -414,7 +414,7 @@ defmodule AIAD.TurboInjector do
     commands_path = Path.join(aiad_path, "commands")
 
     if File.exists?(commands_path) do
-      command_files = Path.wildcard(Path.join(commands_path, "*.cmd.md"))
+      command_files = Path.wildcard(Path.join(commands_path, "*.md"))
 
       %{
         total: length(command_files),
@@ -720,7 +720,7 @@ defmodule AIAD.TurboInjector do
 
   defp verify_command_specifications(target_path, plan) do
     commands_path = Path.join([target_path, ".aiad", "commands"])
-    command_files = Path.wildcard(Path.join(commands_path, "*.cmd.md"))
+    command_files = Path.wildcard(Path.join(commands_path, "*.md"))
 
     invalid_commands = Enum.reduce(command_files, [], fn file, acc ->
       case validate_command_file_structure(file) do

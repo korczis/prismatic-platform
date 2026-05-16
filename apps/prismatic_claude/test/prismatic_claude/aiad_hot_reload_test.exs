@@ -10,10 +10,15 @@ defmodule PrismaticClaude.AIADHotReloadTest do
     end
 
     test "starts with custom watch paths" do
-      {:ok, pid} = start_supervised({AIADHotReload, [
-        name: :test_hot_reload_2,
-        watch_paths: [".aiad/agents", ".aiad/commands"]
-      ]})
+      {:ok, pid} =
+        start_supervised(
+          {AIADHotReload,
+           [
+             name: :test_hot_reload_2,
+             watch_paths: [".aiad/agents", ".aiad/commands"]
+           ]}
+        )
+
       assert is_pid(pid)
     end
   end
@@ -47,8 +52,8 @@ defmodule PrismaticClaude.AIADHotReloadTest do
       case result do
         status when is_map(status) ->
           assert Map.has_key?(status, :last_reload) or
-                 Map.has_key?(status, :watch_paths) or
-                 Map.has_key?(status, :enabled)
+                   Map.has_key?(status, :watch_paths) or
+                   Map.has_key?(status, :enabled)
 
         {:ok, status} ->
           assert is_map(status)

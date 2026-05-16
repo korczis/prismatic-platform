@@ -87,9 +87,12 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
       assert metadata.compressed_size == byte_size(compressed)
 
       # Verify metadata counts
-      assert metadata.decisions_count == 4  # 4 decisions in Decisions section
-      assert metadata.files_count == 6      # 6 files in Files Modified section
-      assert metadata.tickets_count == 3    # 3 TODO tickets
+      # 4 decisions in Decisions section
+      assert metadata.decisions_count == 4
+      # 6 files in Files Modified section
+      assert metadata.files_count == 6
+      # 3 TODO tickets
+      assert metadata.tickets_count == 3
     end
 
     test "achieves target 10:1 compression ratio on large repetitive content" do
@@ -166,7 +169,7 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
       bad_metadata = %{metadata | decisions_count: 999}
 
       assert {:error, :decision_count_mismatch} =
-        Compressor.validate_preservation(@sample_session, compressed, bad_metadata)
+               Compressor.validate_preservation(@sample_session, compressed, bad_metadata)
     end
 
     test "detects files count mismatch" do
@@ -175,7 +178,7 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
       bad_metadata = %{metadata | files_count: 999}
 
       assert {:error, :files_count_mismatch} =
-        Compressor.validate_preservation(@sample_session, compressed, bad_metadata)
+               Compressor.validate_preservation(@sample_session, compressed, bad_metadata)
     end
   end
 
@@ -205,7 +208,8 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
       assert {:ok, sections} = Parser.parse(@sample_session)
 
       assert is_list(sections.decisions)
-      assert length(sections.decisions) == 4  # 4 decisions in Decisions section
+      # 4 decisions in Decisions section
+      assert length(sections.decisions) == 4
       assert Enum.any?(sections.decisions, &(&1 =~ "modular architecture"))
     end
 
@@ -213,7 +217,8 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
       assert {:ok, sections} = Parser.parse(@sample_session)
 
       assert is_list(sections.files)
-      assert length(sections.files) == 6  # 6 files in Files Modified section
+      # 6 files in Files Modified section
+      assert length(sections.files) == 6
       assert Enum.any?(sections.files, &(&1 =~ "compressor.ex"))
     end
 
@@ -247,7 +252,8 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
       assert {:ok, sections} = Parser.parse(@sample_session)
 
       assert is_list(sections.next_steps)
-      assert length(sections.next_steps) >= 3  # Allow for parser variations
+      # Allow for parser variations
+      assert length(sections.next_steps) >= 3
     end
 
     test "handles malformed markdown gracefully" do
@@ -270,7 +276,8 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
     test "extracts all decisions", %{sections: sections} do
       assert {:ok, critical} = Extractor.extract_critical(sections)
 
-      assert length(critical.decisions) == 4  # 4 decisions in Decisions section
+      # 4 decisions in Decisions section
+      assert length(critical.decisions) == 4
       assert Enum.all?(critical.decisions, &is_binary/1)
       assert Enum.all?(critical.decisions, &(byte_size(&1) > 0))
     end
@@ -278,7 +285,8 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
     test "extracts all files", %{sections: sections} do
       assert {:ok, critical} = Extractor.extract_critical(sections)
 
-      assert length(critical.files) == 6  # 6 files in Files Modified section
+      # 6 files in Files Modified section
+      assert length(critical.files) == 6
       assert Enum.all?(critical.files, &String.contains?(&1, ".ex"))
     end
 
@@ -298,14 +306,13 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
 
     test "deduplicates facts", %{sections: sections} do
       # Add duplicates
-      sections_with_dupes = %{sections |
-        decisions: sections.decisions ++ sections.decisions
-      }
+      sections_with_dupes = %{sections | decisions: sections.decisions ++ sections.decisions}
 
       assert {:ok, critical} = Extractor.extract_critical(sections_with_dupes)
 
       # Should still be deduplicated
-      assert length(critical.decisions) == 4  # Deduplication keeps 4 unique decisions
+      # Deduplication keeps 4 unique decisions
+      assert length(critical.decisions) == 4
     end
   end
 
@@ -386,7 +393,7 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
 
       # Should be shorter than or equal to original (with truncation limit)
       assert byte_size(summarized.objective) <= byte_size(sections.objective) or
-             byte_size(summarized.objective) <= 200
+               byte_size(summarized.objective) <= 200
 
       # Should retain meaningful content from the objective
       # The summarizer extracts key phrases, so check for reasonable output
@@ -396,20 +403,22 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
     test "reduces action verbosity", %{sections: sections} do
       assert {:ok, summarized} = Summarizer.summarize_verbose(sections)
 
-      original_length = sections.actions
-      |> Enum.map(&byte_size/1)
-      |> Enum.sum()
+      original_length =
+        sections.actions
+        |> Enum.map(&byte_size/1)
+        |> Enum.sum()
 
-      summarized_length = summarized.actions
-      |> Enum.map(&byte_size/1)
-      |> Enum.sum()
+      summarized_length =
+        summarized.actions
+        |> Enum.map(&byte_size/1)
+        |> Enum.sum()
 
       # Summarized should not be longer than original
       # (may be same length if already concise)
       assert summarized_length <= original_length
 
       # Actions should still exist
-      assert !Enum.empty?(summarized.actions)
+      refute Enum.empty?(summarized.actions)
     end
 
     test "preserves action count", %{sections: sections} do
@@ -509,9 +518,9 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
 
       # Verify critical sections exist
       assert compressed_sections.title != ""
-      assert !Enum.empty?(compressed_sections.decisions)
-      assert !Enum.empty?(compressed_sections.files)
-      assert !Enum.empty?(compressed_sections.tickets)
+      refute Enum.empty?(compressed_sections.decisions)
+      refute Enum.empty?(compressed_sections.files)
+      refute Enum.empty?(compressed_sections.tickets)
 
       # Verify metadata is populated
       assert metadata.decisions_count > 0
@@ -584,6 +593,7 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
 
     test "handles very long actions" do
       long_action = String.duplicate("word ", 500)
+
       session = """
       # Session: Long Actions Test
 
@@ -659,16 +669,20 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
 
     test "handles concurrent compressions" do
       # Run 10 concurrent compressions
-      tasks = for _ <- 1..10 do
-        Task.async(fn ->
-          Compressor.compress(@sample_session)
-        end)
-      end
+      tasks =
+        for _ <- 1..10 do
+          Task.async(fn ->
+            Compressor.compress(@sample_session)
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
       # All should succeed
-      assert Enum.all?(results, fn {:ok, _, _} -> true; _ -> false end)
+      assert Enum.all?(results, fn
+               {:ok, _, _} -> true
+               _ -> false
+             end)
     end
 
     test "memory-efficient for large content" do

@@ -1,1 +1,0 @@
-../../.aiad/commands/darwinize.cmd.md

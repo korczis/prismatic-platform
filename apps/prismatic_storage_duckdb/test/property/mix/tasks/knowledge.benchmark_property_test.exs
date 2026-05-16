@@ -11,15 +11,17 @@ defmodule Mix.Tasks.Knowledge.BenchmarkPropertyTest do
   @tag :property
   @tag :skip
   property "run/1 handles valid arguments" do
-    check all args <- StreamData.list_of(
-            StreamData.one_of([
-              StreamData.string(:alphanumeric),
-              "--iterations",
-              "--duration"
-            ]),
-            max_length: 5
+    check all(
+            args <-
+              StreamData.list_of(
+                StreamData.one_of([
+                  StreamData.string(:alphanumeric),
+                  "--iterations",
+                  "--duration"
+                ]),
+                max_length: 5
+              )
           ) do
-
       try do
         result = Benchmark.run(args)
         assert result == :ok or is_nil(result)

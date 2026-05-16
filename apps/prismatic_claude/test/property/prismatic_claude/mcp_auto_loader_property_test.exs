@@ -22,33 +22,31 @@ defmodule PrismaticClaude.McpAutoLoaderPropertyTest do
 
   @tag :property
   property "load_all/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.McpAutoLoader.load_all(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "load_server/1 satisfies properties" do
-    check all server_name <- non_empty_string() do
+    check all(server_name <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.McpAutoLoader.load_server(server_name)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "toggle_server/2 satisfies properties" do
-    check all server_name <- non_empty_string(),
-            enabled <- StreamData.boolean() do
+    check all(
+            server_name <- non_empty_string(),
+            enabled <- StreamData.boolean()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.McpAutoLoader.toggle_server(server_name, enabled)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

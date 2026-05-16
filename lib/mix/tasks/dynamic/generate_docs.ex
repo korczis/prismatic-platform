@@ -47,7 +47,7 @@ defmodule Mix.Tasks.Dynamic.GenerateDocs do
         Mix.shell().info("⚠️  Unified Registry not running - using file counts")
         %{
           "agents_total" => Path.wildcard(".aiad/agents/*.agent.md") |> length(),
-          "commands_total" => Path.wildcard(".aiad/commands/*.cmd.md") |> length()
+          "commands_total" => Path.wildcard(".aiad/commands/*.md") |> length()
         }
       _pid ->
         Prismatic.UnifiedRegistry.get_dynamic_statistics()

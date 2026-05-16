@@ -8,7 +8,7 @@ Tato politika je doménová quality policy AIAD frameworku — kombinuje princip
 
 Klíčové požadavky: každý nový AIAD agent v `.aiad/agents/<doména>/<jméno>.agent.md` musí mít validní YAML frontmatter (name, description, role, capabilities, system prompt template), musí být discovery-validated přes `mix aiad.index --dry-run`, musí mít hand-crafted test ve `test/aiad/<doména>/<jméno>_test.exs` pokrývající typické use-cases a edge cases. Bez těchto requirements pre-commit hook commit blokuje.
 
-Pro AIAD příkazy: každý příkaz v `.aiad/commands/<jméno>.cmd.md` musí mít specifikaci s parameter schemou, expected behavior, error handling, a integration tests. Příkazy bez testů jsou považovány za experimental a CI gate blokuje jejich produkční použití.
+Pro AIAD příkazy: každý příkaz v `.aiad/commands/<jméno>.md` musí mít specifikaci s parameter schemou, expected behavior, error handling, a integration tests. Příkazy bez testů jsou považovány za experimental a CI gate blokuje jejich produkční použití.
 
 Politika také definuje quality metrics pro AIAD ecosystem health — agent invocation success rate, average response latency, context utilization efficiency, error categorization. Tyto metriky se sledují přes telemetry events a vizualizují v Quality Dashboard na `/hub/quality-reports`. Pokud klíčová metrika klesne pod baseline, alert ovi do Slack.
 

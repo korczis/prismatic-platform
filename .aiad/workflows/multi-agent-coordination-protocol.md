@@ -160,7 +160,7 @@ Every multi-agent operation MUST achieve:
 /coordinate "Fix type inference + pattern matching bugs"
 ```
 
-See: `.aiad/commands/coordinate.cmd.md` for complete usage
+See: `.aiad/commands/coordinate.md` for complete usage
 
 ---
 

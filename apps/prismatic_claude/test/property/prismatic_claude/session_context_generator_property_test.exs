@@ -22,22 +22,19 @@ defmodule PrismaticClaude.SessionContextGeneratorPropertyTest do
 
   @tag :property
   property "generate/1 satisfies properties" do
-    check all params <- StreamData.term() do
+    check all(params <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContextGenerator.generate(params)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "generate_minimal/1 satisfies properties" do
-    check all params <- StreamData.term() do
+    check all(params <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContextGenerator.generate_minimal(params)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

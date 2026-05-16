@@ -22,22 +22,19 @@ defmodule PrismaticClaude.AutoHealing.OptimizerPropertyTest do
 
   @tag :property
   property "optimize/1 satisfies properties" do
-    check all type <- StreamData.term() do
+    check all(type <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.Optimizer.optimize(type)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "get_optimization_history/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.AutoHealing.Optimizer.get_optimization_history(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -1,0 +1,10 @@
+# Phase 5B coverage fixture manifest
+[project]
+name = "Phase 5B Coverage"
+version = "0.1.0"
+
+[autoload]
+enabled = true
+
+[adapters]
+enabled = ["claude"]

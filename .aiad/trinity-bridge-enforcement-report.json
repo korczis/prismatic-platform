@@ -6,7 +6,7 @@
     {
       "reason": "No Prolog inference rules found for high-priority entity",
       "severity": "high",
-      "entity_id": "archer-supreme.cmd.md",
+      "entity_id": "archer-supreme.md",
       "verification_type": "prolog_verification",
       "violation_type": "missing_verification",
       "detected_at": "2026-03-02T03:18:19.935470Z"
@@ -54,7 +54,7 @@
     {
       "reason": "No Lean4 proof files found for critical entity",
       "severity": "critical",
-      "entity_id": "prolog.cmd.md",
+      "entity_id": "prolog.md",
       "verification_type": "lean4_verification",
       "violation_type": "missing_verification",
       "detected_at": "2026-03-02T03:18:19.935514Z"
@@ -62,7 +62,7 @@
     {
       "reason": "No Prolog inference rules found for high-priority entity",
       "severity": "high",
-      "entity_id": "prolog.cmd.md",
+      "entity_id": "prolog.md",
       "verification_type": "prolog_verification",
       "violation_type": "missing_verification",
       "detected_at": "2026-03-02T03:18:19.935515Z"
@@ -70,7 +70,7 @@
     {
       "reason": "No Lean4 proof files found for critical entity",
       "severity": "critical",
-      "entity_id": "mycelialize-formal.cmd.md",
+      "entity_id": "mycelialize-formal.md",
       "verification_type": "lean4_verification",
       "violation_type": "missing_verification",
       "detected_at": "2026-03-02T03:18:19.935520Z"
@@ -78,7 +78,7 @@
     {
       "reason": "No Prolog inference rules found for high-priority entity",
       "severity": "high",
-      "entity_id": "mycelialize-formal.cmd.md",
+      "entity_id": "mycelialize-formal.md",
       "verification_type": "prolog_verification",
       "violation_type": "missing_verification",
       "detected_at": "2026-03-02T03:18:19.935520Z"
@@ -86,7 +86,7 @@
     {
       "reason": "No Prolog inference rules found for high-priority entity",
       "severity": "high",
-      "entity_id": "reasoning.cmd.md",
+      "entity_id": "reasoning.md",
       "verification_type": "prolog_verification",
       "violation_type": "missing_verification",
       "detected_at": "2026-03-02T03:18:19.935522Z"
@@ -94,7 +94,7 @@
     {
       "reason": "No Prolog inference rules found for high-priority entity",
       "severity": "high",
-      "entity_id": "archer-supreme-dx.cmd.md",
+      "entity_id": "archer-supreme-dx.md",
       "verification_type": "prolog_verification",
       "violation_type": "missing_verification",
       "detected_at": "2026-03-02T03:18:19.935538Z"
@@ -327,9 +327,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.207474Z"
     },
-    "deploy.cmd.md": {
+    "deploy.md": {
       "started_at": "2026-03-02T03:18:15.207475Z",
-      "entity_id": "deploy.cmd.md",
+      "entity_id": "deploy.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -448,9 +448,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.359083Z"
     },
-    "pattern.cmd.md": {
+    "pattern.md": {
       "started_at": "2026-03-02T03:18:15.359083Z",
-      "entity_id": "pattern.cmd.md",
+      "entity_id": "pattern.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -470,9 +470,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.359398Z"
     },
-    "coordinate.cmd.md": {
+    "coordinate.md": {
       "started_at": "2026-03-02T03:18:15.359399Z",
-      "entity_id": "coordinate.cmd.md",
+      "entity_id": "coordinate.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -492,9 +492,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.382158Z"
     },
-    "archer-supreme.cmd.md": {
+    "archer-supreme.md": {
       "started_at": "2026-03-02T03:18:15.382169Z",
-      "entity_id": "archer-supreme.cmd.md",
+      "entity_id": "archer-supreme.md",
       "verification_level": "high",
       "compliance_status": "non_compliant",
       "lean4_verification": "not_required",
@@ -503,9 +503,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.405513Z"
     },
-    "delta-force.cmd.md": {
+    "delta-force.md": {
       "started_at": "2026-03-02T03:18:15.405524Z",
-      "entity_id": "delta-force.cmd.md",
+      "entity_id": "delta-force.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -536,9 +536,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.428574Z"
     },
-    "pre-push.cmd.md": {
+    "pre-push.md": {
       "started_at": "2026-03-02T03:18:15.428582Z",
-      "entity_id": "pre-push.cmd.md",
+      "entity_id": "pre-push.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -547,9 +547,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.428809Z"
     },
-    "issues.cmd.md": {
+    "issues.md": {
       "started_at": "2026-03-02T03:18:15.428812Z",
-      "entity_id": "issues.cmd.md",
+      "entity_id": "issues.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -602,9 +602,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.429390Z"
     },
-    "auto-pro.cmd.md": {
+    "auto-pro.md": {
       "started_at": "2026-03-02T03:18:15.429391Z",
-      "entity_id": "auto-pro.cmd.md",
+      "entity_id": "auto-pro.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -624,9 +624,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.429548Z"
     },
-    "review.cmd.md": {
+    "review.md": {
       "started_at": "2026-03-02T03:18:15.429550Z",
-      "entity_id": "review.cmd.md",
+      "entity_id": "review.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -646,9 +646,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.429725Z"
     },
-    "investigate.cmd.md": {
+    "investigate.md": {
       "started_at": "2026-03-02T03:18:15.429725Z",
-      "entity_id": "investigate.cmd.md",
+      "entity_id": "investigate.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -668,9 +668,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.429863Z"
     },
-    "auto.cmd.md": {
+    "auto.md": {
       "started_at": "2026-03-02T03:18:15.429864Z",
-      "entity_id": "auto.cmd.md",
+      "entity_id": "auto.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -734,9 +734,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.456298Z"
     },
-    "ghost-recon.cmd.md": {
+    "ghost-recon.md": {
       "started_at": "2026-03-02T03:18:15.456300Z",
-      "entity_id": "ghost-recon.cmd.md",
+      "entity_id": "ghost-recon.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -745,9 +745,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.456478Z"
     },
-    "code.cmd.md": {
+    "code.md": {
       "started_at": "2026-03-02T03:18:15.456483Z",
-      "entity_id": "code.cmd.md",
+      "entity_id": "code.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -778,9 +778,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.492698Z"
     },
-    "quality-gates.cmd.md": {
+    "quality-gates.md": {
       "started_at": "2026-03-02T03:18:15.492706Z",
-      "entity_id": "quality-gates.cmd.md",
+      "entity_id": "quality-gates.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -844,9 +844,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.493380Z"
     },
-    "estimate.cmd.md": {
+    "estimate.md": {
       "started_at": "2026-03-02T03:18:15.493383Z",
-      "entity_id": "estimate.cmd.md",
+      "entity_id": "estimate.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -855,9 +855,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.493477Z"
     },
-    "operation-order.cmd.md": {
+    "operation-order.md": {
       "started_at": "2026-03-02T03:18:15.493478Z",
-      "entity_id": "operation-order.cmd.md",
+      "entity_id": "operation-order.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -877,9 +877,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.493788Z"
     },
-    "integrate.cmd.md": {
+    "integrate.md": {
       "started_at": "2026-03-02T03:18:15.493790Z",
-      "entity_id": "integrate.cmd.md",
+      "entity_id": "integrate.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -888,9 +888,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.494050Z"
     },
-    "autoevolve.cmd.md": {
+    "autoevolve.md": {
       "started_at": "2026-03-02T03:18:15.494051Z",
-      "entity_id": "autoevolve.cmd.md",
+      "entity_id": "autoevolve.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -910,9 +910,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.494224Z"
     },
-    "matylda.cmd.md": {
+    "matylda.md": {
       "started_at": "2026-03-02T03:18:15.494227Z",
-      "entity_id": "matylda.cmd.md",
+      "entity_id": "matylda.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -1119,9 +1119,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.533884Z"
     },
-    "performance-profile.cmd.md": {
+    "performance-profile.md": {
       "started_at": "2026-03-02T03:18:15.533888Z",
-      "entity_id": "performance-profile.cmd.md",
+      "entity_id": "performance-profile.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -1130,9 +1130,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.534095Z"
     },
-    "optimize.cmd.md": {
+    "optimize.md": {
       "started_at": "2026-03-02T03:18:15.534096Z",
-      "entity_id": "optimize.cmd.md",
+      "entity_id": "optimize.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -1174,9 +1174,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.534741Z"
     },
-    "livebook.cmd.md": {
+    "livebook.md": {
       "started_at": "2026-03-02T03:18:15.534743Z",
-      "entity_id": "livebook.cmd.md",
+      "entity_id": "livebook.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -1240,9 +1240,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.564795Z"
     },
-    "focus.cmd.md": {
+    "focus.md": {
       "started_at": "2026-03-02T03:18:15.564800Z",
-      "entity_id": "focus.cmd.md",
+      "entity_id": "focus.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -1339,9 +1339,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.621286Z"
     },
-    "autoheal.cmd.md": {
+    "autoheal.md": {
       "started_at": "2026-03-02T03:18:15.621290Z",
-      "entity_id": "autoheal.cmd.md",
+      "entity_id": "autoheal.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -1449,9 +1449,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.652038Z"
     },
-    "stack-config.cmd.md": {
+    "stack-config.md": {
       "started_at": "2026-03-02T03:18:15.652039Z",
-      "entity_id": "stack-config.cmd.md",
+      "entity_id": "stack-config.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -1779,9 +1779,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.716372Z"
     },
-    "connect.cmd.md": {
+    "connect.md": {
       "started_at": "2026-03-02T03:18:15.716374Z",
-      "entity_id": "connect.cmd.md",
+      "entity_id": "connect.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -1856,9 +1856,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.717079Z"
     },
-    "dark-ops.cmd.md": {
+    "dark-ops.md": {
       "started_at": "2026-03-02T03:18:15.717080Z",
-      "entity_id": "dark-ops.cmd.md",
+      "entity_id": "dark-ops.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -1867,9 +1867,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.717165Z"
     },
-    "falcon-strike.cmd.md": {
+    "falcon-strike.md": {
       "started_at": "2026-03-02T03:18:15.717166Z",
-      "entity_id": "falcon-strike.cmd.md",
+      "entity_id": "falcon-strike.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -1988,9 +1988,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.737574Z"
     },
-    "prolog.cmd.md": {
+    "prolog.md": {
       "started_at": "2026-03-02T03:18:15.737580Z",
-      "entity_id": "prolog.cmd.md",
+      "entity_id": "prolog.md",
       "verification_level": "critical",
       "compliance_status": "non_compliant",
       "lean4_verification": null,
@@ -2032,9 +2032,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.922771Z"
     },
-    "garden-analyze.cmd.md": {
+    "garden-analyze.md": {
       "started_at": "2026-03-02T03:18:15.922773Z",
-      "entity_id": "garden-analyze.cmd.md",
+      "entity_id": "garden-analyze.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2098,9 +2098,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.923453Z"
     },
-    "epistemic-enforcement.cmd.md": {
+    "epistemic-enforcement.md": {
       "started_at": "2026-03-02T03:18:15.923457Z",
-      "entity_id": "epistemic-enforcement.cmd.md",
+      "entity_id": "epistemic-enforcement.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2131,9 +2131,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.923856Z"
     },
-    "turbo.cmd.md": {
+    "turbo.md": {
       "started_at": "2026-03-02T03:18:15.923860Z",
-      "entity_id": "turbo.cmd.md",
+      "entity_id": "turbo.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2142,9 +2142,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.923949Z"
     },
-    "hooks.cmd.md": {
+    "hooks.md": {
       "started_at": "2026-03-02T03:18:15.923950Z",
-      "entity_id": "hooks.cmd.md",
+      "entity_id": "hooks.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2219,9 +2219,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.924547Z"
     },
-    "frame.cmd.md": {
+    "frame.md": {
       "started_at": "2026-03-02T03:18:15.924548Z",
-      "entity_id": "frame.cmd.md",
+      "entity_id": "frame.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2230,9 +2230,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:15.924625Z"
     },
-    "mycelialize-formal.cmd.md": {
+    "mycelialize-formal.md": {
       "started_at": "2026-03-02T03:18:15.924626Z",
-      "entity_id": "mycelialize-formal.cmd.md",
+      "entity_id": "mycelialize-formal.md",
       "verification_level": "critical",
       "compliance_status": "non_compliant",
       "lean4_verification": null,
@@ -2274,9 +2274,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.104819Z"
     },
-    "context-preserve.cmd.md": {
+    "context-preserve.md": {
       "started_at": "2026-03-02T03:18:16.104824Z",
-      "entity_id": "context-preserve.cmd.md",
+      "entity_id": "context-preserve.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2285,9 +2285,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.104913Z"
     },
-    "reasoning.cmd.md": {
+    "reasoning.md": {
       "started_at": "2026-03-02T03:18:16.104919Z",
-      "entity_id": "reasoning.cmd.md",
+      "entity_id": "reasoning.md",
       "verification_level": "high",
       "compliance_status": "non_compliant",
       "lean4_verification": "not_required",
@@ -2307,9 +2307,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.127583Z"
     },
-    "fofr.cmd.md": {
+    "fofr.md": {
       "started_at": "2026-03-02T03:18:16.127584Z",
-      "entity_id": "fofr.cmd.md",
+      "entity_id": "fofr.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2428,9 +2428,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.156727Z"
     },
-    "ma-generate-report.cmd.md": {
+    "ma-generate-report.md": {
       "started_at": "2026-03-02T03:18:16.156730Z",
-      "entity_id": "ma-generate-report.cmd.md",
+      "entity_id": "ma-generate-report.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2439,9 +2439,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.156801Z"
     },
-    "fix.cmd.md": {
+    "fix.md": {
       "started_at": "2026-03-02T03:18:16.156802Z",
-      "entity_id": "fix.cmd.md",
+      "entity_id": "fix.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2527,9 +2527,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.157555Z"
     },
-    "registry-sync.cmd.md": {
+    "registry-sync.md": {
       "started_at": "2026-03-02T03:18:16.157556Z",
-      "entity_id": "registry-sync.cmd.md",
+      "entity_id": "registry-sync.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2560,9 +2560,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.157790Z"
     },
-    "gitlab-api.cmd.md": {
+    "gitlab-api.md": {
       "started_at": "2026-03-02T03:18:16.157791Z",
-      "entity_id": "gitlab-api.cmd.md",
+      "entity_id": "gitlab-api.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2615,9 +2615,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.158148Z"
     },
-    "session-compress.cmd.md": {
+    "session-compress.md": {
       "started_at": "2026-03-02T03:18:16.158149Z",
-      "entity_id": "session-compress.cmd.md",
+      "entity_id": "session-compress.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2626,9 +2626,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.158209Z"
     },
-    "debug-types.cmd.md": {
+    "debug-types.md": {
       "started_at": "2026-03-02T03:18:16.158209Z",
-      "entity_id": "debug-types.cmd.md",
+      "entity_id": "debug-types.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2637,9 +2637,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.158274Z"
     },
-    "explain.cmd.md": {
+    "explain.md": {
       "started_at": "2026-03-02T03:18:16.158274Z",
-      "entity_id": "explain.cmd.md",
+      "entity_id": "explain.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2736,9 +2736,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.181317Z"
     },
-    "validate.cmd.md": {
+    "validate.md": {
       "started_at": "2026-03-02T03:18:16.181320Z",
-      "entity_id": "validate.cmd.md",
+      "entity_id": "validate.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2747,9 +2747,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.181449Z"
     },
-    "quality-enforce.cmd.md": {
+    "quality-enforce.md": {
       "started_at": "2026-03-02T03:18:16.181450Z",
-      "entity_id": "quality-enforce.cmd.md",
+      "entity_id": "quality-enforce.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2769,9 +2769,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.181630Z"
     },
-    "agents.cmd.md": {
+    "agents.md": {
       "started_at": "2026-03-02T03:18:16.181632Z",
-      "entity_id": "agents.cmd.md",
+      "entity_id": "agents.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2802,9 +2802,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.182163Z"
     },
-    "analyze-gaps.cmd.md": {
+    "analyze-gaps.md": {
       "started_at": "2026-03-02T03:18:16.182165Z",
-      "entity_id": "analyze-gaps.cmd.md",
+      "entity_id": "analyze-gaps.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -2813,9 +2813,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.182500Z"
     },
-    "stack-utils.cmd.md": {
+    "stack-utils.md": {
       "started_at": "2026-03-02T03:18:16.182501Z",
-      "entity_id": "stack-utils.cmd.md",
+      "entity_id": "stack-utils.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3000,9 +3000,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.227824Z"
     },
-    "health.cmd.md": {
+    "health.md": {
       "started_at": "2026-03-02T03:18:16.227825Z",
-      "entity_id": "health.cmd.md",
+      "entity_id": "health.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3022,9 +3022,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.228036Z"
     },
-    "architect.cmd.md": {
+    "architect.md": {
       "started_at": "2026-03-02T03:18:16.228037Z",
-      "entity_id": "architect.cmd.md",
+      "entity_id": "architect.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3044,9 +3044,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.228245Z"
     },
-    "stack.cmd.md": {
+    "stack.md": {
       "started_at": "2026-03-02T03:18:16.228252Z",
-      "entity_id": "stack.cmd.md",
+      "entity_id": "stack.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3099,9 +3099,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.229036Z"
     },
-    "archer-supreme-dx.cmd.md": {
+    "archer-supreme-dx.md": {
       "started_at": "2026-03-02T03:18:16.229037Z",
-      "entity_id": "archer-supreme-dx.cmd.md",
+      "entity_id": "archer-supreme-dx.md",
       "verification_level": "high",
       "compliance_status": "non_compliant",
       "lean4_verification": "not_required",
@@ -3154,9 +3154,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.283987Z"
     },
-    "green-beret.cmd.md": {
+    "green-beret.md": {
       "started_at": "2026-03-02T03:18:16.283997Z",
-      "entity_id": "green-beret.cmd.md",
+      "entity_id": "green-beret.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3176,9 +3176,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.284169Z"
     },
-    "coverage-enforce.cmd.md": {
+    "coverage-enforce.md": {
       "started_at": "2026-03-02T03:18:16.284175Z",
-      "entity_id": "coverage-enforce.cmd.md",
+      "entity_id": "coverage-enforce.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3220,9 +3220,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.300036Z"
     },
-    "fork.cmd.md": {
+    "fork.md": {
       "started_at": "2026-03-02T03:18:16.300038Z",
-      "entity_id": "fork.cmd.md",
+      "entity_id": "fork.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3242,9 +3242,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.300253Z"
     },
-    "perf-profile.cmd.md": {
+    "perf-profile.md": {
       "started_at": "2026-03-02T03:18:16.300255Z",
-      "entity_id": "perf-profile.cmd.md",
+      "entity_id": "perf-profile.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3275,9 +3275,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.300721Z"
     },
-    "gardener.cmd.md": {
+    "gardener.md": {
       "started_at": "2026-03-02T03:18:16.300724Z",
-      "entity_id": "gardener.cmd.md",
+      "entity_id": "gardener.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3297,9 +3297,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.300938Z"
     },
-    "jtac.cmd.md": {
+    "jtac.md": {
       "started_at": "2026-03-02T03:18:16.300940Z",
-      "entity_id": "jtac.cmd.md",
+      "entity_id": "jtac.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3330,9 +3330,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.322839Z"
     },
-    "pop.cmd.md": {
+    "pop.md": {
       "started_at": "2026-03-02T03:18:16.322841Z",
-      "entity_id": "pop.cmd.md",
+      "entity_id": "pop.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3528,9 +3528,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.404157Z"
     },
-    "auto-ultimate.cmd.md": {
+    "auto-ultimate.md": {
       "started_at": "2026-03-02T03:18:16.404160Z",
-      "entity_id": "auto-ultimate.cmd.md",
+      "entity_id": "auto-ultimate.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3594,9 +3594,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.405805Z"
     },
-    "refactor.cmd.md": {
+    "refactor.md": {
       "started_at": "2026-03-02T03:18:16.405816Z",
-      "entity_id": "refactor.cmd.md",
+      "entity_id": "refactor.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3715,9 +3715,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.627217Z"
     },
-    "security-audit.cmd.md": {
+    "security-audit.md": {
       "started_at": "2026-03-02T03:18:16.627229Z",
-      "entity_id": "security-audit.cmd.md",
+      "entity_id": "security-audit.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3726,9 +3726,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.627342Z"
     },
-    "debrief.cmd.md": {
+    "debrief.md": {
       "started_at": "2026-03-02T03:18:16.627349Z",
-      "entity_id": "debrief.cmd.md",
+      "entity_id": "debrief.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3759,9 +3759,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.627693Z"
     },
-    "six-sigma-psycho.cmd.md": {
+    "six-sigma-psycho.md": {
       "started_at": "2026-03-02T03:18:16.627697Z",
-      "entity_id": "six-sigma-psycho.cmd.md",
+      "entity_id": "six-sigma-psycho.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -3880,9 +3880,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.681215Z"
     },
-    "adr.cmd.md": {
+    "adr.md": {
       "started_at": "2026-03-02T03:18:16.681219Z",
-      "entity_id": "adr.cmd.md",
+      "entity_id": "adr.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -4023,9 +4023,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.760776Z"
     },
-    "consolidate.cmd.md": {
+    "consolidate.md": {
       "started_at": "2026-03-02T03:18:16.760788Z",
-      "entity_id": "consolidate.cmd.md",
+      "entity_id": "consolidate.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -4133,9 +4133,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.919459Z"
     },
-    "migrate-db.cmd.md": {
+    "migrate-db.md": {
       "started_at": "2026-03-02T03:18:16.919460Z",
-      "entity_id": "migrate-db.cmd.md",
+      "entity_id": "migrate-db.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -4144,9 +4144,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.919548Z"
     },
-    "email-osint.cmd.md": {
+    "email-osint.md": {
       "started_at": "2026-03-02T03:18:16.919550Z",
-      "entity_id": "email-osint.cmd.md",
+      "entity_id": "email-osint.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -4155,9 +4155,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.919624Z"
     },
-    "benchmark-osint.cmd.md": {
+    "benchmark-osint.md": {
       "started_at": "2026-03-02T03:18:16.919625Z",
-      "entity_id": "benchmark-osint.cmd.md",
+      "entity_id": "benchmark-osint.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -4177,9 +4177,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.919795Z"
     },
-    "enforce-compression.cmd.md": {
+    "enforce-compression.md": {
       "started_at": "2026-03-02T03:18:16.919796Z",
-      "entity_id": "enforce-compression.cmd.md",
+      "entity_id": "enforce-compression.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -4419,9 +4419,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:16.984530Z"
     },
-    "gitlab-ci.cmd.md": {
+    "gitlab-ci.md": {
       "started_at": "2026-03-02T03:18:16.984534Z",
-      "entity_id": "gitlab-ci.cmd.md",
+      "entity_id": "gitlab-ci.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -4859,9 +4859,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.402134Z"
     },
-    "brainstorm.cmd.md": {
+    "brainstorm.md": {
       "started_at": "2026-03-02T03:18:17.402145Z",
-      "entity_id": "brainstorm.cmd.md",
+      "entity_id": "brainstorm.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -4914,9 +4914,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.451581Z"
     },
-    "deploy-meilisearch.cmd.md": {
+    "deploy-meilisearch.md": {
       "started_at": "2026-03-02T03:18:17.451587Z",
-      "entity_id": "deploy-meilisearch.cmd.md",
+      "entity_id": "deploy-meilisearch.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -5057,9 +5057,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.457803Z"
     },
-    "deploy-production.cmd.md": {
+    "deploy-production.md": {
       "started_at": "2026-03-02T03:18:17.457806Z",
-      "entity_id": "deploy-production.cmd.md",
+      "entity_id": "deploy-production.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -5068,9 +5068,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.457971Z"
     },
-    "benchmark.cmd.md": {
+    "benchmark.md": {
       "started_at": "2026-03-02T03:18:17.457972Z",
-      "entity_id": "benchmark.cmd.md",
+      "entity_id": "benchmark.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -5123,9 +5123,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.458779Z"
     },
-    "rollback.cmd.md": {
+    "rollback.md": {
       "started_at": "2026-03-02T03:18:17.458783Z",
-      "entity_id": "rollback.cmd.md",
+      "entity_id": "rollback.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -5178,9 +5178,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.459649Z"
     },
-    "garden-search.cmd.md": {
+    "garden-search.md": {
       "started_at": "2026-03-02T03:18:17.459652Z",
-      "entity_id": "garden-search.cmd.md",
+      "entity_id": "garden-search.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -5277,9 +5277,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.484408Z"
     },
-    "web-crawler.cmd.md": {
+    "web-crawler.md": {
       "started_at": "2026-03-02T03:18:17.484410Z",
-      "entity_id": "web-crawler.cmd.md",
+      "entity_id": "web-crawler.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -5288,9 +5288,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.484516Z"
     },
-    "navy-seal.cmd.md": {
+    "navy-seal.md": {
       "started_at": "2026-03-02T03:18:17.484521Z",
-      "entity_id": "navy-seal.cmd.md",
+      "entity_id": "navy-seal.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -5321,9 +5321,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.484814Z"
     },
-    "ma-start-dd.cmd.md": {
+    "ma-start-dd.md": {
       "started_at": "2026-03-02T03:18:17.484817Z",
-      "entity_id": "ma-start-dd.cmd.md",
+      "entity_id": "ma-start-dd.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -5519,9 +5519,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.514968Z"
     },
-    "test.cmd.md": {
+    "test.md": {
       "started_at": "2026-03-02T03:18:17.514973Z",
-      "entity_id": "test.cmd.md",
+      "entity_id": "test.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -5607,9 +5607,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.515863Z"
     },
-    "migrate.cmd.md": {
+    "migrate.md": {
       "started_at": "2026-03-02T03:18:17.515865Z",
-      "entity_id": "migrate.cmd.md",
+      "entity_id": "migrate.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -5629,9 +5629,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.516060Z"
     },
-    "generate-tests.cmd.md": {
+    "generate-tests.md": {
       "started_at": "2026-03-02T03:18:17.516062Z",
-      "entity_id": "generate-tests.cmd.md",
+      "entity_id": "generate-tests.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -5717,9 +5717,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.517432Z"
     },
-    "google-hacking.cmd.md": {
+    "google-hacking.md": {
       "started_at": "2026-03-02T03:18:17.517435Z",
-      "entity_id": "google-hacking.cmd.md",
+      "entity_id": "google-hacking.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -5750,9 +5750,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.536842Z"
     },
-    "reconnaissance.cmd.md": {
+    "reconnaissance.md": {
       "started_at": "2026-03-02T03:18:17.536849Z",
-      "entity_id": "reconnaissance.cmd.md",
+      "entity_id": "reconnaissance.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -5838,9 +5838,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.538679Z"
     },
-    "commit.cmd.md": {
+    "commit.md": {
       "started_at": "2026-03-02T03:18:17.538682Z",
-      "entity_id": "commit.cmd.md",
+      "entity_id": "commit.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -5849,9 +5849,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.538820Z"
     },
-    "gitlab-mr.cmd.md": {
+    "gitlab-mr.md": {
       "started_at": "2026-03-02T03:18:17.538822Z",
-      "entity_id": "gitlab-mr.cmd.md",
+      "entity_id": "gitlab-mr.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -5893,9 +5893,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.605052Z"
     },
-    "git-trees.cmd.md": {
+    "git-trees.md": {
       "started_at": "2026-03-02T03:18:17.605062Z",
-      "entity_id": "git-trees.cmd.md",
+      "entity_id": "git-trees.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -6179,9 +6179,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.694890Z"
     },
-    "siege-master.cmd.md": {
+    "siege-master.md": {
       "started_at": "2026-03-02T03:18:17.694893Z",
-      "entity_id": "siege-master.cmd.md",
+      "entity_id": "siege-master.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -6190,9 +6190,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.695226Z"
     },
-    "coverage-baseline-create.cmd.md": {
+    "coverage-baseline-create.md": {
       "started_at": "2026-03-02T03:18:17.695229Z",
-      "entity_id": "coverage-baseline-create.cmd.md",
+      "entity_id": "coverage-baseline-create.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -6322,9 +6322,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:17.700316Z"
     },
-    "stack-mode.cmd.md": {
+    "stack-mode.md": {
       "started_at": "2026-03-02T03:18:17.700317Z",
-      "entity_id": "stack-mode.cmd.md",
+      "entity_id": "stack-mode.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -6410,9 +6410,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:18.082113Z"
     },
-    "emergency.cmd.md": {
+    "emergency.md": {
       "started_at": "2026-03-02T03:18:18.082121Z",
-      "entity_id": "emergency.cmd.md",
+      "entity_id": "emergency.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -6553,9 +6553,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:18.288027Z"
     },
-    "mc-simulate.cmd.md": {
+    "mc-simulate.md": {
       "started_at": "2026-03-02T03:18:18.288038Z",
-      "entity_id": "mc-simulate.cmd.md",
+      "entity_id": "mc-simulate.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -6619,9 +6619,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:18.333410Z"
     },
-    "mycelialize-living.cmd.md": {
+    "mycelialize-living.md": {
       "started_at": "2026-03-02T03:18:18.333423Z",
-      "entity_id": "mycelialize-living.cmd.md",
+      "entity_id": "mycelialize-living.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -6674,9 +6674,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:18.334809Z"
     },
-    "talent-acquisition.cmd.md": {
+    "talent-acquisition.md": {
       "started_at": "2026-03-02T03:18:18.334811Z",
-      "entity_id": "talent-acquisition.cmd.md",
+      "entity_id": "talent-acquisition.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -6740,9 +6740,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:18.385253Z"
     },
-    "ui-enhance.cmd.md": {
+    "ui-enhance.md": {
       "started_at": "2026-03-02T03:18:18.385256Z",
-      "entity_id": "ui-enhance.cmd.md",
+      "entity_id": "ui-enhance.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -6784,9 +6784,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:18.385972Z"
     },
-    "ma-create-deal.cmd.md": {
+    "ma-create-deal.md": {
       "started_at": "2026-03-02T03:18:18.385973Z",
-      "entity_id": "ma-create-deal.cmd.md",
+      "entity_id": "ma-create-deal.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -6916,9 +6916,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:18.436583Z"
     },
-    "backup.cmd.md": {
+    "backup.md": {
       "started_at": "2026-03-02T03:18:18.436585Z",
-      "entity_id": "backup.cmd.md",
+      "entity_id": "backup.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -6938,9 +6938,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:18.437046Z"
     },
-    "garden-explore.cmd.md": {
+    "garden-explore.md": {
       "started_at": "2026-03-02T03:18:18.437047Z",
-      "entity_id": "garden-explore.cmd.md",
+      "entity_id": "garden-explore.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -6949,9 +6949,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:18.437356Z"
     },
-    "orchestrate-enhanced.cmd.md": {
+    "orchestrate-enhanced.md": {
       "started_at": "2026-03-02T03:18:18.437357Z",
-      "entity_id": "orchestrate-enhanced.cmd.md",
+      "entity_id": "orchestrate-enhanced.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -7015,9 +7015,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:18.535926Z"
     },
-    "3nl.cmd.md": {
+    "3nl.md": {
       "started_at": "2026-03-02T03:18:18.535928Z",
-      "entity_id": "3nl.cmd.md",
+      "entity_id": "3nl.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -7147,9 +7147,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:18.583733Z"
     },
-    "goto.cmd.md": {
+    "goto.md": {
       "started_at": "2026-03-02T03:18:18.583741Z",
-      "entity_id": "goto.cmd.md",
+      "entity_id": "goto.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -7235,9 +7235,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:18.590673Z"
     },
-    "osint-engines.cmd.md": {
+    "osint-engines.md": {
       "started_at": "2026-03-02T03:18:18.590675Z",
-      "entity_id": "osint-engines.cmd.md",
+      "entity_id": "osint-engines.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -7290,9 +7290,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:18.641696Z"
     },
-    "inject.cmd.md": {
+    "inject.md": {
       "started_at": "2026-03-02T03:18:18.641708Z",
-      "entity_id": "inject.cmd.md",
+      "entity_id": "inject.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -7488,9 +7488,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:19.115841Z"
     },
-    "security-scan.cmd.md": {
+    "security-scan.md": {
       "started_at": "2026-03-02T03:18:19.115845Z",
-      "entity_id": "security-scan.cmd.md",
+      "entity_id": "security-scan.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -7499,9 +7499,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:19.115949Z"
     },
-    "garden-extract.cmd.md": {
+    "garden-extract.md": {
       "started_at": "2026-03-02T03:18:19.115951Z",
-      "entity_id": "garden-extract.cmd.md",
+      "entity_id": "garden-extract.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -7543,9 +7543,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:19.150474Z"
     },
-    "setup-shell.cmd.md": {
+    "setup-shell.md": {
       "started_at": "2026-03-02T03:18:19.150485Z",
-      "entity_id": "setup-shell.cmd.md",
+      "entity_id": "setup-shell.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -7565,9 +7565,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:19.150678Z"
     },
-    "intel-export.cmd.md": {
+    "intel-export.md": {
       "started_at": "2026-03-02T03:18:19.150682Z",
-      "entity_id": "intel-export.cmd.md",
+      "entity_id": "intel-export.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -7598,9 +7598,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:19.150947Z"
     },
-    "debug-investigation.cmd.md": {
+    "debug-investigation.md": {
       "started_at": "2026-03-02T03:18:19.150949Z",
-      "entity_id": "debug-investigation.cmd.md",
+      "entity_id": "debug-investigation.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -7785,9 +7785,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:19.199592Z"
     },
-    "leon.cmd.md": {
+    "leon.md": {
       "started_at": "2026-03-02T03:18:19.199595Z",
-      "entity_id": "leon.cmd.md",
+      "entity_id": "leon.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -7994,9 +7994,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:19.252316Z"
     },
-    "lean.cmd.md": {
+    "lean.md": {
       "started_at": "2026-03-02T03:18:19.252317Z",
-      "entity_id": "lean.cmd.md",
+      "entity_id": "lean.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -8126,9 +8126,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:19.339611Z"
     },
-    "garden-sync.cmd.md": {
+    "garden-sync.md": {
       "started_at": "2026-03-02T03:18:19.339613Z",
-      "entity_id": "garden-sync.cmd.md",
+      "entity_id": "garden-sync.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -8159,9 +8159,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:19.339923Z"
     },
-    "modernize.cmd.md": {
+    "modernize.md": {
       "started_at": "2026-03-02T03:18:19.339927Z",
-      "entity_id": "modernize.cmd.md",
+      "entity_id": "modernize.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -8258,9 +8258,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:19.341138Z"
     },
-    "orchestrate.cmd.md": {
+    "orchestrate.md": {
       "started_at": "2026-03-02T03:18:19.341139Z",
-      "entity_id": "orchestrate.cmd.md",
+      "entity_id": "orchestrate.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -8269,9 +8269,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:19.341206Z"
     },
-    "tech-debt.cmd.md": {
+    "tech-debt.md": {
       "started_at": "2026-03-02T03:18:19.341207Z",
-      "entity_id": "tech-debt.cmd.md",
+      "entity_id": "tech-debt.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -8445,9 +8445,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:19.359016Z"
     },
-    "svihadlo.cmd.md": {
+    "svihadlo.md": {
       "started_at": "2026-03-02T03:18:19.359017Z",
-      "entity_id": "svihadlo.cmd.md",
+      "entity_id": "svihadlo.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -8588,9 +8588,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:19.510008Z"
     },
-    "reload.cmd.md": {
+    "reload.md": {
       "started_at": "2026-03-02T03:18:19.510010Z",
-      "entity_id": "reload.cmd.md",
+      "entity_id": "reload.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -9050,9 +9050,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:19.776559Z"
     },
-    "compress.cmd.md": {
+    "compress.md": {
       "started_at": "2026-03-02T03:18:19.776561Z",
-      "entity_id": "compress.cmd.md",
+      "entity_id": "compress.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",
@@ -9127,9 +9127,9 @@
       "monte_carlo_verification": null,
       "completed_at": "2026-03-02T03:18:19.910462Z"
     },
-    "rebrief.cmd.md": {
+    "rebrief.md": {
       "started_at": "2026-03-02T03:18:19.910467Z",
-      "entity_id": "rebrief.cmd.md",
+      "entity_id": "rebrief.md",
       "verification_level": "basic",
       "compliance_status": "compliant",
       "lean4_verification": "not_required",

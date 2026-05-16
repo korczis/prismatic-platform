@@ -1,1 +1,0 @@
-../../.aiad/commands/orchestrate.cmd.md

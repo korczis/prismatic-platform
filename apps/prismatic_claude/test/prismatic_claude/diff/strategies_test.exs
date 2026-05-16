@@ -1,9 +1,10 @@
 defmodule PrismaticClaude.Diff.StrategiesTest do
   use ExUnit.Case, async: true
-  doctest PrismaticClaude.Diff.Strategies
+
   alias PrismaticClaude.Diff.Strategies
   alias PrismaticClaude.Storage
 
+  doctest PrismaticClaude.Diff.Strategies
   @moduletag :diff_strategies
 
   setup do
@@ -431,7 +432,8 @@ defmodule PrismaticClaude.Diff.StrategiesTest do
       diff_entries = [
         %{
           agent_id: "agent_001",
-          file_path: "",  # Invalid path
+          # Invalid path
+          file_path: "",
           current_content: "old",
           proposed_content: "new",
           merge_strategy: :prefer_proposed
@@ -466,7 +468,7 @@ defmodule PrismaticClaude.Diff.StrategiesTest do
         {:ok, details} = Strategies.get_conflict_details(batch_id, conflict.id)
 
         assert details.resolution_options != nil
-        assert !Enum.empty?(details.resolution_options)
+        refute Enum.empty?(details.resolution_options)
       end
     end
 
@@ -491,10 +493,11 @@ defmodule PrismaticClaude.Diff.StrategiesTest do
           conflict.id => %{resolution: :use_proposed}
         }
 
-        {:ok, result} = Strategies.apply_batch_diff(batch_id,
-          conflict_resolutions: conflict_resolutions,
-          create_snapshot: false
-        )
+        {:ok, result} =
+          Strategies.apply_batch_diff(batch_id,
+            conflict_resolutions: conflict_resolutions,
+            create_snapshot: false
+          )
 
         assert result.applied_entries >= 0
       end

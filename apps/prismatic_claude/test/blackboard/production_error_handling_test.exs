@@ -63,12 +63,14 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
       ProductionErrorHandling.call_with_circuit_breaker(pid, fn ->
         raise "test error"
       end)
+
       assert GenServer.call(pid, :check_state, 5_000) == :closed
 
       # Second failure - circuit opens
       ProductionErrorHandling.call_with_circuit_breaker(pid, fn ->
         raise "test error"
       end)
+
       assert GenServer.call(pid, :check_state, 5_000) == :open
     end
 
@@ -81,9 +83,10 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
       end)
 
       # Next call should be blocked
-      result = ProductionErrorHandling.call_with_circuit_breaker(pid, fn ->
-        :should_not_execute
-      end)
+      result =
+        ProductionErrorHandling.call_with_circuit_breaker(pid, fn ->
+          :should_not_execute
+        end)
 
       assert result == {:error, :circuit_open}
     end
@@ -91,14 +94,17 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
     test "circuit breaker transitions to half-open after recovery time" do
       config = %{
         failure_threshold: 1,
-        recovery_time_ms: 50  # Short recovery time for testing
+        # Short recovery time for testing
+        recovery_time_ms: 50
       }
+
       {:ok, pid} = ProductionErrorHandling.start_circuit_breaker(:recovery_circuit, config)
 
       # Open the circuit
       ProductionErrorHandling.call_with_circuit_breaker(pid, fn ->
         raise "test error"
       end)
+
       assert GenServer.call(pid, :check_state, 5_000) == :open
 
       # Wait for recovery time
@@ -123,10 +129,14 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
     test "circuit breaker handles timeouts" do
       {:ok, pid} = ProductionErrorHandling.start_circuit_breaker(:timeout_circuit)
 
-      result = ProductionErrorHandling.call_with_circuit_breaker(pid, fn ->
-        Process.sleep(20_000)  # Longer than default timeout
-        :should_timeout
-      end, timeout: 100)
+      result =
+        ProductionErrorHandling.call_with_circuit_breaker(
+          pid,
+          fn ->
+            # Longer than default timeout
+            Process.sleep(20_000)
+            :should_timeout
+          end, timeout: 100)
 
       assert result == {:error, :timeout}
     end
@@ -141,18 +151,22 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
     test "retries on failure and eventually succeeds" do
       {:ok, agent} = Agent.start_link(fn -> 0 end)
 
-      result = ProductionErrorHandling.retry_with_backoff(fn ->
-        count = Agent.get_and_update(agent, &{&1, &1 + 1})
-        if count < 2, do: raise("retry"), else: :success
-      end, max_retries: 3, base_delay_ms: 10)
+      result =
+        ProductionErrorHandling.retry_with_backoff(
+          fn ->
+            count = Agent.get_and_update(agent, &{&1, &1 + 1})
+            if count < 2, do: raise("retry"), else: :success
+          end, max_retries: 3, base_delay_ms: 10)
 
       assert result == {:ok, :success}
     end
 
     test "exhausts all retries and fails" do
-      result = ProductionErrorHandling.retry_with_backoff(fn ->
-        raise "always fails"
-      end, max_retries: 2, base_delay_ms: 10)
+      result =
+        ProductionErrorHandling.retry_with_backoff(
+          fn ->
+            raise "always fails"
+          end, max_retries: 2, base_delay_ms: 10)
 
       assert match?({:error, {:max_retries_exceeded, _}}, result)
     end
@@ -160,23 +174,26 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
     test "calculates exponential backoff correctly" do
       start_time = System.monotonic_time(:millisecond)
 
-      ProductionErrorHandling.retry_with_backoff(fn ->
-        raise "fail"
-      end, max_retries: 3, base_delay_ms: 100, exponential_base: 2.0)
+      ProductionErrorHandling.retry_with_backoff(
+        fn ->
+          raise "fail"
+        end, max_retries: 3, base_delay_ms: 100, exponential_base: 2.0)
 
       elapsed = System.monotonic_time(:millisecond) - start_time
 
       # Should have delays of ~100ms, ~200ms, ~400ms = ~700ms total
-      assert elapsed >= 500  # Allow some variance
+      # Allow some variance
+      assert elapsed >= 500
       assert elapsed <= 1000
     end
 
     test "respects max delay setting" do
       start_time = System.monotonic_time(:millisecond)
 
-      ProductionErrorHandling.retry_with_backoff(fn ->
-        raise "fail"
-      end, max_retries: 2, base_delay_ms: 1000, max_delay_ms: 200)
+      ProductionErrorHandling.retry_with_backoff(
+        fn ->
+          raise "fail"
+        end, max_retries: 2, base_delay_ms: 1000, max_delay_ms: 200)
 
       elapsed = System.monotonic_time(:millisecond) - start_time
 
@@ -187,23 +204,25 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
 
     property "backoff delay increases exponentially" do
       check all(
-        max_retries <- integer(1..5),
-        base_delay <- integer(10..100),
-        exponential_base <- float(min: 1.1, max: 3.0)
-      ) do
+              max_retries <- integer(1..5),
+              base_delay <- integer(10..100),
+              exponential_base <- float(min: 1.1, max: 3.0)
+            ) do
         config = %{
           max_retries: max_retries,
           base_delay_ms: base_delay,
           max_delay_ms: 10_000,
-          jitter: false,  # Disable jitter for predictable testing
+          # Disable jitter for predictable testing
+          jitter: false,
           exponential_base: exponential_base
         }
 
         # Test internal calculation function
-        delays = for attempt <- 0..(max_retries - 1) do
-          expected = base_delay * :math.pow(exponential_base, attempt)
-          min(expected, 10_000) |> round()
-        end
+        delays =
+          for attempt <- 0..(max_retries - 1) do
+            expected = base_delay * :math.pow(exponential_base, attempt)
+            min(expected, 10_000) |> round()
+          end
 
         # Delays should be increasing (or equal if hitting max)
         assert delays == Enum.sort(delays)
@@ -265,9 +284,10 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
     test "checks multiple subsystems" do
       subsystems = [:memory_store, :query_engine, :coordination, :telemetry]
 
-      results = Enum.map(subsystems, fn subsystem ->
-        ProductionErrorHandling.check_subsystem_health(subsystem)
-      end)
+      results =
+        Enum.map(subsystems, fn subsystem ->
+          ProductionErrorHandling.check_subsystem_health(subsystem)
+        end)
 
       assert Enum.all?(results, &(&1 in [:healthy, :degraded, :unhealthy]))
     end
@@ -278,7 +298,8 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
       ProductionErrorHandling.check_subsystem_health(:memory_store, timeout: 100)
 
       elapsed = System.monotonic_time(:millisecond) - start_time
-      assert elapsed <= 150  # Should complete quickly
+      # Should complete quickly
+      assert elapsed <= 150
     end
 
     test "unknown subsystem returns healthy by default" do
@@ -375,9 +396,14 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
     end
 
     test "measures function execution with telemetry" do
-      result = Telemetry.measure([:test, :function], fn ->
-        :measured_result
-      end, %{test: true})
+      result =
+        Telemetry.measure(
+          [:test, :function],
+          fn ->
+            :measured_result
+          end,
+          %{test: true}
+        )
 
       assert result == :measured_result
     end
@@ -388,13 +414,14 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
       {:ok, pid} = ProductionErrorHandling.start_circuit_breaker(:concurrent_test, %{failure_threshold: 5})
 
       # Start multiple concurrent operations
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          ProductionErrorHandling.call_with_circuit_breaker(pid, fn ->
-            if rem(i, 3) == 0, do: raise("error"), else: {:ok, i}
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            ProductionErrorHandling.call_with_circuit_breaker(pid, fn ->
+              if rem(i, 3) == 0, do: raise("error"), else: {:ok, i}
+            end)
           end)
-        end)
-      end
+        end
 
       results = Task.await_many(tasks)
 
@@ -408,19 +435,21 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
     end
 
     test "retry operations work concurrently" do
-      tasks = for i <- 1..5 do
-        Task.async(fn ->
-          ProductionErrorHandling.retry_with_backoff(fn ->
-            # Fail first attempt, succeed on second
-            if Process.get(:attempt) == nil do
-              Process.put(:attempt, 1)
-              raise "first attempt fails"
-            else
-              {:ok, i}
-            end
-          end, max_retries: 2, base_delay_ms: 10)
-        end)
-      end
+      tasks =
+        for i <- 1..5 do
+          Task.async(fn ->
+            ProductionErrorHandling.retry_with_backoff(
+              fn ->
+                # Fail first attempt, succeed on second
+                if Process.get(:attempt) == nil do
+                  Process.put(:attempt, 1)
+                  raise "first attempt fails"
+                else
+                  {:ok, i}
+                end
+              end, max_retries: 2, base_delay_ms: 10)
+          end)
+        end
 
       results = Task.await_many(tasks)
 
@@ -432,11 +461,12 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
       check all(subsystem_count <- integer(1..5)) do
         subsystems = for i <- 1..subsystem_count, do: String.to_atom("subsystem_#{i}")
 
-        tasks = for subsystem <- subsystems do
-          Task.async(fn ->
-            ProductionErrorHandling.check_subsystem_health(subsystem)
-          end)
-        end
+        tasks =
+          for subsystem <- subsystems do
+            Task.async(fn ->
+              ProductionErrorHandling.check_subsystem_health(subsystem)
+            end)
+          end
 
         results = Task.await_many(tasks)
 
@@ -457,9 +487,11 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
     end
 
     test "handles very large retry counts gracefully" do
-      result = ProductionErrorHandling.retry_with_backoff(fn ->
-        raise "fail"
-      end, max_retries: 100, base_delay_ms: 1, max_delay_ms: 10)
+      result =
+        ProductionErrorHandling.retry_with_backoff(
+          fn ->
+            raise "fail"
+          end, max_retries: 100, base_delay_ms: 1, max_delay_ms: 10)
 
       assert match?({:error, {:max_retries_exceeded, _}}, result)
     end
@@ -468,18 +500,22 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
       {:ok, pid} = ProductionErrorHandling.start_circuit_breaker(:crash_test)
 
       # Crash the function execution
-      result = ProductionErrorHandling.call_with_circuit_breaker(pid, fn ->
-        spawn(fn -> exit(:kill) end) |> Process.monitor() |> receive do
-          _ -> :should_not_reach
-        end
-      end)
+      result =
+        ProductionErrorHandling.call_with_circuit_breaker(pid, fn ->
+          spawn(fn -> exit(:kill) end)
+          |> Process.monitor()
+          |> receive do
+            _ -> :should_not_reach
+          end
+        end)
 
       assert match?({:error, _}, result)
     end
 
     test "health checks handle non-existent subsystems gracefully" do
       status = ProductionErrorHandling.check_subsystem_health(:definitely_not_exist)
-      assert status == :healthy  # Should default to healthy
+      # Should default to healthy
+      assert status == :healthy
     end
 
     test "degraded mode handles duplicate enable/disable operations" do
@@ -489,11 +525,13 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
 
       degraded = ProductionErrorHandling.get_error_stats()[:degraded_subsystems]
       dup_entries = Enum.filter(degraded, &(&1.subsystem == :dup_test))
-      assert length(dup_entries) == 1  # Should overwrite, not duplicate
+      # Should overwrite, not duplicate
+      assert length(dup_entries) == 1
 
       # Disable twice
       ProductionErrorHandling.disable_degraded_mode(:dup_test)
-      ProductionErrorHandling.disable_degraded_mode(:dup_test)  # Should not crash
+      # Should not crash
+      ProductionErrorHandling.disable_degraded_mode(:dup_test)
 
       degraded = ProductionErrorHandling.get_error_stats()[:degraded_subsystems]
       assert Enum.all?(degraded, &(&1.subsystem != :dup_test))

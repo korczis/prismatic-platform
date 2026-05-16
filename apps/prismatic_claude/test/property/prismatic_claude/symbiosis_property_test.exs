@@ -22,34 +22,32 @@ defmodule PrismaticClaude.SymbiosisPropertyTest do
 
   @tag :property
   property "relationship_health/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Symbiosis.relationship_health(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "optimize_mutualism/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Symbiosis.optimize_mutualism(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "record_interaction/3 satisfies properties" do
-    check all component_a <- StreamData.term(),
+    check all(
+            component_a <- StreamData.term(),
             component_b <- StreamData.term(),
-            metadata <- StreamData.term() do
+            metadata <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Symbiosis.record_interaction(component_a, component_b, metadata)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

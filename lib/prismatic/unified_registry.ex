@@ -95,7 +95,7 @@ defmodule Prismatic.UnifiedRegistry do
   end
 
   defp load_aiad_commands do
-    pattern = ".aiad/commands/*.cmd.md"
+    pattern = ".aiad/commands/*.md"
 
     Path.wildcard(pattern)
     |> Enum.map(&load_command_file/1)
@@ -123,7 +123,7 @@ defmodule Prismatic.UnifiedRegistry do
 
   defp load_command_file(file_path) do
     content = File.read!(file_path)
-    name = Path.basename(file_path, ".cmd.md")
+    name = Path.basename(file_path, ".md")
 
     %{
       name: name,

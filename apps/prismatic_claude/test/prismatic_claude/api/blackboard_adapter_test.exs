@@ -1,6 +1,8 @@
 defmodule PrismaticClaude.API.BlackboardAdapterTest do
   use ExUnit.Case, async: true
+
   alias PrismaticClaude.API.BlackboardAdapter
+
   @moduletag :api
 
   setup do

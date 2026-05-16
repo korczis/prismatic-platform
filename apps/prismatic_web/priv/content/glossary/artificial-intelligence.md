@@ -316,7 +316,7 @@ The AI Agent Definition (AIAD) standard is Prismatic's formal specification lang
 | Component | Purpose | Example |
 |-----------|---------|---------|
 | **Agent specification** | Identity, level, capabilities, constraints | `archer-supreme.agent.md` |
-| **Command specification** | Invocation interface, parameters, outputs | `orchestrate.cmd.md` |
+| **Command specification** | Invocation interface, parameters, outputs | `orchestrate.md` |
 | **Pipeline definition** | Multi-agent workflow orchestration | Assessment pipelines |
 | **Policy definition** | Behavioral constraints and enforcement rules | Safety policies |
 | **Doctrine** | Overarching principles governing all agents | NO MERCY, NO DOUBTS |

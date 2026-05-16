@@ -1,1 +1,0 @@
-../../.aiad/commands/turbo.cmd.md

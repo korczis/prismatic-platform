@@ -27,7 +27,7 @@ A Slash Command is a structured command interface, prefixed with a forward slash
 
 The slash command pattern originates from IRC (Internet Relay Chat) in the late 1980s, where commands prefixed with `/` were distinguished from regular chat messages. The pattern was subsequently adopted by Slack, Discord, and numerous other platforms due to its intuitive affordance: the `/` prefix unambiguously signals "this is a command, not content." The Prismatic Platform adopts this proven interaction pattern and extends it with a type-safe, schema-validated, agent-backed execution model that goes far beyond simple command dispatch.
 
-In the platform's architecture, a slash command is not merely a string that triggers a function call. Each command is a first-class entity defined by an [AIAD command specification](@/glossary/aiad.md) (`.aiad/commands/*.cmd.md`) that declares its name, description, parameters, required authority level, associated agents, pre-conditions, post-conditions, and expected outputs. This specification-driven approach enables automated documentation generation, permission enforcement, parameter validation, and audit logging -- transforming what would otherwise be ad-hoc script invocations into a governed, observable command infrastructure.
+In the platform's architecture, a slash command is not merely a string that triggers a function call. Each command is a first-class entity defined by an [AIAD command specification](@/glossary/aiad.md) (`.aiad/commands/*.md`) that declares its name, description, parameters, required authority level, associated agents, pre-conditions, post-conditions, and expected outputs. This specification-driven approach enables automated documentation generation, permission enforcement, parameter validation, and audit logging -- transforming what would otherwise be ad-hoc script invocations into a governed, observable command infrastructure.
 
 ## Command Architecture
 
@@ -36,7 +36,7 @@ In the platform's architecture, a slash command is not merely a string that trig
 Every slash command in the platform is backed by a formal AIAD command specification:
 
 ```yaml
-# .aiad/commands/orchestrate.cmd.md
+# .aiad/commands/orchestrate.md
 ---
 command-spec:
   name: orchestrate
@@ -548,7 +548,7 @@ end
 Create a new file in `.aiad/commands/` following the command-spec schema:
 
 ```yaml
-# .aiad/commands/my-command.cmd.md
+# .aiad/commands/my-command.md
 ---
 command-spec:
   name: my-command

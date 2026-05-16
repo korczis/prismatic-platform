@@ -60,7 +60,7 @@
         "policies/quality.md"
       ],
       "required": false,
-      "source": ".aiad/commands/estimate.cmd.md",
+      "source": ".aiad/commands/estimate.md",
       "type": "string",
       "usage": "/estimate <backlog_path> [options]",
       "version": "1.0.0"
@@ -81,7 +81,7 @@
         "policies/quality.md"
       ],
       "required": false,
-      "source": ".aiad/commands/plan.cmd.md",
+      "source": ".aiad/commands/plan.md",
       "type": "boolean",
       "usage": "/plan <estimate_path> [options]",
       "version": "1.0.0"

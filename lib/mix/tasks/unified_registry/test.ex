@@ -36,8 +36,8 @@ defmodule Mix.Tasks.UnifiedRegistry.Test do
     Mix.shell().info("  AIAD Agents: #{aiad_agents} (.aiad/agents/*.agent.md)")
 
     # Count .aiad command files
-    aiad_commands = Path.wildcard(".aiad/commands/*.cmd.md") |> length()
-    Mix.shell().info("  AIAD Commands: #{aiad_commands} (.aiad/commands/*.cmd.md)")
+    aiad_commands = Path.wildcard(".aiad/commands/*.md") |> length()
+    Mix.shell().info("  AIAD Commands: #{aiad_commands} (.aiad/commands/*.md)")
 
     # Count .claude agent files (including symlinks)
     claude_agents = Path.wildcard(".claude/agents/*.md") |> length()
@@ -96,7 +96,7 @@ defmodule Mix.Tasks.UnifiedRegistry.Test do
 
     # Get actual counts
     actual_agents = Path.wildcard(".aiad/agents/*.agent.md") |> length()
-    actual_commands = Path.wildcard(".aiad/commands/*.cmd.md") |> length()
+    actual_commands = Path.wildcard(".aiad/commands/*.md") |> length()
 
     Mix.shell().info("")
     Mix.shell().info("  ✅ DYNAMIC ACCURACY CHECK:")

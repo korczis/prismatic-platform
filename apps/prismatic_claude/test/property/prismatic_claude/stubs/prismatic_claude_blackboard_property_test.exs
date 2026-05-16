@@ -22,35 +22,35 @@ defmodule PrismaticClaude.Stubs.PrismaticClaudeBlackboardPropertyTest do
 
   @tag :property
   property "optimize/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            query <- StreamData.term(),
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Blackboard.QueryExecutor.optimize(query, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "plan/1 satisfies properties" do
-    check all query <- StreamData.term() do
+    check all(query <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Blackboard.QueryExecutor.plan(query)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "execute/3 satisfies properties" do
-    check all _blackboard_pid <- non_empty_string(),
+    check all(
+            _blackboard_pid <- non_empty_string(),
             _execution_plan <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Blackboard.QueryExecutor.execute(_blackboard_pid, _execution_plan, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -46,8 +46,10 @@ defmodule PrismaticStorage.DuckDB.AdapterTest do
       adapter = Adapter.new(opts)
 
       assert adapter.database_path == "./partial.duckdb"
-      assert adapter.pool_size == 5  # default
-      assert adapter.timeout == 15_000  # default
+      # default
+      assert adapter.pool_size == 5
+      # default
+      assert adapter.timeout == 15_000
     end
   end
 

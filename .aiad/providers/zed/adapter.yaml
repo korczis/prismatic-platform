@@ -142,7 +142,7 @@ zed_integration:
 commands:
   registration_method: "terminal"
   source_directory: ".aiad/commands/"
-  pattern: "*.cmd.md"
+  pattern: "*.md"
   auto_register: false
   note: "Commands executed via terminal"
 

@@ -285,7 +285,7 @@ View sync history via `mix chatgpt.status --history`.
 - [pack-sources.sh](../../scripts/pack-sources.sh) - Archive creation
 - [chatgpt-project-sync.sh](../../scripts/chatgpt-project-sync.sh) - Sync script
 - [.gitlab-ci/chatgpt-sync.yml](../../.gitlab-ci/chatgpt-sync.yml) - CI configuration
-- [AIAD Command](../../.aiad/commands/chatgpt-sync.cmd.md) - Command specification
+- [AIAD Command](../../.aiad/commands/chatgpt-sync.md) - Command specification
 
 ---
 

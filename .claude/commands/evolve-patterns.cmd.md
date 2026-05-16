@@ -1,1 +1,0 @@
-../../.aiad/commands/evolve-patterns.cmd.md

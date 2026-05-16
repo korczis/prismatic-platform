@@ -650,7 +650,7 @@ telemetry:
 ## Related Resources
 
 | Resource | Description | |----------|-------------| | `six-sigma-psycho-coordinator.agent.md` |
-PSYCHO MODE coordinator agent | | `six-sigma-psycho.cmd.md` | PSYCHO MODE command | |
+PSYCHO MODE coordinator agent | | `six-sigma-psycho.md` | PSYCHO MODE command | |
 `evidence-enforcement.pipeline.md` | Evidence enforcement pipeline | |
 `generation-15-transcendent-evolution.yaml` | Gen 15 traits |
 

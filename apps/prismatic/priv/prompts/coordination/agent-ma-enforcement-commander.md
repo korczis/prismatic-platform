@@ -863,7 +863,7 @@ end
 
 - **Policy**: `.aiad/policies/ma-enforcement.md`
 - **Agents**: `.aiad/agents/ma-*.agent.md` (6 specialist agents)
-- **Commands**: `.aiad/commands/ma-*.cmd.md` (3 M&A commands)
+- **Commands**: `.aiad/commands/ma-*.md` (3 M&A commands)
 - **Workflows**: `.claude/workflows/ma-*.workflow.md` (2 primary workflows)
 - **BRAVO Squad Session**: `.claude/session-context/2025-12-13-bravo-squad-ma-aiad-deployment-session.md`
 - **CHARLIE Squad Session**: `.claude/session-context/2025-12-13-charlie-squad-ma-command-workflow-integration-session.md`

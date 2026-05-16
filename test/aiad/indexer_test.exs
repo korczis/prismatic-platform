@@ -102,7 +102,7 @@ defmodule AIAD.IndexerTest do
       for spec <- specs do
         # Commands use "name" field
         assert is_binary(spec.source)
-        assert String.ends_with?(spec.source, ".cmd.md")
+        assert String.ends_with?(spec.source, ".md")
       end
     end
   end

@@ -52,9 +52,10 @@ defmodule PrismaticClaude.GenericCoordinationBridgeTest do
         lm_studio: :healthy
       }
 
-      healthy_providers = provider_health
-      |> Enum.filter(fn {_provider, health} -> health in [:healthy, :degraded] end)
-      |> Enum.map(fn {provider, _health} -> provider end)
+      healthy_providers =
+        provider_health
+        |> Enum.filter(fn {_provider, health} -> health in [:healthy, :degraded] end)
+        |> Enum.map(fn {provider, _health} -> provider end)
 
       assert :openai in healthy_providers
       assert :claude in healthy_providers
@@ -89,6 +90,7 @@ defmodule PrismaticClaude.GenericCoordinationBridgeTest do
         assert is_binary(task_spec["task"])
 
         constraints = task_spec["constraints"]
+
         if constraints do
           assert is_map(constraints)
         end
@@ -141,11 +143,13 @@ defmodule PrismaticClaude.GenericCoordinationBridgeTest do
   describe "event broadcasting" do
     test "broadcasts coordination events to all subscribers" do
       # Test event structure
-      event = {:agent_deployed, %{
-        agent_id: "agent-123",
-        provider: "openai",
-        status: "active"
-      }}
+      event =
+        {:agent_deployed,
+         %{
+           agent_id: "agent-123",
+           provider: "openai",
+           status: "active"
+         }}
 
       assert match?({:agent_deployed, _data}, event)
       {_type, data} = event
@@ -154,12 +158,14 @@ defmodule PrismaticClaude.GenericCoordinationBridgeTest do
     end
 
     test "broadcasts provider health changes" do
-      health_event = {:provider_health_changed, %{
-        provider: "claude",
-        old_status: :healthy,
-        new_status: :degraded,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
-      }}
+      health_event =
+        {:provider_health_changed,
+         %{
+           provider: "claude",
+           old_status: :healthy,
+           new_status: :degraded,
+           timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+         }}
 
       assert match?({:provider_health_changed, _data}, health_event)
     end
@@ -176,10 +182,11 @@ defmodule PrismaticClaude.GenericCoordinationBridgeTest do
       }
 
       # Simulate successful route
-      updated_metrics = %{initial_metrics |
-        total_requests: initial_metrics.total_requests + 1,
-        successful_routes: initial_metrics.successful_routes + 1,
-        provider_usage: Map.update(initial_metrics.provider_usage, :openai, 1, &(&1 + 1))
+      updated_metrics = %{
+        initial_metrics
+        | total_requests: initial_metrics.total_requests + 1,
+          successful_routes: initial_metrics.successful_routes + 1,
+          provider_usage: Map.update(initial_metrics.provider_usage, :openai, 1, &(&1 + 1))
       }
 
       assert updated_metrics.total_requests == 1
@@ -241,10 +248,14 @@ defmodule PrismaticClaude.GenericCoordinationBridgeTest do
   describe "error handling and resilience" do
     test "handles malformed requests gracefully" do
       malformed_requests = [
-        %{},  # empty map
-        %{"task" => nil},  # nil task
-        %{"agent_type" => ""},  # empty agent type
-        nil  # nil request
+        # empty map
+        %{},
+        # nil task
+        %{"task" => nil},
+        # empty agent type
+        %{"agent_type" => ""},
+        # nil request
+        nil
       ]
 
       Enum.each(malformed_requests, fn request ->
@@ -302,13 +313,16 @@ defmodule PrismaticClaude.GenericCoordinationBridgeTest do
 
   def constraints_generator do
     frequency([
-      {3, nil},  # 30% chance of no constraints
-      {7, map(%{  # 70% chance of having constraints
-        "max_cost" => float(min: 0.01, max: 1.0),
-        "max_latency" => integer(1000, 30_000),
-        "preferred_providers" => list(provider_generator(), min_length: 1, max_length: 3),
-        "required_capabilities" => list(capability_generator(), max_length: 3)
-      })}
+      # 30% chance of no constraints
+      {3, nil},
+      # 70% chance of having constraints
+      {7,
+       map(%{
+         "max_cost" => float(min: 0.01, max: 1.0),
+         "max_latency" => integer(1000, 30_000),
+         "preferred_providers" => list(provider_generator(), min_length: 1, max_length: 3),
+         "required_capabilities" => list(capability_generator(), max_length: 3)
+       })}
     ])
   end
 

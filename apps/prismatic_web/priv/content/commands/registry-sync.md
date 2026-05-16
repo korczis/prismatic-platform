@@ -28,7 +28,7 @@ image_alt = "/registry-sync - Prismatic Platform"
 
 In a platform with over 400 agents, 210 commands, and numerous pipelines and policies, the registry can drift from the actual filesystem state through several mechanisms: new components added without indexing, component files modified without registry updates, components removed without corresponding registry cleanup, or cross-references that become stale after rename operations. The `/registry-sync` command detects and resolves all of these drift scenarios through a comprehensive reconciliation process.
 
-The synchronization process operates bidirectionally. It scans the filesystem for AIAD component files (`.agent.md`, `.cmd.md`, `.pipeline.md`, `.policy.md`, `.adapter.md`) and compares them against the current registry state. New files trigger registry additions, missing files trigger registry removals, and modified files trigger registry updates. The indexing phase then rebuilds all cross-reference indexes, enabling fast lookup by name, category, authority level, status, and other metadata fields.
+The synchronization process operates bidirectionally. It scans the filesystem for AIAD component files (`.agent.md`, `.md`, `.pipeline.md`, `.policy.md`, `.adapter.md`) and compares them against the current registry state. New files trigger registry additions, missing files trigger registry removals, and modified files trigger registry updates. The indexing phase then rebuilds all cross-reference indexes, enabling fast lookup by name, category, authority level, status, and other metadata fields.
 
 This command operates under the **L2+** authority level and is executed by the `registry-sync-specialist` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the AIAD (Autonomous Intelligence Agent Design) standard.
 
@@ -42,7 +42,7 @@ Filesystem Scan (.aiad/)
     v
 [Discovery Phase]
     +---> Agent Files (.aiad/agents/*.agent.md)
-    +---> Command Files (.aiad/commands/*.cmd.md)
+    +---> Command Files (.aiad/commands/*.md)
     +---> Pipeline Files (.aiad/pipelines/*.pipeline.md)
     +---> Policy Files (.aiad/policies/*.policy.md)
     +---> Adapter Files (.aiad/adapters/*.adapter.md)

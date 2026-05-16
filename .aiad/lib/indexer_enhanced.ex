@@ -97,7 +97,7 @@ defmodule AIAD.IndexerEnhanced do
   Index all command files with timestamp enforcement
   """
   def index_commands(opts \\ []) do
-    index_directory(@commands_path, "*.cmd.md", :command, opts)
+    index_directory(@commands_path, "*.md", :command, opts)
   end
 
   @doc """
@@ -283,7 +283,7 @@ defmodule AIAD.IndexerEnhanced do
 
     ## Files Processed
 
-    All `.agent.md`, `.cmd.md`, and `.pipe.md` files were processed
+    All `.agent.md`, `.md`, and `.pipe.md` files were processed
     through the enhanced indexer with timestamp enforcement.
 
     ## Next Steps

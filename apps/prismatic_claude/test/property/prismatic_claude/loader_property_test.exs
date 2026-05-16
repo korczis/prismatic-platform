@@ -22,12 +22,10 @@ defmodule PrismaticClaude.LoaderPropertyTest do
 
   @tag :property
   property "discover/1 satisfies properties" do
-    check all root <- StreamData.term() do
+    check all(root <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Loader.discover(root)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

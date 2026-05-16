@@ -18,7 +18,7 @@ echo "────────────────────────�
 
 # Get current metrics for validation
 ACTUAL_AGENTS=$(find .aiad/agents/ -name "*.agent.md" | wc -l | tr -d ' ')
-ACTUAL_COMMANDS=$(find .aiad/commands/ -name "*.cmd.md" | wc -l | tr -d ' ')
+ACTUAL_COMMANDS=$(find .aiad/commands/ -name "*.md" | wc -l | tr -d ' ')
 ACTUAL_APPS=$(find apps/ -maxdepth 1 -type d | grep -v "^apps/$" | wc -l | tr -d ' ')
 
 echo "Current platform metrics:"

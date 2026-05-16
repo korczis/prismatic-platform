@@ -42,7 +42,7 @@ Successfully executed comprehensive AIAD ecosystem evolution achieving **75/100 
 
 #### Command Quality Assessment
 - **Full Implementation**: 100/100 commands (100% compliant)
-- **Proper Format**: All `.cmd.md` files correctly structured
+- **Proper Format**: All `.md` files correctly structured
 - **Registry Sync**: 100% synchronized with registry.jsonl
 
 #### Workflow Format Analysis

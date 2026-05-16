@@ -1,7 +1,7 @@
 #!/usr/bin/env elixir
 
 # Command Migration Tool
-# Converts command documentation from COMMAND_REGISTRY.md to .cmd.md format
+# Converts command documentation from COMMAND_REGISTRY.md to .md format
 #
 # Usage:
 #   elixir .aiad/tools/migrate-command.exs <command-name>
@@ -14,7 +14,7 @@
 
 defmodule CommandMigrator do
   @moduledoc """
-  Migrates command documentation from COMMAND_REGISTRY.md to AIAD .cmd.md format.
+  Migrates command documentation from COMMAND_REGISTRY.md to AIAD .md format.
 
   Extracts:
   - Command name and description
@@ -24,7 +24,7 @@ defmodule CommandMigrator do
   - Pipeline references
 
   Generates:
-  - Properly formatted .cmd.md file
+  - Properly formatted .md file
   - Machine-readable command-spec YAML block
   - Parameter validation rules
   - Comprehensive usage documentation
@@ -293,7 +293,7 @@ defmodule CommandMigrator do
   end
 
   defp generate_command_file(command_info, opts) do
-    output_path = Path.join(@aiad_commands_dir, "#{command_info.id}.cmd.md")
+    output_path = Path.join(@aiad_commands_dir, "#{command_info.id}.md")
 
     if File.exists?(output_path) and not opts[:force] do
       IO.puts("⚠️  File already exists: #{output_path}")
@@ -440,7 +440,7 @@ defmodule CommandMigrator do
 
     🔧 AIAD Command Migration Tool
 
-    Convert command documentation from COMMAND_REGISTRY.md to AIAD .cmd.md format
+    Convert command documentation from COMMAND_REGISTRY.md to AIAD .md format
 
     Usage:
       elixir .aiad/tools/migrate-command.exs <command-name> [options]
@@ -465,7 +465,7 @@ defmodule CommandMigrator do
       elixir .aiad/tools/migrate-command.exs --all --force
 
     Output:
-      Creates .cmd.md files in .aiad/commands/ directory
+      Creates .md files in .aiad/commands/ directory
 
     """)
   end

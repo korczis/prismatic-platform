@@ -1,1 +1,0 @@
-../../.aiad/commands/aiad-dashboard.cmd.md

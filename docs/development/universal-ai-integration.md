@@ -365,7 +365,7 @@ GET  /api/v1/universal-ai/monitor     - Task monitoring
 
 - **Session Context**: `.claude/session-context/2026-03-13-archer-supreme-universal-ai-integration-complete.md`
 - **Agent**: `.aiad/agents/universal-ai-coordinator.agent.md`
-- **Command**: `.aiad/commands/universal-ai.cmd.md`
+- **Command**: `.aiad/commands/universal-ai.md`
 - **Skill**: `.claude/skills/universal-ai.md`
 - **Memory**: Auto-memory updated with Universal AI details
 

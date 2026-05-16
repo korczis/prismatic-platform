@@ -22,7 +22,7 @@ defmodule PrismaticClaude.TranslatorPropertyTest do
 
   @tag :property
   property "to_canonical/1 satisfies properties" do
-    check all items <- StreamData.list_of(StreamData.term()) do
+    check all(items <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Translator.to_canonical(items)
       assert result != nil or is_nil(result)
@@ -30,8 +30,6 @@ defmodule PrismaticClaude.TranslatorPropertyTest do
       # Identity: empty input handling
       empty_result = PrismaticClaude.Translator.to_canonical([])
       assert empty_result == [] or is_tuple(empty_result)
-
     end
   end
-
 end

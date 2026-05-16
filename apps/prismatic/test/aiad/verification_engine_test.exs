@@ -57,7 +57,7 @@ defmodule AIAD.VerificationEngineTest do
       version: 1.0.0
       ```
       """,
-      ".aiad/commands/test-cmd.cmd.md" => """
+      ".aiad/commands/test-cmd.md" => """
       # Test Command
 
       ```command-spec
@@ -289,14 +289,14 @@ defmodule AIAD.VerificationEngineTest do
     end
 
     test "fails when command missing command-spec" do
-      invalid_cmd = Path.join(@test_project_dir, ".aiad/commands/invalid.cmd.md")
+      invalid_cmd = Path.join(@test_project_dir, ".aiad/commands/invalid.md")
       File.write!(invalid_cmd, "# Invalid Command\n\nNo spec block")
 
       {:ok, report} = VerificationEngine.verify_installation(@test_project_dir)
 
       commands_check = Enum.find(report.checks, &(&1.name == :commands_valid))
       assert {:fail, {:invalid_commands, commands}} = commands_check.result
-      assert "invalid.cmd.md" in commands
+      assert "invalid.md" in commands
     end
 
     test "passes when commands directory empty (optional)" do

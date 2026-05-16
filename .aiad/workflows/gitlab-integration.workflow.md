@@ -246,9 +246,9 @@ SECRET_KEY_BASE=very-long-secret-key
   - `.aiad/agents/gitlab-security-specialist.agent.md`
 
 - **Commands**:
-  - `.aiad/commands/gitlab-ci.cmd.md`
-  - `.aiad/commands/gitlab-mr.cmd.md`
-  - `.aiad/commands/gitlab-api.cmd.md`
+  - `.aiad/commands/gitlab-ci.md`
+  - `.aiad/commands/gitlab-mr.md`
+  - `.aiad/commands/gitlab-api.md`
 
 - **Workflows**:
   - `.aiad/workflows/gitlab-deployment.workflow.md`

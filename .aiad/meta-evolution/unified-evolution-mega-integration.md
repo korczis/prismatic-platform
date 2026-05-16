@@ -584,9 +584,9 @@ end
 - [Meta-Evolution Framework](./README.md)
 - [3NL Recursive Orchestrator](./3nl-recursive-orchestrator.md)
 - [Mycelial-Mendel Fusion](./mycelial-mendel-fusion.md)
-- [/mendelize Command](../commands/mendelize.cmd.md)
-- [/mycelialize Command](../commands/mycelialize.cmd.md)
-- [/evolve Command](../commands/evolve.cmd.md)
+- [/mendelize Command](../commands/mendelize.md)
+- [/mycelialize Command](../commands/mycelialize.md)
+- [/evolve Command](../commands/evolve.md)
 - [ARCHER SUPREME](../agents/archer/archer-supreme.agent.md)
 - [Holy Trinity](../trinity-bridge/)
 

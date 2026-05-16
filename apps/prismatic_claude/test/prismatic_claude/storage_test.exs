@@ -1,8 +1,9 @@
 defmodule PrismaticClaude.StorageTest do
   use ExUnit.Case, async: true
-  doctest PrismaticClaude.Storage
 
   alias PrismaticClaude.Storage
+
+  doctest PrismaticClaude.Storage
 
   setup do
     # Clean up test storage before each test
@@ -15,7 +16,8 @@ defmodule PrismaticClaude.StorageTest do
 
   describe "store_plan/2 and load_plan/1" do
     test "stores and loads a plan successfully" do
-      run_id = "test_run_#{:rand.uniform(10000)}"
+      run_id = "test_run_#{:rand.uniform(10_000)}"
+
       plan = %{
         agent: "optimizer",
         cohort: "A",
@@ -37,7 +39,8 @@ defmodule PrismaticClaude.StorageTest do
     end
 
     test "stores complex nested data structures" do
-      run_id = "complex_run_#{:rand.uniform(10000)}"
+      run_id = "complex_run_#{:rand.uniform(10_000)}"
+
       plan = %{
         agent: "deep_optimizer",
         nested: %{
@@ -59,7 +62,8 @@ defmodule PrismaticClaude.StorageTest do
 
   describe "store_eval/2 and load_eval/1" do
     test "stores and loads evaluation results" do
-      run_id = "eval_run_#{:rand.uniform(10000)}"
+      run_id = "eval_run_#{:rand.uniform(10_000)}"
+
       eval = %{
         primary_metric: 0.95,
         delta: 0.05,
@@ -84,7 +88,8 @@ defmodule PrismaticClaude.StorageTest do
 
   describe "store_result/2 and load_result/1" do
     test "stores and loads run results with metrics" do
-      run_id = "result_run_#{:rand.uniform(10000)}"
+      run_id = "result_run_#{:rand.uniform(10_000)}"
+
       result = %{
         latency_ms: 150,
         status: "completed",
@@ -113,11 +118,12 @@ defmodule PrismaticClaude.StorageTest do
   describe "list_plans/0" do
     test "lists all stored plans" do
       # Store multiple plans
-      run_ids = for i <- 1..5 do
-        run_id = "list_test_#{i}"
-        :ok = Storage.store_plan(run_id, %{cohort: "test_#{i}"})
-        run_id
-      end
+      run_ids =
+        for i <- 1..5 do
+          run_id = "list_test_#{i}"
+          :ok = Storage.store_plan(run_id, %{cohort: "test_#{i}"})
+          run_id
+        end
 
       assert {:ok, listed_ids} = Storage.list_plans()
 
@@ -135,11 +141,12 @@ defmodule PrismaticClaude.StorageTest do
   describe "list_evals/0" do
     test "lists all stored evaluations" do
       # Store multiple evals
-      run_ids = for i <- 1..3 do
-        run_id = "eval_list_test_#{i}"
-        :ok = Storage.store_eval(run_id, %{primary_metric: i * 0.1})
-        run_id
-      end
+      run_ids =
+        for i <- 1..3 do
+          run_id = "eval_list_test_#{i}"
+          :ok = Storage.store_eval(run_id, %{primary_metric: i * 0.1})
+          run_id
+        end
 
       assert {:ok, listed_ids} = Storage.list_evals()
 
@@ -152,11 +159,12 @@ defmodule PrismaticClaude.StorageTest do
   describe "list_results/0" do
     test "lists all stored results" do
       # Store multiple results
-      run_ids = for i <- 1..3 do
-        run_id = "result_list_test_#{i}"
-        :ok = Storage.store_result(run_id, %{latency_ms: i * 100})
-        run_id
-      end
+      run_ids =
+        for i <- 1..3 do
+          run_id = "result_list_test_#{i}"
+          :ok = Storage.store_result(run_id, %{latency_ms: i * 100})
+          run_id
+        end
 
       assert {:ok, listed_ids} = Storage.list_results()
 
@@ -168,7 +176,7 @@ defmodule PrismaticClaude.StorageTest do
 
   describe "store_artifact/3 and load_artifact/2" do
     test "stores and loads artifact files" do
-      run_id = "artifact_run_#{:rand.uniform(10000)}"
+      run_id = "artifact_run_#{:rand.uniform(10_000)}"
       artifact_name = "log.txt"
       content = "Run completed successfully\nFinal metrics: 0.95"
 
@@ -179,7 +187,7 @@ defmodule PrismaticClaude.StorageTest do
     end
 
     test "stores multiple artifacts for the same run" do
-      run_id = "multi_artifact_run_#{:rand.uniform(10000)}"
+      run_id = "multi_artifact_run_#{:rand.uniform(10_000)}"
 
       artifacts = [
         {"config.json", ~s({"learning_rate": 0.01})},
@@ -204,7 +212,7 @@ defmodule PrismaticClaude.StorageTest do
 
   describe "integration: full workflow" do
     test "complete plan → eval → result workflow" do
-      run_id = "integration_#{:rand.uniform(10000)}"
+      run_id = "integration_#{:rand.uniform(10_000)}"
 
       # Step 1: Store plan
       plan = %{
@@ -212,6 +220,7 @@ defmodule PrismaticClaude.StorageTest do
         cohort: "experimental",
         params: %{iterations: 100}
       }
+
       assert :ok = Storage.store_plan(run_id, plan)
 
       # Step 2: Store result
@@ -220,6 +229,7 @@ defmodule PrismaticClaude.StorageTest do
         status: "completed",
         iterations_completed: 100
       }
+
       assert :ok = Storage.store_result(run_id, result)
 
       # Step 3: Store evaluation
@@ -228,6 +238,7 @@ defmodule PrismaticClaude.StorageTest do
         delta: 0.08,
         winner: "experimental"
       }
+
       assert :ok = Storage.store_eval(run_id, eval)
 
       # Step 4: Store artifacts
@@ -264,11 +275,12 @@ defmodule PrismaticClaude.StorageTest do
       run_id = "concurrent_test"
 
       # Simulate concurrent writes
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          Storage.store_plan(run_id, %{iteration: i})
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            Storage.store_plan(run_id, %{iteration: i})
+          end)
+        end
 
       results = Task.await_many(tasks)
 

@@ -110,7 +110,7 @@ The AIAD Verification Engine Agent performs post-deployment validation through 8
 #### Check 6: Commands Valid
 
 **Validates**: All command files have valid `command-spec` blocks
-**Pass Criteria**: All `*.cmd.md` files contain ```command-spec code fence
+**Pass Criteria**: All `*.md` files contain ```command-spec code fence
 **Failure Reasons**:
 - `commands_dir_missing` - .aiad/commands/ directory doesn't exist
 - `invalid_commands` - List of commands missing command-spec blocks

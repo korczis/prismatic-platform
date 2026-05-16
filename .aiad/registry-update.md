@@ -24,7 +24,7 @@
 5. ✅ **pvm-tracer.agent.md** - Execution intelligence monitoring
 
 ### **New Commands Implemented** ✅
-1. ✅ **aiad-auto-evolution.cmd.md** - Autonomous evolution command
+1. ✅ **aiad-auto-evolution.md** - Autonomous evolution command
 
 ---
 

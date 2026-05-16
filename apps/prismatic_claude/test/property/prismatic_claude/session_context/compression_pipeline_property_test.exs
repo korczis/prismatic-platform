@@ -22,42 +22,37 @@ defmodule PrismaticClaude.SessionContext.CompressionPipelinePropertyTest do
 
   @tag :property
   property "compress_level_1_to_2/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.CompressionPipeline.compress_level_1_to_2(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "compress_level_2_to_3/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.CompressionPipeline.compress_level_2_to_3(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "compress_level_3_to_4/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.CompressionPipeline.compress_level_3_to_4(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "perform/1 satisfies properties" do
-    check all struct <- StreamData.term() do
+    check all(struct <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionContext.CompressionPipeline.perform(struct)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

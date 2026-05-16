@@ -374,8 +374,8 @@ defmodule Mix.Tasks.StackMode.Audit do
         version: "2.0.0"
       },
       command: %{
-        path: ".aiad/commands/stack-mode.cmd.md",
-        exists: File.exists?(".aiad/commands/stack-mode.cmd.md"),
+        path: ".aiad/commands/stack-mode.md",
+        exists: File.exists?(".aiad/commands/stack-mode.md"),
         version: "2.0.0"
       },
       patterns: %{

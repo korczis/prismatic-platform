@@ -254,12 +254,12 @@ defmodule PrismaticClaude.SessionContext.StorageTest do
 
       assert {:ok, promoted_session} =
                Storage.promote_to_level_2(session, %{
-                 compressed_file_path:
-                   ".claude/session-context/compressed/2025-11-17-test-session.json",
+                 compressed_file_path: ".claude/session-context/compressed/2025-11-17-test-session.json",
                  compression_ratio: 3.5
                })
 
       assert promoted_session.compression_level == 2
+
       assert promoted_session.compressed_file_path ==
                ".claude/session-context/compressed/2025-11-17-test-session.json"
 
@@ -291,6 +291,7 @@ defmodule PrismaticClaude.SessionContext.StorageTest do
                })
 
       assert promoted_session.compression_level == 3
+
       assert promoted_session.ir_file_path ==
                ".claude/session-context/ir/2025-11-17-test-session.json"
 
@@ -309,6 +310,7 @@ defmodule PrismaticClaude.SessionContext.StorageTest do
                })
 
       assert promoted_session.compression_level == 4
+
       assert promoted_session.pvm_file_path ==
                ".claude/session-context/pvm/2025-11-17-test-session.pvm"
 
@@ -397,10 +399,9 @@ defmodule PrismaticClaude.SessionContext.StorageTest do
         for _i <- 1..level do
           Storage.create_session(%{
             session_date: ~D[2025-11-17],
-            original_file_path:
-              ".claude/session-context/level-#{level}-#{:rand.uniform(10000)}.md",
+            original_file_path: ".claude/session-context/level-#{level}-#{:rand.uniform(10_000)}.md",
             compression_level: level,
-            compression_ratio: if(level > 1, do: level * 2.5, else: nil),
+            compression_ratio: if(level > 1, do: level * 2.5),
             quality_score: 80 + level * 5
           })
         end

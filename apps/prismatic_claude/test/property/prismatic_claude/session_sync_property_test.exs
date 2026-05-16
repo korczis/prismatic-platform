@@ -22,52 +22,46 @@ defmodule PrismaticClaude.SessionSyncPropertyTest do
 
   @tag :property
   property "force_save/1 satisfies properties" do
-    check all description <- StreamData.term() do
+    check all(description <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionSync.force_save(description)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "list_sessions/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionSync.list_sessions(opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "record_file_change/1 satisfies properties" do
-    check all file_path <- non_empty_string() do
+    check all(file_path <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionSync.record_file_change(file_path)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "record_git_commit/1 satisfies properties" do
-    check all commit_sha <- StreamData.term() do
+    check all(commit_sha <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionSync.record_git_commit(commit_sha)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "set_description/1 satisfies properties" do
-    check all description <- StreamData.term() do
+    check all(description <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.SessionSync.set_description(description)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

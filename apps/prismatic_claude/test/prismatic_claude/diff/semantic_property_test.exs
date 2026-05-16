@@ -16,15 +16,17 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
   @moduletag :property
 
   property "diff(a, a) always returns empty list" do
-    check all map <- map_generator() do
+    check all(map <- map_generator()) do
       diff = Semantic.diff(map, map)
       assert diff == []
     end
   end
 
   property "apply_patches reverses diff operation" do
-    check all original <- map_generator(),
-              modified <- map_generator() do
+    check all(
+            original <- map_generator(),
+            modified <- map_generator()
+          ) do
       patches = Semantic.diff(original, modified)
       result = Semantic.apply_patches(original, patches)
 
@@ -34,8 +36,10 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
   end
 
   property "merge with identical changes succeeds" do
-    check all base <- map_generator(),
-              changes <- list_of(patch_generator(), max_length: 10) do
+    check all(
+            base <- map_generator(),
+            changes <- list_of(patch_generator(), max_length: 10)
+          ) do
       # Apply same changes to create current and patch
       current = Semantic.apply_patches(base, changes)
       patch = Semantic.apply_patches(base, changes)
@@ -49,12 +53,14 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
   end
 
   property "merge is commutative for non-overlapping changes" do
-    check all base <- simple_map_generator(),
-              key1 <- atom(:alphanumeric),
-              key2 <- atom(:alphanumeric),
-              key1 != key2,
-              val1 <- simple_value_generator(),
-              val2 <- simple_value_generator() do
+    check all(
+            base <- simple_map_generator(),
+            key1 <- atom(:alphanumeric),
+            key2 <- atom(:alphanumeric),
+            key1 != key2,
+            val1 <- simple_value_generator(),
+            val2 <- simple_value_generator()
+          ) do
       # Create non-overlapping changes
       current = Map.put(base, key1, val1)
       patch = Map.put(base, key2, val2)
@@ -70,11 +76,13 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
   end
 
   property "conflicting changes are detected" do
-    check all base <- simple_map_generator(),
-              key <- atom(:alphanumeric),
-              val1 <- simple_value_generator(),
-              val2 <- simple_value_generator(),
-              val1 != val2 do
+    check all(
+            base <- simple_map_generator(),
+            key <- atom(:alphanumeric),
+            val1 <- simple_value_generator(),
+            val2 <- simple_value_generator(),
+            val1 != val2
+          ) do
       # Create conflicting changes to same key
       current = Map.put(base, key, val1)
       patch = Map.put(base, key, val2)
@@ -97,9 +105,11 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
   end
 
   property "nested map changes are tracked correctly" do
-    check all base <- nested_map_generator(3),
-              path <- list_of(atom(:alphanumeric), min_length: 1, max_length: 3),
-              value <- simple_value_generator() do
+    check all(
+            base <- nested_map_generator(3),
+            path <- list_of(atom(:alphanumeric), min_length: 1, max_length: 3),
+            value <- simple_value_generator()
+          ) do
       # Modify nested value
       modified = put_in_nested(base, path, value)
 
@@ -115,7 +125,7 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
   end
 
   property "large maps are handled efficiently" do
-    check all map <- large_map_generator(100) do
+    check all(map <- large_map_generator(100)) do
       # Create a modified version with 10% changes
       modified =
         map
@@ -137,8 +147,10 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
   end
 
   property "preview output is human-readable" do
-    check all base <- simple_map_generator(),
-              modified <- simple_map_generator() do
+    check all(
+            base <- simple_map_generator(),
+            modified <- simple_map_generator()
+          ) do
       patches = Semantic.diff(base, modified)
       preview = Semantic.preview(base, patches)
 
@@ -147,16 +159,18 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
 
       # Should contain operation markers
       if patches != [] do
-        has_markers = String.contains?(preview, "+") or
-                     String.contains?(preview, "-") or
-                     String.contains?(preview, "~")
+        has_markers =
+          String.contains?(preview, "+") or
+            String.contains?(preview, "-") or
+            String.contains?(preview, "~")
+
         assert has_markers
       end
     end
   end
 
   property "empty diff produces no changes" do
-    check all map <- map_generator() do
+    check all(map <- map_generator()) do
       empty_patches = []
       result = Semantic.apply_patches(map, empty_patches)
 
@@ -165,9 +179,11 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
   end
 
   property "adding and removing same key results in base" do
-    check all base <- simple_map_generator(),
-              key <- atom(:alphanumeric),
-              value <- simple_value_generator() do
+    check all(
+            base <- simple_map_generator(),
+            key <- atom(:alphanumeric),
+            value <- simple_value_generator()
+          ) do
       # Add a key
       patches_add = [{:add, "/#{key}", value}]
       intermediate = Semantic.apply_patches(base, patches_add)
@@ -182,9 +198,11 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
   end
 
   property "replace operation changes value correctly" do
-    check all base <- simple_map_generator(),
-              key <- existing_key(base),
-              new_value <- simple_value_generator() do
+    check all(
+            base <- simple_map_generator(),
+            key <- existing_key(base),
+            new_value <- simple_value_generator()
+          ) do
       patches = [{:replace, "/#{key}", new_value}]
       result = Semantic.apply_patches(base, patches)
 
@@ -248,9 +266,11 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
   end
 
   defp patch_generator do
-    gen all op <- member_of([:add, :remove, :replace]),
-            path <- string(:alphanumeric, min_length: 1, max_length: 10),
-            value <- simple_value_generator() do
+    gen all(
+          op <- member_of([:add, :remove, :replace]),
+          path <- string(:alphanumeric, min_length: 1, max_length: 10),
+          value <- simple_value_generator()
+        ) do
       {op, "/#{path}", value}
     end
   end
@@ -266,8 +286,7 @@ defmodule PrismaticClaude.Diff.SemanticPropertyTest do
 
   defp normalize_map(map) when is_map(map) do
     map
-    |> Enum.map(fn {k, v} -> {k, normalize_value(v)} end)
-    |> Enum.into(%{})
+    |> Map.new(fn {k, v} -> {k, normalize_value(v)} end)
     |> Enum.sort()
   end
 

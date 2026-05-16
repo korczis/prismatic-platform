@@ -189,7 +189,7 @@ defmodule AIAD.Turbo.CLI do
       path: source_path,
       aiad_path: aiad_path,
       agents_count: count_files(Path.join(aiad_path, "agents"), "*.agent.md"),
-      commands_count: count_files(Path.join(aiad_path, "commands"), "*.cmd.md"),
+      commands_count: count_files(Path.join(aiad_path, "commands"), "*.md"),
       pipelines_count: count_files(Path.join(aiad_path, "pipelines"), "*.pipe.md"),
       manifest: read_manifest(aiad_path),
       tooling: analyze_tooling(aiad_path),

@@ -1,1 +1,0 @@
-../../.aiad/commands/performance-profile.cmd.md

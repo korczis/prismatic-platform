@@ -166,10 +166,12 @@ defmodule PrismaticClaude.ResourceRegistryTest do
       ]
 
       for entry <- test_entries do
-        table = case entry.type do
-          :agent -> :prismatic_claude_agents
-          :command -> :prismatic_claude_commands
-        end
+        table =
+          case entry.type do
+            :agent -> :prismatic_claude_agents
+            :command -> :prismatic_claude_commands
+          end
+
         :ets.insert(table, {entry.id, entry})
       end
 
@@ -223,9 +225,10 @@ defmodule PrismaticClaude.ResourceRegistryTest do
 
     test "respects limit option" do
       # Insert multiple test entries
-      test_entries = for i <- 1..5 do
-        create_test_entry("agent-#{i}", :agent, "Agent #{i}", "test content")
-      end
+      test_entries =
+        for i <- 1..5 do
+          create_test_entry("agent-#{i}", :agent, "Agent #{i}", "test content")
+        end
 
       for entry <- test_entries do
         :ets.insert(:prismatic_claude_agents, {entry.id, entry})
@@ -324,7 +327,9 @@ defmodule PrismaticClaude.ResourceRegistryTest do
       {:ok, _result} = ResourceRegistry.rescan_sync()
 
       # Should receive telemetry event
-      assert_receive {:telemetry_event, [:prismatic_claude, :resource_registry, :scan_complete], measurements, metadata}, 5000
+      assert_receive {:telemetry_event, [:prismatic_claude, :resource_registry, :scan_complete], measurements,
+                      metadata},
+                     5000
 
       assert Map.has_key?(measurements, :duration_ms)
       assert Map.has_key?(measurements, :total_loaded)

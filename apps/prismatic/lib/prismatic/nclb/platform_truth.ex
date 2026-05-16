@@ -270,12 +270,12 @@ defmodule Prismatic.NCLB.PlatformTruth do
   end
 
   @doc """
-  Count AIAD commands (.cmd.md files in .aiad/commands/).
+  Count AIAD commands (.md files in .aiad/commands/).
   """
   @spec compute_commands() :: %{count: non_neg_integer()}
   def compute_commands do
     commands_dir = Path.join(platform_root(), ".aiad/commands")
-    count = count_files_matching(commands_dir, &String.ends_with?(&1, ".cmd.md"))
+    count = count_files_matching(commands_dir, &String.ends_with?(&1, ".md"))
     %{count: count}
   end
 

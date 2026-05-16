@@ -18,7 +18,7 @@ echo "1. Agent Ecosystem Analysis..."
 
 # Count AIAD agents
 agent_count=$(find .aiad -name "*.agent.md" | wc -l | tr -d ' ')
-command_count=$(find .aiad -name "*.cmd.md" | wc -l | tr -d ' ')
+command_count=$(find .aiad -name "*.md" | wc -l | tr -d ' ')
 
 echo "   AIAD Agents available: $agent_count"
 echo "   AIAD Commands available: $command_count"

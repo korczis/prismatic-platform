@@ -22,22 +22,19 @@ defmodule PrismaticClaude.Tickets.HealthCheckWorkerPropertyTest do
 
   @tag :property
   property "perform/1 satisfies properties" do
-    check all struct <- StreamData.term() do
+    check all(struct <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Tickets.HealthCheckWorker.perform(struct)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
   property "perform/1 satisfies properties" do
-    check all _job <- StreamData.term() do
+    check all(_job <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticClaude.Tickets.HealthCheckWorker.perform(_job)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

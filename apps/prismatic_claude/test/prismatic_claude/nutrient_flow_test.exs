@@ -25,10 +25,11 @@ defmodule PrismaticClaude.NutrientFlowTest do
 
   describe "nutrient flow tracking" do
     test "can start tracking a nutrient entering the organism" do
-      assert {:ok, flow_id} = NutrientFlow.start_tracking("req_test_001",
-        entry_point: "/v1/chat/completions",
-        metadata: %{tenant: "test_corp", model: "gpt-4"}
-      )
+      assert {:ok, flow_id} =
+               NutrientFlow.start_tracking("req_test_001",
+                 entry_point: "/v1/chat/completions",
+                 metadata: %{tenant: "test_corp", model: "gpt-4"}
+               )
 
       assert is_binary(flow_id)
       assert String.starts_with?(flow_id, "flow_req_test_001")
@@ -38,20 +39,23 @@ defmodule PrismaticClaude.NutrientFlowTest do
       {:ok, flow_id} = NutrientFlow.start_tracking("req_test_002")
 
       # Record multiple steps
-      assert :ok = NutrientFlow.record_step(flow_id, :blackboard_storage,
-        energy_cost: 0.5,
-        transformation: %{stored: true, location: "hot_memory"}
-      )
+      assert :ok =
+               NutrientFlow.record_step(flow_id, :blackboard_storage,
+                 energy_cost: 0.5,
+                 transformation: %{stored: true, location: "hot_memory"}
+               )
 
-      assert :ok = NutrientFlow.record_step(flow_id, :mendel_selection,
-        energy_cost: 1.2,
-        transformation: %{agent_selected: "gpt-4-agent"}
-      )
+      assert :ok =
+               NutrientFlow.record_step(flow_id, :mendel_selection,
+                 energy_cost: 1.2,
+                 transformation: %{agent_selected: "gpt-4-agent"}
+               )
 
-      assert :ok = NutrientFlow.record_step(flow_id, :runtime_execution,
-        energy_cost: 10.0,
-        transformation: %{tokens_generated: 150}
-      )
+      assert :ok =
+               NutrientFlow.record_step(flow_id, :runtime_execution,
+                 energy_cost: 10.0,
+                 transformation: %{tokens_generated: 150}
+               )
 
       # Verify flow contains all steps
       {:ok, flow} = NutrientFlow.get_flow(flow_id)
@@ -65,10 +69,11 @@ defmodule PrismaticClaude.NutrientFlowTest do
       NutrientFlow.record_step(flow_id, :blackboard_storage, energy_cost: 0.5)
       NutrientFlow.record_step(flow_id, :runtime_execution, energy_cost: 8.0)
 
-      assert :ok = NutrientFlow.complete(flow_id,
-        final_state: :success,
-        offspring: ["response_test_003"]
-      )
+      assert :ok =
+               NutrientFlow.complete(flow_id,
+                 final_state: :success,
+                 offspring: ["response_test_003"]
+               )
 
       # Flow should be marked as completed
       {:ok, flow} = NutrientFlow.get_flow(flow_id)
@@ -78,11 +83,12 @@ defmodule PrismaticClaude.NutrientFlowTest do
     end
 
     test "returns error when recording step for non-existent flow" do
-      assert {:error, :flow_not_found} = NutrientFlow.record_step(
-        "nonexistent_flow_id",
-        :some_component,
-        energy_cost: 1.0
-      )
+      assert {:error, :flow_not_found} =
+               NutrientFlow.record_step(
+                 "nonexistent_flow_id",
+                 :some_component,
+                 energy_cost: 1.0
+               )
     end
 
     test "returns error when completing non-existent flow" do
@@ -92,10 +98,11 @@ defmodule PrismaticClaude.NutrientFlowTest do
 
   describe "flow retrieval" do
     test "can retrieve active flow data" do
-      {:ok, flow_id} = NutrientFlow.start_tracking("req_test_004",
-        entry_point: "/v1/generate",
-        metadata: %{model: "llama-2"}
-      )
+      {:ok, flow_id} =
+        NutrientFlow.start_tracking("req_test_004",
+          entry_point: "/v1/generate",
+          metadata: %{model: "llama-2"}
+        )
 
       {:ok, flow} = NutrientFlow.get_flow(flow_id)
 
@@ -190,7 +197,8 @@ defmodule PrismaticClaude.NutrientFlowTest do
     test "detects blockages in nutrient flow" do
       {:ok, flow} = NutrientFlow.start_tracking("req_blockage_001")
       NutrientFlow.record_step(flow, :fast_component, energy_cost: 0.1)
-      NutrientFlow.record_step(flow, :slow_component, energy_cost: 50.0)  # Obvious blockage
+      # Obvious blockage
+      NutrientFlow.record_step(flow, :slow_component, energy_cost: 50.0)
       NutrientFlow.complete(flow)
 
       blockages = NutrientFlow.detect_blockages()

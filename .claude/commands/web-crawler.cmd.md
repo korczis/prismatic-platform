@@ -1,1 +1,0 @@
-../../.aiad/commands/web-crawler.cmd.md
