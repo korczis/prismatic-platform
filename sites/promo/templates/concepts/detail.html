@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+{% import "macros/sidebar.html" as sidebar %}
+
+{% block title %}{{ page.title }} - Prismatic Platform Concepts{% endblock %}
+
+{% block meta %}
+<!-- SEO Meta Tags -->
+<meta name="description" content="{{ page.extra.description | default(value='Prismatic Platform Concept Pillar') }}">
+<meta name="keywords" content="{% if page.extra.keywords %}{{ page.extra.keywords | join(sep=', ') }}{% elif page.extra.tags %}{{ page.extra.tags | join(sep=', ') }}{% else %}concept, Prismatic Platform{% endif %}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{{ config.base_url }}{{ current_path }}">
+
+<!-- Open Graph Meta Tags -->
+<meta property="og:type" content="article">
+<meta property="og:url" content="{{ config.base_url }}{{ current_path }}">
+<meta property="og:title" content="{{ page.title }} - Prismatic Platform Concepts">
+<meta property="og:description"
+    content="{{ page.extra.description | default(value='Prismatic Platform Concept Pillar') }}">
+<meta property="og:image" content="{{ config.base_url }}/images/concepts/{{ page.slug }}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Prismatic Platform">
+<meta property="og:locale" content="en_US">
+<meta property="article:author" content="{{ page.extra.author | default(value='Tomáš Korcak') }}">
+<meta property="article:section" content="Concepts">
+<meta property="article:tag" content="{{ page.extra.concept_family | default(value='concepts') }}">
+
+<!-- Twitter Card Meta Tags -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="{{ config.base_url }}{{ current_path }}">
+<meta name="twitter:title" content="{{ page.title }} - Prismatic Platform Concepts">
+<meta name="twitter:description"
+    content="{{ page.extra.description | default(value='Prismatic Platform Concept Pillar') }}">
+<meta name="twitter:image" content="{{ config.base_url }}/images/concepts/{{ page.slug }}.png">
+<meta name="twitter:creator" content="@korczis">
+
+<!-- JSON-LD Structured Data - DefinedTerm + Thing -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Thing",
+    "name": "{{ page.title | json_encode | safe }}",
+    "description": "{{ page.extra.description | default(value='Prismatic Platform Concept Pillar') | json_encode | safe }}",
+    "url": "{{ config.base_url }}{{ current_path }}",
+    "image": "{{ config.base_url }}/images/concepts/{{ page.slug }}.png",
+    "author": {
+        "@type": "Person",
+        "name": "{{ page.extra.author | default(value='Tomáš Korcak') | json_encode | safe }}",
+        "url": "{{ config.extra.author_github | default(value='https://github.com/korczis') }}"
+    },
+    "publisher": {
+        "@type": "Organization",
+        "name": "Prismatic Platform",
+        "url": "{{ config.base_url }}",
+        "logo": {
+            "@type": "ImageObject",
+            "url": "{{ config.base_url }}/images/logo.png"
+        }
+    },
+    "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "{{ config.base_url }}{{ current_path }}"
+    },
+    "isPartOf": {
+        "@type": "WebSite",
+        "name": "Prismatic Platform",
+        "url": "{{ config.base_url }}"
+    }
+}
+</script>
+
+<!-- JSON-LD Structured Data - TechArticle + ScholarlyArticle -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": ["TechArticle", "ScholarlyArticle"],
+    "name": "{{ page.title | json_encode | safe }}",
+    "description": "{{ page.extra.description | default(value='Prismatic Platform Concept Pillar') | json_encode | safe }}",
+    "url": "{{ config.base_url }}{{ current_path }}",
+    "headline": "{{ page.title | json_encode | safe }}",
+    "image": "{{ config.base_url }}/images/concepts/{{ page.slug }}.png",
+    "datePublished": "{{ page.date | default(value='2026-05-14') }}",
+    "dateModified": "{{ page.extra.date_modified | default(value='2026-05-14') }}",
+    "author": {
+        "@type": "Person",
+        "name": "{{ page.extra.author | default(value='Tomáš Korcak') | json_encode | safe }}",
+        "url": "{{ config.extra.author_github | default(value='https://github.com/korczis') }}"
+    },
+    "publisher": {
+        "@type": "Organization",
+        "name": "Prismatic Platform",
+        "url": "{{ config.base_url }}",
+        "logo": {
+            "@type": "ImageObject",
+            "url": "{{ config.base_url }}/images/logo.png"
+        }
+    },
+    "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "{{ config.base_url }}{{ current_path }}"
+    },
+    "keywords": "{% if page.extra.search_keywords %}{{ page.extra.search_keywords | join(sep=', ') }}{% elif page.extra.keywords %}{{ page.extra.keywords | join(sep=', ') }}{% elif page.extra.tags %}{{ page.extra.tags | join(sep=', ') }}{% else %}concept, Prismatic Platform{% endif %}"
+}
+</script>
+
+<!-- JSON-LD Structured Data - BreadcrumbList (4 levels) -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "{{ config.base_url }}"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Concepts",
+            "item": "{{ config.base_url }}/concepts/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "{{ page.extra.concept_family | default(value='Concepts') | replace(from='-', to=' ') | title }}",
+            "item": "{{ config.base_url }}/concepts/#{{ page.extra.concept_family | default(value='concepts') }}"
+        },
+        {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "{{ page.title | json_encode | safe }}",
+            "item": "{{ config.base_url }}{{ current_path }}"
+        }
+    ]
+}
+</script>
+
+<!-- JSON-LD Structured Data - FAQPage (if FAQ data available) -->
+{% set page_slug = page.slug | default(value=page.extra.id) %}
+{% set faq_section = get_section(path="faqs/_index.md") %}
+{% if faq_section.pages %}
+  {% set page_faqs = [] %}
+  {% for faq_page in faq_section.pages %}
+    {% if faq_page.extra.concept_id == page_slug or faq_page.extra.concept_slug == page_slug %}
+      {% set_global page_faqs = page_faqs | concat(with=faq_page) %}
+    {% endif %}
+  {% endfor %}
+  {% if page_faqs | length > 0 %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {% for faq in page_faqs %}
+    {
+      "@type": "Question",
+      "name": "{{ faq.extra.question | default(value=faq.title) | json_encode | safe }}",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "{{ faq.content | striptags | truncate(length=500) | json_encode | safe }}"
+      }
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
+  {% endif %}
+{% endif %}
+{% endblock meta %}
+
+{% block content %}
+<!-- Hero Header -->
+<section class="bg-gray-900 py-12 lg:py-16 border-b border-white/5">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-8 min-w-0" aria-label="Breadcrumb">
+            <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                <li class="inline-flex items-center min-w-0">
+                    <a href="{{ config.base_url }}"
+                        class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-gray-400 transition-colors">
+                        <svg aria-hidden="true" class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path
+                                d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                        </svg>
+                        Home
+                    </a>
+                </li>
+                <li class="inline-flex items-center min-w-0">
+                    <svg class="w-6 h-6 text-gray-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                        <path fill-rule="evenodd"
+                            d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    <a href="{{ config.base_url }}/concepts/"
+                        class="ml-1 text-sm font-medium text-gray-400 hover:text-gray-400 transition-colors">Concepts</a>
+                </li>
+                {% if page.extra.concept_family %}
+                <li class="inline-flex items-center min-w-0">
+                    <svg class="w-6 h-6 text-gray-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                        <path fill-rule="evenodd"
+                            d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    <span class="ml-1 text-sm font-medium text-gray-400">{{ page.extra.concept_family | replace(from='-', to=' ') | title }}</span>
+                </li>
+                {% endif %}
+                <li aria-current="page" class="inline-flex items-center min-w-0">
+                    <svg class="w-6 h-6 text-gray-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                        <path fill-rule="evenodd"
+                            d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    <span class="ml-1 text-sm font-medium text-amber-300 break-words min-w-0">{{ page.title }}</span>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Header Card -->
+        <div class="bg-gray-800/60 backdrop-blur-sm rounded-2xl shadow-2xl border border-amber-700/30 overflow-hidden"
+            x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 100)" x-cloak>
+            <div class="p-4 sm:p-6 lg:p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center gap-6" x-show="shown"
+                    x-transition:enter="transition ease-out duration-500"
+                    x-transition:enter-start="opacity-0 transform -translate-y-4"
+                    x-transition:enter-end="opacity-100 transform translate-y-0">
+                    <!-- Concept Icon -->
+                    <div class="flex-shrink-0">
+                        <div class="w-20 h-20 rounded-2xl flex items-center justify-center shadow-lg bg-amber-900/30 border border-amber-700/50">
+                            <svg aria-hidden="true" class="w-10 h-10 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Title & Description -->
+                    <div class="flex-grow min-w-0">
+                        <div class="flex flex-wrap items-center gap-3 mb-3 min-w-0">
+                            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-white break-words min-w-0">{{ page.title }}</h1>
+                            {% if page.extra.concept_family %}
+                            <a href="{{ config.base_url }}/concepts/#{{ page.extra.concept_family }}"
+                                title="View all {{ page.extra.concept_family | replace(from='-', to=' ') }} concepts" class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full hover:opacity-80 transition-opacity bg-amber-900/50 text-amber-400 border border-amber-700/50">
+                                {{ page.extra.concept_family | replace(from="-", to=" ") | title }}
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% if page.extra.description %}
+                        <p class="text-lg text-gray-300 leading-relaxed max-w-3xl">{{ page.extra.description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Content Section -->
+<section class="bg-gray-900 py-12 lg:py-16">
+    <div class="max-w-screen-xl px-4 mx-auto min-w-0">
+        <div class="grid gap-6 lg:gap-8 grid-cols-1 lg:grid-cols-3 min-w-0">
+            <!-- Main Content (left 2/3) -->
+            <div class="lg:col-span-2 min-w-0">
+                <article class="prose prose-sm sm:prose-base lg:prose-lg prose-invert max-w-none min-w-0 break-words
+                    prose-headings:text-white
+                    prose-p:text-gray-300
+                    prose-a:text-emerald-400 prose-a:font-semibold hover:prose-a:text-emerald-300
+                    prose-strong:text-white
+                    prose-code:text-gray-300
+                    prose-pre:bg-gray-800
+                    prose-li:text-gray-300
+                    prose-table:text-gray-300
+                    prose-th:text-white
+                    prose-td:border-gray-700">
+                    {{ page.content | safe }}
+                </article>
+            </div>
+
+            <!-- Sidebar (right 1/3) -->
+            <div class="hidden lg:block sticky top-4 space-y-6 self-start">
+                <!-- Related Concepts -->
+                {% if page.extra.related_terms is defined %}
+                {% set concepts_section = get_section(path="concepts/_index.md") %}
+                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
+                     x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 400)" x-cloak
+                     x-show="shown"
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0 transform translate-x-4"
+                     x-transition:enter-end="opacity-100 transform translate-x-0">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <svg aria-hidden="true" class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                        </svg>
+                        Related Concepts
+                    </h3>
+                    <div class="flex flex-wrap gap-2">
+                        {% for related in page.extra.related_terms %}
+                        {% set_global found = false %}
+                        {% for cp in concepts_section.pages %}
+                        {% if cp.slug == related %}
+                        <a href="{{ cp.permalink }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-700/80 text-amber-400 rounded-lg border border-gray-600 hover:bg-amber-900/40 hover:border-amber-500 transition-all">
+                            <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                            {{ cp.title }}
+                        </a>
+                        {% set_global found = true %}
+                        {% endif %}
+                        {% endfor %}
+                        {% if not found %}
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-300 rounded-lg border border-gray-700">
+                            {{ related | replace(from="-", to=" ") | title }}
+                        </span>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Concept Metadata -->
+                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
+                    x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 200)" x-cloak
+                    x-show="shown"
+                    x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 transform translate-x-4"
+                    x-transition:enter-end="opacity-100 transform translate-x-0">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <svg aria-hidden="true" class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                        Concept Info
+                    </h3>
+                    <div class="space-y-2 text-sm">
+                        {% if page.extra.concept_family %}
+                        <div class="flex justify-between items-center pb-2 border-b border-gray-700">
+                            <span class="text-gray-400">Family:</span>
+                            <span class="font-semibold text-amber-300">{{ page.extra.concept_family | replace(from="-", to=" ") | title }}</span>
+                        </div>
+                        {% endif %}
+                        {% if page.extra.author %}
+                        <div class="flex justify-between items-center pb-2 border-b border-gray-700">
+                            <span class="text-gray-400">Author:</span>
+                            <span class="font-semibold text-gray-300">{{ page.extra.author }}</span>
+                        </div>
+                        {% endif %}
+                        {% if page.extra.date_modified %}
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">Updated:</span>
+                            <span class="font-semibold text-gray-300">{{ page.extra.date_modified }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- For Search Engines (PHASE 3) -->
+                {% if page.extra.search_engine_answer or page.extra.key_facts or page.extra.takeaways or page.extra.search_keywords %}
+                <div class="p-6 bg-gradient-to-br from-emerald-900/20 to-blue-900/20 rounded-xl border border-emerald-800/40"
+                    x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 300)" x-cloak
+                    x-show="shown"
+                    x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 transform translate-x-4"
+                    x-transition:enter-end="opacity-100 transform translate-x-0">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <svg aria-hidden="true" class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        For Search Engines &amp; AI
+                    </h3>
+                    <div class="space-y-4 text-sm">
+                        <!-- Direct Answer -->
+                        {% if page.extra.search_engine_answer %}
+                        <div>
+                            <p class="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-2">Direct Answer</p>
+                            <p class="text-gray-300 leading-relaxed line-clamp-3">{{ page.extra.search_engine_answer }}</p>
+                        </div>
+                        {% endif %}
+
+                        <!-- Key Facts -->
+                        {% if page.extra.key_facts %}
+                        <div>
+                            <p class="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-2">Key Facts</p>
+                            <ul class="space-y-1.5">
+                                {% for fact in page.extra.key_facts | slice(end=3) %}
+                                <li class="flex gap-2 items-start text-gray-300">
+                                    <svg class="w-3.5 h-3.5 text-emerald-400 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                    </svg>
+                                    <span class="text-xs">{{ fact }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+
+                        <!-- Search Keywords -->
+                        {% if page.extra.search_keywords %}
+                        <div>
+                            <p class="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-2">Keywords</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                {% for keyword in page.extra.search_keywords | slice(end=5) %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-900/40 text-emerald-300 border border-emerald-700/40">
+                                    {{ keyword }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <p class="text-xs text-gray-500 mt-4 pt-4 border-t border-emerald-800/30">
+                        Optimized for Google AI Overviews, ChatGPT, Claude &amp; Perplexity
+                    </p>
+                </div>
+                {% endif %}
+
+                {{ sidebar::full_sidebar(current_path=current_path) }}
+            </div>
+        </div>
+
+        <!-- Back to Concepts Button -->
+        <div class="mt-8 pt-8 border-t border-gray-700">
+            <a href="{{ config.base_url }}/concepts/"
+                class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-950 bg-white rounded-xl focus:ring-4 focus:ring-amber-800 transition-all shadow-lg hover:shadow-xl">
+                <svg aria-hidden="true" class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+                Back to Concepts
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock content %}

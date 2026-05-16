@@ -1,0 +1,249 @@
+{
+  "concepts": [
+    {
+      "id": "graph-native-cognition",
+      "title": "Graph-Native Cognition",
+      "description": "AI systems that reason directly over network topologies using explicit node/edge models during inference.",
+      "full_description": "Graph-native cognition refers to AI systems that reason directly over network topologies rather than converting structured relationships into sequential text or vector representations. Unlike traditional NLP that treats relationships as emergent properties of token sequences, graph-native systems maintain explicit node/edge models during inference, enabling direct pattern matching on connection topology, transitive property verification, and causal pathway reconstruction.",
+      "related_concepts": ["topology-intelligence", "propagation-analysis", "epistemic-systems"],
+      "tags": ["ai", "reasoning", "graphs", "networks", "topology"],
+      "category": "cognitive_systems",
+      "confidence": 97,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/01-graph-native-cognition.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/architecture/"
+      ]
+    },
+    {
+      "id": "topology-intelligence",
+      "title": "Topology Intelligence",
+      "description": "Analysis of network structure to detect patterns, anomalies, and hidden relationships that traditional business intelligence cannot surface.",
+      "full_description": "Topology intelligence inverts the question that BI answers. Business intelligence asks 'What metrics reveal the organization's performance?' and applies statistical aggregation to historical data. Topology intelligence asks 'What network structure emerges from this set of relationships, and does it violate expected patterns?' — then uses that structural anomaly as the primary signal.",
+      "related_concepts": ["graph-native-cognition", "propagation-analysis", "bifurcation-intelligence"],
+      "tags": ["intelligence", "networks", "anomaly-detection", "due-diligence", "compliance"],
+      "category": "intelligence_analysis",
+      "confidence": 98,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/02-topology-intelligence.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/07-topology-intelligence-applications.md"
+      ]
+    },
+    {
+      "id": "epistemic-systems",
+      "title": "Epistemic Systems",
+      "description": "Computational architectures that track degrees of confidence in facts and the chains of evidence that justify them.",
+      "full_description": "Epistemic systems are computational architectures that track not just facts, but degrees of confidence in facts and the chains of evidence that justify them. An epistemic system distinguishes between three states: verified (backed by authoritative source), inferred (derived through logical chain), and plausible (possible given available evidence but unconfirmed). This enables principled reasoning about incomplete information — the core challenge of due diligence.",
+      "related_concepts": ["uncertainty-orchestration", "monte-carlo-reasoning", "confidence-scoring"],
+      "tags": ["reasoning", "uncertainty", "evidence", "confidence", "epistemology"],
+      "category": "cognitive_systems",
+      "confidence": 96,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/03-epistemic-systems.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/19-confidence-scoring.md"
+      ]
+    },
+    {
+      "id": "bifurcation-intelligence",
+      "title": "Bifurcation Intelligence",
+      "description": "Systematic discovery of decision points where contradictory narratives both fit available data, revealing hidden structures.",
+      "full_description": "Bifurcation intelligence is the systematic discovery and analysis of decision points where an organization's observable behavior splits into mutually incompatible paths under different assumptions. When two contradictory narratives both fit available data, bifurcation analysis asks: what additional observation would distinguish them? What information asymmetry makes one narrative undetectable from the outside?",
+      "related_concepts": ["topology-intelligence", "propagation-analysis", "uncertainty-orchestration"],
+      "tags": ["intelligence", "analysis", "contradictions", "fraud-detection", "risk"],
+      "category": "intelligence_analysis",
+      "confidence": 95,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/04-bifurcation-intelligence.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/cases/"
+      ]
+    },
+    {
+      "id": "uncertainty-orchestration",
+      "title": "Uncertainty Orchestration",
+      "description": "Computational discipline of managing investigation workflows where decisions must be made despite incomplete and contradictory information.",
+      "full_description": "Uncertainty orchestration is the computational discipline of managing investigation workflows where decisions must be made despite incomplete and contradictory information. Rather than treating uncertainty as a problem to eliminate, orchestration treats it as a resource: the structured gaps in knowledge become guides for follow-up investigation.",
+      "related_concepts": ["epistemic-systems", "monte-carlo-reasoning", "cognitive-operating-systems"],
+      "tags": ["uncertainty", "orchestration", "workflows", "investigation", "decision-making"],
+      "category": "cognitive_systems",
+      "confidence": 97,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/05-uncertainty-orchestration.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/14-dd-workflow.md"
+      ]
+    },
+    {
+      "id": "propagation-analysis",
+      "title": "Propagation Analysis",
+      "description": "Mathematical study of how properties, constraints, and anomalies cascade through a network.",
+      "full_description": "Propagation analysis is the mathematical study of how properties, constraints, and anomalies cascade through a network. Starting from an observation at one node (e.g., 'Entity A is sanctioned'), propagation analysis computes forward: which other nodes are affected? Which paths transmit the property? Where does propagation terminate?",
+      "related_concepts": ["topology-intelligence", "graph-native-cognition", "bifurcation-intelligence"],
+      "tags": ["propagation", "networks", "compliance", "sanctions", "risk"],
+      "category": "intelligence_analysis",
+      "confidence": 97,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/08-propagation-analysis.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/20-threat-detection.md"
+      ]
+    },
+    {
+      "id": "cognitive-operating-systems",
+      "title": "Cognitive Operating Systems",
+      "description": "Computational platforms that manage the lifecycle of reasoning tasks with OS-level resource allocation discipline.",
+      "full_description": "Cognitive operating systems are computational platforms that manage the lifecycle of reasoning tasks — including planning, execution, monitoring, and adaptation — with the same discipline that OS kernels manage processes. Just as a kernel allocates CPU, memory, and I/O resources to processes, a cognitive OS allocates computational resources (agents, data sources, reasoning time) to investigation goals.",
+      "related_concepts": ["aiad-agents", "uncertainty-orchestration", "agent-coordination"],
+      "tags": ["operating-systems", "agents", "coordination", "resource-allocation", "parallelism"],
+      "category": "cognitive_systems",
+      "confidence": 96,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/09-cognitive-operating-systems.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/agents/"
+      ]
+    },
+    {
+      "id": "monte-carlo-reasoning",
+      "title": "Monte Carlo Reasoning",
+      "description": "Probabilistic simulation over uncertain hypothesis spaces to estimate confidence in specific claims.",
+      "full_description": "Monte Carlo reasoning applies probabilistic simulation to investigation problems where exact computation is intractable. Given multiple uncertain hypotheses about a target (e.g., 'What is this company's true effective ownership?'), Monte Carlo reasoning samples from the space of plausible ownership structures, weights each by consistency with observed evidence, and computes statistics over samples to estimate confidence in specific claims.",
+      "related_concepts": ["epistemic-systems", "uncertainty-orchestration", "confidence-scoring"],
+      "tags": ["probability", "simulation", "reasoning", "confidence", "inference"],
+      "category": "cognitive_systems",
+      "confidence": 96,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/10-monte-carlo-reasoning.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/03-epistemic-systems.md"
+      ]
+    },
+    {
+      "id": "aiad-agents",
+      "title": "AIAD Agents",
+      "description": "Specialized autonomous software components combining domain expertise with LLM reasoning for specific investigation tasks.",
+      "full_description": "AIAD (AI-Augmented Development) agents are specialized autonomous software components that combine domain expertise (OSINT, due diligence, security, compliance) with large language model reasoning to accomplish specific investigation tasks. Unlike general-purpose LLMs, AIAD agents are narrowly focused, embedded in a coordination framework, and equipped with access to specialized data sources and tools.",
+      "related_concepts": ["cognitive-operating-systems", "osint-at-scale", "agent-coordination"],
+      "tags": ["agents", "ai", "automation", "specialization", "orchestration"],
+      "category": "cognitive_systems",
+      "confidence": 98,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/11-aiad-agents.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/agents/"
+      ]
+    },
+    {
+      "id": "osint-at-scale",
+      "title": "OSINT at Scale",
+      "description": "Automated querying and coordination of 128+ open-source intelligence sources with automatic conflict resolution.",
+      "full_description": "Traditional OSINT requires humans to know which sources to search, how to construct queries, and how to reconcile contradictory results. Prismatic scales OSINT by treating 128+ sources as pluggable 'adapters' coordinated by a central orchestration layer that automatically: (1) distributes queries to relevant sources in parallel, (2) normalizes results to consistent schema, (3) assigns credibility scores to each source and claim, (4) identifies contradictions, (5) triggers specialized agents to resolve conflicts.",
+      "related_concepts": ["data-integration", "confidence-scoring", "aiad-agents"],
+      "tags": ["osint", "intelligence", "scale", "automation", "sources"],
+      "category": "intelligence_systems",
+      "confidence": 98,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/12-osint-at-scale.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/lab/"
+      ]
+    },
+    {
+      "id": "kuzudb-graphs",
+      "title": "KuzuDB Property Graphs",
+      "description": "Typed property graph storage enabling topology analysis queries on structured business networks.",
+      "full_description": "KuzuDB is a property graph database built for OLAP (analytical) workloads on structured networks, which is precisely Prismatic's use case: ingest complex ownership networks, regulatory relationships, and transaction flows; then run topology analysis queries (reachability, cycle detection, pattern matching) that traditional SQL struggles with.",
+      "related_concepts": ["graph-native-cognition", "topology-intelligence", "architecture"],
+      "tags": ["database", "graphs", "storage", "architecture", "technology"],
+      "category": "technology_stack",
+      "confidence": 97,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/13-kuzudb-graphs.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/architecture/postgresql-kuzudb/"
+      ]
+    },
+    {
+      "id": "dd-workflow",
+      "title": "Due Diligence Workflow",
+      "description": "Five-phase investigation process: ingest, topology, epistemics, resolution, export.",
+      "full_description": "Prismatic's due diligence workflow decomposes M&A, regulatory, or compliance investigations into five phases: ingest, topology, epistemics, resolution, and export. Each phase builds on the previous, with automatic integration and conflict resolution.",
+      "related_concepts": ["uncertainty-orchestration", "cognitive-operating-systems", "confidence-scoring"],
+      "tags": ["due-diligence", "workflow", "process", "investigation", "m&a"],
+      "category": "workflows",
+      "confidence": 97,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/14-dd-workflow.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/cases/"
+      ]
+    },
+    {
+      "id": "elixir-otp",
+      "title": "Elixir/OTP Technology Stack",
+      "description": "Fault-tolerant, concurrent runtime providing lightweight processes, supervision trees, and hot code reloading.",
+      "full_description": "Elixir/OTP is chosen for Prismatic because it combines fault tolerance, concurrency, and hot code reloading in ways that match the operational requirements of autonomous AI investigations: 552 agents must coordinate reliably, failures in one agent must not crash the platform, and system updates must not interrupt ongoing investigations.",
+      "related_concepts": ["cognitive-operating-systems", "architecture", "agent-coordination"],
+      "tags": ["technology", "erlang", "concurrency", "reliability", "architecture"],
+      "category": "technology_stack",
+      "confidence": 97,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/15-elixir-otp.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/architecture/"
+      ]
+    },
+    {
+      "id": "compliance-automation",
+      "title": "Compliance Automation",
+      "description": "Automated enforcement of CER, NIS2, and AML/KYC requirements through topology intelligence and epistemic reasoning.",
+      "full_description": "Compliance (CER, NIS2, AML/KYC) is automatable when reasoning requirements are explicit and verifiable. Prismatic codifies compliance logic as topology intelligence rules and epistemic frameworks, then enforces them at agent invocation.",
+      "related_concepts": ["topology-intelligence", "propagation-analysis", "confidence-scoring"],
+      "tags": ["compliance", "automation", "regulation", "cer", "nis2", "aml"],
+      "category": "applications",
+      "confidence": 96,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/16-compliance-automation.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/cases/"
+      ]
+    },
+    {
+      "id": "data-integration",
+      "title": "Data Integration",
+      "description": "Multi-layer process: source adapters, entity resolution, relationship fusion creating unified graphs from fragmented sources.",
+      "full_description": "Real-world investigations have data scattered across 10-50+ sources. Prismatic integrates fragmented data through three layers: source adapters normalize heterogeneous schemas, entity resolution deduplicates records, and relationship fusion resolves contradictory claims using Bayesian inference.",
+      "related_concepts": ["osint-at-scale", "confidence-scoring", "epistemic-systems"],
+      "tags": ["integration", "data", "sources", "normalization", "fusion"],
+      "category": "technology_stack",
+      "confidence": 97,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/17-data-integration.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/lab/"
+      ]
+    },
+    {
+      "id": "real-time-updates",
+      "title": "Real-Time Updates",
+      "description": "Continuous investigation monitoring with automatic re-analysis when new data arrives from standing subscriptions.",
+      "full_description": "Prismatic maintains standing investigations that update automatically as new data arrives. This is essential for compliance monitoring (NIS2, CER) where risk profiles change when companies acquire new shareholders, suppliers change, or entities appear on new sanctions lists.",
+      "related_concepts": ["compliance-automation", "uncertainty-orchestration", "dd-workflow"],
+      "tags": ["real-time", "monitoring", "updates", "streaming", "compliance"],
+      "category": "capabilities",
+      "confidence": 95,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/18-real-time-updates.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/cases/"
+      ]
+    },
+    {
+      "id": "confidence-scoring",
+      "title": "Confidence Scoring",
+      "description": "Explicit, auditable confidence distribution combining source credibility, evidence convergence, and logical consistency.",
+      "full_description": "Confidence scoring in Prismatic is not a black-box probability — it is an explicit, auditable chain connecting source credibility, evidence consistency, and domain logic. Every claim in Prismatic output includes its confidence distribution and the evidence supporting it.",
+      "related_concepts": ["epistemic-systems", "monte-carlo-reasoning", "data-integration"],
+      "tags": ["confidence", "scoring", "transparency", "evidence", "reasoning"],
+      "category": "cognitive_systems",
+      "confidence": 98,
+      "citations": [
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/19-confidence-scoring.md",
+        "https://prismatic-reality-com.github.io/prismatic-promo/docs/answers/03-epistemic-systems.md"
+      ]
+    }
+  ],
+  "metadata": {
+    "version": "1.0.0",
+    "generated": "2026-05-14",
+    "total_concepts": 20,
+    "all_valid": true,
+    "cross_references_verified": true
+  }
+}

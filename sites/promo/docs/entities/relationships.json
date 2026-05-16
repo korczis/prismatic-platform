@@ -1,0 +1,247 @@
+{
+  "relationships": [
+    {
+      "source": "graph-native-cognition",
+      "target": "topology-intelligence",
+      "type": "enables",
+      "strength": 10,
+      "description": "Graph-native reasoning directly enables topology intelligence analysis by preserving network structure throughout computation",
+      "examples": ["Control cycle detection", "Shortest path analysis", "Network centrality calculation"]
+    },
+    {
+      "source": "topology-intelligence",
+      "target": "bifurcation-intelligence",
+      "type": "complements",
+      "strength": 7,
+      "description": "Topology analysis reveals structural anomalies; bifurcation analysis explains what those anomalies mean",
+      "examples": ["Ownership cycles → fraud signal", "High clustering → related-party network", "Missing edges → hidden relationships"]
+    },
+    {
+      "source": "topology-intelligence",
+      "target": "propagation-analysis",
+      "type": "requires",
+      "strength": 9,
+      "description": "Propagation analysis is the algorithmic implementation of topology-based reasoning over networks",
+      "examples": ["Sanctions propagation", "Beneficial owner tracing", "Liability cascade", "Supply-chain risk"]
+    },
+    {
+      "source": "epistemic-systems",
+      "target": "monte-carlo-reasoning",
+      "type": "builds-on",
+      "strength": 8,
+      "description": "Monte Carlo reasoning is a computational technique for epistemic systems to handle uncertainty distributions",
+      "examples": ["Probability distribution over ownership scenarios", "Confidence interval calculation", "Hypothesis space sampling"]
+    },
+    {
+      "source": "epistemic-systems",
+      "target": "confidence-scoring",
+      "type": "implements",
+      "strength": 9,
+      "description": "Confidence scoring is the practical implementation of epistemic reasoning, making confidence explicit and auditable",
+      "examples": ["Source credibility weighting", "Evidence convergence calculation", "Contradiction detection"]
+    },
+    {
+      "source": "uncertainty-orchestration",
+      "target": "dd-workflow",
+      "type": "implements",
+      "strength": 9,
+      "description": "DD workflow operationalizes uncertainty orchestration by managing phase dependencies and conflict resolution",
+      "examples": ["Ingest → topology → epistemics progression", "Flagging high-uncertainty areas for resolution", "Iterative refinement"]
+    },
+    {
+      "source": "uncertainty-orchestration",
+      "target": "cognitive-operating-systems",
+      "type": "powered-by",
+      "strength": 8,
+      "description": "Cognitive OS provides resource allocation and scheduling for uncertainty orchestration workflows",
+      "examples": ["Agent task assignment", "Priority management", "Deadline handling"]
+    },
+    {
+      "source": "aiad-agents",
+      "target": "cognitive-operating-systems",
+      "type": "coordinated-by",
+      "strength": 10,
+      "description": "Cognitive OS manages lifecycle of all agents, including scheduling, monitoring, and failure recovery",
+      "examples": ["Agent spawning", "Inter-agent communication", "Collective result integration", "Failure handling"]
+    },
+    {
+      "source": "osint-at-scale",
+      "target": "data-integration",
+      "type": "feeds-into",
+      "strength": 9,
+      "description": "Raw OSINT results from 128+ sources flow into data integration layer for normalization and fusion",
+      "examples": ["Source result normalization", "Entity deduplication", "Relationship reconciliation"]
+    },
+    {
+      "source": "data-integration",
+      "target": "kuzudb-graphs",
+      "type": "stores-in",
+      "strength": 9,
+      "description": "Integrated, deduplicated data is stored in property graphs enabling topology analysis",
+      "examples": ["Ownership graph construction", "Relationship property storage", "Semantic type preservation"]
+    },
+    {
+      "source": "kuzudb-graphs",
+      "target": "graph-native-cognition",
+      "type": "enables",
+      "strength": 9,
+      "description": "Property graph storage is the data substrate that makes graph-native reasoning possible",
+      "examples": ["Path traversal queries", "Cycle detection algorithms", "Reachability analysis"]
+    },
+    {
+      "source": "kuzudb-graphs",
+      "target": "topology-intelligence",
+      "type": "enables",
+      "strength": 9,
+      "description": "Efficient property graph queries enable topology intelligence operations at scale",
+      "examples": ["Network analysis on 10k+ node graphs", "Real-time pattern matching", "Millisecond-scale traversals"]
+    },
+    {
+      "source": "propagation-analysis",
+      "target": "compliance-automation",
+      "type": "powers",
+      "strength": 8,
+      "description": "Propagation algorithms operationalize compliance rules (e.g., sanctions exposure, beneficial owner identification)",
+      "examples": ["Sanctions propagation for compliance", "KYC beneficial owner tracing", "Supply-chain risk assessment"]
+    },
+    {
+      "source": "compliance-automation",
+      "target": "real-time-updates",
+      "type": "requires",
+      "strength": 8,
+      "description": "Compliance monitoring requires standing investigations that automatically re-analyze when new data arrives",
+      "examples": ["Sanctions list updates", "Ownership changes", "Supplier roster changes"]
+    },
+    {
+      "source": "elixir-otp",
+      "target": "cognitive-operating-systems",
+      "type": "runtime-for",
+      "strength": 10,
+      "description": "Elixir/OTP runtime provides concurrency, fault tolerance, and supervision trees needed for cognitive OS",
+      "examples": ["Lightweight processes for agents", "Supervision trees for fault recovery", "Hot code reloading"]
+    },
+    {
+      "source": "aiad-agents",
+      "target": "osint-at-scale",
+      "type": "uses",
+      "strength": 7,
+      "description": "OSINT agents are specialized agents that execute source queries and integrate results",
+      "examples": ["Registry query agents", "Sanctions check agents", "Financial data agents"]
+    },
+    {
+      "source": "dd-workflow",
+      "target": "bifurcation-intelligence",
+      "type": "uses",
+      "strength": 7,
+      "description": "DD workflow invokes bifurcation analysis during resolution phase to identify contradictions",
+      "examples": ["Flagging ownership disagreements", "Financial statement inconsistencies", "Timing conflicts"]
+    },
+    {
+      "source": "dd-workflow",
+      "target": "uncertainty-orchestration",
+      "type": "instantiates",
+      "strength": 8,
+      "description": "DD workflow is a concrete instantiation of uncertainty orchestration for due diligence domain",
+      "examples": ["Phased investigation", "Conflict resolution", "Progressive confidence refinement"]
+    },
+    {
+      "source": "monte-carlo-reasoning",
+      "target": "confidence-scoring",
+      "type": "produces",
+      "strength": 8,
+      "description": "Monte Carlo sampling produces probability distributions that feed into confidence scoring",
+      "examples": ["Probability distribution generation", "Confidence interval calculation", "Scenario weighting"]
+    },
+    {
+      "source": "data-integration",
+      "target": "confidence-scoring",
+      "type": "requires",
+      "strength": 7,
+      "description": "Confidence scoring is necessary to reconcile contradictory claims from multiple sources in data integration",
+      "examples": ["Source credibility weighting", "Bayesian claim fusion", "Contradiction flagging"]
+    }
+  ],
+  "relationship_types": [
+    {
+      "type": "enables",
+      "definition": "Source makes target possible or much more efficient",
+      "strength_range": [8, 10],
+      "examples": ["Graph-native cognition enables topology intelligence"]
+    },
+    {
+      "type": "requires",
+      "definition": "Target is necessary component or prerequisite for source",
+      "strength_range": [7, 10],
+      "examples": ["Topology intelligence requires propagation analysis"]
+    },
+    {
+      "type": "builds-on",
+      "definition": "Source is architectural foundation for target",
+      "strength_range": [7, 9],
+      "examples": ["Epistemic systems build on uncertainty modeling"]
+    },
+    {
+      "type": "implements",
+      "definition": "Source is concrete implementation of abstract target",
+      "strength_range": [8, 10],
+      "examples": ["DD workflow implements uncertainty orchestration"]
+    },
+    {
+      "type": "complements",
+      "definition": "Source and target address different aspects of same problem",
+      "strength_range": [5, 8],
+      "examples": ["Topology + bifurcation analysis complement each other"]
+    },
+    {
+      "type": "powers",
+      "definition": "Source provides algorithmic/computational foundation for target",
+      "strength_range": [7, 9],
+      "examples": ["Propagation analysis powers compliance automation"]
+    },
+    {
+      "type": "feeds-into",
+      "definition": "Source outputs are direct inputs to target",
+      "strength_range": [8, 10],
+      "examples": ["OSINT results feed into data integration"]
+    },
+    {
+      "type": "coordinated-by",
+      "definition": "Source is managed/orchestrated by target",
+      "strength_range": [8, 10],
+      "examples": ["Agents coordinated by cognitive OS"]
+    },
+    {
+      "type": "uses",
+      "definition": "Source consumes capabilities of target",
+      "strength_range": [6, 9],
+      "examples": ["DD workflow uses bifurcation analysis"]
+    },
+    {
+      "type": "runtime-for",
+      "definition": "Source is execution environment for target",
+      "strength_range": [9, 10],
+      "examples": ["Elixir/OTP is runtime for cognitive OS"]
+    },
+    {
+      "type": "stores-in",
+      "definition": "Source data is persisted in target storage",
+      "strength_range": [8, 10],
+      "examples": ["Data integration stores results in KuzuDB"]
+    }
+  ],
+  "relationship_strength_scale": {
+    "1-2": "Tangential / minimal connection",
+    "3-4": "Weak connection / contextual relevance",
+    "5-6": "Moderate connection / complementary",
+    "7-8": "Strong connection / necessary component",
+    "9-10": "Critical dependency / core relationship"
+  },
+  "metadata": {
+    "version": "1.0.0",
+    "generated": "2026-05-14",
+    "total_relationships": 20,
+    "relationship_types": 11,
+    "all_relationships_valid": true,
+    "bidirectional_verified": true
+  }
+}

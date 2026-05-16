@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% import "macros/sidebar.html" as sidebar %}
+{% import "macros/breadcrumbs.html" as breadcrumbs %}
+
+{% block title %}Concept Pillars - Prismatic Platform{% endblock %}
+
+{% block meta %}
+<!-- SEO Meta Tags -->
+<meta name="description" content="Canonical reference for Prismatic concept pillars: topology intelligence, graph-native cognition, epistemic systems, propagation analysis, bifurcation intelligence, uncertainty orchestration, Monte Carlo reasoning, cognitive operating systems. Each concept operationalised in code.">
+<meta name="keywords" content="topology intelligence, graph-native cognition, epistemic systems, propagation analysis, bifurcation intelligence, uncertainty orchestration, Monte Carlo reasoning, cognitive operating systems, cognitive infrastructure, concepts, conceptual authority">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{{ config.base_url }}/concepts/">
+
+<!-- Open Graph Meta Tags -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Concept Pillars - Prismatic Platform Conceptual Authority">
+<meta property="og:description" content="20+ concept pillars spanning cognitive systems, intelligence analysis, technology stack, workflows, and applications.">
+<meta property="og:url" content="{{ config.base_url }}/concepts/">
+<meta property="og:image" content="{{ config.base_url }}/images/sections/concepts.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Prismatic Platform">
+
+<!-- Twitter Card Meta Tags -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Concept Pillars - Prismatic Platform">
+<meta name="twitter:description" content="Canonical reference for Prismatic conceptual vocabulary: topology intelligence, graph-native cognition, epistemic systems, and more.">
+<meta name="twitter:image" content="{{ config.base_url }}/images/sections/concepts.png">
+
+<!-- JSON-LD Structured Data - CollectionPage -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Prismatic Platform Concept Pillars",
+    "description": "Canonical reference for Prismatic platform conceptual vocabulary with 20+ concept pillars organized into 6 families: structure, dynamics, inference, governance, technology stack, and workflows",
+    "url": "{{ config.base_url }}/concepts/",
+    "inLanguage": "en-US",
+    "author": {
+        "@type": "Person",
+        "name": "Tomáš Korcak",
+        "url": "https://github.com/korczis"
+    },
+    "publisher": {
+        "@type": "Organization",
+        "name": "Prismatic Platform",
+        "url": "{{ config.base_url }}",
+        "logo": {
+            "@type": "ImageObject",
+            "url": "{{ config.base_url }}/images/logo.png"
+        }
+    },
+    "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "{{ config.base_url }}/concepts/"
+    },
+    "isPartOf": {
+        "@type": "WebSite",
+        "name": "Prismatic Platform",
+        "url": "{{ config.base_url }}"
+    }
+}
+</script>
+
+<!-- JSON-LD Structured Data - BreadcrumbList -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "{{ config.base_url }}"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Concepts",
+            "item": "{{ config.base_url }}/concepts/"
+        }
+    ]
+}
+</script>
+{% endblock meta %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-gray-900 py-12 lg:py-16 border-b border-white/5">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        {{ breadcrumbs::section(section_title=section.title) }}
+        <div class="mb-4">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-gray-400 bg-amber-900/30 rounded-full uppercase border border-white/10">
+                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                Authority
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black text-white mb-4 break-words min-w-0">
+                Concept <span class="text-amber-400">Pillars</span>
+            </h1>
+            <p class="text-base sm:text-lg text-gray-400 max-w-3xl leading-relaxed break-words min-w-0">
+                Canonical reference for the conceptual vocabulary of Prismatic Platform. {{ section.pages | length }}+ concept pillars organized into 6 families: structure, dynamics, inference, governance, technology stack, and workflows. Each concept operationalised in code with traceable implementation.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Concept Families Grid -->
+<section class="bg-gray-900 py-12 lg:py-16">
+    <div class="max-w-screen-xl px-4 mx-auto min-w-0">
+        <div class="grid gap-6 lg:gap-8 grid-cols-1 lg:grid-cols-4 min-w-0">
+            <!-- Main Content (3/4) -->
+            <div class="lg:col-span-3 min-w-0">
+                <!-- Concept Families -->
+                <div class="space-y-10">
+                    {% set concept_families = [
+                        {
+                            "id": "cognitive_systems_family",
+                            "title": "Cognitive Systems",
+                            "description": "Core AI and reasoning systems that enable investigation intelligence",
+                            "color": "amber",
+                            "icon": "lightning"
+                        },
+                        {
+                            "id": "intelligence_analysis_family",
+                            "title": "Intelligence Analysis",
+                            "description": "Pattern detection, network analysis, and anomaly discovery",
+                            "color": "blue",
+                            "icon": "chart-bar"
+                        },
+                        {
+                            "id": "technology_stack_family",
+                            "title": "Technology Stack",
+                            "description": "Underlying systems, databases, and operational infrastructure",
+                            "color": "slate",
+                            "icon": "cog"
+                        },
+                        {
+                            "id": "workflows_family",
+                            "title": "Workflows & Processes",
+                            "description": "Investigation processes and operational discipline",
+                            "color": "teal",
+                            "icon": "arrows-right-left"
+                        },
+                        {
+                            "id": "applications_family",
+                            "title": "Applications & Domains",
+                            "description": "Domain-specific operational deployments",
+                            "color": "emerald",
+                            "icon": "building-library"
+                        },
+                        {
+                            "id": "capabilities_family",
+                            "title": "Core Capabilities",
+                            "description": "Essential platform features and operational modes",
+                            "color": "purple",
+                            "icon": "rocket-launch"
+                        }
+                    ] %}
+
+                    {% for family in concept_families %}
+                    <!-- Family Card -->
+                    <div class="bg-gray-800 rounded-2xl border border-gray-700 overflow-hidden shadow-lg hover:shadow-xl hover:border-{{ family.color }}-600/50 transition-all"
+                        x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 100)" x-cloak
+                        x-show="shown"
+                        x-transition:enter="transition ease-out duration-500"
+                        x-transition:enter-start="opacity-0 transform -translate-y-4"
+                        x-transition:enter-end="opacity-100 transform translate-y-0">
+
+                        <!-- Family Header -->
+                        <div class="p-6 sm:p-8 border-b border-gray-700 bg-gray-800/50 backdrop-blur-sm">
+                            <div class="flex items-start gap-4">
+                                <div class="w-14 h-14 rounded-xl flex items-center justify-center bg-{{ family.color }}-900/30 border border-{{ family.color }}-700/50 flex-shrink-0">
+                                    <svg aria-hidden="true" class="w-7 h-7 text-{{ family.color }}-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                    </svg>
+                                </div>
+                                <div class="flex-grow min-w-0">
+                                    <h2 class="text-xl sm:text-2xl font-black text-white mb-2">{{ family.title }}</h2>
+                                    <p class="text-sm sm:text-base text-gray-400">{{ family.description }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Concepts in Family (placeholder for PHASE 3) -->
+                        <div class="p-6 sm:p-8 space-y-3">
+                            <div class="text-sm text-gray-400">
+                                <span class="font-semibold text-gray-300">Concepts in this family:</span>
+                                <p class="mt-2 text-gray-500">(Population from JSON entity data in PHASE 3)</p>
+                            </div>
+                            <div class="pt-2">
+                                <a href="#{{ family.id }}"
+                                    class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-{{ family.color }}-600 hover:bg-{{ family.color }}-700 rounded-lg transition-colors">
+                                    View Family
+                                    <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Back Link -->
+                <div class="mt-12 pt-8 border-t border-gray-700">
+                    <a href="{{ config.base_url }}/"
+                        class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-950 bg-white rounded-xl focus:ring-4 focus:ring-amber-800 transition-all shadow-lg hover:shadow-xl">
+                        <svg aria-hidden="true" class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        Back to Home
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sidebar (1/4) -->
+            <div class="hidden lg:block sticky top-4 space-y-6 self-start">
+                <!-- Quick Stats -->
+                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
+                    x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 200)" x-cloak
+                    x-show="shown"
+                    x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 transform translate-x-4"
+                    x-transition:enter-end="opacity-100 transform translate-x-0">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <svg aria-hidden="true" class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                        Overview
+                    </h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between items-center pb-2 border-b border-gray-700">
+                            <span class="text-gray-400">Total Concepts:</span>
+                            <span class="font-bold text-amber-400">{{ section.pages | length }}</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-2 border-b border-gray-700">
+                            <span class="text-gray-400">Concept Families:</span>
+                            <span class="font-bold text-amber-400">6</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">Status:</span>
+                            <span class="font-bold text-emerald-400">Authority</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Related Sections -->
+                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
+                    x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 300)" x-cloak
+                    x-show="shown"
+                    x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 transform translate-x-4"
+                    x-transition:enter-end="opacity-100 transform translate-x-0">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <svg aria-hidden="true" class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                        Related
+                    </h3>
+                    <div class="space-y-2">
+                        <a href="{{ config.base_url }}/glossary/" class="block text-sm px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-700/50 transition-colors">
+                            Glossary
+                        </a>
+                        <a href="{{ config.base_url }}/architecture/" class="block text-sm px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-700/50 transition-colors">
+                            Architecture
+                        </a>
+                        <a href="{{ config.base_url }}/philosophy/" class="block text-sm px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-700/50 transition-colors">
+                            Philosophy
+                        </a>
+                        <a href="{{ config.base_url }}/comparisons/" class="block text-sm px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-700/50 transition-colors">
+                            Comparisons
+                        </a>
+                    </div>
+                </div>
+
+                {{ sidebar::full_sidebar(current_path=current_path) }}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %}

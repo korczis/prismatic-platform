@@ -1,0 +1,257 @@
+{
+  "ontology": {
+    "version": "1.0.0",
+    "root": "cognitive_infrastructure",
+    "concept_families": [
+      {
+        "id": "cognitive_systems_family",
+        "title": "Cognitive Systems",
+        "description": "Core AI and reasoning systems that enable investigation intelligence",
+        "parent": "cognitive_infrastructure",
+        "children": [
+          {
+            "id": "graph_native_family",
+            "title": "Graph-Native Reasoning",
+            "concepts": [
+              "graph-native-cognition",
+              "topology-intelligence",
+              "propagation-analysis"
+            ]
+          },
+          {
+            "id": "epistemic_family",
+            "title": "Epistemic & Uncertainty",
+            "concepts": [
+              "epistemic-systems",
+              "uncertainty-orchestration",
+              "monte-carlo-reasoning",
+              "confidence-scoring"
+            ]
+          },
+          {
+            "id": "agent_family",
+            "title": "Agent Coordination",
+            "concepts": [
+              "cognitive-operating-systems",
+              "aiad-agents"
+            ]
+          },
+          {
+            "id": "analysis_family",
+            "title": "Analysis Patterns",
+            "concepts": [
+              "bifurcation-intelligence"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "intelligence_systems_family",
+        "title": "Intelligence & Investigation Systems",
+        "description": "Systems for gathering, integrating, and analyzing intelligence data",
+        "parent": "cognitive_infrastructure",
+        "children": [
+          {
+            "id": "osint_family",
+            "title": "OSINT Operations",
+            "concepts": [
+              "osint-at-scale"
+            ]
+          },
+          {
+            "id": "data_family",
+            "title": "Data Management",
+            "concepts": [
+              "data-integration"
+            ]
+          },
+          {
+            "id": "workflow_family",
+            "title": "Investigation Workflows",
+            "concepts": [
+              "dd-workflow",
+              "real-time-updates"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "technology_stack_family",
+        "title": "Technology Stack",
+        "description": "Underlying technologies and platform components",
+        "parent": "cognitive_infrastructure",
+        "children": [
+          {
+            "id": "runtime_family",
+            "title": "Runtime & Languages",
+            "concepts": [
+              "elixir-otp"
+            ]
+          },
+          {
+            "id": "database_family",
+            "title": "Data Storage",
+            "concepts": [
+              "kuzudb-graphs"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "applications_family",
+        "title": "Applications & Capabilities",
+        "description": "Specific application domains and use cases",
+        "parent": "cognitive_infrastructure",
+        "children": [
+          {
+            "id": "compliance_family",
+            "title": "Compliance Applications",
+            "concepts": [
+              "compliance-automation"
+            ]
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "source": "graph-native-cognition",
+        "target": "topology-intelligence",
+        "type": "enables",
+        "strength": 10
+      },
+      {
+        "source": "topology-intelligence",
+        "target": "propagation-analysis",
+        "type": "requires",
+        "strength": 9
+      },
+      {
+        "source": "epistemic-systems",
+        "target": "monte-carlo-reasoning",
+        "type": "builds-on",
+        "strength": 8
+      },
+      {
+        "source": "uncertainty-orchestration",
+        "target": "dd-workflow",
+        "type": "implements",
+        "strength": 9
+      },
+      {
+        "source": "confidence-scoring",
+        "target": "epistemic-systems",
+        "type": "implements",
+        "strength": 9
+      },
+      {
+        "source": "aiad-agents",
+        "target": "cognitive-operating-systems",
+        "type": "coordinated-by",
+        "strength": 10
+      },
+      {
+        "source": "osint-at-scale",
+        "target": "data-integration",
+        "type": "feeds-into",
+        "strength": 9
+      },
+      {
+        "source": "data-integration",
+        "target": "kuzudb-graphs",
+        "type": "uses",
+        "strength": 9
+      },
+      {
+        "source": "kuzudb-graphs",
+        "target": "graph-native-cognition",
+        "type": "enables",
+        "strength": 9
+      },
+      {
+        "source": "propagation-analysis",
+        "target": "compliance-automation",
+        "type": "powers",
+        "strength": 8
+      },
+      {
+        "source": "elixir-otp",
+        "target": "cognitive-operating-systems",
+        "type": "runtime-for",
+        "strength": 10
+      },
+      {
+        "source": "dd-workflow",
+        "target": "bifurcation-intelligence",
+        "type": "uses",
+        "strength": 7
+      },
+      {
+        "source": "real-time-updates",
+        "target": "compliance-automation",
+        "type": "enables",
+        "strength": 8
+      },
+      {
+        "source": "monte-carlo-reasoning",
+        "target": "confidence-scoring",
+        "type": "produces",
+        "strength": 8
+      }
+    ],
+    "concept_paths": [
+      {
+        "name": "Graph Intelligence Pipeline",
+        "path": [
+          "osint-at-scale",
+          "data-integration",
+          "kuzudb-graphs",
+          "graph-native-cognition",
+          "topology-intelligence",
+          "propagation-analysis"
+        ],
+        "description": "End-to-end pipeline from raw OSINT to topology-based intelligence findings"
+      },
+      {
+        "name": "Uncertainty Resolution Pipeline",
+        "path": [
+          "dd-workflow",
+          "uncertainty-orchestration",
+          "epistemic-systems",
+          "monte-carlo-reasoning",
+          "confidence-scoring"
+        ],
+        "description": "Process for resolving ambiguous claims through evidence integration and probabilistic reasoning"
+      },
+      {
+        "name": "Agent Orchestration Stack",
+        "path": [
+          "aiad-agents",
+          "cognitive-operating-systems",
+          "elixir-otp"
+        ],
+        "description": "Technology stack enabling parallel agent coordination and fault tolerance"
+      },
+      {
+        "name": "Compliance Assurance Path",
+        "path": [
+          "osint-at-scale",
+          "data-integration",
+          "topology-intelligence",
+          "propagation-analysis",
+          "compliance-automation",
+          "real-time-updates"
+        ],
+        "description": "End-to-end compliance monitoring and enforcement system"
+      }
+    ]
+  },
+  "metadata": {
+    "version": "1.0.0",
+    "generated": "2026-05-14",
+    "total_families": 8,
+    "total_relationships": 14,
+    "concept_paths": 4,
+    "graph_validated": true
+  }
+}

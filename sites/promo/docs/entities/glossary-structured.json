@@ -1,0 +1,174 @@
+{
+  "glossary": [
+    {
+      "term": "Beneficial Owner",
+      "definition": "The natural person who ultimately owns or controls a legal entity, often distinguished from the formal owner on corporate registries.",
+      "usage_context": "AML/KYC compliance requires identification of beneficial owners; Prismatic unwinds complex ownership structures to identify them.",
+      "related_concepts": ["data-integration", "confidence-scoring"],
+      "synonyms": ["ultimate beneficial owner", "UBO", "true owner"],
+      "difficulty": "intermediate"
+    },
+    {
+      "term": "Bifurcation",
+      "definition": "A point where contradictory narratives both fit available evidence; signals hidden structures or data integrity issues.",
+      "usage_context": "Due diligence teams use bifurcation analysis to identify where independent evidence tracks contradict, triggering investigation.",
+      "related_concepts": ["bifurcation-intelligence", "epistemic-systems"],
+      "synonyms": ["contradiction", "inconsistency", "narrative divergence"],
+      "difficulty": "advanced"
+    },
+    {
+      "term": "Confidence Score",
+      "definition": "Numeric or distributional estimate (0-100%) of how likely a claim is true, derived from source credibility and evidence convergence.",
+      "usage_context": "All Prismatic findings include explicit confidence scores and evidence chains, enabling risk-based decision-making.",
+      "related_concepts": ["confidence-scoring", "epistemic-systems", "monte-carlo-reasoning"],
+      "synonyms": ["credibility", "probability", "trust score"],
+      "difficulty": "intermediate"
+    },
+    {
+      "term": "Credibility Tier",
+      "definition": "Classification of an information source by authoritative status, accuracy history, and regulatory acceptance (e.g., government registry = high credibility).",
+      "usage_context": "Prismatic assigns credibility tiers to each OSINT source; claims from high-credibility sources are weighted more heavily.",
+      "related_concepts": ["osint-at-scale", "data-integration"],
+      "synonyms": ["source reliability", "authority level", "trust rating"],
+      "difficulty": "beginner"
+    },
+    {
+      "term": "CER",
+      "definition": "Czech Republic Critical Enterprise Resilience; regulatory framework requiring resilience against hostile-state acquisition of critical infrastructure.",
+      "usage_context": "Prismatic's compliance automation module enforces CER requirements by detecting foreign control risks in supply chains.",
+      "related_concepts": ["compliance-automation", "propagation-analysis"],
+      "synonyms": ["critical enterprise resilience", "Czech resilience doctrine"],
+      "difficulty": "beginner"
+    },
+    {
+      "term": "DAG",
+      "definition": "Directed Acyclic Graph; a graph structure with no cycles, characteristic of legitimate corporate ownership hierarchies.",
+      "usage_context": "Topology intelligence flags cycles in ownership graphs as anomalies; absence of cycles indicates legitimate structure.",
+      "related_concepts": ["topology-intelligence", "graph-native-cognition"],
+      "synonyms": ["acyclic graph", "tree structure"],
+      "difficulty": "advanced"
+    },
+    {
+      "term": "DD",
+      "definition": "Due diligence; systematic investigation of target company for M&A, regulatory, or compliance purposes.",
+      "usage_context": "Prismatic's five-phase DD workflow automates data collection, topology analysis, and confidence scoring.",
+      "related_concepts": ["dd-workflow", "uncertainty-orchestration"],
+      "synonyms": ["due diligence", "investigation", "target assessment"],
+      "difficulty": "beginner"
+    },
+    {
+      "term": "Entity Resolution",
+      "definition": "Process of identifying when multiple source records describe the same real-world entity using different names or identifiers.",
+      "usage_context": "Data integration layer uses fuzzy matching and identifier linking to deduplicate entities from 128+ OSINT sources.",
+      "related_concepts": ["data-integration", "osint-at-scale"],
+      "synonyms": ["record linkage", "deduplication", "entity matching"],
+      "difficulty": "intermediate"
+    },
+    {
+      "term": "Epistemics",
+      "definition": "Branch of philosophy concerned with knowledge; in Prismatic, computational model of how knowledge is justified and confidence is calculated.",
+      "usage_context": "Epistemic systems track not just facts but the evidence chains justifying them, enabling transparent reasoning about uncertainty.",
+      "related_concepts": ["epistemic-systems", "confidence-scoring"],
+      "synonyms": ["knowledge justification", "evidence tracking"],
+      "difficulty": "advanced"
+    },
+    {
+      "term": "Graph Database",
+      "definition": "Database optimized for storing and querying highly connected data as nodes and edges, rather than relational tables.",
+      "usage_context": "Prismatic uses KuzuDB property graphs to store ownership networks, enabling topology analysis queries that SQL cannot express.",
+      "related_concepts": ["kuzudb-graphs", "graph-native-cognition"],
+      "synonyms": ["triple store", "property graph", "RDF database"],
+      "difficulty": "intermediate"
+    },
+    {
+      "term": "KYC",
+      "definition": "Know Your Customer; regulatory requirement to identify and verify customers, including beneficial owners and source of funds.",
+      "usage_context": "Compliance automation layer automates KYC investigations by unwinding ownership structures to identify ultimate beneficiaries.",
+      "related_concepts": ["compliance-automation", "beneficial-owner"],
+      "synonyms": ["customer due diligence", "beneficial owner identification"],
+      "difficulty": "beginner"
+    },
+    {
+      "term": "LLM",
+      "definition": "Large Language Model; neural network trained on vast text corpora to generate human-like text and reason over unstructured data.",
+      "usage_context": "AIAD agents are LLM-powered but specialized: graph-native LLMs reason over topology, not just text.",
+      "related_concepts": ["aiad-agents"],
+      "synonyms": ["language model", "neural network", "foundation model"],
+      "difficulty": "beginner"
+    },
+    {
+      "term": "M&A",
+      "definition": "Merger & Acquisition; business transaction combining two entities; Prismatic automates due diligence for M&A targets.",
+      "usage_context": "M&A teams use DD workflow to assess acquisition targets, identify hidden risks, and validate financial/operational claims.",
+      "related_concepts": ["dd-workflow", "topology-intelligence"],
+      "synonyms": ["merger", "acquisition", "business combination"],
+      "difficulty": "beginner"
+    },
+    {
+      "term": "NIS2",
+      "definition": "Network & Information Systems Security Directive; EU regulation requiring supply-chain security for critical infrastructure.",
+      "usage_context": "Compliance automation layer maps supply chains and identifies single-point-of-failure suppliers, enabling NIS2 documentation.",
+      "related_concepts": ["compliance-automation", "propagation-analysis"],
+      "synonyms": ["network security directive", "EU critical infrastructure security"],
+      "difficulty": "beginner"
+    },
+    {
+      "term": "OSINT",
+      "definition": "Open-Source Intelligence; intelligence gathered from publicly available sources (registries, news, court records, databases).",
+      "usage_context": "Prismatic's OSINT layer queries 128+ public sources in parallel, integrating results into unified network graph.",
+      "related_concepts": ["osint-at-scale", "data-integration"],
+      "synonyms": ["open-source intelligence", "public intelligence"],
+      "difficulty": "beginner"
+    },
+    {
+      "term": "Propagation",
+      "definition": "Process of how properties, constraints, or anomalies cascade through a network via edge relationships.",
+      "usage_context": "Sanctions propagation traces exposure when a sanctioned entity is embedded in supply chains; beneficial owner propagation identifies ultimate control.",
+      "related_concepts": ["propagation-analysis", "topology-intelligence"],
+      "synonyms": ["cascade", "transmission", "reachability"],
+      "difficulty": "intermediate"
+    },
+    {
+      "term": "Property Graph",
+      "definition": "Graph representation where nodes and edges have typed relationships and properties (e.g., 'owns' relationship with stake percentage).",
+      "usage_context": "KuzuDB property graphs preserve semantic richness of business relationships (ownership type, percentage, jurisdiction), enabling topology analysis.",
+      "related_concepts": ["kuzudb-graphs", "graph-native-cognition"],
+      "synonyms": ["semantic graph", "typed graph", "RDF graph"],
+      "difficulty": "intermediate"
+    },
+    {
+      "term": "RAG",
+      "definition": "Retrieval-Augmented Generation; technique extending LLM context by retrieving topically similar documents via vector similarity.",
+      "usage_context": "Prismatic differs from RAG: RAG retrieves documents by text similarity; Prismatic retrieves entities by topology and evidence credibility.",
+      "related_concepts": ["aiad-agents", "graph-native-cognition"],
+      "synonyms": ["retrieval-augmented LLM", "context extension"],
+      "difficulty": "intermediate"
+    },
+    {
+      "term": "Sanctions Screening",
+      "definition": "Compliance process checking whether a party is on government sanctions lists or connected to sanctioned entities.",
+      "usage_context": "Topology intelligence enables sanctions screening to detect indirect exposure (5+ hops through business relationships).",
+      "related_concepts": ["compliance-automation", "propagation-analysis"],
+      "synonyms": ["sanctions compliance", "sanctions check"],
+      "difficulty": "beginner"
+    },
+    {
+      "term": "Topology",
+      "definition": "Structure of connections in a network, describing how nodes relate to each other independent of node properties.",
+      "usage_context": "Topology intelligence analyzes network structure (cycles, clustering, paths) to detect anomalies that individual facts miss.",
+      "related_concepts": ["topology-intelligence", "graph-native-cognition"],
+      "synonyms": ["network structure", "graph structure", "connectivity pattern"],
+      "difficulty": "intermediate"
+    }
+  ],
+  "metadata": {
+    "version": "1.0.0",
+    "generated": "2026-05-14",
+    "total_terms": 20,
+    "difficulty_distribution": {
+      "beginner": 10,
+      "intermediate": 8,
+      "advanced": 2
+    }
+  }
+}
