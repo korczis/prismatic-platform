@@ -702,7 +702,7 @@ defmodule Prismatic.Mycelium.PatternPropagator do
         files
         |> Enum.filter(&String.ends_with?(&1, ".md"))
         |> Enum.map(fn file ->
-          id = String.replace(file, ".md", "")
+          id = String.replace_suffix(file, ".md", "")
           path = Path.join(commands_dir, file)
 
           %{

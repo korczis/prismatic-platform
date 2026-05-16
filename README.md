@@ -288,7 +288,7 @@ The platform uses [AIAD (AI-Assisted Development)](.aiad/README.md) — a vendor
 ```
 .aiad/
 ├── agents/     # 552 agent specifications (.agent.md)
-├── commands/   # 228 command definitions (.cmd.md)
+├── commands/   # 228 command definitions (.md)
 ├── doctrine/   # Enforcement doctrines
 ├── policies/   # Quality and compliance policies
 ├── workflows/  # 40 workflow definitions
