@@ -243,7 +243,7 @@ Validation workflows
 
 ---
 
-**Maintained by**: AIAD Standard v1.0.0 **Last Updated**: 2025-11-13 **Command Path**: `.aiad/commands/gitlab-ci.cmd.md`
+**Maintained by**: AIAD Standard v1.0.0 **Last Updated**: 2025-11-13 **Command Path**: `.aiad/commands/gitlab-ci.md`
 
 ---
 

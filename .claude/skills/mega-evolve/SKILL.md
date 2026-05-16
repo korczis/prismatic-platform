@@ -289,9 +289,9 @@ Intensive evolution cycle (extended duration):
 - `.aiad/meta-evolution/unified-evolution-mega-integration.md`
 - `.aiad/meta-evolution/config.yaml`
 - `.aiad/meta-evolution/dashboard.md`
-- `.aiad/commands/mendelize.cmd.md`
-- `.aiad/commands/mycelialize.cmd.md`
-- `.aiad/commands/evolve.cmd.md`
+- `.aiad/commands/mendelize.md`
+- `.aiad/commands/mycelialize.md`
+- `.aiad/commands/evolve.md`
 
 ---
 

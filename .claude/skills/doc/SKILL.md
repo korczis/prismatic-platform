@@ -15,6 +15,220 @@ interactive: false
 estimated-duration: 2-5 minutes
 success-metrics: Complete API documentation, usage examples, architecture diagrams generated
 quality-gates: Documentation completeness, example validity, diagram accuracy
+"model": "claude-sonnet-4-20250514"
+---
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/doc`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
+
+# 📚 /doc - Auto-Documentation Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | DOCUMENTATION & KNOWLEDGE TRANSFER |
+| **Operational Authority** | Multi-Agent Documentation Generation |
+| **Mission Type** | Comprehensive Documentation Creation |
+| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
+| **Output** | API DOCS + EXAMPLES + DIAGRAMS + GUIDES |
+
+Generates comprehensive documentation automatically from code analysis with examples and visual diagrams.
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **Target** | $1 (component, module, app, or system to document) |
+| **Agent Discovery** | AUTOMATIC (doc specialists + domain experts) |
+| **Documentation Scope** | COMPREHENSIVE (API + examples + diagrams + guides) |
+| **Output Format** | ExDoc, README, @moduledoc, or custom |
+
+## Command Workflow
+
+```
+USER INPUT: /doc "apps/prismatic_storage_ets"
+    ↓
+PHASE 1: CODE ANALYSIS & EXPERT DISCOVERY
+    ├── Identify target (app, module, component)
+    ├── Parse code structure
+    ├── Extract public API surface
+    ├── Discover domain experts
+    ├── Select documentation specialists
+    └── Present analysis scope
+    ↓
+PHASE 2: API DOCUMENTATION GENERATION
+    ├── Module documentation (@moduledoc)
+    ├── Function documentation (@doc)
+    ├── Typespecs (@spec)
+    ├── Code examples (doctests)
+    └── Parameter/return descriptions
+    ↓
+PHASE 3: EXAMPLE GENERATION
+    ├── Usage examples
+    ├── Integration examples
+    ├── Common patterns
+    ├── Edge cases
+    └── Best practices
+    ↓
+PHASE 4: DIAGRAM CREATION
+    ├── Architecture diagrams (ASCII/Mermaid)
+    ├── Data flow diagrams
+    ├── Component relationships
+    ├── Sequence diagrams
+    └── State machines
+    ↓
+PHASE 5: INTEGRATION GUIDES
+    ├── Getting started guide
+    ├── Configuration guide
+    ├── Integration steps
+    ├── Troubleshooting
+    └── FAQ
+    ↓
+PHASE 6: DELIVERABLE GENERATION
+    ├── README.md (if app/component)
+    ├── Inline documentation updates
+    ├── ExDoc generation
+    ├── Integration guides
+    └── Visual diagrams
+```
+
+## Agent Discovery Algorithm
+
+**Documentation Team Selection** based on target analysis:
+
+1. **Domain Matching** (40%):
+   - "storage adapter" → storage-core-architect, storage-architecture-expert
+   - "LiveView component" → phoenix-liveview-specialist, ui-flowbite-specialist
+   - "OSINT module" → intel-osint-specialist, analytics-intelligence-commander
+
+2. **Documentation Expertise** (35%):
+   - Always include: qa-review-specialist (doc quality)
+   - Technical writers: Domain-specific documentation experts
+   - Example generators: Code pattern specialists
+
+3. **Technology Matching** (25%):
+   - Elixir/OTP → elixir-core-specialist
+   - Phoenix/LiveView → phoenix-liveview-specialist
+   - Database → database-core-specialist
+
+## Usage Examples
+
+### Example 1: App Documentation
+```bash
+/doc "apps/prismatic_storage_ets"
+```
+
+**Agent Discovery**:
+- `storage_core_architect` (storage design patterns)
+- `elixir_core_specialist` (Elixir/OTP documentation)
+- `qa_review_specialist` (documentation quality)
+
+**Generated**:
+```markdown
+# Prismatic Storage ETS
+
+High-performance in-memory storage adapter implementing the Prismatic Storage trait system.
+
+## Architecture
+
+┌─────────────────────────────────────┐
+│    Prismatic Storage Core           │
+│    (Trait Definitions)               │
+└──────────────┬──────────────────────┘
+               │ implements
+               ↓
+┌─────────────────────────────────────┐
+│    ETS Adapter                       │
+│  ┌─────────────────────────────┐   │
+│  │ Storable Trait              │   │
+│  │ Queryable Trait             │   │
+│  │ Streamable Trait            │   │
+│  └─────────────────────────────┘   │
+└─────────────────────────────────────┘
+
+## Installation
+
+Add to `mix.exs` dependencies:
+```elixir
+{:prismatic_storage_ets, "~> 0.1.0"}
+```
+
+## Usage
+
+```elixir
+# Start the adapter
+{:ok, adapter} = PrismaticStorageETS.Adapter.start_link(
+  name: :my_cache,
+  table_name: :my_table,
+  options: [:set, :public, read_concurrency: true]
+)
+
+# Store data
+:ok = PrismaticStorageETS.Adapter.put(adapter, "key", "value")
+
+# Retrieve data
+{:ok, "value"} = PrismaticStorageETS.Adapter.get(adapter, "key")
+```
+
+## API Reference
+
+### `PrismaticStorageETS.Adapter`
+
+Primary adapter module implementing storage traits.
+
+#### `start_link/1`
+
+Starts the ETS adapter with configuration.
+
+**Parameters:**
+- `opts` - Keyword list with:
+  - `:name` - Adapter name (required)
+  - `:table_name` - ETS table name (optional, defaults to name)
+  - `:options` - ETS table options (optional)
+
+**Returns:** `{:ok, pid}` | `{:error, reason}`
+
+**Examples:**
+```elixir
+{:ok, adapter} = Adapter.start_link(name: :cache)
+```
+
+[... continued with full API documentation ...]
+```
+
 ---
 
 ### Example 2: Module Documentation

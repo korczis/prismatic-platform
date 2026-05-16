@@ -15,38 +15,219 @@ interactive: true
 estimated-duration: 2-10 minutes
 success-metrics: Error resolved, root cause identified, prevention strategy documented
 quality-gates: Root cause validation, solution verification, regression test creation
+"model": "claude-sonnet-4-20250514"
 ---
 
-## Core Workflow
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
 
-When `/fix` is invoked with "$ARGS" (an error message, bug description, or stack trace):
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
 
-### Step 1: Parse the Error
-- Extract the error type, message, file path, and line number from $ARGS
-- If $ARGS contains a stack trace, identify the top frame (the actual error location)
+**MANDATORY FIRST ACTION** (binding for `/fix`):
 
-### Step 2: Read the Source
-- Read the file at the error location
-- Read surrounding context (±20 lines)
-- If it's a FunctionClauseError, read the function head patterns
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
 
-### Step 3: Diagnose Root Cause
-- Identify why the error occurs (wrong type, missing pattern, nil access, etc.)
-- Check if it's a symptom of a deeper issue (wrong data flowing from upstream)
-- Use Grep to find similar patterns that might also be affected
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
 
-### Step 4: Fix
-- Apply the minimal fix that addresses the root cause
-- Ensure the fix handles edge cases (nil, empty list, wrong type)
-- Follow project conventions (Map.get for plain maps in HEEx, String.to_existing_atom not String.to_atom)
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
 
-### Step 5: Verify
-- Run `mix compile --warnings-as-errors` to verify clean compilation
-- Run targeted tests: `mix test <relevant_test_file>`
-- If this is a bug fix, verify a regression test exists or create one
+<!-- ORCHESTRATION_FANOUT:END -->
 
-### Step 6: Report
-Output: Root cause, fix applied, files changed, test results.
+
+# 🔧 /fix - Smart Debugging Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | DEBUGGING & TROUBLESHOOTING |
+| **Operational Authority** | Multi-Agent Root Cause Analysis |
+| **Mission Type** | Intelligent Error Resolution |
+| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
+| **Output** | ROOT CAUSE + SOLUTIONS + IMPLEMENTATION |
+
+Reduces debugging time dramatically with AI-powered root cause analysis and multi-agent solution generation.
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **Error/Issue** | $1 (error message, bug description, or issue to resolve) |
+| **Agent Discovery** | AUTOMATIC (debugging + domain experts) |
+| **Analysis Depth** | COMPREHENSIVE (root cause + contributing factors) |
+| **Solution Options** | MULTIPLE (ranked by effort/impact/risk) |
+
+## Command Workflow
+
+```
+USER INPUT: /fix "ETS adapter timeout on large queries"
+    ↓
+PHASE 1: ERROR ANALYSIS & EXPERT DISCOVERY
+    ├── Parse error message/issue description
+    ├── Identify error domain (storage, web, database, etc.)
+    ├── Extract error context (stack trace, logs, symptoms)
+    ├── Discover debugging experts automatically
+    ├── Select domain specialists
+    └── Present expert team to user
+    ↓
+PHASE 2: ROOT CAUSE INVESTIGATION
+    ├── Multi-agent code analysis
+    ├── Pattern recognition (similar bugs)
+    ├── Dependency analysis
+    ├── State inspection
+    ├── Hypothesis generation
+    └── Root cause identification
+    ↓
+PHASE 3: SOLUTION GENERATION
+    ├── Generate 2-3 solution approaches
+    ├── Rank by effort/impact/risk
+    ├── Identify pros/cons for each
+    ├── Estimate implementation time
+    └── Present solutions to user
+    ↓
+PHASE 4: INTERACTIVE SELECTION
+    ├── Display solution options
+    ├── Present next-step options:
+    │   ├── [1] Implement Solution 1
+    │   ├── [2] Implement Solution 2
+    │   ├── [3] Implement Solution 3
+    │   ├── [M] More analysis needed
+    │   └── [E] Exit - save analysis
+    └── Await user decision
+    ↓
+PHASE 5: IMPLEMENTATION
+    ├── Implement selected solution
+    ├── Create regression tests
+    ├── Validate fix resolves issue
+    ├── Document root cause
+    └── Add prevention strategies
+    ↓
+PHASE 6: VERIFICATION & PREVENTION
+    ├── Run test suite
+    ├── Verify error resolved
+    ├── Document lessons learned
+    ├── Create prevention checklist
+    └── Deliverable: Complete fix package
+```
+
+## Agent Discovery Algorithm
+
+**Debugging Team Selection** based on error analysis:
+
+1. **Error Domain Matching** (40%):
+   - "timeout" → backend-performance-engineer, database-core-specialist
+   - "LiveView mount" → phoenix-liveview-specialist, web-interface-supreme
+   - "compilation" → elixir-core-specialist, qa-review-specialist
+   - "memory leak" → backend-performance-engineer, elixir-core-specialist
+
+2. **Technology Matching** (35%):
+   - "ETS" → storage-core-architect, elixir-core-specialist
+   - "Ecto query" → database-core-specialist, backend-performance-engineer
+   - "JavaScript" → frontend-dashboard-specialist, ui-flowbite-specialist
+
+3. **Debugging Expertise** (25%):
+   - Always include: elixir-core-specialist (general debugging)
+   - Performance issues: backend-performance-engineer
+   - Code quality: qa-review-specialist
+   - Architecture: relevant architecture coordinator
+
+## Usage Examples
+
+### Example 1: Performance Issue
+```bash
+/fix "ETS adapter timeout on large queries with 10K+ records"
+```
+
+**Agent Discovery**:
+- `backend_performance_engineer` (performance debugging lead)
+- `storage_core_architect` (ETS adapter design)
+- `elixir_core_specialist` (Elixir optimization)
+- `database_core_specialist` (query optimization patterns)
+
+**Output**:
+```markdown
+# 🔧 Fix Analysis: ETS Adapter Timeout
+
+## 🎯 Root Cause Analysis (backend-performance-engineer)
+The ETS adapter uses `:ets.match` which is O(n) for large tables...
+
+[Performance analysis with profiling data]
+
+## 💡 Solution Options
+
+### Solution 1: Implement Pagination (Recommended)
+**Effort**: Low | **Impact**: High | **Risk**: Low
+- Add `:limit` and `:offset` support to ETS adapter
+- Prevents loading all records at once
+- Maintains backward compatibility
+
+**Pros**:
+- Quick implementation (2-3 hours)
+- Solves immediate issue
+- Low risk
+
+**Cons**:
+- Requires API changes in callers
+- Not a complete performance solution
+
+### Solution 2: Add ETS Indexing
+**Effort**: Medium | **Impact**: Very High | **Risk**: Medium
+- Create secondary ETS tables for common queries
+- Use ordered sets for sorted access
+- Implement composite key patterns
+
+**Pros**:
+- Dramatic performance improvement
+- No API changes needed
+- Scales to millions of records
+
+**Cons**:
+- More complex implementation (1-2 days)
+- Increased memory usage
+- Requires careful testing
+
+### Solution 3: Migrate to Ecto Adapter
+**Effort**: High | **Impact**: Very High | **Risk**: High
+- Move large datasets to Ecto/PostgreSQL
+- Use ETS only for small caches
+- Leverage database indexing
+
+**Pros**:
+- Best long-term solution
+- PostgreSQL query optimization
+- ACID guarantees
+
+**Cons**:
+- Significant refactoring
+- Data migration required
+- 1-2 week timeline
+
+## 🔄 Your Choice:
+[1] Implement Solution 1
+[2] Implement Solution 2
+[3] Implement Solution 3
+[M] More analysis needed
+[E] Exit - save analysis
+```
 
 ---
 

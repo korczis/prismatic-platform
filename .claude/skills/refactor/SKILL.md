@@ -15,44 +15,256 @@
 "estimated-duration": "10-60 minutes"
 "success-metrics": "All tests passing, performance maintained or improved, zero regressions"
 "quality-gates": "Impact analysis, safety validation, test coverage, performance comparison"
+"model": "claude-sonnet-4-20250514"
 ---
 
-## Core Workflow
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
 
-When `/refactor` is invoked with "$ARGS" (a target description like "extract common patterns from controllers"):
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
 
-### Step 1: Understand the Target
-- Parse $ARGS to identify what to refactor
-- Read the target files/modules
-- Identify the specific smell: duplication, long functions, god module, tight coupling, etc.
+**MANDATORY FIRST ACTION** (binding for `/refactor`):
 
-### Step 2: Analyze Impact
-- Use Grep to find all callers of functions being refactored
-- Identify test files that cover the target code
-- Assess risk: how many files will change?
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
 
-### Step 3: Plan the Refactoring
-- Describe the transformation clearly (before -> after)
-- List all files that need to change
-- Identify the safe order of changes (dependencies first)
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
 
-### Step 4: Execute
-- Apply changes in dependency order
-- After EACH file change, run `mix compile` to catch errors immediately
-- Never change behavior - refactoring preserves semantics
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
 
-### Step 5: Verify
-- Run `mix compile --warnings-as-errors`
-- Run `mix test` for all affected test files
-- Compare before/after behavior is identical
+<!-- ORCHESTRATION_FANOUT:END -->
 
-### Step 6: Report
-Output: What was refactored, why, files changed, tests passing.
 
-Key rules:
-- NEVER change behavior during refactoring
-- If tests fail, the refactoring is wrong - fix or revert
-- Prefer small, incremental changes over big-bang rewrites
+# 🔄 /refactor - Safe Refactoring Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | CODE TRANSFORMATION & MIGRATION |
+| **Operational Authority** | Multi-Agent Refactoring + Safety Validation |
+| **Mission Type** | Safe Code Transformation |
+| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
+| **Output** | REFACTORED CODE + MIGRATION + TESTS |
+
+Multi-agent refactoring with comprehensive safety guarantees, zero-downtime migration, and rollback capabilities.
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **Target** | $1 (module, component, or system to refactor) |
+| **Goal** | $2 (simplify, extract, performance, modernize, etc.) |
+| **Agent Discovery** | AUTOMATIC (architecture + QA + domain experts) |
+| **Safety Level** | MAXIMUM (comprehensive validation and rollback) |
+
+## Command Workflow
+
+```
+USER INPUT: /refactor "storage-adapter-interface simplify"
+    ↓
+PHASE 1: IMPACT ANALYSIS
+    ├── Identify all affected code
+    ├── Map dependencies (callers + callees)
+    ├── Analyze breaking change risk
+    ├── Identify test coverage gaps
+    ├── Assess migration complexity
+    └── Present impact report
+    ↓
+PHASE 2: AGENT DISCOVERY & PLANNING
+    ├── Discover architecture experts
+    ├── Select domain specialists
+    ├── Include QA team (mandatory)
+    ├── Generate refactoring plan
+    └── Present plan to user for approval
+    ↓
+PHASE 3: REFACTORING STRATEGY
+    ├── Choose refactoring approach
+    │   ├── Big-bang (all at once)
+    │   ├── Strangler fig (gradual replacement)
+    │   ├── Branch by abstraction
+    │   └── Feature toggle
+    ├── Plan migration phases
+    ├── Define rollback triggers
+    └── User validates strategy
+    ↓
+PHASE 4: CODE TRANSFORMATION
+    ├── Execute refactoring in phases
+    ├── Update all affected files
+    ├── Maintain backward compatibility
+    ├── Generate adapter/shim code
+    └── Document all changes
+    ↓
+PHASE 5: SAFETY VALIDATION
+    ├── Run full test suite
+    ├── Generate new tests for changes
+    ├── Performance comparison
+    ├── Security analysis
+    └── Contract validation
+    ↓
+PHASE 6: MIGRATION PREPARATION
+    ├── Generate migration guide
+    ├── Create rollback plan
+    ├── Prepare deployment steps
+    ├── Document breaking changes
+    └── Deliverable: Complete refactoring package
+```
+
+## Agent Discovery Algorithm
+
+**Refactoring Team Selection** based on target and goal:
+
+1. **Architecture Expertise** (40%):
+   - Always include: Architecture coordinator for domain
+   - Pattern experts: Design pattern specialists
+   - Migration specialists: For large-scale refactorings
+
+2. **Domain Matching** (35%):
+   - "storage" → storage-core-architect, database-core-specialist
+   - "LiveView" → phoenix-liveview-specialist, ui-consistency-coordinator
+   - "OSINT" → analytics-intelligence-commander, intel-osint-specialist
+
+3. **QA & Safety** (25%):
+   - Always include: qa-review-specialist (mandatory)
+   - Always include: qa-testing-specialist (mandatory)
+   - Performance: backend-performance-engineer
+
+## Refactoring Patterns Supported
+
+### 1. Extract Component
+```
+BEFORE:
+  MonolithModule (1000 LOC, multiple responsibilities)
+
+AFTER:
+  CoreModule (200 LOC, focused)
+  FeatureAModule (300 LOC, extracted)
+  FeatureBModule (300 LOC, extracted)
+  SharedUtils (200 LOC, extracted)
+```
+
+### 2. Simplify Interface
+```
+BEFORE:
+  def complex_function(arg1, arg2, arg3, arg4, opts \\ [])
+
+AFTER:
+  def simplified_function(params)
+  # Where params = %{required: ..., optional: ...}
+```
+
+### 3. Performance Optimization
+```
+BEFORE:
+  Enum.map(list, fn x -> ... end)
+  |> Enum.filter(fn x -> ... end)
+
+AFTER:
+  Flow.from_enumerable(list, stages: 4)
+  |> Flow.map(fn x -> ... end)
+  |> Flow.filter(fn x -> ... end)
+```
+
+### 4. Modernize Code
+```
+BEFORE:
+  @behaviour OldBehaviour
+
+AFTER:
+  use ModernMacro
+  # With default implementations
+```
+
+## Usage Examples
+
+### Example 1: Simplify Storage Interface
+```bash
+/refactor "storage-adapter-interface simplify"
+```
+
+**Impact Analysis**:
+- **Affected Modules**: 12 adapters, 45 calling modules
+- **Test Coverage**: 87% (needs improvement)
+- **Breaking Changes**: Medium risk
+- **Migration Effort**: 1-2 weeks
+
+**Refactoring Plan**:
+
+**Strategy**: Strangler Fig Pattern
+1. Create new simplified interface alongside old one
+2. Migrate adapters one-by-one
+3. Migrate callers gradually
+4. Deprecate old interface
+5. Remove old interface (after 2 releases)
+
+**Phase 1: New Interface** (Week 1)
+```elixir
+# Old interface (keep for compatibility)
+defmodule PrismaticStorage.Adapter.Old do
+  @callback get(adapter :: pid(), key :: term()) :: {:ok, term()} | {:error, term()}
+  @callback put(adapter :: pid(), key :: term(), value :: term(), opts :: keyword()) :: :ok | {:error, term()}
+  @callback delete(adapter :: pid(), key :: term()) :: :ok | {:error, term()}
+end
+
+# New simplified interface
+defmodule PrismaticStorage.Adapter do
+  @callback get(key :: term()) :: {:ok, term()} | {:error, term()}
+  @callback put(key :: term(), value :: term()) :: :ok | {:error, term()}
+  @callback delete(key :: term()) :: :ok | {:error, term()}
+
+  # Adapter is now implicit via process context
+end
+```
+
+**Phase 2: Migration** (Week 1-2)
+```elixir
+# Adapter implementation using new interface
+defmodule PrismaticStorageETS.Adapter do
+  use PrismaticStorage.Adapter  # New interface
+
+  def get(key) do
+    # Implementation without explicit adapter param
+  end
+end
+
+# Backward compatibility shim
+defmodule PrismaticStorageETS.AdapterOld do
+  @behaviour PrismaticStorage.Adapter.Old
+
+  def get(adapter, key) do
+    # Delegate to new implementation
+    PrismaticStorageETS.Adapter.get(key)
+  end
+end
+```
+
+**Phase 3: Caller Migration**
+- Update callers module-by-module
+- Run tests after each module
+- Maintain old API as deprecated
+
+**Rollback Plan**:
+- Keep old interface for 2 releases
+- Monitor error rates
+- If errors spike > 1%, halt migration
 
 ---
 

@@ -3,79 +3,550 @@ name: brainstorm
 description: Intelligent brainstorming command with codebase-aware context gathering and ranked idea generation
 argument-hint: [TOPIC or CHALLENGE]
 allowed-tools: Task, Read, Bash, Grep, Glob, Edit
+"model": "claude-sonnet-4-20250514"
 ---
 
-# /brainstorm — Intelligent Brainstorming
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
 
-When the user invokes `/brainstorm $ARGS`, execute this workflow:
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
 
-## Step 1: CONTEXT — Parse the Topic
+**MANDATORY FIRST ACTION** (binding for `/brainstorm`):
 
-- Extract the brainstorming topic from `$ARGS`.
-- Classify it: **codebase** (references code, architecture, tests, performance) or **general** (strategy, process, design decisions).
-- State the topic back to the user in one sentence to confirm understanding.
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
 
-## Step 2: EXPLORE — Gather Relevant Context (Codebase Topics Only)
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
 
-If the topic relates to the codebase:
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
 
-1. Use `Grep` and `Glob` to find relevant files, modules, patterns, and existing implementations related to the topic.
-2. Use `Read` to inspect key files (up to 5) that are most relevant — config files, core modules, test suites, mix.exs, etc.
-3. Use `Bash` to run lightweight commands if needed (e.g., `mix test --list` for test counts, `wc -l` for size estimates).
-4. Summarize findings in 3-5 bullet points: what exists today, current constraints, known pain points.
+<!-- ORCHESTRATION_FANOUT:END -->
 
-If the topic is general, skip exploration and proceed directly to generation.
 
-## Step 3: GENERATE — Produce 5-10 Ranked Ideas
+# 🧠 /brainstorm - Intelligent Ideation Command
 
-Generate ideas in a markdown table with these columns:
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | STRATEGIC INTELLIGENCE |
+| **Operational Authority** | Strategic Command + Creative Ideation |
+| **Mission Type** | Multi-Agent Creative Problem Solving |
+| **Auto-Routing** | INTELLIGENT AGENT DISCOVERY |
+| **Query Refinement** | INTERACTIVE MULTI-STAGE |
 
-| # | Idea | Description | Effort | Impact | Risk |
-|---|------|-------------|--------|--------|------|
+Central command for creative problem-solving with intelligent agent discovery and query refinement.
 
-Rules for generation:
-- Each description is 1-2 sentences, concrete and actionable.
-- **Effort**: Low (< 1 day), Medium (1-3 days), High (3+ days).
-- **Impact**: Low (minor improvement), Medium (notable improvement), High (transformative).
-- **Risk**: Low (safe, reversible), Medium (needs testing), High (breaking changes possible).
-- Aim for a mix: at least 2 Low-effort ideas, at least 2 High-impact ideas, at least 1 unconventional/creative idea.
+## Mission Parameters
 
-## Step 4: RANK — Sort by Value
+| Parameter | Value |
+|-----------|-------|
+| **Topic** | $1 (challenge, idea, problem to explore) |
+| **Agent Discovery** | AUTOMATIC (from registry) |
+| **Query Refinement** | INTERACTIVE (multi-stage) |
+| **User Interaction** | CONTINUOUS (refine/continue/adjust) |
 
-After generating, re-sort the table by **Impact/Effort ratio** (highest value first):
-- High Impact + Low Effort = top of list
-- Low Impact + High Effort = bottom of list
-- Use Risk as a tiebreaker (lower risk wins).
-
-Add a **Quick Wins** callout highlighting the top 2-3 ideas that deliver the most value with least effort.
-
-## Step 5: DEEP DIVE — Interactive Follow-Up
-
-End with this prompt to the user:
-
-> **Which ideas would you like to explore further?** Pick one or more numbers and I will:
-> - Break it into concrete implementation steps
-> - Identify affected files and modules
-> - Estimate a more detailed timeline
-> - Flag dependencies and prerequisites
-
-If the user picks an idea, produce a detailed action plan with specific file paths, code patterns, and sequenced steps. Keep each step under 5 minutes of work (M5M compliant).
-
-## Output Format
+## Command Workflow
 
 ```
-## Brainstorm: [Topic]
-
-### Context
-[1-sentence topic confirmation]
-[3-5 bullet points of codebase findings, if applicable]
-
-### Ideas (Ranked by Value)
-[Table from Step 3, sorted per Step 4]
-
-### Quick Wins
-[Top 2-3 highest-value ideas highlighted]
-
-### Next Steps
-[Deep dive prompt from Step 5]
+USER INPUT
+    ↓
+PHASE 1: AGENT DISCOVERY & SELECTION
+    ├── Parse user query
+    ├── Analyze problem domain
+    ├── Auto-discover relevant agents from registry
+    ├── Select optimal agent combination
+    └── Present agent selection to user
+    ↓
+PHASE 2: QUERY REFINEMENT
+    ├── Initial requirement extraction
+    ├── Agent-based query expansion
+    ├── Multi-perspective analysis
+    ├── Refined requirements generation
+    └── Present refined query to user
+    ↓
+PHASE 3: INTERACTIVE VALIDATION
+    ├── Display refined requirements
+    ├── Present next-step options:
+    │   ├── [C] Continue with refinement
+    │   ├── [R] Refine requirements further
+    │   ├── [A] Adjust agent selection
+    │   └── [P] Proceed to ideation
+    └── Await user decision
+    ↓
+PHASE 4: CREATIVE IDEATION
+    ├── Multi-agent brainstorming
+    ├── Cross-domain idea generation
+    ├── Feasibility analysis
+    ├── Implementation pathways
+    └── Deliverable: Comprehensive ideation report
 ```
+
+## Intelligent Agent Discovery
+
+The `/brainstorm` command automatically discovers and selects agents based on:
+
+### Discovery Algorithm
+```typescript
+interface AgentDiscoveryEngine {
+  // Phase 1: Query Analysis
+  analyzeQuery(userInput: string): QueryAnalysis {
+    return {
+      primaryDomain: extractPrimaryDomain(userInput),
+      secondaryDomains: extractSecondaryDomains(userInput),
+      complexity: assessComplexity(userInput),
+      requiredCapabilities: extractCapabilities(userInput)
+    };
+  }
+
+  // Phase 2: Agent Registry Scan
+  scanAgentRegistry(queryAnalysis: QueryAnalysis): AgentCandidates {
+    const registry = loadAgentRegistry('.claude/agents/**/*.md');
+    return {
+      supremeCoordinators: selectSupremeCoordinators(registry, queryAnalysis),
+      domainSpecialists: selectDomainExperts(registry, queryAnalysis),
+      supportingAgents: selectSupportAgents(registry, queryAnalysis)
+    };
+  }
+
+  // Phase 3: Optimal Selection
+  selectOptimalAgents(candidates: AgentCandidates): SelectedAgents {
+    return {
+      leadAgent: determineLeadAgent(candidates),
+      supportingAgents: rankAndSelectSupport(candidates, maxAgents: 5),
+      reasoning: explainSelection(candidates)
+    };
+  }
+}
+```
+
+### Agent Selection Criteria
+1. **Domain Match**: Primary domain alignment (80% weight)
+2. **Capability Coverage**: Required capability overlap (15% weight)
+3. **Complexity Match**: Agent expertise level vs. problem complexity (5% weight)
+
+### Automatic Agent Categories
+```
+Strategic Leadership:
+├── supreme-coordinator (Cross-domain orchestration)
+├── prismatic-supreme-commander (Platform-wide decisions)
+├── strategic-command (Architectural guidance)
+└── tactical-command (Implementation coordination)
+
+Domain Specialists:
+├── elixir-core-specialist (Elixir/Phoenix challenges)
+├── storage-core-architect (Storage architecture)
+├── phoenix-liveview-specialist (UI/UX challenges)
+├── database-core-specialist (Database problems)
+├── backend-performance-engineer (Performance issues)
+└── [Auto-discovered based on query]
+
+Creative Specialists:
+├── ai-cognitive-specialist (AI/ML ideation)
+├── ai-coordination-expert (Multi-agent coordination)
+└── prismatic-guru (Strategic vision)
+```
+
+## Query Refinement Engine
+
+### Multi-Agent Query Expansion
+```typescript
+interface QueryRefinementEngine {
+  // Initial Requirements
+  extractInitialRequirements(userQuery: string): Requirements {
+    return {
+      explicit: extractExplicitRequirements(userQuery),
+      implicit: inferImplicitRequirements(userQuery),
+      constraints: identifyConstraints(userQuery),
+      goals: extractGoals(userQuery)
+    };
+  }
+
+  // Agent-Based Refinement
+  refineWithAgents(
+    requirements: Requirements,
+    agents: SelectedAgents
+  ): RefinedRequirements {
+    const perspectives = agents.map(agent =>
+      agent.analyzeRequirements(requirements)
+    );
+
+    return {
+      expandedRequirements: mergeAndExpand(perspectives),
+      clarificationQuestions: generateQuestions(perspectives),
+      implicitAssumptions: surfaceAssumptions(perspectives),
+      alternativeFramings: suggestAlternatives(perspectives)
+    };
+  }
+
+  // Interactive Presentation
+  presentRefinedQuery(refined: RefinedRequirements): UserInteraction {
+    return {
+      summary: generateExecutiveSummary(refined),
+      keyRequirements: highlightKeyRequirements(refined),
+      questions: formatClarificationQuestions(refined),
+      nextSteps: generateNextStepOptions(refined)
+    };
+  }
+}
+```
+
+### Refinement Stages
+1. **Initial Extraction**: Parse user input for explicit requirements
+2. **Agent Analysis**: Each selected agent analyzes from their perspective
+3. **Requirement Expansion**: Merge agent insights into comprehensive requirements
+4. **Assumption Surfacing**: Identify and present implicit assumptions
+5. **Alternative Framing**: Suggest different problem framings
+6. **Interactive Validation**: Present to user for feedback
+
+## Interactive User Workflow
+
+### Next-Step Options Presentation
+```markdown
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🧠 BRAINSTORM QUERY REFINEMENT COMPLETE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 REFINED REQUIREMENTS:
+────────────────────────────────────────────────────
+[Comprehensive requirements display]
+
+🎯 SELECTED AGENTS:
+────────────────────────────────────────────────────
+Lead: [Lead Agent Name] - [Reasoning]
+Support:
+  • [Agent 1] - [Capability]
+  • [Agent 2] - [Capability]
+  • [Agent 3] - [Capability]
+
+❓ CLARIFICATION QUESTIONS:
+────────────────────────────────────────────────────
+1. [Question 1]
+2. [Question 2]
+3. [Question 3]
+
+🔄 NEXT STEPS - What would you like to do?
+────────────────────────────────────────────────────
+[C] Continue - Proceed with current refinement
+[R] Refine - Answer questions and refine further
+[A] Adjust - Modify agent selection
+[P] Proceed - Start brainstorming immediately
+[E] Exit - Save refinement and exit
+
+Your choice:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+### Interactive Response Handling
+```typescript
+interface InteractiveWorkflow {
+  async handleUserResponse(choice: string): Promise<void> {
+    switch (choice.toUpperCase()) {
+      case 'C':
+        return await continueWithRefinement();
+      case 'R':
+        return await collectAnswersAndRefine();
+      case 'A':
+        return await adjustAgentSelection();
+      case 'P':
+        return await proceedToBrainstorming();
+      case 'E':
+        return await saveAndExit();
+      default:
+        return await promptAgain();
+    }
+  }
+
+  async continueWithRefinement(): Promise<void> {
+    // Perform additional refinement iteration
+    const additionalInsights = await gatherAgentInsights();
+    const moreRefined = await deepenRefinement(additionalInsights);
+    await presentRefinedQuery(moreRefined);
+  }
+
+  async collectAnswersAndRefine(): Promise<void> {
+    // Interactive Q&A session
+    for (const question of clarificationQuestions) {
+      const answer = await askUser(question);
+      updateRequirements(answer);
+    }
+    const reRefined = await refineWithNewInfo();
+    await presentRefinedQuery(reRefined);
+  }
+
+  async adjustAgentSelection(): Promise<void> {
+    // Present current agents, allow modification
+    const currentAgents = getCurrentAgents();
+    const modifications = await getUserAgentPreferences();
+    const newSelection = await reselect Agents(modifications);
+    await presentRefinedQuery(newSelection);
+  }
+}
+```
+
+## Brainstorming Execution
+
+Once user proceeds, execute multi-agent brainstorming:
+
+### Brainstorming Framework
+```
+IDEATION PHASE
+├── Divergent Thinking (Idea Generation)
+│   ├── Agent 1: Domain-specific ideas
+│   ├── Agent 2: Cross-domain insights
+│   ├── Agent 3: Implementation perspectives
+│   └── Synthesis: Comprehensive idea catalog
+│
+├── Convergent Analysis (Idea Refinement)
+│   ├── Feasibility assessment
+│   ├── Impact analysis
+│   ├── Resource requirements
+│   └── Risk evaluation
+│
+├── Implementation Pathways
+│   ├── Short-term wins (0-3 months)
+│   ├── Medium-term initiatives (3-12 months)
+│   ├── Long-term vision (12+ months)
+│   └── Dependencies and prerequisites
+│
+└── Deliverable Generation
+    ├── Executive summary
+    ├── Detailed idea catalog
+    ├── Feasibility matrix
+    ├── Implementation roadmap
+    └── Next steps recommendations
+```
+
+## Auto-Update Mechanism
+
+The command automatically updates when agent registry changes:
+
+### Auto-Update System
+```typescript
+interface AutoUpdateSystem {
+  // Monitor agent registry for changes
+  watchAgentRegistry(): void {
+    const watcher = fs.watch('.claude/agents/**/*.md');
+    watcher.on('change', async (filepath) => {
+      await reloadAgentCapabilities(filepath);
+      await updateAgentIndex();
+      console.log(`Agent registry updated: ${filepath}`);
+    });
+  }
+
+  // Rebuild agent index on change
+  async rebuildAgentIndex(): Promise<void> {
+    const agents = await scanAllAgents('.claude/agents/');
+    const index = await buildSearchableIndex(agents);
+    await persistIndex('.claude/cache/agent-index.json');
+  }
+
+  // Validate agent compatibility
+  async validateAgents(): Promise<ValidationResult> {
+    const agents = await loadAllAgents();
+    return {
+      valid: agents.filter(a => a.isValid),
+      invalid: agents.filter(a => !a.isValid),
+      warnings: agents.filter(a => a.hasWarnings)
+    };
+  }
+}
+```
+
+## Usage Examples
+
+### Example 1: Storage Architecture Challenge
+```bash
+/brainstorm "How should we architect multi-tenant data isolation in Prismatic Storage?"
+
+# Output:
+🧠 AGENT DISCOVERY COMPLETE
+Selected Agents:
+  Lead: storage-core-architect (Storage domain expertise)
+  Support:
+    • database-core-specialist (Multi-tenant patterns)
+    • elixir-core-specialist (Elixir implementation)
+    • qa-review-specialist (Security validation)
+
+📋 REFINED REQUIREMENTS:
+  • Multi-tenant data isolation at storage layer
+  • Performance: Minimal overhead (< 5% latency)
+  • Security: Complete logical/physical separation
+  • Scalability: Support 10,000+ tenants
+  • Implementation: Leverage Elixir/Phoenix capabilities
+
+[Interactive options presented]
+```
+
+### Example 2: Performance Optimization
+```bash
+/brainstorm "Our LiveView dashboard is slow with 1000+ concurrent users"
+
+# Output:
+🧠 AGENT DISCOVERY COMPLETE
+Selected Agents:
+  Lead: backend-performance-engineer (Performance expertise)
+  Support:
+    • phoenix-liveview-specialist (LiveView optimization)
+    • database-core-specialist (Query optimization)
+    • frontend-dashboard-specialist (Client-side efficiency)
+
+📋 REFINED REQUIREMENTS:
+  • Current: 1000+ concurrent users causing slowdown
+  • Target: Sub-100ms response times under load
+  • Constraints: LiveView architecture (no major rewrite)
+  • Metrics: Latency, throughput, resource utilization
+
+❓ CLARIFICATION QUESTIONS:
+  1. What is current average response time?
+  2. Is slowdown uniform or specific operations?
+  3. Current server specs and scaling setup?
+
+[Interactive options presented]
+```
+
+### Example 3: Feature Ideation
+```bash
+/brainstorm "Ideas for making Prismatic Storage more accessible to non-technical users"
+
+# Output:
+🧠 AGENT DISCOVERY COMPLETE
+Selected Agents:
+  Lead: prismatic-guru (Strategic vision)
+  Support:
+    • phoenix-liveview-specialist (UI/UX design)
+    • ai-coordination-expert (Intelligent automation)
+    • frontend-dashboard-specialist (Dashboard design)
+
+📋 REFINED REQUIREMENTS:
+  • Target: Non-technical users (business analysts, managers)
+  • Goal: Reduce technical knowledge barrier
+  • Scope: Storage operations, monitoring, configuration
+  • Success: 80% reduction in support tickets
+
+[Brainstorming proceeds with creative ideation]
+```
+
+## Integration with Command System
+
+### Registration
+File: `.claude/commands/brainstorm.md` (this file)
+
+### Auto-discovery
+Commands are automatically loaded at Claude startup from `.claude/commands/` directory.
+
+### Update on Registry Changes
+Whenever `.claude/agents/**/*.md` files are added/modified, the agent discovery system automatically updates its index.
+
+## Technical Implementation
+
+### File Structure
+```
+.claude/
+├── commands/
+│   ├── brainstorm.md          # This command definition
+│   ├── code.md                # Code command definition
+│   └── orchestrate.md         # Orchestrate command definition
+├── agents/
+│   ├── **/*.md                # All agent definitions
+│   └── registry.md            # Agent registry index
+├── cache/
+│   └── agent-index.json       # Searchable agent index
+└── lib/
+    ├── agent-discovery.ts     # Agent discovery engine
+    ├── query-refinement.ts    # Query refinement engine
+    └── interactive-workflow.ts # User interaction system
+```
+
+### Performance Optimization
+- **Agent Index Caching**: Pre-built searchable index for fast discovery
+- **Lazy Loading**: Load full agent specs only when selected
+- **Incremental Updates**: Update only changed agents, not full registry
+
+## Deliverable Format
+
+### Brainstorming Report Structure
+```markdown
+# 🧠 Brainstorming Report: [Topic]
+
+## Executive Summary
+[2-3 paragraph overview of findings]
+
+## Refined Requirements
+[Comprehensive requirements from refinement phase]
+
+## Agent Insights
+### [Agent 1 Name]
+[Agent 1's perspective and ideas]
+
+### [Agent 2 Name]
+[Agent 2's perspective and ideas]
+
+## Idea Catalog
+### Category 1: [Category Name]
+1. **Idea Name** - [Description]
+   - Feasibility: [High/Medium/Low]
+   - Impact: [High/Medium/Low]
+   - Effort: [High/Medium/Low]
+
+### Category 2: [Category Name]
+[More ideas]
+
+## Feasibility Matrix
+| Idea | Feasibility | Impact | Effort | Priority |
+|------|-------------|--------|--------|----------|
+| ...  | ...         | ...    | ...    | ...      |
+
+## Implementation Roadmap
+### Quick Wins (0-3 months)
+- [Idea 1]
+- [Idea 2]
+
+### Medium-term (3-12 months)
+- [Idea 3]
+- [Idea 4]
+
+### Long-term Vision (12+ months)
+- [Idea 5]
+
+## Next Steps
+1. [Recommended next action]
+2. [Second priority]
+3. [Third priority]
+
+## Appendix
+- Full agent selection reasoning
+- Refinement history
+- Alternative framings considered
+```
+
+---
+
+**SUPREME COMMAND NOTE**: This command implements enterprise-grade intelligent agent discovery with interactive query refinement. Every brainstorming session leverages the full power of the Prismatic Platform agent ecosystem for maximum creative output and strategic value.
+
+---
+
+## Connect & Contribute
+
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
+
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

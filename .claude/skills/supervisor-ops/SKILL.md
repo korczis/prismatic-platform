@@ -89,7 +89,7 @@ config :prismatic_supervisor, registry_backend: PrismaticSupervisor.Registry.Hor
 - **App**: `apps/prismatic_supervisor/` (13 source files, 9 test files)
 - **Config**: `config/config.exs` (ETS), `config/prod.exs` (Horde)
 - **AIAD agent**: `prismatic-supervisor-architect.agent.md`
-- **AIAD command**: `supervisor.cmd.md`
+- **AIAD command**: `supervisor.md`
 
 ---
 

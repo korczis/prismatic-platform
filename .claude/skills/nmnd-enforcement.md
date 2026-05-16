@@ -88,9 +88,9 @@ NMND compliance is checked as part of `mix quality.gates`.
 
 - `.aiad/doctrine/no-mercy-no-doubts.doctrine.md` - Full doctrine specification
 - `.aiad/policies/no-mercy-no-doubts-enforcement.policy.md` - Enforcement policy
-- `.aiad/commands/nmnd-status.cmd.md` - Status command specification
-- `.aiad/commands/nmnd-fix.cmd.md` - Auto-fix command specification
-- `.aiad/commands/nmnd.cmd.md` - Quick alias command
+- `.aiad/commands/nmnd-status.md` - Status command specification
+- `.aiad/commands/nmnd-fix.md` - Auto-fix command specification
+- `.aiad/commands/nmnd.md` - Quick alias command
 
 ## Rules (NON-NEGOTIABLE)
 

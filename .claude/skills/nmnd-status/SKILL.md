@@ -158,7 +158,7 @@ When violations are detected:
 - `agents/example.agent.md`: Missing version in enforcement block
 
 ### Level 2 Violations (Blocking)
-- `commands/old.cmd.md`: Missing enforcement block entirely
+- `commands/old.md`: Missing enforcement block entirely
 
 ### Recommended Actions
 

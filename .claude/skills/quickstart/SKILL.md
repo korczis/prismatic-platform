@@ -3,6 +3,133 @@
 "description": "Intelligent feature scaffolding with best practices and complete boilerplate generation"
 "argument-hint": "[FEATURE-TYPE] [NAME]"
 "allowed-tools": "Task, Read, Write, Edit, Bash, Grep, Glob"
+"model": "claude-sonnet-4-20250514"
+---
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/quickstart`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
+
+# 🚀 /quickstart - Feature Scaffolding Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | DEVELOPER PRODUCTIVITY |
+| **Operational Authority** | Rapid Development + Best Practices |
+| **Mission Type** | Intelligent Scaffolding with Agent Guidance |
+| **Auto-Routing** | TEMPLATE + EXPERT DISCOVERY |
+| **Output** | COMPLETE BOILERPLATE + TESTS + DOCS |
+
+Accelerate feature development 10x with intelligent scaffolding and best practices baked in.
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **Feature Type** | $1 (adapter, dashboard, integration, etc.) |
+| **Name** | $2 (specific feature name) |
+| **Agent Discovery** | AUTOMATIC (template + domain experts) |
+| **Scaffolding** | COMPLETE (code + tests + docs + integration) |
+
+## Command Workflow
+
+```
+USER INPUT: /quickstart "storage-adapter Redis"
+    ↓
+PHASE 1: TEMPLATE DISCOVERY
+    ├── Identify feature type (storage-adapter)
+    ├── Find best template (ETS adapter as reference)
+    ├── Discover domain experts (storage, database, caching)
+    ├── Load best practices patterns
+    └── Configure scaffolding parameters
+    ↓
+PHASE 2: STRUCTURE GENERATION
+    ├── Create directory structure
+    ├── Generate base module files
+    ├── Add configuration templates
+    ├── Create test scaffolding
+    └── Generate documentation stubs
+    ↓
+PHASE 3: BEST PRACTICES INJECTION
+    ├── Apply architectural patterns (traits, behaviors)
+    ├── Add error handling boilerplate
+    ├── Include telemetry/monitoring
+    ├── Add validation and guards
+    └── Inject performance optimizations
+    ↓
+PHASE 4: INTEGRATION SETUP
+    ├── Update dependencies (mix.exs)
+    ├── Add to supervision tree
+    ├── Configure routing/endpoints
+    ├── Setup test environment
+    └── Generate integration guide
+    ↓
+PHASE 5: DELIVERY
+    ├── Show file tree created
+    ├── Provide next steps checklist
+    ├── Generate implementation guide
+    └── Offer customization options
+```
+
+## Supported Feature Types
+
+### 1. Storage Adapters
+```bash
+/quickstart "storage-adapter Redis"
+/quickstart "storage-adapter S3"
+/quickstart "storage-adapter Cassandra"
+```
+
+**Generated**:
+- `apps/prismatic_storage_redis/`
+  - `lib/adapter.ex` - Main adapter module with traits
+  - `lib/config.ex` - Configuration schema
+  - `lib/connection.ex` - Connection pooling
+  - `test/adapter_test.exs` - Contract tests
+  - `test/integration_test.exs` - Integration tests
+  - `README.md` - Usage documentation
+  - `mix.exs` - Dependencies and config
+
+**Includes**:
+- ✅ Trait implementations (Storable, Queryable, Streamable)
+- ✅ Connection pooling with Poolboy
+- ✅ Health checks and telemetry
+- ✅ Contract test suite
+- ✅ Error handling patterns
+
 ---
 
 ### 2. LiveView Dashboards

@@ -20,6 +20,251 @@
 "priority-handling": "critical-first-immediate-response"
 "batch-processing": "false"
 "parallel-execution": "true"
+"model": "claude-sonnet-4-20250514"
+---
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 5
+  max_agents: 10
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/emergency`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (5) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 5 and 10 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
+
+# 🚨 /emergency - Emergency Response Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | EMERGENCY RESPONSE |
+| **Operational Authority** | SUPREME COMMAND AUTHORITY |
+| **Mission Type** | Critical System Crisis Resolution |
+| **Auto-Routing** | EMERGENCY COMMAND HIERARCHY |
+| **Output** | CRISIS ASSESSMENT + RECOVERY PROCEDURES |
+
+**🔴 CRITICAL ALERT: Emergency response for system-critical incidents requiring immediate intervention and supreme command authority.**
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **Crisis Type** | $1 (data-loss\|performance-degradation\|security-breach\|system-failure) |
+| **System Component** | $2 (database\|storage\|web\|api\|infrastructure) |
+| **Response Authority** | SUPREME COMMAND (unlimited emergency powers) |
+| **Response Time** | IMMEDIATE (<2 minutes activation) |
+| **Escalation** | Auto-escalate to highest authority |
+
+## Emergency Command Hierarchy
+
+```
+🚨 CRISIS DETECTED
+    ↓
+PHASE 1: IMMEDIATE ACTIVATION (0-2 minutes)
+    ├── Supreme Commander activation
+    ├── Crisis severity assessment
+    ├── Emergency powers authorization
+    ├── Response team assembly
+    └── Stakeholder notification
+    ↓
+PHASE 2: RAPID ASSESSMENT (2-5 minutes)
+    ├── System impact analysis
+    ├── Root cause investigation
+    ├── Risk assessment
+    ├── Resource availability check
+    └── Response strategy selection
+    ↓
+PHASE 3: EMERGENCY RESPONSE (5-15 minutes)
+    ├── Crisis containment
+    ├── Service restoration
+    ├── Data protection measures
+    ├── Performance stabilization
+    └── Continuous monitoring
+    ↓
+PHASE 4: STABILIZATION (15-30 minutes)
+    ├── System validation
+    ├── Recovery verification
+    ├── Secondary failure prevention
+    ├── Service quality validation
+    └── Incident documentation
+    ↓
+PHASE 5: POST-INCIDENT ANALYSIS
+    ├── Root cause analysis
+    ├── Response effectiveness review
+    ├── Prevention strategy development
+    ├── Process improvement
+    └── Deliverable: Complete incident report
+```
+
+## Emergency Agent Activation
+
+**Supreme Command Response Team**:
+
+1. **Supreme Authority** (Immediate):
+   - prismatic-supreme-commander (ultimate authority)
+   - strategic-command (crisis coordination)
+   - tactical-command (immediate response)
+
+2. **Crisis Specialists** (Auto-deployed):
+   - alpha-squad-critical-ops (mission-critical operations)
+   - backend-performance-engineer (performance crises)
+   - database-core-specialist (data emergencies)
+   - storage-core-architect (storage failures)
+
+3. **Domain Experts** (Crisis-specific):
+   - Security breach → security specialists
+   - Data loss → backup recovery specialists
+   - Performance → optimization experts
+   - Infrastructure → devops-operations-engineer
+
+## Crisis Classification Matrix
+
+### 🔴 SEVERITY 1: CRITICAL (Supreme Command)
+**System down, data loss imminent, revenue impact**
+
+**Triggers**:
+- Complete system outage
+- Active data loss
+- Security breach with data exposure
+- Financial transaction failures
+
+**Response**: <2 minutes activation, Supreme Commander authority
+
+### 🟠 SEVERITY 2: HIGH (Tactical Command)
+**Significant degradation, user impact, SLA breach**
+
+**Triggers**:
+- >50% performance degradation
+- User authentication failures
+- Database connection issues
+- API gateway failures
+
+**Response**: <5 minutes activation, Tactical Command authority
+
+### 🟡 SEVERITY 3: MEDIUM (Operational Response)
+**Service degradation, some user impact**
+
+**Triggers**:
+- 20-50% performance degradation
+- Non-critical service failures
+- Intermittent issues
+- Warning threshold breaches
+
+**Response**: <10 minutes activation, Standard response
+
+## Emergency Response Procedures
+
+### Data Loss Crisis
+
+```bash
+/emergency "data-loss" "database-layer"
+```
+
+**Immediate Response Protocol**:
+
+```elixir
+defmodule PrismaticEmergency.DataLoss do
+  @moduledoc """
+  Emergency response for data loss incidents
+  """
+
+  def activate_data_loss_protocol(component) do
+    # Phase 1: IMMEDIATE CONTAINMENT (0-2 minutes)
+    :ok = stop_write_operations(component)
+    :ok = isolate_affected_systems(component)
+    :ok = activate_backup_systems()
+    :ok = notify_supreme_command()
+
+    # Phase 2: DAMAGE ASSESSMENT (2-5 minutes)
+    assessment = %{
+      data_scope: assess_data_scope_impact(),
+      time_window: determine_loss_time_window(),
+      backup_status: check_backup_integrity(),
+      recovery_options: evaluate_recovery_options()
+    }
+
+    # Phase 3: RECOVERY EXECUTION (5-15 minutes)
+    case select_recovery_strategy(assessment) do
+      :point_in_time_recovery ->
+        execute_point_in_time_recovery(assessment.time_window)
+
+      :backup_restoration ->
+        restore_from_latest_backup(assessment.backup_status)
+
+      :manual_recovery ->
+        initiate_manual_data_recovery(assessment.data_scope)
+    end
+
+    # Phase 4: VALIDATION
+    validate_data_integrity()
+    resume_normal_operations()
+  end
+
+  defp stop_write_operations(component) do
+    # Immediately stop all write operations to prevent further data loss
+    case component do
+      :database ->
+        DatabaseManager.enable_read_only_mode()
+        DatabaseManager.terminate_write_connections()
+
+      :storage ->
+        StorageManager.disable_write_operations()
+        StorageManager.activate_read_only_mode()
+    end
+  end
+
+  defp assess_data_scope_impact do
+    %{
+      tables_affected: DatabaseInspector.find_affected_tables(),
+      records_lost: DatabaseInspector.estimate_lost_records(),
+      last_known_good_state: BackupManager.get_last_backup_time(),
+      replication_status: DatabaseInspector.check_replica_status()
+    }
+  end
+end
+```
+
+**Recovery Decision Tree**:
+```
+Data Loss Detected
+├── Recent backup available? (< 1 hour)
+│   ├── YES → Point-in-time recovery
+│   └── NO → Check replication status
+├── Replicas healthy?
+│   ├── YES → Promote replica, assess data gap
+│   └── NO → Manual recovery from logs
+└── Transaction logs intact?
+    ├── YES → Replay transactions
+    └── NO → Business continuity mode
+```
+
 ---
 
 ### Performance Crisis
