@@ -7,7 +7,7 @@ The AIAD (AI-Augmented Development) standard governs all agents, commands, and p
 | Type | Location | Format |
 |------|----------|--------|
 | Agents | `.aiad/agents/*.agent.md` | YAML frontmatter + markdown |
-| Commands | `.aiad/commands/*.cmd.md` | YAML frontmatter + markdown |
+| Commands | `.aiad/commands/*.md` | YAML frontmatter + markdown |
 | Policies | `.aiad/policies/*.policy.md` | Enforcement rules |
 | Guides | `.aiad/guides/*.md` | Integration guides |
 | Doctrine | `.aiad/doctrine/*.doctrine.md` | Core principles |

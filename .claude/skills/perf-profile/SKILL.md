@@ -15,6 +15,284 @@ interactive: false
 estimated-duration: 10-30 minutes
 success-metrics: Bottlenecks identified, optimization targets prioritized, performance baseline established
 quality-gates: Profiling accuracy, bottleneck validation, optimization impact assessment
+"model": "claude-sonnet-4-20250514"
+---
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/perf-profile`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
+
+# 📈 /perf-profile - Performance Profiling Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | PERFORMANCE OPTIMIZATION |
+| **Operational Authority** | Multi-Agent Performance Analysis |
+| **Mission Type** | Deep Performance Profiling |
+| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
+| **Output** | BOTTLENECKS + OPTIMIZATION PLAN + BENCHMARKS |
+
+Deep performance analysis with actionable optimization insights, flame graphs, and bottleneck identification.
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **Component** | $1 (system, module, or operation to profile) |
+| **Agent Discovery** | AUTOMATIC (performance + domain experts) |
+| **Profiling Depth** | COMPREHENSIVE (CPU, memory, I/O, database) |
+| **Output Format** | Flame graphs, metrics, recommendations |
+
+## Command Workflow
+
+```
+USER INPUT: /perf-profile "storage-query-pipeline"
+    ↓
+PHASE 1: BASELINE MEASUREMENT
+    ├── Current performance metrics
+    ├── Throughput measurement
+    ├── Latency distribution (P50, P95, P99)
+    ├── Resource utilization
+    └── Establish baseline
+    ↓
+PHASE 2: AGENT DISCOVERY
+    ├── Discover performance experts
+    ├── Select domain specialists
+    ├── Include profiling experts
+    └── Assemble performance team
+    ↓
+PHASE 3: COMPREHENSIVE PROFILING
+    ├── CPU profiling (fprof, eprof)
+    ├── Memory profiling (observer, recon)
+    ├── Process analysis
+    ├── Database query profiling
+    ├── I/O profiling
+    └── Network profiling
+    ↓
+PHASE 4: BOTTLENECK IDENTIFICATION
+    ├── Hot path analysis
+    ├── Slow function detection
+    ├── Memory leaks
+    ├── N+1 queries
+    ├── Inefficient algorithms
+    └── Resource contention
+    ↓
+PHASE 5: OPTIMIZATION RECOMMENDATIONS
+    ├── Prioritize by impact
+    ├── Generate optimization strategies
+    ├── Code examples
+    ├── Expected improvements
+    └── Implementation effort
+    ↓
+PHASE 6: DELIVERABLE GENERATION
+    ├── Flame graphs
+    ├── Performance report
+    ├── Optimization roadmap
+    ├── Benchmarking results
+    └── Deliverable: Complete profiling package
+```
+
+## Agent Discovery Algorithm
+
+**Performance Team Selection**:
+
+1. **Performance Expertise** (50%):
+   - Always include: backend-performance-engineer (lead)
+   - Profiling specialists
+   - Optimization experts
+
+2. **Domain Matching** (35%):
+   - "storage" → storage-core-architect, database-core-specialist
+   - "LiveView" → phoenix-liveview-specialist, frontend-dashboard-specialist
+   - "OSINT" → analytics-intelligence-commander, data processing experts
+
+3. **Technology Matching** (15%):
+   - Elixir/OTP → elixir-core-specialist
+   - Database → database-core-specialist
+   - Distributed systems → coordination experts
+
+## Profiling Tools & Techniques
+
+### 1. CPU Profiling
+
+**Tools**: `:fprof`, `:eprof`, `:cprof`
+
+```elixir
+# Profile a function
+:fprof.trace([:start])
+YourModule.your_function()
+:fprof.trace([:stop])
+:fprof.profile()
+:fprof.analyse(dest: 'fprof_analysis.txt')
+```
+
+**Output Analysis**:
+- Function call counts
+- Total time spent
+- Time per call
+- Hot paths
+
+### 2. Memory Profiling
+
+**Tools**: `:observer`, `:recon`
+
+```elixir
+# Memory usage by process
+:recon.proc_count(:memory, 10)
+
+# Memory allocator info
+:recon_alloc.memory(:allocated)
+
+# Process info
+:recon.info(pid, [:memory, :message_queue_len, :heap_size])
+```
+
+**Checks**:
+- Memory leaks
+- Large process heaps
+- Message queue buildup
+- Binary memory usage
+
+### 3. Database Query Profiling
+
+**Ecto Query Analysis**:
+```elixir
+# Enable query logging
+config :my_app, MyApp.Repo,
+  loggers: [{Ecto.LogEntry, :log, [:info]}]
+
+# Analyze slow queries
+import Ecto.Query
+
+query = from u in User,
+        where: u.active == true,
+        preload: [:posts, :comments]
+
+# Check query plan
+Repo.explain(:all, query)
+```
+
+**Common Issues**:
+- N+1 queries
+- Missing indexes
+- Full table scans
+- Cartesian products
+
+### 4. Telemetry-Based Profiling
+
+```elixir
+:telemetry.attach_many(
+  "profiling-handler",
+  [
+    [:my_app, :operation, :start],
+    [:my_app, :operation, :stop]
+  ],
+  &ProfilerHandler.handle_event/4,
+  nil
+)
+
+defmodule ProfilerHandler do
+  def handle_event(_event, measurements, _metadata, _config) do
+    # Collect timing data
+    duration = measurements.duration
+    # Aggregate and analyze
+  end
+end
+```
+
+## Usage Examples
+
+### Example 1: Storage Query Pipeline
+```bash
+/perf-profile "storage-query-pipeline"
+```
+
+**Baseline Metrics**:
+- Throughput: 1,200 queries/sec
+- P50 latency: 45ms
+- P95 latency: 180ms
+- P99 latency: 450ms
+- CPU usage: 75%
+- Memory: 2.1 GB
+
+**Profiling Results**:
+
+**Bottleneck #1** (Critical):
+```
+Function: PrismaticStorage.ETS.query/2
+Impact: 60% of total execution time
+Time: 270ms per call
+Calls: 1,200/sec
+
+Root Cause: Full table scan with :ets.match
+```
+
+**Flame Graph**:
+```
+PrismaticStorage.ETS.query/2 ████████████████████████ 60%
+├── :ets.match ██████████████████ 40%
+├── Enum.map ████ 10%
+└── Filter logic ████ 10%
+```
+
+**Optimization**:
+```elixir
+# BEFORE: O(n) full table scan
+def query(table, filter) do
+  :ets.match(table, {:"$1", :"$2"})
+  |> Enum.filter(fn {_k, v} -> matches_filter?(v, filter) end)
+end
+
+# AFTER: O(log n) with indexed lookup
+def query(table, %{id: id}) when not is_nil(id) do
+  case :ets.lookup(table, id) do
+    [{^id, value}] -> [value]
+    [] -> []
+  end
+end
+
+# For range queries: Use ordered_set
+:ets.new(:my_table, [:ordered_set, :named_table])
+```
+
+**Expected Improvement**:
+- Latency: 45ms → 5ms (9x faster)
+- Throughput: 1,200 → 10,000 queries/sec (8x higher)
+- CPU usage: 75% → 20% (73% reduction)
+
 ---
 
 **Bottleneck #2** (High):

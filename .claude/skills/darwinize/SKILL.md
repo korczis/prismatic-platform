@@ -136,7 +136,7 @@ command-spec:
   metadata:
     category: "evolutionary-computation"
     priority: "critical"
-    source: ".claude/commands/darwinize.cmd.md"
+    source: ".claude/commands/darwinize.md"
     aiad_version: "2.0.0"
     evolution_framework: "prismatic.evolution"
     evolution_mechanism: "Prismatic.Evolution.Mechanisms.Darwinian"

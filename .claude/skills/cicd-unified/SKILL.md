@@ -330,7 +330,7 @@ quality_gates:
 
 **Maintained by**: AIAD Standard v1.0.0
 **Last Updated**: 2025-11-29
-**Command Path**: `.aiad/commands/cicd-unified.cmd.md`
+**Command Path**: `.aiad/commands/cicd-unified.md`
 
 ---
 

@@ -207,7 +207,7 @@ command-spec:
   metadata:
     category: "orchestration"
     priority: "critical"
-    source: ".aiad/commands/evolve-mycelialize.cmd.md"
+    source: ".aiad/commands/evolve-mycelialize.md"
     aiad_version: "1.0.0"
     created_by: "ARCHER SUPREME"
     created_at: "2025-12-11"

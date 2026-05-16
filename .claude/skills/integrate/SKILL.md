@@ -20,6 +20,292 @@
 "priority-handling": "critical-integrations-first"
 "batch-processing": "false"
 "parallel-execution": "true"
+"model": "claude-sonnet-4-20250514"
+---
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/integrate`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
+
+# 🔗 /integrate - Legacy Integration Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | LEGACY INTEGRATION |
+| **Operational Authority** | Multi-Agent Integration Specialists |
+| **Mission Type** | Legacy System Integration |
+| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
+| **Output** | INTEGRATION PLAN + MIGRATION STRATEGY |
+
+Strategic integration planning and execution for legacy systems with comprehensive migration strategies and anti-corruption layer design.
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **Legacy Component** | $1 (component or system to integrate) |
+| **Integration Strategy** | $2 (anti-corruption-layer\|strangler-fig\|adapter-pattern\|full-migration) |
+| **Agent Discovery** | AUTOMATIC (integration + domain experts) |
+| **Integration Approach** | STRATEGIC (risk-managed migration) |
+| **Output Format** | Plans, patterns, code examples, roadmaps |
+
+## Command Workflow
+
+```
+USER INPUT: /integrate "legacy-auth-system" "anti-corruption-layer"
+    ↓
+PHASE 1: LEGACY SYSTEM ANALYSIS
+    ├── Legacy system architecture assessment
+    ├── Data model analysis
+    ├── API surface discovery
+    ├── Integration point identification
+    └── Risk assessment
+    ↓
+PHASE 2: INTEGRATION TEAM ASSEMBLY
+    ├── Discover integration specialists
+    ├── Select domain experts
+    ├── Include architecture advisors
+    ├── Add migration specialists
+    └── Form integration council
+    ↓
+PHASE 3: INTEGRATION STRATEGY DESIGN
+    ├── Pattern selection and customization
+    ├── Anti-corruption layer design
+    ├── Data transformation planning
+    ├── API adaptation strategy
+    └── Integration boundaries definition
+    ↓
+PHASE 4: MIGRATION PLANNING
+    ├── Phased migration strategy
+    ├── Risk mitigation planning
+    ├── Rollback procedures
+    ├── Data migration strategy
+    └── Testing and validation planning
+    ↓
+PHASE 5: IMPLEMENTATION DESIGN
+    ├── Technical implementation plan
+    ├── Code structure design
+    ├── Configuration management
+    ├── Monitoring and observability
+    └── Performance optimization
+    ↓
+PHASE 6: EXECUTION ROADMAP
+    ├── Implementation phases
+    ├── Timeline and milestones
+    ├── Resource requirements
+    ├── Success criteria
+    └── Deliverable: Complete integration package
+```
+
+## Agent Discovery Algorithm
+
+**Integration Team Selection**:
+
+1. **Integration Expertise** (45%):
+   - Always include: legacy-integration-specialist (lead)
+   - Migration patterns → migration-orchestration-specialist
+   - Architecture design → consolidation-architect
+   - System analysis → repository-analysis-expert
+
+2. **Domain Matching** (35%):
+   - "auth" → security specialists, identity management experts
+   - "database" → database-core-specialist, storage experts
+   - "api" → backend specialists, API gateway experts
+   - "frontend" → frontend specialists, UI migration experts
+
+3. **Technical Patterns** (20%):
+   - Anti-corruption layers → DDD experts
+   - Strangler fig → architectural evolution specialists
+   - Data migration → data engineering specialists
+   - Performance → optimization experts
+
+## Integration Patterns
+
+### 1. Anti-Corruption Layer Pattern
+
+**Purpose**: Protect new system from legacy system's design flaws and complexity
+
+```bash
+/integrate "legacy-user-management" "anti-corruption-layer"
+```
+
+**Anti-Corruption Layer Design**:
+
+```elixir
+defmodule PrismaticIntegration.LegacyUserAdapter do
+  @moduledoc """
+  Anti-corruption layer for legacy user management system
+
+  Translates between legacy user concepts and modern Prismatic user model,
+  preventing legacy design decisions from contaminating the new system.
+  """
+
+  @behaviour PrismaticAuth.UserProvider
+
+  defstruct [:legacy_client, :cache, :translation_rules]
+
+  def new(config) do
+    %__MODULE__{
+      legacy_client: LegacyUserClient.new(config),
+      cache: :ets.new(:user_cache, [:set, :public, :named_table]),
+      translation_rules: load_translation_rules()
+    }
+  end
+
+  @impl PrismaticAuth.UserProvider
+  def get_user(adapter, user_id) when is_binary(user_id) do
+    case :ets.lookup(adapter.cache, user_id) do
+      [{^user_id, cached_user}] ->
+        {:ok, cached_user}
+
+      [] ->
+        with {:ok, legacy_user} <- fetch_legacy_user(adapter, user_id),
+             {:ok, modern_user} <- transform_legacy_user(legacy_user) do
+          :ets.insert(adapter.cache, {user_id, modern_user})
+          {:ok, modern_user}
+        end
+    end
+  end
+
+  @impl PrismaticAuth.UserProvider
+  def authenticate_user(adapter, credentials) do
+    with {:ok, legacy_session} <- LegacyAuth.authenticate(adapter.legacy_client, credentials),
+         {:ok, modern_session} <- transform_legacy_session(legacy_session) do
+      {:ok, modern_session}
+    else
+      {:error, :invalid_credentials} -> {:error, :authentication_failed}
+      {:error, :account_locked} -> {:error, :account_locked}
+      error -> {:error, {:integration_error, error}}
+    end
+  end
+
+  # Private transformation functions
+  defp fetch_legacy_user(adapter, user_id) do
+    # Handle legacy ID format conversion
+    legacy_id = convert_modern_id_to_legacy(user_id)
+
+    case LegacyUserClient.get_user(adapter.legacy_client, legacy_id) do
+      {:ok, legacy_user} -> {:ok, legacy_user}
+      {:error, :not_found} -> {:error, :user_not_found}
+      {:error, reason} -> {:error, {:legacy_system_error, reason}}
+    end
+  end
+
+  defp transform_legacy_user(legacy_user) do
+    # Transform legacy user structure to modern format
+    modern_user = %PrismaticAuth.User{
+      id: convert_legacy_id_to_modern(legacy_user.user_id),
+      email: normalize_email(legacy_user.email_address),
+      username: legacy_user.login_name,
+      display_name: build_display_name(legacy_user),
+      roles: transform_legacy_roles(legacy_user.user_roles),
+      profile: transform_legacy_profile(legacy_user),
+      preferences: transform_legacy_preferences(legacy_user.settings),
+
+      # Handle legacy-specific fields
+      metadata: %{
+        legacy_id: legacy_user.user_id,
+        migrated_at: DateTime.utc_now(),
+        legacy_last_login: parse_legacy_date(legacy_user.last_login_date)
+      }
+    }
+
+    {:ok, modern_user}
+  end
+
+  defp transform_legacy_roles(legacy_roles) when is_list(legacy_roles) do
+    # Map legacy role names to modern role structure
+    role_mapping = %{
+      "ADMIN" => :admin,
+      "USER" => :user,
+      "POWER_USER" => :advanced_user,
+      "READONLY" => :viewer
+    }
+
+    Enum.map(legacy_roles, fn legacy_role ->
+      %PrismaticAuth.Role{
+        name: Map.get(role_mapping, legacy_role.role_name, :user),
+        permissions: map_legacy_permissions(legacy_role.permissions),
+        scope: determine_role_scope(legacy_role)
+      }
+    end)
+  end
+
+  defp normalize_email(email_address) when is_binary(email_address) do
+    email_address
+    |> String.trim()
+    |> String.downcase()
+  end
+
+  defp build_display_name(legacy_user) do
+    # Legacy system stores first/last name separately
+    first_name = legacy_user.first_name || ""
+    last_name = legacy_user.last_name || ""
+
+    case String.trim("#{first_name} #{last_name}") do
+      "" -> legacy_user.login_name
+      display_name -> display_name
+    end
+  end
+
+  defp convert_legacy_id_to_modern(legacy_id) when is_integer(legacy_id) do
+    # Convert legacy integer IDs to UUIDs
+    # Use deterministic UUID generation for consistency
+    namespace = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+    UUID.uuid5(namespace, Integer.to_string(legacy_id))
+  end
+end
+```
+
+**Integration Configuration**:
+```elixir
+# config/config.exs
+config :prismatic_auth,
+  user_provider: {
+    PrismaticIntegration.LegacyUserAdapter,
+    [
+      legacy_api_url: "https://legacy-system.company.com/api",
+      api_key: {:system, "LEGACY_API_KEY"},
+      timeout: 30_000,
+      cache_ttl: 300,  # 5 minutes
+      retry_attempts: 3
+    ]
+  }
+```
+
 ---
 
 ### 2. Strangler Fig Pattern

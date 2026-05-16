@@ -20,6 +20,328 @@
 "priority-handling": "critical-performance-issues-first"
 "batch-processing": "true"
 "parallel-execution": "true"
+"model": "claude-sonnet-4-20250514"
+---
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/optimize`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
+
+# ⚡ /optimize - Performance Optimization Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | PERFORMANCE OPTIMIZATION |
+| **Operational Authority** | Multi-Agent Performance Engineering |
+| **Mission Type** | Systematic Performance Optimization |
+| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
+| **Output** | PERFORMANCE ANALYSIS + OPTIMIZATION PLAN |
+
+Comprehensive performance analysis and optimization with bottleneck identification, systematic improvement strategies, and performance monitoring.
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **Component** | $1 (system, database, api, storage, web, all) |
+| **Optimization Type** | $2 (latency\|throughput\|memory\|cpu\|storage\|comprehensive) |
+| **Agent Discovery** | AUTOMATIC (performance + domain experts) |
+| **Optimization Approach** | SYSTEMATIC (data-driven improvement) |
+| **Output Format** | Analysis reports, optimization plans, benchmarks |
+
+## Command Workflow
+
+```
+USER INPUT: /optimize "database-queries" "latency"
+    ↓
+PHASE 1: PERFORMANCE BASELINE ESTABLISHMENT
+    ├── Current performance measurement
+    ├── Bottleneck identification
+    ├── Resource utilization analysis
+    ├── Performance trend analysis
+    └── Baseline documentation
+    ↓
+PHASE 2: OPTIMIZATION TEAM ASSEMBLY
+    ├── Discover performance experts
+    ├── Select component specialists
+    ├── Include optimization engineers
+    ├── Add monitoring specialists
+    └── Form optimization council
+    ↓
+PHASE 3: COMPREHENSIVE ANALYSIS
+    ├── Profiling and instrumentation
+    ├── Bottleneck root cause analysis
+    ├── Performance pattern identification
+    ├── Resource constraint analysis
+    └── Optimization opportunity assessment
+    ↓
+PHASE 4: OPTIMIZATION STRATEGY DEVELOPMENT
+    ├── Optimization priority ranking
+    ├── Implementation effort estimation
+    ├── Risk/benefit analysis
+    ├── Performance target setting
+    └── Optimization roadmap creation
+    ↓
+PHASE 5: IMPLEMENTATION GUIDANCE
+    ├── Detailed optimization procedures
+    ├── Code examples and patterns
+    ├── Configuration recommendations
+    ├── Monitoring and validation setup
+    └── Performance regression prevention
+    ↓
+PHASE 6: VALIDATION AND MONITORING
+    ├── Performance improvement validation
+    ├── Benchmark comparison
+    ├── Continuous monitoring setup
+    ├── Alert configuration
+    └── Deliverable: Complete optimization package
+```
+
+## Agent Discovery Algorithm
+
+**Performance Optimization Team Selection**:
+
+1. **Performance Expertise** (50%):
+   - Always include: backend-performance-engineer (lead)
+   - Optimization patterns → performance-optimization-conductor
+   - System profiling → elixir-core-specialist
+   - Database optimization → database-core-specialist
+
+2. **Component Matching** (35%):
+   - "database" → database-core-specialist, storage-architecture-expert
+   - "web" → phoenix-liveview-specialist, frontend-dashboard-specialist
+   - "storage" → storage-core-architect, storage specialists
+   - "api" → backend-performance-engineer, API specialists
+
+3. **Optimization Type** (15%):
+   - "latency" → response time specialists
+   - "throughput" → scalability experts
+   - "memory" → memory optimization specialists
+   - "cpu" → computational efficiency experts
+
+## Performance Optimization Categories
+
+### 1. Database Query Optimization
+
+**Purpose**: Optimize database query performance and reduce latency
+
+```bash
+/optimize "database-queries" "latency"
+```
+
+**Database Optimization Analysis**:
+
+```elixir
+defmodule PrismaticOptimization.Database do
+  @moduledoc """
+  Comprehensive database performance optimization
+
+  Analyzes query patterns, identifies bottlenecks, and provides
+  systematic optimization recommendations.
+  """
+
+  def analyze_database_performance(database_config) do
+    %{
+      query_analysis: analyze_slow_queries(),
+      index_analysis: analyze_index_usage(),
+      connection_analysis: analyze_connection_patterns(),
+      resource_analysis: analyze_database_resources(),
+      optimization_recommendations: generate_db_optimizations()
+    }
+  end
+
+  defp analyze_slow_queries do
+    # Get slow query log and analyze patterns
+    slow_queries = DatabaseProfiler.get_slow_queries(limit: 100)
+
+    analysis = %{
+      total_slow_queries: length(slow_queries),
+      average_execution_time: calculate_average_time(slow_queries),
+      query_patterns: identify_query_patterns(slow_queries),
+      most_problematic: identify_worst_queries(slow_queries, 10)
+    }
+
+    # Detailed analysis of top problematic queries
+    detailed_analysis =
+      analysis.most_problematic
+      |> Enum.map(fn query ->
+        %{
+          query: query.sql,
+          execution_time: query.execution_time,
+          frequency: query.frequency,
+          impact_score: calculate_impact_score(query),
+          optimization_suggestions: suggest_query_optimizations(query)
+        }
+      end)
+
+    Map.put(analysis, :detailed_analysis, detailed_analysis)
+  end
+
+  defp suggest_query_optimizations(query) do
+    suggestions = []
+
+    # Check for missing indexes
+    suggestions = if missing_indexes?(query) do
+      ["Add indexes for WHERE clauses: #{identify_missing_indexes(query)}" | suggestions]
+    else
+      suggestions
+    end
+
+    # Check for N+1 queries
+    suggestions = if n_plus_one_pattern?(query) do
+      ["Use preloads or joins to eliminate N+1 queries" | suggestions]
+    else
+      suggestions
+    end
+
+    # Check for unnecessary columns
+    suggestions = if select_star_pattern?(query) do
+      ["Select only necessary columns instead of SELECT *" | suggestions]
+    else
+      suggestions
+    end
+
+    # Check for suboptimal joins
+    suggestions = if suboptimal_joins?(query) do
+      ["Optimize JOIN order and conditions: #{analyze_join_optimization(query)}" | suggestions]
+    else
+      suggestions
+    end
+
+    suggestions
+  end
+
+  def implement_database_optimizations(optimizations) do
+    Enum.map(optimizations, fn optimization ->
+      case optimization.type do
+        :add_index ->
+          implement_index_optimization(optimization)
+
+        :query_rewrite ->
+          implement_query_optimization(optimization)
+
+        :connection_pool ->
+          implement_connection_optimization(optimization)
+
+        :configuration ->
+          implement_config_optimization(optimization)
+      end
+    end)
+  end
+
+  defp implement_index_optimization(optimization) do
+    index_sql = generate_index_sql(optimization)
+
+    Logger.info("Creating index: #{index_sql}")
+
+    case Ecto.Adapters.SQL.query(Repo, index_sql) do
+      {:ok, _} ->
+        # Measure performance improvement
+        performance_before = measure_query_performance(optimization.target_query)
+        :timer.sleep(1000)  # Allow index to be used
+        performance_after = measure_query_performance(optimization.target_query)
+
+        improvement = calculate_performance_improvement(performance_before, performance_after)
+
+        {:ok, %{
+          index_created: optimization.index_name,
+          performance_improvement: improvement,
+          sql: index_sql
+        }}
+
+      {:error, reason} ->
+        {:error, {:index_creation_failed, reason}}
+    end
+  end
+
+  defp generate_index_sql(optimization) do
+    case optimization.index_type do
+      :btree ->
+        "CREATE INDEX CONCURRENTLY #{optimization.index_name} ON #{optimization.table} (#{Enum.join(optimization.columns, ", ")})"
+
+      :partial ->
+        "CREATE INDEX CONCURRENTLY #{optimization.index_name} ON #{optimization.table} (#{Enum.join(optimization.columns, ", ")}) WHERE #{optimization.condition}"
+
+      :composite ->
+        "CREATE INDEX CONCURRENTLY #{optimization.index_name} ON #{optimization.table} (#{Enum.join(optimization.columns, ", ")}) INCLUDE (#{Enum.join(optimization.include_columns, ", ")})"
+    end
+  end
+end
+```
+
+**Database Optimization Examples**:
+
+**Before**: N+1 Query Problem
+```elixir
+# Inefficient: N+1 queries
+def get_users_with_posts do
+  users = Repo.all(User)
+
+  Enum.map(users, fn user ->
+    posts = Repo.all(from p in Post, where: p.user_id == ^user.id)
+    %{user: user, posts: posts}
+  end)
+end
+```
+
+**After**: Optimized with Preloads
+```elixir
+# Efficient: Single query with preloads
+def get_users_with_posts do
+  Repo.all(
+    from u in User,
+    preload: [:posts]
+  )
+end
+
+# Or with join for more control
+def get_users_with_posts do
+  Repo.all(
+    from u in User,
+    join: p in assoc(u, :posts),
+    preload: [posts: p]
+  )
+end
+```
+
+**Performance Impact**:
+- Before: 101 queries (1 + 100 users)
+- After: 1-2 queries
+- Improvement: 50x faster response time
+
 ---
 
 ### 2. API Response Time Optimization

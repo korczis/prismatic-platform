@@ -20,6 +20,244 @@
 "priority-handling": "critical-health-issues-first"
 "batch-processing": "true"
 "parallel-execution": "true"
+"model": "claude-sonnet-4-20250514"
+---
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/health`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
+
+# 🏥 /health - System Health Monitoring Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | HEALTH MONITORING |
+| **Operational Authority** | Multi-Agent Health Assessment |
+| **Mission Type** | Comprehensive System Health Monitoring |
+| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
+| **Output** | HEALTH REPORT + MONITORING DASHBOARDS |
+
+Comprehensive system health monitoring with real-time diagnostics, performance analysis, and proactive alerting.
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **System Component** | $1 (storage\|database\|web\|api\|infrastructure\|all) |
+| **Check Type** | $2 (comprehensive\|performance\|security\|availability) |
+| **Agent Discovery** | AUTOMATIC (health + domain experts) |
+| **Monitoring Scope** | REAL-TIME (continuous health assessment) |
+| **Output Format** | Dashboards, reports, alerts, recommendations |
+
+## Command Workflow
+
+```
+USER INPUT: /health "storage-adapters" "comprehensive"
+    ↓
+PHASE 1: HEALTH DISCOVERY
+    ├── Identify system components
+    ├── Map health check requirements
+    ├── Assess monitoring capabilities
+    ├── Define health criteria
+    └── Plan health assessment
+    ↓
+PHASE 2: MONITORING TEAM ASSEMBLY
+    ├── Discover health specialists
+    ├── Select component experts
+    ├── Include performance engineers
+    ├── Add security monitors
+    └── Assemble health assessment team
+    ↓
+PHASE 3: COMPREHENSIVE HEALTH CHECKS
+    ├── System availability checks
+    ├── Performance metrics analysis
+    ├── Resource utilization assessment
+    ├── Security posture evaluation
+    └── Dependency health validation
+    ↓
+PHASE 4: DIAGNOSTIC ANALYSIS
+    ├── Health trend analysis
+    ├── Anomaly detection
+    ├── Root cause investigation
+    ├── Performance bottleneck identification
+    └── Capacity planning assessment
+    ↓
+PHASE 5: MONITORING CONFIGURATION
+    ├── Real-time dashboard setup
+    ├── Alert threshold configuration
+    ├── Notification routing setup
+    ├── Health metric collection
+    └── Automated response configuration
+    ↓
+PHASE 6: HEALTH REPORT GENERATION
+    ├── Current health status
+    ├── Diagnostic findings
+    ├── Performance recommendations
+    ├── Monitoring setup summary
+    └── Deliverable: Complete health package
+```
+
+## Agent Discovery Algorithm
+
+**Health Monitoring Team Selection**:
+
+1. **Health Expertise** (40%):
+   - Always include: backend-performance-engineer (lead)
+   - System monitoring → devops-operations-engineer
+   - Database health → database-core-specialist
+   - Application health → qa-testing-specialist
+
+2. **Component Matching** (35%):
+   - "storage" → storage-architecture-expert, storage-core-architect
+   - "database" → database-core-specialist
+   - "web" → phoenix-liveview-specialist, frontend-dashboard-specialist
+   - "api" → backend-performance-engineer
+
+3. **Specialized Monitoring** (25%):
+   - Security health → security specialists
+   - Performance health → performance optimization experts
+   - Infrastructure health → infrastructure specialists
+   - Business health → analytics specialists
+
+## Health Check Categories
+
+### 1. System Availability Health
+
+**Purpose**: Verify all system components are operational and accessible
+
+```bash
+/health "all" "availability"
+```
+
+**Health Checks**:
+
+```elixir
+defmodule PrismaticHealth.Availability do
+  @moduledoc """
+  System availability health checks
+  """
+
+  def comprehensive_availability_check do
+    %{
+      database: check_database_availability(),
+      storage_adapters: check_storage_adapters_availability(),
+      web_interface: check_web_interface_availability(),
+      api_endpoints: check_api_endpoints_availability(),
+      external_services: check_external_services_availability(),
+      infrastructure: check_infrastructure_availability()
+    }
+  end
+
+  def check_database_availability do
+    try do
+      case Ecto.Adapters.SQL.query(Repo, "SELECT 1", []) do
+        {:ok, _} ->
+          %{
+            status: :healthy,
+            response_time: measure_db_response_time(),
+            active_connections: get_active_connections(),
+            connection_pool_status: get_pool_status()
+          }
+
+        {:error, reason} ->
+          %{
+            status: :unhealthy,
+            error: reason,
+            last_successful_check: get_last_successful_db_check()
+          }
+      end
+    rescue
+      exception ->
+        %{
+          status: :critical,
+          error: Exception.message(exception),
+          stack_trace: Exception.format_stacktrace(__STACKTRACE__)
+        }
+    end
+  end
+
+  def check_storage_adapters_availability do
+    adapters = [:ets, :ecto, :meilisearch, :kuzudb]
+
+    Enum.map(adapters, fn adapter ->
+      {adapter, check_adapter_health(adapter)}
+    end)
+    |> Enum.into(%{})
+  end
+
+  defp check_adapter_health(adapter) do
+    try do
+      # Basic connectivity test
+      PrismaticStorage.ping(adapter)
+
+      %{
+        status: :healthy,
+        response_time: measure_adapter_response_time(adapter),
+        last_operation: get_last_operation_time(adapter),
+        error_rate: calculate_error_rate(adapter)
+      }
+    rescue
+      exception ->
+        %{
+          status: :unhealthy,
+          error: Exception.message(exception),
+          last_successful_operation: get_last_successful_operation(adapter)
+        }
+    end
+  end
+end
+```
+
+**Availability Dashboard**:
+```
+┌─ SYSTEM AVAILABILITY DASHBOARD ─────────────────────────────────┐
+│                                                                 │
+│ 🟢 Database           UP    (2ms response, 45/50 connections)   │
+│ 🟢 ETS Storage        UP    (0.1ms response, 0% errors)         │
+│ 🟢 Ecto Storage       UP    (5ms response, 2% errors)           │
+│ 🟡 Meilisearch        SLOW  (150ms response, 0% errors)         │
+│ 🔴 KuzuDB            DOWN   (timeout, last seen: 5min ago)      │
+│ 🟢 Web Interface      UP    (25ms response, 0.1% errors)        │
+│ 🟢 API Gateway        UP    (15ms response, 0.5% errors)        │
+│                                                                 │
+│ Overall System Health: 🟡 DEGRADED                             │
+│ Issues: KuzuDB offline, Meilisearch slow response              │
+└─────────────────────────────────────────────────────────────────┘
+```
+
 ---
 
 ### 2. Performance Health

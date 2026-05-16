@@ -3,6 +3,174 @@ name: explain
 description: Intelligent code explanation with multi-agent pattern analysis and visual diagrams
 argument-hint: [CODE-PATTERN or COMPONENT]
 allowed-tools: Task, Read, Grep, Glob, WebFetch, Edit
+"model": "claude-sonnet-4-20250514"
+---
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/explain`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
+
+# 🔍 /explain - Code Understanding Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | DEVELOPER EXPERIENCE |
+| **Operational Authority** | Knowledge Transfer + Pattern Analysis |
+| **Mission Type** | Multi-Agent Code Understanding |
+| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
+| **Output** | COMPREHENSIVE EXPLANATION |
+
+Central command for understanding complex codebase patterns with multi-perspective analysis.
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **Pattern** | $1 (code pattern, component, or concept to explain) |
+| **Agent Discovery** | AUTOMATIC (domain + code experts) |
+| **Analysis Depth** | COMPREHENSIVE (architecture + implementation + usage) |
+| **Output Format** | Multi-perspective explanation + diagrams + examples |
+
+## Command Workflow
+
+```
+USER INPUT: /explain "trait system"
+    ↓
+PHASE 1: EXPERT DISCOVERY
+    ├── Parse query for domain/technology
+    ├── Identify relevant code files
+    ├── Discover domain experts (storage, elixir, architecture)
+    ├── Discover code specialists (pattern recognition, docs)
+    └── Select 4-6 optimal explainers
+    ↓
+PHASE 2: CODE ANALYSIS
+    ├── Locate relevant files (Glob + Grep)
+    ├── Extract key patterns and structures
+    ├── Identify related components
+    ├── Map dependencies and relationships
+    └── Build conceptual model
+    ↓
+PHASE 3: MULTI-PERSPECTIVE EXPLANATION
+    ├── Architecture perspective (high-level design)
+    ├── Implementation perspective (code patterns)
+    ├── Usage perspective (how to use it)
+    ├── Best practices perspective (dos and don'ts)
+    └── Troubleshooting perspective (common issues)
+    ↓
+PHASE 4: SYNTHESIS & DELIVERY
+    ├── Combine all perspectives
+    ├── Generate visual diagrams (ASCII/Mermaid)
+    ├── Create usage examples
+    ├── Provide related resources
+    └── Interactive Q&A option
+```
+
+## Agent Discovery Algorithm
+
+**Expert Selection** based on query analysis:
+
+1. **Domain Matching** (40%):
+   - "storage" → storage-core-architect, storage-architecture-expert
+   - "LiveView" → phoenix-liveview-specialist, web-interface-supreme
+   - "OSINT" → analytics-intelligence-commander, osint specialists
+
+2. **Technology Matching** (35%):
+   - "Elixir" → elixir-core-specialist
+   - "PostgreSQL" → database-core-specialist
+   - "Graph" → knowledge graph specialists
+
+3. **Expertise Type** (25%):
+   - Architecture → architects and coordinators
+   - Implementation → code specialists
+   - Documentation → doc specialists + QA reviewers
+
+**Always Included**:
+- 1-2 domain experts
+- 1 architecture specialist
+- 1 implementation expert
+- 1 doc/explanation specialist
+
+## Usage Examples
+
+### Example 1: Architecture Pattern
+```bash
+/explain "How does the trait system work?"
+```
+
+**Agent Discovery**:
+- `storage_core_architect` (trait system designer)
+- `elixir_core_specialist` (Elixir protocols/behaviors)
+- `px_core_expert` (platform integration)
+- `qa_review_specialist` (documentation expert)
+
+**Output**:
+```markdown
+# Trait System Explanation
+
+## 🏗️ Architecture Overview (storage-core-architect)
+The trait system is inspired by Rust, implemented using Elixir behaviors...
+
+[ASCII diagram of trait hierarchy]
+
+## 💻 Implementation Details (elixir-core-specialist)
+Traits are defined as Elixir behaviors with protocols...
+
+```elixir
+defmodule PrismaticStorageCore.Traits.Storable do
+  @callback get(adapter :: term(), key :: term()) :: ...
+  # Implementation examples
+end
+```
+
+## 🎯 Usage Guide (px-core-expert)
+To create a new storage adapter:
+1. Use `use PrismaticStorageCore.Adapter`
+2. Implement required traits: Storable, Identifiable
+3. Add optional traits: Queryable, Streamable
+
+## ✅ Best Practices (qa-review-specialist)
+- Always implement default implementations
+- Use compile-time verification
+- Document trait contracts clearly
+
+## 🔗 Related Components
+- `apps/prismatic_storage_core/lib/traits/`
+- `apps/prismatic_storage_ets/` (example implementation)
+```
+
 ---
 
 ### Example 2: Component Understanding

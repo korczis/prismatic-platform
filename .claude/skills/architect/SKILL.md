@@ -20,6 +20,284 @@
 "priority-handling": "critical-architectural-decisions-first"
 "batch-processing": "false"
 "parallel-execution": "true"
+"model": "claude-sonnet-4-20250514"
+---
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/architect`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
+
+# 🏗️ /architect - Strategic Architecture Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | ARCHITECTURAL DECISION |
+| **Operational Authority** | Multi-Agent Architecture Council |
+| **Mission Type** | Strategic Architecture Decisions |
+| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
+| **Output** | ADR + DESIGN OPTIONS + IMPLEMENTATION GUIDANCE |
+
+Strategic architecture decisions with comprehensive design analysis, option evaluation, and Architecture Decision Record (ADR) generation.
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **Architectural Challenge** | $1 (design problem or decision needed) |
+| **Scope** | $2 (enterprise\|system\|component\|service) |
+| **Agent Discovery** | AUTOMATIC (architecture + domain experts) |
+| **Decision Process** | CONSENSUS-DRIVEN (multi-perspective analysis) |
+| **Output Format** | ADR, design diagrams, implementation guide |
+
+## Command Workflow
+
+**Enhanced with Wave 3 Patterns** (Granular Commits, Frequent Checkpoints, Intelligence Verification)
+
+```
+USER INPUT: /architect "multi-tenant-isolation" "enterprise"
+    ↓
+PHASE 1: CHALLENGE ANALYSIS
+    ├── Parse architectural challenge
+    ├── Identify stakeholder concerns
+    ├── Define success criteria
+    ├── Assess constraints and requirements
+    ├── [NEW] Intelligence Verification: Infrastructure health check
+    ├── [NEW] Checkpoint: Validate challenge definition completeness
+    ├── Scope the decision
+    └── [NEW] Granular Commit: Challenge analysis complete
+    ↓
+PHASE 2: ARCHITECTURE COUNCIL ASSEMBLY
+    ├── Discover architecture experts (BRAVO Squad - Intelligence)
+    ├── Select domain specialists (ALPHA Squad - Critical decisions)
+    ├── Include security advisors
+    ├── Add performance experts
+    ├── [NEW] Checkpoint: Validate council composition adequacy
+    ├── Assemble decision council
+    └── [NEW] Granular Commit: Council assembly complete
+    ↓
+PHASE 3: DESIGN SPACE EXPLORATION
+    ├── Generate design alternatives
+    ├── Research architectural patterns
+    ├── Analyze trade-offs
+    ├── [NEW] Infrastructure-First Assessment: ROI calculation for each option
+    ├── Evaluate options against criteria
+    ├── [NEW] Checkpoint: Validate design options feasibility
+    ├── Document design rationale
+    └── [NEW] Granular Commit: Design exploration complete
+    ↓
+PHASE 4: CONSENSUS BUILDING
+    ├── Present options to council
+    ├── Gather expert opinions
+    ├── Identify concerns and risks
+    ├── [NEW] DELTA-FORCE Risk Assessment: Critical failure scenarios
+    ├── Build consensus on approach
+    ├── [NEW] Checkpoint: Validate consensus alignment
+    ├── Make final recommendation
+    └── [NEW] Granular Commit: Consensus decision complete
+    ↓
+PHASE 5: DECISION DOCUMENTATION
+    ├── Generate ADR document
+    ├── Document decision rationale
+    ├── Record alternatives considered
+    ├── List consequences and risks
+    ├── [NEW] Quality Integration: Cross-reference validation in ADR
+    ├── [NEW] Checkpoint: Validate ADR completeness and accuracy
+    ├── Create implementation guidance
+    └── [NEW] Granular Commit: ADR documentation complete
+    ↓
+PHASE 6: DELIVERABLE GENERATION
+    ├── Architecture diagrams
+    ├── Implementation roadmap
+    ├── Risk mitigation plan
+    ├── Validation checklist
+    ├── [NEW] Final Checkpoint: Complete deliverable validation
+    │   ├── ADR quality check
+    │   ├── Implementation guidance clarity
+    │   └── Risk mitigation completeness
+    └── Deliverable: Complete architecture package
+```
+
+## Agent Discovery Algorithm
+
+**Architecture Council Selection**:
+
+1. **Architecture Expertise** (45%):
+   - Always include: prismatic-guru (strategic lead)
+   - Storage decisions → storage-architecture-expert
+   - System design → px-architecture-coordinator
+   - Enterprise patterns → consolidation-architect
+
+2. **Domain Matching** (35%):
+   - "storage" → storage-core-architect, database-core-specialist
+   - "web" → phoenix-liveview-specialist, frontend-dashboard-specialist
+   - "security" → security specialists
+   - "performance" → backend-performance-engineer
+
+3. **Cross-Cutting Concerns** (20%):
+   - Security assessment → security-specialist
+   - Performance impact → performance experts
+   - Operational concerns → devops-operations-engineer
+   - Quality assurance → qa-review-specialist
+
+## Architecture Decision Process
+
+### 1. Problem Definition
+
+**Stakeholder Analysis**:
+```typescript
+interface ArchitecturalChallenge {
+  problem: string;
+  stakeholders: {
+    primary: string[];      // Direct users/implementers
+    secondary: string[];    // Affected parties
+    governance: string[];   // Decision authorities
+  };
+  constraints: {
+    technical: string[];    // Technology limitations
+    business: string[];     // Business requirements
+    regulatory: string[];   // Compliance requirements
+    timeline: string;       // Decision deadline
+  };
+  successCriteria: {
+    functional: string[];   // What it must do
+    quality: string[];      // How well it must do it
+    business: string[];     // Business outcomes
+  };
+}
+```
+
+### 2. Design Space Exploration
+
+**Pattern Research**:
+```elixir
+# Architecture pattern analysis
+patterns = [
+  # Multi-tenancy patterns
+  %{
+    name: "Schema-per-tenant",
+    description: "Separate database schema for each tenant",
+    pros: ["Strong isolation", "Easy backup/restore", "Tenant-specific customization"],
+    cons: ["Complex migrations", "Resource overhead", "Connection management"],
+    use_cases: ["High-value enterprise tenants", "Regulatory compliance"]
+  },
+  %{
+    name: "Row-level security",
+    description: "Single schema with tenant-based access control",
+    pros: ["Simple migrations", "Resource efficiency", "Easy monitoring"],
+    cons: ["Complex queries", "Risk of data leakage", "Limited customization"],
+    use_cases: ["SaaS applications", "Similar tenant requirements"]
+  }
+]
+```
+
+### 3. Option Evaluation
+
+**Decision Matrix**:
+```
+Criteria            | Weight | Schema-per-Tenant | Row-Level Security | Separate DBs
+                   |        | Score | Weighted  | Score | Weighted   | Score | Weighted
+Security           |   25%  |   9   |   2.25   |   6   |   1.50    |   10  |   2.50
+Scalability        |   20%  |   7   |   1.40   |   9   |   1.80    |   8   |   1.60
+Maintainability    |   20%  |   6   |   1.20   |   8   |   1.60    |   5   |   1.00
+Performance        |   15%  |   8   |   1.20   |   7   |   1.05    |   9   |   1.35
+Cost               |   10%  |   6   |   0.60   |   9   |   0.90    |   4   |   0.40
+Compliance         |   10%  |   9   |   0.90   |   7   |   0.70    |   10  |   1.00
+                   |        |       |  7.55    |       |  7.55     |       |  7.85
+```
+
+## Usage Examples
+
+### Example 1: Multi-Tenant Data Isolation
+
+```bash
+/architect "multi-tenant-isolation" "enterprise"
+```
+
+**Challenge Analysis**:
+- **Problem**: Need secure data isolation for enterprise SaaS
+- **Stakeholders**: Enterprise customers, development team, security team
+- **Constraints**: GDPR compliance, <100ms response time, existing PostgreSQL
+- **Success Criteria**: Zero data leakage, tenant customization, cost-effective
+
+**Architecture Council**:
+- **Lead**: prismatic-guru (strategic decisions)
+- **Specialists**: storage-architecture-expert, database-core-specialist
+- **Security**: security-specialist
+- **Performance**: backend-performance-engineer
+
+**Design Options Generated**:
+
+**Option 1: Schema-per-Tenant**
+```elixir
+defmodule PrismaticStorage.MultiTenant.SchemaPerTenant do
+  @moduledoc """
+  Each tenant gets dedicated PostgreSQL schema
+  """
+
+  def tenant_config(tenant_id) do
+    %{
+      database_url: base_database_url(),
+      schema: "tenant_#{tenant_id}",
+      pool_size: calculate_pool_size(tenant_id)
+    }
+  end
+
+  def migrate_tenant(tenant_id) do
+    Ecto.Migrator.run(
+      get_repo(tenant_id),
+      migrations_path(),
+      :up,
+      all: true,
+      prefix: "tenant_#{tenant_id}"
+    )
+  end
+end
+```
+
+**Pros**:
+- Strong data isolation (schema-level)
+- Easy tenant-specific customizations
+- Simple backup/restore per tenant
+- Excellent regulatory compliance
+
+**Cons**:
+- Complex migration management
+- Higher resource overhead
+- Connection pool management complexity
+
 ---
 
 **Option 2: Row-Level Security (RLS)**

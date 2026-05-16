@@ -167,7 +167,7 @@ Saved: .claude/compressed/2025-11-19-archer-supreme-session-heavy.md
 
 # Output:
 📦 SELF-REFERENTIAL COMPRESSION COMPLETE
-Compressing: .aiad/commands/compress.cmd.md
+Compressing: .aiad/commands/compress.md
 Original: 12,450 bytes → Compressed: 2,490 bytes
 Ratio: 5.0:1 | Retention: 92.1% ✅
 DOGFOODING VALIDATION: ✅ PASSED
@@ -267,7 +267,7 @@ Compression Ratio: [✅/❌] [ratio]:1 (target: [target]:1)
 This command can compress itself to demonstrate effectiveness:
 
 ### Original Command Specification
-- **File**: `.claude/commands/compress.cmd.md`
+- **File**: `.claude/commands/compress.md`
 - **Size**: 12,450 bytes
 - **Content**: Complete command spec with examples, tables, workflows
 

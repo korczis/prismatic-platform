@@ -24,7 +24,7 @@
 ```yaml
 meta_evolution:
   self_evolving: true
-  target_file: ".aiad/commands/aiad-auto-evolution.cmd.md"
+  target_file: ".aiad/commands/aiad-auto-evolution.md"
   evolution_history:
     - version: "1.0.0"
       date: "2025-10-01"

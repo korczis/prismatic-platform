@@ -20,6 +20,358 @@
 "priority-handling": "critical-dependencies-first"
 "batch-processing": "true"
 "parallel-execution": "true"
+"model": "claude-sonnet-4-20250514"
+---
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/analyze`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
+
+# 🔍 /analyze - Repository Analysis Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | REPOSITORY ARCHAEOLOGY |
+| **Operational Authority** | Multi-Agent Repository Analysis |
+| **Mission Type** | Deep System Analysis |
+| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
+| **Output** | ANALYSIS REPORT + DEPENDENCY MAPS + RECOMMENDATIONS |
+
+Comprehensive repository analysis with code archaeology, dependency mapping, and technical debt assessment for legacy system integration.
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **Repository Path** | $1 (path to repository for analysis) |
+| **Analysis Type** | $2 (architecture\|dependencies\|technical-debt\|integration) |
+| **Agent Discovery** | AUTOMATIC (repository + domain experts) |
+| **Analysis Depth** | COMPREHENSIVE (structure, patterns, integrations) |
+| **Output Format** | Reports, dependency graphs, recommendations |
+
+## Command Workflow
+
+```
+USER INPUT: /analyze "~/dev/legacy-system" "architecture"
+    ↓
+PHASE 1: REPOSITORY DISCOVERY
+    ├── Repository structure analysis
+    ├── Technology stack identification
+    ├── Configuration parsing
+    ├── Documentation discovery
+    └── Initial assessment
+    ↓
+PHASE 2: AGENT DISCOVERY
+    ├── Identify repository technologies
+    ├── Select domain specialists
+    ├── Include architecture experts
+    └── Assemble analysis team
+    ↓
+PHASE 3: CODEBASE ARCHAEOLOGY
+    ├── Code structure analysis
+    ├── Pattern recognition
+    ├── API surface discovery
+    ├── Database schema analysis
+    ├── Configuration analysis
+    └── Documentation analysis
+    ↓
+PHASE 4: DEPENDENCY MAPPING
+    ├── External dependencies
+    ├── Internal module dependencies
+    ├── Service dependencies
+    ├── Database dependencies
+    └── Infrastructure dependencies
+    ↓
+PHASE 5: TECHNICAL DEBT ASSESSMENT
+    ├── Code quality analysis
+    ├── Security vulnerability scan
+    ├── Performance bottlenecks
+    ├── Outdated dependencies
+    └── Maintenance burden
+    ↓
+PHASE 6: INTEGRATION RECOMMENDATIONS
+    ├── Migration strategies
+    ├── Integration patterns
+    ├── Risk assessment
+    ├── Implementation roadmap
+    └── Deliverable: Complete analysis package
+```
+
+## Agent Discovery Algorithm
+
+**Repository Analysis Team Selection**:
+
+1. **Repository Expertise** (40%):
+   - Always include: repository-analysis-expert (lead)
+   - Code archaeology specialists
+   - Dependency analysis experts
+
+2. **Technology Matching** (35%):
+   - Elixir repos → elixir-core-specialist
+   - Phoenix apps → phoenix-liveview-specialist
+   - JavaScript → frontend specialists
+   - Python → python-specialist (if available)
+   - Database-heavy → database-core-specialist
+
+3. **Domain Matching** (25%):
+   - Legacy systems → legacy-integration-specialist
+   - Storage systems → storage-architecture-expert
+   - OSINT systems → osint specialists
+   - Enterprise apps → consolidation-architect
+
+## Analysis Types
+
+### 1. Architecture Analysis
+
+**Purpose**: Understand system architecture and design patterns
+
+```bash
+/analyze "~/dev/legacy-crm" "architecture"
+```
+
+**Analysis Components**:
+- System architecture discovery
+- Design pattern identification
+- Module relationships
+- API boundaries
+- Data flow analysis
+
+**Output**:
+```
+architecture-analysis-[repo]-[timestamp]/
+├── system-architecture.md
+├── module-dependency-graph.svg
+├── api-surface-analysis.md
+├── design-patterns-identified.md
+└── architectural-recommendations.md
+```
+
+### 2. Dependencies Analysis
+
+**Purpose**: Map all dependencies and integration points
+
+```bash
+/analyze "~/dev/legacy-api" "dependencies"
+```
+
+**Analysis Components**:
+- External library dependencies
+- Service dependencies
+- Database dependencies
+- Configuration dependencies
+- Environment dependencies
+
+**Output**:
+```
+dependency-analysis-[repo]-[timestamp]/
+├── dependency-tree.md
+├── external-dependencies.csv
+├── service-integrations.md
+├── database-schemas.md
+└── migration-impact-assessment.md
+```
+
+### 3. Technical Debt Analysis
+
+**Purpose**: Assess code quality and maintenance burden
+
+```bash
+/analyze "~/dev/legacy-monolith" "technical-debt"
+```
+
+**Analysis Components**:
+- Code quality metrics
+- Security vulnerabilities
+- Performance issues
+- Outdated dependencies
+- Maintenance complexity
+
+**Output**:
+```
+technical-debt-analysis-[repo]-[timestamp]/
+├── code-quality-report.md
+├── security-vulnerabilities.md
+├── performance-issues.md
+├── dependency-audit.md
+└── refactoring-recommendations.md
+```
+
+### 4. Integration Analysis
+
+**Purpose**: Plan integration with existing systems
+
+```bash
+/analyze "~/dev/legacy-auth" "integration"
+```
+
+**Analysis Components**:
+- Integration pattern recommendations
+- API compatibility analysis
+- Data migration requirements
+- Risk assessment
+- Implementation roadmap
+
+**Output**:
+```
+integration-analysis-[repo]-[timestamp]/
+├── integration-strategy.md
+├── api-compatibility-matrix.md
+├── data-migration-plan.md
+├── risk-assessment.md
+└── implementation-roadmap.md
+```
+
+## Repository Archaeology Techniques
+
+### 1. Code Structure Analysis
+
+```bash
+# Analyze file structure and organization
+find . -type f -name "*.ex" | head -20
+tree -d -L 3
+
+# Identify main modules and entry points
+grep -r "defmodule.*\.Application" .
+grep -r "use.*Supervisor" .
+grep -r "use.*GenServer" .
+```
+
+### 2. Pattern Recognition
+
+```elixir
+# Identify common patterns
+patterns_to_find = [
+  # Phoenix patterns
+  ~r/use.*Controller/,
+  ~r/use.*LiveView/,
+  ~r/use.*Schema/,
+
+  # OTP patterns
+  ~r/use.*GenServer/,
+  ~r/use.*Supervisor/,
+  ~r/use.*Agent/,
+
+  # Database patterns
+  ~r/Ecto\.Schema/,
+  ~r/Ecto\.Changeset/,
+  ~r/Repo\./
+]
+```
+
+### 3. API Surface Discovery
+
+```bash
+# Find public APIs
+grep -r "def.*(" . | grep -v "defp" | head -20
+
+# Find web endpoints
+grep -r "get\|post\|put\|delete\|patch" . | grep -E "(router|controller)"
+
+# Find database schemas
+find . -name "*schema*" -o -name "*migration*"
+```
+
+### 4. Configuration Analysis
+
+```bash
+# Analyze configuration files
+find . -name "config*" -type d
+find . -name "*.config" -o -name "*.yml" -o -name "*.yaml" -o -name "*.json"
+
+# Check environment variables
+grep -r "System.get_env\|Application.get_env" .
+```
+
+## Usage Examples
+
+### Example 1: Legacy Phoenix Application
+
+```bash
+/analyze "~/dev/old-phoenix-app" "architecture"
+```
+
+**Repository Structure**:
+```
+old-phoenix-app/
+├── lib/
+│   ├── my_app/
+│   │   ├── accounts/
+│   │   ├── billing/
+│   │   └── reports/
+│   ├── my_app_web/
+│   │   ├── controllers/
+│   │   ├── live/
+│   │   └── views/
+├── config/
+├── priv/
+└── test/
+```
+
+**Analysis Results**:
+
+**Architecture Discovered**:
+- **Pattern**: Standard Phoenix 1.6 application
+- **Context Boundaries**: Accounts, Billing, Reports
+- **Web Layer**: Mix of Controllers and LiveView
+- **Database**: PostgreSQL with Ecto schemas
+
+**Valuable Functionality**:
+- Advanced billing calculation engine (lib/my_app/billing/calculator.ex)
+- Custom authentication system (lib/my_app/accounts/auth.ex)
+- Reporting dashboard with real-time updates
+
+**Integration Recommendations**:
+```elixir
+# Extract billing engine as separate package
+defmodule PrismaticBilling do
+  # Port billing calculation logic
+  def calculate_subscription_cost(plan, usage) do
+    # Extract from MyApp.Billing.Calculator
+  end
+end
+
+# Integrate authentication patterns
+defmodule PrismaticAuth do
+  # Adapt authentication patterns for new system
+  def authenticate_user(credentials) do
+    # Port from MyApp.Accounts.Auth
+  end
+end
+```
+
 ---
 
 ### Example 2: Microservice Dependency Analysis
