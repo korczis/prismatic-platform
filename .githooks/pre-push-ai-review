@@ -83,8 +83,14 @@ get_commits_to_review() {
             git rev-list "${target_ref}..${local_ref}" 2>/dev/null || {
                 git rev-parse HEAD 2>/dev/null || echo ""
             }
-            return
+        else
+            # target_ref missing (remote not fetched yet) — review latest commit
+            # only, matching main()'s count=1 fallback in the same condition.
+            # Falling through to remote-tracking logic would defeat the whole
+            # point of target-branch scope on a fresh clone / rebase push.
+            git rev-parse HEAD 2>/dev/null || echo ""
         fi
+        return
     fi
 
     # Check if remote tracking branch exists
