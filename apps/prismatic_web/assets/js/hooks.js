@@ -58,6 +58,7 @@ import {
 } from './observability-charts.js';
 import { Sparkline } from './hooks/sparkline.js';
 import DashboardSparkline from './hooks/dashboard-sparkline.js';
+import ChartVisualizer from './hooks/chart_visualizer.js';
 import { MycelialHeartbeatChart } from './hooks/mycelial-heartbeat-chart.js';
 import { Download } from './hooks/download.js';
 import {
@@ -3311,6 +3312,11 @@ Object.assign(Hooks, {
 // Distinct from legacy `Sparkline` (SVG, A/B test, hardcoded blue).
 Object.assign(Hooks, {
   DashboardSparkline
+});
+
+// ChartVisualizer — Generic Chart.js hook (Dashboard POC, scales to 7 remaining hooks).
+Object.assign(Hooks, {
+  VisualizationChartJs: ChartVisualizer
 });
 
 // Add Mycelial Dashboard Heartbeat Chart hook (100% integration complete)
