@@ -57,7 +57,7 @@
             <div class="mx-auto max-w-4xl text-center">
                 {% if page.extra.image %}
                 <div class="mb-8">
-                    <img src="{{ page.extra.image }}" alt="{{ page.extra.image_alt | default(value=page.title) }}" class="mx-auto h-32 w-32 rounded-lg shadow-2xl">
+                    <img src="{{ page.extra.image }}" alt="{{ page.extra.image_alt | default(value=page.title) }}" loading="lazy" decoding="async" width="128" height="128" class="mx-auto h-32 w-32 rounded-lg shadow-2xl">
                 </div>
                 {% endif %}
 

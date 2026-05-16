@@ -5,14 +5,25 @@
 {% block title %}Prismatic Platform — Decision Infrastructure under Uncertainty{% endblock %}
 
 {% block meta %}
+{# Tera does not interpolate {{ }} inside string literals passed as macro args.
+   Build the description via `~` concatenation BEFORE the macro call so the
+   counts render as digits, not raw template syntax. Audit fix P0-2 (2026-05-14). #}
+{% set agent_count   = config.extra.agent_count   | default(value=552) %}
+{% set command_count = config.extra.command_count | default(value=228) %}
+{% set app_count     = config.extra.app_count     | default(value=92) %}
+{% set hero_desc =
+   "Open-source decision infrastructure for OSINT, due diligence, M&A risk and CER/NIS2 compliance. "
+   ~ agent_count   ~ " autonomous AIAD agents, "
+   ~ command_count ~ " commands, "
+   ~ app_count     ~ " umbrella apps, 128+ self-registering OSINT sources, governed by 19-pillar doctrine and built on Elixir/OTP." %}
 {{ social::meta_tags_section(
      base_url=config.base_url,
      canonical_url=config.base_url ~ "/",
      title="Prismatic Platform — Decision Infrastructure under Uncertainty",
-     description="Open-source decision infrastructure for OSINT, due diligence, M&A risk and CER/NIS2 compliance. {{ config.extra.agent_count | default(value=552) }} autonomous AIAD agents, {{ config.extra.command_count | default(value=228) }} commands, {{ config.extra.app_count | default(value=92) }} umbrella apps, 128+ self-registering OSINT sources, governed by 19-pillar doctrine and built on Elixir/OTP.",
+     description=hero_desc,
      image="/images/prismatic-hero.png",
      image_alt="Prismatic Platform — OSINT, Due Diligence, Risk Intelligence",
-     keywords=["OSINT platform", "due diligence automation", "risk intelligence", "autonomous AI agents", "Elixir OTP", "decision infrastructure", "Phoenix LiveView", "intelligence platform", "Czech compliance", "NIS2", "self-evolving systems"]
+     keywords=["topology intelligence", "graph-native cognition", "epistemic systems", "propagation analysis", "bifurcation intelligence", "uncertainty orchestration", "cognitive infrastructure", "Monte Carlo reasoning", "AI coordination systems", "OSINT platform", "due diligence automation", "risk intelligence", "autonomous AI agents", "Elixir OTP", "decision infrastructure", "Phoenix LiveView", "intelligence platform", "Czech compliance", "NIS2", "self-evolving systems"]
 ) | safe }}
 {% endblock meta %}
 

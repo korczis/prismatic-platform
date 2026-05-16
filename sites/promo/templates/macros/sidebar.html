@@ -7,7 +7,7 @@
 {% macro header(title, icon_path) %}
 <div class="flex items-center gap-2 mb-3">
     {% if icon_path | start_with(pat="<svg") %} {{ icon_path | safe }} {% else %} <img src="{{ icon_path }}"
-        class="w-5 h-5 flex-shrink-0" alt="" aria-hidden="true">
+        class="w-5 h-5 flex-shrink-0" alt="" aria-hidden="true" loading="lazy" decoding="async">
         {% endif %}
         <span class="font-semibold text-white text-sm">{{ title }}</span>
 </div>
@@ -51,7 +51,7 @@
         class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors focus:outline-none focus:bg-gray-750">
         <div class="flex items-center gap-2">
             {% if icon_path | start_with(pat="<svg") %} {{ icon_path | safe }} {% else %} <img src="{{ icon_path }}"
-                class="w-5 h-5 flex-shrink-0" alt="" aria-hidden="true">
+                class="w-5 h-5 flex-shrink-0" alt="" aria-hidden="true" loading="lazy" decoding="async">
                 {% endif %}
                 <span class="font-semibold text-white text-sm">{{ title }}</span>
         </div>
