@@ -785,6 +785,11 @@ tmp/worktrees/
 .aiad-backup-*/
 .aiad.backup-*/
 
+# ----- Promo audit/build snapshots (regenerable from sources/scripts) -----
+sites/promo/public.audit-backup/
+sites/promo/public.bak/
+sites/promo/public.*-snapshot/
+
 # ----- Generated reports / artifact zones -----
 /cer_reports/
 /reports/
