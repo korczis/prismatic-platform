@@ -67,7 +67,7 @@ agent-spec:
 ```bash
 # 1. Filesystem scan and inventory
 find .aiad -name "*.agent.md" | wc -l    # Agent count
-find .aiad -name "*.md" | wc -l      # Command count
+find .aiad/commands -name "[!R]*.md" | wc -l  # Command count
 find .aiad -name "*.workflow.*" | wc -l  # Workflow count
 
 # 2. Registry validation

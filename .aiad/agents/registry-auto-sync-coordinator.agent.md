@@ -38,7 +38,7 @@ cross-references between registries - Maintain single source of truth in file sy
 sync_phases:
   phase_1_count:
     agents: "find .aiad/agents -name '*.agent.md' | wc -l"
-    commands: "find .aiad/commands -name '*.md' | wc -l"
+    commands: "find .aiad/commands -name '[!R]*.md' | wc -l"
 
   phase_2_validate:
     compare_with_documented: true

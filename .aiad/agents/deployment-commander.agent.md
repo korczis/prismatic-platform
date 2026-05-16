@@ -101,7 +101,7 @@ Document all operations 5. **Testing** - Test in staging before production
 
 Primary command: `/deploy`
 
-See: `.aiad/commands/deployment_commander.md` for complete command specification
+See: `.aiad/commands/deploy.md` for complete command specification
 
 ## Related Agents
 

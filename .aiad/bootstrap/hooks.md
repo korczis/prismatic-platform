@@ -18,7 +18,7 @@ checks:
 ```yaml
 steps:
   - scan: ".aiad/agents/*.agent.md"
-  - scan: ".aiad/commands/*.md"
+  - scan: ".aiad/commands/[!R]*.md"
   - scan: ".aiad/pipelines/*.pipe.md"
   - build: "registry.jsonl"
   - verify: "deterministic"
