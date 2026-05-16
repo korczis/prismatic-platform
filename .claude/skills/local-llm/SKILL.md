@@ -88,7 +88,7 @@ Output:
 ### AIAD Integration
 
 This command is part of the AIAD standard and integrates with:
-- `.aiad/commands/local-llm.cmd.md` - Command specification
+- `.aiad/commands/local-llm.md` - Command specification
 - `.aiad/agents/local-llm-coordinator.agent.md` - Coordinator agent
 
 ### IR/PVM Integration

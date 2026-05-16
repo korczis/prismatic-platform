@@ -20,6 +20,300 @@
 "priority-handling": "critical-data-first"
 "batch-processing": "true"
 "parallel-execution": "true"
+"model": "claude-sonnet-4-20250514"
+---
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/migrate`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
+
+# 🚛 /migrate - System Migration Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | MIGRATION ORCHESTRATION |
+| **Operational Authority** | Multi-Agent Migration Specialists |
+| **Mission Type** | Legacy System Migration |
+| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
+| **Output** | MIGRATION PLAN + EXECUTION STRATEGY |
+
+Comprehensive legacy system migration with zero-downtime orchestration, data migration, and comprehensive validation procedures.
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **Source System** | $1 (legacy system to migrate from) |
+| **Target System** | $2 (modern system to migrate to) |
+| **Options** | $3 (--safe-mode\|--data-only\|--gradual\|--big-bang) |
+| **Agent Discovery** | AUTOMATIC (migration + domain experts) |
+| **Migration Approach** | RISK-MANAGED (safety-first execution) |
+| **Output Format** | Plans, scripts, validation reports, procedures |
+
+## Command Workflow
+
+```
+USER INPUT: /migrate "legacy-crm" "prismatic-platform" "--safe-mode"
+    ↓
+PHASE 1: MIGRATION ASSESSMENT
+    ├── Source system analysis
+    ├── Target system readiness check
+    ├── Data mapping and transformation planning
+    ├── Dependency analysis
+    └── Risk assessment and mitigation planning
+    ↓
+PHASE 2: MIGRATION TEAM ASSEMBLY
+    ├── Discover migration specialists
+    ├── Select system domain experts
+    ├── Include data migration experts
+    ├── Add validation specialists
+    └── Form migration orchestration team
+    ↓
+PHASE 3: MIGRATION STRATEGY DESIGN
+    ├── Migration approach selection
+    ├── Data migration strategy
+    ├── Downtime minimization planning
+    ├── Rollback procedure design
+    └── Validation and testing strategy
+    ↓
+PHASE 4: MIGRATION PREPARATION
+    ├── Environment preparation
+    ├── Data backup and verification
+    ├── Migration script development
+    ├── Validation tool setup
+    └── Rollback procedure testing
+    ↓
+PHASE 5: MIGRATION EXECUTION
+    ├── Pre-migration validation
+    ├── Data migration execution
+    ├── System configuration migration
+    ├── Post-migration validation
+    └── System cutover orchestration
+    ↓
+PHASE 6: VALIDATION AND MONITORING
+    ├── Data integrity validation
+    ├── Performance validation
+    ├── Feature functionality validation
+    ├── User acceptance validation
+    └── Deliverable: Complete migration package
+```
+
+## Agent Discovery Algorithm
+
+**Migration Team Selection**:
+
+1. **Migration Expertise** (50%):
+   - Always include: migration-orchestration-specialist (lead)
+   - Data migration → data engineering specialists
+   - System orchestration → infrastructure specialists
+   - Risk management → migration safety experts
+
+2. **System Domain Matching** (30%):
+   - Source system → domain specialists for legacy technology
+   - Target system → Prismatic Platform specialists
+   - Database migration → database-core-specialist
+   - Web migration → frontend-dashboard-specialist
+
+3. **Migration Patterns** (20%):
+   - Zero-downtime → high-availability specialists
+   - Data transformation → ETL experts
+   - Validation → qa-testing-specialist
+   - Rollback → disaster recovery specialists
+
+## Migration Strategies
+
+### 1. Big Bang Migration
+
+**Purpose**: Complete system replacement in single coordinated event
+
+```bash
+/migrate "legacy-inventory" "prismatic-storage" "--big-bang"
+```
+
+**Big Bang Execution Plan**:
+
+```elixir
+defmodule PrismaticMigration.BigBang do
+  @moduledoc """
+  Big Bang migration strategy for complete system replacement
+
+  Coordinates simultaneous migration of all components with
+  careful orchestration to minimize downtime.
+  """
+
+  defstruct [:source_system, :target_system, :migration_config, :validation_suite]
+
+  def execute_big_bang_migration(source, target, config) do
+    migration = %__MODULE__{
+      source_system: source,
+      target_system: target,
+      migration_config: config,
+      validation_suite: ValidationSuite.new(config.validation_rules)
+    }
+
+    # Pre-migration validation
+    with :ok <- validate_migration_readiness(migration),
+         :ok <- create_system_backup(migration),
+         :ok <- verify_rollback_procedures(migration) do
+
+      # Execute migration in coordinated phases
+      execute_coordinated_migration(migration)
+    else
+      {:error, reason} ->
+        {:error, {:migration_preparation_failed, reason}}
+    end
+  end
+
+  defp execute_coordinated_migration(migration) do
+    # Phase 1: Stop source system (planned downtime begins)
+    Logger.info("Starting big bang migration - entering maintenance mode")
+    :ok = stop_source_system(migration.source_system)
+
+    try do
+      # Phase 2: Data migration (critical path)
+      {:ok, data_migration_result} = migrate_all_data(migration)
+
+      # Phase 3: Configuration migration
+      {:ok, config_migration_result} = migrate_system_configuration(migration)
+
+      # Phase 4: Start target system
+      {:ok, startup_result} = start_target_system(migration.target_system)
+
+      # Phase 5: Validation
+      {:ok, validation_result} = validate_migrated_system(migration)
+
+      Logger.info("Big bang migration completed successfully")
+
+      {:ok, %{
+        data_migration: data_migration_result,
+        config_migration: config_migration_result,
+        startup: startup_result,
+        validation: validation_result,
+        downtime_duration: calculate_downtime()
+      }}
+
+    rescue
+      exception ->
+        Logger.error("Big bang migration failed: #{Exception.message(exception)}")
+
+        # Emergency rollback
+        case execute_emergency_rollback(migration) do
+          :ok ->
+            {:error, {:migration_failed, exception, :rollback_successful}}
+          {:error, rollback_error} ->
+            {:error, {:migration_failed, exception, :rollback_failed, rollback_error}}
+        end
+    end
+  end
+
+  defp migrate_all_data(migration) do
+    tables = DataMigration.identify_migration_tables(migration.source_system)
+
+    # Execute migrations in dependency order
+    migration_results =
+      tables
+      |> sort_by_dependencies()
+      |> Enum.map(fn table ->
+        Logger.info("Migrating table: #{table.name}")
+
+        case migrate_table_data(migration, table) do
+          {:ok, result} ->
+            Logger.info("Table #{table.name} migrated: #{result.rows_migrated} rows")
+            {table.name, result}
+
+          {:error, reason} ->
+            Logger.error("Table #{table.name} migration failed: #{inspect(reason)}")
+            throw({:table_migration_failed, table.name, reason})
+        end
+      end)
+      |> Enum.into(%{})
+
+    {:ok, %{
+      tables_migrated: length(tables),
+      total_rows_migrated: calculate_total_rows(migration_results),
+      migration_details: migration_results
+    }}
+  end
+
+  defp migrate_table_data(migration, table) do
+    # Stream data to handle large tables efficiently
+    migration.source_system
+    |> DataSource.stream_table(table.name, batch_size: 10_000)
+    |> Stream.map(&transform_row(table, &1))
+    |> Stream.chunk_every(1000)
+    |> Enum.reduce({0, []}, fn batch, {count, errors} ->
+      case DataTarget.bulk_insert(migration.target_system, table.target_name, batch) do
+        {:ok, _} ->
+          {count + length(batch), errors}
+        {:error, reason} ->
+          {count, [{:batch_error, count, reason} | errors]}
+      end
+    end)
+    |> case do
+      {total_count, []} ->
+        {:ok, %{rows_migrated: total_count, errors: []}}
+      {total_count, errors} ->
+        {:error, %{rows_migrated: total_count, errors: errors}}
+    end
+  end
+end
+```
+
+**Big Bang Timeline**:
+```
+Preparation Phase (T-24h to T-2h):
+├── Final system backup
+├── Validation script testing
+├── Team coordination and readiness check
+└── User notification and preparation
+
+Execution Phase (T-0 to T+4h):
+├── T+0h: Maintenance mode activation
+├── T+0.5h: Data migration begins
+├── T+2h: Configuration migration
+├── T+3h: System startup and initial validation
+└── T+4h: Go-live and monitoring activation
+
+Validation Phase (T+4h to T+8h):
+├── Comprehensive system validation
+├── User acceptance testing
+├── Performance validation
+└── Rollback readiness confirmation
+```
+
 ---
 
 ### 2. Gradual Migration (Strangler Fig)

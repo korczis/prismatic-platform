@@ -3,122 +3,152 @@
 "description": "Ultimate authority intelligence operation for impossible missions"
 "argument-hint": "[impossible-mission] [unlimited-resources]"
 "allowed-tools": "Agent, Task, WebFetch, Bash, Grep, Glob, Read, Edit, Write"
+"model": "claude-sonnet-4-20250514"
 ---
 
-## MANDATORY: Parallel Agent Execution Protocol
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
 
-**CRITICAL INSTRUCTION**: Every `/archer-supreme` invocation MUST use the Agent tool to launch multiple specialized subagents IN PARALLEL. This is not optional. Single-threaded sequential work is a violation of this command's purpose.
-
-### Step 1: Decompose the mission into 2-4 parallel investigation tracks
-
-Analyze the mission "$1" and identify independent research/execution tracks that can run simultaneously. Examples:
-- Track A: Codebase exploration (find relevant files, understand architecture)
-- Track B: Bug/issue investigation (find root causes, check logs)
-- Track C: Solution research (find patterns, check similar fixes)
-- Track D: Test/validation preparation (find test files, understand coverage)
-
-### Step 2: Launch ALL tracks as parallel Agent calls in a SINGLE message
-
-You MUST send a single message containing multiple Agent tool invocations. Example:
-
-```
-<Agent subagent_type="Explore" description="Track A: find X">...</Agent>
-<Agent subagent_type="Explore" description="Track B: find Y">...</Agent>
-<Agent subagent_type="Explore" description="Track C: find Z">...</Agent>
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 6
+  max_agents: 12
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
 ```
 
-NEVER launch agents sequentially when they are independent. This wastes time.
+**MANDATORY FIRST ACTION** (binding for `/archer-supreme`):
 
-### Step 3: Synthesize results and execute
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (6) are launched when `Task`/`Agent` is available.
 
-After parallel results arrive, synthesize findings and execute the implementation. Use the Agent tool again for parallel execution if tasks are independent (e.g., fixing multiple files simultaneously).
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 6 and 12 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
 
-### Step 4: Validate
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
 
-- Run compilation check (`mix compile --warnings-as-errors`)
-- Run relevant tests
-- **DO NOT commit or push.** Per platform doctrine (`feedback_no_auto_commit.md`), Claude Code must never run `git commit` or `git push` automatically. Report what changed; the user invokes `/commit` (atomic commits) and `/deploy` (push/deploy) explicitly.
+<!-- ORCHESTRATION_FANOUT:END -->
 
-### Step 5: Context Preservation (MANDATORY)
 
-Save session context to memory. This is the final step - mission not complete until context saved.
+# 🏆 Operation Archer Supreme - Ultimate Authority Command
+
+**Classification**: COSMIC CLEARANCE REQUIRED
+**Command Authority**: Prismatic Supreme Commander (GENERAL ARCHER)
+**Mission Type**: Impossible Mission Coordination
+
+Execute impossible mission with unlimited authority and resource allocation.
+
+## Supreme Command Authorization
+- **Mission Classification**: IMPOSSIBLE
+- **Authority Level**: UNLIMITED
+- **Resource Allocation**: INFINITE
+- **Success Guarantee**: ARCHER LEVEL CONFIDENCE
 
 ## Mission Parameters
+- **Impossible Challenge**: $1
+- **Resource Authorization**: $2 (default: unlimited)
+- **Innovation Authority**: ENABLED
+- **Timeline Flexibility**: WHATEVER NECESSARY
+
+## 🔄 Mandatory Context Management
+
+**BEFORE STARTING MISSION**:
+1. ✅ Load latest session context from `.claude/session-context/`
+2. ✅ Review previous ARCHER SUPREME missions and outcomes
+3. ✅ Check for related mission archives in `.claude/reports/ARCHER-SUPREME-MISSION-ARCHIVE/`
+4. ✅ Understand current platform state and recent changes
+
+**DURING MISSION**:
+1. ✅ Auto-save context every 30 minutes
+2. ✅ Save context after each phase completion
+3. ✅ Document all decisions with rationale
+4. ✅ Log all files modified and deliverables created
+
+**AT MISSION END**:
+1. ✅ **MANDATORY**: Save complete mission context to `.claude/session-context/YYYY-MM-DD-archer-supreme-{mission-name}-session.md`
+2. ✅ Include: objectives, all phases, all agents, all deliverables, all decisions, restoration instructions
+3. ✅ Create mission archive in `.claude/reports/ARCHER-SUPREME-MISSION-ARCHIVE/` (if COSMIC CLEARANCE)
+4. ✅ Verify context file completeness and future restoration capability
+
+**Enforcement**: ABSOLUTE - Context saving is non-negotiable for ARCHER SUPREME missions
+
+See `.claude/protocols/CONTEXT-MANAGEMENT-PROTOCOL.md` for complete protocol.
+
+---
+
+## Supreme Strategic Synthesis
+
+Activating ultimate command authority for impossible mission: **$1** with resources: **${2:-unlimited}**
+
+### Phase 0: Context Loading and Mission Preparation (5-10 minutes)
+- Load latest session context
+- Review previous missions and learnings
+- Understand current platform state
+- Identify starting checkpoint
+
+### Phase 1: Mission Impossible Assessment (0-30 minutes)
+- Situation analysis with unlimited agent coordination
+- Classification of impossibility factors
+- Resource requirement estimation (unlimited authorization)
+- Innovation requirement identification
+
+### Phase 2: Supreme Strategic Synthesis (30-120 minutes)
+- Strategic intelligence analysis (Prismatic Guru coordination)
+- Tactical execution planning (all available specialists)
+- Innovation strategy development
+- Multi-agent formation deployment
+
+### Phase 3: Operation Execution (Variable - whatever time required)
+- All-agent coordination deployment
+- Real-time adaptation and course correction
+- Continuous success metric monitoring
+- Innovation implementation as required
+
+### Phase 4: Mission Completion Validation (30-60 minutes)
+- Success criteria verification
+- Innovation documentation for future use
+- Mission pattern library update
+- Archer-level confidence confirmation
+
+### Phase 5: Context Preservation and Handoff (15-30 minutes - MANDATORY)
+- **MANDATORY**: Save complete session context
+- Create mission archive (if COSMIC CLEARANCE)
+- Document all deliverables with full paths
+- Write restoration instructions for future sessions
+- Verify context file written successfully
+- Announce context save location
+
+**Context save is THE FINAL STEP - mission not complete until context saved.**
+
+## Supreme Authority Activation
+
+Engaging Prismatic Supreme Commander with unlimited coordination:
 
 **MISSION**: $1
 **AUTHORIZATION**: COSMIC CLEARANCE
-**AGENTS**: ALL AVAILABLE - USE THEM IN PARALLEL
+**AGENTS**: ALL AVAILABLE
 **TIMELINE**: WHATEVER IS NECESSARY FOR SUCCESS
 
-## Agent Selection Guide
+Through unlimited authority, innovative strategic-tactical synthesis, and archer-level belief in inevitable success, achieve the impossible.
 
-For any mission, consider launching these agent types in parallel:
+---
 
-| Agent Type | Use For |
-|-----------|---------|
-| `Explore` (quick) | Fast file/pattern search, 1-2 queries |
-| `Explore` (thorough) | Deep codebase exploration, architecture understanding |
-| `Plan` | Design implementation strategy before coding |
-| `general-purpose` | Complex multi-step research requiring many tool calls |
+## Connect & Contribute
 
-### Anti-Patterns (FORBIDDEN)
+**Created by [Tomáš Korcak (korczis)](https://github.com/korczis)** | Open Source under [GHL](https://github.com/korczis/prismatic-platform/blob/main/LICENSE)
 
-- Running a single Explore agent, waiting for results, then running another
-- Doing manual Grep/Read when an Explore agent could do it faster in parallel
-- Not using agents at all and doing everything sequentially
-- Launching agents for trivial tasks (single file read, simple grep)
-
-## Health-Aware Orchestration (168h Velocity Learning)
-
-Every ARCHER SUPREME mission SHOULD be health-aware. This prevents working on features while the system is broken (identified as velocity killer in 6/10 sessions over 168h).
-
-### Pre-Mission Health Check
-
-Before launching parallel agents, check system health via the ErrorLedger PatternTracker:
-
-```bash
-mix run -e 'IO.puts Prismatic.OrchestrationHealth.summary_line()'
-```
-
-**Interpret the output:**
-- `[CLEAN]` - System healthy, proceed with full mission
-- `[ERRORS_PRESENT]` - Errors exist but manageable, proceed with awareness
-- `[HIGH_ERROR_RATE]` - 10+ errors in 5min, consider stabilization before feature work
-- `[NEW_ERRORS]` - New patterns detected, investigate before proceeding
-
-### Post-Mission Health Verification
-
-After completing work and before committing, verify no regressions were introduced:
-
-```elixir
-# Compare before/after snapshots
-{:ok, after_snap} = Prismatic.OrchestrationHealth.quick_snapshot()
-delta = Prismatic.OrchestrationHealth.compare(before_snap, after_snap)
-# delta.regressed? == true means new error patterns appeared
-```
-
-### Real-Time Error Feed
-
-During mission execution, errors are visible at `/admin/error-feed` in real-time. The PatternTracker deduplicates and highlights NEW patterns that have never been seen before.
-
-### LiveView Mount Hardening (TEAM-doctrine compliant)
-
-When fixing LiveView routes that return 500, **diagnose the root cause first** (blocking I/O in mount, missing fallback path, unguarded data load on dead-render) and apply the connected-guard pattern. Per TEAM doctrine (`.aiad/policies/team-no-bypass-doctrine.policy.md`), `rescue _` blocks are NOT a substitute for fixing the underlying issue.
-
-```elixir
-# Canonical pattern: skeleton on HTTP dead-render, bundle on WS-connected
-def mount(_params, _session, socket) do
-  socket =
-    if connected?(socket) do
-      assign(socket, data: LiveData.bundle())
-    else
-      assign(socket, data: LiveData.skeleton())
-    end
-
-  {:ok, socket}
-end
-```
-
-Reference precedent: `apps/prismatic_web/lib/prismatic_web/live/landing/decision_landing_live.ex:55` — the canonical fix that eliminated 250-2000ms HTTP dead-render blocking I/O without introducing a `rescue` bypass. See memory `2026-05-08-landing-mount-blocking-io.md` for the full decision context.
-
-If `LiveData.bundle()` itself can crash, the correct fix is to **make `bundle/0` return a tagged tuple** (`{:ok, data}` / `{:error, reason}`) and pattern-match — NOT to wrap in `try/rescue`. Bypass markers are forbidden in production code per the eradication mission (`docs/stabilization/DOCTRINE_NEW_DIFF_AUDIT.md`).
+- [GitHub](https://github.com/korczis/prismatic-platform) | [GitLab](https://gitlab.com/korczis/prismatic-platform) | [LinkedIn](https://linkedin.com/in/korczis) | [Contact](mailto:korczis@gmail.com)
+- [Developer Portal](/developers/) | [Architecture](/architecture/) | [Meet the Creator](/about/author/)

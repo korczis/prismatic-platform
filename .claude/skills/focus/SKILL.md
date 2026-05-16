@@ -20,6 +20,390 @@ emergency-escalation: prismatic-supreme-commander
 priority-handling: strategic-priorities-first
 batch-processing: false
 parallel-execution: true
+"model": "claude-sonnet-4-20250514"
+---
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/focus`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
+
+# 🎯 /focus - Strategic Focus Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | STRATEGIC FOCUS |
+| **Operational Authority** | Strategic Intelligence Authority |
+| **Mission Type** | Complex Challenge Resolution |
+| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
+| **Output** | STRATEGIC ANALYSIS + DECISION FRAMEWORK |
+
+Strategic focus workflow for complex architectural and business challenges requiring deep analysis and strategic decision-making.
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **Challenge Description** | $1 (complex problem requiring strategic focus) |
+| **Agent Discovery** | AUTOMATIC (strategic + domain experts) |
+| **Analysis Depth** | COMPREHENSIVE (multi-perspective analysis) |
+| **Decision Framework** | STRATEGIC (long-term impact consideration) |
+| **Output Format** | Strategic brief, options analysis, roadmap |
+
+## Command Workflow
+
+```
+USER INPUT: /focus "storage adapter architecture decision"
+    ↓
+PHASE 1: CHALLENGE DECONSTRUCTION
+    ├── Parse complex challenge
+    ├── Identify stakeholder concerns
+    ├── Map business impact
+    ├── Define success criteria
+    └── Scope strategic boundaries
+    ↓
+PHASE 2: STRATEGIC TEAM ASSEMBLY
+    ├── Discover strategic experts
+    ├── Select domain specialists
+    ├── Include business advisors
+    ├── Add technical authorities
+    └── Form strategic council
+    ↓
+PHASE 3: DEEP ANALYSIS EXECUTION
+    ├── Multi-perspective analysis
+    ├── Strategic option generation
+    ├── Risk/opportunity assessment
+    ├── Resource requirement analysis
+    └── Competitive landscape review
+    ↓
+PHASE 4: FOCUS FRAMEWORK DEVELOPMENT
+    ├── Decision criteria definition
+    ├── Option evaluation matrix
+    ├── Strategic trade-off analysis
+    ├── Recommendation synthesis
+    └── Focus decision rationale
+    ↓
+PHASE 5: STRATEGIC VALIDATION
+    ├── Stakeholder perspective review
+    ├── Implementation feasibility check
+    ├── Resource availability validation
+    ├── Timeline reality assessment
+    └── Risk mitigation planning
+    ↓
+PHASE 6: IMPLEMENTATION ROADMAP
+    ├── Strategic phases definition
+    ├── Milestone identification
+    ├── Resource allocation plan
+    ├── Success metrics definition
+    └── Deliverable: Strategic focus package
+```
+
+## Agent Discovery Algorithm
+
+**Strategic Focus Team Selection**:
+
+1. **Strategic Expertise** (50%):
+   - Always include: prismatic-guru (strategic lead)
+   - Business strategy → strategic advisors
+   - Technical strategy → consolidation-architect
+   - Product strategy → product experts
+
+2. **Domain Matching** (30%):
+   - "storage" → storage-architecture-expert, database-core-specialist
+   - "performance" → backend-performance-engineer
+   - "integration" → legacy-integration-specialist
+   - "security" → security specialists
+
+3. **Cross-Functional Perspectives** (20%):
+   - Business impact → business analysts
+   - User experience → UX specialists
+   - Operational impact → devops experts
+   - Financial impact → cost analysis experts
+
+## Strategic Focus Methodologies
+
+### 1. Challenge Deconstruction Framework
+
+```typescript
+interface StrategicChallenge {
+  problem: {
+    core_issue: string;
+    symptoms: string[];
+    root_causes: string[];
+    dependencies: string[];
+  };
+
+  stakeholders: {
+    primary: {
+      name: string;
+      concerns: string[];
+      success_criteria: string[];
+      influence_level: "high" | "medium" | "low";
+    }[];
+    secondary: {
+      name: string;
+      impact: string;
+      requirements: string[];
+    }[];
+  };
+
+  constraints: {
+    technical: string[];
+    business: string[];
+    timeline: string[];
+    resource: string[];
+    regulatory: string[];
+  };
+
+  success_metrics: {
+    business: string[];
+    technical: string[];
+    user: string[];
+    operational: string[];
+  };
+}
+```
+
+### 2. Strategic Options Framework
+
+```elixir
+defmodule PrismaticFocus.OptionsFramework do
+  @moduledoc """
+  Strategic options analysis and evaluation framework
+  """
+
+  def generate_strategic_options(challenge) do
+    base_options = [
+      # Conservative approach
+      %{
+        name: "Incremental Evolution",
+        approach: :conservative,
+        description: "Gradual improvement of current solution",
+        timeline: "3-6 months",
+        risk: :low,
+        innovation: :low,
+        resource_requirement: :medium
+      },
+
+      # Balanced approach
+      %{
+        name: "Strategic Enhancement",
+        approach: :balanced,
+        description: "Significant improvement with controlled risk",
+        timeline: "6-12 months",
+        risk: :medium,
+        innovation: :medium,
+        resource_requirement: :high
+      },
+
+      # Aggressive approach
+      %{
+        name: "Revolutionary Change",
+        approach: :aggressive,
+        description: "Complete reimagining of the solution",
+        timeline: "12-18 months",
+        risk: :high,
+        innovation: :high,
+        resource_requirement: :very_high
+      }
+    ]
+
+    # Customize options based on challenge specifics
+    customize_options_for_challenge(base_options, challenge)
+  end
+
+  def evaluate_options(options, criteria) do
+    Enum.map(options, fn option ->
+      scores = Enum.map(criteria, fn criterion ->
+        score = calculate_option_score(option, criterion)
+        weighted_score = score * criterion.weight
+        {criterion.name, score, weighted_score}
+      end)
+
+      total_score = Enum.sum(Enum.map(scores, fn {_, _, weighted} -> weighted end))
+
+      %{
+        option: option,
+        scores: scores,
+        total_score: total_score,
+        ranking: :unranked  # Will be set after all options evaluated
+      }
+    end)
+    |> Enum.sort_by(& &1.total_score, :desc)
+    |> add_rankings()
+  end
+end
+```
+
+## Strategic Analysis Examples
+
+### Example 1: Storage Adapter Architecture Decision
+
+```bash
+/focus "storage adapter architecture decision"
+```
+
+**Challenge Deconstruction**:
+
+**Core Issue**: Need to choose optimal storage architecture for multi-tenant platform with varying performance and isolation requirements.
+
+**Stakeholders**:
+- Engineering team (implementation complexity)
+- Product team (feature flexibility)
+- Security team (data isolation)
+- Operations team (maintenance burden)
+- Business team (cost optimization)
+
+**Strategic Options Generated**:
+
+**Option 1: Single Database with Row-Level Security**
+```elixir
+# Strategic Analysis
+%{
+  approach: :conservative,
+  business_impact: %{
+    cost: :low,              # Single database instance
+    time_to_market: :fast,   # Quickest implementation
+    scalability: :medium,    # Limited by single DB
+    flexibility: :low        # Hard to customize per tenant
+  },
+  technical_impact: %{
+    complexity: :low,        # Simple to implement
+    maintenance: :low,       # Single system to maintain
+    performance: :medium,    # Shared resources
+    security: :medium        # RLS provides isolation
+  },
+  risks: [
+    "Data leakage through query bugs",
+    "Limited tenant customization",
+    "Performance impact from complex RLS queries",
+    "Scaling limitations as tenant count grows"
+  ],
+  opportunities: [
+    "Fastest time to market",
+    "Lowest infrastructure cost",
+    "Simplest operational model",
+    "Easy to implement initially"
+  ]
+}
+```
+
+**Option 2: Schema-per-Tenant**
+```elixir
+# Strategic Analysis
+%{
+  approach: :balanced,
+  business_impact: %{
+    cost: :medium,           # Moderate infrastructure needs
+    time_to_market: :medium, # More complex implementation
+    scalability: :high,      # Scales well with tenants
+    flexibility: :high       # High tenant customization
+  },
+  technical_impact: %{
+    complexity: :medium,     # Schema management complexity
+    maintenance: :medium,    # Multiple schemas to manage
+    performance: :high,      # Good isolation, performance
+    security: :high          # Strong schema-level isolation
+  },
+  risks: [
+    "Migration complexity across schemas",
+    "Connection pool management",
+    "Backup/restore complexity",
+    "Monitoring across multiple schemas"
+  ],
+  opportunities: [
+    "Strong tenant isolation",
+    "Good performance characteristics",
+    "Tenant-specific optimizations",
+    "Regulatory compliance friendly"
+  ]
+}
+```
+
+**Option 3: Database-per-Tenant**
+```elixir
+# Strategic Analysis
+%{
+  approach: :aggressive,
+  business_impact: %{
+    cost: :high,             # High infrastructure cost
+    time_to_market: :slow,   # Complex implementation
+    scalability: :very_high, # Unlimited tenant scaling
+    flexibility: :very_high  # Maximum customization
+  },
+  technical_impact: %{
+    complexity: :high,       # Complex infrastructure
+    maintenance: :high,      # Many databases to manage
+    performance: :very_high, # Dedicated resources
+    security: :very_high     # Maximum isolation
+  },
+  risks: [
+    "High operational complexity",
+    "Expensive infrastructure costs",
+    "Complex monitoring and alerting",
+    "Database proliferation management"
+  ],
+  opportunities: [
+    "Ultimate tenant isolation",
+    "Independent scaling per tenant",
+    "Maximum performance optimization",
+    "Enterprise-grade security"
+  ]
+}
+```
+
+**Decision Matrix**:
+```
+Criteria              | Weight | RLS  | Schema | DB-per-Tenant
+                     |        |      |        |
+Security             |   25%  |  6   |   8    |      10
+Performance          |   20%  |  7   |   8    |      10
+Cost Efficiency      |   20%  |  10  |   7    |       3
+Implementation Time  |   15%  |  10  |   6    |       3
+Maintenance Burden   |   10%  |  9   |   7    |       4
+Scalability          |   10%  |  6   |   8    |      10
+                     |        |      |        |
+Weighted Score       |        | 7.4  |  7.2   |      6.8
+```
+
+**Strategic Recommendation**: **Schema-per-Tenant** approach
+- Balances security, performance, and complexity
+- Provides strong tenant isolation without extreme cost
+- Scalable architecture that can evolve
+- Good regulatory compliance positioning
+
 ---
 
 ### Example 2: Legacy System Migration Strategy

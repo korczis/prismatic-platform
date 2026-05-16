@@ -397,7 +397,7 @@ Webhook configuration - `automation-workflow.workflow.md` - Automation workflows
 
 ---
 
-**Maintained by**: AIAD Standard v1.0.0 **Last Updated**: 2025-11-13 **Command Path**: `.aiad/commands/gitlab-api.cmd.md`
+**Maintained by**: AIAD Standard v1.0.0 **Last Updated**: 2025-11-13 **Command Path**: `.aiad/commands/gitlab-api.md`
 
 ---
 

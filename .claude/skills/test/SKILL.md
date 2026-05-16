@@ -15,42 +15,323 @@ interactive: false
 estimated-duration: 3-8 minutes
 success-metrics: ≥90% test coverage, all edge cases covered, property tests included
 quality-gates: Test validity, coverage threshold, edge case detection, performance tests
+"model": "claude-sonnet-4-20250514"
 ---
 
-## Core Workflow
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
 
-When `/test` is invoked with "$ARGS" (a module name, file path, or description):
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
 
-### Step 1: Identify Target
-- Parse $ARGS to determine what to test
-- If a module name: find the source file with Glob
-- If a file path: read it directly
-- If a description: search for relevant modules with Grep
+**MANDATORY FIRST ACTION** (binding for `/test`):
 
-### Step 2: Read the Source
-- Read the target module's source code
-- Identify all public functions (def, not defp)
-- Note @spec types, @doc examples, and edge cases
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
 
-### Step 3: Find Existing Tests
-- Check for existing test file at the conventional path (test/app_name/module_name_test.exs)
-- If exists, read it to understand current coverage and avoid duplicates
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
 
-### Step 4: Generate Tests
-- For each untested public function, generate ExUnit test cases:
-  - Happy path (valid inputs -> expected output)
-  - Edge cases (nil, empty list, empty string, boundary values)
-  - Error cases (invalid inputs -> expected error tuple)
-- Use `describe "function_name/arity" do` blocks
-- Follow project patterns: `use ExUnit.Case, async: true` when no shared state
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
 
-### Step 5: Write & Verify
-- Write the test file (create new or append to existing)
-- Run `mix test <test_file>` to verify all tests pass
-- If tests fail, fix them (not the source code)
+<!-- ORCHESTRATION_FANOUT:END -->
 
-### Step 6: Report
-Output: N tests generated, N passing, coverage of public functions.
+ /test - Test Generation Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | TESTING & QUALITY ASSURANCE |
+| **Operational Authority** | Multi-Agent Test Generation |
+| **Mission Type** | Comprehensive Test Suite Creation |
+| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
+| **Output** | COMPLETE TEST SUITE + COVERAGE REPORT |
+
+AI-generated comprehensive test suites with ≥90% coverage, edge case detection, and property-based testing.
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **Scope** | $1 (module, app, component, or system to test) |
+| **Agent Discovery** | AUTOMATIC (QA specialists + domain experts) |
+| **Test Types** | COMPREHENSIVE (unit + integration + property + performance) |
+| **Coverage Target** | ≥90% line coverage, ≥80% branch coverage |
+
+## Command Workflow
+
+```
+USER INPUT: /test "storage adapters"
+    ↓
+PHASE 1: CODE ANALYSIS & EXPERT DISCOVERY
+    ├── Identify test scope (modules, functions)
+    ├── Parse code structure and dependencies
+    ├── Extract testable units
+    ├── Discover QA specialists
+    ├── Select domain experts
+    └── Present test plan
+    ↓
+PHASE 2: TEST STRATEGY PLANNING
+    ├── Identify test categories needed
+    ├── Plan unit test coverage
+    ├── Plan integration test scenarios
+    ├── Identify property test candidates
+    ├── Plan performance test cases
+    └── Define coverage targets
+    ↓
+PHASE 3: UNIT TEST GENERATION
+    ├── Generate tests for each function
+    ├── Cover happy paths
+    ├── Cover error paths
+    ├── Cover edge cases
+    ├── Add descriptive test names
+    └── Include setup/teardown
+    ↓
+PHASE 4: INTEGRATION TEST GENERATION
+    ├── Identify integration points
+    ├── Generate cross-module tests
+    ├── Test external dependencies
+    ├── Test database interactions
+    └── Test API endpoints
+    ↓
+PHASE 5: PROPERTY & PERFORMANCE TESTS
+    ├── Generate property-based tests (StreamData)
+    ├── Create test data generators
+    ├── Add performance benchmarks
+    ├── Add load tests (if applicable)
+    └── Add stress tests (if applicable)
+    ↓
+PHASE 6: VALIDATION & COVERAGE
+    ├── Run generated test suite
+    ├── Measure coverage
+    ├── Identify coverage gaps
+    ├── Add tests for gaps
+    └── Deliverable: Complete test package
+```
+
+## Agent Discovery Algorithm
+
+**Testing Team Selection** based on scope analysis:
+
+1. **QA Expertise** (50%):
+   - Always include: qa-testing-specialist (test generation lead)
+   - Always include: qa-review-specialist (test quality validation)
+   - Test architecture: qa-testing-specialist
+
+2. **Domain Matching** (35%):
+   - "storage" → storage-core-architect, database-core-specialist
+   - "LiveView" → phoenix-liveview-specialist, web-interface-supreme
+   - "OSINT" → intel-osint-specialist, analytics-intelligence-commander
+
+3. **Technology Matching** (15%):
+   - Elixir/OTP → elixir-core-specialist
+   - Performance → backend-performance-engineer
+   - Database → database-core-specialist
+
+## Usage Examples
+
+### Example 1: Storage Adapter Tests
+```bash
+/test "apps/prismatic_storage_ets"
+```
+
+**Agent Discovery**:
+- `qa_testing_specialist` (test generation lead)
+- `storage_core_architect` (storage patterns)
+- `elixir_core_specialist` (ExUnit patterns)
+- `qa_review_specialist` (test quality)
+
+**Generated Test Suite**:
+
+```elixir
+defmodule PrismaticStorageETS.AdapterTest do
+  use ExUnit.Case, async: true
+
+  alias PrismaticStorageETS.Adapter
+
+  setup do
+    {:ok, adapter} = Adapter.start_link(name: :test_adapter)
+    on_exit(fn -> GenServer.stop(adapter) end)
+    %{adapter: adapter}
+  end
+
+  describe "put/3" do
+    test "stores value successfully", %{adapter: adapter} do
+      assert :ok = Adapter.put(adapter, "key", "value")
+    end
+
+    test "stores complex data structures", %{adapter: adapter} do
+      data = %{nested: %{structure: [1, 2, 3]}}
+      assert :ok = Adapter.put(adapter, "complex", data)
+      assert {:ok, ^data} = Adapter.get(adapter, "complex")
+    end
+
+    test "overwrites existing key", %{adapter: adapter} do
+      Adapter.put(adapter, "key", "old")
+      Adapter.put(adapter, "key", "new")
+      assert {:ok, "new"} = Adapter.get(adapter, "key")
+    end
+
+    test "handles nil values", %{adapter: adapter} do
+      assert :ok = Adapter.put(adapter, "nil_key", nil)
+      assert {:ok, nil} = Adapter.get(adapter, "nil_key")
+    end
+
+    test "returns error for invalid adapter", _context do
+      assert {:error, _} = Adapter.put(:invalid, "key", "value")
+    end
+  end
+
+  describe "get/2" do
+    test "retrieves existing value", %{adapter: adapter} do
+      Adapter.put(adapter, "key", "value")
+      assert {:ok, "value"} = Adapter.get(adapter, "key")
+    end
+
+    test "returns error for missing key", %{adapter: adapter} do
+      assert {:error, :not_found} = Adapter.get(adapter, "missing")
+    end
+
+    test "handles concurrent reads", %{adapter: adapter} do
+      Adapter.put(adapter, "shared", "data")
+
+      tasks = for _ <- 1..100 do
+        Task.async(fn -> Adapter.get(adapter, "shared") end)
+      end
+
+      results = Task.await_many(tasks)
+      assert Enum.all?(results, &(&1 == {:ok, "data"}))
+    end
+  end
+
+  describe "delete/2" do
+    test "removes existing key", %{adapter: adapter} do
+      Adapter.put(adapter, "key", "value")
+      assert :ok = Adapter.delete(adapter, "key")
+      assert {:error, :not_found} = Adapter.get(adapter, "key")
+    end
+
+    test "returns ok for missing key", %{adapter: adapter} do
+      assert :ok = Adapter.delete(adapter, "missing")
+    end
+  end
+
+  describe "stream/2" do
+    test "streams all records", %{adapter: adapter} do
+      for i <- 1..10, do: Adapter.put(adapter, "key_#{i}", i)
+
+      stream = Adapter.stream(adapter, :all)
+      count = Enum.count(stream)
+
+      assert count == 10
+    end
+
+    test "handles empty adapter", %{adapter: adapter} do
+      stream = Adapter.stream(adapter, :all)
+      assert Enum.empty?(stream)
+    end
+  end
+
+  # Property-based tests
+  describe "property tests" do
+    use PropCheck
+
+    property "put/get round trip preserves data", %{adapter: adapter} do
+      forall {key, value} <- {binary(), term()} do
+        Adapter.put(adapter, key, value)
+        {:ok, retrieved} = Adapter.get(adapter, key)
+        retrieved == value
+      end
+    end
+
+    property "delete removes all traces", %{adapter: adapter} do
+      forall key <- binary() do
+        Adapter.put(adapter, key, "value")
+        Adapter.delete(adapter, key)
+        Adapter.get(adapter, key) == {:error, :not_found}
+      end
+    end
+  end
+
+  # Performance tests
+  describe "performance" do
+    @tag :performance
+    test "handles 10K operations under 1 second", %{adapter: adapter} do
+      {time, _} = :timer.tc(fn ->
+        for i <- 1..10_000 do
+          Adapter.put(adapter, "key_#{i}", i)
+        end
+      end)
+
+      # Should complete in under 1 second (1_000_000 microseconds)
+      assert time < 1_000_000
+    end
+  end
+end
+```
+
+**Integration Tests**:
+```elixir
+defmodule PrismaticStorageETS.IntegrationTest do
+  use ExUnit.Case
+
+  alias PrismaticStorageETS.Adapter
+
+  test "integrates with PrismaticStorage API" do
+    {:ok, adapter} = Adapter.start_link(name: :integration_test)
+
+    # Test through main API
+    :ok = PrismaticStorage.put(:integration_test, "key", "value")
+    {:ok, "value"} = PrismaticStorage.get(:integration_test, "key")
+
+    GenServer.stop(adapter)
+  end
+
+  test "health check integration" do
+    {:ok, adapter} = Adapter.start_link(name: :health_test)
+
+    health = PrismaticStorage.Health.health_check(:health_test)
+    assert health.status == :healthy
+
+    GenServer.stop(adapter)
+  end
+end
+```
+
+**Coverage Report**:
+```
+Coverage Summary:
+  Total: 95.2%
+
+  lib/adapter.ex: 98.5%
+  lib/config.ex: 100%
+  lib/connection.ex: 92.3%
+
+Tests:
+  Unit: 42 passing
+  Integration: 8 passing
+  Property: 12 passing
+  Performance: 3 passing
+
+  Total: 65 tests, 0 failures
+```
 
 ---
 

@@ -98,7 +98,7 @@ command-spec:
   metadata:
     category: "genetic-algorithms"
     priority: "high"
-    source: ".aiad/commands/mendelize.cmd.md"
+    source: ".aiad/commands/mendelize.md"
     aiad_version: "2.0.0"
     evolution_framework: "prismatic.evolution"
     evolution_mechanism: "Prismatic.Evolution.Mechanisms.Mendelian"

@@ -15,6 +15,305 @@ interactive: false
 estimated-duration: 5-15 minutes
 success-metrics: Flowbite compliance, WCAG 2.1 AA accessibility, mobile responsive
 quality-gates: Design system compliance, accessibility validation, responsive testing
+"model": "claude-sonnet-4-20250514"
+---
+
+<!-- ORCHESTRATION_FANOUT:BEGIN -->
+## 🤖 Orchestration Runtime Contract
+
+```yaml
+orchestration:
+  enabled: true
+  selection: automatic
+  execution: parallel
+  min_agents: 3
+  max_agents: 6
+  require_task_fanout: true
+  fallback: explicit_serial_reason_required
+  protocol_ref: .aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md
+```
+
+**MANDATORY FIRST ACTION** (binding for `/ui-enhance`):
+
+Before doing implementation work, launch parallel `Task`/`Agent` tool invocations for the selected agents in a SINGLE assistant message. Do not merely describe agents. Do not run serial-only analysis unless the user explicitly passes `--serial` and you state the reason. The command is **failed** if fewer than `min_agents` (3) are launched when `Task`/`Agent` is available.
+
+**Selection algorithm** (full spec: `.aiad/protocols/COMMAND_ORCHESTRATION_RUNTIME.md` §4):
+1. Classify the mission (domain, complexity, risk).
+2. Score agents from `.aiad/agents/registry.jsonl` by:
+   explicit binding > capability match > domain match > priority (P1>P2>P3>P4) > tools availability > coordination role > safety/verification role.
+3. Select between 3 and 6 top-scoring agents, ensuring **disjoint file scopes** to avoid lock contention.
+4. Launch ALL selected agents in a SINGLE assistant message with multiple `Task`/`Agent` tool calls.
+5. Synthesize the parallel results.
+6. Enforce platform quality gates (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME) before reporting completion.
+
+**Anti-patterns (FORBIDDEN under this contract)**:
+- Sequential agent launches when tracks are independent.
+- Describing the orchestration plan in prose instead of executing it.
+- Falling back to single-agent serial work without `--serial` plus a stated reason.
+- Skipping the post-fanout quality gate run.
+
+<!-- ORCHESTRATION_FANOUT:END -->
+
+
+# 🎨 /ui-enhance - UX Improvement Command
+
+| Attribute | Value |
+|-----------|-------|
+| **Classification** | UI/UX ENHANCEMENT & DESIGN COMPLIANCE |
+| **Operational Authority** | Multi-Agent Design System Validation |
+| **Mission Type** | UI/UX Improvement |
+| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
+| **Output** | ENHANCED COMPONENTS + ACCESSIBILITY + MOBILE |
+
+Design system expert improves UI/UX with Flowbite compliance, accessibility standards, and mobile optimization.
+
+## Mission Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| **Component** | $1 (component, page, or system to enhance) |
+| **Agent Discovery** | AUTOMATIC (UI/UX + design system experts) |
+| **Enhancement Scope** | COMPREHENSIVE (design + accessibility + mobile) |
+| **Standards** | Flowbite + WCAG 2.1 AA + Mobile-first |
+
+## Command Workflow
+
+```
+USER INPUT: /ui-enhance "dashboard navigation"
+    ↓
+PHASE 1: UX ANALYSIS & EXPERT DISCOVERY
+    ├── Identify component scope
+    ├── Analyze current UI/UX
+    ├── Identify design system violations
+    ├── Check accessibility issues
+    ├── Assess mobile responsiveness
+    └── Discover UI/UX experts
+    ↓
+PHASE 2: DESIGN SYSTEM COMPLIANCE
+    ├── Validate Flowbite component usage
+    ├── Check TailwindCSS class compliance
+    ├── Verify color palette adherence
+    ├── Validate typography standards
+    └── Check spacing/layout consistency
+    ↓
+PHASE 3: ACCESSIBILITY VALIDATION
+    ├── ARIA attributes validation
+    ├── Keyboard navigation testing
+    ├── Screen reader compatibility
+    ├── Color contrast checking
+    └── Focus management validation
+    ↓
+PHASE 4: MOBILE OPTIMIZATION
+    ├── Responsive breakpoint testing
+    ├── Touch target sizing
+    ├── Mobile navigation patterns
+    ├── Performance optimization
+    └── Viewport configuration
+    ↓
+PHASE 5: ENHANCEMENT IMPLEMENTATION
+    ├── Apply Flowbite fixes
+    ├── Add accessibility improvements
+    ├── Optimize for mobile
+    ├── Update component code
+    └── Generate before/after comparison
+    ↓
+PHASE 6: VALIDATION & DELIVERABLE
+    ├── Visual regression testing
+    ├── Accessibility audit (automated)
+    ├── Mobile responsiveness check
+    ├── Browser compatibility testing
+    └── Deliverable: Enhanced components package
+```
+
+## Agent Discovery Algorithm
+
+**UI/UX Team Selection**:
+
+1. **Design System Expertise** (45%):
+   - Always include: ui-flowbite-specialist (Flowbite patterns)
+   - Always include: ui-consistency-coordinator (consistency validation)
+   - Typography: typography-ux-specialist
+
+2. **Component Type Matching** (35%):
+   - "navigation" → navigation specialists, responsive design experts
+   - "dashboard" → frontend-dashboard-specialist, chart visualization experts
+   - "forms" → form design specialists, validation UX experts
+
+3. **Platform Expertise** (20%):
+   - LiveView: phoenix-liveview-specialist
+   - Accessibility: accessibility compliance experts
+   - Mobile: mobile-first design specialists
+
+## Enhancement Types
+
+### 1. Flowbite Design System Compliance
+
+**Before** (Non-compliant):
+```heex
+<button class="bg-blue-500 text-white px-4 py-2 rounded">
+  Click me
+</button>
+```
+
+**After** (Flowbite compliant):
+```heex
+<button type="button"
+        class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">
+  Click me
+</button>
+```
+
+**Improvements**:
+- ✅ Flowbite color classes
+- ✅ Focus ring states
+- ✅ Dark mode support
+- ✅ Proper spacing
+- ✅ Hover states
+
+### 2. Accessibility Enhancements
+
+**Before** (Accessibility issues):
+```heex
+<div onclick="handleClick()">
+  <img src="/icon.png">
+  <span>Menu</span>
+</div>
+```
+
+**After** (WCAG 2.1 AA compliant):
+```heex
+<button type="button"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="nav-menu">
+  <img src="/icon.png" alt="Navigation menu icon" role="presentation">
+  <span class="sr-only">Menu</span>
+</button>
+```
+
+**Improvements**:
+- ✅ Semantic button element
+- ✅ ARIA labels and attributes
+- ✅ Screen reader text
+- ✅ Alt text for images
+- ✅ Keyboard accessibility
+
+### 3. Mobile Optimization
+
+**Before** (Desktop-only):
+```heex
+<nav class="flex space-x-4">
+  <a href="/">Home</a>
+  <a href="/dashboard">Dashboard</a>
+  <a href="/analytics">Analytics</a>
+  <a href="/settings">Settings</a>
+</nav>
+```
+
+**After** (Mobile-responsive):
+```heex
+<nav class="relative">
+  <!-- Mobile hamburger menu -->
+  <button type="button"
+          class="md:hidden inline-flex items-center p-2 text-sm"
+          aria-controls="mobile-menu"
+          aria-expanded="false">
+    <span class="sr-only">Open main menu</span>
+    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+      <!-- Hamburger icon -->
+    </svg>
+  </button>
+
+  <!-- Desktop navigation -->
+  <div class="hidden md:flex space-x-4">
+    <a href="/">Home</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/analytics">Analytics</a>
+    <a href="/settings">Settings</a>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="hidden md:hidden">
+    <a href="/" class="block px-3 py-2">Home</a>
+    <a href="/dashboard" class="block px-3 py-2">Dashboard</a>
+    <a href="/analytics" class="block px-3 py-2">Analytics</a>
+    <a href="/settings" class="block px-3 py-2">Settings</a>
+  </div>
+</nav>
+```
+
+**Improvements**:
+- ✅ Hamburger menu for mobile
+- ✅ Responsive breakpoints (md:)
+- ✅ Touch-friendly targets
+- ✅ Proper spacing for mobile
+- ✅ Accessibility maintained
+
+## Usage Examples
+
+### Example 1: Dashboard Navigation Enhancement
+```bash
+/ui-enhance "dashboard navigation"
+```
+
+**Analysis Results**:
+- ❌ Non-Flowbite button classes
+- ❌ Missing ARIA attributes
+- ❌ Not mobile responsive
+- ❌ Insufficient color contrast
+- ❌ Missing dark mode support
+
+**Enhancements Applied**:
+
+1. **Flowbite Compliance**:
+```heex
+<!-- Before -->
+<button class="bg-blue-500 text-white rounded px-4 py-2">
+  Dashboard
+</button>
+
+<!-- After -->
+<button type="button"
+        class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">
+  Dashboard
+</button>
+```
+
+2. **Accessibility**:
+```heex
+<!-- Dropdown with proper ARIA -->
+<button type="button"
+        id="dashboard-dropdown-button"
+        data-dropdown-toggle="dashboard-dropdown"
+        aria-expanded="false"
+        aria-haspopup="true">
+  Dashboard
+  <svg aria-hidden="true" class="w-4 h-4 ml-1" fill="currentColor" viewBox="0 0 20 20">
+    <!-- Dropdown icon -->
+  </svg>
+</button>
+```
+
+3. **Mobile Responsive**:
+```heex
+<!-- Hidden on mobile, visible on tablet+ -->
+<div class="hidden md:flex md:items-center md:space-x-4">
+  <!-- Desktop nav items -->
+</div>
+
+<!-- Mobile menu -->
+<div class="md:hidden">
+  <!-- Mobile nav items -->
+</div>
+```
+
+**Improvements**:
+- ✅ 100% Flowbite compliant
+- ✅ WCAG 2.1 AA accessibility
+- ✅ Mobile responsive (320px+)
+- ✅ Color contrast ratio 4.5:1
+- ✅ Dark mode support
+
 ---
 
 ### Example 2: Form Validation Feedback
