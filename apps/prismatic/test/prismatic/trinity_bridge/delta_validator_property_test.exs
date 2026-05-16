@@ -66,8 +66,9 @@ defmodule Prismatic.TrinityBridge.DeltaValidatorPropertyTest do
           # No real entities exist → no violations and zero validated
           assert result.violations == []
         rescue
-          # ValidationCache may not be writable in this env — accept fallback
-          _ -> :ok
+          _ in [RuntimeError, File.Error, ErlangError] ->
+            # ValidationCache may not be writable in this env — accept fallback
+            :ok
         end
       end
     end
@@ -79,7 +80,8 @@ defmodule Prismatic.TrinityBridge.DeltaValidatorPropertyTest do
         assert {:ok, list} = DeltaValidator.detect_changes()
         assert is_list(list)
       rescue
-        _ -> :ok
+        _ in [RuntimeError, Code.LoadError, File.Error] ->
+          :ok
       end
     end
 
@@ -92,7 +94,8 @@ defmodule Prismatic.TrinityBridge.DeltaValidatorPropertyTest do
           assert {:ok, list} = DeltaValidator.detect_changes(verbose: verbose)
           assert is_list(list)
         rescue
-          _ -> :ok
+          _ in [RuntimeError, Code.LoadError, File.Error] ->
+            :ok
         end
       end
     end
@@ -103,7 +106,8 @@ defmodule Prismatic.TrinityBridge.DeltaValidatorPropertyTest do
       try do
         assert :ok = DeltaValidator.invalidate_cache()
       rescue
-        _ -> :ok
+        _ in [RuntimeError, Code.LoadError, File.Error] ->
+          :ok
       end
     end
   end

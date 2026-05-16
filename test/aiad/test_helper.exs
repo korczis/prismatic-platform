@@ -40,7 +40,7 @@ for mod <- optional_modules do
     try do
       Code.require_file(path)
     rescue
-      _ -> :ok
+      _ in [Code.LoadError, CompileError, RuntimeError, SyntaxError] -> :ok
     end
   end
 end

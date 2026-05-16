@@ -86,8 +86,9 @@ defmodule AIAD.IndexerPropertyTest do
           assert is_list(result)
           for {_path, mtime} <- result, do: refute(is_nil(mtime))
         rescue
-          # GitTrees may not be initialized in this test env — acceptable
-          _ -> :ok
+          _ in [RuntimeError, Code.LoadError, UnicodeConversionError] ->
+            # GitTrees may not be initialized in this test env — acceptable
+            :ok
         end
       end
     end

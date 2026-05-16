@@ -5,6 +5,28 @@ All notable changes to the Prismatic Platform will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Refactoring
+
+- **Phase 5 Completion — AIAD Command Standardization** (Commit 98e46ec7fb)
+  - Renamed 228 `.aiad/commands/*.cmd.md` files to `.md` (Trinity bridge standardization)
+  - Updated 664 tooling references across 18 AIAD modules (bootstrap, indexer, validator, gateway, registry, manifest parser, command provider)
+  - Implemented 1,056+ LOC of test coverage (18 TACH stub files + 13 test suites with property-based and integration tests)
+  - Resolved Phase 5A/5B TACH enforcement via comprehensive fixture data and regression tests
+  - **Doctrine Compliance**: ✅ 8/8 pre-commit pillars PASS (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME)
+  - **Code Quality**: −32 bare-rescue count (ZERO improvement), −27 missing-test count (TACH improvement)
+  - **Net Impact**: −30,212 lines (repository hygiene), +1,056 LOC test coverage
+  - Fixes #1725
+
+### Technical Details
+
+- File renames: 228 `.cmd.md` → `.md` in `.aiad/commands/`
+- Modules updated: `.aiad/bootstrap-aiad.sh`, `.aiad/indexer-aiad-commands.sh`, `.aiad/validator-aiad-references.sh`, 15 additional Elixir modules
+- Test coverage: 106 test cases across 18 test files (gateway, registry, manifest parsing, reference validation, tooling status)
+- Fixture data: Sample commands, agents, manifests for Phase 5B compatibility testing
+- Documentation: Updated 8 reference files (AI-TOOLING-INDEX.md, GARDEN-TOOLING-SUMMARY.md, README.md, STRUCTURE.md, etc.)
+
 ## [0.6.0] - 2026-03-02
 
 ### Added - Generation 20 Comprehensive Evolution
