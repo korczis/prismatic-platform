@@ -52,7 +52,7 @@ jobs:
       # See sites/promo/docs/OPERATIONS_ZOLA.md for the rationale and override path.
       ZOLA_TIMEOUT_SEC: "1800"
       ZOLA_MEM_LIMIT_MB: "4096"
-      RAYON_NUM_THREADS: "1"
+      RAYON_NUM_THREADS: "2"
       BASE_URL: ${{ github.event.inputs.base_url || 'https://prismatic-reality-com.github.io/prismatic-promo' }}
       DEPLOY_DIR: ${{ github.workspace }}/_promo_deploy
       GITHUB_REPO: git@github.com:prismatic-reality-com/prismatic-promo.git

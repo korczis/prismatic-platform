@@ -24,11 +24,14 @@ jobs:
       - name: Setup Zola
         uses: taiki-e/install-action@v2
         with:
-          tool: zola@0.19.2
+          tool: zola@0.22.1
 
       - name: Build site (bounded, fail-fast)
         env:
-          ZOLA_TIMEOUT_SEC: "600"
+          # Bumped 600s → 1800s 2026-05-14: 600s killed builds mid-write at
+          # ~1100/8188 pages, depositing partial public/ without index.html.
+          # See docs/reports/seo-audit.md P0-1.
+          ZOLA_TIMEOUT_SEC: "1800"
           ZOLA_MEM_LIMIT_MB: "4096"
           RAYON_NUM_THREADS: "1"
           STRATEGY: "fast"
@@ -42,6 +45,23 @@ jobs:
             exit 1
           fi
           echo "OK: no orphan zola processes"
+
+      - name: Assert build coverage
+        # SEO audit P0-1/P0-4 gate. Fail deploy if homepage missing or build
+        # truncated. All values hardcoded; no untrusted github.event.* inputs.
+        run: |
+          set -euo pipefail
+          PUB="sites/promo/public"
+          fail=0
+          [ -f "$PUB/index.html" ] || { echo "FAIL: $PUB/index.html missing"; fail=1; }
+          [ -f "$PUB/sitemap.xml" ] || echo "WARN: sitemap.xml missing (non-blocking)"
+          html_count=$(find "$PUB" -name '*.html' | wc -l | tr -d ' ')
+          echo "Built $html_count HTML files"
+          [ "$html_count" -ge 1000 ] || { echo "FAIL: only $html_count HTML files (expected >=1000)"; fail=1; }
+          for s in about applications technologies apps architecture cases executive teams; do
+            [ -f "$PUB/$s/index.html" ] || { echo "FAIL: $PUB/$s/index.html missing"; fail=1; }
+          done
+          exit $fail
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
