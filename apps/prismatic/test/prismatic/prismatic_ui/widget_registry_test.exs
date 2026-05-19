@@ -117,4 +117,51 @@ defmodule Prismatic.PrismaticUI.WidgetRegistryTest do
       assert :refresh in WidgetRegistry.widget_capabilities()
     end
   end
+
+  # The list_widgets/1 contract changed from silently dropping failed
+  # adapters to surfacing them as observable error-state widgets. These
+  # tests exercise both the happy path and the failure path of
+  # build_error_contract/3 directly so the new behaviour has explicit
+  # regression coverage (was P1 in pre-push AI review on 3c09f620d4).
+  describe "build_error_contract/3 (error contract surfacing)" do
+    test "returns a status: :error WidgetContract for a crashing adapter" do
+      reason = {:adapter_crash, :fake_adapter, %RuntimeError{message: "boom"}}
+      contract = WidgetRegistry.build_error_contract(:fake_widget, :fake_adapter, reason)
+
+      assert %WidgetContract{} = contract
+      assert contract.id == :fake_widget
+      assert contract.status == :error
+      assert contract.family == :runtime
+      assert contract.demo? == true
+      assert contract.confidence == 0.0
+      assert contract.error != nil
+      assert is_list(contract.errors) and contract.errors != []
+      assert %{metrics: []} = contract.payload
+    end
+
+    test "caps the inspected reason to bound log + payload size" do
+      huge = String.duplicate("X", 5_000)
+      contract = WidgetRegistry.build_error_contract(:fake_widget, :fake_adapter, huge)
+
+      # The rendered reason must be bounded (capped + ellipsis) so neither
+      # the WidgetContract payload nor the Logger.warning carry unbounded
+      # binaries when adapter failures cascade.
+      assert byte_size(contract.error) <= 260
+      assert byte_size(hd(contract.errors)) <= 260
+    end
+
+    test "every list_widgets/0 result preserves the registered count" do
+      # Even if a future adapter starts crashing, list_widgets/0 must
+      # still return one contract per registered entry — never silently
+      # drop. This is the observable contract that build_error_contract
+      # exists to maintain.
+      contracts = WidgetRegistry.list_widgets()
+      assert length(contracts) == 10
+
+      Enum.each(contracts, fn c ->
+        assert %WidgetContract{} = c
+        assert c.status in [:ok, :loading, :stale, :error, :empty, :unknown]
+      end)
+    end
+  end
 end

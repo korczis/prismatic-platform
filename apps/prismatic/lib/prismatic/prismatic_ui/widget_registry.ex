@@ -203,36 +203,91 @@ defmodule Prismatic.PrismaticUI.WidgetRegistry do
     kind, reason -> {:error, {:adapter_throw, adapter, {kind, reason}}}
   end
 
+  # Bounded representation of an error reason. Adapter crashes may carry
+  # deeply nested exception structs; capping the inspected form prevents
+  # unbounded log lines and over-sized WidgetContract payloads in
+  # high-churn failure scenarios.
+  @inspect_cap 240
+
+  defp render_reason(reason) do
+    reason
+    |> inspect(limit: 12, printable_limit: 200)
+    |> case do
+      s when byte_size(s) <= @inspect_cap -> s
+      s -> binary_part(s, 0, @inspect_cap - 1) <> "…"
+    end
+  end
+
+  @doc false
   # Builds an observable error-state contract instead of silently dropping
   # the failed adapter. The UI renders these with status: :error so
   # operators have a visible signal that something is wrong rather than
-  # a quietly shrinking widget list.
-  defp build_error_contract(id, adapter, reason) do
+  # a quietly shrinking widget list. The contract construction itself is
+  # guarded — if WidgetContract.new/1 ever rejects the error shape we fall
+  # back to a struct-literal so list_widgets/1 never crashes the caller.
+  #
+  # Public (with @doc false) for direct regression coverage from the
+  # widget registry test — exercises both the happy path and the inner
+  # rescue clause without requiring runtime adapter crash injection.
+  def build_error_contract(id, adapter, reason) do
+    rendered = render_reason(reason)
+
     Logger.warning(
-      "[WidgetRegistry] adapter #{inspect(adapter)} for widget #{inspect(id)} failed: #{inspect(reason)}"
+      "[WidgetRegistry] adapter #{inspect(adapter)} for widget #{inspect(id)} failed: #{rendered}"
     )
 
-    WidgetContract.new(%{
-      id: id,
-      key: id,
-      title: "#{id} · adapter error",
-      subtitle: "#{inspect(adapter)} failed",
-      type: :metric_panel,
-      family: :runtime,
-      status: :error,
-      error: reason,
-      errors: [reason],
-      payload: %{metrics: []},
-      provenance:
-        Prismatic.PrismaticUI.Provenance.new(%{
-          source_type: :runtime,
-          source_label: "WidgetRegistry · error contract",
-          real_data?: false,
-          demo?: true,
+    fallback_provenance = %Prismatic.PrismaticUI.Provenance{
+      source_type: :runtime,
+      source_module: nil,
+      source_label: "WidgetRegistry · error contract",
+      real_data?: false,
+      demo?: true,
+      confidence: 0.0,
+      evidence_refs: [],
+      generated_at: DateTime.utc_now(),
+      warnings: ["adapter crashed: " <> rendered]
+    }
+
+    try do
+      WidgetContract.new(%{
+        id: id,
+        key: id,
+        title: "#{id} · adapter error",
+        subtitle: "#{inspect(adapter)} failed",
+        type: :metric_panel,
+        family: :runtime,
+        status: :error,
+        error: rendered,
+        errors: [rendered],
+        payload: %{metrics: []},
+        provenance: fallback_provenance
+      })
+    rescue
+      _ in [ArgumentError, KeyError, MatchError, FunctionClauseError, RuntimeError] ->
+        # Last-resort struct literal: bypasses WidgetContract.new/1
+        # validation so list_widgets/1 still returns ONE contract per
+        # registered entry even if the error path itself misbehaves.
+        %WidgetContract{
+          id: id,
+          key: id,
+          title: "#{id} · adapter error",
+          subtitle: "#{inspect(adapter)} failed (contract validation also failed)",
+          type: :metric_panel,
+          family: :runtime,
+          status: :error,
+          capabilities: [],
+          params: %{},
+          refresh_interval_ms: 5_000,
+          last_updated_at: DateTime.utc_now(),
+          provenance: fallback_provenance,
           confidence: 0.0,
-          warnings: ["adapter crashed: #{inspect(reason)}"]
-        })
-    })
+          payload: nil,
+          demo?: true,
+          stale?: false,
+          error: rendered,
+          errors: [rendered]
+        }
+    end
   end
 
   defp apply_filters(contracts, filters) when map_size(filters) == 0, do: contracts

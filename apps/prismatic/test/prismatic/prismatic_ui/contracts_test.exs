@@ -66,6 +66,21 @@ defmodule Prismatic.PrismaticUI.ContractsTest do
       end
     end
 
+    # Invariant: real_data? and demo? are exhaustive — the UI only
+    # branches on demo?, so a `both-false` state has no rendering
+    # semantics. This catches callers who explicitly set demo?: false
+    # without setting real_data?: true.
+    test "new/1 rejects ambiguous both-false real_data?/demo?" do
+      assert_raise ArgumentError, ~r/Provenance invariant violated/, fn ->
+        Provenance.new(%{
+          source_type: :runtime,
+          source_label: "ambiguous",
+          real_data?: false,
+          demo?: false
+        })
+      end
+    end
+
     test "new/1 derives demo? = not real_data? when only real_data? is set" do
       real = Provenance.new(%{source_type: :runtime, source_label: "x", real_data?: true})
       assert real.real_data? and not real.demo?
