@@ -81,12 +81,24 @@ defmodule Prismatic.PrismaticUI.Provenance do
   def new(attrs) when is_list(attrs), do: new(Map.new(attrs))
 
   def new(%{} = attrs) do
+    real? = Map.get(attrs, :real_data?, false)
+    demo? = Map.get(attrs, :demo?, not real?)
+
+    # Invariant: real_data? and demo? are mutually exclusive. The UI uses
+    # `demo?` to decide whether to render the DEMO FALLBACK badge, so a
+    # contradictory state (real_data?: true, demo?: true) would silently
+    # mislabel live data as demo. Reject early.
+    if real? and demo? do
+      raise ArgumentError,
+            "Provenance invariant violated: real_data?/demo? cannot both be true (source_label=#{inspect(Map.get(attrs, :source_label))})"
+    end
+
     %__MODULE__{
       source_type: Map.fetch!(attrs, :source_type),
       source_module: Map.get(attrs, :source_module),
       source_label: Map.fetch!(attrs, :source_label),
-      real_data?: Map.get(attrs, :real_data?, false),
-      demo?: Map.get(attrs, :demo?, not Map.get(attrs, :real_data?, false)),
+      real_data?: real?,
+      demo?: demo?,
       confidence: Map.get(attrs, :confidence, 0.0),
       evidence_refs: Map.get(attrs, :evidence_refs, []),
       generated_at: Map.get(attrs, :generated_at, DateTime.utc_now()),

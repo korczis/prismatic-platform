@@ -51,6 +51,28 @@ defmodule Prismatic.PrismaticUI.ContractsTest do
         Provenance.new(%{source_type: :runtime, source_label: "x", confidence: 1.5})
       end
     end
+
+    # Invariant: real_data? and demo? cannot both be true. Without this
+    # guard, ui_label/1 would silently render "DEMO FALLBACK" over a real
+    # data source, contradicting the real_data? flag.
+    test "new/1 rejects contradictory real_data?/demo? combination" do
+      assert_raise ArgumentError, ~r/Provenance invariant violated/, fn ->
+        Provenance.new(%{
+          source_type: :runtime,
+          source_label: "contradictory",
+          real_data?: true,
+          demo?: true
+        })
+      end
+    end
+
+    test "new/1 derives demo? = not real_data? when only real_data? is set" do
+      real = Provenance.new(%{source_type: :runtime, source_label: "x", real_data?: true})
+      assert real.real_data? and not real.demo?
+
+      demo = Provenance.new(%{source_type: :runtime, source_label: "x", real_data?: false})
+      assert demo.demo? and not demo.real_data?
+    end
   end
 
   describe "MetricSnapshot" do
@@ -121,6 +143,21 @@ defmodule Prismatic.PrismaticUI.ContractsTest do
 
     test "last_value/1 returns nil for empty series" do
       ts = TemporalSeries.new(%{key: :x, label: "X", points: []})
+      assert TemporalSeries.last_value(ts) == nil
+    end
+
+    # Defensive nil-safety regression: malformed points (non-maps or maps
+    # without :value) must NOT raise KeyError/UndefinedFunctionError. The
+    # caller (WidgetRegistry.safe_snapshot) only wraps adapter.snapshot/1,
+    # not post-construction accessor calls, so a raise here would propagate
+    # uncaught into LiveView render.
+    test "last_value/1 returns nil for points without :value key" do
+      ts = TemporalSeries.new(%{key: :x, label: "X", points: [%{ts: ~U[2026-05-19 00:00:00Z]}]})
+      assert TemporalSeries.last_value(ts) == nil
+    end
+
+    test "last_value/1 returns nil for non-map elements" do
+      ts = TemporalSeries.new(%{key: :x, label: "X", points: [:malformed]})
       assert TemporalSeries.last_value(ts) == nil
     end
   end

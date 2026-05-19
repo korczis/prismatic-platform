@@ -30,6 +30,28 @@ defmodule Prismatic.PrismaticUI.AdaptersTest do
       assert :memory_total_mb in keys
       assert :processes in keys
     end
+
+    # Guard ordering matters: earlier clauses shadow later ones. Regression
+    # test for the original bug where `count > 50_000` was placed before
+    # `count > 100_000`, making the `:bad` clause dead code and silently
+    # mis-labelling severe process explosions as warnings.
+    test "tone_for_processes/1 returns :good below the warn threshold" do
+      assert RuntimeAdapter.tone_for_processes(0) == :good
+      assert RuntimeAdapter.tone_for_processes(1_000) == :good
+      assert RuntimeAdapter.tone_for_processes(50_000) == :good
+    end
+
+    test "tone_for_processes/1 returns :warn between 50k and 100k" do
+      assert RuntimeAdapter.tone_for_processes(50_001) == :warn
+      assert RuntimeAdapter.tone_for_processes(75_000) == :warn
+      assert RuntimeAdapter.tone_for_processes(100_000) == :warn
+    end
+
+    test "tone_for_processes/1 returns :bad above 100k (boundary regression)" do
+      assert RuntimeAdapter.tone_for_processes(100_001) == :bad
+      assert RuntimeAdapter.tone_for_processes(500_000) == :bad
+      assert RuntimeAdapter.tone_for_processes(10_000_000) == :bad
+    end
   end
 
   describe "TelemetryAdapter" do

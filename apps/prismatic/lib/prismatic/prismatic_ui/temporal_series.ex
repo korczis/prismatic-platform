@@ -58,8 +58,22 @@ defmodule Prismatic.PrismaticUI.TemporalSeries do
     }
   end
 
-  @doc "Returns the most recent value, or nil for an empty series."
+  @doc """
+  Returns the most recent point value, or nil for an empty series.
+
+  Defensively handles malformed points (non-map elements or maps missing
+  the `:value` key) by returning nil instead of raising — adapters can
+  produce heterogeneous point shapes during transitional periods and the
+  caller (WidgetRegistry.safe_snapshot) does not re-wrap post-construction
+  errors.
+  """
   @spec last_value(t()) :: number() | nil
   def last_value(%__MODULE__{points: []}), do: nil
-  def last_value(%__MODULE__{points: points}), do: List.last(points).value
+
+  def last_value(%__MODULE__{points: points}) do
+    case List.last(points) do
+      %{value: value} -> value
+      _ -> nil
+    end
+  end
 end

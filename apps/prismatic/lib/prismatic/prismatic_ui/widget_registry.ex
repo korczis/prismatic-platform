@@ -1,8 +1,9 @@
 # DOCS:OK
 # KNOW:INTERNAL
 # TACH:EXEMPT - Covered by registry tests
-# OTEL:NO_LOGGING_OK - Pure read-side lookup
 defmodule Prismatic.PrismaticUI.WidgetRegistry do
+  require Logger
+
   @moduledoc """
   Central registry for Prismatic runtime widgets.
 
@@ -70,9 +71,12 @@ defmodule Prismatic.PrismaticUI.WidgetRegistry do
 
   def list_widgets(%{} = filters) do
     @entries
-    |> Enum.map(fn {id, _adapter, _params} -> get_widget(id) end)
-    |> Enum.reject(&match?({:error, _}, &1))
-    |> Enum.map(fn {:ok, c} -> c end)
+    |> Enum.map(fn {id, adapter, _params} ->
+      case get_widget(id) do
+        {:ok, contract} -> contract
+        {:error, reason} -> build_error_contract(id, adapter, reason)
+      end
+    end)
     |> apply_filters(filters)
   end
 
@@ -197,6 +201,38 @@ defmodule Prismatic.PrismaticUI.WidgetRegistry do
       {:error, {:adapter_crash, adapter, error}}
   catch
     kind, reason -> {:error, {:adapter_throw, adapter, {kind, reason}}}
+  end
+
+  # Builds an observable error-state contract instead of silently dropping
+  # the failed adapter. The UI renders these with status: :error so
+  # operators have a visible signal that something is wrong rather than
+  # a quietly shrinking widget list.
+  defp build_error_contract(id, adapter, reason) do
+    Logger.warning(
+      "[WidgetRegistry] adapter #{inspect(adapter)} for widget #{inspect(id)} failed: #{inspect(reason)}"
+    )
+
+    WidgetContract.new(%{
+      id: id,
+      key: id,
+      title: "#{id} · adapter error",
+      subtitle: "#{inspect(adapter)} failed",
+      type: :metric_panel,
+      family: :runtime,
+      status: :error,
+      error: reason,
+      errors: [reason],
+      payload: %{metrics: []},
+      provenance:
+        Prismatic.PrismaticUI.Provenance.new(%{
+          source_type: :runtime,
+          source_label: "WidgetRegistry · error contract",
+          real_data?: false,
+          demo?: true,
+          confidence: 0.0,
+          warnings: ["adapter crashed: #{inspect(reason)}"]
+        })
+    })
   end
 
   defp apply_filters(contracts, filters) when map_size(filters) == 0, do: contracts

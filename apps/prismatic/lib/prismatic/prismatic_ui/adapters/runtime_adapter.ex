@@ -125,7 +125,14 @@ defmodule Prismatic.PrismaticUI.Adapters.RuntimeAdapter do
     ]
   end
 
-  defp tone_for_processes(count) when count > 50_000, do: :warn
-  defp tone_for_processes(count) when count > 100_000, do: :bad
-  defp tone_for_processes(_), do: :good
+  @doc """
+  Maps a BEAM process count to a UI tone bucket.
+
+  Made public so tests can verify the threshold boundaries directly;
+  the guard ordering matters because earlier clauses shadow later ones.
+  """
+  @spec tone_for_processes(non_neg_integer()) :: :good | :warn | :bad
+  def tone_for_processes(count) when count > 100_000, do: :bad
+  def tone_for_processes(count) when count > 50_000, do: :warn
+  def tone_for_processes(count) when is_integer(count) and count >= 0, do: :good
 end
