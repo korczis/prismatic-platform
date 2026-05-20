@@ -27,6 +27,22 @@ Tento soubor slouží jako **rozcestník** — ne jako kompletní specifikace. P
 
 ---
 
+## Operational Discipline Enforcement
+
+Před jakýmkoli rozšiřením platformy je povinná operační disciplína. Tři vedoucí principy:
+
+**Klíčové postuláty**:
+- **one wedge first** — zaměř se na jednu věc do hloubky, ne na rozptýlené iniciativy
+- **evidence-backed claims only** — každé tvrzení o platformě má podepřené důkazy, ne spekulace
+- **operational trust over mythology** — věř těm, kdo skutečně spravují provoz, ne hype či legacy příběhům
+- **boring external posture** — žádný sebeproblém, dark knight persona, secret-agency cosplay ani weapon-system framing
+- **topology/provenance/uncertainty as core value** — přesně mapuj, kde věci jsou, odkud pochází a kam až se vztahují
+- **no uncontrolled agent/doctrine sprawl** — agenty a pilíře se přidávají jen s důkazem nutnosti
+
+Plný text: [docs/doctrine/OPERATIONAL_DISCIPLINE.md](docs/doctrine/OPERATIONAL_DISCIPLINE.md)
+
+---
+
 ## 🌳 Git Worktree Operating System (WOS) — povinný pro paralelní session
 
 > 🇨🇿 **Klíčové pravidlo**: Žádná netriviální práce neběží v sdílené root working copy. Každá Claude/Codex/ChatGPT/human/autoheal session MUSÍ mít vlastní `git worktree` s vlastní větví, vlastními metadaty a deklarovaným scope. Pre-commit hooky 53 + 54 to vynucují automaticky.

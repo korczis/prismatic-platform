@@ -1072,7 +1072,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
 
     if length(sorted) >= 24 do
       last_12 = Enum.take(sorted, 12)
-      prev_12 = sorted |> Enum.drop(12) |> Enum.take(12)
+      prev_12 = sorted |> Enum.slice(12, 12)
 
       current_total = last_12 |> Enum.map(&Decimal.to_float(&1.revenue_amount)) |> Enum.sum()
       previous_total = prev_12 |> Enum.map(&Decimal.to_float(&1.revenue_amount)) |> Enum.sum()

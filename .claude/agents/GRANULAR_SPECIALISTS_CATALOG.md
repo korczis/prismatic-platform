@@ -5,14 +5,14 @@ category: "agents"
 subcategory: "granular-specialists"
 type: "catalog"
 status: "production-ready"
-priority: "cosmic"
+priority: "high"
 created: "2025-10-30"
 updated: "2025-10-30"
 author: "ARCHER Supreme"
 maintainer: "korczis"
 tags: ["granular-specialists", "micro-agents", "ultra-specialization", "production-catalog"]
-classification: "cosmic-clearance"
-security_level: "unlimited"
+classification: "production-ready"
+security_level: "standard"
 
 # References
 references:

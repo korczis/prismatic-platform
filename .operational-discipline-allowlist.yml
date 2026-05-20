@@ -1,0 +1,29 @@
+# Operational Discipline Allowlist
+#
+# This file exempts files and contexts where risky terminology is contextually appropriate
+# (e.g., analyzing legal documents about cult dynamics, referencing archived missions).
+#
+# Format: path/to/file.md: ["term1", "term2"]
+# Paths are relative to repository root.
+#
+
+# LICENSE.md: legal analysis of cult dynamics in proprietary licensing models
+LICENSE.md: ["cult", "weaponized"]
+
+# Garden submodules: excluded from hygiene enforcement per CLAUDE.md
+garden/psychonautic/.aiad/agents/coverage-enforcement-supreme.agent.md: ["cosmic_clearance", "cosmic clearance"]
+garden/psychonautic/.aiad/agents/capability-emergence-detector.agent.md: ["cosmic_clearance", "cosmic clearance"]
+garden/psychonautic/.aiad/agents/trinity-bridge-coordinator.agent.md: ["cosmic_clearance", "cosmic clearance"]
+garden/psychonautic/.aiad/agents/gitlab-synchronization-coordinator.agent.md: ["cosmic_clearance", "cosmic clearance"]
+garden/psychonautic/.aiad/agents/recursive-optimizer.agent.md: ["cosmic_clearance", "cosmic clearance"]
+garden/psychonautic/.aiad/commands/gitlab-supreme-sync.cmd.md: ["cosmic_clearance", "cosmic clearance"]
+
+# Snapshot/archive directories: historical session context
+.pack/snapshots/memory-archive-20260313-014321/overflow-content.md: ["cosmic clearance"]
+.claude/session-context-archive/: ["cosmic clearance", "cosmic_clearance", "domination"]
+.claude/session-context/archive/: ["cosmic clearance", "cosmic_clearance", "domination"]
+
+# PHASE 5 ROUND 2: Legitimate false positives (operational discipline remediation)
+.claude/agents/ARCHER_PHASE_2_6_COMPLETION.md: ["cult"]  # "difficult" substring match
+.claude/investigations/2025-12-01-REDACTED-due-diligence/FINAL-COMPREHENSIVE-DD-REPORT.md: ["cult"]  # "Faculty" substring match
+.claude/workflows/green-beret-operations.md: ["no mercy"]  # NMND doctrine identifier

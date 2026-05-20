@@ -72,6 +72,26 @@ Použij ten, který nejlépe odpovídá session type. Codex a ChatGPT review ses
 - **Policy**: [.aiad/policies/wos-worktree-os-doctrine.policy.md](.aiad/policies/wos-worktree-os-doctrine.policy.md)
 - **Příkazy**: `just wt-help`
 
+---
+
+## 🇨🇿 Operational Discipline Enforcement — Povinná před agentní expanzí
+
+Všichni agenti operují pod operační disciplínou. Čtyři kritické postuláty:
+
+**Vynucované principy**:
+- **one wedge first** — agentura se zaměří na jednu věc do hloubky, ne na rozptýlené přidávání schopností
+- **evidence-backed claims only** — všechna tvrzení agenta mají měřitelné důkazy, ne spekulaci
+- **operational trust over mythology** — důvěřuj měřením a datech z provozu, ne senzačním příběhům
+- **boring external posture** — agenti komunikují profesionálně bez dark knight persona či zbraňové rámování
+- **topology/provenance/uncertainty** — přesně mapuj, kde agent čerpá informace, jak jsou starší a kam až je možno se spolehnout
+- **no uncontrolled sprawl** — každý nový agent musí mít prokázanou nutnost, ne jen "bylo by fajn"
+
+**ENFORCEMENT ACTIVE** (2026-05-20): Banned terminology ("cosmic clearance," "market domination," "intelligence domination") removed from agent specifications and session context. See `.claude/OPERATIONAL_DISCIPLINE_ENFORCEMENT_REPORT.md`.
+
+Plný text: [docs/doctrine/OPERATIONAL_DISCIPLINE.md](docs/doctrine/OPERATIONAL_DISCIPLINE.md)
+
+---
+
 <div class="flex p-4 mb-6 text-sm text-red-300 rounded-lg bg-red-900/50 border border-red-700" role="alert">
     <svg class="flex-shrink-0 inline w-4 h-4 me-3 mt-[2px]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
         <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V4Zm.5 9a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z"/>

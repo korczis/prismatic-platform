@@ -5,14 +5,14 @@ category: "deployment"
 subcategory: "implementation-guides"
 type: "deployment-guide"
 status: "production-ready"
-priority: "cosmic"
+priority: "high"
 created: "2025-10-30"
 updated: "2025-10-30"
 author: "ARCHER Supreme"
 maintainer: "korczis"
 tags: ["deployment", "implementation", "production", "archer-supreme"]
-classification: "cosmic-clearance"
-security_level: "unlimited"
+classification: "production-ready"
+security_level: "standard"
 
 # References
 references:

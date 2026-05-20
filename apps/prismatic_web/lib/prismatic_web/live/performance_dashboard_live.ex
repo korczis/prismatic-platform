@@ -459,8 +459,7 @@ defmodule PrismaticWeb.PerformanceDashboardLive do
 
       older_memory =
         historical_metrics
-        |> Enum.drop(10)
-        |> Enum.take(10)
+        |> Enum.slice(10, 10)
         |> Enum.map(& &1.metrics.memory_mb)
 
       if length(older_memory) < 5 do
