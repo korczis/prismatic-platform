@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Quality.GatesCi do
+  @shortdoc "CI/CD-optimized quality gates with JSON reporting"
+
   @moduledoc """
   CI/CD-optimized quality gates execution with JSON reporting.
 
@@ -27,8 +29,6 @@ defmodule Mix.Tasks.Quality.GatesCi do
   """
 
   use Mix.Task
-
-  @shortdoc "CI/CD-optimized quality gates with JSON reporting"
 
   @requirements ["app.config"]
 
@@ -64,7 +64,11 @@ defmodule Mix.Tasks.Quality.GatesCi do
       compilation_prod: run_gate_ci("Compilation (prod)", fn -> check_compilation(:prod) end),
       credo: run_gate_ci("Credo Strict", &check_credo/0),
       formatting: run_gate_ci("Code Formatting", &check_formatting/0),
-      tests: if(opts[:skip_tests], do: %{status: :skipped, name: "Test Suite"}, else: run_gate_ci("Test Suite", &check_tests/0))
+      tests:
+        if(opts[:skip_tests],
+          do: %{status: :skipped, name: "Test Suite"},
+          else: run_gate_ci("Test Suite", &check_tests/0)
+        )
     }
 
     end_time = System.monotonic_time(:millisecond)
@@ -122,12 +126,13 @@ defmodule Mix.Tasks.Quality.GatesCi do
     if Enum.empty?(violations) do
       {:pass, %{violations: [], check_type: "regex", violation_count: 0}}
     else
-      {:fail, %{
-        violations: Enum.map(violations, &format_violation/1),
-        check_type: "regex",
-        violation_count: length(violations),
-        message: "String.to_atom found in production code (memory leak vulnerability)"
-      }}
+      {:fail,
+       %{
+         violations: Enum.map(violations, &format_violation/1),
+         check_type: "regex",
+         violation_count: length(violations),
+         message: "String.to_atom found in production code (memory leak vulnerability)"
+       }}
     end
   end
 
@@ -142,12 +147,13 @@ defmodule Mix.Tasks.Quality.GatesCi do
     if Enum.empty?(violations) do
       {:pass, %{violations: [], check_type: "regex", violation_count: 0}}
     else
-      {:fail, %{
-        violations: Enum.map(violations, &format_violation/1),
-        check_type: "regex",
-        violation_count: length(violations),
-        message: "Process.sleep found in lib/ (blocks processes)"
-      }}
+      {:fail,
+       %{
+         violations: Enum.map(violations, &format_violation/1),
+         check_type: "regex",
+         violation_count: length(violations),
+         message: "Process.sleep found in lib/ (blocks processes)"
+       }}
     end
   end
 
@@ -174,21 +180,23 @@ defmodule Mix.Tasks.Quality.GatesCi do
 
     cond do
       !Enum.empty?(violations) ->
-        {:fail, %{
-          violations: Enum.map(violations, &format_violation/1),
-          violation_count: length(violations),
-          total_todos: total_todos,
-          message: "TODOs without ticket references"
-        }}
+        {:fail,
+         %{
+           violations: Enum.map(violations, &format_violation/1),
+           violation_count: length(violations),
+           total_todos: total_todos,
+           message: "TODOs without ticket references"
+         }}
 
       total_todos > todo_limit ->
-        {:warning, %{
-          violations: [],
-          violation_count: 0,
-          total_todos: total_todos,
-          todo_limit: todo_limit,
-          message: "TODO count exceeds limit (#{total_todos}/#{todo_limit})"
-        }}
+        {:warning,
+         %{
+           violations: [],
+           violation_count: 0,
+           total_todos: total_todos,
+           todo_limit: todo_limit,
+           message: "TODO count exceeds limit (#{total_todos}/#{todo_limit})"
+         }}
 
       true ->
         {:pass, %{violations: [], violation_count: 0, total_todos: total_todos}}
@@ -197,9 +205,9 @@ defmodule Mix.Tasks.Quality.GatesCi do
 
   defp check_compilation(env) do
     result =
-      Mix.Shell.cmd("MIX_ENV=#{env} mix compile --warnings-as-errors --force 2>&1", [
+      Mix.Shell.cmd("MIX_ENV=#{env} mix compile --warnings-as-errors --force 2>&1",
         stderr_to_stdout: true
-      ])
+      )
 
     case result do
       {output, 0} ->
@@ -208,13 +216,14 @@ defmodule Mix.Tasks.Quality.GatesCi do
       {output, _exit_code} ->
         warnings = parse_compilation_warnings(output)
 
-        {:fail, %{
-          environment: env,
-          output: String.slice(output, 0, 1000),
-          warnings: warnings,
-          warning_count: length(warnings),
-          message: "Compilation failed with warnings in #{env} environment"
-        }}
+        {:fail,
+         %{
+           environment: env,
+           output: String.slice(output, 0, 1000),
+           warnings: warnings,
+           warning_count: length(warnings),
+           message: "Compilation failed with warnings in #{env} environment"
+         }}
     end
   end
 
@@ -229,12 +238,13 @@ defmodule Mix.Tasks.Quality.GatesCi do
         # Try to parse JSON output
         issues = parse_credo_json(output)
 
-        {:fail, %{
-          output: String.slice(output, 0, 1000),
-          violation_count: length(issues),
-          issues: issues,
-          message: "Credo strict mode failed"
-        }}
+        {:fail,
+         %{
+           output: String.slice(output, 0, 1000),
+           violation_count: length(issues),
+           issues: issues,
+           message: "Credo strict mode failed"
+         }}
     end
   end
 
@@ -248,12 +258,13 @@ defmodule Mix.Tasks.Quality.GatesCi do
       {output, _exit_code} ->
         unformatted_files = parse_unformatted_files(output)
 
-        {:fail, %{
-          output: String.slice(output, 0, 500),
-          unformatted_files: unformatted_files,
-          unformatted_count: length(unformatted_files),
-          message: "Code formatting check failed"
-        }}
+        {:fail,
+         %{
+           output: String.slice(output, 0, 500),
+           unformatted_files: unformatted_files,
+           unformatted_count: length(unformatted_files),
+           message: "Code formatting check failed"
+         }}
     end
   end
 
@@ -434,12 +445,10 @@ defmodule Mix.Tasks.Quality.GatesCi do
           :fail ->
             failure_message = Map.get(result, :message, "Quality gate failed")
 
-            {"testcase", case_attrs,
-             [{"failure", [message: failure_message], [CDATA: format_failure_details(result)]}]}
+            {"testcase", case_attrs, [{"failure", [message: failure_message], [CDATA: format_failure_details(result)]}]}
 
           :warning ->
-            {"testcase", case_attrs,
-             [{"skipped", [message: Map.get(result, :message, "Warning")], []}]}
+            {"testcase", case_attrs, [{"skipped", [message: Map.get(result, :message, "Warning")], []}]}
 
           :skipped ->
             {"testcase", case_attrs, [{"skipped", [], []}]}
@@ -457,7 +466,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
 
     xml_doc = {"testsuite", testsuite_attrs, test_cases}
 
-    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" <> XmlBuilder.generate(xml_doc)
+    ~s(<?xml version="1.0" encoding="UTF-8"?>\n) <> XmlBuilder.generate(xml_doc)
   end
 
   defp gate_severity(:memory_safety), do: "critical"
@@ -471,7 +480,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
 
   defp generate_fingerprint(gate, violation) do
     content = "#{gate}-#{Map.get(violation, :file, "global")}-#{Map.get(violation, :line, 0)}"
-    :crypto.hash(:md5, content) |> Base.encode16(case: :lower)
+    :crypto.hash(:sha256, content) |> Base.encode16(case: :lower)
   end
 
   defp format_failure_details(result) do
@@ -492,8 +501,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
         violation_list =
           violations
           |> Enum.take(5)
-          |> Enum.map(fn v -> "  #{Map.get(v, :file)}:#{Map.get(v, :line)}: #{Map.get(v, :content)}" end)
-          |> Enum.join("\n")
+          |> Enum.map_join("\n", fn v -> "  #{Map.get(v, :file)}:#{Map.get(v, :line)}: #{Map.get(v, :content)}" end)
 
         ["Top Violations:\n#{violation_list}" | details]
       else

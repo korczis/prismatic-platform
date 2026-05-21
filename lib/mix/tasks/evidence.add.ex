@@ -29,7 +29,7 @@ defmodule Mix.Tasks.Evidence.Add do
       --classification LEVEL Classification level (public, internal, confidential, restricted)
       --tags TAG1,TAG2       Comma-separated tags
       --verify              Verify evidence immediately after adding
-      --hash-algorithm ALGO  Hashing algorithm (sha256, sha512, md5)
+      --hash-algorithm ALGO  Hashing algorithm (sha256, sha512)
       --stdin               Read evidence from stdin
       --url URL             Add evidence from URL
       --metadata-only        Add only metadata without file content
@@ -61,6 +61,7 @@ defmodule Mix.Tasks.Evidence.Add do
   """
 
   use Mix.Task
+
   require Logger
 
   @switches [
@@ -84,7 +85,7 @@ defmodule Mix.Tasks.Evidence.Add do
   @valid_categories ["primary", "secondary", "supporting", "metadata"]
   @valid_confidence_levels ["high", "medium", "low"]
   @valid_classifications ["public", "internal", "confidential", "restricted"]
-  @valid_hash_algorithms ["sha256", "sha512", "md5"]
+  @valid_hash_algorithms ["sha256", "sha512"]
 
   @impl Mix.Task
   def run(args) do
@@ -124,15 +125,13 @@ defmodule Mix.Tasks.Evidence.Add do
     with :ok <- validate_type(opts[:type]),
          :ok <- validate_category(opts[:category]),
          :ok <- validate_confidence(opts[:confidence]),
-         :ok <- validate_classification(opts[:classification]),
-         :ok <- validate_hash_algorithm(opts[:hash_algorithm]) do
-      :ok
-    else
-      {:error, message} -> {:error, message}
+         :ok <- validate_classification(opts[:classification]) do
+      validate_hash_algorithm(opts[:hash_algorithm])
     end
   end
 
   defp validate_type(nil), do: :ok
+
   defp validate_type(type) do
     if type in @valid_types do
       :ok
@@ -142,6 +141,7 @@ defmodule Mix.Tasks.Evidence.Add do
   end
 
   defp validate_category(nil), do: :ok
+
   defp validate_category(category) do
     if category in @valid_categories do
       :ok
@@ -151,6 +151,7 @@ defmodule Mix.Tasks.Evidence.Add do
   end
 
   defp validate_confidence(nil), do: :ok
+
   defp validate_confidence(confidence) do
     if confidence in @valid_confidence_levels do
       :ok
@@ -160,6 +161,7 @@ defmodule Mix.Tasks.Evidence.Add do
   end
 
   defp validate_classification(nil), do: :ok
+
   defp validate_classification(classification) do
     if classification in @valid_classifications do
       :ok
@@ -169,6 +171,7 @@ defmodule Mix.Tasks.Evidence.Add do
   end
 
   defp validate_hash_algorithm(nil), do: :ok
+
   defp validate_hash_algorithm(algorithm) do
     if algorithm in @valid_hash_algorithms do
       :ok
@@ -202,14 +205,14 @@ defmodule Mix.Tasks.Evidence.Add do
         Mix.shell().info("📥 Reading evidence from stdin...")
 
         # Read all input from stdin
-        content = IO.read(:all)
+        content = IO.read(:eof)
 
         if String.trim(content) == "" do
           Mix.shell().error("❌ No data received from stdin")
           System.halt(1)
         else
           # Create temporary file
-          temp_file = Path.join(System.tmp_dir!(), "evidence_#{:rand.uniform(10000)}.data")
+          temp_file = Path.join(System.tmp_dir!(), "evidence_#{:rand.uniform(10_000)}.data")
           File.write!(temp_file, content)
 
           try do
@@ -263,22 +266,21 @@ defmodule Mix.Tasks.Evidence.Add do
 
   defp extract_filename_from_url_or_headers(url, headers) do
     # Try to extract filename from Content-Disposition header
-    content_disposition = Enum.find_value(headers, fn
-      {"Content-Disposition", value} -> value
-      {"content-disposition", value} -> value
-      _ -> nil
-    end)
+    content_disposition =
+      Enum.find_value(headers, fn
+        {"Content-Disposition", value} -> value
+        {"content-disposition", value} -> value
+        _ -> nil
+      end)
 
-    cond do
-      content_disposition && String.contains?(content_disposition, "filename=") ->
-        Regex.run(~r/filename[*]?=['"]*([^'";\r\n]*)['"]*/, content_disposition)
-        |> case do
-          [_, filename] -> String.trim(filename, "\"'")
-          _ -> extract_filename_from_url(url)
-        end
-
-      true ->
-        extract_filename_from_url(url)
+    if content_disposition && String.contains?(content_disposition, "filename=") do
+      Regex.run(~r/filename[*]?=['"]*([^'";\r\n]*)['"]*/, content_disposition)
+      |> case do
+        [_, filename] -> String.trim(filename, "\"'")
+        _ -> extract_filename_from_url(url)
+      end
+    else
+      extract_filename_from_url(url)
     end
   end
 
@@ -312,12 +314,14 @@ defmodule Mix.Tasks.Evidence.Add do
 
     # Calculate file hash if not metadata-only
     if not opts[:metadata_only] do
-      evidence_metadata = Map.put(evidence_metadata, :file_hash, calculate_file_hash(evidence_path, opts[:hash_algorithm] || "sha256"))
+      evidence_metadata =
+        Map.put(evidence_metadata, :file_hash, calculate_file_hash(evidence_path, opts[:hash_algorithm] || "sha256"))
+
       evidence_metadata = Map.put(evidence_metadata, :file_size, File.stat!(evidence_path).size)
     end
 
     # Copy evidence to case directory
-    unless opts[:metadata_only] do
+    if !opts[:metadata_only] do
       copy_evidence_to_case(evidence_path, case_info, evidence_id, original_name)
     end
 
@@ -355,11 +359,7 @@ defmodule Mix.Tasks.Evidence.Add do
           classification: String.downcase(frontmatter["classification"] || "internal"),
           analyst: frontmatter["lead_analyst"] || "Unknown"
         }
-      else
-        nil
       end
-    else
-      nil
     end
   end
 
@@ -393,7 +393,7 @@ defmodule Mix.Tasks.Evidence.Add do
 
   defp generate_evidence_id(case_info, original_name) do
     timestamp = DateTime.utc_now() |> DateTime.to_unix()
-    name_hash = :crypto.hash(:md5, original_name) |> Base.encode16(case: :lower) |> String.slice(0, 8)
+    name_hash = :crypto.hash(:sha256, original_name) |> Base.encode16(case: :lower) |> String.slice(0, 16)
     "#{case_info.slug}-#{timestamp}-#{name_hash}"
   end
 
@@ -412,7 +412,7 @@ defmodule Mix.Tasks.Evidence.Add do
       classification: opts[:classification] || "internal",
       tags: parse_tags(opts[:tags]),
       collected_at: now,
-      file_path: unless(opts[:metadata_only], do: evidence_path, else: nil),
+      file_path: if(!opts[:metadata_only], do: evidence_path),
       hash_algorithm: opts[:hash_algorithm] || "sha256",
       status: "pending_verification",
       chain_note: opts[:chain_note],
@@ -421,6 +421,7 @@ defmodule Mix.Tasks.Evidence.Add do
   end
 
   defp parse_tags(nil), do: []
+
   defp parse_tags(tags_string) do
     tags_string
     |> String.split(",")
@@ -429,15 +430,15 @@ defmodule Mix.Tasks.Evidence.Add do
   end
 
   defp calculate_file_hash(file_path, algorithm) do
-    hash_algo = case algorithm do
-      "sha256" -> :sha256
-      "sha512" -> :sha512
-      "md5" -> :md5
-      _ -> :sha256
-    end
+    hash_algo =
+      case algorithm do
+        "sha256" -> :sha256
+        "sha512" -> :sha512
+        _ -> :sha256
+      end
 
     file_path
-    |> File.stream!([], 4096)
+    |> File.stream!(4096, [])
     |> Enum.reduce(:crypto.hash_init(hash_algo), &:crypto.hash_update(&2, &1))
     |> :crypto.hash_final()
     |> Base.encode16(case: :lower)
@@ -466,7 +467,8 @@ defmodule Mix.Tasks.Evidence.Add do
 
     case File.ln_s(target_path, symlink_path) do
       :ok -> Mix.shell().info("    ✓ Symlink created: #{symlink_path}")
-      {:error, _} -> nil  # Ignore symlink errors
+      # Ignore symlink errors
+      {:error, _} -> nil
     end
   end
 
@@ -474,17 +476,19 @@ defmodule Mix.Tasks.Evidence.Add do
     registry_file = Path.join(case_info.case_dir, "evidence-registry.json")
 
     # Load existing registry or create new
-    registry = if File.exists?(registry_file) do
-      registry_file |> File.read!() |> Jason.decode!()
-    else
-      %{"evidence" => [], "last_updated" => nil}
-    end
+    registry =
+      if File.exists?(registry_file) do
+        registry_file |> File.read!() |> Jason.decode!()
+      else
+        %{"evidence" => [], "last_updated" => nil}
+      end
 
     # Add new evidence
-    updated_registry = registry
-                      |> Map.put("evidence", [evidence_metadata | registry["evidence"]])
-                      |> Map.put("last_updated", DateTime.utc_now() |> DateTime.to_iso8601())
-                      |> Map.put("total_count", length(registry["evidence"]) + 1)
+    updated_registry =
+      registry
+      |> Map.put("evidence", [evidence_metadata | registry["evidence"]])
+      |> Map.put("last_updated", DateTime.utc_now() |> DateTime.to_iso8601())
+      |> Map.put("total_count", length(registry["evidence"]) + 1)
 
     # Write updated registry
     File.write!(registry_file, Jason.encode!(updated_registry, pretty: true))
@@ -502,19 +506,20 @@ defmodule Mix.Tasks.Evidence.Add do
       evidence_row = format_evidence_table_row(evidence_metadata)
 
       # Replace the "No evidence collected yet" line or add to existing table
-      updated_content = if String.contains?(content, "*No evidence collected yet*") do
-        String.replace(content, "| - | - | *No evidence collected yet* | - | - | - | - |", evidence_row)
-      else
-        # Add after the last table row (before any following content)
-        case Regex.run(~r/(.*\| [^\n]* \|)(\n\n|\n(?:[^|]|\Z))/s, content) do
-          [_, table_part, rest] ->
-            table_part <> "\n" <> evidence_row <> rest
+      updated_content =
+        if String.contains?(content, "*No evidence collected yet*") do
+          String.replace(content, "| - | - | *No evidence collected yet* | - | - | - | - |", evidence_row)
+        else
+          # Add after the last table row (before any following content)
+          case Regex.run(~r/(.*\| [^\n]* \|)(\n\n|\n(?:[^|]|\Z))/s, content) do
+            [_, table_part, rest] ->
+              table_part <> "\n" <> evidence_row <> rest
 
-          _ ->
-            # Fallback: append to the table section
-            content <> "\n" <> evidence_row
+            _ ->
+              # Fallback: append to the table section
+              content <> "\n" <> evidence_row
+          end
         end
-      end
 
       # Update chain of custody log
       updated_content = add_chain_of_custody_entry(updated_content, evidence_metadata, chain_note)
@@ -530,7 +535,8 @@ defmodule Mix.Tasks.Evidence.Add do
 
   defp add_chain_of_custody_entry(content, evidence_metadata, chain_note) do
     # Add entry to the Access Log table
-    access_entry = "| #{format_datetime(evidence_metadata.collected_at)} | #{evidence_metadata.collector} | EVIDENCE_ADD | #{evidence_metadata.id} | Evidence collection#{if chain_note, do: ": #{chain_note}", else: ""} |"
+    access_entry =
+      "| #{format_datetime(evidence_metadata.collected_at)} | #{evidence_metadata.collector} | EVIDENCE_ADD | #{evidence_metadata.id} | Evidence collection#{if chain_note, do: ": #{chain_note}", else: ""} |"
 
     case Regex.run(~r/(.*Access Log.*\n.*\n.*\n)(\| [^\n]* \|.*)?(\n\n|$)/s, content) do
       [_, table_header, _existing_rows, rest] ->
@@ -565,45 +571,69 @@ defmodule Mix.Tasks.Evidence.Add do
     checks = []
 
     # File existence check (if not metadata-only)
-    checks = if evidence["metadata_only"] do
-      checks ++ [{"File existence", :skipped, "Metadata-only evidence"}]
-    else
-      file_path = Path.join(case_info.raw_data_dir, "#{evidence["id"]}#{Path.extname(evidence["original_name"])}")
-      file_exists = File.exists?(file_path)
-      checks ++ [{"File existence", if(file_exists, do: :pass, else: :fail), if(file_exists, do: "File exists", else: "File not found")}]
-    end
+    checks =
+      if evidence["metadata_only"] do
+        checks ++ [{"File existence", :skipped, "Metadata-only evidence"}]
+      else
+        file_path = Path.join(case_info.raw_data_dir, "#{evidence["id"]}#{Path.extname(evidence["original_name"])}")
+        file_exists = File.exists?(file_path)
+
+        checks ++
+          [
+            {"File existence", if(file_exists, do: :pass, else: :fail),
+             if(file_exists, do: "File exists", else: "File not found")}
+          ]
+      end
 
     # Hash verification (if not metadata-only)
-    checks = if evidence["metadata_only"] or not evidence["file_hash"] do
-      checks ++ [{"Hash verification", :skipped, "No hash to verify"}]
-    else
-      file_path = Path.join(case_info.raw_data_dir, "#{evidence["id"]}#{Path.extname(evidence["original_name"])}")
-
-      if File.exists?(file_path) do
-        calculated_hash = calculate_file_hash(file_path, evidence["hash_algorithm"])
-        hash_match = calculated_hash == evidence["file_hash"]
-        checks ++ [{"Hash verification", if(hash_match, do: :pass, else: :fail), if(hash_match, do: "Hash matches", else: "Hash mismatch")}]
+    checks =
+      if evidence["metadata_only"] or not evidence["file_hash"] do
+        checks ++ [{"Hash verification", :skipped, "No hash to verify"}]
       else
-        checks ++ [{"Hash verification", :fail, "Cannot verify - file not found"}]
+        file_path = Path.join(case_info.raw_data_dir, "#{evidence["id"]}#{Path.extname(evidence["original_name"])}")
+
+        if File.exists?(file_path) do
+          calculated_hash = calculate_file_hash(file_path, evidence["hash_algorithm"])
+          hash_match = calculated_hash == evidence["file_hash"]
+
+          checks ++
+            [
+              {"Hash verification", if(hash_match, do: :pass, else: :fail),
+               if(hash_match, do: "Hash matches", else: "Hash mismatch")}
+            ]
+        else
+          checks ++ [{"Hash verification", :fail, "Cannot verify - file not found"}]
+        end
       end
-    end
 
     # Metadata completeness check
     required_fields = ["id", "original_name", "type", "collector", "collected_at"]
     missing_fields = Enum.filter(required_fields, &(is_nil(evidence[&1]) or evidence[&1] == ""))
     metadata_complete = Enum.empty?(missing_fields)
 
-    checks = checks ++ [{"Metadata completeness", if(metadata_complete, do: :pass, else: :fail), if(metadata_complete, do: "All required fields present", else: "Missing: #{Enum.join(missing_fields, ", ")}")}]
+    checks =
+      checks ++
+        [
+          {"Metadata completeness", if(metadata_complete, do: :pass, else: :fail),
+           if(metadata_complete, do: "All required fields present", else: "Missing: #{Enum.join(missing_fields, ", ")}")}
+        ]
 
     # Chain of custody check
     chain_documented = evidence["collector"] && evidence["collected_at"]
-    checks = checks ++ [{"Chain of custody", if(chain_documented, do: :pass, else: :fail), if(chain_documented, do: "Properly documented", else: "Incomplete documentation")}]
+
+    checks =
+      checks ++
+        [
+          {"Chain of custody", if(chain_documented, do: :pass, else: :fail),
+           if(chain_documented, do: "Properly documented", else: "Incomplete documentation")}
+        ]
 
     %{
       evidence_id: evidence["id"],
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
       checks: checks,
-      overall_status: if(Enum.all?(checks, fn {_, status, _} -> status in [:pass, :skipped] end), do: :verified, else: :failed)
+      overall_status:
+        if(Enum.all?(checks, fn {_, status, _} -> status in [:pass, :skipped] end), do: :verified, else: :failed)
     }
   end
 
@@ -617,11 +647,12 @@ defmodule Mix.Tasks.Evidence.Add do
     Mix.shell().info("\nVerification Checks:")
 
     Enum.each(result.checks, fn {check_name, status, details} ->
-      status_icon = case status do
-        :pass -> "✅"
-        :fail -> "❌"
-        :skipped -> "⏭️"
-      end
+      status_icon =
+        case status do
+          :pass -> "✅"
+          :fail -> "❌"
+          :skipped -> "⏭️"
+        end
 
       Mix.shell().info("  #{status_icon} #{check_name}: #{details}")
     end)
@@ -711,7 +742,7 @@ defmodule Mix.Tasks.Evidence.Add do
       --classification LEVEL Classification (public, internal, confidential, restricted)
       --tags TAG1,TAG2       Comma-separated tags
       --verify              Verify evidence immediately after adding
-      --hash-algorithm ALGO  Hashing algorithm (sha256, sha512, md5)
+      --hash-algorithm ALGO  Hashing algorithm (sha256, sha512)
       --stdin               Read evidence from stdin
       --url URL             Add evidence from URL
       --metadata-only        Add only metadata without file content
