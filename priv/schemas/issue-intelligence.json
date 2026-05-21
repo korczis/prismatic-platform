@@ -1,0 +1,694 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prismatic-platform.io/schemas/issue-intelligence/v1.0.0.json",
+  "title": "Prismatic Issue Intelligence",
+  "description": "Canonical JSON Schema for PrismaticIssueIntel.Issue.t() — 1:1 correspondence with Elixir struct in canonical-schema.md §2-3. Enforces 22-pillar doctrine, NMND honest uncertainty, TEAM no-bypass.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "title",
+    "severity",
+    "issue_type",
+    "status",
+    "created_at",
+    "updated_at",
+    "ownership",
+    "description",
+    "affected_modules",
+    "confidence",
+    "blast_radius",
+    "runtime_state",
+    "recovery_playbook",
+    "explicit_non_goals",
+    "autonomous_execution",
+    "test_plan",
+    "causal_graph",
+    "validation_commands",
+    "patterns",
+    "keywords",
+    "linked_artifacts",
+    "quality_score",
+    "pillars_applicable",
+    "doctrine_compliance"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "default": "1.0.0",
+      "description": "Per-issue schema version (semver) — enables graceful evolution per fork-point #1."
+    },
+    "id": {
+      "type": ["string", "null"],
+      "description": "GitLab/GitHub issue ID. Null before persist."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 72,
+      "pattern": "^[^.]*[^.\\s]$",
+      "description": "Issue title — ≤72 chars, no trailing period, non-empty."
+    },
+    "severity": {
+      "$ref": "#/$defs/Severity"
+    },
+    "issue_type": {
+      "$ref": "#/$defs/IssueType"
+    },
+    "status": {
+      "$ref": "#/$defs/Status"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ownership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["team", "individual"],
+      "properties": {
+        "team": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Team identifier (atom serialized as string)."
+        },
+        "individual": {
+          "type": ["string", "null"],
+          "description": "Individual handle/email; null when team-owned."
+        }
+      }
+    },
+    "description": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["what", "why", "current_behavior"],
+      "properties": {
+        "what": {"type": "string", "minLength": 10},
+        "why": {"type": "string", "minLength": 10},
+        "current_behavior": {"type": "string", "minLength": 10}
+      }
+    },
+    "affected_modules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["module", "file", "confidence"],
+        "properties": {
+          "module": {"type": "string", "minLength": 1},
+          "file": {"type": "string", "minLength": 1},
+          "confidence": {"$ref": "#/$defs/ConfidenceLevel"}
+        }
+      }
+    },
+    "confidence": {"$ref": "#/$defs/Confidence"},
+    "blast_radius": {"$ref": "#/$defs/BlastRadius"},
+    "runtime_state": {"$ref": "#/$defs/RuntimeState"},
+    "recovery_playbook": {"$ref": "#/$defs/Recovery"},
+    "explicit_non_goals": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 5},
+      "description": "Anti-scope-creep list. Required even when empty (use ['none'] explicitly)."
+    },
+    "autonomous_execution": {"$ref": "#/$defs/AutonomousExecution"},
+    "test_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tests_to_add", "regression_guarantee"],
+      "properties": {
+        "tests_to_add": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "regression_guarantee": {
+          "type": "string",
+          "minLength": 20,
+          "description": "TACH-mandated regression guarantee statement."
+        }
+      }
+    },
+    "causal_graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["upstream", "downstream", "shared_deps", "mermaid"],
+      "properties": {
+        "upstream": {"type": "array", "items": {"type": "string"}},
+        "downstream": {"type": "array", "items": {"type": "string"}},
+        "shared_deps": {"type": "array", "items": {"type": "string"}},
+        "mermaid": {
+          "type": "string",
+          "description": "Mermaid graph source. Empty string allowed for P3 (text-only adjacency)."
+        }
+      }
+    },
+    "validation_commands": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1},
+      "description": "Machine-actionable validation commands (mix tasks, curl, etc) per NMND."
+    },
+    "coordination": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/Coordination"}
+      ],
+      "description": "Conditional — emitted when wt_risk > 0."
+    },
+    "historical_context": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/HistoricalContext"}
+      ]
+    },
+    "patterns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/Pattern"}
+    },
+    "architecture_drift": {
+      "type": ["array", "null"],
+      "items": {"type": "string", "minLength": 1}
+    },
+    "change_surface": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/ChangeSurface"}
+      ]
+    },
+    "expected_telemetry": {
+      "type": ["array", "null"],
+      "items": {"type": "string", "minLength": 1}
+    },
+    "user_journeys": {
+      "type": ["array", "null"],
+      "items": {"type": "string", "minLength": 1}
+    },
+    "lifecycle": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/Lifecycle"}
+      ]
+    },
+    "recurrence_probability": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["likelihood", "reason", "neighbor_modules"],
+          "properties": {
+            "likelihood": {"type": "string", "enum": ["low", "medium", "high"]},
+            "reason": {"type": "string", "minLength": 10},
+            "neighbor_modules": {"type": "array", "items": {"type": "string"}}
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "description": "Semantic search metadata (Phase 4 indexing)."
+    },
+    "linked_artifacts": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/LinkedArtifact"}
+    },
+    "kg_node_id": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "KuzuDB node UUID assigned post-persist. Null before persistence."
+    },
+    "quality_score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "dimensions"],
+      "properties": {
+        "total": {"type": "integer", "minimum": 0, "maximum": 100},
+        "dimensions": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 100}
+        }
+      }
+    },
+    "pillars_applicable": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/Pillar"},
+      "uniqueItems": true
+    },
+    "doctrine_compliance": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "enum": ["compliant", "violating", "advisory", "unknown"]
+      },
+      "description": "Per-pillar compliance state. Keys are pillar atoms (serialized as strings)."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"severity": {"enum": ["p0", "p1"]}}
+      },
+      "then": {
+        "properties": {
+          "linked_artifacts": {"minItems": 1}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"severity": {"enum": ["p0", "p1", "p2"]}}
+      },
+      "then": {
+        "required": ["recovery_playbook"]
+      }
+    }
+  ],
+  "$defs": {
+    "Severity": {
+      "type": "string",
+      "enum": ["p0", "p1", "p2", "p3"],
+      "description": "P0=critical, P1=high, P2=medium, P3=low."
+    },
+    "IssueType": {
+      "type": "string",
+      "enum": ["bug", "feature", "refactor", "doctrine_drift", "incident", "infrastructure"]
+    },
+    "Status": {
+      "type": "string",
+      "enum": ["draft", "open", "in_progress", "review", "closed"]
+    },
+    "ConfidenceLevel": {
+      "type": "string",
+      "enum": ["high", "medium", "low", "unknown"]
+    },
+    "RiskLevel": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"]
+    },
+    "ImpactLevel": {
+      "type": "string",
+      "enum": ["none", "degraded", "outage"]
+    },
+    "ReviewComplexity": {
+      "type": "string",
+      "enum": ["low", "medium", "high"]
+    },
+    "Lifecycle": {
+      "type": "string",
+      "enum": ["newly_introduced", "recurring", "partially_fixed", "systemic", "architectural"]
+    },
+    "Pillar": {
+      "type": "string",
+      "enum": [
+        "three_nl", "nmnd", "nwb", "fllm", "m5m", "nclb", "tach",
+        "zero", "perf", "seal", "deps", "docs", "otel", "gitl",
+        "know", "rdme", "nllb", "hygiene", "cze", "burl", "cdup",
+        "team", "iintel"
+      ]
+    },
+    "Confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root_cause",
+        "architectural_understanding",
+        "runtime_behavior",
+        "regression_risk",
+        "unknowns"
+      ],
+      "properties": {
+        "root_cause": {"$ref": "#/$defs/ConfidenceLevel"},
+        "architectural_understanding": {"$ref": "#/$defs/ConfidenceLevel"},
+        "runtime_behavior": {"$ref": "#/$defs/ConfidenceLevel"},
+        "regression_risk": {"$ref": "#/$defs/ConfidenceLevel"},
+        "unknowns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "not": {"pattern": "^(?i)(tbd|n/a|none|unknown)$"}
+          },
+          "description": "NMND-enforced specific unknowns. Reject vague stubs (TBD/N/A/none/unknown literal)."
+        }
+      },
+      "examples": [
+        {
+          "root_cause": "high",
+          "architectural_understanding": "medium",
+          "runtime_behavior": "high",
+          "regression_risk": "low",
+          "unknowns": ["whether SnapshotV2 nodes are reachable from SnapshotV1 path"]
+        }
+      ]
+    },
+    "BlastRadius": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "potentially_affected_systems",
+        "worst_case_scenario",
+        "transitive_module_count",
+        "external_consumer_impact",
+        "data_at_risk"
+      ],
+      "properties": {
+        "potentially_affected_systems": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "worst_case_scenario": {
+          "type": "string",
+          "minLength": 40,
+          "description": "Concrete worst-case description ≥40 chars."
+        },
+        "transitive_module_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "external_consumer_impact": {"$ref": "#/$defs/ImpactLevel"},
+        "data_at_risk": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      },
+      "examples": [
+        {
+          "potentially_affected_systems": ["PrismaticOSINT.Toolbox", "PrismaticPerimeter.Scanner"],
+          "worst_case_scenario": "All toolbox adapters fail to register at boot, blocking OSINT investigations entirely.",
+          "transitive_module_count": 47,
+          "external_consumer_impact": "outage",
+          "data_at_risk": []
+        }
+      ]
+    },
+    "RuntimeStateBranch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expected", "risk"],
+      "properties": {
+        "expected": {"type": "string", "minLength": 5},
+        "risk": {"$ref": "#/$defs/RiskLevel"}
+      }
+    },
+    "RuntimeState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cold_startup",
+        "hot_reload",
+        "missing_config",
+        "partial_dependency_outage",
+        "supervision_tree_impact"
+      ],
+      "properties": {
+        "cold_startup": {"$ref": "#/$defs/RuntimeStateBranch"},
+        "hot_reload": {"$ref": "#/$defs/RuntimeStateBranch"},
+        "missing_config": {"$ref": "#/$defs/RuntimeStateBranch"},
+        "partial_dependency_outage": {"$ref": "#/$defs/RuntimeStateBranch"},
+        "supervision_tree_impact": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "distributed_node_behavior": {
+          "type": ["string", "null"],
+          "description": "Null when not applicable to distributed setup."
+        }
+      },
+      "examples": [
+        {
+          "cold_startup": {"expected": "All adapters register on boot", "risk": "low"},
+          "hot_reload": {"expected": "Module replacement preserves Registry state", "risk": "medium"},
+          "missing_config": {"expected": "Falls back to default profile", "risk": "low"},
+          "partial_dependency_outage": {"expected": "Circuit breaker isolates failure", "risk": "medium"},
+          "supervision_tree_impact": ["PrismaticOSINT.Supervisor"],
+          "distributed_node_behavior": null
+        }
+      ]
+    },
+    "Recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "failure_mode",
+        "revert_steps",
+        "verification_commands",
+        "estimated_recovery_minutes",
+        "requires_manual_intervention"
+      ],
+      "properties": {
+        "failure_mode": {"type": "string", "minLength": 20},
+        "revert_steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 5}
+        },
+        "verification_commands": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "estimated_recovery_minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "requires_manual_intervention": {"type": "boolean"}
+      },
+      "examples": [
+        {
+          "failure_mode": "If deployment causes adapter registration to fail at boot, OSINT routes return 503.",
+          "revert_steps": [
+            "fly deploy --image registry.fly.io/prismatic:previous",
+            "Verify /api/v1/health returns 200"
+          ],
+          "verification_commands": ["curl -fsSL https://prismatic.fly.dev/api/v1/health"],
+          "estimated_recovery_minutes": 5,
+          "requires_manual_intervention": false
+        }
+      ]
+    },
+    "Pattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "secondary", "category", "similarity_to_prior"],
+      "properties": {
+        "primary": {
+          "type": "string",
+          "enum": [
+            "unsafe_fallback",
+            "implicit_nil_acceptance",
+            "hidden_runtime_branching",
+            "doctrine_drift",
+            "race_condition",
+            "resource_leak",
+            "security_boundary_crossing",
+            "determinism_violation",
+            "supervisor_restart_loop",
+            "unbounded_growth",
+            "startup_ordering",
+            "hot_reload_state_loss",
+            "distributed_inconsistency",
+            "api_contract_violation",
+            "silent_failure",
+            "performance_regression"
+          ]
+        },
+        "secondary": {
+          "type": "array",
+          "items": {"type": "string"},
+          "uniqueItems": true
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "determinism_violation",
+            "resource_leak",
+            "security_boundary",
+            "concurrency_hazard",
+            "lifecycle_hazard",
+            "contract_violation",
+            "observability_gap",
+            "performance_regression",
+            "doctrine_drift"
+          ]
+        },
+        "similarity_to_prior": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["issue_id", "similarity"],
+            "properties": {
+              "issue_id": {"type": "string", "minLength": 1},
+              "similarity": {"type": "number", "minimum": 0.0, "maximum": 1.0}
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "primary": "unsafe_fallback",
+          "secondary": ["silent_failure"],
+          "category": "determinism_violation",
+          "similarity_to_prior": [{"issue_id": "#142", "similarity": 0.78}]
+        }
+      ]
+    },
+    "Coordination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recommended_claimed_paths",
+        "high_conflict_files",
+        "wt_risk_score",
+        "overlapping_worktrees",
+        "recommended_isolation"
+      ],
+      "properties": {
+        "recommended_claimed_paths": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "high_conflict_files": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "wt_risk_score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Execution Isolation heuristic — NOT a Source-Cognition signal."
+        },
+        "overlapping_worktrees": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "recommended_isolation": {
+          "type": "string",
+          "enum": ["strict", "relaxed", "none"]
+        }
+      },
+      "examples": [
+        {
+          "recommended_claimed_paths": ["apps/prismatic_osint/"],
+          "high_conflict_files": ["config/runtime.exs", "lib/prismatic_web/router.ex"],
+          "wt_risk_score": 35,
+          "overlapping_worktrees": [],
+          "recommended_isolation": "relaxed"
+        }
+      ]
+    },
+    "LinkedArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "relevance", "relation"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["adr", "doc", "commit", "test", "incident", "telemetry_event", "issue"]
+        },
+        "id": {"type": "string", "minLength": 1},
+        "relevance": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "relation": {
+          "type": "string",
+          "enum": ["references", "fixes", "derived_from", "affects", "regresses", "blocks", "duplicates"]
+        }
+      },
+      "examples": [
+        {"type": "adr", "id": "ADR-0042", "relevance": 0.9, "relation": "derived_from"},
+        {"type": "commit", "id": "5f7975b4f9", "relevance": 0.6, "relation": "regresses"}
+      ]
+    },
+    "AutonomousExecution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "safe_for_autonomous_implementation",
+        "requires_human_review",
+        "requires_production_validation",
+        "requires_migration_supervision"
+      ],
+      "properties": {
+        "safe_for_autonomous_implementation": {"type": "boolean"},
+        "requires_human_review": {"type": "boolean"},
+        "requires_production_validation": {"type": "boolean"},
+        "requires_migration_supervision": {"type": "boolean"}
+      },
+      "examples": [
+        {
+          "safe_for_autonomous_implementation": true,
+          "requires_human_review": false,
+          "requires_production_validation": false,
+          "requires_migration_supervision": false
+        }
+      ]
+    },
+    "HistoricalContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["possible_origin_commits", "related_fixes", "similar_patterns_in"],
+      "properties": {
+        "possible_origin_commits": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"}
+        },
+        "related_fixes": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "similar_patterns_in": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      },
+      "examples": [
+        {
+          "possible_origin_commits": ["5f7975b4f9"],
+          "related_fixes": ["#138", "#142"],
+          "similar_patterns_in": ["apps/prismatic_perimeter/"]
+        }
+      ]
+    },
+    "ChangeSurface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "estimated_files",
+        "expected_domains",
+        "review_complexity",
+        "merge_conflict_probability"
+      ],
+      "properties": {
+        "estimated_files": {
+          "type": "string",
+          "pattern": "^([0-9]+(-[0-9]+)?|[0-9]+\\+)$",
+          "description": "Range or open-ended estimate. e.g. '3-7', '10+'."
+        },
+        "expected_domains": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "review_complexity": {"$ref": "#/$defs/ReviewComplexity"},
+        "merge_conflict_probability": {"$ref": "#/$defs/ReviewComplexity"}
+      },
+      "examples": [
+        {
+          "estimated_files": "3-7",
+          "expected_domains": ["osint", "web"],
+          "review_complexity": "medium",
+          "merge_conflict_probability": "low"
+        }
+      ]
+    }
+  }
+}
