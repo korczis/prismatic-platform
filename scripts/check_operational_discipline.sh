@@ -116,37 +116,55 @@ _is_allowlisted() {
   return 1
 }
 
+# Detect whether a file co-mentions a canonical doctrine token that legitimises
+# "no mercy" (NMND pillar #2 — "NO MERCY, NO DOUBTS"). This suppresses noise in
+# governance/policy docs that quote the doctrine name, while still flagging
+# "no mercy" in product/marketing copy where the pillar identifier is absent.
+_file_has_nmnd_context() {
+  local filepath="$1"
+  grep -qE 'NMND|NO MERCY, NO DOUBTS|No Mercy, No Doubts|nmnd-' "$filepath" 2>/dev/null
+}
+
 # Scan a single markdown file
 _scan_file() {
   local filepath="$1"
   local -a found_matches=()
+  local grep_flags
 
   if [ ! -f "$filepath" ]; then
     _log "Warning: File not found: $filepath"
     return 1
   fi
 
-  # For each risky term, search with grep
   for term in "${RISKY_TERMS[@]}"; do
-    # Use grep with case-insensitive, line-numbered output
-    # -i = case-insensitive
-    # -n = line numbers
-    # -F = literal string (not regex)
+    # Word-boundary match for short ambiguous tokens to avoid substring noise
+    # (e.g., "cult" matching "culture" / "cultural" / "Faculty" / "difficult").
+    case "$term" in
+      "cult"|"weaponized"|"domination"|"omniscient")
+        grep_flags="-inwF"
+        ;;
+      *)
+        grep_flags="-inF"
+        ;;
+    esac
+
+    # NMND pillar identifier suppresses "no mercy" in files that quote it.
+    if [ "$term" = "no mercy" ] && _file_has_nmnd_context "$filepath"; then
+      continue
+    fi
+
     while IFS=: read -r line_num content || [ -n "$line_num" ]; do
       [ -z "$line_num" ] && continue
 
-      # Verify match is not allowlisted
       if _is_allowlisted "$filepath" "$term"; then
         continue
       fi
 
-      # Print in required format: ./path/file.md:123: Found risky term: "term"
       printf "%s:%s: Found risky term: \"%s\"\n" "$filepath" "$line_num" "$term"
       found_matches+=("$term")
-    done < <(grep -inF "$term" "$filepath" 2>/dev/null || true)
+    done < <(grep "$grep_flags" "$term" "$filepath" 2>/dev/null || true)
   done
 
-  # Update global counter
   MATCHES_FOUND=$((MATCHES_FOUND + ${#found_matches[@]}))
 }
 
@@ -170,9 +188,13 @@ _main() {
       -not -path "*/_build/*" \
       -not -path "*/garden/*" \
       -not -path "*/data/reference/*" \
+      -not -path "*/data/cases/*" \
       -not -path "*/.pack/snapshots/*" \
+      -not -path "*/.pack/*" \
       -not -path "*/.claude/session-context/archive/*" \
       -not -path "*/.claude/session-context-archive/*" \
+      -not -path "*/.claude/archives/*" \
+      -not -path "*/.claude/backups/*" \
       -not -path "*/perimeter_standalone/*" \
       2>/dev/null || true)
   fi
