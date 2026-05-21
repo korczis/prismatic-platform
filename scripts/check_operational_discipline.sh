@@ -196,6 +196,7 @@ _main() {
       -not -path "*/.claude/archives/*" \
       -not -path "*/.claude/backups/*" \
       -not -path "*/perimeter_standalone/*" \
+      -not -path "*/apps/prismatic_web/priv/content/kompendium/*" \
       2>/dev/null || true)
   fi
 
