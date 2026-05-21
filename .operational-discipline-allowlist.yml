@@ -27,3 +27,11 @@ garden/psychonautic/.aiad/commands/gitlab-supreme-sync.cmd.md: ["cosmic_clearanc
 .claude/agents/ARCHER_PHASE_2_6_COMPLETION.md: ["cult"]  # "difficult" substring match
 .claude/investigations/2025-12-01-REDACTED-due-diligence/FINAL-COMPREHENSIVE-DD-REPORT.md: ["cult"]  # "Faculty" substring match
 .claude/workflows/green-beret-operations.md: ["no mercy"]  # NMND doctrine identifier
+
+# Self-referential: doctrine docs and the linter itself enumerate the avoid-list
+docs/doctrine/OPERATIONAL_DISCIPLINE.md: ["secret agency", "weaponized", "psyops", "dark ops", "domination", "omniscient", "god mode", "cult", "no mercy", "cosmic clearance", "reality control"]
+docs/doctrine/OPERATIONAL_DISCIPLINE_CHECKLIST.md: ["weaponized"]
+scripts/check_operational_discipline.sh: ["secret agency", "weaponized", "psyops", "dark ops", "domination", "omniscient", "god mode", "cult", "no mercy", "cosmic clearance", "reality control"]
+.claude/OPERATIONAL_DISCIPLINE_ENFORCEMENT_REPORT.md: ["secret agency", "weaponized", "psyops", "dark ops", "domination", "omniscient", "god mode", "cult", "no mercy", "cosmic clearance", "reality control"]
+.claude/session-context/2026-05-21-operational-discipline-doctrine-verified.md: ["weaponized", "secret agency", "domination", "cosmic clearance"]
+.claude/session-context/LATEST_SESSION.md: ["weaponized", "secret agency", "domination", "cosmic clearance"]

@@ -173,6 +173,7 @@ _main() {
       -not -path "*/.pack/snapshots/*" \
       -not -path "*/.claude/session-context/archive/*" \
       -not -path "*/.claude/session-context-archive/*" \
+      -not -path "*/perimeter_standalone/*" \
       2>/dev/null || true)
   fi
 
