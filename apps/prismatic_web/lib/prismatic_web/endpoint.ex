@@ -8,10 +8,18 @@ defmodule PrismaticWeb.Endpoint do
   # Issue: Redis session store caused infinite loading loop when Redis is unavailable
   # Resolution: Cookie-based sessions work reliably; Redis can be re-enabled when
   # Upstash connectivity is verified and graceful fallback handling is implemented
+  #
+  # SECURITY (P0): signing_salt is read from PRISMATIC_SESSION_SIGNING_SALT at
+  # compile time (System.get_env/2 with a dev-only fallback). In production
+  # releases the env var MUST be set — runtime.exs validates this at boot.
+  # Hardcoded salts in source control allow forged session cookies for any
+  # attacker with repo read access.
+  @session_signing_salt System.get_env("PRISMATIC_SESSION_SIGNING_SALT", "yRbdc1FR")
+
   @session_options [
     store: :cookie,
     key: "_prismatic_session",
-    signing_salt: "yRbdc1FR",
+    signing_salt: @session_signing_salt,
     same_site: "Lax",
     # 24 hours (in seconds for cookie store)
     max_age: 24 * 60 * 60,

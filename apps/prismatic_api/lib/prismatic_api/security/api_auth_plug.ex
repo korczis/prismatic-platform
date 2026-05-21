@@ -352,16 +352,31 @@ defmodule PrismaticApi.Security.ApiAuthPlug do
   # ============================================================================
 
   defp extract_api_key(conn) do
-    # Try Authorization header first
+    # SECURITY (P1): API keys MUST NOT be accepted via query parameter.
+    # Query strings leak to:
+    #   - HTTP server access logs (nginx, fly proxy, Bandit)
+    #   - Browser history and referer headers
+    #   - Upstream proxy/CDN caches
+    #   - Third-party analytics (if proxied)
+    #
+    # Accepted credential carriers (in priority order):
+    #   1. Authorization: Bearer <key>     — preferred
+    #   2. X-API-Key: <key>                — backwards-compatible header form
+    #
+    # Both header forms are stripped from access logs by `Plug.Logger` and
+    # tied to the request line, not the URL. The `pak_` prefix gate keeps
+    # JWTs out of this code path (they fall through to `try_auth_method(:jwt)`).
     case get_req_header(conn, "authorization") do
-      ["Bearer " <> token] ->
+      ["Bearer " <> token | _] ->
         if String.starts_with?(token, "pak_"), do: token, else: nil
 
       _ ->
-        # Try query parameter
-        case conn.query_params do
-          %{"api_key" => key} when is_binary(key) -> key
-          _ -> nil
+        case get_req_header(conn, "x-api-key") do
+          [key | _] when is_binary(key) and key != "" ->
+            if String.starts_with?(key, "pak_"), do: key, else: nil
+
+          _ ->
+            nil
         end
     end
   end

@@ -15,9 +15,20 @@ defmodule PrismaticPerimeterWeb.Router do
   import Phoenix.Controller
   alias PrismaticPerimeterWeb.PhaseGuard
 
+  # SECURITY (P0): The `:api_public` pipeline serves intentionally
+  # unauthenticated endpoints — health probes, OpenAPI spec, Swagger UI JSON.
+  # The `:api` pipeline is the new default for the rest of the API and
+  # REQUIRES authentication in production. See
+  # `PrismaticPerimeterWeb.Plugs.ApiAuth` for credential modes.
+  pipeline :api_public do
+    plug :accepts, ["json"]
+    plug OpenApiSpex.Plug.PutApiSpec, module: PrismaticPerimeterWeb.ApiSpec
+  end
+
   pipeline :api do
     plug :accepts, ["json"]
     plug OpenApiSpex.Plug.PutApiSpec, module: PrismaticPerimeterWeb.ApiSpec
+    plug PrismaticPerimeterWeb.Plugs.ApiAuth
   end
 
   pipeline :browser do
@@ -25,9 +36,9 @@ defmodule PrismaticPerimeterWeb.Router do
     plug :fetch_session
   end
 
-  # PHASE 1: Health check endpoint (ALWAYS ENABLED)
+  # PHASE 1: Health check endpoint (ALWAYS ENABLED, intentionally public)
   scope "/", PrismaticPerimeterWeb do
-    pipe_through :api
+    pipe_through :api_public
 
     get "/health", HealthController, :index
   end
@@ -39,9 +50,10 @@ defmodule PrismaticPerimeterWeb.Router do
     get "/docs", PrismaticPerimeterWeb.DocsController, :index
   end
 
-  # OpenAPI Spec and Swagger UI (Always enabled)
+  # OpenAPI Spec and Swagger UI (Always enabled, intentionally public — spec
+  # describes the API surface but does not expose data).
   scope "/api/perimeter" do
-    pipe_through :api
+    pipe_through :api_public
 
     # OpenAPI spec endpoint
     get "/openapi.json", PrismaticPerimeterWeb.OpenAPIController, :spec
@@ -56,7 +68,7 @@ defmodule PrismaticPerimeterWeb.Router do
     get "/api/perimeter/swaggerui", OpenApiSpex.Plug.SwaggerUI, path: "/api/perimeter/openapi"
   end
 
-  # Phase-conditional API v1 Endpoints
+  # Phase-conditional API v1 Endpoints — AUTHENTICATED via `:api` pipeline.
   if PhaseGuard.phase_enabled?(2) or PhaseGuard.phase_enabled?(3) or
      PhaseGuard.phase_enabled?(4) or PhaseGuard.phase_enabled?(5) do
     scope "/api/v1", PrismaticPerimeterWeb do

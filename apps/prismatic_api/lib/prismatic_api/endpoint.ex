@@ -12,6 +12,10 @@ defmodule PrismaticApi.Endpoint do
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:prismatic_api, :endpoint]
 
+  # SECURITY (P1): Add baseline security response headers (HSTS, nosniff,
+  # frame-deny, referrer-policy, CORP). See module docs for rationale.
+  plug PrismaticApiWeb.Plugs.SecurityHeaders
+
   plug Plug.Parsers,
     parsers: [:urlencoded, :json],
     pass: ["*/*"],

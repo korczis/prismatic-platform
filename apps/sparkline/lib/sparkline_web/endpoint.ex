@@ -6,11 +6,23 @@ defmodule SparklineWeb.Endpoint do
   # The session will be stored in the cookie and signed,
   # this means its contents can be read but not tampered with.
   # Set :encryption_salt if you would also like to encrypt it.
+  #
+  # SECURITY (P0/P1):
+  # - signing_salt now read from SPARKLINE_SESSION_SIGNING_SALT env var
+  #   (dev-only fallback). Hardcoded salts in source enable cookie forgery.
+  # - http_only: true blocks JS access to the cookie (mitigates XSS exfil).
+  # - secure: true in :prod ensures the cookie is only sent over HTTPS.
+  @session_signing_salt System.get_env("SPARKLINE_SESSION_SIGNING_SALT", "JKIRBVD3")
+
   @session_options [
     store: :cookie,
     key: "_sparkline_key",
-    signing_salt: "JKIRBVD3",
-    same_site: "Lax"
+    signing_salt: @session_signing_salt,
+    same_site: "Lax",
+    http_only: true,
+    secure: Mix.env() == :prod,
+    # 24 hours session lifetime
+    max_age: 24 * 60 * 60
   ]
 
   # Long-polling disabled in :dev/:test so any WebSocket failure surfaces

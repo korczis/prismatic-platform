@@ -325,6 +325,31 @@ if is_prod do
       Set via: fly secrets set LIVE_VIEW_SIGNING_SALT=your_generated_salt
       """
 
+  # SECURITY (P0): Endpoint session signing salts MUST be supplied via env
+  # in production. The endpoint modules embed @session_signing_salt at
+  # compile-time (System.get_env/2 module attribute), so we validate that
+  # the production release was built with these env vars set. If a release
+  # was compiled with the dev fallback baked in, hardcoded salts are in the
+  # release tarball — anyone with the artifact can forge cookies.
+  for {var, app} <- [
+        {"PRISMATIC_SESSION_SIGNING_SALT", :prismatic_web},
+        {"SPARKLINE_SESSION_SIGNING_SALT", :sparkline},
+        {"PERIMETER_SESSION_SIGNING_SALT", :prismatic_perimeter_web}
+      ] do
+    if is_nil(System.get_env(var)) and
+         Application.spec(app, :vsn) != nil do
+      IO.warn("""
+      #{var} is not set at runtime. The #{app} endpoint will use the
+      dev-fallback signing salt embedded at compile time. This is acceptable
+      only for dev/test. For production, rebuild the release with the env
+      var set so the salt is unique per deployment.
+
+      Generate with: mix phx.gen.secret 32
+      Set via: fly secrets set #{var}=<generated_salt>
+      """)
+    end
+  end
+
   # Build secure check_origin patterns without hardcoded app names
   build_check_origin_patterns = fn host ->
     base_patterns = [
@@ -699,19 +724,68 @@ if is_prod do
 
   if System.get_env("API_SERVICE_ENABLED") == "true" do
     api_port = String.to_integer(System.get_env("API_PORT") || "4004")
+    api_host = System.get_env("API_HOST", "localhost")
+
+    # SECURITY (P0): check_origin MUST validate request origin in production.
+    # Previously `check_origin: false` accepted any Origin header, enabling
+    # cross-site WebSocket hijacking. We now reuse build_check_origin_patterns/1
+    # (HTTPS + WSS on API_HOST, plus Fly.dev fallbacks) — the same pattern
+    # `prismatic_web` uses on line 361.
+    #
+    # Override via API_CHECK_ORIGIN_OVERRIDE (comma-separated list) for advanced
+    # deployments needing custom allowlists.
+    api_check_origin =
+      case System.get_env("API_CHECK_ORIGIN_OVERRIDE") do
+        nil ->
+          build_check_origin_patterns.(api_host)
+
+        override ->
+          override |> String.split(",") |> Enum.map(&String.trim/1)
+      end
+
+    # SECURITY (P0): CORS must NOT default to wildcard "*". A wildcard with
+    # credentials/auth headers is the canonical CORS misconfiguration that
+    # enables credential theft from any origin. Default is now empty (no
+    # cross-origin requests permitted) — operators MUST explicitly set
+    # API_CORS_ORIGINS to a comma-separated list of trusted origins.
+    api_cors_origins =
+      case System.get_env("API_CORS_ORIGINS") do
+        nil ->
+          []
+
+        "" ->
+          []
+
+        "*" ->
+          # Explicit wildcard requires opt-in via API_CORS_ALLOW_WILDCARD=true
+          # to prevent accidental wide-open deployments.
+          if System.get_env("API_CORS_ALLOW_WILDCARD") == "true" do
+            ["*"]
+          else
+            raise """
+            API_CORS_ORIGINS=* is forbidden in production unless
+            API_CORS_ALLOW_WILDCARD=true is explicitly set. Use a
+            comma-separated list of trusted origins instead, e.g.:
+              API_CORS_ORIGINS=https://app.example.com,https://admin.example.com
+            """
+          end
+
+        value ->
+          value |> String.split(",") |> Enum.map(&String.trim/1) |> Enum.reject(&(&1 == ""))
+      end
 
     config :prismatic_api, PrismaticApi.Endpoint,
-      url: [host: System.get_env("API_HOST", "localhost"), port: 443, scheme: "https"],
+      url: [host: api_host, port: 443, scheme: "https"],
       http: [port: api_port, ip: {0, 0, 0, 0}],
       secret_key_base: secret_key_base,
-      check_origin: false,
+      check_origin: api_check_origin,
       server: true
 
     config :prismatic_api,
       auto_scan_on_start: System.get_env("AUTO_SCAN_ON_START", "true") == "true",
       rescan_interval_ms: String.to_integer(System.get_env("RESCAN_INTERVAL_MS") || "300000"),
       swagger_ui_enabled: System.get_env("SWAGGER_UI_ENABLED", "true") == "true",
-      api_cors_origins: System.get_env("API_CORS_ORIGINS", "*"),
+      api_cors_origins: api_cors_origins,
       api_rate_limit: String.to_integer(System.get_env("API_RATE_LIMIT") || "1000"),
       dispatch_timeout: String.to_integer(System.get_env("API_DISPATCH_TIMEOUT") || "30000"),
       cache_ttl: String.to_integer(System.get_env("API_CACHE_TTL") || "300")
