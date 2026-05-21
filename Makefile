@@ -126,3 +126,7 @@ validate:
 	@echo "  ✅ Output directories ready"
 	@echo ""
 	@echo "🚀 Ready for parallel execution: make all-parallel"
+
+# Check for operational discipline violations
+operational-discipline-check:
+	@bash scripts/check_operational_discipline.sh

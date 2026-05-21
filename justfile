@@ -742,6 +742,11 @@ validate-complete-doctrine:
     just validate-ultimate-best-practices
     @echo -e "{{GREEN}}🎉 COMPLETE DOCTRINE COMPLIANCE VALIDATED{{NC}}"
 
+# Check for operational discipline violations
+[group('doctrine')]
+operational-discipline-check:
+    @bash scripts/check_operational_discipline.sh
+
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # NCLB (NO CLAIM LEFT BEHIND) - EVIDENCE-BASED PLATFORM INTEGRITY
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
