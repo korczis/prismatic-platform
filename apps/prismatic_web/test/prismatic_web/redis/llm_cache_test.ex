@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Redis.LLMCacheTest do
                function_exported?(LLMCache, :get_or_compute, 1) or
                function_exported?(LLMCache, :get_or_compute, 2) or
                function_exported?(LLMCache, :get_or_compute, 3)
-
-      # TODO: Add specific test cases for get_or_compute
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "invalidate function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Redis.LLMCacheTest do
                function_exported?(LLMCache, :invalidate, 1) or
                function_exported?(LLMCache, :invalidate, 2) or
                function_exported?(LLMCache, :invalidate, 3)
-
-      # TODO: Add specific test cases for invalidate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "invalidate_model function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Redis.LLMCacheTest do
                function_exported?(LLMCache, :invalidate_model, 1) or
                function_exported?(LLMCache, :invalidate_model, 2) or
                function_exported?(LLMCache, :invalidate_model, 3)
-
-      # TODO: Add specific test cases for invalidate_model
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "invalidate_provider function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Redis.LLMCacheTest do
                function_exported?(LLMCache, :invalidate_provider, 1) or
                function_exported?(LLMCache, :invalidate_provider, 2) or
                function_exported?(LLMCache, :invalidate_provider, 3)
-
-      # TODO: Add specific test cases for invalidate_provider
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

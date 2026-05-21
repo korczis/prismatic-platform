@@ -21,10 +21,6 @@ defmodule PrismaticWeb.OpsTest do
                function_exported?(Ops, :list_operations, 1) or
                function_exported?(Ops, :list_operations, 2) or
                function_exported?(Ops, :list_operations, 3)
-
-      # TODO: Add specific test cases for list_operations
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_operation function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.OpsTest do
                function_exported?(Ops, :get_operation, 1) or
                function_exported?(Ops, :get_operation, 2) or
                function_exported?(Ops, :get_operation, 3)
-
-      # TODO: Add specific test cases for get_operation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_operation function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.OpsTest do
                function_exported?(Ops, :create_operation, 1) or
                function_exported?(Ops, :create_operation, 2) or
                function_exported?(Ops, :create_operation, 3)
-
-      # TODO: Add specific test cases for create_operation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "execute_operation function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.OpsTest do
                function_exported?(Ops, :execute_operation, 1) or
                function_exported?(Ops, :execute_operation, 2) or
                function_exported?(Ops, :execute_operation, 3)
-
-      # TODO: Add specific test cases for execute_operation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_operation function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.OpsTest do
                function_exported?(Ops, :update_operation, 1) or
                function_exported?(Ops, :update_operation, 2) or
                function_exported?(Ops, :update_operation, 3)
-
-      # TODO: Add specific test cases for update_operation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_operations_stats function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.OpsTest do
                function_exported?(Ops, :get_operations_stats, 1) or
                function_exported?(Ops, :get_operations_stats, 2) or
                function_exported?(Ops, :get_operations_stats, 3)
-
-      # TODO: Add specific test cases for get_operations_stats
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

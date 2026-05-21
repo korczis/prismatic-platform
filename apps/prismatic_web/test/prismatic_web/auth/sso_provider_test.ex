@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Auth.SSOProviderTest do
                function_exported?(SSOProvider, :handle_callback, 1) or
                function_exported?(SSOProvider, :handle_callback, 2) or
                function_exported?(SSOProvider, :handle_callback, 3)
-
-      # TODO: Add specific test cases for handle_callback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "extract_user_info function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Auth.SSOProviderTest do
                function_exported?(SSOProvider, :extract_user_info, 1) or
                function_exported?(SSOProvider, :extract_user_info, 2) or
                function_exported?(SSOProvider, :extract_user_info, 3)
-
-      # TODO: Add specific test cases for extract_user_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.SystemStatusComponentTest do
                function_exported?(SystemStatusComponent, :status_indicator, 1) or
                function_exported?(SystemStatusComponent, :status_indicator, 2) or
                function_exported?(SystemStatusComponent, :status_indicator, 3)
-
-      # TODO: Add specific test cases for status_indicator
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "metric_card function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.SystemStatusComponentTest do
                function_exported?(SystemStatusComponent, :metric_card, 1) or
                function_exported?(SystemStatusComponent, :metric_card, 2) or
                function_exported?(SystemStatusComponent, :metric_card, 3)
-
-      # TODO: Add specific test cases for metric_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

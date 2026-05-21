@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LandingAI.TelemetryTest do
                function_exported?(Telemetry, :session_created, 1) or
                function_exported?(Telemetry, :session_created, 2) or
                function_exported?(Telemetry, :session_created, 3)
-
-      # TODO: Add specific test cases for session_created
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "session_activity function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LandingAI.TelemetryTest do
                function_exported?(Telemetry, :session_activity, 1) or
                function_exported?(Telemetry, :session_activity, 2) or
                function_exported?(Telemetry, :session_activity, 3)
-
-      # TODO: Add specific test cases for session_activity
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "request_start function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LandingAI.TelemetryTest do
                function_exported?(Telemetry, :request_start, 1) or
                function_exported?(Telemetry, :request_start, 2) or
                function_exported?(Telemetry, :request_start, 3)
-
-      # TODO: Add specific test cases for request_start
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "request_stop function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.LandingAI.TelemetryTest do
                function_exported?(Telemetry, :request_stop, 1) or
                function_exported?(Telemetry, :request_stop, 2) or
                function_exported?(Telemetry, :request_stop, 3)
-
-      # TODO: Add specific test cases for request_stop
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

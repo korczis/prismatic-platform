@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Redis.SessionStoreTest do
                function_exported?(SessionStore, :init, 1) or
                function_exported?(SessionStore, :init, 2) or
                function_exported?(SessionStore, :init, 3)
-
-      # TODO: Add specific test cases for init
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Redis.SessionStoreTest do
                function_exported?(SessionStore, :get, 1) or
                function_exported?(SessionStore, :get, 2) or
                function_exported?(SessionStore, :get, 3)
-
-      # TODO: Add specific test cases for get
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "put function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Redis.SessionStoreTest do
                function_exported?(SessionStore, :put, 1) or
                function_exported?(SessionStore, :put, 2) or
                function_exported?(SessionStore, :put, 3)
-
-      # TODO: Add specific test cases for put
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "delete function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Redis.SessionStoreTest do
                function_exported?(SessionStore, :delete, 1) or
                function_exported?(SessionStore, :delete, 2) or
                function_exported?(SessionStore, :delete, 3)
-
-      # TODO: Add specific test cases for delete
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_session function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Redis.SessionStoreTest do
                function_exported?(SessionStore, :get_session, 1) or
                function_exported?(SessionStore, :get_session, 2) or
                function_exported?(SessionStore, :get_session, 3)
-
-      # TODO: Add specific test cases for get_session
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_session function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Redis.SessionStoreTest do
                function_exported?(SessionStore, :update_session, 1) or
                function_exported?(SessionStore, :update_session, 2) or
                function_exported?(SessionStore, :update_session, 3)
-
-      # TODO: Add specific test cases for update_session
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "delete_session function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Redis.SessionStoreTest do
                function_exported?(SessionStore, :delete_session, 1) or
                function_exported?(SessionStore, :delete_session, 2) or
                function_exported?(SessionStore, :delete_session, 3)
-
-      # TODO: Add specific test cases for delete_session
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "clear_all_sessions function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Redis.SessionStoreTest do
                function_exported?(SessionStore, :clear_all_sessions, 1) or
                function_exported?(SessionStore, :clear_all_sessions, 2) or
                function_exported?(SessionStore, :clear_all_sessions, 3)
-
-      # TODO: Add specific test cases for clear_all_sessions
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "extend_session function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.Redis.SessionStoreTest do
                function_exported?(SessionStore, :extend_session, 1) or
                function_exported?(SessionStore, :extend_session, 2) or
                function_exported?(SessionStore, :extend_session, 3)
-
-      # TODO: Add specific test cases for extend_session
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "stats function is properly defined" do
@@ -129,10 +93,6 @@ defmodule PrismaticWeb.Redis.SessionStoreTest do
                function_exported?(SessionStore, :stats, 1) or
                function_exported?(SessionStore, :stats, 2) or
                function_exported?(SessionStore, :stats, 3)
-
-      # TODO: Add specific test cases for stats
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

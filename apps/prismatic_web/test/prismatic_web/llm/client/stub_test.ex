@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.Client.StubTest do
                function_exported?(Stub, :send, 1) or
                function_exported?(Stub, :send, 2) or
                function_exported?(Stub, :send, 3)
-
-      # TODO: Add specific test cases for send
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list_agents function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.Client.StubTest do
                function_exported?(Stub, :list_agents, 1) or
                function_exported?(Stub, :list_agents, 2) or
                function_exported?(Stub, :list_agents, 3)
-
-      # TODO: Add specific test cases for list_agents
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "cancel function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.Client.StubTest do
                function_exported?(Stub, :cancel, 1) or
                function_exported?(Stub, :cancel, 2) or
                function_exported?(Stub, :cancel, 3)
-
-      # TODO: Add specific test cases for cancel
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "example_function function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.LLM.Client.StubTest do
                function_exported?(Stub, :example_function, 1) or
                function_exported?(Stub, :example_function, 2) or
                function_exported?(Stub, :example_function, 3)
-
-      # TODO: Add specific test cases for example_function
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

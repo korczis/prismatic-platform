@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Billing.CustomerTest do
                function_exported?(Customer, :changeset, 1) or
                function_exported?(Customer, :changeset, 2) or
                function_exported?(Customer, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Billing.CustomerTest do
                function_exported?(Customer, :update_changeset, 1) or
                function_exported?(Customer, :update_changeset, 2) or
                function_exported?(Customer, :update_changeset, 3)
-
-      # TODO: Add specific test cases for update_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

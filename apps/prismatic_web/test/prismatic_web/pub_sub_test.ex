@@ -21,10 +21,6 @@ defmodule Prismatic.PubSubTest do
                function_exported?(PubSub, :subscribe, 1) or
                function_exported?(PubSub, :subscribe, 2) or
                function_exported?(PubSub, :subscribe, 3)
-
-      # TODO: Add specific test cases for subscribe
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "broadcast function is properly defined" do
@@ -33,10 +29,6 @@ defmodule Prismatic.PubSubTest do
                function_exported?(PubSub, :broadcast, 1) or
                function_exported?(PubSub, :broadcast, 2) or
                function_exported?(PubSub, :broadcast, 3)
-
-      # TODO: Add specific test cases for broadcast
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

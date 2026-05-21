@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Plugs.PerformanceMonitorTest do
                function_exported?(PerformanceMonitor, :init, 1) or
                function_exported?(PerformanceMonitor, :init, 2) or
                function_exported?(PerformanceMonitor, :init, 3)
-
-      # TODO: Add specific test cases for init
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "call function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Plugs.PerformanceMonitorTest do
                function_exported?(PerformanceMonitor, :call, 1) or
                function_exported?(PerformanceMonitor, :call, 2) or
                function_exported?(PerformanceMonitor, :call, 3)
-
-      # TODO: Add specific test cases for call
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

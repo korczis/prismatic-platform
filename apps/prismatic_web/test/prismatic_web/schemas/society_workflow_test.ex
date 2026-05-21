@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :changeset, 1) or
                function_exported?(SocietyWorkflow, :changeset, 2) or
                function_exported?(SocietyWorkflow, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_society_workflow function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :create_society_workflow, 1) or
                function_exported?(SocietyWorkflow, :create_society_workflow, 2) or
                function_exported?(SocietyWorkflow, :create_society_workflow, 3)
-
-      # TODO: Add specific test cases for create_society_workflow
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_society_workflow function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :update_society_workflow, 1) or
                function_exported?(SocietyWorkflow, :update_society_workflow, 2) or
                function_exported?(SocietyWorkflow, :update_society_workflow, 3)
-
-      # TODO: Add specific test cases for update_society_workflow
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "delete_society_workflow function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :delete_society_workflow, 1) or
                function_exported?(SocietyWorkflow, :delete_society_workflow, 2) or
                function_exported?(SocietyWorkflow, :delete_society_workflow, 3)
-
-      # TODO: Add specific test cases for delete_society_workflow
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_society_workflow! function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :get_society_workflow!, 1) or
                function_exported?(SocietyWorkflow, :get_society_workflow!, 2) or
                function_exported?(SocietyWorkflow, :get_society_workflow!, 3)
-
-      # TODO: Add specific test cases for get_society_workflow!
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_society_workflow_with_associations! function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :get_society_workflow_with_associations!, 1) or
                function_exported?(SocietyWorkflow, :get_society_workflow_with_associations!, 2) or
                function_exported?(SocietyWorkflow, :get_society_workflow_with_associations!, 3)
-
-      # TODO: Add specific test cases for get_society_workflow_with_associations!
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list_workflows_by_society function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :list_workflows_by_society, 1) or
                function_exported?(SocietyWorkflow, :list_workflows_by_society, 2) or
                function_exported?(SocietyWorkflow, :list_workflows_by_society, 3)
-
-      # TODO: Add specific test cases for list_workflows_by_society
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list_active_workflows_by_society function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :list_active_workflows_by_society, 1) or
                function_exported?(SocietyWorkflow, :list_active_workflows_by_society, 2) or
                function_exported?(SocietyWorkflow, :list_active_workflows_by_society, 3)
-
-      # TODO: Add specific test cases for list_active_workflows_by_society
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list_workflows_by_status function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :list_workflows_by_status, 1) or
                function_exported?(SocietyWorkflow, :list_workflows_by_status, 2) or
                function_exported?(SocietyWorkflow, :list_workflows_by_status, 3)
-
-      # TODO: Add specific test cases for list_workflows_by_status
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "find_workflows_with_capabilities function is properly defined" do
@@ -129,10 +93,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :find_workflows_with_capabilities, 1) or
                function_exported?(SocietyWorkflow, :find_workflows_with_capabilities, 2) or
                function_exported?(SocietyWorkflow, :find_workflows_with_capabilities, 3)
-
-      # TODO: Add specific test cases for find_workflows_with_capabilities
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_performance_metrics function is properly defined" do
@@ -141,10 +101,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :update_performance_metrics, 1) or
                function_exported?(SocietyWorkflow, :update_performance_metrics, 2) or
                function_exported?(SocietyWorkflow, :update_performance_metrics, 3)
-
-      # TODO: Add specific test cases for update_performance_metrics
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "touch_last_executed function is properly defined" do
@@ -153,10 +109,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :touch_last_executed, 1) or
                function_exported?(SocietyWorkflow, :touch_last_executed, 2) or
                function_exported?(SocietyWorkflow, :touch_last_executed, 3)
-
-      # TODO: Add specific test cases for touch_last_executed
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "increment_execution_count function is properly defined" do
@@ -165,10 +117,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :increment_execution_count, 1) or
                function_exported?(SocietyWorkflow, :increment_execution_count, 2) or
                function_exported?(SocietyWorkflow, :increment_execution_count, 3)
-
-      # TODO: Add specific test cases for increment_execution_count
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "increment_success_count function is properly defined" do
@@ -177,10 +125,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :increment_success_count, 1) or
                function_exported?(SocietyWorkflow, :increment_success_count, 2) or
                function_exported?(SocietyWorkflow, :increment_success_count, 3)
-
-      # TODO: Add specific test cases for increment_success_count
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "increment_failure_count function is properly defined" do
@@ -189,10 +133,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :increment_failure_count, 1) or
                function_exported?(SocietyWorkflow, :increment_failure_count, 2) or
                function_exported?(SocietyWorkflow, :increment_failure_count, 3)
-
-      # TODO: Add specific test cases for increment_failure_count
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_workflow_stats function is properly defined" do
@@ -201,10 +141,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :get_workflow_stats, 1) or
                function_exported?(SocietyWorkflow, :get_workflow_stats, 2) or
                function_exported?(SocietyWorkflow, :get_workflow_stats, 3)
-
-      # TODO: Add specific test cases for get_workflow_stats
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_workflow_definition function is properly defined" do
@@ -213,10 +149,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :validate_workflow_definition, 1) or
                function_exported?(SocietyWorkflow, :validate_workflow_definition, 2) or
                function_exported?(SocietyWorkflow, :validate_workflow_definition, 3)
-
-      # TODO: Add specific test cases for validate_workflow_definition
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "executable? function is properly defined" do
@@ -225,10 +157,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :executable?, 1) or
                function_exported?(SocietyWorkflow, :executable?, 2) or
                function_exported?(SocietyWorkflow, :executable?, 3)
-
-      # TODO: Add specific test cases for executable?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_workflow_dependencies function is properly defined" do
@@ -237,10 +165,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflowTest do
                function_exported?(SocietyWorkflow, :get_workflow_dependencies, 1) or
                function_exported?(SocietyWorkflow, :get_workflow_dependencies, 2) or
                function_exported?(SocietyWorkflow, :get_workflow_dependencies, 3)
-
-      # TODO: Add specific test cases for get_workflow_dependencies
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

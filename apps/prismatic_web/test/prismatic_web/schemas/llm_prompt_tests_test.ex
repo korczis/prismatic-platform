@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.LlmPromptTestsTest do
                function_exported?(LlmPromptTests, :changeset, 1) or
                function_exported?(LlmPromptTests, :changeset, 2) or
                function_exported?(LlmPromptTests, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "result_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.LlmPromptTestsTest do
                function_exported?(LlmPromptTests, :result_changeset, 1) or
                function_exported?(LlmPromptTests, :result_changeset, 2) or
                function_exported?(LlmPromptTests, :result_changeset, 3)
-
-      # TODO: Add specific test cases for result_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

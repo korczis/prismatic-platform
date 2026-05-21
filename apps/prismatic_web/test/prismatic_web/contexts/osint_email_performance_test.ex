@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformanceTest do
                function_exported?(OsintEmailPerformance, :monitor_analysis_performance, 1) or
                function_exported?(OsintEmailPerformance, :monitor_analysis_performance, 2) or
                function_exported?(OsintEmailPerformance, :monitor_analysis_performance, 3)
-
-      # TODO: Add specific test cases for monitor_analysis_performance
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "optimize_analysis_pipeline function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformanceTest do
                function_exported?(OsintEmailPerformance, :optimize_analysis_pipeline, 1) or
                function_exported?(OsintEmailPerformance, :optimize_analysis_pipeline, 2) or
                function_exported?(OsintEmailPerformance, :optimize_analysis_pipeline, 3)
-
-      # TODO: Add specific test cases for optimize_analysis_pipeline
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "implement_caching_strategy function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformanceTest do
                function_exported?(OsintEmailPerformance, :implement_caching_strategy, 1) or
                function_exported?(OsintEmailPerformance, :implement_caching_strategy, 2) or
                function_exported?(OsintEmailPerformance, :implement_caching_strategy, 3)
-
-      # TODO: Add specific test cases for implement_caching_strategy
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "check_circuit_breaker function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformanceTest do
                function_exported?(OsintEmailPerformance, :check_circuit_breaker, 1) or
                function_exported?(OsintEmailPerformance, :check_circuit_breaker, 2) or
                function_exported?(OsintEmailPerformance, :check_circuit_breaker, 3)
-
-      # TODO: Add specific test cases for check_circuit_breaker
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

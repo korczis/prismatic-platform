@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.InvestigationUITest do
                function_exported?(InvestigationUI, :investigation_sidebar, 1) or
                function_exported?(InvestigationUI, :investigation_sidebar, 2) or
                function_exported?(InvestigationUI, :investigation_sidebar, 3)
-
-      # TODO: Add specific test cases for investigation_sidebar
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "status_badge function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.InvestigationUITest do
                function_exported?(InvestigationUI, :status_badge, 1) or
                function_exported?(InvestigationUI, :status_badge, 2) or
                function_exported?(InvestigationUI, :status_badge, 3)
-
-      # TODO: Add specific test cases for status_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "agent_avatar function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.InvestigationUITest do
                function_exported?(InvestigationUI, :agent_avatar, 1) or
                function_exported?(InvestigationUI, :agent_avatar, 2) or
                function_exported?(InvestigationUI, :agent_avatar, 3)
-
-      # TODO: Add specific test cases for agent_avatar
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "investigation_card function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.InvestigationUITest do
                function_exported?(InvestigationUI, :investigation_card, 1) or
                function_exported?(InvestigationUI, :investigation_card, 2) or
                function_exported?(InvestigationUI, :investigation_card, 3)
-
-      # TODO: Add specific test cases for investigation_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

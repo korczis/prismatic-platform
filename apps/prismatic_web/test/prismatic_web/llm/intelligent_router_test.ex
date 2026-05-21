@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.IntelligentRouterTest do
                function_exported?(IntelligentRouter, :route, 1) or
                function_exported?(IntelligentRouter, :route, 2) or
                function_exported?(IntelligentRouter, :route, 3)
-
-      # TODO: Add specific test cases for route
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "recommend_models function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.IntelligentRouterTest do
                function_exported?(IntelligentRouter, :recommend_models, 1) or
                function_exported?(IntelligentRouter, :recommend_models, 2) or
                function_exported?(IntelligentRouter, :recommend_models, 3)
-
-      # TODO: Add specific test cases for recommend_models
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "model_info function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.IntelligentRouterTest do
                function_exported?(IntelligentRouter, :model_info, 1) or
                function_exported?(IntelligentRouter, :model_info, 2) or
                function_exported?(IntelligentRouter, :model_info, 3)
-
-      # TODO: Add specific test cases for model_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

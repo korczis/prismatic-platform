@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.AuthorizationFrameworkTest do
                function_exported?(AuthorizationFramework, :authorized?, 1) or
                function_exported?(AuthorizationFramework, :authorized?, 2) or
                function_exported?(AuthorizationFramework, :authorized?, 3)
-
-      # TODO: Add specific test cases for authorized?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "log_operation_attempt function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.AuthorizationFrameworkTest do
                function_exported?(AuthorizationFramework, :log_operation_attempt, 1) or
                function_exported?(AuthorizationFramework, :log_operation_attempt, 2) or
                function_exported?(AuthorizationFramework, :log_operation_attempt, 3)
-
-      # TODO: Add specific test cases for log_operation_attempt
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "log_operation_success function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.AuthorizationFrameworkTest do
                function_exported?(AuthorizationFramework, :log_operation_success, 1) or
                function_exported?(AuthorizationFramework, :log_operation_success, 2) or
                function_exported?(AuthorizationFramework, :log_operation_success, 3)
-
-      # TODO: Add specific test cases for log_operation_success
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

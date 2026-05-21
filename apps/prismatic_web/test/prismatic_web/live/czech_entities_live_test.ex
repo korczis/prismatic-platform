@@ -21,10 +21,6 @@ defmodule PrismaticWeb.CzechEntitiesLiveTest do
                function_exported?(CzechEntitiesLive, :mount, 1) or
                function_exported?(CzechEntitiesLive, :mount, 2) or
                function_exported?(CzechEntitiesLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_params function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.CzechEntitiesLiveTest do
                function_exported?(CzechEntitiesLive, :handle_params, 1) or
                function_exported?(CzechEntitiesLive, :handle_params, 2) or
                function_exported?(CzechEntitiesLive, :handle_params, 3)
-
-      # TODO: Add specific test cases for handle_params
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.CzechEntitiesLiveTest do
                function_exported?(CzechEntitiesLive, :handle_event, 1) or
                function_exported?(CzechEntitiesLive, :handle_event, 2) or
                function_exported?(CzechEntitiesLive, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "safe_data_classification_atom function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.CzechEntitiesLiveTest do
                function_exported?(CzechEntitiesLive, :safe_data_classification_atom, 1) or
                function_exported?(CzechEntitiesLive, :safe_data_classification_atom, 2) or
                function_exported?(CzechEntitiesLive, :safe_data_classification_atom, 3)
-
-      # TODO: Add specific test cases for safe_data_classification_atom
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

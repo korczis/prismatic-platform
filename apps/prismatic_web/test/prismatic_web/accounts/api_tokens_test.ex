@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Accounts.ApiTokensTest do
                function_exported?(ApiTokens, :generate_token, 1) or
                function_exported?(ApiTokens, :generate_token, 2) or
                function_exported?(ApiTokens, :generate_token, 3)
-
-      # TODO: Add specific test cases for generate_token
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "verify_token function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Accounts.ApiTokensTest do
                function_exported?(ApiTokens, :verify_token, 1) or
                function_exported?(ApiTokens, :verify_token, 2) or
                function_exported?(ApiTokens, :verify_token, 3)
-
-      # TODO: Add specific test cases for verify_token
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

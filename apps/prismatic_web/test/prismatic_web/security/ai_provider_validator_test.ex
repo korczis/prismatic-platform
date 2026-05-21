@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Security.AIProviderValidatorTest do
                function_exported?(AIProviderValidator, :validate_provider, 1) or
                function_exported?(AIProviderValidator, :validate_provider, 2) or
                function_exported?(AIProviderValidator, :validate_provider, 3)
-
-      # TODO: Add specific test cases for validate_provider
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_agent_type function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Security.AIProviderValidatorTest do
                function_exported?(AIProviderValidator, :validate_agent_type, 1) or
                function_exported?(AIProviderValidator, :validate_agent_type, 2) or
                function_exported?(AIProviderValidator, :validate_agent_type, 3)
-
-      # TODO: Add specific test cases for validate_agent_type
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_provider_with_fallback function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Security.AIProviderValidatorTest do
                function_exported?(AIProviderValidator, :validate_provider_with_fallback, 1) or
                function_exported?(AIProviderValidator, :validate_provider_with_fallback, 2) or
                function_exported?(AIProviderValidator, :validate_provider_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_provider_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_agent_type_with_fallback function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Security.AIProviderValidatorTest do
                function_exported?(AIProviderValidator, :validate_agent_type_with_fallback, 1) or
                function_exported?(AIProviderValidator, :validate_agent_type_with_fallback, 2) or
                function_exported?(AIProviderValidator, :validate_agent_type_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_agent_type_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

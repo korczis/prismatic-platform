@@ -21,10 +21,6 @@ defmodule PrismaticWeb.RevenueEngine.ConversionOptimizerTest do
                function_exported?(ConversionOptimizer, :record_conversion_event, 1) or
                function_exported?(ConversionOptimizer, :record_conversion_event, 2) or
                function_exported?(ConversionOptimizer, :record_conversion_event, 3)
-
-      # TODO: Add specific test cases for record_conversion_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "optimize_pricing_display function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.RevenueEngine.ConversionOptimizerTest do
                function_exported?(ConversionOptimizer, :optimize_pricing_display, 1) or
                function_exported?(ConversionOptimizer, :optimize_pricing_display, 2) or
                function_exported?(ConversionOptimizer, :optimize_pricing_display, 3)
-
-      # TODO: Add specific test cases for optimize_pricing_display
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

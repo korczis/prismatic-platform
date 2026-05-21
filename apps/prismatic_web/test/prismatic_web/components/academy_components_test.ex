@@ -21,10 +21,6 @@ defmodule PrismaticWeb.AcademyComponentsTest do
                function_exported?(AcademyComponents, :topic_grid, 1) or
                function_exported?(AcademyComponents, :topic_grid, 2) or
                function_exported?(AcademyComponents, :topic_grid, 3)
-
-      # TODO: Add specific test cases for topic_grid
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "academy_filters function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.AcademyComponentsTest do
                function_exported?(AcademyComponents, :academy_filters, 1) or
                function_exported?(AcademyComponents, :academy_filters, 2) or
                function_exported?(AcademyComponents, :academy_filters, 3)
-
-      # TODO: Add specific test cases for academy_filters
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

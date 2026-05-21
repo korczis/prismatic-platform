@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Telemetry.DocsHealthTest do
                function_exported?(DocsHealth, :emit_health_check_started, 1) or
                function_exported?(DocsHealth, :emit_health_check_started, 2) or
                function_exported?(DocsHealth, :emit_health_check_started, 3)
-
-      # TODO: Add specific test cases for emit_health_check_started
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "emit_health_check_completed function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Telemetry.DocsHealthTest do
                function_exported?(DocsHealth, :emit_health_check_completed, 1) or
                function_exported?(DocsHealth, :emit_health_check_completed, 2) or
                function_exported?(DocsHealth, :emit_health_check_completed, 3)
-
-      # TODO: Add specific test cases for emit_health_check_completed
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "emit_link_validated function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Telemetry.DocsHealthTest do
                function_exported?(DocsHealth, :emit_link_validated, 1) or
                function_exported?(DocsHealth, :emit_link_validated, 2) or
                function_exported?(DocsHealth, :emit_link_validated, 3)
-
-      # TODO: Add specific test cases for emit_link_validated
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "emit_orphan_detected function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Telemetry.DocsHealthTest do
                function_exported?(DocsHealth, :emit_orphan_detected, 1) or
                function_exported?(DocsHealth, :emit_orphan_detected, 2) or
                function_exported?(DocsHealth, :emit_orphan_detected, 3)
-
-      # TODO: Add specific test cases for emit_orphan_detected
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "emit_documentation_scanned function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Telemetry.DocsHealthTest do
                function_exported?(DocsHealth, :emit_documentation_scanned, 1) or
                function_exported?(DocsHealth, :emit_documentation_scanned, 2) or
                function_exported?(DocsHealth, :emit_documentation_scanned, 3)
-
-      # TODO: Add specific test cases for emit_documentation_scanned
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "emit_report_exported function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Telemetry.DocsHealthTest do
                function_exported?(DocsHealth, :emit_report_exported, 1) or
                function_exported?(DocsHealth, :emit_report_exported, 2) or
                function_exported?(DocsHealth, :emit_report_exported, 3)
-
-      # TODO: Add specific test cases for emit_report_exported
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Navigation.TestingFrameworkTest do
                function_exported?(TestingFramework, :generate_navigation_tests, 1) or
                function_exported?(TestingFramework, :generate_navigation_tests, 2) or
                function_exported?(TestingFramework, :generate_navigation_tests, 3)
-
-      # TODO: Add specific test cases for generate_navigation_tests
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "run_navigation_tests function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Navigation.TestingFrameworkTest do
                function_exported?(TestingFramework, :run_navigation_tests, 1) or
                function_exported?(TestingFramework, :run_navigation_tests, 2) or
                function_exported?(TestingFramework, :run_navigation_tests, 3)
-
-      # TODO: Add specific test cases for run_navigation_tests
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "test_sidebar_component function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Navigation.TestingFrameworkTest do
                function_exported?(TestingFramework, :test_sidebar_component, 1) or
                function_exported?(TestingFramework, :test_sidebar_component, 2) or
                function_exported?(TestingFramework, :test_sidebar_component, 3)
-
-      # TODO: Add specific test cases for test_sidebar_component
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

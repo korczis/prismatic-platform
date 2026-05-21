@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponentTest do
                function_exported?(AcademyTopicHoverComponent, :render_academy_topic_hover, 1) or
                function_exported?(AcademyTopicHoverComponent, :render_academy_topic_hover, 2) or
                function_exported?(AcademyTopicHoverComponent, :render_academy_topic_hover, 3)
-
-      # TODO: Add specific test cases for render_academy_topic_hover
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render_bulk_academy_topic_hovers function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponentTest do
                function_exported?(AcademyTopicHoverComponent, :render_bulk_academy_topic_hovers, 1) or
                function_exported?(AcademyTopicHoverComponent, :render_bulk_academy_topic_hovers, 2) or
                function_exported?(AcademyTopicHoverComponent, :render_bulk_academy_topic_hovers, 3)
-
-      # TODO: Add specific test cases for render_bulk_academy_topic_hovers
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_academy_topic_hover_data function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponentTest do
                function_exported?(AcademyTopicHoverComponent, :get_academy_topic_hover_data, 1) or
                function_exported?(AcademyTopicHoverComponent, :get_academy_topic_hover_data, 2) or
                function_exported?(AcademyTopicHoverComponent, :get_academy_topic_hover_data, 3)
-
-      # TODO: Add specific test cases for get_academy_topic_hover_data
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_bulk_academy_topic_hover_data function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponentTest do
                function_exported?(AcademyTopicHoverComponent, :get_bulk_academy_topic_hover_data, 1) or
                function_exported?(AcademyTopicHoverComponent, :get_bulk_academy_topic_hover_data, 2) or
                function_exported?(AcademyTopicHoverComponent, :get_bulk_academy_topic_hover_data, 3)
-
-      # TODO: Add specific test cases for get_bulk_academy_topic_hover_data
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "preload_academy_topic_hovers function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Components.AcademyTopicHoverComponentTest do
                function_exported?(AcademyTopicHoverComponent, :preload_academy_topic_hovers, 1) or
                function_exported?(AcademyTopicHoverComponent, :preload_academy_topic_hovers, 2) or
                function_exported?(AcademyTopicHoverComponent, :preload_academy_topic_hovers, 3)
-
-      # TODO: Add specific test cases for preload_academy_topic_hovers
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.CzechRegistriesLiveTest do
                function_exported?(CzechRegistriesLive, :mount, 1) or
                function_exported?(CzechRegistriesLive, :mount, 2) or
                function_exported?(CzechRegistriesLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_params function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.CzechRegistriesLiveTest do
                function_exported?(CzechRegistriesLive, :handle_params, 1) or
                function_exported?(CzechRegistriesLive, :handle_params, 2) or
                function_exported?(CzechRegistriesLive, :handle_params, 3)
-
-      # TODO: Add specific test cases for handle_params
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.CzechRegistriesLiveTest do
                function_exported?(CzechRegistriesLive, :handle_event, 1) or
                function_exported?(CzechRegistriesLive, :handle_event, 2) or
                function_exported?(CzechRegistriesLive, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.CzechRegistriesLiveTest do
                function_exported?(CzechRegistriesLive, :handle_info, 1) or
                function_exported?(CzechRegistriesLive, :handle_info, 2) or
                function_exported?(CzechRegistriesLive, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "normalize_results function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.CzechRegistriesLiveTest do
                function_exported?(CzechRegistriesLive, :normalize_results, 1) or
                function_exported?(CzechRegistriesLive, :normalize_results, 2) or
                function_exported?(CzechRegistriesLive, :normalize_results, 3)
-
-      # TODO: Add specific test cases for normalize_results
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "results_count function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.CzechRegistriesLiveTest do
                function_exported?(CzechRegistriesLive, :results_count, 1) or
                function_exported?(CzechRegistriesLive, :results_count, 2) or
                function_exported?(CzechRegistriesLive, :results_count, 3)
-
-      # TODO: Add specific test cases for results_count
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "ares_results function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.CzechRegistriesLiveTest do
                function_exported?(CzechRegistriesLive, :ares_results, 1) or
                function_exported?(CzechRegistriesLive, :ares_results, 2) or
                function_exported?(CzechRegistriesLive, :ares_results, 3)
-
-      # TODO: Add specific test cases for ares_results
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "justice_results function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.CzechRegistriesLiveTest do
                function_exported?(CzechRegistriesLive, :justice_results, 1) or
                function_exported?(CzechRegistriesLive, :justice_results, 2) or
                function_exported?(CzechRegistriesLive, :justice_results, 3)
-
-      # TODO: Add specific test cases for justice_results
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "cuzk_results function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.CzechRegistriesLiveTest do
                function_exported?(CzechRegistriesLive, :cuzk_results, 1) or
                function_exported?(CzechRegistriesLive, :cuzk_results, 2) or
                function_exported?(CzechRegistriesLive, :cuzk_results, 3)
-
-      # TODO: Add specific test cases for cuzk_results
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "unified_results function is properly defined" do
@@ -129,10 +93,6 @@ defmodule PrismaticWeb.CzechRegistriesLiveTest do
                function_exported?(CzechRegistriesLive, :unified_results, 1) or
                function_exported?(CzechRegistriesLive, :unified_results, 2) or
                function_exported?(CzechRegistriesLive, :unified_results, 3)
-
-      # TODO: Add specific test cases for unified_results
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

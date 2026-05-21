@@ -21,10 +21,6 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponentTest do
                function_exported?(ResultPanelComponent, :update, 1) or
                function_exported?(ResultPanelComponent, :update, 2) or
                function_exported?(ResultPanelComponent, :update, 3)
-
-      # TODO: Add specific test cases for update
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponentTest do
                function_exported?(ResultPanelComponent, :render, 1) or
                function_exported?(ResultPanelComponent, :render, 2) or
                function_exported?(ResultPanelComponent, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

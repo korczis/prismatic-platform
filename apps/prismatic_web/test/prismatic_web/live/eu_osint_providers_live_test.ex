@@ -21,10 +21,6 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
                function_exported?(EuOsintProvidersLive, :mount, 1) or
                function_exported?(EuOsintProvidersLive, :mount, 2) or
                function_exported?(EuOsintProvidersLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_params function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
                function_exported?(EuOsintProvidersLive, :handle_params, 1) or
                function_exported?(EuOsintProvidersLive, :handle_params, 2) or
                function_exported?(EuOsintProvidersLive, :handle_params, 3)
-
-      # TODO: Add specific test cases for handle_params
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
                function_exported?(EuOsintProvidersLive, :handle_event, 1) or
                function_exported?(EuOsintProvidersLive, :handle_event, 2) or
                function_exported?(EuOsintProvidersLive, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
                function_exported?(EuOsintProvidersLive, :handle_info, 1) or
                function_exported?(EuOsintProvidersLive, :handle_info, 2) or
                function_exported?(EuOsintProvidersLive, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_country_name function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
                function_exported?(EuOsintProvidersLive, :get_country_name, 1) or
                function_exported?(EuOsintProvidersLive, :get_country_name, 2) or
                function_exported?(EuOsintProvidersLive, :get_country_name, 3)
-
-      # TODO: Add specific test cases for get_country_name
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_country_flag_and_name function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
                function_exported?(EuOsintProvidersLive, :get_country_flag_and_name, 1) or
                function_exported?(EuOsintProvidersLive, :get_country_flag_and_name, 2) or
                function_exported?(EuOsintProvidersLive, :get_country_flag_and_name, 3)
-
-      # TODO: Add specific test cases for get_country_flag_and_name
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_category_name function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
                function_exported?(EuOsintProvidersLive, :get_category_name, 1) or
                function_exported?(EuOsintProvidersLive, :get_category_name, 2) or
                function_exported?(EuOsintProvidersLive, :get_category_name, 3)
-
-      # TODO: Add specific test cases for get_category_name
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_tier_name function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
                function_exported?(EuOsintProvidersLive, :get_tier_name, 1) or
                function_exported?(EuOsintProvidersLive, :get_tier_name, 2) or
                function_exported?(EuOsintProvidersLive, :get_tier_name, 3)
-
-      # TODO: Add specific test cases for get_tier_name
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "humanize_filter function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
                function_exported?(EuOsintProvidersLive, :humanize_filter, 1) or
                function_exported?(EuOsintProvidersLive, :humanize_filter, 2) or
                function_exported?(EuOsintProvidersLive, :humanize_filter, 3)
-
-      # TODO: Add specific test cases for humanize_filter
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "format_relative_time function is properly defined" do
@@ -129,10 +93,6 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
                function_exported?(EuOsintProvidersLive, :format_relative_time, 1) or
                function_exported?(EuOsintProvidersLive, :format_relative_time, 2) or
                function_exported?(EuOsintProvidersLive, :format_relative_time, 3)
-
-      # TODO: Add specific test cases for format_relative_time
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "flowbite_health_badge function is properly defined" do
@@ -141,10 +101,6 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
                function_exported?(EuOsintProvidersLive, :flowbite_health_badge, 1) or
                function_exported?(EuOsintProvidersLive, :flowbite_health_badge, 2) or
                function_exported?(EuOsintProvidersLive, :flowbite_health_badge, 3)
-
-      # TODO: Add specific test cases for flowbite_health_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "flowbite_tier_badge function is properly defined" do
@@ -153,10 +109,6 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
                function_exported?(EuOsintProvidersLive, :flowbite_tier_badge, 1) or
                function_exported?(EuOsintProvidersLive, :flowbite_tier_badge, 2) or
                function_exported?(EuOsintProvidersLive, :flowbite_tier_badge, 3)
-
-      # TODO: Add specific test cases for flowbite_tier_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "flowbite_pagination function is properly defined" do
@@ -165,10 +117,6 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
                function_exported?(EuOsintProvidersLive, :flowbite_pagination, 1) or
                function_exported?(EuOsintProvidersLive, :flowbite_pagination, 2) or
                function_exported?(EuOsintProvidersLive, :flowbite_pagination, 3)
-
-      # TODO: Add specific test cases for flowbite_pagination
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

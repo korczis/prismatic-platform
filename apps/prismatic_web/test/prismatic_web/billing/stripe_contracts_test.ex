@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Billing.StripeContractsTest do
                function_exported?(StripeContracts, :generate_idempotency_key, 1) or
                function_exported?(StripeContracts, :generate_idempotency_key, 2) or
                function_exported?(StripeContracts, :generate_idempotency_key, 3)
-
-      # TODO: Add specific test cases for generate_idempotency_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_idempotency_key function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Billing.StripeContractsTest do
                function_exported?(StripeContracts, :validate_idempotency_key, 1) or
                function_exported?(StripeContracts, :validate_idempotency_key, 2) or
                function_exported?(StripeContracts, :validate_idempotency_key, 3)
-
-      # TODO: Add specific test cases for validate_idempotency_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "normalize_response function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Billing.StripeContractsTest do
                function_exported?(StripeContracts, :normalize_response, 1) or
                function_exported?(StripeContracts, :normalize_response, 2) or
                function_exported?(StripeContracts, :normalize_response, 3)
-
-      # TODO: Add specific test cases for normalize_response
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

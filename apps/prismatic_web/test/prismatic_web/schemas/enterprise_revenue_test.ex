@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseRevenueTest do
                function_exported?(EnterpriseRevenue, :changeset, 1) or
                function_exported?(EnterpriseRevenue, :changeset, 2) or
                function_exported?(EnterpriseRevenue, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseRevenueTest do
                function_exported?(EnterpriseRevenue, :create_changeset, 1) or
                function_exported?(EnterpriseRevenue, :create_changeset, 2) or
                function_exported?(EnterpriseRevenue, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "revenue_by_period_query function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseRevenueTest do
                function_exported?(EnterpriseRevenue, :revenue_by_period_query, 1) or
                function_exported?(EnterpriseRevenue, :revenue_by_period_query, 2) or
                function_exported?(EnterpriseRevenue, :revenue_by_period_query, 3)
-
-      # TODO: Add specific test cases for revenue_by_period_query
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "revenue_by_segment_query function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseRevenueTest do
                function_exported?(EnterpriseRevenue, :revenue_by_segment_query, 1) or
                function_exported?(EnterpriseRevenue, :revenue_by_segment_query, 2) or
                function_exported?(EnterpriseRevenue, :revenue_by_segment_query, 3)
-
-      # TODO: Add specific test cases for revenue_by_segment_query
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

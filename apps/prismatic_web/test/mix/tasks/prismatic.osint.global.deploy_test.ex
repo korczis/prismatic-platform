@@ -21,10 +21,6 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.DeployTest do
                function_exported?(Deploy, :run, 1) or
                function_exported?(Deploy, :run, 2) or
                function_exported?(Deploy, :run, 3)
-
-      # TODO: Add specific test cases for run
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

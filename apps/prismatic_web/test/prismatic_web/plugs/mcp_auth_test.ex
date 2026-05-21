@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Plugs.McpAuthTest do
                function_exported?(McpAuth, :init, 1) or
                function_exported?(McpAuth, :init, 2) or
                function_exported?(McpAuth, :init, 3)
-
-      # TODO: Add specific test cases for init
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "call function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Plugs.McpAuthTest do
                function_exported?(McpAuth, :call, 1) or
                function_exported?(McpAuth, :call, 2) or
                function_exported?(McpAuth, :call, 3)
-
-      # TODO: Add specific test cases for call
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

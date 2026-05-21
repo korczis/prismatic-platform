@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTacticsT
                function_exported?(SocialEngineeringTactics, :recognize_pretexting_patterns, 1) or
                function_exported?(SocialEngineeringTactics, :recognize_pretexting_patterns, 2) or
                function_exported?(SocialEngineeringTactics, :recognize_pretexting_patterns, 3)
-
-      # TODO: Add specific test cases for recognize_pretexting_patterns
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "model_trust_exploitation function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTacticsT
                function_exported?(SocialEngineeringTactics, :model_trust_exploitation, 1) or
                function_exported?(SocialEngineeringTactics, :model_trust_exploitation, 2) or
                function_exported?(SocialEngineeringTactics, :model_trust_exploitation, 3)
-
-      # TODO: Add specific test cases for model_trust_exploitation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "detect_reciprocity_manipulation function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTacticsT
                function_exported?(SocialEngineeringTactics, :detect_reciprocity_manipulation, 1) or
                function_exported?(SocialEngineeringTactics, :detect_reciprocity_manipulation, 2) or
                function_exported?(SocialEngineeringTactics, :detect_reciprocity_manipulation, 3)
-
-      # TODO: Add specific test cases for detect_reciprocity_manipulation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "analyze_social_proof_fabrication function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTacticsT
                function_exported?(SocialEngineeringTactics, :analyze_social_proof_fabrication, 1) or
                function_exported?(SocialEngineeringTactics, :analyze_social_proof_fabrication, 2) or
                function_exported?(SocialEngineeringTactics, :analyze_social_proof_fabrication, 3)
-
-      # TODO: Add specific test cases for analyze_social_proof_fabrication
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "identify_scarcity_tactics function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTacticsT
                function_exported?(SocialEngineeringTactics, :identify_scarcity_tactics, 1) or
                function_exported?(SocialEngineeringTactics, :identify_scarcity_tactics, 2) or
                function_exported?(SocialEngineeringTactics, :identify_scarcity_tactics, 3)
-
-      # TODO: Add specific test cases for identify_scarcity_tactics
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "detect_urgency_manipulation function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTacticsT
                function_exported?(SocialEngineeringTactics, :detect_urgency_manipulation, 1) or
                function_exported?(SocialEngineeringTactics, :detect_urgency_manipulation, 2) or
                function_exported?(SocialEngineeringTactics, :detect_urgency_manipulation, 3)
-
-      # TODO: Add specific test cases for detect_urgency_manipulation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "analyze_multi_stage_campaign function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTacticsT
                function_exported?(SocialEngineeringTactics, :analyze_multi_stage_campaign, 1) or
                function_exported?(SocialEngineeringTactics, :analyze_multi_stage_campaign, 2) or
                function_exported?(SocialEngineeringTactics, :analyze_multi_stage_campaign, 3)
-
-      # TODO: Add specific test cases for analyze_multi_stage_campaign
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

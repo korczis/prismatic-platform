@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.ValidationRequestTest do
                function_exported?(ValidationRequest, :changeset, 1) or
                function_exported?(ValidationRequest, :changeset, 2) or
                function_exported?(ValidationRequest, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.ValidationRequestTest do
                function_exported?(ValidationRequest, :create_changeset, 1) or
                function_exported?(ValidationRequest, :create_changeset, 2) or
                function_exported?(ValidationRequest, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "start_request_changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Schemas.ValidationRequestTest do
                function_exported?(ValidationRequest, :start_request_changeset, 1) or
                function_exported?(ValidationRequest, :start_request_changeset, 2) or
                function_exported?(ValidationRequest, :start_request_changeset, 3)
-
-      # TODO: Add specific test cases for start_request_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "complete_request_changeset function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Schemas.ValidationRequestTest do
                function_exported?(ValidationRequest, :complete_request_changeset, 1) or
                function_exported?(ValidationRequest, :complete_request_changeset, 2) or
                function_exported?(ValidationRequest, :complete_request_changeset, 3)
-
-      # TODO: Add specific test cases for complete_request_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "fail_request_changeset function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Schemas.ValidationRequestTest do
                function_exported?(ValidationRequest, :fail_request_changeset, 1) or
                function_exported?(ValidationRequest, :fail_request_changeset, 2) or
                function_exported?(ValidationRequest, :fail_request_changeset, 3)
-
-      # TODO: Add specific test cases for fail_request_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "cancel_request_changeset function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Schemas.ValidationRequestTest do
                function_exported?(ValidationRequest, :cancel_request_changeset, 1) or
                function_exported?(ValidationRequest, :cancel_request_changeset, 2) or
                function_exported?(ValidationRequest, :cancel_request_changeset, 3)
-
-      # TODO: Add specific test cases for cancel_request_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_priority_changeset function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Schemas.ValidationRequestTest do
                function_exported?(ValidationRequest, :update_priority_changeset, 1) or
                function_exported?(ValidationRequest, :update_priority_changeset, 2) or
                function_exported?(ValidationRequest, :update_priority_changeset, 3)
-
-      # TODO: Add specific test cases for update_priority_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

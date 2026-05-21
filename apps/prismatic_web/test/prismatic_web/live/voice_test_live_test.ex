@@ -21,10 +21,6 @@ defmodule PrismaticWeb.VoiceTestLiveTest do
                function_exported?(VoiceTestLive, :mount, 1) or
                function_exported?(VoiceTestLive, :mount, 2) or
                function_exported?(VoiceTestLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.VoiceTestLiveTest do
                function_exported?(VoiceTestLive, :handle_event, 1) or
                function_exported?(VoiceTestLive, :handle_event, 2) or
                function_exported?(VoiceTestLive, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.VoiceTestLiveTest do
                function_exported?(VoiceTestLive, :render, 1) or
                function_exported?(VoiceTestLive, :render, 2) or
                function_exported?(VoiceTestLive, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

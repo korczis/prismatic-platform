@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Live.Components.WorkflowExecutionMonitorTest do
                function_exported?(WorkflowExecutionMonitor, :render, 1) or
                function_exported?(WorkflowExecutionMonitor, :render, 2) or
                function_exported?(WorkflowExecutionMonitor, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "mount function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Live.Components.WorkflowExecutionMonitorTest do
                function_exported?(WorkflowExecutionMonitor, :mount, 1) or
                function_exported?(WorkflowExecutionMonitor, :mount, 2) or
                function_exported?(WorkflowExecutionMonitor, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Live.Components.WorkflowExecutionMonitorTest do
                function_exported?(WorkflowExecutionMonitor, :update, 1) or
                function_exported?(WorkflowExecutionMonitor, :update, 2) or
                function_exported?(WorkflowExecutionMonitor, :update, 3)
-
-      # TODO: Add specific test cases for update
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

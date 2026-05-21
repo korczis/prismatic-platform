@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Security.InputValidationTest do
                function_exported?(InputValidation, :validate_input, 1) or
                function_exported?(InputValidation, :validate_input, 2) or
                function_exported?(InputValidation, :validate_input, 3)
-
-      # TODO: Add specific test cases for validate_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "sanitize_and_validate function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Security.InputValidationTest do
                function_exported?(InputValidation, :sanitize_and_validate, 1) or
                function_exported?(InputValidation, :sanitize_and_validate, 2) or
                function_exported?(InputValidation, :sanitize_and_validate, 3)
-
-      # TODO: Add specific test cases for sanitize_and_validate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "security_check function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Security.InputValidationTest do
                function_exported?(InputValidation, :security_check, 1) or
                function_exported?(InputValidation, :security_check, 2) or
                function_exported?(InputValidation, :security_check, 3)
-
-      # TODO: Add specific test cases for security_check
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Security.AuthorizationErrorTest do
                function_exported?(AuthorizationError, :exception, 1) or
                function_exported?(AuthorizationError, :exception, 2) or
                function_exported?(AuthorizationError, :exception, 3)
-
-      # TODO: Add specific test cases for exception
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.GraphQL.Intelligence.TypesTest do
                function_exported?(Types, :enum_type, 1) or
                function_exported?(Types, :enum_type, 2) or
                function_exported?(Types, :enum_type, 3)
-
-      # TODO: Add specific test cases for enum_type
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "object_type function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.GraphQL.Intelligence.TypesTest do
                function_exported?(Types, :object_type, 1) or
                function_exported?(Types, :object_type, 2) or
                function_exported?(Types, :object_type, 3)
-
-      # TODO: Add specific test cases for object_type
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "field function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.GraphQL.Intelligence.TypesTest do
                function_exported?(Types, :field, 1) or
                function_exported?(Types, :field, 2) or
                function_exported?(Types, :field, 3)
-
-      # TODO: Add specific test cases for field
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

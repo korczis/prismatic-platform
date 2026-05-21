@@ -21,10 +21,6 @@ defmodule PrismaticWeb.ChangesetJSONTest do
                function_exported?(ChangesetJSON, :error, 1) or
                function_exported?(ChangesetJSON, :error, 2) or
                function_exported?(ChangesetJSON, :error, 3)
-
-      # TODO: Add specific test cases for error
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

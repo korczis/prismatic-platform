@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Billing.Schemas.BillingEventTest do
                function_exported?(BillingEvent, :changeset, 1) or
                function_exported?(BillingEvent, :changeset, 2) or
                function_exported?(BillingEvent, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "mark_processed function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Billing.Schemas.BillingEventTest do
                function_exported?(BillingEvent, :mark_processed, 1) or
                function_exported?(BillingEvent, :mark_processed, 2) or
                function_exported?(BillingEvent, :mark_processed, 3)
-
-      # TODO: Add specific test cases for mark_processed
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "record_error function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Billing.Schemas.BillingEventTest do
                function_exported?(BillingEvent, :record_error, 1) or
                function_exported?(BillingEvent, :record_error, 2) or
                function_exported?(BillingEvent, :record_error, 3)
-
-      # TODO: Add specific test cases for record_error
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "max_attempts_exceeded? function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Billing.Schemas.BillingEventTest do
                function_exported?(BillingEvent, :max_attempts_exceeded?, 1) or
                function_exported?(BillingEvent, :max_attempts_exceeded?, 2) or
                function_exported?(BillingEvent, :max_attempts_exceeded?, 3)
-
-      # TODO: Add specific test cases for max_attempts_exceeded?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "map_stripe_event_type function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Billing.Schemas.BillingEventTest do
                function_exported?(BillingEvent, :map_stripe_event_type, 1) or
                function_exported?(BillingEvent, :map_stripe_event_type, 2) or
                function_exported?(BillingEvent, :map_stripe_event_type, 3)
-
-      # TODO: Add specific test cases for map_stripe_event_type
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

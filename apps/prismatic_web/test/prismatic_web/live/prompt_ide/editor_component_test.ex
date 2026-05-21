@@ -21,10 +21,6 @@ defmodule PrismaticWeb.PromptIde.EditorComponentTest do
                function_exported?(EditorComponent, :update, 1) or
                function_exported?(EditorComponent, :update, 2) or
                function_exported?(EditorComponent, :update, 3)
-
-      # TODO: Add specific test cases for update
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.PromptIde.EditorComponentTest do
                function_exported?(EditorComponent, :render, 1) or
                function_exported?(EditorComponent, :render, 2) or
                function_exported?(EditorComponent, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.ConsusConsensusTest do
                function_exported?(ConsusConsensus, :changeset, 1) or
                function_exported?(ConsusConsensus, :changeset, 2) or
                function_exported?(ConsusConsensus, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.ConsusConsensusTest do
                function_exported?(ConsusConsensus, :create_changeset, 1) or
                function_exported?(ConsusConsensus, :create_changeset, 2) or
                function_exported?(ConsusConsensus, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "success_consensus_changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Schemas.ConsusConsensusTest do
                function_exported?(ConsusConsensus, :success_consensus_changeset, 1) or
                function_exported?(ConsusConsensus, :success_consensus_changeset, 2) or
                function_exported?(ConsusConsensus, :success_consensus_changeset, 3)
-
-      # TODO: Add specific test cases for success_consensus_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

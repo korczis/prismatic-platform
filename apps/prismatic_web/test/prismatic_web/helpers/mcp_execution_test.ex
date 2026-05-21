@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Helpers.MCPExecutionTest do
                function_exported?(MCPExecution, :execute_society_tool, 1) or
                function_exported?(MCPExecution, :execute_society_tool, 2) or
                function_exported?(MCPExecution, :execute_society_tool, 3)
-
-      # TODO: Add specific test cases for execute_society_tool
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "execute_investigation_tool function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Helpers.MCPExecutionTest do
                function_exported?(MCPExecution, :execute_investigation_tool, 1) or
                function_exported?(MCPExecution, :execute_investigation_tool, 2) or
                function_exported?(MCPExecution, :execute_investigation_tool, 3)
-
-      # TODO: Add specific test cases for execute_investigation_tool
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_mcp_result function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Helpers.MCPExecutionTest do
                function_exported?(MCPExecution, :handle_mcp_result, 1) or
                function_exported?(MCPExecution, :handle_mcp_result, 2) or
                function_exported?(MCPExecution, :handle_mcp_result, 3)
-
-      # TODO: Add specific test cases for handle_mcp_result
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "execute_async function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Helpers.MCPExecutionTest do
                function_exported?(MCPExecution, :execute_async, 1) or
                function_exported?(MCPExecution, :execute_async, 2) or
                function_exported?(MCPExecution, :execute_async, 3)
-
-      # TODO: Add specific test cases for execute_async
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

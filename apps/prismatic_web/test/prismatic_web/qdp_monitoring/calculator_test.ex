@@ -21,10 +21,6 @@ defmodule PrismaticWeb.QdpMonitoring.CalculatorTest do
                function_exported?(Calculator, :calculate_qdp_change, 1) or
                function_exported?(Calculator, :calculate_qdp_change, 2) or
                function_exported?(Calculator, :calculate_qdp_change, 3)
-
-      # TODO: Add specific test cases for calculate_qdp_change
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

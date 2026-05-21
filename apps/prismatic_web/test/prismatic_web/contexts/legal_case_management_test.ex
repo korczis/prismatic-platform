@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Contexts.LegalCaseManagementTest do
                function_exported?(LegalCaseManagement, :get_case, 1) or
                function_exported?(LegalCaseManagement, :get_case, 2) or
                function_exported?(LegalCaseManagement, :get_case, 3)
-
-      # TODO: Add specific test cases for get_case
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_performance_metrics function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Contexts.LegalCaseManagementTest do
                function_exported?(LegalCaseManagement, :calculate_performance_metrics, 1) or
                function_exported?(LegalCaseManagement, :calculate_performance_metrics, 2) or
                function_exported?(LegalCaseManagement, :calculate_performance_metrics, 3)
-
-      # TODO: Add specific test cases for calculate_performance_metrics
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_benchmark_cases function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Contexts.LegalCaseManagementTest do
                function_exported?(LegalCaseManagement, :get_benchmark_cases, 1) or
                function_exported?(LegalCaseManagement, :get_benchmark_cases, 2) or
                function_exported?(LegalCaseManagement, :get_benchmark_cases, 3)
-
-      # TODO: Add specific test cases for get_benchmark_cases
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "analyze_strategies function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Contexts.LegalCaseManagementTest do
                function_exported?(LegalCaseManagement, :analyze_strategies, 1) or
                function_exported?(LegalCaseManagement, :analyze_strategies, 2) or
                function_exported?(LegalCaseManagement, :analyze_strategies, 3)
-
-      # TODO: Add specific test cases for analyze_strategies
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_roi function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Contexts.LegalCaseManagementTest do
                function_exported?(LegalCaseManagement, :calculate_roi, 1) or
                function_exported?(LegalCaseManagement, :calculate_roi, 2) or
                function_exported?(LegalCaseManagement, :calculate_roi, 3)
-
-      # TODO: Add specific test cases for calculate_roi
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "clear_case_cache function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Contexts.LegalCaseManagementTest do
                function_exported?(LegalCaseManagement, :clear_case_cache, 1) or
                function_exported?(LegalCaseManagement, :clear_case_cache, 2) or
                function_exported?(LegalCaseManagement, :clear_case_cache, 3)
-
-      # TODO: Add specific test cases for clear_case_cache
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

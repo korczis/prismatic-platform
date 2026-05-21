@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Live.LLM.StreamingResponseComponentTest do
                function_exported?(StreamingResponseComponent, :render, 1) or
                function_exported?(StreamingResponseComponent, :render, 2) or
                function_exported?(StreamingResponseComponent, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Live.LLM.StreamingResponseComponentTest do
                function_exported?(StreamingResponseComponent, :update, 1) or
                function_exported?(StreamingResponseComponent, :update, 2) or
                function_exported?(StreamingResponseComponent, :update, 3)
-
-      # TODO: Add specific test cases for update
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Live.LLM.StreamingResponseComponentTest do
                function_exported?(StreamingResponseComponent, :handle_event, 1) or
                function_exported?(StreamingResponseComponent, :handle_event, 2) or
                function_exported?(StreamingResponseComponent, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

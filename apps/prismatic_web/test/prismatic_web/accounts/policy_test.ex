@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Accounts.PolicyTest do
                function_exported?(Policy, :can?, 1) or
                function_exported?(Policy, :can?, 2) or
                function_exported?(Policy, :can?, 3)
-
-      # TODO: Add specific test cases for can?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

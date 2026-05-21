@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
                function_exported?(AccountLockout, :record_failed_login, 1) or
                function_exported?(AccountLockout, :record_failed_login, 2) or
                function_exported?(AccountLockout, :record_failed_login, 3)
-
-      # TODO: Add specific test cases for record_failed_login
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "clear_failed_logins function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
                function_exported?(AccountLockout, :clear_failed_logins, 1) or
                function_exported?(AccountLockout, :clear_failed_logins, 2) or
                function_exported?(AccountLockout, :clear_failed_logins, 3)
-
-      # TODO: Add specific test cases for clear_failed_logins
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "lock_account function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
                function_exported?(AccountLockout, :lock_account, 1) or
                function_exported?(AccountLockout, :lock_account, 2) or
                function_exported?(AccountLockout, :lock_account, 3)
-
-      # TODO: Add specific test cases for lock_account
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "unlock_account function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
                function_exported?(AccountLockout, :unlock_account, 1) or
                function_exported?(AccountLockout, :unlock_account, 2) or
                function_exported?(AccountLockout, :unlock_account, 3)
-
-      # TODO: Add specific test cases for unlock_account
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "account_locked? function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
                function_exported?(AccountLockout, :account_locked?, 1) or
                function_exported?(AccountLockout, :account_locked?, 2) or
                function_exported?(AccountLockout, :account_locked?, 3)
-
-      # TODO: Add specific test cases for account_locked?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "time_until_unlock function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
                function_exported?(AccountLockout, :time_until_unlock, 1) or
                function_exported?(AccountLockout, :time_until_unlock, 2) or
                function_exported?(AccountLockout, :time_until_unlock, 3)
-
-      # TODO: Add specific test cases for time_until_unlock
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

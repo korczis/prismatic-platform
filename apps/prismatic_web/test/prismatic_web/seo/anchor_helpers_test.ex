@@ -21,10 +21,6 @@ defmodule PrismaticWeb.SEO.AnchorHelpersTest do
                function_exported?(AnchorHelpers, :add_heading_ids, 1) or
                function_exported?(AnchorHelpers, :add_heading_ids, 2) or
                function_exported?(AnchorHelpers, :add_heading_ids, 3)
-
-      # TODO: Add specific test cases for add_heading_ids
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "generate_slug function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.SEO.AnchorHelpersTest do
                function_exported?(AnchorHelpers, :generate_slug, 1) or
                function_exported?(AnchorHelpers, :generate_slug, 2) or
                function_exported?(AnchorHelpers, :generate_slug, 3)
-
-      # TODO: Add specific test cases for generate_slug
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "extract_toc function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.SEO.AnchorHelpersTest do
                function_exported?(AnchorHelpers, :extract_toc, 1) or
                function_exported?(AnchorHelpers, :extract_toc, 2) or
                function_exported?(AnchorHelpers, :extract_toc, 3)
-
-      # TODO: Add specific test cases for extract_toc
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "add_anchor_links function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.SEO.AnchorHelpersTest do
                function_exported?(AnchorHelpers, :add_anchor_links, 1) or
                function_exported?(AnchorHelpers, :add_anchor_links, 2) or
                function_exported?(AnchorHelpers, :add_anchor_links, 3)
-
-      # TODO: Add specific test cases for add_anchor_links
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "optimize_headings function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.SEO.AnchorHelpersTest do
                function_exported?(AnchorHelpers, :optimize_headings, 1) or
                function_exported?(AnchorHelpers, :optimize_headings, 2) or
                function_exported?(AnchorHelpers, :optimize_headings, 3)
-
-      # TODO: Add specific test cases for optimize_headings
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

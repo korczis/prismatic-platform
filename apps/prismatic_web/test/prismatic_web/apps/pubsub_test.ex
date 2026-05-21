@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Apps.PubSubTest do
                function_exported?(PubSub, :broadcast_app_registered, 1) or
                function_exported?(PubSub, :broadcast_app_registered, 2) or
                function_exported?(PubSub, :broadcast_app_registered, 3)
-
-      # TODO: Add specific test cases for broadcast_app_registered
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "broadcast_app_updated function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Apps.PubSubTest do
                function_exported?(PubSub, :broadcast_app_updated, 1) or
                function_exported?(PubSub, :broadcast_app_updated, 2) or
                function_exported?(PubSub, :broadcast_app_updated, 3)
-
-      # TODO: Add specific test cases for broadcast_app_updated
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "broadcast_app_deleted function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Apps.PubSubTest do
                function_exported?(PubSub, :broadcast_app_deleted, 1) or
                function_exported?(PubSub, :broadcast_app_deleted, 2) or
                function_exported?(PubSub, :broadcast_app_deleted, 3)
-
-      # TODO: Add specific test cases for broadcast_app_deleted
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "broadcast_health_status_changed function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Apps.PubSubTest do
                function_exported?(PubSub, :broadcast_health_status_changed, 1) or
                function_exported?(PubSub, :broadcast_health_status_changed, 2) or
                function_exported?(PubSub, :broadcast_health_status_changed, 3)
-
-      # TODO: Add specific test cases for broadcast_health_status_changed
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "broadcast_metrics_updated function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Apps.PubSubTest do
                function_exported?(PubSub, :broadcast_metrics_updated, 1) or
                function_exported?(PubSub, :broadcast_metrics_updated, 2) or
                function_exported?(PubSub, :broadcast_metrics_updated, 3)
-
-      # TODO: Add specific test cases for broadcast_metrics_updated
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "broadcast_usage_recorded function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Apps.PubSubTest do
                function_exported?(PubSub, :broadcast_usage_recorded, 1) or
                function_exported?(PubSub, :broadcast_usage_recorded, 2) or
                function_exported?(PubSub, :broadcast_usage_recorded, 3)
-
-      # TODO: Add specific test cases for broadcast_usage_recorded
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "subscribe_app function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Apps.PubSubTest do
                function_exported?(PubSub, :subscribe_app, 1) or
                function_exported?(PubSub, :subscribe_app, 2) or
                function_exported?(PubSub, :subscribe_app, 3)
-
-      # TODO: Add specific test cases for subscribe_app
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

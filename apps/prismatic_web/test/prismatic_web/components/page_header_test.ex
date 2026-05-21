@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.PageHeaderTest do
                function_exported?(PageHeader, :page_header, 1) or
                function_exported?(PageHeader, :page_header, 2) or
                function_exported?(PageHeader, :page_header, 3)
-
-      # TODO: Add specific test cases for page_header
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
                function_exported?(EuOsintProviders, :search, 1) or
                function_exported?(EuOsintProviders, :search, 2) or
                function_exported?(EuOsintProviders, :search, 3)
-
-      # TODO: Add specific test cases for search
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_provider_index function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
                function_exported?(EuOsintProviders, :update_provider_index, 1) or
                function_exported?(EuOsintProviders, :update_provider_index, 2) or
                function_exported?(EuOsintProviders, :update_provider_index, 3)
-
-      # TODO: Add specific test cases for update_provider_index
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_search_suggestions function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
                function_exported?(EuOsintProviders, :get_search_suggestions, 1) or
                function_exported?(EuOsintProviders, :get_search_suggestions, 2) or
                function_exported?(EuOsintProviders, :get_search_suggestions, 3)
-
-      # TODO: Add specific test cases for get_search_suggestions
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list_providers function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
                function_exported?(EuOsintProviders, :list_providers, 1) or
                function_exported?(EuOsintProviders, :list_providers, 2) or
                function_exported?(EuOsintProviders, :list_providers, 3)
-
-      # TODO: Add specific test cases for list_providers
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_provider function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
                function_exported?(EuOsintProviders, :get_provider, 1) or
                function_exported?(EuOsintProviders, :get_provider, 2) or
                function_exported?(EuOsintProviders, :get_provider, 3)
-
-      # TODO: Add specific test cases for get_provider
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "test_provider function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
                function_exported?(EuOsintProviders, :test_provider, 1) or
                function_exported?(EuOsintProviders, :test_provider, 2) or
                function_exported?(EuOsintProviders, :test_provider, 3)
-
-      # TODO: Add specific test cases for test_provider
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_provider_metrics function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
                function_exported?(EuOsintProviders, :get_provider_metrics, 1) or
                function_exported?(EuOsintProviders, :get_provider_metrics, 2) or
                function_exported?(EuOsintProviders, :get_provider_metrics, 3)
-
-      # TODO: Add specific test cases for get_provider_metrics
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_aggregate_metrics function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
                function_exported?(EuOsintProviders, :get_aggregate_metrics, 1) or
                function_exported?(EuOsintProviders, :get_aggregate_metrics, 2) or
                function_exported?(EuOsintProviders, :get_aggregate_metrics, 3)
-
-      # TODO: Add specific test cases for get_aggregate_metrics
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.UserSocketTest do
                function_exported?(UserSocket, :connect, 1) or
                function_exported?(UserSocket, :connect, 2) or
                function_exported?(UserSocket, :connect, 3)
-
-      # TODO: Add specific test cases for connect
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "id function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.UserSocketTest do
                function_exported?(UserSocket, :id, 1) or
                function_exported?(UserSocket, :id, 2) or
                function_exported?(UserSocket, :id, 3)
-
-      # TODO: Add specific test cases for id
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

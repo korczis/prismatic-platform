@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.PolicyEngineTest do
                function_exported?(PolicyEngine, :check_policies, 1) or
                function_exported?(PolicyEngine, :check_policies, 2) or
                function_exported?(PolicyEngine, :check_policies, 3)
-
-      # TODO: Add specific test cases for check_policies
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "pii_check function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Ops.PolicyEngineTest do
                function_exported?(PolicyEngine, :pii_check, 1) or
                function_exported?(PolicyEngine, :pii_check, 2) or
                function_exported?(PolicyEngine, :pii_check, 3)
-
-      # TODO: Add specific test cases for pii_check
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "consent_check function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Ops.PolicyEngineTest do
                function_exported?(PolicyEngine, :consent_check, 1) or
                function_exported?(PolicyEngine, :consent_check, 2) or
                function_exported?(PolicyEngine, :consent_check, 3)
-
-      # TODO: Add specific test cases for consent_check
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "quota_check function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Ops.PolicyEngineTest do
                function_exported?(PolicyEngine, :quota_check, 1) or
                function_exported?(PolicyEngine, :quota_check, 2) or
                function_exported?(PolicyEngine, :quota_check, 3)
-
-      # TODO: Add specific test cases for quota_check
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "ttl_check function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Ops.PolicyEngineTest do
                function_exported?(PolicyEngine, :ttl_check, 1) or
                function_exported?(PolicyEngine, :ttl_check, 2) or
                function_exported?(PolicyEngine, :ttl_check, 3)
-
-      # TODO: Add specific test cases for ttl_check
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "audit_complete_check function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Ops.PolicyEngineTest do
                function_exported?(PolicyEngine, :audit_complete_check, 1) or
                function_exported?(PolicyEngine, :audit_complete_check, 2) or
                function_exported?(PolicyEngine, :audit_complete_check, 3)
-
-      # TODO: Add specific test cases for audit_complete_check
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "classification_check function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Ops.PolicyEngineTest do
                function_exported?(PolicyEngine, :classification_check, 1) or
                function_exported?(PolicyEngine, :classification_check, 2) or
                function_exported?(PolicyEngine, :classification_check, 3)
-
-      # TODO: Add specific test cases for classification_check
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

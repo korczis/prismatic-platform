@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Conversation.SentimentAnalyzerTest do
                function_exported?(SentimentAnalyzer, :analyze, 1) or
                function_exported?(SentimentAnalyzer, :analyze, 2) or
                function_exported?(SentimentAnalyzer, :analyze, 3)
-
-      # TODO: Add specific test cases for analyze
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "analyze_trend function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Conversation.SentimentAnalyzerTest do
                function_exported?(SentimentAnalyzer, :analyze_trend, 1) or
                function_exported?(SentimentAnalyzer, :analyze_trend, 2) or
                function_exported?(SentimentAnalyzer, :analyze_trend, 3)
-
-      # TODO: Add specific test cases for analyze_trend
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

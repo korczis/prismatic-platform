@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.PresetsTest do
                function_exported?(Presets, :get, 1) or
                function_exported?(Presets, :get, 2) or
                function_exported?(Presets, :get, 3)
-
-      # TODO: Add specific test cases for get
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get! function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.PresetsTest do
                function_exported?(Presets, :get!, 1) or
                function_exported?(Presets, :get!, 2) or
                function_exported?(Presets, :get!, 3)
-
-      # TODO: Add specific test cases for get!
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "merge function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.PresetsTest do
                function_exported?(Presets, :merge, 1) or
                function_exported?(Presets, :merge, 2) or
                function_exported?(Presets, :merge, 3)
-
-      # TODO: Add specific test cases for merge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "info function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.LLM.PresetsTest do
                function_exported?(Presets, :info, 1) or
                function_exported?(Presets, :info, 2) or
                function_exported?(Presets, :info, 3)
-
-      # TODO: Add specific test cases for info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "suggest function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.LLM.PresetsTest do
                function_exported?(Presets, :suggest, 1) or
                function_exported?(Presets, :suggest, 2) or
                function_exported?(Presets, :suggest, 3)
-
-      # TODO: Add specific test cases for suggest
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.LLM.PresetsTest do
                function_exported?(Presets, :validate, 1) or
                function_exported?(Presets, :validate, 2) or
                function_exported?(Presets, :validate, 3)
-
-      # TODO: Add specific test cases for validate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

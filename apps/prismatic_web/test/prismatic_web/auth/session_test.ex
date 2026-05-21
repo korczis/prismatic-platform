@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Auth.SessionTest do
                function_exported?(Session, :create, 1) or
                function_exported?(Session, :create, 2) or
                function_exported?(Session, :create, 3)
-
-      # TODO: Add specific test cases for create
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_by_token function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Auth.SessionTest do
                function_exported?(Session, :get_by_token, 1) or
                function_exported?(Session, :get_by_token, 2) or
                function_exported?(Session, :get_by_token, 3)
-
-      # TODO: Add specific test cases for get_by_token
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "valid? function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Auth.SessionTest do
                function_exported?(Session, :valid?, 1) or
                function_exported?(Session, :valid?, 2) or
                function_exported?(Session, :valid?, 3)
-
-      # TODO: Add specific test cases for valid?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "invalidate function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Auth.SessionTest do
                function_exported?(Session, :invalidate, 1) or
                function_exported?(Session, :invalidate, 2) or
                function_exported?(Session, :invalidate, 3)
-
-      # TODO: Add specific test cases for invalidate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

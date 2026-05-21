@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Security.MycelialValidatorTest do
                function_exported?(MycelialValidator, :validate_provider, 1) or
                function_exported?(MycelialValidator, :validate_provider, 2) or
                function_exported?(MycelialValidator, :validate_provider, 3)
-
-      # TODO: Add specific test cases for validate_provider
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_view_mode function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Security.MycelialValidatorTest do
                function_exported?(MycelialValidator, :validate_view_mode, 1) or
                function_exported?(MycelialValidator, :validate_view_mode, 2) or
                function_exported?(MycelialValidator, :validate_view_mode, 3)
-
-      # TODO: Add specific test cases for validate_view_mode
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_health_filter function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Security.MycelialValidatorTest do
                function_exported?(MycelialValidator, :validate_health_filter, 1) or
                function_exported?(MycelialValidator, :validate_health_filter, 2) or
                function_exported?(MycelialValidator, :validate_health_filter, 3)
-
-      # TODO: Add specific test cases for validate_health_filter
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_provider_with_fallback function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Security.MycelialValidatorTest do
                function_exported?(MycelialValidator, :validate_provider_with_fallback, 1) or
                function_exported?(MycelialValidator, :validate_provider_with_fallback, 2) or
                function_exported?(MycelialValidator, :validate_provider_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_provider_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_view_mode_with_fallback function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Security.MycelialValidatorTest do
                function_exported?(MycelialValidator, :validate_view_mode_with_fallback, 1) or
                function_exported?(MycelialValidator, :validate_view_mode_with_fallback, 2) or
                function_exported?(MycelialValidator, :validate_view_mode_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_view_mode_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_health_filter_with_fallback function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Security.MycelialValidatorTest do
                function_exported?(MycelialValidator, :validate_health_filter_with_fallback, 1) or
                function_exported?(MycelialValidator, :validate_health_filter_with_fallback, 2) or
                function_exported?(MycelialValidator, :validate_health_filter_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_health_filter_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

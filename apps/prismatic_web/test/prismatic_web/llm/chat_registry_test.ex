@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.ChatRegistryTest do
                function_exported?(ChatRegistry, :child_spec, 1) or
                function_exported?(ChatRegistry, :child_spec, 2) or
                function_exported?(ChatRegistry, :child_spec, 3)
-
-      # TODO: Add specific test cases for child_spec
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

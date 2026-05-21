@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.VoiceInputTest do
                function_exported?(VoiceInput, :ptt_button, 1) or
                function_exported?(VoiceInput, :ptt_button, 2) or
                function_exported?(VoiceInput, :ptt_button, 3)
-
-      # TODO: Add specific test cases for ptt_button
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "audio_level_meter function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.VoiceInputTest do
                function_exported?(VoiceInput, :audio_level_meter, 1) or
                function_exported?(VoiceInput, :audio_level_meter, 2) or
                function_exported?(VoiceInput, :audio_level_meter, 3)
-
-      # TODO: Add specific test cases for audio_level_meter
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "voice_settings function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.VoiceInputTest do
                function_exported?(VoiceInput, :voice_settings, 1) or
                function_exported?(VoiceInput, :voice_settings, 2) or
                function_exported?(VoiceInput, :voice_settings, 3)
-
-      # TODO: Add specific test cases for voice_settings
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "audio_playback_indicator function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.VoiceInputTest do
                function_exported?(VoiceInput, :audio_playback_indicator, 1) or
                function_exported?(VoiceInput, :audio_playback_indicator, 2) or
                function_exported?(VoiceInput, :audio_playback_indicator, 3)
-
-      # TODO: Add specific test cases for audio_playback_indicator
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "ptt_input_button function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Components.VoiceInputTest do
                function_exported?(VoiceInput, :ptt_input_button, 1) or
                function_exported?(VoiceInput, :ptt_input_button, 2) or
                function_exported?(VoiceInput, :ptt_input_button, 3)
-
-      # TODO: Add specific test cases for ptt_input_button
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

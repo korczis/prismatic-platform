@@ -21,10 +21,6 @@ defmodule PrismaticWeb.DemoTest do
                function_exported?(Demo, :create_demo_run, 1) or
                function_exported?(Demo, :create_demo_run, 2) or
                function_exported?(Demo, :create_demo_run, 3)
-
-      # TODO: Add specific test cases for create_demo_run
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_demo_run function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.DemoTest do
                function_exported?(Demo, :update_demo_run, 1) or
                function_exported?(Demo, :update_demo_run, 2) or
                function_exported?(Demo, :update_demo_run, 3)
-
-      # TODO: Add specific test cases for update_demo_run
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "complete_demo_run function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.DemoTest do
                function_exported?(Demo, :complete_demo_run, 1) or
                function_exported?(Demo, :complete_demo_run, 2) or
                function_exported?(Demo, :complete_demo_run, 3)
-
-      # TODO: Add specific test cases for complete_demo_run
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_demo_run_by_run_id function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.DemoTest do
                function_exported?(Demo, :get_demo_run_by_run_id, 1) or
                function_exported?(Demo, :get_demo_run_by_run_id, 2) or
                function_exported?(Demo, :get_demo_run_by_run_id, 3)
-
-      # TODO: Add specific test cases for get_demo_run_by_run_id
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list_completed_runs function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.DemoTest do
                function_exported?(Demo, :list_completed_runs, 1) or
                function_exported?(Demo, :list_completed_runs, 2) or
                function_exported?(Demo, :list_completed_runs, 3)
-
-      # TODO: Add specific test cases for list_completed_runs
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_scenario_trends function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.DemoTest do
                function_exported?(Demo, :get_scenario_trends, 1) or
                function_exported?(Demo, :get_scenario_trends, 2) or
                function_exported?(Demo, :get_scenario_trends, 3)
-
-      # TODO: Add specific test cases for get_scenario_trends
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "compare_scenarios function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.DemoTest do
                function_exported?(Demo, :compare_scenarios, 1) or
                function_exported?(Demo, :compare_scenarios, 2) or
                function_exported?(Demo, :compare_scenarios, 3)
-
-      # TODO: Add specific test cases for compare_scenarios
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_daily_metrics function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.DemoTest do
                function_exported?(Demo, :get_daily_metrics, 1) or
                function_exported?(Demo, :get_daily_metrics, 2) or
                function_exported?(Demo, :get_daily_metrics, 3)
-
-      # TODO: Add specific test cases for get_daily_metrics
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_best_run function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.DemoTest do
                function_exported?(Demo, :get_best_run, 1) or
                function_exported?(Demo, :get_best_run, 2) or
                function_exported?(Demo, :get_best_run, 3)
-
-      # TODO: Add specific test cases for get_best_run
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "cleanup_old_runs function is properly defined" do
@@ -129,10 +93,6 @@ defmodule PrismaticWeb.DemoTest do
                function_exported?(Demo, :cleanup_old_runs, 1) or
                function_exported?(Demo, :cleanup_old_runs, 2) or
                function_exported?(Demo, :cleanup_old_runs, 3)
-
-      # TODO: Add specific test cases for cleanup_old_runs
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

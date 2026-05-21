@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.BlackOps.OperationsRegistryTest do
                function_exported?(OperationsRegistry, :list_operations_by_category, 1) or
                function_exported?(OperationsRegistry, :list_operations_by_category, 2) or
                function_exported?(OperationsRegistry, :list_operations_by_category, 3)
-
-      # TODO: Add specific test cases for list_operations_by_category
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_operation function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Ops.BlackOps.OperationsRegistryTest do
                function_exported?(OperationsRegistry, :get_operation, 1) or
                function_exported?(OperationsRegistry, :get_operation, 2) or
                function_exported?(OperationsRegistry, :get_operation, 3)
-
-      # TODO: Add specific test cases for get_operation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "execute_operation function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Ops.BlackOps.OperationsRegistryTest do
                function_exported?(OperationsRegistry, :execute_operation, 1) or
                function_exported?(OperationsRegistry, :execute_operation, 2) or
                function_exported?(OperationsRegistry, :execute_operation, 3)
-
-      # TODO: Add specific test cases for execute_operation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "search_operations function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Ops.BlackOps.OperationsRegistryTest do
                function_exported?(OperationsRegistry, :search_operations, 1) or
                function_exported?(OperationsRegistry, :search_operations, 2) or
                function_exported?(OperationsRegistry, :search_operations, 3)
-
-      # TODO: Add specific test cases for search_operations
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

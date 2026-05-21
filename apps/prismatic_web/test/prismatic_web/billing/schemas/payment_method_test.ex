@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethodTest do
                function_exported?(PaymentMethod, :changeset, 1) or
                function_exported?(PaymentMethod, :changeset, 2) or
                function_exported?(PaymentMethod, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "mark_default function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethodTest do
                function_exported?(PaymentMethod, :mark_default, 1) or
                function_exported?(PaymentMethod, :mark_default, 2) or
                function_exported?(PaymentMethod, :mark_default, 3)
-
-      # TODO: Add specific test cases for mark_default
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "mark_inactive function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethodTest do
                function_exported?(PaymentMethod, :mark_inactive, 1) or
                function_exported?(PaymentMethod, :mark_inactive, 2) or
                function_exported?(PaymentMethod, :mark_inactive, 3)
-
-      # TODO: Add specific test cases for mark_inactive
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "mark_verified function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethodTest do
                function_exported?(PaymentMethod, :mark_verified, 1) or
                function_exported?(PaymentMethod, :mark_verified, 2) or
                function_exported?(PaymentMethod, :mark_verified, 3)
-
-      # TODO: Add specific test cases for mark_verified
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "card_expired? function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethodTest do
                function_exported?(PaymentMethod, :card_expired?, 1) or
                function_exported?(PaymentMethod, :card_expired?, 2) or
                function_exported?(PaymentMethod, :card_expired?, 3)
-
-      # TODO: Add specific test cases for card_expired?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "card_expiring_soon? function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethodTest do
                function_exported?(PaymentMethod, :card_expiring_soon?, 1) or
                function_exported?(PaymentMethod, :card_expiring_soon?, 2) or
                function_exported?(PaymentMethod, :card_expiring_soon?, 3)
-
-      # TODO: Add specific test cases for card_expiring_soon?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "display_name function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethodTest do
                function_exported?(PaymentMethod, :display_name, 1) or
                function_exported?(PaymentMethod, :display_name, 2) or
                function_exported?(PaymentMethod, :display_name, 3)
-
-      # TODO: Add specific test cases for display_name
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

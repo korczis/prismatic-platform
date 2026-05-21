@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.MycelialComponentsTest do
                function_exported?(MycelialComponents, :network_graph, 1) or
                function_exported?(MycelialComponents, :network_graph, 2) or
                function_exported?(MycelialComponents, :network_graph, 3)
-
-      # TODO: Add specific test cases for network_graph
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "propagation_status function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.MycelialComponentsTest do
                function_exported?(MycelialComponents, :propagation_status, 1) or
                function_exported?(MycelialComponents, :propagation_status, 2) or
                function_exported?(MycelialComponents, :propagation_status, 3)
-
-      # TODO: Add specific test cases for propagation_status
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "health_indicator function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.MycelialComponentsTest do
                function_exported?(MycelialComponents, :health_indicator, 1) or
                function_exported?(MycelialComponents, :health_indicator, 2) or
                function_exported?(MycelialComponents, :health_indicator, 3)
-
-      # TODO: Add specific test cases for health_indicator
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "evolution_timeline function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.MycelialComponentsTest do
                function_exported?(MycelialComponents, :evolution_timeline, 1) or
                function_exported?(MycelialComponents, :evolution_timeline, 2) or
                function_exported?(MycelialComponents, :evolution_timeline, 3)
-
-      # TODO: Add specific test cases for evolution_timeline
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "editor_connection function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Components.MycelialComponentsTest do
                function_exported?(MycelialComponents, :editor_connection, 1) or
                function_exported?(MycelialComponents, :editor_connection, 2) or
                function_exported?(MycelialComponents, :editor_connection, 3)
-
-      # TODO: Add specific test cases for editor_connection
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "emergence_alert function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Components.MycelialComponentsTest do
                function_exported?(MycelialComponents, :emergence_alert, 1) or
                function_exported?(MycelialComponents, :emergence_alert, 2) or
                function_exported?(MycelialComponents, :emergence_alert, 3)
-
-      # TODO: Add specific test cases for emergence_alert
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "pattern_flow function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Components.MycelialComponentsTest do
                function_exported?(MycelialComponents, :pattern_flow, 1) or
                function_exported?(MycelialComponents, :pattern_flow, 2) or
                function_exported?(MycelialComponents, :pattern_flow, 3)
-
-      # TODO: Add specific test cases for pattern_flow
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "sync_progress function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Components.MycelialComponentsTest do
                function_exported?(MycelialComponents, :sync_progress, 1) or
                function_exported?(MycelialComponents, :sync_progress, 2) or
                function_exported?(MycelialComponents, :sync_progress, 3)
-
-      # TODO: Add specific test cases for sync_progress
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

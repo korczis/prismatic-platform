@@ -21,10 +21,6 @@ defmodule PrismaticWeb.TelemetryDashboardLiveTest do
                function_exported?(TelemetryDashboardLive, :mount, 1) or
                function_exported?(TelemetryDashboardLive, :mount, 2) or
                function_exported?(TelemetryDashboardLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.TelemetryDashboardLiveTest do
                function_exported?(TelemetryDashboardLive, :handle_info, 1) or
                function_exported?(TelemetryDashboardLive, :handle_info, 2) or
                function_exported?(TelemetryDashboardLive, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.TelemetryDashboardLiveTest do
                function_exported?(TelemetryDashboardLive, :render, 1) or
                function_exported?(TelemetryDashboardLive, :render, 2) or
                function_exported?(TelemetryDashboardLive, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

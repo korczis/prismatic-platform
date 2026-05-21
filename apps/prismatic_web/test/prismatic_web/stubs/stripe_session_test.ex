@@ -21,10 +21,6 @@ defmodule Stripe.SessionTest do
                function_exported?(Session, :create, 1) or
                function_exported?(Session, :create, 2) or
                function_exported?(Session, :create, 3)
-
-      # TODO: Add specific test cases for create
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "retrieve function is properly defined" do
@@ -33,10 +29,6 @@ defmodule Stripe.SessionTest do
                function_exported?(Session, :retrieve, 1) or
                function_exported?(Session, :retrieve, 2) or
                function_exported?(Session, :retrieve, 3)
-
-      # TODO: Add specific test cases for retrieve
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list function is properly defined" do
@@ -45,10 +37,6 @@ defmodule Stripe.SessionTest do
                function_exported?(Session, :list, 1) or
                function_exported?(Session, :list, 2) or
                function_exported?(Session, :list, 3)
-
-      # TODO: Add specific test cases for list
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "expire function is properly defined" do
@@ -57,10 +45,6 @@ defmodule Stripe.SessionTest do
                function_exported?(Session, :expire, 1) or
                function_exported?(Session, :expire, 2) or
                function_exported?(Session, :expire, 3)
-
-      # TODO: Add specific test cases for expire
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

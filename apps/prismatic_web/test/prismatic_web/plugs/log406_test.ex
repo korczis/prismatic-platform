@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Plugs.Log406Test do
                function_exported?(Log406, :init, 1) or
                function_exported?(Log406, :init, 2) or
                function_exported?(Log406, :init, 3)
-
-      # TODO: Add specific test cases for init
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "call function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Plugs.Log406Test do
                function_exported?(Log406, :call, 1) or
                function_exported?(Log406, :call, 2) or
                function_exported?(Log406, :call, 3)
-
-      # TODO: Add specific test cases for call
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

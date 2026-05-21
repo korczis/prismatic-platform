@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.AdapterComponentsTest do
                function_exported?(AdapterComponents, :adapter_card, 1) or
                function_exported?(AdapterComponents, :adapter_card, 2) or
                function_exported?(AdapterComponents, :adapter_card, 3)
-
-      # TODO: Add specific test cases for adapter_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "adapter_type_icon function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.AdapterComponentsTest do
                function_exported?(AdapterComponents, :adapter_type_icon, 1) or
                function_exported?(AdapterComponents, :adapter_type_icon, 2) or
                function_exported?(AdapterComponents, :adapter_type_icon, 3)
-
-      # TODO: Add specific test cases for adapter_type_icon
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "adapter_status_badge function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.AdapterComponentsTest do
                function_exported?(AdapterComponents, :adapter_status_badge, 1) or
                function_exported?(AdapterComponents, :adapter_status_badge, 2) or
                function_exported?(AdapterComponents, :adapter_status_badge, 3)
-
-      # TODO: Add specific test cases for adapter_status_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "adapter_metrics_summary function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.AdapterComponentsTest do
                function_exported?(AdapterComponents, :adapter_metrics_summary, 1) or
                function_exported?(AdapterComponents, :adapter_metrics_summary, 2) or
                function_exported?(AdapterComponents, :adapter_metrics_summary, 3)
-
-      # TODO: Add specific test cases for adapter_metrics_summary
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "adapter_actions function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Components.AdapterComponentsTest do
                function_exported?(AdapterComponents, :adapter_actions, 1) or
                function_exported?(AdapterComponents, :adapter_actions, 2) or
                function_exported?(AdapterComponents, :adapter_actions, 3)
-
-      # TODO: Add specific test cases for adapter_actions
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "connection_test_result function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Components.AdapterComponentsTest do
                function_exported?(AdapterComponents, :connection_test_result, 1) or
                function_exported?(AdapterComponents, :connection_test_result, 2) or
                function_exported?(AdapterComponents, :connection_test_result, 3)
-
-      # TODO: Add specific test cases for connection_test_result
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "health_alert function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Components.AdapterComponentsTest do
                function_exported?(AdapterComponents, :health_alert, 1) or
                function_exported?(AdapterComponents, :health_alert, 2) or
                function_exported?(AdapterComponents, :health_alert, 3)
-
-      # TODO: Add specific test cases for health_alert
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

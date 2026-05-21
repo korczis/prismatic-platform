@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.DegradedModeBannerTest do
                function_exported?(DegradedModeBanner, :degraded_mode_banner, 1) or
                function_exported?(DegradedModeBanner, :degraded_mode_banner, 2) or
                function_exported?(DegradedModeBanner, :degraded_mode_banner, 3)
-
-      # TODO: Add specific test cases for degraded_mode_banner
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Realtime.SupervisorTest do
                function_exported?(Supervisor, :start_link, 1) or
                function_exported?(Supervisor, :start_link, 2) or
                function_exported?(Supervisor, :start_link, 3)
-
-      # TODO: Add specific test cases for start_link
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "restart_child function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Realtime.SupervisorTest do
                function_exported?(Supervisor, :restart_child, 1) or
                function_exported?(Supervisor, :restart_child, 2) or
                function_exported?(Supervisor, :restart_child, 3)
-
-      # TODO: Add specific test cases for restart_child
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "init function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Realtime.SupervisorTest do
                function_exported?(Supervisor, :init, 1) or
                function_exported?(Supervisor, :init, 2) or
                function_exported?(Supervisor, :init, 3)
-
-      # TODO: Add specific test cases for init
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

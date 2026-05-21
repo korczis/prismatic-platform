@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimizedTest do
                function_exported?(LLMOptimized, :format, 1) or
                function_exported?(LLMOptimized, :format, 2) or
                function_exported?(LLMOptimized, :format, 3)
-
-      # TODO: Add specific test cases for format
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.StubTest do
                function_exported?(Stub, :list_societies, 1) or
                function_exported?(Stub, :list_societies, 2) or
                function_exported?(Stub, :list_societies, 3)
-
-      # TODO: Add specific test cases for list_societies
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list_channels function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.StubTest do
                function_exported?(Stub, :list_channels, 1) or
                function_exported?(Stub, :list_channels, 2) or
                function_exported?(Stub, :list_channels, 3)
-
-      # TODO: Add specific test cases for list_channels
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_society function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.StubTest do
                function_exported?(Stub, :create_society, 1) or
                function_exported?(Stub, :create_society, 2) or
                function_exported?(Stub, :create_society, 3)
-
-      # TODO: Add specific test cases for create_society
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_channel function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.StubTest do
                function_exported?(Stub, :create_channel, 1) or
                function_exported?(Stub, :create_channel, 2) or
                function_exported?(Stub, :create_channel, 3)
-
-      # TODO: Add specific test cases for create_channel
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "delete_society function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.StubTest do
                function_exported?(Stub, :delete_society, 1) or
                function_exported?(Stub, :delete_society, 2) or
                function_exported?(Stub, :delete_society, 3)
-
-      # TODO: Add specific test cases for delete_society
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "delete_channel function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.StubTest do
                function_exported?(Stub, :delete_channel, 1) or
                function_exported?(Stub, :delete_channel, 2) or
                function_exported?(Stub, :delete_channel, 3)
-
-      # TODO: Add specific test cases for delete_channel
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

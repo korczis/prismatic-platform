@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Perimeter.Components.GradeBadgeComponentTest do
                function_exported?(GradeBadgeComponent, :render, 1) or
                function_exported?(GradeBadgeComponent, :render, 2) or
                function_exported?(GradeBadgeComponent, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

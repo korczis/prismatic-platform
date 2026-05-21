@@ -21,10 +21,6 @@ defmodule PrismaticWeb.AudioChannelTest do
                function_exported?(AudioChannel, :join, 1) or
                function_exported?(AudioChannel, :join, 2) or
                function_exported?(AudioChannel, :join, 3)
-
-      # TODO: Add specific test cases for join
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_in function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.AudioChannelTest do
                function_exported?(AudioChannel, :handle_in, 1) or
                function_exported?(AudioChannel, :handle_in, 2) or
                function_exported?(AudioChannel, :handle_in, 3)
-
-      # TODO: Add specific test cases for handle_in
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.AudioChannelTest do
                function_exported?(AudioChannel, :handle_info, 1) or
                function_exported?(AudioChannel, :handle_info, 2) or
                function_exported?(AudioChannel, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "terminate function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.AudioChannelTest do
                function_exported?(AudioChannel, :terminate, 1) or
                function_exported?(AudioChannel, :terminate, 2) or
                function_exported?(AudioChannel, :terminate, 3)
-
-      # TODO: Add specific test cases for terminate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

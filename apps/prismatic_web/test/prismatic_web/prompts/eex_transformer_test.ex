@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Prompts.EexTransformerTest do
                function_exported?(EexTransformer, :transform, 1) or
                function_exported?(EexTransformer, :transform, 2) or
                function_exported?(EexTransformer, :transform, 3)
-
-      # TODO: Add specific test cases for transform
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Prompts.EexTransformerTest do
                function_exported?(EexTransformer, :render, 1) or
                function_exported?(EexTransformer, :render, 2) or
                function_exported?(EexTransformer, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "transform_and_render function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Prompts.EexTransformerTest do
                function_exported?(EexTransformer, :transform_and_render, 1) or
                function_exported?(EexTransformer, :transform_and_render, 2) or
                function_exported?(EexTransformer, :transform_and_render, 3)
-
-      # TODO: Add specific test cases for transform_and_render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_security function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Prompts.EexTransformerTest do
                function_exported?(EexTransformer, :validate_security, 1) or
                function_exported?(EexTransformer, :validate_security, 2) or
                function_exported?(EexTransformer, :validate_security, 3)
-
-      # TODO: Add specific test cases for validate_security
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "extract_variable_names function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Prompts.EexTransformerTest do
                function_exported?(EexTransformer, :extract_variable_names, 1) or
                function_exported?(EexTransformer, :extract_variable_names, 2) or
                function_exported?(EexTransformer, :extract_variable_names, 3)
-
-      # TODO: Add specific test cases for extract_variable_names
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "has_variables? function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Prompts.EexTransformerTest do
                function_exported?(EexTransformer, :has_variables?, 1) or
                function_exported?(EexTransformer, :has_variables?, 2) or
                function_exported?(EexTransformer, :has_variables?, 3)
-
-      # TODO: Add specific test cases for has_variables?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

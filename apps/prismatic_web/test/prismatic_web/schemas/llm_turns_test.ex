@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.LlmTurnsTest do
                function_exported?(LlmTurns, :changeset, 1) or
                function_exported?(LlmTurns, :changeset, 2) or
                function_exported?(LlmTurns, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

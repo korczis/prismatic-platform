@@ -21,10 +21,6 @@ defmodule PrismaticWeb.EnterpriseRiskLiveTest do
                function_exported?(EnterpriseRiskLive, :mount, 1) or
                function_exported?(EnterpriseRiskLive, :mount, 2) or
                function_exported?(EnterpriseRiskLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_params function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.EnterpriseRiskLiveTest do
                function_exported?(EnterpriseRiskLive, :handle_params, 1) or
                function_exported?(EnterpriseRiskLive, :handle_params, 2) or
                function_exported?(EnterpriseRiskLive, :handle_params, 3)
-
-      # TODO: Add specific test cases for handle_params
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.EnterpriseRiskLiveTest do
                function_exported?(EnterpriseRiskLive, :handle_event, 1) or
                function_exported?(EnterpriseRiskLive, :handle_event, 2) or
                function_exported?(EnterpriseRiskLive, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.EnterpriseRiskLiveTest do
                function_exported?(EnterpriseRiskLive, :handle_info, 1) or
                function_exported?(EnterpriseRiskLive, :handle_info, 2) or
                function_exported?(EnterpriseRiskLive, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "risk_status_color function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.EnterpriseRiskLiveTest do
                function_exported?(EnterpriseRiskLive, :risk_status_color, 1) or
                function_exported?(EnterpriseRiskLive, :risk_status_color, 2) or
                function_exported?(EnterpriseRiskLive, :risk_status_color, 3)
-
-      # TODO: Add specific test cases for risk_status_color
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "threat_status_color function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.EnterpriseRiskLiveTest do
                function_exported?(EnterpriseRiskLive, :threat_status_color, 1) or
                function_exported?(EnterpriseRiskLive, :threat_status_color, 2) or
                function_exported?(EnterpriseRiskLive, :threat_status_color, 3)
-
-      # TODO: Add specific test cases for threat_status_color
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "compliance_status_color function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.EnterpriseRiskLiveTest do
                function_exported?(EnterpriseRiskLive, :compliance_status_color, 1) or
                function_exported?(EnterpriseRiskLive, :compliance_status_color, 2) or
                function_exported?(EnterpriseRiskLive, :compliance_status_color, 3)
-
-      # TODO: Add specific test cases for compliance_status_color
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "timeline_severity_color function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.EnterpriseRiskLiveTest do
                function_exported?(EnterpriseRiskLive, :timeline_severity_color, 1) or
                function_exported?(EnterpriseRiskLive, :timeline_severity_color, 2) or
                function_exported?(EnterpriseRiskLive, :timeline_severity_color, 3)
-
-      # TODO: Add specific test cases for timeline_severity_color
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

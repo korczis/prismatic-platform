@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.CryptoTest do
                function_exported?(Crypto, :sign_command, 1) or
                function_exported?(Crypto, :sign_command, 2) or
                function_exported?(Crypto, :sign_command, 3)
-
-      # TODO: Add specific test cases for sign_command
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "verify_signature function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Ops.CryptoTest do
                function_exported?(Crypto, :verify_signature, 1) or
                function_exported?(Crypto, :verify_signature, 2) or
                function_exported?(Crypto, :verify_signature, 3)
-
-      # TODO: Add specific test cases for verify_signature
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "sign_event function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Ops.CryptoTest do
                function_exported?(Crypto, :sign_event, 1) or
                function_exported?(Crypto, :sign_event, 2) or
                function_exported?(Crypto, :sign_event, 3)
-
-      # TODO: Add specific test cases for sign_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "verify_event_signature function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Ops.CryptoTest do
                function_exported?(Crypto, :verify_event_signature, 1) or
                function_exported?(Crypto, :verify_event_signature, 2) or
                function_exported?(Crypto, :verify_event_signature, 3)
-
-      # TODO: Add specific test cases for verify_event_signature
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_approver_public_key function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Ops.CryptoTest do
                function_exported?(Crypto, :get_approver_public_key, 1) or
                function_exported?(Crypto, :get_approver_public_key, 2) or
                function_exported?(Crypto, :get_approver_public_key, 3)
-
-      # TODO: Add specific test cases for get_approver_public_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

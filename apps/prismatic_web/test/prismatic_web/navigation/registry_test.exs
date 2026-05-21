@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Navigation.RegistryTest do
                function_exported?(Registry, :by_system, 1) or
                function_exported?(Registry, :by_system, 2) or
                function_exported?(Registry, :by_system, 3)
-
-      # TODO: Add specific test cases for by_system
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

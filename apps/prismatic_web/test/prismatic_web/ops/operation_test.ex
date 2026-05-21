@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.OperationTest do
                function_exported?(Operation, :create_changeset, 1) or
                function_exported?(Operation, :create_changeset, 2) or
                function_exported?(Operation, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Ops.OperationTest do
                function_exported?(Operation, :update_changeset, 1) or
                function_exported?(Operation, :update_changeset, 2) or
                function_exported?(Operation, :update_changeset, 3)
-
-      # TODO: Add specific test cases for update_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "status_changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Ops.OperationTest do
                function_exported?(Operation, :status_changeset, 1) or
                function_exported?(Operation, :status_changeset, 2) or
                function_exported?(Operation, :status_changeset, 3)
-
-      # TODO: Add specific test cases for status_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "active? function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Ops.OperationTest do
                function_exported?(Operation, :active?, 1) or
                function_exported?(Operation, :active?, 2) or
                function_exported?(Operation, :active?, 3)
-
-      # TODO: Add specific test cases for active?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "completed? function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Ops.OperationTest do
                function_exported?(Operation, :completed?, 1) or
                function_exported?(Operation, :completed?, 2) or
                function_exported?(Operation, :completed?, 3)
-
-      # TODO: Add specific test cases for completed?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "duration_minutes function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Ops.OperationTest do
                function_exported?(Operation, :duration_minutes, 1) or
                function_exported?(Operation, :duration_minutes, 2) or
                function_exported?(Operation, :duration_minutes, 3)
-
-      # TODO: Add specific test cases for duration_minutes
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

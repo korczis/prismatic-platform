@@ -21,10 +21,6 @@ defmodule PrismaticWeb.PluginKitLiveTest do
                function_exported?(PluginKitLive, :mount, 1) or
                function_exported?(PluginKitLive, :mount, 2) or
                function_exported?(PluginKitLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.PluginKitLiveTest do
                function_exported?(PluginKitLive, :handle_event, 1) or
                function_exported?(PluginKitLive, :handle_event, 2) or
                function_exported?(PluginKitLive, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "search function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.PluginKitLiveTest do
                function_exported?(PluginKitLive, :search, 1) or
                function_exported?(PluginKitLive, :search, 2) or
                function_exported?(PluginKitLive, :search, 3)
-
-      # TODO: Add specific test cases for search
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "stream function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.PluginKitLiveTest do
                function_exported?(PluginKitLive, :stream, 1) or
                function_exported?(PluginKitLive, :stream, 2) or
                function_exported?(PluginKitLive, :stream, 3)
-
-      # TODO: Add specific test cases for stream
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

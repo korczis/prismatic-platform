@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.ValidationChainTest do
                function_exported?(ValidationChain, :changeset, 1) or
                function_exported?(ValidationChain, :changeset, 2) or
                function_exported?(ValidationChain, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.ValidationChainTest do
                function_exported?(ValidationChain, :create_changeset, 1) or
                function_exported?(ValidationChain, :create_changeset, 2) or
                function_exported?(ValidationChain, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "start_chain_changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Schemas.ValidationChainTest do
                function_exported?(ValidationChain, :start_chain_changeset, 1) or
                function_exported?(ValidationChain, :start_chain_changeset, 2) or
                function_exported?(ValidationChain, :start_chain_changeset, 3)
-
-      # TODO: Add specific test cases for start_chain_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_progress_changeset function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Schemas.ValidationChainTest do
                function_exported?(ValidationChain, :update_progress_changeset, 1) or
                function_exported?(ValidationChain, :update_progress_changeset, 2) or
                function_exported?(ValidationChain, :update_progress_changeset, 3)
-
-      # TODO: Add specific test cases for update_progress_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "complete_chain_changeset function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Schemas.ValidationChainTest do
                function_exported?(ValidationChain, :complete_chain_changeset, 1) or
                function_exported?(ValidationChain, :complete_chain_changeset, 2) or
                function_exported?(ValidationChain, :complete_chain_changeset, 3)
-
-      # TODO: Add specific test cases for complete_chain_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

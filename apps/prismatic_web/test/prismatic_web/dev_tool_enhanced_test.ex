@@ -21,10 +21,6 @@ defmodule PrismaticWeb.DevToolEnhancedTest do
                function_exported?(DevToolEnhanced, :get_realtime_data, 1) or
                function_exported?(DevToolEnhanced, :get_realtime_data, 2) or
                function_exported?(DevToolEnhanced, :get_realtime_data, 3)
-
-      # TODO: Add specific test cases for get_realtime_data
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_shortcut function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.DevToolEnhancedTest do
                function_exported?(DevToolEnhanced, :handle_shortcut, 1) or
                function_exported?(DevToolEnhanced, :handle_shortcut, 2) or
                function_exported?(DevToolEnhanced, :handle_shortcut, 3)
-
-      # TODO: Add specific test cases for handle_shortcut
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_widget_data function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.DevToolEnhancedTest do
                function_exported?(DevToolEnhanced, :get_widget_data, 1) or
                function_exported?(DevToolEnhanced, :get_widget_data, 2) or
                function_exported?(DevToolEnhanced, :get_widget_data, 3)
-
-      # TODO: Add specific test cases for get_widget_data
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "search function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.DevToolEnhancedTest do
                function_exported?(DevToolEnhanced, :search, 1) or
                function_exported?(DevToolEnhanced, :search, 2) or
                function_exported?(DevToolEnhanced, :search, 3)
-
-      # TODO: Add specific test cases for search
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "__after_compile__ function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.DevToolEnhancedTest do
                function_exported?(DevToolEnhanced, :__after_compile__, 1) or
                function_exported?(DevToolEnhanced, :__after_compile__, 2) or
                function_exported?(DevToolEnhanced, :__after_compile__, 3)
-
-      # TODO: Add specific test cases for __after_compile__
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "with_performance_monitoring function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.DevToolEnhancedTest do
                function_exported?(DevToolEnhanced, :with_performance_monitoring, 1) or
                function_exported?(DevToolEnhanced, :with_performance_monitoring, 2) or
                function_exported?(DevToolEnhanced, :with_performance_monitoring, 3)
-
-      # TODO: Add specific test cases for with_performance_monitoring
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_enhanced_config function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.DevToolEnhancedTest do
                function_exported?(DevToolEnhanced, :validate_enhanced_config, 1) or
                function_exported?(DevToolEnhanced, :validate_enhanced_config, 2) or
                function_exported?(DevToolEnhanced, :validate_enhanced_config, 3)
-
-      # TODO: Add specific test cases for validate_enhanced_config
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.CzechLegal.Schema.CachedEntityTest do
                function_exported?(CachedEntity, :changeset, 1) or
                function_exported?(CachedEntity, :changeset, 2) or
                function_exported?(CachedEntity, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.CzechLegal.Schema.CachedEntityTest do
                function_exported?(CachedEntity, :create_changeset, 1) or
                function_exported?(CachedEntity, :create_changeset, 2) or
                function_exported?(CachedEntity, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.CzechLegal.Schema.CachedEntityTest do
                function_exported?(CachedEntity, :update_changeset, 1) or
                function_exported?(CachedEntity, :update_changeset, 2) or
                function_exported?(CachedEntity, :update_changeset, 3)
-
-      # TODO: Add specific test cases for update_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "access_changeset function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.CzechLegal.Schema.CachedEntityTest do
                function_exported?(CachedEntity, :access_changeset, 1) or
                function_exported?(CachedEntity, :access_changeset, 2) or
                function_exported?(CachedEntity, :access_changeset, 3)
-
-      # TODO: Add specific test cases for access_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "promote_priority_changeset function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.CzechLegal.Schema.CachedEntityTest do
                function_exported?(CachedEntity, :promote_priority_changeset, 1) or
                function_exported?(CachedEntity, :promote_priority_changeset, 2) or
                function_exported?(CachedEntity, :promote_priority_changeset, 3)
-
-      # TODO: Add specific test cases for promote_priority_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

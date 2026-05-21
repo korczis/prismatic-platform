@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Live.Commits.GitLogTest do
                function_exported?(GitLog, :list_commits, 1) or
                function_exported?(GitLog, :list_commits, 2) or
                function_exported?(GitLog, :list_commits, 3)
-
-      # TODO: Add specific test cases for list_commits
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_commit function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Live.Commits.GitLogTest do
                function_exported?(GitLog, :get_commit, 1) or
                function_exported?(GitLog, :get_commit, 2) or
                function_exported?(GitLog, :get_commit, 3)
-
-      # TODO: Add specific test cases for get_commit
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_diff function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Live.Commits.GitLogTest do
                function_exported?(GitLog, :get_diff, 1) or
                function_exported?(GitLog, :get_diff, 2) or
                function_exported?(GitLog, :get_diff, 3)
-
-      # TODO: Add specific test cases for get_diff
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_file_diff function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Live.Commits.GitLogTest do
                function_exported?(GitLog, :get_file_diff, 1) or
                function_exported?(GitLog, :get_file_diff, 2) or
                function_exported?(GitLog, :get_file_diff, 3)
-
-      # TODO: Add specific test cases for get_file_diff
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

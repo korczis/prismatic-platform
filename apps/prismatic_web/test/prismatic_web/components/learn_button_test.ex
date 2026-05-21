@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
                function_exported?(LearnButton, :learn_button, 1) or
                function_exported?(LearnButton, :learn_button, 2) or
                function_exported?(LearnButton, :learn_button, 3)
-
-      # TODO: Add specific test cases for learn_button
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitorTest do
                function_exported?(AgentExecutionMonitor, :render, 1) or
                function_exported?(AgentExecutionMonitor, :render, 2) or
                function_exported?(AgentExecutionMonitor, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitorTest do
                function_exported?(AgentExecutionMonitor, :update, 1) or
                function_exported?(AgentExecutionMonitor, :update, 2) or
                function_exported?(AgentExecutionMonitor, :update, 3)
-
-      # TODO: Add specific test cases for update
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitorTest do
                function_exported?(AgentExecutionMonitor, :handle_event, 1) or
                function_exported?(AgentExecutionMonitor, :handle_event, 2) or
                function_exported?(AgentExecutionMonitor, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Billing.Schemas.UsageRecordTest do
                function_exported?(UsageRecord, :changeset, 1) or
                function_exported?(UsageRecord, :changeset, 2) or
                function_exported?(UsageRecord, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "mark_reported function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Billing.Schemas.UsageRecordTest do
                function_exported?(UsageRecord, :mark_reported, 1) or
                function_exported?(UsageRecord, :mark_reported, 2) or
                function_exported?(UsageRecord, :mark_reported, 3)
-
-      # TODO: Add specific test cases for mark_reported
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "aggregate_by_period function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Billing.Schemas.UsageRecordTest do
                function_exported?(UsageRecord, :aggregate_by_period, 1) or
                function_exported?(UsageRecord, :aggregate_by_period, 2) or
                function_exported?(UsageRecord, :aggregate_by_period, 3)
-
-      # TODO: Add specific test cases for aggregate_by_period
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_overage_cost function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Billing.Schemas.UsageRecordTest do
                function_exported?(UsageRecord, :calculate_overage_cost, 1) or
                function_exported?(UsageRecord, :calculate_overage_cost, 2) or
                function_exported?(UsageRecord, :calculate_overage_cost, 3)
-
-      # TODO: Add specific test cases for calculate_overage_cost
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

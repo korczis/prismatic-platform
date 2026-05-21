@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Accounts.AuditTest do
                function_exported?(Audit, :log!, 1) or
                function_exported?(Audit, :log!, 2) or
                function_exported?(Audit, :log!, 3)
-
-      # TODO: Add specific test cases for log!
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

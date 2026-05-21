@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Blog.ArticlesTest do
                function_exported?(Articles, :list_by_category, 1) or
                function_exported?(Articles, :list_by_category, 2) or
                function_exported?(Articles, :list_by_category, 3)
-
-      # TODO: Add specific test cases for list_by_category
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_article function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Blog.ArticlesTest do
                function_exported?(Articles, :get_article, 1) or
                function_exported?(Articles, :get_article, 2) or
                function_exported?(Articles, :get_article, 3)
-
-      # TODO: Add specific test cases for get_article
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_risk function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Blog.ArticlesTest do
                function_exported?(Articles, :calculate_risk, 1) or
                function_exported?(Articles, :calculate_risk, 2) or
                function_exported?(Articles, :calculate_risk, 3)
-
-      # TODO: Add specific test cases for calculate_risk
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

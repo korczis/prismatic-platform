@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Content.MarkdownRendererTest do
                function_exported?(MarkdownRenderer, :render, 1) or
                function_exported?(MarkdownRenderer, :render, 2) or
                function_exported?(MarkdownRenderer, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render_with_toc function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Content.MarkdownRendererTest do
                function_exported?(MarkdownRenderer, :render_with_toc, 1) or
                function_exported?(MarkdownRenderer, :render_with_toc, 2) or
                function_exported?(MarkdownRenderer, :render_with_toc, 3)
-
-      # TODO: Add specific test cases for render_with_toc
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render_batch function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Content.MarkdownRendererTest do
                function_exported?(MarkdownRenderer, :render_batch, 1) or
                function_exported?(MarkdownRenderer, :render_batch, 2) or
                function_exported?(MarkdownRenderer, :render_batch, 3)
-
-      # TODO: Add specific test cases for render_batch
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "preload_cache function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Content.MarkdownRendererTest do
                function_exported?(MarkdownRenderer, :preload_cache, 1) or
                function_exported?(MarkdownRenderer, :preload_cache, 2) or
                function_exported?(MarkdownRenderer, :preload_cache, 3)
-
-      # TODO: Add specific test cases for preload_cache
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponentTest do
                function_exported?(VariableFormComponent, :variable_form_component, 1) or
                function_exported?(VariableFormComponent, :variable_form_component, 2) or
                function_exported?(VariableFormComponent, :variable_form_component, 3)
-
-      # TODO: Add specific test cases for variable_form_component
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "variable_input function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponentTest do
                function_exported?(VariableFormComponent, :variable_input, 1) or
                function_exported?(VariableFormComponent, :variable_input, 2) or
                function_exported?(VariableFormComponent, :variable_input, 3)
-
-      # TODO: Add specific test cases for variable_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "string_input function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponentTest do
                function_exported?(VariableFormComponent, :string_input, 1) or
                function_exported?(VariableFormComponent, :string_input, 2) or
                function_exported?(VariableFormComponent, :string_input, 3)
-
-      # TODO: Add specific test cases for string_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "text_input function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponentTest do
                function_exported?(VariableFormComponent, :text_input, 1) or
                function_exported?(VariableFormComponent, :text_input, 2) or
                function_exported?(VariableFormComponent, :text_input, 3)
-
-      # TODO: Add specific test cases for text_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "number_input function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponentTest do
                function_exported?(VariableFormComponent, :number_input, 1) or
                function_exported?(VariableFormComponent, :number_input, 2) or
                function_exported?(VariableFormComponent, :number_input, 3)
-
-      # TODO: Add specific test cases for number_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "boolean_input function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponentTest do
                function_exported?(VariableFormComponent, :boolean_input, 1) or
                function_exported?(VariableFormComponent, :boolean_input, 2) or
                function_exported?(VariableFormComponent, :boolean_input, 3)
-
-      # TODO: Add specific test cases for boolean_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "date_input function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponentTest do
                function_exported?(VariableFormComponent, :date_input, 1) or
                function_exported?(VariableFormComponent, :date_input, 2) or
                function_exported?(VariableFormComponent, :date_input, 3)
-
-      # TODO: Add specific test cases for date_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "datetime_input function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponentTest do
                function_exported?(VariableFormComponent, :datetime_input, 1) or
                function_exported?(VariableFormComponent, :datetime_input, 2) or
                function_exported?(VariableFormComponent, :datetime_input, 3)
-
-      # TODO: Add specific test cases for datetime_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "enum_input function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponentTest do
                function_exported?(VariableFormComponent, :enum_input, 1) or
                function_exported?(VariableFormComponent, :enum_input, 2) or
                function_exported?(VariableFormComponent, :enum_input, 3)
-
-      # TODO: Add specific test cases for enum_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list_string_input function is properly defined" do
@@ -129,10 +93,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponentTest do
                function_exported?(VariableFormComponent, :list_string_input, 1) or
                function_exported?(VariableFormComponent, :list_string_input, 2) or
                function_exported?(VariableFormComponent, :list_string_input, 3)
-
-      # TODO: Add specific test cases for list_string_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list_int_input function is properly defined" do
@@ -141,10 +101,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponentTest do
                function_exported?(VariableFormComponent, :list_int_input, 1) or
                function_exported?(VariableFormComponent, :list_int_input, 2) or
                function_exported?(VariableFormComponent, :list_int_input, 3)
-
-      # TODO: Add specific test cases for list_int_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "json_input function is properly defined" do
@@ -153,10 +109,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponentTest do
                function_exported?(VariableFormComponent, :json_input, 1) or
                function_exported?(VariableFormComponent, :json_input, 2) or
                function_exported?(VariableFormComponent, :json_input, 3)
-
-      # TODO: Add specific test cases for json_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

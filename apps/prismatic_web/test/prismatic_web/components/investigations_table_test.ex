@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.InvestigationsTableTest do
                function_exported?(InvestigationsTable, :investigations_table, 1) or
                function_exported?(InvestigationsTable, :investigations_table, 2) or
                function_exported?(InvestigationsTable, :investigations_table, 3)
-
-      # TODO: Add specific test cases for investigations_table
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

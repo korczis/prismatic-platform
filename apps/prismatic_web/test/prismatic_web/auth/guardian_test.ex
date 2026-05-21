@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Auth.GuardianTest do
                function_exported?(Guardian, :encode_and_sign, 1) or
                function_exported?(Guardian, :encode_and_sign, 2) or
                function_exported?(Guardian, :encode_and_sign, 3)
-
-      # TODO: Add specific test cases for encode_and_sign
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "decode_and_verify function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Auth.GuardianTest do
                function_exported?(Guardian, :decode_and_verify, 1) or
                function_exported?(Guardian, :decode_and_verify, 2) or
                function_exported?(Guardian, :decode_and_verify, 3)
-
-      # TODO: Add specific test cases for decode_and_verify
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "resource_from_claims function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Auth.GuardianTest do
                function_exported?(Guardian, :resource_from_claims, 1) or
                function_exported?(Guardian, :resource_from_claims, 2) or
                function_exported?(Guardian, :resource_from_claims, 3)
-
-      # TODO: Add specific test cases for resource_from_claims
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

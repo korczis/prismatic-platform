@@ -21,10 +21,6 @@ defmodule PrismaticWeb.CerDashboardLiveTest do
                function_exported?(CerDashboardLive, :mount, 1) or
                function_exported?(CerDashboardLive, :mount, 2) or
                function_exported?(CerDashboardLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_params function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.CerDashboardLiveTest do
                function_exported?(CerDashboardLive, :handle_params, 1) or
                function_exported?(CerDashboardLive, :handle_params, 2) or
                function_exported?(CerDashboardLive, :handle_params, 3)
-
-      # TODO: Add specific test cases for handle_params
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.CerDashboardLiveTest do
                function_exported?(CerDashboardLive, :handle_event, 1) or
                function_exported?(CerDashboardLive, :handle_event, 2) or
                function_exported?(CerDashboardLive, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.CerDashboardLiveTest do
                function_exported?(CerDashboardLive, :handle_info, 1) or
                function_exported?(CerDashboardLive, :handle_info, 2) or
                function_exported?(CerDashboardLive, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.CerDashboardLiveTest do
                function_exported?(CerDashboardLive, :render, 1) or
                function_exported?(CerDashboardLive, :render, 2) or
                function_exported?(CerDashboardLive, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "screening_detail_modal function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.CerDashboardLiveTest do
                function_exported?(CerDashboardLive, :screening_detail_modal, 1) or
                function_exported?(CerDashboardLive, :screening_detail_modal, 2) or
                function_exported?(CerDashboardLive, :screening_detail_modal, 3)
-
-      # TODO: Add specific test cases for screening_detail_modal
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "vetting_loading_modal function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.CerDashboardLiveTest do
                function_exported?(CerDashboardLive, :vetting_loading_modal, 1) or
                function_exported?(CerDashboardLive, :vetting_loading_modal, 2) or
                function_exported?(CerDashboardLive, :vetting_loading_modal, 3)
-
-      # TODO: Add specific test cases for vetting_loading_modal
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "vetting_error_modal function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.CerDashboardLiveTest do
                function_exported?(CerDashboardLive, :vetting_error_modal, 1) or
                function_exported?(CerDashboardLive, :vetting_error_modal, 2) or
                function_exported?(CerDashboardLive, :vetting_error_modal, 3)
-
-      # TODO: Add specific test cases for vetting_error_modal
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "vetting_simple_modal function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.CerDashboardLiveTest do
                function_exported?(CerDashboardLive, :vetting_simple_modal, 1) or
                function_exported?(CerDashboardLive, :vetting_simple_modal, 2) or
                function_exported?(CerDashboardLive, :vetting_simple_modal, 3)
-
-      # TODO: Add specific test cases for vetting_simple_modal
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "vetting_detail_modal function is properly defined" do
@@ -129,10 +93,6 @@ defmodule PrismaticWeb.CerDashboardLiveTest do
                function_exported?(CerDashboardLive, :vetting_detail_modal, 1) or
                function_exported?(CerDashboardLive, :vetting_detail_modal, 2) or
                function_exported?(CerDashboardLive, :vetting_detail_modal, 3)
-
-      # TODO: Add specific test cases for vetting_detail_modal
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregatorTest do
                function_exported?(CandidateAggregator, :aggregate_candidate, 1) or
                function_exported?(CandidateAggregator, :aggregate_candidate, 2) or
                function_exported?(CandidateAggregator, :aggregate_candidate, 3)
-
-      # TODO: Add specific test cases for aggregate_candidate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "enrich_profile function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregatorTest do
                function_exported?(CandidateAggregator, :enrich_profile, 1) or
                function_exported?(CandidateAggregator, :enrich_profile, 2) or
                function_exported?(CandidateAggregator, :enrich_profile, 3)
-
-      # TODO: Add specific test cases for enrich_profile
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "find_emails function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregatorTest do
                function_exported?(CandidateAggregator, :find_emails, 1) or
                function_exported?(CandidateAggregator, :find_emails, 2) or
                function_exported?(CandidateAggregator, :find_emails, 3)
-
-      # TODO: Add specific test cases for find_emails
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_social_profiles function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregatorTest do
                function_exported?(CandidateAggregator, :get_social_profiles, 1) or
                function_exported?(CandidateAggregator, :get_social_profiles, 2) or
                function_exported?(CandidateAggregator, :get_social_profiles, 3)
-
-      # TODO: Add specific test cases for get_social_profiles
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "find_linkedin_profile function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregatorTest do
                function_exported?(CandidateAggregator, :find_linkedin_profile, 1) or
                function_exported?(CandidateAggregator, :find_linkedin_profile, 2) or
                function_exported?(CandidateAggregator, :find_linkedin_profile, 3)
-
-      # TODO: Add specific test cases for find_linkedin_profile
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "find_twitter_profile function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregatorTest do
                function_exported?(CandidateAggregator, :find_twitter_profile, 1) or
                function_exported?(CandidateAggregator, :find_twitter_profile, 2) or
                function_exported?(CandidateAggregator, :find_twitter_profile, 3)
-
-      # TODO: Add specific test cases for find_twitter_profile
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "find_github_profile function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregatorTest do
                function_exported?(CandidateAggregator, :find_github_profile, 1) or
                function_exported?(CandidateAggregator, :find_github_profile, 2) or
                function_exported?(CandidateAggregator, :find_github_profile, 3)
-
-      # TODO: Add specific test cases for find_github_profile
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

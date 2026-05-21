@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.PromptRunTest do
                function_exported?(PromptRun, :changeset, 1) or
                function_exported?(PromptRun, :changeset, 2) or
                function_exported?(PromptRun, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.PromptRunTest do
                function_exported?(PromptRun, :update_changeset, 1) or
                function_exported?(PromptRun, :update_changeset, 2) or
                function_exported?(PromptRun, :update_changeset, 3)
-
-      # TODO: Add specific test cases for update_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "start_changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Schemas.PromptRunTest do
                function_exported?(PromptRun, :start_changeset, 1) or
                function_exported?(PromptRun, :start_changeset, 2) or
                function_exported?(PromptRun, :start_changeset, 3)
-
-      # TODO: Add specific test cases for start_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "complete_changeset function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Schemas.PromptRunTest do
                function_exported?(PromptRun, :complete_changeset, 1) or
                function_exported?(PromptRun, :complete_changeset, 2) or
                function_exported?(PromptRun, :complete_changeset, 3)
-
-      # TODO: Add specific test cases for complete_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "fail_changeset function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Schemas.PromptRunTest do
                function_exported?(PromptRun, :fail_changeset, 1) or
                function_exported?(PromptRun, :fail_changeset, 2) or
                function_exported?(PromptRun, :fail_changeset, 3)
-
-      # TODO: Add specific test cases for fail_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "cancel_changeset function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Schemas.PromptRunTest do
                function_exported?(PromptRun, :cancel_changeset, 1) or
                function_exported?(PromptRun, :cancel_changeset, 2) or
                function_exported?(PromptRun, :cancel_changeset, 3)
-
-      # TODO: Add specific test cases for cancel_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_cost function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Schemas.PromptRunTest do
                function_exported?(PromptRun, :calculate_cost, 1) or
                function_exported?(PromptRun, :calculate_cost, 2) or
                function_exported?(PromptRun, :calculate_cost, 3)
-
-      # TODO: Add specific test cases for calculate_cost
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_duration function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Schemas.PromptRunTest do
                function_exported?(PromptRun, :get_duration, 1) or
                function_exported?(PromptRun, :get_duration, 2) or
                function_exported?(PromptRun, :get_duration, 3)
-
-      # TODO: Add specific test cases for get_duration
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

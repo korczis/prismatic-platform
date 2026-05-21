@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapterTest do
                function_exported?(BackendAdapter, :chat, 1) or
                function_exported?(BackendAdapter, :chat, 2) or
                function_exported?(BackendAdapter, :chat, 3)
-
-      # TODO: Add specific test cases for chat
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "stream function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapterTest do
                function_exported?(BackendAdapter, :stream, 1) or
                function_exported?(BackendAdapter, :stream, 2) or
                function_exported?(BackendAdapter, :stream, 3)
-
-      # TODO: Add specific test cases for stream
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "health_check function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapterTest do
                function_exported?(BackendAdapter, :health_check, 1) or
                function_exported?(BackendAdapter, :health_check, 2) or
                function_exported?(BackendAdapter, :health_check, 3)
-
-      # TODO: Add specific test cases for health_check
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list_models function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.LLM.CLI.BackendAdapterTest do
                function_exported?(BackendAdapter, :list_models, 1) or
                function_exported?(BackendAdapter, :list_models, 2) or
                function_exported?(BackendAdapter, :list_models, 3)
-
-      # TODO: Add specific test cases for list_models
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

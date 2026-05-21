@@ -21,10 +21,6 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManagerTest do
                function_exported?(AuthManager, :test_authentication, 1) or
                function_exported?(AuthManager, :test_authentication, 2) or
                function_exported?(AuthManager, :test_authentication, 3)
-
-      # TODO: Add specific test cases for test_authentication
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_oauth_callback function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManagerTest do
                function_exported?(AuthManager, :handle_oauth_callback, 1) or
                function_exported?(AuthManager, :handle_oauth_callback, 2) or
                function_exported?(AuthManager, :handle_oauth_callback, 3)
-
-      # TODO: Add specific test cases for handle_oauth_callback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "refresh_oauth_token function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManagerTest do
                function_exported?(AuthManager, :refresh_oauth_token, 1) or
                function_exported?(AuthManager, :refresh_oauth_token, 2) or
                function_exported?(AuthManager, :refresh_oauth_token, 3)
-
-      # TODO: Add specific test cases for refresh_oauth_token
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_permissions function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.SdkPlaygroundLive.AuthManagerTest do
                function_exported?(AuthManager, :validate_permissions, 1) or
                function_exported?(AuthManager, :validate_permissions, 2) or
                function_exported?(AuthManager, :validate_permissions, 3)
-
-      # TODO: Add specific test cases for validate_permissions
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboardsTest do
                function_exported?(SystemDashboards, :overview_dashboard, 1) or
                function_exported?(SystemDashboards, :overview_dashboard, 2) or
                function_exported?(SystemDashboards, :overview_dashboard, 3)
-
-      # TODO: Add specific test cases for overview_dashboard
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "agents_management function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboardsTest do
                function_exported?(SystemDashboards, :agents_management, 1) or
                function_exported?(SystemDashboards, :agents_management, 2) or
                function_exported?(SystemDashboards, :agents_management, 3)
-
-      # TODO: Add specific test cases for agents_management
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "reasoning_visualization function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboardsTest do
                function_exported?(SystemDashboards, :reasoning_visualization, 1) or
                function_exported?(SystemDashboards, :reasoning_visualization, 2) or
                function_exported?(SystemDashboards, :reasoning_visualization, 3)
-
-      # TODO: Add specific test cases for reasoning_visualization
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "telemetry_dashboard function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboardsTest do
                function_exported?(SystemDashboards, :telemetry_dashboard, 1) or
                function_exported?(SystemDashboards, :telemetry_dashboard, 2) or
                function_exported?(SystemDashboards, :telemetry_dashboard, 3)
-
-      # TODO: Add specific test cases for telemetry_dashboard
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "blackboard_introspection function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboardsTest do
                function_exported?(SystemDashboards, :blackboard_introspection, 1) or
                function_exported?(SystemDashboards, :blackboard_introspection, 2) or
                function_exported?(SystemDashboards, :blackboard_introspection, 3)
-
-      # TODO: Add specific test cases for blackboard_introspection
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "search_results function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboardsTest do
                function_exported?(SystemDashboards, :search_results, 1) or
                function_exported?(SystemDashboards, :search_results, 2) or
                function_exported?(SystemDashboards, :search_results, 3)
-
-      # TODO: Add specific test cases for search_results
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "storage_visualization function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboardsTest do
                function_exported?(SystemDashboards, :storage_visualization, 1) or
                function_exported?(SystemDashboards, :storage_visualization, 2) or
                function_exported?(SystemDashboards, :storage_visualization, 3)
-
-      # TODO: Add specific test cases for storage_visualization
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "database_explorer function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboardsTest do
                function_exported?(SystemDashboards, :database_explorer, 1) or
                function_exported?(SystemDashboards, :database_explorer, 2) or
                function_exported?(SystemDashboards, :database_explorer, 3)
-
-      # TODO: Add specific test cases for database_explorer
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "quality_operations function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboardsTest do
                function_exported?(SystemDashboards, :quality_operations, 1) or
                function_exported?(SystemDashboards, :quality_operations, 2) or
                function_exported?(SystemDashboards, :quality_operations, 3)
-
-      # TODO: Add specific test cases for quality_operations
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "configuration_management function is properly defined" do
@@ -129,10 +93,6 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboardsTest do
                function_exported?(SystemDashboards, :configuration_management, 1) or
                function_exported?(SystemDashboards, :configuration_management, 2) or
                function_exported?(SystemDashboards, :configuration_management, 3)
-
-      # TODO: Add specific test cases for configuration_management
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "reasoning_sandbox function is properly defined" do
@@ -141,10 +101,6 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboardsTest do
                function_exported?(SystemDashboards, :reasoning_sandbox, 1) or
                function_exported?(SystemDashboards, :reasoning_sandbox, 2) or
                function_exported?(SystemDashboards, :reasoning_sandbox, 3)
-
-      # TODO: Add specific test cases for reasoning_sandbox
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

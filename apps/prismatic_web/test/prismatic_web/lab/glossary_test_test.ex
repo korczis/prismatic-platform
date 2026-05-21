@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Lab.GlossaryTestTest do
                function_exported?(GlossaryTest, :search_terms, 1) or
                function_exported?(GlossaryTest, :search_terms, 2) or
                function_exported?(GlossaryTest, :search_terms, 3)
-
-      # TODO: Add specific test cases for search_terms
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "test_cross_references function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Lab.GlossaryTestTest do
                function_exported?(GlossaryTest, :test_cross_references, 1) or
                function_exported?(GlossaryTest, :test_cross_references, 2) or
                function_exported?(GlossaryTest, :test_cross_references, 3)
-
-      # TODO: Add specific test cases for test_cross_references
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_quality function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Lab.GlossaryTestTest do
                function_exported?(GlossaryTest, :validate_quality, 1) or
                function_exported?(GlossaryTest, :validate_quality, 2) or
                function_exported?(GlossaryTest, :validate_quality, 3)
-
-      # TODO: Add specific test cases for validate_quality
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

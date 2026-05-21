@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Contexts.DisclosureTest do
                function_exported?(Disclosure, :create_from_investigation, 1) or
                function_exported?(Disclosure, :create_from_investigation, 2) or
                function_exported?(Disclosure, :create_from_investigation, 3)
-
-      # TODO: Add specific test cases for create_from_investigation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "advance_stage function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Contexts.DisclosureTest do
                function_exported?(Disclosure, :advance_stage, 1) or
                function_exported?(Disclosure, :advance_stage, 2) or
                function_exported?(Disclosure, :advance_stage, 3)
-
-      # TODO: Add specific test cases for advance_stage
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "submit_approval function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Contexts.DisclosureTest do
                function_exported?(Disclosure, :submit_approval, 1) or
                function_exported?(Disclosure, :submit_approval, 2) or
                function_exported?(Disclosure, :submit_approval, 3)
-
-      # TODO: Add specific test cases for submit_approval
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "add_redaction function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Contexts.DisclosureTest do
                function_exported?(Disclosure, :add_redaction, 1) or
                function_exported?(Disclosure, :add_redaction, 2) or
                function_exported?(Disclosure, :add_redaction, 3)
-
-      # TODO: Add specific test cases for add_redaction
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "suggest_redactions function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Contexts.DisclosureTest do
                function_exported?(Disclosure, :suggest_redactions, 1) or
                function_exported?(Disclosure, :suggest_redactions, 2) or
                function_exported?(Disclosure, :suggest_redactions, 3)
-
-      # TODO: Add specific test cases for suggest_redactions
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "add_stakeholder function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Contexts.DisclosureTest do
                function_exported?(Disclosure, :add_stakeholder, 1) or
                function_exported?(Disclosure, :add_stakeholder, 2) or
                function_exported?(Disclosure, :add_stakeholder, 3)
-
-      # TODO: Add specific test cases for add_stakeholder
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "notify_stakeholder function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Contexts.DisclosureTest do
                function_exported?(Disclosure, :notify_stakeholder, 1) or
                function_exported?(Disclosure, :notify_stakeholder, 2) or
                function_exported?(Disclosure, :notify_stakeholder, 3)
-
-      # TODO: Add specific test cases for notify_stakeholder
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "publish function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Contexts.DisclosureTest do
                function_exported?(Disclosure, :publish, 1) or
                function_exported?(Disclosure, :publish, 2) or
                function_exported?(Disclosure, :publish, 3)
-
-      # TODO: Add specific test cases for publish
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list_disclosures function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.Contexts.DisclosureTest do
                function_exported?(Disclosure, :list_disclosures, 1) or
                function_exported?(Disclosure, :list_disclosures, 2) or
                function_exported?(Disclosure, :list_disclosures, 3)
-
-      # TODO: Add specific test cases for list_disclosures
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_disclosure function is properly defined" do
@@ -129,10 +93,6 @@ defmodule PrismaticWeb.Contexts.DisclosureTest do
                function_exported?(Disclosure, :get_disclosure, 1) or
                function_exported?(Disclosure, :get_disclosure, 2) or
                function_exported?(Disclosure, :get_disclosure, 3)
-
-      # TODO: Add specific test cases for get_disclosure
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

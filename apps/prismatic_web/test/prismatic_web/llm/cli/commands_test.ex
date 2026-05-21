@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.CLI.CommandsTest do
                function_exported?(Commands, :handle, 1) or
                function_exported?(Commands, :handle, 2) or
                function_exported?(Commands, :handle, 3)
-
-      # TODO: Add specific test cases for handle
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

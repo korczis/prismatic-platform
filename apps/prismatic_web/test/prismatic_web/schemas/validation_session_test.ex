@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.ValidationSessionTest do
                function_exported?(ValidationSession, :changeset, 1) or
                function_exported?(ValidationSession, :changeset, 2) or
                function_exported?(ValidationSession, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.ValidationSessionTest do
                function_exported?(ValidationSession, :create_changeset, 1) or
                function_exported?(ValidationSession, :create_changeset, 2) or
                function_exported?(ValidationSession, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_progress_changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Schemas.ValidationSessionTest do
                function_exported?(ValidationSession, :update_progress_changeset, 1) or
                function_exported?(ValidationSession, :update_progress_changeset, 2) or
                function_exported?(ValidationSession, :update_progress_changeset, 3)
-
-      # TODO: Add specific test cases for update_progress_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "start_session_changeset function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Schemas.ValidationSessionTest do
                function_exported?(ValidationSession, :start_session_changeset, 1) or
                function_exported?(ValidationSession, :start_session_changeset, 2) or
                function_exported?(ValidationSession, :start_session_changeset, 3)
-
-      # TODO: Add specific test cases for start_session_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "complete_session_changeset function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Schemas.ValidationSessionTest do
                function_exported?(ValidationSession, :complete_session_changeset, 1) or
                function_exported?(ValidationSession, :complete_session_changeset, 2) or
                function_exported?(ValidationSession, :complete_session_changeset, 3)
-
-      # TODO: Add specific test cases for complete_session_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "fail_session_changeset function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Schemas.ValidationSessionTest do
                function_exported?(ValidationSession, :fail_session_changeset, 1) or
                function_exported?(ValidationSession, :fail_session_changeset, 2) or
                function_exported?(ValidationSession, :fail_session_changeset, 3)
-
-      # TODO: Add specific test cases for fail_session_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

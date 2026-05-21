@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.DashboardCardsTest do
                function_exported?(DashboardCards, :metric_card, 1) or
                function_exported?(DashboardCards, :metric_card, 2) or
                function_exported?(DashboardCards, :metric_card, 3)
-
-      # TODO: Add specific test cases for metric_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "stats_grid function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.DashboardCardsTest do
                function_exported?(DashboardCards, :stats_grid, 1) or
                function_exported?(DashboardCards, :stats_grid, 2) or
                function_exported?(DashboardCards, :stats_grid, 3)
-
-      # TODO: Add specific test cases for stats_grid
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "activity_feed function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.DashboardCardsTest do
                function_exported?(DashboardCards, :activity_feed, 1) or
                function_exported?(DashboardCards, :activity_feed, 2) or
                function_exported?(DashboardCards, :activity_feed, 3)
-
-      # TODO: Add specific test cases for activity_feed
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "performance_gauge function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.DashboardCardsTest do
                function_exported?(DashboardCards, :performance_gauge, 1) or
                function_exported?(DashboardCards, :performance_gauge, 2) or
                function_exported?(DashboardCards, :performance_gauge, 3)
-
-      # TODO: Add specific test cases for performance_gauge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

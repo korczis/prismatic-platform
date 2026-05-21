@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.Telemetry.ViolationMetricsComponentTest do
                function_exported?(ViolationMetricsComponent, :violation_metrics, 1) or
                function_exported?(ViolationMetricsComponent, :violation_metrics, 2) or
                function_exported?(ViolationMetricsComponent, :violation_metrics, 3)
-
-      # TODO: Add specific test cases for violation_metrics
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.MarketingTest do
                function_exported?(Marketing, :carousel, 1) or
                function_exported?(Marketing, :carousel, 2) or
                function_exported?(Marketing, :carousel, 3)
-
-      # TODO: Add specific test cases for carousel
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

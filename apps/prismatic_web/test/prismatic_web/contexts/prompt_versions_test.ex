@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
                function_exported?(PromptVersions, :create_version, 1) or
                function_exported?(PromptVersions, :create_version, 2) or
                function_exported?(PromptVersions, :create_version, 3)
-
-      # TODO: Add specific test cases for create_version
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_version function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
                function_exported?(PromptVersions, :get_version, 1) or
                function_exported?(PromptVersions, :get_version, 2) or
                function_exported?(PromptVersions, :get_version, 3)
-
-      # TODO: Add specific test cases for get_version
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_version_by_number function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
                function_exported?(PromptVersions, :get_version_by_number, 1) or
                function_exported?(PromptVersions, :get_version_by_number, 2) or
                function_exported?(PromptVersions, :get_version_by_number, 3)
-
-      # TODO: Add specific test cases for get_version_by_number
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list_versions function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
                function_exported?(PromptVersions, :list_versions, 1) or
                function_exported?(PromptVersions, :list_versions, 2) or
                function_exported?(PromptVersions, :list_versions, 3)
-
-      # TODO: Add specific test cases for list_versions
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_latest_version function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
                function_exported?(PromptVersions, :get_latest_version, 1) or
                function_exported?(PromptVersions, :get_latest_version, 2) or
                function_exported?(PromptVersions, :get_latest_version, 3)
-
-      # TODO: Add specific test cases for get_latest_version
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "compare_versions function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
                function_exported?(PromptVersions, :compare_versions, 1) or
                function_exported?(PromptVersions, :compare_versions, 2) or
                function_exported?(PromptVersions, :compare_versions, 3)
-
-      # TODO: Add specific test cases for compare_versions
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "rollback_to_version function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
                function_exported?(PromptVersions, :rollback_to_version, 1) or
                function_exported?(PromptVersions, :rollback_to_version, 2) or
                function_exported?(PromptVersions, :rollback_to_version, 3)
-
-      # TODO: Add specific test cases for rollback_to_version
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_version_history function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
                function_exported?(PromptVersions, :get_version_history, 1) or
                function_exported?(PromptVersions, :get_version_history, 2) or
                function_exported?(PromptVersions, :get_version_history, 3)
-
-      # TODO: Add specific test cases for get_version_history
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "count_versions function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
                function_exported?(PromptVersions, :count_versions, 1) or
                function_exported?(PromptVersions, :count_versions, 2) or
                function_exported?(PromptVersions, :count_versions, 3)
-
-      # TODO: Add specific test cases for count_versions
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_checksum function is properly defined" do
@@ -129,10 +93,6 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
                function_exported?(PromptVersions, :validate_checksum, 1) or
                function_exported?(PromptVersions, :validate_checksum, 2) or
                function_exported?(PromptVersions, :validate_checksum, 3)
-
-      # TODO: Add specific test cases for validate_checksum
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_next_version function is properly defined" do
@@ -141,10 +101,6 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
                function_exported?(PromptVersions, :get_next_version, 1) or
                function_exported?(PromptVersions, :get_next_version, 2) or
                function_exported?(PromptVersions, :get_next_version, 3)
-
-      # TODO: Add specific test cases for get_next_version
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "delete_version function is properly defined" do
@@ -153,10 +109,6 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
                function_exported?(PromptVersions, :delete_version, 1) or
                function_exported?(PromptVersions, :delete_version, 2) or
                function_exported?(PromptVersions, :delete_version, 3)
-
-      # TODO: Add specific test cases for delete_version
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_version_stats function is properly defined" do
@@ -165,10 +117,6 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
                function_exported?(PromptVersions, :get_version_stats, 1) or
                function_exported?(PromptVersions, :get_version_stats, 2) or
                function_exported?(PromptVersions, :get_version_stats, 3)
-
-      # TODO: Add specific test cases for get_version_stats
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

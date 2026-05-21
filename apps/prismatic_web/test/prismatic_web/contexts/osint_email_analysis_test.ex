@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysisTest do
                function_exported?(OsintEmailAnalysis, :analyze_email, 1) or
                function_exported?(OsintEmailAnalysis, :analyze_email, 2) or
                function_exported?(OsintEmailAnalysis, :analyze_email, 3)
-
-      # TODO: Add specific test cases for analyze_email
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_analysis_status function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysisTest do
                function_exported?(OsintEmailAnalysis, :get_analysis_status, 1) or
                function_exported?(OsintEmailAnalysis, :get_analysis_status, 2) or
                function_exported?(OsintEmailAnalysis, :get_analysis_status, 3)
-
-      # TODO: Add specific test cases for get_analysis_status
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "stop_analysis function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysisTest do
                function_exported?(OsintEmailAnalysis, :stop_analysis, 1) or
                function_exported?(OsintEmailAnalysis, :stop_analysis, 2) or
                function_exported?(OsintEmailAnalysis, :stop_analysis, 3)
-
-      # TODO: Add specific test cases for stop_analysis
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

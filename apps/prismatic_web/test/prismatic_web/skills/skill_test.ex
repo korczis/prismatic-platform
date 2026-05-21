@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Skills.SkillTest do
                function_exported?(Skill, :execute, 1) or
                function_exported?(Skill, :execute, 2) or
                function_exported?(Skill, :execute, 3)
-
-      # TODO: Add specific test cases for execute
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "authority_text function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Skills.SkillTest do
                function_exported?(Skill, :authority_text, 1) or
                function_exported?(Skill, :authority_text, 2) or
                function_exported?(Skill, :authority_text, 3)
-
-      # TODO: Add specific test cases for authority_text
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "category_text function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Skills.SkillTest do
                function_exported?(Skill, :category_text, 1) or
                function_exported?(Skill, :category_text, 2) or
                function_exported?(Skill, :category_text, 3)
-
-      # TODO: Add specific test cases for category_text
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "authority_classes function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Skills.SkillTest do
                function_exported?(Skill, :authority_classes, 1) or
                function_exported?(Skill, :authority_classes, 2) or
                function_exported?(Skill, :authority_classes, 3)
-
-      # TODO: Add specific test cases for authority_classes
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "category_classes function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Skills.SkillTest do
                function_exported?(Skill, :category_classes, 1) or
                function_exported?(Skill, :category_classes, 2) or
                function_exported?(Skill, :category_classes, 3)
-
-      # TODO: Add specific test cases for category_classes
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

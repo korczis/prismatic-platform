@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Adapters.BackendIntegrationTest do
                function_exported?(BackendIntegration, :list_adapters, 1) or
                function_exported?(BackendIntegration, :list_adapters, 2) or
                function_exported?(BackendIntegration, :list_adapters, 3)
-
-      # TODO: Add specific test cases for list_adapters
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_adapter function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Adapters.BackendIntegrationTest do
                function_exported?(BackendIntegration, :get_adapter, 1) or
                function_exported?(BackendIntegration, :get_adapter, 2) or
                function_exported?(BackendIntegration, :get_adapter, 3)
-
-      # TODO: Add specific test cases for get_adapter
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_adapter function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Adapters.BackendIntegrationTest do
                function_exported?(BackendIntegration, :create_adapter, 1) or
                function_exported?(BackendIntegration, :create_adapter, 2) or
                function_exported?(BackendIntegration, :create_adapter, 3)
-
-      # TODO: Add specific test cases for create_adapter
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_adapter function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Adapters.BackendIntegrationTest do
                function_exported?(BackendIntegration, :update_adapter, 1) or
                function_exported?(BackendIntegration, :update_adapter, 2) or
                function_exported?(BackendIntegration, :update_adapter, 3)
-
-      # TODO: Add specific test cases for update_adapter
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "delete_adapter function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Adapters.BackendIntegrationTest do
                function_exported?(BackendIntegration, :delete_adapter, 1) or
                function_exported?(BackendIntegration, :delete_adapter, 2) or
                function_exported?(BackendIntegration, :delete_adapter, 3)
-
-      # TODO: Add specific test cases for delete_adapter
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "test_adapter_connection function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Adapters.BackendIntegrationTest do
                function_exported?(BackendIntegration, :test_adapter_connection, 1) or
                function_exported?(BackendIntegration, :test_adapter_connection, 2) or
                function_exported?(BackendIntegration, :test_adapter_connection, 3)
-
-      # TODO: Add specific test cases for test_adapter_connection
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_adapter_metrics function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Adapters.BackendIntegrationTest do
                function_exported?(BackendIntegration, :get_adapter_metrics, 1) or
                function_exported?(BackendIntegration, :get_adapter_metrics, 2) or
                function_exported?(BackendIntegration, :get_adapter_metrics, 3)
-
-      # TODO: Add specific test cases for get_adapter_metrics
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_adapter_health function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Adapters.BackendIntegrationTest do
                function_exported?(BackendIntegration, :get_adapter_health, 1) or
                function_exported?(BackendIntegration, :get_adapter_health, 2) or
                function_exported?(BackendIntegration, :get_adapter_health, 3)
-
-      # TODO: Add specific test cases for get_adapter_health
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "toggle_adapter function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.Adapters.BackendIntegrationTest do
                function_exported?(BackendIntegration, :toggle_adapter, 1) or
                function_exported?(BackendIntegration, :toggle_adapter, 2) or
                function_exported?(BackendIntegration, :toggle_adapter, 3)
-
-      # TODO: Add specific test cases for toggle_adapter
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

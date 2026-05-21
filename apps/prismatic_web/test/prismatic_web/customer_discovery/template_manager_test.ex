@@ -21,10 +21,6 @@ defmodule PrismaticWeb.CustomerDiscovery.TemplateManagerTest do
                function_exported?(TemplateManager, :get_template, 1) or
                function_exported?(TemplateManager, :get_template, 2) or
                function_exported?(TemplateManager, :get_template, 3)
-
-      # TODO: Add specific test cases for get_template
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render_template function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.CustomerDiscovery.TemplateManagerTest do
                function_exported?(TemplateManager, :render_template, 1) or
                function_exported?(TemplateManager, :render_template, 2) or
                function_exported?(TemplateManager, :render_template, 3)
-
-      # TODO: Add specific test cases for render_template
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "templates_for_segment function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.CustomerDiscovery.TemplateManagerTest do
                function_exported?(TemplateManager, :templates_for_segment, 1) or
                function_exported?(TemplateManager, :templates_for_segment, 2) or
                function_exported?(TemplateManager, :templates_for_segment, 3)
-
-      # TODO: Add specific test cases for templates_for_segment
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_template function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.CustomerDiscovery.TemplateManagerTest do
                function_exported?(TemplateManager, :validate_template, 1) or
                function_exported?(TemplateManager, :validate_template, 2) or
                function_exported?(TemplateManager, :validate_template, 3)
-
-      # TODO: Add specific test cases for validate_template
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Redis.RateLimiterTest do
                function_exported?(RateLimiter, :check_rate, 1) or
                function_exported?(RateLimiter, :check_rate, 2) or
                function_exported?(RateLimiter, :check_rate, 3)
-
-      # TODO: Add specific test cases for check_rate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "check_and_increment function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Redis.RateLimiterTest do
                function_exported?(RateLimiter, :check_and_increment, 1) or
                function_exported?(RateLimiter, :check_and_increment, 2) or
                function_exported?(RateLimiter, :check_and_increment, 3)
-
-      # TODO: Add specific test cases for check_and_increment
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "increment function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Redis.RateLimiterTest do
                function_exported?(RateLimiter, :increment, 1) or
                function_exported?(RateLimiter, :increment, 2) or
                function_exported?(RateLimiter, :increment, 3)
-
-      # TODO: Add specific test cases for increment
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_count function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Redis.RateLimiterTest do
                function_exported?(RateLimiter, :get_count, 1) or
                function_exported?(RateLimiter, :get_count, 2) or
                function_exported?(RateLimiter, :get_count, 3)
-
-      # TODO: Add specific test cases for get_count
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "reset function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Redis.RateLimiterTest do
                function_exported?(RateLimiter, :reset, 1) or
                function_exported?(RateLimiter, :reset, 2) or
                function_exported?(RateLimiter, :reset, 3)
-
-      # TODO: Add specific test cases for reset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "check_and_increment_fixed function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Redis.RateLimiterTest do
                function_exported?(RateLimiter, :check_and_increment_fixed, 1) or
                function_exported?(RateLimiter, :check_and_increment_fixed, 2) or
                function_exported?(RateLimiter, :check_and_increment_fixed, 3)
-
-      # TODO: Add specific test cases for check_and_increment_fixed
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "consume_tokens function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Redis.RateLimiterTest do
                function_exported?(RateLimiter, :consume_tokens, 1) or
                function_exported?(RateLimiter, :consume_tokens, 2) or
                function_exported?(RateLimiter, :consume_tokens, 3)
-
-      # TODO: Add specific test cases for consume_tokens
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

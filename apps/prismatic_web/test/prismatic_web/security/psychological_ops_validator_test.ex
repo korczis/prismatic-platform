@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Security.PsychologicalOpsValidatorTest do
                function_exported?(PsychologicalOpsValidator, :validate_operation_id, 1) or
                function_exported?(PsychologicalOpsValidator, :validate_operation_id, 2) or
                function_exported?(PsychologicalOpsValidator, :validate_operation_id, 3)
-
-      # TODO: Add specific test cases for validate_operation_id
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_category function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Security.PsychologicalOpsValidatorTest do
                function_exported?(PsychologicalOpsValidator, :validate_category, 1) or
                function_exported?(PsychologicalOpsValidator, :validate_category, 2) or
                function_exported?(PsychologicalOpsValidator, :validate_category, 3)
-
-      # TODO: Add specific test cases for validate_category
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_auth_level function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Security.PsychologicalOpsValidatorTest do
                function_exported?(PsychologicalOpsValidator, :validate_auth_level, 1) or
                function_exported?(PsychologicalOpsValidator, :validate_auth_level, 2) or
                function_exported?(PsychologicalOpsValidator, :validate_auth_level, 3)
-
-      # TODO: Add specific test cases for validate_auth_level
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_risk_level function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Security.PsychologicalOpsValidatorTest do
                function_exported?(PsychologicalOpsValidator, :validate_risk_level, 1) or
                function_exported?(PsychologicalOpsValidator, :validate_risk_level, 2) or
                function_exported?(PsychologicalOpsValidator, :validate_risk_level, 3)
-
-      # TODO: Add specific test cases for validate_risk_level
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

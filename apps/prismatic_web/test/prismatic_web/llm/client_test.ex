@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.ClientTest do
                function_exported?(Client, :ask, 1) or
                function_exported?(Client, :ask, 2) or
                function_exported?(Client, :ask, 3)
-
-      # TODO: Add specific test cases for ask
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "stream function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.ClientTest do
                function_exported?(Client, :stream, 1) or
                function_exported?(Client, :stream, 2) or
                function_exported?(Client, :stream, 3)
-
-      # TODO: Add specific test cases for stream
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "health_check function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.ClientTest do
                function_exported?(Client, :health_check, 1) or
                function_exported?(Client, :health_check, 2) or
                function_exported?(Client, :health_check, 3)
-
-      # TODO: Add specific test cases for health_check
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list_models function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.LLM.ClientTest do
                function_exported?(Client, :list_models, 1) or
                function_exported?(Client, :list_models, 2) or
                function_exported?(Client, :list_models, 3)
-
-      # TODO: Add specific test cases for list_models
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

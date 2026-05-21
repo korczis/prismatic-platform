@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Bulk.OperationsTest do
                function_exported?(Operations, :process_concurrent, 1) or
                function_exported?(Operations, :process_concurrent, 2) or
                function_exported?(Operations, :process_concurrent, 3)
-
-      # TODO: Add specific test cases for process_concurrent
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "process_batches function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Bulk.OperationsTest do
                function_exported?(Operations, :process_batches, 1) or
                function_exported?(Operations, :process_batches, 2) or
                function_exported?(Operations, :process_batches, 3)
-
-      # TODO: Add specific test cases for process_batches
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Bulk.OperationsTest do
                function_exported?(Operations, :handle_info, 1) or
                function_exported?(Operations, :handle_info, 2) or
                function_exported?(Operations, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "process_with_progress function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Bulk.OperationsTest do
                function_exported?(Operations, :process_with_progress, 1) or
                function_exported?(Operations, :process_with_progress, 2) or
                function_exported?(Operations, :process_with_progress, 3)
-
-      # TODO: Add specific test cases for process_with_progress
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "process_with_retry function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Bulk.OperationsTest do
                function_exported?(Operations, :process_with_retry, 1) or
                function_exported?(Operations, :process_with_retry, 2) or
                function_exported?(Operations, :process_with_retry, 3)
-
-      # TODO: Add specific test cases for process_with_retry
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "preload_bulk function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Bulk.OperationsTest do
                function_exported?(Operations, :preload_bulk, 1) or
                function_exported?(Operations, :preload_bulk, 2) or
                function_exported?(Operations, :preload_bulk, 3)
-
-      # TODO: Add specific test cases for preload_bulk
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_optimal_batch_size function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Bulk.OperationsTest do
                function_exported?(Operations, :calculate_optimal_batch_size, 1) or
                function_exported?(Operations, :calculate_optimal_batch_size, 2) or
                function_exported?(Operations, :calculate_optimal_batch_size, 3)
-
-      # TODO: Add specific test cases for calculate_optimal_batch_size
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

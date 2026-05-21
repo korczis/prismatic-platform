@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.CommandTest do
                function_exported?(Command, :validate_json, 1) or
                function_exported?(Command, :validate_json, 2) or
                function_exported?(Command, :validate_json, 3)
-
-      # TODO: Add specific test cases for validate_json
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Ops.CommandTest do
                function_exported?(Command, :changeset, 1) or
                function_exported?(Command, :changeset, 2) or
                function_exported?(Command, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Ops.CommandTest do
                function_exported?(Command, :update_changeset, 1) or
                function_exported?(Command, :update_changeset, 2) or
                function_exported?(Command, :update_changeset, 3)
-
-      # TODO: Add specific test cases for update_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "new_command function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Ops.CommandTest do
                function_exported?(Command, :new_command, 1) or
                function_exported?(Command, :new_command, 2) or
                function_exported?(Command, :new_command, 3)
-
-      # TODO: Add specific test cases for new_command
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "requires_approval? function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Ops.CommandTest do
                function_exported?(Command, :requires_approval?, 1) or
                function_exported?(Command, :requires_approval?, 2) or
                function_exported?(Command, :requires_approval?, 3)
-
-      # TODO: Add specific test cases for requires_approval?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "required_approvers function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Ops.CommandTest do
                function_exported?(Command, :required_approvers, 1) or
                function_exported?(Command, :required_approvers, 2) or
                function_exported?(Command, :required_approvers, 3)
-
-      # TODO: Add specific test cases for required_approvers
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "expired? function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Ops.CommandTest do
                function_exported?(Command, :expired?, 1) or
                function_exported?(Command, :expired?, 2) or
                function_exported?(Command, :expired?, 3)
-
-      # TODO: Add specific test cases for expired?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

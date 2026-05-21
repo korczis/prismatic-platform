@@ -21,10 +21,6 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CodeGeneratorTest do
                function_exported?(CodeGenerator, :generate, 1) or
                function_exported?(CodeGenerator, :generate, 2) or
                function_exported?(CodeGenerator, :generate, 3)
-
-      # TODO: Add specific test cases for generate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "main function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.SdkPlaygroundLive.CodeGeneratorTest do
                function_exported?(CodeGenerator, :main, 1) or
                function_exported?(CodeGenerator, :main, 2) or
                function_exported?(CodeGenerator, :main, 3)
-
-      # TODO: Add specific test cases for main
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.KernelLayoutTest do
                function_exported?(KernelLayout, :render, 1) or
                function_exported?(KernelLayout, :render, 2) or
                function_exported?(KernelLayout, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "kernel_layout function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.KernelLayoutTest do
                function_exported?(KernelLayout, :kernel_layout, 1) or
                function_exported?(KernelLayout, :kernel_layout, 2) or
                function_exported?(KernelLayout, :kernel_layout, 3)
-
-      # TODO: Add specific test cases for kernel_layout
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

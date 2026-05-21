@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.RequestValidatorTest do
                function_exported?(RequestValidator, :validate_request, 1) or
                function_exported?(RequestValidator, :validate_request, 2) or
                function_exported?(RequestValidator, :validate_request, 3)
-
-      # TODO: Add specific test cases for validate_request
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_message_count function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.RequestValidatorTest do
                function_exported?(RequestValidator, :validate_message_count, 1) or
                function_exported?(RequestValidator, :validate_message_count, 2) or
                function_exported?(RequestValidator, :validate_message_count, 3)
-
-      # TODO: Add specific test cases for validate_message_count
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_message_content function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.RequestValidatorTest do
                function_exported?(RequestValidator, :validate_message_content, 1) or
                function_exported?(RequestValidator, :validate_message_content, 2) or
                function_exported?(RequestValidator, :validate_message_content, 3)
-
-      # TODO: Add specific test cases for validate_message_content
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_message_sizes function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.LLM.RequestValidatorTest do
                function_exported?(RequestValidator, :validate_message_sizes, 1) or
                function_exported?(RequestValidator, :validate_message_sizes, 2) or
                function_exported?(RequestValidator, :validate_message_sizes, 3)
-
-      # TODO: Add specific test cases for validate_message_sizes
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_total_size function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.LLM.RequestValidatorTest do
                function_exported?(RequestValidator, :validate_total_size, 1) or
                function_exported?(RequestValidator, :validate_total_size, 2) or
                function_exported?(RequestValidator, :validate_total_size, 3)
-
-      # TODO: Add specific test cases for validate_total_size
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_options function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.LLM.RequestValidatorTest do
                function_exported?(RequestValidator, :validate_options, 1) or
                function_exported?(RequestValidator, :validate_options, 2) or
                function_exported?(RequestValidator, :validate_options, 3)
-
-      # TODO: Add specific test cases for validate_options
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

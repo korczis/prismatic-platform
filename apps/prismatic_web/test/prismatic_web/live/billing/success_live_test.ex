@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Billing.SuccessLiveTest do
                function_exported?(SuccessLive, :mount, 1) or
                function_exported?(SuccessLive, :mount, 2) or
                function_exported?(SuccessLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

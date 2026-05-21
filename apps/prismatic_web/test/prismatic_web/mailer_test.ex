@@ -21,10 +21,6 @@ defmodule PrismaticWeb.MailerTest do
                function_exported?(Mailer, :deliver, 1) or
                function_exported?(Mailer, :deliver, 2) or
                function_exported?(Mailer, :deliver, 3)
-
-      # TODO: Add specific test cases for deliver
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

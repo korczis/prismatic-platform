@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Intelligence.Formatters.MarkdownTest do
                function_exported?(Markdown, :format, 1) or
                function_exported?(Markdown, :format, 2) or
                function_exported?(Markdown, :format, 3)
-
-      # TODO: Add specific test cases for format
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

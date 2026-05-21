@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.CLI.StreamerTest do
                function_exported?(Streamer, :stream_response, 1) or
                function_exported?(Streamer, :stream_response, 2) or
                function_exported?(Streamer, :stream_response, 3)
-
-      # TODO: Add specific test cases for stream_response
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

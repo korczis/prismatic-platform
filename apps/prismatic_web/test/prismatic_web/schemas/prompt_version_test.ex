@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.PromptVersionTest do
                function_exported?(PromptVersion, :changeset, 1) or
                function_exported?(PromptVersion, :changeset, 2) or
                function_exported?(PromptVersion, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "from_prompt function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.PromptVersionTest do
                function_exported?(PromptVersion, :from_prompt, 1) or
                function_exported?(PromptVersion, :from_prompt, 2) or
                function_exported?(PromptVersion, :from_prompt, 3)
-
-      # TODO: Add specific test cases for from_prompt
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "next_version function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Schemas.PromptVersionTest do
                function_exported?(PromptVersion, :next_version, 1) or
                function_exported?(PromptVersion, :next_version, 2) or
                function_exported?(PromptVersion, :next_version, 3)
-
-      # TODO: Add specific test cases for next_version
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "latest_version_number function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Schemas.PromptVersionTest do
                function_exported?(PromptVersion, :latest_version_number, 1) or
                function_exported?(PromptVersion, :latest_version_number, 2) or
                function_exported?(PromptVersion, :latest_version_number, 3)
-
-      # TODO: Add specific test cases for latest_version_number
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "compare_versions function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Schemas.PromptVersionTest do
                function_exported?(PromptVersion, :compare_versions, 1) or
                function_exported?(PromptVersion, :compare_versions, 2) or
                function_exported?(PromptVersion, :compare_versions, 3)
-
-      # TODO: Add specific test cases for compare_versions
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

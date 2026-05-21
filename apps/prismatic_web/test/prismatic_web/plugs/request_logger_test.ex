@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Plugs.RequestLoggerTest do
                function_exported?(RequestLogger, :init, 1) or
                function_exported?(RequestLogger, :init, 2) or
                function_exported?(RequestLogger, :init, 3)
-
-      # TODO: Add specific test cases for init
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "call function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Plugs.RequestLoggerTest do
                function_exported?(RequestLogger, :call, 1) or
                function_exported?(RequestLogger, :call, 2) or
                function_exported?(RequestLogger, :call, 3)
-
-      # TODO: Add specific test cases for call
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

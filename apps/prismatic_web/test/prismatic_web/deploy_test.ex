@@ -21,10 +21,6 @@ defmodule PrismaticWeb.DeployTest do
                function_exported?(Deploy, :list_deployments, 1) or
                function_exported?(Deploy, :list_deployments, 2) or
                function_exported?(Deploy, :list_deployments, 3)
-
-      # TODO: Add specific test cases for list_deployments
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_deployment! function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.DeployTest do
                function_exported?(Deploy, :get_deployment!, 1) or
                function_exported?(Deploy, :get_deployment!, 2) or
                function_exported?(Deploy, :get_deployment!, 3)
-
-      # TODO: Add specific test cases for get_deployment!
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_deployment_by_deployment_id function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.DeployTest do
                function_exported?(Deploy, :get_deployment_by_deployment_id, 1) or
                function_exported?(Deploy, :get_deployment_by_deployment_id, 2) or
                function_exported?(Deploy, :get_deployment_by_deployment_id, 3)
-
-      # TODO: Add specific test cases for get_deployment_by_deployment_id
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_deployment function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.DeployTest do
                function_exported?(Deploy, :create_deployment, 1) or
                function_exported?(Deploy, :create_deployment, 2) or
                function_exported?(Deploy, :create_deployment, 3)
-
-      # TODO: Add specific test cases for create_deployment
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_deployment function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.DeployTest do
                function_exported?(Deploy, :update_deployment, 1) or
                function_exported?(Deploy, :update_deployment, 2) or
                function_exported?(Deploy, :update_deployment, 3)
-
-      # TODO: Add specific test cases for update_deployment
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "trigger_rollback function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.DeployTest do
                function_exported?(Deploy, :trigger_rollback, 1) or
                function_exported?(Deploy, :trigger_rollback, 2) or
                function_exported?(Deploy, :trigger_rollback, 3)
-
-      # TODO: Add specific test cases for trigger_rollback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

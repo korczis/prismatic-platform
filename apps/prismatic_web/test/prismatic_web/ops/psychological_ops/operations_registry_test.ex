@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.OperationsRegistryTest do
                function_exported?(OperationsRegistry, :get_operation, 1) or
                function_exported?(OperationsRegistry, :get_operation, 2) or
                function_exported?(OperationsRegistry, :get_operation, 3)
-
-      # TODO: Add specific test cases for get_operation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

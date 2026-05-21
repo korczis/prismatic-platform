@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Security.GraphEntityTypeValidatorTest do
                function_exported?(GraphEntityTypeValidator, :validate, 1) or
                function_exported?(GraphEntityTypeValidator, :validate, 2) or
                function_exported?(GraphEntityTypeValidator, :validate, 3)
-
-      # TODO: Add specific test cases for validate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_with_fallback function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Security.GraphEntityTypeValidatorTest do
                function_exported?(GraphEntityTypeValidator, :validate_with_fallback, 1) or
                function_exported?(GraphEntityTypeValidator, :validate_with_fallback, 2) or
                function_exported?(GraphEntityTypeValidator, :validate_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

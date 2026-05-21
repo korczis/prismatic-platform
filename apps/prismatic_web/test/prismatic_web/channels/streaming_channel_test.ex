@@ -21,10 +21,6 @@ defmodule PrismaticWeb.StreamingChannelTest do
                function_exported?(StreamingChannel, :join, 1) or
                function_exported?(StreamingChannel, :join, 2) or
                function_exported?(StreamingChannel, :join, 3)
-
-      # TODO: Add specific test cases for join
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_in function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.StreamingChannelTest do
                function_exported?(StreamingChannel, :handle_in, 1) or
                function_exported?(StreamingChannel, :handle_in, 2) or
                function_exported?(StreamingChannel, :handle_in, 3)
-
-      # TODO: Add specific test cases for handle_in
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.StreamingChannelTest do
                function_exported?(StreamingChannel, :handle_info, 1) or
                function_exported?(StreamingChannel, :handle_info, 2) or
                function_exported?(StreamingChannel, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

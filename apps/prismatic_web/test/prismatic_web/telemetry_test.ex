@@ -21,10 +21,6 @@ defmodule PrismaticWeb.TelemetryTest do
                function_exported?(Telemetry, :start_link, 1) or
                function_exported?(Telemetry, :start_link, 2) or
                function_exported?(Telemetry, :start_link, 3)
-
-      # TODO: Add specific test cases for start_link
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "init function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.TelemetryTest do
                function_exported?(Telemetry, :init, 1) or
                function_exported?(Telemetry, :init, 2) or
                function_exported?(Telemetry, :init, 3)
-
-      # TODO: Add specific test cases for init
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

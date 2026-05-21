@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Billing.StripeClientTest do
                function_exported?(StripeClient, :create_checkout_session, 1) or
                function_exported?(StripeClient, :create_checkout_session, 2) or
                function_exported?(StripeClient, :create_checkout_session, 3)
-
-      # TODO: Add specific test cases for create_checkout_session
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "verify_webhook function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Billing.StripeClientTest do
                function_exported?(StripeClient, :verify_webhook, 1) or
                function_exported?(StripeClient, :verify_webhook, 2) or
                function_exported?(StripeClient, :verify_webhook, 3)
-
-      # TODO: Add specific test cases for verify_webhook
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_customer function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Billing.StripeClientTest do
                function_exported?(StripeClient, :get_customer, 1) or
                function_exported?(StripeClient, :get_customer, 2) or
                function_exported?(StripeClient, :get_customer, 3)
-
-      # TODO: Add specific test cases for get_customer
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_session function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Billing.StripeClientTest do
                function_exported?(StripeClient, :get_session, 1) or
                function_exported?(StripeClient, :get_session, 2) or
                function_exported?(StripeClient, :get_session, 3)
-
-      # TODO: Add specific test cases for get_session
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

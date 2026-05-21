@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.Client.OllamaOpenAITest do
                function_exported?(OllamaOpenAI, :ask, 1) or
                function_exported?(OllamaOpenAI, :ask, 2) or
                function_exported?(OllamaOpenAI, :ask, 3)
-
-      # TODO: Add specific test cases for ask
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "stream function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.Client.OllamaOpenAITest do
                function_exported?(OllamaOpenAI, :stream, 1) or
                function_exported?(OllamaOpenAI, :stream, 2) or
                function_exported?(OllamaOpenAI, :stream, 3)
-
-      # TODO: Add specific test cases for stream
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

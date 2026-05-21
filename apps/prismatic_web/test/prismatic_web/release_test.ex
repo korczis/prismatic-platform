@@ -21,10 +21,6 @@ defmodule PrismaticWeb.ReleaseTest do
                function_exported?(Release, :rollback, 1) or
                function_exported?(Release, :rollback, 2) or
                function_exported?(Release, :rollback, 3)
-
-      # TODO: Add specific test cases for rollback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

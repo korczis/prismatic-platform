@@ -21,10 +21,6 @@ defmodule PrismaticWeb.SystemOperationsTest do
                function_exported?(SystemOperations, :execute_command, 1) or
                function_exported?(SystemOperations, :execute_command, 2) or
                function_exported?(SystemOperations, :execute_command, 3)
-
-      # TODO: Add specific test cases for execute_command
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_historical_metrics function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.SystemOperationsTest do
                function_exported?(SystemOperations, :get_historical_metrics, 1) or
                function_exported?(SystemOperations, :get_historical_metrics, 2) or
                function_exported?(SystemOperations, :get_historical_metrics, 3)
-
-      # TODO: Add specific test cases for get_historical_metrics
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

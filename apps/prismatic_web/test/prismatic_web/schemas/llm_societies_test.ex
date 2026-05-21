@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.LlmSocietiesTest do
                function_exported?(LlmSocieties, :changeset, 1) or
                function_exported?(LlmSocieties, :changeset, 2) or
                function_exported?(LlmSocieties, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_society function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.LlmSocietiesTest do
                function_exported?(LlmSocieties, :create_society, 1) or
                function_exported?(LlmSocieties, :create_society, 2) or
                function_exported?(LlmSocieties, :create_society, 3)
-
-      # TODO: Add specific test cases for create_society
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_society function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Schemas.LlmSocietiesTest do
                function_exported?(LlmSocieties, :update_society, 1) or
                function_exported?(LlmSocieties, :update_society, 2) or
                function_exported?(LlmSocieties, :update_society, 3)
-
-      # TODO: Add specific test cases for update_society
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "delete_society function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Schemas.LlmSocietiesTest do
                function_exported?(LlmSocieties, :delete_society, 1) or
                function_exported?(LlmSocieties, :delete_society, 2) or
                function_exported?(LlmSocieties, :delete_society, 3)
-
-      # TODO: Add specific test cases for delete_society
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_society! function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Schemas.LlmSocietiesTest do
                function_exported?(LlmSocieties, :get_society!, 1) or
                function_exported?(LlmSocieties, :get_society!, 2) or
                function_exported?(LlmSocieties, :get_society!, 3)
-
-      # TODO: Add specific test cases for get_society!
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

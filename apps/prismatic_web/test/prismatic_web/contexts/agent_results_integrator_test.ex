@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Contexts.AgentResultsIntegratorTest do
                function_exported?(AgentResultsIntegrator, :generate_results, 1) or
                function_exported?(AgentResultsIntegrator, :generate_results, 2) or
                function_exported?(AgentResultsIntegrator, :generate_results, 3)
-
-      # TODO: Add specific test cases for generate_results
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "generate_failure function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Contexts.AgentResultsIntegratorTest do
                function_exported?(AgentResultsIntegrator, :generate_failure, 1) or
                function_exported?(AgentResultsIntegrator, :generate_failure, 2) or
                function_exported?(AgentResultsIntegrator, :generate_failure, 3)
-
-      # TODO: Add specific test cases for generate_failure
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "serialize function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Contexts.AgentResultsIntegratorTest do
                function_exported?(AgentResultsIntegrator, :serialize, 1) or
                function_exported?(AgentResultsIntegrator, :serialize, 2) or
                function_exported?(AgentResultsIntegrator, :serialize, 3)
-
-      # TODO: Add specific test cases for serialize
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "merge_findings function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Contexts.AgentResultsIntegratorTest do
                function_exported?(AgentResultsIntegrator, :merge_findings, 1) or
                function_exported?(AgentResultsIntegrator, :merge_findings, 2) or
                function_exported?(AgentResultsIntegrator, :merge_findings, 3)
-
-      # TODO: Add specific test cases for merge_findings
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

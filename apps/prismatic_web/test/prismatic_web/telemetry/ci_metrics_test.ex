@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Telemetry.CIMetricsTest do
                function_exported?(CIMetrics, :record_deployment, 1) or
                function_exported?(CIMetrics, :record_deployment, 2) or
                function_exported?(CIMetrics, :record_deployment, 3)
-
-      # TODO: Add specific test cases for record_deployment
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "average_lead_time function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Telemetry.CIMetricsTest do
                function_exported?(CIMetrics, :average_lead_time, 1) or
                function_exported?(CIMetrics, :average_lead_time, 2) or
                function_exported?(CIMetrics, :average_lead_time, 3)
-
-      # TODO: Add specific test cases for average_lead_time
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "record_incident function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Telemetry.CIMetricsTest do
                function_exported?(CIMetrics, :record_incident, 1) or
                function_exported?(CIMetrics, :record_incident, 2) or
                function_exported?(CIMetrics, :record_incident, 3)
-
-      # TODO: Add specific test cases for record_incident
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "average_mttr function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Telemetry.CIMetricsTest do
                function_exported?(CIMetrics, :average_mttr, 1) or
                function_exported?(CIMetrics, :average_mttr, 2) or
                function_exported?(CIMetrics, :average_mttr, 3)
-
-      # TODO: Add specific test cases for average_mttr
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "record_test_result function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Telemetry.CIMetricsTest do
                function_exported?(CIMetrics, :record_test_result, 1) or
                function_exported?(CIMetrics, :record_test_result, 2) or
                function_exported?(CIMetrics, :record_test_result, 3)
-
-      # TODO: Add specific test cases for record_test_result
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_flaky_tests function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Telemetry.CIMetricsTest do
                function_exported?(CIMetrics, :get_flaky_tests, 1) or
                function_exported?(CIMetrics, :get_flaky_tests, 2) or
                function_exported?(CIMetrics, :get_flaky_tests, 3)
-
-      # TODO: Add specific test cases for get_flaky_tests
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "record_cache_event function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Telemetry.CIMetricsTest do
                function_exported?(CIMetrics, :record_cache_event, 1) or
                function_exported?(CIMetrics, :record_cache_event, 2) or
                function_exported?(CIMetrics, :record_cache_event, 3)
-
-      # TODO: Add specific test cases for record_cache_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_deployment_success_rate function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Telemetry.CIMetricsTest do
                function_exported?(CIMetrics, :get_deployment_success_rate, 1) or
                function_exported?(CIMetrics, :get_deployment_success_rate, 2) or
                function_exported?(CIMetrics, :get_deployment_success_rate, 3)
-
-      # TODO: Add specific test cases for get_deployment_success_rate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_change_failure_rate function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.Telemetry.CIMetricsTest do
                function_exported?(CIMetrics, :get_change_failure_rate, 1) or
                function_exported?(CIMetrics, :get_change_failure_rate, 2) or
                function_exported?(CIMetrics, :get_change_failure_rate, 3)
-
-      # TODO: Add specific test cases for get_change_failure_rate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

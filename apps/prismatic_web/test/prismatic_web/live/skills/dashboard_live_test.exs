@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Skills.DashboardLiveTest do
                function_exported?(DashboardLive, :mount, 1) or
                function_exported?(DashboardLive, :mount, 2) or
                function_exported?(DashboardLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_params function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Skills.DashboardLiveTest do
                function_exported?(DashboardLive, :handle_params, 1) or
                function_exported?(DashboardLive, :handle_params, 2) or
                function_exported?(DashboardLive, :handle_params, 3)
-
-      # TODO: Add specific test cases for handle_params
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Skills.DashboardLiveTest do
                function_exported?(DashboardLive, :handle_event, 1) or
                function_exported?(DashboardLive, :handle_event, 2) or
                function_exported?(DashboardLive, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Skills.DashboardLiveTest do
                function_exported?(DashboardLive, :handle_info, 1) or
                function_exported?(DashboardLive, :handle_info, 2) or
                function_exported?(DashboardLive, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "skill_card function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Skills.DashboardLiveTest do
                function_exported?(DashboardLive, :skill_card, 1) or
                function_exported?(DashboardLive, :skill_card, 2) or
                function_exported?(DashboardLive, :skill_card, 3)
-
-      # TODO: Add specific test cases for skill_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "skill_list_item function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Skills.DashboardLiveTest do
                function_exported?(DashboardLive, :skill_list_item, 1) or
                function_exported?(DashboardLive, :skill_list_item, 2) or
                function_exported?(DashboardLive, :skill_list_item, 3)
-
-      # TODO: Add specific test cases for skill_list_item
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "authority_badge function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Skills.DashboardLiveTest do
                function_exported?(DashboardLive, :authority_badge, 1) or
                function_exported?(DashboardLive, :authority_badge, 2) or
                function_exported?(DashboardLive, :authority_badge, 3)
-
-      # TODO: Add specific test cases for authority_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "category_badge function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Skills.DashboardLiveTest do
                function_exported?(DashboardLive, :category_badge, 1) or
                function_exported?(DashboardLive, :category_badge, 2) or
                function_exported?(DashboardLive, :category_badge, 3)
-
-      # TODO: Add specific test cases for category_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

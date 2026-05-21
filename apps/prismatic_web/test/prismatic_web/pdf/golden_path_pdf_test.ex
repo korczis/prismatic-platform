@@ -21,10 +21,6 @@ defmodule PrismaticWeb.PDF.GoldenPathPDFTest do
                function_exported?(GoldenPathPDF, :generate, 1) or
                function_exported?(GoldenPathPDF, :generate, 2) or
                function_exported?(GoldenPathPDF, :generate, 3)
-
-      # TODO: Add specific test cases for generate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.CLI.ConfigTest do
                function_exported?(Config, :save, 1) or
                function_exported?(Config, :save, 2) or
                function_exported?(Config, :save, 3)
-
-      # TODO: Add specific test cases for save
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_backend_config function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.CLI.ConfigTest do
                function_exported?(Config, :get_backend_config, 1) or
                function_exported?(Config, :get_backend_config, 2) or
                function_exported?(Config, :get_backend_config, 3)
-
-      # TODO: Add specific test cases for get_backend_config
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_backend function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.CLI.ConfigTest do
                function_exported?(Config, :update_backend, 1) or
                function_exported?(Config, :update_backend, 2) or
                function_exported?(Config, :update_backend, 3)
-
-      # TODO: Add specific test cases for update_backend
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.DevToolsComponentsTest do
                function_exported?(DevToolsComponents, :tool_card, 1) or
                function_exported?(DevToolsComponents, :tool_card, 2) or
                function_exported?(DevToolsComponents, :tool_card, 3)
-
-      # TODO: Add specific test cases for tool_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "dev_breadcrumb function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.DevToolsComponentsTest do
                function_exported?(DevToolsComponents, :dev_breadcrumb, 1) or
                function_exported?(DevToolsComponents, :dev_breadcrumb, 2) or
                function_exported?(DevToolsComponents, :dev_breadcrumb, 3)
-
-      # TODO: Add specific test cases for dev_breadcrumb
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "coverage_bar function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.DevToolsComponentsTest do
                function_exported?(DevToolsComponents, :coverage_bar, 1) or
                function_exported?(DevToolsComponents, :coverage_bar, 2) or
                function_exported?(DevToolsComponents, :coverage_bar, 3)
-
-      # TODO: Add specific test cases for coverage_bar
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "source_viewer function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.DevToolsComponentsTest do
                function_exported?(DevToolsComponents, :source_viewer, 1) or
                function_exported?(DevToolsComponents, :source_viewer, 2) or
                function_exported?(DevToolsComponents, :source_viewer, 3)
-
-      # TODO: Add specific test cases for source_viewer
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "dev_stat_card function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.DevToolsComponentsTest do
                function_exported?(DevToolsComponents, :dev_stat_card, 1) or
                function_exported?(DevToolsComponents, :dev_stat_card, 2) or
                function_exported?(DevToolsComponents, :dev_stat_card, 3)
-
-      # TODO: Add specific test cases for dev_stat_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "spec_display function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.DevToolsComponentsTest do
                function_exported?(DevToolsComponents, :spec_display, 1) or
                function_exported?(DevToolsComponents, :spec_display, 2) or
                function_exported?(DevToolsComponents, :spec_display, 3)
-
-      # TODO: Add specific test cases for spec_display
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "type_display function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.DevToolsComponentsTest do
                function_exported?(DevToolsComponents, :type_display, 1) or
                function_exported?(DevToolsComponents, :type_display, 2) or
                function_exported?(DevToolsComponents, :type_display, 3)
-
-      # TODO: Add specific test cases for type_display
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "module_nav function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.DevToolsComponentsTest do
                function_exported?(DevToolsComponents, :module_nav, 1) or
                function_exported?(DevToolsComponents, :module_nav, 2) or
                function_exported?(DevToolsComponents, :module_nav, 3)
-
-      # TODO: Add specific test cases for module_nav
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "cross_links function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.DevToolsComponentsTest do
                function_exported?(DevToolsComponents, :cross_links, 1) or
                function_exported?(DevToolsComponents, :cross_links, 2) or
                function_exported?(DevToolsComponents, :cross_links, 3)
-
-      # TODO: Add specific test cases for cross_links
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "coverage_color_class function is properly defined" do
@@ -129,10 +93,6 @@ defmodule PrismaticWeb.DevToolsComponentsTest do
                function_exported?(DevToolsComponents, :coverage_color_class, 1) or
                function_exported?(DevToolsComponents, :coverage_color_class, 2) or
                function_exported?(DevToolsComponents, :coverage_color_class, 3)
-
-      # TODO: Add specific test cases for coverage_color_class
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

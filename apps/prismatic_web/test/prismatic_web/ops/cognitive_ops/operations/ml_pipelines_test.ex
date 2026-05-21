@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelinesTest do
                function_exported?(MLPipelines, :get_operation, 1) or
                function_exported?(MLPipelines, :get_operation, 2) or
                function_exported?(MLPipelines, :get_operation, 3)
-
-      # TODO: Add specific test cases for get_operation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "execute_operation function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelinesTest do
                function_exported?(MLPipelines, :execute_operation, 1) or
                function_exported?(MLPipelines, :execute_operation, 2) or
                function_exported?(MLPipelines, :execute_operation, 3)
-
-      # TODO: Add specific test cases for execute_operation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

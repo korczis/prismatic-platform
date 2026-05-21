@@ -21,10 +21,6 @@ defmodule PrismaticWeb.SelfHealing.ADRSEngineTest do
                function_exported?(ADRSEngine, :suggest_improvement, 1) or
                function_exported?(ADRSEngine, :suggest_improvement, 2) or
                function_exported?(ADRSEngine, :suggest_improvement, 3)
-
-      # TODO: Add specific test cases for suggest_improvement
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "process_event function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.SelfHealing.ADRSEngineTest do
                function_exported?(ADRSEngine, :process_event, 1) or
                function_exported?(ADRSEngine, :process_event, 2) or
                function_exported?(ADRSEngine, :process_event, 3)
-
-      # TODO: Add specific test cases for process_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

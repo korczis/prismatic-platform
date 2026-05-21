@@ -21,10 +21,6 @@ defmodule PrismaticWeb.CustomerDiscovery.EmailServiceTest do
                function_exported?(EmailService, :send_email, 1) or
                function_exported?(EmailService, :send_email, 2) or
                function_exported?(EmailService, :send_email, 3)
-
-      # TODO: Add specific test cases for send_email
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "send_test_email function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.CustomerDiscovery.EmailServiceTest do
                function_exported?(EmailService, :send_test_email, 1) or
                function_exported?(EmailService, :send_test_email, 2) or
                function_exported?(EmailService, :send_test_email, 3)
-
-      # TODO: Add specific test cases for send_test_email
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

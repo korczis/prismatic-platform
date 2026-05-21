@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.VoiceIOComponentTest do
                function_exported?(VoiceIOComponent, :voice_io, 1) or
                function_exported?(VoiceIOComponent, :voice_io, 2) or
                function_exported?(VoiceIOComponent, :voice_io, 3)
-
-      # TODO: Add specific test cases for voice_io
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "voice_button function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.VoiceIOComponentTest do
                function_exported?(VoiceIOComponent, :voice_button, 1) or
                function_exported?(VoiceIOComponent, :voice_button, 2) or
                function_exported?(VoiceIOComponent, :voice_button, 3)
-
-      # TODO: Add specific test cases for voice_button
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

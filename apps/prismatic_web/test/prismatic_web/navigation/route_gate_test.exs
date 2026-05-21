@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Navigation.RouteGateTest do
                function_exported?(RouteGate, :can_access?, 1) or
                function_exported?(RouteGate, :can_access?, 2) or
                function_exported?(RouteGate, :can_access?, 3)
-
-      # TODO: Add specific test cases for can_access?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "accessible_routes function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Navigation.RouteGateTest do
                function_exported?(RouteGate, :accessible_routes, 1) or
                function_exported?(RouteGate, :accessible_routes, 2) or
                function_exported?(RouteGate, :accessible_routes, 3)
-
-      # TODO: Add specific test cases for accessible_routes
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "filter_navigation function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Navigation.RouteGateTest do
                function_exported?(RouteGate, :filter_navigation, 1) or
                function_exported?(RouteGate, :filter_navigation, 2) or
                function_exported?(RouteGate, :filter_navigation, 3)
-
-      # TODO: Add specific test cases for filter_navigation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_route_permissions function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Navigation.RouteGateTest do
                function_exported?(RouteGate, :get_route_permissions, 1) or
                function_exported?(RouteGate, :get_route_permissions, 2) or
                function_exported?(RouteGate, :get_route_permissions, 3)
-
-      # TODO: Add specific test cases for get_route_permissions
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "log_access_attempt function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Navigation.RouteGateTest do
                function_exported?(RouteGate, :log_access_attempt, 1) or
                function_exported?(RouteGate, :log_access_attempt, 2) or
                function_exported?(RouteGate, :log_access_attempt, 3)
-
-      # TODO: Add specific test cases for log_access_attempt
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

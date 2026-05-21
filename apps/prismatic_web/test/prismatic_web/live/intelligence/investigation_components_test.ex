@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Intelligence.InvestigationComponentsTest do
                function_exported?(InvestigationComponents, :metric_card, 1) or
                function_exported?(InvestigationComponents, :metric_card, 2) or
                function_exported?(InvestigationComponents, :metric_card, 3)
-
-      # TODO: Add specific test cases for metric_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "status_badge function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Intelligence.InvestigationComponentsTest do
                function_exported?(InvestigationComponents, :status_badge, 1) or
                function_exported?(InvestigationComponents, :status_badge, 2) or
                function_exported?(InvestigationComponents, :status_badge, 3)
-
-      # TODO: Add specific test cases for status_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "priority_badge function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Intelligence.InvestigationComponentsTest do
                function_exported?(InvestigationComponents, :priority_badge, 1) or
                function_exported?(InvestigationComponents, :priority_badge, 2) or
                function_exported?(InvestigationComponents, :priority_badge, 3)
-
-      # TODO: Add specific test cases for priority_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "threat_level_badge function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Intelligence.InvestigationComponentsTest do
                function_exported?(InvestigationComponents, :threat_level_badge, 1) or
                function_exported?(InvestigationComponents, :threat_level_badge, 2) or
                function_exported?(InvestigationComponents, :threat_level_badge, 3)
-
-      # TODO: Add specific test cases for threat_level_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "confidence_score function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Intelligence.InvestigationComponentsTest do
                function_exported?(InvestigationComponents, :confidence_score, 1) or
                function_exported?(InvestigationComponents, :confidence_score, 2) or
                function_exported?(InvestigationComponents, :confidence_score, 3)
-
-      # TODO: Add specific test cases for confidence_score
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "attribution_matrix function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Intelligence.InvestigationComponentsTest do
                function_exported?(InvestigationComponents, :attribution_matrix, 1) or
                function_exported?(InvestigationComponents, :attribution_matrix, 2) or
                function_exported?(InvestigationComponents, :attribution_matrix, 3)
-
-      # TODO: Add specific test cases for attribution_matrix
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "timeline_event function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Intelligence.InvestigationComponentsTest do
                function_exported?(InvestigationComponents, :timeline_event, 1) or
                function_exported?(InvestigationComponents, :timeline_event, 2) or
                function_exported?(InvestigationComponents, :timeline_event, 3)
-
-      # TODO: Add specific test cases for timeline_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "evidence_card function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Intelligence.InvestigationComponentsTest do
                function_exported?(InvestigationComponents, :evidence_card, 1) or
                function_exported?(InvestigationComponents, :evidence_card, 2) or
                function_exported?(InvestigationComponents, :evidence_card, 3)
-
-      # TODO: Add specific test cases for evidence_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "threat_assessment_summary function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.Intelligence.InvestigationComponentsTest do
                function_exported?(InvestigationComponents, :threat_assessment_summary, 1) or
                function_exported?(InvestigationComponents, :threat_assessment_summary, 2) or
                function_exported?(InvestigationComponents, :threat_assessment_summary, 3)
-
-      # TODO: Add specific test cases for threat_assessment_summary
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "empty_state function is properly defined" do
@@ -129,10 +93,6 @@ defmodule PrismaticWeb.Intelligence.InvestigationComponentsTest do
                function_exported?(InvestigationComponents, :empty_state, 1) or
                function_exported?(InvestigationComponents, :empty_state, 2) or
                function_exported?(InvestigationComponents, :empty_state, 3)
-
-      # TODO: Add specific test cases for empty_state
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

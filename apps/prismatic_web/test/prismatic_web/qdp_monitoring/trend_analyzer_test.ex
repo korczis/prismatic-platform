@@ -21,10 +21,6 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzerTest do
                function_exported?(TrendAnalyzer, :analyze_trend, 1) or
                function_exported?(TrendAnalyzer, :analyze_trend, 2) or
                function_exported?(TrendAnalyzer, :analyze_trend, 3)
-
-      # TODO: Add specific test cases for analyze_trend
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_trend_direction function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzerTest do
                function_exported?(TrendAnalyzer, :calculate_trend_direction, 1) or
                function_exported?(TrendAnalyzer, :calculate_trend_direction, 2) or
                function_exported?(TrendAnalyzer, :calculate_trend_direction, 3)
-
-      # TODO: Add specific test cases for calculate_trend_direction
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_change_rate function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzerTest do
                function_exported?(TrendAnalyzer, :calculate_change_rate, 1) or
                function_exported?(TrendAnalyzer, :calculate_change_rate, 2) or
                function_exported?(TrendAnalyzer, :calculate_change_rate, 3)
-
-      # TODO: Add specific test cases for calculate_change_rate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "forecast_seven_days function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzerTest do
                function_exported?(TrendAnalyzer, :forecast_seven_days, 1) or
                function_exported?(TrendAnalyzer, :forecast_seven_days, 2) or
                function_exported?(TrendAnalyzer, :forecast_seven_days, 3)
-
-      # TODO: Add specific test cases for forecast_seven_days
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_target_eta function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzerTest do
                function_exported?(TrendAnalyzer, :calculate_target_eta, 1) or
                function_exported?(TrendAnalyzer, :calculate_target_eta, 2) or
                function_exported?(TrendAnalyzer, :calculate_target_eta, 3)
-
-      # TODO: Add specific test cases for calculate_target_eta
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_confidence function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzerTest do
                function_exported?(TrendAnalyzer, :calculate_confidence, 1) or
                function_exported?(TrendAnalyzer, :calculate_confidence, 2) or
                function_exported?(TrendAnalyzer, :calculate_confidence, 3)
-
-      # TODO: Add specific test cases for calculate_confidence
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "analyze_patterns function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzerTest do
                function_exported?(TrendAnalyzer, :analyze_patterns, 1) or
                function_exported?(TrendAnalyzer, :analyze_patterns, 2) or
                function_exported?(TrendAnalyzer, :analyze_patterns, 3)
-
-      # TODO: Add specific test cases for analyze_patterns
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "generate_trend_summary function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzerTest do
                function_exported?(TrendAnalyzer, :generate_trend_summary, 1) or
                function_exported?(TrendAnalyzer, :generate_trend_summary, 2) or
                function_exported?(TrendAnalyzer, :generate_trend_summary, 3)
-
-      # TODO: Add specific test cases for generate_trend_summary
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

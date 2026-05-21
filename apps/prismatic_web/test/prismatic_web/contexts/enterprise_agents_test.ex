@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgentsTest do
                function_exported?(EnterpriseAgents, :get_risk_by_category, 1) or
                function_exported?(EnterpriseAgents, :get_risk_by_category, 2) or
                function_exported?(EnterpriseAgents, :get_risk_by_category, 3)
-
-      # TODO: Add specific test cases for get_risk_by_category
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_impact_analysis function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgentsTest do
                function_exported?(EnterpriseAgents, :get_impact_analysis, 1) or
                function_exported?(EnterpriseAgents, :get_impact_analysis, 2) or
                function_exported?(EnterpriseAgents, :get_impact_analysis, 3)
-
-      # TODO: Add specific test cases for get_impact_analysis
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_active_agents function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgentsTest do
                function_exported?(EnterpriseAgents, :get_active_agents, 1) or
                function_exported?(EnterpriseAgents, :get_active_agents, 2) or
                function_exported?(EnterpriseAgents, :get_active_agents, 3)
-
-      # TODO: Add specific test cases for get_active_agents
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_agent_execution_history function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgentsTest do
                function_exported?(EnterpriseAgents, :get_agent_execution_history, 1) or
                function_exported?(EnterpriseAgents, :get_agent_execution_history, 2) or
                function_exported?(EnterpriseAgents, :get_agent_execution_history, 3)
-
-      # TODO: Add specific test cases for get_agent_execution_history
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

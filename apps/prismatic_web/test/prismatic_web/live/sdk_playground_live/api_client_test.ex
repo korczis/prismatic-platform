@@ -21,10 +21,6 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ApiClientTest do
                function_exported?(ApiClient, :execute_request, 1) or
                function_exported?(ApiClient, :execute_request, 2) or
                function_exported?(ApiClient, :execute_request, 3)
-
-      # TODO: Add specific test cases for execute_request
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

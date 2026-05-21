@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.PlatformManagementComponentsTest do
                function_exported?(PlatformManagementComponents, :health_badge, 1) or
                function_exported?(PlatformManagementComponents, :health_badge, 2) or
                function_exported?(PlatformManagementComponents, :health_badge, 3)
-
-      # TODO: Add specific test cases for health_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "health_dot function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.PlatformManagementComponentsTest do
                function_exported?(PlatformManagementComponents, :health_dot, 1) or
                function_exported?(PlatformManagementComponents, :health_dot, 2) or
                function_exported?(PlatformManagementComponents, :health_dot, 3)
-
-      # TODO: Add specific test cases for health_dot
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "stat_card function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.PlatformManagementComponentsTest do
                function_exported?(PlatformManagementComponents, :stat_card, 1) or
                function_exported?(PlatformManagementComponents, :stat_card, 2) or
                function_exported?(PlatformManagementComponents, :stat_card, 3)
-
-      # TODO: Add specific test cases for stat_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "filter_button function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.PlatformManagementComponentsTest do
                function_exported?(PlatformManagementComponents, :filter_button, 1) or
                function_exported?(PlatformManagementComponents, :filter_button, 2) or
                function_exported?(PlatformManagementComponents, :filter_button, 3)
-
-      # TODO: Add specific test cases for filter_button
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "search_input function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Components.PlatformManagementComponentsTest do
                function_exported?(PlatformManagementComponents, :search_input, 1) or
                function_exported?(PlatformManagementComponents, :search_input, 2) or
                function_exported?(PlatformManagementComponents, :search_input, 3)
-
-      # TODO: Add specific test cases for search_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "toggle_switch function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Components.PlatformManagementComponentsTest do
                function_exported?(PlatformManagementComponents, :toggle_switch, 1) or
                function_exported?(PlatformManagementComponents, :toggle_switch, 2) or
                function_exported?(PlatformManagementComponents, :toggle_switch, 3)
-
-      # TODO: Add specific test cases for toggle_switch
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Live.Helpers.RBACTest do
                function_exported?(RBAC, :require_role, 1) or
                function_exported?(RBAC, :require_role, 2) or
                function_exported?(RBAC, :require_role, 3)
-
-      # TODO: Add specific test cases for require_role
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

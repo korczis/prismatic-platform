@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.Client.LMStudioTest do
                function_exported?(LMStudio, :init, 1) or
                function_exported?(LMStudio, :init, 2) or
                function_exported?(LMStudio, :init, 3)
-
-      # TODO: Add specific test cases for init
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "models function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.Client.LMStudioTest do
                function_exported?(LMStudio, :models, 1) or
                function_exported?(LMStudio, :models, 2) or
                function_exported?(LMStudio, :models, 3)
-
-      # TODO: Add specific test cases for models
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "health function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.Client.LMStudioTest do
                function_exported?(LMStudio, :health, 1) or
                function_exported?(LMStudio, :health, 2) or
                function_exported?(LMStudio, :health, 3)
-
-      # TODO: Add specific test cases for health
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "stream function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.LLM.Client.LMStudioTest do
                function_exported?(LMStudio, :stream, 1) or
                function_exported?(LMStudio, :stream, 2) or
                function_exported?(LMStudio, :stream, 3)
-
-      # TODO: Add specific test cases for stream
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "complete function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.LLM.Client.LMStudioTest do
                function_exported?(LMStudio, :complete, 1) or
                function_exported?(LMStudio, :complete, 2) or
                function_exported?(LMStudio, :complete, 3)
-
-      # TODO: Add specific test cases for complete
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

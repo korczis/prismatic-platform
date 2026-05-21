@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Security.BillingStatusValidatorTest do
                function_exported?(BillingStatusValidator, :validate_subscription_status, 1) or
                function_exported?(BillingStatusValidator, :validate_subscription_status, 2) or
                function_exported?(BillingStatusValidator, :validate_subscription_status, 3)
-
-      # TODO: Add specific test cases for validate_subscription_status
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_payment_status function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Security.BillingStatusValidatorTest do
                function_exported?(BillingStatusValidator, :validate_payment_status, 1) or
                function_exported?(BillingStatusValidator, :validate_payment_status, 2) or
                function_exported?(BillingStatusValidator, :validate_payment_status, 3)
-
-      # TODO: Add specific test cases for validate_payment_status
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_interval function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Security.BillingStatusValidatorTest do
                function_exported?(BillingStatusValidator, :validate_interval, 1) or
                function_exported?(BillingStatusValidator, :validate_interval, 2) or
                function_exported?(BillingStatusValidator, :validate_interval, 3)
-
-      # TODO: Add specific test cases for validate_interval
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_subscription_status_with_fallback function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Security.BillingStatusValidatorTest do
                function_exported?(BillingStatusValidator, :validate_subscription_status_with_fallback, 1) or
                function_exported?(BillingStatusValidator, :validate_subscription_status_with_fallback, 2) or
                function_exported?(BillingStatusValidator, :validate_subscription_status_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_subscription_status_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

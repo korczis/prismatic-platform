@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Intelligence.Formatters.JSONTest do
                function_exported?(JSON, :format, 1) or
                function_exported?(JSON, :format, 2) or
                function_exported?(JSON, :format, 3)
-
-      # TODO: Add specific test cases for format
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

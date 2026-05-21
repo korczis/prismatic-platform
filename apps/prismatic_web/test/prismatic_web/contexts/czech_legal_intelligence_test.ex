@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligenceTest do
                function_exported?(CzechLegalIntelligence, :investigate_company, 1) or
                function_exported?(CzechLegalIntelligence, :investigate_company, 2) or
                function_exported?(CzechLegalIntelligence, :investigate_company, 3)
-
-      # TODO: Add specific test cases for investigate_company
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "investigate_person function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligenceTest do
                function_exported?(CzechLegalIntelligence, :investigate_person, 1) or
                function_exported?(CzechLegalIntelligence, :investigate_person, 2) or
                function_exported?(CzechLegalIntelligence, :investigate_person, 3)
-
-      # TODO: Add specific test cases for investigate_person
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "investigate_property function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligenceTest do
                function_exported?(CzechLegalIntelligence, :investigate_property, 1) or
                function_exported?(CzechLegalIntelligence, :investigate_property, 2) or
                function_exported?(CzechLegalIntelligence, :investigate_property, 3)
-
-      # TODO: Add specific test cases for investigate_property
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "comprehensive_investigation function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligenceTest do
                function_exported?(CzechLegalIntelligence, :comprehensive_investigation, 1) or
                function_exported?(CzechLegalIntelligence, :comprehensive_investigation, 2) or
                function_exported?(CzechLegalIntelligence, :comprehensive_investigation, 3)
-
-      # TODO: Add specific test cases for comprehensive_investigation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

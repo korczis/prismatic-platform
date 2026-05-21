@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.OpsComponentsTest do
                function_exported?(OpsComponents, :operation_card, 1) or
                function_exported?(OpsComponents, :operation_card, 2) or
                function_exported?(OpsComponents, :operation_card, 3)
-
-      # TODO: Add specific test cases for operation_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "taxonomy_badge function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.OpsComponentsTest do
                function_exported?(OpsComponents, :taxonomy_badge, 1) or
                function_exported?(OpsComponents, :taxonomy_badge, 2) or
                function_exported?(OpsComponents, :taxonomy_badge, 3)
-
-      # TODO: Add specific test cases for taxonomy_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "classification_badge function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.OpsComponentsTest do
                function_exported?(OpsComponents, :classification_badge, 1) or
                function_exported?(OpsComponents, :classification_badge, 2) or
                function_exported?(OpsComponents, :classification_badge, 3)
-
-      # TODO: Add specific test cases for classification_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "ops_status_badge function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.OpsComponentsTest do
                function_exported?(OpsComponents, :ops_status_badge, 1) or
                function_exported?(OpsComponents, :ops_status_badge, 2) or
                function_exported?(OpsComponents, :ops_status_badge, 3)
-
-      # TODO: Add specific test cases for ops_status_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "priority_badge function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Components.OpsComponentsTest do
                function_exported?(OpsComponents, :priority_badge, 1) or
                function_exported?(OpsComponents, :priority_badge, 2) or
                function_exported?(OpsComponents, :priority_badge, 3)
-
-      # TODO: Add specific test cases for priority_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "ops_stats_overview function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Components.OpsComponentsTest do
                function_exported?(OpsComponents, :ops_stats_overview, 1) or
                function_exported?(OpsComponents, :ops_stats_overview, 2) or
                function_exported?(OpsComponents, :ops_stats_overview, 3)
-
-      # TODO: Add specific test cases for ops_stats_overview
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "ops_stat_card function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Components.OpsComponentsTest do
                function_exported?(OpsComponents, :ops_stat_card, 1) or
                function_exported?(OpsComponents, :ops_stat_card, 2) or
                function_exported?(OpsComponents, :ops_stat_card, 3)
-
-      # TODO: Add specific test cases for ops_stat_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "ops_filters_section function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Components.OpsComponentsTest do
                function_exported?(OpsComponents, :ops_filters_section, 1) or
                function_exported?(OpsComponents, :ops_filters_section, 2) or
                function_exported?(OpsComponents, :ops_filters_section, 3)
-
-      # TODO: Add specific test cases for ops_filters_section
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "operations_cards function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.Components.OpsComponentsTest do
                function_exported?(OpsComponents, :operations_cards, 1) or
                function_exported?(OpsComponents, :operations_cards, 2) or
                function_exported?(OpsComponents, :operations_cards, 3)
-
-      # TODO: Add specific test cases for operations_cards
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "operations_table function is properly defined" do
@@ -129,10 +93,6 @@ defmodule PrismaticWeb.Components.OpsComponentsTest do
                function_exported?(OpsComponents, :operations_table, 1) or
                function_exported?(OpsComponents, :operations_table, 2) or
                function_exported?(OpsComponents, :operations_table, 3)
-
-      # TODO: Add specific test cases for operations_table
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "ops_empty_state function is properly defined" do
@@ -141,10 +101,6 @@ defmodule PrismaticWeb.Components.OpsComponentsTest do
                function_exported?(OpsComponents, :ops_empty_state, 1) or
                function_exported?(OpsComponents, :ops_empty_state, 2) or
                function_exported?(OpsComponents, :ops_empty_state, 3)
-
-      # TODO: Add specific test cases for ops_empty_state
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

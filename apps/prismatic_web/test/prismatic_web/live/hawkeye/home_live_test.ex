@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Hawkeye.HomeLiveTest do
                function_exported?(HomeLive, :mount, 1) or
                function_exported?(HomeLive, :mount, 2) or
                function_exported?(HomeLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Hawkeye.HomeLiveTest do
                function_exported?(HomeLive, :render, 1) or
                function_exported?(HomeLive, :render, 2) or
                function_exported?(HomeLive, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

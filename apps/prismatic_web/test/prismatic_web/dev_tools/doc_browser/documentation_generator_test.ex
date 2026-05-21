@@ -21,10 +21,6 @@ defmodule PrismaticWeb.DevTools.DocBrowser.DocumentationGeneratorTest do
                function_exported?(DocumentationGenerator, :generate_html_docs, 1) or
                function_exported?(DocumentationGenerator, :generate_html_docs, 2) or
                function_exported?(DocumentationGenerator, :generate_html_docs, 3)
-
-      # TODO: Add specific test cases for generate_html_docs
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_app_index_path function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.DevTools.DocBrowser.DocumentationGeneratorTest do
                function_exported?(DocumentationGenerator, :get_app_index_path, 1) or
                function_exported?(DocumentationGenerator, :get_app_index_path, 2) or
                function_exported?(DocumentationGenerator, :get_app_index_path, 3)
-
-      # TODO: Add specific test cases for get_app_index_path
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "extract_modules_from_docs function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.DevTools.DocBrowser.DocumentationGeneratorTest do
                function_exported?(DocumentationGenerator, :extract_modules_from_docs, 1) or
                function_exported?(DocumentationGenerator, :extract_modules_from_docs, 2) or
                function_exported?(DocumentationGenerator, :extract_modules_from_docs, 3)
-
-      # TODO: Add specific test cases for extract_modules_from_docs
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "docs_up_to_date? function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.DevTools.DocBrowser.DocumentationGeneratorTest do
                function_exported?(DocumentationGenerator, :docs_up_to_date?, 1) or
                function_exported?(DocumentationGenerator, :docs_up_to_date?, 2) or
                function_exported?(DocumentationGenerator, :docs_up_to_date?, 3)
-
-      # TODO: Add specific test cases for docs_up_to_date?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

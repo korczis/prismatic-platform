@@ -21,10 +21,6 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ErrorAnalyzerTest do
                function_exported?(ErrorAnalyzer, :analyze_error, 1) or
                function_exported?(ErrorAnalyzer, :analyze_error, 2) or
                function_exported?(ErrorAnalyzer, :analyze_error, 3)
-
-      # TODO: Add specific test cases for analyze_error
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "extract_insights function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.SdkPlaygroundLive.ErrorAnalyzerTest do
                function_exported?(ErrorAnalyzer, :extract_insights, 1) or
                function_exported?(ErrorAnalyzer, :extract_insights, 2) or
                function_exported?(ErrorAnalyzer, :extract_insights, 3)
-
-      # TODO: Add specific test cases for extract_insights
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Accounts.UserTokenTest do
                function_exported?(UserToken, :build_session_token, 1) or
                function_exported?(UserToken, :build_session_token, 2) or
                function_exported?(UserToken, :build_session_token, 3)
-
-      # TODO: Add specific test cases for build_session_token
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "verify_session_token_query function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Accounts.UserTokenTest do
                function_exported?(UserToken, :verify_session_token_query, 1) or
                function_exported?(UserToken, :verify_session_token_query, 2) or
                function_exported?(UserToken, :verify_session_token_query, 3)
-
-      # TODO: Add specific test cases for verify_session_token_query
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "build_email_token function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Accounts.UserTokenTest do
                function_exported?(UserToken, :build_email_token, 1) or
                function_exported?(UserToken, :build_email_token, 2) or
                function_exported?(UserToken, :build_email_token, 3)
-
-      # TODO: Add specific test cases for build_email_token
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "verify_email_token_query function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Accounts.UserTokenTest do
                function_exported?(UserToken, :verify_email_token_query, 1) or
                function_exported?(UserToken, :verify_email_token_query, 2) or
                function_exported?(UserToken, :verify_email_token_query, 3)
-
-      # TODO: Add specific test cases for verify_email_token_query
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "verify_change_email_token_query function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Accounts.UserTokenTest do
                function_exported?(UserToken, :verify_change_email_token_query, 1) or
                function_exported?(UserToken, :verify_change_email_token_query, 2) or
                function_exported?(UserToken, :verify_change_email_token_query, 3)
-
-      # TODO: Add specific test cases for verify_change_email_token_query
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "token_and_context_query function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Accounts.UserTokenTest do
                function_exported?(UserToken, :token_and_context_query, 1) or
                function_exported?(UserToken, :token_and_context_query, 2) or
                function_exported?(UserToken, :token_and_context_query, 3)
-
-      # TODO: Add specific test cases for token_and_context_query
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "user_and_contexts_query function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Accounts.UserTokenTest do
                function_exported?(UserToken, :user_and_contexts_query, 1) or
                function_exported?(UserToken, :user_and_contexts_query, 2) or
                function_exported?(UserToken, :user_and_contexts_query, 3)
-
-      # TODO: Add specific test cases for user_and_contexts_query
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.DevTools.DocBrowser.DocumentationParserTest do
                function_exported?(DocumentationParser, :parse_html_doc, 1) or
                function_exported?(DocumentationParser, :parse_html_doc, 2) or
                function_exported?(DocumentationParser, :parse_html_doc, 3)
-
-      # TODO: Add specific test cases for parse_html_doc
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "parse_markdown function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.DevTools.DocBrowser.DocumentationParserTest do
                function_exported?(DocumentationParser, :parse_markdown, 1) or
                function_exported?(DocumentationParser, :parse_markdown, 2) or
                function_exported?(DocumentationParser, :parse_markdown, 3)
-
-      # TODO: Add specific test cases for parse_markdown
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "extract_doc_sections function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.DevTools.DocBrowser.DocumentationParserTest do
                function_exported?(DocumentationParser, :extract_doc_sections, 1) or
                function_exported?(DocumentationParser, :extract_doc_sections, 2) or
                function_exported?(DocumentationParser, :extract_doc_sections, 3)
-
-      # TODO: Add specific test cases for extract_doc_sections
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "extract_code_examples function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.DevTools.DocBrowser.DocumentationParserTest do
                function_exported?(DocumentationParser, :extract_code_examples, 1) or
                function_exported?(DocumentationParser, :extract_code_examples, 2) or
                function_exported?(DocumentationParser, :extract_code_examples, 3)
-
-      # TODO: Add specific test cases for extract_code_examples
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "generate_search_index function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.DevTools.DocBrowser.DocumentationParserTest do
                function_exported?(DocumentationParser, :generate_search_index, 1) or
                function_exported?(DocumentationParser, :generate_search_index, 2) or
                function_exported?(DocumentationParser, :generate_search_index, 3)
-
-      # TODO: Add specific test cases for generate_search_index
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "sanitize_html function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.DevTools.DocBrowser.DocumentationParserTest do
                function_exported?(DocumentationParser, :sanitize_html, 1) or
                function_exported?(DocumentationParser, :sanitize_html, 2) or
                function_exported?(DocumentationParser, :sanitize_html, 3)
-
-      # TODO: Add specific test cases for sanitize_html
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

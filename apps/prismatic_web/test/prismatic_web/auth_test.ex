@@ -21,10 +21,6 @@ defmodule PrismaticWeb.AuthTest do
                function_exported?(Auth, :generate_jwt, 1) or
                function_exported?(Auth, :generate_jwt, 2) or
                function_exported?(Auth, :generate_jwt, 3)
-
-      # TODO: Add specific test cases for generate_jwt
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "verify_jwt function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.AuthTest do
                function_exported?(Auth, :verify_jwt, 1) or
                function_exported?(Auth, :verify_jwt, 2) or
                function_exported?(Auth, :verify_jwt, 3)
-
-      # TODO: Add specific test cases for verify_jwt
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "authenticate function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.AuthTest do
                function_exported?(Auth, :authenticate, 1) or
                function_exported?(Auth, :authenticate, 2) or
                function_exported?(Auth, :authenticate, 3)
-
-      # TODO: Add specific test cases for authenticate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_session function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.AuthTest do
                function_exported?(Auth, :create_session, 1) or
                function_exported?(Auth, :create_session, 2) or
                function_exported?(Auth, :create_session, 3)
-
-      # TODO: Add specific test cases for create_session
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_current_user function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.AuthTest do
                function_exported?(Auth, :get_current_user, 1) or
                function_exported?(Auth, :get_current_user, 2) or
                function_exported?(Auth, :get_current_user, 3)
-
-      # TODO: Add specific test cases for get_current_user
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "has_role? function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.AuthTest do
                function_exported?(Auth, :has_role?, 1) or
                function_exported?(Auth, :has_role?, 2) or
                function_exported?(Auth, :has_role?, 3)
-
-      # TODO: Add specific test cases for has_role?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "can_access? function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.AuthTest do
                function_exported?(Auth, :can_access?, 1) or
                function_exported?(Auth, :can_access?, 2) or
                function_exported?(Auth, :can_access?, 3)
-
-      # TODO: Add specific test cases for can_access?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "logout function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.AuthTest do
                function_exported?(Auth, :logout, 1) or
                function_exported?(Auth, :logout, 2) or
                function_exported?(Auth, :logout, 3)
-
-      # TODO: Add specific test cases for logout
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

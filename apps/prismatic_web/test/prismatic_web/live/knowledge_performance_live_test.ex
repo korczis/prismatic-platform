@@ -21,10 +21,6 @@ defmodule PrismaticWeb.KnowledgePerformanceLiveTest do
                function_exported?(KnowledgePerformanceLive, :mount, 1) or
                function_exported?(KnowledgePerformanceLive, :mount, 2) or
                function_exported?(KnowledgePerformanceLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "terminate function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.KnowledgePerformanceLiveTest do
                function_exported?(KnowledgePerformanceLive, :terminate, 1) or
                function_exported?(KnowledgePerformanceLive, :terminate, 2) or
                function_exported?(KnowledgePerformanceLive, :terminate, 3)
-
-      # TODO: Add specific test cases for terminate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.KnowledgePerformanceLiveTest do
                function_exported?(KnowledgePerformanceLive, :handle_event, 1) or
                function_exported?(KnowledgePerformanceLive, :handle_event, 2) or
                function_exported?(KnowledgePerformanceLive, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.KnowledgePerformanceLiveTest do
                function_exported?(KnowledgePerformanceLive, :handle_info, 1) or
                function_exported?(KnowledgePerformanceLive, :handle_info, 2) or
                function_exported?(KnowledgePerformanceLive, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.KnowledgePerformanceLiveTest do
                function_exported?(KnowledgePerformanceLive, :render, 1) or
                function_exported?(KnowledgePerformanceLive, :render, 2) or
                function_exported?(KnowledgePerformanceLive, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_telemetry_event function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.KnowledgePerformanceLiveTest do
                function_exported?(KnowledgePerformanceLive, :handle_telemetry_event, 1) or
                function_exported?(KnowledgePerformanceLive, :handle_telemetry_event, 2) or
                function_exported?(KnowledgePerformanceLive, :handle_telemetry_event, 3)
-
-      # TODO: Add specific test cases for handle_telemetry_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

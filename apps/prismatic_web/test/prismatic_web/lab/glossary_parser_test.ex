@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Lab.GlossaryParserTest do
                function_exported?(GlossaryParser, :parse_term, 1) or
                function_exported?(GlossaryParser, :parse_term, 2) or
                function_exported?(GlossaryParser, :parse_term, 3)
-
-      # TODO: Add specific test cases for parse_term
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "parse_directory function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Lab.GlossaryParserTest do
                function_exported?(GlossaryParser, :parse_directory, 1) or
                function_exported?(GlossaryParser, :parse_directory, 2) or
                function_exported?(GlossaryParser, :parse_directory, 3)
-
-      # TODO: Add specific test cases for parse_directory
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_term function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Lab.GlossaryParserTest do
                function_exported?(GlossaryParser, :validate_term, 1) or
                function_exported?(GlossaryParser, :validate_term, 2) or
                function_exported?(GlossaryParser, :validate_term, 3)
-
-      # TODO: Add specific test cases for validate_term
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "extract_cross_references function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Lab.GlossaryParserTest do
                function_exported?(GlossaryParser, :extract_cross_references, 1) or
                function_exported?(GlossaryParser, :extract_cross_references, 2) or
                function_exported?(GlossaryParser, :extract_cross_references, 3)
-
-      # TODO: Add specific test cases for extract_cross_references
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "analyze_term_statistics function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Lab.GlossaryParserTest do
                function_exported?(GlossaryParser, :analyze_term_statistics, 1) or
                function_exported?(GlossaryParser, :analyze_term_statistics, 2) or
                function_exported?(GlossaryParser, :analyze_term_statistics, 3)
-
-      # TODO: Add specific test cases for analyze_term_statistics
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

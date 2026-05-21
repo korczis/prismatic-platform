@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Prompts.VariableValidatorTest do
                function_exported?(VariableValidator, :validate_variables, 1) or
                function_exported?(VariableValidator, :validate_variables, 2) or
                function_exported?(VariableValidator, :validate_variables, 3)
-
-      # TODO: Add specific test cases for validate_variables
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_value function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Prompts.VariableValidatorTest do
                function_exported?(VariableValidator, :validate_value, 1) or
                function_exported?(VariableValidator, :validate_value, 2) or
                function_exported?(VariableValidator, :validate_value, 3)
-
-      # TODO: Add specific test cases for validate_value
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "apply_defaults function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Prompts.VariableValidatorTest do
                function_exported?(VariableValidator, :apply_defaults, 1) or
                function_exported?(VariableValidator, :apply_defaults, 2) or
                function_exported?(VariableValidator, :apply_defaults, 3)
-
-      # TODO: Add specific test cases for apply_defaults
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "check_required function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Prompts.VariableValidatorTest do
                function_exported?(VariableValidator, :check_required, 1) or
                function_exported?(VariableValidator, :check_required, 2) or
                function_exported?(VariableValidator, :check_required, 3)
-
-      # TODO: Add specific test cases for check_required
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

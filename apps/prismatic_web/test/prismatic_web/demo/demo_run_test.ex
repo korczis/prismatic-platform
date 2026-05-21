@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Demo.DemoRunTest do
                function_exported?(DemoRun, :create_changeset, 1) or
                function_exported?(DemoRun, :create_changeset, 2) or
                function_exported?(DemoRun, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Demo.DemoRunTest do
                function_exported?(DemoRun, :update_changeset, 1) or
                function_exported?(DemoRun, :update_changeset, 2) or
                function_exported?(DemoRun, :update_changeset, 3)
-
-      # TODO: Add specific test cases for update_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "complete_changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Demo.DemoRunTest do
                function_exported?(DemoRun, :complete_changeset, 1) or
                function_exported?(DemoRun, :complete_changeset, 2) or
                function_exported?(DemoRun, :complete_changeset, 3)
-
-      # TODO: Add specific test cases for complete_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

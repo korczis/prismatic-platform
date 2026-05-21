@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLogTest do
                function_exported?(AuditLog, :changeset, 1) or
                function_exported?(AuditLog, :changeset, 2) or
                function_exported?(AuditLog, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "mark_processed function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLogTest do
                function_exported?(AuditLog, :mark_processed, 1) or
                function_exported?(AuditLog, :mark_processed, 2) or
                function_exported?(AuditLog, :mark_processed, 3)
-
-      # TODO: Add specific test cases for mark_processed
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "mark_failed function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLogTest do
                function_exported?(AuditLog, :mark_failed, 1) or
                function_exported?(AuditLog, :mark_failed, 2) or
                function_exported?(AuditLog, :mark_failed, 3)
-
-      # TODO: Add specific test cases for mark_failed
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "customer_event_changeset function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLogTest do
                function_exported?(AuditLog, :customer_event_changeset, 1) or
                function_exported?(AuditLog, :customer_event_changeset, 2) or
                function_exported?(AuditLog, :customer_event_changeset, 3)
-
-      # TODO: Add specific test cases for customer_event_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "payment_event_changeset function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLogTest do
                function_exported?(AuditLog, :payment_event_changeset, 1) or
                function_exported?(AuditLog, :payment_event_changeset, 2) or
                function_exported?(AuditLog, :payment_event_changeset, 3)
-
-      # TODO: Add specific test cases for payment_event_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "webhook_event_changeset function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLogTest do
                function_exported?(AuditLog, :webhook_event_changeset, 1) or
                function_exported?(AuditLog, :webhook_event_changeset, 2) or
                function_exported?(AuditLog, :webhook_event_changeset, 3)
-
-      # TODO: Add specific test cases for webhook_event_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "security_event_changeset function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLogTest do
                function_exported?(AuditLog, :security_event_changeset, 1) or
                function_exported?(AuditLog, :security_event_changeset, 2) or
                function_exported?(AuditLog, :security_event_changeset, 3)
-
-      # TODO: Add specific test cases for security_event_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

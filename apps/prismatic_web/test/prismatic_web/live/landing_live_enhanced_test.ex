@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LandingLiveEnhancedTest do
                function_exported?(LandingLiveEnhanced, :mount, 1) or
                function_exported?(LandingLiveEnhanced, :mount, 2) or
                function_exported?(LandingLiveEnhanced, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

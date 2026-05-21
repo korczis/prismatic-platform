@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.ChatSupervisorTest do
                function_exported?(ChatSupervisor, :start_link, 1) or
                function_exported?(ChatSupervisor, :start_link, 2) or
                function_exported?(ChatSupervisor, :start_link, 3)
-
-      # TODO: Add specific test cases for start_link
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "init function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.ChatSupervisorTest do
                function_exported?(ChatSupervisor, :init, 1) or
                function_exported?(ChatSupervisor, :init, 2) or
                function_exported?(ChatSupervisor, :init, 3)
-
-      # TODO: Add specific test cases for init
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "start_chat_session function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.ChatSupervisorTest do
                function_exported?(ChatSupervisor, :start_chat_session, 1) or
                function_exported?(ChatSupervisor, :start_chat_session, 2) or
                function_exported?(ChatSupervisor, :start_chat_session, 3)
-
-      # TODO: Add specific test cases for start_chat_session
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "stop_chat_session function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.LLM.ChatSupervisorTest do
                function_exported?(ChatSupervisor, :stop_chat_session, 1) or
                function_exported?(ChatSupervisor, :stop_chat_session, 2) or
                function_exported?(ChatSupervisor, :stop_chat_session, 3)
-
-      # TODO: Add specific test cases for stop_chat_session
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

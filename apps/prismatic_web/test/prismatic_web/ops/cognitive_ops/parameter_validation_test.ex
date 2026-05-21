@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidationTest do
                function_exported?(ParameterValidation, :validate_parameters, 1) or
                function_exported?(ParameterValidation, :validate_parameters, 2) or
                function_exported?(ParameterValidation, :validate_parameters, 3)
-
-      # TODO: Add specific test cases for validate_parameters
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_model_architecture function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidationTest do
                function_exported?(ParameterValidation, :validate_model_architecture, 1) or
                function_exported?(ParameterValidation, :validate_model_architecture, 2) or
                function_exported?(ParameterValidation, :validate_model_architecture, 3)
-
-      # TODO: Add specific test cases for validate_model_architecture
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_hyperparameters function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidationTest do
                function_exported?(ParameterValidation, :validate_hyperparameters, 1) or
                function_exported?(ParameterValidation, :validate_hyperparameters, 2) or
                function_exported?(ParameterValidation, :validate_hyperparameters, 3)
-
-      # TODO: Add specific test cases for validate_hyperparameters
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_dataset_spec function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidationTest do
                function_exported?(ParameterValidation, :validate_dataset_spec, 1) or
                function_exported?(ParameterValidation, :validate_dataset_spec, 2) or
                function_exported?(ParameterValidation, :validate_dataset_spec, 3)
-
-      # TODO: Add specific test cases for validate_dataset_spec
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_compute_resources function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidationTest do
                function_exported?(ParameterValidation, :validate_compute_resources, 1) or
                function_exported?(ParameterValidation, :validate_compute_resources, 2) or
                function_exported?(ParameterValidation, :validate_compute_resources, 3)
-
-      # TODO: Add specific test cases for validate_compute_resources
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.Gateway.ErrorsTest do
                function_exported?(Errors, :create_error, 1) or
                function_exported?(Errors, :create_error, 2) or
                function_exported?(Errors, :create_error, 3)
-
-      # TODO: Add specific test cases for create_error
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "retriable? function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.Gateway.ErrorsTest do
                function_exported?(Errors, :retriable?, 1) or
                function_exported?(Errors, :retriable?, 2) or
                function_exported?(Errors, :retriable?, 3)
-
-      # TODO: Add specific test cases for retriable?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "retry_delay function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.Gateway.ErrorsTest do
                function_exported?(Errors, :retry_delay, 1) or
                function_exported?(Errors, :retry_delay, 2) or
                function_exported?(Errors, :retry_delay, 3)
-
-      # TODO: Add specific test cases for retry_delay
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

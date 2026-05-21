@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.SocietyFormTest do
                function_exported?(SocietyForm, :society_orchestration_form, 1) or
                function_exported?(SocietyForm, :society_orchestration_form, 2) or
                function_exported?(SocietyForm, :society_orchestration_form, 3)
-
-      # TODO: Add specific test cases for society_orchestration_form
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

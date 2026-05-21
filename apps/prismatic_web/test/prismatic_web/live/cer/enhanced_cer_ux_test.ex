@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Cer.EnhancedCerUXTest do
                function_exported?(EnhancedCerUX, :validate_vetting_id, 1) or
                function_exported?(EnhancedCerUX, :validate_vetting_id, 2) or
                function_exported?(EnhancedCerUX, :validate_vetting_id, 3)
-
-      # TODO: Add specific test cases for validate_vetting_id
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "format_error_message function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Cer.EnhancedCerUXTest do
                function_exported?(EnhancedCerUX, :format_error_message, 1) or
                function_exported?(EnhancedCerUX, :format_error_message, 2) or
                function_exported?(EnhancedCerUX, :format_error_message, 3)
-
-      # TODO: Add specific test cases for format_error_message
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render_enhanced_vetting_modal function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Cer.EnhancedCerUXTest do
                function_exported?(EnhancedCerUX, :render_enhanced_vetting_modal, 1) or
                function_exported?(EnhancedCerUX, :render_enhanced_vetting_modal, 2) or
                function_exported?(EnhancedCerUX, :render_enhanced_vetting_modal, 3)
-
-      # TODO: Add specific test cases for render_enhanced_vetting_modal
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

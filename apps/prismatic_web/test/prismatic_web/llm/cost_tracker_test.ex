@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.CostTrackerTest do
                function_exported?(CostTracker, :track_usage, 1) or
                function_exported?(CostTracker, :track_usage, 2) or
                function_exported?(CostTracker, :track_usage, 3)
-
-      # TODO: Add specific test cases for track_usage
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.AgentExecutionTest do
                function_exported?(AgentExecution, :changeset, 1) or
                function_exported?(AgentExecution, :changeset, 2) or
                function_exported?(AgentExecution, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

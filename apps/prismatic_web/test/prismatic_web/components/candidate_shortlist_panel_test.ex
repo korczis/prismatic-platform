@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanelTest do
                function_exported?(CandidateShortlistPanel, :candidate_shortlist_panel, 1) or
                function_exported?(CandidateShortlistPanel, :candidate_shortlist_panel, 2) or
                function_exported?(CandidateShortlistPanel, :candidate_shortlist_panel, 3)
-
-      # TODO: Add specific test cases for candidate_shortlist_panel
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

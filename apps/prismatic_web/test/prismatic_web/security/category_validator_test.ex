@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Security.CategoryValidatorTest do
                function_exported?(CategoryValidator, :validate_adr_category, 1) or
                function_exported?(CategoryValidator, :validate_adr_category, 2) or
                function_exported?(CategoryValidator, :validate_adr_category, 3)
-
-      # TODO: Add specific test cases for validate_adr_category
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_general_category function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Security.CategoryValidatorTest do
                function_exported?(CategoryValidator, :validate_general_category, 1) or
                function_exported?(CategoryValidator, :validate_general_category, 2) or
                function_exported?(CategoryValidator, :validate_general_category, 3)
-
-      # TODO: Add specific test cases for validate_general_category
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Security.CategoryValidatorTest do
                function_exported?(CategoryValidator, :validate, 1) or
                function_exported?(CategoryValidator, :validate, 2) or
                function_exported?(CategoryValidator, :validate, 3)
-
-      # TODO: Add specific test cases for validate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_adr_category_with_fallback function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Security.CategoryValidatorTest do
                function_exported?(CategoryValidator, :validate_adr_category_with_fallback, 1) or
                function_exported?(CategoryValidator, :validate_adr_category_with_fallback, 2) or
                function_exported?(CategoryValidator, :validate_adr_category_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_adr_category_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_general_category_with_fallback function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Security.CategoryValidatorTest do
                function_exported?(CategoryValidator, :validate_general_category_with_fallback, 1) or
                function_exported?(CategoryValidator, :validate_general_category_with_fallback, 2) or
                function_exported?(CategoryValidator, :validate_general_category_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_general_category_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_with_fallback function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Security.CategoryValidatorTest do
                function_exported?(CategoryValidator, :validate_with_fallback, 1) or
                function_exported?(CategoryValidator, :validate_with_fallback, 2) or
                function_exported?(CategoryValidator, :validate_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

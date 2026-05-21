@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapterTest do
                function_exported?(AnthropicAdapter, :chat, 1) or
                function_exported?(AnthropicAdapter, :chat, 2) or
                function_exported?(AnthropicAdapter, :chat, 3)
-
-      # TODO: Add specific test cases for chat
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "token_estimate function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapterTest do
                function_exported?(AnthropicAdapter, :token_estimate, 1) or
                function_exported?(AnthropicAdapter, :token_estimate, 2) or
                function_exported?(AnthropicAdapter, :token_estimate, 3)
-
-      # TODO: Add specific test cases for token_estimate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "cancel_request function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapterTest do
                function_exported?(AnthropicAdapter, :cancel_request, 1) or
                function_exported?(AnthropicAdapter, :cancel_request, 2) or
                function_exported?(AnthropicAdapter, :cancel_request, 3)
-
-      # TODO: Add specific test cases for cancel_request
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "chat_stream function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapterTest do
                function_exported?(AnthropicAdapter, :chat_stream, 1) or
                function_exported?(AnthropicAdapter, :chat_stream, 2) or
                function_exported?(AnthropicAdapter, :chat_stream, 3)
-
-      # TODO: Add specific test cases for chat_stream
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

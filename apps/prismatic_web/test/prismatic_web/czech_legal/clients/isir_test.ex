@@ -21,10 +21,6 @@ defmodule PrismaticWeb.CzechLegal.Clients.IsirTest do
                function_exported?(Isir, :search_by_ico, 1) or
                function_exported?(Isir, :search_by_ico, 2) or
                function_exported?(Isir, :search_by_ico, 3)
-
-      # TODO: Add specific test cases for search_by_ico
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "search_by_person function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.CzechLegal.Clients.IsirTest do
                function_exported?(Isir, :search_by_person, 1) or
                function_exported?(Isir, :search_by_person, 2) or
                function_exported?(Isir, :search_by_person, 3)
-
-      # TODO: Add specific test cases for search_by_person
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

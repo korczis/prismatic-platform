@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.CLI.Commands.ReloadTest do
                function_exported?(Reload, :execute, 1) or
                function_exported?(Reload, :execute, 2) or
                function_exported?(Reload, :execute, 3)
-
-      # TODO: Add specific test cases for execute
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

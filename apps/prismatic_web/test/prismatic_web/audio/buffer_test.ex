@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Audio.BufferTest do
                function_exported?(Buffer, :new, 1) or
                function_exported?(Buffer, :new, 2) or
                function_exported?(Buffer, :new, 3)
-
-      # TODO: Add specific test cases for new
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "append function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Audio.BufferTest do
                function_exported?(Buffer, :append, 1) or
                function_exported?(Buffer, :append, 2) or
                function_exported?(Buffer, :append, 3)
-
-      # TODO: Add specific test cases for append
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "ready? function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Audio.BufferTest do
                function_exported?(Buffer, :ready?, 1) or
                function_exported?(Buffer, :ready?, 2) or
                function_exported?(Buffer, :ready?, 3)
-
-      # TODO: Add specific test cases for ready?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "has_data? function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Audio.BufferTest do
                function_exported?(Buffer, :has_data?, 1) or
                function_exported?(Buffer, :has_data?, 2) or
                function_exported?(Buffer, :has_data?, 3)
-
-      # TODO: Add specific test cases for has_data?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "to_audio function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Audio.BufferTest do
                function_exported?(Buffer, :to_audio, 1) or
                function_exported?(Buffer, :to_audio, 2) or
                function_exported?(Buffer, :to_audio, 3)
-
-      # TODO: Add specific test cases for to_audio
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "stats function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Audio.BufferTest do
                function_exported?(Buffer, :stats, 1) or
                function_exported?(Buffer, :stats, 2) or
                function_exported?(Buffer, :stats, 3)
-
-      # TODO: Add specific test cases for stats
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

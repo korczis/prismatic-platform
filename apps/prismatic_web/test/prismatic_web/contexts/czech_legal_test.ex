@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Contexts.CzechLegalTest do
                function_exported?(CzechLegal, :get_cached_entity, 1) or
                function_exported?(CzechLegal, :get_cached_entity, 2) or
                function_exported?(CzechLegal, :get_cached_entity, 3)
-
-      # TODO: Add specific test cases for get_cached_entity
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Contexts.CzechLegalTest do
                function_exported?(CzechLegal, :create_changeset, 1) or
                function_exported?(CzechLegal, :create_changeset, 2) or
                function_exported?(CzechLegal, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "access_changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Contexts.CzechLegalTest do
                function_exported?(CzechLegal, :access_changeset, 1) or
                function_exported?(CzechLegal, :access_changeset, 2) or
                function_exported?(CzechLegal, :access_changeset, 3)
-
-      # TODO: Add specific test cases for access_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "search_entities function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Contexts.CzechLegalTest do
                function_exported?(CzechLegal, :search_entities, 1) or
                function_exported?(CzechLegal, :search_entities, 2) or
                function_exported?(CzechLegal, :search_entities, 3)
-
-      # TODO: Add specific test cases for search_entities
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

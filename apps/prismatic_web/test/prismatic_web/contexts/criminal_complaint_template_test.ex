@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Contexts.CriminalComplaintTemplateTest do
                function_exported?(CriminalComplaintTemplate, :generate_template, 1) or
                function_exported?(CriminalComplaintTemplate, :generate_template, 2) or
                function_exported?(CriminalComplaintTemplate, :generate_template, 3)
-
-      # TODO: Add specific test cases for generate_template
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "generate_cybercrime_template function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Contexts.CriminalComplaintTemplateTest do
                function_exported?(CriminalComplaintTemplate, :generate_cybercrime_template, 1) or
                function_exported?(CriminalComplaintTemplate, :generate_cybercrime_template, 2) or
                function_exported?(CriminalComplaintTemplate, :generate_cybercrime_template, 3)
-
-      # TODO: Add specific test cases for generate_cybercrime_template
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "generate_economic_crime_template function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Contexts.CriminalComplaintTemplateTest do
                function_exported?(CriminalComplaintTemplate, :generate_economic_crime_template, 1) or
                function_exported?(CriminalComplaintTemplate, :generate_economic_crime_template, 2) or
                function_exported?(CriminalComplaintTemplate, :generate_economic_crime_template, 3)
-
-      # TODO: Add specific test cases for generate_economic_crime_template
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_complaint function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Contexts.CriminalComplaintTemplateTest do
                function_exported?(CriminalComplaintTemplate, :validate_complaint, 1) or
                function_exported?(CriminalComplaintTemplate, :validate_complaint, 2) or
                function_exported?(CriminalComplaintTemplate, :validate_complaint, 3)
-
-      # TODO: Add specific test cases for validate_complaint
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

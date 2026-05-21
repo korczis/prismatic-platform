@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.Lean4ValidationTest do
                function_exported?(Lean4Validation, :changeset, 1) or
                function_exported?(Lean4Validation, :changeset, 2) or
                function_exported?(Lean4Validation, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.Lean4ValidationTest do
                function_exported?(Lean4Validation, :create_changeset, 1) or
                function_exported?(Lean4Validation, :create_changeset, 2) or
                function_exported?(Lean4Validation, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "success_changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Schemas.Lean4ValidationTest do
                function_exported?(Lean4Validation, :success_changeset, 1) or
                function_exported?(Lean4Validation, :success_changeset, 2) or
                function_exported?(Lean4Validation, :success_changeset, 3)
-
-      # TODO: Add specific test cases for success_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

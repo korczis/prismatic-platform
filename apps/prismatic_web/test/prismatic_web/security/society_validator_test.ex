@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Security.SocietyValidatorTest do
                function_exported?(SocietyValidator, :validate_society_type, 1) or
                function_exported?(SocietyValidator, :validate_society_type, 2) or
                function_exported?(SocietyValidator, :validate_society_type, 3)
-
-      # TODO: Add specific test cases for validate_society_type
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_status function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Security.SocietyValidatorTest do
                function_exported?(SocietyValidator, :validate_status, 1) or
                function_exported?(SocietyValidator, :validate_status, 2) or
                function_exported?(SocietyValidator, :validate_status, 3)
-
-      # TODO: Add specific test cases for validate_status
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_tab function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Security.SocietyValidatorTest do
                function_exported?(SocietyValidator, :validate_tab, 1) or
                function_exported?(SocietyValidator, :validate_tab, 2) or
                function_exported?(SocietyValidator, :validate_tab, 3)
-
-      # TODO: Add specific test cases for validate_tab
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_society_type_with_fallback function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Security.SocietyValidatorTest do
                function_exported?(SocietyValidator, :validate_society_type_with_fallback, 1) or
                function_exported?(SocietyValidator, :validate_society_type_with_fallback, 2) or
                function_exported?(SocietyValidator, :validate_society_type_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_society_type_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_status_with_fallback function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Security.SocietyValidatorTest do
                function_exported?(SocietyValidator, :validate_status_with_fallback, 1) or
                function_exported?(SocietyValidator, :validate_status_with_fallback, 2) or
                function_exported?(SocietyValidator, :validate_status_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_status_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_tab_with_fallback function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Security.SocietyValidatorTest do
                function_exported?(SocietyValidator, :validate_tab_with_fallback, 1) or
                function_exported?(SocietyValidator, :validate_tab_with_fallback, 2) or
                function_exported?(SocietyValidator, :validate_tab_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_tab_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

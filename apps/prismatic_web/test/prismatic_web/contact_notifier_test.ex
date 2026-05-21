@@ -21,10 +21,6 @@ defmodule PrismaticWeb.ContactNotifierTest do
                function_exported?(ContactNotifier, :new_inquiry_notification, 1) or
                function_exported?(ContactNotifier, :new_inquiry_notification, 2) or
                function_exported?(ContactNotifier, :new_inquiry_notification, 3)
-
-      # TODO: Add specific test cases for new_inquiry_notification
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "inquiry_confirmation function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.ContactNotifierTest do
                function_exported?(ContactNotifier, :inquiry_confirmation, 1) or
                function_exported?(ContactNotifier, :inquiry_confirmation, 2) or
                function_exported?(ContactNotifier, :inquiry_confirmation, 3)
-
-      # TODO: Add specific test cases for inquiry_confirmation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

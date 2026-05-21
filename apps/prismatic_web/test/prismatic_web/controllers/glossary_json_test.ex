@@ -21,10 +21,6 @@ defmodule PrismaticWeb.GlossaryJSONTest do
                function_exported?(GlossaryJSON, :index, 1) or
                function_exported?(GlossaryJSON, :index, 2) or
                function_exported?(GlossaryJSON, :index, 3)
-
-      # TODO: Add specific test cases for index
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "show function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.GlossaryJSONTest do
                function_exported?(GlossaryJSON, :show, 1) or
                function_exported?(GlossaryJSON, :show, 2) or
                function_exported?(GlossaryJSON, :show, 3)
-
-      # TODO: Add specific test cases for show
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

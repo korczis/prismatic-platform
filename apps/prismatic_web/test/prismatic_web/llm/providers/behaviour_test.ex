@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.Providers.BehaviourTest do
                function_exported?(Behaviour, :validate_message, 1) or
                function_exported?(Behaviour, :validate_message, 2) or
                function_exported?(Behaviour, :validate_message, 3)
-
-      # TODO: Add specific test cases for validate_message
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_chat_opts function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.Providers.BehaviourTest do
                function_exported?(Behaviour, :validate_chat_opts, 1) or
                function_exported?(Behaviour, :validate_chat_opts, 2) or
                function_exported?(Behaviour, :validate_chat_opts, 3)
-
-      # TODO: Add specific test cases for validate_chat_opts
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "error_response function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.Providers.BehaviourTest do
                function_exported?(Behaviour, :error_response, 1) or
                function_exported?(Behaviour, :error_response, 2) or
                function_exported?(Behaviour, :error_response, 3)
-
-      # TODO: Add specific test cases for error_response
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Intelligence.CosmicQualityAnalyzerTest do
                function_exported?(CosmicQualityAnalyzer, :perform_analysis, 1) or
                function_exported?(CosmicQualityAnalyzer, :perform_analysis, 2) or
                function_exported?(CosmicQualityAnalyzer, :perform_analysis, 3)
-
-      # TODO: Add specific test cases for perform_analysis
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

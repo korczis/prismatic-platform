@@ -21,10 +21,6 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLiveTest do
                function_exported?(ModuleLive, :mount, 1) or
                function_exported?(ModuleLive, :mount, 2) or
                function_exported?(ModuleLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_params function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLiveTest do
                function_exported?(ModuleLive, :handle_params, 1) or
                function_exported?(ModuleLive, :handle_params, 2) or
                function_exported?(ModuleLive, :handle_params, 3)
-
-      # TODO: Add specific test cases for handle_params
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.DevTools.Docs.ModuleLiveTest do
                function_exported?(ModuleLive, :render, 1) or
                function_exported?(ModuleLive, :render, 2) or
                function_exported?(ModuleLive, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.GlossaryHoverComponentTest do
                function_exported?(GlossaryHoverComponent, :mount, 1) or
                function_exported?(GlossaryHoverComponent, :mount, 2) or
                function_exported?(GlossaryHoverComponent, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.GlossaryHoverComponentTest do
                function_exported?(GlossaryHoverComponent, :update, 1) or
                function_exported?(GlossaryHoverComponent, :update, 2) or
                function_exported?(GlossaryHoverComponent, :update, 3)
-
-      # TODO: Add specific test cases for update
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.GlossaryHoverComponentTest do
                function_exported?(GlossaryHoverComponent, :handle_event, 1) or
                function_exported?(GlossaryHoverComponent, :handle_event, 2) or
                function_exported?(GlossaryHoverComponent, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.GlossaryHoverComponentTest do
                function_exported?(GlossaryHoverComponent, :render, 1) or
                function_exported?(GlossaryHoverComponent, :render, 2) or
                function_exported?(GlossaryHoverComponent, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

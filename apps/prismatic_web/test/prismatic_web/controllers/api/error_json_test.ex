@@ -21,10 +21,6 @@ defmodule PrismaticWeb.API.ErrorJSONTest do
                function_exported?(ErrorJSON, :error, 1) or
                function_exported?(ErrorJSON, :error, 2) or
                function_exported?(ErrorJSON, :error, 3)
-
-      # TODO: Add specific test cases for error
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.API.ErrorJSONTest do
                function_exported?(ErrorJSON, :render, 1) or
                function_exported?(ErrorJSON, :render, 2) or
                function_exported?(ErrorJSON, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.SelfDevelopment.EngineTest do
                function_exported?(Engine, :register_analyzer, 1) or
                function_exported?(Engine, :register_analyzer, 2) or
                function_exported?(Engine, :register_analyzer, 3)
-
-      # TODO: Add specific test cases for register_analyzer
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "register_strategy function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.SelfDevelopment.EngineTest do
                function_exported?(Engine, :register_strategy, 1) or
                function_exported?(Engine, :register_strategy, 2) or
                function_exported?(Engine, :register_strategy, 3)
-
-      # TODO: Add specific test cases for register_strategy
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "run_self_development_cycle function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.SelfDevelopment.EngineTest do
                function_exported?(Engine, :run_self_development_cycle, 1) or
                function_exported?(Engine, :run_self_development_cycle, 2) or
                function_exported?(Engine, :run_self_development_cycle, 3)
-
-      # TODO: Add specific test cases for run_self_development_cycle
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "monitor_improvement_effects function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.SelfDevelopment.EngineTest do
                function_exported?(Engine, :monitor_improvement_effects, 1) or
                function_exported?(Engine, :monitor_improvement_effects, 2) or
                function_exported?(Engine, :monitor_improvement_effects, 3)
-
-      # TODO: Add specific test cases for monitor_improvement_effects
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "suggest_improvement function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.SelfDevelopment.EngineTest do
                function_exported?(Engine, :suggest_improvement, 1) or
                function_exported?(Engine, :suggest_improvement, 2) or
                function_exported?(Engine, :suggest_improvement, 3)
-
-      # TODO: Add specific test cases for suggest_improvement
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "analyze function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.SelfDevelopment.EngineTest do
                function_exported?(Engine, :analyze, 1) or
                function_exported?(Engine, :analyze, 2) or
                function_exported?(Engine, :analyze, 3)
-
-      # TODO: Add specific test cases for analyze
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "propose_improvement function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.SelfDevelopment.EngineTest do
                function_exported?(Engine, :propose_improvement, 1) or
                function_exported?(Engine, :propose_improvement, 2) or
                function_exported?(Engine, :propose_improvement, 3)
-
-      # TODO: Add specific test cases for propose_improvement
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "enact_improvement function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.SelfDevelopment.EngineTest do
                function_exported?(Engine, :enact_improvement, 1) or
                function_exported?(Engine, :enact_improvement, 2) or
                function_exported?(Engine, :enact_improvement, 3)
-
-      # TODO: Add specific test cases for enact_improvement
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

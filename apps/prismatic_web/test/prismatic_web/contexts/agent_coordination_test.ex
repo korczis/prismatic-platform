@@ -21,10 +21,6 @@ defmodule PrismaticWeb.AgentCoordinationTest do
                function_exported?(AgentCoordination, :get_recent_coordination_events, 1) or
                function_exported?(AgentCoordination, :get_recent_coordination_events, 2) or
                function_exported?(AgentCoordination, :get_recent_coordination_events, 3)
-
-      # TODO: Add specific test cases for get_recent_coordination_events
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_agent_details function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.AgentCoordinationTest do
                function_exported?(AgentCoordination, :get_agent_details, 1) or
                function_exported?(AgentCoordination, :get_agent_details, 2) or
                function_exported?(AgentCoordination, :get_agent_details, 3)
-
-      # TODO: Add specific test cases for get_agent_details
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_coordination_metrics function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.AgentCoordinationTest do
                function_exported?(AgentCoordination, :calculate_coordination_metrics, 1) or
                function_exported?(AgentCoordination, :calculate_coordination_metrics, 2) or
                function_exported?(AgentCoordination, :calculate_coordination_metrics, 3)
-
-      # TODO: Add specific test cases for calculate_coordination_metrics
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_task_statistics function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.AgentCoordinationTest do
                function_exported?(AgentCoordination, :calculate_task_statistics, 1) or
                function_exported?(AgentCoordination, :calculate_task_statistics, 2) or
                function_exported?(AgentCoordination, :calculate_task_statistics, 3)
-
-      # TODO: Add specific test cases for calculate_task_statistics
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "pause_task function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.AgentCoordinationTest do
                function_exported?(AgentCoordination, :pause_task, 1) or
                function_exported?(AgentCoordination, :pause_task, 2) or
                function_exported?(AgentCoordination, :pause_task, 3)
-
-      # TODO: Add specific test cases for pause_task
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "resume_task function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.AgentCoordinationTest do
                function_exported?(AgentCoordination, :resume_task, 1) or
                function_exported?(AgentCoordination, :resume_task, 2) or
                function_exported?(AgentCoordination, :resume_task, 3)
-
-      # TODO: Add specific test cases for resume_task
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

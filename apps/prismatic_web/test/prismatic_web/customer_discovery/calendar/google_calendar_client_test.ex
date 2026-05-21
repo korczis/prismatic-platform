@@ -21,10 +21,6 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClientTest do
                function_exported?(GoogleCalendarClient, :create_event, 1) or
                function_exported?(GoogleCalendarClient, :create_event, 2) or
                function_exported?(GoogleCalendarClient, :create_event, 3)
-
-      # TODO: Add specific test cases for create_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list_events function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClientTest do
                function_exported?(GoogleCalendarClient, :list_events, 1) or
                function_exported?(GoogleCalendarClient, :list_events, 2) or
                function_exported?(GoogleCalendarClient, :list_events, 3)
-
-      # TODO: Add specific test cases for list_events
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_freebusy function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClientTest do
                function_exported?(GoogleCalendarClient, :get_freebusy, 1) or
                function_exported?(GoogleCalendarClient, :get_freebusy, 2) or
                function_exported?(GoogleCalendarClient, :get_freebusy, 3)
-
-      # TODO: Add specific test cases for get_freebusy
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_event function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClientTest do
                function_exported?(GoogleCalendarClient, :update_event, 1) or
                function_exported?(GoogleCalendarClient, :update_event, 2) or
                function_exported?(GoogleCalendarClient, :update_event, 3)
-
-      # TODO: Add specific test cases for update_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "cancel_event function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClientTest do
                function_exported?(GoogleCalendarClient, :cancel_event, 1) or
                function_exported?(GoogleCalendarClient, :cancel_event, 2) or
                function_exported?(GoogleCalendarClient, :cancel_event, 3)
-
-      # TODO: Add specific test cases for cancel_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

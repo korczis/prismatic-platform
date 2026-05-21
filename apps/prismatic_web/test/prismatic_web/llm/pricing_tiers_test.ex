@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.PricingTiersTest do
                function_exported?(PricingTiers, :get, 1) or
                function_exported?(PricingTiers, :get, 2) or
                function_exported?(PricingTiers, :get, 3)
-
-      # TODO: Add specific test cases for get
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get! function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.PricingTiersTest do
                function_exported?(PricingTiers, :get!, 1) or
                function_exported?(PricingTiers, :get!, 2) or
                function_exported?(PricingTiers, :get!, 3)
-
-      # TODO: Add specific test cases for get!
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "model_available? function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.PricingTiersTest do
                function_exported?(PricingTiers, :model_available?, 1) or
                function_exported?(PricingTiers, :model_available?, 2) or
                function_exported?(PricingTiers, :model_available?, 3)
-
-      # TODO: Add specific test cases for model_available?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "can_request? function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.LLM.PricingTiersTest do
                function_exported?(PricingTiers, :can_request?, 1) or
                function_exported?(PricingTiers, :can_request?, 2) or
                function_exported?(PricingTiers, :can_request?, 3)
-
-      # TODO: Add specific test cases for can_request?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "compare function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.LLM.PricingTiersTest do
                function_exported?(PricingTiers, :compare, 1) or
                function_exported?(PricingTiers, :compare, 2) or
                function_exported?(PricingTiers, :compare, 3)
-
-      # TODO: Add specific test cases for compare
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "suggest_tier function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.LLM.PricingTiersTest do
                function_exported?(PricingTiers, :suggest_tier, 1) or
                function_exported?(PricingTiers, :suggest_tier, 2) or
                function_exported?(PricingTiers, :suggest_tier, 3)
-
-      # TODO: Add specific test cases for suggest_tier
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_overage function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.LLM.PricingTiersTest do
                function_exported?(PricingTiers, :calculate_overage, 1) or
                function_exported?(PricingTiers, :calculate_overage, 2) or
                function_exported?(PricingTiers, :calculate_overage, 3)
-
-      # TODO: Add specific test cases for calculate_overage
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

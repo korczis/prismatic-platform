@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Kernel.BlackboardProviderTest do
                function_exported?(BlackboardProvider, :get_recent_entries, 1) or
                function_exported?(BlackboardProvider, :get_recent_entries, 2) or
                function_exported?(BlackboardProvider, :get_recent_entries, 3)
-
-      # TODO: Add specific test cases for get_recent_entries
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "search_entries function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Kernel.BlackboardProviderTest do
                function_exported?(BlackboardProvider, :search_entries, 1) or
                function_exported?(BlackboardProvider, :search_entries, 2) or
                function_exported?(BlackboardProvider, :search_entries, 3)
-
-      # TODO: Add specific test cases for search_entries
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

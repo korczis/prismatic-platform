@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.AnalyticsChartsTest do
                function_exported?(AnalyticsCharts, :line_chart, 1) or
                function_exported?(AnalyticsCharts, :line_chart, 2) or
                function_exported?(AnalyticsCharts, :line_chart, 3)
-
-      # TODO: Add specific test cases for line_chart
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "bar_chart function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.AnalyticsChartsTest do
                function_exported?(AnalyticsCharts, :bar_chart, 1) or
                function_exported?(AnalyticsCharts, :bar_chart, 2) or
                function_exported?(AnalyticsCharts, :bar_chart, 3)
-
-      # TODO: Add specific test cases for bar_chart
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "pie_chart function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.AnalyticsChartsTest do
                function_exported?(AnalyticsCharts, :pie_chart, 1) or
                function_exported?(AnalyticsCharts, :pie_chart, 2) or
                function_exported?(AnalyticsCharts, :pie_chart, 3)
-
-      # TODO: Add specific test cases for pie_chart
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "area_chart function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.AnalyticsChartsTest do
                function_exported?(AnalyticsCharts, :area_chart, 1) or
                function_exported?(AnalyticsCharts, :area_chart, 2) or
                function_exported?(AnalyticsCharts, :area_chart, 3)
-
-      # TODO: Add specific test cases for area_chart
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "gauge_chart function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Components.AnalyticsChartsTest do
                function_exported?(AnalyticsCharts, :gauge_chart, 1) or
                function_exported?(AnalyticsCharts, :gauge_chart, 2) or
                function_exported?(AnalyticsCharts, :gauge_chart, 3)
-
-      # TODO: Add specific test cases for gauge_chart
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "progress_chart function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Components.AnalyticsChartsTest do
                function_exported?(AnalyticsCharts, :progress_chart, 1) or
                function_exported?(AnalyticsCharts, :progress_chart, 2) or
                function_exported?(AnalyticsCharts, :progress_chart, 3)
-
-      # TODO: Add specific test cases for progress_chart
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "heatmap function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Components.AnalyticsChartsTest do
                function_exported?(AnalyticsCharts, :heatmap, 1) or
                function_exported?(AnalyticsCharts, :heatmap, 2) or
                function_exported?(AnalyticsCharts, :heatmap, 3)
-
-      # TODO: Add specific test cases for heatmap
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

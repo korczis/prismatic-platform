@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Billing.NotifierTest do
                function_exported?(Notifier, :trial_ending_email, 1) or
                function_exported?(Notifier, :trial_ending_email, 2) or
                function_exported?(Notifier, :trial_ending_email, 3)
-
-      # TODO: Add specific test cases for trial_ending_email
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "payment_failed_email function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Billing.NotifierTest do
                function_exported?(Notifier, :payment_failed_email, 1) or
                function_exported?(Notifier, :payment_failed_email, 2) or
                function_exported?(Notifier, :payment_failed_email, 3)
-
-      # TODO: Add specific test cases for payment_failed_email
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

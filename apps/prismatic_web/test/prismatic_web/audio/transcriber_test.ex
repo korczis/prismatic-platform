@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Audio.TranscriberTest do
                function_exported?(Transcriber, :transcribe, 1) or
                function_exported?(Transcriber, :transcribe, 2) or
                function_exported?(Transcriber, :transcribe, 3)
-
-      # TODO: Add specific test cases for transcribe
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "transcribe_async function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Audio.TranscriberTest do
                function_exported?(Transcriber, :transcribe_async, 1) or
                function_exported?(Transcriber, :transcribe_async, 2) or
                function_exported?(Transcriber, :transcribe_async, 3)
-
-      # TODO: Add specific test cases for transcribe_async
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

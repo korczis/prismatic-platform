@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Plugs.EntitlementCheckTest do
                function_exported?(EntitlementCheck, :init, 1) or
                function_exported?(EntitlementCheck, :init, 2) or
                function_exported?(EntitlementCheck, :init, 3)
-
-      # TODO: Add specific test cases for init
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "call function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Plugs.EntitlementCheckTest do
                function_exported?(EntitlementCheck, :call, 1) or
                function_exported?(EntitlementCheck, :call, 2) or
                function_exported?(EntitlementCheck, :call, 3)
-
-      # TODO: Add specific test cases for call
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

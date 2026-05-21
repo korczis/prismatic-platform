@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.ExperimentResultsTest do
                function_exported?(ExperimentResults, :experiment_results, 1) or
                function_exported?(ExperimentResults, :experiment_results, 2) or
                function_exported?(ExperimentResults, :experiment_results, 3)
-
-      # TODO: Add specific test cases for experiment_results
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

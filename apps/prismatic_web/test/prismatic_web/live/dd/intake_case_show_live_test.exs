@@ -21,10 +21,6 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLiveTest do
                function_exported?(IntakeCaseShowLive, :mount, 1) or
                function_exported?(IntakeCaseShowLive, :mount, 2) or
                function_exported?(IntakeCaseShowLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.DD.IntakeCaseShowLiveTest do
                function_exported?(IntakeCaseShowLive, :render, 1) or
                function_exported?(IntakeCaseShowLive, :render, 2) or
                function_exported?(IntakeCaseShowLive, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

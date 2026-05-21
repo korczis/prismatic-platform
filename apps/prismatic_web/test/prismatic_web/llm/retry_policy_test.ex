@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.RetryPolicyTest do
                function_exported?(RetryPolicy, :with_retry, 1) or
                function_exported?(RetryPolicy, :with_retry, 2) or
                function_exported?(RetryPolicy, :with_retry, 3)
-
-      # TODO: Add specific test cases for with_retry
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "is_retryable function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.RetryPolicyTest do
                function_exported?(RetryPolicy, :is_retryable, 1) or
                function_exported?(RetryPolicy, :is_retryable, 2) or
                function_exported?(RetryPolicy, :is_retryable, 3)
-
-      # TODO: Add specific test cases for is_retryable
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_backoff function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.RetryPolicyTest do
                function_exported?(RetryPolicy, :calculate_backoff, 1) or
                function_exported?(RetryPolicy, :calculate_backoff, 2) or
                function_exported?(RetryPolicy, :calculate_backoff, 3)
-
-      # TODO: Add specific test cases for calculate_backoff
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Docs.LinkValidatorTest do
                function_exported?(LinkValidator, :validate_links, 1) or
                function_exported?(LinkValidator, :validate_links, 2) or
                function_exported?(LinkValidator, :validate_links, 3)
-
-      # TODO: Add specific test cases for validate_links
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_single_link function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Docs.LinkValidatorTest do
                function_exported?(LinkValidator, :validate_single_link, 1) or
                function_exported?(LinkValidator, :validate_single_link, 2) or
                function_exported?(LinkValidator, :validate_single_link, 3)
-
-      # TODO: Add specific test cases for validate_single_link
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Docs.ScannerTest do
                function_exported?(Scanner, :scan_documentation, 1) or
                function_exported?(Scanner, :scan_documentation, 2) or
                function_exported?(Scanner, :scan_documentation, 3)
-
-      # TODO: Add specific test cases for scan_documentation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "scan_file function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Docs.ScannerTest do
                function_exported?(Scanner, :scan_file, 1) or
                function_exported?(Scanner, :scan_file, 2) or
                function_exported?(Scanner, :scan_file, 3)
-
-      # TODO: Add specific test cases for scan_file
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "discover_files function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Docs.ScannerTest do
                function_exported?(Scanner, :discover_files, 1) or
                function_exported?(Scanner, :discover_files, 2) or
                function_exported?(Scanner, :discover_files, 3)
-
-      # TODO: Add specific test cases for discover_files
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

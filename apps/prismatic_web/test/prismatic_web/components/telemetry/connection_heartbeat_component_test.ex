@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.Telemetry.ConnectionHeartbeatComponentTest do
                function_exported?(ConnectionHeartbeatComponent, :connection_heartbeat, 1) or
                function_exported?(ConnectionHeartbeatComponent, :connection_heartbeat, 2) or
                function_exported?(ConnectionHeartbeatComponent, :connection_heartbeat, 3)
-
-      # TODO: Add specific test cases for connection_heartbeat
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

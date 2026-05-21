@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.Telemetry.RefreshControlComponentTest do
                function_exported?(RefreshControlComponent, :handle_event, 1) or
                function_exported?(RefreshControlComponent, :handle_event, 2) or
                function_exported?(RefreshControlComponent, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "refresh_control function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.Telemetry.RefreshControlComponentTest do
                function_exported?(RefreshControlComponent, :refresh_control, 1) or
                function_exported?(RefreshControlComponent, :refresh_control, 2) or
                function_exported?(RefreshControlComponent, :refresh_control, 3)
-
-      # TODO: Add specific test cases for refresh_control
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

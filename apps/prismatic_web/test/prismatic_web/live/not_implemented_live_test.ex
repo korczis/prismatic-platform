@@ -21,10 +21,6 @@ defmodule PrismaticWeb.NotImplementedLiveTest do
                function_exported?(NotImplementedLive, :render, 1) or
                function_exported?(NotImplementedLive, :render, 2) or
                function_exported?(NotImplementedLive, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

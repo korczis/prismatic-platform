@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapterTest do
                function_exported?(AgentAdapter, :execute, 1) or
                function_exported?(AgentAdapter, :execute, 2) or
                function_exported?(AgentAdapter, :execute, 3)
-
-      # TODO: Add specific test cases for execute
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_options function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapterTest do
                function_exported?(AgentAdapter, :validate_options, 1) or
                function_exported?(AgentAdapter, :validate_options, 2) or
                function_exported?(AgentAdapter, :validate_options, 3)
-
-      # TODO: Add specific test cases for validate_options
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

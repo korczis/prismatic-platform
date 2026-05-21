@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.ModalsAndFormsTest do
                function_exported?(ModalsAndForms, :modal, 1) or
                function_exported?(ModalsAndForms, :modal, 2) or
                function_exported?(ModalsAndForms, :modal, 3)
-
-      # TODO: Add specific test cases for modal
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "confirmation_modal function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.ModalsAndFormsTest do
                function_exported?(ModalsAndForms, :confirmation_modal, 1) or
                function_exported?(ModalsAndForms, :confirmation_modal, 2) or
                function_exported?(ModalsAndForms, :confirmation_modal, 3)
-
-      # TODO: Add specific test cases for confirmation_modal
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "flowbite_form function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.ModalsAndFormsTest do
                function_exported?(ModalsAndForms, :flowbite_form, 1) or
                function_exported?(ModalsAndForms, :flowbite_form, 2) or
                function_exported?(ModalsAndForms, :flowbite_form, 3)
-
-      # TODO: Add specific test cases for flowbite_form
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "flowbite_input function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.ModalsAndFormsTest do
                function_exported?(ModalsAndForms, :flowbite_input, 1) or
                function_exported?(ModalsAndForms, :flowbite_input, 2) or
                function_exported?(ModalsAndForms, :flowbite_input, 3)
-
-      # TODO: Add specific test cases for flowbite_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "toast function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Components.ModalsAndFormsTest do
                function_exported?(ModalsAndForms, :toast, 1) or
                function_exported?(ModalsAndForms, :toast, 2) or
                function_exported?(ModalsAndForms, :toast, 3)
-
-      # TODO: Add specific test cases for toast
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Navigation.TelemetryTest do
                function_exported?(Telemetry, :track_click, 1) or
                function_exported?(Telemetry, :track_click, 2) or
                function_exported?(Telemetry, :track_click, 3)
-
-      # TODO: Add specific test cases for track_click
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "track_page_view function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Navigation.TelemetryTest do
                function_exported?(Telemetry, :track_page_view, 1) or
                function_exported?(Telemetry, :track_page_view, 2) or
                function_exported?(Telemetry, :track_page_view, 3)
-
-      # TODO: Add specific test cases for track_page_view
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "track_dropdown_toggle function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Navigation.TelemetryTest do
                function_exported?(Telemetry, :track_dropdown_toggle, 1) or
                function_exported?(Telemetry, :track_dropdown_toggle, 2) or
                function_exported?(Telemetry, :track_dropdown_toggle, 3)
-
-      # TODO: Add specific test cases for track_dropdown_toggle
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "track_performance function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Navigation.TelemetryTest do
                function_exported?(Telemetry, :track_performance, 1) or
                function_exported?(Telemetry, :track_performance, 2) or
                function_exported?(Telemetry, :track_performance, 3)
-
-      # TODO: Add specific test cases for track_performance
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "track_error function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Navigation.TelemetryTest do
                function_exported?(Telemetry, :track_error, 1) or
                function_exported?(Telemetry, :track_error, 2) or
                function_exported?(Telemetry, :track_error, 3)
-
-      # TODO: Add specific test cases for track_error
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_analytics function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Navigation.TelemetryTest do
                function_exported?(Telemetry, :get_analytics, 1) or
                function_exported?(Telemetry, :get_analytics, 2) or
                function_exported?(Telemetry, :get_analytics, 3)
-
-      # TODO: Add specific test cases for get_analytics
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

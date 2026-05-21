@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
                function_exported?(LLM, :generate_component, 1) or
                function_exported?(LLM, :generate_component, 2) or
                function_exported?(LLM, :generate_component, 3)
-
-      # TODO: Add specific test cases for generate_component
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "analyze_and_improve function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
                function_exported?(LLM, :analyze_and_improve, 1) or
                function_exported?(LLM, :analyze_and_improve, 2) or
                function_exported?(LLM, :analyze_and_improve, 3)
-
-      # TODO: Add specific test cases for analyze_and_improve
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

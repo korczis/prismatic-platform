@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Billing.StripeClientBehaviourTest do
                function_exported?(StripeClientBehaviour, :handle_webhook, 1) or
                function_exported?(StripeClientBehaviour, :handle_webhook, 2) or
                function_exported?(StripeClientBehaviour, :handle_webhook, 3)
-
-      # TODO: Add specific test cases for handle_webhook
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

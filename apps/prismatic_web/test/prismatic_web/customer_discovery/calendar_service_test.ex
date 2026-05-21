@@ -21,10 +21,6 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarServiceTest do
                function_exported?(CalendarService, :create_interview_event, 1) or
                function_exported?(CalendarService, :create_interview_event, 2) or
                function_exported?(CalendarService, :create_interview_event, 3)
-
-      # TODO: Add specific test cases for create_interview_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "check_conflicts function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarServiceTest do
                function_exported?(CalendarService, :check_conflicts, 1) or
                function_exported?(CalendarService, :check_conflicts, 2) or
                function_exported?(CalendarService, :check_conflicts, 3)
-
-      # TODO: Add specific test cases for check_conflicts
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "cancel_interview_event function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarServiceTest do
                function_exported?(CalendarService, :cancel_interview_event, 1) or
                function_exported?(CalendarService, :cancel_interview_event, 2) or
                function_exported?(CalendarService, :cancel_interview_event, 3)
-
-      # TODO: Add specific test cases for cancel_interview_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "reschedule_interview_event function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarServiceTest do
                function_exported?(CalendarService, :reschedule_interview_event, 1) or
                function_exported?(CalendarService, :reschedule_interview_event, 2) or
                function_exported?(CalendarService, :reschedule_interview_event, 3)
-
-      # TODO: Add specific test cases for reschedule_interview_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_available_slots function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarServiceTest do
                function_exported?(CalendarService, :get_available_slots, 1) or
                function_exported?(CalendarService, :get_available_slots, 2) or
                function_exported?(CalendarService, :get_available_slots, 3)
-
-      # TODO: Add specific test cases for get_available_slots
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

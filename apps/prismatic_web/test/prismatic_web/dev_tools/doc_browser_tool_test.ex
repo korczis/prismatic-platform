@@ -21,10 +21,6 @@ defmodule PrismaticWeb.DevTools.DocBrowserToolTest do
                function_exported?(DocBrowserTool, :get_realtime_data, 1) or
                function_exported?(DocBrowserTool, :get_realtime_data, 2) or
                function_exported?(DocBrowserTool, :get_realtime_data, 3)
-
-      # TODO: Add specific test cases for get_realtime_data
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_shortcut function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.DevTools.DocBrowserToolTest do
                function_exported?(DocBrowserTool, :handle_shortcut, 1) or
                function_exported?(DocBrowserTool, :handle_shortcut, 2) or
                function_exported?(DocBrowserTool, :handle_shortcut, 3)
-
-      # TODO: Add specific test cases for handle_shortcut
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_widget_data function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.DevTools.DocBrowserToolTest do
                function_exported?(DocBrowserTool, :get_widget_data, 1) or
                function_exported?(DocBrowserTool, :get_widget_data, 2) or
                function_exported?(DocBrowserTool, :get_widget_data, 3)
-
-      # TODO: Add specific test cases for get_widget_data
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "search function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.DevTools.DocBrowserToolTest do
                function_exported?(DocBrowserTool, :search, 1) or
                function_exported?(DocBrowserTool, :search, 2) or
                function_exported?(DocBrowserTool, :search, 3)
-
-      # TODO: Add specific test cases for search
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

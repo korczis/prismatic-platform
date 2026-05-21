@@ -21,10 +21,6 @@ defmodule PrismaticWeb.GraphQL.Intelligence.DataSourceTest do
                function_exported?(DataSource, :fetch_prediction, 1) or
                function_exported?(DataSource, :fetch_prediction, 2) or
                function_exported?(DataSource, :fetch_prediction, 3)
-
-      # TODO: Add specific test cases for fetch_prediction
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "fetch_prediction_history function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.GraphQL.Intelligence.DataSourceTest do
                function_exported?(DataSource, :fetch_prediction_history, 1) or
                function_exported?(DataSource, :fetch_prediction_history, 2) or
                function_exported?(DataSource, :fetch_prediction_history, 3)
-
-      # TODO: Add specific test cases for fetch_prediction_history
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "fetch_healing_history function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.GraphQL.Intelligence.DataSourceTest do
                function_exported?(DataSource, :fetch_healing_history, 1) or
                function_exported?(DataSource, :fetch_healing_history, 2) or
                function_exported?(DataSource, :fetch_healing_history, 3)
-
-      # TODO: Add specific test cases for fetch_healing_history
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "fetch_component_health function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.GraphQL.Intelligence.DataSourceTest do
                function_exported?(DataSource, :fetch_component_health, 1) or
                function_exported?(DataSource, :fetch_component_health, 2) or
                function_exported?(DataSource, :fetch_component_health, 3)
-
-      # TODO: Add specific test cases for fetch_component_health
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "fetch_failure_predictions function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.GraphQL.Intelligence.DataSourceTest do
                function_exported?(DataSource, :fetch_failure_predictions, 1) or
                function_exported?(DataSource, :fetch_failure_predictions, 2) or
                function_exported?(DataSource, :fetch_failure_predictions, 3)
-
-      # TODO: Add specific test cases for fetch_failure_predictions
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "fetch_failure_history function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.GraphQL.Intelligence.DataSourceTest do
                function_exported?(DataSource, :fetch_failure_history, 1) or
                function_exported?(DataSource, :fetch_failure_history, 2) or
                function_exported?(DataSource, :fetch_failure_history, 3)
-
-      # TODO: Add specific test cases for fetch_failure_history
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

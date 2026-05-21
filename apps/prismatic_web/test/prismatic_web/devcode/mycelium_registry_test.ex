@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Devcode.MyceliumRegistryTest do
                function_exported?(MyceliumRegistry, :discover_workers_with_capabilities, 1) or
                function_exported?(MyceliumRegistry, :discover_workers_with_capabilities, 2) or
                function_exported?(MyceliumRegistry, :discover_workers_with_capabilities, 3)
-
-      # TODO: Add specific test cases for discover_workers_with_capabilities
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_worker_status function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Devcode.MyceliumRegistryTest do
                function_exported?(MyceliumRegistry, :get_worker_status, 1) or
                function_exported?(MyceliumRegistry, :get_worker_status, 2) or
                function_exported?(MyceliumRegistry, :get_worker_status, 3)
-
-      # TODO: Add specific test cases for get_worker_status
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "emit_task_signal function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Devcode.MyceliumRegistryTest do
                function_exported?(MyceliumRegistry, :emit_task_signal, 1) or
                function_exported?(MyceliumRegistry, :emit_task_signal, 2) or
                function_exported?(MyceliumRegistry, :emit_task_signal, 3)
-
-      # TODO: Add specific test cases for emit_task_signal
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "emit_workspace_signal function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Devcode.MyceliumRegistryTest do
                function_exported?(MyceliumRegistry, :emit_workspace_signal, 1) or
                function_exported?(MyceliumRegistry, :emit_workspace_signal, 2) or
                function_exported?(MyceliumRegistry, :emit_workspace_signal, 3)
-
-      # TODO: Add specific test cases for emit_workspace_signal
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

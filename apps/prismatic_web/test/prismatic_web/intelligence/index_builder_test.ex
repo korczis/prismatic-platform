@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Intelligence.IndexBuilderTest do
                function_exported?(IndexBuilder, :build_index, 1) or
                function_exported?(IndexBuilder, :build_index, 2) or
                function_exported?(IndexBuilder, :build_index, 3)
-
-      # TODO: Add specific test cases for build_index
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

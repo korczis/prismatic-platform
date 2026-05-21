@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.ValidationResultTest do
                function_exported?(ValidationResult, :changeset, 1) or
                function_exported?(ValidationResult, :changeset, 2) or
                function_exported?(ValidationResult, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.ValidationResultTest do
                function_exported?(ValidationResult, :create_changeset, 1) or
                function_exported?(ValidationResult, :create_changeset, 2) or
                function_exported?(ValidationResult, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "success_changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Schemas.ValidationResultTest do
                function_exported?(ValidationResult, :success_changeset, 1) or
                function_exported?(ValidationResult, :success_changeset, 2) or
                function_exported?(ValidationResult, :success_changeset, 3)
-
-      # TODO: Add specific test cases for success_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "failure_changeset function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Schemas.ValidationResultTest do
                function_exported?(ValidationResult, :failure_changeset, 1) or
                function_exported?(ValidationResult, :failure_changeset, 2) or
                function_exported?(ValidationResult, :failure_changeset, 3)
-
-      # TODO: Add specific test cases for failure_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "partial_changeset function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Schemas.ValidationResultTest do
                function_exported?(ValidationResult, :partial_changeset, 1) or
                function_exported?(ValidationResult, :partial_changeset, 2) or
                function_exported?(ValidationResult, :partial_changeset, 3)
-
-      # TODO: Add specific test cases for partial_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

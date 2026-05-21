@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.PlaybookTest do
                function_exported?(Playbook, :create_changeset, 1) or
                function_exported?(Playbook, :create_changeset, 2) or
                function_exported?(Playbook, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Ops.PlaybookTest do
                function_exported?(Playbook, :update_changeset, 1) or
                function_exported?(Playbook, :update_changeset, 2) or
                function_exported?(Playbook, :update_changeset, 3)
-
-      # TODO: Add specific test cases for update_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "status_changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Ops.PlaybookTest do
                function_exported?(Playbook, :status_changeset, 1) or
                function_exported?(Playbook, :status_changeset, 2) or
                function_exported?(Playbook, :status_changeset, 3)
-
-      # TODO: Add specific test cases for status_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "metrics_changeset function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Ops.PlaybookTest do
                function_exported?(Playbook, :metrics_changeset, 1) or
                function_exported?(Playbook, :metrics_changeset, 2) or
                function_exported?(Playbook, :metrics_changeset, 3)
-
-      # TODO: Add specific test cases for metrics_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render_template function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Ops.PlaybookTest do
                function_exported?(Playbook, :render_template, 1) or
                function_exported?(Playbook, :render_template, 2) or
                function_exported?(Playbook, :render_template, 3)
-
-      # TODO: Add specific test cases for render_template
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_template_variables function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Ops.PlaybookTest do
                function_exported?(Playbook, :validate_template_variables, 1) or
                function_exported?(Playbook, :validate_template_variables, 2) or
                function_exported?(Playbook, :validate_template_variables, 3)
-
-      # TODO: Add specific test cases for validate_template_variables
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "active? function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Ops.PlaybookTest do
                function_exported?(Playbook, :active?, 1) or
                function_exported?(Playbook, :active?, 2) or
                function_exported?(Playbook, :active?, 3)
-
-      # TODO: Add specific test cases for active?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "approved? function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Ops.PlaybookTest do
                function_exported?(Playbook, :approved?, 1) or
                function_exported?(Playbook, :approved?, 2) or
                function_exported?(Playbook, :approved?, 3)
-
-      # TODO: Add specific test cases for approved?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

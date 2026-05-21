@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Whisper.OpenAIAdapterTest do
                function_exported?(OpenAIAdapter, :transcribe, 1) or
                function_exported?(OpenAIAdapter, :transcribe, 2) or
                function_exported?(OpenAIAdapter, :transcribe, 3)
-
-      # TODO: Add specific test cases for transcribe
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.ParameterValidationTest do
                function_exported?(ParameterValidation, :validate, 1) or
                function_exported?(ParameterValidation, :validate, 2) or
                function_exported?(ParameterValidation, :validate, 3)
-
-      # TODO: Add specific test cases for validate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

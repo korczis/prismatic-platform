@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.Ops.PlaybookRunRowTest do
                function_exported?(PlaybookRunRow, :playbook_run_row, 1) or
                function_exported?(PlaybookRunRow, :playbook_run_row, 2) or
                function_exported?(PlaybookRunRow, :playbook_run_row, 3)
-
-      # TODO: Add specific test cases for playbook_run_row
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

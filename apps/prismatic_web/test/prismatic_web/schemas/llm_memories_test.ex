@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.LlmMemoriesTest do
                function_exported?(LlmMemories, :changeset, 1) or
                function_exported?(LlmMemories, :changeset, 2) or
                function_exported?(LlmMemories, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

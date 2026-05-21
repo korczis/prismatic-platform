@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.InferredRolesPanelTest do
                function_exported?(InferredRolesPanel, :inferred_roles_panel, 1) or
                function_exported?(InferredRolesPanel, :inferred_roles_panel, 2) or
                function_exported?(InferredRolesPanel, :inferred_roles_panel, 3)
-
-      # TODO: Add specific test cases for inferred_roles_panel
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

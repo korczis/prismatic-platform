@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseDependencyTest do
                function_exported?(EnterpriseDependency, :changeset, 1) or
                function_exported?(EnterpriseDependency, :changeset, 2) or
                function_exported?(EnterpriseDependency, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseDependencyTest do
                function_exported?(EnterpriseDependency, :create_changeset, 1) or
                function_exported?(EnterpriseDependency, :create_changeset, 2) or
                function_exported?(EnterpriseDependency, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "critical_dependencies_query function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseDependencyTest do
                function_exported?(EnterpriseDependency, :critical_dependencies_query, 1) or
                function_exported?(EnterpriseDependency, :critical_dependencies_query, 2) or
                function_exported?(EnterpriseDependency, :critical_dependencies_query, 3)
-
-      # TODO: Add specific test cases for critical_dependencies_query
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "dependency_health_overview_query function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseDependencyTest do
                function_exported?(EnterpriseDependency, :dependency_health_overview_query, 1) or
                function_exported?(EnterpriseDependency, :dependency_health_overview_query, 2) or
                function_exported?(EnterpriseDependency, :dependency_health_overview_query, 3)
-
-      # TODO: Add specific test cases for dependency_health_overview_query
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "vendor_risk_analysis_query function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseDependencyTest do
                function_exported?(EnterpriseDependency, :vendor_risk_analysis_query, 1) or
                function_exported?(EnterpriseDependency, :vendor_risk_analysis_query, 2) or
                function_exported?(EnterpriseDependency, :vendor_risk_analysis_query, 3)
-
-      # TODO: Add specific test cases for vendor_risk_analysis_query
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

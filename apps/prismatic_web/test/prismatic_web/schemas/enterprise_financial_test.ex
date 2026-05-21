@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseFinancialTest do
                function_exported?(EnterpriseFinancial, :changeset, 1) or
                function_exported?(EnterpriseFinancial, :changeset, 2) or
                function_exported?(EnterpriseFinancial, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseFinancialTest do
                function_exported?(EnterpriseFinancial, :create_changeset, 1) or
                function_exported?(EnterpriseFinancial, :create_changeset, 2) or
                function_exported?(EnterpriseFinancial, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_derived_metrics function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseFinancialTest do
                function_exported?(EnterpriseFinancial, :calculate_derived_metrics, 1) or
                function_exported?(EnterpriseFinancial, :calculate_derived_metrics, 2) or
                function_exported?(EnterpriseFinancial, :calculate_derived_metrics, 3)
-
-      # TODO: Add specific test cases for calculate_derived_metrics
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

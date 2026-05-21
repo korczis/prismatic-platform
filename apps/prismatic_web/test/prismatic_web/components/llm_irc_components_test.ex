@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.LlmIrcComponentsTest do
                function_exported?(LlmIrcComponents, :provider_switcher, 1) or
                function_exported?(LlmIrcComponents, :provider_switcher, 2) or
                function_exported?(LlmIrcComponents, :provider_switcher, 3)
-
-      # TODO: Add specific test cases for provider_switcher
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "society_list function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.LlmIrcComponentsTest do
                function_exported?(LlmIrcComponents, :society_list, 1) or
                function_exported?(LlmIrcComponents, :society_list, 2) or
                function_exported?(LlmIrcComponents, :society_list, 3)
-
-      # TODO: Add specific test cases for society_list
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "channel_list function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.LlmIrcComponentsTest do
                function_exported?(LlmIrcComponents, :channel_list, 1) or
                function_exported?(LlmIrcComponents, :channel_list, 2) or
                function_exported?(LlmIrcComponents, :channel_list, 3)
-
-      # TODO: Add specific test cases for channel_list
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "message_item function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.LlmIrcComponentsTest do
                function_exported?(LlmIrcComponents, :message_item, 1) or
                function_exported?(LlmIrcComponents, :message_item, 2) or
                function_exported?(LlmIrcComponents, :message_item, 3)
-
-      # TODO: Add specific test cases for message_item
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "input_bar function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Components.LlmIrcComponentsTest do
                function_exported?(LlmIrcComponents, :input_bar, 1) or
                function_exported?(LlmIrcComponents, :input_bar, 2) or
                function_exported?(LlmIrcComponents, :input_bar, 3)
-
-      # TODO: Add specific test cases for input_bar
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "message_stream function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Components.LlmIrcComponentsTest do
                function_exported?(LlmIrcComponents, :message_stream, 1) or
                function_exported?(LlmIrcComponents, :message_stream, 2) or
                function_exported?(LlmIrcComponents, :message_stream, 3)
-
-      # TODO: Add specific test cases for message_stream
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "empty_state function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Components.LlmIrcComponentsTest do
                function_exported?(LlmIrcComponents, :empty_state, 1) or
                function_exported?(LlmIrcComponents, :empty_state, 2) or
                function_exported?(LlmIrcComponents, :empty_state, 3)
-
-      # TODO: Add specific test cases for empty_state
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

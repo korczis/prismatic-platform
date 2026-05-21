@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Conversation.FallacyDetectorTest do
                function_exported?(FallacyDetector, :detect, 1) or
                function_exported?(FallacyDetector, :detect, 2) or
                function_exported?(FallacyDetector, :detect, 3)
-
-      # TODO: Add specific test cases for detect
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "describe function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Conversation.FallacyDetectorTest do
                function_exported?(FallacyDetector, :describe, 1) or
                function_exported?(FallacyDetector, :describe, 2) or
                function_exported?(FallacyDetector, :describe, 3)
-
-      # TODO: Add specific test cases for describe
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "analyze_trend function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Conversation.FallacyDetectorTest do
                function_exported?(FallacyDetector, :analyze_trend, 1) or
                function_exported?(FallacyDetector, :analyze_trend, 2) or
                function_exported?(FallacyDetector, :analyze_trend, 3)
-
-      # TODO: Add specific test cases for analyze_trend
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

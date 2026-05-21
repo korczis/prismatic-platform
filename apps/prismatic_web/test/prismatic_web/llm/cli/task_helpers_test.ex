@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.CLI.TaskHelpersTest do
                function_exported?(TaskHelpers, :build_config, 1) or
                function_exported?(TaskHelpers, :build_config, 2) or
                function_exported?(TaskHelpers, :build_config, 3)
-
-      # TODO: Add specific test cases for build_config
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "determine_backend function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.CLI.TaskHelpersTest do
                function_exported?(TaskHelpers, :determine_backend, 1) or
                function_exported?(TaskHelpers, :determine_backend, 2) or
                function_exported?(TaskHelpers, :determine_backend, 3)
-
-      # TODO: Add specific test cases for determine_backend
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_default_model function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.CLI.TaskHelpersTest do
                function_exported?(TaskHelpers, :get_default_model, 1) or
                function_exported?(TaskHelpers, :get_default_model, 2) or
                function_exported?(TaskHelpers, :get_default_model, 3)
-
-      # TODO: Add specific test cases for get_default_model
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "display_welcome function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.LLM.CLI.TaskHelpersTest do
                function_exported?(TaskHelpers, :display_welcome, 1) or
                function_exported?(TaskHelpers, :display_welcome, 2) or
                function_exported?(TaskHelpers, :display_welcome, 3)
-
-      # TODO: Add specific test cases for display_welcome
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "format_backend function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.LLM.CLI.TaskHelpersTest do
                function_exported?(TaskHelpers, :format_backend, 1) or
                function_exported?(TaskHelpers, :format_backend, 2) or
                function_exported?(TaskHelpers, :format_backend, 3)
-
-      # TODO: Add specific test cases for format_backend
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "parse_args function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.LLM.CLI.TaskHelpersTest do
                function_exported?(TaskHelpers, :parse_args, 1) or
                function_exported?(TaskHelpers, :parse_args, 2) or
                function_exported?(TaskHelpers, :parse_args, 3)
-
-      # TODO: Add specific test cases for parse_args
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

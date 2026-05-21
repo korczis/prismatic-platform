@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorageTest do
                function_exported?(OsintEmailStorage, :save_investigation, 1) or
                function_exported?(OsintEmailStorage, :save_investigation, 2) or
                function_exported?(OsintEmailStorage, :save_investigation, 3)
-
-      # TODO: Add specific test cases for save_investigation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_investigation function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorageTest do
                function_exported?(OsintEmailStorage, :get_investigation, 1) or
                function_exported?(OsintEmailStorage, :get_investigation, 2) or
                function_exported?(OsintEmailStorage, :get_investigation, 3)
-
-      # TODO: Add specific test cases for get_investigation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "list_investigations function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorageTest do
                function_exported?(OsintEmailStorage, :list_investigations, 1) or
                function_exported?(OsintEmailStorage, :list_investigations, 2) or
                function_exported?(OsintEmailStorage, :list_investigations, 3)
-
-      # TODO: Add specific test cases for list_investigations
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "export_investigation function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorageTest do
                function_exported?(OsintEmailStorage, :export_investigation, 1) or
                function_exported?(OsintEmailStorage, :export_investigation, 2) or
                function_exported?(OsintEmailStorage, :export_investigation, 3)
-
-      # TODO: Add specific test cases for export_investigation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "search_investigations function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorageTest do
                function_exported?(OsintEmailStorage, :search_investigations, 1) or
                function_exported?(OsintEmailStorage, :search_investigations, 2) or
                function_exported?(OsintEmailStorage, :search_investigations, 3)
-
-      # TODO: Add specific test cases for search_investigations
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "delete_investigation function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorageTest do
                function_exported?(OsintEmailStorage, :delete_investigation, 1) or
                function_exported?(OsintEmailStorage, :delete_investigation, 2) or
                function_exported?(OsintEmailStorage, :delete_investigation, 3)
-
-      # TODO: Add specific test cases for delete_investigation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

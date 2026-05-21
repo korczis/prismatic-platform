@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Plugs.CerRateLimiterTest do
                function_exported?(CerRateLimiter, :init, 1) or
                function_exported?(CerRateLimiter, :init, 2) or
                function_exported?(CerRateLimiter, :init, 3)
-
-      # TODO: Add specific test cases for init
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "call function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Plugs.CerRateLimiterTest do
                function_exported?(CerRateLimiter, :call, 1) or
                function_exported?(CerRateLimiter, :call, 2) or
                function_exported?(CerRateLimiter, :call, 3)
-
-      # TODO: Add specific test cases for call
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

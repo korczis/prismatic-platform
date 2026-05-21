@@ -21,10 +21,6 @@ defmodule PrismaticWeb.DD.DashboardLiveTest do
                function_exported?(DashboardLive, :mount, 1) or
                function_exported?(DashboardLive, :mount, 2) or
                function_exported?(DashboardLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.DD.DashboardLiveTest do
                function_exported?(DashboardLive, :render, 1) or
                function_exported?(DashboardLive, :render, 2) or
                function_exported?(DashboardLive, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

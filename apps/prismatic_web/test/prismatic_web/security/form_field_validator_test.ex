@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Security.FormFieldValidatorTest do
                function_exported?(FormFieldValidator, :validate_field, 1) or
                function_exported?(FormFieldValidator, :validate_field, 2) or
                function_exported?(FormFieldValidator, :validate_field, 3)
-
-      # TODO: Add specific test cases for validate_field
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_validation_type function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Security.FormFieldValidatorTest do
                function_exported?(FormFieldValidator, :validate_validation_type, 1) or
                function_exported?(FormFieldValidator, :validate_validation_type, 2) or
                function_exported?(FormFieldValidator, :validate_validation_type, 3)
-
-      # TODO: Add specific test cases for validate_validation_type
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_field_with_fallback function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Security.FormFieldValidatorTest do
                function_exported?(FormFieldValidator, :validate_field_with_fallback, 1) or
                function_exported?(FormFieldValidator, :validate_field_with_fallback, 2) or
                function_exported?(FormFieldValidator, :validate_field_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_field_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_validation_type_with_fallback function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Security.FormFieldValidatorTest do
                function_exported?(FormFieldValidator, :validate_validation_type_with_fallback, 1) or
                function_exported?(FormFieldValidator, :validate_validation_type_with_fallback, 2) or
                function_exported?(FormFieldValidator, :validate_validation_type_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_validation_type_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

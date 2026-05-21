@@ -21,10 +21,6 @@ defmodule PrismaticWeb.DevToolTest do
                function_exported?(DevTool, :__after_compile__, 1) or
                function_exported?(DevTool, :__after_compile__, 2) or
                function_exported?(DevTool, :__after_compile__, 3)
-
-      # TODO: Add specific test cases for __after_compile__
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

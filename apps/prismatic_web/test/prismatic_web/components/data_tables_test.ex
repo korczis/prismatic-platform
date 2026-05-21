@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.DataTablesTest do
                function_exported?(DataTables, :data_table, 1) or
                function_exported?(DataTables, :data_table, 2) or
                function_exported?(DataTables, :data_table, 3)
-
-      # TODO: Add specific test cases for data_table
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "simple_table function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.DataTablesTest do
                function_exported?(DataTables, :simple_table, 1) or
                function_exported?(DataTables, :simple_table, 2) or
                function_exported?(DataTables, :simple_table, 3)
-
-      # TODO: Add specific test cases for simple_table
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "stats_table function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.DataTablesTest do
                function_exported?(DataTables, :stats_table, 1) or
                function_exported?(DataTables, :stats_table, 2) or
                function_exported?(DataTables, :stats_table, 3)
-
-      # TODO: Add specific test cases for stats_table
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Accounts.SessionsTest do
                function_exported?(Sessions, :create_session, 1) or
                function_exported?(Sessions, :create_session, 2) or
                function_exported?(Sessions, :create_session, 3)
-
-      # TODO: Add specific test cases for create_session
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_user_by_session function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Accounts.SessionsTest do
                function_exported?(Sessions, :get_user_by_session, 1) or
                function_exported?(Sessions, :get_user_by_session, 2) or
                function_exported?(Sessions, :get_user_by_session, 3)
-
-      # TODO: Add specific test cases for get_user_by_session
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "expire_session function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Accounts.SessionsTest do
                function_exported?(Sessions, :expire_session, 1) or
                function_exported?(Sessions, :expire_session, 2) or
                function_exported?(Sessions, :expire_session, 3)
-
-      # TODO: Add specific test cases for expire_session
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.PubSubTest do
                function_exported?(PubSub, :broadcast_operation_created, 1) or
                function_exported?(PubSub, :broadcast_operation_created, 2) or
                function_exported?(PubSub, :broadcast_operation_created, 3)
-
-      # TODO: Add specific test cases for broadcast_operation_created
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "broadcast_operation_updated function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Ops.PubSubTest do
                function_exported?(PubSub, :broadcast_operation_updated, 1) or
                function_exported?(PubSub, :broadcast_operation_updated, 2) or
                function_exported?(PubSub, :broadcast_operation_updated, 3)
-
-      # TODO: Add specific test cases for broadcast_operation_updated
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "broadcast_operation_deleted function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Ops.PubSubTest do
                function_exported?(PubSub, :broadcast_operation_deleted, 1) or
                function_exported?(PubSub, :broadcast_operation_deleted, 2) or
                function_exported?(PubSub, :broadcast_operation_deleted, 3)
-
-      # TODO: Add specific test cases for broadcast_operation_deleted
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "broadcast_metric_recorded function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Ops.PubSubTest do
                function_exported?(PubSub, :broadcast_metric_recorded, 1) or
                function_exported?(PubSub, :broadcast_metric_recorded, 2) or
                function_exported?(PubSub, :broadcast_metric_recorded, 3)
-
-      # TODO: Add specific test cases for broadcast_metric_recorded
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "broadcast_execution_created function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Ops.PubSubTest do
                function_exported?(PubSub, :broadcast_execution_created, 1) or
                function_exported?(PubSub, :broadcast_execution_created, 2) or
                function_exported?(PubSub, :broadcast_execution_created, 3)
-
-      # TODO: Add specific test cases for broadcast_execution_created
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "broadcast_execution_updated function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Ops.PubSubTest do
                function_exported?(PubSub, :broadcast_execution_updated, 1) or
                function_exported?(PubSub, :broadcast_execution_updated, 2) or
                function_exported?(PubSub, :broadcast_execution_updated, 3)
-
-      # TODO: Add specific test cases for broadcast_execution_updated
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "subscribe_operation function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Ops.PubSubTest do
                function_exported?(PubSub, :subscribe_operation, 1) or
                function_exported?(PubSub, :subscribe_operation, 2) or
                function_exported?(PubSub, :subscribe_operation, 3)
-
-      # TODO: Add specific test cases for subscribe_operation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

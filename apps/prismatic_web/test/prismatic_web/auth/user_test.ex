@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Auth.UserTest do
                function_exported?(User, :get_by_username, 1) or
                function_exported?(User, :get_by_username, 2) or
                function_exported?(User, :get_by_username, 3)
-
-      # TODO: Add specific test cases for get_by_username
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "verify_password function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Auth.UserTest do
                function_exported?(User, :verify_password, 1) or
                function_exported?(User, :verify_password, 2) or
                function_exported?(User, :verify_password, 3)
-
-      # TODO: Add specific test cases for verify_password
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_by_id function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Auth.UserTest do
                function_exported?(User, :get_by_id, 1) or
                function_exported?(User, :get_by_id, 2) or
                function_exported?(User, :get_by_id, 3)
-
-      # TODO: Add specific test cases for get_by_id
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

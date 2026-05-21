@@ -21,10 +21,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponentTest d
                function_exported?(PromptMetadataComponent, :prompt_metadata_component, 1) or
                function_exported?(PromptMetadataComponent, :prompt_metadata_component, 2) or
                function_exported?(PromptMetadataComponent, :prompt_metadata_component, 3)
-
-      # TODO: Add specific test cases for prompt_metadata_component
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

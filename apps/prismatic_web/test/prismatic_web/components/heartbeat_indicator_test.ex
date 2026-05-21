@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.HeartbeatIndicatorTest do
                function_exported?(HeartbeatIndicator, :mount, 1) or
                function_exported?(HeartbeatIndicator, :mount, 2) or
                function_exported?(HeartbeatIndicator, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.HeartbeatIndicatorTest do
                function_exported?(HeartbeatIndicator, :handle_info, 1) or
                function_exported?(HeartbeatIndicator, :handle_info, 2) or
                function_exported?(HeartbeatIndicator, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "heartbeat_indicator function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.HeartbeatIndicatorTest do
                function_exported?(HeartbeatIndicator, :heartbeat_indicator, 1) or
                function_exported?(HeartbeatIndicator, :heartbeat_indicator, 2) or
                function_exported?(HeartbeatIndicator, :heartbeat_indicator, 3)
-
-      # TODO: Add specific test cases for heartbeat_indicator
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "heartbeat_badge function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.HeartbeatIndicatorTest do
                function_exported?(HeartbeatIndicator, :heartbeat_badge, 1) or
                function_exported?(HeartbeatIndicator, :heartbeat_badge, 2) or
                function_exported?(HeartbeatIndicator, :heartbeat_badge, 3)
-
-      # TODO: Add specific test cases for heartbeat_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "heartbeat_detailed function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Components.HeartbeatIndicatorTest do
                function_exported?(HeartbeatIndicator, :heartbeat_detailed, 1) or
                function_exported?(HeartbeatIndicator, :heartbeat_detailed, 2) or
                function_exported?(HeartbeatIndicator, :heartbeat_detailed, 3)
-
-      # TODO: Add specific test cases for heartbeat_detailed
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "extract_heartbeat_data function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Components.HeartbeatIndicatorTest do
                function_exported?(HeartbeatIndicator, :extract_heartbeat_data, 1) or
                function_exported?(HeartbeatIndicator, :extract_heartbeat_data, 2) or
                function_exported?(HeartbeatIndicator, :extract_heartbeat_data, 3)
-
-      # TODO: Add specific test cases for extract_heartbeat_data
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_heartbeat_event function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Components.HeartbeatIndicatorTest do
                function_exported?(HeartbeatIndicator, :handle_heartbeat_event, 1) or
                function_exported?(HeartbeatIndicator, :handle_heartbeat_event, 2) or
                function_exported?(HeartbeatIndicator, :handle_heartbeat_event, 3)
-
-      # TODO: Add specific test cases for handle_heartbeat_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

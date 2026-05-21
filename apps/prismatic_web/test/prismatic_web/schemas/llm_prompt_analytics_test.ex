@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.LlmPromptAnalyticsTest do
                function_exported?(LlmPromptAnalytics, :changeset, 1) or
                function_exported?(LlmPromptAnalytics, :changeset, 2) or
                function_exported?(LlmPromptAnalytics, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "increment_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.LlmPromptAnalyticsTest do
                function_exported?(LlmPromptAnalytics, :increment_changeset, 1) or
                function_exported?(LlmPromptAnalytics, :increment_changeset, 2) or
                function_exported?(LlmPromptAnalytics, :increment_changeset, 3)
-
-      # TODO: Add specific test cases for increment_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

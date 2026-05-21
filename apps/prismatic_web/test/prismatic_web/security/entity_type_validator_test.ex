@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorTest do
                function_exported?(EntityTypeValidator, :validate, 1) or
                function_exported?(EntityTypeValidator, :validate, 2) or
                function_exported?(EntityTypeValidator, :validate, 3)
-
-      # TODO: Add specific test cases for validate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_multiple function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Security.EntityTypeValidatorTest do
                function_exported?(EntityTypeValidator, :validate_multiple, 1) or
                function_exported?(EntityTypeValidator, :validate_multiple, 2) or
                function_exported?(EntityTypeValidator, :validate_multiple, 3)
-
-      # TODO: Add specific test cases for validate_multiple
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

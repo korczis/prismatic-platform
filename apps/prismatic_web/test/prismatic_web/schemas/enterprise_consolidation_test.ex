@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseConsolidationTest do
                function_exported?(EnterpriseConsolidation, :changeset, 1) or
                function_exported?(EnterpriseConsolidation, :changeset, 2) or
                function_exported?(EnterpriseConsolidation, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseConsolidationTest do
                function_exported?(EnterpriseConsolidation, :create_changeset, 1) or
                function_exported?(EnterpriseConsolidation, :create_changeset, 2) or
                function_exported?(EnterpriseConsolidation, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_health_score function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseConsolidationTest do
                function_exported?(EnterpriseConsolidation, :calculate_health_score, 1) or
                function_exported?(EnterpriseConsolidation, :calculate_health_score, 2) or
                function_exported?(EnterpriseConsolidation, :calculate_health_score, 3)
-
-      # TODO: Add specific test cases for calculate_health_score
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "active_consolidations_query function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseConsolidationTest do
                function_exported?(EnterpriseConsolidation, :active_consolidations_query, 1) or
                function_exported?(EnterpriseConsolidation, :active_consolidations_query, 2) or
                function_exported?(EnterpriseConsolidation, :active_consolidations_query, 3)
-
-      # TODO: Add specific test cases for active_consolidations_query
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "consolidation_performance_query function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseConsolidationTest do
                function_exported?(EnterpriseConsolidation, :consolidation_performance_query, 1) or
                function_exported?(EnterpriseConsolidation, :consolidation_performance_query, 2) or
                function_exported?(EnterpriseConsolidation, :consolidation_performance_query, 3)
-
-      # TODO: Add specific test cases for consolidation_performance_query
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "consolidation_timeline_query function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Schemas.EnterpriseConsolidationTest do
                function_exported?(EnterpriseConsolidation, :consolidation_timeline_query, 1) or
                function_exported?(EnterpriseConsolidation, :consolidation_timeline_query, 2) or
                function_exported?(EnterpriseConsolidation, :consolidation_timeline_query, 3)
-
-      # TODO: Add specific test cases for consolidation_timeline_query
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

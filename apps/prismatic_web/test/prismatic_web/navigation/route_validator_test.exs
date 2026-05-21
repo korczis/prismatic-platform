@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Navigation.RouteValidatorTest do
                function_exported?(RouteValidator, :validate_all, 1) or
                function_exported?(RouteValidator, :validate_all, 2) or
                function_exported?(RouteValidator, :validate_all, 3)
-
-      # TODO: Add specific test cases for validate_all
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "extract_sidebar_routes function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Navigation.RouteValidatorTest do
                function_exported?(RouteValidator, :extract_sidebar_routes, 1) or
                function_exported?(RouteValidator, :extract_sidebar_routes, 2) or
                function_exported?(RouteValidator, :extract_sidebar_routes, 3)
-
-      # TODO: Add specific test cases for extract_sidebar_routes
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_route function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Navigation.RouteValidatorTest do
                function_exported?(RouteValidator, :validate_route, 1) or
                function_exported?(RouteValidator, :validate_route, 2) or
                function_exported?(RouteValidator, :validate_route, 3)
-
-      # TODO: Add specific test cases for validate_route
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

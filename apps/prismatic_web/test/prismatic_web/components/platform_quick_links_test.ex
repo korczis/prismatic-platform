@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.PlatformQuickLinksTest do
                function_exported?(PlatformQuickLinks, :platform_quick_links, 1) or
                function_exported?(PlatformQuickLinks, :platform_quick_links, 2) or
                function_exported?(PlatformQuickLinks, :platform_quick_links, 3)
-
-      # TODO: Add specific test cases for platform_quick_links
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

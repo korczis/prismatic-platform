@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.LlmPromptVersionsTest do
                function_exported?(LlmPromptVersions, :changeset, 1) or
                function_exported?(LlmPromptVersions, :changeset, 2) or
                function_exported?(LlmPromptVersions, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

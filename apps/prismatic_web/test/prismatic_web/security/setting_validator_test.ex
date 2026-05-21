@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Security.SettingValidatorTest do
                function_exported?(SettingValidator, :validate_section, 1) or
                function_exported?(SettingValidator, :validate_section, 2) or
                function_exported?(SettingValidator, :validate_section, 3)
-
-      # TODO: Add specific test cases for validate_section
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_key function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Security.SettingValidatorTest do
                function_exported?(SettingValidator, :validate_key, 1) or
                function_exported?(SettingValidator, :validate_key, 2) or
                function_exported?(SettingValidator, :validate_key, 3)
-
-      # TODO: Add specific test cases for validate_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_setting function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Security.SettingValidatorTest do
                function_exported?(SettingValidator, :validate_setting, 1) or
                function_exported?(SettingValidator, :validate_setting, 2) or
                function_exported?(SettingValidator, :validate_setting, 3)
-
-      # TODO: Add specific test cases for validate_setting
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_section_with_fallback function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Security.SettingValidatorTest do
                function_exported?(SettingValidator, :validate_section_with_fallback, 1) or
                function_exported?(SettingValidator, :validate_section_with_fallback, 2) or
                function_exported?(SettingValidator, :validate_section_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_section_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_key_with_fallback function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Security.SettingValidatorTest do
                function_exported?(SettingValidator, :validate_key_with_fallback, 1) or
                function_exported?(SettingValidator, :validate_key_with_fallback, 2) or
                function_exported?(SettingValidator, :validate_key_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_key_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_tab function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Security.SettingValidatorTest do
                function_exported?(SettingValidator, :validate_tab, 1) or
                function_exported?(SettingValidator, :validate_tab, 2) or
                function_exported?(SettingValidator, :validate_tab, 3)
-
-      # TODO: Add specific test cases for validate_tab
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_tab_with_fallback function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Security.SettingValidatorTest do
                function_exported?(SettingValidator, :validate_tab_with_fallback, 1) or
                function_exported?(SettingValidator, :validate_tab_with_fallback, 2) or
                function_exported?(SettingValidator, :validate_tab_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_tab_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "valid_keys function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Security.SettingValidatorTest do
                function_exported?(SettingValidator, :valid_keys, 1) or
                function_exported?(SettingValidator, :valid_keys, 2) or
                function_exported?(SettingValidator, :valid_keys, 3)
-
-      # TODO: Add specific test cases for valid_keys
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.AuditEventTest do
                function_exported?(AuditEvent, :changeset, 1) or
                function_exported?(AuditEvent, :changeset, 2) or
                function_exported?(AuditEvent, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "error_event? function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Ops.AuditEventTest do
                function_exported?(AuditEvent, :error_event?, 1) or
                function_exported?(AuditEvent, :error_event?, 2) or
                function_exported?(AuditEvent, :error_event?, 3)
-
-      # TODO: Add specific test cases for error_event?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "critical_event? function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Ops.AuditEventTest do
                function_exported?(AuditEvent, :critical_event?, 1) or
                function_exported?(AuditEvent, :critical_event?, 2) or
                function_exported?(AuditEvent, :critical_event?, 3)
-
-      # TODO: Add specific test cases for critical_event?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

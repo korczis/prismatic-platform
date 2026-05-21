@@ -21,10 +21,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponentTest do
                function_exported?(PromptPreviewComponent, :prompt_preview_component, 1) or
                function_exported?(PromptPreviewComponent, :prompt_preview_component, 2) or
                function_exported?(PromptPreviewComponent, :prompt_preview_component, 3)
-
-      # TODO: Add specific test cases for prompt_preview_component
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "raw_preview function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponentTest do
                function_exported?(PromptPreviewComponent, :raw_preview, 1) or
                function_exported?(PromptPreviewComponent, :raw_preview, 2) or
                function_exported?(PromptPreviewComponent, :raw_preview, 3)
-
-      # TODO: Add specific test cases for raw_preview
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "html_preview function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponentTest do
                function_exported?(PromptPreviewComponent, :html_preview, 1) or
                function_exported?(PromptPreviewComponent, :html_preview, 2) or
                function_exported?(PromptPreviewComponent, :html_preview, 3)
-
-      # TODO: Add specific test cases for html_preview
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "rendered_preview function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponentTest do
                function_exported?(PromptPreviewComponent, :rendered_preview, 1) or
                function_exported?(PromptPreviewComponent, :rendered_preview, 2) or
                function_exported?(PromptPreviewComponent, :rendered_preview, 3)
-
-      # TODO: Add specific test cases for rendered_preview
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Prompts.VariableParserTest do
                function_exported?(VariableParser, :parse, 1) or
                function_exported?(VariableParser, :parse, 2) or
                function_exported?(VariableParser, :parse, 3)
-
-      # TODO: Add specific test cases for parse
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Prompts.VariableParserTest do
                function_exported?(VariableParser, :validate, 1) or
                function_exported?(VariableParser, :validate, 2) or
                function_exported?(VariableParser, :validate, 3)
-
-      # TODO: Add specific test cases for validate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "extract_names function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Prompts.VariableParserTest do
                function_exported?(VariableParser, :extract_names, 1) or
                function_exported?(VariableParser, :extract_names, 2) or
                function_exported?(VariableParser, :extract_names, 3)
-
-      # TODO: Add specific test cases for extract_names
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "has_variables? function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Prompts.VariableParserTest do
                function_exported?(VariableParser, :has_variables?, 1) or
                function_exported?(VariableParser, :has_variables?, 2) or
                function_exported?(VariableParser, :has_variables?, 3)
-
-      # TODO: Add specific test cases for has_variables?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

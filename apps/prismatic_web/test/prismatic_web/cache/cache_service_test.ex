@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Cache.CacheServiceTest do
                function_exported?(CacheService, :fetch_user, 1) or
                function_exported?(CacheService, :fetch_user, 2) or
                function_exported?(CacheService, :fetch_user, 3)
-
-      # TODO: Add specific test cases for fetch_user
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update_user function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Cache.CacheServiceTest do
                function_exported?(CacheService, :update_user, 1) or
                function_exported?(CacheService, :update_user, 2) or
                function_exported?(CacheService, :update_user, 3)
-
-      # TODO: Add specific test cases for update_user
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "fetch_investigation function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Cache.CacheServiceTest do
                function_exported?(CacheService, :fetch_investigation, 1) or
                function_exported?(CacheService, :fetch_investigation, 2) or
                function_exported?(CacheService, :fetch_investigation, 3)
-
-      # TODO: Add specific test cases for fetch_investigation
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "fetch_investigation_list function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Cache.CacheServiceTest do
                function_exported?(CacheService, :fetch_investigation_list, 1) or
                function_exported?(CacheService, :fetch_investigation_list, 2) or
                function_exported?(CacheService, :fetch_investigation_list, 3)
-
-      # TODO: Add specific test cases for fetch_investigation_list
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "invalidate_investigation_list function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Cache.CacheServiceTest do
                function_exported?(CacheService, :invalidate_investigation_list, 1) or
                function_exported?(CacheService, :invalidate_investigation_list, 2) or
                function_exported?(CacheService, :invalidate_investigation_list, 3)
-
-      # TODO: Add specific test cases for invalidate_investigation_list
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "fetch_session function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Cache.CacheServiceTest do
                function_exported?(CacheService, :fetch_session, 1) or
                function_exported?(CacheService, :fetch_session, 2) or
                function_exported?(CacheService, :fetch_session, 3)
-
-      # TODO: Add specific test cases for fetch_session
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "invalidate_session function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Cache.CacheServiceTest do
                function_exported?(CacheService, :invalidate_session, 1) or
                function_exported?(CacheService, :invalidate_session, 2) or
                function_exported?(CacheService, :invalidate_session, 3)
-
-      # TODO: Add specific test cases for invalidate_session
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

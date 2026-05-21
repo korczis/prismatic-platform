@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Security.KernelLlmValidatorTest do
                function_exported?(KernelLlmValidator, :validate_status, 1) or
                function_exported?(KernelLlmValidator, :validate_status, 2) or
                function_exported?(KernelLlmValidator, :validate_status, 3)
-
-      # TODO: Add specific test cases for validate_status
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_config function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Security.KernelLlmValidatorTest do
                function_exported?(KernelLlmValidator, :validate_config, 1) or
                function_exported?(KernelLlmValidator, :validate_config, 2) or
                function_exported?(KernelLlmValidator, :validate_config, 3)
-
-      # TODO: Add specific test cases for validate_config
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_backend function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Security.KernelLlmValidatorTest do
                function_exported?(KernelLlmValidator, :validate_backend, 1) or
                function_exported?(KernelLlmValidator, :validate_backend, 2) or
                function_exported?(KernelLlmValidator, :validate_backend, 3)
-
-      # TODO: Add specific test cases for validate_backend
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_status_with_fallback function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Security.KernelLlmValidatorTest do
                function_exported?(KernelLlmValidator, :validate_status_with_fallback, 1) or
                function_exported?(KernelLlmValidator, :validate_status_with_fallback, 2) or
                function_exported?(KernelLlmValidator, :validate_status_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_status_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_config_with_fallback function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Security.KernelLlmValidatorTest do
                function_exported?(KernelLlmValidator, :validate_config_with_fallback, 1) or
                function_exported?(KernelLlmValidator, :validate_config_with_fallback, 2) or
                function_exported?(KernelLlmValidator, :validate_config_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_config_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_backend_with_fallback function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Security.KernelLlmValidatorTest do
                function_exported?(KernelLlmValidator, :validate_backend_with_fallback, 1) or
                function_exported?(KernelLlmValidator, :validate_backend_with_fallback, 2) or
                function_exported?(KernelLlmValidator, :validate_backend_with_fallback, 3)
-
-      # TODO: Add specific test cases for validate_backend_with_fallback
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

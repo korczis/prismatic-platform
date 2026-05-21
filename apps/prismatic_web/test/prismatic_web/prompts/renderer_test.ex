@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Prompts.RendererTest do
                function_exported?(Renderer, :render, 1) or
                function_exported?(Renderer, :render, 2) or
                function_exported?(Renderer, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "preview function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Prompts.RendererTest do
                function_exported?(Renderer, :preview, 1) or
                function_exported?(Renderer, :preview, 2) or
                function_exported?(Renderer, :preview, 3)
-
-      # TODO: Add specific test cases for preview
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_variables function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Prompts.RendererTest do
                function_exported?(Renderer, :validate_variables, 1) or
                function_exported?(Renderer, :validate_variables, 2) or
                function_exported?(Renderer, :validate_variables, 3)
-
-      # TODO: Add specific test cases for validate_variables
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "extract_variables function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Prompts.RendererTest do
                function_exported?(Renderer, :extract_variables, 1) or
                function_exported?(Renderer, :extract_variables, 2) or
                function_exported?(Renderer, :extract_variables, 3)
-
-      # TODO: Add specific test cases for extract_variables
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_security function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Prompts.RendererTest do
                function_exported?(Renderer, :validate_security, 1) or
                function_exported?(Renderer, :validate_security, 2) or
                function_exported?(Renderer, :validate_security, 3)
-
-      # TODO: Add specific test cases for validate_security
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render_production function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Prompts.RendererTest do
                function_exported?(Renderer, :render_production, 1) or
                function_exported?(Renderer, :render_production, 2) or
                function_exported?(Renderer, :render_production, 3)
-
-      # TODO: Add specific test cases for render_production
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render_preview function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Prompts.RendererTest do
                function_exported?(Renderer, :render_preview, 1) or
                function_exported?(Renderer, :render_preview, 2) or
                function_exported?(Renderer, :render_preview, 3)
-
-      # TODO: Add specific test cases for render_preview
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_prompt_info function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Prompts.RendererTest do
                function_exported?(Renderer, :get_prompt_info, 1) or
                function_exported?(Renderer, :get_prompt_info, 2) or
                function_exported?(Renderer, :get_prompt_info, 3)
-
-      # TODO: Add specific test cases for get_prompt_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

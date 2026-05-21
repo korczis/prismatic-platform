@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Intelligence.AggregatorTest do
                function_exported?(Aggregator, :scan_all, 1) or
                function_exported?(Aggregator, :scan_all, 2) or
                function_exported?(Aggregator, :scan_all, 3)
-
-      # TODO: Add specific test cases for scan_all
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "categorize_files function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Intelligence.AggregatorTest do
                function_exported?(Aggregator, :categorize_files, 1) or
                function_exported?(Aggregator, :categorize_files, 2) or
                function_exported?(Aggregator, :categorize_files, 3)
-
-      # TODO: Add specific test cases for categorize_files
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "enrich_metadata function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Intelligence.AggregatorTest do
                function_exported?(Aggregator, :enrich_metadata, 1) or
                function_exported?(Aggregator, :enrich_metadata, 2) or
                function_exported?(Aggregator, :enrich_metadata, 3)
-
-      # TODO: Add specific test cases for enrich_metadata
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

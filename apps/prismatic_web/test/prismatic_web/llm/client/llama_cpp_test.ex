@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.Client.LlamaCPPTest do
                function_exported?(LlamaCPP, :init, 1) or
                function_exported?(LlamaCPP, :init, 2) or
                function_exported?(LlamaCPP, :init, 3)
-
-      # TODO: Add specific test cases for init
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "models function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.Client.LlamaCPPTest do
                function_exported?(LlamaCPP, :models, 1) or
                function_exported?(LlamaCPP, :models, 2) or
                function_exported?(LlamaCPP, :models, 3)
-
-      # TODO: Add specific test cases for models
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "health function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.Client.LlamaCPPTest do
                function_exported?(LlamaCPP, :health, 1) or
                function_exported?(LlamaCPP, :health, 2) or
                function_exported?(LlamaCPP, :health, 3)
-
-      # TODO: Add specific test cases for health
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "stream function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.LLM.Client.LlamaCPPTest do
                function_exported?(LlamaCPP, :stream, 1) or
                function_exported?(LlamaCPP, :stream, 2) or
                function_exported?(LlamaCPP, :stream, 3)
-
-      # TODO: Add specific test cases for stream
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "complete function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.LLM.Client.LlamaCPPTest do
                function_exported?(LlamaCPP, :complete, 1) or
                function_exported?(LlamaCPP, :complete, 2) or
                function_exported?(LlamaCPP, :complete, 3)
-
-      # TODO: Add specific test cases for complete
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

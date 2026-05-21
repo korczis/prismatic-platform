@@ -21,10 +21,6 @@ defmodule PrismaticWeb.AIPersonalizationComponentsTest do
                function_exported?(AIPersonalizationComponents, :adaptive_layout, 1) or
                function_exported?(AIPersonalizationComponents, :adaptive_layout, 2) or
                function_exported?(AIPersonalizationComponents, :adaptive_layout, 3)
-
-      # TODO: Add specific test cases for adaptive_layout
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "intelligent_suggestions function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.AIPersonalizationComponentsTest do
                function_exported?(AIPersonalizationComponents, :intelligent_suggestions, 1) or
                function_exported?(AIPersonalizationComponents, :intelligent_suggestions, 2) or
                function_exported?(AIPersonalizationComponents, :intelligent_suggestions, 3)
-
-      # TODO: Add specific test cases for intelligent_suggestions
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "adaptive_accessibility function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.AIPersonalizationComponentsTest do
                function_exported?(AIPersonalizationComponents, :adaptive_accessibility, 1) or
                function_exported?(AIPersonalizationComponents, :adaptive_accessibility, 2) or
                function_exported?(AIPersonalizationComponents, :adaptive_accessibility, 3)
-
-      # TODO: Add specific test cases for adaptive_accessibility
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

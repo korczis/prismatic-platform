@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidationTest do
                function_exported?(ParameterValidation, :validate_parameters, 1) or
                function_exported?(ParameterValidation, :validate_parameters, 2) or
                function_exported?(ParameterValidation, :validate_parameters, 3)
-
-      # TODO: Add specific test cases for validate_parameters
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_parameter function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidationTest do
                function_exported?(ParameterValidation, :validate_parameter, 1) or
                function_exported?(ParameterValidation, :validate_parameter, 2) or
                function_exported?(ParameterValidation, :validate_parameter, 3)
-
-      # TODO: Add specific test cases for validate_parameter
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_dependencies function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidationTest do
                function_exported?(ParameterValidation, :validate_dependencies, 1) or
                function_exported?(ParameterValidation, :validate_dependencies, 2) or
                function_exported?(ParameterValidation, :validate_dependencies, 3)
-
-      # TODO: Add specific test cases for validate_dependencies
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "sanitize_parameters function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidationTest do
                function_exported?(ParameterValidation, :sanitize_parameters, 1) or
                function_exported?(ParameterValidation, :sanitize_parameters, 2) or
                function_exported?(ParameterValidation, :sanitize_parameters, 3)
-
-      # TODO: Add specific test cases for sanitize_parameters
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate_business_rules function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidationTest do
                function_exported?(ParameterValidation, :validate_business_rules, 1) or
                function_exported?(ParameterValidation, :validate_business_rules, 2) or
                function_exported?(ParameterValidation, :validate_business_rules, 3)
-
-      # TODO: Add specific test cases for validate_business_rules
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

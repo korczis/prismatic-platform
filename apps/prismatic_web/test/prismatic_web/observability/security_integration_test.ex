@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Observability.SecurityIntegrationTest do
                function_exported?(SecurityIntegration, :analyze_security_metrics, 1) or
                function_exported?(SecurityIntegration, :analyze_security_metrics, 2) or
                function_exported?(SecurityIntegration, :analyze_security_metrics, 3)
-
-      # TODO: Add specific test cases for analyze_security_metrics
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_security_alert function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Observability.SecurityIntegrationTest do
                function_exported?(SecurityIntegration, :handle_security_alert, 1) or
                function_exported?(SecurityIntegration, :handle_security_alert, 2) or
                function_exported?(SecurityIntegration, :handle_security_alert, 3)
-
-      # TODO: Add specific test cases for handle_security_alert
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "check_observability_access function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Observability.SecurityIntegrationTest do
                function_exported?(SecurityIntegration, :check_observability_access, 1) or
                function_exported?(SecurityIntegration, :check_observability_access, 2) or
                function_exported?(SecurityIntegration, :check_observability_access, 3)
-
-      # TODO: Add specific test cases for check_observability_access
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_security_telemetry_event function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Observability.SecurityIntegrationTest do
                function_exported?(SecurityIntegration, :handle_security_telemetry_event, 1) or
                function_exported?(SecurityIntegration, :handle_security_telemetry_event, 2) or
                function_exported?(SecurityIntegration, :handle_security_telemetry_event, 3)
-
-      # TODO: Add specific test cases for handle_security_telemetry_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

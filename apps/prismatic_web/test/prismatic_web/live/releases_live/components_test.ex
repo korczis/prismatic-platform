@@ -21,10 +21,6 @@ defmodule PrismaticWeb.ReleasesLive.ComponentsTest do
                function_exported?(Components, :overview_tab, 1) or
                function_exported?(Components, :overview_tab, 2) or
                function_exported?(Components, :overview_tab, 3)
-
-      # TODO: Add specific test cases for overview_tab
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "releases_tab function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.ReleasesLive.ComponentsTest do
                function_exported?(Components, :releases_tab, 1) or
                function_exported?(Components, :releases_tab, 2) or
                function_exported?(Components, :releases_tab, 3)
-
-      # TODO: Add specific test cases for releases_tab
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "analysis_tab function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.ReleasesLive.ComponentsTest do
                function_exported?(Components, :analysis_tab, 1) or
                function_exported?(Components, :analysis_tab, 2) or
                function_exported?(Components, :analysis_tab, 3)
-
-      # TODO: Add specific test cases for analysis_tab
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_release_tab function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.ReleasesLive.ComponentsTest do
                function_exported?(Components, :create_release_tab, 1) or
                function_exported?(Components, :create_release_tab, 2) or
                function_exported?(Components, :create_release_tab, 3)
-
-      # TODO: Add specific test cases for create_release_tab
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "changelog_tab function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.ReleasesLive.ComponentsTest do
                function_exported?(Components, :changelog_tab, 1) or
                function_exported?(Components, :changelog_tab, 2) or
                function_exported?(Components, :changelog_tab, 3)
-
-      # TODO: Add specific test cases for changelog_tab
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

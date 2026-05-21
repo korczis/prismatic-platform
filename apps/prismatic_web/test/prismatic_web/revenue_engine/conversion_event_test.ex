@@ -21,10 +21,6 @@ defmodule PrismaticWeb.RevenueEngine.ConversionEventTest do
                function_exported?(ConversionEvent, :create, 1) or
                function_exported?(ConversionEvent, :create, 2) or
                function_exported?(ConversionEvent, :create, 3)
-
-      # TODO: Add specific test cases for create
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.RevenueEngine.ConversionEventTest do
                function_exported?(ConversionEvent, :update, 1) or
                function_exported?(ConversionEvent, :update, 2) or
                function_exported?(ConversionEvent, :update, 3)
-
-      # TODO: Add specific test cases for update
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.RevenueEngine.ConversionEventTest do
                function_exported?(ConversionEvent, :changeset, 1) or
                function_exported?(ConversionEvent, :changeset, 2) or
                function_exported?(ConversionEvent, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

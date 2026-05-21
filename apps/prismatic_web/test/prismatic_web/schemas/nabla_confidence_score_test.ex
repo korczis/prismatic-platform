@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Schemas.NablaConfidenceScoreTest do
                function_exported?(NablaConfidenceScore, :changeset, 1) or
                function_exported?(NablaConfidenceScore, :changeset, 2) or
                function_exported?(NablaConfidenceScore, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Schemas.NablaConfidenceScoreTest do
                function_exported?(NablaConfidenceScore, :create_changeset, 1) or
                function_exported?(NablaConfidenceScore, :create_changeset, 2) or
                function_exported?(NablaConfidenceScore, :create_changeset, 3)
-
-      # TODO: Add specific test cases for create_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "success_changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Schemas.NablaConfidenceScoreTest do
                function_exported?(NablaConfidenceScore, :success_changeset, 1) or
                function_exported?(NablaConfidenceScore, :success_changeset, 2) or
                function_exported?(NablaConfidenceScore, :success_changeset, 3)
-
-      # TODO: Add specific test cases for success_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Perimeter.Components.RiskSummaryComponentTest do
                function_exported?(RiskSummaryComponent, :render, 1) or
                function_exported?(RiskSummaryComponent, :render, 2) or
                function_exported?(RiskSummaryComponent, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

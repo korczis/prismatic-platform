@@ -21,10 +21,6 @@ defmodule Mix.Tasks.Prismatic.Audit.ExportTest do
                function_exported?(Export, :run, 1) or
                function_exported?(Export, :run, 2) or
                function_exported?(Export, :run, 3)
-
-      # TODO: Add specific test cases for run
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

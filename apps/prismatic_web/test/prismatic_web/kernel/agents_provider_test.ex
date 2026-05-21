@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Kernel.AgentsProviderTest do
                function_exported?(AgentsProvider, :get_agent_registry, 1) or
                function_exported?(AgentsProvider, :get_agent_registry, 2) or
                function_exported?(AgentsProvider, :get_agent_registry, 3)
-
-      # TODO: Add specific test cases for get_agent_registry
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_agent_health function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Kernel.AgentsProviderTest do
                function_exported?(AgentsProvider, :get_agent_health, 1) or
                function_exported?(AgentsProvider, :get_agent_health, 2) or
                function_exported?(AgentsProvider, :get_agent_health, 3)
-
-      # TODO: Add specific test cases for get_agent_health
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFrameworkTest do
                function_exported?(AuthorizationFramework, :request_authorization, 1) or
                function_exported?(AuthorizationFramework, :request_authorization, 2) or
                function_exported?(AuthorizationFramework, :request_authorization, 3)
-
-      # TODO: Add specific test cases for request_authorization
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "verify_biometric function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFrameworkTest do
                function_exported?(AuthorizationFramework, :verify_biometric, 1) or
                function_exported?(AuthorizationFramework, :verify_biometric, 2) or
                function_exported?(AuthorizationFramework, :verify_biometric, 3)
-
-      # TODO: Add specific test cases for verify_biometric
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "submit_approval function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFrameworkTest do
                function_exported?(AuthorizationFramework, :submit_approval, 1) or
                function_exported?(AuthorizationFramework, :submit_approval, 2) or
                function_exported?(AuthorizationFramework, :submit_approval, 3)
-
-      # TODO: Add specific test cases for submit_approval
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "check_authorization_ready function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFrameworkTest do
                function_exported?(AuthorizationFramework, :check_authorization_ready, 1) or
                function_exported?(AuthorizationFramework, :check_authorization_ready, 2) or
                function_exported?(AuthorizationFramework, :check_authorization_ready, 3)
-
-      # TODO: Add specific test cases for check_authorization_ready
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "emergency_abort function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFrameworkTest do
                function_exported?(AuthorizationFramework, :emergency_abort, 1) or
                function_exported?(AuthorizationFramework, :emergency_abort, 2) or
                function_exported?(AuthorizationFramework, :emergency_abort, 3)
-
-      # TODO: Add specific test cases for emergency_abort
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

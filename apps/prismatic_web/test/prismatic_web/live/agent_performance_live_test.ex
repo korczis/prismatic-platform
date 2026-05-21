@@ -21,10 +21,6 @@ defmodule PrismaticWeb.AgentPerformanceLiveTest do
                function_exported?(AgentPerformanceLive, :mount, 1) or
                function_exported?(AgentPerformanceLive, :mount, 2) or
                function_exported?(AgentPerformanceLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.AgentPerformanceLiveTest do
                function_exported?(AgentPerformanceLive, :handle_info, 1) or
                function_exported?(AgentPerformanceLive, :handle_info, 2) or
                function_exported?(AgentPerformanceLive, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

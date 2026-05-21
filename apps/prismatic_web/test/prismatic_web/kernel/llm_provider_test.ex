@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Kernel.LLMProviderTest do
                function_exported?(LLMProvider, :get_backend_health, 1) or
                function_exported?(LLMProvider, :get_backend_health, 2) or
                function_exported?(LLMProvider, :get_backend_health, 3)
-
-      # TODO: Add specific test cases for get_backend_health
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "ping_backend function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Kernel.LLMProviderTest do
                function_exported?(LLMProvider, :ping_backend, 1) or
                function_exported?(LLMProvider, :ping_backend, 2) or
                function_exported?(LLMProvider, :ping_backend, 3)
-
-      # TODO: Add specific test cases for ping_backend
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

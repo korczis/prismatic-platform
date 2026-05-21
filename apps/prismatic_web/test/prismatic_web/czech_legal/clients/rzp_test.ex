@@ -21,10 +21,6 @@ defmodule PrismaticWeb.CzechLegal.Clients.RzpTest do
                function_exported?(Rzp, :get_trade_licenses, 1) or
                function_exported?(Rzp, :get_trade_licenses, 2) or
                function_exported?(Rzp, :get_trade_licenses, 3)
-
-      # TODO: Add specific test cases for get_trade_licenses
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

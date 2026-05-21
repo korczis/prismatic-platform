@@ -21,10 +21,6 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateScorerTest do
                function_exported?(CandidateScorer, :score_candidate, 1) or
                function_exported?(CandidateScorer, :score_candidate, 2) or
                function_exported?(CandidateScorer, :score_candidate, 3)
-
-      # TODO: Add specific test cases for score_candidate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "rank_candidates function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateScorerTest do
                function_exported?(CandidateScorer, :rank_candidates, 1) or
                function_exported?(CandidateScorer, :rank_candidates, 2) or
                function_exported?(CandidateScorer, :rank_candidates, 3)
-
-      # TODO: Add specific test cases for rank_candidates
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_match_score function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateScorerTest do
                function_exported?(CandidateScorer, :calculate_match_score, 1) or
                function_exported?(CandidateScorer, :calculate_match_score, 2) or
                function_exported?(CandidateScorer, :calculate_match_score, 3)
-
-      # TODO: Add specific test cases for calculate_match_score
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

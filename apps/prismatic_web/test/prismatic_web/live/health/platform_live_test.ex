@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Health.PlatformLiveTest do
                function_exported?(PlatformLive, :mount, 1) or
                function_exported?(PlatformLive, :mount, 2) or
                function_exported?(PlatformLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Health.PlatformLiveTest do
                function_exported?(PlatformLive, :handle_event, 1) or
                function_exported?(PlatformLive, :handle_event, 2) or
                function_exported?(PlatformLive, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Health.PlatformLiveTest do
                function_exported?(PlatformLive, :handle_info, 1) or
                function_exported?(PlatformLive, :handle_info, 2) or
                function_exported?(PlatformLive, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_async function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Health.PlatformLiveTest do
                function_exported?(PlatformLive, :handle_async, 1) or
                function_exported?(PlatformLive, :handle_async, 2) or
                function_exported?(PlatformLive, :handle_async, 3)
-
-      # TODO: Add specific test cases for handle_async
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "tier_config function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Health.PlatformLiveTest do
                function_exported?(PlatformLive, :tier_config, 1) or
                function_exported?(PlatformLive, :tier_config, 2) or
                function_exported?(PlatformLive, :tier_config, 3)
-
-      # TODO: Add specific test cases for tier_config
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "health_badge_class function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Health.PlatformLiveTest do
                function_exported?(PlatformLive, :health_badge_class, 1) or
                function_exported?(PlatformLive, :health_badge_class, 2) or
                function_exported?(PlatformLive, :health_badge_class, 3)
-
-      # TODO: Add specific test cases for health_badge_class
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "tier_color_class function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Health.PlatformLiveTest do
                function_exported?(PlatformLive, :tier_color_class, 1) or
                function_exported?(PlatformLive, :tier_color_class, 2) or
                function_exported?(PlatformLive, :tier_color_class, 3)
-
-      # TODO: Add specific test cases for tier_color_class
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "format_score function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Health.PlatformLiveTest do
                function_exported?(PlatformLive, :format_score, 1) or
                function_exported?(PlatformLive, :format_score, 2) or
                function_exported?(PlatformLive, :format_score, 3)
-
-      # TODO: Add specific test cases for format_score
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "format_timestamp function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.Health.PlatformLiveTest do
                function_exported?(PlatformLive, :format_timestamp, 1) or
                function_exported?(PlatformLive, :format_timestamp, 2) or
                function_exported?(PlatformLive, :format_timestamp, 3)
-
-      # TODO: Add specific test cases for format_timestamp
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_tier_health_status function is properly defined" do
@@ -129,10 +93,6 @@ defmodule PrismaticWeb.Health.PlatformLiveTest do
                function_exported?(PlatformLive, :calculate_tier_health_status, 1) or
                function_exported?(PlatformLive, :calculate_tier_health_status, 2) or
                function_exported?(PlatformLive, :calculate_tier_health_status, 3)
-
-      # TODO: Add specific test cases for calculate_tier_health_status
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

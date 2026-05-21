@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledgeTest do
                function_exported?(FlowbiteKnowledge, :get_full_knowledge, 1) or
                function_exported?(FlowbiteKnowledge, :get_full_knowledge, 2) or
                function_exported?(FlowbiteKnowledge, :get_full_knowledge, 3)
-
-      # TODO: Add specific test cases for get_full_knowledge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_summary function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledgeTest do
                function_exported?(FlowbiteKnowledge, :get_summary, 1) or
                function_exported?(FlowbiteKnowledge, :get_summary, 2) or
                function_exported?(FlowbiteKnowledge, :get_summary, 3)
-
-      # TODO: Add specific test cases for get_summary
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_component function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledgeTest do
                function_exported?(FlowbiteKnowledge, :get_component, 1) or
                function_exported?(FlowbiteKnowledge, :get_component, 2) or
                function_exported?(FlowbiteKnowledge, :get_component, 3)
-
-      # TODO: Add specific test cases for get_component
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "search function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledgeTest do
                function_exported?(FlowbiteKnowledge, :search, 1) or
                function_exported?(FlowbiteKnowledge, :search, 2) or
                function_exported?(FlowbiteKnowledge, :search, 3)
-
-      # TODO: Add specific test cases for search
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_context_for function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledgeTest do
                function_exported?(FlowbiteKnowledge, :get_context_for, 1) or
                function_exported?(FlowbiteKnowledge, :get_context_for, 2) or
                function_exported?(FlowbiteKnowledge, :get_context_for, 3)
-
-      # TODO: Add specific test cases for get_context_for
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

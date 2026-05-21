@@ -21,10 +21,6 @@ defmodule PrismaticWeb.RepoTest do
                function_exported?(Repo, :put_dynamic_repo, 1) or
                function_exported?(Repo, :put_dynamic_repo, 2) or
                function_exported?(Repo, :put_dynamic_repo, 3)
-
-      # TODO: Add specific test cases for put_dynamic_repo
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

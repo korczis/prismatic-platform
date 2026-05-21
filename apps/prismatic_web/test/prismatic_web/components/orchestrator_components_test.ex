@@ -21,10 +21,6 @@ defmodule PrismaticWeb.OrchestratorComponentsTest do
                function_exported?(OrchestratorComponents, :job_progress_bar, 1) or
                function_exported?(OrchestratorComponents, :job_progress_bar, 2) or
                function_exported?(OrchestratorComponents, :job_progress_bar, 3)
-
-      # TODO: Add specific test cases for job_progress_bar
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "job_status_badge function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.OrchestratorComponentsTest do
                function_exported?(OrchestratorComponents, :job_status_badge, 1) or
                function_exported?(OrchestratorComponents, :job_status_badge, 2) or
                function_exported?(OrchestratorComponents, :job_status_badge, 3)
-
-      # TODO: Add specific test cases for job_status_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "resource_gauge function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.OrchestratorComponentsTest do
                function_exported?(OrchestratorComponents, :resource_gauge, 1) or
                function_exported?(OrchestratorComponents, :resource_gauge, 2) or
                function_exported?(OrchestratorComponents, :resource_gauge, 3)
-
-      # TODO: Add specific test cases for resource_gauge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "node_status_card function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.OrchestratorComponentsTest do
                function_exported?(OrchestratorComponents, :node_status_card, 1) or
                function_exported?(OrchestratorComponents, :node_status_card, 2) or
                function_exported?(OrchestratorComponents, :node_status_card, 3)
-
-      # TODO: Add specific test cases for node_status_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "workflow_step_card function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.OrchestratorComponentsTest do
                function_exported?(OrchestratorComponents, :workflow_step_card, 1) or
                function_exported?(OrchestratorComponents, :workflow_step_card, 2) or
                function_exported?(OrchestratorComponents, :workflow_step_card, 3)
-
-      # TODO: Add specific test cases for workflow_step_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.LLM.StreamParserTest do
                function_exported?(StreamParser, :parse_openai_chunk, 1) or
                function_exported?(StreamParser, :parse_openai_chunk, 2) or
                function_exported?(StreamParser, :parse_openai_chunk, 3)
-
-      # TODO: Add specific test cases for parse_openai_chunk
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "parse_anthropic_chunk function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.LLM.StreamParserTest do
                function_exported?(StreamParser, :parse_anthropic_chunk, 1) or
                function_exported?(StreamParser, :parse_anthropic_chunk, 2) or
                function_exported?(StreamParser, :parse_anthropic_chunk, 3)
-
-      # TODO: Add specific test cases for parse_anthropic_chunk
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "parse_ollama_chunk function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.LLM.StreamParserTest do
                function_exported?(StreamParser, :parse_ollama_chunk, 1) or
                function_exported?(StreamParser, :parse_ollama_chunk, 2) or
                function_exported?(StreamParser, :parse_ollama_chunk, 3)
-
-      # TODO: Add specific test cases for parse_ollama_chunk
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "is_stream_complete? function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.LLM.StreamParserTest do
                function_exported?(StreamParser, :is_stream_complete?, 1) or
                function_exported?(StreamParser, :is_stream_complete?, 2) or
                function_exported?(StreamParser, :is_stream_complete?, 3)
-
-      # TODO: Add specific test cases for is_stream_complete?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "parse_buffer function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.LLM.StreamParserTest do
                function_exported?(StreamParser, :parse_buffer, 1) or
                function_exported?(StreamParser, :parse_buffer, 2) or
                function_exported?(StreamParser, :parse_buffer, 3)
-
-      # TODO: Add specific test cases for parse_buffer
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "extract_content function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.LLM.StreamParserTest do
                function_exported?(StreamParser, :extract_content, 1) or
                function_exported?(StreamParser, :extract_content, 2) or
                function_exported?(StreamParser, :extract_content, 3)
-
-      # TODO: Add specific test cases for extract_content
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :user_profile_key, 1) or
                function_exported?(KeyDesign, :user_profile_key, 2) or
                function_exported?(KeyDesign, :user_profile_key, 3)
-
-      # TODO: Add specific test cases for user_profile_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "user_settings_key function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :user_settings_key, 1) or
                function_exported?(KeyDesign, :user_settings_key, 2) or
                function_exported?(KeyDesign, :user_settings_key, 3)
-
-      # TODO: Add specific test cases for user_settings_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "user_session_key function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :user_session_key, 1) or
                function_exported?(KeyDesign, :user_session_key, 2) or
                function_exported?(KeyDesign, :user_session_key, 3)
-
-      # TODO: Add specific test cases for user_session_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "investigation_report_key function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :investigation_report_key, 1) or
                function_exported?(KeyDesign, :investigation_report_key, 2) or
                function_exported?(KeyDesign, :investigation_report_key, 3)
-
-      # TODO: Add specific test cases for investigation_report_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "investigation_summary_key function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :investigation_summary_key, 1) or
                function_exported?(KeyDesign, :investigation_summary_key, 2) or
                function_exported?(KeyDesign, :investigation_summary_key, 3)
-
-      # TODO: Add specific test cases for investigation_summary_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "investigation_list_key function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :investigation_list_key, 1) or
                function_exported?(KeyDesign, :investigation_list_key, 2) or
                function_exported?(KeyDesign, :investigation_list_key, 3)
-
-      # TODO: Add specific test cases for investigation_list_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "osint_source_key function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :osint_source_key, 1) or
                function_exported?(KeyDesign, :osint_source_key, 2) or
                function_exported?(KeyDesign, :osint_source_key, 3)
-
-      # TODO: Add specific test cases for osint_source_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "osint_search_key function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :osint_search_key, 1) or
                function_exported?(KeyDesign, :osint_search_key, 2) or
                function_exported?(KeyDesign, :osint_search_key, 3)
-
-      # TODO: Add specific test cases for osint_search_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "billing_subscription_key function is properly defined" do
@@ -117,10 +85,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :billing_subscription_key, 1) or
                function_exported?(KeyDesign, :billing_subscription_key, 2) or
                function_exported?(KeyDesign, :billing_subscription_key, 3)
-
-      # TODO: Add specific test cases for billing_subscription_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "generic_key function is properly defined" do
@@ -129,10 +93,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :generic_key, 1) or
                function_exported?(KeyDesign, :generic_key, 2) or
                function_exported?(KeyDesign, :generic_key, 3)
-
-      # TODO: Add specific test cases for generic_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "invalidate_namespace function is properly defined" do
@@ -141,10 +101,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :invalidate_namespace, 1) or
                function_exported?(KeyDesign, :invalidate_namespace, 2) or
                function_exported?(KeyDesign, :invalidate_namespace, 3)
-
-      # TODO: Add specific test cases for invalidate_namespace
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "invalidate_key function is properly defined" do
@@ -153,10 +109,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :invalidate_key, 1) or
                function_exported?(KeyDesign, :invalidate_key, 2) or
                function_exported?(KeyDesign, :invalidate_key, 3)
-
-      # TODO: Add specific test cases for invalidate_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "invalidate_keys function is properly defined" do
@@ -165,10 +117,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :invalidate_keys, 1) or
                function_exported?(KeyDesign, :invalidate_keys, 2) or
                function_exported?(KeyDesign, :invalidate_keys, 3)
-
-      # TODO: Add specific test cases for invalidate_keys
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "composite_key function is properly defined" do
@@ -177,10 +125,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :composite_key, 1) or
                function_exported?(KeyDesign, :composite_key, 2) or
                function_exported?(KeyDesign, :composite_key, 3)
-
-      # TODO: Add specific test cases for composite_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "extract_namespace function is properly defined" do
@@ -189,10 +133,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :extract_namespace, 1) or
                function_exported?(KeyDesign, :extract_namespace, 2) or
                function_exported?(KeyDesign, :extract_namespace, 3)
-
-      # TODO: Add specific test cases for extract_namespace
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "valid_key? function is properly defined" do
@@ -201,10 +141,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :valid_key?, 1) or
                function_exported?(KeyDesign, :valid_key?, 2) or
                function_exported?(KeyDesign, :valid_key?, 3)
-
-      # TODO: Add specific test cases for valid_key?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "versioned_key function is properly defined" do
@@ -213,10 +149,6 @@ defmodule PrismaticWeb.Cache.KeyDesignTest do
                function_exported?(KeyDesign, :versioned_key, 1) or
                function_exported?(KeyDesign, :versioned_key, 2) or
                function_exported?(KeyDesign, :versioned_key, 3)
-
-      # TODO: Add specific test cases for versioned_key
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

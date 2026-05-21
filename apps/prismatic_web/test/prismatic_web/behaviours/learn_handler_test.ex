@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Behaviours.LearnHandlerTest do
                function_exported?(LearnHandler, :handle_event, 1) or
                function_exported?(LearnHandler, :handle_event, 2) or
                function_exported?(LearnHandler, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_learn_event function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Behaviours.LearnHandlerTest do
                function_exported?(LearnHandler, :handle_learn_event, 1) or
                function_exported?(LearnHandler, :handle_learn_event, 2) or
                function_exported?(LearnHandler, :handle_learn_event, 3)
-
-      # TODO: Add specific test cases for handle_learn_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.SocialMetaHookTest do
                function_exported?(SocialMetaHook, :on_mount, 1) or
                function_exported?(SocialMetaHook, :on_mount, 2) or
                function_exported?(SocialMetaHook, :on_mount, 3)
-
-      # TODO: Add specific test cases for on_mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

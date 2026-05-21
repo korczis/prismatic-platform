@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Billing.WebhookHandlerTest do
                function_exported?(WebhookHandler, :handle_event, 1) or
                function_exported?(WebhookHandler, :handle_event, 2) or
                function_exported?(WebhookHandler, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

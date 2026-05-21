@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.Ops.StatsCardTest do
                function_exported?(StatsCard, :stats_card, 1) or
                function_exported?(StatsCard, :stats_card, 2) or
                function_exported?(StatsCard, :stats_card, 3)
-
-      # TODO: Add specific test cases for stats_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

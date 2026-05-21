@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.ThemeManagementTest do
                function_exported?(ThemeManagement, :advanced_theme_toggle, 1) or
                function_exported?(ThemeManagement, :advanced_theme_toggle, 2) or
                function_exported?(ThemeManagement, :advanced_theme_toggle, 3)
-
-      # TODO: Add specific test cases for advanced_theme_toggle
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "theme_settings_panel function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.ThemeManagementTest do
                function_exported?(ThemeManagement, :theme_settings_panel, 1) or
                function_exported?(ThemeManagement, :theme_settings_panel, 2) or
                function_exported?(ThemeManagement, :theme_settings_panel, 3)
-
-      # TODO: Add specific test cases for theme_settings_panel
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "theme_dropdown function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.ThemeManagementTest do
                function_exported?(ThemeManagement, :theme_dropdown, 1) or
                function_exported?(ThemeManagement, :theme_dropdown, 2) or
                function_exported?(ThemeManagement, :theme_dropdown, 3)
-
-      # TODO: Add specific test cases for theme_dropdown
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "theme_preview function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.ThemeManagementTest do
                function_exported?(ThemeManagement, :theme_preview, 1) or
                function_exported?(ThemeManagement, :theme_preview, 2) or
                function_exported?(ThemeManagement, :theme_preview, 3)
-
-      # TODO: Add specific test cases for theme_preview
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

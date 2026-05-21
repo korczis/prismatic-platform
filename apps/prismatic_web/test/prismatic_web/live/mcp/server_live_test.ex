@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Mcp.ServerLiveTest do
                function_exported?(ServerLive, :mount, 1) or
                function_exported?(ServerLive, :mount, 2) or
                function_exported?(ServerLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_params function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Mcp.ServerLiveTest do
                function_exported?(ServerLive, :handle_params, 1) or
                function_exported?(ServerLive, :handle_params, 2) or
                function_exported?(ServerLive, :handle_params, 3)
-
-      # TODO: Add specific test cases for handle_params
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Mcp.ServerLiveTest do
                function_exported?(ServerLive, :handle_event, 1) or
                function_exported?(ServerLive, :handle_event, 2) or
                function_exported?(ServerLive, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Mcp.ServerLiveTest do
                function_exported?(ServerLive, :handle_info, 1) or
                function_exported?(ServerLive, :handle_info, 2) or
                function_exported?(ServerLive, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Mcp.ServerLiveTest do
                function_exported?(ServerLive, :render, 1) or
                function_exported?(ServerLive, :render, 2) or
                function_exported?(ServerLive, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Ops.AuditStoreTest do
                function_exported?(AuditStore, :log_event, 1) or
                function_exported?(AuditStore, :log_event, 2) or
                function_exported?(AuditStore, :log_event, 3)
-
-      # TODO: Add specific test cases for log_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_events_for_command function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Ops.AuditStoreTest do
                function_exported?(AuditStore, :get_events_for_command, 1) or
                function_exported?(AuditStore, :get_events_for_command, 2) or
                function_exported?(AuditStore, :get_events_for_command, 3)
-
-      # TODO: Add specific test cases for get_events_for_command
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "get_audit_stats function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Ops.AuditStoreTest do
                function_exported?(AuditStore, :get_audit_stats, 1) or
                function_exported?(AuditStore, :get_audit_stats, 2) or
                function_exported?(AuditStore, :get_audit_stats, 3)
-
-      # TODO: Add specific test cases for get_audit_stats
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create_audit_bundle function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Ops.AuditStoreTest do
                function_exported?(AuditStore, :create_audit_bundle, 1) or
                function_exported?(AuditStore, :create_audit_bundle, 2) or
                function_exported?(AuditStore, :create_audit_bundle, 3)
-
-      # TODO: Add specific test cases for create_audit_bundle
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "export_audit_events function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Ops.AuditStoreTest do
                function_exported?(AuditStore, :export_audit_events, 1) or
                function_exported?(AuditStore, :export_audit_events, 2) or
                function_exported?(AuditStore, :export_audit_events, 3)
-
-      # TODO: Add specific test cases for export_audit_events
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Ops.AuditStoreTest do
                function_exported?(AuditStore, :handle_info, 1) or
                function_exported?(AuditStore, :handle_info, 2) or
                function_exported?(AuditStore, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Billing.WebhookEventTest do
                function_exported?(WebhookEvent, :changeset, 1) or
                function_exported?(WebhookEvent, :changeset, 2) or
                function_exported?(WebhookEvent, :changeset, 3)
-
-      # TODO: Add specific test cases for changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "processing_changeset function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Billing.WebhookEventTest do
                function_exported?(WebhookEvent, :processing_changeset, 1) or
                function_exported?(WebhookEvent, :processing_changeset, 2) or
                function_exported?(WebhookEvent, :processing_changeset, 3)
-
-      # TODO: Add specific test cases for processing_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "success_changeset function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Billing.WebhookEventTest do
                function_exported?(WebhookEvent, :success_changeset, 1) or
                function_exported?(WebhookEvent, :success_changeset, 2) or
                function_exported?(WebhookEvent, :success_changeset, 3)
-
-      # TODO: Add specific test cases for success_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "failed_changeset function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Billing.WebhookEventTest do
                function_exported?(WebhookEvent, :failed_changeset, 1) or
                function_exported?(WebhookEvent, :failed_changeset, 2) or
                function_exported?(WebhookEvent, :failed_changeset, 3)
-
-      # TODO: Add specific test cases for failed_changeset
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

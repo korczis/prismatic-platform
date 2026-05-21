@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.TypographyComponentsTest do
                function_exported?(TypographyComponents, :heading, 1) or
                function_exported?(TypographyComponents, :heading, 2) or
                function_exported?(TypographyComponents, :heading, 3)
-
-      # TODO: Add specific test cases for heading
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "body_text function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.TypographyComponentsTest do
                function_exported?(TypographyComponents, :body_text, 1) or
                function_exported?(TypographyComponents, :body_text, 2) or
                function_exported?(TypographyComponents, :body_text, 3)
-
-      # TODO: Add specific test cases for body_text
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "caption function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.TypographyComponentsTest do
                function_exported?(TypographyComponents, :caption, 1) or
                function_exported?(TypographyComponents, :caption, 2) or
                function_exported?(TypographyComponents, :caption, 3)
-
-      # TODO: Add specific test cases for caption
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "section_heading function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.TypographyComponentsTest do
                function_exported?(TypographyComponents, :section_heading, 1) or
                function_exported?(TypographyComponents, :section_heading, 2) or
                function_exported?(TypographyComponents, :section_heading, 3)
-
-      # TODO: Add specific test cases for section_heading
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "metric_display function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Components.TypographyComponentsTest do
                function_exported?(TypographyComponents, :metric_display, 1) or
                function_exported?(TypographyComponents, :metric_display, 2) or
                function_exported?(TypographyComponents, :metric_display, 3)
-
-      # TODO: Add specific test cases for metric_display
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "prose_content function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Components.TypographyComponentsTest do
                function_exported?(TypographyComponents, :prose_content, 1) or
                function_exported?(TypographyComponents, :prose_content, 2) or
                function_exported?(TypographyComponents, :prose_content, 3)
-
-      # TODO: Add specific test cases for prose_content
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "page_section function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Components.TypographyComponentsTest do
                function_exported?(TypographyComponents, :page_section, 1) or
                function_exported?(TypographyComponents, :page_section, 2) or
                function_exported?(TypographyComponents, :page_section, 3)
-
-      # TODO: Add specific test cases for page_section
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "status_badge consolidated into Flowbite.StatusBadge" do
@@ -116,10 +88,6 @@ defmodule PrismaticWeb.Components.TypographyComponentsTest do
                function_exported?(TypographyComponents, :table_of_contents, 1) or
                function_exported?(TypographyComponents, :table_of_contents, 2) or
                function_exported?(TypographyComponents, :table_of_contents, 3)
-
-      # TODO: Add specific test cases for table_of_contents
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

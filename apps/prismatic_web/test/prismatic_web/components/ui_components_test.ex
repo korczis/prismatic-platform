@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.UIComponentsTest do
                function_exported?(UIComponents, :ui_button, 1) or
                function_exported?(UIComponents, :ui_button, 2) or
                function_exported?(UIComponents, :ui_button, 3)
-
-      # TODO: Add specific test cases for ui_button
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "card function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.UIComponentsTest do
                function_exported?(UIComponents, :card, 1) or
                function_exported?(UIComponents, :card, 2) or
                function_exported?(UIComponents, :card, 3)
-
-      # TODO: Add specific test cases for card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "form_input function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.UIComponentsTest do
                function_exported?(UIComponents, :form_input, 1) or
                function_exported?(UIComponents, :form_input, 2) or
                function_exported?(UIComponents, :form_input, 3)
-
-      # TODO: Add specific test cases for form_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "alert function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.UIComponentsTest do
                function_exported?(UIComponents, :alert, 1) or
                function_exported?(UIComponents, :alert, 2) or
                function_exported?(UIComponents, :alert, 3)
-
-      # TODO: Add specific test cases for alert
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Logger.FileBackendTest do
                function_exported?(FileBackend, :init, 1) or
                function_exported?(FileBackend, :init, 2) or
                function_exported?(FileBackend, :init, 3)
-
-      # TODO: Add specific test cases for init
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_call function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Logger.FileBackendTest do
                function_exported?(FileBackend, :handle_call, 1) or
                function_exported?(FileBackend, :handle_call, 2) or
                function_exported?(FileBackend, :handle_call, 3)
-
-      # TODO: Add specific test cases for handle_call
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Logger.FileBackendTest do
                function_exported?(FileBackend, :handle_event, 1) or
                function_exported?(FileBackend, :handle_event, 2) or
                function_exported?(FileBackend, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Logger.FileBackendTest do
                function_exported?(FileBackend, :handle_info, 1) or
                function_exported?(FileBackend, :handle_info, 2) or
                function_exported?(FileBackend, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "code_change function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Logger.FileBackendTest do
                function_exported?(FileBackend, :code_change, 1) or
                function_exported?(FileBackend, :code_change, 2) or
                function_exported?(FileBackend, :code_change, 3)
-
-      # TODO: Add specific test cases for code_change
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "terminate function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Logger.FileBackendTest do
                function_exported?(FileBackend, :terminate, 1) or
                function_exported?(FileBackend, :terminate, 2) or
                function_exported?(FileBackend, :terminate, 3)
-
-      # TODO: Add specific test cases for terminate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

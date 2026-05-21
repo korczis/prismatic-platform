@@ -21,10 +21,6 @@ defmodule PrismaticWeb.SourceTemplateDetailLiveTest do
                function_exported?(SourceTemplateDetailLive, :mount, 1) or
                function_exported?(SourceTemplateDetailLive, :mount, 2) or
                function_exported?(SourceTemplateDetailLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_params function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.SourceTemplateDetailLiveTest do
                function_exported?(SourceTemplateDetailLive, :handle_params, 1) or
                function_exported?(SourceTemplateDetailLive, :handle_params, 2) or
                function_exported?(SourceTemplateDetailLive, :handle_params, 3)
-
-      # TODO: Add specific test cases for handle_params
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.SourceTemplateDetailLiveTest do
                function_exported?(SourceTemplateDetailLive, :render, 1) or
                function_exported?(SourceTemplateDetailLive, :render, 2) or
                function_exported?(SourceTemplateDetailLive, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

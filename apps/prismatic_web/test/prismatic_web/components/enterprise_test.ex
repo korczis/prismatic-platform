@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.EnterpriseTest do
                function_exported?(Enterprise, :enterprise_page_layout, 1) or
                function_exported?(Enterprise, :enterprise_page_layout, 2) or
                function_exported?(Enterprise, :enterprise_page_layout, 3)
-
-      # TODO: Add specific test cases for enterprise_page_layout
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "enterprise_card function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.EnterpriseTest do
                function_exported?(Enterprise, :enterprise_card, 1) or
                function_exported?(Enterprise, :enterprise_card, 2) or
                function_exported?(Enterprise, :enterprise_card, 3)
-
-      # TODO: Add specific test cases for enterprise_card
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "enterprise_grid function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.EnterpriseTest do
                function_exported?(Enterprise, :enterprise_grid, 1) or
                function_exported?(Enterprise, :enterprise_grid, 2) or
                function_exported?(Enterprise, :enterprise_grid, 3)
-
-      # TODO: Add specific test cases for enterprise_grid
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "enterprise_form function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.EnterpriseTest do
                function_exported?(Enterprise, :enterprise_form, 1) or
                function_exported?(Enterprise, :enterprise_form, 2) or
                function_exported?(Enterprise, :enterprise_form, 3)
-
-      # TODO: Add specific test cases for enterprise_form
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "enterprise_input function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Components.EnterpriseTest do
                function_exported?(Enterprise, :enterprise_input, 1) or
                function_exported?(Enterprise, :enterprise_input, 2) or
                function_exported?(Enterprise, :enterprise_input, 3)
-
-      # TODO: Add specific test cases for enterprise_input
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

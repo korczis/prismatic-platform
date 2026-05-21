@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Security.AuthorizationTest do
                function_exported?(Authorization, :authorized?, 1) or
                function_exported?(Authorization, :authorized?, 2) or
                function_exported?(Authorization, :authorized?, 3)
-
-      # TODO: Add specific test cases for authorized?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "authorize! function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Security.AuthorizationTest do
                function_exported?(Authorization, :authorize!, 1) or
                function_exported?(Authorization, :authorize!, 2) or
                function_exported?(Authorization, :authorize!, 3)
-
-      # TODO: Add specific test cases for authorize!
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

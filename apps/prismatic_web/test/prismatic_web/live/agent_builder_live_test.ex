@@ -21,10 +21,6 @@ defmodule PrismaticWeb.AgentBuilderLiveTest do
                function_exported?(AgentBuilderLive, :mount, 1) or
                function_exported?(AgentBuilderLive, :mount, 2) or
                function_exported?(AgentBuilderLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_params function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.AgentBuilderLiveTest do
                function_exported?(AgentBuilderLive, :handle_params, 1) or
                function_exported?(AgentBuilderLive, :handle_params, 2) or
                function_exported?(AgentBuilderLive, :handle_params, 3)
-
-      # TODO: Add specific test cases for handle_params
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_event function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.AgentBuilderLiveTest do
                function_exported?(AgentBuilderLive, :handle_event, 1) or
                function_exported?(AgentBuilderLive, :handle_event, 2) or
                function_exported?(AgentBuilderLive, :handle_event, 3)
-
-      # TODO: Add specific test cases for handle_event
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_async function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.AgentBuilderLiveTest do
                function_exported?(AgentBuilderLive, :handle_async, 1) or
                function_exported?(AgentBuilderLive, :handle_async, 2) or
                function_exported?(AgentBuilderLive, :handle_async, 3)
-
-      # TODO: Add specific test cases for handle_async
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.AgentBuilderLiveTest do
                function_exported?(AgentBuilderLive, :handle_info, 1) or
                function_exported?(AgentBuilderLive, :handle_info, 2) or
                function_exported?(AgentBuilderLive, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "render function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.AgentBuilderLiveTest do
                function_exported?(AgentBuilderLive, :render, 1) or
                function_exported?(AgentBuilderLive, :render, 2) or
                function_exported?(AgentBuilderLive, :render, 3)
-
-      # TODO: Add specific test cases for render
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

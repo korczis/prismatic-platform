@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.Telemetry.StoragePerformanceComponentTest do
                function_exported?(StoragePerformanceComponent, :storage_performance, 1) or
                function_exported?(StoragePerformanceComponent, :storage_performance, 2) or
                function_exported?(StoragePerformanceComponent, :storage_performance, 3)
-
-      # TODO: Add specific test cases for storage_performance
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

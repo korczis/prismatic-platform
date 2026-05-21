@@ -21,10 +21,6 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalyticsTest do
                function_exported?(PredictiveAnalytics, :generate_revenue_forecast, 1) or
                function_exported?(PredictiveAnalytics, :generate_revenue_forecast, 2) or
                function_exported?(PredictiveAnalytics, :generate_revenue_forecast, 3)
-
-      # TODO: Add specific test cases for generate_revenue_forecast
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "predict_customer_churn function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalyticsTest do
                function_exported?(PredictiveAnalytics, :predict_customer_churn, 1) or
                function_exported?(PredictiveAnalytics, :predict_customer_churn, 2) or
                function_exported?(PredictiveAnalytics, :predict_customer_churn, 3)
-
-      # TODO: Add specific test cases for predict_customer_churn
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "predict_customer_lifetime_value function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.RevenueEngine.PredictiveAnalyticsTest do
                function_exported?(PredictiveAnalytics, :predict_customer_lifetime_value, 1) or
                function_exported?(PredictiveAnalytics, :predict_customer_lifetime_value, 2) or
                function_exported?(PredictiveAnalytics, :predict_customer_lifetime_value, 3)
-
-      # TODO: Add specific test cases for predict_customer_lifetime_value
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

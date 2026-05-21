@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLiveTest do
                function_exported?(RouteDashboardLive, :mount, 1) or
                function_exported?(RouteDashboardLive, :mount, 2) or
                function_exported?(RouteDashboardLive, :mount, 3)
-
-      # TODO: Add specific test cases for mount
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "handle_info function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLiveTest do
                function_exported?(RouteDashboardLive, :handle_info, 1) or
                function_exported?(RouteDashboardLive, :handle_info, 2) or
                function_exported?(RouteDashboardLive, :handle_info, 3)
-
-      # TODO: Add specific test cases for handle_info
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "avg_response_time function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLiveTest do
                function_exported?(RouteDashboardLive, :avg_response_time, 1) or
                function_exported?(RouteDashboardLive, :avg_response_time, 2) or
                function_exported?(RouteDashboardLive, :avg_response_time, 3)
-
-      # TODO: Add specific test cases for avg_response_time
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "calculate_overall_error_rate function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLiveTest do
                function_exported?(RouteDashboardLive, :calculate_overall_error_rate, 1) or
                function_exported?(RouteDashboardLive, :calculate_overall_error_rate, 2) or
                function_exported?(RouteDashboardLive, :calculate_overall_error_rate, 3)
-
-      # TODO: Add specific test cases for calculate_overall_error_rate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "format_uptime function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLiveTest do
                function_exported?(RouteDashboardLive, :format_uptime, 1) or
                function_exported?(RouteDashboardLive, :format_uptime, 2) or
                function_exported?(RouteDashboardLive, :format_uptime, 3)
-
-      # TODO: Add specific test cases for format_uptime
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

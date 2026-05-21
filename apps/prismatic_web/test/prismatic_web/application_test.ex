@@ -21,10 +21,6 @@ defmodule PrismaticWeb.ApplicationTest do
                function_exported?(Application, :start, 1) or
                function_exported?(Application, :start, 2) or
                function_exported?(Application, :start, 3)
-
-      # TODO: Add specific test cases for start
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "config_change function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.ApplicationTest do
                function_exported?(Application, :config_change, 1) or
                function_exported?(Application, :config_change, 2) or
                function_exported?(Application, :config_change, 3)
-
-      # TODO: Add specific test cases for config_change
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

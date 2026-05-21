@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Alerts.RuleTest do
                function_exported?(Rule, :new, 1) or
                function_exported?(Rule, :new, 2) or
                function_exported?(Rule, :new, 3)
-
-      # TODO: Add specific test cases for new
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "create function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Alerts.RuleTest do
                function_exported?(Rule, :create, 1) or
                function_exported?(Rule, :create, 2) or
                function_exported?(Rule, :create, 3)
-
-      # TODO: Add specific test cases for create
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "update function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Alerts.RuleTest do
                function_exported?(Rule, :update, 1) or
                function_exported?(Rule, :update, 2) or
                function_exported?(Rule, :update, 3)
-
-      # TODO: Add specific test cases for update
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "validate function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Alerts.RuleTest do
                function_exported?(Rule, :validate, 1) or
                function_exported?(Rule, :validate, 2) or
                function_exported?(Rule, :validate, 3)
-
-      # TODO: Add specific test cases for validate
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "threshold_violated? function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Alerts.RuleTest do
                function_exported?(Rule, :threshold_violated?, 1) or
                function_exported?(Rule, :threshold_violated?, 2) or
                function_exported?(Rule, :threshold_violated?, 3)
-
-      # TODO: Add specific test cases for threshold_violated?
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "threshold_description function is properly defined" do
@@ -81,10 +61,6 @@ defmodule PrismaticWeb.Alerts.RuleTest do
                function_exported?(Rule, :threshold_description, 1) or
                function_exported?(Rule, :threshold_description, 2) or
                function_exported?(Rule, :threshold_description, 3)
-
-      # TODO: Add specific test cases for threshold_description
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "severity_color function is properly defined" do
@@ -93,10 +69,6 @@ defmodule PrismaticWeb.Alerts.RuleTest do
                function_exported?(Rule, :severity_color, 1) or
                function_exported?(Rule, :severity_color, 2) or
                function_exported?(Rule, :severity_color, 3)
-
-      # TODO: Add specific test cases for severity_color
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "severity_icon function is properly defined" do
@@ -105,10 +77,6 @@ defmodule PrismaticWeb.Alerts.RuleTest do
                function_exported?(Rule, :severity_icon, 1) or
                function_exported?(Rule, :severity_icon, 2) or
                function_exported?(Rule, :severity_icon, 3)
-
-      # TODO: Add specific test cases for severity_icon
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 

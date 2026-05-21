@@ -21,10 +21,6 @@ defmodule PrismaticWeb.Components.ReplayUIHookTest do
                function_exported?(ReplayUIHook, :replay_ui_hook, 1) or
                function_exported?(ReplayUIHook, :replay_ui_hook, 2) or
                function_exported?(ReplayUIHook, :replay_ui_hook, 3)
-
-      # TODO: Add specific test cases for replay_ui_hook
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "external_effect function is properly defined" do
@@ -33,10 +29,6 @@ defmodule PrismaticWeb.Components.ReplayUIHookTest do
                function_exported?(ReplayUIHook, :external_effect, 1) or
                function_exported?(ReplayUIHook, :external_effect, 2) or
                function_exported?(ReplayUIHook, :external_effect, 3)
-
-      # TODO: Add specific test cases for external_effect
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "effect_type_icon function is properly defined" do
@@ -45,10 +37,6 @@ defmodule PrismaticWeb.Components.ReplayUIHookTest do
                function_exported?(ReplayUIHook, :effect_type_icon, 1) or
                function_exported?(ReplayUIHook, :effect_type_icon, 2) or
                function_exported?(ReplayUIHook, :effect_type_icon, 3)
-
-      # TODO: Add specific test cases for effect_type_icon
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "idempotent_badge function is properly defined" do
@@ -57,10 +45,6 @@ defmodule PrismaticWeb.Components.ReplayUIHookTest do
                function_exported?(ReplayUIHook, :idempotent_badge, 1) or
                function_exported?(ReplayUIHook, :idempotent_badge, 2) or
                function_exported?(ReplayUIHook, :idempotent_badge, 3)
-
-      # TODO: Add specific test cases for idempotent_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
 
     test "effect_status_badge function is properly defined" do
@@ -69,10 +53,6 @@ defmodule PrismaticWeb.Components.ReplayUIHookTest do
                function_exported?(ReplayUIHook, :effect_status_badge, 1) or
                function_exported?(ReplayUIHook, :effect_status_badge, 2) or
                function_exported?(ReplayUIHook, :effect_status_badge, 3)
-
-      # TODO: Add specific test cases for effect_status_badge
-      # This test ensures the function exists but needs implementation
-      # to test actual behavior following NMND doctrine
     end
   end
 
