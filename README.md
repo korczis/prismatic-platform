@@ -33,11 +33,11 @@ Prismatic is a monorepo intelligence platform with **93 OTP applications** in a 
 
 | Metric | Value |
 |--------|-------|
-| **Umbrella Apps** | 94 |
-| **Source Files** | 15,525 `.ex`/`.exs` files |
-| **Test Files** | 6,477 |
+| **Umbrella Apps** | 95 |
+| **Source Files** | 15,674 `.ex`/`.exs` files |
+| **Test Files** | 6,523 |
 | **AIAD Agents** | 552 |
-| **AIAD Commands** | 229 |
+| **AIAD Commands** | 230 |
 | **Mix Task Files** | 448 |
 | **Pre-commit Hooks** | 26 scripts |
 | **Hex Dependencies** | 237 |
