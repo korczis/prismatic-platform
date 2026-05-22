@@ -1,0 +1,21 @@
+# Elixir
+_build/
+deps/
+*.beam
+*.plt
+
+# IDEs
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+coverage/
+.dialyzer_ignore.exs
+
+# Local config
+config/local*.exs
