@@ -20,14 +20,14 @@ defmodule PrismaticEmbodiment.Application do
   @spec init_ets_tables() :: :ok
   defp init_ets_tables do
     tables = [
-      :prismatic_embodiment_persona_cache,
-      :prismatic_embodiment_identity_cache,
-      :prismatic_embodiment_drift_window
+      {:prismatic_embodiment_persona_cache, :set},
+      {:prismatic_embodiment_identity_cache, :set},
+      {:prismatic_embodiment_drift_window, :bag}
     ]
 
-    for table <- tables do
+    for {table, type} <- tables do
       try do
-        :ets.new(table, [:bag, :public, :named_table])
+        :ets.new(table, [type, :public, :named_table])
       rescue
         ArgumentError -> :ok
       end

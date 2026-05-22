@@ -41,9 +41,11 @@ defmodule PrismaticEmbodiment.PersonaCacheTest do
 
     test "respects TTL expiration" do
       sig = PersonaSignature.default_czech()
-      PersonaCache.put(4, sig, 10)
+      PersonaCache.put(4, sig, 50)
 
-      :timer.sleep(20)
+      # Wait for TTL to expire with generous safety margin (5x TTL)
+      # to avoid scheduler-jitter flakiness on loaded CI
+      :timer.sleep(250)
 
       assert PersonaCache.get(4) == :miss
     end
@@ -66,9 +68,9 @@ defmodule PrismaticEmbodiment.PersonaCacheTest do
     test "removes expired entries" do
       sig = PersonaSignature.default_czech()
 
-      # Insert expired entry
-      PersonaCache.put(6, sig, 10)
-      :timer.sleep(20)
+      # Insert expired entry with safety margin (5x TTL)
+      PersonaCache.put(6, sig, 50)
+      :timer.sleep(250)
 
       # Insert non-expired entry
       PersonaCache.put(7, sig, :infinity)

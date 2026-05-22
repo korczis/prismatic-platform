@@ -67,7 +67,9 @@ defmodule PrismaticEmbodiment.IdentityInvariantEngine.PersonaRollbackManager do
   end
 
   defp select_rollback_target(checkpoints) when is_list(checkpoints) and checkpoints != [] do
-    checkpoints |> Enum.at(0) |> Map.get(:version, "unknown")
+    # Pick the oldest known-stable checkpoint (tail) rather than the most recent
+    # one (head), which may itself already be drifted.
+    checkpoints |> List.last() |> Map.get(:version, "unknown")
   end
 
   defp select_rollback_target(_), do: "baseline"
