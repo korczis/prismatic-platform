@@ -18,9 +18,9 @@ Browser-asset regression coverage for `prismatic_web`. Specifically tests D3.js 
 
 ## Related Documentation
 
-- [Browser Compatibility Pattern](../../../../../.claude/modules/core/milestones.md#browser-compatibility--extension-conflicts-d3js-metamask-pattern)
+- [Browser Compatibility Pattern](../../../../.claude/modules/core/milestones.md#browser-compatibility--extension-conflicts-d3js-metamask-pattern)
 - [App README](../../../README.md)
-- [Platform CLAUDE.md](../../../../../CLAUDE.md)
+- [Platform CLAUDE.md](../../../../CLAUDE.md)
 
 ---
 

@@ -717,7 +717,8 @@ constraints:
 
 ### Operational Documentation
 
-- **[Session Context](.claude/session-context/LATEST_SESSION.md)** - Current platform operational state
+- **[Session Context](.claude/session-context/)** - Operational history and latest session tracking (timestamp-enforced, .claude/session-context/LATEST_SESSION.md symlink)
+- **[Session Context Reference Map](.claude/session-context-reference-map.md)** - Comprehensive cross-reference of all session context files
 - **[Quality Systems](.claude/quality-dna/)** - Quality preservation and evolution
 - **[Evolution Framework](.claude/evolution/)** - Genetic algorithms and auto-improvement
 
@@ -753,7 +754,7 @@ mix mcp.cleanup_orphans --kill       # zabije pouze repo-local orphany
 - **Platform Documentation**: `CLAUDE.md`
 - **Repository Setup**: `README.md`
 - **Command Documentation**: `.claude/COMMAND_REGISTRY.md`
-- **Latest Operations**: `.claude/session-context/LATEST_SESSION.md`
+- **Latest Operations**: `.claude/session-context/LATEST_SESSION.md` (symlink to current session, see [Session Context](.claude/session-context/) for directory index)
 
 **Statistics Source**: `.claude/AGENT_REGISTRY.md` (verified against filesystem)
 **Last Updated**: 2026-03-16 (Modular architecture implementation)

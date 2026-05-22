@@ -115,4 +115,4 @@ When all items are checked:
 - **Owner**: Quality & Governance
 - **Review Cycle**: Quarterly (next: 2026-08-20)
 
-See [Core Enforcement Protocols](./../.claude/modules/reference/protocols/core-enforcement-protocols.md) for doctrine integration and [AGENTS.md](./../../AGENTS.md) for quality agent routing.
+See [Core Enforcement Protocols](../../.claude/modules/reference/protocols/core-enforcement-protocols.md) for doctrine integration and [AGENTS.md](../../AGENTS.md) for quality agent routing.
