@@ -2,7 +2,7 @@
 
 **Verze**: 19.2.0 (Pilíř #23 SCTX — Session Context Timestamp Enforcement — 2026-05-23)
 **Poslední aktualizace**: 2026-05-23
-**Statistiky platformy**: 552 AIAD agentů | 228 AIAD příkazů | 92 aplikací | 15 334 zdrojových souborů | 6 501 testovacích souborů | **Skóre zdraví: `mix health.score`** | Validováno přes `mix prismatic.stats.validate`
+**Statistiky platformy**: 552 AIAD agentů | 230 AIAD příkazů | 95 aplikací | 15 752 zdrojových souborů | 6 558 testovacích souborů | **Skóre zdraví: `mix health.score`** | Validováno přes `mix prismatic.stats.validate`
 **Doktrína**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM+SCTX** — 23 pilířů vynucování. **Plný popis pilířů, validačních příkazů a banned patterns**: [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md). BURL: [.aiad/policies/burl-base-url-hygiene.policy.md](./.aiad/policies/burl-base-url-hygiene.policy.md). CDUP: [.aiad/policies/cdup-component-duplication-prevention.policy.md](./.aiad/policies/cdup-component-duplication-prevention.policy.md). TEAM: [.aiad/policies/team-no-bypass-doctrine.policy.md](./.aiad/policies/team-no-bypass-doctrine.policy.md).
 
 > 🇨🇿 **CZE pilíř #19 (Level 3 STRICT — blocking pro P0 cesty)**: Mateřský jazyk pro lidi, anglický pro stroje. Výchozí jazyk odpovědí: čeština (cs-CZ). Identifikátory v kódu, idiomy Elixir/Phoenix, úrovně logu a prefixy konvenčních commitů (`feat:`/`fix:`/`refactor:`/`perf:`/`build:`/`ci:`/`style:`/`test:`/`revert:`) → vždy EN. Plné znění politiky v [.aiad/policies/cze-czech-language-excellence.policy.md](./.aiad/policies/cze-czech-language-excellence.policy.md). Bypass per-commit: `[skip-cze]`. Bypass per-soubor: `<!-- cze-skip -->`. Nouzový bypass: `CZE_BYPASS=1 git commit ...`.
@@ -145,7 +145,7 @@ grep -l "archer-supreme" .claude/session-context/2026*.md
 | **Infrastructure/Deploy** | [🏗️ Infrastructure](.claude/modules/domains/infrastructure/infrastructure.md) | Architecture, deployment, CI/CD, production |
 | **Platform Evolution** | [🔄 Evolution](.claude/modules/domains/evolution/evolution.md) | Auto-evolution, SEADF framework, improvement |
 | **Command Reference** | [📋 Commands](.claude/modules/reference/commands/core-commands.md) | Platform commands, usage patterns |
-| **Protocol Compliance / Doctrine** | [⚠️ Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md) | 19-pillar doctrine, banned patterns, NMND/NWB/ARCHER SUPREME, regression protocol |
+| **Protocol Compliance / Doctrine** | [⚠️ Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md) | 23-pillar doctrine, banned patterns, NMND/NWB/ARCHER SUPREME, regression protocol |
 
 ---
 
@@ -171,7 +171,7 @@ BURL + CDUP + TEAM + SCTX
 
 **🇨🇿 Per-pillar details, banned code patterns, regression protocol, commit validation, automatic rejection criteria, and all `just validate-*` commands** → [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md).
 
-### Quick-Reference: 22 Pillars
+### Quick-Reference: 23 Pillars
 
 | Pillar | Full Name | Pre-commit | CI |
 |--------|-----------|------------|-----|
@@ -279,11 +279,11 @@ just deploy-dry-run production           # Preview pipeline without executing
 | Metric | Value | Notes |
 |--------|-------|-------|
 | AIAD Agents | 552 | All domains + real-time discovery |
-| AIAD Commands | 228 | Verified AIAD commands |
-| Umbrella Apps | 92 | Dynamic — run `mix prismatic.stats.validate` |
+| AIAD Commands | 230 | Verified AIAD commands |
+| Umbrella Apps | 95 | Dynamic — run `mix prismatic.stats.validate` |
 | Health Score | `mix health.score` | DYNAMIC (no hand-maintained values) |
 | Enforcement | 8 pre-commit BLOCK + 17 CI | ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME pre-commit |
-| Doctrine | 19 pillars | 17 CI-enforced + CZE bash hook + 3NL architectural |
+| Doctrine | 23 pillars | 9 pre-commit BLOCK + 17 CI via mix check.doctrines + CZE bash hook + 3NL architectural |
 
 ### Capabilities
 
