@@ -48,8 +48,6 @@ defmodule Prismatic.MCP.Taxonomy do
   for backward compatibility while enabling new taxonomic organization.
   """
 
-  # unused: alias Prismatic.MCP.ToolSpec
-
   @categories %{
     observe: %{
       description: "Data gathering, inspection, monitoring",

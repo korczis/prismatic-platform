@@ -376,7 +376,7 @@ defmodule Prismatic.MCP.OperateTools do
            {:ok, backup_info} <- backup_service_state(service, backup_before_restart),
            {:ok, restart_plan} <-
              build_restart_plan(service, restart_strategy, dependency_restart),
-           {:ok, _restart_result} <-
+           {:ok, restart_result} <-
              execute_restart_plan(restart_plan, %{
                config_reload: config_reload,
                restart_timeout: restart_timeout
@@ -398,6 +398,7 @@ defmodule Prismatic.MCP.OperateTools do
            validation_results: validation_results,
            config_reloaded: config_reload,
            rollback_available: backup_info.created,
+           restart_outcome: restart_result,
            timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
          }}
       else

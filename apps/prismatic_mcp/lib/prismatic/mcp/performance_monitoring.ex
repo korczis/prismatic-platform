@@ -39,7 +39,6 @@ defmodule Prismatic.MCP.PerformanceMonitoring do
   use GenServer
 
   alias Prismatic.MCP.ToolRegistry
-  # unused: alias Prismatic.Core.{Telemetry, Storage}
 
   require Logger
 

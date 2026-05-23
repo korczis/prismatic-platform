@@ -329,13 +329,13 @@ defmodule Prismatic.MCP.SchemaRegistry do
 
   @impl true
   def handle_call({:validate_evolution, id, new_definition}, _from, state) do
-    case validate_evolution_impl(id, new_definition, state) do
-      :ok ->
-        {:reply, :ok, state}
+    reply =
+      case validate_evolution_impl(id, new_definition, state) do
+        :ok -> :ok
+        {:error, reason, details} -> {:error, reason, details}
+      end
 
-      {:error, reason, details} ->
-        {:reply, {:error, reason, details}, state}
-    end
+    {:reply, reply, state}
   end
 
   @impl true

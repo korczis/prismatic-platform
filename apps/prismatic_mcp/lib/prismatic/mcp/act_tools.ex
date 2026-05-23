@@ -560,15 +560,20 @@ defmodule Prismatic.MCP.ActTools do
     start_time = System.monotonic_time(:millisecond)
 
     env = Map.to_list(opts.environment || %{})
-    _timeout_ms = (opts.timeout_seconds || 30) * 1000
+    timeout_ms = (opts.timeout_seconds || 30) * 1000
 
-    case System.cmd(command, args,
-           cd: opts.working_directory,
-           env: env,
-           stderr_to_stdout: false,
-           into: if(opts.capture_output, do: [], else: :none)
-         ) do
-      {output, exit_code} ->
+    task =
+      Task.async(fn ->
+        System.cmd(command, args,
+          cd: opts.working_directory,
+          env: env,
+          stderr_to_stdout: false,
+          into: if(opts.capture_output, do: [], else: :none)
+        )
+      end)
+
+    case Task.yield(task, timeout_ms) || Task.shutdown(task, :brutal_kill) do
+      {:ok, {output, exit_code}} ->
         duration_ms = System.monotonic_time(:millisecond) - start_time
 
         {:ok,
@@ -579,6 +584,9 @@ defmodule Prismatic.MCP.ActTools do
            exit_code: exit_code,
            duration_ms: duration_ms
          }}
+
+      nil ->
+        {:error, "Command timed out after #{timeout_ms}ms"}
     end
   rescue
     error in [RuntimeError, ArgumentError, ErlangError] ->

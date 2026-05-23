@@ -312,17 +312,16 @@ defmodule Prismatic.MCP.MemoryTools do
           :stats -> get_context_stats()
         end
 
-      case result do
-        {:ok, data} ->
-          {:ok,
-           %{
-             action: action,
-             session_id: session_id,
-             context_type: context_type,
-             time_range: time_range,
-             data: data,
-             timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
-           }}
+      with {:ok, data} <- result do
+        {:ok,
+         %{
+           action: action,
+           session_id: session_id,
+           context_type: context_type,
+           time_range: time_range,
+           data: data,
+           timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+         }}
       end
     rescue
       error in [RuntimeError, ArgumentError, ErlangError] ->
