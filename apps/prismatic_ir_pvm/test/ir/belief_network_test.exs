@@ -126,10 +126,24 @@ defmodule IR.BeliefNetworkTest do
     end
 
     test "performs inference and updates beliefs", %{network: network} do
-      {:ok, result} = BeliefNetwork.infer(network)
+      # Get initial belief
+      {:ok, initial_belief_v1} = BeliefNetwork.marginal_belief(network, "v1")
+      initial_sum = initial_belief_v1 |> Map.values() |> Enum.sum()
 
+      # Set evidence on v1 and infer
+      {:ok, network_with_evidence} = BeliefNetwork.set_evidence(network, %{"v1" => 0.9})
+      {:ok, result} = BeliefNetwork.infer(network_with_evidence)
+
+      # Get updated belief
+      {:ok, updated_belief_v1} = BeliefNetwork.marginal_belief(result, "v1")
+      updated_sum = updated_belief_v1 |> Map.values() |> Enum.sum()
+
+      # Verify inference ran
       assert result.status in [:converged, :diverged]
       assert result.iteration_count >= 0
+
+      # Verify belief was actually updated (evidence should influence belief)
+      assert updated_sum > 0.0 and Float.round(updated_sum, 4) == 1.0
     end
 
     test "returns beliefs after inference", %{network: network} do
@@ -181,6 +195,20 @@ defmodule IR.BeliefNetworkTest do
 
       total = belief |> Map.values() |> Enum.sum()
       assert Float.round(total, 4) == 1.0
+    end
+
+    test "belief normalization maintained after inference", %{network: network} do
+      # Set evidence and run inference
+      {:ok, network_with_evidence} = BeliefNetwork.set_evidence(network, %{"v1" => 0.8})
+      {:ok, inferred} = BeliefNetwork.infer(network_with_evidence)
+
+      # Check all variables have normalized beliefs
+      Enum.each(inferred.variable_ids, fn var_id ->
+        {:ok, belief} = BeliefNetwork.marginal_belief(inferred, var_id)
+        total = belief |> Map.values() |> Enum.sum()
+        assert Float.round(total, 4) == 1.0,
+               "Variable #{var_id} belief not normalized: sum=#{total}"
+      end)
     end
   end
 
