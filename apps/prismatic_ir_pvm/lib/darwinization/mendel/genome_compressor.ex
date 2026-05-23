@@ -892,17 +892,26 @@ defmodule Darwinization.Mendel.GenomeCompressor do
     normalized_nodes =
       Enum.map(ir_case.nodes, fn node ->
         # Keep only essential fields
+        # Note: IR.Node uses :op (not :operation) and :params (not :parameters)
+        operation = Map.get(node, :operation) || Map.get(node, :op)
+        parameters = Map.get(node, :parameters) || Map.get(node, :params, %{})
+
         %{
           i: node.id,
-          o: node.operation,
-          p: Map.get(node, :parameters, %{}),
+          o: operation,
+          p: parameters,
           c: Map.get(node, :constraints, %{})
         }
       end)
 
     normalized_edges =
       Enum.map(ir_case.edges, fn edge ->
-        [edge.source, edge.target, Map.get(edge, :artifact, "default")]
+        # Note: IR.Edge uses :from/:to (not :source/:target) and :artifacts (not :artifact)
+        source = Map.get(edge, :source) || Map.get(edge, :from)
+        target = Map.get(edge, :target) || Map.get(edge, :to)
+        artifact = Map.get(edge, :artifact) || (List.first(Map.get(edge, :artifacts, [])) || "default")
+
+        [source, target, artifact]
       end)
 
     %{
@@ -930,15 +939,15 @@ defmodule Darwinization.Mendel.GenomeCompressor do
       Enum.map(ir.n, fn n ->
         %{
           id: n.i,
-          operation: n.o,
-          parameters: n.p,
+          op: n.o,
+          params: n.p,
           constraints: n.c
         }
       end)
 
     edges =
       Enum.map(ir.e, fn [source, target, artifact] ->
-        %{source: source, target: target, artifact: artifact}
+        %{from: source, to: target, artifacts: [artifact]}
       end)
 
     ir_case = %IRCase{
@@ -971,8 +980,9 @@ defmodule Darwinization.Mendel.GenomeCompressor do
     # Hash common structures for deduplication
     ir_case.nodes
     |> Enum.map(fn node ->
-      hash = :crypto.hash(:md5, :erlang.term_to_binary(node.operation))
-      {hash, node.operation}
+      operation = get_node_operation(node)
+      hash = :crypto.hash(:md5, :erlang.term_to_binary(operation))
+      {hash, operation}
     end)
     |> Enum.uniq_by(fn {hash, _} -> hash end)
     |> Map.new()
@@ -994,10 +1004,11 @@ defmodule Darwinization.Mendel.GenomeCompressor do
 
     encoded_nodes =
       Enum.map(ir_case.nodes, fn node ->
-        op_hash = :crypto.hash(:md5, :erlang.term_to_binary(node.operation))
+        operation = get_node_operation(node)
+        op_hash = :crypto.hash(:md5, :erlang.term_to_binary(operation))
 
         if Map.has_key?(reference_table, op_hash) do
-          %{node | operation: {:ref, op_hash}}
+          %{node | op: {:ref, op_hash}}
         else
           node
         end
@@ -1011,10 +1022,12 @@ defmodule Darwinization.Mendel.GenomeCompressor do
 
     decoded_nodes =
       Enum.map(ir_case.nodes, fn node ->
-        case node.operation do
+        operation = get_node_operation(node)
+
+        case operation do
           {:ref, hash} ->
-            operation = Map.get(reference_table, hash, node.operation)
-            %{node | operation: operation}
+            resolved_op = Map.get(reference_table, hash, operation)
+            %{node | op: resolved_op}
 
           _ ->
             node
@@ -1054,6 +1067,11 @@ defmodule Darwinization.Mendel.GenomeCompressor do
   # ============================================================================
   # Utility Functions
   # ============================================================================
+
+  # Helper to extract operation from node (handles both :operation and :op fields)
+  defp get_node_operation(node) do
+    Map.get(node, :operation) || Map.get(node, :op)
+  end
 
   defp valid_checksum?(compressed) do
     payload = compressed.payload
