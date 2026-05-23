@@ -858,8 +858,12 @@ defmodule PrismaticCore.QuantumOptimizer.QuantumAnnealingTest do
 
       case result do
         {:ok, annealing_result} ->
-          # If successful, should avoid infinite values
-          assert is_finite(annealing_result.objective_value)
+          # If successful, should avoid infinite/NaN values.
+          # NaN is detected via reflexivity break (NaN != NaN); Inf via magnitude bound.
+          value = annealing_result.objective_value
+          assert is_float(value)
+          assert value == value, "objective_value must not be NaN"
+          assert abs(value) < 1.0e308, "objective_value must not be infinite"
           assert abs(annealing_result.solution.x) >= 0.1  # Should avoid singularity
 
         {:error, _reason} ->
