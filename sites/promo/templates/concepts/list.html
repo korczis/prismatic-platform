@@ -116,52 +116,9 @@
             <div class="lg:col-span-3 min-w-0">
                 <!-- Concept Families -->
                 <div class="space-y-10">
-                    {% set concept_families = [
-                        {
-                            "id": "cognitive_systems_family",
-                            "title": "Cognitive Systems",
-                            "description": "Core AI and reasoning systems that enable investigation intelligence",
-                            "color": "amber",
-                            "icon": "lightning"
-                        },
-                        {
-                            "id": "intelligence_analysis_family",
-                            "title": "Intelligence Analysis",
-                            "description": "Pattern detection, network analysis, and anomaly discovery",
-                            "color": "blue",
-                            "icon": "chart-bar"
-                        },
-                        {
-                            "id": "technology_stack_family",
-                            "title": "Technology Stack",
-                            "description": "Underlying systems, databases, and operational infrastructure",
-                            "color": "slate",
-                            "icon": "cog"
-                        },
-                        {
-                            "id": "workflows_family",
-                            "title": "Workflows & Processes",
-                            "description": "Investigation processes and operational discipline",
-                            "color": "teal",
-                            "icon": "arrows-right-left"
-                        },
-                        {
-                            "id": "applications_family",
-                            "title": "Applications & Domains",
-                            "description": "Domain-specific operational deployments",
-                            "color": "emerald",
-                            "icon": "building-library"
-                        },
-                        {
-                            "id": "capabilities_family",
-                            "title": "Core Capabilities",
-                            "description": "Essential platform features and operational modes",
-                            "color": "purple",
-                            "icon": "rocket-launch"
-                        }
-                    ] %}
+                    {% set concept_families_data = load_data(path="static/data/concept_families.json") %}
 
-                    {% for family in concept_families %}
+                    {% for family in concept_families_data.families %}
                     <!-- Family Card -->
                     <div class="bg-gray-800 rounded-2xl border border-gray-700 overflow-hidden shadow-lg hover:shadow-xl hover:border-{{ family.color }}-600/50 transition-all"
                         x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 100)" x-cloak

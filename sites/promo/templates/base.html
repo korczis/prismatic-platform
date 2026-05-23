@@ -18,7 +18,7 @@
     {% endif %}
     {# P1-1: `| safe` prevents Tera from HTML-entity-encoding slashes (`&#x2F;`)
        on Czech-locale pages — see docs/reports/seo-audit.md (2026-05-14). #}
-    <meta property="og:url" content="{{ (current_url | default(value=config.base_url ~ '/')) | safe }}">
+    <meta property="og:url" content="{{ current_url | default(value=config.base_url ~ '/') | safe }}">
 
     {% if page.title %}
     <meta property="og:title" content="{{ page.title }} - {{ config.title }}">

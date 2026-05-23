@@ -1,13 +1,13 @@
 +++
 title = "Platform Architecture"
 description = "Prismatic Platform architecture overview — 92 umbrella applications organized across 7 capability layers (storage, reasoning, inference, governance, domain applications, OSINT, and web interface). Type system, deployment patterns, and module relationships."
-date = "2026-05-14"
-updated = "2026-05-14"
 weight = 5
 template = "page.html"
 
 [extra]
 author = "Tomáš Korcak (korczis)"
+date = "2026-05-14"
+updated = "2026-05-14"
 date_modified = "2026-05-14"
 quality_score = 95
 academic_tier = "primary"

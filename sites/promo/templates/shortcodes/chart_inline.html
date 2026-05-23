@@ -8,9 +8,9 @@
      alt     — accessibility text (defaults to title).
 
    The Chart.js config is loaded at build time from static/data/charts/<slug>.json
-   and inlined into a <script type="application/json"> block. The init script
-   polls for the global Chart constructor (loaded on-demand by base.html when
-   any [data-chart] element is present on the page) and constructs the chart.
+   and inlined into an application/json block. The init function polls for the
+   global Chart constructor (loaded on-demand by base.html when any [data-chart]
+   element is present on the page) and constructs the chart.
 
    Mobile-first: aspect-[4/3] on phones, aspect-video on >=sm. Wrapped in a
    Flowbite-style dark card. Honors prefers-reduced-motion via Chart.js
