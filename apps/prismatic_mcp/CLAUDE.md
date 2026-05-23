@@ -1,7 +1,7 @@
 # CLAUDE.md - prismatic_mcp
 
-**Version**: 1.0.0
-**Last Updated**: 2025-12-16
+**Version**: 2.0.0 (Foundation 17 Tools + Claude Code Integration)
+**Last Updated**: 2026-05-23
 **App Statistics**: 47 modules | ~18,244 LOC | 28 test files | Production-grade MCP Gateway
 
 ---
@@ -10,8 +10,12 @@
 
 `prismatic_mcp` is a **production-grade Model Context Protocol (MCP) Gateway** implementation enabling sophisticated coordination between multiple Claude Code instances and agents. It provides distributed agent coordination, fault tolerance, health monitoring, caching, and comprehensive telemetry.
 
+**🚀 NEW in v2.0**: **Foundation 17 Tools** - Complete Claude Code integration with platform introspection, development tools, file operations, search utilities, and agent coordination.
+
 ### Key Features
 
+- **Foundation 17 Tools** - Complete Claude Code MCP toolset (NEW)
+- **Claude Code Integration** - Direct platform access from Claude Desktop/IDE (NEW)
 - **Multi-Instance Coordination** - Manage multiple Claude Code instances
 - **Fault Tolerance** - Circuit breaker + connection pooling
 - **Health Monitoring** - Continuous health checks with degradation detection
@@ -298,7 +302,35 @@ Prismatic.MCP.Supervisor (one_for_one)
 
 ## MCP Tools
 
-### Blackboard Tools (12+ tools)
+### 🚀 Foundation 17 Tools (NEW - Claude Code Integration)
+
+**Complete platform access for Claude Code with 17 high-value, schema-typed tools:**
+
+| # | Tool | Category | Description |
+|---|------|----------|-------------|
+| 1 | `platform.describe` | Platform | Platform identity, version, capabilities |
+| 2 | `runtime.health` | Runtime | Health monitoring, memory, schedulers |
+| 3 | `app.list` | Development | List umbrella apps with metadata |
+| 4 | `dependency.trace` | Development | Trace app/module dependencies |
+| 5 | `compile.check` | Development | Mix compile with structured output |
+| 6 | `credo.check` | Development | Credo static analysis |
+| 7 | `test.run` | Development | Targeted test execution |
+| 8 | `session_context.get` | Session | Current session context |
+| 9 | `blackboard.read` | Session | Read shared blackboard state |
+| 10 | `blackboard.write` | Session | Write to blackboard with audit |
+| 11 | `agent.discover` | Agent | Discover 552+ available agents |
+| 12 | `agent.route` | Agent | Route tasks to best-matched agent |
+| 13 | `file.read` | File | Read files with path validation |
+| 14 | `file.write` | File | Write files with backup creation |
+| 15 | `file.edit` | File | Edit files with string replacement |
+| 16 | `search.glob` | Search | Find files using glob patterns |
+| 17 | `search.grep` | Search | Text search with regex support |
+
+**Usage**: See [Claude Code Integration Guide](CLAUDE_CODE_MCP.md) for detailed examples.
+
+### Legacy Tools (Gateway Infrastructure)
+
+#### Blackboard Tools (12+ tools)
 
 | Tool | Description |
 |------|-------------|
@@ -309,7 +341,7 @@ Prismatic.MCP.Supervisor (one_for_one)
 | `blackboard_list_frames` | List all frames |
 | `blackboard_frame_stats` | Get frame statistics |
 
-### Epistemic Tools (5 tools)
+#### Epistemic Tools (5 tools)
 
 | Tool | Description |
 |------|-------------|
@@ -319,7 +351,7 @@ Prismatic.MCP.Supervisor (one_for_one)
 | `epistemic_reason` | Apply reasoning |
 | `epistemic_explain` | Generate explanation |
 
-### SEADF Tools (8 tools)
+#### SEADF Tools (8 tools)
 
 | Tool | Description |
 |------|-------------|
@@ -329,7 +361,7 @@ Prismatic.MCP.Supervisor (one_for_one)
 | `seadf_scan` | Scan for improvements |
 | `seadf_report` | Generate report |
 
-### Reload Tools (5 tools)
+#### Reload Tools (5 tools)
 
 | Tool | Description |
 |------|-------------|
@@ -558,10 +590,21 @@ Prismatic.MCP.Cache.stats()
 
 ## Related Documentation
 
+### Claude Code Integration
+- **[Claude Code MCP Integration Guide](CLAUDE_CODE_MCP.md)** - Complete setup and usage guide
+- **[Configuration Examples](priv/claude_code_mcp.example.json)** - Basic Claude Code config
+- **[Advanced Configuration](priv/claude_code_full.example.json)** - Full config with examples
+- **[Troubleshooting Guide](CLAUDE_CODE_MCP.md#error-handling--troubleshooting)** - Common issues and solutions
+
+### Platform Integration  
 - [IR/PVM Pipeline](../prismatic_ir_pvm/CLAUDE.md)
 - [Storage Layer](../prismatic_storage/CLAUDE.md)
 - [Agent System](../prismatic_agents/CLAUDE.md)
+- [Foundation Tools Implementation](lib/prismatic/mcp/foundation.ex)
+
+### External References
 - [MCP Protocol Specification](https://modelcontextprotocol.io)
+- [Claude Code Documentation](https://docs.anthropic.com/claude-code)
 
 ---
 

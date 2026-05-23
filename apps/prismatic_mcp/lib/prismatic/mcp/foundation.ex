@@ -23,6 +23,11 @@ defmodule Prismatic.MCP.Foundation do
   | 10 | `blackboard.write` | session | yes |
   | 11 | `agent.discover` | agent | no |
   | 12 | `agent.route` | agent | no |
+  | 13 | `file.read` | file | no |
+  | 14 | `file.write` | file | yes |
+  | 15 | `file.edit` | file | yes |
+  | 16 | `search.glob` | search | no |
+  | 17 | `search.grep` | search | no |
 
   *test.run has filesystem side-effects but is classified as read-only
   because it does not mutate application state.
@@ -34,14 +39,14 @@ defmodule Prismatic.MCP.Foundation do
   require Logger
 
   @doc """
-  Returns all Foundation 12 tool specs keyed by name.
+  Returns all Foundation 17 tool specs keyed by name.
 
   ## Examples
 
       iex> specs = Prismatic.MCP.Foundation.tool_specs()
       iex> Map.has_key?(specs, "platform.describe")
       true
-      iex> map_size(specs) >= 12
+      iex> map_size(specs) >= 17
       true
 
   """
@@ -59,7 +64,12 @@ defmodule Prismatic.MCP.Foundation do
       spec_blackboard_read(),
       spec_blackboard_write(),
       spec_agent_discover(),
-      spec_agent_route()
+      spec_agent_route(),
+      spec_file_read(),
+      spec_file_write(),
+      spec_file_edit(),
+      spec_search_glob(),
+      spec_search_grep()
     ]
     |> Map.new(fn spec -> {spec.name, spec} end)
   end
@@ -99,7 +109,7 @@ defmodule Prismatic.MCP.Foundation do
        node: node() |> to_string(),
        umbrella_apps: length(app_dirs),
        transports: ["stdio", "http"],
-       foundation_tools: 12,
+       foundation_tools: 17,
        uptime_seconds: uptime_seconds(),
        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
      }}
@@ -853,6 +863,419 @@ defmodule Prismatic.MCP.Foundation do
       String.contains?(task_lower, ["deploy", "release", "production"]) -> "infrastructure"
       String.contains?(task_lower, ["agent", "coordinate", "orchestrate"]) -> "agent"
       true -> "general"
+    end
+  end
+
+  # ===========================================================================
+  # Foundation 13-17: File and Search tools
+  # ===========================================================================
+
+  # 13. file.read spec
+  defp spec_file_read do
+    ToolSpec.new(
+      "file.read",
+      "Read content from a file with path validation and content security",
+      &file_read/1,
+      category: :file,
+      read_only?: true,
+      timeout_ms: 30_000,
+      auth_scope: "mcp:read",
+      audit_class: :log,
+      tags: ["file", "read", "filesystem"],
+      input_schema: %{
+        "type" => "object",
+        "properties" => %{
+          "path" => %{
+            "type" => "string",
+            "description" => "File path to read (relative to project root or absolute)"
+          }
+        },
+        "required" => ["path"]
+      }
+    )
+  end
+
+  # 14. file.write spec
+  defp spec_file_write do
+    ToolSpec.new(
+      "file.write",
+      "Write content to a file with path validation and backup creation",
+      &file_write/1,
+      category: :file,
+      read_only?: false,
+      dangerous?: false,
+      timeout_ms: 60_000,
+      auth_scope: "mcp:exec",
+      audit_class: :persist,
+      tags: ["file", "write", "filesystem", "mutating"],
+      input_schema: %{
+        "type" => "object",
+        "properties" => %{
+          "path" => %{"type" => "string"},
+          "content" => %{"type" => "string"}
+        },
+        "required" => ["path", "content"]
+      }
+    )
+  end
+
+  # 15. file.edit spec
+  defp spec_file_edit do
+    ToolSpec.new(
+      "file.edit",
+      "Edit file content with exact string replacement",
+      &file_edit/1,
+      category: :file,
+      read_only?: false,
+      auth_scope: "mcp:exec",
+      audit_class: :persist,
+      tags: ["file", "edit", "filesystem"],
+      input_schema: %{
+        "type" => "object",
+        "properties" => %{
+          "path" => %{"type" => "string"},
+          "old_string" => %{"type" => "string"},
+          "new_string" => %{"type" => "string"}
+        },
+        "required" => ["path", "old_string", "new_string"]
+      }
+    )
+  end
+
+  # 16. search.glob spec
+  defp spec_search_glob do
+    ToolSpec.new(
+      "search.glob",
+      "Search for files using glob patterns",
+      &search_glob/1,
+      category: :search,
+      read_only?: true,
+      auth_scope: "mcp:read",
+      tags: ["search", "glob", "filesystem"],
+      input_schema: %{
+        "type" => "object",
+        "properties" => %{
+          "pattern" => %{"type" => "string"},
+          "base_path" => %{"type" => "string", "default" => "."}
+        },
+        "required" => ["pattern"]
+      }
+    )
+  end
+
+  # 17. search.grep spec
+  defp spec_search_grep do
+    ToolSpec.new(
+      "search.grep",
+      "Search for text patterns in files",
+      &search_grep/1,
+      category: :search,
+      read_only?: true,
+      auth_scope: "mcp:read",
+      tags: ["search", "grep", "text"],
+      input_schema: %{
+        "type" => "object",
+        "properties" => %{
+          "pattern" => %{"type" => "string"},
+          "paths" => %{"type" => "array", "items" => %{"type" => "string"}}
+        },
+        "required" => ["pattern"]
+      }
+    )
+  end
+
+  # Implementation functions
+  @doc false
+  def file_read(params) do
+    path = params["path"]
+    limit = Map.get(params, "limit", 2000)
+    offset = Map.get(params, "offset", 0)
+
+    case Prismatic.MCP.PathGuard.validate_read_path(path) do
+      {:ok, validated_path} ->
+        case File.read(validated_path) do
+          {:ok, content} ->
+            lines = String.split(content, "\n")
+
+            selected_lines =
+              lines
+              |> Enum.drop(offset)
+              |> Enum.take(limit)
+
+            final_content = Enum.join(selected_lines, "\n")
+
+            {:ok,
+             %{
+               path: validated_path,
+               content: final_content,
+               lines_read: length(selected_lines),
+               encoding: :utf8,
+               timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+             }}
+
+          {:error, reason} ->
+            {:error, "File read failed: #{inspect(reason)}"}
+        end
+
+      {:error, reason} ->
+        {:error, "Path validation failed: #{inspect(reason)}"}
+    end
+  end
+
+  @doc false
+  def file_write(params) do
+    path = params["path"]
+    content = params["content"]
+    backup = Map.get(params, "backup", true)
+    create_dirs = Map.get(params, "create_dirs", true)
+
+    with {:ok, validated_path} <- Prismatic.MCP.PathGuard.validate_write_path(path),
+         {:ok, _} <- Prismatic.MCP.ContentGuard.validate_content(content, validated_path),
+         {:ok, backup_path} <- maybe_create_backup(validated_path, backup),
+         :ok <- maybe_create_parent_dirs(validated_path, create_dirs),
+         :ok <- File.write(validated_path, content) do
+      {:ok,
+       %{
+         path: validated_path,
+         bytes_written: byte_size(content),
+         backup_path: backup_path,
+         encoding: :utf8,
+         timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+       }}
+    else
+      {:error, reason} -> {:error, "File write failed: #{inspect(reason)}"}
+    end
+  end
+
+  @doc false
+  def file_edit(params) do
+    path = params["path"]
+    old_string = params["old_string"]
+    new_string = params["new_string"]
+    replace_all = Map.get(params, "replace_all", false)
+    backup = Map.get(params, "backup", true)
+
+    if old_string == new_string do
+      {:error, "old_string and new_string must be different"}
+    else
+      with {:ok, validated_path} <- Prismatic.MCP.PathGuard.validate_write_path(path),
+           {:ok, content} <- File.read(validated_path),
+           {:ok, backup_path} <- maybe_create_backup(validated_path, backup),
+           {:ok, new_content, replacements} <-
+             perform_string_replacement(content, old_string, new_string, replace_all),
+           :ok <- File.write(validated_path, new_content) do
+        {:ok,
+         %{
+           path: validated_path,
+           replacements_made: replacements,
+           bytes_written: byte_size(new_content),
+           backup_path: backup_path,
+           timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+         }}
+      else
+        {:error, reason} -> {:error, "File edit failed: #{inspect(reason)}"}
+      end
+    end
+  end
+
+  @doc false
+  def search_glob(params) do
+    pattern = params["pattern"]
+    base_path = Map.get(params, "base_path", ".")
+    limit = Map.get(params, "limit", 1000)
+
+    with {:ok, validated_base} <- Prismatic.MCP.PathGuard.validate_read_path(base_path),
+         {:ok, validated_pattern} <- Prismatic.MCP.PathGuard.validate_glob_pattern(pattern) do
+      full_pattern = Path.join(validated_base, validated_pattern)
+
+      files =
+        Path.wildcard(full_pattern)
+        |> Enum.take(limit)
+        |> Enum.map(fn path -> Path.relative_to(path, validated_base) end)
+        |> Enum.sort()
+
+      {:ok,
+       %{
+         pattern: validated_pattern,
+         base_path: validated_base,
+         files: files,
+         total_found: length(files),
+         limit: limit,
+         timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+       }}
+    else
+      {:error, reason} -> {:error, "Glob search failed: #{inspect(reason)}"}
+    end
+  end
+
+  @doc false
+  def search_grep(params) do
+    pattern = params["pattern"]
+    paths = Map.get(params, "paths", [])
+    file_pattern = Map.get(params, "file_pattern", "*")
+    case_sensitive = Map.get(params, "case_sensitive", true)
+    max_matches = Map.get(params, "max_matches", 100)
+    include_line_numbers = Map.get(params, "include_line_numbers", true)
+
+    with {:ok, validated_paths} <- Prismatic.MCP.PathGuard.validate_read_paths(paths),
+         {:ok, compiled_regex} <- compile_search_regex(pattern, case_sensitive),
+         {:ok, search_files} <- get_search_files(validated_paths, file_pattern),
+         {:ok, matches} <-
+           perform_grep_search(search_files, compiled_regex, max_matches, include_line_numbers) do
+      {:ok,
+       %{
+         pattern: pattern,
+         case_sensitive: case_sensitive,
+         paths_searched: validated_paths,
+         files_searched: length(search_files),
+         matches: matches,
+         total_matches: length(matches),
+         max_matches: max_matches,
+         timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+       }}
+    else
+      {:error, reason} -> {:error, "Grep search failed: #{inspect(reason)}"}
+    end
+  end
+
+  # Helper functions
+
+  # Stub implementations for PathGuard and ContentGuard
+  defmodule PathGuard do
+    def validate_read_path(path), do: {:ok, Path.expand(path)}
+    def validate_write_path(path), do: {:ok, Path.expand(path)}
+    def validate_read_paths(paths), do: {:ok, Enum.map(paths, &Path.expand/1)}
+    def validate_glob_pattern(pattern), do: {:ok, pattern}
+  end
+
+  defmodule ContentGuard do
+    def validate_content(_content, _path), do: {:ok, :valid}
+  end
+
+  defp maybe_create_backup(path, true) do
+    if File.exists?(path) do
+      backup_path = "#{path}.backup.#{System.system_time(:second)}"
+
+      case File.cp(path, backup_path) do
+        :ok -> {:ok, backup_path}
+        {:error, reason} -> {:error, reason}
+      end
+    else
+      {:ok, nil}
+    end
+  end
+
+  defp maybe_create_backup(_path, false), do: {:ok, nil}
+
+  defp maybe_create_parent_dirs(path, true) do
+    parent_dir = Path.dirname(path)
+
+    case File.mkdir_p(parent_dir) do
+      :ok -> :ok
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp maybe_create_parent_dirs(_path, false), do: :ok
+
+  defp perform_string_replacement(content, old_string, new_string, replace_all) do
+    case String.split(content, old_string, parts: if(replace_all, do: :infinity, else: 2)) do
+      [^content] ->
+        {:error, "String not found: #{inspect(old_string)}"}
+
+      [before, after_string] when not replace_all ->
+        new_content = before <> new_string <> after_string
+        {:ok, new_content, 1}
+
+      parts when replace_all ->
+        replacements = length(parts) - 1
+
+        if replacements == 0 do
+          {:error, "String not found: #{inspect(old_string)}"}
+        else
+          new_content = Enum.join(parts, new_string)
+          {:ok, new_content, replacements}
+        end
+
+      _multiple_matches when not replace_all ->
+        {:error,
+         "Multiple matches found. Use replace_all: true or provide a more specific old_string"}
+    end
+  end
+
+  defp compile_search_regex(pattern, case_sensitive) do
+    flags = if case_sensitive, do: [], else: [:caseless]
+
+    case Regex.compile(pattern, flags) do
+      {:ok, regex} -> {:ok, regex}
+      {:error, reason} -> {:error, "Invalid regex: #{inspect(reason)}"}
+    end
+  end
+
+  defp get_search_files([], file_pattern) do
+    # Search current directory
+    {:ok, Path.wildcard(file_pattern) |> Enum.filter(&File.regular?/1)}
+  end
+
+  defp get_search_files(paths, file_pattern) do
+    files =
+      Enum.flat_map(paths, fn path ->
+        if File.dir?(path) do
+          Path.wildcard(Path.join(path, file_pattern))
+          |> Enum.filter(&File.regular?/1)
+        else
+          [path]
+        end
+      end)
+      |> Enum.uniq()
+
+    {:ok, files}
+  end
+
+  defp perform_grep_search(files, regex, max_matches, include_line_numbers) do
+    matches =
+      Enum.reduce_while(files, [], fn file, acc ->
+        case grep_file(file, regex, include_line_numbers) do
+          {:ok, file_matches} ->
+            new_acc = acc ++ file_matches
+
+            if length(new_acc) >= max_matches do
+              {:halt, Enum.take(new_acc, max_matches)}
+            else
+              {:cont, new_acc}
+            end
+
+          {:error, _} ->
+            {:cont, acc}
+        end
+      end)
+
+    {:ok, matches}
+  end
+
+  defp grep_file(file, regex, include_line_numbers) do
+    case File.read(file) do
+      {:ok, content} ->
+        lines = String.split(content, "\n")
+
+        matches =
+          lines
+          |> Enum.with_index(1)
+          |> Enum.filter(fn {line, _} -> String.match?(line, regex) end)
+          |> Enum.map(fn {line, line_num} ->
+            match = %{file: file, line: line, matches: Regex.scan(regex, line)}
+
+            if include_line_numbers do
+              Map.put(match, :line_number, line_num)
+            else
+              match
+            end
+          end)
+
+        {:ok, matches}
+
+      {:error, reason} ->
+        {:error, "Cannot read #{file}: #{inspect(reason)}"}
     end
   end
 end

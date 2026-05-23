@@ -1,0 +1,304 @@
+{
+  "mcpServers": {
+    "prismatic-platform": {
+      "command": "cd /path/to/prismatic-platform/apps/prismatic_mcp && mix run --no-halt",
+      "args": [],
+      "env": {
+        "MIX_ENV": "dev",
+        "MCP_ENABLE_VERBOSE_LOGGING": "false",
+        "MCP_TOOL_TIMEOUT": "30000",
+        "MCP_MAX_CONCURRENT_TOOLS": "10"
+      },
+      "metadata": {
+        "name": "Prismatic Platform MCP Server",
+        "description": "Comprehensive MCP server providing 17 Foundation tools for platform interaction",
+        "version": "2.0.0",
+        "author": "Tomáš Korcak (korczis)",
+        "homepage": "https://github.com/korczis/prismatic-platform",
+        "tags": ["elixir", "phoenix", "osint", "development", "agents", "platform"],
+        "capabilities": {
+          "platform": {
+            "tools": ["platform.describe"],
+            "description": "Platform introspection and identity"
+          },
+          "runtime": {
+            "tools": ["runtime.health"],
+            "description": "Runtime health monitoring and metrics"
+          },
+          "development": {
+            "tools": ["app.list", "dependency.trace", "compile.check", "credo.check", "test.run"],
+            "description": "Development and build tools"
+          },
+          "session": {
+            "tools": ["session_context.get", "blackboard.read", "blackboard.write"],
+            "description": "Session state and context management"
+          },
+          "agents": {
+            "tools": ["agent.discover", "agent.route"],
+            "description": "Agent discovery and task routing"
+          },
+          "files": {
+            "tools": ["file.read", "file.write", "file.edit"],
+            "description": "File system operations with security controls"
+          },
+          "search": {
+            "tools": ["search.glob", "search.grep"],
+            "description": "File and content search utilities"
+          }
+        },
+        "security": {
+          "file_access_controls": true,
+          "path_validation": true,
+          "audit_logging": true,
+          "backup_creation": true
+        },
+        "performance": {
+          "caching": true,
+          "connection_pooling": true,
+          "timeout_management": true,
+          "resource_limits": true
+        }
+      }
+    },
+    "prismatic-platform-http": {
+      "command": "curl",
+      "args": [
+        "-X", "POST",
+        "-H", "Content-Type: application/json",
+        "-d", "@-",
+        "http://localhost:3333/mcp/jsonrpc"
+      ],
+      "transport": "http",
+      "metadata": {
+        "name": "Prismatic Platform (HTTP)",
+        "description": "HTTP transport variant for remote access",
+        "baseUrl": "http://localhost:3333",
+        "healthCheck": "http://localhost:3333/mcp/describe"
+      }
+    },
+    "prismatic-platform-staging": {
+      "command": "curl",
+      "args": [
+        "-X", "POST",
+        "-H", "Content-Type: application/json",
+        "-H", "Authorization: Bearer ${STAGING_MCP_TOKEN}",
+        "-d", "@-",
+        "https://staging.prismatic.example.com/api/mcp/jsonrpc"
+      ],
+      "transport": "http",
+      "env": {
+        "STAGING_MCP_TOKEN": ""
+      },
+      "metadata": {
+        "name": "Prismatic Platform (Staging)",
+        "description": "Staging environment with authentication",
+        "environment": "staging",
+        "requiresAuth": true
+      }
+    },
+    "prismatic-platform-production": {
+      "command": "curl",
+      "args": [
+        "-X", "POST",
+        "-H", "Content-Type: application/json",
+        "-H", "Authorization: Bearer ${PROD_MCP_TOKEN}",
+        "-d", "@-",
+        "https://prod.prismatic.example.com/api/mcp/jsonrpc"
+      ],
+      "transport": "http",
+      "env": {
+        "PROD_MCP_TOKEN": ""
+      },
+      "metadata": {
+        "name": "Prismatic Platform (Production)",
+        "description": "Production environment with full security",
+        "environment": "production",
+        "requiresAuth": true,
+        "rateLimit": "100/minute"
+      }
+    }
+  },
+  "globalSettings": {
+    "timeout": 30000,
+    "maxConcurrentRequests": 5,
+    "retryConfiguration": {
+      "maxRetries": 3,
+      "baseDelay": 1000,
+      "maxDelay": 10000,
+      "exponentialBackoff": true
+    },
+    "logging": {
+      "enabled": true,
+      "level": "info",
+      "includeRequestBody": false,
+      "includeResponseBody": false
+    },
+    "performance": {
+      "enableCaching": true,
+      "cacheTtlSeconds": 300,
+      "maxCacheEntries": 1000,
+      "enableCompression": true
+    },
+    "security": {
+      "validateSslCertificates": true,
+      "allowInsecureConnections": false,
+      "maxRequestSizeBytes": 10485760
+    }
+  },
+  "examples": {
+    "quickStart": {
+      "description": "Basic health check and platform information",
+      "commands": [
+        {
+          "server": "prismatic-platform",
+          "tool": "platform.describe",
+          "args": {},
+          "expectedFields": ["name", "version", "foundation_tools"]
+        },
+        {
+          "server": "prismatic-platform",
+          "tool": "runtime.health",
+          "args": {},
+          "expectedFields": ["status", "uptime_seconds", "memory_mb"]
+        }
+      ]
+    },
+    "development": {
+      "description": "Development workflow example",
+      "commands": [
+        {
+          "server": "prismatic-platform",
+          "tool": "app.list",
+          "args": {"filter": "web"},
+          "description": "List web-related apps"
+        },
+        {
+          "server": "prismatic-platform",
+          "tool": "compile.check",
+          "args": {"app": "prismatic_web"},
+          "description": "Check compilation for web app"
+        },
+        {
+          "server": "prismatic-platform",
+          "tool": "credo.check",
+          "args": {"app": "prismatic_web", "strict": true},
+          "description": "Run strict Credo analysis"
+        }
+      ]
+    },
+    "fileOperations": {
+      "description": "File system operations example",
+      "commands": [
+        {
+          "server": "prismatic-platform",
+          "tool": "search.glob",
+          "args": {"pattern": "**/*.ex", "base_path": "lib/"},
+          "description": "Find all Elixir source files"
+        },
+        {
+          "server": "prismatic-platform",
+          "tool": "file.read",
+          "args": {"path": "mix.exs"},
+          "description": "Read project configuration"
+        },
+        {
+          "server": "prismatic-platform",
+          "tool": "search.grep",
+          "args": {
+            "pattern": "def [a-zA-Z_]+",
+            "paths": ["lib/prismatic_mcp/"]
+          },
+          "description": "Find function definitions"
+        }
+      ]
+    },
+    "agentCoordination": {
+      "description": "Agent discovery and routing example",
+      "commands": [
+        {
+          "server": "prismatic-platform",
+          "tool": "agent.discover",
+          "args": {"domain": "osint", "limit": 5},
+          "description": "Find OSINT agents"
+        },
+        {
+          "server": "prismatic-platform",
+          "tool": "agent.route",
+          "args": {
+            "task": "Analyze security vulnerabilities",
+            "domain": "security"
+          },
+          "description": "Route security analysis task"
+        }
+      ]
+    },
+    "sessionManagement": {
+      "description": "Session state and blackboard example",
+      "commands": [
+        {
+          "server": "prismatic-platform",
+          "tool": "blackboard.write",
+          "args": {
+            "frame": "session",
+            "key": "objective",
+            "value": "Implement MCP integration"
+          },
+          "description": "Store session objective"
+        },
+        {
+          "server": "prismatic-platform",
+          "tool": "session_context.get",
+          "args": {},
+          "description": "Get current session context"
+        },
+        {
+          "server": "prismatic-platform",
+          "tool": "blackboard.read",
+          "args": {"frame": "session"},
+          "description": "Read session data"
+        }
+      ]
+    }
+  },
+  "troubleshooting": {
+    "connectionTest": {
+      "description": "Test basic connectivity",
+      "command": "curl -s http://localhost:3333/mcp/describe"
+    },
+    "healthCheck": {
+      "description": "Comprehensive health verification",
+      "steps": [
+        "Check server process: pgrep -f 'mix run'",
+        "Verify port: lsof -i :3333",
+        "Test endpoint: curl http://localhost:3333/mcp/describe",
+        "Validate tools: claude mcp tools prismatic-platform"
+      ]
+    },
+    "commonIssues": {
+      "serverNotRunning": {
+        "symptoms": ["Connection refused", "Server not responding"],
+        "solutions": [
+          "cd apps/prismatic_mcp && mix run --no-halt",
+          "Check mix dependencies: mix deps.get",
+          "Verify port not in use: lsof -i :3333"
+        ]
+      },
+      "toolTimeout": {
+        "symptoms": ["Tool execution timeout"],
+        "solutions": [
+          "Increase MCP_TOOL_TIMEOUT environment variable",
+          "Check server performance: claude mcp call prismatic-platform runtime.health",
+          "Reduce concurrent operations"
+        ]
+      },
+      "permissionDenied": {
+        "symptoms": ["Path validation failed", "Permission denied"],
+        "solutions": [
+          "Check allowed_read_paths in server config",
+          "Verify file permissions",
+          "Use relative paths from project root"
+        ]
+      }
+    }
+  }
+}

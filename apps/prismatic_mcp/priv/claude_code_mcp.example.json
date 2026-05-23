@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "prismatic-platform": {
+      "command": "cd /path/to/prismatic-platform/apps/prismatic_mcp && mix run --no-halt",
+      "args": [],
+      "env": {
+        "MIX_ENV": "dev",
+        "MCP_ENABLE_VERBOSE_LOGGING": "false",
+        "MCP_TOOL_TIMEOUT": "30000"
+      }
+    }
+  }
+}
