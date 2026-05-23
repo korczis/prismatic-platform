@@ -28,7 +28,9 @@ defmodule IR.Evidence do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
+
   require Logger
 
   # === Type Definitions ===
@@ -57,20 +59,21 @@ defmodule IR.Evidence do
 
   @primary_key {:id, :binary_id, autogenerate: true}
   embedded_schema do
-    field :content, :string
-    field :source_type, Ecto.Enum, values: [:observation, :reasoning, :external, :agent_output]
-    field :confidence, :float
-    field :quality, Ecto.Enum, values: [:high, :medium, :low, :unreliable]
-    field :timestamp, :utc_datetime, autogenerate: {DateTime, :utc_now, []}
-    field :source_id, :string
-    field :context, :map, default: %{}
-    field :validation_status, Ecto.Enum, values: [:pending, :validated, :disputed, :rejected], default: :pending
-    field :validation_metadata, :map, default: %{}
+    field(:content, :string)
+    field(:source_type, Ecto.Enum, values: [:observation, :reasoning, :external, :agent_output])
+    field(:confidence, :float)
+    field(:quality, Ecto.Enum, values: [:high, :medium, :low, :unreliable])
+    # Timestamp is always set via put_timestamp/1 in the changeset (single source of truth).
+    field(:timestamp, :utc_datetime)
+    field(:source_id, :string)
+    field(:context, :map, default: %{})
+    field(:validation_status, Ecto.Enum, values: [:pending, :validated, :disputed, :rejected], default: :pending)
+    field(:validation_metadata, :map, default: %{})
 
     # Provenance and lineage
-    field :parent_evidence_ids, {:array, :binary_id}, default: []
-    field :derivation_method, :string
-    field :supporting_data, :map, default: %{}
+    field(:parent_evidence_ids, {:array, :binary_id}, default: [])
+    field(:derivation_method, :string)
+    field(:supporting_data, :map, default: %{})
   end
 
   # === Changeset and Validation ===
@@ -78,26 +81,47 @@ defmodule IR.Evidence do
   @doc """
   Creates a changeset for evidence creation and updates.
 
-  Validates confidence bounds, quality-confidence consistency, and required fields.
+  Validates required fields, confidence bounds, content/source_id format, then
+  infers quality (if not explicitly provided) and runs the quality-confidence
+  consistency check against the final quality value.
+
+  Why inference is part of the changeset: keeping inference here ensures the
+  consistency check sees the *final* quality value, whether caller-provided or
+  inferred. Inferring after the changeset (in `new/1`) would silently bypass
+  the consistency check for the most common code path.
   """
   @spec changeset(%IR.Evidence{}, map()) :: Ecto.Changeset.t()
   def changeset(evidence, attrs) do
     evidence
     |> cast(attrs, [
-      :content, :source_type, :confidence, :quality, :source_id, :context,
-      :validation_status, :validation_metadata, :parent_evidence_ids,
-      :derivation_method, :supporting_data
+      :content,
+      :source_type,
+      :confidence,
+      :quality,
+      :source_id,
+      :context,
+      :validation_status,
+      :validation_metadata,
+      :parent_evidence_ids,
+      :derivation_method,
+      :supporting_data
     ])
     |> validate_required([:content, :source_type, :confidence, :source_id])
     |> validate_confidence()
-    |> validate_quality_confidence_consistency()
     |> validate_content_not_empty()
     |> validate_source_id_format()
+    |> maybe_infer_quality()
+    |> validate_quality_confidence_consistency()
     |> put_timestamp()
+    |> ensure_id()
   end
 
   @doc """
   Creates new evidence with validation.
+
+  Quality is inferred during changeset validation when not explicitly provided,
+  so the returned struct always carries a quality value consistent with its
+  confidence.
 
   ## Examples
 
@@ -111,17 +135,11 @@ defmodule IR.Evidence do
   """
   @spec new(map()) :: {:ok, %IR.Evidence{}} | {:error, Ecto.Changeset.t()}
   def new(attrs) do
-    changeset(%__MODULE__{}, attrs)
-    |> case do
+    case changeset(%__MODULE__{}, attrs) do
       %{valid?: true} = changeset ->
         evidence = apply_changes(changeset)
-        inferred_quality = infer_quality(evidence)
-        updated_evidence = %{evidence | quality: inferred_quality}
-
-        # Emit telemetry
-        emit_evidence_created(updated_evidence)
-
-        {:ok, updated_evidence}
+        emit_evidence_created(evidence)
+        {:ok, evidence}
 
       changeset ->
         {:error, changeset}
@@ -201,14 +219,50 @@ defmodule IR.Evidence do
     source_id = get_field(changeset, :source_id)
 
     if source_id && !String.match?(source_id, ~r/^[a-zA-Z0-9_\-\.]+$/) do
-      add_error(changeset, :source_id, "source_id must contain only alphanumeric, underscore, hyphen, or dot characters")
+      add_error(
+        changeset,
+        :source_id,
+        "source_id must contain only alphanumeric, underscore, hyphen, or dot characters"
+      )
     else
       changeset
     end
   end
 
+  # Infer quality from confidence + source_type when caller didn't provide one.
+  # Only runs when prior validations succeeded (confidence + source_type present
+  # and valid) — otherwise inference would operate on bad data.
+  defp maybe_infer_quality(changeset) do
+    cond do
+      not changeset.valid? ->
+        changeset
+
+      get_field(changeset, :quality) != nil ->
+        changeset
+
+      true ->
+        synthetic = %__MODULE__{
+          confidence: get_field(changeset, :confidence),
+          source_type: get_field(changeset, :source_type)
+        }
+
+        put_change(changeset, :quality, infer_quality(synthetic))
+    end
+  end
+
   defp put_timestamp(changeset) do
     put_change(changeset, :timestamp, DateTime.utc_now())
+  end
+
+  # Embedded-schema primary keys aren't autogenerated by `apply_changes/1` —
+  # autogenerate only fires on `Repo.insert`. Since Evidence is built and used
+  # in-memory (graph memory, cognitive state) without a Repo round-trip, we
+  # generate the id explicitly so callers always receive a fully-formed struct.
+  defp ensure_id(changeset) do
+    case get_field(changeset, :id) do
+      nil -> put_change(changeset, :id, Ecto.UUID.generate())
+      _ -> changeset
+    end
   end
 
   # === Telemetry Integration ===
@@ -246,6 +300,10 @@ defmodule IR.Evidence do
   @doc """
   Creates derived evidence with parent lineage tracking.
 
+  Prepends `parent.id` to any `parent_evidence_ids` the caller provided in
+  `attrs`, preserving multi-parent lineage. Refuses to derive from a parent
+  that has no id (would produce `[nil]` silently otherwise).
+
   ## Examples
 
       iex> parent_evidence = %IR.Evidence{id: "parent-123"}
@@ -258,18 +316,28 @@ defmodule IR.Evidence do
       ...> })
       {:ok, %IR.Evidence{parent_evidence_ids: ["parent-123"]}}
   """
-  @spec derive_from(%IR.Evidence{}, map()) :: {:ok, %IR.Evidence{}} | {:error, Ecto.Changeset.t()}
-  def derive_from(%__MODULE__{id: parent_id}, attrs) do
-    attrs_with_lineage = Map.merge(attrs, %{
-      parent_evidence_ids: [parent_id],
-      derivation_method: attrs[:derivation_method] || "derived"
-    })
+  @spec derive_from(%IR.Evidence{}, map()) ::
+          {:ok, %IR.Evidence{}} | {:error, Ecto.Changeset.t() | :parent_must_have_id}
+  def derive_from(%__MODULE__{id: nil}, _attrs), do: {:error, :parent_must_have_id}
 
-    new(attrs_with_lineage)
+  def derive_from(%__MODULE__{id: parent_id}, attrs) when is_binary(parent_id) do
+    existing_parents =
+      Map.get(attrs, :parent_evidence_ids) ||
+        Map.get(attrs, "parent_evidence_ids") ||
+        []
+
+    attrs
+    |> Map.put(:parent_evidence_ids, Enum.uniq([parent_id | existing_parents]))
+    |> Map.put_new(:derivation_method, "derived")
+    |> new()
   end
 
   @doc """
   Updates validation status with metadata.
+
+  Runs through a changeset so the Ecto.Enum constraint on `:validation_status`
+  rejects invalid atoms (e.g. `:validatd` typos) instead of silently mutating
+  the struct.
 
   ## Examples
 
@@ -283,23 +351,34 @@ defmodule IR.Evidence do
   @spec update_validation_status(%IR.Evidence{}, validation_status(), map()) ::
           {:ok, %IR.Evidence{}} | {:error, Ecto.Changeset.t()}
   def update_validation_status(%__MODULE__{} = evidence, status, metadata \\ %{}) do
-    updated_evidence = %{evidence |
-      validation_status: status,
-      validation_metadata: Map.merge(evidence.validation_metadata, metadata)
-    }
+    merged_metadata = Map.merge(evidence.validation_metadata || %{}, metadata)
 
-    # Emit validation telemetry
-    :telemetry.execute(
-      [:prismatic_ir_pvm, :evidence, :validated],
-      %{count: 1},
-      %{
-        evidence_id: evidence.id,
-        status: status,
-        validator: metadata[:validator] || "unknown"
-      }
-    )
+    changeset =
+      evidence
+      |> cast(
+        %{validation_status: status, validation_metadata: merged_metadata},
+        [:validation_status, :validation_metadata]
+      )
 
-    {:ok, updated_evidence}
+    case changeset do
+      %{valid?: true} = cs ->
+        updated_evidence = apply_changes(cs)
+
+        :telemetry.execute(
+          [:prismatic_ir_pvm, :evidence, :validated],
+          %{count: 1},
+          %{
+            evidence_id: evidence.id,
+            status: status,
+            validator: metadata[:validator] || "unknown"
+          }
+        )
+
+        {:ok, updated_evidence}
+
+      cs ->
+        {:error, cs}
+    end
   end
 
   # === Utility Functions ===

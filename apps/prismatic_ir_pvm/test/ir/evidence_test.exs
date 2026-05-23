@@ -26,7 +26,8 @@ defmodule IR.EvidenceTest do
       assert evidence.source_type == :observation
       assert evidence.confidence == 0.95
       assert evidence.source_id == "api_monitor"
-      assert evidence.quality == :high  # Inferred from high confidence + observation
+      # Inferred from high confidence + observation
+      assert evidence.quality == :high
       assert evidence.validation_status == :pending
       assert is_binary(evidence.id)
       assert %DateTime{} = evidence.timestamp
@@ -44,7 +45,8 @@ defmodule IR.EvidenceTest do
       attrs = %{
         content: "Test content",
         source_type: :observation,
-        confidence: 1.5,  # Invalid
+        # Invalid
+        confidence: 1.5,
         source_id: "test_source"
       }
 
@@ -54,7 +56,8 @@ defmodule IR.EvidenceTest do
 
     test "fails with empty content" do
       attrs = %{
-        content: "   ",  # Whitespace only
+        # Whitespace only
+        content: "   ",
         source_type: :observation,
         confidence: 0.8,
         source_id: "test_source"
@@ -69,7 +72,8 @@ defmodule IR.EvidenceTest do
         content: "Test content",
         source_type: :observation,
         confidence: 0.8,
-        source_id: "invalid source!"  # Contains space and exclamation
+        # Contains space and exclamation
+        source_id: "invalid source!"
       }
 
       assert {:error, changeset} = Evidence.new(attrs)
@@ -139,6 +143,49 @@ defmodule IR.EvidenceTest do
       assert {:ok, derived} = Evidence.derive_from(parent, attrs)
       assert derived.derivation_method == "derived"
     end
+
+    test "rejects parent with nil id" do
+      parent = %Evidence{id: nil}
+
+      attrs = %{
+        content: "Should not be created",
+        source_type: :reasoning,
+        confidence: 0.7,
+        source_id: "reasoning_engine"
+      }
+
+      assert {:error, :parent_must_have_id} = Evidence.derive_from(parent, attrs)
+    end
+
+    test "preserves caller-supplied additional parent ids (multi-hop lineage)" do
+      parent = %Evidence{id: "immediate-parent"}
+
+      attrs = %{
+        content: "Multi-hop derivation",
+        source_type: :reasoning,
+        confidence: 0.8,
+        source_id: "reasoning_engine",
+        parent_evidence_ids: ["ancestor-1", "ancestor-2"]
+      }
+
+      assert {:ok, derived} = Evidence.derive_from(parent, attrs)
+      assert derived.parent_evidence_ids == ["immediate-parent", "ancestor-1", "ancestor-2"]
+    end
+
+    test "deduplicates parent id when caller already included it" do
+      parent = %Evidence{id: "p1"}
+
+      attrs = %{
+        content: "Avoid duplicate parent",
+        source_type: :reasoning,
+        confidence: 0.8,
+        source_id: "reasoning_engine",
+        parent_evidence_ids: ["p1", "p2"]
+      }
+
+      assert {:ok, derived} = Evidence.derive_from(parent, attrs)
+      assert derived.parent_evidence_ids == ["p1", "p2"]
+    end
   end
 
   # === Validation Status Tests ===
@@ -168,6 +215,25 @@ defmodule IR.EvidenceTest do
       assert {:ok, updated} = Evidence.update_validation_status(evidence, :validated, new_metadata)
       assert updated.validation_metadata[:existing_field] == "existing_value"
       assert updated.validation_metadata[:validator] == "new_validator"
+    end
+
+    test "rejects invalid status atom via Ecto.Enum (does not silently mutate)" do
+      evidence = %Evidence{validation_status: :pending, validation_metadata: %{}}
+
+      assert {:error, %Ecto.Changeset{valid?: false} = cs} =
+               Evidence.update_validation_status(evidence, :validatd, %{})
+
+      assert cs.errors[:validation_status]
+    end
+
+    test "handles nil validation_metadata on existing evidence" do
+      evidence = %Evidence{validation_status: :pending, validation_metadata: nil}
+
+      assert {:ok, updated} =
+               Evidence.update_validation_status(evidence, :validated, %{validator: "v1"})
+
+      assert updated.validation_status == :validated
+      assert updated.validation_metadata[:validator] == "v1"
     end
   end
 
@@ -212,12 +278,16 @@ defmodule IR.EvidenceTest do
   # === Property-Based Tests ===
 
   describe "property-based validation" do
-    property "confidence is always between 0.0 and 1.0 for valid evidence" do
-      check all content <- string(:alphanumeric, min_length: 1),
-                confidence <- float(min: 0.0, max: 1.0),
-                source_type <- member_of([:observation, :reasoning, :external, :agent_output]),
-                source_id <- string(:alphanumeric, min_length: 1) do
-
+    # Generators are constrained so every input is guaranteed valid — any
+    # {:error, _} is a real regression, not a generator artefact, so the
+    # property requires success on every iteration.
+    property "every valid input produces an evidence with inferred quality consistent with confidence" do
+      check all(
+              content <- string(:alphanumeric, min_length: 1),
+              confidence <- float(min: 0.0, max: 1.0),
+              source_type <- member_of([:observation, :reasoning, :external, :agent_output]),
+              source_id <- string(:alphanumeric, min_length: 1)
+            ) do
         attrs = %{
           content: content,
           source_type: source_type,
@@ -225,39 +295,32 @@ defmodule IR.EvidenceTest do
           source_id: source_id
         }
 
-        case Evidence.new(attrs) do
-          {:ok, evidence} ->
-            assert evidence.confidence >= 0.0
-            assert evidence.confidence <= 1.0
-            assert evidence.quality in [:high, :medium, :low, :unreliable]
-
-          {:error, _changeset} ->
-            # Some generated strings might be invalid, that's OK
-            :ok
-        end
+        assert {:ok, evidence} = Evidence.new(attrs)
+        assert evidence.confidence == confidence
+        assert evidence.quality in [:high, :medium, :unreliable]
+        # Quality-confidence consistency invariant must hold post-inference.
+        if evidence.quality == :high, do: assert(evidence.confidence >= 0.8)
+        if evidence.quality == :unreliable, do: assert(evidence.confidence <= 0.3)
       end
     end
 
-    property "quality inference is consistent" do
-      check all confidence <- float(min: 0.0, max: 1.0),
-                source_type <- member_of([:observation, :reasoning, :external, :agent_output]) do
-
+    property "quality inference returns only values infer_quality/1 can produce" do
+      check all(
+              confidence <- float(min: 0.0, max: 1.0),
+              source_type <- member_of([:observation, :reasoning, :external, :agent_output])
+            ) do
         evidence = %Evidence{confidence: confidence, source_type: source_type}
         quality = Evidence.infer_quality(evidence)
 
-        # Verify consistency rules
+        # infer_quality/1 never returns :low; assertion is tight so a future
+        # regression returning :low would fail here instead of silently passing.
+        assert quality in [:high, :medium, :unreliable]
+
         case {confidence, source_type} do
-          {c, :observation} when c >= 0.9 ->
-            assert quality == :high
-
-          {c, :reasoning} when c >= 0.8 ->
-            assert quality == :high
-
-          {c, _} when c < 0.3 ->
-            assert quality == :unreliable
-
-          _ ->
-            assert quality in [:high, :medium, :low, :unreliable]
+          {c, :observation} when c >= 0.9 -> assert quality == :high
+          {c, :reasoning} when c >= 0.8 -> assert quality == :high
+          {c, _} when c < 0.3 -> assert quality == :unreliable
+          _ -> :ok
         end
       end
     end
