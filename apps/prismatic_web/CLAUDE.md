@@ -792,6 +792,35 @@ config :prismatic_web, :telemetry,
 
 ### Common Issues
 
+#### Multi-Address WebSocket Support
+
+**Status**: Dev binds IPv6 wildcard (`::`) so both `localhost` and `127.0.0.1` reach the listener via dual-stack (2026-05-23).
+
+- **Primary binding**: IPv6 wildcard `::` on port 4000 — reached by both `localhost:4000` (resolves to `::1` on modern macOS) and `127.0.0.1:4000` via the dual-stack socket.
+- **Linux & macOS**: Native dual-stack — no auxiliary listener needed.
+- **Per-env contract helper**: `PrismaticWeb.Endpoint.primary_bind_ip/1` documents the intended IP tuple per env (`:dev` → `::`, `:test` → `127.0.0.1`, `:prod` → `0.0.0.0`). The per-env config files (`config/dev.exs`, `config/prod.exs`) currently inline their tuples with rationale comments; migrating those to read from `primary_bind_ip/1` is a follow-up.
+
+**Verification Commands**:
+```bash
+# Check IPv6 binding (both addresses route here)
+lsof -nP -iTCP:4000 -sTCP:LISTEN
+# Expected: beam.smp on [::]:4000
+
+# Test WebSocket connectivity (both should work)
+curl -i -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
+  -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: ***REMOVED***' \
+  'http://127.0.0.1:4000/live/websocket?vsn=2.0.0'
+
+curl -i -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
+  -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: ***REMOVED***' \
+  'http://localhost:4000/live/websocket?vsn=2.0.0'
+```
+
+**Related Files**:
+- `lib/prismatic_web/endpoint.ex` — `primary_bind_ip/1` helper + dual-stack rationale in `@moduledoc`
+- `config/dev.exs` — dev binding config (currently `127.0.0.1` per inline historical rationale; intended end-state is `primary_bind_ip(:dev)` = `::`)
+- `test/prismatic_web/endpoint_binding_test.exs` — unit pin for the `primary_bind_ip/1` contract
+
 #### LiveView Connection Issues
 
 ```elixir
