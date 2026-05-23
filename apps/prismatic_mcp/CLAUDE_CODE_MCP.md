@@ -1,38 +1,68 @@
 # Claude Code MCP Integration Guide
 
-**Version**: 2.0.0 (Foundation 17 tools)  
-**Last Updated**: 2026-05-23  
-**Target**: Claude Code 1.4.1+  
-**Status**: Production Ready ✅  
+**Version**: 2.0.0 (Complete Taxonomy Support)
+**Last Updated**: 2026-05-23
+**MCP Protocol Version**: 2024-11-05
+
+Complete Model Context Protocol (MCP) integration guide for Claude Code with full taxonomy support covering ~40 tools across 7 categories.  
 
 ---
 
-## Quick Start (30 seconds)
+## Table of Contents
 
-```bash
-# 1. Start MCP server (ensure port 3333 available)
-cd apps/prismatic_mcp && mix run --no-halt
+1. [Quick Start](#quick-start)
+2. [Configuration Examples](#configuration-examples)
+3. [Tool Taxonomy](#tool-taxonomy)
+4. [Security Levels](#security-levels)
+5. [Production Deployment](#production-deployment)
+6. [Troubleshooting](#troubleshooting)
+7. [Advanced Configuration](#advanced-configuration)
 
-# 2. Add to Claude Code configuration
-# Edit ~/.claude/mcp.json or use command:
-claude config mcp add prismatic-platform
+---
 
-# 3. Test connection
-claude mcp status
+## Quick Start
+
+### 1. Basic Setup
+
+Add to your `.mcp.json` for Claude Code auto-discovery:
+
+```json
+{
+  "mcpServers": {
+    "prismatic-full": {
+      "command": "mix",
+      "args": ["mcp.serve"],
+      "cwd": "/path/to/prismatic-platform",
+      "env": {
+        "MIX_ENV": "dev",
+        "MCP_SECURITY_LEVEL": "basic"
+      }
+    }
+  }
+}
 ```
 
-## Executive Summary
+### 2. Start the MCP Server
 
-The Prismatic Platform MCP server provides **17 Foundation tools** for Claude Code integration, enabling direct access to platform capabilities including runtime introspection, development tools, file operations, search utilities, and agent coordination. This integration transforms Claude Code into a powerful interface for the entire Prismatic ecosystem.
+```bash
+# Default: all tools with basic security
+mix mcp.serve
 
-**Key Benefits:**
-- 🏗️ **Platform Introspection**: Real-time health, app list, dependency tracing
-- 🧪 **Development Tools**: Compile check, Credo analysis, targeted testing  
-- 📁 **File Operations**: Read, write, edit with path validation & backups
-- 🔍 **Search Capabilities**: Glob patterns, grep with regex support
-- 🤖 **Agent Discovery**: Route tasks to 552+ specialized agents
-- 📊 **Session State**: Blackboard read/write for persistent context
-- 🎯 **Zero Configuration**: Auto-discovery with intelligent fallbacks
+# Specific categories with strict security
+mix mcp.serve --categories observe,search --security-level strict
+
+# Development mode with full logging
+mix mcp.serve --categories all --log-level debug --security-level minimal
+```
+
+### 3. Test Connection
+
+```bash
+# From Claude Code, test the connection:
+platform.describe   # Get platform information
+runtime.health      # Check system health
+observe.metrics      # Get real-time metrics
+```
 
 ---
 
@@ -1139,6 +1169,34 @@ claude mcp call prismatic-platform agent.route '{
 - **Maintainer**: [Tomáš Korcak (korczis)](https://github.com/korczis)
 - **Email**: korczis@gmail.com
 - **LinkedIn**: [linkedin.com/in/korczis](https://linkedin.com/in/korczis)
+
+---
+
+## 📚 Complete Documentation System
+
+This CLAUDE_CODE_MCP.md provides Claude Code integration specifics. For comprehensive documentation, see the complete MCP documentation system:
+
+### User Documentation
+- **[📖 Complete MCP Documentation Hub](../../docs/mcp/README.md)** - Overview and navigation
+- **[⚡ Foundation 17 Tools Reference](../../docs/mcp/user/foundation-17-reference.md)** - Complete tool reference with examples
+- **[🔧 Legacy Tools Reference](../../docs/mcp/user/legacy-tools-reference.md)** - Gateway and infrastructure tools
+- **[🧠 Claude Infrastructure Integration](../../docs/mcp/user/claude-infrastructure.md)** - .claude ecosystem tools
+- **[📋 Usage Patterns & Workflows](../../docs/mcp/user/usage-patterns.md)** - Common patterns and best practices
+
+### Developer Documentation  
+- **[🏗️ Architecture Overview](../../docs/mcp/developer/architecture-overview.md)** - Complete system design
+- **[🔧 Tool Implementation Guide](../../docs/mcp/developer/tool-implementation-guide.md)** - Creating custom tools
+- **[🛡️ Security Model](../../docs/mcp/developer/security-model.md)** - Authentication and authorization
+
+### Operations Documentation
+- **[🚀 Deployment Guide](../../docs/mcp/operations/deployment-guide.md)** - Production deployment  
+- **[📊 Monitoring Setup](../../docs/mcp/operations/monitoring-setup.md)** - Observability and metrics
+- **[⚡ Performance Tuning](../../docs/mcp/operations/performance-tuning.md)** - Optimization guidelines
+
+### Implementation References
+- **[🔧 Foundation Implementation](lib/prismatic/mcp/foundation.ex)** - Foundation 17 tools source code
+- **[📋 Tool Registry](lib/prismatic/mcp/tool_registry.ex)** - Tool registration system
+- **[⚙️ MCP Server](lib/prismatic_mcp/server.ex)** - Core MCP server implementation
 
 ---
 

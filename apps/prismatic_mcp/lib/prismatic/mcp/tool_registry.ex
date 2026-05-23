@@ -77,6 +77,40 @@ defmodule Prismatic.MCP.ToolRegistry do
     registry.count
   end
 
+  @doc """
+  Registers a batch of tools at once.
+  """
+  @spec register_tool_batch(t(), [tool()]) :: t()
+  def register_tool_batch(registry, tools) do
+    Enum.reduce(tools, registry, fn tool, acc -> register_tool(acc, tool) end)
+  end
+
+  @doc """
+  Returns every tool whose `:taxonomy_category` field matches `category`.
+  """
+  @spec get_tools_by_category(t(), atom()) :: [tool()]
+  def get_tools_by_category(registry, category) do
+    registry.tools
+    |> Map.values()
+    |> Enum.filter(fn tool -> Map.get(tool, :taxonomy_category) == category end)
+  end
+
+  @doc """
+  Returns a taxonomy summary with per-category counts.
+  """
+  @spec get_taxonomy_summary(t()) :: map()
+  def get_taxonomy_summary(registry) do
+    categories = [:observe, :search, :memory, :act, :verify, :operate, :reason]
+
+    category_counts =
+      Map.new(categories, fn cat -> {cat, length(get_tools_by_category(registry, cat))} end)
+
+    %{
+      total_tools: registry.count,
+      taxonomy_categories: category_counts
+    }
+  end
+
   # GenServer callbacks
 
   @impl true

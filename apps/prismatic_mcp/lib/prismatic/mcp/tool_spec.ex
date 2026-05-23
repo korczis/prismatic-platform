@@ -38,6 +38,7 @@ defmodule Prismatic.MCP.ToolSpec do
           name: String.t(),
           summary: String.t(),
           category: atom(),
+          taxonomy_category: atom() | nil,
           read_only?: boolean(),
           dangerous?: boolean(),
           timeout_ms: pos_integer(),
@@ -55,6 +56,7 @@ defmodule Prismatic.MCP.ToolSpec do
     :summary,
     :handler,
     category: :platform,
+    taxonomy_category: nil,
     read_only?: true,
     dangerous?: false,
     timeout_ms: 30_000,
@@ -81,14 +83,62 @@ defmodule Prismatic.MCP.ToolSpec do
   @spec new(String.t(), String.t(), term(), keyword()) :: t()
   def new(name, summary, handler, opts \\ []) do
     category = opts[:category] || infer_category(name)
+    taxonomy_category = opts[:taxonomy_category] || infer_taxonomy_category(name)
 
     struct!(
       __MODULE__,
       Keyword.merge(
-        [name: name, summary: summary, handler: handler, category: category],
+        [
+          name: name,
+          summary: summary,
+          handler: handler,
+          category: category,
+          taxonomy_category: taxonomy_category
+        ],
         opts
       )
     )
+  end
+
+  # Foundation-to-taxonomy mapping (kept in sync with Prismatic.MCP.Taxonomy).
+  @foundation_to_taxonomy %{
+    "platform.describe" => :observe,
+    "runtime.health" => :observe,
+    "session_context.get" => :observe,
+    "search.glob" => :search,
+    "search.grep" => :search,
+    "agent.discover" => :search,
+    "blackboard.read" => :memory,
+    "blackboard.write" => :memory,
+    "file.write" => :act,
+    "file.edit" => :act,
+    "compile.check" => :act,
+    "test.run" => :act,
+    "credo.check" => :verify,
+    "agent.route" => :operate,
+    "dependency.trace" => :reason,
+    "app.list" => :reason,
+    "file.read" => :reason
+  }
+
+  defp infer_taxonomy_category(name) do
+    case Map.get(@foundation_to_taxonomy, name) do
+      nil ->
+        # Direct category prefix
+        case String.split(name, ".", parts: 2) do
+          ["observe", _] -> :observe
+          ["search", _] -> :search
+          ["memory", _] -> :memory
+          ["act", _] -> :act
+          ["verify", _] -> :verify
+          ["operate", _] -> :operate
+          ["reason", _] -> :reason
+          _ -> nil
+        end
+
+      cat ->
+        cat
+    end
   end
 
   @doc """

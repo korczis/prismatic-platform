@@ -74,6 +74,108 @@ defmodule Prismatic.MCP.Foundation do
     |> Map.new(fn spec -> {spec.name, spec} end)
   end
 
+  # Category-tool modules expected by the seven-category taxonomy.
+  # Each is loaded only when present — parallel implementations may
+  # arrive at different times. Stored as strings to defer compile-time
+  # resolution (avoids "module undefined" warnings while categories
+  # are still under construction).
+  @category_tool_module_names [
+    "Elixir.Prismatic.MCP.ObserveTools",
+    "Elixir.Prismatic.MCP.SearchTools",
+    "Elixir.Prismatic.MCP.MemoryTools",
+    "Elixir.Prismatic.MCP.ActTools",
+    "Elixir.Prismatic.MCP.VerifyTools",
+    "Elixir.Prismatic.MCP.OperateTools",
+    "Elixir.Prismatic.MCP.ReasonTools"
+  ]
+
+  @doc """
+  Returns the union of Foundation 17 tools and every available category
+  tool module from the seven-category taxonomy.
+
+  Foundation tools win on name collisions (they are the canonical
+  Claude Code surface). Category modules that are not yet implemented
+  are silently skipped via `Code.ensure_loaded?/1`, allowing parallel
+  development of the taxonomy expansion without breaking integration.
+
+  ## Examples
+
+      iex> specs = Prismatic.MCP.Foundation.all_tool_specs()
+      iex> Map.has_key?(specs, "platform.describe")
+      true
+      iex> map_size(specs) >= 17
+      true
+
+  """
+  @spec all_tool_specs() :: %{String.t() => ToolSpec.t()}
+  def all_tool_specs do
+    foundation = tool_specs()
+
+    category_specs =
+      category_tool_modules()
+      |> Enum.flat_map(&load_module_specs/1)
+      |> Map.new(fn spec -> {spec.name, spec} end)
+
+    # Foundation wins on collisions
+    Map.merge(category_specs, foundation)
+  end
+
+  @doc """
+  Returns a manifest describing which category-tool modules are loaded
+  and how many tools each contributes. Used by integration tests and
+  the platform-describe surface for live introspection.
+  """
+  @spec category_module_manifest() :: %{
+          loaded: %{module() => non_neg_integer()},
+          missing: [module()],
+          total_category_tools: non_neg_integer(),
+          foundation_tools: non_neg_integer(),
+          total_tools: non_neg_integer()
+        }
+  def category_module_manifest do
+    modules = category_tool_modules()
+
+    {loaded, missing} =
+      Enum.split_with(modules, fn mod ->
+        Code.ensure_loaded?(mod) and function_exported?(mod, :tool_specs, 0)
+      end)
+
+    loaded_map =
+      Map.new(loaded, fn mod ->
+        {mod, map_size(apply(mod, :tool_specs, []))}
+      end)
+
+    %{
+      loaded: loaded_map,
+      missing: missing,
+      total_category_tools: Enum.sum(Map.values(loaded_map)),
+      foundation_tools: map_size(tool_specs()),
+      total_tools: map_size(all_tool_specs())
+    }
+  end
+
+  @doc """
+  Returns the list of expected category-tool module names. Tests use
+  this to assert against the taxonomy contract and to skip absent
+  categories gracefully.
+  """
+  @spec expected_category_modules() :: [module()]
+  def expected_category_modules, do: category_tool_modules()
+
+  defp category_tool_modules do
+    Enum.map(@category_tool_module_names, &String.to_atom/1)
+  end
+
+  defp load_module_specs(module) do
+    if Code.ensure_loaded?(module) and function_exported?(module, :tool_specs, 0) do
+      apply(module, :tool_specs, []) |> Map.values()
+    else
+      []
+    end
+  rescue
+    _ in [RuntimeError, ArgumentError, ErlangError] -> []
+  end
+
   # ===========================================================================
   # 1. platform.describe
   # ===========================================================================
