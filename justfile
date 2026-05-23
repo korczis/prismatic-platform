@@ -4098,3 +4098,46 @@ wt-help:
 [no-cd]
 wt-test-suite:
     @"{{justfile_directory()}}/scripts/test/wt/run.sh"
+
+# ============================================================================
+# HOOK MANAGEMENT - Hook Parallelization & Metrics
+# ============================================================================
+
+# Analyze pre-commit hook dependencies and parallelization opportunities.
+[group('hooks')]
+[no-cd]
+hook-analyze:
+    @bash "{{justfile_directory()}}/scripts/hook-dependency-analyzer.sh"
+
+# Run pre-commit hooks with intelligent parallelization (5 phases).
+[group('hooks')]
+[no-cd]
+hook-execute:
+    @bash "{{justfile_directory()}}/scripts/hook-executor.sh"
+
+# Display hook execution metrics aggregation report.
+[group('hooks')]
+[no-cd]
+hook-metrics:
+    @bash "{{justfile_directory()}}/scripts/hook-metrics-aggregator.sh"
+
+# Benchmark current hook execution (establishes baseline).
+[group('hooks')]
+[no-cd]
+hook-benchmark:
+    @echo "=== Hook Execution Benchmark ===" && \
+    for i in 1 2 3; do \
+      echo "" && \
+      echo "Run $i:" && \
+      time bash "{{justfile_directory()}}/scripts/hook-executor.sh" || true; \
+    done && \
+    echo "" && \
+    bash "{{justfile_directory()}}/scripts/hook-metrics-aggregator.sh"
+
+# Show hook parallelization documentation.
+[group('hooks')]
+[no-cd]
+hook-docs:
+    @test -f "{{justfile_directory()}}/docs/development/hook-parallelization-strategy.md" && \
+      cat "{{justfile_directory()}}/docs/development/hook-parallelization-strategy.md" | less || \
+      echo "Documentation not found"

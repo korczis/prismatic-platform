@@ -1,8 +1,8 @@
 # AGENTS.md — Navigační uzel agentního ekosystému
 
-**Verze**: 14.4.0 (devatenáctipilířová doktrína: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE)
-**Poslední aktualizace**: 2026-04-28
-**Statistiky**: 552 agentů | 228 příkazů | 93 aplikací | 26 pre-commit hooků
+**Verze**: 14.5.0 (třiadvacetipilířová doktrína: 3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM+SCTX — SCTX přidáno 2026-05-23)
+**Poslední aktualizace**: 2026-05-23
+**Statistiky**: 552 agentů | 228 příkazů | 93 aplikací | 27 pre-commit hooků (+ SCTX enforcement)
 
 ## 🇨🇿 Jazyková doktrína (CZE pilíř #19) — POVINNÁ PRO VŠECHNY AGENTY
 
@@ -71,6 +71,80 @@ Použij ten, který nejlépe odpovídá session type. Codex a ChatGPT review ses
 - **Doc**: [docs/development/git-worktree-operating-system.md](docs/development/git-worktree-operating-system.md)
 - **Policy**: [.aiad/policies/wos-worktree-os-doctrine.policy.md](.aiad/policies/wos-worktree-os-doctrine.policy.md)
 - **Příkazy**: `just wt-help`
+
+## 📝 Session Context Timestamp Doctrine (SCTX) — Povinný pro agenty tvořící dokumentaci
+
+> 🇨🇿 **Pravidlo**: Agenti generující session-context soubory MUSÍ používat ISO 8601 datumový prefix (`YYYY-MM-DD`) v názvu souboru. Operační paměť platformy závisí na chronologickém řazení rozhodnutí a missí. Bez data nemůže budoucí agent (nebo člověk) určit, VČ se věci staly a v jakém pořadí.
+
+### SCTX: Session Context Timestamp Enforcement
+
+Všechny nové soubory generované agenty v `.claude/session-context/` MUSÍ následovat:
+
+```
+YYYY-MM-DD-{mission-slug}[-phase-indicator].md
+```
+
+**Příklady SPRÁVNÝCH agentních artefaktů**:
+```
+✅ 2026-05-23-archer-supreme-mission-complete.md      (agent: archer-supreme)
+✅ 2026-05-23-mycelialize-orchestration-report.md     (agent: mycelialize)
+✅ 2026-05-23-issue-intelligence-pipeline-phase3.md   (agent: issue-intelligence)
+✅ 2026-05-23-dashboard-chart-js-poc-validated.md     (agent: dashboard-visualization)
+```
+
+### Agent Responsibilities
+
+- **Before creating session file**: Plan filename using TODAY's date + mission slug
+- **During execution**: Track mission status, deliverables, decisions
+- **End of session**: Write to `.claude/session-context/YYYY-MM-DD-{slug}.md` BEFORE final commit
+- **Commit message**: Reference the session file: `docs(session-context): 2026-05-23-{slug}`
+- **Link from MEMORY.md**: Add entry to parent MEMORY.md with relative link to session file
+
+### Enforcement Mechanism
+
+1. **Pre-Commit Hook** (`.githooks/pre-commit.d/75-session-context-timestamp-enforcement.sh`)
+   - Validates all new `.md` files in `.claude/session-context/`
+   - Accepts: `YYYY-MM-DD-{slug}.md` (preferred) OR legacy `{any-name}.md` (for backwards compat)
+   - Rejects: Non-markdown files, invalid directory structure
+   - Blocks: Session context files WITHOUT proper naming (agent responsibility)
+
+2. **CI Gate** (future)
+   - Temporal ordering validation (filename date vs. git commit ±1 day)
+   - Duplicate mission slug detection on same date
+   - Audit report generation
+
+3. **Automatic Archival** (future)
+   - Files >90 days old → `.claude/archives/{YYYY}/session-context/`
+   - Naming preserved; no files are renamed
+   - Archives remain searchable
+
+### Why This Matters for Agents
+
+| Reason | Impact |
+|--------|--------|
+| **Deterministic Retrieval** | `ls .claude/session-context/2026-05-23-*.md` returns today's work; no guessing |
+| **Causal Archaeology** | Future agent reads: "2026-05-23 embodiment phase started" → "2026-05-24 phase1 complete" → traces evolution |
+| **Git History Integration** | Commit date ≈ filename date; easy to correlate with git log |
+| **Cognitive Continuity** | New team member or AI session: timeline is explicit in directory listing |
+| **Immutable Chronology** | Date is in filename, not just metadata; survives renames, copies, archives |
+
+### Quick Agent Commands
+
+```bash
+# Create session file BEFORE commit
+SLUG="archer-supreme-mission-xyz"
+DATE=$(date +%Y-%m-%d)
+touch ".claude/session-context/${DATE}-${SLUG}.md"
+git add ".claude/session-context/${DATE}-${SLUG}.md"
+
+# Verify filename format
+ls -t .claude/session-context/2026*.md | head -5
+
+# Link from MEMORY.md
+echo "- [Mission XYZ](\.claude/session-context/${DATE}-${SLUG}.md)" >> ~/.claude/projects/*/memory/MEMORY.md
+```
+
+**Plná dokumentace**: [.claude/session-context/README.md](.claude/session-context/README.md)
 
 ---
 
@@ -757,9 +831,10 @@ mix mcp.cleanup_orphans --kill       # zabije pouze repo-local orphany
 - **Latest Operations**: `.claude/session-context/LATEST_SESSION.md` (symlink to current session, see [Session Context](.claude/session-context/) for directory index)
 
 **Statistics Source**: `.claude/AGENT_REGISTRY.md` (verified against filesystem)
-**Last Updated**: 2026-03-16 (Modular architecture implementation)
-**Documentation Standard**: AIAD 2.0 + Modular Integration
+**Last Updated**: 2026-05-23 (Session Context Timestamp Enforcement doctrine #23 adoption)
+**Documentation Standard**: AIAD 2.0 + Modular Integration + SCTX enforcement
 **Verification Method**: `find .aiad/agents/ -name '*.md' | wc -l` = 552 | `find .aiad/commands/ -name '*.md' | wc -l` = 228
+**New SCTX Doctrine**: Session-context files MUST use `YYYY-MM-DD-{mission-slug}.md` format; enforced via `.githooks/pre-commit.d/75-session-context-timestamp-enforcement.sh`
 
 ---
 

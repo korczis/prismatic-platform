@@ -1,420 +1,343 @@
 #!/bin/bash
 
 # Session Context File Generator
-# Generates properly timestamped session context files
-# Version: 1.0.0 | Created: 2026-05-22
-# Format: YYYY-MM-DD-{slug}.md (aligned with 97.5% of existing files)
+# Creates properly-formatted session context files with standard headers
+# Version: 2.0.0 | Created: 2026-05-23 | Updated: 2026-05-23
+#
+# Supports two formats:
+#   - Primary (default): YYYY-MM-DD-{slug}.md
+#   - Secondary: YYYY-MM-DD-HHMMSS-{slug}.md (with --with-time)
 
-set -uo pipefail
+set -euo pipefail
 
-# ─── Color codes ───────────────────────────────────────────────────────────
+# Configuration
+readonly SESSION_CONTEXT_DIR=".claude/session-context"
+readonly SCRIPT_NAME="$(basename "$0")"
 
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-CYAN='\033[0;36m'
-YELLOW='\033[1;33m'
-BOLD='\033[1m'
-NC='\033[0m'
+# Colors for output
+readonly RED='\033[0;31m'
+readonly GREEN='\033[0;32m'
+readonly BLUE='\033[0;34m'
+readonly YELLOW='\033[1;33m'
+readonly NC='\033[0m' # No Color
 
-# ─── Configuration ─────────────────────────────────────────────────────────
-
-REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
-    printf "${RED}Error: Not in a git repository${NC}\n" >&2
-    exit 1
+# Print colored output
+print_info() {
+    echo -e "${BLUE}ℹ${NC} $*"
 }
 
-SESSION_CONTEXT_DIR="$REPO_ROOT/.claude/session-context"
-EDITOR="${EDITOR:-vim}"
-TEMPLATE_STYLE="default"  # Can be: default, minimal, full
+print_success() {
+    echo -e "${GREEN}✓${NC} $*"
+}
 
-# ─── Argument parsing ──────────────────────────────────────────────────────
+print_warning() {
+    echo -e "${YELLOW}⚠${NC} $*"
+}
 
-show_help() {
-    cat << 'HELP'
-Usage: scripts/session_context_new.sh <slug> [OPTIONS]
+print_error() {
+    echo -e "${RED}✗${NC} $*" >&2
+}
 
-Generate a new session context file with proper timestamp format.
+# Show usage
+show_usage() {
+    cat <<'EOF'
+USAGE: scripts/session_context_new.sh [OPTIONS] <mission-description>
+
+Create a new session context file with proper timestamped naming.
 
 ARGUMENTS:
-  <slug>                   Kebab-case description (a-z, 0-9, hyphens)
-                          Used in filename: YYYY-MM-DD-<slug>.md
+  mission-description     Human-readable mission description (required)
+                         Example: "archer supreme validation"
 
 OPTIONS:
-  --editor vim|nano|code   Override default editor (default: $EDITOR or vim)
-  --template minimal       Use minimal template (title + empty body)
-  --template full          Use full template with sections
-  --dry-run               Show what would be created, don't create file
-  --help                  Show this help message
+  --date <YYYY-MM-DD>    Custom date (default: today)
+  --with-time            Include HHMMSS in filename (secondary format)
+  --template <name>      Template type: full (default), minimal, quick
+  --dry-run              Preview filename without creating
+  --help                 Show this help message
+
+FORMATS:
+  Primary (default):      YYYY-MM-DD-{slug}.md
+                         Example: 2026-05-23-archer-supreme-validation.md
+
+  Secondary (--with-time): YYYY-MM-DD-HHMMSS-{slug}.md
+                         Example: 2026-05-23-140530-archer-supreme-validation.md
+
+TEMPLATES:
+  full     - Complete sections (Summary, Status, Deliverables, Validation)
+  minimal  - Lightweight format (Title, Status, Summary only)
+  quick    - Single-line mission note format
 
 EXAMPLES:
-  scripts/session_context_new.sh embodiment-phase2-iie-committed
-  scripts/session_context_new.sh dashboard-implementation --editor code
-  scripts/session_context_new.sh final-ma-dd --dry-run
+  # Standard usage (no time component)
+  scripts/session_context_new.sh "archer supreme validation"
 
-HELP
+  # With time component
+  scripts/session_context_new.sh "dashboard phase 1" --with-time
+
+  # Minimal template
+  scripts/session_context_new.sh "ma dd cez REDACTED" --template minimal
+
+  # Custom date
+  scripts/session_context_new.sh "session" --date 2026-05-14 --dry-run
+
+EOF
 }
 
-# ─── Parse arguments ───────────────────────────────────────────────────────
+# Validate date format
+validate_date() {
+    local date_str="$1"
 
-SLUG=""
-DRY_RUN=0
-
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        --help|-h)
-            show_help
-            exit 0
-            ;;
-        --editor)
-            EDITOR="${2:-vim}"
-            shift 2
-            ;;
-        --template)
-            TEMPLATE_STYLE="${2:-default}"
-            shift 2
-            ;;
-        --dry-run)
-            DRY_RUN=1
-            shift
-            ;;
-        --*)
-            printf "${RED}Unknown option: $1${NC}\n" >&2
-            show_help >&2
-            exit 1
-            ;;
-        *)
-            if [[ -z "$SLUG" ]]; then
-                SLUG="$1"
-            else
-                printf "${RED}Error: multiple positional arguments${NC}\n" >&2
-                show_help >&2
-                exit 1
-            fi
-            shift
-            ;;
-    esac
-done
-
-# ─── Validate slug ─────────────────────────────────────────────────────────
-
-if [[ -z "$SLUG" ]]; then
-    printf "${RED}Error: <slug> argument required${NC}\n" >&2
-    show_help >&2
-    exit 1
-fi
-
-if ! [[ "$SLUG" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
-    printf "${RED}Error: slug must be kebab-case (a-z, 0-9, hyphens)${NC}\n" >&2
-    printf "${RED}Invalid slug: %s${NC}\n" "$SLUG" >&2
-    printf "\n${CYAN}Examples of valid slugs:${NC}\n" >&2
-    printf "${CYAN}  - embodiment-phase2-iie${NC}\n" >&2
-    printf "${CYAN}  - dashboard-implementation${NC}\n" >&2
-    printf "${CYAN}  - final-ma-dd${NC}\n" >&2
-    exit 1
-fi
-
-# ─── Generate timestamp ────────────────────────────────────────────────────
-
-# YYYY-MM-DD (ISO 8601) - aligns with 97.5% of existing files
-DATE=$(date +"%Y-%m-%d" 2>/dev/null || {
-    printf "${RED}Error: failed to generate date${NC}\n" >&2
-    exit 1
-})
-
-TIMESTAMP="$DATE"
-FILENAME="${TIMESTAMP}-${SLUG}.md"
-FILEPATH="$SESSION_CONTEXT_DIR/$FILENAME"
-
-# ─── Validate no collision ─────────────────────────────────────────────────
-
-# Check if exact same filename already exists
-if [[ -f "$FILEPATH" ]]; then
-    printf "${YELLOW}Warning: file with name %s already exists${NC}\n" "$FILENAME" >&2
-    printf "${YELLOW}Suggesting alternative with counter...${NC}\n" >&2
-
-    # Add counter until we find a free filename
-    for i in {2..99}; do
-        ALT_FILENAME="${TIMESTAMP}-${SLUG}-${i}.md"
-        ALT_FILEPATH="$SESSION_CONTEXT_DIR/$ALT_FILENAME"
-
-        if [[ ! -f "$ALT_FILEPATH" ]]; then
-            printf "${GREEN}✓ Using alternative: %s${NC}\n" "$ALT_FILENAME" >&2
-            FILENAME="$ALT_FILENAME"
-            FILEPATH="$ALT_FILEPATH"
-            break
-        fi
-    done
-
-    # If still colliding, use timestamp suffix
-    if [[ -f "$FILEPATH" ]]; then
-        TIME_SUFFIX=$(date +"%H%M%S")
-        ALT_FILENAME="${TIMESTAMP}-${TIME_SUFFIX}-${SLUG}.md"
-        ALT_FILEPATH="$SESSION_CONTEXT_DIR/$ALT_FILENAME"
-        printf "${GREEN}✓ Using timestamp suffix: %s${NC}\n" "$ALT_FILENAME" >&2
-        FILENAME="$ALT_FILENAME"
-        FILEPATH="$ALT_FILEPATH"
+    # Check format
+    if ! [[ "$date_str" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+        print_error "Invalid date format: '$date_str' (expected YYYY-MM-DD)"
+        return 1
     fi
-fi
 
-# ─── Verify directory exists ───────────────────────────────────────────────
+    # Validate with date command
+    if ! date -d "$date_str" >/dev/null 2>&1 && ! date -j -f "%Y-%m-%d" "$date_str" >/dev/null 2>&1; then
+        print_error "Invalid date: '$date_str' is not a valid date"
+        return 1
+    fi
 
-if [[ ! -d "$SESSION_CONTEXT_DIR" ]]; then
-    printf "${RED}Error: directory does not exist: %s${NC}\n" "$SESSION_CONTEXT_DIR" >&2
-    exit 1
-fi
+    return 0
+}
 
-# ─── Dry-run mode ─────────────────────────────────────────────────────────
+# Sanitize mission description to slug
+mission_to_slug() {
+    local mission="$1"
 
-if [[ "$DRY_RUN" == 1 ]]; then
-    printf "${CYAN}[DRY-RUN]${NC} Would create:\n" >&2
-    printf "${CYAN}  Path: %s${NC}\n" "$FILEPATH" >&2
-    printf "${CYAN}  Size: ~500 bytes (template)${NC}\n" >&2
-    printf "${CYAN}  Editor: %s${NC}\n" "$EDITOR" >&2
-    exit 0
-fi
+    # Convert to lowercase, replace spaces/underscores with hyphens
+    local slug=$(echo "$mission" | \
+        tr '[:upper:]' '[:lower:]' | \
+        tr '_' '-' | \
+        sed 's/[^a-z0-9-]//g' | \
+        sed 's/--*/-/g' | \
+        sed 's/^-\|-$//g')
 
-# ─── Generate template content ─────────────────────────────────────────────
+    # Limit to 8 words (max 8 hyphen-separated segments)
+    local word_count=$(echo "$slug" | tr '-' '\n' | grep -c . || echo 0)
+    if (( word_count > 8 )); then
+        slug=$(echo "$slug" | cut -d'-' -f1-8)
+        print_warning "Slug truncated to 8 words: $slug"
+    fi
 
-generate_default_template() {
+    echo "$slug"
+}
+
+# Generate standard full template
+template_full() {
     local title="$1"
-    local timestamp="$2"
+    local date="$2"
 
-    cat << TEMPLATE
-# $title
+    cat <<'TEMPLATE_EOF'
+# [TITLE]
 
-**Date**: $timestamp
-**Status**: In Progress
-
----
+**Mission**: [Mission description]
+**Status**: IN PROGRESS
+**Date**: [DATE]
+**Deliverables**: [List deliverables]
 
 ## Summary
 
-[Brief overview of the session work]
+[Executive summary of the session]
 
----
+## Context
 
-## Key Achievements
+[Background and rationale]
 
-- [Achievement 1]
-- [Achievement 2]
-- [Achievement 3]
+## Status
 
----
+- **Progress**: [0-100%]
+- **Blockers**: [Any blockers]
+- **Next Steps**: [What's next]
 
-## Technical Details
+## Validation Results
 
-[Detailed technical information, code examples, decisions]
-
----
-
-## Next Steps
-
-- [ ] Follow-up item 1
-- [ ] Follow-up item 2
-- [ ] Follow-up item 3
-
----
+[Test results, quality checks, doctrine compliance]
 
 ## References
 
-- Issue/PR: [link]
-- Related sessions: [links]
+[Related sessions, issues, PRs, documentation]
 
-TEMPLATE
+---
+
+**Created**: [DATE]
+**Last Updated**: [DATE]
+**Session ID**: [Auto-generated or manual ID]
+TEMPLATE_EOF
 }
 
-generate_minimal_template() {
+# Generate minimal template
+template_minimal() {
     local title="$1"
-    local timestamp="$2"
+    local date="$2"
 
-    cat << TEMPLATE
-# $title
+    cat <<'TEMPLATE_EOF'
+# [TITLE]
 
-**Date**: $timestamp
+**Status**: IN PROGRESS
+**Date**: [DATE]
 
----
+## Summary
 
-[Your session notes here]
-
-TEMPLATE
+[Summary of work]
+TEMPLATE_EOF
 }
 
-generate_full_template() {
+# Generate quick template
+template_quick() {
     local title="$1"
-    local timestamp="$2"
+    local date="$2"
 
-    cat << TEMPLATE
-# $title
+    cat <<'TEMPLATE_EOF'
+# [TITLE]
 
-**Date**: $timestamp
-**Worktree**: [worktree path if applicable]
-**Status**: [In Progress | Complete | Pending Review]
+**Date**: [DATE] | **Status**: IN PROGRESS
 
----
-
-## Executive Summary
-
-[1-2 sentence mission statement]
-
----
-
-## Objectives
-
-1. [Primary objective]
-2. [Secondary objective]
-3. [Tertiary objective]
-
----
-
-## Approach & Methodology
-
-[How you approached this work]
-
----
-
-## Key Achievements
-
-- [Major achievement 1]
-  - [Supporting detail]
-- [Major achievement 2]
-  - [Supporting detail]
-- [Major achievement 3]
-  - [Supporting detail]
-
----
-
-## Technical Implementation
-
-### Architecture Decisions
-
-[Key architectural choices and rationale]
-
-### Code Changes
-
-[Summary of code modifications, files touched, patterns used]
-
-\`\`\`
-[Code example if relevant]
-\`\`\`
-
-### Testing & Validation
-
-[How changes were validated, test coverage, manual testing]
-
----
-
-## Metrics & Performance
-
-| Metric | Before | After | Notes |
-|--------|--------|-------|-------|
-| [Metric 1] | — | — | — |
-| [Metric 2] | — | — | — |
-
----
-
-## Challenges & Resolutions
-
-### Challenge 1
-**Problem**: [Description]
-**Resolution**: [How it was solved]
-**Learning**: [What was learned]
-
-### Challenge 2
-**Problem**: [Description]
-**Resolution**: [How it was solved]
-**Learning**: [What was learned]
-
----
-
-## Integration & Deployment
-
-- **Branch**: [branch name]
-- **Commits**: [commit hashes or count]
-- **Deployment**: [When/how deployed]
-- **Status**: [Status post-deployment]
-
----
-
-## Quality & Compliance
-
-- Doctrine Pillars: ✅ [list of pillars validated]
-- Pre-commit Hooks: ✅ [All passed]
-- CI/CD Status: ✅ [All green]
-- Test Coverage: [Percentage]
-
----
-
-## Next Steps & Follow-ups
-
-- [ ] [Item 1]
-- [ ] [Item 2]
-- [ ] [Item 3]
-
----
-
-## References
-
-**Issues**: [#123, #456]
-**Related PRs**: [MR !123]
-**Related Sessions**: [link to related session contexts]
-**Documentation**: [links to relevant docs]
-
----
-
-## Session Timeline
-
-**Start**: [Time]
-**End**: [Time]
-**Duration**: [X hours]
-**Parallel Sessions**: [If any]
-
-TEMPLATE
+[Quick mission note]
+TEMPLATE_EOF
 }
 
-# ─── Select template based on style ────────────────────────────────────────
+# Main function
+main() {
+    # Parse arguments
+    local mission=""
+    local date=$(date -u +"%Y-%m-%d")
+    local time=$(date -u +"%H%M%S")
+    local with_time=0
+    local template="full"
+    local dry_run=0
 
-TITLE=$(echo "$SLUG" | sed -E 's/-/ /g; s/(^|[[:space:]])([a-z])/\1\U\2/g')
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --date)
+                date="$2"
+                shift 2
+                ;;
+            --with-time)
+                with_time=1
+                shift
+                ;;
+            --template)
+                template="$2"
+                shift 2
+                ;;
+            --dry-run)
+                dry_run=1
+                shift
+                ;;
+            --help)
+                show_usage
+                return 0
+                ;;
+            -*)
+                print_error "Unknown option: $1"
+                show_usage
+                return 1
+                ;;
+            *)
+                mission="$1"
+                shift
+                ;;
+        esac
+    done
 
-case "$TEMPLATE_STYLE" in
-    minimal)
-        CONTENT=$(generate_minimal_template "$TITLE" "$TIMESTAMP")
-        ;;
-    full)
-        CONTENT=$(generate_full_template "$TITLE" "$TIMESTAMP")
-        ;;
-    default|*)
-        CONTENT=$(generate_default_template "$TITLE" "$TIMESTAMP")
-        ;;
-esac
+    # Validate inputs
+    if [[ -z "$mission" ]]; then
+        print_error "Mission description required"
+        show_usage
+        return 1
+    fi
 
-# ─── Write file ────────────────────────────────────────────────────────────
+    if ! validate_date "$date"; then
+        return 1
+    fi
 
-if ! printf '%s\n' "$CONTENT" > "$FILEPATH"; then
-    printf "${RED}Error: failed to create file: %s${NC}\n" "$FILEPATH" >&2
-    exit 1
-fi
+    if ! [[ "$template" =~ ^(full|minimal|quick)$ ]]; then
+        print_error "Invalid template: $template (must be full, minimal, or quick)"
+        return 1
+    fi
 
-printf "${GREEN}✓ Created: %s${NC}\n" "$FILEPATH" >&2
-printf "${GREEN}✓ Timestamp: %s${NC}\n" "$TIMESTAMP" >&2
-printf "${GREEN}✓ Template: %s${NC}\n" "$TEMPLATE_STYLE" >&2
-printf "\n"
+    # Generate filename
+    local slug=$(mission_to_slug "$mission")
+    local filename
+    if (( with_time )); then
+        filename="${date}-${time}-${slug}.md"
+    else
+        filename="${date}-${slug}.md"
+    fi
+    local filepath="${SESSION_CONTEXT_DIR}/${filename}"
 
-# ─── Open in editor ────────────────────────────────────────────────────────
+    # Check if file exists
+    if [[ -f "$filepath" ]]; then
+        print_error "File already exists: $filepath"
+        return 1
+    fi
 
-if ! command -v "$EDITOR" >/dev/null 2>&1; then
-    printf "${YELLOW}Warning: editor not found: %s${NC}\n" "$EDITOR" >&2
-    printf "${YELLOW}File created at: %s${NC}\n" "$FILEPATH" >&2
-    printf "${YELLOW}Open manually to edit${NC}\n" >&2
-    exit 0
-fi
+    # Show what we're about to do
+    print_info "Creating session context file..."
+    echo "  Date: $date"
+    if (( with_time )); then
+        echo "  Time: $time (UTC)"
+    fi
+    echo "  Mission: $mission"
+    echo "  Slug: $slug"
+    echo "  Format: $(( with_time )) && echo 'YYYY-MM-DD-HHMMSS-{slug}' || echo 'YYYY-MM-DD-{slug}'"
+    echo "  Filename: $filename"
+    echo "  Template: $template"
 
-printf "${CYAN}Opening in %s...${NC}\n" "$EDITOR" >&2
-"$EDITOR" "$FILEPATH"
+    # Dry run - just show filename and exit
+    if (( dry_run )); then
+        echo ""
+        print_success "Preview: $filepath"
+        return 0
+    fi
 
-# ─── Post-creation info ────────────────────────────────────────────────────
+    # Create session-context directory if needed
+    if [[ ! -d "$SESSION_CONTEXT_DIR" ]]; then
+        mkdir -p "$SESSION_CONTEXT_DIR"
+        print_info "Created directory: $SESSION_CONTEXT_DIR"
+    fi
 
-printf "\n${GREEN}Session context file ready for git:${NC}\n" >&2
-printf "${CYAN}  git add %s${NC}\n" "$FILEPATH" >&2
-printf "${CYAN}  git commit -m 'docs(session): %s'${NC}\n" "$SLUG" >&2
+    # Generate content based on template
+    local content=""
+    local title=$(echo "$mission" | sed 's/^./\U&/')  # Capitalize first letter
 
-exit 0
+    case "$template" in
+        full)
+            content=$(template_full "$title" "$date")
+            content=$(echo "$content" | sed "s/\[TITLE\]/$title/g" | sed "s/\[DATE\]/$date/g")
+            ;;
+        minimal)
+            content=$(template_minimal "$title" "$date")
+            content=$(echo "$content" | sed "s/\[TITLE\]/$title/g" | sed "s/\[DATE\]/$date/g")
+            ;;
+        quick)
+            content=$(template_quick "$title" "$date")
+            content=$(echo "$content" | sed "s/\[TITLE\]/$title/g" | sed "s/\[DATE\]/$date/g")
+            ;;
+    esac
+
+    # Write file
+    echo "$content" > "$filepath"
+
+    print_success "Created: $filepath"
+
+    # Add to git
+    if git add "$filepath" 2>/dev/null; then
+        print_success "Added to git staging area"
+    else
+        print_warning "Could not add to git (run 'git add $filepath' manually)"
+    fi
+
+    echo ""
+    print_info "Next steps:"
+    echo "  1. Edit: $filepath"
+    echo "  2. Commit: /commit"
+
+    return 0
+}
+
+# Run main function
+main "$@"

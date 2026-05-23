@@ -1,9 +1,9 @@
 # CLAUDE.md — Navigační uzel platformy Prismatic
 
-**Verze**: 19.1.0 (Pilíř #22 TEAM — No Bypass Doctrine — 2026-05-08; CZE pilíř #19 Level 3 BLOCKING)
-**Poslední aktualizace**: 2026-05-01
+**Verze**: 19.2.0 (Pilíř #23 SCTX — Session Context Timestamp Enforcement — 2026-05-23)
+**Poslední aktualizace**: 2026-05-23
 **Statistiky platformy**: 552 AIAD agentů | 228 AIAD příkazů | 92 aplikací | 15 334 zdrojových souborů | 6 501 testovacích souborů | **Skóre zdraví: `mix health.score`** | Validováno přes `mix prismatic.stats.validate`
-**Doktrína**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM** — 22 pilířů vynucování. **Plný popis pilířů, validačních příkazů a banned patterns**: [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md). BURL: [.aiad/policies/burl-base-url-hygiene.policy.md](./.aiad/policies/burl-base-url-hygiene.policy.md). CDUP: [.aiad/policies/cdup-component-duplication-prevention.policy.md](./.aiad/policies/cdup-component-duplication-prevention.policy.md). TEAM: [.aiad/policies/team-no-bypass-doctrine.policy.md](./.aiad/policies/team-no-bypass-doctrine.policy.md).
+**Doktrína**: **3NL+NMND+NWB+FLLM+M5M+NCLB+TACH+ZERO+PERF+SEAL+DEPS+DOCS+OTEL+GITL+KNOW+RDME+NLLB+HYGIENE+CZE+BURL+CDUP+TEAM+SCTX** — 23 pilířů vynucování. **Plný popis pilířů, validačních příkazů a banned patterns**: [Core Enforcement Protocols](.claude/modules/reference/protocols/core-enforcement-protocols.md). BURL: [.aiad/policies/burl-base-url-hygiene.policy.md](./.aiad/policies/burl-base-url-hygiene.policy.md). CDUP: [.aiad/policies/cdup-component-duplication-prevention.policy.md](./.aiad/policies/cdup-component-duplication-prevention.policy.md). TEAM: [.aiad/policies/team-no-bypass-doctrine.policy.md](./.aiad/policies/team-no-bypass-doctrine.policy.md).
 
 > 🇨🇿 **CZE pilíř #19 (Level 3 STRICT — blocking pro P0 cesty)**: Mateřský jazyk pro lidi, anglický pro stroje. Výchozí jazyk odpovědí: čeština (cs-CZ). Identifikátory v kódu, idiomy Elixir/Phoenix, úrovně logu a prefixy konvenčních commitů (`feat:`/`fix:`/`refactor:`/`perf:`/`build:`/`ci:`/`style:`/`test:`/`revert:`) → vždy EN. Plné znění politiky v [.aiad/policies/cze-czech-language-excellence.policy.md](./.aiad/policies/cze-czech-language-excellence.policy.md). Bypass per-commit: `[skip-cze]`. Bypass per-soubor: `<!-- cze-skip -->`. Nouzový bypass: `CZE_BYPASS=1 git commit ...`.
 
@@ -65,6 +65,69 @@ just wt-merge $(just wt-current) main
 
 ---
 
+## 📝 Session Context Timestamp Doctrine (SCTX)
+
+> 🇨🇿 **Princip**: Operační paměť platformy vyžaduje determinístické řazení. Všechny session-context soubory MUSÍ obsahovat ISO 8601 datum v názvu, aby byla zajištěna temporální kontinuita, chronologická prohledatelnost a operační transparentnost rozhodovacího procesu. Bez data není jasné, KDY byla rozhodnutí přijata, v jakém pořadí věci probíhaly a jak se evoluce implementace vyvíjela.
+
+### Mandatory Timestamp Format (SCTX Doctrine)
+
+Všechny nové soubory v `.claude/session-context/` MUSÍ následovat tento formát:
+
+```
+YYYY-MM-DD-{mission-slug}[-phase-indicator].md
+```
+
+**Příklad správného formátu**:
+```
+✅ 2026-05-23-session-context-timestamp-doctrine.md
+✅ 2026-05-22-embodiment-phase2-iie-committed.md
+✅ 2026-05-21-archer-supreme-seo-dominance-phase-4.md
+✅ 2026-05-14-ma-dd-final-delivery.md
+```
+
+**Příklad NESPRÁVNÉHO formátu** (ZABLOKUJE se):
+```
+❌ session-context-timestamp-doctrine.md         # Chybí datum
+❌ 2026-May-23-session-context.md               # Špatný formát data
+❌ 05-23-2026-session-context.md                # Špatné pořadí
+❌ 2026-05-23_session_context.md                # Špatný separator (_)
+```
+
+### Enforcement & Archival
+
+- **Pre-commit Hook** (`.githooks/pre-commit.d/75-session-context-timestamp-enforcement.sh`): Blokuje soubory bez data v názvu
+- **CI Gate**: Validace temporal ordering (datum v názvu vs. git commit date, tolerance ±1 den)
+- **Automatic Archival**: Soubory starší 90 dní se přesunou do `.claude/archives/{YYYY}/session-context/`
+- **Zpětná kompatibilita**: Legacy soubory bez data jsou akceptovány, ale nedoporučují se pro NOVÉ soubory
+
+### WHY: Operační důvody
+
+1. **Deterministic Retrieval** — vyhledání souboru z paměti: "Co jsme dělali 2026-05-22?" → `ls .claude/session-context/2026-05-22-*.md`
+2. **Causal History** — mapování: která rozhodnutí vedla k jakým výsledkům, v jaké posloupnosti
+3. **Git Archaeology** — relace mezi timestamp a git commit history bez zbytečného parsování
+4. **Immutable Chronology** — datum je součást názvu, ne jen obsahu → nevztahuje se na rename
+5. **Cognitive Continuity** — nový člen týmu či AI agent se orientuje v časové ose evolution
+
+### Quick Operations
+
+```bash
+# Posledních 10 session
+ls -t .claude/session-context/2026*.md | head -10
+
+# Vše z dneška
+ls .claude/session-context/$(date +%Y-%m-%d)-*.md
+
+# Missions v určitém období
+ls .claude/session-context/2026-05-{15..22}-*.md
+
+# Hledání dle mission slug
+grep -l "archer-supreme" .claude/session-context/2026*.md
+```
+
+**Plná dokumentace**: [.claude/session-context/README.md](.claude/session-context/README.md)
+
+---
+
 ## 🎯 Intelligent Task Routing / Inteligentní směrování úkolů
 
 **For any task, find the optimal module below:**
@@ -88,18 +151,19 @@ just wt-merge $(just wt-current) main
 
 ## ⚡ Universal Doctrine Enforcement (ABSOLUTE COMPLIANCE — ALL SESSIONS)
 
-**🚨 CRITICAL: 22 pillars MANDATORY every session. Violations result in immediate session termination.**
+**🚨 CRITICAL: 23 pillars MANDATORY every session. Violations result in immediate session termination.**
 
 ```
 3NL + NMND + NWB + FLLM + M5M + NCLB + TACH + ZERO + PERF + SEAL +
 DEPS + DOCS + OTEL + GITL + KNOW + RDME + NLLB + HYGIENE + CZE +
-BURL + CDUP + TEAM
+BURL + CDUP + TEAM + SCTX
 ```
 
 **Enforcement summary**:
-- **Pre-commit BLOCKING (8 pillars)**: ZERO, SEAL, PERF, HYGIENE, NMND, TACH, DEPS, RDME (per `mix.exs:481`)
+- **Pre-commit BLOCKING (9 pillars)**: ZERO, SEAL, PERF, HYGIENE, NMND, TACH, DEPS, RDME, SCTX (per `.githooks/pre-commit.d/75-session-context-*`)
 - **CI BLOCKING via `mix check.doctrines` (17 pillars)**: all except 3NL (architectural) and CZE (separate bash hook)
 - **CZE separate enforcement**: `.githooks/pre-commit.d/44-cze-language-check` (Level 3 STRICT for P0 paths)
+- **SCTX pre-commit enforcement**: `.githooks/pre-commit.d/75-session-context-timestamp-enforcement.sh` (validates session-context filenames)
 - **3NL**: architectural philosophy, no enforcement module
 - **NO CODE / ANALYSIS / RESPONSES violating these principles**
 - **ALL AI tooling MUST enforce doctrine compliance automatically**
@@ -133,6 +197,7 @@ BURL + CDUP + TEAM
 | BURL | Base URL Hygiene | ✅ BLOCK | planned |
 | CDUP | Component Duplication Prevention | ✅ BLOCK (new defs) | planned |
 | TEAM | Team Doctrine — No Bypass | ✅ BLOCK | ✅ |
+| SCTX | Session Context Timestamp Enforcement | ✅ BLOCK | planned |
 
 ### Regression Test Protocol (NON-BYPASSABLE)
 
@@ -331,12 +396,12 @@ just validate-complete-doctrine                 # All doctrine pillars
 
 ---
 
-## Current Status (Version 19)
+## Current Status (Version 19.2)
 
-- **Version**: 19.0.0 (Modulární restrukturalizace 2026-05-01)
+- **Version**: 19.2.0 (Session Context Timestamp Enforcement — SCTX pillar #23, 2026-05-23)
 - **Health Score**: Computed by `mix health.score` (dynamic)
 - **Multi-layer validation**: Pre-commit + CI enforcement active
-- **19 pillars**: Pre-commit blocks 8 pillars per `mix.exs:481` (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME). CI enforces 17 pillars via `mix check.doctrines` (DOCS is CI-only; 3NL has no module; CZE enforced via bash hook).
+- **23 pillars**: Pre-commit blocks 9 pillars (ZERO/SEAL/PERF/HYGIENE/NMND/TACH/DEPS/RDME/SCTX). CI enforces 17 pillars via `mix check.doctrines`. CZE enforced via bash hook. SCTX enforced via pre-commit hook for session-context filenames.
 
 ### Evolution Commands
 
@@ -361,4 +426,4 @@ mix quality.gates               # Quality gates validation
 ---
 
 *Built with precision. Optimized for AI consumption.*
-*Version 19.0.0 | Modular Architecture | Claude Opus 4.7 (1M context) | 2026-05-01*
+*Version 19.2.0 | Modular Architecture | 23-Pillar Doctrine | Session Context Timestamp Enforcement | Claude Opus 4.7 (1M context) | 2026-05-23*

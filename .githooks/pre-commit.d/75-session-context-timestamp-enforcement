@@ -1,18 +1,35 @@
 #!/bin/bash
 
 # Session Context Timestamp Enforcement Hook
-# Part of the SCTX pillar (Session Context Timestamp) doctrine
-# Version: 1.0.0 | Created: 2026-05-22
+# Part of the HYGIENE pillar (Repository cleanliness)
+# Version: 2.0.0 | Created: 2026-05-22 | Updated: 2026-05-23
+#
+# Enforces YYYY-MM-DD-{slug}.md naming convention for session context files.
+# Dual-format compatible: accepts both YYYY-MM-DD-{slug}.md and YYYY-MM-DD-HHMMSS-{slug}.md
+#
+# Examples (BOTH valid):
+#   ✅ 2026-05-22-archer-supreme-validation.md
+#   ✅ 2026-05-22-140530-embodiment-phase2.md
+#   ❌ archer-supreme-2026-05-22.md (wrong order)
+#   ❌ session-2026-05.md (incomplete date)
 
 set -euo pipefail
 
 # Configuration
 readonly HOOK_NAME="session-context-timestamp-enforcement"
 readonly SESSION_CONTEXT_DIR=".claude/session-context"
-readonly REQUIRED_FORMAT="YYYY-MM-DD-{slug}.md"
-readonly DATE_REGEX="^[0-9]{4}-[0-9]{2}-[0-9]{2}"
-readonly FULL_REGEX="^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9](-[a-z0-9]+)*\.md$"
 readonly LOG_FILE=".trinity-hooks.log"
+
+# Regex for YYYY-MM-DD-{slug}.md format (primary)
+# Accepts: date-slug where slug is kebab-case (lowercase alphanumeric + hyphens)
+readonly PRIMARY_REGEX="^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]([a-z0-9-]*[a-z0-9])?\.md$"
+
+# Regex for YYYY-MM-DD-HHMMSS-{slug}.md format (secondary, future-compatible)
+# Accepts: date-time-slug where time is HHMMSS and slug is kebab-case
+readonly SECONDARY_REGEX="^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{6}-[a-z0-9]([a-z0-9-]*[a-z0-9])?\.md$"
+
+# Combined regex accepts either format
+readonly FULL_REGEX="^([0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]([a-z0-9-]*[a-z0-9])?|[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{6}-[a-z0-9]([a-z0-9-]*[a-z0-9])?)\.md$"
 
 # Colors for output
 readonly RED='\033[0;31m'
@@ -48,37 +65,55 @@ check_bypass() {
     return 1
 }
 
-# Validate date component
+# Validate date component (first 10 chars: YYYY-MM-DD)
 validate_date() {
-    local filename="$1"
-    local date_part="${filename:0:10}"  # Extract YYYY-MM-DD
+    local date_str="$1"
 
-    # Basic format check
-    if ! [[ "$date_part" =~ $DATE_REGEX ]]; then
+    # Check format YYYY-MM-DD
+    if ! [[ "$date_str" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
         return 1
     fi
 
-    # Validate with date command (checks if date exists)
-    if ! date -d "$date_part" >/dev/null 2>&1 && ! date -j -f "%Y-%m-%d" "$date_part" >/dev/null 2>&1; then
+    # Validate with date command (both macOS and GNU)
+    if ! date -d "$date_str" >/dev/null 2>&1 && ! date -j -f "%Y-%m-%d" "$date_str" >/dev/null 2>&1; then
         return 1
     fi
 
     return 0
 }
 
-# Validate slug component
-validate_slug() {
-    local filename="$1"
-    local slug_part="${filename:11}"  # Skip YYYY-MM-DD-
-    slug_part="${slug_part%.md}"      # Remove .md extension
+# Validate time component (6 digits: HHMMSS) — optional, for secondary format
+validate_time() {
+    local time_str="$1"
 
-    # Check for valid characters (lowercase alphanumeric + hyphens only)
-    if ! [[ "$slug_part" =~ ^[a-z0-9](-?[a-z0-9]+)*$ ]]; then
+    # Must be exactly 6 digits
+    if ! [[ "$time_str" =~ ^[0-9]{6}$ ]]; then
         return 1
     fi
 
-    # Check word count (max 8 words)
-    local word_count=$(echo "$slug_part" | tr '-' '\n' | wc -l)
+    local hh="${time_str:0:2}"
+    local mm="${time_str:2:2}"
+    local ss="${time_str:4:2}"
+
+    # Validate ranges
+    if [[ "$hh" -gt 23 ]] || [[ "$mm" -gt 59 ]] || [[ "$ss" -gt 59 ]]; then
+        return 1
+    fi
+
+    return 0
+}
+
+# Validate slug component (kebab-case)
+validate_slug() {
+    local slug="$1"
+
+    # Slug must start and end with alphanumeric, hyphens only in middle
+    if ! [[ "$slug" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]]; then
+        return 1
+    fi
+
+    # Check word count (max 8 hyphen-separated segments)
+    local word_count=$(echo "$slug" | tr '-' '\n' | grep -c . || echo 0)
     if (( word_count > 8 )); then
         return 1
     fi
@@ -86,36 +121,89 @@ validate_slug() {
     return 0
 }
 
-# Suggest correct filename
+# Suggest correct filename based on existing content
 suggest_filename() {
     local incorrect_file="$1"
     local base_name="${incorrect_file%.md}"
     local today=$(date -u +"%Y-%m-%d")
 
-    # Try to extract date from filename if present
-    if [[ "$base_name" =~ ([0-9]{4}-[0-9]{2}-[0-9]{2}) ]]; then
+    # Try to extract date from filename if present (YYYY-MM-DD format)
+    if [[ "$base_name" =~ ^([0-9]{4}-[0-9]{2}-[0-9]{2})(.*) ]]; then
         local extracted_date="${BASH_REMATCH[1]}"
-        local slug_part="${base_name/$extracted_date/}"
-        slug_part="${slug_part#-}"  # Remove leading hyphen
-        slug_part="${slug_part%-}"  # Remove trailing hyphen
+        local remainder="${BASH_REMATCH[2]}"
 
-        # Sanitize slug
-        slug_part=$(echo "$slug_part" | tr '[:upper:]' '[:lower:]' | tr '_' '-' | sed 's/[^a-z0-9-]//g' | sed 's/--*/-/g' | sed 's/^-\|-$//g')
+        # Remove leading hyphen from remainder
+        remainder="${remainder#-}"
 
-        if [[ -n "$slug_part" ]]; then
-            echo "${extracted_date}-${slug_part}.md"
+        # Sanitize to kebab-case slug
+        local slug=$(echo "$remainder" | \
+            tr '[:upper:]' '[:lower:]' | \
+            tr '_' '-' | \
+            sed 's/[^a-z0-9-]//g' | \
+            sed 's/--*/-/g' | \
+            sed 's/^-\|-$//g')
+
+        if [[ -n "$slug" ]]; then
+            echo "${extracted_date}-${slug}.md"
         else
             echo "${extracted_date}-session-context.md"
         fi
     else
-        # No date found, use today and create slug from filename
-        local slug=$(echo "$base_name" | tr '[:upper:]' '[:lower:]' | tr '_' '-' | sed 's/[^a-z0-9-]//g' | sed 's/--*/-/g' | sed 's/^-\|-$//g')
+        # No date found, use today and create slug from entire filename
+        local slug=$(echo "$base_name" | \
+            tr '[:upper:]' '[:lower:]' | \
+            tr '_' '-' | \
+            sed 's/[^a-z0-9-]//g' | \
+            sed 's/--*/-/g' | \
+            sed 's/^-\|-$//g')
+
         if [[ -n "$slug" ]]; then
             echo "${today}-${slug}.md"
         else
             echo "${today}-session-context.md"
         fi
     fi
+}
+
+# Validate complete filename (wrapper for both formats)
+validate_filename() {
+    local filename="$1"
+
+    # Must end with .md
+    if ! [[ "$filename" =~ \.md$ ]]; then
+        return 1
+    fi
+
+    local base="${filename%.md}"
+
+    # Try primary format: YYYY-MM-DD-{slug}
+    if [[ "$base" =~ ^([0-9]{4}-[0-9]{2}-[0-9]{2})-(.+)$ ]]; then
+        local date_part="${BASH_REMATCH[1]}"
+        local slug_part="${BASH_REMATCH[2]}"
+
+        if validate_date "$date_part" && validate_slug "$slug_part"; then
+            return 0
+        fi
+    fi
+
+    # Try secondary format: YYYY-MM-DD-HHMMSS-{slug}
+    if [[ "$base" =~ ^([0-9]{4}-[0-9]{2}-[0-9]{2})-([0-9]{6})-(.+)$ ]]; then
+        local date_part="${BASH_REMATCH[1]}"
+        local time_part="${BASH_REMATCH[2]}"
+        local slug_part="${BASH_REMATCH[3]}"
+
+        if validate_date "$date_part" && validate_time "$time_part" && validate_slug "$slug_part"; then
+            return 0
+        fi
+    fi
+
+    return 1
+}
+
+# Extract date from filename (first 10 chars)
+extract_date() {
+    local filename="$1"
+    echo "${filename:0:10}"
 }
 
 # Main validation function
@@ -131,7 +219,7 @@ main() {
     local staged_files=()
     while IFS= read -r -d '' file; do
         staged_files+=("$file")
-    done < <(git diff --cached --name-only --diff-filter=A -z | grep "^${SESSION_CONTEXT_DIR}/" | grep "\.md$" | xargs -0 -I {} basename {} || true)
+    done < <(git diff --cached --name-only --diff-filter=ACM -z 2>/dev/null | grep "^${SESSION_CONTEXT_DIR}/" | grep "\.md$" || true)
 
     # If no session context files staged, exit early
     if [[ ${#staged_files[@]} -eq 0 ]]; then
@@ -140,37 +228,33 @@ main() {
     fi
 
     local violations=()
-    local collision_check=()
+    local collisions=()
+    declare -A date_map  # Maps date -> array of slugs
 
     # Validate each staged file
-    for file in "${staged_files[@]}"; do
-        echo "   📝 Validating: $file"
+    for filepath in "${staged_files[@]}"; do
+        local filename=$(basename "$filepath")
 
-        # Check overall format
-        if ! [[ "$file" =~ $FULL_REGEX ]]; then
-            violations+=("$file")
+        # Skip non-md files and metadata
+        if [[ ! "$filename" =~ \.md$ ]] || [[ "$filename" == "README.md" ]]; then
             continue
         fi
 
-        # Validate date component
-        if ! validate_date "$file"; then
-            violations+=("$file")
+        echo "   📝 Validating: $filename"
+
+        # Check format
+        if ! validate_filename "$filename"; then
+            violations+=("$filename")
             continue
         fi
 
-        # Validate slug component
-        if ! validate_slug "$file"; then
-            violations+=("$file")
-            continue
+        # Extract date for collision detection
+        local date_part=$(extract_date "$filename")
+        if [[ -n "${date_map[$date_part]:-}" ]]; then
+            date_map[$date_part]+=" + $filename"
+        else
+            date_map[$date_part]="$filename"
         fi
-
-        # Check for timestamp collisions
-        local timestamp="${file:0:10}"
-        if [[ " ${collision_check[*]} " =~ " ${timestamp} " ]]; then
-            echo -e "${YELLOW}WARNING: Timestamp collision detected on $timestamp${NC}"
-            log_event "WARN" "Timestamp collision detected: $timestamp"
-        fi
-        collision_check+=("$timestamp")
     done
 
     # Report results
@@ -187,11 +271,12 @@ main() {
             echo ""
         done
 
-        echo -e "${YELLOW}Required format:${NC} $REQUIRED_FORMAT"
+        echo -e "${YELLOW}Required format:${NC} YYYY-MM-DD-{slug}.md"
         echo -e "${YELLOW}Examples:${NC}"
         echo "  ✅ 2026-05-22-archer-supreme-validation.md"
         echo "  ✅ 2026-05-22-dashboard-phase-1.md"
         echo "  ✅ 2026-05-22-session-context.md"
+        echo "  ✅ 2026-05-22-140530-time-stamped-session.md (with HHMMSS)"
         echo ""
         echo -e "${YELLOW}Quick fix:${NC}"
         for violation in "${violations[@]}"; do
@@ -199,14 +284,17 @@ main() {
             echo "  git mv .claude/session-context/$violation .claude/session-context/$suggested"
         done
         echo ""
-        echo -e "${YELLOW}Bypass options:${NC}"
+        echo -e "${YELLOW}Helper script:${NC}"
+        echo "  scripts/session_context_new.sh 'your mission description'"
+        echo ""
+        echo -e "${YELLOW}Bypass options (narrow cases only):${NC}"
         echo "  1. Fix filename (recommended)"
         echo "  2. SESSION_CONTEXT_BYPASS=1 git commit ..."
         echo "  3. Add [HYGIENE:SESSION_CONTEXT] to commit message"
         echo ""
         echo "See: .claude/session-context/README.md#naming-doctrine"
 
-        log_event "ERROR" "Validation failed for files: ${violations[*]}"
+        log_event "ERROR" "Validation failed for ${#violations[@]} files"
         return 1
     fi
 }
