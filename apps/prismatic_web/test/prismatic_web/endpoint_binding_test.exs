@@ -77,14 +77,14 @@ defmodule PrismaticWeb.EndpointBindingTest do
     end
   end
 
-  describe "primary_bind_ip/0 — unknown env safety" do
-    test "unknown environment falls back to a safe default (never raises)" do
-      # Defensive: an unknown env must not crash endpoint boot. The
-      # implementation is free to fall back to :prod's binding, raise
-      # a clear FunctionClauseError at compile-known sites, or return
-      # `{:error, :unknown_env}`. What it MUST NOT do is silently
-      # return a malformed tuple that Bandit will then reject at boot
-      # with a cryptic einval.
+  describe "primary_bind_ip/0 — unknown env handling" do
+    test "unknown environment either raises clearly or returns a valid tuple" do
+      # Per the helper's @doc, unknown env raises FunctionClauseError at the
+      # call site (preferable to silent misbinding). Some implementations may
+      # instead fall back to a safe default tuple — both are acceptable as
+      # long as the failure surface is clear. What it MUST NOT do is silently
+      # return a malformed tuple that Bandit will then reject at boot with a
+      # cryptic einval.
       result =
         try do
           {:ok, Endpoint.primary_bind_ip(:unknown_made_up_env)}

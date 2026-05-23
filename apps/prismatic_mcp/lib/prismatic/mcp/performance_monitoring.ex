@@ -39,7 +39,7 @@ defmodule Prismatic.MCP.PerformanceMonitoring do
   use GenServer
 
   alias Prismatic.MCP.ToolRegistry
-  alias Prismatic.Core.{Telemetry, Storage}
+  # unused: alias Prismatic.Core.{Telemetry, Storage}
 
   require Logger
 
@@ -216,7 +216,7 @@ defmodule Prismatic.MCP.PerformanceMonitoring do
   ## GenServer Implementation
 
   @impl GenServer
-  def init(opts) do
+  def init(_opts) do
     state = %__MODULE__{
       metrics_buffer: :ets.new(:mcp_metrics, [:ordered_set, :public]),
       baselines: %{},
@@ -280,7 +280,7 @@ defmodule Prismatic.MCP.PerformanceMonitoring do
     new_state = %{state | active_alerts: regressions}
 
     if length(regressions) > 0 do
-      Logger.warn(
+      Logger.warning(
         "[PerformanceMonitoring] ⚠️  Detected #{length(regressions)} performance regressions"
       )
 
@@ -533,7 +533,7 @@ defmodule Prismatic.MCP.PerformanceMonitoring do
   end
 
   defp run_tool_benchmarks do
-    tools = ToolRegistry.list_tools()
+    tools = ToolRegistry.list_tools(%{})
 
     Logger.info("[PerformanceMonitoring] Benchmarking #{length(tools)} tools")
 
@@ -641,7 +641,7 @@ defmodule Prismatic.MCP.PerformanceMonitoring do
     execution_compliant and memory_compliant
   end
 
-  defp collect_system_metrics(state) do
+  defp collect_system_metrics(_state) do
     # Collect VM metrics
     memory_info = :erlang.memory()
     total_memory_mb = memory_info[:total] / (1024 * 1024)
@@ -699,9 +699,9 @@ defmodule Prismatic.MCP.PerformanceMonitoring do
 
     keys_to_delete =
       :ets.foldl(
-        fn {{timestamp, _tool, _metric}, _metric_data}, acc ->
+        fn {{timestamp, tool, metric}, _metric_data}, acc ->
           if DateTime.compare(timestamp, cutoff_time) == :lt do
-            [{timestamp, _tool, _metric} | acc]
+            [{timestamp, tool, metric} | acc]
           else
             acc
           end
@@ -758,7 +758,7 @@ defmodule Prismatic.MCP.PerformanceMonitoring do
 
   defp handle_telemetry_event(
          [:mcp, :tool, :execute, :exception],
-         measurements,
+         _measurements,
          metadata,
          _config
        ) do

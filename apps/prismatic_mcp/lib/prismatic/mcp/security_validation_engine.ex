@@ -27,8 +27,7 @@ defmodule Prismatic.MCP.SecurityValidationEngine do
 
   use GenServer
 
-  alias Prismatic.MCP.{SecurityPolicy, ToolRegistry, ErrorTaxonomy}
-  alias Prismatic.Core.{Telemetry, Audit}
+  alias Prismatic.MCP.ToolRegistry
 
   require Logger
 
@@ -194,7 +193,7 @@ defmodule Prismatic.MCP.SecurityValidationEngine do
 
     try do
       # Get all tools for validation
-      tools = ToolRegistry.list_tools()
+      tools = ToolRegistry.list_tools(%{})
       Logger.info("[SecurityValidationEngine] Validating #{length(tools)} tools")
 
       # Validate each tool
@@ -315,7 +314,7 @@ defmodule Prismatic.MCP.SecurityValidationEngine do
 
   ## Private Implementation
 
-  defp validate_tool_impl(tool_spec, opts) do
+  defp validate_tool_impl(tool_spec, _opts) do
     tool_name = tool_spec["name"] || "unknown"
 
     # 1. Classify tool by risk level
@@ -366,8 +365,6 @@ defmodule Prismatic.MCP.SecurityValidationEngine do
 
   defp classify_tool_risk(tool_spec) do
     tool_name = tool_spec["name"] || ""
-    description = tool_spec["description"] || ""
-    parameters = tool_spec["parameters"] || %{}
 
     cond do
       # File system operations
@@ -438,7 +435,7 @@ defmodule Prismatic.MCP.SecurityValidationEngine do
     }
   end
 
-  defp validate_auth_requirements(tool_spec, classification) do
+  defp validate_auth_requirements(_tool_spec, classification) do
     # Higher risk tools should have stronger auth requirements
     auth_required = classification in [:dangerous, :mutation]
 
@@ -483,7 +480,7 @@ defmodule Prismatic.MCP.SecurityValidationEngine do
     end
   end
 
-  defp aggregate_validation_results(results, audit_id) do
+  defp aggregate_validation_results(results, _audit_id) do
     total_tools = length(results)
     secure_tools = Enum.count(results, &(&1.security_level == :secure))
     warning_tools = Enum.count(results, &(&1.security_level == :warning))
@@ -652,33 +649,23 @@ defmodule Prismatic.MCP.SecurityValidationEngine do
   end
 
   defp generate_tool_recommendations(security_level, vulnerabilities, parameter_security) do
-    recommendations = []
+    base =
+      case security_level do
+        :critical -> ["URGENT: Address critical security vulnerabilities before deployment"]
+        :warning -> ["Review and mitigate security warnings"]
+        _ -> []
+      end
 
-    case security_level do
-      :critical ->
-        recommendations = [
-          "URGENT: Address critical security vulnerabilities before deployment" | recommendations
-        ]
-
-      :warning ->
-        recommendations = ["Review and mitigate security warnings" | recommendations]
-
-      _ ->
-        recommendations
-    end
-
-    if length(vulnerabilities) > 0 do
-      recommendations = [
-        "Fix #{length(vulnerabilities)} detected vulnerabilities" | recommendations
-      ]
-    end
-
-    if not parameter_security.valid do
-      recommendations = ["Implement proper parameter validation schema" | recommendations]
-    end
-
-    recommendations
+    base
+    |> maybe_prepend(
+      length(vulnerabilities) > 0,
+      "Fix #{length(vulnerabilities)} detected vulnerabilities"
+    )
+    |> maybe_prepend(not parameter_security.valid, "Implement proper parameter validation schema")
   end
+
+  defp maybe_prepend(list, true, item), do: [item | list]
+  defp maybe_prepend(list, false, _item), do: list
 
   defp generate_audit_id do
     timestamp = DateTime.utc_now() |> DateTime.to_unix()

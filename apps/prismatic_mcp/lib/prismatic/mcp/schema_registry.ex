@@ -60,8 +60,6 @@ defmodule Prismatic.MCP.SchemaRegistry do
   use GenServer
   require Logger
 
-  alias Prismatic.MCP.Schema
-
   # Type definitions
   # "1.0.0"
   @type schema_version :: String.t()
@@ -337,9 +335,6 @@ defmodule Prismatic.MCP.SchemaRegistry do
 
       {:error, reason, details} ->
         {:reply, {:error, reason, details}, state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
     end
   end
 

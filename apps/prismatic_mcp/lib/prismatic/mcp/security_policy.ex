@@ -221,6 +221,7 @@ defmodule Prismatic.MCP.SecurityPolicy do
   Classify tool by risk level based on characteristics.
   """
   @spec classify_risk_level(ToolSpec.t()) :: risk_level()
+  def classify_risk_level(%ToolSpec{auth_scope: "mcp:admin"}), do: :administrative
   def classify_risk_level(%ToolSpec{dangerous?: true}), do: :dangerous
   def classify_risk_level(%ToolSpec{read_only?: true}), do: :read_only
 

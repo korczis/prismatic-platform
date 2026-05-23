@@ -560,7 +560,7 @@ defmodule Prismatic.MCP.ActTools do
     start_time = System.monotonic_time(:millisecond)
 
     env = Map.to_list(opts.environment || %{})
-    timeout_ms = (opts.timeout_seconds || 30) * 1000
+    _timeout_ms = (opts.timeout_seconds || 30) * 1000
 
     case System.cmd(command, args,
            cd: opts.working_directory,
@@ -620,7 +620,7 @@ defmodule Prismatic.MCP.ActTools do
 
   defp create_file_backup(_path, false), do: {:ok, %{created: false, reason: "disabled"}}
 
-  defp apply_file_modifications(file_path, modifications, atomic) do
+  defp apply_file_modifications(_file_path, modifications, atomic) do
     # Mock implementation - would apply modifications to file content
     if atomic do
       # Apply all modifications in a single operation

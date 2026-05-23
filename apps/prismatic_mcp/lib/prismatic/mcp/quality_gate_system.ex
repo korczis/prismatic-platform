@@ -20,8 +20,7 @@ defmodule Prismatic.MCP.QualityGateSystem do
 
   use GenServer
 
-  alias Prismatic.MCP.{SecurityPolicy, ToolRegistry, Taxonomy}
-  alias Prismatic.Core.Telemetry
+  alias Prismatic.MCP.ToolRegistry
 
   require Logger
 
@@ -396,7 +395,7 @@ defmodule Prismatic.MCP.QualityGateSystem do
 
     # Get all tools and validate security
     tools =
-      case ToolRegistry.list_tools() do
+      case ToolRegistry.list_tools(%{}) do
         tools when is_list(tools) -> tools
         # Fallback for test environment
         _ -> []
@@ -521,7 +520,7 @@ defmodule Prismatic.MCP.QualityGateSystem do
     {:ok, %{compliant: compliant, classification: classification}}
   end
 
-  defp validate_tool_performance(tool_spec, _opts) do
+  defp validate_tool_performance(_tool_spec, _opts) do
     # Simulate performance validation
     {:ok, %{compliant: true, execution_time: 45.2}}
   end
@@ -601,7 +600,7 @@ defmodule Prismatic.MCP.QualityGateSystem do
     end
   end
 
-  defp load_baseline_metrics(version) do
+  defp load_baseline_metrics(_version) do
     # In real implementation, would load from storage
     {:ok,
      %{
@@ -611,7 +610,7 @@ defmodule Prismatic.MCP.QualityGateSystem do
      }}
   end
 
-  defp measure_current_metrics(version) do
+  defp measure_current_metrics(_version) do
     # In real implementation, would run benchmarks
     {:ok,
      %{

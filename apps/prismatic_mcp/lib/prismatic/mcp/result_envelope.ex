@@ -53,8 +53,6 @@ defmodule Prismatic.MCP.ResultEnvelope do
 
   require Logger
 
-  alias Prismatic.MCP.ErrorTaxonomy
-
   @type success_status :: :success | :error
   @type tool_version :: String.t()
   @type audit_id :: String.t()
@@ -158,7 +156,6 @@ defmodule Prismatic.MCP.ResultEnvelope do
 
   # Current envelope schema version
   @current_schema_version "1.2.0"
-  @default_timeout_ms 30_000
 
   @doc """
   Create a new result envelope.

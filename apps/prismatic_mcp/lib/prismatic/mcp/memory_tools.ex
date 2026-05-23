@@ -323,9 +323,6 @@ defmodule Prismatic.MCP.MemoryTools do
              data: data,
              timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
            }}
-
-        {:error, reason} ->
-          {:error, "Context operation failed: #{reason}"}
       end
     rescue
       error in [RuntimeError, ArgumentError, ErlangError] ->
@@ -469,7 +466,7 @@ defmodule Prismatic.MCP.MemoryTools do
     end
   end
 
-  defp store_value(key, value, ttl_seconds, metadata) do
+  defp store_value(key, value, ttl_seconds, _metadata) do
     # Mock implementation - would use ETS, Redis, or database
     storage_result = %{
       backend: "mock_storage",
@@ -650,7 +647,7 @@ defmodule Prismatic.MCP.MemoryTools do
     end)
   end
 
-  defp get_session_context(session_id, context_type, include_metadata) do
+  defp get_session_context(session_id, context_type, _include_metadata) do
     # Mock implementation - would integrate with actual session storage
     mock_context = %{
       session_id: session_id || "current",

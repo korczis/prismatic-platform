@@ -626,7 +626,7 @@ defmodule Prismatic.MCP.SearchTools do
     filters
   end
 
-  defp perform_file_search(base_path, search_opts, max_results) do
+  defp perform_file_search(_base_path, search_opts, max_results) do
     # Implementation would use File.ls/1, Path.wildcard/1, and file filtering
     # For now, return mock results
     mock_files = [
@@ -713,7 +713,7 @@ defmodule Prismatic.MCP.SearchTools do
     end)
   end
 
-  defp perform_content_search(files, regex, context_lines, max_matches, max_file_size) do
+  defp perform_content_search(_files, _regex, _context_lines, max_matches, _max_file_size) do
     # Mock implementation - would read files and search with regex
     mock_matches = [
       %{
@@ -768,7 +768,7 @@ defmodule Prismatic.MCP.SearchTools do
     end
   end
 
-  defp perform_docs_search(search_config, max_results) do
+  defp perform_docs_search(_search_config, max_results) do
     # Mock implementation - would search README, @moduledoc, @doc, etc.
     mock_results = [
       %{
@@ -793,7 +793,7 @@ defmodule Prismatic.MCP.SearchTools do
     Enum.take(mock_results, max_results)
   end
 
-  defp perform_history_search(search_config, max_results) do
+  defp perform_history_search(_search_config, max_results) do
     # Mock implementation - would use git log and grep
     mock_results = [
       %{

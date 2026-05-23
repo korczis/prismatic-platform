@@ -55,7 +55,7 @@ defmodule Prismatic.MCP.ParameterProcessor do
 
   require Logger
 
-  alias Prismatic.MCP.{SchemaRegistry, CoercionEngine, ErrorTaxonomy}
+  alias Prismatic.MCP.{SchemaRegistry, CoercionEngine}
 
   # Type definitions
   @type processing_result :: {:ok, map()} | {:error, [validation_error()]}

@@ -48,7 +48,7 @@ defmodule Prismatic.MCP.Taxonomy do
   for backward compatibility while enabling new taxonomic organization.
   """
 
-  alias Prismatic.MCP.ToolSpec
+  # unused: alias Prismatic.MCP.ToolSpec
 
   @categories %{
     observe: %{

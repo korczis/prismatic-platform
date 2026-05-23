@@ -376,7 +376,7 @@ defmodule Prismatic.MCP.OperateTools do
            {:ok, backup_info} <- backup_service_state(service, backup_before_restart),
            {:ok, restart_plan} <-
              build_restart_plan(service, restart_strategy, dependency_restart),
-           {:ok, restart_result} <-
+           {:ok, _restart_result} <-
              execute_restart_plan(restart_plan, %{
                config_reload: config_reload,
                restart_timeout: restart_timeout
@@ -444,7 +444,7 @@ defmodule Prismatic.MCP.OperateTools do
 
   defp validate_service_environment(_), do: :ok
 
-  defp check_service_status(service) do
+  defp check_service_status(_service) do
     # Mock service status check
     # In real implementation, would check via systemctl, supervisor, or process list
     mock_status = %{
@@ -767,7 +767,7 @@ defmodule Prismatic.MCP.OperateTools do
      }}
   end
 
-  defp verify_restart_health(service, nil) do
+  defp verify_restart_health(_service, nil) do
     {:ok, %{checked: false, reason: "no_health_check_url"}}
   end
 

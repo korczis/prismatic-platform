@@ -807,7 +807,7 @@ defmodule Prismatic.MCP.VerifyTools do
     {:ok, results}
   end
 
-  defp calculate_security_risk(security_results, severity_levels) do
+  defp calculate_security_risk(security_results, _severity_levels) do
     total_vulnerabilities =
       Enum.reduce(security_results, 0, fn {_scan_type, result}, acc ->
         case result do
@@ -1009,7 +1009,7 @@ defmodule Prismatic.MCP.VerifyTools do
     end
   end
 
-  defp generate_performance_recommendations(results, baseline, regression_detected) do
+  defp generate_performance_recommendations(results, _baseline, regression_detected) do
     recommendations = []
 
     recommendations =

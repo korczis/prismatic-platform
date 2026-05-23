@@ -813,7 +813,7 @@ defmodule Prismatic.MCP.ReasonTools do
     |> Float.round(1)
   end
 
-  defp generate_analysis_insights(results, config) do
+  defp generate_analysis_insights(_results, config) do
     # Mock insight generation
     patterns =
       if config.pattern_detection do
@@ -989,7 +989,7 @@ defmodule Prismatic.MCP.ReasonTools do
     end
   end
 
-  defp calculate_feasibility_score(rec, context) do
+  defp calculate_feasibility_score(_rec, context) do
     base_feasibility =
       case context.risk_tolerance do
         :high -> 8.0
@@ -1060,7 +1060,7 @@ defmodule Prismatic.MCP.ReasonTools do
     end)
   end
 
-  defp generate_predictions(context, historical_data) do
+  defp generate_predictions(context, _historical_data) do
     # Mock prediction generation
     predictions =
       case context.prediction_type do
@@ -1110,7 +1110,7 @@ defmodule Prismatic.MCP.ReasonTools do
     end)
   end
 
-  defp generate_prediction_scenarios(predictions, _context) do
+  defp generate_prediction_scenarios(_predictions, _context) do
     # Mock scenario generation
     %{
       best_case: "Optimal conditions with improvements implemented",
@@ -1166,7 +1166,7 @@ defmodule Prismatic.MCP.ReasonTools do
     end
   end
 
-  defp extract_key_concepts(subject) do
+  defp extract_key_concepts(_subject) do
     # Mock concept extraction
     [
       "Core functionality",
