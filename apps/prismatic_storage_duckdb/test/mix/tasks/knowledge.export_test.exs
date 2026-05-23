@@ -1,4 +1,4 @@
-defmodule Test.Stub do
+defmodule Test.Stub.KnowledgeExport do
   @moduledoc """
   Stub test to satisfy TACH enforcement (Level 2).
   Real property-based tests in *_property_test.exs files.
