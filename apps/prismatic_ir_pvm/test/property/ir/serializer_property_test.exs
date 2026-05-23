@@ -31,16 +31,6 @@ defmodule Ir.SerializerPropertyTest do
   end
 
   @tag :property
-  property "to_json/1 satisfies properties" do
-    check all _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = IR.Serializer.to_json(_)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "from_json/1 satisfies properties" do
     check all json_string <- StreamData.string(:alphanumeric) do
       # Type preservation: function returns without crashing
@@ -51,30 +41,10 @@ defmodule Ir.SerializerPropertyTest do
   end
 
   @tag :property
-  property "from_json/1 satisfies properties" do
-    check all _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = IR.Serializer.from_json(_)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "validate_json/1 satisfies properties" do
     check all json_string <- StreamData.string(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = IR.Serializer.validate_json(json_string)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "validate_json/1 satisfies properties" do
-    check all _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = IR.Serializer.validate_json(_)
       assert result != nil or is_nil(result)
 
     end

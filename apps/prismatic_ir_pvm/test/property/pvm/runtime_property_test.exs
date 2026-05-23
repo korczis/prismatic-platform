@@ -72,16 +72,6 @@ defmodule Pvm.RuntimePropertyTest do
   end
 
   @tag :property
-  property "execute/1 satisfies properties" do
-    check all runtime <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PVM.Runtime.execute(runtime)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "get_register/2 satisfies properties" do
     check all arg <- StreamData.term(),
             register_name <- non_empty_string() do

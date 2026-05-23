@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Pvm.baselinePropertyTest do
+defmodule Mix.Tasks.Pvm.BaselinePropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Pvm.baseline.
 
@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Pvm.baselinePropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Pvm.baseline
+  alias Mix.Tasks.Pvm.Baseline
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

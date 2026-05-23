@@ -42,16 +42,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
   end
 
   @tag :property
-  property "validate_timestamp_provenance/1 satisfies properties" do
-    check all _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = IRPVM.ArchitectureHardening.validate_timestamp_provenance(_)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "enrich_metadata/3 satisfies properties" do
     check all original_metadata <- StreamData.term(),
             enrichment <- StreamData.term(),
@@ -68,26 +58,6 @@ defmodule IrPvm.ArchitectureHardeningPropertyTest do
     check all map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
       # Type preservation: function returns without crashing
       result = IRPVM.ArchitectureHardening.get_current_metadata(map)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "get_current_metadata/1 satisfies properties" do
-    check all map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = IRPVM.ArchitectureHardening.get_current_metadata(map)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "get_current_metadata/1 satisfies properties" do
-    check all metadata <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = IRPVM.ArchitectureHardening.get_current_metadata(metadata)
       assert result != nil or is_nil(result)
 
     end

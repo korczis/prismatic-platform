@@ -31,26 +31,6 @@ defmodule Beam.ProfilesPropertyTest do
   end
 
   @tag :property
-  property "new/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = Prismatic.IR.BEAM.Constraints.new(opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "new/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = Prismatic.IR.BEAM.Constraints.new(opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "allows_execution?/2 satisfies properties" do
     check all constraints <- StreamData.term(),
             context <- StreamData.string(:alphanumeric) do

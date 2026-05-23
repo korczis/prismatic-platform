@@ -41,26 +41,6 @@ defmodule Ir.EdgePropertyTest do
   end
 
   @tag :property
-  property "unconditional?/1 satisfies properties" do
-    check all arg <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = IR.Edge.unconditional?(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "unconditional?/1 satisfies properties" do
-    check all arg <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = IR.Edge.unconditional?(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "conditional?/1 satisfies properties" do
     check all edge <- StreamData.term() do
       # Type preservation: function returns without crashing

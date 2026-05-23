@@ -50,14 +50,4 @@ defmodule Darwinization.Mycelial.SwarmCoordinatorPropertyTest do
     end
   end
 
-  @tag :property
-  property "set_algorithm/1 satisfies properties" do
-    check all _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = Darwinization.Mycelial.SwarmCoordinator.set_algorithm(_)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 end

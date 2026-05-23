@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Darwin.lineagesPropertyTest do
+defmodule Mix.Tasks.Darwin.LineagesPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Darwin.lineages.
 
@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Darwin.lineagesPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Darwin.lineages
+  alias Mix.Tasks.Darwin.Lineages
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

@@ -42,16 +42,6 @@ defmodule Pvm.Checkpoint.SerializerPropertyTest do
   end
 
   @tag :property
-  property "deserialize/1 satisfies properties" do
-    check all _invalid <- non_empty_string() do
-      # Type preservation: function returns without crashing
-      result = PVM.Checkpoint.Serializer.deserialize(_invalid)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "to_json/1 satisfies properties" do
     check all state <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -82,30 +72,10 @@ defmodule Pvm.Checkpoint.SerializerPropertyTest do
   end
 
   @tag :property
-  property "valid?/1 satisfies properties" do
-    check all _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PVM.Checkpoint.Serializer.valid?(_)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "get_format_info/1 satisfies properties" do
     check all binary <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PVM.Checkpoint.Serializer.get_format_info(binary)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "get_format_info/1 satisfies properties" do
-    check all _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PVM.Checkpoint.Serializer.get_format_info(_)
       assert result != nil or is_nil(result)
 
     end

@@ -61,26 +61,6 @@ defmodule Pvm.InstructionPropertyTest do
   end
 
   @tag :property
-  property "control_flow?/1 satisfies properties" do
-    check all arg <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PVM.Instruction.control_flow?(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "side_effect?/1 satisfies properties" do
-    check all arg <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PVM.Instruction.side_effect?(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "side_effect?/1 satisfies properties" do
     check all arg <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -101,40 +81,10 @@ defmodule Pvm.InstructionPropertyTest do
   end
 
   @tag :property
-  property "parallelizable?/1 satisfies properties" do
-    check all arg <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PVM.Instruction.parallelizable?(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "network_access?/1 satisfies properties" do
     check all arg <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PVM.Instruction.network_access?(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "network_access?/1 satisfies properties" do
-    check all arg <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PVM.Instruction.network_access?(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "data_transformation?/1 satisfies properties" do
-    check all arg <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PVM.Instruction.data_transformation?(arg)
       assert result != nil or is_nil(result)
 
     end

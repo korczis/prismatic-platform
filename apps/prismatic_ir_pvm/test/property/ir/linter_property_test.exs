@@ -61,44 +61,4 @@ defmodule Ir.LinterPropertyTest do
     end
   end
 
-  @tag :property
-  property "rule_description/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = IR.Linter.rule_description(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "rule_description/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = IR.Linter.rule_description(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "rule_description/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = IR.Linter.rule_description(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "rule_description/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = IR.Linter.rule_description(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 end

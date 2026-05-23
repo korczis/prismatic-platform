@@ -75,16 +75,6 @@ defmodule Beam.CapabilityPropertyTest do
   end
 
   @tag :property
-  property "valid?/1 satisfies properties" do
-    check all _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = Prismatic.IR.BEAM.Capability.valid?(_)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "to_map/1 satisfies properties" do
     check all capability <- StreamData.term() do
       # Type preservation: function returns without crashing

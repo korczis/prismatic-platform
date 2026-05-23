@@ -41,16 +41,6 @@ defmodule Ir.NodePropertyTest do
   end
 
   @tag :property
-  property "source_node?/1 satisfies properties" do
-    check all arg <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = IR.Node.source_node?(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "sink_node?/2 satisfies properties" do
     check all arg <- StreamData.term(),
             edges <- StreamData.term() do

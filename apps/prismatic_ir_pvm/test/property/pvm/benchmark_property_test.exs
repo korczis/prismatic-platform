@@ -31,7 +31,7 @@ defmodule Pvm.BenchmarkPropertyTest do
   end
 
   @tag :property
-  property "run/2 satisfies properties" do
+  property "run/2 with term category satisfies properties" do
     check all category <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
@@ -42,51 +42,7 @@ defmodule Pvm.BenchmarkPropertyTest do
   end
 
   @tag :property
-  property "run/2 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PVM.Benchmark.run(arg, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "run/2 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PVM.Benchmark.run(arg, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "run/2 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PVM.Benchmark.run(arg, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "run/2 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PVM.Benchmark.run(arg, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "run/2 satisfies properties" do
+  property "run/2 with atom category satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing

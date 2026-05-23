@@ -37,18 +37,16 @@ defmodule Darwinization.Evolution.ConfigPropertyTest do
       # Type preservation: function returns without crashing
       result = Darwinization.Evolution.Config.merge(config, overrides)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
-  property "merge/2 satisfies properties" do
+  property "merge/2 with override string" do
     check all config <- StreamData.term(),
             overrides <- non_empty_string() do
       # Type preservation: function returns without crashing
       result = Darwinization.Evolution.Config.merge(config, overrides)
       assert result != nil or is_nil(result)
-
     end
   end
 

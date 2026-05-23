@@ -32,31 +32,10 @@ defmodule Pvm.IntegratedExecutorPropertyTest do
   end
 
   @tag :property
-  property "execute/2 satisfies properties" do
-    check all execution_id <- non_empty_string(),
-            program <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = State.execute(execution_id, program)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "get_stats/1 satisfies properties" do
     check all executor <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = State.get_stats(executor)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "get_stats/1 satisfies properties" do
-    check all execution_id <- non_empty_string() do
-      # Type preservation: function returns without crashing
-      result = State.get_stats(execution_id)
       assert result != nil or is_nil(result)
 
     end
@@ -73,30 +52,10 @@ defmodule Pvm.IntegratedExecutorPropertyTest do
   end
 
   @tag :property
-  property "get_performance_breakdown/1 satisfies properties" do
-    check all execution_id <- non_empty_string() do
-      # Type preservation: function returns without crashing
-      result = State.get_performance_breakdown(execution_id)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "stop/1 satisfies properties" do
     check all executor <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = State.stop(executor)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "stop/1 satisfies properties" do
-    check all execution_id <- non_empty_string() do
-      # Type preservation: function returns without crashing
-      result = State.stop(execution_id)
       assert result != nil or is_nil(result)
 
     end

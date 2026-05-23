@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Pvm.estimatePropertyTest do
+defmodule Mix.Tasks.Pvm.EstimatePropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Pvm.estimate.
 
@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Pvm.estimatePropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Pvm.estimate
+  alias Mix.Tasks.Pvm.Estimate
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

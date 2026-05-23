@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Ir.lintPropertyTest do
+defmodule Mix.Tasks.Ir.LintPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Ir.lint.
 
@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Ir.lintPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Ir.lint
+  alias Mix.Tasks.Ir.Lint
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

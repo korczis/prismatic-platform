@@ -32,28 +32,6 @@ defmodule Pvm.FaultModelPropertyTest do
   end
 
   @tag :property
-  property "classify_error/2 satisfies properties" do
-    check all error_msg <- StreamData.term(),
-            context <- StreamData.string(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PVM.FaultModel.classify_error(error_msg, context)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "classify_error/2 satisfies properties" do
-    check all exception <- StreamData.term(),
-            context <- StreamData.string(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PVM.FaultModel.classify_error(exception, context)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "recovery_strategy/1 satisfies properties" do
     check all map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
       # Type preservation: function returns without crashing

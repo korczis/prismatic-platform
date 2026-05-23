@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Pvm.benchmarkPropertyTest do
+defmodule Mix.Tasks.Pvm.BenchmarkPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Pvm.benchmark.
 
@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Pvm.benchmarkPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Pvm.benchmark
+  alias Mix.Tasks.Pvm.Benchmark
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

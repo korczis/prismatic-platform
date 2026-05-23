@@ -21,7 +21,7 @@ defmodule Llm.ConfigPropertyTest do
   defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
-  property "get/1 satisfies properties" do
+  property "get/1 returns result for alphanumeric atoms" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = LLM.Config.get(arg)
@@ -31,7 +31,7 @@ defmodule Llm.ConfigPropertyTest do
   end
 
   @tag :property
-  property "get/1 satisfies properties" do
+  property "get/1 handles any atom input safely" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = LLM.Config.get(arg)
@@ -41,11 +41,12 @@ defmodule Llm.ConfigPropertyTest do
   end
 
   @tag :property
-  property "get/1 satisfies properties" do
+  property "get/1 is idempotent for same input" do
     check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = LLM.Config.get(arg)
-      assert result != nil or is_nil(result)
+      # Idempotency: function returns same result for same input
+      result1 = LLM.Config.get(arg)
+      result2 = LLM.Config.get(arg)
+      assert result1 == result2
 
     end
   end
@@ -55,36 +56,6 @@ defmodule Llm.ConfigPropertyTest do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = LLM.Config.get_api_key(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "get_api_key/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = LLM.Config.get_api_key(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "validate_api_key/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = LLM.Config.validate_api_key(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "validate_api_key/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = LLM.Config.validate_api_key(arg)
       assert result != nil or is_nil(result)
 
     end

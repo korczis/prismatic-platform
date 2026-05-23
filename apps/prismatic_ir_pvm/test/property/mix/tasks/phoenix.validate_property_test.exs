@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Phoenix.validatePropertyTest do
+defmodule Mix.Tasks.Phoenix.ValidatePropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Phoenix.validate.
 
@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Phoenix.validatePropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Phoenix.validate
+  alias Mix.Tasks.Phoenix.Validate
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)

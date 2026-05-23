@@ -423,7 +423,10 @@ defmodule Prismatic.MCP.Foundation do
 
       cmd_args = ["compile", "--return-errors" | warn_arg] ++ app_arg
 
-      case System.cmd("mix", cmd_args, stderr_to_stdout: true, env: [{"MIX_ENV", "dev"}]) do
+      case System.cmd("mix", cmd_args,
+             stderr_to_stdout: true,
+             env: [{to_charlist("MIX_ENV"), to_charlist("dev")}]
+           ) do
         {output, 0} ->
           {:ok, %{status: "success", output: String.trim(output), exit_code: 0}}
 
@@ -1241,18 +1244,6 @@ defmodule Prismatic.MCP.Foundation do
   end
 
   # Helper functions
-
-  # Stub implementations for PathGuard and ContentGuard
-  defmodule PathGuard do
-    def validate_read_path(path), do: {:ok, Path.expand(path)}
-    def validate_write_path(path), do: {:ok, Path.expand(path)}
-    def validate_read_paths(paths), do: {:ok, Enum.map(paths, &Path.expand/1)}
-    def validate_glob_pattern(pattern), do: {:ok, pattern}
-  end
-
-  defmodule ContentGuard do
-    def validate_content(_content, _path), do: {:ok, :valid}
-  end
 
   defp maybe_create_backup(path, true) do
     if File.exists?(path) do

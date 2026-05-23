@@ -41,26 +41,6 @@ defmodule Pvm.StateManager.SnapshotPropertyTest do
   end
 
   @tag :property
-  property "validate/1 satisfies properties" do
-    check all _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PVM.StateManager.Snapshot.validate(_)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "get_registers/1 satisfies properties" do
-    check all arg <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PVM.StateManager.Snapshot.get_registers(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "get_registers/1 satisfies properties" do
     check all arg <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -91,40 +71,10 @@ defmodule Pvm.StateManager.SnapshotPropertyTest do
   end
 
   @tag :property
-  property "deserialize/1 satisfies properties" do
-    check all _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PVM.StateManager.Snapshot.deserialize(_)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
   property "compress/1 satisfies properties" do
     check all snapshot <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PVM.StateManager.Snapshot.compress(snapshot)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "compress/1 satisfies properties" do
-    check all snapshot <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PVM.StateManager.Snapshot.compress(snapshot)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-  @tag :property
-  property "decompress/1 satisfies properties" do
-    check all snapshot <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PVM.StateManager.Snapshot.decompress(snapshot)
       assert result != nil or is_nil(result)
 
     end

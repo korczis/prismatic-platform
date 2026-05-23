@@ -27,18 +27,16 @@ defmodule Darwinization.ConfigPropertyTest do
       # Type preservation: function returns without crashing
       result = Darwinization.Config.put(key, value)
       assert result != nil or is_nil(result)
-
     end
   end
 
   @tag :property
-  property "put/2 satisfies properties" do
+  property "put/2 with key-value pair" do
     check all keys <- StreamData.term(),
             value <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = Darwinization.Config.put(keys, value)
       assert result != nil or is_nil(result)
-
     end
   end
 

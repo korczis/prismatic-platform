@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Darwin.promotePropertyTest do
+defmodule Mix.Tasks.Darwin.PromotePropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Darwin.promote.
 
@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Darwin.promotePropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Darwin.promote
+  alias Mix.Tasks.Darwin.Promote
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
