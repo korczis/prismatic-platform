@@ -349,9 +349,6 @@ defmodule PrismaticWeb.Router do
 
     # Simple landing page controller for UI_PREVIEW mode (no database dependencies)
     get "/legacy-static-landing", LandingController, :index
-
-    # Self-contained strategic presentation (Prismatic × Progressus × REDACTED) served raw from priv/
-    get "/strategic-presentation", StrategicPresentationController, :index
   end
 
   scope "/", PrismaticWeb do
@@ -570,6 +567,10 @@ defmodule PrismaticWeb.Router do
 
     # API documentation redirect
     get "/docs/api", API.RedirectController, :api_docs
+
+    # Self-contained strategic presentation (Prismatic × Progressus × REDACTED) — authenticated:
+    # contains sensitive REDACTED deal terms, named individuals and financial figures
+    get "/strategic-presentation", StrategicPresentationController, :index
 
     # NOTE: DD, OSINT, Academy, Agents LiveView routes are all in /hub scope
     # (see live_session :hub below). DO NOT add GET redirect routes here -
