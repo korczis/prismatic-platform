@@ -12,10 +12,12 @@ defmodule PrismaticWeb.StrategicPresentationControllerTest do
       assert get_resp_header(conn, "content-type") |> List.first() =~ "text/html"
     end
 
-    test "sets a public cache-control header", %{conn: conn} do
+    test "sets a private no-store cache-control header (sensitive, auth-gated)", %{conn: conn} do
       conn = get(conn, "/hub/strategic-presentation")
 
-      assert get_resp_header(conn, "cache-control") |> List.first() =~ "public"
+      cache_control = get_resp_header(conn, "cache-control") |> List.first()
+      assert cache_control =~ "private"
+      assert cache_control =~ "no-store"
     end
 
     test "body contains the legal disclaimer and presentation content", %{conn: conn} do

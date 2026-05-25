@@ -16,7 +16,9 @@ defmodule PrismaticWeb.StrategicPresentationController do
     if File.exists?(path) do
       conn
       |> put_resp_header("content-type", "text/html; charset=utf-8")
-      |> put_resp_header("cache-control", "public, max-age=300")
+      # private/no-store: authenticated route with sensitive content — must not be
+      # stored by shared caches or CDNs where it could reach unauthenticated parties.
+      |> put_resp_header("cache-control", "private, no-store")
       |> send_file(200, path)
     else
       # Defensive: priv asset missing (e.g. not bundled into a release) — fail with a
