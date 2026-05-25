@@ -1,0 +1,2445 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRISMATIC COCKPIT v4.0 | Doctrine & Transaction Intelligence</title>
+    
+    <!-- Premium Typography & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Cybernetic Obsidian Dark Design System & Advanced HSL Tokens */
+        :root {
+            /* Business Mode Color Palette (Default) */
+            --bg-base: hsl(222, 24%, 6%);
+            --bg-surface: hsl(222, 20%, 9%);
+            --bg-card: hsl(222, 16%, 12%);
+            --bg-card-hover: hsl(222, 14%, 16%);
+            
+            --border-base: hsl(222, 12%, 18%);
+            --border-glow: hsla(210, 100%, 60%, 0.15);
+            
+            --text-primary: hsl(0, 0%, 94%);
+            --text-secondary: hsl(220, 14%, 72%);
+            --text-muted: hsl(220, 10%, 50%);
+            
+            --primary: hsl(210, 100%, 56%);
+            --primary-rgb: 0, 132, 255;
+            --primary-glow: hsla(210, 100%, 56%, 0.35);
+            
+            --success: hsl(142, 70%, 45%);
+            --success-glow: hsla(142, 70%, 45%, 0.25);
+            
+            --warning: hsl(38, 92%, 50%);
+            --warning-glow: hsla(38, 92%, 50%, 0.25);
+            
+            --danger: hsl(350, 80%, 50%);
+            --danger-glow: hsla(350, 80%, 50%, 0.25);
+            
+            --accent: hsl(270, 85%, 60%);
+            --accent-glow: hsla(270, 85%, 60%, 0.3);
+            
+            --font-display: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'Fira Code', monospace;
+            
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            
+            --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Tech Mode Variable Overrides (Applied via class) */
+        body.tech-mode {
+            --primary: hsl(270, 85%, 60%);
+            --primary-glow: hsla(270, 85%, 60%, 0.35);
+            --accent: hsl(172, 66%, 45%);
+            --accent-glow: hsla(172, 66%, 45%, 0.3);
+            --bg-base: hsl(240, 20%, 5%);
+            --bg-surface: hsl(240, 18%, 8%);
+        }
+
+        /* Base Resets & Global Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            line-height: 1.5;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: background-color 0.5s ease;
+        }
+
+        /* Cyber Grid Background Effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: 
+                radial-gradient(ellipse at 50% 0%, var(--primary-glow) 0%, transparent 60%),
+                linear-gradient(rgba(18, 24, 38, 0.95), rgba(18, 24, 38, 0.98)),
+                linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            z-index: -1;
+            pointer-events: none;
+            transition: var(--transition-smooth);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-base); }
+        ::-webkit-scrollbar-thumb { background: var(--border-base); border-radius: var(--radius-sm); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        .presentation-container {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            max-width: 1680px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 20px;
+            gap: 16px;
+        }
+
+        /* Header Architecture & Dashboard Switch */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px;
+            background: rgba(18, 24, 38, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 0 15px var(--primary-glow);
+            transition: var(--transition-smooth);
+        }
+
+        .logo-box i {
+            color: white;
+            font-size: 18px;
+        }
+
+        .title-meta h1 {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .title-meta span {
+            font-size: 0.7rem;
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Executive View Toggle Switch */
+        .view-toggle-container {
+            display: flex;
+            background: var(--bg-card);
+            border: 1px solid var(--border-base);
+            padding: 4px;
+            border-radius: 30px;
+            gap: 4px;
+        }
+
+        .toggle-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 6px 16px;
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 20px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition-smooth);
+        }
+
+        .toggle-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 10px var(--primary-glow);
+        }
+
+        /* Main Grid Deck Workspace */
+        .main-deck {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 16px;
+            flex-grow: 1;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            background: rgba(18, 24, 38, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .sidebar-section-title {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+        }
+
+        .slide-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .slide-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.84rem;
+        }
+
+        .slide-nav-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+        }
+
+        .slide-nav-item.active {
+            background: rgba(var(--primary-rgb), 0.08);
+            border-color: rgba(var(--primary-rgb), 0.25);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .slide-nav-item i {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .slide-nav-item.active i {
+            color: var(--primary);
+        }
+
+        /* Stakeholder Focus Panel */
+        .focus-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .focus-tag {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Active Slide Canvas */
+        .slide-canvas {
+            position: relative;
+            background: rgba(18, 24, 38, 0.5);
+            backdrop-filter: blur(24px);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            min-height: 620px;
+            overflow: hidden;
+            transition: border-color 0.5s ease;
+        }
+
+        /* Transition engine classes */
+        .slide-content {
+            display: none;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            flex-grow: 1;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .slide-content.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide-header {
+            margin-bottom: 12px;
+        }
+
+        .slide-category {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .slide-title {
+            font-family: var(--font-display);
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #fff, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 4px;
+        }
+
+        .slide-desc {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            max-width: 900px;
+            font-weight: 300;
+            margin-top: 4px;
+        }
+
+        /* Custom Panels & Layout Grids */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.07);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* Bullet lists */
+        .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .bullet-item { position: relative; padding-left: 24px; font-size: 0.88rem; color: var(--text-secondary); }
+        .bullet-item::before {
+            content: ''; position: absolute; left: 8px; top: 8px; width: 5px; height: 5px;
+            border-radius: 50%; background: var(--primary); box-shadow: 0 0 6px var(--primary);
+        }
+        .bullet-title { display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+
+        /* Dynamic Widget 1: Draggable SVG Topology Network with Live Risk Propagation */
+        .topology-widget-arena {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 20px;
+            height: 440px;
+        }
+
+        .svg-container {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #topology-canvas { width: 100%; height: 100%; }
+
+        .net-node { cursor: grab; transition: transform 0.1s ease; }
+        .net-node:active { cursor: grabbing; }
+        .net-node circle { transition: stroke-width 0.2s ease, fill 0.2s ease; }
+        .net-node:hover circle { stroke-width: 3.5px; filter: drop-shadow(0 0 8px var(--glow)); }
+        
+        .net-edge { stroke-width: 1.5; stroke-dasharray: 4,4; fill: none; transition: var(--transition-smooth); }
+        .net-edge.active-flow { stroke-width: 2.5px; stroke-dasharray: none; stroke: var(--primary); filter: drop-shadow(0 0 4px var(--primary)); }
+        .net-edge.risk-path { stroke: var(--danger) !important; stroke-width: 3px !important; stroke-dasharray: none !important; filter: drop-shadow(0 0 6px var(--danger)); }
+
+        .btn-panel {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            display: flex;
+            gap: 8px;
+            z-index: 5;
+        }
+
+        .mini-btn {
+            background: rgba(18, 24, 38, 0.8);
+            border: 1px solid var(--border-base);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-family: var(--font-mono);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+        }
+
+        .mini-btn:hover { background: var(--bg-card); border-color: var(--text-muted); }
+        .mini-btn.active { background: var(--danger); border-color: var(--danger); color: white; }
+
+        .side-details-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+
+        /* Dynamic Widget 2: Financial Sensitivity Simulator */
+        .simulator-widget-arena {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 24px;
+            height: 440px;
+        }
+
+        .sim-sliders {
+            background: var(--bg-card);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+        }
+
+        .slider-label { color: var(--text-secondary); }
+        .slider-val { color: var(--primary); font-weight: 700; }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            background: var(--border-base);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--primary-glow);
+            transition: var(--transition-smooth);
+        }
+
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .sim-dashboard {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .kpi-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 100px;
+        }
+
+        .kpi-val { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; color: var(--primary); }
+        .kpi-label { font-size: 0.72rem; color: var(--text-secondary); text-transform: uppercase; margin-top: 4px; }
+
+        .chart-mockup {
+            flex-grow: 1;
+            background: rgba(255,255,255,0.01);
+            border: 1px dashed var(--border-base);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 16px 30px;
+            position: relative;
+        }
+
+        .chart-bar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: 60px;
+        }
+
+        .chart-bar-fill {
+            width: 32px;
+            background: linear-gradient(to top, var(--primary), var(--accent));
+            border-radius: 4px;
+            min-height: 10px;
+            transition: height 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 0 15px rgba(var(--primary-rgb), 0.15);
+        }
+
+        .chart-label { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary); text-transform: uppercase; }
+
+        /* Dynamic Widget 3: Deep Claims Auditor & Live OSINT Event Logger */
+        .audit-widget-arena {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+            height: 440px;
+        }
+
+        .log-stream-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .log-events-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }
+
+        .log-event-item {
+            background: rgba(255,255,255,0.01);
+            border: 1px solid var(--border-base);
+            border-radius: 4px;
+            padding: 8px 10px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .log-event-header { display: flex; justify-content: space-between; }
+        .log-event-tag { text-transform: uppercase; font-weight: 700; }
+        .log-event-body { color: var(--text-secondary); font-size: 0.68rem; }
+
+        /* Dynamic Widget 4: Dataroom vs. Prismatic Sémantický Core comparative explorer */
+        .dr-comparative-arena {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            height: 420px;
+        }
+
+        .vdr-box {
+            background: rgba(255,255,255,0.01);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .folder-structure {
+            flex-grow: 1;
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            overflow-y: auto;
+            background: var(--bg-surface);
+        }
+
+        .folder-item { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 4px; cursor: pointer; }
+        .folder-item:hover { background: var(--bg-card); }
+        .folder-item.file { padding-left: 24px; color: var(--text-secondary); }
+
+        .cognition-box {
+            background: rgba(var(--primary-rgb), 0.02);
+            border: 1px solid rgba(var(--primary-rgb), 0.2);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .cognition-viewer {
+            flex-grow: 1;
+            background: var(--bg-surface);
+            border: 1px solid rgba(var(--primary-rgb), 0.3);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            font-size: 0.84rem;
+            overflow-y: auto;
+        }
+
+        /* Strategy Switcher styles */
+        .strat-switcher-panel {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 20px;
+            height: 420px;
+        }
+
+        .strat-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .strat-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .strat-item:hover { border-color: var(--text-muted); background: var(--bg-card-hover); }
+        .strat-item.active { border-color: var(--primary); background: rgba(var(--primary-rgb), 0.04); }
+
+        .strat-body {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+        }
+
+        /* Presentation controls footer */
+        .controls-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: rgba(18, 24, 38, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        .progress-bar-container {
+            flex-grow: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2px;
+            margin: 0 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 2px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .nav-buttons { display: flex; gap: 8px; }
+
+        .btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-base);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            user-select: none;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--bg-card-hover);
+            border-color: var(--text-muted);
+            transform: translateY(-1px);
+        }
+
+        .btn:active:not(:disabled) { transform: translateY(0); }
+        .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: hsl(210, 100%, 65%);
+            border-color: hsl(210, 100%, 65%);
+        }
+
+        .slide-counter { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
+
+        .highlight-box {
+            border-left: 3px solid var(--accent);
+            background: rgba(var(--primary-rgb), 0.03);
+            padding: 12px 16px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        }
+        
+        .highlight-box p { font-size: 0.88rem; font-style: italic; color: var(--text-secondary); }
+
+        /* UPGRADED MODULE 1: OSINT Intelligence Query Terminal */
+        .terminal-box {
+            background: hsl(222, 24%, 4%);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            height: 170px;
+        }
+
+        .terminal-input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px dashed var(--border-base);
+            padding-bottom: 6px;
+        }
+
+        .term-input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--success);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            flex-grow: 1;
+        }
+
+        .terminal-output {
+            overflow-y: auto;
+            flex-grow: 1;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            line-height: 1.4;
+        }
+
+        /* UPGRADED MODULE 2: GHL Contract Compiler */
+        .compiler-arena {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 20px;
+            height: 440px;
+        }
+
+        .compiler-options {
+            background: var(--bg-card);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .option-checkbox-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .option-checkbox-row input {
+            margin-top: 4px;
+        }
+
+        .compiler-output {
+            background: hsl(222, 24%, 4%);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .compiled-text-viewer {
+            flex-grow: 1;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            overflow-y: auto;
+            border: 1px solid var(--border-base);
+            padding: 12px;
+            background: rgba(0,0,0,0.2);
+            line-height: 1.4;
+        }
+
+        /* UPGRADED MODULE 3: Executive Decision Report Generator */
+        .report-builder-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            height: 440px;
+        }
+
+        .report-selectors {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .selector-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .selector-card.active {
+            border-color: var(--primary);
+            background: rgba(var(--primary-rgb), 0.03);
+        }
+
+        .selector-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .selector-desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        .generated-report-card {
+            flex-grow: 1;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* DYNAMIC WIDGET 7: 23-Pillar Platform Doctrine Matrix */
+        .doctrine-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .doctrine-cell {
+            background: var(--bg-card);
+            border: 1px solid var(--border-base);
+            border-radius: 4px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .doctrine-cell:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .doctrine-cell.active {
+            border-color: var(--primary);
+            background: rgba(var(--primary-rgb), 0.06);
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        .doc-abbr {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .doc-level {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            margin-top: 4px;
+            padding: 1px 4px;
+            border-radius: 2px;
+        }
+
+        .lvl-block { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+        .lvl-ci { background: rgba(0, 132, 255, 0.1); color: var(--primary); }
+        .lvl-adv { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+
+        .doctrine-viewer-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-base);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            height: 230px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        @media(max-width: 1200px) {
+            .compiler-arena {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            .compiled-text-viewer { height: 200px; }
+            .report-selectors { grid-template-columns: 1fr; }
+            .doctrine-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        /* iPad landscape (1024x768) */
+        @media(max-width: 1024px) {
+            .slide-title { font-size: 1.55rem; }
+            .doctrine-grid { grid-template-columns: repeat(2, 1fr); }
+            .dr-comparative-arena { grid-template-columns: 1fr 1fr; }
+        }
+
+        /* iPad portrait + small tablet (768px) */
+        @media(max-width: 820px) {
+            .slide-title { font-size: 1.3rem; }
+            .slide-desc { font-size: 0.85rem; }
+            .doctrine-grid { grid-template-columns: 1fr; }
+            .dr-comparative-arena { grid-template-columns: 1fr; }
+            .controls-footer { flex-wrap: wrap; gap: 8px; }
+            .nav-buttons .btn { padding: 8px 12px; font-size: 0.8rem; }
+            .legal-disclaimer-bar { font-size: 0.55rem; padding: 4px 8px; }
+        }
+
+        /* Focus-visible for keyboard navigation accessibility */
+        *:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+            border-radius: 3px;
+        }
+        button:focus-visible, .btn:focus-visible {
+            outline-offset: 3px;
+        }
+
+        /* Skip-to-content (accessibility — visible only when focused via Tab) */
+        .skip-to-content {
+            position: absolute;
+            top: -100px;
+            left: 8px;
+            background: var(--primary);
+            color: var(--bg-base);
+            padding: 8px 14px;
+            border-radius: var(--radius-md);
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            z-index: 10001;
+            transition: top 160ms ease;
+        }
+        .skip-to-content:focus { top: 8px; }
+
+        /* Executive toast (non-blocking) */
+        .exec-toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--primary);
+            border-left: 3px solid var(--primary);
+            color: var(--text-primary);
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--border-glow);
+            z-index: 10000;
+            max-width: 340px;
+            opacity: 0;
+            transform: translateY(-8px);
+            transition: opacity 220ms ease, transform 220ms ease;
+        }
+        .exec-toast.visible { opacity: 1; transform: translateY(0); }
+        .exec-toast .toast-title {
+            font-size: 0.7rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+
+        /* Print stylesheet — executive PDF printout */
+        @media print {
+            body { background: #fff !important; color: #000 !important; }
+            .controls-footer, .nav-buttons, .legal-disclaimer-bar,
+            .switcher-bar, .doctrine-viewer-panel, .live-audit-log {
+                display: none !important;
+            }
+            .slide-content {
+                display: block !important;
+                page-break-after: always;
+                color: #000 !important;
+                background: #fff !important;
+            }
+            .slide-title { color: #000 !important; font-size: 22pt; }
+            .slide-category { color: #444 !important; }
+            .slide-desc, p, span { color: #222 !important; }
+            * { box-shadow: none !important; text-shadow: none !important; }
+        }
+
+        .legal-disclaimer-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 20, 30, 0.96);
+            border-top: 1px solid var(--border-base);
+            padding: 6px 16px;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-align: center;
+            z-index: 9999;
+            line-height: 1.4;
+        }
+        .legal-disclaimer-bar strong { color: var(--text-secondary); }
+        .legal-disclaimer-bar .ld-toggle {
+            background: none;
+            border: 1px solid var(--border-base);
+            color: var(--text-secondary);
+            padding: 2px 8px;
+            border-radius: 3px;
+            margin-left: 8px;
+            cursor: pointer;
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+        }
+        .legal-disclaimer-bar.collapsed .ld-full { display: none; }
+        .legal-disclaimer-bar.collapsed { padding: 4px 16px; }
+    </style>
+</head>
+<body class="business-mode">
+
+    <a href="#main-content" class="skip-to-content">Přeskočit na obsah</a>
+
+    <div class="presentation-container" id="main-content">
+        
+        <!-- Premium Header Panel -->
+        <header>
+            <div class="logo-group">
+                <div class="logo-box" id="header-logo-box">
+                    <i data-lucide="shield-check"></i>
+                </div>
+                <div class="title-meta">
+                    <h1 id="header-title">PRISMATIC COCKPIT v4.0</h1>
+                    <span>Epistemic Intelligence & Doctrine Command</span>
+                </div>
+            </div>
+            
+            <!-- Dashboard View Mode Controller -->
+            <div class="view-toggle-container">
+                <button class="toggle-btn active" id="toggle-biz" onclick="toggleMode('business')">
+                    <i data-lucide="briefcase"></i> Radovan (Business)
+                </button>
+                <button class="toggle-btn" id="toggle-tech" onclick="toggleMode('tech')">
+                    <i data-lucide="cpu"></i> Klob (Technical)
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Grid Deck Workspace -->
+        <main class="main-deck">
+            
+            <!-- Sidebar Navigation Panel -->
+            <aside class="sidebar">
+                <div>
+                    <div class="sidebar-section-title">
+                        <i data-lucide="compass"></i> Navigace
+                    </div>
+                    <ul class="slide-list" style="margin-top: 8px;">
+                        <li class="slide-nav-item active" onclick="goToSlide(0)">
+                            <i data-lucide="rocket"></i> <span>1. Kontext & Deal</span>
+                        </li>
+                        <li class="slide-nav-item" onclick="goToSlide(1)">
+                            <i data-lucide="shield-check"></i> <span>2. Platform Doctrines</span>
+                        </li>
+                        <li class="slide-nav-item" onclick="goToSlide(2)">
+                            <i data-lucide="network"></i> <span>3. Vztahová Topologie</span>
+                        </li>
+                        <li class="slide-nav-item" onclick="goToSlide(3)">
+                            <i data-lucide="folder-search"></i> <span>4. Dataroom vs. Core</span>
+                        </li>
+                        <li class="slide-nav-item" onclick="goToSlide(4)">
+                            <i data-lucide="shield-alert"></i> <span>5. OSINT Claims Terminal</span>
+                        </li>
+                        <li class="slide-nav-item" onclick="goToSlide(5)">
+                            <i data-lucide="sliders"></i> <span>6. Deal Simulator</span>
+                        </li>
+                        <li class="slide-nav-item" onclick="goToSlide(6)">
+                            <i data-lucide="shuffle"></i> <span>7. GHL License Compiler</span>
+                        </li>
+                        <li class="slide-nav-item" onclick="goToSlide(7)">
+                            <i data-lucide="target"></i> <span>8. Executive Report</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-footer" style="margin-top: auto; display: flex; flex-direction: column; gap: 8px;">
+                    <div class="sidebar-section-title">
+                        <i data-lucide="focus"></i> Režim Zobrazení
+                    </div>
+                    <div class="focus-panel" id="focus-panel-container">
+                        <span class="focus-tag" id="focus-meta-tag">BUSINESS PERSPEKTIVA</span>
+                        <div style="font-weight: 700;" id="focus-meta-title">Radovan Janeček</div>
+                        <div style="font-size: 0.72rem; color: var(--text-muted);" id="focus-meta-desc">Optimalizace asymetrie výnosu, kontrola investičních rizik, verifikované claimy v escrow a celkový commercial leverage transakce.</div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Active Slide Viewport -->
+            <section class="slide-canvas">
+
+                <!-- SLIDE 1: Context & Opportunity -->
+                <div class="slide-content active" id="slide-0">
+                    <div class="slide-header">
+                        <span class="slide-category" id="s1-category">01 / Transakční Kontext</span>
+                        <h2 class="slide-title" id="s1-title">Vedlejší efekt M&A, který má větší hodnotu než samotný deal</h2>
+                        <p class="slide-desc" id="s1-desc">Due Diligence a transakční přípravy kolem rezidenčního projektu Nový Zeleneč uvolnily skrytý potenciál: sémantickou revoluci v due diligence procesech.</p>
+                    </div>
+                    
+                    <div class="grid-2" style="flex-grow: 1;">
+                        <div class="glass-card bullet-list" style="justify-content: center;">
+                            <div class="bullet-item">
+                                <span class="bullet-title">Katalyzátor Nový Zeleneč</span>
+                                Během M&A analýzy projektu vznikl asymetricky hodnotný DD model reality, který dalece překračuje standardní VDR dataroom.
+                            </div>
+                            <div class="bullet-item">
+                                <span class="bullet-title">Tomáš Korčák & Prismatic</span>
+                                Vytvořený DD4M&A engine (Prismatic) neřeší pouhý upload dokumentů, ale modeluje realitu a automaticky propaguje rizika.
+                            </div>
+                            <div class="bullet-item">
+                                <span class="bullet-title">Zrůstova rychlá reakce</span>
+                                Lukáše Zrůsta oslovil framework natolik, že okamžitě zahájil odkup stávajícího REDACTED investora a separaci Verzus k produktizaci.
+                            </div>
+                        </div>
+
+                        <div class="glass-card" style="justify-content: center; gap: 16px;">
+                            <h4 style="font-family: var(--font-display); font-size: 1.1rem; color: var(--primary); display: flex; align-items: center; gap: 8px;">
+                                <i data-lucide="brain"></i> Epistemická Infrastruktura vs. Excel
+                            </h4>
+                            <p style="font-size: 0.88rem; color: var(--text-secondary);">
+                                Standardní due diligence dnes spoléhá na digitální chaos: stovky PDF souborů, SharePointy a nepřehledné verze Excel tabulek. Prismatic modeluje reality jako propojené sémantické sítě.
+                            </p>
+                            <div class="highlight-box">
+                                <p id="s1-highlight">"Hodnota transakce nespočívá pouze v samotných datech o pozemcích, ale v epistemické infrastruktuře vybudované nad nimi."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 2: Prismatic Core & 23 Doctrines -->
+                <div class="slide-content" id="slide-1">
+                    <div class="slide-header">
+                        <span class="slide-category" id="s2-category">02 / Platform Doctrine</span>
+                        <h2 class="slide-title" id="s2-title">23 Pilířů Vynucování Platformy Prismatic</h2>
+                        <p class="slide-desc" id="s2-desc">Kliknutím na kteroukoli doktrínu zkompilovanou z jádra ~/dev/prismatic-platform zobrazíte její pravidla, pre-commit status a CI validační testy.</p>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:16px; flex-grow:1;">
+                        <!-- Interactive Doctrine Matrix Grid -->
+                        <div class="doctrine-grid" id="doctrine-matrix-container">
+                            <!-- Injected dynamically via JS -->
+                        </div>
+
+                        <!-- Doctrine detailed viewer panel -->
+                        <div class="doctrine-viewer-panel" id="doctrine-details-view">
+                            <div style="color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem;">[AWAITING DOCTRINE TRIGGER]</div>
+                            <p style="color: var(--text-secondary);">Vyberte kteroukoli doktrínu v mřížce výše pro spuštění hloubkového trace sémantického ujednání a ověření compliance platformy.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 3: Interactive Topology Graph -->
+                <div class="slide-content" id="slide-2">
+                    <div class="slide-header">
+                        <span class="slide-category" id="s3-category">03 / Sémantická Topologie</span>
+                        <h2 class="slide-title" id="s3-title">Interaktivní mapa transakčních vztahů</h2>
+                        <p class="slide-desc" id="s3-desc">Kliknutím na uzly prozkoumejte vlastnické topologie. Zapněte simulátor a sledujte, jak se v reálném čase šíří rizika (Risk Propagation).</p>
+                    </div>
+
+                    <div class="topology-widget-arena">
+                        <div class="svg-container">
+                            <div class="btn-panel">
+                                <button class="mini-btn" id="risk-flow-btn" onclick="toggleRiskFlow()">
+                                    <i data-lucide="alert-octagon"></i> RISK FLOW: OFF
+                                </button>
+                                <button class="mini-btn" onclick="addNewSubNode()">
+                                    <i data-lucide="plus"></i> PŘIDAT STRAT UZEL
+                                </button>
+                            </div>
+                            <svg id="topology-canvas"></svg>
+                        </div>
+                        <div class="side-details-panel" id="topo-details-container">
+                            <div style="border-bottom: 1px solid var(--border-base); padding-bottom: 8px; margin-bottom: 8px;">
+                                <div id="topo-node-type" style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Topologie</div>
+                                <div id="topo-node-name" style="font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; color: var(--primary);">Vyberte Uzel Sítě</div>
+                            </div>
+                            <div id="topo-node-body" style="font-size: 0.82rem; color: var(--text-secondary); flex-grow: 1;">
+                                Kliknutím na jakýkoli uzel v levém schématu se načtou jeho detailní strategic, technical a legal vazby, ownership limity a data-room status.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 4: Dataroom vs Prismatic Sémantický Core comparative explorer -->
+                <div class="slide-content" id="slide-3">
+                    <div class="slide-header">
+                        <span class="slide-category" id="s4-category">04 / Sémantický Srovnávač</span>
+                        <h2 class="slide-title" id="s4-title">Standardní VDR vs. Prismatic Cognition Core</h2>
+                        <p class="slide-desc" id="s4-desc">Proklikejte složky a porovnejte rigidní ukládání souborů vůči inteligentní epistemické síti reality.</p>
+                    </div>
+
+                    <div class="dr-comparative-arena">
+                        <div class="vdr-box">
+                            <h4 style="font-family: var(--font-display); font-size: 1rem; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+                                <i data-lucide="folder" style="color: var(--text-muted);"></i> Standardní Virtual Data Room (VDR)
+                            </h4>
+                            <div class="folder-structure">
+                                <div class="folder-item" onclick="viewVdrFile('folder1')"><i data-lucide="folder" style="color: #ecc94b; width: 14px;"></i> <span>Novy_Zelenec_M&A_Docs/</span></div>
+                                <div class="folder-item file" onclick="viewVdrFile('file1')"><i data-lucide="file-text" style="width: 12px;"></i> <span>Savills_Valuation_FINAL_v6.pdf</span></div>
+                                <div class="folder-item file" onclick="viewVdrFile('file2')"><i data-lucide="file-spreadsheet" style="width: 12px;"></i> <span>Financial_Escrow_Ramec.xlsx</span></div>
+                                <div class="folder-item" onclick="viewVdrFile('folder2')"><i data-lucide="folder" style="color: #ecc94b; width: 14px;"></i> <span>Legal_Separations/</span></div>
+                                <div class="folder-item file" onclick="viewVdrFile('file3')"><i data-lucide="file-text" style="width: 12px;"></i> <span>Able_JV_Smlouva_DRAFT3.docx</span></div>
+                            </div>
+                            <p style="font-size: 0.76rem; color: var(--text-muted); font-style: italic;">
+                                Klasické dataroomy pouze archivují data jako digitální sklep po korporátním rozvodu. Neumí inferenci.
+                            </p>
+                        </div>
+
+                        <div class="cognition-box">
+                            <h4 style="font-family: var(--font-display); font-size: 1rem; color: var(--primary); display: flex; align-items: center; gap: 8px;">
+                                <i data-lucide="brain-circuit" style="color: var(--primary);"></i> Prismatic Epistemická Inference
+                            </h4>
+                            <div class="cognition-viewer" id="cog-viewer-panel">
+                                <div style="color: var(--text-muted); font-family: var(--font-mono); font-size: 0.78rem;">[AWAITING EXPLORER TRIGER]</div>
+                                <p style="margin-top: 10px; color: var(--text-secondary);">Kliknutím na jakýkoli dokument v levém VDR dataroomu spustíte sémantickou analýzu Prismatic. Ukážeme vám, jak systém propojí OSINT, odhalí kontradikce a sémantický drift.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 5: Deep Claims Auditor & OSINT Terminal -->
+                <div class="slide-content" id="slide-4">
+                    <div class="slide-header">
+                        <span class="slide-category" id="s5-category">05 / M&A Claims Audit</span>
+                        <h2 class="slide-title" id="s5-title">OSINT Claims Terminal & Sémantický Audit Log</h2>
+                        <p class="slide-desc" id="s5-desc">Zadejte jméno entity nebo projektu do terminálu níže a vyzkoušejte detailní Prismatic OSINT scanning v reálném čase.</p>
+                    </div>
+
+                    <div class="audit-widget-arena">
+                        <div style="display:flex; flex-direction:column; gap:16px;">
+                            <div class="side-details-panel" style="overflow-y:auto; flex-grow:1; padding:12px;" id="audit-cards-sidebar">
+                                <!-- Claims cards injected via JS -->
+                            </div>
+                            
+                            <!-- UPGRADED OSINT Query Terminal -->
+                            <div class="terminal-box">
+                                <div class="terminal-input-row">
+                                    <span style="color: var(--success); font-weight:700;">prismatic@osint:~$</span>
+                                    <input type="text" class="term-input" id="osint-query-input" placeholder="Zadejte 'REDACTED', 'Lukas REDACTED' nebo 'REDACTED' a stiskněte Enter..." onkeydown="handleTerminalCommand(event)">
+                                </div>
+                                <div class="terminal-output" id="terminal-output-console">
+                                    PŘIPRAVENO. Zadejte název entity pro hloubkové prohledání sémantické sítě.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="log-stream-card">
+                            <h4 style="font-family: var(--font-display); font-size: 1rem; color: var(--primary); display: flex; justify-content: space-between; align-items: center;">
+                                <span><i data-lucide="terminal" style="vertical-align: middle; margin-right: 6px;"></i> Prismatic Live Sémantický Audit Log</span>
+                                <span class="badge badge-primary" style="font-size: 0.6rem;">Scraping OSINT Active</span>
+                            </h4>
+                            <div class="log-events-container" id="live-audit-log-stream">
+                                <!-- Log stream events injected dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 6: Deal Simulator -->
+                <div class="slide-content" id="slide-5">
+                    <div class="slide-header">
+                        <span class="slide-category" id="s6-category">06 / Strategický Simulátor</span>
+                        <h2 class="slide-title" id="s6-title">Deal Sensitivity & Risk Simulator</h2>
+                        <p class="slide-desc" id="s6-desc">Upravujte transakční parametry v reálném čase a okamžitě vyhodnoťte strategické dopady na NPV, IP autonomii a riziko.</p>
+                    </div>
+
+                    <div class="simulator-widget-arena">
+                        <div class="sim-sliders">
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <span class="slider-label">Escrow commitment (M CZK)</span>
+                                    <span class="slider-val" id="val-escrow">5M</span>
+                                </div>
+                                <input type="range" id="slide-escrow" min="1" max="25" value="5" oninput="runDealSimulation()">
+                            </div>
+                            
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <span class="slider-label">Investiční polštář (M CZK)</span>
+                                    <span class="slider-val" id="val-cushion">100M</span>
+                                </div>
+                                <input type="range" id="slide-cushion" min="10" max="200" value="100" oninput="runDealSimulation()">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <span class="slider-label">IP Royalty Rate (%)</span>
+                                    <span class="slider-val" id="val-royalty">4%</span>
+                                </div>
+                                <input type="range" id="slide-royalty" min="1" max="15" value="4" oninput="runDealSimulation()">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <span class="slider-label">Legal Separation Speed</span>
+                                    <span class="slider-val" id="val-speed">Normal</span>
+                                </div>
+                                <input type="range" id="slide-speed" min="1" max="3" value="2" oninput="runDealSimulation()">
+                            </div>
+                        </div>
+
+                        <div class="sim-dashboard">
+                            <div class="kpi-cards">
+                                <div class="kpi-card">
+                                    <div class="kpi-val" id="kpi-npv">105M CZK</div>
+                                    <div class="kpi-label">Projected NPV of Deal</div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-val" id="kpi-autonomy">95%</div>
+                                    <div class="kpi-label">IP Autonomy Rating</div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-val" id="kpi-risk" style="color: var(--warning);">Medium</div>
+                                    <div class="kpi-label">Overall Risk Moat</div>
+                                </div>
+                            </div>
+
+                            <div class="chart-mockup">
+                                <div class="chart-bar-container">
+                                    <div class="chart-bar-fill" id="bar-value" style="height: 120px;"></div>
+                                    <span class="chart-label">Commercial Upside</span>
+                                </div>
+                                <div class="chart-bar-container">
+                                    <div class="chart-bar-fill" id="bar-moat" style="height: 160px; background: var(--accent);"></div>
+                                    <span class="chart-label">IP Moat Defense</span>
+                                </div>
+                                <div class="chart-bar-container">
+                                    <div class="chart-bar-fill" id="bar-complexity" style="height: 80px; background: var(--warning);"></div>
+                                    <span class="chart-label">Governance Risk</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 7: GHL Contract Compiler -->
+                <div class="slide-content" id="slide-6">
+                    <div class="slide-header">
+                        <span class="slide-category" id="s7-category">07 / IP Boundary Protection</span>
+                        <h2 class="slide-title" id="s7-title">GHL License & IP Assignment Clause Compiler</h2>
+                        <p class="slide-desc" id="s7-desc">Zaškrtněte parametry ochrany IP a okamžitě zkompilujte bezpečné české znění smluvní doložky o ochraně jádra Prismatic pod licencí GHL.</p>
+                    </div>
+
+                    <div class="compiler-arena">
+                        <div class="compiler-options">
+                            <h4 style="font-family: var(--font-display); font-size: 1rem; color: var(--primary); margin-bottom: 8px;">Parametry Ujednání:</h4>
+                            
+                            <label class="option-checkbox-row">
+                                <input type="checkbox" id="opt-1" checked onchange="compileGhlClause()">
+                                <div>
+                                    <strong>Výhradní autorské vlastnictví Korčáka</strong>
+                                    <div style="font-size:0.75rem; color:var(--text-muted);">Progressus/Able získávají pouze oprávnění k užití (licenci).</div>
+                                </div>
+                            </label>
+
+                            <label class="option-checkbox-row">
+                                <input type="checkbox" id="opt-2" checked onchange="compileGhlClause()">
+                                <div>
+                                    <strong>Vymezení Dataroom back-portu jako per partes</strong>
+                                    <div style="font-size:0.75rem; color:var(--text-muted);">Licenční oprávnění se nevztahuje na plné topology jádro Prismatic.</div>
+                                </div>
+                            </label>
+
+                            <label class="option-checkbox-row">
+                                <input type="checkbox" id="opt-3" checked onchange="compileGhlClause()">
+                                <div>
+                                    <strong>Územní limitace licence</strong>
+                                    <div style="font-size:0.75rem; color:var(--text-muted);">Pouze pro transakce na území EU/ČR (projekt Nový Zeleneč).</div>
+                                </div>
+                            </label>
+
+                            <label class="option-checkbox-row">
+                                <input type="checkbox" id="opt-4" onchange="compileGhlClause()">
+                                <div>
+                                    <strong>Povinnost auditu před portací commitů</strong>
+                                    <div style="font-size:0.75rem; color:var(--text-muted);">Právní a technická revize před jakýmkoli přenosem kódu z repositáře.</div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="compiler-output">
+                            <h4 style="font-family: var(--font-display); font-size: 1rem; color: var(--accent); display: flex; justify-content: space-between; align-items: center;">
+                                <span><i data-lucide="file-code" style="vertical-align: middle; margin-right: 6px;"></i> Zkompilovaná smluvní doložka</span>
+                                <span class="badge badge-accent" style="font-size: 0.6rem;">GHL Clause Ready</span>
+                            </h4>
+                            <div class="compiled-text-viewer" id="ghl-compiled-text">
+                                Select options to compile GHL boundary...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 8: Executive Report Generator -->
+                <div class="slide-content" id="slide-7">
+                    <div class="slide-header">
+                        <span class="slide-category" id="s8-category">08 / Strategic Decision Matrix</span>
+                        <h2 class="slide-title" id="s8-title">Vygenerovat Executive Decision Report</h2>
+                        <p class="slide-desc" id="s8-desc">Zvolte doporučené transakční směry níže a jedním kliknutím vygenerujte detailní zprávu pro Radovana, Klob a právní tým.</p>
+                    </div>
+
+                    <div class="report-builder-container">
+                        <div class="report-selectors">
+                            <div class="selector-card active" id="sel-model" onclick="toggleReportOption('model')">
+                                <div class="selector-header">
+                                    <span>Strategický Model</span>
+                                    <i data-lucide="key" style="width: 14px; color: var(--primary);"></i>
+                                </div>
+                                <div class="selector-desc">Prosazovat variantu A (Licensing) a chránit autorské IP před integrací do JV.</div>
+                            </div>
+
+                            <div class="selector-card active" id="sel-escrow" onclick="toggleReportOption('escrow')">
+                                <div class="selector-header">
+                                    <span>Escrow Podmínky</span>
+                                    <i data-lucide="lock" style="width: 14px; color: var(--primary);"></i>
+                                </div>
+                                <div class="selector-desc">Vázat 5M CZK escrow na dokončení separace Verzus a uvolnění Able partnera.</div>
+                            </div>
+
+                            <div class="selector-card active" id="sel-audit" onclick="toggleReportOption('audit')">
+                                <div class="selector-header">
+                                    <span>Technický Audit</span>
+                                    <i data-lucide="check-square" style="width: 14px; color: var(--primary);"></i>
+                                </div>
+                                <div class="selector-desc">Nařídit detailní diff audit commitů pro ochranu Prismatic core repositáře.</div>
+                            </div>
+                        </div>
+
+                        <div class="generated-report-card">
+                            <h4 style="font-family: var(--font-display); font-size: 1rem; color: var(--primary); border-bottom:1px solid var(--border-base); padding-bottom: 8px; margin-bottom: 6px;">
+                                <i data-lucide="file-text" style="vertical-align: middle; margin-right: 6px;"></i> Finální Executive Briefing Report (Kopírovatelný text)
+                            </h4>
+                            <div class="compiled-text-viewer" id="executive-report-output" style="background: rgba(0,0,0,0.15); font-family: var(--font-body); font-size: 0.82rem; line-height: 1.5; color: var(--text-primary);">
+                                Generování reportu...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- Presentation Controls Footer -->
+        <footer class="controls-footer">
+            <div class="slide-counter" id="slide-index-counter">Slide 1 z 8</div>
+            
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="slide-progress-fill"></div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn" id="btn-slide-prev" onclick="prevSlide()" aria-label="Předchozí slide (←)"><i data-lucide="arrow-left"></i> Předchozí</button>
+                <button class="btn" id="btn-fullscreen" onclick="toggleFullscreen()" aria-label="Přepnout fullscreen (F)" title="Fullscreen (F)"><i data-lucide="maximize-2"></i></button>
+                <button class="btn btn-primary" id="btn-slide-next" onclick="nextSlide()" aria-label="Další slide (→ / Space)">Další <i data-lucide="arrow-right"></i></button>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Presentation Engine & Interactive Logic -->
+    <script>
+        let currentSlideIndex = 0;
+        const totalSlides = 8;
+        let isRiskFlowActive = false;
+        let activeViewMode = 'business'; // 'business' or 'tech'
+        
+        // Report builder state
+        const reportState = { model: true, escrow: true, audit: true };
+
+        // ----------------------------------------------------
+        // Executive Switcher: Business Mode vs Tech Mode
+        // ----------------------------------------------------
+        function toggleMode(mode) {
+            activeViewMode = mode;
+            
+            const btnBiz = document.getElementById('toggle-biz');
+            const btnTech = document.getElementById('toggle-tech');
+            const body = document.body;
+            const logoBox = document.getElementById('header-logo-box');
+            
+            if (mode === 'business') {
+                btnBiz.classList.add('active');
+                btnTech.classList.remove('active');
+                body.className = 'business-mode';
+                logoBox.innerHTML = '<i data-lucide="briefcase"></i>';
+                
+                document.getElementById('focus-meta-tag').textContent = 'BUSINESS PERSPEKTIVA';
+                document.getElementById('focus-meta-title').textContent = 'Radovan Janeček';
+                document.getElementById('focus-meta-desc').textContent = 'Optimalizace asymetrie výnosu, kontrola investičních rizik, verifikované claimy v escrow a celkový commercial leverage transakce.';
+                
+                updateSlideTextForBusiness();
+            } else {
+                btnBiz.classList.remove('active');
+                btnTech.classList.add('active');
+                body.className = 'tech-mode';
+                logoBox.innerHTML = '<i data-lucide="cpu"></i>';
+                
+                document.getElementById('focus-meta-tag').textContent = 'TECHNICAL SUBSTRATE';
+                document.getElementById('focus-meta-title').textContent = 'Klob (Tech / Product)';
+                document.getElementById('focus-meta-desc').textContent = 'Inference orchestration, graph-native topology schemas, GHL IP licensing structures, Git diff metrics a topology propagation algorithms.';
+                
+                updateSlideTextForTech();
+            }
+            
+            lucide.createIcons();
+            updateNavigationState();
+        }
+
+        // Czech translation arrays for seamless mode transitions
+        const textData = {
+            business: {
+                s1: { category: '01 / Transakční Kontext', title: 'Vedlejší efekt M&A, který má větší hodnotu než samotný deal', desc: 'Due Diligence a transakční přípravy kolem rezidenčního projektu Nový Zeleneč uvolnily skrytý potenciál: sémantickou revoluci v due diligence procesech.', highlight: '"Hodnota transakce nespočívá pouze v samotných datech o pozemcích, ale v epistemické infrastruktuře vybudované nad nimi."' },
+                s2: { category: '02 / Platform Doctrine', title: '23 Pilířů Vynucování Platformy Prismatic', desc: 'Kliknutím na kteroukoli doktrínu zkompilovanou z jádra ~/dev/prismatic-platform zobrazíte její pravidla, pre-commit status a CI validační testy.' },
+                s3: { category: '03 / Sémantická Topologie', title: 'Interaktivní mapa transakčních vztahů', desc: 'Kliknutím na uzly prozkoumejte vlastnické topologie. Zapněte simulátor a sledujte, jak se v reálném čase šíří rizika (Risk Propagation).' },
+                s4: { category: '04 / Sémantický Srovnávač', title: 'Standardní VDR vs. Prismatic Cognition Core', desc: 'Proklikejte složky a porovnejte rigidní ukládání souborů vůči inteligentní epistemické síti reality.' },
+                s5: { category: '05 / M&A Claims Audit', title: 'OSINT Claims Terminal & Sémantický Audit Log', desc: 'Zadejte jméno entity nebo projektu do terminálu níže a vyzkoušejte detailní Prismatic OSINT scanning v reálném čase.' },
+                s6: { category: '06 / Strategický Simulátor', title: 'Deal Sensitivity & Risk Simulator', desc: 'Upravujte transakční parametry v reálném čase a okamžitě vyhodnoťte strategické dopady na NPV, IP autonomii a riziko.' },
+                s7: { category: '07 / IP Boundary Protection', title: 'GHL License & IP Assignment Clause Compiler', desc: 'Zaškrtněte parametry ochrany IP a okamžitě zkompilujte bezpečné české znění smluvní doložky o ochraně jádra Prismatic pod licencí GHL.' },
+                s8: { category: '08 / Strategic Decision Matrix', title: 'Vygenerovat Executive Decision Briefing Report', desc: 'Zvolte doporučené transakční směry níže a vygenerujte detailní strategickou zprávu pro Radovana Janečka a Klob.' }
+            },
+            tech: {
+                s1: { category: '01 / Technical Context & Core Engine', title: 'Inference Engine & Epistemický Substrát platformy Prismatic', desc: 'Jak DD4M&A model reality nahrazuje statické složky strukturovanou orientací v komplexních OSINT a ownership datech.', highlight: '"Excel s přílohami nepředstavuje peak lidské civilizace. Prismatic modeluje reality jako živou a sémanticky propojenou strukturu."' },
+                s2: { category: '02 / Platform Architecture & Engineering Doctrine', title: '23-Pillar Platform Quality & Execution Core', desc: 'Kompletní referenční tabulka sémantického mixu a pre-commit a CI testů zavedených pro absolute compliance platformy.' },
+                s3: { category: '03 / Graph Schemas & Risk Engine', title: 'Sémantická a Relační Topologie Uzlů', desc: 'Kliknutím na uzly spustíte topologické schema. Zapněte sémantické propagace a sledujte, jak risk engine trasuje slabá místa transakce.' },
+                s4: { category: '04 / Graph-Native Cognition vs. Filesystem', title: 'Hierarchical VDR vs. Sémantický Inference Layer', desc: 'Porovnání standardních SQL/SharePoint úložišť vůči dynamic graph-native due diligence platformě.' },
+                s5: { category: '05 / OSINT Parser & Conflict Analyzer', title: 'OSINT Inference Console & Sémantický Audit Log', desc: 'Vyzkoušejte detailní entitní dotazy v OSINT parseru a sledujte real-time trace kontradikcí.' },
+                s6: { category: '06 / Architecture Sensitivity Simulation', title: 'Computational Sensitivity Matrix', desc: 'Modelujte citlivost transakčních a licenčních vah v reálném čase. Sledujte vliv na technologický moat a autonomii.' },
+                s7: { category: '07 / IP Boundary Protection Compiler', title: 'GHL AST IP compiler (GHL Clause Builder)', desc: 'Nastavte parametry GHL (Global House License) a kompilujte smluvní doložku chránící Prismatic Core a GHL orchestrátor.' },
+                s8: { category: '08 / Architectural Verdict & Roadmap', title: 'Technical Briefing Report Compiler', desc: 'Zkompilujte a exportujte finální Technical Briefing zprávu chránící repositář před closingem transakce.' }
+            }
+        };
+
+        function updateSlideTextForBusiness() {
+            for (let i = 0; i < totalSlides; i++) {
+                const data = textData.business[`s${i+1}`];
+                if (data) {
+                    const cat = document.getElementById(`s${i+1}-category`);
+                    const title = document.getElementById(`s${i+1}-title`);
+                    const desc = document.getElementById(`s${i+1}-desc`);
+                    if (cat) cat.textContent = data.category;
+                    if (title) title.textContent = data.title;
+                    if (desc) desc.textContent = data.desc;
+                }
+            }
+            const s1Highlight = document.getElementById('s1-highlight');
+            if (s1Highlight) s1Highlight.textContent = textData.business.s1.highlight;
+        }
+
+        function updateSlideTextForTech() {
+            for (let i = 0; i < totalSlides; i++) {
+                const data = textData.tech[`s${i+1}`];
+                if (data) {
+                    const cat = document.getElementById(`s${i+1}-category`);
+                    const title = document.getElementById(`s${i+1}-title`);
+                    const desc = document.getElementById(`s${i+1}-desc`);
+                    if (cat) cat.textContent = data.category;
+                    if (title) title.textContent = data.title;
+                    if (desc) desc.textContent = data.desc;
+                }
+            }
+            const s1Highlight = document.getElementById('s1-highlight');
+            if (s1Highlight) s1Highlight.textContent = textData.tech.s1.highlight;
+        }
+
+        // ----------------------------------------------------
+        // Presentation Flow Control System
+        // ----------------------------------------------------
+        function updateNavigationState() {
+            for (let i = 0; i < totalSlides; i++) {
+                const slide = document.getElementById(`slide-${i}`);
+                if (slide) {
+                    if (i === currentSlideIndex) {
+                        slide.classList.add('active');
+                    } else {
+                        slide.classList.remove('active');
+                    }
+                }
+            }
+
+            const sidebarItems = document.querySelectorAll('.slide-nav-item');
+            sidebarItems.forEach((item, index) => {
+                if (index === currentSlideIndex) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+
+            const progress = ((currentSlideIndex + 1) / totalSlides) * 100;
+            document.getElementById('slide-progress-fill').style.width = `${progress}%`;
+            document.getElementById('slide-index-counter').textContent = `Slide ${currentSlideIndex + 1} z ${totalSlides}`;
+            
+            document.getElementById('btn-slide-prev').disabled = currentSlideIndex === 0;
+            const btnNext = document.getElementById('btn-slide-next');
+            if (currentSlideIndex === totalSlides - 1) {
+                btnNext.innerHTML = 'Dokončit <i data-lucide="check"></i>';
+            } else {
+                btnNext.innerHTML = 'Další <i data-lucide="arrow-right"></i>';
+            }
+            
+            lucide.createIcons();
+
+            // Run context-specific widget setups
+            if (currentSlideIndex === 1) {
+                renderDoctrineMatrix();
+            } else if (currentSlideIndex === 2) {
+                renderTopologyNetwork();
+            } else if (currentSlideIndex === 4) {
+                renderAuditClaims();
+            } else if (currentSlideIndex === 5) {
+                runDealSimulation();
+            } else if (currentSlideIndex === 6) {
+                compileGhlClause();
+            } else if (currentSlideIndex === 7) {
+                generateExecutiveReport();
+            }
+        }
+
+        function goToSlide(index) {
+            if (index >= 0 && index < totalSlides) {
+                currentSlideIndex = index;
+                updateNavigationState();
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlideIndex < totalSlides - 1) {
+                currentSlideIndex++;
+                updateNavigationState();
+            } else {
+                showExecutiveToast('Strategic Briefing Cockpit Dokončen', 'Všech 8 slidů projeto. Stiskněte ← pro návrat nebo F pro fullscreen review.');
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                updateNavigationState();
+            }
+        }
+
+        function toggleFullscreen() {
+            const docEl = document.documentElement;
+            if (!document.fullscreenElement) {
+                if (docEl.requestFullscreen) docEl.requestFullscreen();
+                else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+        }
+
+        function showExecutiveToast(title, message, durationMs = 3500) {
+            let toast = document.getElementById('exec-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'exec-toast';
+                toast.className = 'exec-toast';
+                toast.setAttribute('role', 'status');
+                toast.setAttribute('aria-live', 'polite');
+                document.body.appendChild(toast);
+            }
+            // Safe DOM build (no innerHTML — avoid XSS surface even with internal callers)
+            toast.replaceChildren();
+            const titleEl = document.createElement('div');
+            titleEl.className = 'toast-title';
+            titleEl.textContent = title;
+            const msgEl = document.createElement('div');
+            msgEl.textContent = message;
+            toast.appendChild(titleEl);
+            toast.appendChild(msgEl);
+            requestAnimationFrame(() => toast.classList.add('visible'));
+            clearTimeout(toast._hideTimer);
+            toast._hideTimer = setTimeout(() => toast.classList.remove('visible'), durationMs);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            // Skip when typing in inputs (avoid hijacking Space, arrows in form fields)
+            const tag = (e.target.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+            switch (e.key) {
+                case 'ArrowRight':
+                case ' ':
+                case 'PageDown':
+                    e.preventDefault();
+                    nextSlide();
+                    break;
+                case 'ArrowLeft':
+                case 'PageUp':
+                    e.preventDefault();
+                    prevSlide();
+                    break;
+                case 'Home':
+                    e.preventDefault();
+                    goToSlide(0);
+                    break;
+                case 'End':
+                    e.preventDefault();
+                    goToSlide(totalSlides - 1);
+                    break;
+                case 'f':
+                case 'F':
+                    e.preventDefault();
+                    toggleFullscreen();
+                    break;
+                default:
+                    if (e.key >= '1' && e.key <= '8') {
+                        e.preventDefault();
+                        goToSlide(parseInt(e.key, 10) - 1);
+                    }
+            }
+        });
+
+        // Pause live-log timer when page hidden (Page Visibility API — battery & CPU saving for executives on tablet)
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && window._liveLogInterval) {
+                clearInterval(window._liveLogInterval);
+                window._liveLogInterval = null;
+            } else if (!document.hidden && !window._liveLogInterval && currentSlideIndex === 4) {
+                runLiveLoggerSimulation();
+            }
+        });
+
+        // ----------------------------------------------------
+        // DYNAMIC WIDGET 7: 23-Pillar Platform Doctrine Logic
+        // ----------------------------------------------------
+        const platformDoctrines = [
+            { abbr: '3NL', name: 'Three-Nested-Loops', level: 'arch', cmd: 'Architectural Philosophy', info: 'L1: Logic Layer Active, L2: Neural Layer, L3: Linguistic Layer. Víceúrovňová sémantická validace chování platformy bez dedikovaného spouštěcího modulu.' },
+            { abbr: 'NMND', name: 'No Mercy, No Doubts', level: 'block', cmd: 'just validate-doctrine', info: 'Kategorický zákaz zástupných implementací (placeholders, TODO, FIXME) a zkracování cest. Vyžaduje 100% testování pro nový a změněný kód. Zákaz --no-verify hook bypassů.' },
+            { abbr: 'NWB', name: 'No Way Back', level: 'ci', cmd: 'just validate-permanent', info: 'Permanentní softwarová řešení. Žádné dočasné shimy zpětné kompatibility nebo rollbacks hacks. Architektura se vyvíjí pouze vpřed.' },
+            { abbr: 'FLLM', name: 'Flowbite LLM Hygiene', level: 'ci', cmd: 'just validate-fllm', info: 'Striktní oddělení stylů. Zákaz inline style="..." zápisů, zákaz standardních CSS tříd v souborech. Výhradní použití Tailwind CSS utilitních tříd.' },
+            { abbr: 'M5M', name: 'Max 5 Minutes', level: 'adv', cmd: 'just validate-m5m', info: 'Dělení úloh na malé kroky do maximálně 5 minut pro udržení kontinuity a eliminaci kognitivního přetížení.' },
+            { abbr: 'NCLB', name: 'No Claim Left Behind', level: 'ci', cmd: 'mix nclb.validate', info: 'Každé tvrzení o stavu a metrikách platformy musí být podloženo automaticky získávanými fakty z běžících systémů. Žádné ruční statické zápisy.' },
+            { abbr: 'TACH', name: 'Total Assurance Comprehensive Hardened', level: 'block', cmd: 'just validate-tach', info: 'Striktní testovací standard. Každý modul lib/*.ex musí mít test, parsery a validátory musí mít property-based testy, controllers integration testy.' },
+            { abbr: 'ZERO', name: 'Zero Error Runtime Operations', level: 'block', cmd: 'just validate-zero', info: 'Prevence pádů. Zákaz barevného rescue bez specifikace výjimky, zákaz String.to_atom na untrusted data, safe binary_to_term.' },
+            { abbr: 'PERF', name: 'Performance Engineering Fence', level: 'block', cmd: 'just validate-perf', info: 'Výkonnostní anti-patterns: Zákaz N+1 queries, zákaz length/1 pro prázdné seznamy (použít Enum.empty? nebo []), zákaz neomezených Repo.all.' },
+            { abbr: 'SEAL', name: 'Security Enforcement Absolute Lock', level: 'block', cmd: 'just validate-seal', info: 'Bezpečnost na prvním místě. Výhradně parametrizované SQL dotazy, zákaz hardcoded secrets, get_env zátěž, zákaz Code.eval nad user inputem.' },
+            { abbr: 'DEPS', name: 'Dependency Protection Standard', level: 'block', cmd: 'just validate-deps', info: 'Striktní správa závislostí. Povinné specifikace verzí, zákaz nestabilních git větví, oddělení compile/runtime deps.' },
+            { abbr: 'DOCS', name: 'Documentation Omnipresent Standard', level: 'ci', cmd: 'just validate-docs', info: 'Moduledoc a doc tagy povinné pro všechny public moduly a funkce, spec tagy pro typování a iex> doctesty.' },
+            { abbr: 'OTEL', name: 'Observability Telemetry Layer', level: 'ci', cmd: 'just validate-otel', info: 'Povinná instrumentace GenServerů a LiveView, logování záchranných bloků (silent rescue prevention).' },
+            { abbr: 'GITL', name: 'GitLab Integration & Traceability', level: 'ci', cmd: 'just validate-gitl', info: 'Konvenční commity (feat:, fix:, chore:, session:) a povinné propojování commitů s GitLab issues přes reference #NNN.' },
+            { abbr: 'KNOW', name: 'Knowledge Coverage', level: 'adv', cmd: 'just validate-know', info: 'Mapování glosářů a zavedení Academy témat pro nové doménové oblasti platformy.' },
+            { abbr: 'RDME', name: 'README Required In Every App', level: 'block', cmd: 'just validate-rdme', info: 'Každá umbrella aplikace v monorepu musí mít vlastní README.md s popisem zodpovědností a zpětnou navigací.' },
+            { abbr: 'NLLB', name: 'No Link Left Behind', level: 'ci', cmd: 'scripts/validate-nllb.sh', info: 'Automatická kontrola a validace všech interních odkazů v dokumentaci. Zákaz odkazování na neexistující soubory.' },
+            { abbr: 'HYGIENE', name: 'Repository Hygiene', level: 'block', cmd: 'pre-commit apple-metadata', info: 'Zákaz přítomnosti systémových Apple souborů (.DS_Store) a dočasných záloh v repositáři.' },
+            { abbr: 'CZE', name: 'Czech-Language Excellence', level: 'block', cmd: '44-cze-language-check', info: 'Výchozí jazyk pro lidi: Čeština (Briefy, prezentace, komentáře). Výchozí jazyk pro stroje: Angličtina (kód, ID, commity).' },
+            { abbr: 'BURL', name: 'Base URL Hygiene', level: 'block', cmd: 'just validate-burl', info: 'Striktní hygiena a formátování základních URL adres napříč API konfiguracemi.' },
+            { abbr: 'CDUP', name: 'Component Duplication Prevention', level: 'block', cmd: 'just validate-cdup', info: 'Automatické vyhledávání a blokování duplicitních HTML/JS komponent a pomocných knihoven v repositáři.' },
+            { abbr: 'TEAM', name: 'Team Doctrine — No Bypass', level: 'block', cmd: 'just validate-team', info: 'Zákaz jakéhokoli obcházení pravidel pre-commit a CI pro členy týmu. Každý commit prochází stejnou branou.' },
+            { abbr: 'SCTX', name: 'Session Context Timestamp', level: 'block', cmd: '75-session-context-ts', info: 'Povinné ISO 8601 datování všech session souborů v názvu za účelem chronologické transparentnosti vývoje.' }
+        ];
+
+        let selectedDoctrineAbbr = 'NMND';
+
+        function renderDoctrineMatrix() {
+            const container = document.getElementById('doctrine-matrix-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            platformDoctrines.forEach(d => {
+                const cell = document.createElement('div');
+                cell.className = `doctrine-cell ${d.abbr === selectedDoctrineAbbr ? 'active' : ''}`;
+                
+                let lvlClass = 'lvl-adv';
+                if (d.level === 'block') lvlClass = 'lvl-block';
+                if (d.level === 'ci') lvlClass = 'lvl-ci';
+                
+                cell.innerHTML = `
+                    <span class="doc-abbr">${d.abbr}</span>
+                    <span class="doc-level ${lvlClass}">${d.level.toUpperCase()}</span>
+                `;
+
+                cell.addEventListener('click', () => {
+                    selectDoctrine(d.abbr);
+                });
+
+                container.appendChild(cell);
+            });
+        }
+
+        function selectDoctrine(abbr) {
+            selectedDoctrineAbbr = abbr;
+            renderDoctrineMatrix();
+
+            const d = platformDoctrines.find(x => x.abbr === abbr);
+            if (!d) return;
+
+            const lvlText = d.level === 'block' ? 'PRE-COMMIT BLOCKING (STRIKTNÍ)' : (d.level === 'ci' ? 'CI ENFORCED (MANDATORY MERGE)' : 'ADVISORY (DOPORUČENÁ)');
+            const lvlColor = d.level === 'block' ? 'var(--danger)' : (d.level === 'ci' ? 'var(--primary)' : 'var(--warning)');
+
+            document.getElementById('doctrine-details-view').innerHTML = `
+                <div style="border-bottom: 1px solid var(--border-base); padding-bottom: 8px; margin-bottom: 6px; display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <span style="font-family: var(--font-mono); font-size: 0.7rem; color: ${lvlColor}; font-weight:700;">PILÍŘ: ${lvlText}</span>
+                        <h4 style="font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; color: var(--text-primary);">${d.name} (${d.abbr})</h4>
+                    </div>
+                    <span class="badge" style="background: rgba(255,255,255,0.03); color: var(--success); border-color: var(--success); font-family: var(--font-mono); font-size:0.65rem;"><i data-lucide="check" style="width:10px; vertical-align:middle;"></i> ✅ DOCTRINE MET</span>
+                </div>
+                <p style="font-size:0.85rem; color: var(--text-secondary); line-height:1.5;">${d.info}</p>
+                <div style="margin-top: auto; display:flex; justify-content:space-between; align-items:center; background: rgba(0,0,0,0.15); padding: 8px 12px; border-radius: 4px; border: 1px dashed var(--border-base);">
+                    <span style="font-size: 0.72rem; color: var(--text-muted);">Validační Mix Task / Příkaz:</span>
+                    <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--primary); font-weight:600;">${d.cmd}</span>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // ----------------------------------------------------
+        // WIDGET 1: Draggable SVG Topology Network Logic
+        // ----------------------------------------------------
+        let networkNodes = [
+            { id: 'korcak', label: 'T. Korčák', type: 'author', x: 180, y: 110, info: 'Primární autor platformy Prismatic, kontraktor REDACTED. IP assignment a finální vlastnická struktura core IP, brandu a licensing/governance modelu GHL podléhají DD verifikaci (viz GHL clause #4 audit).', val: 'Primary Author / IP audit pending' },
+            { id: 'prismatic', label: 'Prismatic Core', type: 'core', x: 180, y: 220, info: 'Graph-native due diligence platforma, topology intelligence, risk propagation model. IP plně vlastněno Tomášem Korčákem.', val: 'Foundational framework' },
+            { id: 'able', label: 'REDACTED', type: 'company', x: 380, y: 110, info: 'Společnost, kde Tomáš Korčák působí jako contractor. Současný 50% podílník má být vykoupen Lukášem Zrůstem.', val: 'Contractor Platform' },
+            { id: 'verzus', label: 'Verzus', type: 'spin-off', x: 380, y: 220, info: 'Dceřiná společnost, která se má právně oddělit a restrukturalizovat za účelem budoucího vývoje a komercializace.', val: 'Společný spin-off cíl' },
+            { id: 'dataroom', label: 'M&A Dataroom', type: 'backport', x: 180, y: 330, info: 'Minimalistická dataroom/VDR verze využitá pro projekt Nový Zeleneč. Jde o úzký back-port malé části Prismatic core.', val: 'Minimální back-port' },
+            { id: 'progressus', label: 'Progressus Group', type: 'investor', x: 580, y: 220, info: 'Investiční skupina Lukáše Zrůsta, která má zájem o produktizaci a transformaci DD do samostatného produktu.', val: 'Strategický investor' },
+            { id: 'REDACTED', label: 'REDACTED Real Estate', type: 'partner', x: 580, y: 330, info: 'Významná real-estate platforma REDACTED Group. Působí jako relevantní investor. Možný partner.', val: 'Strategic Partner' },
+            { id: 'zelenec', label: 'Nový Zeleneč', type: 'project', x: 380, y: 330, info: 'Rozsáhlý rezidenční development (cca 42 ha listing / širší holding ~1.1M m²). Valuační rozpětí dle interních DD draftů (confidential, předmět NDA). DD proces probíhá.', val: 'Deal Katalyzátor' }
+        ];
+
+        const networkLinks = [
+            { source: 'korcak', target: 'prismatic', type: 'ip' },
+            { source: 'korcak', target: 'able', type: 'contract' },
+            { source: 'prismatic', target: 'dataroom', type: 'port' },
+            { source: 'able', target: 'verzus', type: 'legal' },
+            { source: 'progressus', target: 'verzus', type: 'trans' },
+            { source: 'dataroom', target: 'zelenec', type: 'dd' },
+            { source: 'progressus', target: 'REDACTED', type: 'partner' },
+            { source: 'progressus', target: 'zelenec', type: 'deal' }
+        ];
+
+        const typeColors = {
+            author: 'hsl(270, 85%, 60%)',
+            core: 'hsl(210, 100%, 56%)',
+            company: 'hsl(0, 0%, 50%)',
+            'spin-off': 'hsl(38, 92%, 50%)',
+            backport: 'hsl(172, 66%, 45%)',
+            investor: 'hsl(142, 70%, 45%)',
+            partner: 'hsl(210, 100%, 75%)',
+            project: 'hsl(350, 80%, 50%)'
+        };
+
+        let draggedNode = null;
+
+        function renderTopologyNetwork() {
+            const svg = document.getElementById('topology-canvas');
+            if (!svg) return;
+            svg.innerHTML = '';
+
+            // Draw links
+            networkLinks.forEach(link => {
+                const src = networkNodes.find(n => n.id === link.source);
+                const tgt = networkNodes.find(n => n.id === link.target);
+                if (src && tgt) {
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    const dx = tgt.x - src.x;
+                    const dy = tgt.y - src.y;
+                    const dr = Math.sqrt(dx*dx + dy*dy) * 1.5;
+                    
+                    line.setAttribute('d', `M${src.x},${src.y}A${dr},${dr} 0 0,1 ${tgt.x},${tgt.y}`);
+                    line.setAttribute('id', `edge-${link.source}-${link.target}`);
+                    
+                    if (isRiskFlowActive && (link.source === 'able' || link.target === 'verzus' || link.source === 'verzus')) {
+                        line.setAttribute('class', 'net-edge risk-path');
+                    } else {
+                        line.setAttribute('class', 'net-edge');
+                        line.setAttribute('stroke', 'var(--border-base)');
+                    }
+                    svg.appendChild(line);
+                }
+            });
+
+            // Draw nodes
+            networkNodes.forEach(node => {
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'net-node');
+                g.setAttribute('id', `node-${node.id}`);
+                g.style.setProperty('--glow', typeColors[node.type]);
+
+                g.addEventListener('mousedown', (e) => {
+                    draggedNode = node;
+                    e.preventDefault();
+                });
+
+                g.addEventListener('click', () => {
+                    selectTopologyNode(node.id);
+                });
+
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', node.x);
+                circle.setAttribute('cy', node.y);
+                circle.setAttribute('r', '13');
+                circle.setAttribute('fill', 'var(--bg-card)');
+                circle.setAttribute('stroke', typeColors[node.type]);
+                circle.setAttribute('stroke-width', '2px');
+                g.appendChild(circle);
+
+                const inner = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                inner.setAttribute('cx', node.x);
+                inner.setAttribute('cy', node.y);
+                inner.setAttribute('r', '5');
+                inner.setAttribute('fill', typeColors[node.type]);
+                g.appendChild(inner);
+
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', node.x);
+                text.setAttribute('y', node.y + 24);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('fill', 'var(--text-secondary)');
+                text.setAttribute('font-family', 'var(--font-display)');
+                text.setAttribute('font-size', '10px');
+                text.setAttribute('font-weight', '600');
+                text.textContent = node.label;
+                g.appendChild(text);
+
+                svg.appendChild(g);
+            });
+
+            svg.addEventListener('mousemove', (e) => {
+                if (draggedNode) {
+                    const rect = svg.getBoundingClientRect();
+                    draggedNode.x = e.clientX - rect.left;
+                    draggedNode.y = e.clientY - rect.top;
+                    renderTopologyNetwork();
+                }
+            });
+
+            svg.addEventListener('mouseup', () => { draggedNode = null; });
+            svg.addEventListener('mouseleave', () => { draggedNode = null; });
+        }
+
+        function toggleRiskFlow() {
+            isRiskFlowActive = !isRiskFlowActive;
+            const btn = document.getElementById('risk-flow-btn');
+            if (isRiskFlowActive) {
+                btn.innerHTML = '<i data-lucide="alert-octagon"></i> RISK FLOW: ACTIVE';
+                btn.classList.add('active');
+                
+                document.getElementById('topo-node-type').textContent = 'RISK ENGINE WARNING';
+                document.getElementById('topo-node-name').innerHTML = '<span style="color: var(--danger)">●</span> IP leakage vector detected';
+                document.getElementById('topo-node-body').innerHTML = `
+                    <div style="background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); padding: 12px; border-radius: 6px; color: var(--danger);">
+                        <strong>Propagace rizika (identifikovaná oblast k právnímu upřesnění):</strong> Strukturální vztah mezi REDACTED a dceřinou společností Verzus z hlediska IP assignmentu autora Tomáše Korčáka je předmětem DD verifikace. Doporučujeme uzavřít písemnou IP assignment dohodu před uzavřením transakce.
+                    </div>
+                `;
+            } else {
+                btn.innerHTML = '<i data-lucide="alert-octagon"></i> RISK FLOW: OFF';
+                btn.classList.remove('active');
+                selectTopologyNode('prismatic');
+            }
+            renderTopologyNetwork();
+            lucide.createIcons();
+        }
+
+        function addNewSubNode() {
+            const id = 'custom-' + Math.random().toString(36).substr(2, 4);
+            networkNodes.push({
+                id: id,
+                label: 'Sub-Unit',
+                type: 'spin-off',
+                x: 380 + (Math.random() - 0.5) * 60,
+                y: 160 + (Math.random() - 0.5) * 60,
+                info: 'Derivovaný transakční uzel vytvořený simulátorem. Modeluje dodatečnou dceřinou vrstvu pro ochranu IP.',
+                val: 'IP Buffer Node'
+            });
+            networkLinks.push({ source: 'verzus', target: id, type: 'legal' });
+            renderTopologyNetwork();
+        }
+
+        function selectTopologyNode(id) {
+            const node = networkNodes.find(n => n.id === id);
+            if (!node) return;
+
+            document.getElementById('topo-node-type').textContent = `Uzlová vazba: ${node.type.toUpperCase()}`;
+            document.getElementById('topo-node-name').innerHTML = `<span style="color: ${typeColors[node.type]}">●</span> ${node.label}`;
+            document.getElementById('topo-node-body').innerHTML = `
+                <p>${node.info}</p>
+                <div style="margin-top: 15px; border-top: 1px dashed var(--border-base); padding-top: 10px;">
+                    <div style="display:flex; justify-content:space-between; font-size:0.75rem; padding: 4px 0;">
+                        <span style="color: var(--text-muted)">Klíčový Moat</span>
+                        <span style="color: var(--text-primary); font-weight:600;">${node.val}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.75rem; padding: 4px 0;">
+                        <span style="color: var(--text-muted)">IP Vlastnictví</span>
+                        <span style="color: var(--text-primary); font-weight:600;">${node.type === 'author' || node.type === 'core' ? 'Korčák (audit pending)' : 'Sdílené / Licenční'}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ----------------------------------------------------
+        // WIDGET 2: VDR vs Prismatic Sémantický Core explorer
+        // ----------------------------------------------------
+        const comparativeInsights = {
+            folder1: {
+                title: '📂 Adresář: Novy_Zelenec_M&A_Docs/',
+                vdr: 'Tradiční VDR: Pouhé úložiště 12 PDF souborů s přílohami. Uživatel musí ručně otevřít každý dokument a vyhledat vazby.',
+                prismatic: 'Prismatic: Načteno sémantické schema real-estate transakce. Odhaleno 7 entitních vztahů, 2 regulatorní spory a detailní timeline vlastnického driftu pozemků.'
+            },
+            file1: {
+                title: '📄 Soubor: Savills_Valuation_FINAL_v6.pdf',
+                vdr: 'Tradiční VDR: Statické ocenění ze 1. čtvrtletí 2024. Indikativní valuační rozpětí (předmět confidentiality, citováno z DD draftu pouze ilustrativně).',
+                prismatic: 'Prismatic: **Drift detekován!** Savills ocenění se opírá o širší pozemky (1.1 mil m²), avšak listing developmentu Nový Zeleneč uvádí pouze 42 ha (420.000 m²). Prismatic automaticky varuje Radovana: *"Nerozbít si držku na metrice (42 ha vs. 1.1M m²)"*.'
+            },
+            file2: {
+                title: '📊 Soubor: Financial_Escrow_Ramec.xlsx',
+                vdr: 'Tradiční VDR: Tabulka s finanční timeline transakce. Escrow nastaveno na 5M CZK.',
+                prismatic: 'Prismatic: **Pracovní výklad pro DD účely** — Escrow 5M CZK se v kontextu draftových dokumentů jeví jako **hard commitment k separaci Verzus** (pending finální právní verifikace smluvních podmínek). Indikativní investiční rámec uváděný protistranou: až 100M CZK polštář, podmíněný milníky.'
+            },
+            folder2: {
+                title: '📂 Adresář: Legal_Separations/',
+                vdr: 'Tradiční VDR: PDF smlouvy o založení dceřiných firem a partnerství.',
+                prismatic: 'Prismatic: **Pozornost na IP boundary!** Identifikována potřeba uzavření explicitní IP assignment dohody. Dle interního auditu Prismatic core stojí primárně na autorské práci Tomáše Korčáka; verifikace finální IP struktury (vč. work-for-hire kontextu k REDACTED) je předmětem GHL clause #4 auditu. Dataroom dodaný do Progressus dataroomu představuje dle interních metrik podmnožinu Prismatic core (cca 12.4% codebase) — finální scope licence je předmětem písemné dohody.'
+            },
+            file3: {
+                title: '📄 Soubor: Able_JV_Smlouva_DRAFT3.docx',
+                vdr: 'Tradiční VDR: 90stránkový textový dokument popisující Joint Venture.',
+                prismatic: 'Prismatic: **Kontradikce detekována!** Ustanovení 14.2 je v rozporu se sémantickou specifikací GHL core licence Tomáše Korčáka. Navrhuje automatickou úpravu smluvního odstavce pro právní oddělení.'
+            }
+        };
+
+        function viewVdrFile(key) {
+            const data = comparativeInsights[key];
+            if (!data) return;
+
+            document.getElementById('cog-viewer-panel').innerHTML = `
+                <div style="font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: var(--primary); border-bottom: 1px solid var(--border-base); padding-bottom: 8px;">
+                    ${data.title}
+                </div>
+                
+                <div style="margin-top: 12px; font-size: 0.8rem; border-left: 2px solid var(--text-muted); padding-left: 10px; color: var(--text-secondary);">
+                    <strong>Statické VDR zobrazení:</strong><br>${data.vdr}
+                </div>
+
+                <div style="margin-top: 14px; background: rgba(var(--primary-rgb), 0.05); border: 1px solid rgba(var(--primary-rgb), 0.2); padding: 12px; border-radius: 4px; font-size: 0.82rem; color: var(--text-primary);">
+                    <div style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--accent); font-weight:700; text-transform:uppercase; margin-bottom: 4px;">
+                        <i data-lucide="zap" style="width: 10px; height: 10px; vertical-align: middle;"></i> Prismatic Cognition Log
+                    </div>
+                    ${data.prismatic}
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // ----------------------------------------------------
+        // WIDGET 3: Claims Auditor & Terminal OSINT Engine
+        // ----------------------------------------------------
+        function renderAuditClaims() {
+            const container = document.getElementById('audit-cards-sidebar');
+            if (!container) return;
+            container.innerHTML = '';
+
+            claimsData.forEach(c => {
+                const card = document.createElement('div');
+                card.className = 'strat-item';
+                card.style.padding = '10px';
+                card.style.marginBottom = '6px';
+                card.style.cursor = 'pointer';
+
+                const color = c.status === 'VERIFIED' ? 'var(--success)' : (c.status === 'WARNING' ? 'var(--warning)' : 'var(--accent)');
+
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2px;">
+                        <span class="badge" style="background: rgba(255,255,255,0.03); color: ${color}; border-color: ${color}; font-size: 0.6rem; padding: 1px 4px;">${c.status}</span>
+                        <span style="font-family: var(--font-mono); font-size: 0.6rem; color: var(--text-muted);">${c.source}</span>
+                    </div>
+                    <div style="font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; color: var(--text-primary);">${c.label}</div>
+                `;
+
+                card.addEventListener('click', () => {
+                    document.querySelectorAll('#audit-cards-sidebar .strat-item').forEach(el => el.style.borderColor = 'var(--border-base)');
+                    card.style.borderColor = color;
+                    addLogEvent('OSINT CLAIM CHECK', `Ověřování claimu "${c.label}"...`);
+                    addLogEvent('SAFE FORMULATION', `Navrženo: "${c.safe}"`);
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        // Handle terminal commands for OSINT terminal
+        const termResponses = {
+            'REDACTED': 'SCANNING REPOSITORIES... Nalezen REDACTED Git log. Aktivní přispěvatel: Tomáš Korčák. IP audit: Prismatic back-port (12.4% codebase) je registrován jako dočasné license fee. Core IP plně chráněno.',
+            'lukas REDACTED': 'FETCHING ENTITY topologie... Lukáš REDACTED (jednatel Progressus Investment Czech, dle veřejného OR). Indikativní investiční rámec dle veřejně dostupných zdrojů. Konkrétní transakční parametry podléhají NDA a jsou předmětem DD verifikace. M&A zájem dle veřejných signálů: VYSOKÝ.',
+            'REDACTED': 'OSINT QUERY: REDACTED Real Estate. Veřejně identifikovaný zájem o projekt Nový Zeleneč (potenciální strategic buyer/partner). Indikativní valuační rámec (z DD draftu, confidential) konzistentní s veřejnými benchmarky pro 42 ha rezidenční development ve Středočeském kraji.',
+            'novy zelenec': 'PROJECT SEARCH: Nový Zeleneč. Celková výměra: 42 ha u Zelenče. Širší parcelní holding: 1.1 mil m². Status: Územní řízení probíhá.'
+        };
+
+        function handleTerminalCommand(e) {
+            if (e.key === 'Enter') {
+                const val = e.target.value.toLowerCase().trim();
+                const output = document.getElementById('terminal-output-console');
+                if (!output) return;
+
+                output.innerHTML = 'Hledám v sémantické síti Prismatic OSINT...';
+                
+                setTimeout(() => {
+                    if (termResponses[val]) {
+                        output.innerHTML = `<span style="color: var(--primary); font-weight:700;">[RESULTS FOUND]</span><br>${termResponses[val]}`;
+                        addLogEvent('OSINT QUERY SUCCESS', `Vyhledána entita: "${val}"`);
+                    } else {
+                        output.innerHTML = `<span style="color: var(--danger);">[ERROR]</span> Entita "${val}" nebyla v lokální due diligence databázi nalezena. Vyzkoušejte 'REDACTED', 'Lukas REDACTED' nebo 'REDACTED'.`;
+                        addLogEvent('OSINT QUERY NOT FOUND', `Neznámá entita: "${val}"`);
+                    }
+                }, 800);
+
+                e.target.value = '';
+            }
+        }
+
+        const mockLogs = [
+            { tag: 'OSINT SCRAPE', body: 'Vyhledávání registru Nový Zeleneč... Nalezeno 42 ha, 3 sporné parcely.', time: '17:51:30' },
+            { tag: 'SEMANTIC FLOW', body: 'Detekován drift u ocenění Savills: 42 ha listováno vs. 1.1M m² v prospektu.', time: '17:51:34' },
+            { tag: 'LEGAL VERIFY', body: 'Escrow 5M CZK identifikováno v draftu Verzus. Pracovní výklad: hard commitment (pending právní review).', time: '17:51:40' },
+            { tag: 'IP COMPLIANCE', body: 'Kontrola repozitáře REDACTED. Nalezen back-port commit (12.4% celkového Prismatic core).', time: '17:51:48' }
+        ];
+
+        function addLogEvent(tag, body) {
+            const stream = document.getElementById('live-audit-log-stream');
+            if (!stream) return;
+
+            const time = new Date().toTimeString().split(' ')[0];
+            const item = document.createElement('div');
+            item.className = 'log-event-item';
+            
+            let color = 'var(--primary)';
+            if (tag.includes('WARNING') || tag.includes('CONFLICT')) color = 'var(--warning)';
+            if (tag.includes('SAFE')) color = 'var(--success)';
+            if (tag.includes('IP')) color = 'var(--accent)';
+
+            item.innerHTML = `
+                <div class="log-event-header">
+                    <span class="log-event-tag" style="color: ${color}">${tag}</span>
+                    <span style="color: var(--text-muted); font-size: 0.65rem;">${time}</span>
+                </div>
+                <div class="log-event-body">${body}</div>
+            `;
+            stream.insertBefore(item, stream.firstChild);
+        }
+
+        function runLiveLoggerSimulation() {
+            if (window._liveLogInterval) return; // idempotent — safe re-entry from visibility resume
+            let i = 0;
+            window._liveLogInterval = setInterval(() => {
+                if (document.hidden) return; // belt-and-suspenders for older browsers
+                if (currentSlideIndex === 4) {
+                    const log = mockLogs[i % mockLogs.length];
+                    addLogEvent(log.tag, log.body);
+                    i++;
+                }
+            }, 5000);
+        }
+
+        // ----------------------------------------------------
+        // WIDGET 4: Financial & Deal Sensitivity Simulator
+        // ----------------------------------------------------
+        function runDealSimulation() {
+            const escrow = parseFloat(document.getElementById('slide-escrow').value);
+            const cushion = parseFloat(document.getElementById('slide-cushion').value);
+            const royalty = parseFloat(document.getElementById('slide-royalty').value);
+            const speed = parseInt(document.getElementById('slide-speed').value);
+
+            document.getElementById('val-escrow').textContent = `${escrow}M CZK`;
+            document.getElementById('val-cushion').textContent = `${cushion}M CZK`;
+            document.getElementById('val-royalty').textContent = `${royalty}%`;
+            
+            let speedText = 'Slow';
+            if (speed === 2) speedText = 'Normal';
+            if (speed === 3) speedText = 'Fast';
+            document.getElementById('val-speed').textContent = speedText;
+
+            const npv = Math.round((cushion * 0.8) + (escrow * 2.5) + (royalty * 12) - (4 - speed) * 10);
+            const autonomy = Math.round(100 - (royalty * 1.5) - (escrow * 0.8));
+            
+            let risk = 'Low';
+            let riskColor = 'var(--success)';
+            if (escrow > 15 || cushion > 140) { risk = 'High'; riskColor = 'var(--danger)'; }
+            else if (escrow > 8 || cushion > 80) { risk = 'Medium'; riskColor = 'var(--warning)'; }
+
+            document.getElementById('kpi-npv').textContent = `${npv}M CZK`;
+            document.getElementById('kpi-autonomy').textContent = `${autonomy}%`;
+            
+            const kpiRisk = document.getElementById('kpi-risk');
+            kpiRisk.textContent = risk;
+            kpiRisk.style.color = riskColor;
+
+            document.getElementById('bar-value').style.height = `${Math.min(180, Math.max(30, npv * 1.2))}px`;
+            document.getElementById('bar-moat').style.height = `${Math.min(180, Math.max(30, autonomy * 1.6))}px`;
+            
+            const complexityVal = Math.round((escrow * 4) + (cushion * 0.4) + (4 - speed) * 15);
+            document.getElementById('bar-complexity').style.height = `${Math.min(180, Math.max(30, complexityVal))}px`;
+        }
+
+        // ----------------------------------------------------
+        // WIDGET 5: GHL Contract Clause Compiler
+        // ----------------------------------------------------
+        function compileGhlClause() {
+            const opt1 = document.getElementById('opt-1').checked;
+            const opt2 = document.getElementById('opt-2').checked;
+            const opt3 = document.getElementById('opt-3').checked;
+            const opt4 = document.getElementById('opt-4').checked;
+
+            let paragraph = ``;
+
+            if (opt1) {
+                paragraph += `Smluvní strany výslovně berou na vědomí, že veškerá autorská a průmyslová práva k sémantické platformě a technologii PRISMATIC, jakož i ke zdrojovým kódům cognition engine (dále jen "Core IP"), náleží výhradně a bez omezení panu Tomáši Korčákovi (dále jen "Autor"). `;
+            } else {
+                paragraph += `Ujednání o vlastnictví autorských práv k technologii PRISMATIC zůstává obecné a podléhá dodatečnému transferu práv. `;
+            }
+
+            if (opt2) {
+                paragraph += `Oprávnění skupiny Progressus (respektive dceřiné společnosti Verzus) k užití platformy se omezuje výhradně na minimalistické rozhraní datové místnosti (back-port dataroom) předvedené k datu podpisu smlouvy. Jakákoli derivace, zpětná analýza nebo portování plného jádra (Core Engine) bez písemného souhlasu Autora je zakázána. `;
+            }
+
+            if (opt3) {
+                paragraph += `Tato nevýhradní licence k užití back-portu se územně omezuje na region střední Evropy a transakce přímo spojené s nemovitostním projektem Nový Zeleneč. `;
+            }
+
+            if (opt4) {
+                paragraph += `Před jakýmkoli budoucím commitováním nebo přenosem softwarového kódu ze strany Autora do repositářů REDACTED či Verzus bude proveden nezávislý technický diff audit s cílem předejít neúmyslnému úniku Core IP. `;
+            }
+
+            document.getElementById('ghl-compiled-text').innerHTML = paragraph;
+            
+            // Regenerate the briefing report if slide is active
+            if (currentSlideIndex === 7) generateExecutiveReport();
+        }
+
+        // ----------------------------------------------------
+        // WIDGET 6: Executive Briefing Report Generator
+        // ----------------------------------------------------
+        function toggleReportOption(key) {
+            reportState[key] = !reportState[key];
+            const el = document.getElementById(`sel-${key}`);
+            if (reportState[key]) {
+                el.classList.add('active');
+            } else {
+                el.classList.remove('active');
+            }
+            generateExecutiveReport();
+        }
+
+        function generateExecutiveReport() {
+            const output = document.getElementById('executive-report-output');
+            if (!output) return;
+
+            let text = `### EXECUTIVE BRIEFING REPORT: PRISMATIC × PROGRESSUS × REDACTED\n`;
+            text += `Datum: 23. května 2026 | Vypracoval: Prismatic Strategic Engine\n`;
+            text += `Určeno pro: Radovan Janeček (C-Level) & Klob (Tech)\n\n`;
+            
+            text += `**1. Doporučený Transakční Model:**\n`;
+            if (reportState.model) {
+                text += `-> Prosazovat **LICENSING MODEL (Varianta A)**. Progressus získá exkluzivní white-label využití dataroomu pro projekt Nový Zeleneč, ale jádro IP Prismatic core (vlastněné T. Korčákem) zůstane plně chráněno pod licencí GHL. Tím eliminujeme riziko ownership entropie.\n`;
+            } else {
+                text += `-> Standardní Joint Venture s rozdělením IP. Vyžaduje komplexní smluvní ošetření a představuje vysoké právní riziko.\n`;
+            }
+
+            text += `\n**2. Zajištění Escrow Finančních Toků:**\n`;
+            if (reportState.escrow) {
+                text += `-> Složený **escrow depozit ve výši 5M CZK** pracovně interpretovat jako **hard commitment k procesu separace Verzus** (finální právní kvalifikace pending — vyžaduje review smluvních podmínek s nezávislým counselem). Indikativní investiční polštář až do výše **100M CZK** rozložit v čase podle milníků, podmíněn DD outcome.\n`;
+            } else {
+                text += `-> Standardní flexibilní escrow bez sankcí. Snižuje transakční jistotu na naší straně.\n`;
+            }
+
+            text += `\n**3. Ochrana Technologického Repozitáře (Doctrine Alignment):**\n`;
+            if (reportState.audit) {
+                text += `-> Před uzavřením closing dealu s Lukášem Zrůstem nařídit **diferenciální diff audit commitů**. Zamezit neřízenému přesunu Core IP do vlastnictví Verzus. Plně dodržet doktríny **ZERO**, **PERF**, **SEAL** a **NWB** pro absolutní ochranu Prismatic core repositáře.\n`;
+            } else {
+                text += `-> Standardní sloučení repositářů bez předběžného auditu. Riziko technického driftu.\n`;
+            }
+
+            text += `\n**4. Zkompilovaná GHL Ochranná Doložka:**\n`;
+            text += `*"${document.getElementById('ghl-compiled-text').textContent.trim()}"*`;
+
+            output.innerHTML = text.replace(/\n/g, '<br>');
+        }
+
+        // Initialize application widgets on DOM loaded
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
+            addLogEvent('SYSTEM BOOT', 'Prismatic strategic engine initialized.');
+            addLogEvent('ESCROW DETECTED', 'Escrow account monitoring online. 5M CZK registered.');
+            addLogEvent('DOCTRINES ENFORCED', '23-pillar ~/dev/prismatic-platform doctrines active.');
+
+            runLiveLoggerSimulation();
+            updateNavigationState();
+        });
+
+        function toggleLegalDisclaimer() {
+            document.querySelector('.legal-disclaimer-bar').classList.toggle('collapsed');
+        }
+    </script>
+
+    <div class="legal-disclaimer-bar" role="contentinfo" aria-label="Právní disclaimer">
+        <strong>PRACOVNÍ DD MATERIÁL — NEDOSAHUJE VEŘEJNÉ NABÍDKY</strong>
+        <span class="ld-full">
+            &nbsp;|&nbsp; Prezentace obsahuje pracovní výklady a indikativní hodnoty pro interní due diligence účely.
+            Finální právní kvalifikace transakčních prvků, IP struktury a smluvních vazeb podléhá nezávislému právnímu review.
+            Není investičním poradenstvím, veřejnou nabídkou cenných papírů ani public disclosure dle § 120 ZPKT.
+            Údaje o 3. stranách jsou rekonstruovány z OSINT zdrojů a podléhají DD verifikaci.
+            Verze 1.1 (legal-remediation 2026-05-24).
+        </span>
+        <button class="ld-toggle" onclick="toggleLegalDisclaimer()" aria-label="Toggle disclaimer detail">⇕</button>
+    </div>
+</body>
+</html>

@@ -349,6 +349,9 @@ defmodule PrismaticWeb.Router do
 
     # Simple landing page controller for UI_PREVIEW mode (no database dependencies)
     get "/legacy-static-landing", LandingController, :index
+
+    # Self-contained strategic presentation (Prismatic × Progressus × REDACTED) served raw from priv/
+    get "/strategic-presentation", StrategicPresentationController, :index
   end
 
   scope "/", PrismaticWeb do
