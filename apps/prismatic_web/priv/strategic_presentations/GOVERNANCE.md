@@ -36,9 +36,9 @@
 
 ## 🌐 Web Access
 
-**Local Development**: `http://localhost:4000/strategic-presentation`  
-**Production**: Served via `PrismaticWeb.StrategicPresentationController` (`send_file/3` from tracked `priv/`, runtime `Application.app_dir/2` resolution — release-safe)  
-**Route**: `get "/strategic-presentation"` in `:browser` pipeline (public, no auth)  
+**Local Development**: `http://localhost:4000/hub/strategic-presentation` (requires login)  
+**Production**: Served via `PrismaticWeb.StrategicPresentationController` (`send_file/3` from tracked `priv/`, runtime `Application.app_dir/2` resolution — release-safe, `File.exists?/1` guard → 404)  
+**Route**: `get "/strategic-presentation"` in `:secure_authenticated_browser` pipeline (AUTHENTICATED — contains sensitive REDACTED deal terms, named individuals, financial figures)  
 
 ## 💼 Business Context
 

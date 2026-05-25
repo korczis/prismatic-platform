@@ -11,12 +11,26 @@ defmodule PrismaticWeb.StrategicPresentationController do
   use PrismaticWeb, :controller
 
   def index(conn, _params) do
-    # Resolved at runtime (not compile time) so the path is correct under releases.
-    path = Application.app_dir(:prismatic_web, "priv/strategic_presentations/index.html")
+    path = presentation_path()
 
-    conn
-    |> put_resp_header("content-type", "text/html; charset=utf-8")
-    |> put_resp_header("cache-control", "public, max-age=300")
-    |> send_file(200, path)
+    if File.exists?(path) do
+      conn
+      |> put_resp_header("content-type", "text/html; charset=utf-8")
+      |> put_resp_header("cache-control", "public, max-age=300")
+      |> send_file(200, path)
+    else
+      # Defensive: priv asset missing (e.g. not bundled into a release) — fail with a
+      # clean 404 rather than crashing the request process on send_file/3.
+      conn
+      |> put_resp_content_type("text/plain")
+      |> send_resp(404, "Strategic presentation not available")
+    end
+  end
+
+  # Resolved at runtime (not compile time) so the path is correct under releases.
+  # The :strategic_presentation_path app env override exists for testability.
+  defp presentation_path do
+    Application.get_env(:prismatic_web, :strategic_presentation_path) ||
+      Application.app_dir(:prismatic_web, "priv/strategic_presentations/index.html")
   end
 end
