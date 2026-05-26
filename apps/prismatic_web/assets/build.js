@@ -113,6 +113,7 @@ function mergeCSS() {
   const tailwindPath = path.join(outdir, 'tailwind.css');
   const esbuildCssPath = path.join(outdir, 'app.css');
   const finalPath = path.join(outdir, 'app.css');
+  const tailwindFinalPath = path.join(outdir, 'app.tailwind.css'); // ARCHER SUPREME: Create separate Tailwind CSS file
 
   let tailwindCSS = '';
   let esbuildCSS = '';
@@ -124,6 +125,10 @@ function mergeCSS() {
     esbuildCSS = fs.readFileSync(esbuildCssPath, 'utf8');
   }
 
+  // ARCHER SUPREME: Write separate app.tailwind.css file (expected by layout template)
+  fs.writeFileSync(tailwindFinalPath, tailwindCSS);
+
+  // Write merged CSS to app.css
   fs.writeFileSync(finalPath, tailwindCSS + '\n' + esbuildCSS);
 
   // Clean up temp file
@@ -131,8 +136,9 @@ function mergeCSS() {
     fs.unlinkSync(tailwindPath);
   }
 
-  const sizeKB = Math.round(fs.statSync(finalPath).size / 1024);
-  // Merged CSS: ${sizeKB}KB (Tailwind + esbuild) - silent operation for NMND compliance
+  const tailwindSizeKB = Math.round(fs.statSync(tailwindFinalPath).size / 1024);
+  const totalSizeKB = Math.round(fs.statSync(finalPath).size / 1024);
+  // CSS files created: app.tailwind.css (${tailwindSizeKB}KB), app.css (${totalSizeKB}KB merged) - silent operation for NMND compliance
 }
 
 // Build function

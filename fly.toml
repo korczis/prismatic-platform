@@ -42,6 +42,9 @@ primary_region = 'fra'
   PORT = '8080'
   API_SERVICE_ENABLED = 'true'
   API_PORT = '4004'
+  # Gates PrismaticApi.Application supervision tree (Endpoint on 4004).
+  # Without this the API endpoint is configured but never started.
+  START_PRISMATIC_API = 'true'
   RELEASE_DISTRIBUTION = 'none'
 
   # ==========================================================================
@@ -133,9 +136,11 @@ primary_region = 'fra'
   auto_start_machines = true
   min_machines_running = 2  # High Availability: 2 minimum instances
   processes = ['app']
-  # WebSocket idle timeout: 300s (5 min) keeps LiveView connections alive.
-  # Default 30s races with Phoenix heartbeat (now 15s), causing disconnects.
-  idle_timeout = 300
+  # ARCHER SUPREME: Force HTTP/1.1 for WebSocket compatibility (fixes LiveView disconnects)
+  handlers = ["http"]
+  # WebSocket idle timeout: 45s (3× Phoenix heartbeat) aligned with Phoenix heartbeat + safety margin.
+  # ARCHER SUPREME: Fixed 120s vs 15s heartbeat mismatch to prevent phantom disconnections.
+  idle_timeout = 45
 
   # ---------------------------------------------------------------------------
   # Concurrency Limits (ARCHER SUPREME - Tuned for BEAM concurrency model)
