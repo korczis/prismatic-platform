@@ -107,13 +107,19 @@ async function buildTailwind() {
   }
 }
 
-// Merge TailwindCSS + esbuild CSS into final app.css
-// Order: Tailwind (base/components/utilities) first, then JS-extracted CSS (Monaco, etc.)
+// Split CSS into two non-overlapping bundles matching the layout template intent:
+//   app.tailwind.css — Tailwind base/components/utilities + all custom CSS from
+//                       the css/app.css source (first <link>, base layer)
+//   app.css          — JS-extracted CSS only (Monaco editor, etc.); second <link>
+//
+// Layout templates (root/auth/landing.html.heex + swagger) load BOTH in this order.
+// They MUST NOT overlap: previously app.css duplicated the full Tailwind payload
+// (~1.1 MB shipped twice). app.css now carries only esbuild-extracted styles.
 function mergeCSS() {
   const tailwindPath = path.join(outdir, 'tailwind.css');
   const esbuildCssPath = path.join(outdir, 'app.css');
   const finalPath = path.join(outdir, 'app.css');
-  const tailwindFinalPath = path.join(outdir, 'app.tailwind.css'); // ARCHER SUPREME: Create separate Tailwind CSS file
+  const tailwindFinalPath = path.join(outdir, 'app.tailwind.css');
 
   let tailwindCSS = '';
   let esbuildCSS = '';
@@ -125,11 +131,23 @@ function mergeCSS() {
     esbuildCSS = fs.readFileSync(esbuildCssPath, 'utf8');
   }
 
-  // ARCHER SUPREME: Write separate app.tailwind.css file (expected by layout template)
+  // Tailwind + custom source CSS → app.tailwind.css (the primary stylesheet)
   fs.writeFileSync(tailwindFinalPath, tailwindCSS);
 
-  // Write merged CSS to app.css
-  fs.writeFileSync(finalPath, tailwindCSS + '\n' + esbuildCSS);
+  // esbuild-extracted CSS only → app.css (no Tailwind duplication). Always written
+  // so the file exists even when no JS imports CSS (prevents a 404 on the link tag).
+  fs.writeFileSync(finalPath, esbuildCSS);
+
+  // Regression guard (M5M-004, 2026-05-27): the two bundles must never overlap.
+  // The Tailwind preflight emits `--tw-border-spacing` exactly once; if it appears
+  // in app.css the merge regressed and Tailwind is being shipped twice (~1.1 MB).
+  const TAILWIND_SIGNATURE = '--tw-border-spacing';
+  if (esbuildCSS.includes(TAILWIND_SIGNATURE)) {
+    throw new Error(
+      'CSS bundle overlap detected: app.css contains Tailwind output. ' +
+        'app.css must hold only JS-extracted CSS; Tailwind belongs in app.tailwind.css.'
+    );
+  }
 
   // Clean up temp file
   if (fs.existsSync(tailwindPath)) {
@@ -137,8 +155,8 @@ function mergeCSS() {
   }
 
   const tailwindSizeKB = Math.round(fs.statSync(tailwindFinalPath).size / 1024);
-  const totalSizeKB = Math.round(fs.statSync(finalPath).size / 1024);
-  // CSS files created: app.tailwind.css (${tailwindSizeKB}KB), app.css (${totalSizeKB}KB merged) - silent operation for NMND compliance
+  const esbuildSizeKB = Math.round(fs.statSync(finalPath).size / 1024);
+  // CSS bundles: app.tailwind.css (${tailwindSizeKB}KB), app.css (${esbuildSizeKB}KB JS-extracted) - silent for NMND
 }
 
 // Build function
