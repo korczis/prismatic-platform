@@ -120,8 +120,6 @@ PrismaticSystem.Application (Supervisor)
 
 - **[Prismatic](../prismatic/README.md)**: Core platform coordination (primary dependency)
 - **[Prismatic Safety](../prismatic_safety/README.md)**: Quality Floor Guardian uses system events
-- **[Prismatic Performance](../prismatic_performance/README.md)**: Performance degradation event source
-- **[Prismatic Disaster Recovery](../prismatic_disaster_recovery/README.md)**: Escalated recovery actions
 - **[Prismatic API](/api)**: REST endpoints at `/api/v1/system/*`
 
 ---

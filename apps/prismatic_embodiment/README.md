@@ -59,10 +59,12 @@ mix test apps/prismatic_embodiment/test/
 
 ## Reference
 
-- [ADR-01: TTS File Integration](../../.aiad/docs/adr/ADR-01-tts-integration.md)
-- [ADR-02: Scaffold prismatic_embodiment](../../.aiad/docs/adr/ADR-02-embodiment-scaffold.md)
-- [ADR-03: IIE Composition](../../.aiad/docs/adr/ADR-03-iie-composition.md)
-- [ADR-04: Persistence Strategy](../../.aiad/docs/adr/ADR-04-persistence.md)
+Architectural decision records are documented in commit messages and [CLAUDE.md](../../CLAUDE.md). Key design decisions:
+
+- **Identity Invariant Engine** — Composed supervision with drift detection and rollback safeguards
+- **ETS Caching** — Sub-millisecond identity lookup for high-frequency session access
+- **PostgreSQL Persistence** — Cross-session avatar identity with episodic event logging
+- **Telemetry Events** — Complete observability for drift detection and stability monitoring
 
 ## Doctrine Pillars
 

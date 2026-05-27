@@ -10,7 +10,7 @@ Cross-pillar s NCLB (no claim left behind), epistemic-validation policy, decisio
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Implements NABLA-Infinity cognitive architecture for hierarchical belief processing, epistemic reasoning, and paradox handling.
 
 
 

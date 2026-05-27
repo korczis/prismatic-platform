@@ -16,7 +16,7 @@ Architektonicky aplikace běží jako stateless service s Phoenix.PubSub pro rea
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Request tracking and tracing infrastructure for distributed request tracking, performance monitoring, and debugging.
 
 
 

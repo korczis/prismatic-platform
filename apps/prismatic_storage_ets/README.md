@@ -27,7 +27,7 @@
 # Prismatic Storage ETS - High-Performance In-Memory Adapter
 ## Abstract
 
-[PROMPT: Describe this application.]
+ETS (Erlang Term Storage) in-memory key-value storage backend for distributed caching and real-time data access.
 
 A high-performance in-memory storage adapter for Prismatic Storage, built on Erlang Term Storage (ETS). This adapter provides lightning-fast read/write operations with concurrent access capabilities, making it ideal for caching, session storage, and performance-critical applications.
 

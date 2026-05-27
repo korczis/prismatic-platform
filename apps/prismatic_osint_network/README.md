@@ -16,7 +16,7 @@
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Provides network intelligence for OSINT investigations, including infrastructure mapping, domain analysis, and topology discovery.
 
 
 

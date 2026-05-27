@@ -16,7 +16,7 @@
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Domain aggregation layer for business and financial intelligence, unifying data from 8 international OSINT sources.
 
 
 

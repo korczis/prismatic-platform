@@ -18,7 +18,7 @@ Cross-pillar závislosti jsou rozsáhlé: prismatic_safety pro circuit breakers 
 
 ## Abstract
 
-[PROMPT: Describe this application.]
+Advanced reasoning and cognition platform providing multi-agent orchestration and complex problem-solving capabilities.
 
 
 
