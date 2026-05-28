@@ -169,13 +169,16 @@ defmodule PrismaticWeb.Components.Navigation do
             </.smart_link>
           <% end %>
 
-          <%!-- Mobile navbar menu button (hidden on phones where sidebar hamburger exists, visible sm→lg) --%>
+          <%!-- Mobile navbar menu button (visible when no sidebar, hidden when sidebar exists) --%>
           <button
             @click="mobileMenuOpen = !mobileMenuOpen"
             type="button"
             aria-controls="navbar-menu"
             x-bind:aria-expanded="mobileMenuOpen"
-            class="hidden sm:inline-flex items-center p-2.5 min-w-[44px] min-h-[44px] justify-center text-sm text-gray-400 rounded-lg lg:hidden hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-white/10"
+            class={[
+              "inline-flex items-center p-2.5 min-w-[44px] min-h-[44px] justify-center text-sm text-gray-400 rounded-lg lg:hidden hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-white/10",
+              (@show_hamburger && "sm:hidden") || ""
+            ]}
           >
             <span class="sr-only">Open main menu</span>
             <svg class="w-5 h-5" fill="none" viewBox="0 0 17 14">

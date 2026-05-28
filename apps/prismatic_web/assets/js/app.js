@@ -78,16 +78,23 @@ if (!csrfToken && typeof console !== 'undefined' && console.warn) {
   console.warn('[prismatic] csrf-token meta missing — LiveSocket join may fail. Static/error pages can ignore.');
 }
 
+// Mobile device detection for WebSocket optimization
+const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
 // WebSocket-only LiveSocket. No long-polling fallback locally or in production:
 // long-polling masks WebSocket failures (proxy misconfig, CSP, port mismatch)
 // behind degraded UX. If WebSocket cannot connect, we want the disconnect
 // flash from layouts.ex so the failure is visible and fixable, not papered
 // over by a 2.5s timeout that silently downgrades transport.
+//
+// Mobile optimization: Mobile networks disconnect idle connections aggressively
+// (5-10s), requiring shorter heartbeat intervals for stable connections.
 const liveSocket = new LiveSocket('/live', Socket, {
   params: { _csrf_token: csrfToken },
   hooks: { ...Hooks, ...LearnHooks, RiskGauge, CounterAnimation, CopyToClipboard, OsintFormValidator, OsintKeyboardShortcuts, OsintFavorites, JsonResultViewer, PowerGraphCytoscape, TermAnalyticsChart, InterconnectionsNetwork, SocialSharing, GlossaryHover, GlobalCommandPalette, ErrorIntelligence, PagePerformance, ReadingProgress, ScrollSpy, CopyCode },
-  timeout: 30000, // Push event timeout for VET modal loading
-  heartbeatIntervalMs: 15000, // 15s heartbeat — must be well under Fly.io idle timeout (60s)
+  timeout: isMobile ? 10000 : 30000, // Mobile: 10s timeout for faster error detection
+  heartbeatIntervalMs: isMobile ? 5000 : 15000, // Mobile: 5s heartbeat for aggressive power management
+  reconnectAfterMs: [1000, 2000, 5000], // Exponential backoff for all devices
 });
 
 // Diagnostic flag for tests + manual `window.__PRISMATIC_LIVE_SOCKET__` inspection.
