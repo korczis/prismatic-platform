@@ -138,6 +138,8 @@ primary_region = 'fra'
   processes = ['app']
   # ARCHER SUPREME: Force HTTP/1.1 for WebSocket compatibility (fixes LiveView disconnects)
   handlers = ["http"]
+  # Fix for LiveView WebSocket "Reconnecting..." banner - HTTP/2 breaks WebSocket upgrade
+  http_options = { h2_backend = "disabled" }
   # WebSocket idle timeout: 45s (3× Phoenix heartbeat) aligned with Phoenix heartbeat + safety margin.
   # ARCHER SUPREME: Fixed 120s vs 15s heartbeat mismatch to prevent phantom disconnections.
   idle_timeout = 45
