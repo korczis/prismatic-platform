@@ -89,39 +89,35 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
   @spec render(map()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-950 min-h-screen">
-      <div class="max-w-7xl mx-auto">
+    <div class="min-h-screen bg-gray-950 p-6">
+      <div class="mx-auto max-w-7xl">
         <%!-- Header --%>
-        <div class="flex items-center justify-between mb-6">
+        <div class="mb-6 flex items-center justify-between">
           <div>
             <h1 class="text-2xl font-bold text-white">All Cases</h1>
-            <p class="text-sm text-gray-400 mt-1">
+            <p class="mt-1 text-sm text-gray-400">
               {length(@filtered_cases)} cases across DD and OSINT
             </p>
           </div>
           <.link
             navigate={~p"/hub/dd/investigate"}
-            class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors"
+            class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
           >
             New Investigation
           </.link>
         </div>
 
         <%!-- Filters --%>
-        <div class="flex flex-wrap items-center gap-3 mb-6">
+        <div class="mb-6 flex flex-wrap items-center gap-3">
           <%!-- Source filter --%>
-          <div class="flex rounded-lg bg-gray-800 border border-gray-700 p-0.5">
+          <div class="flex rounded-lg border border-gray-700 bg-gray-800 p-0.5">
             <%= for {label, value} <- [{"All", "all"}, {"DD", "dd"}, {"OSINT", "osint"}] do %>
               <button
                 phx-click="filter_source"
                 phx-value-source={value}
-                class={[
-                  "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
-                  if(to_string(@source_filter) == value,
-                    do: "bg-indigo-600 text-white",
-                    else: "text-gray-400 hover:text-white"
-                  )
-                ]}
+                class={["rounded-md px-3 py-1.5 text-sm font-medium transition-colors", if(to_string(@source_filter) == value,
+    do: "bg-indigo-600 text-white",
+    else: "text-gray-400 hover:text-white")]}
               >
                 {label}
               </button>
@@ -132,7 +128,7 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
           <select
             phx-change="filter_status"
             name="status"
-            class="bg-gray-800 border border-gray-700 text-gray-300 text-sm rounded-lg px-3 py-2 focus:ring-indigo-500 focus:border-indigo-500"
+            class="rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
           >
             <option value="">All Statuses</option>
             <option value="active" selected={@status_filter == "active"}>Active</option>
@@ -141,22 +137,22 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
           </select>
 
           <%!-- Search --%>
-          <form phx-change="search" class="flex-1 max-w-xs">
+          <form phx-change="search" class="max-w-xs flex-1">
             <input
               type="text"
               name="query"
               value={@search}
               placeholder="Search cases..."
               phx-debounce="300"
-              class="w-full bg-gray-800 border border-gray-700 text-gray-300 text-sm rounded-lg px-3 py-2 focus:ring-indigo-500 focus:border-indigo-500"
+              class="w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
             />
           </form>
         </div>
 
         <%!-- Cases table --%>
-        <div class="bg-gray-900 rounded-xl border border-gray-800 overflow-hidden">
-          <table class="w-full text-sm text-left">
-            <thead class="text-xs text-gray-400 uppercase bg-gray-800/50">
+        <div class="overflow-hidden rounded-xl border border-gray-800 bg-gray-900">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-gray-800/50 text-xs uppercase text-gray-400">
               <tr>
                 <th class="px-4 py-3">Title</th>
                 <th class="px-4 py-3">Source</th>
@@ -174,36 +170,29 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
                 </tr>
               <% end %>
               <%= for c <- @filtered_cases do %>
-                <tr class="hover:bg-gray-800/50 transition-colors">
+                <tr class="transition-colors hover:bg-gray-800/50">
                   <td class="px-4 py-3">
-                    <.link navigate={c.detail_url} class="text-white hover:text-indigo-400 font-medium transition-colors">
+                    <.link
+                      navigate={c.detail_url}
+                      class="font-medium text-white transition-colors hover:text-indigo-400"
+                    >
                       {c.title}
                     </.link>
                   </td>
                   <td class="px-4 py-3">
-                    <span class={[
-                      "px-2 py-0.5 text-xs rounded-full font-medium",
-                      case c.source do
-                        :dd -> "bg-blue-500/10 text-blue-400 border border-blue-500/20"
-                        :osint -> "bg-green-500/10 text-green-400 border border-green-500/20"
-                        _ -> "bg-gray-500/10 text-gray-400 border border-gray-500/20"
-                      end
-                    ]}>
+                    <span class={["rounded-full px-2 py-0.5 text-xs font-medium", source_badge_class(c.source)]}>
                       {source_label(c.source)}
                     </span>
                   </td>
                   <td class="px-4 py-3">
-                    <span class={[
-                      "px-2 py-0.5 text-xs rounded-full",
-                      status_class(c.status)
-                    ]}>
+                    <span class={["rounded-full px-2 py-0.5 text-xs", status_class(c.status)]}>
                       {c.status}
                     </span>
                   </td>
-                  <td class="px-4 py-3 text-gray-400 text-xs max-w-[200px] truncate">
+                  <td class="max-w-[200px] truncate px-4 py-3 text-xs text-gray-400">
                     {c.subject}
                   </td>
-                  <td class="px-4 py-3 text-gray-500 text-xs">
+                  <td class="px-4 py-3 text-xs text-gray-500">
                     {format_date(c.updated_at)}
                   </td>
                 </tr>
@@ -248,11 +237,16 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
           }
         end)
 
-      _error ->
+      other ->
+        Logger.warning("UnifiedCases: DD CaseStore.list_cases returned #{inspect(other)}")
         []
     end
   rescue
-    _e -> []
+    # ZERO: typed rescue surfaces the failure instead of silently hiding it.
+    # DD cases are file-backed (File.* errors) with possible map-shape mismatches.
+    e in [File.Error, KeyError, ArgumentError] ->
+      Logger.error("UnifiedCases: failed to load DD cases: #{Exception.message(e)}")
+      []
   end
 
   defp load_osint_cases do
@@ -267,16 +261,22 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
             subject: Map.get(c, :identifier, ""),
             subject_type: Map.get(c, :identifier_type, ""),
             tags: Map.get(c, :tags, []),
-            updated_at: Map.get(c, :updated_at, DateTime.utc_now()),
+            # Missing timestamps sort to the bottom via epoch, never fabricate "now".
+            updated_at: parse_datetime(Map.get(c, :updated_at)),
             detail_url: "/hub/investigations/cases/#{Map.get(c, :id, "")}"
           }
         end)
 
-      _ ->
+      other ->
+        Logger.warning("UnifiedCases: Investigations.list_investigations returned #{inspect(other)}")
         []
     end
   rescue
-    _e -> []
+    # ZERO: typed rescue surfaces DB/query failures (Ecto/Postgrex/DBConnection)
+    # instead of returning an empty list that looks like "no cases".
+    e in [DBConnection.ConnectionError, Postgrex.Error, Ecto.QueryError, KeyError, ArgumentError] ->
+      Logger.error("UnifiedCases: failed to load OSINT cases: #{Exception.message(e)}")
+      []
   end
 
   # ---------------------------------------------------------------------------
@@ -338,6 +338,11 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
   defp source_label(:osint), do: "OSINT"
   defp source_label(_), do: "Other"
 
+  # Extracted from an inline HEEx `case` to keep the class attribute formatter-safe.
+  defp source_badge_class(:dd), do: "bg-blue-500/10 border border-blue-500/20 text-blue-400"
+  defp source_badge_class(:osint), do: "bg-green-500/10 border border-green-500/20 text-green-400"
+  defp source_badge_class(_), do: "bg-gray-500/10 border border-gray-500/20 text-gray-400"
+
   defp status_class("active"), do: "bg-green-500/10 text-green-400"
   defp status_class("draft"), do: "bg-yellow-500/10 text-yellow-400"
   defp status_class("closed"), do: "bg-gray-500/10 text-gray-400"
@@ -349,15 +354,19 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
   defp format_date(s) when is_binary(s), do: s
   defp format_date(_), do: "--"
 
+  # Epoch sentinel for unknown timestamps: cases with no/invalid date sort to the
+  # bottom of the {:desc, DateTime} list instead of jumping to the top via now().
+  @unknown_datetime ~U[1970-01-01 00:00:00Z]
+
   defp parse_datetime(%DateTime{} = dt), do: dt
   defp parse_datetime(%NaiveDateTime{} = dt), do: DateTime.from_naive!(dt, "Etc/UTC")
 
   defp parse_datetime(s) when is_binary(s) do
     case DateTime.from_iso8601(s) do
       {:ok, dt, _} -> dt
-      _ -> DateTime.utc_now()
+      _ -> @unknown_datetime
     end
   end
 
-  defp parse_datetime(_), do: DateTime.utc_now()
+  defp parse_datetime(_), do: @unknown_datetime
 end
