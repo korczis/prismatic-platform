@@ -110,14 +110,25 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
         <%!-- Filters --%>
         <div class="mb-6 flex flex-wrap items-center gap-3">
           <%!-- Source filter --%>
-          <div class="flex rounded-lg border border-gray-700 bg-gray-800 p-0.5">
+          <div
+            class="flex rounded-lg border border-gray-700 bg-gray-800 p-0.5"
+            role="group"
+            aria-label="Filter cases by source"
+          >
             <%= for {label, value} <- [{"All", "all"}, {"DD", "dd"}, {"OSINT", "osint"}] do %>
               <button
                 phx-click="filter_source"
                 phx-value-source={value}
-                class={["rounded-md px-3 py-1.5 text-sm font-medium transition-colors", if(to_string(@source_filter) == value,
-    do: "bg-indigo-600 text-white",
-    else: "text-gray-400 hover:text-white")]}
+                aria-label={"Show #{label} cases"}
+                aria-pressed={to_string(@source_filter) == value}
+                class={[
+                  "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                  "focus:outline-none focus:ring-2 focus:ring-indigo-500",
+                  if(to_string(@source_filter) == value,
+                    do: "bg-indigo-600 text-white",
+                    else: "text-gray-400 hover:text-white"
+                  )
+                ]}
               >
                 {label}
               </button>
@@ -125,7 +136,9 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
           </div>
 
           <%!-- Status filter --%>
+          <label for="cases-status-filter" class="sr-only">Filter cases by status</label>
           <select
+            id="cases-status-filter"
             phx-change="filter_status"
             name="status"
             class="rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
@@ -138,7 +151,9 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
 
           <%!-- Search --%>
           <form phx-change="search" class="max-w-xs flex-1">
+            <label for="cases-search" class="sr-only">Search cases</label>
             <input
+              id="cases-search"
               type="text"
               name="query"
               value={@search}
@@ -154,18 +169,49 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
           <table class="w-full text-left text-sm">
             <thead class="bg-gray-800/50 text-xs uppercase text-gray-400">
               <tr>
-                <th class="px-4 py-3">Title</th>
-                <th class="px-4 py-3">Source</th>
-                <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3">Subject</th>
-                <th class="px-4 py-3">Updated</th>
+                <th scope="col" class="px-4 py-3">Title</th>
+                <th scope="col" class="px-4 py-3">Source</th>
+                <th scope="col" class="px-4 py-3">Status</th>
+                <th scope="col" class="px-4 py-3">Subject</th>
+                <th scope="col" class="px-4 py-3">Updated</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-800">
               <%= if @filtered_cases == [] do %>
                 <tr>
-                  <td colspan="5" class="px-4 py-8 text-center text-gray-500">
-                    No cases found matching your filters.
+                  <td colspan="5" class="px-4 py-12 text-center">
+                    <svg
+                      class="mx-auto h-10 w-10 text-gray-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.5"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                    <p class="mt-3 text-sm font-medium text-gray-300">
+                      {empty_state_title(@source_filter, @status_filter, @search)}
+                    </p>
+                    <%= if empty_workspace?(@source_filter, @status_filter, @search) do %>
+                      <p class="mt-1 text-xs text-gray-500">
+                        Start a new investigation to create your first case.
+                      </p>
+                      <.link
+                        navigate={~p"/hub/dd/investigate"}
+                        class="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      >
+                        New Investigation
+                      </.link>
+                    <% else %>
+                      <p class="mt-1 text-xs text-gray-500">
+                        Try adjusting or clearing your filters.
+                      </p>
+                    <% end %>
                   </td>
                 </tr>
               <% end %>
@@ -342,6 +388,21 @@ defmodule PrismaticWeb.Cases.UnifiedCasesLive do
   defp source_badge_class(:dd), do: "bg-blue-500/10 border border-blue-500/20 text-blue-400"
   defp source_badge_class(:osint), do: "bg-green-500/10 border border-green-500/20 text-green-400"
   defp source_badge_class(_), do: "bg-gray-500/10 border border-gray-500/20 text-gray-400"
+
+  # True only when no filters are active, i.e. the workspace itself is empty
+  # rather than the current view being over-filtered. Drives both the empty-state
+  # title and whether the "first case" CTA is shown.
+  defp empty_workspace?(:all, "", ""), do: true
+  defp empty_workspace?(_source, _status, _search), do: false
+
+  defp empty_state_title(source, status, search) do
+    if empty_workspace?(source, status, search) do
+      "No cases yet"
+    else
+      "No cases match your filters"
+    end
+  end
+
 
   defp status_class("active"), do: "bg-green-500/10 text-green-400"
   defp status_class("draft"), do: "bg-yellow-500/10 text-yellow-400"
